@@ -1,0 +1,46 @@
+# cuerpo
+顔{かお}|cara
+髪{かみ}|pelo
+額{ひたい}|frente
+眉{まゆ}|ceja
+鼻{はな}|nariz
+歯{は}|diente
+唇{くちびる}|labios
+髭{ひげ}|barba; bigote
+顎{あご}|barbilla; mandíbula
+体{からだ}|cuerpo
+首{くび}|cuello
+肩{かた}|hombro
+腕{うで}|brazo
+肘{ひじ}|codo
+指{ゆび}|dedo
+胸{むね}|pecho
+太{ふと}もも|muslo
+膝{ひざ}|rodilla
+足首{あしくび}|tobillo
+足元{あしもと}|pies; donde pisas
+# salud
+健康{けんこう}|salud
+器官{きかん}|órgano
+脳{のう}|cerebro
+肺{はい}|pulmones
+心臓{しんぞう}|corazón
+腸{ちょう}|intestinos
+腎臓{じんぞう}|riñones
+肝臓{かんぞう}|hígado
+胃{い}|estómago
+血液{けつえき}|sangre
+血管{けっかん}|vaso sanguíneo
+動脈{どうみゃく}|arteria
+静脈{じょうみゃく}|vena
+神経系{しんけいけい}|sistema nervioso
+呼吸器系{こきゅうきけい}|sistema respiratorio
+消化器系{しょうかきけい}|sistema digestivo
+骨格系{こっかくけい}|sistema óseo
+ガン|cáncer
+自分{じぶん}の 体{からだ}の 部分{ぶぶん}を いくつ 言{い}えますか。|¿Cuántas partes de tu cuerpo puedes nombrar?
+体{からだ}の 健康管理{けんこうかんり}を どのように して いますか。|¿Cómo cuidas de tu cuerpo?
+喫煙{きつえん}は 健康{けんこう}に 悪{わる}いです。|Fumar es malo para la salud.
+食{た}べ過{す}ぎ、飲{の}みすぎに 注意{ちゅうい}しましょう。|Ten cuidado de no comer ni beber demasiado.
+お菓子{かし}や 甘{あま}い ものを 食{た}べないで ください。|No comas golosinas ni cosas dulces.
+健康{けんこう}を たもつ ためには、毎日{まいにち} 運動{うんどう}を しなければ なりません。|Para mantener la salud, hay que hacer ejercicio todos los días.

@@ -25,7 +25,7 @@ export function VocabTab({ start }: { start: StartQuiz }) {
           {words.map((w) => (
             <button key={w.id} className="list-item" onClick={() => speak(w.jp)}>
               <span className="li-main"><span className="li-title word"><Ja text={w.jp} /></span><span className="li-sub">{w.es}</span></span>
-              {w.src && <span className="tag">{w.src.startsWith('MN') ? `Minna ${w.src.slice(2)}` : `Marugoto ${w.src.slice(1)}`}</span>}
+              {w.src && <span className="tag">{w.src === "FICHA" ? "Tu ficha" : w.src.startsWith("MN") ? `Minna ${w.src.slice(2)}` : `Marugoto ${w.src.slice(1)}`}</span>}
               <span className="ex-play"><Icon name="audio" size={26} /></span>
             </button>
           ))}

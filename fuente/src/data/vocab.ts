@@ -56,7 +56,11 @@ export const VOCAB_CATS: { id: string; title: string }[] = [
  },
  {
   "id": "cuerpo",
-  "title": "Cuerpo y salud"
+  "title": "Cuerpo: cara y partes del cuerpo"
+ },
+ {
+  "id": "salud",
+  "title": "Órganos y salud"
  },
  {
   "id": "verbos",
@@ -1817,28 +1821,28 @@ export const VOCAB: VocabWord[] = [
 "id": "cuerpo-かぜ",
 "jp": "かぜ",
 "es": "resfriado",
-"cat": "cuerpo",
+"cat": "salud",
 "src": "MN17"
 },
 {
 "id": "cuerpo-薬",
 "jp": "薬{くすり}",
 "es": "medicina",
-"cat": "cuerpo",
+"cat": "salud",
 "src": "MN17"
 },
 {
 "id": "cuerpo-元気",
 "jp": "元気{げんき}",
 "es": "con energía; bien de salud",
-"cat": "cuerpo",
+"cat": "salud",
 "src": "MN8"
 },
 {
 "id": "cuerpo-病気",
 "jp": "病気{びょうき}",
 "es": "enfermedad",
-"cat": "cuerpo",
+"cat": "salud",
 "src": "MN17"
 },
 {
@@ -2407,5 +2411,313 @@ export const VOCAB: VocabWord[] = [
 "es": "¿ah, sí?; ya veo",
 "cat": "expresiones",
 "src": "MN2"
+},
+{
+"id": "cuerpo-顔",
+"jp": "顔{かお}",
+"es": "cara",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-髪",
+"jp": "髪{かみ}",
+"es": "pelo",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-額",
+"jp": "額{ひたい}",
+"es": "frente",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-眉",
+"jp": "眉{まゆ}",
+"es": "ceja",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-鼻",
+"jp": "鼻{はな}",
+"es": "nariz",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-歯",
+"jp": "歯{は}",
+"es": "diente",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-唇",
+"jp": "唇{くちびる}",
+"es": "labios",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-髭",
+"jp": "髭{ひげ}",
+"es": "barba; bigote",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-顎",
+"jp": "顎{あご}",
+"es": "barbilla; mandíbula",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-体",
+"jp": "体{からだ}",
+"es": "cuerpo",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-首",
+"jp": "首{くび}",
+"es": "cuello",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-肩",
+"jp": "肩{かた}",
+"es": "hombro",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-腕",
+"jp": "腕{うで}",
+"es": "brazo",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-肘",
+"jp": "肘{ひじ}",
+"es": "codo",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-指",
+"jp": "指{ゆび}",
+"es": "dedo",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-胸",
+"jp": "胸{むね}",
+"es": "pecho",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-太もも",
+"jp": "太{ふと}もも",
+"es": "muslo",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-膝",
+"jp": "膝{ひざ}",
+"es": "rodilla",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-足首",
+"jp": "足首{あしくび}",
+"es": "tobillo",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "cuerpo-足元",
+"jp": "足元{あしもと}",
+"es": "pies; donde pisas",
+"cat": "cuerpo",
+"src": "FICHA"
+},
+{
+"id": "salud-健康",
+"jp": "健康{けんこう}",
+"es": "salud",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-器官",
+"jp": "器官{きかん}",
+"es": "órgano",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-脳",
+"jp": "脳{のう}",
+"es": "cerebro",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-肺",
+"jp": "肺{はい}",
+"es": "pulmones",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-心臓",
+"jp": "心臓{しんぞう}",
+"es": "corazón",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-腸",
+"jp": "腸{ちょう}",
+"es": "intestinos",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-腎臓",
+"jp": "腎臓{じんぞう}",
+"es": "riñones",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-肝臓",
+"jp": "肝臓{かんぞう}",
+"es": "hígado",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-胃",
+"jp": "胃{い}",
+"es": "estómago",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-血液",
+"jp": "血液{けつえき}",
+"es": "sangre",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-血管",
+"jp": "血管{けっかん}",
+"es": "vaso sanguíneo",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-動脈",
+"jp": "動脈{どうみゃく}",
+"es": "arteria",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-静脈",
+"jp": "静脈{じょうみゃく}",
+"es": "vena",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-神経系",
+"jp": "神経系{しんけいけい}",
+"es": "sistema nervioso",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-呼吸器系",
+"jp": "呼吸器系{こきゅうきけい}",
+"es": "sistema respiratorio",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-消化器系",
+"jp": "消化器系{しょうかきけい}",
+"es": "sistema digestivo",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-骨格系",
+"jp": "骨格系{こっかくけい}",
+"es": "sistema óseo",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-ガン",
+"jp": "ガン",
+"es": "cáncer",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-自分の体の部分をいくつ言えま",
+"jp": "自分{じぶん}の 体{からだ}の 部分{ぶぶん}を いくつ 言{い}えますか。",
+"es": "¿Cuántas partes de tu cuerpo puedes nombrar?",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-体の健康管理をどのようにして",
+"jp": "体{からだ}の 健康管理{けんこうかんり}を どのように して いますか。",
+"es": "¿Cómo cuidas de tu cuerpo?",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-喫煙は健康に悪いです。",
+"jp": "喫煙{きつえん}は 健康{けんこう}に 悪{わる}いです。",
+"es": "Fumar es malo para la salud.",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-食べ過ぎ、飲みすぎに注意しま",
+"jp": "食{た}べ過{す}ぎ、飲{の}みすぎに 注意{ちゅうい}しましょう。",
+"es": "Ten cuidado de no comer ni beber demasiado.",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-お菓子や甘いものを食べないで",
+"jp": "お菓子{かし}や 甘{あま}い ものを 食{た}べないで ください。",
+"es": "No comas golosinas ni cosas dulces.",
+"cat": "salud",
+"src": "FICHA"
+},
+{
+"id": "salud-健康をたもつためには、毎日運",
+"jp": "健康{けんこう}を たもつ ためには、毎日{まいにち} 運動{うんどう}を しなければ なりません。",
+"es": "Para mantener la salud, hay que hacer ejercicio todos los días.",
+"cat": "salud",
+"src": "FICHA"
 }
 ]

@@ -186,12 +186,14 @@ const gVocab: Record<string, Gen> = {
     }
   },
   writeJa({ item }: Unit & { src: 'vocab' }) {
+    if (toPlain(item.jp).length > 10) return null // las frases largas no se piden escritas
     return {
       kind: 'write', label: 'Escríbelo en japonés', prompt: item.es, promptLang: 'es', answerLang: 'ja',
       answers: [toKana(item.jp), toPlain(item.jp)], shown: item.jp, explanation: vnote(item), refs: [vref(item)],
     }
   },
   writeEs({ item }: Unit & { src: 'vocab' }) {
+    if (item.es.length > 28) return null
     return {
       kind: 'write', label: 'Escríbelo en español', prompt: item.jp, promptLang: 'ja', answerLang: 'es',
       answers: item.es.split(/\s*[\/,;]\s*/), shown: item.es, explanation: vnote(item), refs: [vref(item)],
