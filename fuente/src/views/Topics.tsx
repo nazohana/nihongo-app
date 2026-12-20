@@ -118,7 +118,7 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
       <section className="card-section">
         <h2>Actividades de todo el tema</h2>
         <p className="muted">Elige qué subtemas quieres incluir en el test.</p>
-        <Selector items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title} />, disabled: !s.items.length }))} selected={sel} setSelected={setSel} onStart={begin} />
+        <Selector items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title} />, disabled: !s.items.length }))} selected={sel} setSelected={setSel} onStart={begin} unit={['subtema', 'subtemas']} />
       </section>
     </div>
   )

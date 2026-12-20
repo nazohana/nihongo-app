@@ -36,8 +36,9 @@ export function Progress({ pct }: { pct?: number }) {
 
 /** Bloque «elige qué incluir y empieza un test». */
 export function Selector<T extends { id: string; title: ReactNode; sub?: ReactNode; disabled?: boolean }>({
-  items, selected, setSelected, onStart, startLabel = 'Empezar test (10)',
-}: { items: T[]; selected: Set<string>; setSelected: (s: Set<string>) => void; onStart: () => void; startLabel?: string }) {
+  items, selected, setSelected, onStart, unit = ['tema', 'temas'],
+}: { items: T[]; selected: Set<string>; setSelected: (s: Set<string>) => void; onStart: () => void; unit?: [string, string] }) {
+  const n = items.filter((i) => !i.disabled && selected.has(i.id)).length
   const enabled = items.filter((i) => !i.disabled)
   const all = enabled.every((i) => selected.has(i.id))
   return (
@@ -54,7 +55,7 @@ export function Selector<T extends { id: string; title: ReactNode; sub?: ReactNo
             setSelected(s)
           }} />
       ))}
-      <button className="btn primary wide" disabled={![...selected].length} onClick={onStart}>{startLabel}</button>
+      <button className="btn primary wide" disabled={!n} onClick={onStart}>Test {n} {n === 1 ? unit[0] : unit[1]}</button>
     </div>
   )
 }

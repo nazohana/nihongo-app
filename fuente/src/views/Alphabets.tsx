@@ -38,7 +38,7 @@ function KanaSection({ script, start }: { script: 'hira' | 'kata'; start: StartQ
     <>
       <section className="card-section">
         <h2>Practicar</h2>
-        <Selector items={groups.map((g) => ({ id: g.id, title: g.title, sub: completed[g.id] !== undefined ? `Mejor: ${completed[g.id]}%` : undefined }))} selected={sel} setSelected={setSel} onStart={begin} />
+        <Selector items={groups.map((g) => ({ id: g.id, title: g.title, sub: completed[g.id] !== undefined ? `Mejor: ${completed[g.id]}%` : undefined }))} selected={sel} setSelected={setSel} onStart={begin} unit={['grupo', 'grupos']} />
       </section>
       {groups.map((g) => (
         <section className="card-section" key={g.id}>
@@ -66,7 +66,7 @@ function KanjiSection({ start }: { start: StartQuiz }) {
     <>
       <section className="card-section">
         <h2>Practicar</h2>
-        <Selector items={KANJI_GROUPS.map((g) => ({ id: g.id, title: g.title, sub: `${KANJI.filter((k) => k.group === g.id).length} kanji${completed['kanji-' + g.id] !== undefined ? ` · mejor: ${completed['kanji-' + g.id]}%` : ''}` }))} selected={sel} setSelected={setSel} onStart={begin} />
+        <Selector items={KANJI_GROUPS.map((g) => ({ id: g.id, title: g.title, sub: `${KANJI.filter((k) => k.group === g.id).length} kanji${completed['kanji-' + g.id] !== undefined ? ` · mejor: ${completed['kanji-' + g.id]}%` : ''}` }))} selected={sel} setSelected={setSel} onStart={begin} unit={['grupo', 'grupos']} />
       </section>
       {KANJI_GROUPS.map((g) => (
         <section className="card-section" key={g.id}>

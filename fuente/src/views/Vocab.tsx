@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { StartQuiz } from '../App'
-import { Header, Selector, Progress, Icon } from '../components/ui'
+import { Header, Progress, Icon } from '../components/ui'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { buildTest, vocabUnits } from '../lib/engine'
 import { Ja } from '../lib/furigana'
@@ -34,25 +34,39 @@ export function VocabTab({ start }: { start: StartQuiz }) {
     )
   }
 
+  const testOf = (ids: string[], title: string, scope: string, completes: string[]) =>
+    start({ title, scope, activities: buildTest(vocabUnits(VOCAB.filter((w) => ids.includes(w.cat)))), completes })
+  const all = VOCAB_CATS.every((c) => sel.has(c.id))
+  const n = sel.size
   return (
     <div className="page">
       <Header title="Vocabulario" jp="ことば" />
       <section className="card-section">
-        <h2>Actividades generales</h2>
-        <p className="muted">Elige las categorías que quieres mezclar.</p>
-        <Selector items={VOCAB_CATS.map((c) => ({ id: c.id, title: c.title, sub: `${VOCAB.filter((w) => w.cat === c.id).length} palabras` }))} selected={sel} setSelected={setSel}
-          onStart={() => start({ title: 'Vocabulario', scope: 'vocab', activities: buildTest(vocabUnits(VOCAB.filter((w) => sel.has(w.cat)))), completes: [] })} />
-      </section>
-      <section className="card-section">
         <h2>Categorías</h2>
-        <div className="list">
+        <p className="muted">Entra en una categoría para ver sus palabras, pulsa «Test» para practicar solo esa, o marca varias y haz un test mezclado.</p>
+        <div className="panel-row">
+          <button className="link" onClick={() => setSel(all ? new Set() : new Set(VOCAB_CATS.map((c) => c.id)))}>{all ? 'Quitar todos' : 'Seleccionar todos'}</button>
+        </div>
+        <div className="list cat-list">
           {VOCAB_CATS.map((c) => (
-            <button key={c.id} className="list-item" onClick={() => setCat(c.id)}>
-              <span className="li-main"><span className="li-title">{c.title}</span><span className="li-sub">{VOCAB.filter((w) => w.cat === c.id).length} palabras</span></span>
-              <Progress pct={completed['voc-' + c.id]} />
-              <span className="chev">›</span>
-            </button>
+            <div key={c.id} className="list-item cat-item">
+              <button className="cat-open" onClick={() => setCat(c.id)}>
+                <span className="li-main"><span className="li-title">{c.title}</span><span className="li-sub">{VOCAB.filter((w) => w.cat === c.id).length} palabras</span></span>
+                <Progress pct={completed['voc-' + c.id]} />
+                <span className="chev">›</span>
+              </button>
+              <button className="btn small" onClick={() => testOf([c.id], c.title, 'voc-' + c.id, ['voc-' + c.id])}>Test</button>
+              <label className="mini-switch" aria-label={`Incluir ${c.title}`}>
+                <input type="checkbox" checked={sel.has(c.id)} onChange={(e) => { const x = new Set(sel); e.target.checked ? x.add(c.id) : x.delete(c.id); setSel(x) }} />
+                <span className="switch" />
+              </label>
+            </div>
           ))}
+        </div>
+        <div className="sticky-cta">
+          <button className="btn primary wide" disabled={!n} onClick={() => testOf([...sel], 'Vocabulario', 'vocab', [])}>
+            Test {n} {n === 1 ? 'categoría' : 'categorías'}
+          </button>
         </div>
       </section>
     </div>

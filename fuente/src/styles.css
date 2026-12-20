@@ -381,3 +381,11 @@ input:focus, textarea:focus { outline: none; border-color: var(--green) !importa
 .sync-form { display: flex; gap: 10px; margin: 8px 0 10px; }
 .sync-form input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }
 .sync-error { color: var(--bad); font-weight: 700; }
+/* Vocabulario: lista unificada con Test + switch */
+.cat-item { padding: 0 14px 0 0; gap: 12px; }
+.cat-open { flex: 1; display: flex; align-items: center; gap: 14px; padding: 14px 0 14px 16px; text-align: left; min-width: 0; align-self: stretch; }
+.cat-item .btn.small { flex-shrink: 0; }
+.mini-switch { display: flex; align-items: center; cursor: pointer; flex-shrink: 0; }
+.mini-switch input { display: none; }
+.cat-item:hover { background: var(--bg) !important; }
+.cat-open:hover .li-title { text-decoration: underline; text-decoration-color: var(--green); }
