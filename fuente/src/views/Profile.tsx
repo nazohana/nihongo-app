@@ -1,0 +1,134 @@
+import { useRef, useState } from 'react'
+import { Header, Switch, Icon } from '../components/ui'
+import { getState, importState, level, resetAll, streakDays, update, useStore } from '../lib/store'
+import { TOPICS } from '../data/topics'
+import { hasJapaneseVoice, speak } from '../lib/speech'
+import { useSync, connect, disconnect, syncNow } from '../lib/sync'
+
+const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
+
+export function ProfileTab() {
+  const s = useStore((x) => x)
+  const lv = level(s.xp)
+  const subs = TOPICS.flatMap((t) => t.subtopics).filter((x) => x.items.length)
+  const subsDone = subs.filter((x) => (s.completed[x.id] ?? 0) >= 80).length
+  const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [confirmReset, setConfirmReset] = useState(false)
+  const [msg, setMsg] = useState('')
+  const set = (k: keyof typeof s.settings, v: any) => update((st) => { (st.settings as any)[k] = v })
+
+  const exportData = () => {
+    const blob = new Blob([JSON.stringify(getState())], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = `nihongo-progreso-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+  }
+
+  return (
+    <div className="page">
+      <Header title="Perfil" jp="プロフィール" />
+      <section className="card-section level-card">
+        <div className="lv-num">Nv. {lv.lv}</div>
+        <div className="lv-main">
+          <b>{s.xp} XP</b>
+          <div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div>
+          <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1}</small>
+        </div>
+      </section>
+      <div className="kpis">
+        <Kpi v={`${subsDone}/${subs.length}`} l="Subtemas completados (≥80%)" i="trofeo" />
+        <Kpi v={s.tests.length} l="Tests hechos" i="examen" />
+        <Kpi v={`${acc}%`} l="Aciertos" i="xp" />
+        <Kpi v={s.errors} l="Errores totales" i="error" />
+        <Kpi v={fmtTime(s.studySeconds)} l="Tiempo de estudio" i="tiempo" />
+        <Kpi v={streakDays(s.days)} l="Días seguidos" i="racha" />
+        <Kpi v={Object.keys(s.review).length} l="Pendientes de repaso" i="repaso" />
+        <Kpi v={s.days.length} l="Días de estudio" i="temas" />
+      </div>
+
+      {s.tests.length > 0 && (
+        <section className="card-section">
+          <h2>Últimos tests</h2>
+          <div className="list">
+            {s.tests.slice(-8).reverse().map((t, i) => (
+              <div key={i} className="list-item static">
+                <span className="li-main"><span className="li-title">{t.scopeTitle}</span><span className="li-sub">{new Date(t.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })} · {fmtTime(t.seconds)}</span></span>
+                <span className={`pct ${t.correct / t.total >= 0.8 ? 'good' : ''}`}>{t.correct}/{t.total}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="card-section">
+        <h2><Icon name="ajustes" size={28} /> Ajustes</h2>
+        <Switch on={s.settings.showFurigana} onChange={(v) => set('showFurigana', v)} label="Mostrar furigana" sub="Lectura en hiragana encima de los kanji" />
+        <Switch on={s.settings.romajiInput} onChange={(v) => set('romajiInput', v)} label="Escribir en rōmaji" sub="Convierte lo que escribes a kana (ka → か)" />
+        <Switch on={s.settings.autoSpeak} onChange={(v) => set('autoSpeak', v)} label="Reproducir audio automáticamente" sub="En las actividades de listening" />
+        <label className="switch-row">
+          <span className="switch-label">Velocidad de la voz<small>{s.settings.speechRate.toFixed(2)}×{hasJapaneseVoice() ? '' : ' · no se ha encontrado voz japonesa en este dispositivo'}</small></span>
+          <input type="range" min={0.5} max={1.2} step={0.05} value={s.settings.speechRate} onChange={(e) => set('speechRate', +e.target.value)} />
+          <button className="btn small" onClick={() => speak('こんにちは。にほんごを べんきょうしましょう。')}>Probar</button>
+        </label>
+      </section>
+
+      <SyncSection />
+
+      <section className="card-section">
+        <h2>Datos</h2>
+        <p className="muted">Tu progreso se guarda en este dispositivo. Puedes exportarlo como copia de seguridad.</p>
+        <div className="btn-row">
+          <button className="btn" onClick={exportData}>Exportar progreso</button>
+          <button className="btn" onClick={() => fileRef.current?.click()}>Importar</button>
+          {confirmReset
+            ? <button className="btn danger" onClick={() => { resetAll(); setConfirmReset(false); setMsg('Progreso borrado.') }}>Pulsa otra vez para borrar todo</button>
+            : <button className="btn danger" onClick={() => setConfirmReset(true)}>Borrar progreso</button>}
+        </div>
+        {msg && <p className="muted">{msg}</p>}
+        <input ref={fileRef} type="file" accept="application/json" hidden onChange={async (e) => {
+          const f = e.target.files?.[0]
+          if (f) { try { importState(await f.text()); setMsg('Progreso importado.') } catch { setMsg('El archivo no es válido.') } }
+        }} />
+      </section>
+    </div>
+  )
+}
+
+function Kpi({ v, l, i }: { v: string | number; l: string; i: string }) {
+  return <div className="kpi"><Icon name={i} size={40} className="kpi-ico" /><b>{v}</b><span>{l}</span></div>
+}
+
+function SyncSection() {
+  const c = useSync()
+  const [tok, setTok] = useState('')
+  const when = c.lastSync ? new Date(c.lastSync).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : null
+  return (
+    <section className="card-section">
+      <h2><Icon name="repaso" size={28} /> Sincronizar dispositivos</h2>
+      {c.token ? (
+        <>
+          <p className="muted">
+            {c.busy ? 'Sincronizando…' : when ? <>Última sincronización: <b>{when}</b>.</> : 'Conectado, aún sin sincronizar.'}{' '}
+            Se sincroniza sola al abrir la app, al volver a tener conexión y al terminar cada test.
+          </p>
+          {c.lastError && <p className="sync-error">{c.lastError}</p>}
+          <div className="btn-row">
+            <button className="btn" disabled={c.busy} onClick={() => syncNow()}>Sincronizar ahora</button>
+            <button className="btn danger" onClick={disconnect}>Desconectar este dispositivo</button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="muted">Guarda tu progreso en un Gist privado de tu cuenta de GitHub para tenerlo igual en el iPad y en el móvil. Crea un token con permiso <b>Gists: lectura y escritura</b> y pégalo aquí en cada dispositivo.</p>
+          <div className="sync-form">
+            <input type="password" autoComplete="off" placeholder="github_pat_…" value={tok} onChange={(e) => setTok(e.target.value)} />
+            <button className="btn primary" disabled={!tok.trim()} onClick={() => { connect(tok); setTok('') }}>Conectar</button>
+          </div>
+          <a className="link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Crear el token en GitHub</a>
+        </>
+      )}
+    </section>
+  )
+}

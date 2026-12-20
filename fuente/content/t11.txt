@@ -1,0 +1,141 @@
+@topic t11|Forma て|てけい
+@intro
+La **forma て** es una de las más importantes del japonés: sirve para pedir cosas, decir lo que estás haciendo, pedir permiso, prohibir y encadenar acciones.
+
+> ちょっと 待{ま}って ください。 | Espere un momento, por favor.
+> 今{いま} 雨{あめ}が 降{ふ}って います。 | Ahora está lloviendo.
+> 写真{しゃしん}を 撮{と}っても いいですか。 | ¿Puedo hacer fotos?
+
+## Qué verás
+- Cómo se forma (grupos I, II y III)
+- **〜て ください** y **〜て います**
+- **〜ても いいです** y **〜ては いけません**
+- **〜てから** y unir acciones con て
+@sub 11.1 Cómo formarla
+@theory
+## Grupo II (verbos en -e ます y algunos -i ます)
+Quita ます y añade **て**: 食{た}べます → 食{た}べて, 見{み}ます → 見{み}て.
+
+## Grupo III (irregulares)
+します → して · 来{き}ます → 来{き}て
+
+## Grupo I (según la sílaba antes de ます)
+| antes de ます | て | ejemplo |
+|---|---|---|
+| い・ち・り | って | 買{か}います → 買{か}って, 待{ま}ちます → 待{ま}って |
+| み・び・に | んで | 読{よ}みます → 読{よ}んで, 遊{あそ}びます → 遊{あそ}んで |
+| き | いて | 書{か}きます → 書{か}いて |
+| ぎ | いで | 泳{およ}ぎます → 泳{およ}いで |
+| し | して | 話{はな}します → 話{はな}して |
+
+Excepción: **行{い}きます → 行{い}って**.
+= 書{か}きます → [書{か}いて] | escribir → forma て
+b 書{か}きて | Los verbos en き hacen いて: 書{か}いて.
+b 書{か}って | って es para い・ち・り.
+b 書{か}んで | んで es para み・び・に.
+= 読{よ}みます → [読{よ}んで] | leer → forma て
+b 読{よ}みて | Los verbos en み hacen んで.
+b 読{よ}って | って es para い・ち・り.
+b 読{よ}いて | いて es para き.
+= 行{い}きます → [行{い}って] | ir → forma て
+b 行{い}いて | 行{い}きます es la excepción: 行{い}って.
+b 行{い}きて | 行{い}きます es la excepción: 行{い}って.
+b 行{い}んで | んで es para み・び・に.
+= 食{た}べます → [食{た}べて] | comer → forma て
+b 食{た}べって | Grupo II: solo quita ます y añade て.
+b 食{た}んで | Grupo II: solo quita ます y añade て.
+b 食{た}べいて | Grupo II: solo quita ます y añade て.
+= 待{ま}ちます → [待{ま}って] | esperar → forma て
+b 待{ま}ちて | Los verbos en ち hacen って.
+b 待{ま}んで | んで es para み・び・に.
+b 待{ま}いて | いて es para き.
+= 泳{およ}ぎます → [泳{およ}いで] | nadar → forma て
+b 泳{およ}いて | Con ぎ la terminación es いで (con dakuten).
+b 泳{およ}ぎて | Los verbos en ぎ hacen いで.
+b 泳{およ}んで | んで es para み・び・に.
+@sub 11.2 〜て ください / 〜て います
+@theory
+## 〜て ください: por favor, haz…
+> ここに 名前{なまえ}を 書{か}いて ください。 | Escriba aquí su nombre, por favor.
+> ちょっと 待{ま}って ください。 | Espere un momento.
+
+## 〜て います
+1. Acción en curso: **estar …ndo**
+> 今{いま} 雨{あめ}が 降{ふ}って います。 | Está lloviendo.
+2. Estado resultante: vivir en, estar casado, conocer…
+> 大阪{おおさか}に 住{す}んで います。 | Vivo en Osaka.
+> 結婚{けっこん}して います。 | Estoy casado/a.
+= ここに 名前{なまえ}を [書{か}いて] ください。 | Escriba aquí su nombre, por favor.
+b 書{か}きます | ください necesita la forma て delante.
+b 書{か}きて | La forma て de 書{か}きます es 書{か}いて.
+b 書{か}く | ください va con la forma て.
+= 今{いま} 雨{あめ}が [降{ふ}って] います。 | Ahora está lloviendo.
+b 降{ふ}ります | Para «está lloviendo» hace falta forma て + います.
+b 降{ふ}りて | La forma て de 降{ふ}ります es 降{ふ}って.
+b 降{ふ}んで | んで es para み・び・に.
+= ちょっと 待{ま}って ください。 | Espere un momento, por favor.
+e Esperé un momento. | て ください es una petición.
+e Estoy esperando un momento. | Eso sería 待{ま}って います.
+e Venga un momento, por favor. | 待{ま}って es esperar.
+= 田中{たなか}さんは 今{いま} 電話{でんわ}を して います。 | El Sr. Tanaka está hablando por teléfono ahora.
+e El Sr. Tanaka llamará por teléfono ahora. | て います es acción en curso.
+e El Sr. Tanaka tiene teléfono. | して います es «está haciendo».
+e El Sr. Tanaka habló por teléfono. | No es pasado.
+= 姉{あね}は 結婚{けっこん}して います。 | Mi hermana mayor está casada.
+t 姉{あね}は 結婚{けっこん}します。 | Significa «se casará».
+t 姉{あね}は 結婚{けっこん}して ください。 | て ください es una petición.
+t 妹{いもうと}は 結婚{けっこん}して います。 | 妹{いもうと} es hermana menor.
+@sub 11.3 〜ても いいです / 〜ては いけません
+@theory
+## Permiso: 〜ても いいです
+> 写真{しゃしん}を 撮{と}っても いいですか。 | ¿Puedo hacer fotos?
+> ええ、いいですよ。 | Sí, claro.
+
+## Prohibición: 〜ては いけません
+> ここで たばこを 吸{す}っては いけません。 | Aquí no se puede fumar.
+
+Al responder a un permiso que no se da, se suele decir:
+> すみません、ちょっと…。 | Lo siento, es que…
+= 写真{しゃしん}を 撮{と}っ[ても] いいですか。 | ¿Puedo hacer fotos?
+b ては | ては いいですか no existe: para pedir permiso se usa ても いいです.
+b て | Falta も: ても いいです.
+b たら | たら es condicional.
+t 写真{しゃしん}を 撮{と}っては いけません。 | Es una prohibición.
+t 写真{しゃしん}を 撮{と}って ください。 | Es una petición: «haga una foto».
+t 写真{しゃしん}を 撮{と}っても いいです。 | No es pregunta.
+= ここで たばこを 吸{す}って[は] いけません。 | Aquí no se puede fumar.
+b も | ても いけません no existe; la prohibición es ては いけません.
+b を | La forma es ては いけません.
+b が | La forma es ては いけません.
+= 窓{まど}を 開{あ}けても いいですか。 | ¿Puedo abrir la ventana?
+e ¿Puede abrir la ventana? | ても いいですか pide permiso para uno mismo.
+e No abra la ventana. | Es una petición de permiso.
+e ¿Puedo cerrar la ventana? | 開{あ}けます es abrir.
+= 美術館{びじゅつかん}で 食{た}べ物{もの}を 食{た}べては いけません。 | En el museo no se puede comer.
+e En el museo se puede comer. | ては いけません es prohibición.
+e En el museo hay comida. | Es una prohibición de comer.
+e En la biblioteca no se puede comer. | 美術館{びじゅつかん} es museo de arte.
+@sub 11.4 〜てから y unir acciones
+@theory
+## Encadenar acciones con て
+Varias acciones seguidas se unen con la forma て. Solo el **último** verbo marca el tiempo.
+> 朝{あさ} 起{お}きて、シャワーを 浴{あ}びて、会社{かいしゃ}へ 行{い}きます。 | Por la mañana me levanto, me ducho y voy a la empresa.
+
+## 〜てから: después de…
+> 晩{ばん}ご飯{はん}を 食{た}べてから、テレビを 見{み}ます。 | Después de cenar, veo la tele.
+= 晩{ばん}ご飯{はん}を 食{た}べ[てから]、テレビを 見{み}ます。 | Después de cenar, veo la tele.
+b ますから | ますから es «porque como»; «después de» es てから.
+b たから | La forma correcta es てから.
+b てまで | まで es «hasta».
+= 朝{あさ} 起{お}きて、シャワーを 浴{あ}びて、会社{かいしゃ}へ 行{い}きます。 | Por la mañana me levanto, me ducho y voy a la empresa.
+e Por la mañana me levanto, voy a la empresa y me ducho. | El orden de las acciones es el de la frase.
+e Por la mañana me levanté, me duché y fui a la empresa. | 行{い}きます está en presente.
+e Por la mañana me ducho porque voy a la empresa. | て encadena acciones, no da razones.
+= 宿題{しゅくだい}を してから、遊{あそ}びに 行{い}きます。 | Voy a jugar después de hacer los deberes.
+t 遊{あそ}びに 行{い}ってから、宿題{しゅくだい}を します。 | El orden está invertido.
+t 宿題{しゅくだい}を しますから、遊{あそ}びに 行{い}きます。 | から tras ます significa «porque».
+t 宿題{しゅくだい}を して ください。 | Es una petición.
+= 昨日{きのう}は デパートへ 行{い}って、靴{くつ}を 買{か}いました。 | Ayer fui a los grandes almacenes y compré zapatos.
+e Ayer voy a los grandes almacenes y compro zapatos. | El último verbo (買{か}いました) marca el pasado.
+e Ayer compré zapatos y fui a los grandes almacenes. | El orden es: ir, después comprar.
+e Ayer fui a los grandes almacenes a comprar ropa. | 靴{くつ} es zapatos.

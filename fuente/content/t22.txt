@@ -1,0 +1,68 @@
+@topic t22|Dar y recibir con respeto|いただきます・くださいます
+@intro
+Minna 41. Los verbos de dar y recibir cambian según la **jerarquía** entre las personas. Aprendes las formas respetuosas y humildes para hacer y recibir favores.
+
+> 先生{せんせい}に 本{ほん}を いただきました。 | El profesor me dio un libro (recibí, humilde).
+> 社長{しゃちょう}が 地図{ちず}を かいて くださいました。 | El director me dibujó un mapa.
+
+## Qué verás
+- **いただきます / くださいます / やります**
+- **〜て いただきます / 〜て くださいます / 〜て やります**
+- **〜て くださいませんか**
+@sub 22.1 いただきます・くださいます・やります
+@theory
+| neutro | hacia arriba (respeto) | hacia abajo |
+|---|---|---|
+| もらいます | **いただきます** (recibo de un superior) | — |
+| くれます | **くださいます** (un superior me da) | — |
+| あげます | さしあげます | **やります** (a animales, plantas, menores) |
+
+> 先生{せんせい}に 本{ほん}を いただきました。 | El profesor me dio un libro.
+> 部長{ぶちょう}が お土産{みやげ}を くださいました。 | El jefe me dio un recuerdo.
+> 毎朝{まいあさ} 花{はな}に 水{みず}を やります。 | Cada mañana riego las flores.
+= 先生{せんせい}に 本{ほん}を [いただきました]。 | El profesor me dio un libro.
+b あげました | あげました sería «yo le di un libro al profesor».
+b くださいました | くださいます lleva al superior como sujeto (が), no con に.
+b やりました | やります es dar a inferiores.
+= 部長{ぶちょう}が お土産{みやげ}を [くださいました]。 | El jefe me dio un recuerdo.
+b いただきました | Con el superior como sujeto (が) se usa くださいました.
+b やりました | やります es dar a inferiores.
+b さしあげました | さしあげます es dar yo a un superior.
+= 毎朝{まいあさ} 花{はな}に 水{みず}を [やります]。 | Cada mañana riego las flores.
+b くださいます | くださいます es un superior dándome algo.
+b いただきます | いただきます es recibir de un superior.
+b くれます | くれます es alguien que me da a mí.
+= 犬{いぬ}に えさを やりました。 | Le di de comer al perro.
+e El perro me dio comida. | やります: yo doy a un animal.
+e Compré comida para el perro. | やる es dar.
+e Le di de comer al gato. | 犬{いぬ} es perro.
+@sub 22.2 Favores con respeto
+@theory
+## Con la forma て
+- 〜て いただきます: un superior me hace un favor (yo como sujeto)
+- 〜て くださいます: un superior me hace un favor (él como sujeto)
+- 〜て やります: hago algo por un inferior
+
+> 先生{せんせい}に 作文{さくぶん}を 直{なお}して いただきました。 | El profesor me corrigió la redacción.
+> 社長{しゃちょう}が 地図{ちず}を かいて くださいました。 | El director me dibujó un mapa.
+> 弟{おとうと}に 本{ほん}を 読{よ}んで やりました。 | Le leí un libro a mi hermano pequeño.
+
+## 〜て くださいませんか
+Petición muy cortés:
+> 駅{えき}への 行{い}き方{かた}を 教{おし}えて くださいませんか。 | ¿Podría indicarme cómo ir a la estación?
+= 先生{せんせい}に 作文{さくぶん}を 直{なお}して [いただきました]。 | El profesor me corrigió la redacción.
+b くださいました | Con el profesor marcado con に (yo como sujeto) se usa いただきました.
+b やりました | やります es hacia inferiores.
+b あげました | Sería yo haciendo el favor.
+= 社長{しゃちょう}が 地図{ちず}を かいて [くださいました]。 | El director me dibujó un mapa.
+b いただきました | Con el superior como sujeto (が) se usa くださいました.
+b やりました | やります es hacia inferiores.
+b もらいました | もらいました lleva al receptor como sujeto.
+= 弟{おとうと}に 本{ほん}を 読{よ}んで やりました。 | Le leí un libro a mi hermano pequeño.
+e Mi hermano me leyó un libro. | て やりました: yo hago el favor.
+e Le di un libro a mi hermano. | 読{よ}んで やる es leer para él.
+e Le leí un libro a mi hermano mayor. | 弟{おとうと} es hermano menor.
+= 駅{えき}への 行{い}き方{かた}を 教{おし}えて くださいませんか。 | ¿Podría indicarme cómo ir a la estación?
+t 駅{えき}への 行{い}き方{かた}を 教{おし}えて やりませんか。 | やります es hacia inferiores: no sirve para pedir.
+t 駅{えき}への 行{い}き方{かた}を 教{おし}えて いただきましたか。 | Es una pregunta en pasado.
+t 駅{えき}への 帰{かえ}り方{かた}を 教{おし}えて くださいませんか。 | 帰{かえ}り方{かた} es «cómo volver».

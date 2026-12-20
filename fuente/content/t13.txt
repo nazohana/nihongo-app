@@ -1,0 +1,128 @@
+@topic t13|Forma た y estilo informal|たけい
+@intro
+La **forma た** es el pasado simple. Se construye igual que la forma て, cambiando て por た. Con ella hablas de experiencias, enumeras actividades y, junto a la forma de diccionario y la ない, hablas en **estilo informal** con amigos y familia.
+
+> 富士山{ふじさん}に 登{のぼ}った ことが あります。 | He subido al monte Fuji.
+> 日曜日{にちようび}は テニスを したり、買{か}い物{もの}を したり します。 | Los domingos juego al tenis, voy de compras, etc.
+
+## Qué verás
+- **〜た ことが あります** (experiencias)
+- **〜たり 〜たり します**
+- **〜く／〜に なります**
+- El estilo informal
+@sub 13.1 〜た ことが あります
+@theory
+## Forma た = forma て con た
+書{か}いて → 書{か}い**た** · 飲{の}んで → 飲{の}ん**だ** · 食{た}べて → 食{た}べ**た** · して → し**た**
+
+## 〜た ことが あります: haber hecho alguna vez
+> 日本{にほん}へ 行{い}った ことが あります。 | He estado en Japón.
+> 一度{いちど}も 見{み}た ことが ありません。 | No lo he visto nunca.
+
+Para un hecho concreto en el pasado se usa simplemente 〜ました: 昨日{きのう} 京都{きょうと}へ 行{い}きました.
+= 日本{にほん}へ [行{い}った] ことが あります。 | He estado en Japón.
+b 行{い}く | 行{い}く ことが あります indicaría «a veces voy»; la experiencia usa la forma た.
+b 行{い}きました | Delante de こと no va la forma ます.
+b 行{い}いた | La forma た de 行{い}きます es 行{い}った.
+t 日本{にほん}へ 行{い}く ことが できます。 | Significa «puedo ir a Japón».
+t 日本{にほん}へ 行{い}った ことが ありません。 | Es negativa: «nunca he estado».
+t 日本{にほん}へ 行{い}きました ことが あります。 | Delante de こと va la forma た, no ました.
+= すしを 食{た}べた ことが ありますか。 | ¿Has comido sushi alguna vez?
+e ¿Quieres comer sushi? | た ことが ありますか pregunta por la experiencia.
+e ¿Comiste sushi ayer? | Pregunta si alguna vez lo has hecho.
+e ¿Sabes hacer sushi? | 食{た}べた es «haber comido».
+= 一度{いちど}も [見{み}た] ことが ありません。 | No lo he visto nunca.
+b 見{み}て | La forma て no va delante de こと.
+b 見{み}る | La experiencia usa la forma た.
+b 見{み}ない | Ya es negativo con ありません.
+= 富士山{ふじさん}に 登{のぼ}った ことが あります。 | He subido al monte Fuji.
+e Quiero subir al monte Fuji. | Eso sería 登{のぼ}りたいです.
+e Nunca he subido al monte Fuji. | Es afirmativa.
+e He visto el monte Fuji. | 登{のぼ}る es subir.
+@sub 13.2 〜たり 〜たり します
+@theory
+## Enumerar algunas actividades
+**〜たり 〜たり します** da ejemplos de lo que haces, sin decir que sean todas ni su orden.
+> 日曜日{にちようび}は テニスを したり、映画{えいが}を 見{み}たり します。 | Los domingos juego al tenis, veo películas, etc.
+
+El tiempo verbal va en el **último** します:
+> 昨日{きのう}は 掃除{そうじ}を したり、洗濯{せんたく}を したり しました。 | Ayer limpié, hice la colada y cosas así.
+= テニスを し[たり]、映画{えいが}を 見{み}たり します。 | Juego al tenis, veo películas, etc.
+b て | て indica una secuencia completa; たり da ejemplos.
+b たら | たら es condicional.
+b から | から es «porque» o «desde».
+= 昨日{きのう}は 掃除{そうじ}を したり、洗濯{せんたく}を したり [しました]。 | Ayer limpié, hice la colada y cosas así.
+b します | Con 昨日{きのう}, el último verbo va en pasado.
+b したり | La estructura termina con します / しました.
+b して | Tiene que cerrarse con します / しました.
+= 休{やす}みの 日{ひ}は 本{ほん}を 読{よ}んだり、音楽{おんがく}を 聞{き}いたり します。 | En mis días libres leo, escucho música y cosas así.
+e En mis días libres leo y después escucho música. | たり no marca un orden.
+e En mis días libres solo leo. | Hay varias actividades.
+e En mis días libres leo libros y veo películas. | 音楽{おんがく}を 聞{き}く es escuchar música.
+= 週末{しゅうまつ}は 友{とも}だちに 会{あ}ったり、買{か}い物{もの}を したり します。 | Los fines de semana quedo con amigos, voy de compras, etc.
+t 週末{しゅうまつ}は 友{とも}だちに 会{あ}ったり、買{か}い物{もの}を します。 | Falta たり en el segundo verbo.
+t 週末{しゅうまつ}は 友{とも}だちに 会{あ}って、買{か}い物{もの}を します。 | Con て es una secuencia, no una lista de ejemplos.
+t 週末{しゅうまつ}は 友{とも}だちに 会{あ}ったり、買{か}い物{もの}を したり しました。 | Está en pasado.
+@sub 13.3 〜く／〜に なります
+@theory
+## Convertirse, llegar a ser
+- Adjetivo い: い → **く** なります: 寒{さむ}い → 寒{さむ}**く** なります
+- Adjetivo な y sustantivo: **に** なります: 元気{げんき}**に** なります, 医者{いしゃ}**に** なります
+
+> 暗{くら}く なりました。 | Ha oscurecido.
+> 日本語{にほんご}が 上手{じょうず}に なりました。 | He mejorado en japonés.
+> 二十歳{はたち}に なりました。 | He cumplido 20 años.
+= 寒{さむ}[く] なりました。 | Ha empezado a hacer frío.
+b い | Los adjetivos い cambian い por く: 寒{さむ}く なります.
+b に | に es para adjetivos な y sustantivos.
+b な | な va delante de sustantivos.
+= 日本語{にほんご}が 上手{じょうず}[に] なりました。 | He mejorado en japonés.
+b く | 上手{じょうず} es な: 上手{じょうず}に.
+b な | Delante de なります los adjetivos な llevan に.
+b で | Con なります se usa に.
+= 来年{らいねん} 医者{いしゃ}に なります。 | El año que viene seré médico.
+e El año que viene iré al médico. | 医者{いしゃ}に なります es «hacerse médico».
+e El año pasado me hice médico. | 来年{らいねん} es el año que viene.
+e El año que viene seré profesor. | 医者{いしゃ} es médico.
+= 部屋{へや}が きれいに なりました。 | La habitación ha quedado limpia.
+t 部屋{へや}が きれく なりました。 | きれい es な: きれいに.
+t 部屋{へや}が きれいく なりました。 | きれい es な: きれいに.
+t 部屋{へや}を きれいに なりました。 | Con なります el sujeto va con が.
+@sub 13.4 Estilo informal
+@theory
+## Hablar con amigos y familia
+En confianza se usan las formas simples en vez de です/ます.
+
+| educado | informal |
+|---|---|
+| 行{い}きます | 行{い}く |
+| 行{い}きません | 行{い}かない |
+| 行{い}きました | 行{い}った |
+| 行{い}きませんでした | 行{い}かなかった |
+| 高{たか}いです | 高{たか}い |
+| 暇{ひま}です | 暇{ひま}だ (o 暇{ひま}) |
+| 学生{がくせい}です | 学生{がくせい}だ |
+
+Las preguntas informales terminan con entonación ascendente, sin か:
+> 明日{あした} 来{く}る？ | ¿Vienes mañana?
+> うん、行{い}く。 | Sí, voy.
+= 明日{あした} [来{く}る]？ | ¿Vienes mañana?
+b 来{き}る | La forma de diccionario de 来{き}ます es くる.
+b 来{き}ますか | Es la forma educada; en informal se dice 来{く}る？
+b 来{こ}ない | Es negativo: «¿no vienes?».
+= ううん、[行{い}かない]。 | No, no voy.
+b 行{い}きない | La forma ない de 行{い}きます es 行{い}かない.
+b 行{い}かなかった | Es pasado: «no fui».
+b 行{い}く | Es afirmativo.
+= 昨日{きのう} 何{なに} した？ | ¿Qué hiciste ayer?
+e ¿Qué haces mañana? | した es pasado informal.
+e ¿Qué hiciste ayer? (formal) | Es informal: en formal sería 何{なに}を しましたか.
+e ¿Qué quieres hacer? | Eso sería したい.
+= 今日{きょう}は 暇{ひま}だ。 | Hoy estoy libre.
+t 今日{きょう}は 暇{ひま}い。 | 暇{ひま} es な: en informal 暇{ひま}だ.
+t 今日{きょう}は 暇{ひま}じゃない。 | Es negativo.
+t 今日{きょう}は 暇{ひま}だった。 | Es pasado.
+= この ケーキ、おいしい！ | ¡Este pastel está buenísimo!
+e Este pastel no está bueno. | おいしい es afirmativo.
+e Este pastel estaba bueno. | Está en presente.
+e ¿Este pastel está bueno? | Es una exclamación.

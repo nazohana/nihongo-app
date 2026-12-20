@@ -1,0 +1,108 @@
+@topic t23|Causativa y lenguaje honorífico|しえき・けいご
+@intro
+Minna 48 a 50. La **causativa** sirve para hacer o dejar que alguien haga algo. El **keigo** (lenguaje honorífico) eleva a la otra persona (尊敬語{そんけいご}) o te rebaja a ti (謙譲語{けんじょうご}).
+
+> 子{こ}どもに 野菜{やさい}を 食{た}べさせます。 | Hago que mi hijo coma verdura.
+> 社長{しゃちょう}は もう お帰{かえ}りに なりました。 | El director ya se ha ido.
+> 私{わたし}が ご案内{あんない}します。 | Yo le acompaño.
+
+## Qué verás
+- Causativa: **〜せます / 〜させます**
+- Respeto: **お〜に なります** y verbos especiales
+- Humildad: **お〜します** y verbos especiales
+@sub 23.1 Causativa
+@theory
+## Cómo se forma
+- Grupo I: columna «a» + せる: 行{い}く → 行{い}か**せる**, 待{ま}つ → 待{ま}た**せる**
+- Grupo II: + させる: 食{た}べる → 食{た}べ**させる**
+- Grupo III: する → **させる**, 来{く}る → **来{こ}させる**
+
+## Obligar o permitir
+> 子{こ}どもに 野菜{やさい}を 食{た}べさせます。 | Hago que mi hijo coma verdura.
+> 息子{むすこ}を 留学{りゅうがく}させました。 | Dejé que mi hijo estudiara en el extranjero.
+
+## 〜させて いただけませんか: ¿me permitiría…?
+> 少{すこ}し 休{やす}ませて いただけませんか。 | ¿Me permitiría descansar un poco?
+= 子{こ}どもに 野菜{やさい}を [食{た}べさせます]。 | Hago que mi hijo coma verdura.
+b 食{た}べられます | Es pasiva o potencial.
+b 食{た}べます | Sería «yo como».
+b 食{た}べさます | La causativa de grupo II es させる.
+= 少{すこ}し [休{やす}ませて] いただけませんか。 | ¿Me permitiría descansar un poco?
+b 休{やす}んで | Sería «¿podría usted descansar?».
+b 休{やす}まれて | Es pasiva.
+b 休{やす}めて | Es potencial.
+= 部長{ぶちょう}は 部下{ぶか}を 出張{しゅっちょう}させました。 | El jefe mandó a su subordinado de viaje de negocios.
+e El subordinado mandó al jefe de viaje. | 部長{ぶちょう}は es quien manda.
+e El jefe se fue de viaje de negocios. | Causativa: hizo que otro fuera.
+e El jefe dejó que su subordinado descansara. | 出張{しゅっちょう} es viaje de negocios.
+= 母{はは}は 私{わたし}を 買{か}い物{もの}に 行{い}かせました。 | Mi madre me mandó a hacer la compra.
+t 母{はは}は 私{わたし}を 買{か}い物{もの}に 行{い}きました。 | Sin causativa la frase no tiene sentido.
+t 私{わたし}は 母{はは}を 買{か}い物{もの}に 行{い}かせました。 | Está al revés: yo mandé a mi madre.
+t 母{はは}は 私{わたし}を 買{か}い物{もの}に 行{い}かれました。 | Es pasiva.
+@sub 23.2 Respeto (尊敬語{そんけいご})
+@theory
+## Elevar las acciones del otro
+**お + raíz + に なります**:
+> 社長{しゃちょう}は もう お帰{かえ}りに なりました。 | El director ya se ha ido.
+
+## Verbos especiales
+| normal | respeto |
+|---|---|
+| 行{い}く・来{く}る・いる | いらっしゃる |
+| 食{た}べる・飲{の}む | 召{め}し上{あ}がる |
+| 言{い}う | おっしゃる |
+| 見{み}る | ご覧{らん}に なる |
+| する | なさる |
+| 知{し}って いる | ご存{ぞん}じです |
+
+> 何{なに}を 召{め}し上{あ}がりますか。 | ¿Qué va a tomar?
+= 社長{しゃちょう}は もう お帰{かえ}り[に] なりました。 | El director ya se ha ido.
+b を | La estructura es お〜に なります.
+b が | La estructura es お〜に なります.
+b で | La estructura es お〜に なります.
+= 何{なに}を [召{め}し上{あ}がります]か。 | ¿Qué va a tomar?
+b いただきます | いただく es humilde (para uno mismo), no para el cliente.
+b 申{もう}します | 申{もう}す es humilde de «decir».
+b いらっしゃいます | いらっしゃる es ir/venir/estar.
+= 先生{せんせい}は 明日{あした} 大阪{おおさか}へ [いらっしゃいます]。 | El profesor va mañana a Osaka.
+b まいります | まいる es humilde (para uno mismo).
+b おります | おる es humilde.
+b 召{め}し上{あ}がります | 召{め}し上{あ}がる es comer/beber.
+= この 本{ほん}を ご存{ぞん}じですか。 | ¿Conoce usted este libro?
+e ¿Ha leído este libro? | ご存{ぞん}じ es conocer.
+e Conozco este libro. | Es una pregunta respetuosa al otro.
+e ¿Quiere este libro? | ご存{ぞん}じ es conocer.
+@sub 23.3 Humildad (謙譲語{けんじょうご})
+@theory
+## Rebajar tus propias acciones
+**お + raíz + します** (o ご + sustantivo + します):
+> 荷物{にもつ}を お持{も}ちします。 | Le llevo el equipaje.
+> 私{わたし}が ご案内{あんない}します。 | Yo le acompaño.
+
+## Verbos especiales
+| normal | humildad |
+|---|---|
+| 行{い}く・来{く}る | まいる |
+| いる | おる |
+| 言{い}う | 申{もう}す |
+| 食{た}べる・もらう | いただく |
+| 見{み}る | 拝見{はいけん}する |
+| する | いたす |
+
+> ミラーと 申{もう}します。 | Me llamo Miller.
+= 荷物{にもつ}を [お持{も}ち]します。 | Le llevo el equipaje.
+b お持{も}って | La estructura es お + raíz + します.
+b 持{も}ちお | El prefijo お va delante.
+b お持{も}つ | Se usa la raíz de ます: 持{も}ち.
+= ミラーと [申{もう}します]。 | Me llamo Miller.
+b おっしゃいます | おっしゃる es respeto, para otros, no para uno mismo.
+b 言{い}われます | Es pasiva.
+b いらっしゃいます | いらっしゃる es ir/venir/estar.
+= 明日{あした} 三時{さんじ}に [まいります]。 | Mañana iré a las tres.
+b いらっしゃいます | Para uno mismo se usa la forma humilde まいります.
+b 召{め}し上{あ}がります | Es comer/beber.
+b なさいます | なさる es «hacer» (respeto).
+= 資料{しりょう}を 拝見{はいけん}しました。 | He visto los documentos.
+e Usted vio los documentos. | 拝見{はいけん} es humilde: lo hice yo.
+e Le enseñé los documentos. | 拝見{はいけん}する es ver.
+e He escrito los documentos. | 拝見{はいけん}する es ver.

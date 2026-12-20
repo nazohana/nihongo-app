@@ -1,0 +1,87 @@
+@topic t16|Hábitos, estados y acciones terminadas|〜ながら・〜てある
+@intro
+Minna 28 a 30. Aprendes a hacer dos cosas a la vez, enumerar razones, describir cómo han quedado las cosas y hablar de acciones preparadas o terminadas.
+
+> 音楽{おんがく}を 聞{き}きながら 勉強{べんきょう}します。 | Estudio mientras escucho música.
+> 窓{まど}が 開{あ}いて います。 | La ventana está abierta.
+
+## Qué verás
+- **〜ながら** y **〜し、〜し**
+- **〜て います** (estado) y **〜て あります**
+- **〜て おきます** y **〜て しまいます**
+@sub 16.1 〜ながら y 〜し、〜し
+@theory
+## 〜ながら: mientras
+Raíz de ます + ながら. La acción principal es la del final.
+> 音楽{おんがく}を 聞{き}きながら 勉強{べんきょう}します。 | Estudio mientras escucho música.
+
+## 〜し、〜し: y además (enumerar razones)
+> この 店{みせ}は 安{やす}いし、おいしいし、よく 来{き}ます。 | Esta tienda es barata, está rica… así que vengo a menudo.
+= 音楽{おんがく}を [聞{き}き]ながら 勉強{べんきょう}します。 | Estudio mientras escucho música.
+b 聞{き}く | Delante de ながら va la raíz de ます: 聞{き}き.
+b 聞{き}いて | La forma て no va con ながら.
+b 聞{き}いた | La forma た no va con ながら.
+= この 店{みせ}は 安{やす}い[し]、おいしいし、よく 来{き}ます。 | Esta tienda es barata, está rica… así que vengo a menudo.
+b て | し enumera razones; て une de forma neutra.
+b から | から daría una sola razón.
+b が | が es «pero».
+= 歩{ある}きながら 電話{でんわ}しないで ください。 | No hable por teléfono mientras camina.
+e Llame por teléfono mientras camina. | しないで ください es «no haga».
+e No camine después de llamar. | ながら es «mientras».
+e No camine mientras habla por teléfono. | La acción prohibida es hablar por teléfono.
+= 雨{あめ}も 降{ふ}って いるし、今日{きょう}は 出{で}かけません。 | Además, está lloviendo, así que hoy no salgo.
+e Aunque llueve, hoy salgo. | し da razones para no salir.
+e Hoy no ha llovido, así que no salgo. | 降{ふ}って いる es «está lloviendo».
+e Hoy salgo porque ha parado de llover. | No sale.
+@sub 16.2 〜て います (estado) y 〜て あります
+@theory
+## Estado con verbos intransitivos: 〜て います
+Describe cómo está algo, sin decir quién lo hizo.
+> 窓{まど}が 開{あ}いて います。 | La ventana está abierta.
+> 電気{でんき}が ついて います。 | La luz está encendida.
+
+## Estado intencionado con verbos transitivos: 〜て あります
+Alguien lo dejó así a propósito.
+> 壁{かべ}に カレンダーが 掛{か}けて あります。 | En la pared hay un calendario colgado.
+> ホテルは もう 予約{よやく}して あります。 | El hotel ya está reservado.
+= 窓{まど}が [開{あ}いて] います。 | La ventana está abierta.
+b 開{あ}けて | 開{あ}ける es transitivo; con が + います se usa el intransitivo 開{あ}く.
+b 開{あ}いた | Falta la forma て.
+b 開{あ}けた | Falta la forma て y es transitivo.
+= 壁{かべ}に カレンダーが 掛{か}けて [あります]。 | En la pared hay un calendario colgado.
+b います | Con verbos transitivos se usa て あります para un estado intencionado.
+b おきます | て おきます es preparar algo de antemano (acción).
+b しまいます | て しまいます es terminar o lamentar.
+= ホテルは もう 予約{よやく}して あります。 | El hotel ya está reservado.
+e Voy a reservar el hotel. | て あります es estado ya conseguido.
+e El hotel no está reservado. | Es afirmativo.
+e El hotel está lleno. | 予約{よやく} es reserva.
+= 電気{でんき}が ついて います。 | La luz está encendida.
+t 電気{でんき}を ついて います。 | つく es intransitivo: va con が.
+t 電気{でんき}が つけて います。 | つける es transitivo; con が se usa つく.
+t 電気{でんき}が 消{き}えて います。 | 消{き}えて います es «está apagada».
+@sub 16.3 〜て おきます y 〜て しまいます
+@theory
+## 〜て おきます: dejar hecho / preparar
+> 旅行{りょこう}の 前{まえ}に 切符{きっぷ}を 買{か}って おきます。 | Antes del viaje compro los billetes (para tenerlos).
+> そのままに して おいて ください。 | Déjelo así, por favor.
+
+## 〜て しまいます
+1. Terminar algo por completo: 宿題{しゅくだい}を やって しまいました (terminé los deberes del todo).
+2. Algo que se lamenta: 財布{さいふ}を なくして しまいました (he perdido la cartera, ¡qué pena!).
+= 旅行{りょこう}の 前{まえ}に 切符{きっぷ}を 買{か}って [おきます]。 | Antes del viaje compro los billetes.
+b あります | て あります describe un estado, no la acción de preparar.
+b います | て います es una acción en curso o un estado.
+b みます | て みます es «probar a hacer».
+= 財布{さいふ}を なくして [しまいました]。 | He perdido la cartera (¡qué pena!).
+b おきました | て おきます es dejar preparado: no se pierde algo a propósito.
+b ありました | て あります es un estado intencionado.
+b みました | て みます es «probar».
+= 宿題{しゅくだい}は もう やって しまいました。 | Ya he terminado los deberes del todo.
+e Todavía no he hecho los deberes. | もう + しまいました = ya terminado.
+e Voy a hacer los deberes. | Es pasado.
+e He perdido los deberes. | やる es hacer.
+= そのままに して おいて ください。 | Déjelo así, por favor.
+e Ordénelo, por favor. | そのまま es «tal como está».
+e Déjelo aquí, por favor. | そのまま es «tal como está», no «aquí».
+e Quítelo, por favor. | Es lo contrario.

@@ -1,0 +1,153 @@
+@topic t06|Rutina y tiempo|せいかつ
+@intro
+En este tema hablas de tu día a día: a qué hora te levantas, cuándo trabajas y qué hiciste ayer. Aprendes las horas, los días y el **pasado** de los verbos.
+
+> 毎朝{まいあさ} 七時{しちじ}に 起{お}きます。 | Cada mañana me levanto a las siete.
+> 昨日{きのう}は 勉強{べんきょう}しませんでした。 | Ayer no estudié.
+
+## Qué verás
+- Decir y preguntar la hora
+- Verbos ます: presente, negativo, pasado y pasado negativo
+- **〜から 〜まで** y **に** con expresiones de tiempo
+- Días de la semana y fechas
+@sub 6.1 La hora
+@theory
+## 〜時{じ} y 〜分{ふん}
+> 今{いま} 何時{なんじ}ですか。 | ¿Qué hora es?
+> 九時{くじ}です。 | Son las nueve.
+
+Lecturas especiales: **四時{よじ}**, **七時{しちじ}**, **九時{くじ}**.
+
+Los minutos alternan ふん y ぷん: 一分{いっぷん}, 二分{にふん}, 三分{さんぷん}, 四分{よんぷん}, 五分{ごふん}, 十分{じゅっぷん}.
+
+**半{はん}** = y media: 三時{さんじ}半{はん}.
+**午前{ごぜん}** (a.m.) y **午後{ごご}** (p.m.) van delante: 午後{ごご} 二時{にじ}.
+= 今{いま} [九時{くじ}]です。 | Ahora son las nueve.
+b 九時{きゅうじ} | Las nueve se lee くじ, no きゅうじ.
+b 九分{きゅうふん} | 分{ふん} son minutos.
+b 九{ここの}つ | 〜つ es para contar cosas.
+= 今{いま} [四時{よじ}]です。 | Son las cuatro.
+b 四時{よんじ} | Las cuatro es よじ.
+b 四時{しじ} | Las cuatro es よじ.
+b 四分{よんぷん} | 四分{よんぷん} son cuatro minutos.
+= 今{いま} 何時{なんじ}ですか。 | ¿Qué hora es?
+e ¿Cuántas horas son? | 何時{なんじ} pregunta la hora del reloj.
+e ¿A qué hora empieza? | No hay verbo «empezar».
+e ¿Qué día es hoy? | El día sería 何曜日{なんようび}.
+= 午後{ごご} 三時{さんじ}半{はん}です。 | Son las tres y media de la tarde.
+e Son las tres y media de la mañana. | 午後{ごご} es por la tarde (p.m.).
+e Son las tres y cuarto de la tarde. | 半{はん} es «y media».
+e Son las cuatro menos media. | 三時{さんじ}半{はん} = tres y media.
+= 七時{しちじ} [十分{じゅっぷん}]です。 | Son las siete y diez.
+b 十分{じゅうふん} | Diez minutos se lee じゅっぷん.
+b 十時{じゅうじ} | 十時{じゅうじ} son las diez en punto.
+b 十{とお} | とお es «diez cosas».
+@sub 6.2 Verbos ます: presente, negativo y pasado
+@theory
+## Las cuatro formas educadas
+| | presente / futuro | pasado |
+|---|---|---|
+| afirmativo | 〜ます | 〜ました |
+| negativo | 〜ません | 〜ませんでした |
+
+> 毎日{まいにち} 勉強{べんきょう}します。 | Estudio todos los días.
+> 昨日{きのう} 勉強{べんきょう}しました。 | Ayer estudié.
+> 昨日{きのう} 勉強{べんきょう}しませんでした。 | Ayer no estudié.
+
+El presente japonés también sirve para el **futuro**: 明日{あした} 働{はたら}きます (mañana trabajaré).
+= 昨日{きのう} 十一時{じゅういちじ}に [寝{ね}ました]。 | Ayer me acosté a las once.
+b 寝{ね}ます | 寝{ね}ます es presente/futuro; con 昨日{きのう} hace falta pasado: 寝{ね}ました.
+b 寝{ね}ません | Es presente negativo.
+b 寝{ね}ませんでした | Es pasado negativo: «no me acosté».
+t 昨日{きのう} 十一時{じゅういちじ}に 寝{ね}ます。 | Con 昨日{きのう} se usa pasado: 寝{ね}ました.
+t 昨日{きのう} 十一時{じゅういちじ}に 起{お}きました。 | 起{お}きました es «me levanté».
+t 昨日{きのう} 十時{じゅうじ}に 寝{ね}ました。 | 十時{じゅうじ} son las diez.
+= 昨日{きのう}は 勉強{べんきょう}[しませんでした]。 | Ayer no estudié.
+b しません | Es presente negativo; ayer pide pasado: しませんでした.
+b しました | Es afirmativo: «estudié».
+b しませんか | Es una invitación.
+= 明日{あした} [働{はたら}きます]。 | Mañana trabajaré.
+b 働{はたら}きました | Mañana es futuro: se usa la forma ます.
+b 働{はたら}きませんでした | Es pasado negativo.
+b 働{はたら}きましょう | ましょう es «trabajemos».
+= 毎朝{まいあさ} 六時{ろくじ}に 起{お}きます。 | Cada mañana me levanto a las seis.
+e Cada mañana me acuesto a las seis. | 起{お}きます es «levantarse».
+e Esta mañana me levanté a las seis. | 毎朝{まいあさ} es «cada mañana».
+e Cada mañana me levanto a las siete. | 六時{ろくじ} son las seis.
+= 先週{せんしゅう}の 日曜日{にちようび}、働{はたら}きましたか。 | ¿Trabajaste el domingo pasado?
+e ¿Trabajarás el domingo que viene? | 先週{せんしゅう} es «la semana pasada» y el verbo está en pasado.
+e El domingo pasado trabajé. | Es una pregunta (か).
+e ¿No trabajaste el domingo pasado? | No hay negación.
+@sub 6.3 〜から〜まで y に con tiempo
+@theory
+## 〜から 〜まで: desde … hasta …
+> 銀行{ぎんこう}は 九時{くじ}から 三時{さんじ}までです。 | El banco abre de nueve a tres.
+> 月曜日{げつようび}から 金曜日{きんようび}まで 働{はたら}きます。 | Trabajo de lunes a viernes.
+
+## に con un momento concreto
+Horas, días de la semana y fechas llevan **に**:
+> 七時{しちじ}に 起{お}きます。 | Me levanto a las siete.
+> 日曜日{にちようび}に 映画{えいが}を 見{み}ます。 | El domingo veo una película.
+
+**Sin に**: palabras relativas como 今日{きょう}, 明日{あした}, 昨日{きのう}, 毎日{まいにち}, 今{いま}, 来週{らいしゅう}.
+= 九時{くじ}[から] 五時{ごじ}まで 働{はたら}きます。 | Trabajo de nueve a cinco.
+b まで | まで es «hasta»; para «desde» se usa から.
+b に | に marca un momento puntual, no el inicio de un intervalo.
+b で | で no marca el tiempo de inicio.
+= 七時{しちじ}[に] 起{お}きます。 | Me levanto a las siete.
+b で | La hora concreta se marca con に.
+b を | を marca el objeto directo.
+b から | から es «desde».
+= [明日{あした}] テストが あります。 | Mañana hay un examen.
+b 明日{あした}に | 明日{あした} es una palabra relativa: no lleva に.
+b 明日{あした}で | 明日{あした} no lleva partícula de tiempo.
+b 明日{あした}を | を no marca tiempo.
+= 銀行{ぎんこう}は 九時{くじ}から 三時{さんじ}までです。 | El banco abre de nueve a tres.
+e El banco abre a las nueve y cierra a las cuatro. | 三時{さんじ} son las tres.
+e El banco cierra de nueve a tres. | Es el horario de apertura.
+e La biblioteca abre de nueve a tres. | 銀行{ぎんこう} es «banco».
+= 土曜日{どようび}に 映画{えいが}を 見{み}ます。 | El sábado veo una película.
+t 土曜日{どようび}で 映画{えいが}を 見{み}ます。 | El día de la semana va con に.
+t 日曜日{にちようび}に 映画{えいが}を 見{み}ます。 | 日曜日{にちようび} es domingo.
+t 土曜日{どようび}に 映画{えいが}を 見{み}ました。 | Es pasado: «vi».
+@sub 6.4 Días de la semana y fechas
+@theory
+## Días de la semana (〜曜日{ようび})
+Siguen los elementos: 月{げつ} luna · 火{か} fuego · 水{すい} agua · 木{もく} madera · 金{きん} oro · 土{ど} tierra · 日{にち} sol.
+
+| | |
+|---|---|
+| lunes | 月曜日{げつようび} |
+| martes | 火曜日{かようび} |
+| miércoles | 水曜日{すいようび} |
+| jueves | 木曜日{もくようび} |
+| viernes | 金曜日{きんようび} |
+| sábado | 土曜日{どようび} |
+| domingo | 日曜日{にちようび} |
+
+## Meses: número + 月{がつ}
+一月{いちがつ}, 二月{にがつ}… Ojo: **四月{しがつ}**, **七月{しちがつ}**, **九月{くがつ}**.
+
+## Días del mes
+Del 1 al 10 son especiales: 一日{ついたち}, 二日{ふつか}, 三日{みっか}, 四日{よっか}, 五日{いつか}, 六日{むいか}, 七日{なのか}, 八日{ようか}, 九日{ここのか}, 十日{とおか}. También 二十日{はつか}.
+> 誕生日{たんじょうび}は いつですか。 | ¿Cuándo es tu cumpleaños?
+= 今日{きょう}は [水曜日{すいようび}]です。 | Hoy es miércoles.
+b 木曜日{もくようび} | 木曜日{もくようび} es jueves.
+b 火曜日{かようび} | 火曜日{かようび} es martes.
+b 金曜日{きんようび} | 金曜日{きんようび} es viernes.
+= 誕生日{たんじょうび}は [四月{しがつ}]です。 | Mi cumpleaños es en abril.
+b 四月{よんがつ} | Abril se lee しがつ.
+b 四日{よっか} | 四日{よっか} es el día 4.
+b 四{よっ}つ | 〜つ sirve para contar cosas.
+= 誕生日{たんじょうび}は いつですか。 | ¿Cuándo es tu cumpleaños?
+e ¿Cuántos años cumples? | いつ es «cuándo».
+e ¿Qué hiciste en tu cumpleaños? | Pregunta por la fecha.
+e ¿Dónde es tu cumpleaños? | «Dónde» sería どこ.
+= 金曜日{きんようび}に 日本語{にほんご}を 勉強{べんきょう}します。 | Estudio japonés los viernes.
+e Estudio japonés los lunes. | 金曜日{きんようび} es viernes.
+e El viernes estudié japonés. | El verbo está en presente.
+e Estudio japonés todos los días. | 毎日{まいにち} sería «todos los días».
+= 五月{ごがつ} [一日{ついたち}]です。 | Es el uno de mayo.
+b 一日{いちにち} | 一日{いちにち} es «un día» (duración); el día 1 es ついたち.
+b 一日{いっか} | No existe いっか; el día 1 es ついたち.
+b 一月{いちがつ} | 一月{いちがつ} es enero.

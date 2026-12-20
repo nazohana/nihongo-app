@@ -1,0 +1,158 @@
+@topic t09|Compras|かいもの
+@intro
+En este tema vas de compras: preguntas precios, cuentas cosas, pides lo que quieres y hablas de regalos.
+
+> この シャツは いくらですか。 | ¿Cuánto cuesta esta camisa?
+> りんごを 三{みっ}つ ください。 | Deme tres manzanas.
+> 友{とも}だちに 花{はな}を あげました。 | Le regalé flores a un amigo.
+
+## Qué verás
+- **いくらですか** y los números grandes
+- Contadores: **〜つ, 〜枚{まい}, 〜台{だい}, 〜本{ほん}**
+- **ほしいです** y **〜を ください**
+- **あげます / もらいます**
+@sub 9.1 いくらですか y números grandes
+@theory
+## Preguntar el precio
+> これは いくらですか。 | ¿Cuánto cuesta esto?
+> 三千円{さんぜんえん}です。 | Son tres mil yenes.
+
+## Números grandes
+| | |
+|---|---|
+| 100 | 百{ひゃく} |
+| 300 | 三百{さんびゃく} |
+| 600 | 六百{ろっぴゃく} |
+| 800 | 八百{はっぴゃく} |
+| 1.000 | 千{せん} |
+| 3.000 | 三千{さんぜん} |
+| 8.000 | 八千{はっせん} |
+| 10.000 | 一万{いちまん} |
+
+Ojo: 10.000 es **一万{いちまん}**, una unidad propia. 20.000 = 二万{にまん}.
+= これは [いくら]ですか。 | ¿Cuánto cuesta esto?
+b いくつ | いくつ pregunta cuántas cosas (o años), no el precio.
+b 何{なん} | 何{なん}ですか es «¿qué es?».
+b どれ | どれ es «¿cuál?».
+= [三百{さんびゃく}]円{えん}です。 | Son trescientos yenes.
+b 三百{さんひゃく} | Con 3, 百{ひゃく} cambia a びゃく: さんびゃく.
+b 三千{さんぜん} | 三千{さんぜん} es tres mil.
+b 三万{さんまん} | 三万{さんまん} es treinta mil.
+= この かばんは 一万{いちまん}円{えん}です。 | Este bolso cuesta diez mil yenes.
+e Este bolso cuesta mil yenes. | 一万{いちまん} es diez mil.
+e Este bolso cuesta cien mil yenes. | Cien mil sería 十万{じゅうまん}.
+e Esta cartera cuesta diez mil yenes. | かばん es bolso.
+= [八百{はっぴゃく}]円{えん}です。 | Son ochocientos yenes.
+b 八百{はちひゃく} | 800 se lee はっぴゃく.
+b 八千{はっせん} | 八千{はっせん} es 8.000.
+b 八十{はちじゅう} | 八十{はちじゅう} es 80.
+= ぜんぶで 二千五百円{にせんごひゃくえん}です。 | En total son 2.500 yenes.
+e En total son 25.000 yenes. | 二千五百{にせんごひゃく} es 2.500.
+e Cada uno cuesta 2.500 yenes. | ぜんぶで es «en total».
+e En total son 5.200 yenes. | 二千五百{にせんごひゃく} = 2.500.
+@sub 9.2 Contadores
+@theory
+## Cada cosa se cuenta a su manera
+| contador | se usa para | ejemplos |
+|---|---|---|
+| 〜つ | cosas en general (1-10) | 一{ひと}つ, 二{ふた}つ, 三{みっ}つ |
+| 〜枚{まい} | cosas planas: papel, camisas, sellos | 一枚{いちまい} |
+| 〜台{だい} | máquinas y vehículos | 一台{いちだい} |
+| 〜本{ほん} | cosas largas: botellas, lápices | 一本{いっぽん}, 二本{にほん}, 三本{さんぼん} |
+| 〜人{にん} | personas | 一人{ひとり}, 二人{ふたり}, 三人{さんにん} |
+
+## Posición
+El número con contador va **después** de la partícula y **antes** del verbo:
+> りんごを 三{みっ}つ 買{か}いました。 | Compré tres manzanas.
+> 切手{きって}を 二枚{にまい} ください。 | Deme dos sellos.
+= りんごを [三{みっ}つ] 買{か}いました。 | Compré tres manzanas.
+b 三枚{さんまい} | 〜枚{まい} es para cosas planas; las manzanas se cuentan con 〜つ.
+b 三本{さんぼん} | 〜本{ほん} es para cosas largas.
+b 三人{さんにん} | 〜人{にん} es para personas.
+= 切手{きって}を [二枚{にまい}] ください。 | Deme dos sellos.
+b 二{ふた}つ | Los sellos son planos: se cuentan con 〜枚{まい}.
+b 二台{にだい} | 〜台{だい} es para máquinas.
+b 二人{ふたり} | 二人{ふたり} son dos personas.
+= ビールを [三本{さんぼん}] ください。 | Tres botellas de cerveza, por favor.
+b 三本{さんほん} | Con 3, 本{ほん} se lee ぼん.
+b 三枚{さんまい} | Las botellas son largas: 〜本{ほん}.
+b 三{みっ}つ | Para botellas lo natural es 〜本{ほん}.
+= 家{いえ}に 車{くるま}が 二台{にだい} あります。 | En casa tenemos dos coches.
+e En casa hay dos bicicletas. | 車{くるま} es coche.
+e En casa tenemos un coche. | 二台{にだい} son dos.
+e En casa hay dos personas. | 〜台{だい} cuenta máquinas y vehículos.
+= シャツを 四枚{よんまい} 買{か}いました。 | Compré cuatro camisas.
+t シャツを 四{よっ}つ 買{か}いました。 | Las camisas son planas: 〜枚{まい}.
+t シャツを 四本{よんほん} 買{か}いました。 | 〜本{ほん} es para cosas largas.
+t 四枚{よんまい} シャツを 買{か}いました。 | El número va detrás de を, no delante del sustantivo.
+@sub 9.3 ほしいです / 〜を ください
+@theory
+## 〜が ほしいです: quiero (una cosa)
+ほしい es un adjetivo い; lo que se desea va con **が**.
+> 新{あたら}しい パソコンが ほしいです。 | Quiero un ordenador nuevo.
+> 何{なに}も ほしくないです。 | No quiero nada.
+
+Solo se usa para uno mismo (o para preguntar al oyente).
+
+## 〜を ください: deme…
+Para pedir en una tienda o restaurante:
+> この シャツを ください。 | Deme esta camisa.
+> コーヒーを 二{ふた}つ ください。 | Dos cafés, por favor.
+= 新{あたら}しい パソコン[が] ほしいです。 | Quiero un ordenador nuevo.
+b を | ほしい es un adjetivo: lo que se desea va con が.
+b に | に no marca el deseo.
+b で | で no marca el deseo.
+t 新{あたら}しい パソコンを ほしいです。 | ほしい va con が.
+t 新{あたら}しい パソコンが ほしくないです。 | Es negativa.
+t 古{ふる}い パソコンが ほしいです。 | 古{ふる}い es viejo.
+= この シャツ[を] ください。 | Deme esta camisa.
+b が | ください va con を.
+b は | Para pedir algo se usa を ください.
+b に | に no marca lo que se pide.
+= 何{なに}も [ほしくない]です。 | No quiero nada.
+b ほしいじゃ ありません | ほしい es adjetivo い: su negativo es ほしくない.
+b ほしい | 何{なに}も pide negativo.
+b ほしくなかった | Es pasado.
+= コーヒーを 二{ふた}つ ください。 | Dos cafés, por favor.
+e Deme el café dos veces. | 二{ふた}つ cuenta cosas: dos cafés.
+e Quiero dos cafés. | ください es pedir: «deme».
+e Dos tés, por favor. | コーヒー es café.
+= 今{いま} 何{なに}が いちばん ほしいですか。 | ¿Qué es lo que más quieres ahora?
+e ¿Qué compraste ahora? | ほしい es querer.
+e ¿Qué te gusta más? | ほしい es desear; gustar sería 好{す}き.
+e ¿Qué es lo que menos quieres? | いちばん es «lo que más».
+@sub 9.4 あげます / もらいます
+@theory
+## あげます: dar
+**[persona] に [cosa] を あげます**: el que da es el sujeto.
+> 私{わたし}は 友{とも}だちに 花{はな}を あげました。 | Le di flores a un amigo.
+
+## もらいます: recibir
+**[persona] に (o から) [cosa] を もらいます**: el que recibe es el sujeto.
+> 私{わたし}は 母{はは}に 時計{とけい}を もらいました。 | Mi madre me regaló un reloj (recibí un reloj de mi madre).
+
+## Otros verbos con に
+- 教{おし}えます (enseñar a), 貸{か}します (prestar a), 電話{でんわ}を かけます (llamar a)
+= 友{とも}だち[に] 花{はな}を あげました。 | Le di flores a un amigo.
+b を | Ya hay un を para la cosa; quien recibe va con に.
+b が | が no marca a quien recibe.
+b で | で no marca a quien recibe.
+= 母{はは}に 時計{とけい}を [もらいました]。 | Mi madre me regaló un reloj.
+b あげました | あげました sería «le di un reloj a mi madre».
+b 買{か}いました | 買{か}いました es «compré».
+b もらいます | Está en presente.
+t 母{はは}に 時計{とけい}を あげました。 | Significa «le di un reloj a mi madre».
+t 母{はは}を 時計{とけい}に もらいました。 | Las partículas están cambiadas.
+t 父{ちち}に 時計{とけい}を もらいました。 | 父{ちち} es mi padre.
+= カーラさんは ホセさんに チョコレートを もらいました。 | Carla recibió chocolate de José.
+e Carla le dio chocolate a José. | もらいました es «recibir».
+e José recibió chocolate de Carla. | El sujeto (は) es Carla.
+e Carla recibió flores de José. | チョコレート es chocolate.
+= 山田{やまだ}さんに 日本語{にほんご}を 教{おし}えます。 | Le enseño japonés al Sr. Yamada.
+e El Sr. Yamada me enseña japonés. | Con 教{おし}えます, la persona con に es quien aprende.
+e Le enseño inglés al Sr. Yamada. | 日本語{にほんご} es japonés.
+e Aprendo japonés con el Sr. Yamada. | Aprender sería 習{なら}います.
+= 誕生日{たんじょうび}に 何{なに}を もらいましたか。 | ¿Qué te regalaron por tu cumpleaños?
+e ¿Qué regalaste por tu cumpleaños? | もらいました es recibir.
+e ¿Cuándo es tu cumpleaños? | Pregunta qué recibiste.
+e ¿Qué compraste por tu cumpleaños? | 買{か}いました sería comprar.

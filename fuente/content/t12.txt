@@ -1,0 +1,108 @@
+@topic t12|Formas ない y de diccionario|ないけい・じしょけい
+@intro
+Además de la forma ます, los verbos tienen una **forma de diccionario** (la que aparece en el diccionario) y una **forma ない** (negativa simple). Con ellas expresas obligaciones, prohibiciones educadas, habilidades y el orden de acciones.
+
+> 薬{くすり}を 飲{の}まなければ なりません。 | Tengo que tomar la medicina.
+> 漢字{かんじ}を 読{よ}む ことが できます。 | Sé leer kanji.
+
+## Qué verás
+- **〜ないで ください** y **〜なければ なりません**
+- **〜ことが できます** y **趣味{しゅみ}は 〜ことです**
+- **〜まえに**
+@sub 12.1 〜ないで ください / 〜なければ なりません
+@theory
+## Cómo hacer la forma ない
+- Grupo I: la sílaba antes de ます pasa a la columna «a» + ない: 書{か}きます → 書{か}**か**ない, 飲{の}みます → 飲{の}**ま**ない. Ojo: い → **わ**: 買{か}います → 買{か}**わ**ない.
+- Grupo II: quita ます + ない: 食{た}べます → 食{た}べない
+- Grupo III: します → しない, 来{き}ます → 来{こ}ない
+
+## 〜ないで ください: por favor, no…
+> ここで 写真{しゃしん}を 撮{と}らないで ください。 | Por favor, no haga fotos aquí.
+
+## 〜なければ なりません: tener que…
+> 毎日{まいにち} 薬{くすり}を 飲{の}まなければ なりません。 | Tengo que tomar la medicina todos los días.
+
+## 〜なくても いいです: no hace falta…
+> 明日{あした}は 来{こ}なくても いいです。 | Mañana no hace falta que vengas.
+= ここで 写真{しゃしん}を 撮{と}ら[ないで] ください。 | Por favor, no haga fotos aquí.
+b なくて | Para pedir que no se haga algo se usa ないで ください.
+b ない | Falta で: ないで ください.
+b て | 撮{と}って ください es «haga fotos».
+t ここで 写真{しゃしん}を 撮{と}って ください。 | Es lo contrario: pide que hagas fotos.
+t ここで 写真{しゃしん}を 撮{と}っても いいです。 | Da permiso.
+t ここで 写真{しゃしん}を 撮{と}らなければ なりません。 | Es una obligación.
+= 毎日{まいにち} 薬{くすり}を [飲{の}まなければ] なりません。 | Tengo que tomar la medicina todos los días.
+b 飲{の}みなければ | La forma ない de 飲{の}みます es 飲{の}まない: 飲{の}まなければ.
+b 飲{の}まないで | ないで no expresa obligación.
+b 飲{の}んで | La forma て no expresa obligación.
+= 買{か}います → [買{か}わない] | comprar → forma ない
+b 買{か}あない | い pasa a わ, no a あ: 買{か}わない.
+b 買{か}いない | Hay que cambiar a la columna «a»: 買{か}わない.
+b 買{か}かない | 買{か}かない no existe; es 買{か}わない.
+= 来{き}ます → [来{こ}ない] | venir → forma ない
+b 来{き}ない | 来{き}ます es irregular: こない.
+b 来{か}ない | 来{き}ます es irregular: こない.
+b 来{く}ない | 来{き}ます es irregular: こない.
+= 明日{あした}は 来{こ}なくても いいです。 | Mañana no hace falta que vengas.
+e Mañana no vengas. | なくても いいです es «no hace falta».
+e Mañana tienes que venir. | Es lo contrario.
+e Mañana puedes venir. | Habla de no tener que venir.
+@sub 12.2 〜ことが できます
+@theory
+## Forma de diccionario
+- Grupo I: la sílaba antes de ます pasa a la columna «u»: 書{か}きます → 書{か}**く**, 飲{の}みます → 飲{の}**む**, 買{か}います → 買{か}**う**
+- Grupo II: quita ます + る: 食{た}べます → 食{た}べ**る**
+- Grupo III: します → する, 来{き}ます → 来{く}る
+
+## 〜ことが できます: saber / poder hacer
+> 漢字{かんじ}を 読{よ}む ことが できます。 | Sé leer kanji.
+> ここで カードで 払{はら}う ことが できますか。 | ¿Se puede pagar con tarjeta aquí?
+
+## 趣味{しゅみ}は 〜ことです
+> 趣味{しゅみ}は 映画{えいが}を 見{み}る ことです。 | Mi afición es ver películas.
+= 漢字{かんじ}を [読{よ}む] ことが できます。 | Sé leer kanji.
+b 読{よ}みます | Delante de こと va la forma de diccionario: 読{よ}む.
+b 読{よ}んで | La forma て no va delante de こと.
+b 読{よ}まない | Es negativo.
+= 趣味{しゅみ}は 映画{えいが}を 見{み}る [こと]です。 | Mi afición es ver películas.
+b もの | Para convertir una acción en sustantivo se usa こと.
+b の | Con 趣味{しゅみ}は se usa こと.
+b ところ | ところ es «lugar».
+= ここで カードで 払{はら}う ことが できますか。 | ¿Se puede pagar con tarjeta aquí?
+e ¿Has pagado con tarjeta aquí? | ことが できますか pregunta si es posible.
+e Aquí se paga con tarjeta. | Es una pregunta.
+e ¿Se puede pagar en efectivo aquí? | カード es tarjeta.
+= 私{わたし}は ピアノを 弾{ひ}く ことが できません。 | No sé tocar el piano.
+t 私{わたし}は ピアノを 弾{ひ}きます ことが できません。 | Delante de こと va la forma de diccionario.
+t 私{わたし}は ピアノを 弾{ひ}く ことが できます。 | Es afirmativa.
+t 私{わたし}は ピアノが 弾{ひ}く ことが できません。 | El objeto de 弾{ひ}く va con を.
+= 書{か}きます → [書{か}く] | escribir → forma de diccionario
+b 書{か}きる | Grupo I: き pasa a く.
+b 書{か}る | Hay que cambiar la sílaba a la columna «u».
+b 書{か}いて | Es la forma て.
+@sub 12.3 〜まえに
+@theory
+## [forma de diccionario] まえに: antes de…
+> 寝{ね}る まえに、本{ほん}を 読{よ}みます。 | Antes de dormir, leo un libro.
+
+## [sustantivo] の まえに
+> 食事{しょくじ}の まえに、手{て}を 洗{あら}います。 | Antes de comer, me lavo las manos.
+
+## [tiempo] まえに: hace…
+> 三年{さんねん} まえに 日本{にほん}へ 来{き}ました。 | Vine a Japón hace tres años.
+= [寝{ね}る] まえに、本{ほん}を 読{よ}みます。 | Antes de dormir, leo un libro.
+b 寝{ね}ます | Delante de まえに va la forma de diccionario.
+b 寝{ね}て | La forma て no va con まえに.
+b 寝{ね}た | La forma た va con あとで, no con まえに.
+= 食事{しょくじ}[の] まえに、手{て}を 洗{あら}います。 | Antes de comer, me lavo las manos.
+b に | Un sustantivo se une a まえに con の.
+b を | を marca el objeto.
+b が | Un sustantivo se une a まえに con の.
+= 三年{さんねん} まえに 日本{にほん}へ 来{き}ました。 | Vine a Japón hace tres años.
+e Vendré a Japón dentro de tres años. | まえに con tiempo es «hace».
+e Viví en Japón tres años. | Habla de cuándo vine.
+e Vine a Japón hace tres meses. | 三年{さんねん} son tres años.
+= 日本{にほん}へ 行{い}く まえに、日本語{にほんご}を 勉強{べんきょう}しました。 | Antes de ir a Japón, estudié japonés.
+e Después de ir a Japón, estudié japonés. | まえに es «antes de».
+e Estudié japonés en Japón. | まえに indica orden temporal.
+e Antes de ir a China, estudié japonés. | 日本{にほん} es Japón.

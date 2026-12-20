@@ -1,0 +1,88 @@
+@topic t19|Condiciones y objetivos|〜ば・〜ように
+@intro
+Minna 35 y 36. Aprendes el condicional **〜ば** y a expresar objetivos y cambios graduales con **〜ように**.
+
+> 春{はる}に なれば、桜{さくら}が 咲{さ}きます。 | Cuando llega la primavera, florecen los cerezos.
+> 毎日{まいにち} 練習{れんしゅう}して、泳{およ}げるように なりました。 | Practicando cada día, he llegado a saber nadar.
+
+## Qué verás
+- Condicional **〜ば** y **〜なら**
+- **〜ように** (para que)
+- **〜ように なります / 〜ように して います**
+@sub 19.1 Condicional ば y なら
+@theory
+## Cómo se forma 〜ば
+- Verbos: columna «e» + ば: 行{い}く → 行{い}**けば**, 食{た}べる → 食{た}べ**れば**, する → **すれば**, 来{く}る → **来{く}れば**
+- Adjetivos い: い → **ければ**: 安{やす}い → 安{やす}**ければ**
+- Adjetivos な / sustantivos: **なら**: 暇{ひま}**なら**
+
+> 安{やす}ければ、買{か}います。 | Si es barato, lo compro.
+> 暇{ひま}なら、手伝{てつだ}って ください。 | Si estás libre, ayúdame.
+
+## なら: si es así… (respuesta a lo que dice el otro)
+> 京都{きょうと}へ 行{い}くなら、金閣寺{きんかくじ}が いいですよ。 | Si vas a Kioto, te recomiendo el Kinkakuji.
+= 安{やす}[ければ]、買{か}います。 | Si es barato, lo compro.
+b いれば | Los adjetivos い: い → ければ.
+b いなら | Con adjetivos い se usa ければ.
+b くて | La forma て no es condicional.
+= 春{はる}に [なれば]、桜{さくら}が 咲{さ}きます。 | Cuando llega la primavera, florecen los cerezos.
+b なるば | Grupo I: る → れば.
+b なりば | Grupo I: る → れば.
+b なって | La forma て no es condicional.
+= 暇{ひま}[なら]、手伝{てつだ}って ください。 | Si estás libre, ayúdame.
+b ければ | 暇{ひま} es adjetivo な: なら.
+b れば | Con adjetivos な se usa なら.
+b でば | No existe; se usa なら.
+= 京都{きょうと}へ 行{い}くなら、金閣寺{きんかくじ}が いいですよ。 | Si vas a Kioto, te recomiendo el Kinkakuji.
+e Cuando fui a Kioto, vi el Kinkakuji. | なら da un consejo a partir de lo que dice el otro.
+e Si no vas a Kioto, ve al Kinkakuji. | No hay negación.
+e Fui a Kioto porque me gusta el Kinkakuji. | Es una recomendación.
+@sub 19.2 〜ように: para que
+@theory
+## [forma de diccionario / ない] ように
+Objetivo que no depende del todo de la voluntad (suele ir con potenciales o verbos no intencionales):
+> よく 見{み}えるように、前{まえ}に 座{すわ}ります。 | Me siento delante para ver bien.
+> 忘{わす}れないように、メモします。 | Lo apunto para no olvidarlo.
+
+Compáralo con **ために** (finalidad con verbos de voluntad): 日本{にほん}で 働{はたら}く ために、勉強{べんきょう}します.
+= 忘{わす}れ[ない]ように、メモします。 | Lo apunto para no olvidarlo.
+b る | Sería «para olvidarlo».
+b て | La forma て no va con ように.
+b た | La forma た no va con ように.
+= よく [見{み}える]ように、前{まえ}に 座{すわ}ります。 | Me siento delante para ver bien.
+b 見{み}る | Con ように se prefieren verbos no intencionales: 見{み}える.
+b 見{み}て | La forma て no va con ように.
+b 見{み}ます | Delante de ように va la forma simple.
+= 風邪{かぜ}を 引{ひ}かないように、気{き}を つけて ください。 | Ten cuidado para no resfriarte.
+e Ten cuidado porque te has resfriado. | ように es «para que».
+e Resfríate con cuidado. | Es para no resfriarse.
+e Ten cuidado para no caerte. | 風邪{かぜ} es resfriado.
+= 日本{にほん}で 働{はたら}く ために、日本語{にほんご}を 勉強{べんきょう}して います。 | Estudio japonés para trabajar en Japón.
+t 日本{にほん}で 働{はたら}くように、日本語{にほんご}を 勉強{べんきょう}して います。 | Con un objetivo voluntario (trabajar) se usa ために.
+t 日本{にほん}で 働{はたら}いて ために、日本語{にほんご}を 勉強{べんきょう}して います。 | Delante de ために va la forma de diccionario.
+t 日本{にほん}で 働{はたら}く ために、英語{えいご}を 勉強{べんきょう}して います。 | 英語{えいご} es inglés.
+@sub 19.3 〜ように なります / 〜ように して います
+@theory
+## 〜ように なりました: llegar a (poder) hacer
+Cambio gradual de capacidad o costumbre:
+> 泳{およ}げるように なりました。 | He llegado a saber nadar.
+> 野菜{やさい}を 食{た}べるように なりました。 | He empezado a comer verdura.
+
+## 〜ように して います: procurar
+> 毎日{まいにち} 歩{ある}くように して います。 | Procuro andar todos los días.
+= 泳{およ}げるように [なりました]。 | He llegado a saber nadar.
+b しました | ように しました es «procuré»; un cambio de capacidad usa なりました.
+b ありました | No es la estructura correcta.
+b いました | No es la estructura correcta.
+= 毎日{まいにち} 歩{ある}くように [して います]。 | Procuro andar todos los días.
+b なって います | ように なって います indica un cambio; «procurar» es ように して います.
+b あります | No es la estructura correcta.
+b しまいます | て しまいます es otra estructura.
+= 漢字{かんじ}が 読{よ}めるように なりました。 | He llegado a poder leer kanji.
+e Leo kanji para aprender. | ように なりました es un cambio de capacidad.
+e Procuro leer kanji. | Eso sería ように して います.
+e Ya no puedo leer kanji. | Es un progreso.
+= 甘{あま}い 物{もの}を 食{た}べないように して います。 | Procuro no comer dulces.
+e He dejado de poder comer dulces. | して います es procurar.
+e Procuro comer dulces. | ない: procuro NO comer.
+e Como dulces para no engordar. | No hay finalidad.

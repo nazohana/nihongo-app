@@ -1,0 +1,97 @@
+@topic t21|Causas, dudas y apariencias|〜ので・〜そうです
+@intro
+Minna 39, 40, 43 y 47. Aprendes a dar causas de forma educada, a hablar de lo que no sabes con certeza y a decir cómo **parece** algo o qué **has oído**.
+
+> 道{みち}が 込{こ}んで いたので、遅{おく}れました。 | Llegué tarde porque había atasco.
+> 雨{あめ}が 降{ふ}りそうです。 | Parece que va a llover.
+> 天気予報{てんきよほう}に よると、明日{あした}は 雪{ゆき}だそうです。 | Según el tiempo, mañana nevará.
+
+## Qué verás
+- Causa con **〜て** y **〜ので**
+- **〜か / 〜か どうか**
+- **〜そうです** (aspecto y oído) y **〜ようです**
+@sub 21.1 〜て y 〜ので (causa)
+@theory
+## 〜て como causa de un sentimiento o estado
+> ニュースを 聞{き}いて、びっくりしました。 | Me sorprendí al oír la noticia.
+> 問題{もんだい}が 難{むずか}しくて、わかりません。 | El problema es tan difícil que no lo entiendo.
+
+## 〜ので: porque (más suave y formal que から)
+Con adjetivos な y sustantivos: **な**ので.
+> 道{みち}が 込{こ}んで いたので、遅{おく}れました。 | Llegué tarde porque había atasco.
+> 病気{びょうき}なので、休{やす}みます。 | Como estoy enfermo, no iré.
+= ニュースを [聞{き}いて]、びっくりしました。 | Me sorprendí al oír la noticia.
+b 聞{き}くて | La forma て de 聞{き}く es 聞{き}いて.
+b 聞{き}きて | La forma て de 聞{き}く es 聞{き}いて.
+b 聞{き}いたら | たら es condicional.
+= 病気{びょうき}[な]ので、休{やす}みます。 | Como estoy enfermo, no iré.
+b だ | Delante de ので, だ cambia a な.
+b の | Con sustantivos se dice なので.
+b で | で no va delante de ので.
+= 道{みち}が 込{こ}んで いたので、遅{おく}れました。 | Llegué tarde porque había atasco.
+e Había atasco, pero llegué a tiempo. | ので es causa: llegué tarde.
+e Llegaré tarde porque habrá atasco. | Está en pasado.
+e Me perdí y llegué tarde. | 込{こ}む es estar lleno, atasco.
+= 問題{もんだい}が 難{むずか}しくて、わかりません。 | El problema es tan difícil que no lo entiendo.
+t 問題{もんだい}が 難{むずか}しいて、わかりません。 | La forma て de un adjetivo い es くて.
+t 問題{もんだい}が 易{やさ}しくて、わかりません。 | 易{やさ}しい es fácil.
+t 問題{もんだい}が 難{むずか}しくて、わかります。 | El resultado lógico es no entenderlo.
+@sub 21.2 〜か / 〜か どうか
+@theory
+## Preguntas dentro de una frase
+Con palabra interrogativa: **[pregunta] か**
+> 会議{かいぎ}が 何時{なんじ}に 終{お}わるか わかりません。 | No sé a qué hora termina la reunión.
+
+Sin palabra interrogativa (sí/no): **〜か どうか**
+> 彼{かれ}が 来{く}るか どうか わかりません。 | No sé si vendrá o no.
+
+## 〜て みます: probar a hacer
+> この 服{ふく}を 着{き}て みても いいですか。 | ¿Puedo probarme esta ropa?
+= 彼{かれ}が 来{く}るか [どうか] わかりません。 | No sé si vendrá o no.
+b なにか | Sin palabra interrogativa se usa か どうか.
+b なぜか | なぜか es «por alguna razón».
+b いつか | いつか es «algún día».
+= 会議{かいぎ}が 何時{なんじ}に 終{お}わる[か] わかりません。 | No sé a qué hora termina la reunión.
+b か どうか | Con palabra interrogativa (何時{なんじ}) solo se usa か.
+b と | と es cita.
+b の | No marca pregunta indirecta.
+= この 服{ふく}を 着{き}て みても いいですか。 | ¿Puedo probarme esta ropa?
+e ¿Puedo comprar esta ropa? | 着{き}て みる es probarse.
+e ¿Te queda bien esta ropa? | Pide permiso para probársela.
+e ¿Me la puedo llevar? | Es probarse.
+= 忘{わす}れ物{もの}が ないか どうか 確{たし}かめて ください。 | Compruebe si se ha olvidado algo.
+e No se olvide nada. | Pide comprobar.
+e Compruebe dónde lo ha olvidado. | Sería どこに.
+e Ha olvidado algo. | Es una petición de comprobar.
+@sub 21.3 〜そうです y 〜ようです
+@theory
+## Aspecto: raíz + そうです (parece que…)
+> 雨{あめ}が 降{ふ}りそうです。 | Parece que va a llover.
+> この ケーキは おいしそうです。 | Este pastel tiene pinta de estar rico.
+Ojo: いい → **よさそう**, 〜ない → **なさそう**.
+
+## Oído: forma simple + そうです (dicen que…)
+> 天気予報{てんきよほう}に よると、明日{あした}は 雪{ゆき}だそうです。 | Según el tiempo, mañana nevará.
+
+## 〜ようです: por lo que veo, parece
+> 事故{じこ}が あったようです。 | Parece que ha habido un accidente.
+= 雨{あめ}が [降{ふ}り]そうです。 | Parece que va a llover.
+b 降{ふ}る | 降{ふ}るそうです es «dicen que lloverá» (oído); para el aspecto se usa la raíz: 降{ふ}りそう.
+b 降{ふ}って | La forma て no va con そうです.
+b 降{ふ}った | Sería «dicen que llovió».
+= この ケーキは [おいし]そうです。 | Este pastel tiene pinta de estar rico.
+b おいしい | おいしいそうです es «dicen que está rico»; para el aspecto se quita い.
+b おいしく | No va くそう.
+b おいしかった | Sería «dicen que estaba rico».
+= 天気予報{てんきよほう}に よると、明日{あした}は 雪{ゆき}[だ]そうです。 | Según el tiempo, mañana nevará.
+b な | Con sustantivos en そうです de oído se usa だ.
+b の | Con sustantivos se dice だそうです.
+b に | Con sustantivos se dice だそうです.
+= 事故{じこ}が あったようです。 | Parece que ha habido un accidente.
+e Dicen que mañana habrá un accidente. | ようです es inferencia por lo que ves.
+e No ha habido ningún accidente. | Es afirmativo.
+e Tuve un accidente. | Es una suposición.
+= 彼{かれ}は 元気{げんき}が なさそうです。 | Parece que está desanimado.
+t 彼{かれ}は 元気{げんき}が なそうです。 | ない → なさそう.
+t 彼{かれ}は 元気{げんき}が ないそうです。 | Significa «dicen que está desanimado» (oído).
+t 彼{かれ}は 元気{げんき}そうです。 | Significa «parece animado».

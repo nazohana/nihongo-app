@@ -1,0 +1,150 @@
+@topic t10|Viajes y vacaciones|やすみのひ
+@intro
+En este tema cuentas cómo fueron tus vacaciones: qué hiciste, cómo estuvo, qué te gustó más y adónde quieres ir.
+
+> 京都{きょうと}は きれいでした。 | Kioto era precioso.
+> すしは おいしかったです。 | El sushi estaba buenísimo.
+> 北海道{ほっかいどう}へ 行{い}きたいです。 | Quiero ir a Hokkaido.
+
+## Qué verás
+- El **pasado de los adjetivos** い y な
+- Comparar: **〜より**, **〜の 中{なか}で 〜が いちばん**
+- Deseos: **〜たいです**
+- Conectar ideas: **それから・でも・そして**
+@sub 10.1 Pasado de adjetivos
+@theory
+## Adjetivos い: い → かった
+| | presente | pasado |
+|---|---|---|
+| afirmativo | 楽{たの}しいです | 楽{たの}し**かった**です |
+| negativo | 楽{たの}しくないです | 楽{たの}しく**なかった**です |
+
+Irregular: いい → **よかった**です.
+
+## Adjetivos な y sustantivos: でした
+| | presente | pasado |
+|---|---|---|
+| afirmativo | 静{しず}かです | 静{しず}か**でした** |
+| negativo | 静{しず}かじゃ ありません | 静{しず}かじゃ ありません**でした** |
+
+> 旅行{りょこう}は どうでしたか。 | ¿Qué tal el viaje?
+= 旅行{りょこう}は [楽{たの}しかった]です。 | El viaje fue divertido.
+b 楽{たの}しいでした | Los adjetivos い no usan でした: い → かった.
+b 楽{たの}しでした | Hay que cambiar い por かった.
+b 楽{たの}しくない | Es negativo y está en presente.
+t 旅行{りょこう}は 楽{たの}しいでした。 | Error típico: los adjetivos い hacen el pasado con かった.
+t 旅行{りょこう}は 楽{たの}しくなかったです。 | Es negativa: «no fue divertido».
+t 旅行{りょこう}は 楽{たの}しいです。 | Está en presente.
+= 京都{きょうと}は [きれいでした]。 | Kioto era precioso.
+b きれかったです | きれい es un adjetivo な: su pasado es きれいでした.
+b きれいかったです | きれい es な aunque termine en い.
+b きれいです | Está en presente.
+= 天気{てんき}は [よくなかった]です。 | El tiempo no fue bueno.
+b いくなかった | いい es irregular: よくなかった.
+b いいじゃ ありませんでした | いい es adjetivo い: よくなかった.
+b よかった | Es afirmativo.
+= ホテルは 静{しず}かじゃ ありませんでした。 | El hotel no era tranquilo.
+e El hotel era tranquilo. | Es negativo.
+e El hotel no es tranquilo. | でした marca pasado.
+e El hotel no estaba limpio. | 静{しず}か es tranquilo.
+= 旅行{りょこう}は どうでしたか。 | ¿Qué tal el viaje?
+e ¿Adónde fuiste de viaje? | どうでしたか pregunta «¿qué tal fue?».
+e ¿Cómo fuiste de viaje? | Pregunta la impresión, no el medio.
+e ¿Qué tal es el viaje? | でした es pasado.
+@sub 10.2 Comparar: より / いちばん
+@theory
+## A は B より [adjetivo] です
+«A es más … que B».
+> 東京{とうきょう}は 大阪{おおさか}より 大{おお}きいです。 | Tokio es más grande que Osaka.
+
+## Preguntar entre dos
+> 肉{にく}と 魚{さかな}と どちらが 好{す}きですか。 | ¿Qué te gusta más, la carne o el pescado?
+> 魚{さかな}の ほうが 好{す}きです。 | Me gusta más el pescado.
+
+## El que más: 〜の 中{なか}で 〜が いちばん
+> 日本{にほん}の 料理{りょうり}の 中{なか}で 何{なに}が いちばん 好{す}きですか。 | De la comida japonesa, ¿qué es lo que más te gusta?
+> すしが いちばん 好{す}きです。 | Lo que más me gusta es el sushi.
+= 東京{とうきょう}は 大阪{おおさか}[より] 大{おお}きいです。 | Tokio es más grande que Osaka.
+b から | から es «desde» o «porque».
+b まで | まで es «hasta».
+b の ほうが | Con の ほうが el orden sería distinto: 東京{とうきょう}の ほうが 大{おお}きいです.
+t 大阪{おおさか}は 東京{とうきょう}より 大{おお}きいです。 | Dice que Osaka es más grande.
+t 東京{とうきょう}は 大阪{おおさか}より 小{ちい}さいです。 | 小{ちい}さい es pequeño.
+t 東京{とうきょう}より 大阪{おおさか}は 大{おお}きいです。 | Con este orden, Osaka sería la más grande.
+= 肉{にく}と 魚{さかな}と [どちら]が 好{す}きですか。 | ¿Qué te gusta más, la carne o el pescado?
+b どれ | Entre dos opciones se usa どちら; どれ es para tres o más.
+b 何{なに} | Para comparar dos se usa どちら.
+b だれ | だれ es para personas.
+= 魚{さかな}の ほうが 好{す}きです。 | Me gusta más el pescado.
+e Me gusta el pescado y la carne. | の ほうが marca la opción preferida.
+e No me gusta el pescado. | Es afirmativo.
+e Me gusta más la carne. | 魚{さかな} es pescado.
+= 一年{いちねん}で いつが いちばん 好{す}きですか。 | ¿Qué época del año te gusta más?
+e ¿Cuándo empieza el año? | いちばん 好{す}き = «lo que más te gusta».
+e ¿Cuánto dura un año? | Pregunta por la preferencia.
+e ¿Te gusta el año nuevo? | いつ es «cuándo».
+= 家族{かぞく}の 中{なか}で だれが いちばん 背{せ}が 高{たか}いですか。 | ¿Quién es el más alto de tu familia?
+e ¿Quién es el mayor de tu familia? | 背{せ}が 高{たか}い es «ser alto».
+e ¿Quién es más alto, tu padre o tu madre? | Es una pregunta entre todos: いちばん.
+e ¿Quién es el más bajo de tu familia? | 高{たか}い es alto.
+@sub 10.3 〜たいです
+@theory
+## [verbo sin ます] + たいです: quiero hacer
+> 行{い}きます → 行{い}き**たい**です (quiero ir)
+> 日本{にほん}へ 行{い}きたいです。 | Quiero ir a Japón.
+
+たい se comporta como un adjetivo い:
+- negativo: 行{い}き**たくない**です
+- pasado: 行{い}き**たかった**です
+
+El objeto puede ir con **を** o con **が**: すしを／が 食{た}べたいです.
+
+**ほしい** es para cosas (sustantivos); **〜たい** para acciones (verbos).
+= 北海道{ほっかいどう}へ [行{い}きたい]です。 | Quiero ir a Hokkaido.
+b 行{い}きますたい | Hay que quitar ます antes de たい.
+b 行{い}きほしい | ほしい no se une a verbos; para acciones se usa たい.
+b 行{い}きたくない | Es negativo.
+= 何{なに}も [食{た}べたくない]です。 | No quiero comer nada.
+b 食{た}べたいじゃ ありません | たい funciona como adjetivo い: 食{た}べたくない.
+b 食{た}べたい | 何{なに}も pide negativo.
+b 食{た}べません | Es «no como», no «no quiero comer».
+= すしが 食{た}べたいです。 | Quiero comer sushi.
+e Quiero sushi para llevar. | 食{た}べたい es «quiero comer».
+e Me gusta comer sushi. | たい expresa deseo, no gusto.
+e Comí sushi. | No es pasado.
+= 日本{にほん}で 何{なに}を したいですか。 | ¿Qué quieres hacer en Japón?
+t 日本{にほん}で 何{なに}を ほしいですか。 | ほしい no se usa con acciones; hace falta したい.
+t 日本{にほん}へ 何{なに}を したいですか。 | El lugar de la acción va con で.
+t 日本{にほん}で 何{なに}を しましたか。 | Significa «¿qué hiciste?».
+= 子{こ}どもの とき、パイロットに なりたかったです。 | De niño quería ser piloto.
+e De niño era piloto. | たかった es «quería».
+e Ahora quiero ser piloto. | Está en pasado: quería.
+e De niño no quería ser piloto. | Es afirmativo.
+@sub 10.4 Conectores: それから・でも・そして
+@theory
+## Enlazar frases
+| conector | significado | uso |
+|---|---|---|
+| それから | después, luego | orden de acciones |
+| そして | y, además | añadir información |
+| でも | pero | contraste (al inicio de frase) |
+
+> お寺{てら}を 見{み}ました。それから、お土産{みやげ}を 買{か}いました。 | Vi el templo. Después compré recuerdos.
+> すしは おいしかったです。でも、高{たか}かったです。 | El sushi estaba rico. Pero era caro.
+> 歌舞伎{かぶき}は きれいでした。そして、おもしろかったです。 | El kabuki era bonito. Y además, interesante.
+= すしは おいしかったです。[でも]、高{たか}かったです。 | El sushi estaba rico. Pero era caro.
+b そして | そして añade algo en la misma línea; aquí hay contraste: でも.
+b それから | それから indica el orden de acciones.
+b から | から es «porque».
+= お寺{てら}を 見{み}ました。[それから]、お土産{みやげ}を 買{か}いました。 | Vi el templo. Después compré recuerdos.
+b でも | でも marca contraste, no sucesión.
+b どうして | どうして es «¿por qué?».
+b だから | だから es «por eso»; aquí solo hay sucesión.
+= 歌舞伎{かぶき}は きれいでした。そして、おもしろかったです。 | El kabuki era bonito. Y además, interesante.
+e El kabuki era bonito, pero aburrido. | そして añade; おもしろい es interesante.
+e Después de ver kabuki, me divertí. | そして no indica orden temporal.
+e El kabuki era bonito. Pero interesante. | そして no es contraste.
+= 朝{あさ} 公園{こうえん}を 散歩{さんぽ}しました。それから、喫茶店{きっさてん}へ 行{い}きました。 | Por la mañana paseé por el parque. Luego fui a una cafetería.
+e Por la mañana fui a una cafetería y luego paseé. | El orden es: parque, después cafetería.
+e Por la mañana paseé por el parque. Pero fui a una cafetería. | それから no es «pero».
+e Por la mañana paseo por el parque. Luego voy a una cafetería. | Está en pasado.

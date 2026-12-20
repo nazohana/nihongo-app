@@ -1,0 +1,188 @@
+import { useSyncExternalStore } from 'react'
+import type { ItemRef } from './types'
+
+export interface Settings {
+  speechRate: number
+  showFurigana: boolean
+  romajiInput: boolean
+  autoSpeak: boolean
+}
+
+export interface ReviewEntry {
+  ref: ItemRef
+  fails: number
+  /** aciertos seguidos en Repaso; con 2 sale de la cola */
+  streak: number
+  last: number
+}
+
+export interface TestRecord {
+  at: number
+  scope: string
+  scopeTitle: string
+  correct: number
+  total: number
+  seconds: number
+}
+
+export interface State {
+  xp: number
+  tests: TestRecord[]
+  completed: Record<string, number> // id de subtema/categoría -> mejor % 
+  review: Record<string, ReviewEntry>
+  errors: number
+  answered: number
+  studySeconds: number
+  days: string[]
+  settings: Settings
+  unlocked: { N4: boolean }
+  exams: { level: string; pct: number; at: number }[]
+}
+
+const KEY = 'nihongo-n5-state-v1'
+const DEFAULT: State = {
+  xp: 0,
+  tests: [],
+  completed: {},
+  review: {},
+  errors: 0,
+  answered: 0,
+  studySeconds: 0,
+  days: [],
+  unlocked: { N4: false },
+  exams: [],
+  settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true },
+}
+
+function load(): State {
+  try {
+    const raw = localStorage.getItem(KEY)
+    if (raw) {
+      const s = JSON.parse(raw)
+      return { ...DEFAULT, ...s, settings: { ...DEFAULT.settings, ...s.settings } }
+    }
+  } catch {}
+  return structuredClone(DEFAULT)
+}
+
+let state: State = load()
+const listeners = new Set<() => void>()
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {}
+  listeners.forEach((l) => l())
+}
+
+export function update(fn: (s: State) => void) {
+  const next = structuredClone(state)
+  fn(next)
+  state = next
+  save()
+}
+
+export function useStore<T>(sel: (s: State) => T): T {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    () => sel(state),
+  )
+}
+
+export const getState = () => state
+export const getSettings = () => state.settings
+
+export const refKey = (r: ItemRef) => `${r.src}:${r.id}`
+
+export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean) {
+  update((s) => {
+    s.answered++
+    if (!ok) s.errors++
+    for (const r of refs) {
+      const k = refKey(r)
+      const e = s.review[k]
+      if (!ok) {
+        s.review[k] = { ref: r, fails: (e?.fails ?? 0) + 1, streak: 0, last: Date.now() }
+      } else if (e && inReview) {
+        e.streak++
+        e.last = Date.now()
+        if (e.streak >= 2) delete s.review[k]
+      }
+    }
+  })
+}
+
+export function recordTest(t: TestRecord, completeIds: string[]) {
+  update((s) => {
+    s.tests.push(t)
+    if (s.tests.length > 500) s.tests = s.tests.slice(-500)
+    const pct = Math.round((t.correct / t.total) * 100)
+    s.xp += t.correct * 10 + (t.correct === t.total ? 30 : 0)
+    s.studySeconds += t.seconds
+    for (const id of completeIds) s.completed[id] = Math.max(s.completed[id] ?? 0, pct)
+    const day = new Date().toISOString().slice(0, 10)
+    if (!s.days.includes(day)) s.days.push(day)
+  })
+  queueMicrotask(notifyTestRecorded)
+}
+
+export function resetAll() {
+  state = structuredClone(DEFAULT)
+  save()
+}
+
+export function importState(json: string) {
+  const s = JSON.parse(json)
+  state = { ...DEFAULT, ...s, settings: { ...DEFAULT.settings, ...s.settings } }
+  save()
+}
+
+export function level(xp: number) {
+  const lv = Math.floor(Math.sqrt(xp / 50)) + 1
+  const cur = 50 * (lv - 1) ** 2
+  const next = 50 * lv ** 2
+  return { lv, progress: (xp - cur) / (next - cur), toNext: next - xp }
+}
+
+export function streakDays(days: string[]) {
+  const set = new Set(days)
+  let n = 0
+  const d = new Date()
+  if (!set.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1)
+  while (set.has(d.toISOString().slice(0, 10))) {
+    n++
+    d.setDate(d.getDate() - 1)
+  }
+  return n
+}
+
+export const EXAM_PASS = 80
+
+export function recordExam(level: 'N5' | 'N4', pct: number) {
+  update((s) => {
+    s.exams.push({ level, pct, at: Date.now() })
+    if (level === 'N5' && pct > EXAM_PASS) s.unlocked.N4 = true
+  })
+}
+
+/** «No puedo escuchar»: desactiva el audio hasta que se cierre la app. */
+let audioOff = false
+const audioListeners = new Set<() => void>()
+export const isAudioOff = () => audioOff
+export function setAudioOff(v: boolean) { audioOff = v; audioListeners.forEach((l) => l()) }
+export function useAudioOff() {
+  return useSyncExternalStore((l) => { audioListeners.add(l); return () => audioListeners.delete(l) }, () => audioOff)
+}
+
+/** Sustituye el estado entero (lo usa la sincronización). */
+export function replaceState(s: State) {
+  state = { ...DEFAULT, ...s, settings: { ...DEFAULT.settings, ...s.settings } }
+  save()
+}
+
+/** Avisa cuando termina un test, para sincronizar. */
+const testListeners = new Set<() => void>()
+export const onTestRecorded = (l: () => void) => { testListeners.add(l); return () => testListeners.delete(l) }
+export const notifyTestRecorded = () => testListeners.forEach((l) => l())
+export const normalizeState = (s: Partial<State>): State => ({ ...structuredClone(DEFAULT), ...s, settings: { ...DEFAULT.settings, ...(s.settings || {}) } })

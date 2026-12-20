@@ -1,0 +1,94 @@
+@topic t15|Explicar y pedir favores|〜んです
+@intro
+Primeras estructuras del N4 (Minna 26 y 27). Aprendes a dar explicaciones con **〜んです**, a pedir favores con mucha cortesía y a decir lo que **puedes** hacer con la forma potencial.
+
+> どうしたんですか。 | ¿Qué te pasa?
+> 日本語{にほんご}が 話{はな}せます。 | Puedo hablar japonés.
+
+## Qué verás
+- **〜んです**: explicar y pedir explicaciones
+- **〜て いただけませんか**: pedir un favor con cortesía
+- La forma potencial y **見{み}えます / 聞{き}こえます**
+@sub 15.1 〜んです
+@theory
+## Explicar o pedir una explicación
+**[forma simple] + んです** añade un matiz de explicación. Con adjetivos な y sustantivos: **な**んです.
+> どうしたんですか。 | ¿Qué te pasa? (veo que algo ocurre)
+> 頭{あたま}が 痛{いた}いんです。 | Es que me duele la cabeza.
+> 日本{にほん}の アニメが 好{す}きなんです。 | Es que me gusta el anime japonés.
+
+## 〜んですが、〜
+Introduce una petición o consulta con suavidad:
+> 日本語{にほんご}で 手紙{てがみ}を 書{か}いたんですが、見{み}て いただけませんか。 | He escrito una carta en japonés, ¿podría revisarla?
+= 頭{あたま}が [痛{いた}い]んです。 | Es que me duele la cabeza.
+b 痛{いた}いな | Los adjetivos い van directamente antes de んです.
+b 痛{いた}いです | です no va delante de んです.
+b 痛{いた}くて | La forma て no va delante de んです.
+= アニメが 好{す}き[な]んです。 | Es que me gusta el anime.
+b だ | Delante de んです, だ cambia a な.
+b の | Con adjetivos な se dice なんです.
+b に | に no encaja aquí.
+= どうしたんですか。 | ¿Qué te pasa?
+e ¿Qué vas a hacer? | どうした pregunta qué ha pasado.
+e ¿Cómo lo has hecho? | Es una pregunta de preocupación.
+e ¿Por qué lo hiciste? | Pregunta qué te ocurre.
+= 明日{あした} 休{やす}みたいんですが…。 | Es que mañana querría tomarme el día libre…
+e Mañana descanso. | んですが… introduce una petición con suavidad.
+e Mañana no quiero descansar. | No hay negación.
+e Ayer quería descansar. | 明日{あした} es mañana.
+@sub 15.2 〜て いただけませんか
+@theory
+## Pedir favores de forma muy educada
+Más cortés que 〜て ください:
+> すみません、この 漢字{かんじ}の 読{よ}み方{かた}を 教{おし}えて いただけませんか。 | Perdone, ¿podría enseñarme cómo se lee este kanji?
+
+Con conocidos: **〜て くれない？** / **〜て もらえませんか**.
+
+## 〜たら いいですか: ¿qué debería…?
+> どこで 切符{きっぷ}を 買{か}ったら いいですか。 | ¿Dónde debería comprar el billete?
+= 読{よ}み方{かた}を 教{おし}えて [いただけませんか]。 | ¿Podría enseñarme cómo se lee?
+b いただきませんか | La forma correcta es いただけませんか (potencial).
+b あげませんか | あげます es dar yo a otro.
+b くださいませんか | Es correcta pero menos frecuente; aquí buscamos いただけませんか.
+= どこで 切符{きっぷ}を 買{か}ったら [いい]ですか。 | ¿Dónde debería comprar el billete?
+b よい | Se usa la forma いい en la pregunta coloquial habitual.
+b いく | La expresión es たら いいですか.
+b なる | La expresión es たら いいですか.
+= 写真{しゃしん}を 撮{と}って いただけませんか。 | ¿Podría hacernos una foto?
+e ¿Puedo hacer una foto? | Pide que la otra persona haga la foto.
+e Haz una foto. | Es una petición muy cortés.
+e ¿Me presta la cámara? | 撮{と}って es hacer (una foto).
+= ちょっと 手伝{てつだ}って くれない？ | ¿Me echas una mano?
+e ¿No me ayudaste? | くれない？ es una petición informal.
+e No me ayudes. | Es una petición, no una prohibición.
+e ¿Puedo ayudarte? | Pide ayuda para uno mismo.
+@sub 15.3 Forma potencial y 見{み}えます
+@theory
+## Forma potencial: poder hacer
+- Grupo I: columna «e» + る: 書{か}く → 書{か}**け**る, 話{はな}す → 話{はな}**せ**る
+- Grupo II: + られる: 食{た}べる → 食{た}べ**られる**
+- Grupo III: する → **できる**, 来{く}る → **来{こ}られる**
+
+Lo que se puede hacer suele ir con **が**:
+> 日本語{にほんご}が 話{はな}せます。 | Puedo hablar japonés.
+
+## 見{み}えます / 聞{き}こえます
+Ver u oír de forma espontánea:
+> 窓{まど}から 山{やま}が 見{み}えます。 | Desde la ventana se ve la montaña.
+> 鳥{とり}の 声{こえ}が 聞{き}こえます。 | Se oye el canto de los pájaros.
+= 日本語{にほんご}が [話{はな}せます]。 | Puedo hablar japonés.
+b 話{はな}します | Es la forma normal: «hablo».
+b 話{はな}されます | Es la forma pasiva.
+b 話{はな}しられます | Grupo I: す → せる: 話{はな}せます.
+= 刺身{さしみ}が [食{た}べられます]か。 | ¿Puedes comer sashimi?
+b 食{た}べれます | La forma estándar es 食{た}べられます.
+b 食{た}べます | Es la forma normal.
+b 食{た}べせます | Es la forma causativa (incorrecta aquí).
+= 窓{まど}から 山{やま}が [見{み}えます]。 | Desde la ventana se ve la montaña.
+b 見{み}ます | 見{み}ます es mirar a propósito; «se ve» es 見{み}えます.
+b 見{み}られます | 見{み}られます es «poder ver» (con intención).
+b 見{み}せます | 見{み}せます es enseñar, mostrar.
+= 明日{あした} 来{こ}られますか。 | ¿Puedes venir mañana?
+t 明日{あした} 来{き}られますか。 | El potencial de 来{く}る es こられる.
+t 明日{あした} 来{き}ますか。 | Pregunta si vienes, no si puedes.
+t 明日{あした} 来{こ}られませんか。 | Es negativo.

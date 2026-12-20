@@ -1,0 +1,92 @@
+@topic t17|Planes, consejos y suposiciones|つもり・でしょう
+@intro
+Minna 31 y 32. Hablas de tus planes con la forma volitiva y つもり, das consejos y haces suposiciones sobre el futuro.
+
+> 来年{らいねん} 日本{にほん}へ 行{い}こうと 思{おも}って います。 | Estoy pensando ir a Japón el año que viene.
+> 早{はや}く 寝{ね}た ほうが いいですよ。 | Deberías acostarte pronto.
+
+## Qué verás
+- Forma volitiva y **〜(よ)うと 思{おも}って います**
+- **つもり** y **予定{よてい}**
+- **〜た ほうが いい** y **〜でしょう / かもしれません**
+@sub 17.1 Forma volitiva
+@theory
+## Cómo se forma
+- Grupo I: columna «o» + う: 行{い}く → 行{い}**こう**, 飲{の}む → 飲{の}**もう**
+- Grupo II: + よう: 食{た}べる → 食{た}べ**よう**
+- Grupo III: する → **しよう**, 来{く}る → **来{こ}よう**
+
+Es la versión informal de ましょう: 行{い}こう！ (¡vamos!).
+
+## 〜(よ)うと 思{おも}って います
+Plan que llevas tiempo pensando:
+> 来年{らいねん} 日本{にほん}へ 行{い}こうと 思{おも}って います。 | Estoy pensando ir a Japón el año que viene.
+= 来年{らいねん} 日本{にほん}へ [行{い}こう]と 思{おも}って います。 | Estoy pensando ir a Japón el año que viene.
+b 行{い}く | 行{い}くと 思{おも}う es «creo que iré» (opinión), no un plan.
+b 行{い}きよう | El volitivo del grupo I es 行{い}こう.
+b 行{い}きましょう | Delante de と 思{おも}って います va la forma volitiva simple.
+= 今晩{こんばん} 何{なに}を [食{た}べよう]か。 | ¿Qué cenamos esta noche?
+b 食{た}べよ | Le falta la う: 食{た}べよう.
+b 食{た}べろう | El volitivo de grupo II es 〜よう.
+b 食{た}べこう | El volitivo de grupo II es 〜よう.
+= ちょっと 休{やす}もう。 | Descansemos un poco.
+e Descansé un poco. | 休{やす}もう es volitivo: «descansemos».
+e ¿Descansas un poco? | No es pregunta.
+e No descanses. | Es una propuesta.
+= 週末{しゅうまつ}は 部屋{へや}を 掃除{そうじ}しようと 思{おも}って います。 | Este fin de semana pienso limpiar mi habitación.
+t 週末{しゅうまつ}は 部屋{へや}を 掃除{そうじ}すると 思{おも}って います。 | Para un plan se usa el volitivo しよう.
+t 週末{しゅうまつ}は 部屋{へや}を 掃除{そうじ}しろうと 思{おも}って います。 | El volitivo de する es しよう.
+t 週末{しゅうまつ}は 部屋{へや}を 掃除{そうじ}しようと 思{おも}いました。 | Es pasado: «pensé».
+@sub 17.2 つもり y 予定{よてい}
+@theory
+## 〜つもりです: tener la intención de
+Forma de diccionario o ない + つもり:
+> 夏休{なつやす}みに 国{くに}へ 帰{かえ}る つもりです。 | En verano tengo intención de volver a mi país.
+> もう たばこは 吸{す}わない つもりです。 | Tengo intención de no fumar más.
+
+## 〜予定{よてい}です: está previsto
+Algo decidido o programado:
+> 会議{かいぎ}は 三時{さんじ}に 終{お}わる 予定{よてい}です。 | Está previsto que la reunión termine a las tres.
+= 国{くに}へ [帰{かえ}る] つもりです。 | Tengo intención de volver a mi país.
+b 帰{かえ}ります | Delante de つもり va la forma de diccionario.
+b 帰{かえ}って | La forma て no va con つもり.
+b 帰{かえ}ろう | El volitivo no va con つもり.
+= もう たばこは [吸{す}わない] つもりです。 | Tengo intención de no fumar más.
+b 吸{す}いない | La forma ない de 吸{す}う es 吸{す}わない.
+b 吸{す}わなかった | Es pasado.
+b 吸{す}う | Sería «tengo intención de fumar».
+= 会議{かいぎ}は 三時{さんじ}に 終{お}わる 予定{よてい}です。 | Está previsto que la reunión termine a las tres.
+e La reunión terminó a las tres. | 予定{よてい} es algo programado.
+e La reunión empieza a las tres. | 終{お}わる es terminar.
+e Pienso terminar la reunión a las tres. | 予定{よてい} es plan establecido.
+= 来月{らいげつ} 引{ひ}っ越{こ}す つもりです。 | El mes que viene tengo intención de mudarme.
+e El mes pasado me mudé. | 来月{らいげつ} es el mes que viene.
+e El mes que viene no me mudo. | Es afirmativo.
+e El mes que viene me visita alguien. | 引{ひ}っ越{こ}す es mudarse.
+@sub 17.3 Consejos y suposiciones
+@theory
+## 〜た ほうが いい / 〜ない ほうが いい
+> 早{はや}く 寝{ね}た ほうが いいですよ。 | Deberías acostarte pronto.
+> 無理{むり}を しない ほうが いいです。 | Mejor no te esfuerces demasiado.
+
+## 〜でしょう: probablemente
+> 明日{あした}は 晴{は}れるでしょう。 | Mañana probablemente hará sol.
+
+## 〜かもしれません: quizás
+> 午後{ごご}は 雨{あめ}が 降{ふ}るかもしれません。 | Puede que llueva por la tarde.
+= 早{はや}く [寝{ね}た] ほうが いいですよ。 | Deberías acostarte pronto.
+b 寝{ね}る | Para un consejo afirmativo se usa la forma た: 寝{ね}た ほうが いい.
+b 寝{ね}て | La forma て no va con ほうが いい.
+b 寝{ね}ない | Sería «mejor no acostarte».
+= 無理{むり}を [しない] ほうが いいです。 | Mejor no te esfuerces demasiado.
+b しなかった | Con el consejo negativo se usa la forma ない (presente).
+b した | Sería «mejor que te esfuerces».
+b しなくて | La forma なくて no va con ほうが.
+= 午後{ごご}は 雨{あめ}が 降{ふ}るかもしれません。 | Puede que llueva por la tarde.
+e Por la tarde lloverá seguro. | かもしれません es «quizás».
+e Por la tarde no llovió. | Es una suposición sobre el futuro.
+e Por la tarde puede que nieve. | 雨{あめ} es lluvia.
+= 明日{あした}は 晴{は}れるでしょう。 | Mañana probablemente hará sol.
+t 明日{あした}は 晴{は}れたでしょう。 | Es pasado.
+t 明日{あした}は 晴{は}れるかもしれません。 | Significa «quizás», menos seguro que でしょう.
+t 明日{あした}は 晴{は}れないでしょう。 | Es negativo.

@@ -1,0 +1,141 @@
+@topic t07|Aficiones e invitaciones|しゅみ
+@intro
+En este tema hablas de lo que te gusta hacer en tu tiempo libre e invitas a otras personas a hacer planes contigo.
+
+> 趣味{しゅみ}は 読書{どくしょ}です。 | Mi afición es la lectura.
+> いっしょに 映画{えいが}を 見{み}ませんか。 | ¿Vemos una película juntos?
+> ええ、見{み}ましょう。 | Sí, veámosla.
+
+## Qué verás
+- Hablar de aficiones con **好{す}き** y **できます**
+- Invitar con **〜ませんか** y proponer con **〜ましょう**
+- Ir a hacer algo: **〜に 行{い}きます**
+- Hablar de eventos: **〜で 〜が あります**
+@sub 7.1 Aficiones: 好{す}き / できます
+@theory
+## Hablar de aficiones
+> 趣味{しゅみ}は 何{なん}ですか。 | ¿Cuál es tu afición?
+> 趣味{しゅみ}は サッカーです。 | Mi afición es el fútbol.
+> 音楽{おんがく}が 好{す}きです。 | Me gusta la música.
+> ギターが できます。 | Sé tocar la guitarra.
+
+## どんな: ¿qué tipo de?
+> どんな 音楽{おんがく}が 好{す}きですか。 | ¿Qué tipo de música te gusta?
+
+## Frecuencia y aficiones
+> ときどき テニスを します。 | A veces juego al tenis.
+> 週末{しゅうまつ}は よく 映画{えいが}を 見{み}ます。 | Los fines de semana veo películas a menudo.
+= 趣味{しゅみ}は [何{なん}]ですか。 | ¿Cuál es tu afición?
+b だれ | だれ es «quién».
+b どこ | どこ es «dónde».
+b いつ | いつ es «cuándo».
+= ギター[が] できます。 | Sé tocar la guitarra.
+b を | できます marca lo que se sabe hacer con が.
+b で | で marca lugar o medio.
+b に | に no marca la habilidad.
+t ギターを できます。 | できます va con が, no con を.
+t ギターが できません。 | Es negativo.
+t ピアノが できます。 | ピアノ es «piano».
+= どんな 音楽{おんがく}が 好{す}きですか。 | ¿Qué tipo de música te gusta?
+e ¿Te gusta la música? | どんな pide el tipo.
+e ¿Qué instrumento tocas? | 音楽{おんがく} es «música».
+e ¿Qué tipo de películas te gustan? | 映画{えいが} sería película.
+= 週末{しゅうまつ}は よく 映画{えいが}を 見{み}ます。 | Los fines de semana veo películas a menudo.
+e Los fines de semana no veo películas. | よく + afirmativo = «a menudo».
+e Los fines de semana a veces veo películas. | A veces sería ときどき.
+e Los fines de semana escucho música a menudo. | 映画{えいが}を 見{み}ます es ver películas.
+= 私{わたし}の 趣味{しゅみ}は 写真{しゃしん}です。 | Mi afición es la fotografía.
+t 私{わたし}の 趣味{しゅみ}は 写真{しゃしん}が 好{す}きです。 | Mezcla dos estructuras: 趣味{しゅみ}は + sustantivo + です.
+t 私{わたし}の 趣味{しゅみ}は 料理{りょうり}です。 | 料理{りょうり} es cocina.
+t 私{わたし}は 趣味{しゅみ}の 写真{しゃしん}です。 | Diría «yo soy la foto de la afición».
+@sub 7.2 〜ませんか / 〜ましょう
+@theory
+## Invitar: 〜ませんか
+Aunque tiene forma negativa, **〜ませんか** es una invitación amable: «¿por qué no…?».
+> いっしょに 昼{ひる}ご飯{はん}を 食{た}べませんか。 | ¿Comemos juntos?
+
+## Proponer o aceptar: 〜ましょう
+**〜ましょう** = «hagamos…». Se usa para proponer o para aceptar una invitación.
+> ええ、食{た}べましょう。 | Sí, comamos.
+> 少{すこ}し 休{やす}みましょう。 | Descansemos un poco.
+
+## Rechazar con cortesía
+> すみません、ちょっと…。 | Lo siento, es que… (no puedo).
+= いっしょに 映画{えいが}を 見{み}[ませんか]。 | ¿Vemos una película juntos?
+b ません | Sin か es una negación: «no veo la película juntos».
+b ましたか | ましたか pregunta por el pasado.
+b ますか | ますか es una pregunta simple, no una invitación.
+= ええ、[行{い}きましょう]。 | Sí, vamos.
+b 行{い}きませんか | Para aceptar se usa ましょう; ませんか es invitar.
+b 行{い}きません | Sería rechazar: «no voy».
+b 行{い}きました | Es pasado.
+= 少{すこ}し 休{やす}みましょう。 | Descansemos un poco.
+e ¿No descansas un poco? | ましょう propone: «descansemos».
+e Descansé un poco. | No es pasado.
+e Trabajemos un poco. | 休{やす}みます es descansar.
+= 土曜日{どようび}に テニスを しませんか。 | ¿Jugamos al tenis el sábado?
+e El sábado no juego al tenis. | ませんか es una invitación.
+e ¿Jugaste al tenis el sábado? | No es pasado.
+e ¿Jugamos al fútbol el sábado? | テニス es tenis.
+= すみません、日曜日{にちようび}は ちょっと…。 | Lo siento, el domingo no me va bien…
+e Lo siento, el domingo voy un poco. | ちょっと… deja la frase en el aire para rechazar con cortesía.
+e Perdón, ¿el domingo un poco? | Es un rechazo, no una pregunta.
+e Sí, el domingo me va bien. | すみません + ちょっと… es un rechazo.
+@sub 7.3 Ir a hacer algo: 〜に 行{い}きます
+@theory
+## [verbo sin ます] に 行{い}きます
+Para decir a qué vas a un sitio: quita **ます** al verbo y añade **に 行{い}きます / 来{き}ます / 帰{かえ}ります**.
+> 食{た}べます → 食{た}べ**に** 行{い}きます | ir a comer
+> デパートへ 買{か}い物{もの}に 行{い}きます。 | Voy a los grandes almacenes de compras.
+
+Con verbos する de sustantivo (勉強{べんきょう}します, 買{か}い物{もの}します…) puedes usar el sustantivo directamente:
+> 日本{にほん}へ 勉強{べんきょう}に 来{き}ました。 | Vine a Japón a estudiar.
+= 京都{きょうと}へ 写真{しゃしん}を 撮{と}り[に] 行{い}きます。 | Voy a Kioto a hacer fotos.
+b で | El propósito se marca con に tras el verbo sin ます.
+b を | を marca el objeto, no el propósito.
+b へ | へ marca la dirección, no el propósito.
+= 友{とも}だちと 映画{えいが}を [見{み}]に 行{い}きます。 | Voy al cine con un amigo.
+b 見{み}ます | Delante de に 行{い}きます hay que quitar ます: 見{み}に.
+b 見{み}る | En este nivel se usa la raíz de ます: 見{み}に.
+b 見{み}て | La forma て no se usa aquí.
+= デパートへ 買{か}い物{もの}に 行{い}きます。 | Voy a los grandes almacenes de compras.
+t デパートで 買{か}い物{もの}に 行{い}きます。 | El destino va con へ o に, no con で.
+t デパートへ 買{か}い物{もの}を 行{い}きます。 | El propósito va con に.
+t デパートへ 買{か}い物{もの}に 来{き}ました。 | 来{き}ました es «vine».
+= 日本{にほん}へ 日本語{にほんご}の 勉強{べんきょう}に 来{き}ました。 | Vine a Japón a estudiar japonés.
+e Estudio japonés en Japón. | Expresa el propósito del viaje: vine a estudiar.
+e Voy a ir a Japón a estudiar japonés. | 来{き}ました es pasado: vine.
+e Vine a Japón a trabajar. | 勉強{べんきょう} es estudiar.
+= 家{いえ}へ 昼{ひる}ご飯{はん}を 食{た}べに 帰{かえ}ります。 | Vuelvo a casa a comer.
+e Como en casa. | 帰{かえ}ります es volver: vuelvo a casa a comer.
+e Vuelvo a casa después de comer. | 食{た}べに indica propósito.
+e Vuelvo a casa a cenar. | 昼{ひる}ご飯{はん} es la comida del mediodía.
+@sub 7.4 Eventos: 〜で 〜が あります
+@theory
+## Eventos con あります
+Cuando algo **se celebra** (concierto, fiesta, examen), se usa **あります** y el lugar va con **で** (porque es algo que «ocurre»).
+> 公園{こうえん}で コンサートが あります。 | Hay un concierto en el parque.
+> 土曜日{どようび}に パーティーが あります。 | El sábado hay una fiesta.
+
+Compáralo:
+- 公園{こうえん}**に** 木{き}が あります (hay un árbol: existencia)
+- 公園{こうえん}**で** お祭{まつ}りが あります (hay una fiesta: evento)
+= 公園{こうえん}[で] コンサートが あります。 | Hay un concierto en el parque.
+b に | Para eventos que se celebran se usa で; に es para la existencia de cosas.
+b を | を marca el objeto.
+b へ | へ indica dirección.
+t 公園{こうえん}に コンサートが あります。 | Un evento usa で, no に.
+t 公園{こうえん}で コンサートが います。 | Para eventos se usa あります.
+t 公園{こうえん}で コンサートを します。 | Significa «hacemos un concierto».
+= 土曜日{どようび}に パーティーが あります。 | El sábado hay una fiesta.
+e El sábado hago una fiesta. | Se dice que hay una fiesta, no quién la hace.
+e El domingo hay una fiesta. | 土曜日{どようび} es sábado.
+e El sábado hubo una fiesta. | あります está en presente.
+= 明日{あした} 日本語{にほんご}の テストが あります。 | Mañana hay un examen de japonés.
+e Mañana tengo clase de japonés. | テスト es examen.
+e Ayer hubo un examen de japonés. | 明日{あした} es mañana.
+e Mañana estudio japonés. | Habla de un examen.
+= 東京{とうきょう}で お祭{まつ}りが [あります]。 | En Tokio hay un festival.
+b います | Los eventos usan あります.
+b します | します es «hacer».
+b です | です no expresa que algo se celebre.

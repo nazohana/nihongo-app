@@ -1,0 +1,156 @@
+@topic t05|La casa|いえ
+@intro
+En este tema describes tu casa: qué hay, dónde está cada cosa y cómo es. Aprendes a distinguir **あります** (cosas) de **います** (seres vivos) y a usar los adjetivos.
+
+> 部屋{へや}に ベッドが あります。 | En la habitación hay una cama.
+> 家{いえ}に ねこが います。 | En casa hay un gato.
+> 私{わたし}の 家{いえ}は 狭{せま}いです。 | Mi casa es pequeña.
+
+## Qué verás
+- **あります / います**: existencia y posesión
+- Posiciones: **上{うえ}・下{した}・中{なか}・前{まえ}・後{うし}ろ・となり**
+- Adjetivos **い** y **な**: afirmar, negar y describir
+@sub 5.1 あります / います
+@theory
+## ¿Qué hay? 〜に 〜が あります / います
+- **あります**: para cosas y plantas (lo que no se mueve solo)
+- **います**: para personas y animales
+
+El lugar se marca con **に** y lo que existe con **が**.
+
+> 部屋{へや}に テレビが あります。 | En la habitación hay una televisión.
+> 公園{こうえん}に 子{こ}どもが います。 | En el parque hay niños.
+
+## Preguntar
+> 何{なに}が ありますか。 | ¿Qué hay?
+> だれが いますか。 | ¿Quién hay?
+
+## Tener
+あります también sirve para «tener» cosas: 車{くるま}が あります (tengo coche).
+= 部屋{へや}に テレビが [あります]。 | En la habitación hay una televisión.
+b います | います es para seres vivos; una televisión es una cosa: あります.
+b です | です no expresa existencia («hay»).
+b ありません | ありません es negativo: «no hay».
+t 部屋{へや}に テレビが います。 | Para cosas se usa あります, no います.
+t 部屋{へや}で テレビが あります。 | El lugar donde hay algo se marca con に, no con で.
+t 部屋{へや}に テレビが ありません。 | Es negativa: «no hay televisión».
+= 家{いえ}に ねこが [います]。 | En casa hay un gato.
+b あります | Un gato es un ser vivo: se usa います.
+b いません | Es negativo.
+b です | です no expresa existencia.
+e En casa hay un perro. | ねこ es «gato»; perro es いぬ.
+e El gato está en el parque. | 家{いえ} es «casa».
+e En casa no hay gato. | います es afirmativo.
+= 公園{こうえん}[に] 子{こ}どもが います。 | En el parque hay niños.
+b で | Para decir dónde hay algo o alguien se usa に; で es para acciones.
+b を | を marca el objeto directo.
+b へ | へ indica dirección.
+= 冷蔵庫{れいぞうこ}に 何{なに}が ありますか。 | ¿Qué hay en la nevera?
+e ¿Quién está en la nevera? | 何{なに} es «qué»; «quién» es だれ.
+e ¿Dónde está la nevera? | Se pregunta qué hay dentro.
+e En la nevera hay algo. | Es una pregunta (か).
+= 車{くるま}が [あります]か。 | ¿Tienes coche?
+b いますか | Un coche es una cosa: あります.
+b ですか | 車{くるま}ですか sería «¿es un coche?».
+b しますか | します es «hacer».
+= 教室{きょうしつ}に だれが いますか。 | ¿Quién hay en el aula?
+t 教室{きょうしつ}に だれが ありますか。 | Para personas se usa います.
+t 教室{きょうしつ}に 何{なに}が いますか。 | 何{なに} es «qué», no «quién».
+t 教室{きょうしつ}で だれが いますか。 | El lugar de existencia se marca con に.
+@sub 5.2 Posiciones: 上{うえ}・下{した}・中{なか}…
+@theory
+## [cosa] の [posición]
+La posición se expresa como un sustantivo unido con **の**:
+
+| japonés | significado |
+|---|---|
+| 上{うえ} | encima |
+| 下{した} | debajo |
+| 中{なか} | dentro |
+| 前{まえ} | delante |
+| 後{うし}ろ | detrás |
+| となり | al lado |
+| 近{ちか}く | cerca |
+
+> つくえの 上{うえ}に 本{ほん}が あります。 | Encima de la mesa hay un libro.
+> ねこは ベッドの 下{した}に います。 | El gato está debajo de la cama.
+
+## Dos órdenes posibles
+- **[lugar]に [cosa]が あります**: «En X hay Y» (información nueva)
+- **[cosa]は [lugar]に あります**: «Y está en X» (ya sabemos de qué hablamos)
+= つくえの [上{うえ}]に 本{ほん}が あります。 | Encima de la mesa hay un libro.
+b 下{した} | 下{した} es «debajo».
+b 中{なか} | 中{なか} es «dentro».
+b 前{まえ} | 前{まえ} es «delante».
+t つくえの 下{した}に 本{ほん}が あります。 | 下{した} es «debajo».
+t 本{ほん}の 上{うえ}に つくえが あります。 | Está al revés: «encima del libro hay una mesa».
+t つくえの 上{うえ}に 本{ほん}が います。 | Para cosas se usa あります.
+= ねこは ベッドの [下{した}]に います。 | El gato está debajo de la cama.
+b 上{うえ} | 上{うえ} es «encima».
+b 後{うし}ろ | 後{うし}ろ es «detrás».
+b となり | となり es «al lado».
+= 銀行{ぎんこう}の となりに 郵便局{ゆうびんきょく}が あります。 | Al lado del banco hay una oficina de correos.
+e Delante del banco hay una oficina de correos. | Delante sería 前{まえ}.
+e Al lado de correos hay un banco. | Está al revés.
+e El banco está dentro de correos. | となり es «al lado».
+= かばんの [中{なか}]に かぎが あります。 | Dentro del bolso hay una llave.
+b 上{うえ} | 上{うえ} es «encima».
+b 外{そと} | 外{そと} es «fuera».
+b 前{まえ} | 前{まえ} es «delante».
+= 私{わたし}の 家{いえ}は 駅{えき}の 近{ちか}くに あります。 | Mi casa está cerca de la estación.
+e Mi casa está lejos de la estación. | 近{ちか}く es «cerca».
+e Cerca de mi casa hay una estación. | El tema es «mi casa»: está cerca de la estación.
+e Mi casa está delante de la estación. | Delante sería 前{まえ}.
+= 木{き}の 後{うし}ろに 男{おとこ}の 子{こ}が います。 | Detrás del árbol hay un niño.
+t 木{き}の 前{まえ}に 男{おとこ}の 子{こ}が います。 | 前{まえ} es «delante».
+t 木{き}の 後{うし}ろに 女{おんな}の 子{こ}が います。 | 女{おんな}の 子{こ} es «niña».
+t 木{き}の 後{うし}ろに 男{おとこ}の 子{こ}が あります。 | Para personas se usa います.
+@sub 5.3 Adjetivos い y な
+@theory
+## Dos tipos de adjetivos
+- **Adjetivos い**: terminan en い: 大{おお}きい, 新{あたら}しい, 高{たか}い
+- **Adjetivos な**: 静{しず}か, きれい, 有名{ゆうめい} (きれい termina en い pero es な)
+
+## Delante de un sustantivo
+- い: 大{おお}きい 家{いえ} (casa grande)
+- な: 静{しず}か**な** 町{まち} (ciudad tranquila)
+
+## Negativo
+| tipo | afirmativo | negativo |
+|---|---|---|
+| い | 大{おお}きいです | 大{おお}き**くない**です |
+| な | 静{しず}かです | 静{しず}か**じゃ ありません** |
+| いい | いいです | **よくない**です (irregular) |
+
+## Intensidad
+**とても** (muy) va con afirmativo; **あまり** (no muy) con negativo.
+> この 部屋{へや}は とても 広{ひろ}いです。 | Esta habitación es muy amplia.
+> あまり 静{しず}かじゃ ありません。 | No es muy tranquilo.
+= 私{わたし}の 部屋{へや}は [狭{せま}い]です。 | Mi habitación es pequeña.
+b 狭{せま}いな | Los adjetivos い no llevan な.
+b 狭{せま}くない | 狭{せま}くない es negativo: «no es pequeña».
+b 静{しず}か | 静{しず}か es «tranquilo», no «pequeño».
+= 静{しず}か[な] 町{まち}です。 | Es una ciudad tranquila.
+b い | 静{しず}か es un adjetivo な: delante del sustantivo lleva な.
+b の | Los adjetivos な usan な, no の, delante del sustantivo.
+b です | です no puede ir en medio entre adjetivo y sustantivo.
+= この 家{いえ}は [新{あたら}しくない]です。 | Esta casa no es nueva.
+b 新{あたら}しいじゃ ありません | Los adjetivos い se niegan cambiando い por くない.
+b 新{あたら}しいくない | Hay que quitar la い final: 新{あたら}しくない.
+b 新{あたら}しいです | Es afirmativo.
+= この 映画{えいが}は [よくない]です。 | Esta película no es buena.
+b いくない | いい es irregular: su negativo es よくない.
+b いいじゃ ありません | いい es adjetivo い; además, es irregular: よくない.
+b よいです | Es afirmativo.
+= 有名{ゆうめい}な レストランです。 | Es un restaurante famoso.
+t 有名{ゆうめい}い レストランです。 | 有名{ゆうめい} es な: 有名{ゆうめい}な.
+t 有名{ゆうめい}の レストランです。 | Delante de sustantivo, los adjetivos な llevan な.
+t 有名{ゆうめい}な レストランじゃ ありません。 | Es negativa.
+= この 部屋{へや}は とても 広{ひろ}いです。 | Esta habitación es muy amplia.
+e Esta habitación no es muy amplia. | とても va con afirmativo: «muy».
+e Esta habitación es muy estrecha. | 広{ひろ}い es «amplio»; estrecho es 狭{せま}い.
+e Esta casa es muy amplia. | 部屋{へや} es «habitación».
+= 私{わたし}の 町{まち}は あまり 静{しず}かじゃ ありません。 | Mi ciudad no es muy tranquila.
+e Mi ciudad es muy tranquila. | あまり + negativo = «no muy».
+e Mi ciudad no es nada tranquila. | «Nada» sería ぜんぜん.
+e Mi casa no es muy tranquila. | 町{まち} es «ciudad».

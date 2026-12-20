@@ -1,0 +1,92 @@
+@topic t20|Pasiva y nominalización|うけみ・〜の
+@intro
+Minna 37 y 38. Aprendes la voz **pasiva** (cuando algo te ocurre o algo «es hecho») y a convertir acciones en sustantivos con **の**.
+
+> 母{はは}に 叱{しか}られました。 | Mi madre me regañó.
+> 絵{え}を 描{か}くのが 好{す}きです。 | Me gusta dibujar.
+
+## Qué verás
+- Pasiva directa e indirecta
+- Pasiva de hechos (この 寺{てら}は 〜に 建{た}てられました)
+- **〜のが / 〜のを / 〜のは** para nominalizar
+@sub 20.1 La pasiva
+@theory
+## Cómo se forma
+- Grupo I: columna «a» + れる: 叱{しか}る → 叱{しか}**られる**, 踏{ふ}む → 踏{ふ}**まれる**, 言{い}う → 言{い}**われる**
+- Grupo II: + られる: 褒{ほ}める → 褒{ほ}め**られる**
+- Grupo III: する → **される**, 来{く}る → **来{こ}られる**
+
+## Uso
+El que **sufre** o recibe la acción es el sujeto; quien la hace va con **に**.
+> 私{わたし}は 先生{せんせい}に 褒{ほ}められました。 | El profesor me elogió.
+> 電車{でんしゃ}で 足{あし}を 踏{ふ}まれました。 | En el tren me pisaron el pie.
+= 私{わたし}は 母{はは}に [叱{しか}られました]。 | Mi madre me regañó.
+b 叱{しか}りました | Sería «yo regañé a mi madre».
+b 叱{しか}れました | Es potencial: «pude regañar».
+b 叱{しか}させました | Es causativa.
+t 私{わたし}は 母{はは}を 叱{しか}られました。 | En pasiva, quien hace la acción va con に.
+t 母{はは}は 私{わたし}に 叱{しか}られました。 | Dice que yo regañé a mi madre.
+t 私{わたし}は 母{はは}に 褒{ほ}められました。 | 褒{ほ}める es elogiar.
+= 先生{せんせい}[に] 褒{ほ}められました。 | El profesor me elogió.
+b を | Quien realiza la acción en la pasiva va con に.
+b が | Quien realiza la acción en la pasiva va con に.
+b で | Quien realiza la acción en la pasiva va con に.
+= 電車{でんしゃ}で 足{あし}を 踏{ふ}まれました。 | En el tren me pisaron el pie.
+e En el tren pisé un pie. | La pasiva indica que me lo hicieron a mí.
+e En el tren me dolía el pie. | 踏{ふ}む es pisar.
+e En el tren me robaron. | 足{あし}を 踏{ふ}まれる es que te pisen.
+= 雨{あめ}に 降{ふ}られました。 | Me pilló la lluvia.
+e Hizo buen tiempo. | Pasiva de molestia: la lluvia me afectó.
+e Paró de llover. | Se refiere a que me mojé.
+e Llovió y me alegré. | Es una pasiva de molestia.
+@sub 20.2 Pasiva de hechos
+@theory
+## Cosas que «son hechas»
+Para hechos históricos, productos o eventos, sin protagonista claro:
+> この お寺{てら}は 八百年{はっぴゃくねん} 前{まえ}に 建{た}てられました。 | Este templo se construyó hace 800 años.
+> この 車{くるま}は 日本{にほん}で 作{つく}られて います。 | Este coche se fabrica en Japón.
+
+El autor de obras se marca con **によって**:
+> 「源氏物語{げんじものがたり}」は 紫式部{むらさきしきぶ}によって 書{か}かれました。 | La Historia de Genji fue escrita por Murasaki Shikibu.
+= この お寺{てら}は 八百年{はっぴゃくねん} 前{まえ}に [建{た}てられました]。 | Este templo se construyó hace 800 años.
+b 建{た}てました | Sin pasiva faltaría el sujeto que construyó.
+b 建{た}てさせました | Es causativa.
+b 建{た}てれました | La pasiva de 建{た}てる es 建{た}てられる.
+= この 小説{しょうせつ}は 夏目漱石{なつめそうせき}[によって] 書{か}かれました。 | Esta novela fue escrita por Natsume Soseki.
+b で | El autor de una obra en pasiva se marca con によって.
+b から | から no marca el autor.
+b を | を no marca el autor.
+= この 車{くるま}は 日本{にほん}で 作{つく}られて います。 | Este coche se fabrica en Japón.
+e Este coche lo compré en Japón. | 作{つく}られる es ser fabricado.
+e Este coche se vende en Japón. | 作{つく}る es fabricar.
+e Este coche se fabricó en España. | 日本{にほん} es Japón.
+= オリンピックは 四年{よねん}に 一度{いちど} 開{ひら}かれます。 | Los Juegos Olímpicos se celebran cada cuatro años.
+e Los Juegos Olímpicos se celebraron hace cuatro años. | Es presente habitual.
+e Los Juegos Olímpicos se celebran cada año. | 四年{よねん}に 一度{いちど} = cada cuatro años.
+e Fui a los Juegos Olímpicos cuatro veces. | Es pasiva de hecho.
+@sub 20.3 Nominalizar con の
+@theory
+## [forma simple] の + partícula
+**の** convierte una acción en sustantivo:
+> 絵{え}を 描{か}くのが 好{す}きです。 | Me gusta dibujar.
+> 宿題{しゅくだい}を 出{だ}すのを 忘{わす}れました。 | Olvidé entregar los deberes.
+> 日本語{にほんご}を 話{はな}すのは 難{むずか}しいです。 | Hablar japonés es difícil.
+
+Con verbos de percepción (見{み}る, 聞{き}く) se usa の, no こと:
+> 子{こ}どもが 歌{うた}うのを 聞{き}きました。 | Oí a los niños cantar.
+= 絵{え}を 描{か}く[の]が 好{す}きです。 | Me gusta dibujar.
+b ところ | ところ significa «lugar» o «momento»; para nominalizar la acción se usa の.
+b もの | もの se refiere a cosas, no a acciones.
+b を | Falta nominalizar con の.
+= 宿題{しゅくだい}を 出{だ}すのを [忘{わす}れました]。 | Olvidé entregar los deberes.
+b 忘{わす}れます | Está en presente.
+b 覚{おぼ}えました | 覚{おぼ}えました es recordar.
+b 出{で}ました | 出{で}る es salir.
+= 日本語{にほんご}を 話{はな}すのは 難{むずか}しいです。 | Hablar japonés es difícil.
+e Hablo japonés difícil. | のは convierte la acción en el tema.
+e El japonés es fácil. | 難{むずか}しい es difícil.
+e Hablar japonés es divertido. | 難{むずか}しい es difícil.
+= 子{こ}どもが 歌{うた}うのを 聞{き}きました。 | Oí a los niños cantar.
+t 子{こ}どもが 歌{うた}うことを 聞{き}きました。 | Con verbos de percepción se usa の.
+t 子{こ}どもが 歌{うた}うのを 見{み}ました。 | 見{み}ました es «vi».
+t 子{こ}どもが 歌{うた}うのが 聞{き}きました。 | El objeto de 聞{き}く va con を.

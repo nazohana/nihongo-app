@@ -1,0 +1,351 @@
+# paises|Países, idiomas y nacionalidades
+日本{にほん}|Japón|MN1
+日本人{にほんじん}|japonés/a (persona)|M3
+日本語{にほんご}|japonés (idioma)|M3
+スペイン|España|MN1
+スペイン人{じん}|español/a (persona)|MN1
+スペイン語{ご}|español (idioma)|M3
+アメリカ|Estados Unidos|MN1
+イギリス|Reino Unido|MN1
+英語{えいご}|inglés (idioma)|MN2
+中国{ちゅうごく}|China|MN1
+中国語{ちゅうごくご}|chino (idioma)|M3
+韓国{かんこく}|Corea del Sur|MN1
+フランス|Francia|MN1
+ドイツ|Alemania|MN1
+メキシコ|México|MN1
+ブラジル|Brasil|MN1
+国{くに}|país|M3
+外国{がいこく}|país extranjero|M3
+外国人{がいこくじん}|extranjero/a (persona)|M3
+ことば|idioma; palabra|M3
+# profesiones|Profesiones y trabajo
+先生{せんせい}|profesor/a|MN1
+学生{がくせい}|estudiante|MN1
+会社員{かいしゃいん}|empleado/a de empresa|MN1
+銀行員{ぎんこういん}|empleado/a de banco|MN1
+医者{いしゃ}|médico/a|MN1
+エンジニア|ingeniero/a|MN1
+研究者{けんきゅうしゃ}|investigador/a|MN1
+主婦{しゅふ}|ama de casa|M3
+留学生{りゅうがくせい}|estudiante extranjero/a|M3
+会社{かいしゃ}|empresa|MN2
+仕事{しごと}|trabajo|M3
+大学{だいがく}|universidad|MN1
+病院{びょういん}|hospital|MN1
+# familia|Familia
+家族{かぞく}|familia|M4
+父{ちち}|(mi) padre|M4
+母{はは}|(mi) madre|M4
+兄{あに}|(mi) hermano mayor|M4
+姉{あね}|(mi) hermana mayor|M4
+弟{おとうと}|hermano menor|M4
+妹{いもうと}|hermana menor|M4
+お父{とう}さん|padre (de otra persona)|M4
+お母{かあ}さん|madre (de otra persona)|M4
+お兄{にい}さん|hermano mayor (de otra persona)|M4
+お姉{ねえ}さん|hermana mayor (de otra persona)|M4
+両親{りょうしん}|padres|M4
+子{こ}ども|hijo/a; niño/a|M4
+夫{おっと}|(mi) marido|M4
+妻{つま}|(mi) mujer; esposa|M4
+兄弟{きょうだい}|hermanos|M4
+# personas|Personas y pronombres
+私{わたし}|yo|MN1
+あなた|tú; usted|MN1
+あの人{ひと}|aquella persona|MN1
+あの方{かた}|aquella persona (cortés)|MN1
+だれ|quién|MN1
+どなた|quién (cortés)|MN1
+男{おとこ}の人{ひと}|hombre|MN10
+女{おんな}の人{ひと}|mujer|MN10
+男{おとこ}の子{こ}|niño|MN10
+女{おんな}の子{こ}|niña|MN10
+友{とも}だち|amigo/a|MN5
+みなさん|todos ustedes|MN1
+# numeros|Números y contadores
+ゼロ|cero|MN4
+一{いち}|uno|MN1
+二{に}|dos|MN1
+三{さん}|tres|MN1
+四{よん}|cuatro|MN1
+五{ご}|cinco|MN1
+六{ろく}|seis|MN1
+七{なな}|siete|MN1
+八{はち}|ocho|MN1
+九{きゅう}|nueve|MN1
+十{じゅう}|diez|MN1
+百{ひゃく}|cien|MN3
+千{せん}|mil|MN3
+一万{いちまん}|diez mil|MN3
+一{ひと}つ|una (cosa)|MN11
+二{ふた}つ|dos (cosas)|MN11
+三{みっ}つ|tres (cosas)|MN11
+一人{ひとり}|una persona|MN11
+二人{ふたり}|dos personas|MN11
+いくつ|cuántos (cosas); cuántos años|MN11
+何歳{なんさい}|cuántos años|MN1
+いくら|cuánto cuesta|MN3
+# tiempo|Horas, días y fechas
+今{いま}|ahora|MN4
+〜時{じ}|… en punto (hora)|MN4
+〜分{ふん}|… minutos|MN4
+半{はん}|y media|MN4
+午前{ごぜん}|a.m.; por la mañana|MN4
+午後{ごご}|p.m.; por la tarde|MN4
+朝{あさ}|mañana (parte del día)|MN4
+昼{ひる}|mediodía|MN4
+晩{ばん}|noche|MN4
+夜{よる}|noche|MN4
+今日{きょう}|hoy|MN4
+昨日{きのう}|ayer|MN4
+明日{あした}|mañana (día)|MN4
+毎日{まいにち}|todos los días|MN4
+月曜日{げつようび}|lunes|MN4
+火曜日{かようび}|martes|MN4
+水曜日{すいようび}|miércoles|MN4
+木曜日{もくようび}|jueves|MN4
+金曜日{きんようび}|viernes|MN4
+土曜日{どようび}|sábado|MN4
+日曜日{にちようび}|domingo|MN4
+先週{せんしゅう}|la semana pasada|MN5
+今週{こんしゅう}|esta semana|MN5
+来週{らいしゅう}|la semana que viene|MN5
+誕生日{たんじょうび}|cumpleaños|MN5
+休{やす}み|descanso; vacaciones|MN4
+# comida|Comida y bebida
+ご飯{はん}|arroz cocido; comida|MN6
+朝{あさ}ご飯{はん}|desayuno|MN6
+昼{ひる}ご飯{はん}|almuerzo|MN6
+晩{ばん}ご飯{はん}|cena|MN6
+パン|pan|MN6
+卵{たまご}|huevo|MN6
+肉{にく}|carne|MN6
+魚{さかな}|pescado|MN6
+野菜{やさい}|verdura|MN6
+果物{くだもの}|fruta|MN6
+水{みず}|agua|MN6
+お茶{ちゃ}|té (japonés)|MN6
+紅茶{こうちゃ}|té negro|MN6
+牛乳{ぎゅうにゅう}|leche|MN6
+コーヒー|café|MN2
+ジュース|zumo|MN6
+ビール|cerveza|MN6
+お酒{さけ}|sake; alcohol|MN6
+すし|sushi|M5
+ラーメン|ramen|M6
+カレー|curry|M6
+りんご|manzana|MN11
+みかん|mandarina|MN11
+食{た}べ物{もの}|comida|M5
+飲{の}み物{もの}|bebida|M5
+レストラン|restaurante|MN6
+# casa|Casa y objetos
+家{いえ}|casa|M7
+うち|casa; hogar|M7
+部屋{へや}|habitación|M8
+アパート|apartamento|M7
+台所{だいどころ}|cocina|M7
+トイレ|lavabo; aseo|MN3
+おふろ|baño (bañera)|M7
+窓{まど}|ventana|MN10
+ドア|puerta|MN10
+机{つくえ}|mesa de estudio; escritorio|MN2
+いす|silla|MN2
+ベッド|cama|M7
+テレビ|televisión|MN2
+冷蔵庫{れいぞうこ}|nevera|MN10
+エアコン|aire acondicionado|M7
+本{ほん}|libro|MN2
+辞書{じしょ}|diccionario|MN2
+かばん|bolso; cartera|MN2
+かぎ|llave|MN2
+時計{とけい}|reloj|MN2
+かさ|paraguas|MN2
+鉛筆{えんぴつ}|lápiz|MN2
+ボールペン|bolígrafo|MN2
+ノート|cuaderno|MN2
+写真{しゃしん}|foto|MN10
+# ciudad|Lugares de la ciudad
+駅{えき}|estación|MN3
+銀行{ぎんこう}|banco|MN3
+郵便局{ゆうびんきょく}|oficina de correos|MN3
+図書館{としょかん}|biblioteca|MN3
+デパート|grandes almacenes|MN3
+スーパー|supermercado|MN10
+コンビニ|tienda 24 horas|MN10
+公園{こうえん}|parque|MN10
+学校{がっこう}|escuela|MN5
+病院{びょういん}|hospital|MN1
+喫茶店{きっさてん}|cafetería|M14
+お寺{てら}|templo budista|M14
+神社{じんじゃ}|santuario sintoísta|M14
+美術館{びじゅつかん}|museo de arte|M12
+映画館{えいがかん}|cine|M12
+ホテル|hotel|M14
+店{みせ}|tienda|M6
+町{まち}|ciudad; barrio|M14
+# transporte|Transporte y direcciones
+電車{でんしゃ}|tren|MN5
+地下鉄{ちかてつ}|metro|MN5
+新幹線{しんかんせん}|tren bala|MN5
+バス|autobús|MN5
+タクシー|taxi|MN5
+自転車{じてんしゃ}|bicicleta|MN5
+車{くるま}|coche|MN5
+飛行機{ひこうき}|avión|MN5
+歩{ある}いて|a pie|MN5
+空港{くうこう}|aeropuerto|M13
+右{みぎ}|derecha|MN10
+左{ひだり}|izquierda|MN10
+前{まえ}|delante|MN10
+後{うし}ろ|detrás|MN10
+となり|al lado|MN10
+近{ちか}く|cerca|MN10
+上{うえ}|encima; arriba|MN10
+下{した}|debajo|MN10
+中{なか}|dentro|MN10
+# compras|Ropa, colores y compras
+服{ふく}|ropa|M16
+シャツ|camisa|M16
+Ｔシャツ|camiseta|M16
+くつ|zapatos|MN3
+ぼうし|sombrero; gorra|M16
+めがね|gafas|MN14
+赤{あか}い|rojo|M16
+青{あお}い|azul|M16
+白{しろ}い|blanco|M16
+黒{くろ}い|negro|M16
+黄色{きいろ}い|amarillo|M16
+円{えん}|yen|MN3
+お土産{みやげ}|recuerdo; regalo de viaje|M15
+プレゼント|regalo|MN7
+買{か}い物{もの}|compras|MN6
+売{う}り場{ば}|sección (de una tienda)|MN3
+# aficiones|Aficiones y ocio
+趣味{しゅみ}|afición; hobby|M11
+映画{えいが}|película|MN6
+音楽{おんがく}|música|MN6
+歌{うた}|canción|MN9
+スポーツ|deporte|MN9
+サッカー|fútbol|MN9
+テニス|tenis|MN6
+水泳{すいえい}|natación|M11
+読書{どくしょ}|lectura|M11
+料理{りょうり}|cocina; plato|M6
+旅行{りょこう}|viaje|M18
+写真{しゃしん}|fotografía|M11
+ギター|guitarra|M11
+ピアノ|piano|M11
+ゲーム|videojuego|M11
+コンサート|concierto|M12
+# clima|Tiempo y estaciones
+天気{てんき}|tiempo (clima)|MN12
+雨{あめ}|lluvia|MN12
+雪{ゆき}|nieve|MN12
+くもり|nublado|MN12
+春{はる}|primavera|MN12
+夏{なつ}|verano|MN12
+秋{あき}|otoño|MN12
+冬{ふゆ}|invierno|MN12
+暑{あつ}い|caluroso (tiempo)|MN8
+寒{さむ}い|frío (tiempo)|MN8
+暖{あたた}かい|templado; cálido|MN12
+涼{すず}しい|fresco|MN12
+# cuerpo|Cuerpo y salud
+頭{あたま}|cabeza|MN16
+目{め}|ojo|MN16
+耳{みみ}|oreja; oído|MN16
+口{くち}|boca|MN16
+手{て}|mano|MN16
+足{あし}|pie; pierna|MN16
+おなか|barriga; estómago|MN16
+かぜ|resfriado|MN17
+薬{くすり}|medicina|MN17
+元気{げんき}|con energía; bien de salud|MN8
+病気{びょうき}|enfermedad|MN17
+# verbos|Verbos básicos
+起{お}きます|levantarse; despertarse|MN4
+寝{ね}ます|dormir; acostarse|MN4
+働{はたら}きます|trabajar|MN4
+勉強{べんきょう}します|estudiar|MN4
+休{やす}みます|descansar|MN4
+行{い}きます|ir|MN5
+来{き}ます|venir|MN5
+帰{かえ}ります|volver (a casa)|MN5
+食{た}べます|comer|MN6
+飲{の}みます|beber|MN6
+見{み}ます|ver; mirar|MN6
+聞{き}きます|escuchar; preguntar|MN6
+読{よ}みます|leer|MN6
+書{か}きます|escribir|MN6
+買{か}います|comprar|MN6
+します|hacer|MN6
+会{あ}います|encontrarse con|MN6
+あげます|dar|MN7
+もらいます|recibir|MN7
+教{おし}えます|enseñar|MN7
+習{なら}います|aprender (de alguien)|MN7
+わかります|entender|MN9
+あります|haber; tener (cosas)|MN9
+います|estar; haber (seres vivos)|MN10
+待{ま}ちます|esperar|MN14
+話{はな}します|hablar|MN14
+住{す}みます|vivir (residir)|MN15
+知{し}ります|conocer; saber|MN15
+# adjI|Adjetivos い
+大{おお}きい|grande|MN8
+小{ちい}さい|pequeño|MN8
+新{あたら}しい|nuevo|MN8
+古{ふる}い|viejo (cosas)|MN8
+いい|bueno|MN8
+悪{わる}い|malo|MN8
+高{たか}い|caro; alto|MN8
+安{やす}い|barato|MN8
+低{ひく}い|bajo|MN8
+おいしい|rico; sabroso|MN8
+難{むずか}しい|difícil|MN8
+易{やさ}しい|fácil|MN8
+おもしろい|interesante; divertido|MN8
+楽{たの}しい|divertido; agradable|MN8
+忙{いそが}しい|ocupado|MN8
+広{ひろ}い|amplio; espacioso|M7
+狭{せま}い|estrecho; pequeño (espacio)|M7
+近{ちか}い|cercano|M7
+遠{とお}い|lejano|M7
+かわいい|mono; bonito|M15
+多{おお}い|mucho; numeroso|MN12
+少{すく}ない|poco; escaso|MN12
+# adjNa|Adjetivos な
+きれい|bonito; limpio|MN8
+静{しず}か|tranquilo; silencioso|MN8
+にぎやか|animado; bullicioso|MN8
+有名{ゆうめい}|famoso|MN8
+親切{しんせつ}|amable|MN8
+元気{げんき}|enérgico; sano|MN8
+暇{ひま}|libre; desocupado|MN8
+便利{べんり}|práctico; cómodo|MN8
+好{す}き|que gusta|MN9
+嫌{きら}い|que no gusta; odiado|MN9
+上手{じょうず}|hábil; bueno en|MN9
+下手{へた}|torpe; malo en|MN9
+大丈夫{だいじょうぶ}|bien; no pasa nada|MN17
+大切{たいせつ}|importante; querido|MN17
+簡単{かんたん}|sencillo|MN17
+# expresiones|Saludos y expresiones
+おはようございます|buenos días|MN0
+こんにちは|hola; buenas tardes|MN0
+こんばんは|buenas noches (saludo)|MN0
+おやすみなさい|buenas noches (al acostarse)|MN0
+さようなら|adiós|MN0
+ありがとうございます|muchas gracias|MN0
+すみません|perdone; lo siento|MN0
+はじめまして|encantado/a (al conocer)|MN1
+どうぞ よろしく|encantado; un placer|MN1
+いただきます|que aproveche (antes de comer)|MN0
+ごちそうさまでした|gracias por la comida|MN0
+いってきます|me voy (y vuelvo)|MN0
+ただいま|ya estoy en casa|MN0
+おねがいします|por favor|MN0
+どうぞ|adelante; aquí tiene|MN2
+そうですか|¿ah, sí?; ya veo|MN2

@@ -1,0 +1,90 @@
+@topic t18|Órdenes, señales e instrucciones|めいれいけい
+@intro
+Minna 33 y 34. Aprendes la forma imperativa (la de las señales y los gritos de ánimo), a citar lo que pone un cartel y a seguir instrucciones paso a paso.
+
+> 止{と}まれ。 | ¡Alto!
+> この 漢字{かんじ}は 何{なん}と 読{よ}むんですか。 | ¿Cómo se lee este kanji?
+
+## Qué verás
+- Imperativo y prohibición (**〜な**)
+- **〜と 書{か}いて あります / 〜と 読{よ}みます / 〜と いう 意味{いみ}です**
+- **〜とおりに** y **〜あとで**
+@sub 18.1 Imperativo y prohibición
+@theory
+## Imperativo
+- Grupo I: columna «e»: 行{い}く → 行{い}**け**, 止{と}まる → 止{と}**まれ**
+- Grupo II: + ろ: 食{た}べる → 食{た}べ**ろ**
+- Grupo III: する → **しろ**, 来{く}る → **来{こ}い**
+
+Es muy brusco: se ve en señales, en deporte (がんばれ！) o en órdenes.
+
+## Prohibición: forma de diccionario + な
+> 入{はい}るな。 | Prohibido entrar.
+> 触{さわ}るな。 | No tocar.
+= [止{と}まれ]。 | ¡Alto!
+b 止{と}まる | Es la forma de diccionario, no una orden.
+b 止{と}まろう | Es el volitivo: «paremos».
+b 止{と}まるな | Significa «no pares».
+= 危{あぶ}ない！ [入{はい}るな]。 | ¡Peligro! Prohibido entrar.
+b 入{はい}れ | 入{はい}れ es «¡entra!».
+b 入{はい}ろう | Es «entremos».
+b 入{はい}らない | Es la negación simple, no una prohibición.
+= がんばれ！ | ¡Ánimo! / ¡Dale!
+e ¡Me esforcé! | がんばれ es imperativo de ánimo.
+e ¡No te esfuerces! | Es ánimo, no prohibición.
+e ¡Esforcémonos! | Eso sería がんばろう.
+= 早{はや}く 来{こ}い！ | ¡Ven rápido!
+t 早{はや}く 来{き}ろ！ | El imperativo de 来{く}る es こい.
+t 早{はや}く 来{く}るな！ | Es «¡no vengas pronto!».
+t 早{はや}く 来{こ}よう！ | Es volitivo: «vengamos».
+@sub 18.2 〜と 書{か}いて あります / 〜と いう 意味{いみ}
+@theory
+## Citar lo que pone
+> あそこに「止{と}まれ」と 書{か}いて あります。 | Allí pone «Alto».
+> この 漢字{かんじ}は 何{なん}と 読{よ}むんですか。 | ¿Cómo se lee este kanji?
+> 「立入禁止{たちいりきんし}」は 入{はい}るなと いう 意味{いみ}です。 | «Tachiiri kinshi» significa «prohibido entrar».
+
+## 〜と 伝{つた}えて いただけませんか
+Dar un recado:
+> 田中{たなか}さんに 遅{おく}れると 伝{つた}えて いただけませんか。 | ¿Podría decirle al Sr. Tanaka que llegaré tarde?
+= あそこに「止{と}まれ」[と] 書{か}いて あります。 | Allí pone «Alto».
+b を | Las citas se marcan con と.
+b に | Las citas se marcan con と.
+b が | Las citas se marcan con と.
+= この 漢字{かんじ}は [何{なん}]と 読{よ}むんですか。 | ¿Cómo se lee este kanji?
+b どう | Con と 読{よ}む se pregunta 何{なん}と.
+b だれ | だれ es «quién».
+b どこ | どこ es «dónde».
+= 「立入禁止{たちいりきんし}」は 入{はい}るなと いう 意味{いみ}です。 | «Tachiiri kinshi» significa «prohibido entrar».
+e «Tachiiri kinshi» significa «entrada». | Es una prohibición.
+e «Tachiiri kinshi» significa «salida». | Significa «prohibido entrar».
+e «Tachiiri kinshi» significa «entre, por favor». | Es una prohibición.
+= 田中{たなか}さんに 遅{おく}れると 伝{つた}えて いただけませんか。 | ¿Podría decirle al Sr. Tanaka que llegaré tarde?
+e ¿Le dijo el Sr. Tanaka que llegaría tarde? | Es una petición de dar un recado.
+e Dígale al Sr. Tanaka que no llegue tarde. | 遅{おく}れる es llegar tarde (yo).
+e ¿Podría decirle al Sr. Tanaka que me voy? | 遅{おく}れる es llegar tarde.
+@sub 18.3 〜とおりに y 〜あとで
+@theory
+## 〜とおりに: tal como
+> 私{わたし}が 言{い}う とおりに 書{か}いて ください。 | Escriba tal como le digo.
+> 説明書{せつめいしょ}の とおりに 組{く}み立{た}てました。 | Lo monté tal como dice el manual.
+
+## 〜た あとで / 〜の あとで: después de
+> 仕事{しごと}が 終{お}わった あとで、飲{の}みに 行{い}きます。 | Después del trabajo voy a tomar algo.
+> 食事{しょくじ}の あとで、散歩{さんぽ}します。 | Después de comer, doy un paseo.
+= 私{わたし}が 言{い}う [とおりに] 書{か}いて ください。 | Escriba tal como le digo.
+b あとで | あとで es «después de».
+b まえに | まえに es «antes de».
+b ながら | ながら es «mientras».
+= 仕事{しごと}が [終{お}わった] あとで、飲{の}みに 行{い}きます。 | Después del trabajo voy a tomar algo.
+b 終{お}わる | Delante de あとで va la forma た.
+b 終{お}わって | La forma て no va con あとで.
+b 終{お}わらない | La forma ない no va con あとで.
+= 食事{しょくじ}[の] あとで、散歩{さんぽ}します。 | Después de comer, doy un paseo.
+b に | Un sustantivo se une a あとで con の.
+b を | Un sustantivo se une a あとで con の.
+b が | Un sustantivo se une a あとで con の.
+= 説明書{せつめいしょ}の とおりに 組{く}み立{た}てました。 | Lo monté tal como dice el manual.
+e Lo monté sin el manual. | とおりに es «tal como».
+e Leí el manual después de montarlo. | Habla de seguir las instrucciones.
+e Voy a montarlo según el manual. | Está en pasado.

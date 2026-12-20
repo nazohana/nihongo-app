@@ -1,0 +1,144 @@
+@topic t14|Puente a N4|N4へ|optional
+@intro
+Estas estructuras (lecciones 21 a 25 de Minna) ya rozan el N4, pero son muy útiles y suelen aparecer en lecturas N5. Todas usan las **formas simples** del tema anterior.
+
+> 明日{あした}は 雨{あめ}が 降{ふ}ると 思{おも}います。 | Creo que mañana lloverá.
+> 雨{あめ}が 降{ふ}ったら、行{い}きません。 | Si llueve, no iré.
+
+## Qué verás
+- **〜と 思{おも}います / 〜と 言{い}いました**
+- Oraciones de relativo
+- **〜とき** y el condicional **と**
+- **くれます** y **〜て あげます／もらいます／くれます**
+- **〜たら / 〜ても**
+@sub 14.1 〜と 思{おも}います / 〜と 言{い}いました
+@theory
+## [forma simple] と 思{おも}います: creo que…
+> 明日{あした}は 雨{あめ}が 降{ふ}ると 思{おも}います。 | Creo que mañana lloverá.
+> 田中{たなか}さんは 来{こ}ないと 思{おも}います。 | Creo que el Sr. Tanaka no vendrá.
+
+Con adjetivos な y sustantivos se añade だ: 静{しず}か**だ**と 思{おも}います.
+
+## 〜と 言{い}いました: dijo que…
+> 先生{せんせい}は 明日{あした} テストが あると 言{い}いました。 | El profesor dijo que mañana hay examen.
+= 明日{あした}は 雨{あめ}が [降{ふ}る]と 思{おも}います。 | Creo que mañana lloverá.
+b 降{ふ}ります | Delante de と 思{おも}います va la forma simple.
+b 降{ふ}って | La forma て no va delante de と.
+b 降{ふ}れ | No es una forma correcta aquí.
+= あの 町{まち}は 静{しず}か[だ]と 思{おも}います。 | Creo que esa ciudad es tranquila.
+b な | Los adjetivos な llevan だ delante de と.
+b です | Delante de と 思{おも}います se usa la forma simple: だ.
+b の | の no va antes de と.
+= 田中{たなか}さんは 来{こ}ないと 思{おも}います。 | Creo que el Sr. Tanaka no vendrá.
+e Creo que el Sr. Tanaka vendrá. | 来{こ}ない es negativo.
+e El Sr. Tanaka cree que no vendré. | Quien cree soy yo.
+e El Sr. Tanaka dijo que no vendría. | 思{おも}います es «creer».
+= 先生{せんせい}は 明日{あした} テストが あると 言{い}いました。 | El profesor dijo que mañana hay examen.
+e El profesor dijo que mañana no hay examen. | ある es afirmativo.
+e Creo que mañana hay examen. | 言{い}いました es «dijo».
+e El profesor dijo que hoy hay examen. | 明日{あした} es mañana.
+@sub 14.2 Oraciones de relativo
+@theory
+## La frase va delante del sustantivo
+En japonés, la oración que describe va **antes** del sustantivo, en forma simple:
+> 私{わたし}が 撮{と}った 写真{しゃしん} | la foto que hice yo
+> めがねを かけて いる 人{ひと} | la persona que lleva gafas
+
+El sujeto dentro de la oración de relativo va con **が** (no con は).
+> これは 母{はは}が 作{つく}った ケーキです。 | Este es el pastel que hizo mi madre.
+= これは 母{はは}[が] 作{つく}った ケーキです。 | Este es el pastel que hizo mi madre.
+b は | Dentro de una oración de relativo el sujeto va con が.
+b を | を marcaría el objeto.
+b の | Aunque a veces se usa の, la forma básica es が.
+= めがねを かけて いる 人{ひと}は だれですか。 | ¿Quién es la persona que lleva gafas?
+e ¿Quién lleva las gafas de esa persona? | La frase describe a la persona.
+e ¿Quién es la persona que no lleva gafas? | No hay negación.
+e ¿Quién es la persona que lleva sombrero? | めがね es gafas.
+= 昨日{きのう} 見{み}た 映画{えいが}は おもしろかったです。 | La película que vi ayer fue interesante.
+t 昨日{きのう} 見{み}ました 映画{えいが}は おもしろかったです。 | Delante del sustantivo va la forma simple: 見{み}た.
+t 映画{えいが} 昨日{きのう} 見{み}たは おもしろかったです。 | La oración de relativo va delante del sustantivo.
+t 昨日{きのう} 見{み}た 映画{えいが}は つまらなかったです。 | つまらない es aburrido.
+= 私{わたし}が 住{す}んで いる 町{まち}は 小{ちい}さいです。 | La ciudad en la que vivo es pequeña.
+e La ciudad pequeña en la que vivía… | Es presente: 住{す}んで いる.
+e Vivo en una ciudad grande. | 小{ちい}さい es pequeño.
+e Mi ciudad tiene una casa pequeña. | La frase describe la ciudad.
+@sub 14.3 〜とき y condicional と
+@theory
+## 〜とき: cuando…
+> 子{こ}どもの とき、よく 川{かわ}で 遊{あそ}びました。 | Cuando era niño, jugaba a menudo en el río.
+> 暇{ひま}な とき、本{ほん}を 読{よ}みます。 | Cuando estoy libre, leo.
+
+Forma: verbo simple / adjetivo い / adjetivo な + な / sustantivo + の.
+
+## 〜と: cada vez que, si… (resultado inevitable)
+> この ボタンを 押{お}すと、お釣{つ}りが 出{で}ます。 | Si pulsas este botón, sale el cambio.
+> 右{みぎ}へ 曲{ま}がると、駅{えき}が あります。 | Si giras a la derecha, está la estación.
+= 子{こ}ども[の] とき、よく 川{かわ}で 遊{あそ}びました。 | Cuando era niño, jugaba a menudo en el río.
+b な | Un sustantivo se une a とき con の.
+b が | Un sustantivo se une a とき con の.
+b に | Un sustantivo se une a とき con の.
+= 暇{ひま}[な] とき、本{ほん}を 読{よ}みます。 | Cuando estoy libre, leo.
+b の | Los adjetivos な se unen a とき con な.
+b だ | Delante de sustantivos (とき) se usa な.
+b に | に no une adjetivos a とき.
+= この ボタンを 押{お}すと、お釣{つ}りが 出{で}ます。 | Si pulsas este botón, sale el cambio.
+e Pulsa este botón para que salga el cambio. | と expresa un resultado automático: «si…, sale».
+e Si sale el cambio, pulsa el botón. | El orden: pulsar → sale.
+e Si pulsas este botón, sale el billete. | お釣{つ}り es el cambio.
+= 右{みぎ}へ 曲{ま}がると、駅{えき}が あります。 | Si giras a la derecha, está la estación.
+t 右{みぎ}へ 曲{ま}がるとき、駅{えき}が あります。 | とき es «cuando»; para indicaciones se usa と.
+t 左{ひだり}へ 曲{ま}がると、駅{えき}が あります。 | 左{ひだり} es izquierda.
+t 右{みぎ}へ 曲{ま}がって、駅{えき}が あります。 | Con て no es condicional.
+@sub 14.4 くれます y 〜て あげます／もらいます／くれます
+@theory
+## くれます: alguien me da (a mí)
+**あげます** es dar a otros; cuando alguien da algo **a mí** (o a mi familia), se usa **くれます**.
+> 佐藤{さとう}さんが 私{わたし}に お菓子{かし}を くれました。 | La Sra. Sato me dio dulces.
+
+## Con forma て: hacer favores
+- 〜て あげます: yo hago algo por otro
+- 〜て もらいます: alguien hace algo por mí (yo recibo el favor)
+- 〜て くれます: alguien hace algo por mí (lo hace él)
+> 友{とも}だちが 引{ひ}っ越{こ}しを 手伝{てつだ}って くれました。 | Un amigo me ayudó con la mudanza.
+= 佐藤{さとう}さんが 私{わたし}に お菓子{かし}を [くれました]。 | La Sra. Sato me dio dulces.
+b あげました | あげます es dar a otros; cuando me lo dan a mí se usa くれます.
+b もらいました | Con もらいます el sujeto sería yo.
+b くれます | Está en presente.
+= 友{とも}だちが 引{ひ}っ越{こ}しを 手伝{てつだ}って [くれました]。 | Un amigo me ayudó con la mudanza.
+b あげました | Ayudó a mí: て くれました.
+b もらいました | Con もらいました el sujeto sería yo: 友{とも}だちに 手伝{てつだ}って もらいました.
+b ください | ください es una petición.
+= 私{わたし}は 妹{いもうと}に 本{ほん}を 読{よ}んで あげました。 | Le leí un libro a mi hermana menor.
+e Mi hermana me leyó un libro. | て あげました: yo hago el favor.
+e Le di un libro a mi hermana. | 読{よ}んで あげました es leer para ella.
+e Le leí un libro a mi hermana mayor. | 妹{いもうと} es hermana menor.
+= 私{わたし}は 先生{せんせい}に 作文{さくぶん}を 直{なお}して もらいました。 | El profesor me corrigió la redacción.
+e Yo le corregí la redacción al profesor. | て もらいました: yo recibo el favor.
+e El profesor me escribió una redacción. | 直{なお}す es corregir.
+e Le pedí al profesor que escribiera. | 直{なお}して もらいました: me la corrigió.
+@sub 14.5 〜たら / 〜ても
+@theory
+## 〜たら: si…, cuando…
+Se forma con la forma た + ら: 降{ふ}った**ら**, 安{やす}かった**ら**, 暇{ひま}だった**ら**.
+> 雨{あめ}が 降{ふ}ったら、行{い}きません。 | Si llueve, no iré.
+> 駅{えき}に 着{つ}いたら、電話{でんわ}して ください。 | Cuando llegues a la estación, llámame.
+
+## 〜ても: aunque…
+Forma て + も: 降{ふ}って**も**, 高{たか}くて**も**, 暇{ひま}で**も**.
+> 雨{あめ}が 降{ふ}っても、行{い}きます。 | Aunque llueva, iré.
+= 雨{あめ}が [降{ふ}ったら]、行{い}きません。 | Si llueve, no iré.
+b 降{ふ}っても | ても es «aunque»; aquí es una condición: たら.
+b 降{ふ}るから | から es «porque».
+b 降{ふ}って | て solo no es condicional.
+= 雨{あめ}が [降{ふ}っても]、行{い}きます。 | Aunque llueva, iré.
+b 降{ふ}ったら | たら es «si»: «si llueve, iré» no tiene sentido aquí.
+b 降{ふ}るから | から es «porque».
+b 降{ふ}らないで | ないで es «sin».
+= 駅{えき}に 着{つ}いたら、電話{でんわ}して ください。 | Cuando llegues a la estación, llámame.
+e Si llamas, iré a la estación. | El orden: llegar → llamar.
+e Llámame antes de llegar a la estación. | たら es «cuando / después de».
+e Aunque llegues a la estación, llámame. | たら no es «aunque».
+= 高{たか}くても、買{か}いたいです。 | Aunque sea caro, quiero comprarlo.
+t 高{たか}かったら、買{か}いたいです。 | たら es «si»: «si es caro, quiero comprarlo».
+t 高{たか}いでも、買{か}いたいです。 | Con adjetivos い: い → くても.
+t 安{やす}くても、買{か}いたいです。 | 安{やす}い es barato.
