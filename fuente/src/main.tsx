@@ -7,5 +7,11 @@ startAutoSync()
 createRoot(document.getElementById('root')!).render(<App />)
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !import.meta.env.DEV) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {})
+  // Cuando hay una versión nueva, el service worker nuevo toma el control y recargamos una vez.
+  const hadController = !!navigator.serviceWorker.controller
+  let reloaded = false
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload() } })
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}) })
+  }).catch(() => {})
 }
