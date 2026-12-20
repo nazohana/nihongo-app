@@ -19,7 +19,7 @@ export function Switch({ on, onChange, label, sub }: { on: boolean; onChange: (v
     <label className="switch-row">
       <span className="switch-label">{label}{sub && <small>{sub}</small>}</span>
       <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
-      <span className="switch" aria-hidden />
+      <span className="check-box" aria-hidden>✓</span>
     </label>
   )
 }
@@ -47,13 +47,15 @@ export function Selector<T extends { id: string; title: ReactNode; sub?: ReactNo
         <button className="link" onClick={() => setSelected(all ? new Set() : new Set(enabled.map((i) => i.id)))}>{all ? 'Quitar todos' : 'Seleccionar todos'}</button>
       </div>
       {items.map((i) => (
-        <Switch key={i.id} on={selected.has(i.id)} label={i.title} sub={i.disabled ? 'En preparación' : i.sub}
-          onChange={(v) => {
+        <label key={i.id} className="switch-row check-row">
+          <span className="switch-label">{i.title}{(i.disabled || i.sub) && <small>{i.disabled ? 'En preparación' : i.sub}</small>}</span>
+          <Check on={selected.has(i.id)} label="Incluir" onChange={(v) => {
             if (i.disabled) return
             const s = new Set(selected)
             v ? s.add(i.id) : s.delete(i.id)
             setSelected(s)
           }} />
+        </label>
       ))}
       <button className="btn primary wide" disabled={!n} onClick={onStart}>Test {n} {n === 1 ? unit[0] : unit[1]}</button>
     </div>
@@ -66,5 +68,58 @@ export function Cover({ id, className = '' }: { id: string; className?: string }
     <span className={`cover ${className}`}>
       <img src={`./covers/${id}.webp`} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
     </span>
+  )
+}
+
+/** Casilla de verificación con el estilo de la app. */
+export function Check({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <label className="check" aria-label={label} onClick={(e) => e.stopPropagation()}>
+      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      <span className="check-box" aria-hidden>✓</span>
+    </label>
+  )
+}
+
+export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img: string; pct?: number; disabled?: boolean }
+
+/**
+ * Rejilla de tarjetas ilustradas: tocar la tarjeta abre su contenido, «Test» practica solo esa,
+ * y las casillas marcadas forman el test mixto del botón de abajo.
+ */
+export function PickGrid({ items, selected, setSelected, onOpen, onTest, onStart, unit }: {
+  items: PickItem[]; selected: Set<string>; setSelected: (s: Set<string>) => void
+  onOpen: (id: string) => void; onTest: (id: string) => void; onStart: () => void; unit: [string, string]
+}) {
+  const enabled = items.filter((i) => !i.disabled)
+  const all = enabled.length > 0 && enabled.every((i) => selected.has(i.id))
+  const n = enabled.filter((i) => selected.has(i.id)).length
+  return (
+    <>
+      <div className="panel-row">
+        <button className="link" onClick={() => setSelected(all ? new Set() : new Set(enabled.map((i) => i.id)))}>{all ? 'Quitar todos' : 'Seleccionar todos'}</button>
+      </div>
+      <div className="sub-grid">
+        {items.map((i) => (
+          <div key={i.id} className={`sub-card ${i.disabled ? 'disabled' : ''}`} role="button" tabIndex={0} onClick={() => onOpen(i.id)} onKeyDown={(e) => e.key === 'Enter' && onOpen(i.id)}>
+            <span className="sub-img"><img src={i.img} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} /></span>
+            <span className="sub-body">
+              <span className="li-title">{i.title}</span>
+              {i.desc && <span className="sub-desc">{i.desc}</span>}
+              <span className="sub-foot">
+                {i.disabled ? <span className="tag">En preparación</span> : i.pct !== undefined ? <Progress pct={i.pct} /> : <span className="tag">Sin empezar</span>}
+                <span className="sub-actions">
+                  {!i.disabled && <button className="btn small" onClick={(e) => { e.stopPropagation(); onTest(i.id) }}>Test</button>}
+                  {!i.disabled && <Check on={selected.has(i.id)} label="Incluir en el test" onChange={(v) => { const s = new Set(selected); v ? s.add(i.id) : s.delete(i.id); setSelected(s) }} />}
+                </span>
+              </span>
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="sticky-cta">
+        <button className="btn primary wide" disabled={!n} onClick={onStart}>Test {n} {n === 1 ? unit[0] : unit[1]}</button>
+      </div>
+    </>
   )
 }

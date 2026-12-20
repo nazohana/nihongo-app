@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
 import type { Topic, Subtopic } from '../lib/types'
-import { Header, Progress, Selector, Cover, Icon } from '../components/ui'
+import { Header, Progress, Cover, Icon, PickGrid } from '../components/ui'
 import { SUB_DESC } from '../data/subinfo'
 import { Markdown } from '../components/Markdown'
 import { Ja } from '../lib/furigana'
@@ -102,23 +102,11 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
       </section>
       <section className="card-section">
         <h2>Subtemas</h2>
-        <div className="sub-grid">
-          {topic.subtopics.map((s) => (
-            <button key={s.id} className="sub-card" onClick={() => onSub(s)}>
-              <span className="sub-img"><img src={`./subs/${s.id}.webp`} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} /></span>
-              <span className="sub-body">
-                <span className="li-title"><Ja text={s.title.replace(/^[\d.]+\s*/, '')} /></span>
-                {SUB_DESC[s.id] && <span className="sub-desc">{SUB_DESC[s.id]}</span>}
-                <span className="sub-foot">{completed[s.id] !== undefined ? <Progress pct={completed[s.id]} /> : <span className="tag">Sin empezar</span>}<span className="chev">›</span></span>
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-      <section className="card-section">
-        <h2>Actividades de todo el tema</h2>
-        <p className="muted">Elige qué subtemas quieres incluir en el test.</p>
-        <Selector items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title} />, disabled: !s.items.length }))} selected={sel} setSelected={setSel} onStart={begin} unit={['subtema', 'subtemas']} />
+        <p className="muted">Toca un subtema para ver la teoría, pulsa «Test» para practicar solo ese, o marca varios y haz un test mezclado.</p>
+        <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
+          items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: SUB_DESC[s.id], img: `./subs/${s.id}.webp`, pct: completed[s.id], disabled: !s.items.length }))}
+          onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)}
+          onTest={(id) => { const sub = topic.subtopics.find((x) => x.id === id)!; start({ title: sub.title.replace(/\{.*?\}/g, ''), scope: sub.id, activities: buildTest(grammarUnits([sub])), completes: [sub.id] }) }} />
       </section>
     </div>
   )

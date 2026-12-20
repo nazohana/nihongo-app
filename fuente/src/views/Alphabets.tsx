@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { StartQuiz } from '../App'
-import { Header, Selector, Progress, Icon } from '../components/ui'
+import { Header, Progress, Icon, PickGrid } from '../components/ui'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { buildTest, kanaUnits, kanjiUnits } from '../lib/engine'
@@ -38,10 +38,13 @@ function KanaSection({ script, start }: { script: 'hira' | 'kata'; start: StartQ
     <>
       <section className="card-section">
         <h2>Practicar</h2>
-        <Selector items={groups.map((g) => ({ id: g.id, title: g.title, sub: completed[g.id] !== undefined ? `Mejor: ${completed[g.id]}%` : undefined }))} selected={sel} setSelected={setSel} onStart={begin} unit={['grupo', 'grupos']} />
+        <PickGrid unit={['grupo', 'grupos']} selected={sel} setSelected={setSel} onStart={begin}
+          items={groups.map((g) => ({ id: g.id, title: g.title, desc: `${KANA.filter((k) => k.group === g.id).length} caracteres`, img: `./cards/${g.id}.webp`, pct: completed[g.id] }))}
+          onOpen={(id) => document.getElementById('g-' + id)?.scrollIntoView({ behavior: 'smooth' })}
+          onTest={(id) => start({ title: groups.find((g) => g.id === id)!.title, scope: id, activities: buildTest(kanaUnits(KANA.filter((k) => k.group === id))), completes: [id] })} />
       </section>
       {groups.map((g) => (
-        <section className="card-section" key={g.id}>
+        <section className="card-section" key={g.id} id={'g-' + g.id}>
           <h2>{g.title} <Progress pct={completed[g.id]} /></h2>
           <div className="kana-grid">
             {KANA.filter((k) => k.group === g.id).map((k) => (
@@ -66,11 +69,14 @@ function KanjiSection({ start }: { start: StartQuiz }) {
     <>
       <section className="card-section">
         <h2>Practicar</h2>
-        <Selector items={KANJI_GROUPS.map((g) => ({ id: g.id, title: g.title, sub: `${KANJI.filter((k) => k.group === g.id).length} kanji${completed['kanji-' + g.id] !== undefined ? ` · mejor: ${completed['kanji-' + g.id]}%` : ''}` }))} selected={sel} setSelected={setSel} onStart={begin} unit={['grupo', 'grupos']} />
+        <PickGrid unit={['grupo', 'grupos']} selected={sel} setSelected={setSel} onStart={begin}
+          items={KANJI_GROUPS.map((g) => ({ id: g.id, title: g.title, desc: `${KANJI.filter((k) => k.group === g.id).length} kanji`, img: `./cards/kanji-${g.id}.webp`, pct: completed['kanji-' + g.id] }))}
+          onOpen={(id) => document.getElementById('k-' + id)?.scrollIntoView({ behavior: 'smooth' })}
+          onTest={(id) => start({ title: 'Kanji: ' + KANJI_GROUPS.find((g) => g.id === id)!.title, scope: 'kanji-' + id, activities: buildTest(kanjiUnits(KANJI.filter((k) => k.group === id))), completes: ['kanji-' + id] })} />
       </section>
       {KANJI_GROUPS.map((g) => (
-        <section className="card-section" key={g.id}>
-          <h2>{g.title}</h2>
+        <section className="card-section" key={g.id} id={'k-' + g.id}>
+          <h2>{g.title} <Progress pct={completed['kanji-' + g.id]} /></h2>
           <div className="kana-grid kanji-grid">
             {KANJI.filter((k) => k.group === g.id).map((k) => (
               <button key={k.k} className="kana-cell" onClick={() => setOpen(k)}>
