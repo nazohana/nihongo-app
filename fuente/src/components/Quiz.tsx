@@ -17,7 +17,7 @@ export interface QuizSpec {
   exam?: 'N5' | 'N4'
 }
 
-type Result = { ok: boolean; explanation?: string; picked?: string }
+type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] }
 
 export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
   const noAlt = (list: Activity[]) => list.map((x) => (x.kind === 'choice' && x.speak && x.alt ? x.alt : x))
@@ -33,11 +33,11 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
   const total = acts.length
   const cantHear = () => { setAudioOff(true); window.speechSynthesis?.cancel(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
 
-  const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string) => {
+  const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[]) => {
     if (result) return
     recordAnswer(refs, ok, !!spec.review)
     if (ok) setScore((s) => s + 1)
-    setResult({ ok, explanation, picked })
+    setResult({ ok, explanation, picked, remind })
   }
   const next = () => {
     setResult(null)
@@ -91,12 +91,17 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
         {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
       </div>
       {result && (
-        <footer className={`feedback ${result.ok ? 'ok' : 'bad'}`}>
-          <div>
+        <footer className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
+          {result.remind ? (
+            <div>
+              <strong>¡Recuerda!</strong>
+              <ul className="remind-list">{result.remind.map((r, i) => <li key={i}><Ja text={r} /></li>)}</ul>
+            </div>
+          ) : <div>
             <strong>{result.ok ? '¡Correcto!' : 'No es correcto'}</strong>
             {!result.ok && result.picked && <p className="why"><Ja text={result.picked} /></p>}
             {!result.ok && result.explanation && <p><Ja text={result.explanation} /></p>}
-          </div>
+          </div>}
           <button className="btn primary" onClick={next} autoFocus>{idx + 1 >= total ? 'Ver resultado' : 'Siguiente'}</button>
         </footer>
       )}
@@ -104,7 +109,7 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
   )
 }
 
-type ActProps<K> = { a: K; result: Result | null; onAnswer: (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string) => void }
+type ActProps<K> = { a: K; result: Result | null; onAnswer: (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[]) => void }
 
 function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'choice' }>>) {
   const [picked, setPicked] = useState<number | null>(null)
@@ -166,7 +171,8 @@ function PairsAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'p
       if (m.size === a.pairs.length) {
         const f = [...failed.current]
         const ok = f.length === 0
-        onAnswer(ok, ok ? [] : f.map((i) => a.pairs[i].ref), ok ? undefined : f.map((i) => a.pairs[i].note).join(' '))
+        // Las parejas se terminan siempre bien: si hubo fallos, tono de «¡Recuerda!» (pero cuentan para Repaso).
+        onAnswer(ok, ok ? [] : f.map((i) => a.pairs[i].ref), undefined, undefined, ok ? undefined : f.map((i) => a.pairs[i].note))
       }
     } else {
       failed.current.add(selL); failed.current.add(selR)
