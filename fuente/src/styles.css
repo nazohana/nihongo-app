@@ -409,3 +409,11 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .feedback.remind strong { color: #9a6c00; font-size: 18px; }
 .feedback.remind .btn.primary { background: var(--green); }
 .remind-list { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+
+/* Móvil: margen lateral de 16px (en tablet se mantienen los 48px) */
+@media (max-width: 600px) {
+  .page { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .quiz-head, .quiz-body { padding-left: 16px; padding-right: 16px; }
+  .feedback { padding-left: 16px; padding-right: 16px; }
+  .tabbar button { padding: 4px 2px 2px; flex: 1; min-width: 0; font-size: 11px; }
+}
