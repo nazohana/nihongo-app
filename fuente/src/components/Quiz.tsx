@@ -6,6 +6,7 @@ import { speak } from '../lib/speech'
 import { getSettings, recordAnswer, recordTest, recordExam, level, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { Icon } from './ui'
+import { sameJa } from '../lib/variants'
 
 export interface QuizSpec {
   title: string
@@ -227,7 +228,7 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
       ok = a.answers.some((x) => x.toLowerCase() === val.trim().toLowerCase())
     } else {
       const v = normJa(convert ? wanakana.toKana(val) : val)
-      ok = a.answers.some((x) => normJa(x) === v || x.replace(/\s/g, '') === val.replace(/\s/g, ''))
+      ok = a.answers.some((x) => sameJa(v, normJa(x)) || x.replace(/\s/g, '') === val.replace(/\s/g, ''))
     }
     onAnswer(ok, a.refs, a.explanation, ok ? undefined : `Has escrito «${val}». La respuesta correcta es «${a.shown}».`)
   }
