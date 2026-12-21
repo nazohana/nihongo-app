@@ -417,3 +417,25 @@ input:checked + .check-box { background: var(--green); color: #fff; }
   .feedback { padding-left: 16px; padding-right: 16px; }
   .tabbar button { padding: 4px 2px 2px; flex: 1; min-width: 0; font-size: 11px; }
 }
+
+/* KPIs jerarquizados: 3 por fila siempre */
+.kpis.kpis-main, .kpis.kpis-sec { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.kpis-main { margin-bottom: 12px; }
+.kpis-main .kpi { padding: 18px 64px 18px 18px; }
+.kpis-main .kpi b { font-size: 34px; }
+.kpis-sec .kpi { padding: 12px 52px 12px 14px; border-left-color: var(--green) !important; }
+.kpis-sec .kpi b { font-size: 22px; }
+.kpis-sec .kpi-ico { width: 32px; height: 32px; }
+@media (max-width: 600px) {
+  .kpis.kpis-main, .kpis.kpis-sec { gap: 8px; }
+  .kpis .kpi { padding: 10px 8px !important; align-items: center; text-align: center; gap: 2px; }
+  .kpis .kpi-ico { position: static; width: 30px; height: 30px; margin-bottom: 2px; }
+  .kpis-main .kpi b { font-size: 22px; }
+  .kpis-sec .kpi b { font-size: 18px; }
+  .kpis .kpi span { font-size: 11px; line-height: 1.25; }
+}
+
+/* Badge de Repaso arriba a la derecha del icono */
+.tab-icon { position: relative; }
+.tabbar .badge { position: absolute; top: -6px; right: -8px; left: auto; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; display: grid; place-items: center; font-size: 11px; font-weight: 800; line-height: 1; background: var(--red); color: #fff; border: 2px solid var(--card); }
+.kpis.kpis-sec { margin-bottom: 28px; }

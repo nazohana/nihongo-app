@@ -37,15 +37,15 @@ export function ProfileTab() {
           <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1}</small>
         </div>
       </section>
-      <div className="kpis">
-        <Kpi v={`${subsDone}/${subs.length}`} l="Subtemas completados (≥80%)" i="trofeo" />
+      <div className="kpis kpis-main">
+        <Kpi v={streakDays(s.days)} l="Días seguidos" i="racha" />
+        <Kpi v={s.days.length} l="Días de estudio" i="temas" />
+        <Kpi v={`${subsDone}/${subs.length}`} l="Subtemas completados" i="trofeo" />
+      </div>
+      <div className="kpis kpis-sec">
         <Kpi v={s.tests.length} l="Tests hechos" i="examen" />
         <Kpi v={`${acc}%`} l="Aciertos" i="xp" />
-        <Kpi v={s.errors} l="Errores totales" i="error" />
-        <Kpi v={fmtTime(s.studySeconds)} l="Tiempo de estudio" i="tiempo" />
-        <Kpi v={streakDays(s.days)} l="Días seguidos" i="racha" />
-        <Kpi v={Object.keys(s.review).length} l="Pendientes de repaso" i="repaso" />
-        <Kpi v={s.days.length} l="Días de estudio" i="temas" />
+        <Kpi v={s.errors} l="Errores" i="error" />
       </div>
 
       {s.tests.length > 0 && (

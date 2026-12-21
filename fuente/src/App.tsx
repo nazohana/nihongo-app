@@ -37,9 +37,8 @@ export default function App() {
       <nav className="tabbar">
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
-            <span className="tab-icon"><Icon name={t.icon} size={30} /></span>
+            <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'repaso' && reviewCount > 0 && <span className="badge" aria-label={`${reviewCount} pendientes`}>{reviewCount > 99 ? '99+' : reviewCount}</span>}</span>
             <span>{t.label}</span>
-            {t.id === 'repaso' && reviewCount > 0 && <span className="badge">{reviewCount}</span>}
           </button>
         ))}
       </nav>
