@@ -673,8 +673,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .medal-none { display: grid; place-items: center; background: var(--card); }
 .medal-none .ico { width: 60%; height: 60%; }
 .medal-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* La gema sobresale: el lienzo es 269/206 veces el de los demás marcos */
-.medal-diamante .medal-ring { inset: auto; left: -15.35%; top: -15.35%; width: 130.7%; height: 130.7%; }
 .badge-section { margin-top: 24px; }
 .badge-section h2 { display: flex; justify-content: space-between; align-items: baseline; }
 .badge-count { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); }
@@ -697,10 +695,9 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .tilting .medal-art { transition-duration: .08s; }
 .tilt-glare { position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(circle at calc(50% + var(--tx, 0) * 42%) calc(50% + var(--ty, 0) * 42%), rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 48%); }
 .tilting .tilt-glare { opacity: 1; }
-.tilt:has(.medal-diamante) { margin-top: 56px; }
 /* Diamante: reflejo holográfico, que se mueve solo y también con la inclinación */
 .medal { isolation: isolate; }
-.medal-holo { position: absolute; left: -15.35%; top: -15.35%; width: 130.7%; height: 130.7%; pointer-events: none; background: repeating-linear-gradient(115deg, #ff5fa2 0%, #ffd84d 8%, #6dff9c 16%, #4dd8ff 24%, #a678ff 32%, #ff5fa2 40%); background-size: 250% 250%; background-position: calc(50% + var(--tx, 0) * 45%) calc(50% + var(--ty, 0) * 45%); animation: holo 7s ease-in-out infinite alternate; }
+.medal-holo { position: absolute; inset: .5%; border-radius: 50%; pointer-events: none; background: repeating-linear-gradient(115deg, #ff5fa2 0%, #ffd84d 8%, #6dff9c 16%, #4dd8ff 24%, #a678ff 32%, #ff5fa2 40%); background-size: 250% 250%; background-position: calc(50% + var(--tx, 0) * 45%) calc(50% + var(--ty, 0) * 45%); animation: holo 7s ease-in-out infinite alternate; }
 .tilting .medal-holo { animation: none; }
 /* Una capa tiñe las zonas claras y otra da luz a las oscuras */
 .holo-tint { mix-blend-mode: multiply; opacity: .5; }
@@ -711,7 +708,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .medal-spark { position: absolute; aspect-ratio: 1; margin: -5% 0 0 -5%; pointer-events: none; clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%); background: #fff; animation: spark 2.8s ease-in-out infinite; }
 @keyframes spark { 0%, 55%, 100% { transform: scale(0) rotate(0); opacity: 0; } 75% { transform: scale(1) rotate(40deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tilt-in, .medal-holo, .medal-spark { animation: none; } }
-.medal-result.medal-diamante { margin-top: 56px; }
 .badge-empty { width: 140px; margin: 8px auto 16px; font-size: 40px; }
 .badge-jp { font-size: max(16px, calc(24px + var(--fs, 0px))); font-weight: 700; line-height: 1.9; }
 .badge-es { margin: 0; }
@@ -735,3 +731,9 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 @keyframes level-star { from { transform: scale(0) rotate(-180deg); } 60% { transform: scale(1.6) rotate(20deg); } }
 @keyframes level-glow { 30% { box-shadow: 0 0 0 7px #ffd84d; } to { box-shadow: 0 0 0 14px rgba(255, 216, 77, 0); } }
 @media (prefers-reduced-motion: reduce) { .xp-level.level-up, .level-up span, .leveled .bar { animation: none; } }
+/* En el móvil, el botón final va fijo abajo y a todo el ancho */
+@media (max-width: 600px) {
+  .quiz-body.result { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  .result-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 24; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); background: var(--bg); border-top: var(--border); }
+  .result-cta .btn { width: 100%; padding: 16px; }
+}

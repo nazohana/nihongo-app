@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Ja } from '../lib/furigana'
 import { badgeInfo, badgeMonths, daysInMonth, earnedDays, monthName, monthOf } from '../lib/badges'
 import { useStore } from '../lib/store'
@@ -12,19 +12,16 @@ export function Badge({ month, n, className = '' }: { month: string; n: number; 
       {b.img ? <img className="medal-art" src={b.img} alt="" draggable={false} /> : <span className="medal-art medal-none"><Icon name="racha" /></span>}
       <img className="medal-ring" src={`./badges/${b.tier}.webp`} alt="" draggable={false} />
       {b.tier === 'diamante' && <>
-        <span className="medal-holo holo-tint" style={HOLO_MASK} />
-        <span className="medal-holo holo-shine" style={HOLO_MASK} />
+        <span className="medal-holo holo-tint" />
+        <span className="medal-holo holo-shine" />
         {SPARKS.map(([x, y, s], i) => <span key={i} className="medal-spark" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${i * -0.7}s` }} />)}
       </>}
     </span>
   )
 }
 
-/** El brillo holográfico se recorta con la silueta del marco más el círculo del dibujo. */
-const mask = 'url(./badges/diamante.webp) center / 100% 100% no-repeat, radial-gradient(circle closest-side, #000 48%, transparent 48.5%)'
-const HOLO_MASK = { WebkitMask: mask, mask } as CSSProperties
 /** Destellos: x, y y tamaño, en % del badge */
-const SPARKS = [[8, 34, 13], [84, 26, 16], [50, -8, 14], [22, 82, 15], [78, 72, 11], [58, 40, 9]]
+const SPARKS = [[13, 30, 12], [86, 24, 14], [50, 9, 11], [18, 80, 13], [82, 74, 11], [60, 38, 9]]
 
 /** Inclina en 3D lo que lleva dentro siguiendo el dedo o el ratón; al soltar vuelve a su sitio. */
 function Tilt({ children }: { children: ReactNode }) {

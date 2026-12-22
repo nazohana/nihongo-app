@@ -119,7 +119,7 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
           {spec.exam && !spec.jlpt && (pct > EXAM_PASS
             ? <div className="exam-banner pass">¡Aprobado con un {pct}%!{spec.exam === 'N5' && ' Has desbloqueado el nivel N4.'}</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Necesitas más del {EXAM_PASS}% para aprobar. ¡Repasa y vuelve a intentarlo!</div>)}
-          <button className="btn primary" onClick={onExit}>¡A por ello!</button>
+          <div className="result-cta"><button className="btn primary" onClick={onExit}>¡A por ello!</button></div>
         </div>
       </div>
     )
