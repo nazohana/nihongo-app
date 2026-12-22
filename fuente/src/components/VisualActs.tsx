@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Activity } from '../lib/types'
 import { Txt } from '../lib/furigana'
 import { speak } from '../lib/speech'
@@ -72,17 +73,107 @@ export function MatchAct({ a, result, onAnswer }: ActProps<Extract<Activity, { k
   )
 }
 
-/** Reconstruir con viñetas la secuencia de acciones de un texto. */
+type Drag = { id: string; from: number | null; pointer: number; x0: number; y0: number; x: number; y: number; dx: number; dy: number; size: number; on: boolean }
+
+/** Arrastre con el dedo, el lápiz o el ratón (el drag and drop de HTML no es fiable en Safari de iPad).
+ *  `drop` recibe la viñeta, el hueco del que sale (null = de abajo) y el hueco en el que cae (null = fuera).
+ *  `tap` es el toque sin arrastrar: se atiende al levantar el dedo, porque tras un arrastre rápido el navegador puede no enviar el clic. */
+function usePicDrag(enabled: boolean, drop: (id: string, from: number | null, to: number | null) => void, tap: (id: string) => void) {
+  const [drag, setDrag] = useState<{ id: string; from: number | null; size: number } | null>(null)
+  const [over, setOver] = useState<number | null>(null)
+  const cur = useRef<Drag | null>(null)
+  const slots = useRef<HTMLOListElement>(null)
+  const ghost = useRef<HTMLDivElement>(null)
+  const raf = useRef(0)
+  const handled = useRef(0)
+
+  // El hueco cuyo centro queda más cerca del dedo, con un pequeño margen alrededor.
+  const slotAt = (x: number, y: number) => {
+    let best: number | null = null, dist = Infinity
+    Array.from(slots.current?.children ?? []).forEach((li, i) => {
+      const r = li.getBoundingClientRect(), m = 14
+      if (x < r.left - m || x > r.right + m || y < r.top - m || y > r.bottom + m) return
+      const d = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2)
+      if (d < dist) { dist = d; best = i }
+    })
+    return best
+  }
+  const place = () => {
+    const d = cur.current
+    if (d && ghost.current) ghost.current.style.transform = `translate(${d.x - d.dx}px, ${d.y - d.dy}px) scale(1.06)`
+  }
+  // Mientras se arrastra: la copia sigue al dedo y se marca el hueco en el que caería.
+  const tick = () => {
+    const d = cur.current
+    if (!d?.on) return
+    place()
+    setOver(slotAt(d.x, d.y))
+    raf.current = requestAnimationFrame(tick)
+  }
+  const stop = () => { cancelAnimationFrame(raf.current); cur.current = null; setDrag(null); setOver(null) }
+  useEffect(() => () => cancelAnimationFrame(raf.current), [])
+
+  const bind = (id: string, from: number | null) => !enabled ? {} : {
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+      if (cur.current || e.button !== 0) return
+      const r = e.currentTarget.getBoundingClientRect()
+      cur.current = { id, from, pointer: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, size: r.width, on: false }
+      e.currentTarget.setPointerCapture(e.pointerId)
+    },
+    onPointerMove: (e: React.PointerEvent) => {
+      const d = cur.current
+      if (d?.pointer !== e.pointerId) return
+      d.x = e.clientX; d.y = e.clientY
+      if (d.on || Math.hypot(d.x - d.x0, d.y - d.y0) < 8) return
+      d.on = true
+      setDrag({ id: d.id, from: d.from, size: d.size })
+      raf.current = requestAnimationFrame(tick)
+    },
+    onPointerUp: (e: React.PointerEvent) => {
+      const d = cur.current
+      if (d?.pointer !== e.pointerId) return
+      const to = d.on ? slotAt(e.clientX, e.clientY) : null
+      stop()
+      handled.current = Date.now()
+      if (d.on) drop(d.id, d.from, to)
+      else tap(d.id)
+    },
+    onPointerCancel: (e: React.PointerEvent) => { if (cur.current?.pointer === e.pointerId) stop() },
+    // Solo teclado y lectores de pantalla: el clic que sigue a un toque o a un arrastre ya está atendido.
+    onClick: () => { if (Date.now() - handled.current > 500) tap(id) },
+    onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+  }
+  const start = drag && cur.current
+  const ghostEl = drag && createPortal(
+    <div ref={ghost} className="drag-ghost" style={{ width: drag.size, transform: start ? `translate(${start.x - start.dx}px, ${start.y - start.dy}px) scale(1.06)` : undefined }}><Pic id={drag.id} /></div>,
+    document.body,
+  )
+  return { bind, slots, over, drag, ghostEl }
+}
+
+/** Reconstruir con viñetas la secuencia de acciones de un texto: arrastrándolas a su hueco o tocándolas. */
 export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'sequence' }>>) {
-  const [seq, setSeq] = useState<string[]>(result?.order ?? [])
+  const [seq, setSeq] = useState<(string | null)[]>(() => result?.order ?? a.steps.map(() => null))
+  const drop = (id: string, from: number | null, to: number | null) => {
+    if (to === null && from === null) return
+    const next = seq.map((x) => (x === id ? null : x))
+    if (to !== null) {
+      if (from !== null) next[from] = seq[to] === id ? null : seq[to] // entre huecos se intercambian
+      next[to] = id
+    }
+    setSeq(next)
+  }
+  // Al tocar, la viñeta va al primer hueco libre; si ya estaba puesta, se quita.
   const toggle = (id: string) => {
     if (result) return
-    setSeq(seq.includes(id) ? seq.filter((x) => x !== id) : seq.length < a.steps.length ? [...seq, id] : seq)
+    const at = seq.includes(id) ? seq.indexOf(id) : seq.indexOf(null)
+    if (at >= 0) setSeq(seq.map((x, i) => (i !== at ? x : x === id ? null : id)))
   }
+  const { bind, slots, over, drag, ghostEl } = usePicDrag(!result, drop, toggle)
   const check = () => {
     const ok = a.steps.every((x, i) => seq[i] === x)
     const first = a.steps.findIndex((x, i) => seq[i] !== x)
-    onAnswer(ok, a.refs, a.explanation, ok ? undefined : `El orden se tuerce en la viñeta ${first + 1}.`, undefined, { order: seq })
+    onAnswer(ok, a.refs, a.explanation, ok ? undefined : `El orden se tuerce en la viñeta ${first + 1}.`, undefined, { order: seq as string[] })
   }
   return (
     <>
@@ -91,12 +182,12 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
         <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>
       </div>
       <p className="answers-label">Tu secuencia</p>
-      <ol className={`order-slots n${a.steps.length}`}>
+      <ol ref={slots} className={`order-slots n${a.steps.length} ${result ? '' : 'live'}`}>
         {a.steps.map((step, i) => {
           const id = seq[i]
           return (
-            <li key={i} className={result ? (id === step ? 'correct' : 'wrong') : ''}>
-              {id ? <button onClick={() => toggle(id)} aria-label={`Quitar la viñeta ${i + 1}`}><Pic id={id} /></button> : null}
+            <li key={i} className={result ? (id === step ? 'correct' : 'wrong') : over === i ? 'over' : ''}>
+              {id ? <button {...bind(id, i)} className={drag?.from === i ? 'lifted' : ''} aria-label={`Quitar la viñeta ${i + 1}`}><Pic id={id} /></button> : null}
               <span className="panel-num">{i + 1}</span>
               {result && <Stamp ok={id === step} />}
             </li>
@@ -114,17 +205,18 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
       {result?.ok && <p className="context">{a.es}</p>}
       {!result && (
         <>
-          <p className="answers-label">Toca las viñetas en el orden del texto{a.images.length > a.steps.length ? ' (alguna sobra)' : ''}</p>
+          <p className="answers-label">Arrastra cada viñeta a su hueco o tócalas en orden{a.images.length > a.steps.length ? ' (alguna sobra)' : ''}</p>
           <div className="order-pool">
             {a.images.map((id) => (
-              <button key={id} className={seq.includes(id) ? 'used' : ''} onClick={() => toggle(id)} aria-label="Viñeta">
+              <button key={id} {...bind(id, seq.includes(id) ? seq.indexOf(id) : null)} className={seq.includes(id) || drag?.id === id ? 'used' : ''} aria-label="Viñeta">
                 <Pic id={id} />{seq.includes(id) && <span className="panel-num">{seq.indexOf(id) + 1}</span>}
               </button>
             ))}
           </div>
-          <div className="quiz-action"><button className="btn primary" disabled={seq.length < a.steps.length} onClick={check}>Comprobar</button></div>
+          <div className="quiz-action"><button className="btn primary" disabled={seq.includes(null)} onClick={check}>Comprobar</button></div>
         </>
       )}
+      {ghostEl}
     </>
   )
 }

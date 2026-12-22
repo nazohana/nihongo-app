@@ -585,6 +585,12 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .order-pool { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
 .order-pool button { position: relative; padding: 0; border: var(--border); border-radius: 4px; overflow: hidden; box-shadow: var(--shadow); }
 .order-pool .used .pic { opacity: .3; }
+.order-pool button, .order-slots.live button { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.order-pool .pic, .order-slots .pic, .drag-ghost .pic { pointer-events: none; }
+.order-slots li.over { border: 2.5px solid var(--red); background: var(--green-soft); box-shadow: 0 0 0 3px var(--red); }
+.order-slots.live { position: sticky; top: 0; z-index: 5; background: var(--bg); box-shadow: 0 0 0 6px var(--bg); }
+.order-slots .lifted { opacity: .25; }
+.drag-ghost { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; border: var(--border); border-radius: 4px; overflow: hidden; box-shadow: 6px 8px 0 rgba(70, 50, 38, .45); will-change: transform; }
 .visual-practice .sub-card { text-align: left; font: inherit; color: inherit; }
 @media (max-width: 600px) {
   .panels { gap: 6px; }
@@ -593,7 +599,11 @@ input:checked + .check-box { background: var(--green); color: #fff; }
   .slot-word, .slot-fix { font-size: max(10px, calc(17px + var(--fs, 0px))); min-height: 48px; }
   .options.match-cards { grid-template-columns: 1fr 1fr; }
   .order-slots, .order-slots.n6, .order-pool { gap: 6px; }
-  .order-slots.n6, .order-pool { grid-template-columns: repeat(3, 1fr); }
+  .order-slots.n6 { grid-template-columns: repeat(3, 1fr); }
+  .order-slots.n6.live { grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .order-slots.n6.live .panel-num { min-width: 20px; padding: 0 4px; }
+  .order-pool { grid-template-columns: repeat(4, 1fr); }
+  .order-text { padding: 12px 44px 12px 16px; }
 }
 .quiz-body { overflow-x: hidden; }
 .quiz:has(.feedback) .quiz-body { padding-bottom: 320px; }
