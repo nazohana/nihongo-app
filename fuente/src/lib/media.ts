@@ -1,7 +1,11 @@
 import type { Activity, Song, SongFind, SongWord } from './types'
 import { toKana, toPlain } from './furigana'
 import { shuffle } from './engine'
-import { refsOf, tokenFor } from './words'
+import { refsOf, registerWords, tokenFor } from './words'
+import { MANGA } from '../data/manga'
+
+// Así, al tocar una palabra de una viñeta, se guarda con su significado.
+registerWords(MANGA.flatMap((m) => m.words))
 
 export const wordsOf = (song: Song) => song.lines.flatMap((l, i) => l.map((w, j) => ({ ...w, id: `${i}-${j}` })))
 /** Frase en la que aparece una palabra, para guardarla con contexto. */
@@ -52,4 +56,15 @@ export function buildSong(song: Song): Activity[] {
     explanation: `«${w.dic}» significa «${w.es}».`, refs: refsFor(song, w).filter((r) => r.src !== 'conj'),
   }))
   return [...songs, ...choice]
+}
+
+/** «¿Qué ha dicho X?»: viñetas con el bocadillo transcrito y cuatro traducciones. */
+export function buildManga(n = 10): Activity[] {
+  return shuffle(MANGA).slice(0, n).map((m) => ({
+    kind: 'choice', label: `¿Qué ha dicho ${m.who}?`, prompt: m.jp, promptLang: 'ja',
+    panel: { src: `./manga/${m.id}.webp`, alt: m.alt, credit: `Pepper&Carrot, episodio ${m.ep}, de David Revoy (peppercarrot.com). ${m.ep === 13 ? 'Versión japonesa: colaboradores de Pepper&Carrot' : 'Traducción al japonés: guruguru'}. CC BY 4.0. Viñeta recortada.` },
+    options: shuffle([{ text: m.es, lang: 'es' as const, correct: true }, ...m.wrong.map((w) => ({ text: w.es, lang: 'es' as const, correct: false, why: w.why }))]),
+    explanation: `Dice «${m.es}». ${m.note}`,
+    refs: m.words.flatMap((w) => refsOf(tokenFor(w.jp, w.jp, w.es))).filter((r) => r.src !== 'conj'),
+  }))
 }
