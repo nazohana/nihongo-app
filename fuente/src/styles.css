@@ -498,6 +498,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .result h2 { font-size: calc(48px + var(--fs, 0px)); line-height: 1.05; margin: 8px 0 4px; }
 
 .font-row { flex-wrap: wrap; }
+.switch-row.font-row { border-bottom: 1px solid var(--line); }
 .font-scale { display: flex; align-items: center; gap: 10px; min-width: 220px; flex: 1; }
 .font-scale input { flex: 1; accent-color: var(--green); }
 .font-scale small { font-size: 14px; font-weight: 700; }
