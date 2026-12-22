@@ -1,7 +1,7 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { Header, Switch, Icon } from '../components/ui'
-import { getState, importState, level, resetAll, streakDays, update, useStore } from '../lib/store'
-import { BadgesModule, BadgesView } from '../components/Badges'
+import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
+import { Avatar, BadgesModule, BadgesView } from '../components/Badges'
 import { TOPICS } from '../data/topics'
 import { hasJapaneseVoice, speak } from '../lib/speech'
 import { useSync, connect, disconnect, syncNow } from '../lib/sync'
@@ -12,7 +12,6 @@ const FONT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
 
 export function ProfileTab({ badges, setBadges }: { badges: boolean; setBadges: (v: boolean) => void }) {
   const s = useStore((x) => x)
-  const lv = level(s.xp)
   const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
   const fileRef = useRef<HTMLInputElement>(null)
@@ -33,19 +32,12 @@ export function ProfileTab({ badges, setBadges }: { badges: boolean; setBadges: 
   return (
     <div className="page">
       <Header title="Perfil" jp="プロフィール" />
+      <ProfileCard />
       <div className="kpis kpis-main">
         <Kpi v={streakDays(s.days)} l="Días seguidos" i="racha" />
         <Kpi v={s.days.length} l="Días de estudio" i="temas" />
         <Kpi v={`${topicsDone}/${TOPICS.length}`} l="Temas completados" i="trofeo" />
       </div>
-      <section className="card-section level-card">
-        <div className="lv-num">Nv. {lv.lv}</div>
-        <div className="lv-main">
-          <b>{s.xp} XP</b>
-          <div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div>
-          <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1}</small>
-        </div>
-      </section>
       <div className="kpis kpis-sec">
         <Kpi v={s.tests.length} l="Tests hechos" i="examen" />
         <Kpi v={`${acc}%`} l="Aciertos" i="xp" />
@@ -113,6 +105,42 @@ export function ProfileTab({ badges, setBadges }: { badges: boolean; setBadges: 
         }} />
       </section>
     </div>
+  )
+}
+
+function ProfileCard() {
+  const name = useStore((s) => s.name) || DEFAULT_NAME
+  const xp = useStore((s) => s.xp)
+  const lv = level(xp)
+  const [draft, setDraft] = useState<string | null>(null)
+  return (
+    <section className="profile-card">
+      <Avatar />
+      <div className="profile-main">
+        {draft === null ? (
+          <div className="profile-name">
+            <h2>{name}</h2>
+            <button className="link" onClick={() => setDraft(name)} aria-label="Editar nombre">Editar</button>
+          </div>
+        ) : (
+          <form className="name-form" onSubmit={(e) => { e.preventDefault(); setName(draft); setDraft(null) }}
+            onKeyDown={(e) => e.key === 'Escape' && !e.nativeEvent.isComposing && setDraft(null)}>
+            <input autoFocus value={draft} maxLength={24} placeholder={DEFAULT_NAME} aria-label="Tu nombre" autoComplete="off" enterKeyHint="done"
+              onFocus={(e) => e.target.select()} onChange={(e) => setDraft(e.target.value)} />
+            <button type="submit" className="btn primary">Guardar</button>
+            <button type="button" className="btn" onClick={() => setDraft(null)}>Cancelar</button>
+          </form>
+        )}
+        <div className="profile-level">
+          <span className="lv-num">Nv. {lv.lv}</span>
+          <div className="lv-main">
+            <b>{xp} XP</b>
+            <div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div>
+            <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1}</small>
+          </div>
+        </div>
+      </div>
+    </section>
   )
 }
 

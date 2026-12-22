@@ -30,6 +30,8 @@ export interface TestRecord {
 }
 
 export interface State {
+  /** Nombre del perfil; sin valor o vacío = DEFAULT_NAME */
+  name?: string
   xp: number
   tests: TestRecord[]
   completed: Record<string, number> // id de subtema/categoría -> mejor % 
@@ -154,6 +156,13 @@ export function recordTest(t: TestRecord, completeIds: string[]) {
     if (!s.days.includes(day)) s.days.push(day)
   })
   queueMicrotask(notifyTestRecorded)
+}
+
+export const DEFAULT_NAME = 'とりちゃん'
+export function setName(name: string) {
+  const v = name.trim()
+  update((s) => { s.name = v === DEFAULT_NAME ? '' : v })
+  queueMicrotask(notifyTestRecorded) // sincroniza el cambio
 }
 
 export function resetAll() {

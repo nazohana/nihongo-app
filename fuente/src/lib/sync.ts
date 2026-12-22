@@ -58,6 +58,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
   for (const [k, v] of Object.entries(L.completed)) completed[k] = Math.max(completed[k] ?? 0, v)
   return {
     ...L,
+    name: L.name !== B?.name ? L.name : (R.name ?? L.name), // si se cambió aquí, gana el de aquí
     xp: num(R.xp, L.xp, b.xp),
     errors: num(R.errors, L.errors, b.errors),
     answered: num(R.answered, L.answered, b.answered),

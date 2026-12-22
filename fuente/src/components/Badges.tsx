@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Ja } from '../lib/furigana'
-import { badgeInfo, badgeMonths, daysInMonth, earnedDays, monthName, monthOf } from '../lib/badges'
+import { badgeInfo, badgeMonths, daysInMonth, earnedDays, monthName, monthOf, type Tier } from '../lib/badges'
 import { useStore } from '../lib/store'
 import { Header, Icon } from './ui'
 
@@ -8,10 +8,24 @@ import { Header, Icon } from './ui'
 export function Badge({ month, n, className = '' }: { month: string; n: number; className?: string }) {
   const b = badgeInfo(month, n)
   return (
-    <span className={`medal medal-${b.tier} ${className}`} role="img" aria-label={`Badge ${n}${b.es ? `: ${b.es}` : ''}, marco de ${b.tier}`}>
-      {b.img ? <img className="medal-art" src={b.img} alt="" draggable={false} /> : <span className="medal-art medal-none"><Icon name="racha" /></span>}
-      <img className="medal-ring" src={`./badges/${b.tier}.webp`} alt="" draggable={false} />
-      {b.tier === 'diamante' && <>
+    <Medal tier={b.tier} img={b.img} label={`Badge ${n}${b.es ? `: ${b.es}` : ''}, marco de ${b.tier}`} className={className} />
+  )
+}
+
+/** Imagen de perfil: el pájaro con el marco del mejor badge del mes. Cada mes empieza en madera. */
+export function Avatar() {
+  const month = monthOf()
+  const n = useStore((s) => earnedDays(s.days, month).length)
+  const { tier } = badgeInfo(month, Math.max(1, n))
+  return <Medal tier={tier} img="./avatar/tori.webp" label={`Imagen de perfil, marco de ${tier}`} className="avatar" />
+}
+
+function Medal({ tier, img, label, className }: { tier: Tier; img?: string; label: string; className: string }) {
+  return (
+    <span className={`medal medal-${tier} ${className}`} role="img" aria-label={label}>
+      {img ? <img className="medal-art" src={img} alt="" draggable={false} /> : <span className="medal-art medal-none"><Icon name="racha" /></span>}
+      <img className="medal-ring" src={`./badges/${tier}.webp`} alt="" draggable={false} />
+      {tier === 'diamante' && <>
         <span className="medal-holo holo-tint" />
         <span className="medal-holo holo-shine" />
         {SPARKS.map(([x, y, s], i) => <span key={i} className="medal-spark" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${i * -0.7}s` }} />)}
