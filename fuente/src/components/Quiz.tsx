@@ -71,7 +71,11 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
   }
   // Swipe: derecha = pregunta anterior, izquierda = siguiente (solo entre preguntas ya respondidas).
   const touch = useRef<{ x: number; y: number } | null>(null)
-  const onTouchStart = (e: React.TouchEvent) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY } }
+  const onTouchStart = (e: React.TouchEvent) => {
+    // Arrastrar una viñeta no cambia de pregunta.
+    if ((e.target as HTMLElement).closest('.order-pool, .order-slots.live')) { touch.current = null; return }
+    const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }
+  }
   const onTouchEnd = (e: React.TouchEvent) => {
     const s0 = touch.current; touch.current = null
     if (!s0) return
