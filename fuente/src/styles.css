@@ -330,9 +330,9 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .options .card:active { outline: 3px solid var(--green); }
 
 /* KPIs con icono */
-.kpi { position: relative; padding-right: 60px; }
+.kpi { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; gap: 2px 14px; }
 .kpi b { color: var(--ink); }
-.kpi-ico { position: absolute; right: 12px; top: 12px; }
+.kpi-ico { grid-row: span 2; }
 
 /* Botones de audio */
 .play { display: inline-flex; align-items: center; gap: 8px; }
@@ -423,15 +423,22 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 /* KPIs jerarquizados: 2 principales y 3 secundarios por fila, siempre */
 .kpis.kpis-main, .kpis.kpis-sec { grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .kpis.kpis-main { grid-template-columns: repeat(2, 1fr); margin-bottom: 24px; }
-.kpis-main .kpi { padding: 18px 64px 18px 18px; }
+.kpis-main .kpi { padding: 14px 8px 14px 18px; }
+.kpis-main .kpi-ico { width: 56px; height: 56px; }
 .kpis-main .kpi b { font-size: max(10px, calc(34px + var(--fs, 0px))); }
-.kpis-sec .kpi { padding: 12px 52px 12px 14px; border-left-color: var(--green) !important; }
+.kpis-sec .kpi { padding: 10px 4px 10px 14px; border-left-color: var(--green) !important; }
 .kpis-sec .kpi b { font-size: max(10px, calc(22px + var(--fs, 0px))); }
-.kpis-sec .kpi-ico { width: 32px; height: 32px; }
+.kpis-sec .kpi-ico { width: 44px; height: 44px; }
 @media (max-width: 600px) {
   .kpis.kpis-main, .kpis.kpis-sec { gap: 8px; }
-  .kpis .kpi { padding: 10px 8px !important; align-items: center; text-align: center; gap: 2px; }
-  .kpis .kpi-ico { position: static; width: 30px; height: 30px; margin-bottom: 2px; }
+  /* Con letra grande caben menos columnas: el ancho mínimo crece con ella */
+  .kpis.kpis-main { grid-template-columns: repeat(auto-fit, minmax(calc(150px + var(--fs, 0px) * 3), 1fr)); }
+  .kpis.kpis-sec { grid-template-columns: repeat(auto-fit, minmax(calc(90px + var(--fs, 0px) * 5.4), 1fr)); }
+  .kpis .kpi { padding: 8px 2px 8px 10px; gap: 4px 8px; }
+  /* En tres columnas estrechas la etiqueta va debajo, a todo el ancho */
+  .kpis-main .kpi-ico { width: 44px; height: 44px; }
+  .kpis-sec .kpi-ico { width: 30px; height: 30px; grid-row: auto; }
+  .kpis-sec .kpi span { grid-column: 1 / -1; }
   .kpis-main .kpi b { font-size: max(10px, calc(22px + var(--fs, 0px))); }
   .kpis-sec .kpi b { font-size: max(10px, calc(18px + var(--fs, 0px))); }
   .kpis .kpi span { font-size: max(10px, calc(11px + var(--fs, 0px))); line-height: 1.25; }
