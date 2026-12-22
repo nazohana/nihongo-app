@@ -1,7 +1,7 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { Header, Switch, Icon } from '../components/ui'
 import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
-import { Avatar, BadgesModule, BadgesView } from '../components/Badges'
+import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { TOPICS } from '../data/topics'
 import { hasJapaneseVoice, speak } from '../lib/speech'
 import { useSync, connect, disconnect, syncNow } from '../lib/sync'
@@ -113,9 +113,14 @@ function ProfileCard() {
   const xp = useStore((s) => s.xp)
   const lv = level(xp)
   const [draft, setDraft] = useState<string | null>(null)
+  const [photo, setPhoto] = useState(false)
   return (
     <section className="profile-card">
-      <Avatar />
+      <button className="avatar-btn" onClick={() => setPhoto(true)} aria-label="Cambiar foto de perfil">
+        <Avatar />
+        <span className="avatar-edit" aria-hidden><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.4 4.2a1.7 1.7 0 0 1 2.4 0l1 1a1.7 1.7 0 0 1 0 2.4L8.6 18.8 4 20z" /></svg></span>
+      </button>
+      {photo && <PhotoModal onClose={() => setPhoto(false)} />}
       <div className="profile-main">
         {draft === null ? (
           <div className="profile-name">

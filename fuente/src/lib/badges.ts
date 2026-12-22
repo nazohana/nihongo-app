@@ -42,5 +42,6 @@ export function badgeInfo(month: string, n: number) {
   // El último badge del mes es siempre el dibujo 31, el más espectacular
   const art = n >= total ? 31 : n
   const [jp, es] = set?.names[art - 1]?.split('|') ?? []
-  return { tier: tierOf(n, total), theme: set?.theme, jp, es, img: set && `./badges/${month}/${String(art).padStart(2, '0')}.webp` }
+  const tier = tierOf(n, total)
+  return { tier, ring: `./badges/${tier}.webp`, theme: set?.theme, jp, es, img: set && `./badges/${month}/${String(art).padStart(2, '0')}.webp` }
 }

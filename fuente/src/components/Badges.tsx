@@ -1,30 +1,70 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Ja } from '../lib/furigana'
 import { badgeInfo, badgeMonths, daysInMonth, earnedDays, monthName, monthOf, type Tier } from '../lib/badges'
-import { useStore } from '../lib/store'
+import { setPhoto, useStore } from '../lib/store'
 import { Header, Icon } from './ui'
 
 /** Dibujo del mes con su marco (madera, bronce, plata, oro o diamante). */
 export function Badge({ month, n, className = '' }: { month: string; n: number; className?: string }) {
   const b = badgeInfo(month, n)
   return (
-    <Medal tier={b.tier} img={b.img} label={`Badge ${n}${b.es ? `: ${b.es}` : ''}, marco de ${b.tier}`} className={className} />
+    <Medal tier={b.tier} ring={b.ring} img={b.img} label={`Badge ${n}${b.es ? `: ${b.es}` : ''}, marco de ${b.tier}`} className={className} />
   )
 }
 
-/** Imagen de perfil: el pájaro con el marco del mejor badge del mes. Cada mes empieza en madera. */
+const BIRD = './avatar/tori.webp'
+const photoImg = (photo?: string) => {
+  const [month, n] = photo?.split('/') ?? []
+  return (month && badgeInfo(month, +n).img) || BIRD
+}
+
+/** Imagen de perfil: el pájaro o un badge ganado, con el marco del mejor badge del mes. Cada mes empieza en madera. */
 export function Avatar() {
   const month = monthOf()
   const n = useStore((s) => earnedDays(s.days, month).length)
-  const { tier } = badgeInfo(month, Math.max(1, n))
-  return <Medal tier={tier} img="./avatar/tori.webp" label={`Imagen de perfil, marco de ${tier}`} className="avatar" />
+  const photo = useStore((s) => s.photo)
+  const { tier, ring } = badgeInfo(month, Math.max(1, n))
+  return <Medal tier={tier} ring={ring} img={photoImg(photo)} label={`Imagen de perfil, marco de ${tier}`} className="avatar" />
 }
 
-function Medal({ tier, img, label, className }: { tier: Tier; img?: string; label: string; className: string }) {
+/** Elegir la foto: el pájaro o el dibujo de cualquier badge ganado, de este mes o de otros. */
+export function PhotoModal({ onClose }: { onClose: () => void }) {
+  const days = useStore((s) => s.days)
+  const photo = useStore((s) => s.photo) || ''
+  useEscape(onClose)
+  const option = (id: string, label: string) => (
+    <button key={id} className="photo-opt" aria-pressed={photo === id} aria-label={label} onClick={() => setPhoto(id)}>
+      <img src={photoImg(id)} alt="" loading="lazy" draggable={false} />
+    </button>
+  )
+  const months = badgeMonths(days).map((m) => ({ m, n: earnedDays(days, m).length })).filter((x) => x.n > 0 && badgeInfo(x.m, 1).img)
+  return (
+    <div className="modal" onClick={onClose}>
+      <div className="modal-card photo-modal" role="dialog" aria-modal="true" aria-label="Foto de perfil" onClick={(e) => e.stopPropagation()}>
+        <Avatar />
+        <div className="photo-list">
+          <div className="photo-grid">{option('', 'Pajarito')}</div>
+          {months.map(({ m, n }) => (
+            <section key={m}>
+              <h3>{cap(monthName(m))}</h3>
+              <div className="photo-grid">
+                {Array.from({ length: n }, (_, i) => option(`${m}/${i + 1}`, `Badge ${i + 1}: ${badgeInfo(m, i + 1).es ?? ''}`))}
+              </div>
+            </section>
+          ))}
+          {!months.length && <p className="muted">Cada día que estudias ganas un badge, y podrás ponerlo aquí de foto.</p>}
+        </div>
+        <button className="btn primary wide" autoFocus onClick={onClose}>Listo</button>
+      </div>
+    </div>
+  )
+}
+
+function Medal({ tier, ring, img, label, className }: { tier: Tier; ring: string; img?: string; label: string; className: string }) {
   return (
     <span className={`medal medal-${tier} ${className}`} role="img" aria-label={label}>
       {img ? <img className="medal-art" src={img} alt="" draggable={false} /> : <span className="medal-art medal-none"><Icon name="racha" /></span>}
-      <img className="medal-ring" src={`./badges/${tier}.webp`} alt="" draggable={false} />
+      <img className="medal-ring" src={ring} alt="" draggable={false} />
       {tier === 'diamante' && <>
         <span className="medal-holo holo-tint" />
         <span className="medal-holo holo-shine" />
@@ -88,12 +128,16 @@ export function BadgeGrid({ month }: { month: string }) {
   )
 }
 
-function BadgeModal({ month, n, earned, onClose }: { month: string; n: number; earned: string[]; onClose: () => void }) {
+function useEscape(onClose: () => void) {
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [onClose])
+}
+
+function BadgeModal({ month, n, earned, onClose }: { month: string; n: number; earned: string[]; onClose: () => void }) {
+  useEscape(onClose)
   const day = earned[n - 1]
   const left = n - earned.length
   return (
