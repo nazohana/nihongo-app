@@ -197,6 +197,6 @@ export type Activity =
 
 /** Palabra cantada: t = [inicio, fin] en segundos; dic = palabra base (verbos en forma ます). */
 export interface SongWord { jp: string; dic: string; es: string; t: number[] }
-export interface Song { id: string; title: string; es: string; credit: string; meaning: string; dur: number; lines: SongWord[][] }
+export interface Song { id: string; title: string; es: string; credit: string; meaning: string; /** Crédito obligatorio de la voz */ voice: string; dur: number; lines: SongWord[][] }
 /** Lo que se busca: la palabra tal como suena, o todas las formas de un verbo. */
 export interface SongFind { by: 'text' | 'base'; key: string; shown: string; hits: string[] }

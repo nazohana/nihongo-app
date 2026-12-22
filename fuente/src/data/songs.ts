@@ -8,6 +8,7 @@ export const SONGS: Song[] = [
   "es": "Cierra y abre las manos",
   "credit": "Letra anónima (cancionero escolar, 1947). Música de Jean-Jacques Rousseau (†1778).",
   "meaning": "Cierra las manos, ábrelas, da palmas y ciérralas. Ábrelas otra vez, da palmas y pon esas manos arriba.",
+  "voice": "VOICEVOX:四国めたん",
   "dur": 28.86,
   "lines": [
    [
@@ -195,6 +196,7 @@ export const SONGS: Song[] = [
   "es": "Mariposa",
   "credit": "Letra de Nomura Akitari (†1902), con el arreglo escolar anónimo de 1947. Melodía popular alemana.",
   "meaning": "Mariposa, mariposa, pósate en la hoja de colza. Si te cansas de la hoja, pósate en el cerezo. De flor en flor de cerezo, pósate y juega, juega y pósate.",
+  "voice": "VOICEVOX:波音リツ",
   "dur": 21.77,
   "lines": [
    [
@@ -367,6 +369,7 @@ export const SONGS: Song[] = [
   "es": "Momotarō, el niño melocotón",
   "credit": "Canción escolar de 1911. Letra anónima, música de Okano Teiichi (†1941).",
   "meaning": "Momotarō, dame uno de los kibi dango que llevas en la cintura. Te lo daré si vienes conmigo a luchar contra los ogros.",
+  "voice": "VOICEVOX:四国めたん",
   "dur": 29.89,
   "lines": [
    [
@@ -545,6 +548,7 @@ export const SONGS: Song[] = [
   "es": "La liebre y la tortuga",
   "credit": "Letra de Ishihara Wasaburō (†1922), música de Nōsho Benjirō (†1936). 1901.",
   "meaning": "Oye, oye, tortuga: no hay en el mundo nadie que ande tan despacio como tú. ¿Por qué eres tan lenta?",
+  "voice": "VOICEVOX:波音リツ",
   "dur": 24.48,
   "lines": [
    [
@@ -688,6 +692,7 @@ export const SONGS: Song[] = [
   "es": "Palomas",
   "credit": "Canción escolar anónima de 1911.",
   "meaning": "Currucucú, palomas, ¿queréis alubias? Pues os las echo; venid todas juntas a comer. ¿Están ricas? Cuando hayáis comido, echad a volar todas a la vez.",
+  "voice": "VOICEVOX:四国めたん",
   "dur": 29.89,
   "lines": [
    [
@@ -897,6 +902,7 @@ export const SONGS: Song[] = [
   "es": "El caracol",
   "credit": "Canción escolar anónima de 1911.",
   "meaning": "Caracol, caracol, ¿dónde tienes la cabeza? ¿Y los ojos? Saca los cuernos, saca las antenas, asoma la cabeza y los ojos.",
+  "voice": "VOICEVOX:波音リツ",
   "dur": 29.89,
   "lines": [
    [
@@ -1169,6 +1175,7 @@ export const SONGS: Song[] = [
   "es": "Cerezos, cerezos",
   "credit": "Canción tradicional japonesa.",
   "meaning": "Cerezos, cerezos. En el cielo de marzo, hasta donde alcanza la vista, ¿es niebla o son nubes? Llega su perfume. Vamos, vamos, vayamos a verlos.",
+  "voice": "VOICEVOX:四国めたん",
   "dur": 31.0,
   "lines": [
    [

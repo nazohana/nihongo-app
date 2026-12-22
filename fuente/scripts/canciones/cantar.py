@@ -1,7 +1,7 @@
 """Genera la grabación propia de cada canción (voz cantada sintética + acompañamiento) y src/data/songs.ts.
 Antes hay que tener VOICEVOX ENGINE en marcha en el puerto 50021 (github.com/VOICEVOX/voicevox_engine).
 Uso: pip install soundfile numpy scipy; python cantar.py [id…]
-Voz: «VOICEVOX:四国めたん» (uso libre citando ese crédito, que la app muestra con cada canción)."""
+Voces: «VOICEVOX:四国めたん» y «VOICEVOX:波音リツ» (uso libre citando ese crédito, que la app muestra con cada canción)."""
 import io, json, re, subprocess, sys, tempfile, unicodedata
 from pathlib import Path
 from urllib.request import ProxyHandler, Request, build_opener
@@ -11,7 +11,9 @@ from letras import SONGS
 
 ROOT = Path(__file__).resolve().parents[2]
 SR, FPS = 24000, 93.75
-ENGINE, TEACHER, SINGER = 'http://127.0.0.1:50021', 6000, 3002
+ENGINE, TEACHER = 'http://127.0.0.1:50021', 6000
+# Las dos voces se alternan canción a canción, en el orden de SONGS
+VOICES = [('四国めたん', 3002), ('波音リツ', 3009)]
 SHIFT = 0  # semitonos: tesitura cómoda para la voz
 SEMI = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 midi = lambda n: 12 * (int(n[-1]) + 1) + SEMI[n[0]]
@@ -24,7 +26,7 @@ def call(path, body):
     req = Request(ENGINE + path, json.dumps(body).encode(), {'Content-Type': 'application/json'})
     return build_opener(ProxyHandler({})).open(req).read()
 
-def sing(notes):
+def sing(notes, singer):
     """notes: [(inicio s, dur s, mora, [(midi, dur s)…])] -> señal de voz a SR."""
     out, pos = [], 0
     def add(key, end, lyric):
@@ -49,7 +51,7 @@ def sing(notes):
     off = np.convolve(np.pad(off, 2, 'edge'), np.ones(5) / 5, 'valid')
     q['f0'] = (f0 * 2 ** (off / 12)).tolist()
     q.update(outputSamplingRate=SR, outputStereo=False)
-    x, sr = sf.read(io.BytesIO(call(f'/frame_synthesis?speaker={SINGER}', q)))
+    x, sr = sf.read(io.BytesIO(call(f'/frame_synthesis?speaker={singer}', q)))
     assert sr == SR
     return x
 
@@ -60,7 +62,7 @@ def pluck(m, d, bright=1.0):
     return y
 
 CH = dict(C=(48, 55, 60, 64), F=(53, 57, 60, 65), G=(43, 55, 59, 62))
-def render(song):
+def render(song, singer=VOICES[0][1]):
     q = 60 / song['bpm'] / 2  # una corchea
     beat_bar = 8 if song.get('koto') else 4
     t = beat_bar * q * (1 if song.get('koto') else 2); intro = t
@@ -85,7 +87,7 @@ def render(song):
         for wi, w in enumerate(ws):
             line.append(dict(jp=w[0], dic=w[1], es=w[2], t=[round(x, 2) for x in times[wi]]))
         lines.append(line)
-    voice = sing(notes)
+    voice = sing(notes, singer)
     dur = t + 1.0; L = int(dur * SR); band = np.zeros(L + SR * 3)
     def put(at, y, g): i = int(at * SR); band[i:i + len(y)] += g * y[:max(0, len(band) - i)]
     if song.get('koto'):
@@ -111,12 +113,13 @@ def render(song):
 
 if __name__ == '__main__':
     out = []; only = set(sys.argv[1:]); (ROOT / 'public/songs').mkdir(exist_ok=True)
-    for s in SONGS:
-        voice, mix, lines, dur, mel = render(s)
+    for i, s in enumerate(SONGS):
+        name, singer = VOICES[i % len(VOICES)]
+        voice, mix, lines, dur, mel = render(s, singer)
         if not only or s['id'] in only:
             with tempfile.NamedTemporaryFile(suffix='.wav') as f:
                 sf.write(f.name, mix, SR)
                 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f.name, '-c:a', 'aac', '-b:a', '56k', '-movflags', '+faststart', str(ROOT / f"public/songs/{s['id']}.m4a")], check=True)
-        out.append(dict(id=s['id'], title=s['title'], es=s['es'], credit=s['credit'], meaning=s['meaning'], dur=dur, lines=lines))
-        print(s['id'], dur, 's')
+        out.append(dict(id=s['id'], title=s['title'], es=s['es'], credit=s['credit'], meaning=s['meaning'], voice=f'VOICEVOX:{name}', dur=dur, lines=lines))
+        print(s['id'], name, dur, 's')
     (ROOT / 'src/data/songs.ts').write_text("// Generado por scripts/canciones/cantar.py: no editar a mano.\nimport type { Song } from '../lib/types'\n\nexport const SONGS: Song[] = " + json.dumps(out, ensure_ascii=False, indent=1) + '\n')
