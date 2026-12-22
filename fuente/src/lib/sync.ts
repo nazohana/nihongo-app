@@ -70,6 +70,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     completed,
     review: mergeReview(R.review, L.review, B?.review ?? {}),
     days: [...new Set([...R.days, ...L.days])].sort(),
+    seen: [...new Set([...R.seen, ...L.seen])],
     unlocked: { N4: !!(R.unlocked?.N4 || L.unlocked?.N4) },
     settings: L.settings, // los ajustes son de cada dispositivo
   }

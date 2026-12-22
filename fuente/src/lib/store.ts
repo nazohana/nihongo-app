@@ -32,7 +32,7 @@ export interface TestRecord {
 export interface State {
   /** Nombre del perfil; sin valor o vacío = DEFAULT_NAME */
   name?: string
-  /** Foto de perfil: badge ganado, «AAAA-MM/n»; sin valor o vacío = el pájaro */
+  /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el pájaro */
   photo?: string
   xp: number
   tests: TestRecord[]
@@ -42,6 +42,8 @@ export interface State {
   answered: number
   studySeconds: number
   days: string[]
+  /** Felicitaciones y presentaciones de badges ya vistas: id del badge o «semana/<lunes>» */
+  seen: string[]
   settings: Settings
   unlocked: { N4: boolean }
   exams: { level: string; pct: number; at: number; /** sin valor = actividades de la app */ mode?: 'jlpt' }[]
@@ -57,6 +59,7 @@ const DEFAULT: State = {
   answered: 0,
   studySeconds: 0,
   days: [],
+  seen: [],
   unlocked: { N4: false },
   exams: [],
   settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, fontLevel: 3 },
@@ -169,6 +172,11 @@ export function setName(name: string) {
 
 export function setPhoto(photo: string) {
   update((s) => { s.photo = photo })
+  queueMicrotask(notifyTestRecorded)
+}
+
+export function markSeen(id: string) {
+  update((s) => { if (!s.seen.includes(id)) s.seen.push(id) })
   queueMicrotask(notifyTestRecorded)
 }
 

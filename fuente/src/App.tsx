@@ -9,6 +9,7 @@ import { WordTip } from './components/Words'
 import { isNameRef } from './lib/words'
 import { dropReview, getState, useStore } from './lib/store'
 import { Icon } from './components/ui'
+import { BadgeNews } from './components/Badges'
 
 const TABS = [
   { id: 'temas', label: 'Temas', icon: 'temas' },
@@ -25,6 +26,8 @@ export default function App() {
   const [tab, setTab] = useState<TabId>('temas')
   const [quiz, setQuiz] = useState<QuizSpec | null>(null)
   const [badges, setBadges] = useState(false)
+  /** Test cuyo resumen ya se ha visto un momento: se pueden abrir encima las felicitaciones */
+  const [done, setDone] = useState<QuizSpec | null>(null)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
   const furigana = useStore((s) => s.settings.showFurigana)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
@@ -53,7 +56,8 @@ export default function App() {
           </button>
         ))}
       </nav>
-      {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onBadges={() => { setQuiz(null); setBadges(true); go('perfil') }} />}
+      {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={() => setTimeout(() => setDone(quiz), 2800)} onBadges={() => { setQuiz(null); setBadges(true); go('perfil') }} />}
+      <BadgeNews when={!quiz ? 'todo' : quiz === done ? 'premios' : 'no'} onStart={() => go('temas')} />
       <WordTip />
     </div>
   )

@@ -673,14 +673,12 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 /* El hueco del marco va del 80% de su ancho al 64%; el dibujo mide siempre el 84% y asoma por debajo */
 .medal { position: relative; display: block; width: 100%; aspect-ratio: 1; }
 .medal-art { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; border-radius: 50%; object-fit: cover; }
-.medal-none { display: grid; place-items: center; background: var(--card); }
-.medal-none .ico { width: 60%; height: 60%; }
 .medal-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
 .badge-section { margin-top: 24px; }
 .badge-section h2 { display: flex; justify-content: space-between; align-items: baseline; }
 .badge-count { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); }
-.badge-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
-.badge-box { aspect-ratio: 1; padding: 0; display: grid; place-items: center; border: 2px dashed var(--muted); border-radius: 4px; color: var(--muted); font-weight: 700; font-size: clamp(11px, 1.8vw, 18px); }
+.badge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 14px 0; }
+.badge-box { aspect-ratio: 1; padding: 0; display: grid; place-items: center; border: 2px dashed var(--muted); border-radius: 50%; color: var(--muted); font-weight: 700; font-size: clamp(16px, 3vw, 26px); }
 .badge-box.won { border: 0; }
 .badge-box:not(.won):active { background: var(--green-soft); }
 .badge-box.won:active { transform: scale(.94); }
@@ -714,7 +712,11 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .medal-oro .medal-holo { -webkit-mask-image: radial-gradient(closest-side, transparent 66%, #000 71%); mask-image: radial-gradient(closest-side, transparent 66%, #000 71%); }
 .medal-oro .holo-tint { mix-blend-mode: hard-light; opacity: .42; }
 .medal-oro .holo-shine { opacity: .35; }
-.medal-oro .medal-spark { background: #fffbe0; }
+.medal-oro .medal-spark, .medal-leyenda .medal-spark { background: #fffbe0; }
+/* Platino y leyenda: reflejos plateados y de fuego, solo en el marco */
+.medal-platino .medal-holo { background-image: repeating-linear-gradient(115deg, #b9c6ff 0%, #ffffff 8%, #cfc0f4 16%, #f4fbff 24%, #a9dcf4 32%, #b9c6ff 40%); -webkit-mask-image: radial-gradient(closest-side, transparent 56%, #000 60%); mask-image: radial-gradient(closest-side, transparent 56%, #000 60%); }
+.medal-leyenda .medal-holo { background-image: repeating-linear-gradient(115deg, #ff5a1e 0%, #ffe27a 8%, #ff9a2e 16%, #fff3c0 22%, #e2261e 32%, #ff5a1e 40%); -webkit-mask-image: radial-gradient(closest-side, transparent 52%, #000 56%); mask-image: radial-gradient(closest-side, transparent 52%, #000 56%); }
+.medal-leyenda .holo-tint { mix-blend-mode: soft-light; }
 /* Destello que cruza el badge entero de vez en cuando */
 .medal-sheen { position: absolute; inset: .5%; border-radius: 50%; pointer-events: none; background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .25) 46%, rgba(255, 255, 255, .85) 50%, rgba(255, 255, 255, .25) 54%, transparent 58%) no-repeat; background-size: 300% 100%; background-position: 130% 0; animation: sheen 4.5s ease-in-out infinite; }
 .tilting .medal-sheen { animation: none; opacity: 0; }
@@ -731,7 +733,43 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .medal-pop { animation: medal-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes medal-pop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .medal-pop { animation: none; } }
-@media (max-width: 600px) { .badge-grid { gap: 5px; } .badge-box { border-width: 1.5px; } }
+@media (min-width: 700px) { .badge-row .badge-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; } }
+@media (max-width: 600px) { .badge-grid { gap: 10px; } }
+/* Especiales: el de leyenda, 1,5 veces más grande que los demás */
+.badge-special { --w: 120px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin: 14px 0; }
+.badge-special .badge-box { width: var(--w); }
+.badge-special .is-legend { width: calc(var(--w) * 1.5); }
+.badge-box .ico { opacity: .55; }
+@media (max-width: 600px) { .badge-special { --w: 104px; } }
+.medal-big { width: min(300px, 80%); margin: 12px auto; filter: drop-shadow(0 8px 7px rgba(70, 50, 38, .35)); }
+.badge-modal-leyenda { width: min(540px, 100%); }
+/* Leyenda: flota sobre su sombra, con ascuas que suben */
+.float { position: relative; width: min(450px, 100%); margin: 26px auto 34px; }
+.float-in { animation: float 4s ease-in-out infinite; filter: drop-shadow(0 0 22px rgba(255, 120, 30, .6)); }
+@keyframes float { 0%, 100% { transform: translateY(8px) rotate(-1.2deg); } 50% { transform: translateY(-16px) rotate(1.2deg); } }
+.float-shadow { position: absolute; left: 20%; right: 20%; bottom: -30px; height: 18px; border-radius: 50%; background: rgba(70, 40, 25, .35); filter: blur(6px); animation: float-shadow 4s ease-in-out infinite; }
+@keyframes float-shadow { 50% { transform: scale(.75); opacity: .55; } }
+.ember { position: absolute; bottom: 4%; width: 7px; height: 7px; border-radius: 50%; background: #ffb02e; box-shadow: 0 0 8px 2px #ff6a1e; pointer-events: none; opacity: 0; animation: ember 4s linear infinite; }
+@keyframes ember { 10% { opacity: 1; } 70% { opacity: .9; } 100% { transform: translate(var(--dx), -420px) scale(.3); opacity: 0; } }
+/* Felicitaciones y presentación de la semana: el texto se desplaza si no cabe y el botón queda siempre a la vista */
+.party { background: rgba(50, 30, 20, .72); z-index: 60; }
+.party-card { display: flex; flex-direction: column; border-radius: 4px; width: min(520px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); padding: 20px; }
+.party-card.badge-modal-leyenda { width: min(540px, 100%); }
+.party-body { min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 4px 14px; }
+.party-body h2 { margin: 0; font-family: "Fredoka", var(--round); font-stretch: 87.5%; font-variation-settings: "wdth" 87.5; font-size: max(24px, calc(36px + var(--fs, 0px))); line-height: 1.15; }
+.party-jp { margin: 0; font-weight: 800; font-size: max(16px, calc(22px + var(--fs, 0px))); color: var(--red); }
+.party-text { margin: 12px 0 0; }
+.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: confetti 3.5s linear infinite; }
+.confetti .c0 { background: #e76d4b; } .confetti .c1 { background: #ffd24a; } .confetti .c2 { background: #8fb04a; } .confetti .c3 { background: #6fb4e0; } .confetti .c4 { background: #f39ab0; }
+.party-platino .c0, .party-platino .c3 { background: #e8ecf6; } .party-platino .c2 { background: #a9a4d8; }
+.party-leyenda i { border-radius: 50%; width: 9px; height: 9px; } .party-leyenda .c2, .party-leyenda .c3 { background: #ff7a1e; } .party-leyenda .c4 { background: #e2362c; }
+@keyframes confetti { to { transform: translateY(calc(100vh + 40px)) rotate(720deg); } }
+.promo-jp { display: block; line-height: 1.7; }
+.medal-promo { width: min(320px, 78%); margin: 8px auto; }
+.promo-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
+.promo-later { margin-top: 6px; padding: 8px; }
+@media (prefers-reduced-motion: reduce) { .float-in, .float-shadow { animation: none; } .ember, .confetti { display: none; } }
 /* Resumen final: aciertos junto al badge y experiencia a 4px de los aciertos */
 .badge-link { padding: 8px 6px; margin: -8px 0; font-weight: 700; }
 .result h2 { margin: 0; }
