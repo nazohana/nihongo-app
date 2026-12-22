@@ -65,14 +65,14 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
       <h2 className="level-title"><span className="level-pill n5">N5</span> Nivel básico</h2>
       {grid(n5, false, 0)}
 
-      <ExamCard start={start} initial="N5" />
+      <ExamCard start={start} level="N5" />
 
       <MediaSection start={start} />
 
       <h2 className="level-title"><span className="level-pill n4">N4</span> Nivel intermedio {!unlocked.N4 && <span className="tag"><Icon name="lock" size={16} /> Aprueba el examen N5</span>}</h2>
       {grid(n4, !unlocked.N4, n5.length)}
 
-      <ExamCard start={start} initial="N4" />
+      <ExamCard start={start} level="N4" />
     </div>
   )
 }

@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import type { StartQuiz } from '../App'
 import { buildExam } from '../lib/mix'
 import { buildJlpt } from '../lib/jlpt'
@@ -7,9 +6,8 @@ import { Cover, Icon } from './ui'
 
 type Level = 'N5' | 'N4'
 
-/** Exámenes de nivel: se elige N5 o N4 y, dentro, actividades de la app o Test Real JLPT. */
-export function ExamCard({ start, initial }: { start: StartQuiz; initial: Level }) {
-  const [level, setLevel] = useState<Level>(initial)
+/** Examen de un nivel, al final de sus temas: actividades de la app o Test Real JLPT. */
+export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
   const exams = useStore((s) => s.exams)
   const unlocked = useStore((s) => s.unlocked.N4)
   const best = (mode?: 'jlpt') => Math.max(0, ...exams.filter((e) => e.level === level && e.mode === mode).map((e) => e.pct))
@@ -17,14 +15,9 @@ export function ExamCard({ start, initial }: { start: StartQuiz; initial: Level 
 
   return (
     <section className="exam-card">
-      <Cover id="exam" />
+      <Cover id={level === 'N4' ? 'exam-n4' : 'exam'} />
       <div className="exam-body">
-        <h3><Icon name="examen" size={30} /> Examen de nivel</h3>
-        <div className="segmented exam-levels" role="group" aria-label="Nivel del examen">
-          {(['N5', 'N4'] as const).map((l) => (
-            <button key={l} className={l === level ? 'on' : ''} aria-pressed={l === level} onClick={() => setLevel(l)}>Examinarse de {l}</button>
-          ))}
-        </div>
+        <h3><Icon name="examen" size={30} /> Examen de nivel {level}</h3>
         <button className="exam-option" onClick={() => start({ title: `Examen ${level}`, scope: `exam-${level}`, activities: buildExam(level), completes: [], exam: level })}>
           <span className="li-main">
             <span className="li-title">Actividades de la app</span>
