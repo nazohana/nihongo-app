@@ -50,12 +50,12 @@ function Tilt({ children }: { children: ReactNode }) {
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
-export function BadgeCaption({ month, n }: { month: string; n: number }) {
+export function BadgeCaption({ month, n, onMore }: { month: string; n: number; onMore?: () => void }) {
   const b = badgeInfo(month, n)
   return (
     <>
       {b.jp && <div className="badge-jp"><Ja text={b.jp} /></div>}
-      <p className="badge-es">{b.es && <><b>{b.es}</b> · </>}badge {n} de {daysInMonth(month)} · {b.tier}</p>
+      <p className="badge-es">{b.es && <><b>{b.es}</b> · </>}badge {n} de {daysInMonth(month)} · {b.tier}{onMore && <> <button className="link badge-link" onClick={onMore}>Ver más</button></>}</p>
     </>
   )
 }

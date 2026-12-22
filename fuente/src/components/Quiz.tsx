@@ -4,10 +4,11 @@ import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
-import { getSettings, recordAnswer, recordTest, recordExam, level, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, studyDay } from '../lib/store'
+import { getSettings, recordAnswer, recordTest, recordExam, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, studyDay } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { earnedDays, monthOf } from '../lib/badges'
 import { Badge, BadgeCaption } from './Badges'
+import { XpBar } from './XpBar'
 import { Icon } from './ui'
 import { Markdown } from './Markdown'
 import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
@@ -47,7 +48,8 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
   /** Badge del día: se gana con el primer test y se vuelve a enseñar en los siguientes. */
   const [badge, setBadge] = useState<{ month: string; n: number; isNew: boolean } | null>(null)
   const parts = useRef<PartScore>({ lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
-  const xpBefore = useRef(getState().xp)
+  /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
+  const [gained, setGained] = useState({ from: 0, to: 0 })
   const a = acts[view]
   const total = acts.length
   const cantHear = () => { setAudioOff(true); window.speechSynthesis?.cancel(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
@@ -70,8 +72,11 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
       const seconds = Math.round((Date.now() - start.current) / 1000)
       const today = studyDay(), month = monthOf(today)
       const isNew = !getState().days.includes(today)
+      const from = getState().xp
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds }, spec.completes)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
+      // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella.
+      setGained({ from, to: getState().xp })
       setBadge({ month, n: earnedDays(getState().days, month).length, isNew })
       setDone(true)
     } else { setIdx(idx + 1); setView(idx + 1) }
@@ -98,8 +103,6 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
   )
 
   if (done) {
-    const xpGain = getState().xp - xpBefore.current
-    const lv = level(getState().xp)
     const pct = Math.round((score / total) * 100)
     return (
       <div className="quiz">
@@ -107,19 +110,16 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
           {badge && <>
             <p className="badge-new">{badge.isNew ? '¡Badge nuevo!' : 'Tu badge de hoy'}</p>
             <Badge month={badge.month} n={badge.n} className={`medal-result ${badge.isNew ? 'medal-pop' : ''}`} />
-            <BadgeCaption month={badge.month} n={badge.n} />
-            <button className="btn small" onClick={onBadges}>Ver badges</button>
+            <BadgeCaption month={badge.month} n={badge.n} onMore={onBadges} />
           </>}
           <h2>{score} / {total} correctas</h2>
+          <div className="xp-gain">+{gained.to - gained.from} XP</div>
+          <XpBar from={gained.from} to={gained.to} />
           {spec.exam && spec.jlpt && <JlptResult level={spec.exam} parts={parts.current} />}
           {spec.exam && !spec.jlpt && (pct > EXAM_PASS
             ? <div className="exam-banner pass">¡Aprobado con un {pct}%!{spec.exam === 'N5' && ' Has desbloqueado el nivel N4.'}</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Necesitas más del {EXAM_PASS}% para aprobar. ¡Repasa y vuelve a intentarlo!</div>)}
-          <p className="muted">{spec.title}</p>
-          <div className="xp-gain">+{xpGain} XP</div>
-          <div className="level">Nivel {lv.lv}<div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div><small>{lv.toNext} XP para el siguiente nivel</small></div>
-          {score < total && <p className="muted">Las actividades falladas se han añadido a <b>Repaso</b>.</p>}
-          <button className="btn primary" onClick={onExit}>Terminar</button>
+          <button className="btn primary" onClick={onExit}>¡A por ello!</button>
         </div>
       </div>
     )
