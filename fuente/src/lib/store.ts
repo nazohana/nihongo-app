@@ -146,7 +146,7 @@ export function recordTest(t: TestRecord, completeIds: string[]) {
     s.xp += t.correct * 10 + (t.correct === t.total ? 30 : 0)
     s.studySeconds += t.seconds
     for (const id of completeIds) s.completed[id] = Math.max(s.completed[id] ?? 0, pct)
-    const day = new Date().toISOString().slice(0, 10)
+    const day = studyDay()
     if (!s.days.includes(day)) s.days.push(day)
   })
   queueMicrotask(notifyTestRecorded)
@@ -170,12 +170,26 @@ export function level(xp: number) {
   return { lv, progress: (xp - cur) / (next - cur), toNext: next - xp }
 }
 
-export function streakDays(days: string[]) {
+/** El día de estudio empieza a las 4:00 (hora del dispositivo): lo de madrugada cuenta para el día anterior. */
+const DAY_START_HOUR = 4
+
+const dateKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** Fecha del día de estudio. Se guía por el reloj y no resta 4 horas, para que no falle con el cambio de hora. */
+function studyDate(now: Date) {
+  const back = now.getHours() < DAY_START_HOUR ? 1 : 0
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 12)
+}
+
+export const studyDay = (now = new Date()) => dateKey(studyDate(now))
+
+export function streakDays(days: string[], now = new Date()) {
   const set = new Set(days)
   let n = 0
-  const d = new Date()
-  if (!set.has(d.toISOString().slice(0, 10))) d.setDate(d.getDate() - 1)
-  while (set.has(d.toISOString().slice(0, 10))) {
+  const d = studyDate(now)
+  if (!set.has(dateKey(d))) d.setDate(d.getDate() - 1)
+  while (set.has(dateKey(d))) {
     n++
     d.setDate(d.getDate() - 1)
   }
