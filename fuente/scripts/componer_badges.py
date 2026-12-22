@@ -3,6 +3,7 @@
   python3 componer_badges.py semana  <carpeta> <public/badges/AAAA-MM-DD>                  8 dibujos: los 7 de la semana y el diamante
   python3 componer_badges.py platino <fondo.png> <public/badges/platino/AAAA-MM.webp> <carpeta> <carpeta>…   junta el personaje de cada semana del mes
   python3 componer_badges.py leyenda <dibujo.png> <public/badges/leyenda.webp>
+  python3 componer_badges.py marcos-leyenda <carpeta> <public/badges/leyenda>             un marco por animal del zodiaco japonés
   python3 componer_badges.py marcos  <carpeta de láminas> <public/badges>
 
 Carpeta de una semana (la fecha es la de su lunes):
@@ -191,7 +192,7 @@ def ring(cell, hole_to, plain=False, size=420, once=False):
 
 def rings(src, out):
     """marcos-<material>.png: 3x2 marcos, del relieve más sencillo al más complejo. El primero de madera, sin relieve, sale de alisar el segundo.
-    marco-platino.png y marco-leyenda.png: un solo marco cada uno. De bronce en adelante solo se guardan los que se usan."""
+    marco-platino.png: un solo marco. De bronce en adelante solo se guardan los que se usan."""
     os.makedirs(out, exist_ok=True)
     for tier, count in TIERS:
         sheet = np.asarray(Image.open(f'{src}/marcos-{tier}.png').convert('RGBA')).astype(np.float32)
@@ -200,9 +201,14 @@ def rings(src, out):
         for lv, cell in enumerate(cs, 1):
             if tier != 'madera' and (tier, lv) not in WEEK: continue
             ring(cell, lerp(HOLE, ring_t(tier, lv)), plain=tier == 'madera' and lv == 1).save(f'{out}/{tier}-{lv}.webp', quality=80, method=6)
-    for name, out_name, hole, size in (('platino', 'platino', PLATINUM_HOLE, 640), ('leyenda', 'leyenda-marco', LEGEND_HOLE, 900)):
-        cell = np.asarray(Image.open(f'{src}/marco-{name}.png').convert('RGBA')).astype(np.float32)
-        ring(cell, hole, size=size, once=True).save(f'{out}/{out_name}.webp', quality=84, method=6)
+    cell = np.asarray(Image.open(f'{src}/marco-platino.png').convert('RGBA')).astype(np.float32)
+    ring(cell, PLATINUM_HOLE, size=640, once=True).save(f'{out}/platino.webp', quality=84, method=6)
+
+def legend_rings(src, out):
+    os.makedirs(out, exist_ok=True)
+    for f in sorted(os.listdir(src)):
+        cell = np.asarray(Image.open(f'{src}/{f}').convert('RGBA')).astype(np.float32)
+        ring(cell, LEGEND_HOLE, size=900, once=True).save(f'{out}/{f[:-4]}.webp', quality=78, method=6)
 
 if __name__ == '__main__':
-    {'semana': week, 'platino': platinum, 'leyenda': legend, 'marcos': rings}[sys.argv[1]](*sys.argv[2:])
+    {'semana': week, 'platino': platinum, 'leyenda': legend, 'marcos-leyenda': legend_rings, 'marcos': rings}[sys.argv[1]](*sys.argv[2:])

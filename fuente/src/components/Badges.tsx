@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, typ
 import { Ja } from '../lib/furigana'
 import {
   addDays, awards, badgeInfo, badgeWeeks, bestBadge, dayName, daysInMonth, DIAMOND, LEGEND_DAYS, legacyBadges, monthDays, monthName, monthOf,
-  weekCount, weekDays, weekName, weekOf, weekTheme, type Tier,
+  weekCount, weekDays, weekName, weekOf, weekTheme, zodiacOf, type Tier,
 } from '../lib/badges'
 import { markSeen, setPhoto, streakDays, studyDay, useStore } from '../lib/store'
 import { Header, Icon } from './ui'
@@ -229,13 +229,17 @@ function Specials() {
   const plats = won.filter((a) => a.tier === 'platino').reverse()
   const month = monthOf()
   const lock = <Icon name="lock" size={40} />
+  // La próxima leyenda, si no se falla ningún día
+  const run = streakDays(days) % LEGEND_DAYS
+  const today = studyDay()
+  const goal = addDays(days.includes(today) ? today : addDays(today, -1), LEGEND_DAYS - run)
   return (
     <section className="card-section badge-section">
       <h2>Especiales</h2>
-      <p className="muted">Platino por un mes sin fallar un día y leyenda por un año entero.</p>
+      <p className="muted">Platino por cada mes sin fallar un día y leyenda por cada 365 días seguidos.</p>
       <div className="badge-special">
         {legends.map((a) => <Slot key={a.id} id={a.id} day={a.day} mark={lock} hint="" className="is-legend" />)}
-        {!legends.length && <Slot id="leyenda/1" mark={lock} className="is-legend" hint={`Se gana estudiando ${LEGEND_DAYS} días seguidos. Llevas ${streakDays(days)}.`} />}
+        <Slot id={`leyenda/${goal}`} mark={lock} className="is-legend" hint={`Se gana cada ${LEGEND_DAYS} días seguidos de estudio. Llevas ${run}. Si no fallas, la completas en ${goal.slice(0, 4)}, ${zodiacOf(goal).es}, y su marco llevará ${zodiacOf(goal).pair}.`} />
         {!plats.some((a) => a.id.endsWith(month)) && (
           <Slot id={`platino/${month}`} mark={lock} hint={missed(days, month + '-01')
             ? `Se gana estudiando todos los días del mes. En ${monthName(month)} ya no puede ser, pero el día 1 empieza otro.`
@@ -267,7 +271,7 @@ export function BadgesView({ onBack }: { onBack: () => void }) {
 }
 
 /* ---------- modales que se abren solas ---------- */
-const PARTY: Partial<Record<Tier, { title: string; text: string; cta: string }>> = {
+const PARTY: Partial<Record<Tier, { title: string; text?: string; cta: string }>> = {
   diamante: {
     title: '¡Semana perfecta!',
     text: '¡Siete de siete! Has estudiado todos y cada uno de los días de la semana, también los que daba pereza. Eso no es suerte: es constancia, y se nota. ¡El diamante es todo tuyo! Muévelo con el dedo y mira cómo brilla.',
@@ -280,9 +284,21 @@ const PARTY: Partial<Record<Tier, { title: string; text: string; cta: string }>>
   },
   leyenda: {
     title: '¡Eres leyenda!',
-    text: `¡${LEGEND_DAYS} días seguidos! Un año entero, con sus días buenos, sus días malos y sus días imposibles, y en todos has estado aquí. Esta llama la has encendido tú, día a día, y ya no hay quien la apague. No existe un badge más grande que este. ¡Qué orgullo de trabajo!`,
     cta: '¡Que siga ardiendo!',
   },
+}
+
+/** La leyenda cuenta los días que llevas y explica el animal de su marco. */
+function LegendText({ id }: { id: string }) {
+  const days = useStore((s) => s.days)
+  const run = awards(days).find((a) => a.id === id)?.run ?? LEGEND_DAYS
+  const day = id.split('/')[1], z = zodiacOf(day), years = run / LEGEND_DAYS
+  return (
+    <>
+      <p className="party-text">Tu marco lleva <b>{z.pair}</b> porque {day.slice(0, 4)} es el <b>{z.es}</b>: <Ja text={z.jp} /></p>
+      <p className="party-text">¡{run} días seguidos! {years > 1 ? `Ya van ${years} años enteros` : 'Un año entero'}, con sus días buenos, sus días malos y sus días imposibles, y en todos has estado aquí. Esta llama la has encendido tú, día a día, y ya no hay quien la apague. No existe un badge más grande que este. ¡Qué orgullo de trabajo!</p>
+    </>
+  )
 }
 
 function Party({ id, onClose }: { id: string; onClose: () => void }) {
@@ -300,7 +316,7 @@ function Party({ id, onClose }: { id: string; onClose: () => void }) {
           <h2>{p.title}</h2>
           <div className="medal-pop"><BigBadge id={id} /></div>
           <BadgeCaption id={id} />
-          <p className="party-text">{p.text}</p>
+          {tier === 'leyenda' ? <LegendText id={id} /> : <p className="party-text">{p.text}</p>}
         </div>
         <button className="btn primary wide" autoFocus onClick={onClose}>{p.cta}</button>
       </div>
