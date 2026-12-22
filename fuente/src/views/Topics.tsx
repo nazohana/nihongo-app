@@ -10,7 +10,7 @@ import { Markdown } from '../components/Markdown'
 import { WordList } from '../components/WordList'
 import { Ja } from '../lib/furigana'
 import { MediaSection } from './Media'
-import { buildTest, grammarUnits } from '../lib/engine'
+import { buildSubsTest, TEST_LENGTH } from '../lib/mix'
 import { useStore } from '../lib/store'
 
 const hasContent = (s: Subtopic) => s.items.length > 0 || !!s.words?.length
@@ -83,7 +83,7 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
   const completed = useStore((s) => s.completed)
   const begin = () => {
     const subs = avail.filter((s) => sel.has(s.id))
-    start({ title: topic.title, scope: topic.id, activities: buildTest(grammarUnits(subs)), completes: subs.length === avail.length ? [topic.id] : [] })
+    start({ title: topic.title, scope: topic.id, activities: buildSubsTest(subs), completes: subs.length === avail.length ? [topic.id] : [] })
   }
   return (
     <div className="page">
@@ -99,7 +99,7 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
         <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
           items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), pct: completed[s.id], disabled: !hasContent(s) }))}
           onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)}
-          onTest={(id) => { const sub = topic.subtopics.find((x) => x.id === id)!; start({ title: sub.title.replace(/\{.*?\}/g, ''), scope: sub.id, activities: buildTest(grammarUnits([sub])), completes: [sub.id] }) }} />
+          onTest={(id) => { const sub = topic.subtopics.find((x) => x.id === id)!; start({ title: sub.title.replace(/\{.*?\}/g, ''), scope: sub.id, activities: buildSubsTest([sub]), completes: [sub.id] }) }} />
       </section>
     </div>
   )
@@ -124,8 +124,8 @@ function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtop
       </section>
       )}
       <div className="sticky-cta">
-        <button className="btn primary wide" onClick={() => start({ title: sub.title.replace(/\{.*?\}/g, ''), scope: sub.id, activities: buildTest(grammarUnits([sub])), completes: [sub.id] })}>
-          Practicar este subtema (10 actividades) {pct !== undefined && <small>· mejor: {pct}%</small>}
+        <button className="btn primary wide" onClick={() => start({ title: sub.title.replace(/\{.*?\}/g, ''), scope: sub.id, activities: buildSubsTest([sub]), completes: [sub.id] })}>
+          Practicar este subtema ({TEST_LENGTH} actividades) {pct !== undefined && <small>· mejor: {pct}%</small>}
         </button>
       </div>
     </div>
