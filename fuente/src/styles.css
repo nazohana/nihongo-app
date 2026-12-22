@@ -664,9 +664,9 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 button.sub-card { font: inherit; color: inherit; width: 100%; }
 
 /* ---------- Badges mensuales ---------- */
-/* El hueco del marco mide el 61% de su ancho; el dibujo asoma un poco por debajo */
+/* El hueco del marco va del 80% de su ancho al 64%; el dibujo mide siempre el 84% y asoma por debajo */
 .medal { position: relative; display: block; width: 100%; aspect-ratio: 1; }
-.medal-art { position: absolute; left: 18%; top: 18%; width: 64%; height: 64%; border-radius: 50%; object-fit: cover; }
+.medal-art { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; border-radius: 50%; object-fit: cover; }
 .medal-none { display: grid; place-items: center; background: var(--card); }
 .medal-none .ico { width: 60%; height: 60%; }
 .medal-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -692,9 +692,9 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .tilting .medal-art { transition-duration: .08s; }
 .tilt-glare { position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(circle at calc(50% + var(--tx, 0) * 42%) calc(50% + var(--ty, 0) * 42%), rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 48%); }
 .tilting .tilt-glare { opacity: 1; }
-/* Diamante: reflejo holográfico, que se mueve solo y también con la inclinación */
+/* Diamante: reflejo holográfico, fuerte en el marco y suave en el dibujo para no tapar sus colores, que se mueve solo y también con la inclinación */
 .medal { isolation: isolate; }
-.medal-holo { position: absolute; inset: .5%; border-radius: 50%; pointer-events: none; background: repeating-linear-gradient(115deg, #ff5fa2 0%, #ffd84d 8%, #6dff9c 16%, #4dd8ff 24%, #a678ff 32%, #ff5fa2 40%); background-size: 250% 250%; background-position: calc(50% + var(--tx, 0) * 45%) calc(50% + var(--ty, 0) * 45%); animation: holo 7s ease-in-out infinite alternate; }
+.medal-holo { position: absolute; inset: .5%; border-radius: 50%; pointer-events: none; -webkit-mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .28) 62%, #000 67%); mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .28) 62%, #000 67%); background: repeating-linear-gradient(115deg, #ff5fa2 0%, #ffd84d 8%, #6dff9c 16%, #4dd8ff 24%, #a678ff 32%, #ff5fa2 40%); background-size: 250% 250%; background-position: calc(50% + var(--tx, 0) * 45%) calc(50% + var(--ty, 0) * 45%); animation: holo 7s ease-in-out infinite alternate; }
 .tilting .medal-holo { animation: none; }
 /* Una capa tiñe las zonas claras y otra da luz a las oscuras */
 .holo-tint { mix-blend-mode: multiply; opacity: .5; }
@@ -754,7 +754,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
   .profile-level .lv-num { align-self: flex-start; padding: 2px 8px; font-size: max(10px, calc(17px + var(--fs, 0px))); }
 }
 /* El holograma del diamante solo tiñe el marco, para que el pájaro conserve sus colores */
-.avatar .medal-holo { -webkit-mask: radial-gradient(circle closest-side, transparent 60%, #000 61%); mask: radial-gradient(circle closest-side, transparent 60%, #000 61%); border-radius: 50%; }
+.avatar .medal-holo { -webkit-mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); border-radius: 50%; }
 @media (max-width: 600px) { .name-form input { flex-basis: 100%; } .name-form .btn { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; } }
 /* Foto de perfil: botón y selector */
 .avatar-btn { position: relative; flex: none; padding: 0; border-radius: 50%; }

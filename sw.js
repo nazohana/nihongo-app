@@ -1,5 +1,5 @@
 // Cache-first: la app entera vive en index.html, así que funciona sin conexión.
-const CACHE = 'nihongo-n5-v27'
+const CACHE = 'nihongo-n5-v28'
 const COVERS = [...Array.from({ length: 23 }, (_, i) => 't' + String(i + 1).padStart(2, '0')), 'home', 'exam'].map((c) => './covers/' + c + '.webp')
 const ICONS = ["ajustes", "alfabetos", "audio", "error", "examen", "lock", "mute", "perfil", "racha", "repaso", "temas", "teoria", "tiempo", "trofeo", "vocab", "xp"].map((n) => './icons/' + n + '.webp')
 const SUBS = ["t01s1", "t01s2", "t01s3", "t01s4", "t02s1", "t02s2", "t02s3", "t03s1", "t03s2", "t03s3", "t04s1", "t04s2", "t04s3", "t04s4", "t05s1", "t05s2", "t05s3", "t06s1", "t06s2", "t06s3", "t06s4", "t07s1", "t07s2", "t07s3", "t07s4", "t08s1", "t08s2", "t08s3", "t08s4", "t09s1", "t09s2", "t09s3", "t09s4", "t10s1", "t10s2", "t10s3", "t10s4", "t11s1", "t11s2", "t11s3", "t11s4", "t12s1", "t12s2", "t12s3", "t13s1", "t13s2", "t13s3", "t13s4", "t14s1", "t14s2", "t14s3", "t14s4", "t14s5", "t15s1", "t15s2", "t15s3", "t16s1", "t16s2", "t16s3", "t17s1", "t17s2", "t17s3", "t18s1", "t18s2", "t18s3", "t19s1", "t19s2", "t19s3", "t20s1", "t20s2", "t20s3", "t21s1", "t21s2", "t21s3", "t22s1", "t22s2", "t23s1", "t23s2", "t23s3"].map((n) => './subs/' + n + '.webp')
@@ -8,7 +8,7 @@ const SCENES = ["aire", "avion", "ayudar", "bailar", "banar", "beber", "bici", "
 const SONGS = ['musunde', 'chocho', 'momotaro', 'usagikame', 'hato', 'katatsumuri', 'sakura'].flatMap((n) => ['./songs/' + n + '.m4a', './media/' + n + '.webp'])
 const MANGA = ['./media/manga.webp', ...Array.from({ length: 23 }, (_, i) => './manga/' + String(i + 1).padStart(2, '0') + '.webp'), ...Array.from({ length: 39 }, (_, i) => './manga/m' + String(i + 1).padStart(2, '0') + '.webp')]
 const BADGE_MONTHS = ['2026-12']
-const BADGES = [...['madera', 'bronce', 'plata', 'oro', 'diamante'].map((n) => './badges/' + n + '.webp'), ...BADGE_MONTHS.flatMap((m) => Array.from({ length: 31 }, (_, i) => './badges/' + m + '/' + String(i + 1).padStart(2, '0') + '.webp'))]
+const BADGES = [...[['madera', 7], ['bronce', 6], ['plata', 6], ['oro', 6], ['diamante', 6]].flatMap(([t, c]) => Array.from({ length: c }, (_, i) => './badges/' + t + '-' + (i + 1) + '.webp')), ...BADGE_MONTHS.flatMap((m) => Array.from({ length: 31 }, (_, i) => './badges/' + m + '/' + String(i + 1).padStart(2, '0') + '.webp'))]
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.png', './avatar/tori.webp', './fonts/fredoka.woff2', ...COVERS, ...ICONS, ...SUBS, ...CARDS, ...SCENES, ...SONGS, ...MANGA, ...BADGES]
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()))

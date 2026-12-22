@@ -11,7 +11,9 @@ export const monthName = (month: string) => {
 }
 
 /** Reparto de los marcos, en % de los días del mes */
-const TIERS: [Tier, number][] = [['madera', 40], ['bronce', 25], ['plata', 20], ['oro', 10], ['diamante', 5]]
+const TIERS: [Tier, number][] = [['madera', 20], ['bronce', 20], ['plata', 20], ['oro', 20], ['diamante', 20]]
+/** Marcos dibujados de cada material (public/badges/madera-1.webp…), del relieve más sencillo al más complejo */
+const RINGS: Record<Tier, number> = { madera: 7, bronce: 6, plata: 6, oro: 6, diamante: 6 }
 
 /** Badges de cada marco. Los días que sobran al redondear van a los de mayor decimal, para que siempre sumen el mes. */
 export function tierCounts(total: number): [Tier, number][] {
@@ -21,10 +23,14 @@ export function tierCounts(total: number): [Tier, number][] {
   return out.map((x) => [x.t, x.n])
 }
 
-export function tierOf(n: number, total: number): Tier {
-  let end = 0
-  for (const [t, c] of tierCounts(total)) if (n <= (end += c)) return t
-  return 'diamante'
+/** Material del badge n y su relieve: el primero de cada material es el más sencillo y el último, el más complejo. */
+export function ringOf(n: number, total: number): { tier: Tier; level: number } {
+  let start = 0
+  for (const [tier, c] of tierCounts(total)) {
+    if (n <= start + c) return { tier, level: c > 1 ? 1 + Math.round(((n - start - 1) * (RINGS[tier] - 1)) / (c - 1)) : RINGS[tier] }
+    start += c
+  }
+  return { tier: 'diamante', level: RINGS.diamante }
 }
 
 /** Días estudiados del mes, en orden: el badge n se gana en el n-ésimo, sean seguidos o no. */
@@ -42,6 +48,6 @@ export function badgeInfo(month: string, n: number) {
   // El último badge del mes es siempre el dibujo 31, el más espectacular
   const art = n >= total ? 31 : n
   const [jp, es] = set?.names[art - 1]?.split('|') ?? []
-  const tier = tierOf(n, total)
-  return { tier, ring: `./badges/${tier}.webp`, theme: set?.theme, jp, es, img: set && `./badges/${month}/${String(art).padStart(2, '0')}.webp` }
+  const { tier, level } = ringOf(n, total)
+  return { tier, ring: `./badges/${tier}-${level}.webp`, theme: set?.theme, jp, es, img: set && `./badges/${month}/${String(art).padStart(2, '0')}.webp` }
 }
