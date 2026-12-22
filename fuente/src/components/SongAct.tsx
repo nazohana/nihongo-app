@@ -145,7 +145,7 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
       </div>
       {!picking && <MarkHint />}
       {result && <p className="context">{song.meaning}</p>}
-      <p className="media-credit">{song.credit} Grabación propia con la voz sintética «Mei» (© Nagoya Institute of Technology, CC BY 3.0).</p>
+      <p className="media-credit">{song.credit} Grabación propia. Voz: VOICEVOX:四国めたん.</p>
       {!asking && <div className="quiz-action"><button className="btn primary" onClick={ask}>Ir a la pregunta</button></div>}
       {picking && <div className="quiz-action"><button className="btn primary" disabled={!sel.size} onClick={check}>Comprobar</button></div>}
     </>

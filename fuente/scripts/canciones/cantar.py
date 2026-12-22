@@ -1,96 +1,57 @@
-"""Genera la grabación propia de cada canción (voz sintética + acompañamiento) y src/data/songs.ts.
-Uso: pip install pyopenjtalk-plus pyworld soundfile numpy scipy; python cantar.py [id…]
-Voz: HTS Voice «Mei» (c) 2009-2013 Nagoya Institute of Technology, CC BY 3.0."""
-import json, re, subprocess, sys, tempfile
-from functools import lru_cache
+"""Genera la grabación propia de cada canción (voz cantada sintética + acompañamiento) y src/data/songs.ts.
+Antes hay que tener VOICEVOX ENGINE en marcha en el puerto 50021 (github.com/VOICEVOX/voicevox_engine).
+Uso: pip install soundfile numpy scipy; python cantar.py [id…]
+Voz: «VOICEVOX:四国めたん» (uso libre citando ese crédito, que la app muestra con cada canción)."""
+import io, json, re, subprocess, sys, tempfile, unicodedata
 from pathlib import Path
-import numpy as np, pyopenjtalk, pyworld, soundfile as sf
-from scipy.signal import resample_poly, fftconvolve
+from urllib.request import ProxyHandler, Request, build_opener
+import numpy as np, soundfile as sf
+from scipy.signal import fftconvolve
 from letras import SONGS
 
 ROOT = Path(__file__).resolve().parents[2]
-SR, HOP = 24000, .005
-SHIFT = -3  # semitonos: tesitura cómoda para la voz
+SR, FPS = 24000, 93.75
+ENGINE, TEACHER, SINGER = 'http://127.0.0.1:50021', 6000, 3002
+SHIFT = 0  # semitonos: tesitura cómoda para la voz
 SEMI = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 midi = lambda n: 12 * (int(n[-1]) + 1) + SEMI[n[0]]
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+VOWEL = dict(A='あ', I='い', U='う', E='え', O='お', N='ん')
+vowel = lambda k: VOWEL[unicodedata.name(k[-1]).replace('SMALL ', '').split()[-1][-1]]
 MORA = re.compile(r'[ぁ-ん][ゃゅょぁぃぅぇぉ]?|ー')
 
-@lru_cache(None)
-def unit(k):
-    """Sílaba suelta en parámetros WORLD: (log-espectro, aperiodicidad, inicio de vocal, tramo estable)."""
-    nasal = k == 'ん'  # suelta sale casi sin voz: se toma del centro de «アンア»
-    if nasal: k = 'あんあ'
-    lab = [re.sub(r'-([IU])\+', lambda m: '-' + m[1].lower() + '+', l) for l in pyopenjtalk.extract_fullcontext(''.join(chr(ord(c) + 96) for c in k))]  # en katakana: «は» suelta se leería «wa»
-    x, sr = pyopenjtalk.synthesize(lab)
-    x = resample_poly(x / 32768, 1, sr // SR).astype(np.float64)
-    f0, t = pyworld.harvest(x, SR, f0_floor=100, f0_ceil=500, frame_period=HOP * 1000)
-    sp, ap = pyworld.cheaptrick(x, f0, t, SR), pyworld.d4c(x, f0, t, SR)
-    e = 10 * np.log10(sp.mean(1) + 1e-12)
-    lo = np.flatnonzero(e > e.max() - 32)
-    a = max(0, lo[0] - 1)
-    low = 10 * np.log10(sp[:, 5:int(1000 / SR * 2 * (sp.shape[1] - 1))].mean(1) + 1e-12)  # la vocal domina por debajo de 1 kHz
-    voiced = np.flatnonzero((f0 > 0) & (low > low.max() - 9))
-    if len(voiced) < 12: voiced = np.flatnonzero(low > low.max() - 6)
-    v = voiced[0]
-    end = voiced[-1]
-    s = min(v + max(4, int((end - v) * .35)), end)
-    s2 = max(s + 1, min(end, s + max(3, int((end - v) * .3))))
-    if nasal:
-        mid = (v + end) // 2; a, v, s, s2 = mid - 5, mid - 3, mid - 1, mid + 3
-    lsp = np.log(sp + 1e-12)
-    gain = np.log(sp[s:s2 + 1].sum(1).mean())
-    return lsp - gain, ap, a, v, s, s2
+def call(path, body):
+    req = Request(ENGINE + path, json.dumps(body).encode(), {'Content-Type': 'application/json'})
+    return build_opener(ProxyHandler({})).open(req).read()
 
 def sing(notes):
-    """notes: [(inicio s, dur s, mora, [(midi, dur s)…])] -> señal de voz."""
-    total = max(n[0] + n[1] for n in notes) + 1
-    N = int(total / HOP)
-    B = unit('あ')[0].shape[1]
-    S = np.full((N, B), -30.0); A = np.ones((N, B)); F = np.zeros(N)
-    items = []
+    """notes: [(inicio s, dur s, mora, [(midi, dur s)…])] -> señal de voz a SR."""
+    out, pos = [], 0
+    def add(key, end, lyric):
+        nonlocal pos
+        if end > pos: out.append(dict(key=key, frame_length=end - pos, lyric=lyric)); pos = end
     for t0, d, k, ps in notes:
-        lsp, ap, a, v, s, s2 = unit(k)
-        items.append((round(t0 / HOP), round((t0 + d) / HOP), v - a, lsp, ap, a, v, s, s2, ps))
-    for i, (b, e, c, lsp, ap, a, v, s, s2, ps) in enumerate(items):
-        c = min(c, 26)
-        nxt = items[i + 1] if i + 1 < len(items) and items[i + 1][0] - e < 4 else None
-        end = (nxt[0] - min(nxt[2], 26)) if nxt else e
-        end = max(end, b + 6)
-        idx = list(range(v - c, v))
-        n = end - b
-        idx += list(range(v, min(s, v + n)))
-        rest = b + n - (b - c + len(idx))
-        span = s2 - s
-        idx += [s + (span - abs((j // 4) % (2 * span) - span)) for j in range(max(0, rest))]
-        idx = np.array(idx); fr = np.arange(b - c, b - c + len(idx))
-        ok = (fr >= 0) & (fr < N); idx, fr = idx[ok], fr[ok]
-        seg, segA = lsp[idx].copy(), ap[idx].copy()
-        if not nxt:  # final de frase: se apaga
-            r = min(24, len(seg)); seg[-r:] -= np.linspace(0, 7, r)[:, None] ** 1.2
-        else:
-            r = 3; seg[-r:] -= np.linspace(0, .8, r)[:, None]
-        # une el espectro con el de la sílaba anterior cuando el ataque es sonoro
-        if fr[0] > 0 and S[fr[0] - 1, 10] > -29 and c < 9:
-            m = min(8, len(seg)); w = np.linspace(0, 1, m + 1)[1:, None]
-            seg[:m] = (1 - w) * S[fr[0] - 1] + w * seg[:m]; segA[:m] = (1 - w) * A[fr[0] - 1] + w * segA[:m]
-        S[fr], A[fr] = seg, segA
-        t = b
-        for m, d in ps:
-            q = t + round(d / HOP); F[max(0, t - (c if t == b else 0)):min(N, q + 2)] = m; t = q
-        F[t:min(N, e + 2)] = ps[-1][0]
-    # altura continua con portamento y vibrato en las notas largas
-    on = F > 0
-    last = np.maximum.accumulate(np.where(on, np.arange(N), 0)); f = F[last]; f[f == 0] = f[f > 0][0]
-    ker = np.hanning(13); ker /= ker.sum(); f = np.convolve(np.pad(f, 6, 'edge'), ker, 'valid')
-    vib = np.zeros(N)
-    for b, e, *_r in items:
-        n = e - b
-        if n * HOP > .45:
-            k = np.arange(n - 60); vib[b + 60:b + n][:len(k)] = np.minimum(1, k / 60) * .22 * np.sin(2 * np.pi * 5.4 * k * HOP)
-    f0 = hz(f + vib) * on
-    y = pyworld.synthesize(f0.astype(np.float64), np.exp(S).copy(order='C'), np.clip(A, 1e-6, 1).copy(order='C'), SR, HOP * 1000)
-    return y
+        b = round(t0 * FPS)
+        if b - pos > 1 or not out: add(None, b, '')
+        t = t0
+        for i, (m, dd) in enumerate(ps):  # varias notas en una sílaba: las siguientes repiten la vocal
+            t += dd; add(int(m), round(t * FPS), k if i == 0 else vowel(k))
+    add(None, pos + 60, '')
+    q = json.loads(call(f'/sing_frame_audio_query?speaker={TEACHER}', dict(notes=out)))
+    # las notas cortas quedan a medio camino: se centra cada una en su altura sin tocar el deslizamiento
+    f0 = np.array(q['f0']); off = np.zeros(len(f0)); i = 0
+    for n in out:
+        j = i + n['frame_length']
+        if n['key'] is not None:
+            w = f0[i + (j - i) * 2 // 5:i + (j - i) * 4 // 5]; w = w[w > 0]
+            if len(w): off[i:j] = n['key'] - np.median(69 + 12 * np.log2(w / 440))
+        i = j
+    off = np.convolve(np.pad(off, 2, 'edge'), np.ones(5) / 5, 'valid')
+    q['f0'] = (f0 * 2 ** (off / 12)).tolist()
+    q.update(outputSamplingRate=SR, outputStereo=False)
+    x, sr = sf.read(io.BytesIO(call(f'/frame_synthesis?speaker={SINGER}', q)))
+    assert sr == SR
+    return x
 
 def pluck(m, d, bright=1.0):
     t = np.arange(int(d * SR)) / SR; f = hz(m)
