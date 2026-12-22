@@ -16,6 +16,7 @@ import { OrderAct } from './OrderAct'
 import { Words, ExamHelp, hasJa } from './Words'
 import { SongAct } from './SongAct'
 import { Pager, usePageActive } from './Pager'
+import { NoSound } from './NoSound'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
 
 export interface QuizSpec {
@@ -53,7 +54,9 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
   const total = acts.length
   /** El test ya está guardado y la pantalla de resultado está entrando */
   const [ending, setEnding] = useState(false)
-  const cantHear = () => { setAudioOff(true); window.speechSynthesis?.cancel(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
+  const cantHear = () => { setAudioOff(true); stopSpeaking(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
+  /** Vuelve a poner con audio las preguntas de este test que quedan por responder. */
+  const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...spec.activities.slice(from)]) }
 
   const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => {
     if (results[idx] || view !== idx) return
@@ -124,7 +127,7 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
           <h2 className="act-label">{a.label}</h2>
           {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} result={result} onAnswer={answer} />}
           {a.kind === 'choice' && a.speak && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
-          {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={() => setAudioOff(false)}>Reactivar</button></p>}
+          {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={hearAgain}>Reactivar</button></p>}
           {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'song' && <SongAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'match' && <MatchAct a={a} result={result} onAnswer={answer} />}
@@ -236,6 +239,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
           <button className="play slow" onClick={() => play(0.55)}>🐢 Lento</button>
         </div>
       )}
+      {a.speak && !result && <NoSound />}
       {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} /><figcaption className="media-credit">{a.panel.credit}</figcaption></figure>}
       {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} tappable={result ? 'revealed' : 'hidden'} /></div>}
       {a.images && <Panels images={a.images} focus={a.focus} />}
