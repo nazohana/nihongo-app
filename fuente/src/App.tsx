@@ -6,7 +6,8 @@ import { ProfileTab } from './views/Profile'
 import { AlphabetsTab } from './views/Alphabets'
 import { VocabTab } from './views/Vocab'
 import { WordTip } from './components/Words'
-import { useStore } from './lib/store'
+import { isNameRef } from './lib/words'
+import { dropReview, getState, useStore } from './lib/store'
 import { Icon } from './components/ui'
 
 const TABS = [
@@ -28,6 +29,7 @@ export default function App() {
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set(['temas']))
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
+  useEffect(() => { dropReview(Object.values(getState().review).map((e) => e.ref).filter(isNameRef)) }, [])
   useEffect(() => { document.documentElement.style.setProperty('--fs', `${(fontLevel - 3) * 4}px`) }, [fontLevel])
 
   return (

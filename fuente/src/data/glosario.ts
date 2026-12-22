@@ -67,6 +67,7 @@ const SRC = `
 さん|señor/a
 ちゃん|sufijo cariñoso
 くん|sufijo para chicos
+君{くん}|sufijo para chicos
 様{さま}|señor/a (muy formal)
 人{じん}|persona de… (nacionalidad)
 人{ひと}|persona
@@ -677,6 +678,17 @@ const SRC = `
 佐藤{さとう}|Satō (apellido)
 鈴木{すずき}|Suzuki (apellido)
 木村{きむら}|Kimura (apellido)
+山川{やまかわ}|Yamakawa (apellido)
+森{もり}さん|Mori (apellido)
+クコ|Kuko (nombre)
+アンナ|Anna (nombre)
+リサ|Lisa (nombre)
+グプタ|Gupta (apellido)
+ジョン|John (nombre)
+お客{きゃく}さん|cliente; visita
+お兄{にい}ちゃん|hermano mayor (cariñoso)
+店主{てんしゅ}|tendero, dueño de la tienda
+おかげさまで|gracias a usted (fórmula)
 夏目漱石{なつめそうせき}|Natsume Sōseki (escritor)
 `
 
