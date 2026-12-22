@@ -19,7 +19,7 @@ export const VOCAB_CATS: { id: string; title: string; img?: string }[] = [
   {"id": "compras", "title": "Ropa, colores y compras"},
   {"id": "aficiones", "title": "Aficiones y ocio"},
   {"id": "clima", "title": "Tiempo y estaciones"},
-  {"id": "naturaleza", "title": "Naturaleza y animales", "img": "./subs/t10s2.webp"},
+  {"id": "naturaleza", "title": "Naturaleza y animales"},
   {"id": "cuerpo", "title": "Cuerpo: cara y partes del cuerpo"},
   {"id": "salud", "title": "Órganos y salud"},
   {"id": "verbos", "title": "Verbos básicos"},

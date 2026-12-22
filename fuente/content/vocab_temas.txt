@@ -88,6 +88,13 @@ casa|電池{でんち}|pila; batería|MN10
 casa|物{もの}|cosa; objeto|MN10
 casa|庭{にわ}|jardín|MN6
 naturaleza|木{き}|árbol; madera|MN10
+naturaleza|動物{どうぶつ}|animal|N5
+naturaleza|牛{うし}|vaca|N5
+naturaleza|馬{うま}|caballo|N5
+naturaleza|豚{ぶた}|cerdo|N5
+naturaleza|うさぎ|conejo|N5
+naturaleza|ぞう|elefante|N5
+naturaleza|虫{むし}|insecto|N5
 transporte|外{そと}|fuera|MN10
 transporte|間{あいだ}|entre; en medio|MN10
 adjNa|いろいろ|variado; diverso|MN10
@@ -268,6 +275,12 @@ adjNa|大変{たいへん}|duro; difícil (situación)|MN13
 naturaleza|山{やま}|montaña|MN8
 naturaleza|海{うみ}|mar|MN12
 naturaleza|川{かわ}|río|MN13
+naturaleza|空{そら}|cielo|N5
+naturaleza|月{つき}|luna|N5
+naturaleza|星{ほし}|estrella|N5
+naturaleza|火{ひ}|fuego|N5
+naturaleza|石{いし}|piedra|N5
+naturaleza|森{もり}|bosque|N5
 naturaleza|桜{さくら}|cerezo (flor o árbol)|MN8
 naturaleza|紅葉{もみじ}|hojas rojas de otoño|MN12
 clima|季節{きせつ}|estación del año|MN12

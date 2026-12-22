@@ -78,12 +78,18 @@ export type ItemRef =
   | { src: 'vocab'; id: string }
   | { src: 'kana'; id: string }
   | { src: 'kanji'; id: string }
+  /** Pregunta del Test Real JLPT, p. ej. «N5-kanji-3» */
+  | { src: 'jlpt'; id: string }
+  | { src: 'scene'; id: string }
   /** Palabra marcada que no está en el vocabulario: lleva sus datos para poder sincronizarse. */
   | { src: 'word'; id: string; jp: string; es: string; ctx?: { jp: string; es: string } }
   /** Forma conjugada marcada: base en forma ます (o adjetivo い) y la forma (ver conjugate.ts). */
   | { src: 'conj'; id: string; base: string; es: string; form: string }
 
-export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string }
+export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string; /** viñeta en lugar de texto */ img?: string }
+
+export type JlptPart = 'lengua' | 'escucha'
+export interface SpokenLine { v: 'n' | 'f' | 'm'; t: string }
 
 export type Activity =
   | {
@@ -98,6 +104,19 @@ export type Activity =
       hidePrompt?: boolean
       /** Viñeta de manga que se enseña encima del texto */
       panel?: { src: string; alt: string; credit: string }
+      /** Diálogo que se escucha línea a línea (n = narración, f = mujer, m = hombre); sustituye a `speak` al reproducir */
+      lines?: SpokenLine[]
+      /** Opciones que solo se oyen: hasta responder se ven como 1, 2, 3 */
+      hideOptions?: boolean
+      /** Sin botón de audio en el enunciado (daría la respuesta) */
+      muted?: boolean
+      /** Texto, tabla o anuncio que hay que leer para responder (mini-markdown) */
+      passage?: string
+      /** Prueba y número de ejercicio del examen real */
+      section?: { part: JlptPart; title: string }
+      /** Viñetas (public/scenes) que acompañan a la pregunta; `focus` resalta una */
+      images?: string[]
+      focus?: number
       context?: string
       /** Traducción que solo se ve si se pide */
       hint?: string
@@ -115,6 +134,8 @@ export type Activity =
   | {
       kind: 'write'
       label: string
+      images?: string[]
+      focus?: number
       prompt: string
       promptLang: 'ja' | 'es'
       context?: string
@@ -127,6 +148,28 @@ export type Activity =
       refs: ItemRef[]
       /** Otras respuestas válidas con su explicación (sinónimos) */
       alts?: { answers: string[]; note: string }[]
+    }
+  | {
+      /** Varias viñetas y cards con palabras: a cada viñeta le toca una */
+      kind: 'match'
+      label: string
+      items: { img: string; answer: string; ref: ItemRef; note: string }[]
+      cards: string[]
+      cardLang: 'ja' | 'romaji'
+      explanation: string
+      refs: ItemRef[]
+    }
+  | {
+      /** Texto con varias acciones y viñetas desordenadas */
+      kind: 'sequence'
+      label: string
+      prompt: string
+      es: string
+      steps: string[]
+      /** todas las viñetas mostradas (con alguna que sobra) */
+      images: string[]
+      explanation: string
+      refs: ItemRef[]
     }
   | {
       /** Ordenar las piezas de una frase */

@@ -6,7 +6,7 @@ import { Icon } from './ui'
 /** De dónde sale la palabra: libro y lección. */
 export function srcLabel(src: string): string {
   if (src === 'FICHA') return 'Tu ficha'
-  if (src === 'N4') return 'N4'
+  if (src === 'N4' || src === 'N5') return src
   return src.startsWith('MN') ? `Minna ${src.slice(2)}` : `Marugoto ${src.slice(1)}`
 }
 const GROUP = { 1: 'grupo I', 2: 'grupo II', 3: 'grupo III' } as const

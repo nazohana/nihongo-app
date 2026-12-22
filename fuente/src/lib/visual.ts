@@ -1,0 +1,213 @@
+// Actividades con ilustraciones: historietas, secuencias y palabras o kanji con viñeta.
+import { CHAINS, KANJI_CONFLICTS, KANJI_PICS, SCENES, STORIES, TEXTS, WORD_CONFLICTS, WORD_PICS, type Phrase, type Scene, type Story } from '../data/scenes'
+import { toKana, toPlain } from './furigana'
+import { pick, shuffle } from './random'
+import type { Activity, ItemRef, KanjiChar, VocabWord } from './types'
+
+const SCENE_BY_ID = new Map(SCENES.map((s) => [s.id, s]))
+const sref = (id: string): ItemRef => ({ src: 'scene', id })
+const join = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(' ')
+
+/** ます en los primeros temas y 〜て います a partir de la forma て (tema 11) */
+type Form = 'masu' | 'teiru'
+const say = (p: Phrase, f: Form) => join(p.o, f === 'masu' ? `${p.m}ます` : `${p.t} います`)
+const sayEs = (p: Phrase, f: Form) => (f === 'masu' ? p.es : p.ger)
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+
+// ---------- ¿Qué está ocurriendo? ----------
+function sceneAct(s: Scene, form: Form, write: boolean): Activity {
+  const q = form === 'masu' ? 'クコさんは 何{なに}を しますか。' : 'クコさんは 何{なに}を して いますか。'
+  const right = say(s, form)
+  const explanation = `«${right}。» = «${cap(sayEs(s, form))}».`
+  if (write) {
+    const ends = form === 'masu' ? [`${s.m}ます`] : [`${s.t}います`, `${s.t}ます`]
+    const obj = s.o ? toKana(s.o) : ''
+    // También vale solo la última parte del complemento: «ボールを あげて います»
+    const objs = [...new Set(['', obj, obj.split(' ').slice(-1)[0]])]
+    return {
+      kind: 'write', label: 'Mira la viñeta y escribe qué está ocurriendo', images: [s.id], prompt: q, promptLang: 'ja',
+      context: form === 'masu' ? `Pista: ${s.es}` : `Pista: ${s.o ? s.o.replace(/[をにでへ]$/, '') + ' · ' : ''}${s.m}ます`,
+      answerLang: 'ja', answers: ends.flatMap((e) => objs.flatMap((o) => [`${o}${toKana(e)}`, `クコさんは${o}${toKana(e)}`])),
+      shown: `${right}。`, explanation, refs: [sref(s.id)],
+    }
+  }
+  const others = shuffle(SCENES.filter((x) => x.id !== s.id && (!s.g || x.g !== s.g) && x.m !== s.near.m)).slice(0, 2)
+  return {
+    kind: 'choice', label: '¿Qué está ocurriendo?', images: [s.id], prompt: q, promptLang: 'ja',
+    options: shuffle([
+      { text: `${right}。`, lang: 'ja' as const, correct: true },
+      ...[s.near, ...others].map((x) => ({ text: `${say(x, form)}。`, lang: 'ja' as const, correct: false, why: `«${say(x, form)}» significa «${sayEs(x, form)}».` })),
+    ]),
+    explanation, refs: [sref(s.id)],
+  }
+}
+
+function storyAct(st: Story, write: boolean): Activity {
+  const pool = write ? st.questions.filter((q) => q.write) : st.questions
+  const q = pick(pool.length ? pool : st.questions)
+  const explanation = `«${q.q}» = «${q.qEs}» → «${q.a}» = «${q.aEs}»`
+  const base = { images: st.panels, focus: st.panels.length > 1 ? q.focus : undefined, prompt: q.q, promptLang: 'ja' as const, explanation, refs: [sref(st.id)] }
+  if (write && q.write)
+    return { kind: 'write', label: `${st.title}: responde en japonés`, ...base, context: `Pista: ${q.write.hint}`, answerLang: 'ja', answers: q.write.answers, shown: q.a }
+  return {
+    kind: 'choice', label: `${st.title}: mira la historieta y responde`, ...base,
+    options: shuffle([{ text: q.a, lang: 'ja' as const, correct: true }, ...q.wrong.map((w) => ({ text: w.jp, lang: 'ja' as const, correct: false, why: w.why }))]),
+  }
+}
+
+// ---------- Ordenar la secuencia ----------
+function orderAct(id: string, jp: string, es: string, steps: string[]): Activity {
+  const groups = new Set(steps.map((x) => SCENE_BY_ID.get(x)?.g).filter(Boolean))
+  // Una viñeta de más si caben: así no basta con mirar los dibujos
+  const extra = steps.length >= 6 ? [] : shuffle(SCENES.filter((s) => !steps.includes(s.id) && !(s.g && groups.has(s.g)))).slice(0, steps.length === 5 ? 1 : 2).map((s) => s.id)
+  return {
+    kind: 'sequence', label: 'Lee el texto y pon las viñetas en orden', prompt: jp, es, steps, images: shuffle([...steps, ...extra]),
+    explanation: es, refs: [sref(id)],
+  }
+}
+function chainAct(c: (typeof CHAINS)[number], form: 'masu' | 'te'): Activity {
+  const n = 4
+  const from = Math.floor(Math.random() * (c.steps.length - n + 1))
+  const steps = c.steps.slice(from, from + n)
+  const ph = steps.map((id) => SCENE_BY_ID.get(id)!)
+  const last = (p: Phrase) => join(p.o, `${p.m}ました。`)
+  const jp = form === 'masu'
+    ? `${c.when}、クコさんは ${last(ph[0])}${last(ph[1])}それから、${last(ph[2])}そして、${last(ph[3])}`
+    : `${c.when}、クコさんは ${join(ph[0].o, ph[0].t)}、${last(ph[1])}それから、${join(ph[2].o, ph[2].t)}、${last(ph[3])}`
+  const es = `${c.whenEs}, Cuco: ${ph.map((p, i) => `${i + 1}) ${p.es}`).join('; ')}.`
+  return orderAct(c.id, jp, es, steps)
+}
+
+// ---------- Selección por tema ----------
+const topicOf = (sub: string) => +sub.slice(1, 3)
+/** Actividad ilustrada que encaja con los subtemas del test, o null si todavía no toca. */
+function forSubs(subs: string[], kind: 'story' | 'order', used: Set<string>): Activity | null {
+  const top = Math.max(...subs.map(topicOf))
+  const has = (list: string[]) => list.some((x) => subs.includes(x))
+  const free = <T extends { id: string }>(l: T[]) => l.filter((x) => !used.has(x.id))
+  if (kind === 'story') {
+    const st = free(STORIES.filter((x) => has(x.subs)))
+    if (st.length) { const x = pick(st); used.add(x.id); return storyAct(x, Math.random() < 0.4) }
+    const masu = subs.includes('t04s2') || subs.includes('t06s2'), te = subs.some((x) => ['t11s1', 't11s2', 't16s2'].includes(x))
+    if (!masu && !te) return null
+    const x = pick(free(SCENES)); used.add(x.id)
+    return sceneAct(x, te ? 'teiru' : 'masu', Math.random() < 0.4)
+  }
+  const tx = free(TEXTS.filter((x) => has(x.subs)))
+  if (tx.length && (top > 11 || Math.random() < 0.5)) { const x = pick(tx); used.add(x.id); return orderAct(x.id, x.jp, x.es, x.steps) }
+  const te = subs.some((x) => ['t11s1', 't11s4'].includes(x))
+  if (!te && !subs.some((x) => ['t06s2', 't10s4'].includes(x))) return null
+  const x = pick(free(CHAINS)); used.add(x.id)
+  return chainAct(x, te ? 'te' : 'masu')
+}
+
+/** Cambia hasta dos actividades de un test de gramática por otras ilustradas del mismo tema. */
+export function addVisuals(acts: Activity[], subs: string[]): Activity[] {
+  if (acts.length < 5 || !subs.length) return acts
+  const out = [...acts]
+  const used = new Set<string>()
+  const slots = shuffle(out.map((_, i) => i).slice(1)).slice(0, 2)
+  ;(['story', 'order'] as const).forEach((k, i) => { const a = forSubs(subs, k, used); if (a) out[slots[i]] = a })
+  return out
+}
+
+/** Actividad de repaso a partir de una viñeta, historieta o secuencia fallada. */
+export function sceneById(id: string): Activity | null {
+  const s = SCENE_BY_ID.get(id)
+  if (s) return sceneAct(s, 'teiru', Math.random() < 0.4)
+  const st = STORIES.find((x) => x.id === id)
+  if (st) return storyAct(st, Math.random() < 0.4)
+  const c = CHAINS.find((x) => x.id === id)
+  if (c) return chainAct(c, Math.random() < 0.5 ? 'te' : 'masu')
+  const t = TEXTS.find((x) => x.id === id)
+  return t ? orderAct(t.id, t.jp, t.es, t.steps) : null
+}
+export function describeScene(id: string): { jp: string; es: string } {
+  const s = SCENE_BY_ID.get(id)
+  if (s) return { jp: say(s, 'teiru'), es: cap(s.ger) }
+  const st = STORIES.find((x) => x.id === id)
+  if (st) return { jp: st.questions[0].a, es: `Historieta: ${st.title}` }
+  const c = CHAINS.find((x) => x.id === id)
+  if (c) return { jp: `${c.when}、クコさんは…`, es: `Secuencia: ${c.whenEs.toLowerCase()}` }
+  const t = TEXTS.find((x) => x.id === id)
+  return { jp: t ? t.jp.split('。')[0] + '。' : id, es: 'Secuencia' }
+}
+
+// ---------- Tests solo de ilustraciones ----------
+export type VisualMode = 'historietas' | 'secuencias'
+export function buildVisual(mode: VisualMode, level: 'N5' | 'N4', n = 10): Activity[] {
+  if (mode === 'historietas') {
+    const st = shuffle(STORIES).slice(0, Math.ceil(n / 2)).map((x) => storyAct(x, Math.random() < 0.35))
+    return shuffle([...st, ...shuffle(SCENES).slice(0, n - st.length).map((x) => sceneAct(x, 'teiru', Math.random() < 0.35))])
+  }
+  // De menos a más: frases sueltas, 〜て… y, al final, textos donde el orden no es el de las frases
+  const hard = shuffle(TEXTS).slice(0, level === 'N4' ? 5 : 3)
+  const chains = [...shuffle(CHAINS), ...shuffle(CHAINS)].slice(0, n - hard.length)
+  return [...chains.map((c, i) => chainAct(c, i < 2 ? 'masu' : 'te')), ...hard.map((x) => orderAct(x.id, x.jp, x.es, x.steps))].slice(0, n)
+}
+
+// ---------- Palabras y kanji ----------
+type Pic = { key: string; text: string; img: string; ref: ItemRef; note: string; group: string }
+const clash = (sets: string[][], a: string, b: string) => sets.some((s) => s.includes(a) && s.includes(b))
+
+/** Elige `n` compañeros con ilustración que no se puedan confundir ni con la palabra ni entre ellos. */
+function mates(me: Pic, all: Pic[], sets: string[][], n: number): Pic[] {
+  const out: Pic[] = []
+  const rest = all.filter((x) => x.key !== me.key)
+  for (const x of [...shuffle(rest.filter((r) => r.group === me.group)), ...shuffle(rest.filter((r) => r.group !== me.group))]) {
+    if (out.length === n) break
+    if ([me, ...out].every((o) => o.key !== x.key && o.img !== x.img && !clash(sets, o.key, x.key))) out.push(x)
+  }
+  return out
+}
+
+function picActs(me: Pic, all: Pic[], sets: string[][], cardLang: 'ja' | 'romaji', what: string): Record<string, () => Activity | null> {
+  return {
+    picToWord() {
+      const m = mates(me, all, sets, 3)
+      return m.length < 3 ? null : {
+        kind: 'choice', label: `¿Qué ${what} es?`, images: [me.img], prompt: '', promptLang: 'es', hidePrompt: true,
+        options: shuffle([{ text: me.text, lang: cardLang, correct: true }, ...m.map((x) => ({ text: x.text, lang: cardLang, correct: false, why: x.note }))]),
+        explanation: me.note, refs: [me.ref],
+      }
+    },
+    wordToPic() {
+      const m = mates(me, all, sets, 3)
+      return m.length < 3 ? null : {
+        kind: 'choice', label: 'Elige la ilustración', prompt: me.text, promptLang: cardLang,
+        options: shuffle([me, ...m].map((x) => ({ text: x.text, lang: cardLang, img: x.img, correct: x === me, why: x === me ? undefined : x.note }))),
+        explanation: me.note, refs: [me.ref],
+      }
+    },
+    picMatch() {
+      const m = mates(me, all, sets, 4)
+      if (m.length < 4) return null
+      const items = shuffle([me, m[0], m[1]])
+      return {
+        kind: 'match', label: `Mira las viñetas y elige ${what === 'kanji' ? 'el kanji' : 'la palabra'} de cada una`,
+        items: items.map((x) => ({ img: x.img, answer: x.text, ref: x.ref, note: x.note })),
+        cards: shuffle([me, ...m].map((x) => x.text)), cardLang, explanation: '', refs: items.map((x) => x.ref),
+      }
+    },
+  }
+}
+
+/** Generadores visuales de una palabra; vacío si no tiene ilustración. */
+export function wordVisuals(word: VocabWord, all: VocabWord[], ref: (w: VocabWord) => ItemRef, note: (w: VocabWord) => string) {
+  const toPic = (w: VocabWord): Pic | null => {
+    const key = toPlain(w.jp), imgs = WORD_PICS[key]
+    return imgs ? { key, text: w.jp, img: pick(imgs), ref: ref(w), note: note(w), group: w.cat } : null
+  }
+  const me = toPic(word)
+  if (!me) return null
+  return { me, acts: picActs(me, all.map(toPic).filter((x): x is Pic => !!x), WORD_CONFLICTS, 'ja', 'palabra') }
+}
+export function kanjiVisuals(k: KanjiChar, all: KanjiChar[], ref: (k: KanjiChar) => ItemRef, note: (k: KanjiChar) => string) {
+  const toPic = (x: KanjiChar): Pic | null => {
+    const imgs = KANJI_PICS[x.k]
+    return imgs ? { key: x.k, text: x.k, img: pick(imgs), ref: ref(x), note: note(x), group: x.group } : null
+  }
+  const me = toPic(k)
+  return me ? picActs(me, all.map(toPic).filter((x): x is Pic => !!x), KANJI_CONFLICTS, 'romaji', 'kanji') : null
+}
+export const hasPic = (w: VocabWord) => !!WORD_PICS[toPlain(w.jp)]
