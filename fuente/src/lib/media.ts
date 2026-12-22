@@ -6,6 +6,7 @@ import { SONGS } from '../data/songs'
 import { MANGA, type MangaPanel } from '../data/manga'
 import { COLOQUIAL } from '../data/coloquial'
 import { MANGA2 } from '../data/manga2'
+import { MANGA_OWN, PANEL_LEVEL, type LeveledPanel } from '../data/mangaPropio'
 
 // Así, al tocar una palabra de una viñeta, se guarda con su significado.
 registerWords([...MANGA2, ...MANGA].flatMap((m) => m.words))
@@ -80,16 +81,25 @@ function mangaAct(m: MangaPanel): Activity {
     panel: { src: `./manga/${m.id}.webp`, alt: m.alt, credit: m.credit },
     options: shuffle([{ text: m.es, lang: 'es' as const, correct: true }, ...m.wrong.map((w) => ({ text: w.es, lang: 'es' as const, correct: false, why: w.why }))]),
     explanation: `Dice «${m.es}». ${m.note}`,
-    refs: m.words.flatMap((w) => refsOf(tokenFor(w.jp, w.jp, w.es))).filter((r) => r.src !== 'conj'),
+    refs: m.words.length ? m.words.flatMap((w) => refsOf(tokenFor(w.jp, w.jp, w.es))).filter((r) => r.src !== 'conj') : tokenize(m.jp).flatMap((t) => refsOf(t)).filter((r) => r.src === 'vocab'),
   }
 }
 
-/** Viñeta de manga para un test mezclado: con palabras o formas del tema y, en los primeros temas, frases cortas. */
+const LEVELED: LeveledPanel[] = [...MANGA_OWN, ...[...MANGA2, ...MANGA].filter((m) => PANEL_LEVEL[m.id]).map((m) => ({ ...m, level: PANEL_LEVEL[m.id] }))]
+
+/**
+ * Viñeta de manga para un test mezclado: la del subtema, otra del tema o una de temas anteriores que use sus
+ * palabras o formas. Nunca una de un tema más avanzado.
+ */
 export function mangaFor(f: Focus): Activity | null {
-  const all = [...MANGA2, ...MANGA]
-  const hit = all.filter((m) => tokenize(m.jp).some((t) => (t.entry && f.words.has(t.entry.jp)) || (t.form && f.forms.has(t.form))))
-  const short = all.filter((m) => toPlain(m.jp).length <= 16)
-  const m = pickFresh('manga', f.top <= 6 ? [hit.filter((x) => short.includes(x)), short, all] : [hit, all], (x) => x.id, 15)
+  const topics = new Set(f.subs.map((s) => s.slice(0, 3)))
+  const known = LEVELED.filter((m) => m.level <= f.top)
+  const uses = (m: LeveledPanel) => tokenize(m.jp).some((t) => (t.entry && f.words.has(t.entry.jp)) || (t.form && f.forms.has(t.form)))
+  const tiers = f.subs.length
+    ? [known.filter((m) => m.sub && f.subs.includes(m.sub)), known.filter((m) => m.sub && topics.has(m.sub.slice(0, 3))), known.filter(uses)]
+    // Vocabulario por categorías: con palabras de la categoría y, si no hay, de las más fáciles
+    : [known.filter(uses), LEVELED.filter(uses), known]
+  const m = pickFresh('manga', tiers, (x) => x.id, 15)
   return m ? mangaAct(m) : null
 }
 
