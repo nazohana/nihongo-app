@@ -264,7 +264,9 @@ input:checked + .switch { background: var(--olive); }
 @media (prefers-color-scheme: dark) { :root { --bg: #2a231d; --card: #352c25; } }
 .card-section, .list-item, .kpi, .prompt, .card, .topic-card, .exam-card, .btn, .modal-card, .hero-img, .topic-cover,
 .result-img, .exam-banner, .segmented, .segmented button, .kana-cell, .write input, .tc-bar, .example, .icon-btn, .tag, .pct,
-.level-pill, .play, .tabbar button, .table-wrap, .bar, .bar > div { border-radius: 4px; }
+.level-pill, .play, .tabbar button, .table-wrap, .bar { border-radius: 4px; }
+/* El relleno va dentro del borde de 2px: 4 − 2 da la misma curva que el contenedor */
+.bar > div, .tc-bar span { border-radius: 2px; }
 .num, .tc-num { border-radius: 50%; }
 /* Contenido informativo: sin tarjeta */
 .card-section { background: none; border: none; box-shadow: none; padding: 0; margin-bottom: 30px; }
@@ -418,9 +420,9 @@ input:checked + .check-box { background: var(--green); color: #fff; }
   .tabbar button { padding: 4px 2px 2px; flex: 1; min-width: 0; font-size: max(10px, calc(11px + var(--fs, 0px))); }
 }
 
-/* KPIs jerarquizados: 3 por fila siempre */
+/* KPIs jerarquizados: 2 principales y 3 secundarios por fila, siempre */
 .kpis.kpis-main, .kpis.kpis-sec { grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.kpis-main { margin-bottom: 24px; }
+.kpis.kpis-main { grid-template-columns: repeat(2, 1fr); margin-bottom: 24px; }
 .kpis-main .kpi { padding: 18px 64px 18px 18px; }
 .kpis-main .kpi b { font-size: max(10px, calc(34px + var(--fs, 0px))); }
 .kpis-sec .kpi { padding: 12px 52px 12px 14px; border-left-color: var(--green) !important; }
