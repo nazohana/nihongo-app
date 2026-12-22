@@ -210,7 +210,7 @@ function WeekSection({ week, onMore }: { week: string; onMore?: () => void }) {
   const n = useStore((s) => weekCount(s.days, week))
   const { es } = weekTheme(week)
   return (
-    <section className={`card-section badge-section ${onMore ? '' : 'badge-row'}`}>
+    <section className="card-section badge-section">
       <h2>{onMore ? 'Badges de la semana' : weekName(week)}<span className="badge-count">{n}/{DIAMOND}</span></h2>
       <p className="muted">{es}{onMore && '. Cada día que estudias ganas uno y, con los 7 días, el de diamante.'}</p>
       <WeekGrid week={week} />
@@ -260,7 +260,7 @@ export function BadgesView({ onBack }: { onBack: () => void }) {
       <Specials />
       {badgeWeeks(days).map((w) => <WeekSection key={w} week={w} />)}
       {legacy.length > 0 && (
-        <section className="card-section badge-section badge-row">
+        <section className="card-section badge-section">
           <h2>Primeros badges</h2>
           <p className="muted">Los que ganaste antes de que fueran por semanas.</p>
           <div className="badge-grid">{legacy.map((b) => <Slot key={b.id} id={b.id} day={b.day} mark="" hint="" />)}</div>
