@@ -1,8 +1,9 @@
 // Actividades con ilustraciones: historietas, secuencias y palabras o kanji con viñeta.
 import { CHAINS, KANJI_CONFLICTS, KANJI_PICS, SCENES, STORIES, TEXTS, WORD_CONFLICTS, WORD_PICS, type Phrase, type Scene, type Story } from '../data/scenes'
 import { toKana, toPlain } from './furigana'
-import { pick, shuffle } from './random'
-import type { Activity, ItemRef, KanjiChar, VocabWord } from './types'
+import { pick, pickFresh, shuffle } from './random'
+import { tokenize } from './words'
+import type { Activity, Focus, ItemRef, KanjiChar, VocabWord } from './types'
 
 const SCENE_BY_ID = new Map(SCENES.map((s) => [s.id, s]))
 const sref = (id: string): ItemRef => ({ src: 'scene', id })
@@ -65,9 +66,8 @@ function orderAct(id: string, jp: string, es: string, steps: string[]): Activity
     explanation: es, refs: [sref(id)],
   }
 }
-function chainAct(c: (typeof CHAINS)[number], form: 'masu' | 'te'): Activity {
+function chainAct(c: (typeof CHAINS)[number], form: 'masu' | 'te', from = Math.floor(Math.random() * (c.steps.length - 3))): Activity {
   const n = 4
-  const from = Math.floor(Math.random() * (c.steps.length - n + 1))
   const steps = c.steps.slice(from, from + n)
   const ph = steps.map((id) => SCENE_BY_ID.get(id)!)
   const last = (p: Phrase) => join(p.o, `${p.m}ました。`)
@@ -99,6 +99,34 @@ function forSubs(subs: string[], kind: 'story' | 'order', used: Set<string>): Ac
   if (!te && !subs.some((x) => ['t06s2', 't10s4'].includes(x))) return null
   const x = pick(free(CHAINS)); used.add(x.id)
   return chainAct(x, te ? 'te' : 'masu')
+}
+
+// ---------- Para los tests mezclados: siempre una historieta y una secuencia ----------
+/** ¿Sale en la viñeta alguna palabra del test? */
+const sceneHits = (s: Scene, f: Focus) => f.words.has(`${s.m}ます`) || (!!s.o && s.o.split(' ').some((o) => f.words.has(o.replace(/[をにでへ]$/, ''))))
+const textHits = (jp: string, f: Focus) => tokenize(jp).some((t) => t.entry && f.words.has(t.entry.jp))
+
+/** Historieta o viñeta con pregunta: la del subtema, una con sus palabras o una de su nivel. */
+export function storyFor(f: Focus): Activity | null {
+  const form: Form = f.top >= 11 ? 'teiru' : 'masu'
+  const level = STORIES.filter((x) => x.subs.some((s) => topicOf(s) <= f.top))
+  const write = f.top > 3 && Math.random() < 0.3
+  type Item = { id: string; make: () => Activity }
+  const st = (l: Story[]) => l.map((x): Item => ({ id: x.id, make: () => storyAct(x, write) }))
+  const sc = (l: Scene[]) => l.map((x): Item => ({ id: x.id, make: () => sceneAct(x, form, write) }))
+  const hits = [...st(level.filter((x) => x.questions.some((q) => textHits(`${q.q}${q.a}`, f)))), ...sc(SCENES.filter((x) => sceneHits(x, f)))]
+  return pickFresh('story', [st(STORIES.filter((x) => x.subs.some((s) => f.subs.includes(s)))), hits, [...st(level), ...sc(SCENES)]], (x) => x.id, 8)?.make() ?? null
+}
+
+/** Secuencia: un texto del subtema o un tramo de acciones, mejor si sale alguna palabra del test. */
+export function sequenceFor(f: Focus): Activity | null {
+  type Item = { id: string; hit: boolean; make: () => Activity }
+  const tx = (l: typeof TEXTS) => l.map((x): Item => ({ id: x.id, hit: textHits(x.jp, f), make: () => orderAct(x.id, x.jp, x.es, x.steps) }))
+  const chains = CHAINS.flatMap((c) => c.steps.slice(3).map((_, from): Item => ({
+    id: `${c.id}-${from}`, hit: c.steps.slice(from, from + 4).some((s) => sceneHits(SCENE_BY_ID.get(s)!, f)), make: () => chainAct(c, f.top >= 11 ? 'te' : 'masu', from),
+  })))
+  const level = [...chains, ...tx(TEXTS.filter((x) => x.subs.some((s) => topicOf(s) <= f.top)))]
+  return pickFresh('sequence', [tx(TEXTS.filter((x) => x.subs.some((s) => f.subs.includes(s)))), level.filter((x) => x.hit), level], (x) => x.id, 8)?.make() ?? null
 }
 
 /** Cambia hasta dos actividades de un test de gramática por otras ilustradas del mismo tema. */
@@ -142,8 +170,10 @@ export function buildVisual(mode: VisualMode, level: 'N5' | 'N4', n = 10): Activ
   }
   // De menos a más: frases sueltas, 〜て… y, al final, textos donde el orden no es el de las frases
   const hard = shuffle(TEXTS).slice(0, level === 'N4' ? 5 : 3)
-  const chains = [...shuffle(CHAINS), ...shuffle(CHAINS)].slice(0, n - hard.length)
-  return [...chains.map((c, i) => chainAct(c, i < 2 ? 'masu' : 'te')), ...hard.map((x) => orderAct(x.id, x.jp, x.es, x.steps))].slice(0, n)
+  // Primero todas las cadenas y, si hace falta repetir alguna, con otro tramo
+  const windows = CHAINS.map((c) => shuffle(c.steps.slice(3).map((_, from) => ({ c, from }))))
+  const chains = [0, 1].flatMap((k) => shuffle(windows.flatMap((w) => w.slice(k, k + 1)))).slice(0, n - hard.length)
+  return [...chains.map((x, i) => chainAct(x.c, i < 2 ? 'masu' : 'te', x.from)), ...hard.map((x) => orderAct(x.id, x.jp, x.es, x.steps))].slice(0, n)
 }
 
 // ---------- Palabras y kanji ----------

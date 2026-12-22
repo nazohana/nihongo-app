@@ -1,5 +1,5 @@
 import { conjugate, conjugateTo, formTitle, FORM_BY_ID, kindOf } from './conjugate'
-import { toVocab } from './words'
+import { tokenize, toVocab } from './words'
 import { conjTargets, ruleOf, wrongForms, type ConjTarget } from './practice'
 import { chunksOf } from './order'
 import { blankOf, fillBlank, toKana, toPlain } from './furigana'
@@ -33,7 +33,8 @@ export const KANJI_BY_ID = new Map(KANJI.map((k) => [k.k, k]))
 // ---------- Unidades de estudio ----------
 export type Unit =
   | { src: 'grammar'; item: GrammarItem; pool: GrammarItem[]; sub: Subtopic }
-  | { src: 'vocab'; item: VocabWord; pool: VocabWord[] }
+  /** `top`: tema más alto del que conviene sacar las frases de ejemplo */
+  | { src: 'vocab'; item: VocabWord; pool: VocabWord[]; top?: number }
   | { src: 'kana'; item: KanaChar; pool: KanaChar[] }
   | { src: 'kanji'; item: KanjiChar; pool: KanjiChar[] }
   | { src: 'jlpt'; id: string }
@@ -57,16 +58,16 @@ export function grammarUnits(subs: Subtopic[]): Unit[] {
   const words = subs.flatMap((s) => s.words ?? [])
   if (!words.length) return base
   const n = base.length ? Math.ceil(base.length / subs.filter((s) => s.items.length).length) : words.length
-  return [...base, ...vocabUnits(shuffle(words).slice(0, n))]
+  return [...base, ...vocabUnits(shuffle(words).slice(0, n), Math.max(...subs.map((s) => +s.id.slice(1, 3))))]
 }
 const conjRef = (t: ConjTarget): ConjRef => ({ src: 'conj', id: t.id, base: t.base, es: t.es, form: t.form })
 /** Ítems del tipo «書きます → [書いて]»: solo sirven para conjugar, no para traducir. */
 const isRule = (it: GrammarItem) => it.jp.includes('→')
 const clueOf = (it: GrammarItem) => (it.clue ? ` ${it.clue}` : '')
-export function vocabUnits(words: VocabWord[]): Unit[] {
+export function vocabUnits(words: VocabWord[], top?: number): Unit[] {
   return words.map((item) => {
     const same = VOCAB.filter((v) => v.cat === item.cat)
-    return { src: 'vocab' as const, item, pool: same.length >= 6 ? same : VOCAB }
+    return { src: 'vocab' as const, item, pool: same.length >= 6 ? same : VOCAB, top }
   })
 }
 export function kanaUnits(chars: KanaChar[]): Unit[] {
@@ -272,7 +273,63 @@ function synNote(item: VocabWord, w: VocabWord): string {
 }
 const vnote = (w: VocabWord) => `«${w.jp}» significa «${w.es}»${w.note ? ` (${w.note})` : ''}.`
 
+/* ---------- Frases de los temas en las que sale una palabra ---------- */
+interface Sentence { jp: string; plain: string; es: string; topic: number }
+let SENTENCES: Sentence[] | null = null
+function sentences(): Sentence[] {
+  if (SENTENCES) return SENTENCES
+  const list: { jp: string; es: string; topic: number }[] = []
+  for (const t of TOPICS) for (const s of t.subtopics) {
+    const topic = +t.id.slice(1)
+    for (const it of s.items) if (!isRule(it)) list.push({ jp: it.jp.replace(/[\[\]]/g, ''), es: it.es, topic })
+    for (const line of s.theory.split('\n')) {
+      const [jp, es] = line.startsWith('>') ? line.slice(1).split('|').map((x) => x.trim()) : []
+      if (jp && es && !/[*→[]/.test(line)) list.push({ jp, es, topic })
+    }
+  }
+  return (SENTENCES = uniqBy(list, (x) => toPlain(x.jp)).map((x) => ({ ...x, plain: toPlain(x.jp) })))
+}
+const bareWord = (jp: string) => jp.replace(/^[〜~]/, '')
+/** Frase con la palabra y dónde está; primero las de los temas ya vistos. */
+function sentenceWith(w: VocabWord, top = 13, ok: (s: Sentence) => boolean = () => true) {
+  const jp = bareWord(w.jp), plain = toPlain(jp)
+  // Parte que no cambia al conjugar, para no analizar todas las frases
+  const stem = kindOf(jp) && plain.length > 2 ? plain.replace(/(.ます|い)$/, '') : plain
+  const near = shuffle(sentences().filter((s) => s.plain.includes(stem) && s.plain !== plain && ok(s))).sort((a, b) => +(a.topic > top) - +(b.topic > top))
+  for (const s of near) {
+    const t = tokenize(s.jp).find((x) => x.entry?.jp === jp)
+    if (t) return { s, t }
+  }
+  return null
+}
+
 const gVocab: Record<string, Gen> = {
+  /** Completar con la palabra una frase de los temas */
+  gap({ item, pool, top }: Unit & { src: 'vocab' }) {
+    const hit = sentenceWith(item, top)
+    if (!hit) return null
+    const { s, t } = hit
+    const kind = kindOf(bareWord(item.jp))
+    // Las trampas van en la misma forma que la palabra: solo cambia el significado
+    const wrong = vocabDistractors(item, pool.filter((p) => kindOf(bareWord(p.jp)) === kind && (!kind || !p.jp.includes(' '))), 12)
+      .map((d) => ({ d, jp: t.form ? conjugateTo(d.jp, t.form) : bareWord(d.jp) }))
+      .filter((x): x is { d: VocabWord; jp: string } => !!x.jp && !s.plain.includes(toPlain(x.jp))).slice(0, 3)
+    if (wrong.length < 3) return null
+    return {
+      kind: 'choice', label: 'Completa la frase', prompt: `${s.jp.slice(0, t.start)}[${t.text}]${s.jp.slice(t.end)}`, promptLang: 'ja', context: s.es,
+      options: shuffle([{ text: t.text, lang: 'ja', correct: true }, ...wrong.map((x) => ({ text: x.jp, lang: 'ja' as const, correct: false, why: vnote(x.d) }))]),
+      explanation: `La frase es «${s.jp}» (${s.es}). ${vnote(item)}`, refs: [vref(item)],
+    }
+  },
+  /** Ordenar una frase de los temas en la que sale la palabra */
+  order({ item, top }: Unit & { src: 'vocab' }) {
+    const hit = sentenceWith(item, top, (s) => !!chunksOf(s.jp))
+    if (!hit) return null
+    return {
+      kind: 'order', label: 'Ordena la frase', prompt: hit.s.es, chunks: chunksOf(hit.s.jp)!, decoys: [],
+      explanation: `La frase es «${hit.s.jp}». ${vnote(item)}`, refs: [vref(item)],
+    }
+  },
   jpToEs({ item, pool }: Unit & { src: 'vocab' }) {
     return {
       kind: 'choice', label: '¿Qué significa?', prompt: item.jp, promptLang: 'ja',
@@ -393,7 +450,7 @@ const gKanji: Record<string, Gen> = {
   },
   reading({ item, pool }: Unit & { src: 'kanji' }) {
     const ex = pick(item.ex)
-    const others = kanjiDistractors(item, pool, 6).flatMap((d) => d.ex).filter((e) => toKana(e.jp) !== toKana(ex.jp))
+    const others = uniqBy(kanjiDistractors(item, pool, 6).flatMap((d) => d.ex).filter((e) => toKana(e.jp) !== toKana(ex.jp)), (e) => toKana(e.jp))
     return {
       kind: 'choice', label: `¿Cómo se lee «${toPlain(ex.jp)}»?`, prompt: toPlain(ex.jp), promptLang: 'es', context: ex.es,
       options: shuffle([{ text: toKana(ex.jp), lang: 'ja', correct: true }, ...shuffle(others).slice(0, 3).map((o) => ({ text: toKana(o.jp), lang: 'ja' as const, correct: false, why: `«${toKana(o.jp)}» es la lectura de «${toPlain(o.jp)}» (${o.es}).` }))]),
@@ -410,7 +467,7 @@ const gKanji: Record<string, Gen> = {
   },
   listen({ item, pool }: Unit & { src: 'kanji' }) {
     const ex = pick(item.ex)
-    const others = kanjiDistractors(item, pool, 6).map((d) => ({ d, e: pick(d.ex) })).filter((o) => toKana(o.e.jp) !== toKana(ex.jp))
+    const others = uniqBy(kanjiDistractors(item, pool, 6).map((d) => ({ d, e: pick(d.ex) })).filter((o) => toKana(o.e.jp) !== toKana(ex.jp)), (o) => toKana(o.e.jp))
     return {
       kind: 'choice', label: 'Escucha y elige la palabra', prompt: ex.jp, promptLang: 'ja', speak: ex.jp, hidePrompt: true,
       options: shuffle([{ text: toPlain(ex.jp), lang: 'es', correct: true }, ...others.slice(0, 3).map((o) => ({ text: toPlain(o.e.jp), lang: 'es' as const, correct: false, why: `«${toPlain(o.e.jp)}» se lee «${toKana(o.e.jp)}» (${o.e.es}).` }))]),
@@ -531,9 +588,9 @@ const WEIGHT: Partial<Record<Unit['src'], Record<string, number>>> = {
   grammar: { blank: 5, write: 3, order: 3, esToJp: 2, jpToEs: 0.7, listen: 0.7, pairs: 0.4 },
   conj: { pairs: 3, build: 3, write: 2, base: 0.7, form: 0.7, name: 0.5 },
 }
-function byWeight(names: string[], w?: Record<string, number>): string[] {
-  if (!w) return shuffle(names)
-  return names.map((n) => ({ n, k: Math.random() ** (1 / (w[n] ?? 1)) })).sort((a, b) => b.k - a.k).map((x) => x.n)
+/** Los tipos que ya han salido en el test pierden peso, para que haya variedad. */
+function byWeight(names: string[], w: Record<string, number> | undefined, times: Map<string, number>): string[] {
+  return names.map((n) => ({ n, k: Math.random() ** ((1 + (times.get(n) ?? 0)) ** 2 / (w?.[n] ?? 1)) })).sort((a, b) => b.k - a.k).map((x) => x.n)
 }
 /** Dificultad de una actividad: reconocer, elegir, producir. */
 const tier = (a: Activity) => (a.kind === 'pairs' ? 0 : a.kind === 'choice' ? (a.hint && a.refs[0]?.src === 'grammar' ? 2 : 1) : 3)
@@ -541,30 +598,90 @@ const tier = (a: Activity) => (a.kind === 'pairs' ? 0 : a.kind === 'choice' ? (a
 const ALT: Record<Unit['src'], string> = { grammar: 'jpToEs', vocab: 'jpToEs', kana: 'read', kanji: 'meaning', conj: 'form', loose: 'gap', scene: 'a', jlpt: 'question' }
 
 
-/** Crea un test de `n` actividades variadas a partir de las unidades; `only` limita los tipos de actividad. */
-export function buildTest(units: Unit[], n = 10, only?: string[]): Activity[] {
-  if (!units.length) return []
-  const out: Activity[] = []
-  let order = shuffle(units)
-  let pairsCount = 0
-  let lastKind = ''
-  let guard = 0
-  while (out.length < n && guard++ < n * 20) {
-    if (!order.length) order = shuffle(units)
-    const u = order.pop()!
+/** Lo que ya se ha preguntado en un test, para no repetirlo. */
+export class Asked {
+  /** Veces que ha salido cada palabra o frase */
+  private seen = new Map<string, number>()
+  private questions = new Set<string>()
+  /** Veces que ha salido cada tipo de actividad */
+  readonly times = new Map<string, number>()
+
+  /** Unidades al azar, primero las que menos han salido. */
+  sort(units: Unit[]): Unit[] {
+    return shuffle(units).map((u) => ({ u, n: this.seen.get(keyOfUnit(u)) ?? 0 })).sort((a, b) => a.n - b.n).map((x) => x.u)
+  }
+  isNew(u: Unit): boolean {
+    return !this.seen.has(keyOfUnit(u))
+  }
+  /** Añade la actividad y devuelve true, salvo que sea una pregunta que ya ha salido. Con `fresh`, tampoco vale otra pregunta sobre la misma frase. */
+  add(a: Activity, u?: Unit, gen?: string, fresh = false): boolean {
+    const own = questionOf(a)
+    const sig = u && gen ? `${u.src}:${gen}:${keyOfUnit(u)}` : own
+    if (this.questions.has(own) || this.questions.has(sig)) return false
+    const keys = new Set([...(u ? [keyOfUnit(u)] : []), ...a.refs.map(keyOfRef), ...sentencesOf(a).map(sentenceKey)])
+    if (fresh && [...keys].some((k) => this.seen.has(k))) return false
+    this.questions.add(own).add(sig)
+    if (gen) this.times.set(gen, (this.times.get(gen) ?? 0) + 1)
+    for (const k of keys) this.seen.set(k, (this.seen.get(k) ?? 0) + 1)
+    return true
+  }
+}
+/** Frases o palabras que se ven en la pregunta */
+const sentencesOf = (a: Activity): string[] => (a.kind === 'order' ? [a.chunks.join('')] : a.kind === 'choice' || a.kind === 'write' ? [a.prompt].filter(Boolean) : [])
+const sentenceKey = (x: string) => toPlain(x).replace(/[\[\]\s。、？！]/g, '')
+/** Una palabra y sus formas cuentan como lo mismo: 食べます y 食べて. */
+function keyOfRef(r: ItemRef): string {
+  if (r.src === 'grammar') return sentenceKey(ITEM_BY_ID.get(r.id)?.jp ?? r.id)
+  if (r.src === 'vocab') return sentenceKey(VOCAB_BY_ID.get(r.id)?.jp ?? r.id)
+  return sentenceKey(r.src === 'conj' ? r.base : r.src === 'word' ? r.jp : r.id)
+}
+const keyOfUnit = (u: Unit): string =>
+  u.src === 'grammar' || u.src === 'vocab' ? sentenceKey(u.item.jp) : u.src === 'kana' || u.src === 'kanji' ? u.item.k : u.src === 'scene' ? u.item.id : u.src === 'jlpt' ? u.id : keyOfRef(u.ref)
+/** Dos actividades con la misma clave preguntan lo mismo. */
+function questionOf(a: Activity): string {
+  switch (a.kind) {
+    case 'pairs': return 'pairs:' + a.pairs.map((p) => sentenceKey(p.left)).sort().join('|')
+    case 'match': return 'match:' + a.items.map((x) => x.answer).sort().join('|')
+    case 'sequence': return 'sequence:' + a.steps.join('|')
+    case 'order': return 'order:' + a.chunks.join('|')
+    case 'song': return `song:${a.song.id}:${a.find.by}:${a.find.key}`
+    default: return [a.kind, a.label, a.prompt, (a.images ?? []).join()].join(':')
+  }
+}
+
+/** Saca una actividad que no se haya hecho ya; `kinds` limita los tipos por origen y `fresh`, a frases y palabras que no hayan salido. */
+export function drawOne(units: Unit[], asked: Asked, kinds: (src: Unit['src']) => string[] | undefined, avoid: string[] = [], fresh = false): Activity | null {
+  for (const u of asked.sort(fresh ? units.filter((x) => asked.isNew(x)) : units)) {
     const gens = GENS[u.src] as Record<string, Gen>
-    const names = byWeight(Object.keys(gens), WEIGHT[u.src]).filter((g) => (!only || only.includes(g)) && !((g === 'pairs' || g === 'picMatch') && pairsCount >= 2) && (g !== lastKind || u.src === 'jlpt'))
-    for (const g of names) {
+    const only = kinds(u.src)
+    for (const g of byWeight(Object.keys(gens).filter((x) => (!only || only.includes(x)) && !avoid.includes(x)), WEIGHT[u.src], asked.times)) {
       const a = gens[g](u)
-      if (a && a.kind === 'choice' && a.speak && !a.alt) a.alt = gens[ALT[u.src]](u) ?? undefined
-      if (a) {
-        out.push(a)
-        lastKind = g
-        if (g === 'pairs' || g === 'picMatch') pairsCount++
-        break
-      }
+      if (!a || !asked.add(a, u, g, fresh)) continue
+      if (a.kind === 'choice' && a.speak && !a.alt) a.alt = gens[ALT[u.src]](u) ?? undefined
+      return a
     }
   }
+  return null
+}
+
+/** `n` actividades variadas; menos si no hay más preguntas distintas. */
+export function draw(units: Unit[], n: number, asked = new Asked(), only?: string[]): Activity[] {
+  const out: Activity[] = []
+  let last = ''
+  while (out.length < n) {
+    const before = new Map(asked.times)
+    const pairs = ['pairs', 'picMatch'].filter((g) => (asked.times.get(g) ?? 0) >= Math.ceil(n / 12))
+    const a = drawOne(units, asked, () => only, [...pairs, last], true) ?? drawOne(units, asked, () => only, [...pairs, last]) ?? drawOne(units, asked, () => only)
+    if (!a) break
+    out.push(a)
+    last = [...asked.times].find(([g, t]) => t !== (before.get(g) ?? 0))?.[0] ?? ''
+  }
+  return out
+}
+
+/** Crea un test de `n` actividades variadas a partir de las unidades; `only` limita los tipos de actividad. */
+export function buildTest(units: Unit[], n = 10, only?: string[]): Activity[] {
+  const out = draw(units, n, undefined, only)
   const subs = [...new Set(units.flatMap((u) => (u.src === 'grammar' ? [u.sub.id] : [])))]
   if (!subs.length) return out
   // En gramática la dificultad va subiendo
@@ -573,11 +690,3 @@ export function buildTest(units: Unit[], n = 10, only?: string[]): Activity[] {
 
 export const vocabByCats = (cats: string[]) => VOCAB.filter((v) => cats.includes(v.cat))
 export { VOCAB_CATS }
-
-/** Examen de nivel: 30 actividades mezclando gramática de todos los temas y vocabulario. */
-export function buildExam(level: 'N5' | 'N4', n = 30): Activity[] {
-  const subs = TOPICS.filter((t) => t.level === level).flatMap((t) => t.subtopics).filter((s) => s.items.length)
-  const g = buildTest(grammarUnits(subs), Math.round(n * 0.7))
-  const v = buildTest(vocabUnits(level === 'N4' ? VOCAB : VOCAB.filter((w) => w.src !== 'N4')), n - g.length)
-  return shuffle([...g, ...v])
-}
