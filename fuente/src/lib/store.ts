@@ -6,6 +6,8 @@ export interface Settings {
   showFurigana: boolean
   romajiInput: boolean
   autoSpeak: boolean
+  /** Tamaño de letra: 1–8 (3 por defecto); cada paso son 4px */
+  fontLevel: number
 }
 
 export interface ReviewEntry {
@@ -14,6 +16,8 @@ export interface ReviewEntry {
   /** aciertos seguidos en Repaso; con 2 sale de la cola */
   streak: number
   last: number
+  /** palabra marcada a mano desde un enunciado */
+  marked?: boolean
 }
 
 export interface TestRecord {
@@ -51,7 +55,7 @@ const DEFAULT: State = {
   days: [],
   unlocked: { N4: false },
   exams: [],
-  settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true },
+  settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, fontLevel: 3 },
 }
 
 function load(): State {
@@ -103,7 +107,7 @@ export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean) {
       const k = refKey(r)
       const e = s.review[k]
       if (!ok) {
-        s.review[k] = { ref: r, fails: (e?.fails ?? 0) + 1, streak: 0, last: Date.now() }
+        s.review[k] = { ref: r, fails: (e?.fails ?? 0) + 1, streak: 0, last: Date.now(), ...(e?.marked ? { marked: true } : {}) }
       } else if (e && inReview) {
         e.streak++
         e.last = Date.now()
@@ -112,6 +116,27 @@ export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean) {
     }
   })
 }
+
+/** Marca (o desmarca) palabras para repasar. Las refs salen de refsOf() en words.ts. */
+export function toggleMark(refs: ItemRef[], on: boolean) {
+  update((s) => {
+    const conj = refs.find((r) => r.src === 'conj')
+    for (const r of refs) {
+      const k = refKey(r)
+      const e = s.review[k]
+      if (on) s.review[k] = { ref: r, fails: e?.fails ?? 0, streak: 0, last: Date.now(), marked: true }
+      else if (e) {
+        // El verbo se queda si hay otra forma suya marcada.
+        if (conj && r !== conj && Object.values(s.review).some((x) => x.marked && x.ref.src === 'conj' && x.ref.id !== conj.id && x.ref.base === conj.base)) continue
+        if (e.fails > 0) s.review[k] = { ...e, marked: false, last: Date.now() }
+        else delete s.review[k]
+      }
+    }
+  })
+  clearTimeout(markTimer)
+  markTimer = setTimeout(notifyTestRecorded, 5000) // sincroniza cuando se deja de marcar
+}
+let markTimer: ReturnType<typeof setTimeout> | undefined
 
 export function recordTest(t: TestRecord, completeIds: string[]) {
   update((s) => {

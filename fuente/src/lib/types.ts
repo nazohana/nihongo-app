@@ -66,6 +66,10 @@ export type ItemRef =
   | { src: 'vocab'; id: string }
   | { src: 'kana'; id: string }
   | { src: 'kanji'; id: string }
+  /** Palabra marcada que no está en el vocabulario: lleva sus datos para poder sincronizarse. */
+  | { src: 'word'; id: string; jp: string; es: string; ctx?: { jp: string; es: string } }
+  /** Forma conjugada marcada: base en forma ます (o adjetivo い) y la forma (ver conjugate.ts). */
+  | { src: 'conj'; id: string; base: string; es: string; form: string }
 
 export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string }
 
@@ -103,4 +107,6 @@ export type Activity =
       shown: string
       explanation: string
       refs: ItemRef[]
+      /** Otras respuestas válidas con su explicación (sinónimos) */
+      alts?: { answers: string[]; note: string }[]
     }

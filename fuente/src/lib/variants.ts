@@ -49,3 +49,37 @@ export function expandJa(ans: string): string[] {
 }
 
 export const sameJa = (user: string, expected: string) => expandJa(expected).includes(canonJa(user))
+
+/* ---------- Números escritos con cifras ---------- */
+const ES_U = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince',
+  'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis',
+  'veintisiete', 'veintiocho', 'veintinueve']
+const ES_D = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa']
+const ES_C = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos']
+/** 4 → «cuatro», 120 → «ciento veinte», 3000 → «tres mil» (hasta 999 999). */
+export function numToEs(n: number): string {
+  if (n < 30) return ES_U[n]
+  if (n < 100) return ES_D[Math.floor(n / 10)] + (n % 10 ? ' y ' + ES_U[n % 10] : '')
+  if (n === 100) return 'cien'
+  if (n < 1000) return ES_C[Math.floor(n / 100)] + (n % 100 ? ' ' + numToEs(n % 100) : '')
+  if (n < 1e6) { const k = Math.floor(n / 1000); return (k === 1 ? 'mil' : numToEs(k) + ' mil') + (n % 1000 ? ' ' + numToEs(n % 1000) : '') }
+  return String(n)
+}
+
+const JA_U = [[''], ['いち'], ['に'], ['さん'], ['よん', 'し'], ['ご'], ['ろく'], ['なな', 'しち'], ['はち'], ['きゅう', 'く']]
+const JA_100: Record<number, string> = { 1: 'ひゃく', 3: 'さんびゃく', 6: 'ろっぴゃく', 8: 'はっぴゃく' }
+const JA_1000: Record<number, string> = { 1: 'せん', 3: 'さんぜん', 8: 'はっせん' }
+const cross = (a: string[], b: string[]) => a.flatMap((x) => b.map((y) => x + y))
+/** 4 → [よん, し], 300 → [さんびゃく] … lecturas posibles en hiragana (hasta 99 999). */
+export function numToJa(n: number): string[] {
+  if (n === 0) return ['ゼロ', 'れい', 'ぜろ']
+  if (n >= 100000) return []
+  const man = Math.floor(n / 10000), th = Math.floor(n / 1000) % 10, h = Math.floor(n / 100) % 10, t = Math.floor(n / 10) % 10, u = n % 10
+  let out = ['']
+  if (man) out = cross(out, (man === 1 ? ['いち'] : JA_U[man]).map((x) => x + 'まん'))
+  if (th) out = cross(out, [JA_1000[th] ?? JA_U[th][0] + 'せん'])
+  if (h) out = cross(out, [JA_100[h] ?? JA_U[h][0] + 'ひゃく'])
+  if (t) out = cross(out, t === 1 ? ['じゅう'] : JA_U[t].filter((x) => x !== 'し' && x !== 'く').map((x) => x + 'じゅう'))
+  if (u) out = cross(out, JA_U[u])
+  return out
+}

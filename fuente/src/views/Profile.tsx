@@ -67,6 +67,13 @@ export function ProfileTab() {
         <Switch on={s.settings.showFurigana} onChange={(v) => set('showFurigana', v)} label="Mostrar furigana" sub="Lectura en hiragana encima de los kanji" />
         <Switch on={s.settings.romajiInput} onChange={(v) => set('romajiInput', v)} label="Escribir en rōmaji" sub="Convierte lo que escribes a kana (ka → か)" />
         <Switch on={s.settings.autoSpeak} onChange={(v) => set('autoSpeak', v)} label="Reproducir audio automáticamente" sub="En las actividades de listening" />
+        <label className="switch-row font-row">
+          <span className="switch-label">Tamaño de letra<small>Nivel {s.settings.fontLevel} de 8 · cambia todos los textos, furigana incluido</small></span>
+          <span className="font-scale"><small aria-hidden>A</small>
+            <input type="range" min={1} max={8} step={1} value={s.settings.fontLevel} onChange={(e) => set('fontLevel', +e.target.value)} aria-label="Tamaño de letra" list="font-steps" />
+            <b aria-hidden>A</b></span>
+          <datalist id="font-steps">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n} />)}</datalist>
+        </label>
         <label className="switch-row">
           <span className="switch-label">Velocidad de la voz<small>{s.settings.speechRate.toFixed(2)}×{hasJapaneseVoice() ? '' : ' · no se ha encontrado voz japonesa en este dispositivo'}</small></span>
           <input type="range" min={0.5} max={1.2} step={0.05} value={s.settings.speechRate} onChange={(e) => set('speechRate', +e.target.value)} />

@@ -1,3 +1,5 @@
+import { conjugate, conjugateTo, formTitle, FORM_BY_ID, kindOf } from './conjugate'
+import { toVocab } from './words'
 import { blankOf, fillBlank, toKana, toPlain } from './furigana'
 import type { Activity, ChoiceOption, GrammarItem, ItemRef, KanaChar, KanjiChar, Subtopic, VocabWord } from './types'
 import { TOPICS } from '../data/topics'
@@ -36,6 +38,11 @@ export type Unit =
   | { src: 'vocab'; item: VocabWord; pool: VocabWord[] }
   | { src: 'kana'; item: KanaChar; pool: KanaChar[] }
   | { src: 'kanji'; item: KanjiChar; pool: KanjiChar[] }
+  | { src: 'conj'; ref: ConjRef }
+  /** Palabra marcada sin significado conocido: se practica con su frase */
+  | { src: 'loose'; ref: WordRef }
+type ConjRef = Extract<ItemRef, { src: 'conj' }>
+type WordRef = Extract<ItemRef, { src: 'word' }>
 
 export function grammarUnits(subs: Subtopic[]): Unit[] {
   const pool = subs.flatMap((s) => s.items)
@@ -64,13 +71,20 @@ export function unitsFromRefs(refs: ItemRef[]): Unit[] {
     if (r.src === 'grammar') {
       const it = ITEM_BY_ID.get(r.id)
       const sub = SUB_BY_ITEM.get(r.id)
-      if (it && sub) out.push(...grammarUnits([sub]).filter((u) => u.item === it))
+      if (it && sub) out.push(...grammarUnits([sub]).filter((u) => u.src === 'grammar' && u.item === it))
     } else if (r.src === 'vocab') {
       const v = VOCAB_BY_ID.get(r.id)
       if (v) out.push(...vocabUnits([v]))
     } else if (r.src === 'kana') {
       const k = KANA_BY_ID.get(r.id)
       if (k) out.push(...kanaUnits([k]))
+    } else if (r.src === 'conj') {
+      if (conjugateTo(r.base, r.form)) out.push({ src: 'conj', ref: r })
+    } else if (r.src === 'word') {
+      if (!r.es) { out.push({ src: 'loose', ref: r }); continue }
+      const kind = kindOf(r.jp)
+      const same = kind ? VOCAB.filter((v) => v.cat !== 'expresiones' && kindOf(v.jp) === kind) : VOCAB.filter((v) => !kindOf(v.jp) && v.jp.length < 20)
+      out.push({ src: 'vocab', item: toVocab(r), pool: same })
     } else {
       const k = KANJI_BY_ID.get(r.id)
       if (k) out.push(...kanjiUnits([k]))
@@ -160,7 +174,50 @@ const gGrammar: Record<string, Gen> = {
 function vocabDistractors(w: VocabWord, pool: VocabWord[], n = 3) {
   return shuffle(pool.filter((p) => p.id !== w.id && p.es !== w.es && toPlain(p.jp) !== toPlain(w.jp))).slice(0, n)
 }
-const vref = (w: VocabWord): ItemRef => ({ src: 'vocab', id: w.id })
+/** «profesor/a; maestro» → profesor, profesora, maestro */
+const esAnswers = (es: string) =>
+  es.split(/\s*[,;]\s*|\s+\/\s+/).flatMap((x) => (/\/a\b/.test(x) ? [x.replace(/\/a\b/g, ''), x.replace(/(\S+)\/a\b/g, '$1a')] : x.split(/\s*\/\s*/)))
+const vref = (w: VocabWord): ItemRef => (VOCAB_BY_ID.has(w.id) ? { src: 'vocab', id: w.id } : { src: 'word', id: w.id, jp: w.jp, es: w.es })
+
+/* ---------- Sinónimos: otra palabra con el mismo significado también vale al escribir ---------- */
+const normMeaning = (x: string) =>
+  x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^(el|la|los|las|un|una)\s+/, '').replace(/\s+/g, ' ').replace(/[¿?¡!.]/g, '').trim()
+const meanings = (w: VocabWord) => w.es.split(/\s*[,;]\s*|\s+\/\s+/).map(normMeaning).filter(Boolean)
+let MEANING_INDEX: Map<string, VocabWord[]> | null = null
+function synonyms(item: VocabWord): VocabWord[] {
+  if (!MEANING_INDEX) {
+    MEANING_INDEX = new Map()
+    for (const w of VOCAB) for (const m of meanings(w)) MEANING_INDEX.set(m, [...(MEANING_INDEX.get(m) || []), w])
+  }
+  // Solo si coincide un significado completo, con su matiz entre paréntesis (p. ej. «noche» = 晩 / 夜; «(mi) padre» ≠ «padre (de otra persona)»)
+  const out = new Map<string, VocabWord>()
+  for (const m of meanings(item)) for (const w of MEANING_INDEX.get(m) || []) if (toKana(w.jp) !== toKana(item.jp)) out.set(toKana(w.jp), w)
+  return [...out.values()]
+}
+/** Matices de los pares de sinónimos más habituales. */
+const NUANCE: Record<string, string> = {
+  'ばん|よる': '晩{ばん} es la noche como momento del día (今晩{こんばん}, 晩{ばん}ご飯{はん}); 夜{よる} es la noche en general, cuando está oscuro.',
+  'あした|あす': '明日{あした} es lo normal al hablar; あす es más formal.',
+  'いえ|うち': '家{いえ} es el edificio; うち es más «mi hogar», con un tono más cercano.',
+  'ごはん|たべもの': 'ご飯{はん} es la comida como momento (desayuno, cena) o el arroz; 食{た}べ物{もの} es cualquier cosa de comer.',
+  'だいどころ|りょうり': '台所{だいどころ} es la cocina como habitación; 料理{りょうり} es cocinar o el plato.',
+  'かわいい|きれい': 'かわいい es «mono, adorable»; きれい es «bonito, bello» y también «limpio».',
+  'おもしろい|たのしい': 'おもしろい es «interesante, gracioso»; 楽{たの}しい es «divertido, que se pasa bien».',
+  'おなか|い': 'おなか es la barriga en general; 胃{い} es el órgano (estómago).',
+  'いくつ|なんさい': 'いくつ sirve para cosas y para la edad; 何歳{なんさい} solo para la edad.',
+  'わたし|わたくし': 'わたくし es más formal que わたし.',
+  'ひと|かた': '方{かた} es la forma educada de 人{ひと}.',
+  'だれ|どなた': 'どなた es la forma educada de だれ.',
+  'どこ|どちら': 'どちら es la forma educada de どこ.',
+  'ごはん|めし': 'めし es coloquial; ご飯{はん} es lo normal.',
+  'ちち|おとうさん': '父{ちち} es tu propio padre; お父{とう}さん, el de otra persona (o al dirigirte al tuyo).',
+  'はは|おかあさん': '母{はは} es tu propia madre; お母{かあ}さん, la de otra persona (o al dirigirte a la tuya).',
+}
+function synNote(item: VocabWord, w: VocabWord): string {
+  const k = [toKana(item.jp), toKana(w.jp)]
+  const nuance = NUANCE[k.join('|')] ?? NUANCE[[...k].reverse().join('|')]
+  return `También es correcto: «${w.jp}» y «${item.jp}» significan «${meanings(item).find((m) => meanings(w).includes(m))}».${nuance ? ' ' + nuance : ''} Aquí se buscaba «${item.jp}».`
+}
 const vnote = (w: VocabWord) => `«${w.jp}» significa «${w.es}»${w.note ? ` (${w.note})` : ''}.`
 
 const gVocab: Record<string, Gen> = {
@@ -190,13 +247,14 @@ const gVocab: Record<string, Gen> = {
     return {
       kind: 'write', label: 'Escríbelo en japonés', prompt: item.es, promptLang: 'es', answerLang: 'ja',
       answers: [toKana(item.jp), toPlain(item.jp)], shown: item.jp, explanation: vnote(item), refs: [vref(item)],
+      alts: synonyms(item).map((w) => ({ answers: [toKana(w.jp), toPlain(w.jp)], note: synNote(item, w) })),
     }
   },
   writeEs({ item }: Unit & { src: 'vocab' }) {
     if (item.es.length > 28) return null
     return {
       kind: 'write', label: 'Escríbelo en español', prompt: item.jp, promptLang: 'ja', answerLang: 'es',
-      answers: item.es.split(/\s*[\/,;]\s*/), shown: item.es, explanation: vnote(item), refs: [vref(item)],
+      answers: esAnswers(item.es), shown: item.es, explanation: vnote(item), refs: [vref(item)],
     }
   },
   pairs({ item, pool }: Unit & { src: 'vocab' }) {
@@ -309,9 +367,74 @@ const gKanji: Record<string, Gen> = {
   },
 }
 
-const GENS = { grammar: gGrammar, vocab: gVocab, kana: gKana, kanji: gKanji }
+/* ---------- formas conjugadas marcadas ---------- */
+const cnote = (r: ConjRef, jp: string, form = r.form) => `«${jp}» es la ${formTitle(form)} de «${r.base}» (${r.es}): ${FORM_BY_ID.get(form)?.es}.`
+/** Otras formas de la misma palabra que se escriben distinto. */
+function otherForms(r: ConjRef, model: string, n = 3) {
+  const all = uniqBy(conjugate(r.base).filter((f) => f.id !== r.form && f.jp !== model), (f) => f.id)
+  return uniqBy(shuffle(all), (f) => f.jp).slice(0, n)
+}
+const gConj: Record<string, Gen> = {
+  form({ ref: r }: Unit & { src: 'conj' }) {
+    const model = conjugateTo(r.base, r.form)!
+    return {
+      kind: 'choice', label: `Elige la ${formTitle(r.form)}`, prompt: r.base, promptLang: 'ja', context: r.es,
+      options: shuffle([{ text: model, lang: 'ja', correct: true }, ...otherForms(r, model).map((f) => ({ text: f.jp, lang: 'ja' as const, correct: false, why: cnote(r, f.jp, f.id) }))]),
+      explanation: cnote(r, model), refs: [r],
+    }
+  },
+  name({ ref: r }: Unit & { src: 'conj' }) {
+    const model = conjugateTo(r.base, r.form)!
+    return {
+      kind: 'choice', label: '¿Qué forma es?', prompt: model, promptLang: 'ja', context: `Viene de ${toPlain(r.base)} (${r.es})`,
+      options: shuffle([{ text: formTitle(r.form), lang: 'es', correct: true }, ...otherForms(r, model).map((f) => ({ text: formTitle(f.id), lang: 'es' as const, correct: false, why: cnote(r, f.jp, f.id) }))]),
+      explanation: cnote(r, model), refs: [r],
+    }
+  },
+  base({ ref: r }: Unit & { src: 'conj' }) {
+    const model = conjugateTo(r.base, r.form)!
+    const wrong = shuffle(VOCAB.filter((v) => v.cat !== 'expresiones' && v.jp !== r.base && v.es !== r.es && kindOf(v.jp) === kindOf(r.base))).slice(0, 3)
+    if (kindOf(r.base) === 'copula' || wrong.length < 3) return null
+    return {
+      kind: 'choice', label: '¿De qué palabra viene?', prompt: model, promptLang: 'ja',
+      options: shuffle([{ text: r.base, lang: 'ja', correct: true }, ...wrong.map((v) => ({ text: v.jp, lang: 'ja' as const, correct: false, why: vnote(v) }))]),
+      explanation: cnote(r, model), refs: [r],
+    }
+  },
+  write({ ref: r }: Unit & { src: 'conj' }) {
+    const model = conjugateTo(r.base, r.form)!
+    const same = conjugate(r.base).filter((f) => f.id === r.form).slice(0, 2).map((f) => f.jp) // también 食べられる, なきゃ…
+    const answers = ['pot', 'pas', 'cau', 'janai', 'janakatta', 'nakereba', 'kunai'].includes(r.form) ? same : [model]
+    return {
+      kind: 'write', label: `Escribe la ${formTitle(r.form)}`, prompt: r.base, promptLang: 'ja', context: r.es, answerLang: 'ja',
+      answers: answers.flatMap((a) => [toKana(a), toPlain(a)]), shown: model, explanation: cnote(r, model), refs: [r],
+    }
+  },
+}
+
+/* ---------- palabras marcadas sin significado ---------- */
+const gLoose: Record<string, Gen> = {
+  gap({ ref: r }: Unit & { src: 'loose' }) {
+    if (!r.ctx || !r.ctx.jp.includes(r.jp)) return null
+    const wrong = shuffle(VOCAB.filter((v) => !kindOf(v.jp) && toPlain(v.jp).length <= 6 && !r.ctx!.jp.includes(v.jp))).slice(0, 3)
+    return {
+      kind: 'choice', label: '¿Qué palabra falta?', prompt: r.ctx.jp.replace(/\[|\]/g, '').replace(r.jp, `[${r.jp}]`), promptLang: 'ja', context: r.ctx.es,
+      options: shuffle([{ text: r.jp, lang: 'ja', correct: true }, ...wrong.map((v) => ({ text: v.jp, lang: 'ja' as const, correct: false, why: vnote(v) }))]),
+      explanation: `La frase completa es «${r.ctx.jp}» (${r.ctx.es}).`, refs: [r],
+    }
+  },
+  reading({ ref: r }: Unit & { src: 'loose' }) {
+    if (toPlain(r.jp) === toKana(r.jp)) return null
+    return {
+      kind: 'write', label: `Escribe la lectura de «${toPlain(r.jp)}» en kana`, prompt: toPlain(r.jp), promptLang: 'es', answerLang: 'ja',
+      answers: [toKana(r.jp)], shown: toKana(r.jp), explanation: `«${toPlain(r.jp)}» se lee «${toKana(r.jp)}».`, refs: [r],
+    }
+  },
+}
+
+const GENS = { grammar: gGrammar, vocab: gVocab, kana: gKana, kanji: gKanji, conj: gConj, loose: gLoose }
 /** Generador sin audio que sustituye a cada listening */
-const ALT: Record<Unit['src'], string> = { grammar: 'jpToEs', vocab: 'jpToEs', kana: 'read', kanji: 'meaning' }
+const ALT: Record<Unit['src'], string> = { grammar: 'jpToEs', vocab: 'jpToEs', kana: 'read', kanji: 'meaning', conj: 'form', loose: 'gap' }
 
 /** Crea un test de `n` actividades variadas a partir de las unidades. */
 export function buildTest(units: Unit[], n = 10): Activity[] {

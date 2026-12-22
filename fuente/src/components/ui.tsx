@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 
 export function Header({ title, jp, onBack, right }: { title: string; jp?: string; onBack?: () => void; right?: ReactNode }) {
-  useEffect(() => { document.querySelector('.content')?.scrollTo(0, 0) }, [title])
+  useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [title])
   return (
     <header className="page-head">
       {onBack && <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>}
