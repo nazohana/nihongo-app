@@ -136,6 +136,10 @@ export function toggleMark(refs: ItemRef[], on: boolean) {
   clearTimeout(markTimer)
   markTimer = setTimeout(notifyTestRecorded, 5000) // sincroniza cuando se deja de marcar
 }
+/** Borra del todo entradas de Repaso (también las falladas). */
+export function dropReview(refs: ItemRef[]) {
+  if (refs.length) update((s) => { for (const r of refs) delete s.review[refKey(r)] })
+}
 let markTimer: ReturnType<typeof setTimeout> | undefined
 
 export function recordTest(t: TestRecord, completeIds: string[]) {
