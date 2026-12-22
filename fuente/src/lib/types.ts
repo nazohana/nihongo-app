@@ -103,4 +103,6 @@ export type Activity =
       shown: string
       explanation: string
       refs: ItemRef[]
+      /** Otras respuestas válidas con su explicación (sinónimos) */
+      alts?: { answers: string[]; note: string }[]
     }
