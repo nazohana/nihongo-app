@@ -5,11 +5,16 @@ import type { Topic, Subtopic } from '../lib/types'
 import { Header, Progress, Cover, Icon, PickGrid, Grade } from '../components/ui'
 import { SUB_DESC } from '../data/subinfo'
 import { Markdown } from '../components/Markdown'
+import { WordList } from '../components/WordList'
 import { Ja } from '../lib/furigana'
 import { buildExam, buildTest, grammarUnits } from '../lib/engine'
 import { EXAM_PASS, useStore } from '../lib/store'
 
-const ready = (t: Topic) => t.subtopics.some((s) => s.items.length)
+const hasContent = (s: Subtopic) => s.items.length > 0 || !!s.words?.length
+const ready = (t: Topic) => t.subtopics.some(hasContent)
+/** El repaso de vocabulario usa la portada del tema y sus propias primeras palabras. */
+const imgOf = (s: Subtopic) => (s.words ? `./covers/${s.id.slice(0, 3)}.webp` : `./subs/${s.id}.webp`)
+const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para el tema.` : SUB_DESC[s.id])
 
 export function TopicsTab({ start }: { start: StartQuiz }) {
   const [topic, setTopic] = useState<Topic | null>(null)
@@ -86,7 +91,7 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
 }
 
 function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: StartQuiz; onBack: () => void; onSub: (s: Subtopic) => void }) {
-  const avail = topic.subtopics.filter((s) => s.items.length)
+  const avail = topic.subtopics.filter(hasContent)
   const [sel, setSel] = useState(new Set(avail.map((s) => s.id)))
   const completed = useStore((s) => s.completed)
   const begin = () => {
@@ -105,7 +110,7 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
         <h2>Subtemas</h2>
         <p className="muted">Toca un subtema para ver la teoría, pulsa «Test» para practicar solo ese, o marca varios y haz un test mezclado.</p>
         <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
-          items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: SUB_DESC[s.id], img: `./subs/${s.id}.webp`, pct: completed[s.id], disabled: !s.items.length }))}
+          items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), pct: completed[s.id], disabled: !hasContent(s) }))}
           onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)}
           onTest={(id) => { const sub = topic.subtopics.find((x) => x.id === id)!; start({ title: sub.title.replace(/\{.*?\}/g, ''), scope: sub.id, activities: buildTest(grammarUnits([sub])), completes: [sub.id] }) }} />
       </section>
@@ -119,16 +124,18 @@ function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtop
     <div className="page">
       <Header title={topic.title} onBack={onBack} />
       <div className="sub-hero">
-        <img src={`./subs/${sub.id}.webp`} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
+        <img src={imgOf(sub)} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
         <div>
           <h2><Ja text={sub.title} /></h2>
-          {SUB_DESC[sub.id] && <p className="sub-desc">{SUB_DESC[sub.id]}</p>}
+          {descOf(sub) && <p className="sub-desc">{descOf(sub)}</p>}
         </div>
       </div>
+      {sub.words ? <WordList words={sub.words} /> : (
       <section className="card-section">
         <h2><Icon name="teoria" size={28} /> Teoría</h2>
         <Markdown text={sub.theory} />
       </section>
+      )}
       <div className="sticky-cta">
         <button className="btn primary wide" onClick={() => start({ title: sub.title.replace(/\{.*?\}/g, ''), scope: sub.id, activities: buildTest(grammarUnits([sub])), completes: [sub.id] })}>
           Practicar este subtema (10 actividades) {pct !== undefined && <small>· mejor: {pct}%</small>}

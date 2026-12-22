@@ -5,6 +5,7 @@ import { ReviewTab } from './views/Review'
 import { ProfileTab } from './views/Profile'
 import { AlphabetsTab } from './views/Alphabets'
 import { VocabTab } from './views/Vocab'
+import { MarkToast } from './components/Words'
 import { useStore } from './lib/store'
 import { Icon } from './components/ui'
 
@@ -50,6 +51,7 @@ export default function App() {
         ))}
       </nav>
       {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} />}
+      <MarkToast />
     </div>
   )
 }

@@ -37,7 +37,13 @@ function mergeReview(R: State['review'], L: State['review'], B: State['review'])
   const out: Record<string, ReviewEntry> = {}
   for (const k of new Set([...Object.keys(R), ...Object.keys(L)])) {
     const r = R[k], l = L[k], b = B[k]
-    if (r && l) out[k] = r.last >= l.last ? r : l
+    if (r && l) {
+      out[k] = { ...(r.last >= l.last ? r : l) }
+      // Marcada en un dispositivo y fallada en el otro: se conservan las dos cosas.
+      const marked = !!r.marked !== !!b?.marked ? r.marked : l.marked
+      if (marked) out[k].marked = true
+      else delete out[k].marked
+    }
     else if (l) { if (!(b && !r && b.last >= l.last)) out[k] = l } // borrado en el otro dispositivo
     else if (r) { if (!(b && r.last <= b.last)) out[k] = r } // borrado aquí
   }
@@ -59,7 +65,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     tests: uniqBy([...R.tests, ...L.tests], (t) => `${t.at}|${t.scope}`).sort((x, y) => x.at - y.at).slice(-500),
     exams: uniqBy([...(R.exams || []), ...(L.exams || [])], (e) => `${e.at}|${e.level}`).sort((x, y) => x.at - y.at),
     completed,
-    review: B ? mergeReview(R.review, L.review, B.review) : { ...R.review, ...L.review },
+    review: mergeReview(R.review, L.review, B?.review ?? {}),
     days: [...new Set([...R.days, ...L.days])].sort(),
     unlocked: { N4: !!(R.unlocked?.N4 || L.unlocked?.N4) },
     settings: L.settings, // los ajustes son de cada dispositivo
@@ -116,7 +122,7 @@ export function connect(token: string) {
 }
 export function disconnect() { set({ token: undefined, gistId: undefined, base: null, lastSync: undefined, lastError: undefined }) }
 
-/** Arranque: sincroniza al abrir, al volver a tener red, al volver a la app y tras cada test. */
+/** Arranque: sincroniza al abrir, al volver a tener red, al volver a la app y tras cada test o al marcar palabras. */
 export function startAutoSync() {
   syncNow()
   window.addEventListener('online', () => syncNow())

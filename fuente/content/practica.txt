@@ -1,0 +1,264 @@
+// Práctica de conjugación por subtema (escrita a partir del tipo de ejercicios de Minna no Nihongo: 練習B y 問題).
+// @tNNsM kind formas…      subtema, qué palabras conjuga (v = verbos, i / na / adj = adjetivos, - = ninguna) y las formas que se practican sueltas
+// frase|traducción|opciones incorrectas|pista
+//   En la frase, [verbo en ます:forma] o [adjetivo:forma] es el hueco; las opciones incorrectas son otras formas del MISMO verbo.
+//   Con «=» las opciones son texto literal: =二台{にだい};二本{にほん}
+//   «!» al principio: el japonés basta para responder, así que la traducción sale oculta (se puede pedir).
+// Los ids dependen del orden: añade frases nuevas SIEMPRE al final de su subtema.
+@t04s2 v masu masen
+毎朝{まいあさ} パンを [食{た}べます:masu]。|Todas las mañanas como pan.|masen mashou tai|Es una costumbre: se cuenta en presente, 〜ます.
+肉{にく}は 好{す}きじゃ ありません。だから [食{た}べます:masen]。|No me gusta la carne. Por eso no la como.|masu mashou tai|Si no te gusta, lo lógico es la negación: 〜ません.
+!A：何{なに}を [飲{の}みます:masu]か。 B：お茶{ちゃ}を 飲{の}みます。|A: ¿Qué bebes? B: Bebo té.|masen mashita te|La respuesta está en presente afirmativo, así que la pregunta también: 〜ますか.
+!お酒{さけ}は ぜんぜん [飲{の}みます:masen]。|No bebo nada de alcohol.|masu mashou te|ぜんぜん siempre va con un negativo.
+お茶{ちゃ}を [買{か}います:masu]。それから 帰{かえ}ります。|Compro té. Y luego vuelvo a casa.|masen te masenka|Se afirma lo que se hace, con 〜ます; la segunda frase sigue en presente.
+A：魚{さかな}を 食{た}べますか。 B：いいえ、[食{た}べます:masen]。|A: ¿Comes pescado? B: No, no como.|masu mashou te|Tras いいえ se responde con el negativo.
+@t04s3 v masu masen mashita
+!昨日{きのう} レストランで すしを [食{た}べます:mashita]。|Ayer comí sushi en un restaurante.|masu tai mashou|昨日{きのう} (ayer) pide pasado: 〜ました.
+今晩{こんばん}は 家{いえ}で カレーを [作{つく}ります:masu]。|Esta noche hago curry en casa.|mashita masendeshita te|今晩{こんばん} (esta noche) aún no ha pasado: 〜ます vale para el futuro.
+この 店{みせ}は 高{たか}いです。ここでは 何{なに}も [買{か}います:masen]。|Esta tienda es cara. Aquí no compro nada.|masu mashita mashou|何{なに}も + negativo = nada.
+!先週{せんしゅう} 駅{えき}の 店{みせ}で かばんを [買{か}います:mashita]。|La semana pasada compré un bolso en la tienda de la estación.|masu mashou tai|先週{せんしゅう} (la semana pasada) pide pasado.
+@t04s4 v masu masen
+!父{ちち}は あまり テレビを [見{み}ます:masen]。|Mi padre no ve mucho la tele.|masu mashou te|あまり va con negativo: «no mucho».
+!いつも 朝{あさ} コーヒーを [飲{の}みます:masu]。でも、今日{きょう}は 飲{の}みませんでした。|Siempre bebo café por la mañana. Pero hoy no bebí.|masen masendeshita mashou|でも («pero») marca contraste: siempre sí, hoy no.
+@t05s3 adj pres neg attr
+!A：部屋{へや}は 広{ひろ}いですか。 B：いいえ、[広{ひろ}い:neg]。|A: ¿Es amplia la habitación? B: No, no es amplia.|pres past attr|いいえ pide negativo. En los adjetivos い: 〜くないです.
+!これは とても [有名{ゆうめい}:attr] お寺{てら}です。|Este es un templo muy famoso.|pres neg adv|Delante de un sustantivo, el adjetivo な lleva な.
+!私{わたし}の 町{まち}は あまり [にぎやか:neg]。|Mi ciudad no es muy animada.|pres attr past|あまり pide negativo; en los adjetivos な: 〜じゃ ありません.
+!あそこに [新{あたら}しい:attr] 店{みせ}が あります。|Allí hay una tienda nueva.|pres neg adv|Delante de un sustantivo, el adjetivo い va tal cual, sin です.
+この かばんは 安{やす}いですが、あまり [いい:neg]。|Este bolso es barato, pero no es muy bueno.|pres past attr|いい es irregular: よくないです. Además, あまり pide negativo.
+!駅{えき}が 近{ちか}いですから、この アパートは [便利{べんり}:pres]。|Como la estación está cerca, este apartamento es práctico.|neg attr adv|La razón es positiva: la estación está cerca, así que es práctico.
+@t06s2 v masu masen mashita masendeshita
+!昨日{きのう}の 晩{ばん} 十時{じゅうじ}に [寝{ね}ます:mashita]。|Anoche me acosté a las diez.|masu mashou masen|昨日{きのう} pide pasado: 〜ました.
+!A：昨日{きのう} 働{はたら}きましたか。 B：いいえ、[働{はたら}きます:masendeshita]。|A: ¿Trabajaste ayer? B: No, no trabajé.|masen mashita masu|いいえ y pasado: 〜ませんでした.
+!明日{あした}は 休{やす}みですから、[働{はたら}きます:masen]。|Mañana es fiesta, así que no trabajo.|masu mashita masendeshita|Es futuro y descansas: negativo en presente, 〜ません.
+!毎日{まいにち} 六時{ろくじ}に [起{お}きます:masu]。でも、昨日{きのう}は 九時{くじ}に 起{お}きました。|Todos los días me levanto a las seis. Pero ayer me levanté a las nueve.|mashita masen masendeshita|毎日{まいにち} indica costumbre: presente.
+先週{せんしゅう}は 忙{いそが}しかったです。ぜんぜん [休{やす}みます:masendeshita]。|La semana pasada estuve ocupado. No descansé nada.|masen mashita mashou|ぜんぜん + pasado: 〜ませんでした.
+!おととい テストが ありました。だから、日曜日{にちようび}に たくさん [勉強{べんきょう}します:mashita]。|Anteayer hubo examen. Por eso el domingo estudié mucho.|masen masendeshita mashou|El examen ya pasó y たくさん («mucho») afirma: 〜ました.
+!銀行{ぎんこう}は いつも 三時{さんじ}に [終{お}わります:masu]。|El banco siempre cierra a las tres.|mashita masendeshita te|いつも indica costumbre: presente.
+@t07s2 v masenka mashou
+!A：いっしょに テニスを [します:masenka]。 B：いいですね。しましょう。|A: ¿Jugamos al tenis juntos? B: Buena idea. Juguemos.|mashita masendeshita te|Para invitar: 〜ませんか. B acepta con 〜ましょう.
+!A：映画{えいが}を 見{み}ませんか。 B：ええ、[見{み}ます:mashou]。|A: ¿Vemos una película? B: Sí, veámosla.|masen mashita masendeshita|ええ acepta la invitación: 〜ましょう.
+!A：コーヒーを 飲{の}みませんか。 B：すみません、コーヒーは [飲{の}みます:masen]。お茶{ちゃ}を お願{ねが}いします。|A: ¿Quieres café? B: Lo siento, no tomo café. Té, por favor.|mashou masenka mashita|すみません rechaza y pide té: no toma café.
+!もう 十二時{じゅうにじ}ですね。昼{ひる}ご飯{はん}を [食{た}べます:mashou]。|Ya son las doce. Comamos.|mashita masendeshita masen|Ya es la hora: propones comer, 〜ましょう.
+!先週{せんしゅう} 友{とも}だちと カラオケで [歌{うた}います:mashita]。|La semana pasada canté con amigos en un karaoke.|mashou masenka masu|Aunque estudies las propuestas, 先週{せんしゅう} pide pasado.
+土曜日{どようび}に うちで パーティーを します。あなたも [来{き}ます:masenka]。|El sábado hago una fiesta en casa. ¿Quieres venir tú también?|mashita masendeshita masen|Invitas a otra persona: 〜ませんか.
+@t07s3 v stem
+!デパートへ 靴{くつ}を [買{か}います:stem]に 行{い}きます。|Voy a los grandes almacenes a comprar zapatos.|te masu dict|Antes de に 行{い}きます va la raíz: ます sin ます.
+!プールへ [泳{およ}ぎます:stem]に 行{い}きませんか。|¿Vamos a la piscina a nadar?|te masu ta|Finalidad: raíz + に 行{い}きます.
+昨日{きのう}は プールで [泳{およ}ぎます:mashita]。楽{たの}しかったです。|Ayer nadé en la piscina. Fue divertido.|stem mashou masen|Aquí no hay に 行{い}きます: es una frase normal en pasado.
+!日曜日{にちようび} 公園{こうえん}へ 桜{さくら}を [見{み}ます:stem]に 行{い}きました。|El domingo fui al parque a ver los cerezos.|te mashita dict|El pasado ya va en 行{い}きました; delante de に, solo la raíz.
+!お腹{なか}が すきましたね。何{なに}か [食{た}べます:stem]に 行{い}きましょう。|Tenemos hambre, ¿eh? Vamos a comer algo.|mashou te masu|La propuesta ya va en 行{い}きましょう; delante de に, la raíz.
+@t08s1 v masu masen mashita masendeshita mashou
+!A：明日{あした} どこへ [行{い}きます:masu]か。 B：京都{きょうと}へ 行{い}きます。|A: ¿Adónde vas mañana? B: Voy a Kioto.|mashita masendeshita te|明日{あした} es futuro: 〜ます.
+!昨日{きのう}は 雨{あめ}でしたから、どこも [行{い}きます:masendeshita]。|Ayer llovía, así que no fui a ningún sitio.|mashita masen masu|どこも + negativo, y en pasado por 昨日{きのう}.
+!マリアさんは 去年{きょねん} スペインから [来{き}ます:mashita]。|María vino de España el año pasado.|masu mashou masen|去年{きょねん} pide pasado.
+!もう 九時{くじ}ですね。いっしょに [帰{かえ}ります:mashou]。|Ya son las nueve. Volvamos juntos.|mashita masendeshita masen|いっしょに + propuesta: 〜ましょう.
+@t08s4 v masu masen mashita mashou
+!時間{じかん}が ありませんから、タクシーに [乗{の}ります:mashou]。|No hay tiempo, así que cojamos un taxi.|masen masendeshita takunai|La falta de tiempo es la razón para proponer el taxi.
+!昨日{きのう}は お金{かね}が ありませんでしたから、何{なに}も [買{か}います:masendeshita]。|Ayer no tenía dinero, así que no compré nada.|mashita masen masu|何{なに}も + negativo, en pasado por 昨日{きのう}.
+@t09s2 - 
+!切手{きって}を [五枚{ごまい}] ください。|Deme cinco sellos, por favor.|=五台{ごだい};五本{ごほん};五匹{ごひき}|Los sellos son planos: 〜枚{まい}.
+!駐車場{ちゅうしゃじょう}に 車{くるま}が [三台{さんだい}] あります。|Hay tres coches en el aparcamiento.|=三枚{さんまい};三冊{さんさつ};三杯{さんばい}|Coches y máquinas se cuentan con 〜台{だい}.
+!うちに 猫{ねこ}が [二匹{にひき}] います。|En casa hay dos gatos.|=二人{ふたり};二台{にだい};二本{にほん}|Los animales pequeños se cuentan con 〜匹{ひき}.
+!喫茶店{きっさてん}で コーヒーを [二杯{にはい}] 飲{の}みました。|Me tomé dos tazas de café en la cafetería.|=二枚{にまい};二冊{にさつ};二階{にかい}|Lo que se bebe en vaso o taza: 〜杯{はい}.
+!図書館{としょかん}で 本{ほん}を [三冊{さんさつ}] 借{か}りました。|Tomé prestados tres libros en la biblioteca.|=三本{さんぼん};三枚{さんまい};三台{さんだい}|Ojo: 本{ほん} (libro) se cuenta con 〜冊{さつ}, no con 〜本{ほん}.
+!ワインを [一本{いっぽん}] 買{か}いました。|Compré una botella de vino.|=一枚{いちまい};一匹{いっぴき};一冊{いっさつ}|Las botellas son alargadas: 〜本{ほん}. 1 → いっぽん.
+!この クラスに 学生{がくせい}が [四人{よにん}] います。|En esta clase hay cuatro estudiantes.|=四{よっ}つ;四台{よんだい};四匹{よんひき}|Las personas se cuentan con 〜人{にん}; 4 → よにん.
+!一週間{いっしゅうかん}に [三回{さんかい}] 泳{およ}ぎに 行{い}きます。|Voy a nadar tres veces por semana.|=三階{さんがい};三台{さんだい};三枚{さんまい}|Frecuencia: 〜回{かい}. 三階{さんがい} es «tercera planta».
+@t09s4 v masu mashita masen
+!母{はは}の 誕生日{たんじょうび}は 明日{あした}です。花{はな}を [あげます:masu]。|Mañana es el cumpleaños de mi madre. Le regalaré flores.|mashita masendeshita nakute|El cumpleaños es mañana: futuro, 〜ます.
+!この 時計{とけい}は すてきですね。だれに [もらいます:mashita]か。|Qué reloj tan bonito. ¿De quién lo recibiste?|masen mashou tai|Ya tiene el reloj: pasado.
+@t10s1 adj past negpast neg pres
+!昨日{きのう}の 試験{しけん}は とても [難{むずか}しい:past]。|El examen de ayer fue muy difícil.|pres neg negpast|昨日{きのう} pide pasado; とても afirma: 〜かったです.
+!先週{せんしゅう}は あまり [暇{ひま}:negpast]。|La semana pasada no tuve mucho tiempo libre.|neg past pres|あまり + pasado: 〜じゃ ありませんでした.
+!A：旅行{りょこう}は どうでしたか。 B：天気{てんき}が 悪{わる}かったですから、あまり [楽{たの}しい:negpast]。|A: ¿Qué tal el viaje? B: Hizo mal tiempo, así que no fue muy divertido.|past neg pres|Pasado y negativo: 〜くなかったです.
+!昔{むかし} この 町{まち}は [静{しず}か:past]。でも、今{いま}は にぎやかです。|Antes esta ciudad era tranquila. Pero ahora es animada.|pres neg negpast|昔{むかし} es pasado; ahora ya no lo es: 〜でした.
+!今日{きょう}は 暑{あつ}いですね。でも、昨日{きのう}は [涼{すず}しい:past]。|Hoy hace calor. Pero ayer hizo fresco.|pres negpast neg|でも marca contraste: ayer sí hizo fresco.
+!この 店{みせ}は いつも [安{やす}い:pres]。だから よく 来{き}ます。|Esta tienda siempre es barata. Por eso vengo a menudo.|negpast neg past|いつも indica algo habitual: presente. No todo es pasado.
+@t10s3 v tai takunai
+!のどが かわきました。冷{つめ}たい 水{みず}が [飲{の}みます:tai]。|Tengo sed. Quiero beber agua fría.|takunai masen masendeshita|Tienes sed, así que lo quieres: 〜たいです.
+!今日{きょう}は とても 疲{つか}れましたから、どこも [行{い}きます:takunai]。|Hoy estoy muy cansado, así que no quiero ir a ningún sitio.|tai mashita masu|どこも + negativo y cansancio: 〜たくないです.
+!A：夏休{なつやす}みに 何{なに}が したいですか。 B：海{うみ}で [泳{およ}ぎます:tai]。|A: ¿Qué quieres hacer en vacaciones de verano? B: Quiero nadar en el mar.|takunai mashita masendeshita|Se responde con la misma forma de la pregunta: 〜たいです.
+!去年{きょねん} 沖縄{おきなわ}へ 行{い}きました。海{うみ}で たくさん [泳{およ}ぎます:mashita]。|El año pasado fui a Okinawa. Nadé mucho en el mar.|tai takunai mashou|Es algo que ya hiciste: pasado, no deseo.
+!この 映画{えいが}は おもしろくないです。もう [見{み}ます:takunai]。|Esta película no es interesante. Ya no quiero verla.|tai mashou masenka|No es interesante: no quieres verla más.
+!A：明日{あした} いっしょに ご飯{はん}を 食{た}べませんか。 B：いいですね。[食{た}べます:mashou]。|A: ¿Comemos juntos mañana? B: Buena idea. Comamos.|takunai masen mashita|Aceptas una invitación: 〜ましょう.
+@t11s1 v te
+!田中{たなか}さん、ちょっと [待{ま}ちます:te] ください。|Tanaka, espera un momento, por favor.|dict ta masu|〜て ください: ちます → って.
+!昨日{きのう} 本屋{ほんや}で この 本{ほん}を [買{か}います:mashita]。|Ayer compré este libro en la librería.|te mashou tai|昨日{きのう} y final de frase: pasado. La forma て no cierra una frase así.
+!すみません、もう 一度{いちど} [言{い}います:te] ください。|Perdone, dígalo otra vez, por favor.|dict masu tai|Petición con ください: forma て.
+!A：何{なに}を 食{た}べますか。 B：すしが [食{た}べます:tai]。|A: ¿Qué vas a comer? B: Quiero comer sushi.|te mashita masendeshita|が + deseo: 〜たいです.
+!ここに 住所{じゅうしょ}を [書{か}きます:te] ください。|Escriba aquí la dirección, por favor.|ta dict masu|〜て ください: きます → いて.
+いっしょに 日本{にほん}の 歌{うた}を [歌{うた}います:mashou]。|Cantemos juntos una canción japonesa.|te mashita masendeshita|いっしょに + propuesta: 〜ましょう.
+@t11s2 v te teiru
+!暑{あつ}いですね。窓{まど}を [開{あ}けます:te] ください。|Qué calor. Abre la ventana, por favor.|teiru dict mashou|Petición: 〜て ください.
+!静{しず}かに して ください。赤{あか}ちゃんが [寝{ね}ます:teiru]。|Silencio, por favor. El bebé está durmiendo.|mashou tai te|Ocurre ahora mismo: 〜て います.
+!A：マリアさんは どこですか。 B：台所{だいどころ}で 晩{ばん}ご飯{はん}を [作{つく}ります:teiru]。|A: ¿Dónde está María? B: Está preparando la cena en la cocina.|mashou te masendeshita|La encuentras haciendo algo ahora: 〜て います.
+!先週{せんしゅう} 新{あたら}しい 車{くるま}を [買{か}います:mashita]。|La semana pasada compré un coche nuevo.|teiru te mashou|先週{せんしゅう}: acción terminada, pasado.
+!重{おも}い 荷物{にもつ}ですね。[手伝{てつだ}います:mashou]か。|Qué equipaje tan pesado. ¿Te ayudo?|te mashita masendeshita|Ofreces ayuda: 〜ましょうか.
+!兄{あに}は 今{いま} 大阪{おおさか}に [住{す}みます:teiru]。|Mi hermano mayor vive ahora en Osaka.|te mashou tai|Vivir en un sitio es un estado: 住{す}んで います.
+!時間{じかん}が ありません。[急{いそ}ぎます:te] ください。|No hay tiempo. Date prisa, por favor.|teiru ta dict|〜て ください: ぎます → いで.
+@t11s3 v temo te
+!A：ここに [座{すわ}ります:temo] いいですか。 B：ええ、どうぞ。|A: ¿Puedo sentarme aquí? B: Sí, adelante.|te dict masu|Pedir permiso: 〜ても いいですか.
+!この 部屋{へや}で たばこを [吸{す}います:te]は いけません。|En esta habitación no se puede fumar.|temo dict ta|Prohibición: 〜ては いけません.
+!暗{くら}いですね。電気{でんき}を [つけます:te] ください。|Está oscuro. Enciende la luz, por favor.|temo dict mashou|Es una petición con ください: forma て, sin も.
+!テストですから、辞書{じしょ}を [使{つか}います:te]は いけません。|Es un examen, así que no se puede usar el diccionario.|temo tai masu|〜ては いけません: います → って.
+!A：この パソコンを [使{つか}います:temo] いいですか。 B：すみません、今{いま} 使{つか}って います。|A: ¿Puedo usar este ordenador? B: Lo siento, lo estoy usando.|teiru dict masu|Permiso: 〜ても いいですか.
+!昨日{きのう} 美術館{びじゅつかん}へ 行{い}きました。でも、写真{しゃしん}は [撮{と}ります:masendeshita]。|Ayer fui al museo. Pero no hice fotos.|temo mashou te|Pasado y contraste con でも: 〜ませんでした.
+@t11s4 v te
+!朝{あさ} 六時{ろくじ}に [起{お}きます:te]、散歩{さんぽ}して、朝{あさ}ご飯{はん}を 食{た}べます。|Me levanto a las seis, paseo y desayuno.|masu ta dict|Se encadenan acciones con la forma て; el tiempo va al final.
+!手{て}を [洗{あら}います:te]から、ご飯{はん}を 食{た}べましょう。|Comamos después de lavarnos las manos.|stem naide temo|«Después de»: 〜てから.
+!昨日{きのう}は 駅{えき}で 友{とも}だちに 会{あ}って、いっしょに 映画{えいが}を [見{み}ます:mashita]。|Ayer me encontré con un amigo en la estación y vimos una película juntos.|te mashou masu|El último verbo cierra la frase y lleva el tiempo: pasado.
+!電車{でんしゃ}を [降{お}ります:te]、バスに 乗{の}ります。|Bajo del tren y subo al autobús.|masu dict ta|Primera acción de la cadena: forma て.
+!切符{きっぷ}を [買{か}います:te]から、電車{でんしゃ}に 乗{の}ります。|Compro el billete y después subo al tren.|stem naide temo|〜てから: います → って.
+宿題{しゅくだい}を しましたか。じゃ、いっしょに [遊{あそ}びます:mashou]。|¿Has hecho los deberes? Pues juguemos juntos.|te mashita masendeshita|いっしょに + propuesta.
+@t12s1 v nai naide nakereba nakute
+!ここは 病院{びょういん}です。たばこを [吸{す}います:naide] ください。|Esto es un hospital. No fumes, por favor.|te nakereba ta|Pides que NO se haga: 〜ないで ください.
+!明日{あした}は 日曜日{にちようび}ですから、早{はや}く [起{お}きます:nakute]も いいです。|Mañana es domingo, así que no hace falta levantarse pronto.|nakereba naide te|«No hace falta»: 〜なくても いいです.
+!病気{びょうき}ですから、薬{くすり}を [飲{の}みます:nakereba] なりません。|Estoy enfermo, así que tengo que tomar la medicina.|nakute naide te|Obligación: 〜なければ なりません.
+!寒{さむ}いですから、窓{まど}を [閉{し}めます:te] ください。|Hace frío, así que cierra la ventana, por favor.|naide nakereba nai|Con frío pides que SÍ se cierre: 〜て ください. No siempre toca la negación.
+!この 本{ほん}は 図書館{としょかん}の 本{ほん}です。来週{らいしゅう}までに [返{かえ}します:nakereba] なりません。|Este libro es de la biblioteca. Hay que devolverlo antes de la semana que viene.|naide nakute te|Obligación: 〜なければ なりません.
+!大丈夫{だいじょうぶ}ですから、[心配{しんぱい}します:naide] ください。|Está todo bien, así que no te preocupes.|te nakereba nakute|Pides que no se haga: 〜ないで ください.
+!日本{にほん}の 家{いえ}では、靴{くつ}を [脱{ぬ}ぎます:nakereba] なりません。|En las casas japonesas hay que quitarse los zapatos.|naide nakute ta|Obligación: ぎます → が + なければ.
+!大切{たいせつ}な 名前{なまえ}ですから、[忘{わす}れます:naide] ください。|Es un nombre importante, así que no lo olvides.|te nakute nakereba|Es importante: no olvidar, 〜ないで ください.
+@t12s2 v dict
+!私{わたし}は 車{くるま}を [運転{うんてん}します:dict] ことが できます。|Sé conducir.|te masu ta|Delante de ことが できます va la forma diccionario.
+!趣味{しゅみ}は 古{ふる}い 切手{きって}を [集{あつ}めます:dict] ことです。|Mi afición es coleccionar sellos antiguos.|te masu nakute|趣味{しゅみ}は 〜ことです pide forma diccionario.
+!ここに 車{くるま}を [止{と}めます:te]は いけません。|Aquí no se puede aparcar.|dict nai masu|〜ては いけません pide forma て, no diccionario.
+!ピアノを [弾{ひ}きます:dict] ことが できますか。|¿Sabes tocar el piano?|te ta masu|〜ことが できます: きます → く.
+!漢字{かんじ}が 難{むずか}しいですから、ひらがなで [書{か}きます:te] ください。|Los kanji son difíciles, así que escríbelo en hiragana, por favor.|dict nakereba ta|ください pide la forma て.
+!この ホテルは インターネットで [予約{よやく}します:dict] ことが できます。|Este hotel se puede reservar por internet.|te masu nai|〜することが できます.
+@t12s3 v dict
+![寝{ね}ます:dict] まえに、歯{は}を 磨{みが}きます。|Me cepillo los dientes antes de acostarme.|te ta masu|まえに siempre lleva la forma diccionario delante.
+!日本{にほん}へ [来{き}ます:dict] まえに、少{すこ}し 日本語{にほんご}を 勉強{べんきょう}しました。|Antes de venir a Japón estudié un poco de japonés.|ta te mashita|Aunque la frase sea pasada, delante de まえに va la forma diccionario.
+!手{て}を [洗{あら}います:te]から、料理{りょうり}を します。|Cocino después de lavarme las manos.|stem naide temo|〜てから es «después de»: forma て.
+!友{とも}だちの うちへ [行{い}きます:dict] まえに、電話{でんわ}を かけます。|Antes de ir a casa de un amigo, le llamo.|te ta masu|〜まえに: forma diccionario.
+!プールに [入{はい}ります:dict] まえに、シャワーを 浴{あ}びて ください。|Dúchate antes de entrar en la piscina.|te ta naide|〜まえに: forma diccionario.
+@t13s1 v ta
+!一度{いちど} 着物{きもの}を [着{き}ます:ta] ことが あります。|Me he puesto un kimono una vez.|nakute te masu|Experiencia: forma た + ことが あります.
+!歌舞伎{かぶき}を [見{み}ます:ta] ことが ありますか。|¿Has visto alguna vez kabuki?|te masu nakute|Experiencia: 〜た ことが ありますか.
+!私{わたし}は 泳{およ}ぎが 上手{じょうず}です。百{ひゃく}メートル [泳{およ}ぎます:dict] ことが できます。|Nado bien. Puedo nadar cien metros.|ta te masu|Delante de ことが できます va diccionario; た iría con ことが あります.
+!友{とも}だちの うちに [泊{と}まります:ta] ことが あります。楽{たの}しかったです。|Me he quedado a dormir en casa de un amigo. Fue divertido.|te masu nakute|Experiencia pasada: 〜た ことが あります.
+!馬{うま}に [乗{の}ります:ta] ことが ありません。一度{いちど} 乗{の}りたいです。|Nunca he montado a caballo. Quiero montar una vez.|te masu tai|«Nunca he…»: 〜た ことが ありません.
+!去年{きょねん} 家族{かぞく}と 富士山{ふじさん}に [登{のぼ}ります:mashita]。|El año pasado subí al Fuji con mi familia.|dict te tai|Con una fecha concreta (去年{きょねん}) se usa el pasado normal.
+@t13s2 v tari
+!日曜日{にちようび}は 部屋{へや}を [掃除{そうじ}します:tari]、洗濯{せんたく}したり します。|Los domingos hago cosas como limpiar el cuarto y lavar la ropa.|te ta masu|Ejemplos de acciones: 〜たり 〜たり します.
+!休{やす}みの 日{ひ}は 散歩{さんぽ}したり、本{ほん}を [読{よ}みます:tari] します。|En los días libres paseo, leo libros, etc.|te ta dict|La segunda acción también lleva 〜たり antes de します.
+!夏休{なつやす}みは 山{やま}に [登{のぼ}ります:tari]、海{うみ}で 泳{およ}いだり しました。|En verano subí montañas, nadé en el mar, etc.|ta te masu|Lista de ejemplos: 〜たり.
+!朝{あさ} [起{お}きます:te]、すぐ コーヒーを 飲{の}みます。|Me levanto y enseguida tomo café.|tari ta dict|Aquí es una secuencia (primero, luego), no ejemplos: forma て.
+@t13s3 adj adv
+!春{はる}ですね。だんだん [暖{あたた}かい:adv] なります。|Es primavera. Cada vez hace más calor.|attr kute neg|い → く + なります.
+!毎日{まいにち} 練習{れんしゅう}しましたから、ピアノが [上手{じょうず}:adv] なりました。|Practiqué todos los días y ahora toco bien el piano.|attr kute pres|Adjetivo な + に なります.
+!薬{くすり}を 飲{の}みましたから、もう [元気{げんき}:adv] なりました。|Tomé la medicina y ya me he puesto bien.|attr pres kute|Adjetivo な + に なります.
+!髪{かみ}が 長{なが}いですね。[短{みじか}い:adv] して ください。|Llevas el pelo largo. Córtalo, por favor.|attr kute pres|Cambiar algo: い → く + します.
+!ここは 夜{よる}も [にぎやか:attr] 町{まち}です。|Esta es una ciudad animada también de noche.|adv kute pres|Delante de un sustantivo: な. No todo lleva に.
+@t13s4 v dict nai ta nakatta
+!A：明日{あした} 学校{がっこう}へ 行{い}く？ B：ううん、[行{い}きます:nai]。|A: ¿Vas mañana a clase? B: No, no voy.|dict ta nakatta|ううん es «no» informal y es futuro: forma ない.
+!A：昨日{きのう} テレビを 見{み}た？ B：うん、[見{み}ます:ta]。|A: ¿Viste la tele ayer? B: Sí, la vi.|dict nai nakatta|うん y pasado: forma た.
+!A：昨日{きのう} 宿題{しゅくだい}を した？ B：ううん、[します:nakatta]。|A: ¿Hiciste ayer los deberes? B: No, no los hice.|nai ta dict|ううん y pasado: 〜なかった.
+!A：いつも 何時{なんじ}に [起{お}きます:dict]？ B：七時{しちじ}に 起{お}きる。|A: ¿A qué hora te levantas siempre? B: Me levanto a las siete.|ta nakatta te|いつも indica costumbre: forma diccionario (presente informal).
+!A：この 本{ほん}、もう 読{よ}んだ？ B：ううん、まだ。明日{あした} [読{よ}みます:dict]。|A: ¿Ya leíste este libro? B: No, todavía. Lo leo mañana.|ta nakatta te|明日{あした}: futuro informal, forma diccionario.
+@t14s1 v dict nai ta
+!空{そら}が 暗{くら}いです。もうすぐ [雨{あめ}が 降{ふ}ります:dict]と 思{おも}います。|El cielo está oscuro. Creo que pronto lloverá.|ta te masu|Antes de と 思{おも}います va la forma informal; es futuro.
+!田中{たなか}さんは もう うちへ [帰{かえ}ります:ta]と 思{おも}います。かばんが ありませんから。|Creo que Tanaka ya se ha ido a casa, porque no está su bolso.|dict nai te|もう y falta el bolso: pasado informal + と 思{おも}います.
+リサさんは 明日{あした} [来{き}ます:nai]と 言{い}いました。用事{ようじ}が ありますから。|Lisa dijo que mañana no viene, porque tiene un asunto.|ta te dict|Tiene algo que hacer: negativo informal + と 言{い}いました.
+!日本{にほん}の 生活{せいかつ}に ついて どう [思{おも}います:masu]か。|¿Qué piensas de la vida en Japón?|te naide mashou|どう 思{おも}いますか es la pregunta habitual para pedir opinión.
+@t14s2 v dict ta teiru
+!これは 去年{きょねん} 京都{きょうと}で [撮{と}ります:ta] 写真{しゃしん}です。|Esta es una foto que hice el año pasado en Kioto.|dict te mashita|Ante un sustantivo va la forma informal; 去年{きょねん} pide た.
+!明日{あした} [会{あ}います:dict] 人{ひと}は 大学{だいがく}の 先生{せんせい}です。|La persona con la que me veré mañana es un profesor universitario.|ta te masu|明日{あした}: forma diccionario ante el sustantivo.
+!漢字{かんじ}が [わかります:nai] 人{ひと}は 私{わたし}に 聞{き}いて ください。|Quien no entienda los kanji, que me pregunte.|ta te masen|Quien necesita preguntar es quien NO entiende; ante un sustantivo, forma informal.
+!パーティーで [着{き}ます:dict] 服{ふく}を 買{か}いに 行{い}きます。|Voy a comprar la ropa que me pondré en la fiesta.|ta te masu|Aún no te la has puesto: forma diccionario.
+@t14s3 v dict ta
+!この ボタンを [押{お}します:dict]と、ドアが 開{あ}きます。|Si pulsas este botón, se abre la puerta.|ta te naide|と (consecuencia automática) va con la forma diccionario.
+!道{みち}を [渡{わた}ります:dict] とき、車{くるま}に 気{き}を つけて ください。|Cuando cruces la calle, ten cuidado con los coches.|ta te masu|Hay que tener cuidado mientras cruzas, no después: diccionario + とき.
+!うちに [帰{かえ}ります:ta] とき、「ただいま」と 言{い}います。|Cuando llego a casa digo «tadaima».|te nai masu|Se dice una vez que has llegado: た + とき.
+!使{つか}い方{かた}が [わかります:nai] とき、店{みせ}の 人{ひと}に 聞{き}きます。|Cuando no sé cómo se usa, pregunto al dependiente.|ta te masen|Preguntas cuando NO entiendes: ない + とき.
+@t14s5 v tara temo
+!いくら [考{かんが}えます:temo]、わかりません。|Por mucho que piense, no lo entiendo.|tara te ba|いくら 〜ても: «por mucho que».
+!明日{あした} [雨{あめ}が 降{ふ}ります:tara]、うちに います。|Si mañana llueve, me quedo en casa.|temo te naide|Condición con resultado esperable: 〜たら.
+!昼{ひる}ご飯{はん}を [食{た}べます:tara]、すぐ 出{で}かけましょう。|En cuanto comamos, salgamos.|temo naide dict|«Cuando / en cuanto»: 〜たら.
+!薬{くすり}を [飲{の}みます:temo]、熱{ねつ}が 下{さ}がりません。|Aunque tomo la medicina, no me baja la fiebre.|tara naide ba|El resultado es contrario al esperado: 〜ても.
+@t15s2 v te ta tara
+!すみません、この 漢字{かんじ}の 読{よ}み方{かた}を [教{おし}えます:te] いただけませんか。|Perdone, ¿podría enseñarme cómo se lee este kanji?|ta dict naide|〜て いただけませんか.
+!いい カメラを 買{か}いたいんですが、どこで [買{か}います:tara] いいですか。|Quiero comprar una buena cámara, ¿dónde me aconseja comprarla?|te naide dict|Pedir consejo: 〜たら いいですか.
+!日本語{にほんご}で 手紙{てがみ}を 書{か}いたんですが、ちょっと [見{み}ます:te] いただけませんか。|He escrito una carta en japonés, ¿podría echarle un vistazo?|tara ta dict|Petición muy cortés: 〜て いただけませんか.
+!明日{あした} 市役所{しやくしょ}へ 行{い}きたいんですが、どうやって [行{い}きます:tara] いいですか。|Mañana quiero ir al ayuntamiento, ¿cómo voy?|te dict naide|どうやって 〜たら いいですか pide consejo.
+@t15s3 v pot
+!リサさんは 五{いつ}つの 外国語{がいこくご}が [話{はな}します:pot]。すごいですね。|Lisa sabe hablar cinco idiomas. ¡Impresionante!|vol naide nakatta|が + potencial: します → せる.
+!ここは 携帯電話{けいたいでんわ}が [使{つか}います:pot]から、電話{でんわ}しても いいですよ。|Aquí se puede usar el móvil, así que puedes llamar.|nai nakatta vol|Se puede: potencial, います → える.
+!昨日{きのう} 駅{えき}で 田中{たなか}さんに [会{あ}います:ta]。|Ayer me encontré con Tanaka en la estación.|pot vol nai|Hecho pasado concreto: forma た, no potencial.
+!この 魚{さかな}は 新{あたら}しいですから、刺身{さしみ}で [食{た}べます:pot]。|Este pescado es fresco, así que se puede comer como sashimi.|nakatta naide nakereba|Grupo II: 食{た}べられる.
+@t16s1 v stem
+!テレビを [見{み}ます:stem]ながら ご飯{はん}を 食{た}べます。|Como viendo la tele.|te dict ta|〜ながら se une a la raíz (ます sin ます).
+!音楽{おんがく}を [聞{き}きます:stem]ながら 走{はし}って います。|Corro escuchando música.|te dict ta|Raíz + ながら.
+!手{て}を [洗{あら}います:te]から、パンを 作{つく}ります。|Hago pan después de lavarme las manos.|stem naide temo|〜てから pide forma て, no la raíz.
+!仕事{しごと}を [します:stem]ながら、大学{だいがく}で 勉強{べんきょう}しました。|Estudié en la universidad mientras trabajaba.|te dict ta|します → し + ながら.
+@t16s2 v te
+!外{そと}は 寒{さむ}いですから、窓{まど}が [閉{し}まります:te] います。|Fuera hace frío, así que la ventana está cerrada.|dict ta naide|Estado resultante con verbo intransitivo: 〜て います.
+!玄関{げんかん}に 花{はな}が [飾{かざ}ります:te] あります。|En la entrada hay flores puestas.|dict ta stem|Alguien lo hizo a propósito: transitivo + て あります.
+!この いすは [壊{こわ}れます:te] いますから、座{すわ}らないで ください。|Esta silla está rota, así que no te sientes.|dict ta nai|Estado resultante: 〜て います.
+!資料{しりょう}は もう 机{つくえ}の 上{うえ}に [並{なら}べます:te] あります。|Los documentos ya están colocados en la mesa.|ta dict naide|Preparado por alguien: 〜て あります.
+@t16s3 v te
+!友{とも}だちが 来{き}ますから、部屋{へや}を [掃除{そうじ}します:te] おきます。|Viene un amigo, así que limpio la habitación antes.|dict ta naide|Preparar algo de antemano: 〜て おきます.
+!電車{でんしゃ}に かばんを [忘{わす}れます:te] しまいました。|Me dejé el bolso en el tren.|dict ta naide|Lamentar algo: 〜て しまいました.
+!この 本{ほん}は 全部{ぜんぶ} [読{よ}みます:te] しまいましたから、貸{か}しましょうか。|Este libro ya lo he leído entero, ¿te lo presto?|ta dict nai|Acción completada: 〜て しまいました.
+!旅行{りょこう}の まえに、ホテルを [予約{よやく}します:te] おきましょう。|Reservemos el hotel antes del viaje.|dict nai ta|Preparación: 〜て おきます.
+@t17s1 v vol
+!疲{つか}れたね。ちょっと [休{やす}みます:vol]。|Qué cansancio. Descansemos un poco.|nai nakatta naide|Propuesta informal: みます → もう.
+!夏休{なつやす}みに 国{くに}へ [帰{かえ}ります:vol]と 思{おも}って います。|Pienso volver a mi país en vacaciones de verano.|te naide masu|Intención: volitiva + と 思{おも}って います.
+!A：昨日{きのう} どこか 行{い}った？ B：うん、海{うみ}へ [行{い}きます:ta]。|A: ¿Fuiste ayer a algún sitio? B: Sí, fui al mar.|vol dict nai|La respuesta habla de ayer: forma た.
+!もう 遅{おそ}いから、[寝{ね}ます:vol]。|Ya es tarde, vamos a dormir.|nai nakatta temo|Grupo II: 寝{ね} + よう.
+@t17s2 v dict nai
+!来年{らいねん} 日本{にほん}の 大学{だいがく}に [留学{りゅうがく}します:dict] つもりです。|El año que viene tengo intención de estudiar en una universidad japonesa.|te ta masu|つもり va con forma diccionario (o ない).
+!体{からだ}に 悪{わる}いですから、もう お酒{さけ}は [飲{の}みます:nai] つもりです。|Es malo para la salud, así que ya no pienso beber.|dict te ta|«No pienso hacerlo»: ない + つもりです.
+!会議{かいぎ}は 十時{じゅうじ}に [始{はじ}めます:dict] 予定{よてい}です。|Está previsto empezar la reunión a las diez.|te ta masu|予定{よてい} pide forma diccionario.
+@t17s3 v ta nai
+!熱{ねつ}が ありますね。早{はや}く 病院{びょういん}へ [行{い}きます:ta] ほうが いいですよ。|Tienes fiebre. Es mejor que vayas pronto al hospital.|nai te masu|Consejo afirmativo: た + ほうが いいです.
+!風邪{かぜ}ですから、今日{きょう}は [お風呂{ふろ}に 入{はい}ります:nai] ほうが いいです。|Estás resfriado, hoy es mejor que no te bañes.|ta te masen|Consejo negativo: ない + ほうが いいです.
+!明日{あした}は 雪{ゆき}ですから、電車{でんしゃ}が [遅{おく}れます:dict]かもしれません。|Mañana nieva, así que quizá el tren se retrase.|te masu ta|かもしれません va con forma informal; mañana: diccionario.
+@t18s1 v imp proh
+!火事{かじ}だ！ 早{はや}く [逃{に}げます:imp]！|¡Fuego! ¡Huid, rápido!|proh nai nakatta|Orden tajante; grupo II: 〜ろ.
+!危{あぶ}ない！ その 機械{きかい}に [触{さわ}ります:proh]！|¡Peligro! ¡No toques esa máquina!|imp vol ta|Prohibición: diccionario + な.
+!あと 五分{ごふん}だ。[急{いそ}ぎます:imp]！|Quedan cinco minutos. ¡Date prisa!|proh nai nakatta|Orden; grupo I: ぎます → げ.
+!ここは 病院{びょういん}だ。[騒{さわ}ぎます:proh]！|Esto es un hospital. ¡No arméis jaleo!|imp vol ta|En un hospital se prohíbe el ruido: 〜な.
+@t18s3 v ta dict
+!今{いま} 私{わたし}が [します:ta] とおりに、して ください。|Hacedlo tal como lo acabo de hacer.|te naide vol|Ya lo has mostrado: た + とおりに.
+!宿題{しゅくだい}が [終{お}わります:ta] あとで、ゲームを します。|Juego a videojuegos después de terminar los deberes.|dict te nai|あとで siempre lleva た.
+!ご飯{はん}を [食{た}べます:dict] まえに、手{て}を 洗{あら}いなさい。|Lávate las manos antes de comer.|ta te nakute|まえに va con diccionario; あとで, con た.
+@t19s1 v ba
+!この ボタンを [押{お}します:ba]、切符{きっぷ}が 出{で}ます。|Si pulsas este botón, sale el billete.|naide temo nakereba|Condición: します → せば.
+!急{いそ}がなければ、間{ま}に 合{あ}いません。タクシーに [乗{の}ります:ba]、間{ま}に 合{あ}います。|Si no nos damos prisa no llegamos. Si cogemos un taxi, llegamos.|nakereba temo naide|Con taxi sí se llega: condición afirmativa, 〜ば.
+!眼鏡{めがね}が [あります:nakereba]、何{なに}も 見{み}えません。|Si no tengo las gafas, no veo nada.|ba te tara|No ves nada si NO las tienes: なければ.
+!毎日{まいにち} [練習{れんしゅう}します:ba]、上手{じょうず}に なります。|Si practicas todos los días, mejorarás.|temo naide nakereba|します → すれば.
+@t19s2 v dict nai pot
+!約束{やくそく}の 時間{じかん}に [遅{おく}れます:nai]ように、早{はや}く 出{で}ます。|Salgo pronto para no llegar tarde a la cita.|dict te ta|El objetivo es NO retrasarse: ない + ように.
+!日本語{にほんご}が 上手{じょうず}に [話{はな}します:pot]ように、毎日{まいにち} 練習{れんしゅう}します。|Practico todos los días para poder hablar bien japonés.|nai te ta|Lograr poder hacerlo: potencial + ように.
+!名前{なまえ}を [忘{わす}れます:nai]ように、ノートに 書{か}きます。|Apunto los nombres para no olvidarlos.|dict te ta|Objetivo negativo: ない + ように.
+@t19s3 v pot dict nai
+!毎日{まいにち} 練習{れんしゅう}したら、百{ひゃく}メートル [泳{およ}ぎます:pot]ように なりました。|Practicando cada día, he llegado a poder nadar cien metros.|nai te ta|Habilidad nueva: potencial + ように なりました.
+!健康{けんこう}の ために、毎日{まいにち} 野菜{やさい}を [食{た}べます:dict]ように して います。|Por salud, procuro comer verdura todos los días.|nai te ta|Procurar hacer algo: diccionario + ように して います.
+!体{からだ}に 悪{わる}いですから、たばこは [吸{す}います:nai]ように して います。|Como es malo para la salud, procuro no fumar.|dict te ta|Procurar NO hacerlo: ない + ように して います.
+@t20s1 v pas
+!宿題{しゅくだい}を しませんでしたから、先生{せんせい}に [叱{しか}ります:pas]。|No hice los deberes, así que el profesor me riñe.|caus masu tai|先生{せんせい}に = por el profesor: pasiva, ります → られます.
+!満員電車{まんいんでんしゃ}で だれかに 足{あし}を [踏{ふ}みます:pas]。|En el tren lleno alguien me pisa el pie.|masu tai caus|Sufres la acción de otro (だれかに): pasiva.
+!私{わたし}は 毎朝{まいあさ} 花{はな}に 水{みず}を [やります:masu]。|Cada mañana riego las flores.|pas caus masenka|Eres tú quien hace la acción: voz activa.
+!いい 点{てん}を 取{と}りましたから、母{はは}に [褒{ほ}めます:pas]。|Saqué buena nota, así que mi madre me elogia.|masu caus tai|母{はは}に = por mi madre: pasiva.
+@t20s2 v pas
+!日本{にほん}の 車{くるま}が いろいろな 国{くに}で [使{つか}います:pas]。|Los coches japoneses se usan en muchos países.|masu caus mashou|El sujeto (が) es la cosa: pasiva, います → われます.
+!明日{あした} ここで 会議{かいぎ}が [開{ひら}きます:pas]。|Mañana se celebra aquí una reunión.|masenka caus mashou|会議{かいぎ}が es lo celebrado: pasiva.
+!私{わたし}たちは 来月{らいげつ} 新{あたら}しい 家{いえ}を [建{た}てます:masu]。|El mes que viene construimos una casa nueva.|pas caus masendeshita|Sujeto que actúa y objeto con を: voz activa.
+@t21s1 v te
+!母{はは}の 手紙{てがみ}を [読{よ}みます:te]、安心{あんしん}しました。|Leí la carta de mi madre y me tranquilicé.|dict naide nakute|Causa de un sentimiento: 〜て.
+!友{とも}だちが パーティーに [来{き}ます:nakute]、残念{ざんねん}です。|Es una pena que mi amigo no venga a la fiesta.|te dict ta|Causa negativa: 〜なくて.
+!事故{じこ}が [あります:ta]ので、電車{でんしゃ}が 止{と}まりました。|El tren paró porque hubo un accidente.|te nai masen|ので va con forma informal; ya ocurrió: た.
+@t21s3 v stem dict
+!空{そら}が 真{ま}っ暗{くら}です。今{いま}にも [雨{あめ}が 降{ふ}ります:stem]そうです。|El cielo está negrísimo. Parece que va a llover de un momento a otro.|dict ta te|Lo que ves con tus ojos: raíz + そうです.
+!天気予報{てんきよほう}に よると、明日{あした} [雨{あめ}が 降{ふ}ります:dict]そうです。|Según el pronóstico, mañana llueve.|stem te masu|Lo que has oído (〜に よると): forma informal + そうです.
+!ボタンが [取{と}れます:stem]そうですよ。|Parece que se te va a caer el botón.|dict ta te|Apariencia inminente: raíz + そうです.
+@t22s2 v te
+!先生{せんせい}に 日本語{にほんご}の 手紙{てがみ}を [直{なお}します:te] いただきました。|El profesor me corrigió la carta en japonés.|dict ta naide|Recibir un favor de un superior: 〜て いただきました.
+!部長{ぶちょう}の 奥{おく}さんが お茶{ちゃ}の 作{つく}り方{かた}を [教{おし}えます:te] くださいました。|La mujer del jefe me enseñó a hacer té.|dict ta stem|Un superior me hizo el favor: 〜て くださいました.
+!子{こ}どもに おもちゃを [買{か}います:te] やりました。|Le compré un juguete a mi hijo.|dict ta nai|Favor a alguien menor: 〜て やりました.
+@t23s1 v caus
+!子{こ}どもが 本{ほん}が 好{す}きですから、好{す}きな 本{ほん}を [読{よ}みます:caus]。|A mi hijo le gustan los libros, así que le dejo leer los que quiera.|pas masen masendeshita|Dejar hacer: causativa, みます → ませます.
+!体{からだ}に いいですから、母{はは}は 弟{おとうと}に 牛乳{ぎゅうにゅう}を [飲{の}みます:caus]。|Como es sano, mi madre hace beber leche a mi hermano pequeño.|masen pas tai|弟{おとうと}に = a quien se le hace hacer la acción: causativa.
+!私{わたし}は 毎日{まいにち} 自分{じぶん}で 部屋{へや}を [掃除{そうじ}します:masu]。|Limpio mi cuarto yo mismo todos los días.|caus pas masendeshita|自分{じぶん}で: lo haces tú, voz activa.
