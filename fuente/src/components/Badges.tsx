@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { Ja } from '../lib/furigana'
 import { badgeInfo, badgeMonths, daysInMonth, earnedDays, monthName, monthOf } from '../lib/badges'
 import { useStore } from '../lib/store'
@@ -11,7 +11,40 @@ export function Badge({ month, n, className = '' }: { month: string; n: number; 
     <span className={`medal medal-${b.tier} ${className}`} role="img" aria-label={`Badge ${n}${b.es ? `: ${b.es}` : ''}, marco de ${b.tier}`}>
       {b.img ? <img className="medal-art" src={b.img} alt="" draggable={false} /> : <span className="medal-art medal-none"><Icon name="racha" /></span>}
       <img className="medal-ring" src={`./badges/${b.tier}.webp`} alt="" draggable={false} />
+      {b.tier === 'diamante' && <>
+        <span className="medal-holo holo-tint" style={HOLO_MASK} />
+        <span className="medal-holo holo-shine" style={HOLO_MASK} />
+        {SPARKS.map(([x, y, s], i) => <span key={i} className="medal-spark" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${i * -0.7}s` }} />)}
+      </>}
     </span>
+  )
+}
+
+/** El brillo holográfico se recorta con la silueta del marco más el círculo del dibujo. */
+const mask = 'url(./badges/diamante.webp) center / 100% 100% no-repeat, radial-gradient(circle closest-side, #000 48%, transparent 48.5%)'
+const HOLO_MASK = { WebkitMask: mask, mask } as CSSProperties
+/** Destellos: x, y y tamaño, en % del badge */
+const SPARKS = [[8, 34, 13], [84, 26, 16], [50, -8, 14], [22, 82, 15], [78, 72, 11], [58, 40, 9]]
+
+/** Inclina en 3D lo que lleva dentro siguiendo el dedo o el ratón; al soltar vuelve a su sitio. */
+function Tilt({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const set = (x: number, y: number) => {
+    ref.current?.style.setProperty('--tx', x.toFixed(3))
+    ref.current?.style.setProperty('--ty', y.toFixed(3))
+  }
+  const move = (e: PointerEvent) => {
+    const r = ref.current!.getBoundingClientRect()
+    const lim = (v: number) => Math.max(-1, Math.min(1, v))
+    ref.current!.classList.add('tilting')
+    set(lim((e.clientX - r.left) / r.width * 2 - 1), lim((e.clientY - r.top) / r.height * 2 - 1))
+  }
+  const end = () => { ref.current?.classList.remove('tilting'); set(0, 0) }
+  return (
+    <div ref={ref} className="tilt" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); move(e) }} onPointerMove={move}
+      onPointerUp={(e) => e.pointerType !== 'mouse' && end()} onPointerCancel={end} onPointerLeave={end}>
+      <div className="tilt-in">{children}<span className="tilt-glare" /></div>
+    </div>
   )
 }
 
@@ -57,7 +90,7 @@ function BadgeModal({ month, n, earned, onClose }: { month: string; n: number; e
       <div className="modal-card badge-modal" role="dialog" aria-modal="true" aria-label={`Badge ${n}`} onClick={(e) => e.stopPropagation()}>
         {day ? (
           <>
-            <Badge month={month} n={n} className="medal-big" />
+            <Tilt><Badge month={month} n={n} /></Tilt>
             <BadgeCaption month={month} n={n} />
             <p className="muted">Conseguido el {new Date(day + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</p>
           </>

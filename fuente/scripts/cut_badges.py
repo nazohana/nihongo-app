@@ -7,8 +7,8 @@ import os, sys
 from PIL import Image
 
 RINGS = ['madera', 'bronce', 'plata', 'oro', 'diamante']
-RING_R = 202      # radio del marco en la lámina de marcos (celdas de 512 px)
-DIAMOND_R = 264   # el diamante sobresale: lienzo mayor, compensado en .badge-diamante
+RING_R = 206      # radio del marco en la lámina de marcos (celdas de 512 px)
+DIAMOND_R = 269   # el diamante sobresale: lienzo mayor, compensado en .badge-diamante
 
 def bounds(v, lim=.3):
     hit = [i for i, x in enumerate(v) if x > lim]
