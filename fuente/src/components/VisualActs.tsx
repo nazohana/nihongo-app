@@ -3,7 +3,7 @@ import type { Activity } from '../lib/types'
 import { Txt } from '../lib/furigana'
 import { speak } from '../lib/speech'
 import { Icon } from './ui'
-import { MarkHint, Words } from './Words'
+import { Words } from './Words'
 import { Stamp, type ActProps } from './Quiz'
 
 /** Viñeta ilustrada (public/scenes/<id>.webp). */
@@ -90,7 +90,6 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
         <Words text={a.prompt} revealed={!!result} ctx={{ jp: a.prompt, es: a.es }} />
         <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>
       </div>
-      <MarkHint />
       <p className="answers-label">Tu secuencia</p>
       <ol className={`order-slots n${a.steps.length}`}>
         {a.steps.map((step, i) => {

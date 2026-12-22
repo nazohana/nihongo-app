@@ -10,7 +10,7 @@ import { Icon } from './ui'
 import { Markdown } from './Markdown'
 import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
 import { OrderAct } from './OrderAct'
-import { Words, MarkHint, hasJa } from './Words'
+import { Words, ExamHelp, hasJa } from './Words'
 import { SongAct } from './SongAct'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
 
@@ -117,6 +117,7 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
         <span className="muted">{view + 1}/{total}</span>
       </header>
       {reviewing && <p className="reviewing">Revisando la pregunta {view + 1} · desliza o pulsa «Seguir» para volver</p>}
+      <ExamHelp value={!!spec.exam}>
       <div className={`quiz-body ${reviewing ? 'is-reviewing' : ''}`} key={view} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {a.kind === 'choice' && a.section && <p className="jlpt-section"><Ja text={a.section.title} /></p>}
         <h2 className="act-label">{a.label}</h2>
@@ -130,6 +131,7 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
         {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
         {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
       </div>
+      </ExamHelp>
       {result && (
         <footer className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
           {result.remind ? (
@@ -222,7 +224,6 @@ function ChoiceAct({ a, result, onAnswer, auto }: ActProps<Extract<Activity, { k
       )}
       {a.context && <p className="context">{a.context}</p>}
       {a.hint && (result || showHint ? <p className="context">{a.hint}</p> : <button className="link hint-btn" onClick={() => setShowHint(true)}>Ver traducción</button>)}
-      {canMark && (!a.hidePrompt || result) && <MarkHint />}
       <p className="answers-label">Elige la respuesta</p>
       <div className={`options ${a.hideOptions && !result ? 'grid4 grid3' : a.options[0].img ? 'pics' : a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
         {a.options.map((o, i) => {
@@ -337,7 +338,6 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
       </div>
       {a.base && <p className="context base-word"><Ja text={a.base} /> → ?</p>}
       {a.context && <p className="context">{a.context.includes('{') ? <Ja text={a.context} /> : a.context}</p>}
-      {canMark && <MarkHint />}
       <p className="answers-label">Tu respuesta</p>
       <form className="write" onSubmit={(e) => { e.preventDefault(); check() }}>
         <input ref={ref} value={val} onChange={(e) => setVal(convert ? wanakana.toKana(e.target.value, { IMEMode: true }) : e.target.value)} disabled={!!result}

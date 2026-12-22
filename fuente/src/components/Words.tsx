@@ -1,17 +1,18 @@
-import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+import * as wanakana from 'wanakana'
 import { Ja, toKana, toPlain } from '../lib/furigana'
 import { tokenize, tokenFor, refsOf, type Token } from '../lib/words'
-import { formTitle } from '../lib/conjugate'
+import { formTitle, kindOf } from '../lib/conjugate'
 import { refKey, toggleMark, useStore } from '../lib/store'
 import type { ItemRef } from '../lib/types'
 
 export interface WordContext { jp: string; es: string }
 
 /**
- * Texto japonés en el que se puede tocar cualquier palabra para guardarla en Repaso.
+ * Texto japonés en el que se puede tocar cualquier palabra: se guarda en Repaso y sale un bocadillo con su lectura y significado.
  * Sirve en cualquier actividad: <Words text="私{わたし}は 行{い}きました。" />
  * - blank: igual que en <Ja>, oculta la parte entre corchetes.
- * - revealed: true cuando ya se ha respondido; el aviso enseña entonces lectura y significado.
+ * - revealed: true cuando ya se ha respondido; en los exámenes, el bocadillo solo da la ayuda entonces.
  * - knownOnly: si alguna palabra no está en el diccionario no se marca nada (para opciones incorrectas, que pueden ser formas inventadas).
  * - ctx: frase y traducción; se guarda con las palabras que no están en el diccionario.
  */
@@ -59,56 +60,91 @@ export function MarkWord({ text, base, es, revealed = false, ctx }: { text: stri
   return <Word token={token} refs={refs} on={refs.every((r) => review[refKey(r)]?.marked)} revealed={revealed} hidden={false}><Ja text={text} /></Word>
 }
 
+/** true durante los exámenes: hasta responder, el bocadillo no da lectura ni significado. */
+export const ExamHelp = createContext(false)
+
 function Word({ token, refs, on, revealed, hidden, children }: { token: Token; refs: ItemRef[]; on: boolean; revealed: boolean; hidden: boolean; children: ReactNode }) {
-  const toggle = () => {
-    toggleMark(refs, !on)
-    showToast({ token, refs, on: !on, revealed, hidden })
+  const exam = useContext(ExamHelp)
+  const tap = (el: HTMLElement) => {
+    if (tip?.el === el) return showTip(null)
+    if (!on) toggleMark(refs, true)
+    showTip({ el, token, refs, secret: hidden ? 'answer' : exam && !revealed ? 'exam' : null })
   }
   return (
-    <span role="button" tabIndex={0} aria-pressed={on} className={`word-tap ${on ? 'marked' : ''}`}
-      onClick={(e) => { e.stopPropagation(); toggle() }}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); toggle() } }}>
+    <span role="button" tabIndex={0} aria-haspopup="dialog" className={`word-tap ${on ? 'marked' : ''}`}
+      onClick={(e) => { e.stopPropagation(); tap(e.currentTarget) }}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); tap(e.currentTarget) } }}>
       {children}
     </span>
   )
 }
 
-/* ---------- aviso al marcar ---------- */
-interface Toast { token: Token; refs: ItemRef[]; on: boolean; revealed: boolean; hidden: boolean }
-let toast: Toast | null = null
+/* ---------- bocadillo de la palabra ---------- */
+interface Tip { el: HTMLElement; token: Token; refs: ItemRef[]; secret: 'answer' | 'exam' | null }
+let tip: Tip | null = null
 const listeners = new Set<() => void>()
-function showToast(t: Toast | null) { toast = t; listeners.forEach((l) => l()) }
+function showTip(t: Tip | null) { tip = t; listeners.forEach((l) => l()) }
 
-/** Aviso «Guardada en Repaso», con Deshacer. Se monta una sola vez en App. */
-export function MarkToast() {
-  const t = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => toast)
-  useEffect(() => {
-    if (!t) return
-    const id = setTimeout(() => showToast(null), 4000)
-    return () => clearTimeout(id)
-  }, [t])
-  if (!t) return null
-  const conj = t.refs.find((r) => r.src === 'conj')
-  const e = t.token.entry
-  // Antes de responder no se dan pistas: ni significado, ni lectura, ni el nombre de la forma.
-  const shown = t.hidden ? 'La palabra' : <Ja text={t.revealed && e && !conj && toKana(e.jp) === toKana(t.token.text) ? e.jp : t.token.text} />
-  return (
-    <div className="mark-toast" role="status">
-      <div>
-        <strong>{shown}{t.on ? ' guardada en Repaso' : ' quitada de Repaso'}</strong>
-        {t.on && (conj
-          ? <small>{t.revealed && conj.src === 'conj' ? <><Ja text={conj.base} /> («{conj.es}») en Vocabulario y su {formTitle(conj.form)} en Gramática</> : 'El verbo o adjetivo en Vocabulario y su forma conjugada en Gramática'}</small>
-          : <small>{t.revealed && e?.es ? `«${e.es}», en Vocabulario` : 'En Vocabulario'}</small>)}
-      </div>
-      {t.on && <button className="link" onClick={() => { toggleMark(t.refs, false); showToast(null) }}>Deshacer</button>}
-    </div>
-  )
+const PARTICLE: Record<string, string> = { は: 'wa', へ: 'e', を: 'o' }
+/** Lectura en romaji; は, へ y を sueltas son partículas y suenan wa, e, o. */
+const romajiOf = (text: string) => PARTICLE[toKana(text)] ?? wanakana.toRomaji(toKana(text))
+const KIND = { verb: 'Verbo', adjI: 'Adjetivo en い', copula: '' }
+
+function describe({ token, refs }: Tip) {
+  const e = token.entry
+  const conj = refs.find((r) => r.src === 'conj')
+  const kind = e ? kindOf(e.jp) : null
+  return {
+    es: e?.es || (refs[0]?.src === 'word' ? refs[0].es : ''),
+    kind: kind ? KIND[kind] : '',
+    conj: conj?.src === 'conj' ? conj : undefined,
+  }
 }
 
-/** Ayuda breve; desaparece en cuanto se ha marcado alguna palabra. */
-export function MarkHint() {
-  const used = useStore((s) => Object.values(s.review).some((e) => e.marked))
-  return used ? null : <p className="mark-hint">Toca una palabra para guardarla en Repaso</p>
+/** Bocadillo con lectura, significado y el botón para quitar la palabra de Repaso. Se monta una sola vez en App. */
+export function WordTip() {
+  const t = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => tip)
+  const review = useStore((s) => s.review)
+  const box = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState<{ left: number; top: number; arrow: number; below: boolean } | null>(null)
+  useLayoutEffect(() => {
+    if (!t || !box.current) return setPos(null)
+    // Si la palabra ocupa dos líneas, se apunta a la primera
+    const w = t.el.getClientRects()[0] ?? t.el.getBoundingClientRect()
+    const b = box.current.getBoundingClientRect()
+    const mid = w.left + w.width / 2
+    const left = Math.max(12, Math.min(window.innerWidth - b.width - 12, mid - b.width / 2))
+    const below = w.top - b.height - 22 < 12
+    setPos({ left, top: below ? w.bottom + 14 : w.top - b.height - 22, arrow: Math.max(16, Math.min(b.width - 16, mid - left)), below })
+  }, [t])
+  useEffect(() => {
+    if (!t) return
+    const out = (e: Event) => { const n = e.target as Node; if (!box.current?.contains(n) && !t.el.contains(n)) showTip(null) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') showTip(null) }
+    document.addEventListener('pointerdown', out, true)
+    document.addEventListener('scroll', out, true)
+    document.addEventListener('keydown', esc)
+    return () => { document.removeEventListener('pointerdown', out, true); document.removeEventListener('scroll', out, true); document.removeEventListener('keydown', esc) }
+  }, [t])
+  if (!t) return null
+  const on = t.refs.every((r) => review[refKey(r)]?.marked)
+  const d = describe(t)
+  return (
+    <div ref={box} className={`word-tip ${pos?.below ? 'below' : ''}`} role="dialog" aria-label="Ayuda de la palabra"
+      style={pos ? { left: pos.left, top: pos.top, '--arrow': `${pos.arrow}px` } as CSSProperties : { visibility: 'hidden' }}>
+      {t.secret
+        ? <p className="tip-kind">{t.secret === 'exam' ? 'En el examen, la lectura y el significado salen después de responder.' : 'Es parte de la respuesta: la ayuda sale después de responder.'}</p>
+        : <>
+          <p className="tip-word"><Ja text={t.token.text} /> <span className="tip-romaji">{romajiOf(t.token.text)}</span></p>
+          <p className="tip-es">{d.es || 'No tengo su significado guardado.'}</p>
+          {(d.conj || d.kind) && <p className="tip-kind">{d.conj ? <>{d.kind || 'Forma'}: {formTitle(d.conj.form)} de <Ja text={d.conj.base} /> ({romajiOf(d.conj.base)})</> : d.kind}</p>}
+        </>}
+      <div className="tip-save">
+        <span role="status">{on ? '✓ Guardada en Repaso' : 'No está en Repaso'}</span>
+        <button className="btn" onClick={() => toggleMark(t.refs, !on)}>{on ? 'Quitar' : 'Guardar'}</button>
+      </div>
+    </div>
+  )
 }
 
 export const hasJa = (s: string) => /[\u3040-\u30ff\u3400-\u9fff]/.test(toPlain(s))

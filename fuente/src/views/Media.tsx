@@ -11,7 +11,7 @@ export function MediaSection({ start }: { start: StartQuiz }) {
   return (
     <section className="card-section media-section">
       <h2><Icon name="audio" size={28} /> Manga y canciones</h2>
-      <p className="muted">Averigua qué dicen los personajes de una viñeta, o escucha una canción con la letra en modo karaoke. Toca cualquier palabra para guardarla en Repaso.</p>
+      <p className="muted">Averigua qué dicen los personajes de una viñeta, o escucha una canción con la letra en modo karaoke.</p>
       <div className="sub-grid">
         <button className="sub-card" onClick={() => start({ title: '¿Qué ha dicho el personaje?', scope: 'manga', activities: buildManga(), completes: ['manga'] })}>
           <span className="sub-img"><img src="./media/manga.webp" alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} /></span>

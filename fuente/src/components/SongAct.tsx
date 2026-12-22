@@ -3,7 +3,7 @@ import type { Activity, ItemRef } from '../lib/types'
 import { Ja } from '../lib/furigana'
 import { lineText, wordsOf } from '../lib/media'
 import { useAudioOff } from '../lib/store'
-import { MarkHint, MarkWord } from './Words'
+import { MarkWord } from './Words'
 import { Icon } from './ui'
 
 type A = Extract<Activity, { kind: 'song' }>
@@ -143,7 +143,6 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
           )
         })}
       </div>
-      {!picking && <MarkHint />}
       {result && <p className="context">{song.meaning}</p>}
       <p className="media-credit">{song.credit} Grabación propia. Voz: VOICEVOX:四国めたん.</p>
       {!asking && <div className="quiz-action"><button className="btn primary" onClick={ask}>Ir a la pregunta</button></div>}

@@ -593,12 +593,17 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .word-tap.marked { background: var(--green-soft); text-decoration: underline solid var(--green) 3px; }
 .word-tap:focus-visible { outline: 2px solid var(--green); }
 @media (hover: hover) { .word-tap:hover { background: var(--green-soft); } }
-.mark-hint { margin: 10px 0 0; text-align: center; font-size: max(10px, calc(13px + var(--fs, 0px))); color: var(--muted); }
-.mark-toast { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 60; width: min(520px, calc(100% - 32px)); display: flex; align-items: center; gap: 14px;
-  background: var(--card); border: var(--border); border-radius: 4px; box-shadow: var(--shadow); padding: 12px 16px; animation: toast-in .18s ease; }
-.mark-toast > div { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.mark-toast small { color: var(--muted); font-size: max(10px, calc(13px + var(--fs, 0px))); line-height: 1.6; }
-@keyframes toast-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.word-tip { position: fixed; z-index: 60; width: max-content; min-width: 230px; max-width: min(340px, calc(100% - 24px)); background: var(--card); border: var(--border); border-radius: 4px; box-shadow: var(--shadow); padding: 12px 16px; text-align: left; animation: tip-in .15s ease; }
+.word-tip::after { content: ''; position: absolute; left: var(--arrow, 50%); bottom: -9px; width: 14px; height: 14px; margin-left: -8px; background: var(--card); border: solid var(--ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.word-tip.below::after { bottom: auto; top: -9px; transform: rotate(225deg); }
+.word-tip p { margin: 0; }
+.tip-word { font-size: max(10px, calc(24px + var(--fs, 0px))); line-height: 1.8; }
+.tip-romaji { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); margin-left: 6px; }
+.tip-es { font-size: max(10px, calc(18px + var(--fs, 0px))); font-weight: 700; line-height: 1.4; }
+.tip-kind { font-size: max(10px, calc(14px + var(--fs, 0px))); color: var(--muted); line-height: 1.8; }
+.tip-save { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 10px; font-size: max(10px, calc(14px + var(--fs, 0px))); }
+.tip-save .btn { padding: 8px 14px; min-height: 44px; font-size: max(10px, calc(15px + var(--fs, 0px))); }
+@keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
 .review-groups button { font-size: max(10px, calc(16px + var(--fs, 0px))); padding: 10px 6px; white-space: nowrap; }
 @media (max-width: 600px) { .review-groups button { font-size: max(10px, calc(14px + var(--fs, 0px))); padding: 10px 2px; } }
 .review-groups small { font-weight: 700; opacity: .8; }
@@ -606,10 +611,6 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .review-tags { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
 .review-tags .link { font-size: max(10px, calc(14px + var(--fs, 0px))); }
 .review-none { text-align: center; padding: 40px 0; }
-/* El aviso no bloquea lo que tapa (la ✕ para salir); solo responde «Deshacer» */
-.mark-toast { pointer-events: none; }
-.mark-toast .link { pointer-events: auto; }
-
 /* ---------- Canciones con karaoke y viñetas ---------- */
 .song-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .song-head h3 { margin: 0; font-size: max(10px, calc(24px + var(--fs, 0px))); line-height: 1.7; }
