@@ -103,6 +103,7 @@ export function PickGrid({ items, selected, setSelected, onOpen, onTest, onStart
         {items.map((i) => (
           <div key={i.id} className={`sub-card ${i.disabled ? 'disabled' : ''}`} role="button" tabIndex={0} onClick={() => onOpen(i.id)} onKeyDown={(e) => e.key === 'Enter' && onOpen(i.id)}>
             <span className="sub-img"><img src={i.img} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} /></span>
+            <Grade pct={i.pct} />
             <span className="sub-body">
               <span className="li-title">{i.title}</span>
               {i.desc && <span className="sub-desc">{i.desc}</span>}
@@ -122,4 +123,12 @@ export function PickGrid({ items, selected, setSelected, onOpen, onTest, onStart
       </div>
     </>
   )
+}
+
+/** Nota tipo sello: A = 100%, B = 80–99% (aprobado), C = menos del 80%. */
+export const gradeOf = (pct?: number) => (pct === undefined ? null : pct >= 100 ? 'A' : pct >= 80 ? 'B' : 'C')
+export function Grade({ pct }: { pct?: number }) {
+  const g = gradeOf(pct)
+  if (!g) return null
+  return <span className={`grade grade-${g}`} title={`Nota ${g} · mejor resultado ${pct}%`} aria-label={`Nota ${g}`}><span>{g}</span></span>
 }

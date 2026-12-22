@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
 import type { Topic, Subtopic } from '../lib/types'
-import { Header, Progress, Cover, Icon, PickGrid } from '../components/ui'
+import { Header, Progress, Cover, Icon, PickGrid, Grade } from '../components/ui'
 import { SUB_DESC } from '../data/subinfo'
 import { Markdown } from '../components/Markdown'
 import { Ja } from '../lib/furigana'
@@ -29,12 +29,13 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
         return (
           <button key={t.id} className={`topic-card ${locked ? 'locked' : ''}`} onClick={() => !locked && ready(t) && setTopic(t)} disabled={locked}>
             <Cover id={t.id} />
+            {!locked && <Grade pct={completed[t.id]} />}
             <span className="tc-body">
               <span className="tc-num">{offset + i + 1}</span>
               <span className="tc-title">{t.title}</span>
               <span className="tc-jp" lang="ja">{t.jp}</span>
               <span className="tc-bar"><span style={{ width: `${(done / t.subtopics.length) * 100}%` }} /></span>
-              <span className="tc-meta">{locked ? <><Icon name="lock" size={16} /> Bloqueado</> : `${done}/${t.subtopics.length} subtemas`}</span>
+              <span className="tc-meta">{locked ? <><Icon name="lock" size={16} /> Bloqueado</> : (completed[t.id] ?? 0) >= 80 ? <span className="tag">✓ Tema completado</span> : `${done}/${t.subtopics.length} subtemas`}</span>
             </span>
           </button>
         )
