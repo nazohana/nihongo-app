@@ -665,3 +665,87 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .panel-fig img { display: block; margin: 0 auto; max-width: 100%; max-height: 52vh; border: var(--border); border-radius: 4px; background: #fff; }
 .panel-fig .media-credit { margin-top: 8px; }
 button.sub-card { font: inherit; color: inherit; width: 100%; }
+
+/* ---------- Badges mensuales ---------- */
+/* El hueco del marco va del 80% de su ancho al 64%; el dibujo mide siempre el 84% y asoma por debajo */
+.medal { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.medal-art { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; border-radius: 50%; object-fit: cover; }
+.medal-none { display: grid; place-items: center; background: var(--card); }
+.medal-none .ico { width: 60%; height: 60%; }
+.medal-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.badge-section { margin-top: 24px; }
+.badge-section h2 { display: flex; justify-content: space-between; align-items: baseline; }
+.badge-count { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); }
+.badge-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.badge-box { aspect-ratio: 1; padding: 0; display: grid; place-items: center; border: 2px dashed var(--muted); border-radius: 4px; color: var(--muted); font-weight: 700; font-size: clamp(11px, 1.8vw, 18px); }
+.badge-box.won { border: 0; }
+.badge-box:not(.won):active { background: var(--green-soft); }
+.badge-box.won:active { transform: scale(.94); }
+.badge-box:focus-visible { outline: 3px solid var(--green); }
+.badge-more { width: 100%; }
+.badge-modal { border-radius: 4px; }
+/* Detalle: --tx y --ty van de -1 a 1 según dónde esté el dedo */
+.tilt { width: min(300px, 80%); margin: 12px auto; perspective: 800px; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.tilt-in { position: relative; transform: rotateX(calc(var(--ty, 0) * -24deg)) rotateY(calc(var(--tx, 0) * 24deg)); filter: drop-shadow(calc(var(--tx, 0) * -12px) calc(8px - var(--ty, 0) * 10px) 7px rgba(70, 50, 38, .35)); transition: transform .5s cubic-bezier(.3, 1.5, .5, 1), filter .5s; animation: tilt-hello 1.4s ease-in-out .15s; }
+.tilting .tilt-in { transition-duration: .08s; animation: none; }
+@keyframes tilt-hello { 30% { transform: rotateY(-20deg) rotateX(6deg); } 70% { transform: rotateY(16deg) rotateX(-4deg); } }
+/* El dibujo se desplaza un poco respecto al marco, para dar profundidad */
+.tilt .medal-art { transform: translate(calc(var(--tx, 0) * -1.6%), calc(var(--ty, 0) * -1.6%)) scale(1.05); }
+.tilt .medal-art, .tilt-glare { transition: transform .5s, opacity .3s; }
+.tilting .medal-art { transition-duration: .08s; }
+.tilt-glare { position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(circle at calc(50% + var(--tx, 0) * 42%) calc(50% + var(--ty, 0) * 42%), rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 48%); }
+.tilting .tilt-glare { opacity: 1; }
+/* Diamante y oro: reflejo holográfico, fuerte en el marco y suave en el dibujo para no tapar sus colores, que se mueve solo y también con la inclinación */
+.medal { isolation: isolate; }
+.medal-holo { position: absolute; inset: .5%; border-radius: 50%; pointer-events: none; -webkit-mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .28) 62%, #000 67%); mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .28) 62%, #000 67%); background: repeating-linear-gradient(115deg, #ff5fa2 0%, #ffd84d 8%, #6dff9c 16%, #4dd8ff 24%, #a678ff 32%, #ff5fa2 40%); background-size: 250% 250%; background-position: calc(50% + var(--tx, 0) * 45%) calc(50% + var(--ty, 0) * 45%); animation: holo 5s ease-in-out infinite alternate; }
+.tilting .medal-holo { animation: none; }
+/* Una capa tiñe las zonas claras y otra da luz a las oscuras. En pequeño van más fuertes, para que se noten también en las casillas */
+.holo-tint { mix-blend-mode: multiply; opacity: .72; }
+.holo-shine { mix-blend-mode: color-dodge; opacity: .4; }
+.tilt .holo-tint { opacity: .55; }
+.tilt .holo-shine { opacity: .32; }
+.tilt.tilting .holo-tint { opacity: .62; }
+.tilt.tilting .holo-shine { opacity: .45; }
+/* Oro: el mismo reflejo, en dorados */
+.medal-oro .medal-holo { background-image: repeating-linear-gradient(115deg, #d97a00 0%, #ffc42e 7%, #fffbe0 13%, #ffdf6b 18%, #f2960f 26%, #ffe98c 34%, #d97a00 40%); }
+.medal-oro .medal-holo { -webkit-mask-image: radial-gradient(closest-side, transparent 66%, #000 71%); mask-image: radial-gradient(closest-side, transparent 66%, #000 71%); }
+.medal-oro .holo-tint { mix-blend-mode: hard-light; opacity: .42; }
+.medal-oro .holo-shine { opacity: .35; }
+.medal-oro .medal-spark { background: #fffbe0; }
+/* Destello que cruza el badge entero de vez en cuando */
+.medal-sheen { position: absolute; inset: .5%; border-radius: 50%; pointer-events: none; background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .25) 46%, rgba(255, 255, 255, .85) 50%, rgba(255, 255, 255, .25) 54%, transparent 58%) no-repeat; background-size: 300% 100%; background-position: 130% 0; animation: sheen 4.5s ease-in-out infinite; }
+.tilting .medal-sheen { animation: none; opacity: 0; }
+@keyframes sheen { 0%, 45% { background-position: 130% 0; } 85%, 100% { background-position: -30% 0; } }
+@keyframes holo { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
+.medal-spark { position: absolute; aspect-ratio: 1; margin: -5% 0 0 -5%; pointer-events: none; clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%); background: #fff; animation: spark 2.8s ease-in-out infinite; }
+@keyframes spark { 0%, 55%, 100% { transform: scale(0) rotate(0); opacity: 0; } 75% { transform: scale(1) rotate(40deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tilt-in, .medal-holo, .medal-spark, .medal-sheen { animation: none; } }
+.badge-empty { width: 140px; margin: 8px auto 16px; font-size: 40px; }
+.badge-jp { font-size: max(16px, calc(24px + var(--fs, 0px))); font-weight: 700; line-height: 1.9; }
+.badge-es { margin: 0; }
+.medal-result { width: min(420px, 90%); }
+.badge-new { margin: 0; font-weight: 800; font-size: max(14px, calc(20px + var(--fs, 0px))); color: var(--green); }
+.medal-pop { animation: medal-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes medal-pop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .medal-pop { animation: none; } }
+@media (max-width: 600px) { .badge-grid { gap: 5px; } .badge-box { border-width: 1.5px; } }
+/* Resumen final: aciertos junto al badge y experiencia a 4px de los aciertos */
+.badge-link { padding: 8px 6px; margin: -8px 0; font-weight: 700; }
+.result h2 { margin: 0; }
+.result .xp-gain { margin-top: -4px; line-height: 1; }
+.result .xp-bar { margin: 16px 0 20px; }
+.xp-bar .bar > div { transition: none; }
+.xp-level { font-weight: 700; }
+.xp-level.level-up { display: flex; justify-content: center; gap: 8px; color: var(--green); font-size: max(14px, calc(24px + var(--fs, 0px))); font-weight: 800; animation: level-up .7s cubic-bezier(.3, 1.6, .5, 1) both; }
+.level-up span { color: #d9a92e; animation: level-star .9s ease-out both; }
+.leveled .bar { animation: level-glow 1.1s ease-out; }
+@keyframes level-up { from { transform: scale(.4); opacity: 0; } }
+@keyframes level-star { from { transform: scale(0) rotate(-180deg); } 60% { transform: scale(1.6) rotate(20deg); } }
+@keyframes level-glow { 30% { box-shadow: 0 0 0 7px #ffd84d; } to { box-shadow: 0 0 0 14px rgba(255, 216, 77, 0); } }
+@media (prefers-reduced-motion: reduce) { .xp-level.level-up, .level-up span, .leveled .bar { animation: none; } }
+/* En el móvil, el botón final va fijo abajo y a todo el ancho */
+@media (max-width: 600px) {
+  .quiz-body.result { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+  .result-cta { position: fixed; left: 0; right: 0; bottom: 0; z-index: 24; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); background: var(--bg); border-top: var(--border); }
+  .result-cta .btn { width: 100%; padding: 16px; }
+}

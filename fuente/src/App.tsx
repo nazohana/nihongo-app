@@ -24,6 +24,7 @@ export type StartQuiz = (spec: QuizSpec) => void
 export default function App() {
   const [tab, setTab] = useState<TabId>('temas')
   const [quiz, setQuiz] = useState<QuizSpec | null>(null)
+  const [badges, setBadges] = useState(false)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
   const furigana = useStore((s) => s.settings.showFurigana)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
@@ -41,7 +42,7 @@ export default function App() {
           {t.id === 'repaso' && <ReviewTab start={setQuiz} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} />}
-          {t.id === 'perfil' && <ProfileTab />}
+          {t.id === 'perfil' && <ProfileTab badges={badges} setBadges={setBadges} />}
         </main>
       ))}
       <nav className="tabbar">
@@ -52,7 +53,7 @@ export default function App() {
           </button>
         ))}
       </nav>
-      {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} />}
+      {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onBadges={() => { setQuiz(null); setBadges(true); go('perfil') }} />}
       <WordTip />
     </div>
   )
