@@ -4,10 +4,11 @@ import { topicsOf, coverOf } from '../data/topics'
 import type { Topic, Subtopic } from '../lib/types'
 import { Header, Progress, Cover, Icon, PickGrid, Grade } from '../components/ui'
 import { SUB_DESC } from '../data/subinfo'
+import { ExamCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
 import { Ja } from '../lib/furigana'
-import { buildExam, buildTest, grammarUnits } from '../lib/engine'
-import { EXAM_PASS, useStore } from '../lib/store'
+import { buildTest, grammarUnits } from '../lib/engine'
+import { useStore } from '../lib/store'
 
 const ready = (t: Topic) => t.subtopics.some((s) => s.items.length)
 
@@ -16,12 +17,10 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
   const [sub, setSub] = useState<Subtopic | null>(null)
   const completed = useStore((s) => s.completed)
   const unlocked = useStore((s) => s.unlocked)
-  const exams = useStore((s) => s.exams)
 
   if (topic && sub) return <SubtopicView topic={topic} sub={sub} start={start} onBack={() => setSub(null)} />
   if (topic) return <TopicView topic={topic} start={start} onBack={() => setTopic(null)} onSub={setSub} />
 
-  const best = (lv: string) => Math.max(0, ...exams.filter((e) => e.level === lv).map((e) => e.pct))
   const grid = (list: Topic[], locked: boolean, offset: number) => (
     <div className="topic-grid">
       {list.map((t, i) => {
@@ -57,30 +56,12 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
       <h2 className="level-title"><span className="level-pill n5">N5</span> Nivel básico</h2>
       {grid(n5, false, 0)}
 
-      <section className="exam-card">
-        <Cover id="exam" />
-        <div className="exam-body">
-          <h3><Icon name="examen" size={30} /> Examen de nivel N5</h3>
-          <p>30 actividades que mezclan todos los temas y el vocabulario. Apruébalo con más del {EXAM_PASS}% para desbloquear el nivel N4.</p>
-          {best('N5') > 0 && <p className="muted">Mejor nota: <b>{best('N5')}%</b></p>}
-          <button className="btn primary" onClick={() => start({ title: 'Examen N5', scope: 'exam-N5', activities: buildExam('N5'), completes: [], exam: 'N5' })}>Hacer el examen</button>
-        </div>
-      </section>
+      <ExamCard start={start} initial="N5" />
 
       <h2 className="level-title"><span className="level-pill n4">N4</span> Nivel intermedio {!unlocked.N4 && <span className="tag"><Icon name="lock" size={16} /> Aprueba el examen N5</span>}</h2>
       {grid(n4, !unlocked.N4, n5.length)}
 
-      {unlocked.N4 && (
-        <section className="exam-card">
-          <Cover id="exam" />
-          <div className="exam-body">
-            <h3><Icon name="examen" size={30} /> Examen de nivel N4</h3>
-            <p>30 actividades con todos los temas N4 y el vocabulario.</p>
-            {best('N4') > 0 && <p className="muted">Mejor nota: <b>{best('N4')}%</b></p>}
-            <button className="btn primary" onClick={() => start({ title: 'Examen N4', scope: 'exam-N4', activities: buildExam('N4'), completes: [], exam: 'N4' })}>Hacer el examen</button>
-          </div>
-        </section>
-      )}
+      <ExamCard start={start} initial="N4" />
     </div>
   )
 }

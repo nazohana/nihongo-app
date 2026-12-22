@@ -2,10 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
-import { speak } from '../lib/speech'
+import { speak, speakLines, stopSpeaking } from '../lib/speech'
+import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
 import { getSettings, recordAnswer, recordTest, recordExam, level, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { Icon } from './ui'
+import { Markdown } from './Markdown'
 import { sameJa } from '../lib/variants'
 
 export interface QuizSpec {
@@ -16,6 +18,8 @@ export interface QuizSpec {
   completes: string[]
   review?: boolean
   exam?: 'N5' | 'N4'
+  /** Test Real JLPT: el resultado se da por pruebas, como en el examen */
+  jlpt?: boolean
 }
 
 type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] }
@@ -29,6 +33,7 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
   const [score, setScore] = useState(0)
   const [done, setDone] = useState(false)
   const start = useRef(Date.now())
+  const parts = useRef<PartScore>({ lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   const xpBefore = useRef(getState().xp)
   const a = acts[idx]
   const total = acts.length
@@ -38,6 +43,11 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
     if (result) return
     recordAnswer(refs, ok, !!spec.review)
     if (ok) setScore((s) => s + 1)
+    if (a.kind === 'choice' && a.section) {
+      const p = parts.current[a.section.part]
+      p.total++
+      if (ok) p.ok++
+    }
     setResult({ ok, explanation, picked, remind })
   }
   const next = () => {
@@ -45,7 +55,7 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
     if (idx + 1 >= total) {
       const seconds = Math.round((Date.now() - start.current) / 1000)
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds }, spec.completes)
-      if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100))
+      if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
       setDone(true)
     } else setIdx(idx + 1)
   }
@@ -63,7 +73,8 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
         <div className="quiz-body result">
           <img className="result-img" src={`./covers/${spec.exam ? 'exam' : 'home'}.webp`} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
           <h2>{score} / {total} correctas</h2>
-          {spec.exam && (pct > EXAM_PASS
+          {spec.exam && spec.jlpt && <JlptResult level={spec.exam} parts={parts.current} />}
+          {spec.exam && !spec.jlpt && (pct > EXAM_PASS
             ? <div className="exam-banner pass">¡Aprobado con un {pct}%!{spec.exam === 'N5' && ' Has desbloqueado el nivel N4.'}</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Necesitas más del {EXAM_PASS}% para aprobar. ¡Repasa y vuelve a intentarlo!</div>)}
           <p className="muted">{spec.title}</p>
@@ -84,6 +95,7 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
         <span className="muted">{idx + 1}/{total}</span>
       </header>
       <div className="quiz-body" key={idx}>
+        {a.kind === 'choice' && a.section && <p className="jlpt-section"><Ja text={a.section.title} /></p>}
         <h2 className="act-label">{a.label}</h2>
         {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} result={result} onAnswer={answer} />}
         {a.kind === 'choice' && a.speak && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
@@ -110,13 +122,37 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
   )
 }
 
+function JlptResult({ level, parts }: { level: 'N5' | 'N4'; parts: PartScore }) {
+  const r = jlptScore(level, parts)
+  const min = JLPT_PASS[level]
+  return (
+    <>
+      <div className={`exam-banner ${r.pass ? 'pass' : 'fail'}`}>{r.pass ? `Con este resultado aprobarías el ${level}` : `Todavía no llegas al aprobado del ${level}`}</div>
+      <table className="jlpt-table">
+        <thead><tr><th>Prueba</th><th>Aciertos</th><th>Puntos</th><th>Mínimo</th></tr></thead>
+        <tbody>
+          <tr><td>Lengua y lectura</td><td>{parts.lengua.ok}/{parts.lengua.total}</td><td>{r.lengua}/120</td><td>{min.lengua}</td></tr>
+          <tr><td>Escucha</td><td>{parts.escucha.ok}/{parts.escucha.total}</td><td>{r.escucha}/60</td><td>{min.escucha}</td></tr>
+          <tr><th>Total</th><th>{parts.lengua.ok + parts.escucha.ok}/{parts.lengua.total + parts.escucha.total}</th><th>{r.total}/180</th><th>{min.total}</th></tr>
+        </tbody>
+      </table>
+      <p className="muted">Puntuación orientativa: el examen oficial usa su propia escala.</p>
+    </>
+  )
+}
+
 type ActProps<K> = { a: K; result: Result | null; onAnswer: (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[]) => void }
 
 function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'choice' }>>) {
   const [picked, setPicked] = useState<number | null>(null)
+  const play = (rate?: number) => (a.lines ? speakLines(a.lines, rate) : speak(a.speak!, rate))
   useEffect(() => {
-    if (a.speak && getSettings().autoSpeak) setTimeout(() => speak(a.speak!), 250)
+    if (!a.speak || !getSettings().autoSpeak) return
+    const t = setTimeout(() => play(), 250)
+    return () => clearTimeout(t)
   }, [a])
+  // Un diálogo es largo: que no siga sonando al pasar de pregunta o salir.
+  useEffect(() => (a.lines ? stopSpeaking : undefined), [a])
   const choose = (o: ChoiceOption, i: number) => {
     if (result) return
     setPicked(i)
@@ -126,24 +162,25 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
     <>
       {a.speak && (
         <div className="listen">
-          <button className="play" onClick={() => speak(a.speak!)}><Icon name="audio" size={28} /> Escuchar</button>
-          <button className="play slow" onClick={() => speak(a.speak!, 0.55)}>🐢 Lento</button>
+          <button className="play" onClick={() => play()}><Icon name="audio" size={28} /> Escuchar</button>
+          <button className="play slow" onClick={() => play(0.55)}>🐢 Lento</button>
         </div>
       )}
+      {a.passage && (!a.speak || result) && <div className="passage"><Markdown text={a.passage} /></div>}
       {(!a.hidePrompt || result) && (
         <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
           {a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}
-          {a.promptLang === 'ja' && !a.speak && <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
+          {a.promptLang === 'ja' && !a.speak && !a.muted && <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
         </div>
       )}
       {a.context && <p className="context">{a.context}</p>}
       <p className="answers-label">Elige la respuesta</p>
-      <div className={`options ${a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
+      <div className={`options ${(a.hideOptions && !result) || a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
         {a.options.map((o, i) => {
           const cls = result ? (o.correct ? 'correct' : picked === i ? 'wrong' : 'dim') : ''
           return (
             <button key={i} className={`card ${cls}`} onClick={() => choose(o, i)}>
-              <Txt text={o.text} lang={o.lang} />
+              {a.hideOptions && !result ? i + 1 : <Txt text={o.text} lang={o.lang} />}
             </button>
           )
         })}

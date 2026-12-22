@@ -2,6 +2,7 @@ import type { StartQuiz } from '../App'
 import { Header, Icon } from '../components/ui'
 import { useStore } from '../lib/store'
 import { buildTest, unitsFromRefs, ITEM_BY_ID, VOCAB_BY_ID, KANA_BY_ID, KANJI_BY_ID } from '../lib/engine'
+import { describeJlpt } from '../lib/jlpt'
 import { Ja, fillBlank, blankOf } from '../lib/furigana'
 import type { ItemRef } from '../lib/types'
 
@@ -9,6 +10,7 @@ function describe(r: ItemRef): { jp: string; es: string; kind: string } {
   if (r.src === 'grammar') { const it = ITEM_BY_ID.get(r.id); return { jp: it ? fillBlank(it.jp, blankOf(it.jp) ?? '') : r.id, es: it?.es ?? '', kind: 'Gramática' } }
   if (r.src === 'vocab') { const v = VOCAB_BY_ID.get(r.id); return { jp: v?.jp ?? r.id, es: v?.es ?? '', kind: 'Vocabulario' } }
   if (r.src === 'kana') { const k = KANA_BY_ID.get(r.id); return { jp: r.id, es: k?.r.split('/')[0] ?? '', kind: 'Kana' } }
+  if (r.src === 'jlpt') return describeJlpt(r.id)
   const k = KANJI_BY_ID.get(r.id); return { jp: r.id, es: k?.es ?? '', kind: 'Kanji' }
 }
 

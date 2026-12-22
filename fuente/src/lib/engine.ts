@@ -4,6 +4,7 @@ import { TOPICS } from '../data/topics'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { KANA, LOOKALIKES } from '../data/kana'
 import { KANJI } from '../data/kanji'
+import { jlptActivity } from './jlpt'
 
 export const shuffle = <T,>(a: T[]): T[] => {
   const b = [...a]
@@ -36,6 +37,7 @@ export type Unit =
   | { src: 'vocab'; item: VocabWord; pool: VocabWord[] }
   | { src: 'kana'; item: KanaChar; pool: KanaChar[] }
   | { src: 'kanji'; item: KanjiChar; pool: KanjiChar[] }
+  | { src: 'jlpt'; id: string }
 
 export function grammarUnits(subs: Subtopic[]): Unit[] {
   const pool = subs.flatMap((s) => s.items)
@@ -64,13 +66,15 @@ export function unitsFromRefs(refs: ItemRef[]): Unit[] {
     if (r.src === 'grammar') {
       const it = ITEM_BY_ID.get(r.id)
       const sub = SUB_BY_ITEM.get(r.id)
-      if (it && sub) out.push(...grammarUnits([sub]).filter((u) => u.item === it))
+      if (it && sub) out.push(...grammarUnits([sub]).filter((u) => u.src === 'grammar' && u.item === it))
     } else if (r.src === 'vocab') {
       const v = VOCAB_BY_ID.get(r.id)
       if (v) out.push(...vocabUnits([v]))
     } else if (r.src === 'kana') {
       const k = KANA_BY_ID.get(r.id)
       if (k) out.push(...kanaUnits([k]))
+    } else if (r.src === 'jlpt') {
+      if (jlptActivity(r.id)) out.push({ src: 'jlpt', id: r.id })
     } else {
       const k = KANJI_BY_ID.get(r.id)
       if (k) out.push(...kanjiUnits([k]))
@@ -309,9 +313,13 @@ const gKanji: Record<string, Gen> = {
   },
 }
 
-const GENS = { grammar: gGrammar, vocab: gVocab, kana: gKana, kanji: gKanji }
+const gJlpt: Record<string, Gen> = {
+  question: ({ id }: Unit & { src: 'jlpt' }) => jlptActivity(id),
+}
+
+const GENS = { grammar: gGrammar, vocab: gVocab, kana: gKana, kanji: gKanji, jlpt: gJlpt }
 /** Generador sin audio que sustituye a cada listening */
-const ALT: Record<Unit['src'], string> = { grammar: 'jpToEs', vocab: 'jpToEs', kana: 'read', kanji: 'meaning' }
+const ALT: Record<Unit['src'], string> = { grammar: 'jpToEs', vocab: 'jpToEs', kana: 'read', kanji: 'meaning', jlpt: 'question' }
 
 /** Crea un test de `n` actividades variadas a partir de las unidades. */
 export function buildTest(units: Unit[], n = 10): Activity[] {
@@ -325,10 +333,10 @@ export function buildTest(units: Unit[], n = 10): Activity[] {
     if (!order.length) order = shuffle(units)
     const u = order.pop()!
     const gens = GENS[u.src] as Record<string, Gen>
-    const names = shuffle(Object.keys(gens)).filter((g) => !(g === 'pairs' && pairsCount >= 2) && g !== lastKind)
+    const names = shuffle(Object.keys(gens)).filter((g) => !(g === 'pairs' && pairsCount >= 2) && (g !== lastKind || u.src === 'jlpt'))
     for (const g of names) {
       const a = gens[g](u)
-      if (a && a.kind === 'choice' && a.speak) a.alt = gens[ALT[u.src]](u) ?? undefined
+      if (a && a.kind === 'choice' && a.speak && !a.alt) a.alt = gens[ALT[u.src]](u) ?? undefined
       if (a) {
         out.push(a)
         lastKind = g

@@ -66,8 +66,13 @@ export type ItemRef =
   | { src: 'vocab'; id: string }
   | { src: 'kana'; id: string }
   | { src: 'kanji'; id: string }
+  /** Pregunta del Test Real JLPT, p. ej. «N5-kanji-3» */
+  | { src: 'jlpt'; id: string }
 
 export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string }
+
+export type JlptPart = 'lengua' | 'escucha'
+export interface SpokenLine { v: 'n' | 'f' | 'm'; t: string }
 
 export type Activity =
   | {
@@ -80,6 +85,16 @@ export type Activity =
       /** Actividad equivalente sin audio (para «No puedo escuchar») */
       alt?: Activity
       hidePrompt?: boolean
+      /** Diálogo que se escucha línea a línea (n = narración, f = mujer, m = hombre); sustituye a `speak` al reproducir */
+      lines?: SpokenLine[]
+      /** Opciones que solo se oyen: hasta responder se ven como 1, 2, 3 */
+      hideOptions?: boolean
+      /** Sin botón de audio en el enunciado (daría la respuesta) */
+      muted?: boolean
+      /** Texto, tabla o anuncio que hay que leer para responder (mini-markdown) */
+      passage?: string
+      /** Prueba y número de ejercicio del examen real */
+      section?: { part: JlptPart; title: string }
       context?: string
       options: ChoiceOption[]
       explanation: string

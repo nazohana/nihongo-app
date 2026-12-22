@@ -36,7 +36,7 @@ export interface State {
   days: string[]
   settings: Settings
   unlocked: { N4: boolean }
-  exams: { level: string; pct: number; at: number }[]
+  exams: { level: string; pct: number; at: number; /** sin valor = actividades de la app */ mode?: 'jlpt' }[]
 }
 
 const KEY = 'nihongo-n5-state-v1'
@@ -159,9 +159,9 @@ export function streakDays(days: string[]) {
 
 export const EXAM_PASS = 80
 
-export function recordExam(level: 'N5' | 'N4', pct: number) {
+export function recordExam(level: 'N5' | 'N4', pct: number, mode?: 'jlpt') {
   update((s) => {
-    s.exams.push({ level, pct, at: Date.now() })
+    s.exams.push({ level, pct, at: Date.now(), ...(mode ? { mode } : {}) })
     if (level === 'N5' && pct > EXAM_PASS) s.unlocked.N4 = true
   })
 }
