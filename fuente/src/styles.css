@@ -718,7 +718,11 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 /* Platino y leyenda: reflejos plateados y de fuego, solo en el marco */
 .medal-platino .medal-holo { background-image: repeating-linear-gradient(115deg, #b9c6ff 0%, #ffffff 8%, #cfc0f4 16%, #f4fbff 24%, #a9dcf4 32%, #b9c6ff 40%); -webkit-mask-image: radial-gradient(closest-side, transparent 56%, #000 60%); mask-image: radial-gradient(closest-side, transparent 56%, #000 60%); }
 .medal-leyenda .medal-holo { background-image: repeating-linear-gradient(115deg, #ff5a1e 0%, #ffe27a 8%, #ff9a2e 16%, #fff3c0 22%, #e2261e 32%, #ff5a1e 40%); -webkit-mask-image: radial-gradient(closest-side, transparent 52%, #000 56%); mask-image: radial-gradient(closest-side, transparent 52%, #000 56%); }
-.medal-leyenda .holo-tint { mix-blend-mode: soft-light; }
+/* Más suaves que en el diamante, para no tapar el relieve */
+.medal.medal-platino .holo-tint { opacity: .45; }
+.medal.medal-platino .holo-shine { opacity: .16; }
+.medal.medal-leyenda .holo-tint { mix-blend-mode: soft-light; opacity: .4; }
+.medal.medal-leyenda .holo-shine { opacity: .16; }
 /* Destello que cruza el badge entero de vez en cuando */
 .medal-sheen { position: absolute; inset: .5%; border-radius: 50%; pointer-events: none; background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .25) 46%, rgba(255, 255, 255, .85) 50%, rgba(255, 255, 255, .25) 54%, transparent 58%) no-repeat; background-size: 300% 100%; background-position: 130% 0; animation: sheen 4.5s ease-in-out infinite; }
 .tilting .medal-sheen { animation: none; opacity: 0; }
