@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { Header, Icon } from '../components/ui'
-import { toggleMark, useStore, type ReviewEntry } from '../lib/store'
+import { SwipeRow } from '../components/SwipeRow'
+import { showSnack } from '../components/Snackbar'
+import { markLearned, refKey, toggleMark, useStore, type ReviewEntry } from '../lib/store'
 import { buildTest, unitsFromRefs, ITEM_BY_ID, VOCAB_BY_ID, KANA_BY_ID, KANJI_BY_ID } from '../lib/engine'
 import { describeJlpt, jlptSkill } from '../lib/jlpt'
 import { Ja, fillBlank, blankOf, toPlain } from '../lib/furigana'
@@ -19,6 +21,11 @@ function describe(r: ItemRef): { jp: string; es: string; kind: string } {
   if (r.src === 'jlpt') return describeJlpt(r.id)
   if (r.src === 'scene') return { ...describeScene(r.id), kind: 'Ilustración' }
   const k = KANJI_BY_ID.get(r.id); return { jp: r.id, es: k?.es ?? '', kind: 'Kanji' }
+}
+
+/** Aviso al marcar como aprendida, con el nombre y el género de cada tipo. */
+const LEARNED: Record<string, [string, string]> = {
+  Vocabulario: ['La palabra', 'aprendida'], Conjugación: ['La forma', 'aprendida'], Gramática: ['La frase', 'aprendida'], Kana: ['El kana', 'aprendido'], Kanji: ['El kanji', 'aprendido'],
 }
 
 type Group = 'todo' | 'gramatica' | 'vocabulario'
@@ -40,6 +47,14 @@ function pickForReview(entries: ReviewEntry[], n = 30): ReviewEntry[] {
 export function ReviewTab({ start }: { start: StartQuiz }) {
   const review = useStore((s) => s.review)
   const [group, setGroup] = useState<Group>('todo')
+  const [open, setOpen] = useState<{ key: string; side: 'left' | 'right' } | null>(null)
+  const setOpenRow = useCallback((key: string, side: 'left' | 'right' | null) => setOpen((o) => (side ? { key, side } : o?.key === key ? null : o)), [])
+  const learn = (e: ReviewEntry) => {
+    const d = describe(e.ref), [name, done] = LEARNED[d.kind] ?? ['La actividad', 'aprendida']
+    setOpen(null)
+    const undo = markLearned(e.ref)
+    showSnack({ text: <>{name} «<Ja text={d.jp} />» ha sido {done}</>, action: 'Deshacer', onAction: undo })
+  }
   const all = Object.values(review).sort((a, b) => b.fails - a.fails || b.last - a.last)
   const inGroup = (g: Group) => (g === 'todo' ? all : all.filter((e) => groupOf(e.ref) === g))
   const entries = inGroup(group)
@@ -72,8 +87,10 @@ export function ReviewTab({ start }: { start: StartQuiz }) {
               <div className="list review-list">
                 {entries.map((e) => {
                   const d = describe(e.ref)
+                  const key = refKey(e.ref)
                   return (
-                    <div key={`${e.ref.src}:${e.ref.id}`} className="list-item static">
+                    <SwipeRow key={key} open={open?.key === key ? open.side : null} onOpen={(s) => setOpenRow(key, s)} onAction={() => learn(e)} action={<><span aria-hidden>✓</span>Aprendida</>}>
+                    <div className="list-item static">
                       <span className="li-main">
                         <span className="li-title"><Ja text={d.jp} /></span>
                         <span className="li-sub">{d.es}</span>
@@ -85,6 +102,7 @@ export function ReviewTab({ start }: { start: StartQuiz }) {
                       {e.fails > 0 && <span className="fails" title="Veces fallado">✕{e.fails}</span>}
                       <span className="streak">{'●'.repeat(e.streak)}{'○'.repeat(2 - e.streak)}</span>
                     </div>
+                    </SwipeRow>
                   )
                 })}
               </div>

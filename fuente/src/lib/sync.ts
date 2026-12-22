@@ -49,6 +49,15 @@ function mergeReview(R: State['review'], L: State['review'], B: State['review'])
   }
   return out
 }
+/** De cada elemento cuenta lo último que se hizo: marcarlo como aprendido (+) o deshacerlo (−). */
+function mergeLearned(R: State['learned'], L: State['learned']) {
+  const out: Record<string, number> = { ...R }
+  for (const [k, t] of Object.entries(L ?? {})) if (Math.abs(t) >= Math.abs(out[k] ?? 0)) out[k] = t
+  return out
+}
+/** Lo aprendido solo sigue en Repaso si se ha fallado o marcado después. */
+const dropLearned = (review: State['review'], learned: Record<string, number>) =>
+  Object.fromEntries(Object.entries(review).filter(([k, e]) => !(learned[k] > 0 && e.last <= learned[k])))
 const uniqBy = <T,>(a: T[], key: (x: T) => string) => { const m = new Map<string, T>(); a.forEach((x) => m.set(key(x), x)); return [...m.values()] }
 
 export function merge(R: State, L: State, B: State | null | undefined): State {
@@ -56,6 +65,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
   const b = B ?? { ...L, xp: 0, errors: 0, answered: 0, studySeconds: 0, review: {} }
   const completed = { ...R.completed }
   for (const [k, v] of Object.entries(L.completed)) completed[k] = Math.max(completed[k] ?? 0, v)
+  const learned = mergeLearned(R.learned, L.learned)
   return {
     ...L,
     // Nombre y foto: si se cambiaron aquí, gana lo de aquí
@@ -68,7 +78,8 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     tests: uniqBy([...R.tests, ...L.tests], (t) => `${t.at}|${t.scope}`).sort((x, y) => x.at - y.at).slice(-500),
     exams: uniqBy([...(R.exams || []), ...(L.exams || [])], (e) => `${e.at}|${e.level}`).sort((x, y) => x.at - y.at),
     completed,
-    review: mergeReview(R.review, L.review, B?.review ?? {}),
+    review: dropLearned(mergeReview(R.review, L.review, B?.review ?? {}), learned),
+    learned,
     days: [...new Set([...R.days, ...L.days])].sort(),
     unlocked: { N4: !!(R.unlocked?.N4 || L.unlocked?.N4) },
     settings: L.settings, // los ajustes son de cada dispositivo
