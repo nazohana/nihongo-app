@@ -3,19 +3,11 @@ import type { Activity, ChoiceOption, JlptPart, SpokenLine } from './types'
 import type { Dialog, JlptBank, JlptLevel, Mondai, Reading, Simple } from '../data/jlpt/types'
 import { N5 } from '../data/jlpt/n5'
 import { N4 } from '../data/jlpt/n4'
+import { shuffle } from './random'
 
 type Choice = Extract<Activity, { kind: 'choice' }>
 
 const BANKS: Record<JlptLevel, JlptBank> = { N5, N4 }
-
-const shuffle = <T,>(a: T[]): T[] => {
-  const b = [...a]
-  for (let i = b.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[b[i], b[j]] = [b[j], b[i]]
-  }
-  return b
-}
 
 const INFO: Record<Mondai, { part: JlptPart; title: string; label: string }> = {
   kanji: { part: 'lengua', title: 'Vocabulario · 漢字読{かんじよ}み', label: '¿Cómo se lee la palabra subrayada?' },

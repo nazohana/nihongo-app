@@ -17,6 +17,12 @@ export interface GrammarItem {
   traps?: Trap[]
   /** Traducciones españolas casi iguales pero incorrectas (para JP→ES) */
   esTraps?: EsTrap[]
+  /** Por qué esa es la respuesta (qué palabra de la frase lo indica) */
+  clue?: string
+  /** El japonés basta para responder: la traducción sale oculta */
+  hide?: boolean
+  /** Verbo o adjetivo que hay que conjugar en el hueco, sin conjugar */
+  base?: string
 }
 
 export interface Subtopic {
@@ -27,6 +33,8 @@ export interface Subtopic {
   items: GrammarItem[]
   /** Ids de vocabulario relacionados (se usan para parejas y listening) */
   vocab?: string[]
+  /** Subtema inicial de repaso de vocabulario */
+  words?: VocabWord[]
 }
 
 export interface Topic {
@@ -47,6 +55,10 @@ export interface VocabWord {
   /** origen: MN1 = Minna lección 1, M3 = Marugoto lección 3 */
   src?: string
   note?: string
+  /** Grupo del verbo */
+  g?: 1 | 2 | 3
+  /** Verbo sin voluntad (llover, terminar…): no admite deseo, propuesta, orden… */
+  limited?: boolean
 }
 
 export interface KanaChar { k: string; r: string; group: string }
@@ -68,8 +80,13 @@ export type ItemRef =
   | { src: 'kanji'; id: string }
   /** Pregunta del Test Real JLPT, p. ej. «N5-kanji-3» */
   | { src: 'jlpt'; id: string }
+  | { src: 'scene'; id: string }
+  /** Palabra marcada que no está en el vocabulario: lleva sus datos para poder sincronizarse. */
+  | { src: 'word'; id: string; jp: string; es: string; ctx?: { jp: string; es: string } }
+  /** Forma conjugada marcada: base en forma ます (o adjetivo い) y la forma (ver conjugate.ts). */
+  | { src: 'conj'; id: string; base: string; es: string; form: string }
 
-export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string }
+export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string; /** viñeta en lugar de texto */ img?: string }
 
 export type JlptPart = 'lengua' | 'escucha'
 export interface SpokenLine { v: 'n' | 'f' | 'm'; t: string }
@@ -95,7 +112,12 @@ export type Activity =
       passage?: string
       /** Prueba y número de ejercicio del examen real */
       section?: { part: JlptPart; title: string }
+      /** Viñetas (public/scenes) que acompañan a la pregunta; `focus` resalta una */
+      images?: string[]
+      focus?: number
       context?: string
+      /** Traducción que solo se ve si se pide */
+      hint?: string
       options: ChoiceOption[]
       explanation: string
       refs: ItemRef[]
@@ -110,9 +132,13 @@ export type Activity =
   | {
       kind: 'write'
       label: string
+      images?: string[]
+      focus?: number
       prompt: string
       promptLang: 'ja' | 'es'
       context?: string
+      /** Verbo o adjetivo que hay que conjugar */
+      base?: string
       answerLang: 'ja' | 'es' | 'romaji'
       answers: string[]
       shown: string
@@ -120,4 +146,38 @@ export type Activity =
       refs: ItemRef[]
       /** Otras respuestas válidas con su explicación (sinónimos) */
       alts?: { answers: string[]; note: string }[]
+    }
+  | {
+      /** Varias viñetas y cards con palabras: a cada viñeta le toca una */
+      kind: 'match'
+      label: string
+      items: { img: string; answer: string; ref: ItemRef; note: string }[]
+      cards: string[]
+      cardLang: 'ja' | 'romaji'
+      explanation: string
+      refs: ItemRef[]
+    }
+  | {
+      /** Texto con varias acciones y viñetas desordenadas */
+      kind: 'sequence'
+      label: string
+      prompt: string
+      es: string
+      steps: string[]
+      /** todas las viñetas mostradas (con alguna que sobra) */
+      images: string[]
+      explanation: string
+      refs: ItemRef[]
+    }
+  | {
+      /** Ordenar las piezas de una frase */
+      kind: 'order'
+      label: string
+      prompt: string
+      /** Piezas en el orden correcto */
+      chunks: string[]
+      /** Piezas que sobran */
+      decoys: string[]
+      explanation: string
+      refs: ItemRef[]
     }

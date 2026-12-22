@@ -8,6 +8,9 @@ import { getSettings, recordAnswer, recordTest, recordExam, level, getState, EXA
 import { shuffle } from '../lib/engine'
 import { Icon } from './ui'
 import { Markdown } from './Markdown'
+import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
+import { OrderAct } from './OrderAct'
+import { Words, MarkHint, hasJa } from './Words'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
 
 export interface QuizSpec {
@@ -22,8 +25,8 @@ export interface QuizSpec {
   jlpt?: boolean
 }
 
-type Extra = { pick?: number; val?: string; note?: string }
-type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] } & Extra
+export type Extra = { pick?: number; val?: string; note?: string; order?: string[] }
+export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] } & Extra
 
 export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
   const noAlt = (list: Activity[]) => list.map((x) => (x.kind === 'choice' && x.speak && x.alt ? x.alt : x))
@@ -120,7 +123,10 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
         {a.kind === 'choice' && a.speak && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
         {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={() => setAudioOff(false)}>Reactivar</button></p>}
         {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
+        {a.kind === 'match' && <MatchAct a={a} result={result} onAnswer={answer} />}
+        {a.kind === 'sequence' && <SequenceAct a={a} result={result} onAnswer={answer} />}
         {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
+        {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
       </div>
       {result && (
         <footer className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
@@ -161,7 +167,18 @@ function JlptResult({ level, parts }: { level: 'N5' | 'N4'; parts: PartScore }) 
   )
 }
 
-type ActProps<K> = { a: K; result: Result | null; onAnswer: (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => void }
+export type ActProps<K> = { a: K; result: Result | null; onAnswer: (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => void }
+
+/** Se pueden marcar las palabras de cualquier texto japonés, salvo en los ejercicios de kana sueltos. */
+const markable = (refs: ItemRef[], text: string, lang: string) => lang !== 'romaji' && hasJa(text) && !refs.some((r) => r.src === 'kana')
+/** Frase con su traducción, para las palabras que no están en el diccionario. */
+function contextOf(a: Extract<Activity, { kind: 'choice' | 'write' }>) {
+  const es = a.context ?? (a.kind === 'choice' ? a.hint : undefined)
+  if (es && a.promptLang === 'ja') return { jp: a.prompt, es }
+  const ok = a.kind === 'choice' ? a.options.find((o) => o.correct) : undefined
+  if (a.promptLang === 'ja' && ok?.lang === 'es') return { jp: a.prompt, es: ok.text }
+  if (a.promptLang === 'es' && ok?.lang === 'ja') return { jp: ok.text, es: a.prompt }
+}
 
 /** Sello que «cae» sobre la opción validada. */
 export const Stamp = ({ ok }: { ok: boolean }) => <span className={`stamp ${ok ? 'stamp-ok' : 'stamp-bad'}`} aria-hidden><span>{ok ? '✓' : '✗'}</span></span>
@@ -176,6 +193,9 @@ function ChoiceAct({ a, result, onAnswer, auto }: ActProps<Extract<Activity, { k
   }, [a])
   // Un diálogo es largo: que no siga sonando al pasar de pregunta o salir.
   useEffect(() => (a.lines ? stopSpeaking : undefined), [a])
+  const [showHint, setShowHint] = useState(false)
+  const canMark = markable(a.refs, a.prompt, a.promptLang)
+  const ctx = contextOf(a)
   const choose = (o: ChoiceOption, i: number) => {
     if (result) return
     setPicked(i)
@@ -189,28 +209,32 @@ function ChoiceAct({ a, result, onAnswer, auto }: ActProps<Extract<Activity, { k
           <button className="play slow" onClick={() => play(0.55)}>🐢 Lento</button>
         </div>
       )}
-      {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} /></div>}
-      {(!a.hidePrompt || result) && (
+      {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} tappable={result ? 'revealed' : 'hidden'} /></div>}
+      {a.images && <Panels images={a.images} focus={a.focus} />}
+      {a.prompt && (!a.hidePrompt || result) && (
         <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
-          {a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}
+          {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={ctx} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}
           {a.promptLang === 'ja' && !a.speak && !a.muted && <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
         </div>
       )}
       {a.context && <p className="context">{a.context}</p>}
+      {a.hint && (result || showHint ? <p className="context">{a.hint}</p> : <button className="link hint-btn" onClick={() => setShowHint(true)}>Ver traducción</button>)}
+      {canMark && (!a.hidePrompt || result) && <MarkHint />}
       <p className="answers-label">Elige la respuesta</p>
-      <div className={`options ${a.hideOptions && !result ? 'grid4 grid3' : a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
+      <div className={`options ${a.hideOptions && !result ? 'grid4 grid3' : a.options[0].img ? 'pics' : a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
         {a.options.map((o, i) => {
           const cls = result ? (o.correct ? 'correct' : picked === i ? 'wrong' : 'dim') : ''
           return (
             <button key={i} className={`card ${cls}`} onClick={() => choose(o, i)}>
-              {a.hideOptions && !result ? i + 1 : <Txt text={o.text} lang={o.lang} />}
+              {a.hideOptions && !result ? i + 1 : o.img ? <Pic id={o.img} /> : result && markable(a.refs, o.text, o.lang) ? <Words text={o.text} revealed knownOnly={!o.correct} ctx={o.correct ? ctx : undefined} /> : <Txt text={o.text} lang={o.lang} />}
+              {o.img && result && <span className="pic-name"><Txt text={o.text} lang={o.lang} /></span>}
               {result && (picked === i || (o.correct && !result.ok)) && <Stamp ok={o.correct} />}
             </button>
           )
         })}
       </div>
       {/* La transcripción del diálogo sale al responder, debajo de las opciones */}
-      {a.passage && a.speak && result && <div className="passage transcript"><Markdown text={a.passage} /></div>}
+      {a.passage && a.speak && result && <div className="passage transcript"><Markdown text={a.passage} tappable="revealed" /></div>}
     </>
   )
 }
@@ -252,10 +276,10 @@ function PairsAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'p
     const text = side === 'l' ? p.left : p.right
     const lang = side === 'l' ? p.leftLang : p.rightLang
     return (
-      <button key={side + p.i} disabled={isMatched || !!result}
+      <button key={side + p.i} disabled={isMatched && !result}
         className={`card pair ${sel === p.i ? 'selected' : ''} ${isMatched ? 'matched' : ''} ${isWrong ? 'wrong shake' : ''}`}
-        onClick={() => (side === 'l' ? setSelL(p.i) : setSelR(p.i))}>
-        <Txt text={text} lang={lang} />
+        onClick={() => { if (!result) side === 'l' ? setSelL(p.i) : setSelR(p.i) }}>
+        {result && markable(a.refs, text, lang) ? <Words text={text} revealed ctx={lang === 'ja' ? { jp: text, es: side === 'l' ? p.right : p.left } : undefined} /> : <Txt text={text} lang={lang} />}
       </button>
     )
   }
@@ -280,6 +304,7 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
     if (!el || result) return
     el.focus()
   }, [a])
+  const canMark = markable(a.refs, a.prompt, a.promptLang)
   const convert = a.answerLang === 'ja' && getSettings().romajiInput
   const check = () => {
     if (result || !val.trim()) return
@@ -303,10 +328,13 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
   }
   return (
     <>
+      {a.images && <Panels images={a.images} focus={a.focus} />}
       <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
-        {a.promptLang === 'ja' ? <Ja text={a.prompt} blank="" /> : a.prompt}
+        {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={contextOf(a)} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank="" /> : a.prompt}
       </div>
-      {a.context && <p className="context">{a.context}</p>}
+      {a.base && <p className="context base-word"><Ja text={a.base} /> → ?</p>}
+      {a.context && <p className="context">{a.context.includes('{') ? <Ja text={a.context} /> : a.context}</p>}
+      {canMark && <MarkHint />}
       <p className="answers-label">Tu respuesta</p>
       <form className="write" onSubmit={(e) => { e.preventDefault(); check() }}>
         <input ref={ref} value={val} onChange={(e) => setVal(convert ? wanakana.toKana(e.target.value, { IMEMode: true }) : e.target.value)} disabled={!!result}
@@ -315,7 +343,7 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
         {result && <Stamp ok={result.ok} />}
         {!result && <div className="quiz-action"><button className="btn primary" type="submit" disabled={!val.trim()}>Comprobar</button></div>}
       </form>
-      {result && <p className="answer-shown">Respuesta: <Ja text={a.shown} /></p>}
+      {result && <p className="answer-shown">Respuesta: {markable(a.refs, a.shown, a.answerLang) ? <Words text={a.shown} revealed /> : <Ja text={a.shown} />}</p>}
     </>
   )
 }

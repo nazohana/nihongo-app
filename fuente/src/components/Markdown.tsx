@@ -1,26 +1,32 @@
-import { Fragment, type ReactNode } from 'react'
+import { createContext, Fragment, useContext, type ReactNode } from 'react'
 import { Ja } from '../lib/furigana'
 import { speak } from '../lib/speech'
 import { Icon } from './ui'
+import { Words } from './Words'
+
+/** En las actividades, las palabras del texto se pueden marcar para Repaso. */
+export type Tappable = 'hidden' | 'revealed'
+const TapContext = createContext<Tappable | undefined>(undefined)
 
 const HAS_JA = /[\u3040-\u30ff\u3400-\u9fff]/
 
 /** Texto en línea: **negrita** y japonés con furigana. */
 function Inline({ text }: { text: string }) {
+  const tap = useContext(TapContext)
   const parts = text.split(/(\*\*[^*]+\*\*)/g)
   return (
     <>
       {parts.map((p, i) => {
         const bold = p.startsWith('**') && p.endsWith('**')
         const inner = bold ? p.slice(2, -2) : p
-        const node = HAS_JA.test(inner) ? <Ja text={inner} /> : inner
+        const node = HAS_JA.test(inner) ? (tap ? <Words text={inner} revealed={tap === 'revealed'} /> : <Ja text={inner} />) : inner
         return bold ? <strong key={i}>{node}</strong> : <Fragment key={i}>{node}</Fragment>
       })}
     </>
   )
 }
 
-export function Markdown({ text }: { text: string }) {
+export function Markdown({ text, tappable }: { text: string; tappable?: Tappable }) {
   const lines = text.split('\n')
   const out: ReactNode[] = []
   let i = 0
@@ -73,5 +79,5 @@ export function Markdown({ text }: { text: string }) {
     while (i < lines.length && lines[i].trim() && !/^(## |> |- |\|)/.test(lines[i])) para.push(lines[i++])
     out.push(<p key={i}><Inline text={para.join(' ')} /></p>)
   }
-  return <div className="md">{out}</div>
+  return <TapContext.Provider value={tappable}><div className="md">{out}</div></TapContext.Provider>
 }

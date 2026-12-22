@@ -528,3 +528,81 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .jlpt-table td, .jlpt-table th { text-align: left; }
 .options.grid3 { grid-template-columns: repeat(3, 1fr); }
 .passage.transcript { margin-top: 24px; }
+
+/* ---- Actividades con ilustraciones ---- */
+.pic { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.panels { display: grid; gap: 10px; margin: 0 auto 16px; }
+.panels-1 { max-width: min(300px, 70vw); }
+.panels-2 { grid-template-columns: 1fr 1fr; max-width: 560px; }
+.panels-3 { grid-template-columns: repeat(3, 1fr); }
+.panel-pic { position: relative; padding: 0; border: var(--border); border-radius: 4px; overflow: hidden; }
+.panel-pic.focus { outline: 4px solid var(--red); outline-offset: 0; }
+.panel-num { position: absolute; left: 0; top: 0; min-width: 26px; padding: 2px 6px; background: var(--ink); color: var(--card); font-size: 14px; font-weight: 800; text-align: center; border-radius: 0 0 4px 0; }
+.pic-zoom .pic { width: min(86vw, 70vh); border: var(--border); border-radius: 4px; }
+.options.pics { grid-template-columns: repeat(4, 1fr); }
+.options.pics .card { padding: 0; overflow: hidden; }
+.options.pics .stamp, .match-slot .stamp, .order-slots .stamp { background: var(--card); }
+.options.pics .stamp { top: auto; bottom: 46px; }
+.pic-name { display: block; padding: 6px 4px; font-size: max(10px, calc(18px + var(--fs, 0px))); }
+.match-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.match-slot { position: relative; padding: 0; border: var(--border); border-radius: 4px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+.match-slot.selected { outline: 4px solid var(--red); }
+.match-slot.correct { background: var(--green-soft); border-color: var(--green); }
+.match-slot.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.match-slot .stamp { top: 34px; }
+.slot-word, .slot-fix { padding: 8px 4px; min-height: 56px; display: grid; place-items: center; width: 100%; font-size: max(10px, calc(22px + var(--fs, 0px))); line-height: 1.6; }
+.match-slot.wrong .slot-word { text-decoration: line-through; opacity: .6; }
+.slot-fix { border-top: 2px dashed var(--bad); font-weight: 700; }
+.options.match-cards { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.options.match-cards .card { padding-right: 16px; }
+.match-cards .card.used { opacity: .35; }
+.order-text { font-size: max(10px, calc(22px + var(--fs, 0px))); text-align: left; padding-right: 48px; }
+.order-slots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.order-slots.n6 { grid-template-columns: repeat(6, 1fr); }
+.order-slots li { position: relative; aspect-ratio: 1; border: 2.5px dashed var(--muted); border-radius: 4px; overflow: hidden; }
+.order-slots li:has(img) { border: var(--border); }
+.order-slots li.correct { border-color: var(--green); }
+.order-slots li.wrong { border-color: var(--bad); }
+.order-slots button { padding: 0; width: 100%; display: block; }
+.order-slots .stamp { top: auto; bottom: 4px; right: 4px; width: 38px; height: 38px; font-size: 22px; }
+.order-pool { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.order-pool button { position: relative; padding: 0; border: var(--border); border-radius: 4px; overflow: hidden; box-shadow: var(--shadow); }
+.order-pool .used .pic { opacity: .3; }
+.visual-practice .sub-card { text-align: left; font: inherit; color: inherit; }
+@media (max-width: 600px) {
+  .panels { gap: 6px; }
+  .options.pics { grid-template-columns: 1fr 1fr; }
+  .match-pics { gap: 8px; }
+  .slot-word, .slot-fix { font-size: max(10px, calc(17px + var(--fs, 0px))); min-height: 48px; }
+  .options.match-cards { grid-template-columns: 1fr 1fr; }
+  .order-slots, .order-slots.n6, .order-pool { gap: 6px; }
+  .order-slots.n6, .order-pool { grid-template-columns: repeat(3, 1fr); }
+}
+.quiz-body { overflow-x: hidden; }
+.quiz:has(.feedback) .quiz-body { padding-bottom: 320px; }
+@media (min-width: 700px) {
+  .visual-practice .sub-grid { grid-template-columns: repeat(3, 1fr); }
+  .visual-practice .sub-card { flex-direction: column; display: flex; align-items: stretch; }
+  .visual-practice .sub-img { width: 100%; flex: none; }
+  .visual-practice .sub-img img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+}
+@media (max-width: 600px) { .panels-1 { max-width: 56vw; } }
+
+/* Palabras que se pueden marcar para Repaso */
+.word-tap { cursor: pointer; margin: 0 1px; border-radius: 4px; text-decoration: underline dotted var(--green-mid) 2px; text-underline-offset: 6px; transition: background .12s; }
+.word-tap.marked { background: var(--green-soft); text-decoration: underline solid var(--green) 3px; }
+.word-tap:focus-visible { outline: 2px solid var(--green); }
+@media (hover: hover) { .word-tap:hover { background: var(--green-soft); } }
+.mark-hint { margin: 10px 0 0; text-align: center; font-size: max(10px, calc(13px + var(--fs, 0px))); color: var(--muted); }
+.mark-toast { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 60; width: min(520px, calc(100% - 32px)); display: flex; align-items: center; gap: 14px;
+  background: var(--card); border: var(--border); border-radius: 4px; box-shadow: var(--shadow); padding: 12px 16px; animation: toast-in .18s ease; }
+.mark-toast > div { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mark-toast small { color: var(--muted); font-size: max(10px, calc(13px + var(--fs, 0px))); line-height: 1.6; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.review-groups button { font-size: max(10px, calc(16px + var(--fs, 0px))); padding: 10px 6px; white-space: nowrap; }
+@media (max-width: 600px) { .review-groups button { font-size: max(10px, calc(14px + var(--fs, 0px))); padding: 10px 2px; } }
+.review-groups small { font-weight: 700; opacity: .8; }
+.review-list { margin-top: 18px; }
+.review-tags { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.review-tags .link { font-size: max(10px, calc(14px + var(--fs, 0px))); }
+.review-none { text-align: center; padding: 40px 0; }
