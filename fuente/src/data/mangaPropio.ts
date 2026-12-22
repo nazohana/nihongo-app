@@ -16,11 +16,12 @@ export const MANGA_OWN: LeveledPanel[] = raw.split(/^# /m).slice(1).map((b) => {
 
 /**
  * Tema a partir del cual se entiende cada viñeta de OpenMantra (m) y Pepper&Carrot, por su gramática y con
- * una palabra nueva como mucho. Las que no están solo salen en «¿Qué ha dicho X?».
+ * una palabra nueva como mucho. Las que no están no salen: tienen demasiadas palabras nuevas.
  */
 export const PANEL_LEVEL: Record<string, number> = {
   m30: 3, m24: 8, m23: 10, m04: 13, m05: 13, m06: 13, m08: 13, m10: 13, m13: 13, m20: 13, m22: 13, m25: 13, m26: 13,
+  m11: 13, m39: 13, m31: 14, m28: 16,
   m16: 14, m17: 14, m19: 14, m21: 14, m32: 14, m35: 14, m01: 15, m03: 15, m07: 15, m33: 15, m34: 15,
   m14: 16, m27: 16, m09: 17, m38: 18, m15: 19, m18: 19, m02: 20, m36: 21,
-  '11': 4, '02': 9, '03': 9, '06': 10, '20': 13, '22': 13, '23': 13, '21': 14, '05': 15, '09': 15, '12': 15, '19': 17, '07': 19, '18': 20, '10': 21, '17': 21,
+  '01': 15, '14': 20, '16': 20, '11': 4, '02': 9, '03': 9, '06': 10, '20': 13, '22': 13, '23': 13, '21': 14, '05': 15, '09': 15, '12': 15, '19': 17, '07': 19, '18': 20, '10': 21, '17': 21,
 }
