@@ -43,6 +43,22 @@ export const BADGE_MONTHS: { id: string; name: string }[] = [
 
 export const LEGEND_NAME = '伝説{でんせつ}の 炎{ほのお}|La llama legendaria'
 
+/** Zodiaco japonés, desde el año de la rata (2020): marco de la leyenda (public/badges/leyenda/<file>.webp), nombre del año y animales */
+export const ZODIAC: { file: string; jp: string; es: string; pair: string }[] = [
+  { file: 'rata', jp: '子年{ねどし}', es: 'año de la rata', pair: 'dos ratas' },
+  { file: 'buey', jp: '丑年{うしどし}', es: 'año del buey', pair: 'dos bueyes' },
+  { file: 'tigre', jp: '寅年{とらどし}', es: 'año del tigre', pair: 'dos tigres' },
+  { file: 'conejo', jp: '卯年{うどし}', es: 'año del conejo', pair: 'dos conejos' },
+  { file: 'dragon', jp: '辰年{たつどし}', es: 'año del dragón', pair: 'dos dragones' },
+  { file: 'serpiente', jp: '巳年{みどし}', es: 'año de la serpiente', pair: 'dos serpientes' },
+  { file: 'caballo', jp: '午年{うまどし}', es: 'año del caballo', pair: 'dos caballos' },
+  { file: 'oveja', jp: '未年{ひつじどし}', es: 'año de la oveja', pair: 'dos ovejas' },
+  { file: 'mono', jp: '申年{さるどし}', es: 'año del mono', pair: 'dos monos' },
+  { file: 'gallo', jp: '酉年{とりどし}', es: 'año del gallo', pair: 'dos gallos' },
+  { file: 'perro', jp: '戌年{いぬどし}', es: 'año del perro', pair: 'dos perros' },
+  { file: 'jabali', jp: '亥年{いどし}', es: 'año del jabalí', pair: 'dos jabalíes' },
+]
+
 /** Primeros badges, de cuando se ganaban por mes (hasta LEGACY_END): public/badges/2026-12/01.webp … 07.webp */
 export const LEGACY_MONTH = '2026-12'
 export const LEGACY_END = '2026-12-23'
