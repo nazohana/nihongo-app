@@ -1,33 +1,30 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { Ja } from '../lib/furigana'
-import { badgeInfo, badgeMonths, daysInMonth, earnedDays, monthName, monthOf, type Tier } from '../lib/badges'
-import { setPhoto, useStore } from '../lib/store'
+import {
+  addDays, awards, badgeInfo, badgeWeeks, bestBadge, dayName, daysInMonth, DIAMOND, LEGEND_DAYS, legacyBadges, monthDays, monthName, monthOf,
+  weekCount, weekDays, weekName, weekOf, weekTheme, type Tier,
+} from '../lib/badges'
+import { markSeen, setPhoto, streakDays, studyDay, useStore } from '../lib/store'
 import { Header, Icon } from './ui'
 
-/** Dibujo del mes con su marco (madera, bronce, plata, oro o diamante). */
-export function Badge({ month, n, className = '' }: { month: string; n: number; className?: string }) {
-  const b = badgeInfo(month, n)
-  return (
-    <Medal tier={b.tier} ring={b.ring} img={b.img} label={`Badge ${n}${b.es ? `: ${b.es}` : ''}, marco de ${b.tier}`} className={className} />
-  )
+/** Dibujo con su marco. El id dice qué badge es: ver lib/badges.ts */
+export function Badge({ id, className = '' }: { id: string; className?: string }) {
+  const b = badgeInfo(id)
+  return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} label={`${b.es}, ${b.label}, ${b.tier}`} className={className} /> : null
 }
 
 const BIRD = './avatar/tori.webp'
-const photoImg = (photo?: string) => {
-  const [month, n] = photo?.split('/') ?? []
-  return (month && badgeInfo(month, +n).img) || BIRD
-}
+const photoImg = (photo?: string) => (photo && badgeInfo(photo)?.img) || BIRD
 
-/** Imagen de perfil: el pájaro o un badge ganado, con el marco del mejor badge del mes. Cada mes empieza en madera. */
+/** Imagen de perfil: el pájaro o un badge ganado, con el marco del mejor badge del mes. */
 export function Avatar() {
-  const month = monthOf()
-  const n = useStore((s) => earnedDays(s.days, month).length)
+  const days = useStore((s) => s.days)
   const photo = useStore((s) => s.photo)
-  const { tier, ring } = badgeInfo(month, Math.max(1, n))
+  const { tier, ring } = badgeInfo(bestBadge(days))!
   return <Medal tier={tier} ring={ring} img={photoImg(photo)} label={`Imagen de perfil, marco de ${tier}`} className="avatar" />
 }
 
-/** Elegir la foto: el pájaro o el dibujo de cualquier badge ganado, de este mes o de otros. */
+/** Elegir la foto: el pájaro o el dibujo de cualquier badge ganado. */
 export function PhotoModal({ onClose }: { onClose: () => void }) {
   const days = useStore((s) => s.days)
   const photo = useStore((s) => s.photo) || ''
@@ -37,22 +34,24 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
       <img src={photoImg(id)} alt="" loading="lazy" draggable={false} />
     </button>
   )
-  const months = badgeMonths(days).map((m) => ({ m, n: earnedDays(days, m).length })).filter((x) => x.n > 0 && badgeInfo(x.m, 1).img)
+  const groups = [
+    { title: 'Especiales', ids: awards(days).filter((a) => a.tier !== 'diamante').map((a) => a.id).reverse() },
+    ...badgeWeeks(days).map((w) => ({ title: weekName(w), ids: Array.from({ length: weekCount(days, w) }, (_, i) => `${w}/${i + 1}`) })),
+    { title: 'Primeros badges', ids: legacyBadges(days).map((b) => b.id) },
+  ].filter((g) => g.ids.length)
   return (
     <div className="modal" onClick={onClose}>
       <div className="modal-card photo-modal" role="dialog" aria-modal="true" aria-label="Foto de perfil" onClick={(e) => e.stopPropagation()}>
         <Avatar />
         <div className="photo-list">
           <div className="photo-grid">{option('', 'Pajarito')}</div>
-          {months.map(({ m, n }) => (
-            <section key={m}>
-              <h3>{cap(monthName(m))}</h3>
-              <div className="photo-grid">
-                {Array.from({ length: n }, (_, i) => option(`${m}/${i + 1}`, `Badge ${i + 1}: ${badgeInfo(m, i + 1).es ?? ''}`))}
-              </div>
+          {groups.map((g) => (
+            <section key={g.title}>
+              <h3>{g.title}</h3>
+              <div className="photo-grid">{g.ids.map((id) => option(id, badgeInfo(id)?.es ?? ''))}</div>
             </section>
           ))}
-          {!months.length && <p className="muted">Cada día que estudias ganas un badge, y podrás ponerlo aquí de foto.</p>}
+          {!groups.length && <p className="muted">Cada día que estudias ganas un badge, y podrás ponerlo aquí de foto.</p>}
         </div>
         <button className="btn primary wide" autoFocus onClick={onClose}>Listo</button>
       </div>
@@ -60,25 +59,27 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
   )
 }
 
-function Medal({ tier, ring, img, label, className }: { tier: Tier; ring: string; img?: string; label: string; className: string }) {
+/** Destellos de cada material: los que no están aquí no brillan */
+const GLOW: Partial<Record<Tier, number>> = { oro: 3, diamante: 6, platino: 5, leyenda: 6 }
+/** Destellos: x, y y tamaño, en % del badge */
+const SPARKS = [[13, 30, 12], [86, 24, 14], [50, 9, 11], [18, 80, 13], [82, 74, 11], [60, 38, 9]]
+
+function Medal({ tier, ring, img, label, className }: { tier: Tier; ring: string; img: string; label: string; className: string }) {
   return (
     <span className={`medal medal-${tier} ${className}`} role="img" aria-label={label}>
-      {img ? <img className="medal-art" src={img} alt="" draggable={false} /> : <span className="medal-art medal-none"><Icon name="racha" /></span>}
+      <img className="medal-art" src={img} alt="" draggable={false} />
       <img className="medal-ring" src={ring} alt="" draggable={false} />
-      {(tier === 'diamante' || tier === 'oro') && <>
+      {GLOW[tier] && <>
         <span className="medal-holo holo-tint" />
         <span className="medal-holo holo-shine" />
         <span className="medal-sheen" />
-        {SPARKS.slice(0, tier === 'oro' ? 3 : 6).map(([x, y, s], i) => <span key={i} className="medal-spark" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${i * -0.7}s` }} />)}
+        {SPARKS.slice(0, GLOW[tier]).map(([x, y, s], i) => <span key={i} className="medal-spark" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${i * -0.7}s` }} />)}
       </>}
     </span>
   )
 }
 
-/** Destellos: x, y y tamaño, en % del badge */
-const SPARKS = [[13, 30, 12], [86, 24, 14], [50, 9, 11], [18, 80, 13], [82, 74, 11], [60, 38, 9]]
-
-/** Inclina en 3D lo que lleva dentro siguiendo el dedo o el ratón; al soltar vuelve a su sitio. */
+/** Solo para el diamante: inclina en 3D lo que lleva dentro siguiendo el dedo o el ratón; al soltar vuelve a su sitio. */
 function Tilt({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const set = (x: number, y: number) => {
@@ -100,33 +101,35 @@ function Tilt({ children }: { children: ReactNode }) {
   )
 }
 
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
-
-export function BadgeCaption({ month, n, onMore }: { month: string; n: number; onMore?: () => void }) {
-  const b = badgeInfo(month, n)
+/** El de leyenda flota, con ascuas que suben. */
+function Float({ children }: { children: ReactNode }) {
   return (
-    <>
-      {b.jp && <div className="badge-jp"><Ja text={b.jp} /></div>}
-      <p className="badge-es">{b.es && <><b>{b.es}</b> · </>}badge {n} de {daysInMonth(month)} · {b.tier}{onMore && <> <button className="link badge-link" onClick={onMore}>Ver más</button></>}</p>
-    </>
+    <div className="float">
+      <span className="float-shadow" />
+      <div className="float-in">{children}</div>
+      {Array.from({ length: 12 }, (_, i) => (
+        <span key={i} className="ember" style={{ left: `${8 + ((i * 37) % 84)}%`, animationDelay: `${i * -0.45}s`, animationDuration: `${3.4 + (i % 4) * 0.6}s`, '--dx': `${((i * 29) % 40) - 20}px` } as CSSProperties} />
+      ))}
+    </div>
   )
 }
 
-export function BadgeGrid({ month }: { month: string }) {
-  const days = useStore((s) => s.days)
-  const earned = earnedDays(days, month)
-  const total = daysInMonth(month)
-  const [open, setOpen] = useState<number | null>(null)
-  return (
+/** Badge en grande: el diamante se inclina con el dedo, el de leyenda flota y es 1,5 veces más grande, y los demás están quietos. */
+function BigBadge({ id }: { id: string }) {
+  const tier = badgeInfo(id)?.tier
+  if (tier === 'diamante') return <Tilt><Badge id={id} /></Tilt>
+  if (tier === 'leyenda') return <Float><Badge id={id} /></Float>
+  return <Badge id={id} className="medal-big" />
+}
+
+export function BadgeCaption({ id, onMore }: { id: string; onMore?: () => void }) {
+  const b = badgeInfo(id)
+  return b ? (
     <>
-      <div className="badge-grid">
-        {Array.from({ length: total }, (_, i) => i + 1).map((n) => n <= earned.length
-          ? <button key={n} className="badge-box won" onClick={() => setOpen(n)}><Badge month={month} n={n} /></button>
-          : <button key={n} className="badge-box" onClick={() => setOpen(n)} aria-label={`Badge ${n}, sin conseguir`}>{n}</button>)}
-      </div>
-      {open !== null && <BadgeModal month={month} n={open} earned={earned} onClose={() => setOpen(null)} />}
+      <div className="badge-jp"><Ja text={b.jp} /></div>
+      <p className="badge-es"><b>{b.es}</b> · {b.label} · {b.tier}{onMore && <> <button className="link badge-link" onClick={onMore}>Ver más</button></>}</p>
     </>
-  )
+  ) : null
 }
 
 function useEscape(onClose: () => void) {
@@ -137,24 +140,36 @@ function useEscape(onClose: () => void) {
   }, [onClose])
 }
 
-function BadgeModal({ month, n, earned, onClose }: { month: string; n: number; earned: string[]; onClose: () => void }) {
+/** Hueco redondo: el badge si está ganado (day es cuándo) o lo que falta si no. Al tocarlo se abre su detalle. */
+function Slot({ id, day, mark, hint, className = '' }: { id: string; day?: string; mark: ReactNode; hint: string; className?: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      {day
+        ? <button className={`badge-box won ${className}`} onClick={() => setOpen(true)}><Badge id={id} /></button>
+        : <button className={`badge-box ${className}`} onClick={() => setOpen(true)} aria-label={`Badge de ${badgeInfo(id)?.tier}, sin conseguir`}>{mark}</button>}
+      {open && <BadgeModal id={id} day={day} mark={mark} hint={hint} onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
+function BadgeModal({ id, day, mark, hint, onClose }: { id: string; day?: string; mark: ReactNode; hint: string; onClose: () => void }) {
   useEscape(onClose)
-  const day = earned[n - 1]
-  const left = n - earned.length
+  const tier = badgeInfo(id)?.tier
   return (
     <div className="modal" onClick={onClose}>
-      <div className="modal-card badge-modal" role="dialog" aria-modal="true" aria-label={`Badge ${n}`} onClick={(e) => e.stopPropagation()}>
+      <div className={`modal-card badge-modal badge-modal-${tier}`} role="dialog" aria-modal="true" aria-label={`Badge de ${tier}`} onClick={(e) => e.stopPropagation()}>
         {day ? (
           <>
-            <Tilt><Badge month={month} n={n} /></Tilt>
-            <BadgeCaption month={month} n={n} />
-            <p className="muted">Conseguido el {new Date(day + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</p>
+            <BigBadge id={id} />
+            <BadgeCaption id={id} />
+            <p className="muted">Conseguido el {dayName(day)}</p>
           </>
         ) : (
           <>
-            <span className="badge-box badge-empty">{n}</span>
-            <p className="badge-es"><b>Badge {n}</b> · marco de {badgeInfo(month, n).tier}</p>
-            <p className="muted">{month < monthOf() ? 'Este se quedó sin conseguir.' : left === 1 ? 'Es el siguiente: lo ganas en tu próximo día de estudio del mes.' : `Te faltan ${left} días de estudio este mes para ganarlo.`}</p>
+            <span className="badge-box badge-empty">{mark}</span>
+            <p className="badge-es"><b>Badge de {tier}</b></p>
+            <p className="muted">{hint}</p>
           </>
         )}
         <button className="btn primary wide" autoFocus onClick={onClose}>Cerrar</button>
@@ -163,27 +178,189 @@ function BadgeModal({ month, n, earned, onClose }: { month: string; n: number; e
   )
 }
 
-function MonthSection({ month, onMore }: { month: string; onMore?: () => void }) {
-  const n = useStore((s) => earnedDays(s.days, month).length)
-  const theme = badgeInfo(month, 1).theme
+/** ¿Se ha saltado ya algún día entre el primero y ayer? */
+function missed(days: string[], first: string, today = studyDay()) {
+  for (let d = first; d < today; d = addDays(d, 1)) if (!days.includes(d)) return true
+  return false
+}
+
+function WeekGrid({ week }: { week: string }) {
+  const days = useStore((s) => s.days)
+  const earned = weekDays(days, week)
+  const now = week === weekOf()
+  const hint = (n: number) => {
+    if (n === DIAMOND) {
+      return !now ? 'Se gana estudiando los 7 días de la semana.'
+        : missed(days, week) ? 'Se gana estudiando los 7 días de la semana. Esta ya no puede ser perfecta, pero el lunes empieza otra.'
+        : `Se gana estudiando los 7 días de la semana. Llevas ${earned.length}: ¡no falles ni uno!`
+    }
+    const left = n - earned.length
+    return !now ? 'Este se quedó sin conseguir.' : left === 1 ? 'Es el siguiente: lo ganas en tu próximo día de estudio de la semana.' : `Te faltan ${left} días de estudio esta semana para ganarlo.`
+  }
   return (
-    <section className="card-section badge-section">
-      <h2>{onMore ? 'Badges del mes' : cap(monthName(month))}<span className="badge-count">{n}/{daysInMonth(month)}</span></h2>
-      <p className="muted">{onMore ? <>{cap(monthName(month))}{theme && ` · ${theme}`}. Cada día que estudias ganas el siguiente.</> : theme}</p>
-      <BadgeGrid month={month} />
+    <div className="badge-grid">
+      {Array.from({ length: DIAMOND }, (_, i) => i + 1).map((n) => (
+        <Slot key={n} id={`${week}/${n}`} day={n === DIAMOND ? (earned.length === 7 ? earned[6] : undefined) : earned[n - 1]} mark={n} hint={hint(n)} />
+      ))}
+    </div>
+  )
+}
+
+function WeekSection({ week, onMore }: { week: string; onMore?: () => void }) {
+  const n = useStore((s) => weekCount(s.days, week))
+  const { es } = weekTheme(week)
+  return (
+    <section className={`card-section badge-section ${onMore ? '' : 'badge-row'}`}>
+      <h2>{onMore ? 'Badges de la semana' : weekName(week)}<span className="badge-count">{n}/{DIAMOND}</span></h2>
+      <p className="muted">{es}{onMore && '. Cada día que estudias ganas uno y, con los 7 días, el de diamante.'}</p>
+      <WeekGrid week={week} />
       {onMore && <button className="btn badge-more" onClick={onMore}>Ver más</button>}
     </section>
   )
 }
 
-export const BadgesModule = ({ onMore }: { onMore: () => void }) => <MonthSection month={monthOf()} onMore={onMore} />
+export const BadgesModule = ({ onMore }: { onMore: () => void }) => <WeekSection week={weekOf()} onMore={onMore} />
+
+/** Leyenda y platinos: los ganados y los que están en juego. */
+function Specials() {
+  const days = useStore((s) => s.days)
+  const won = awards(days)
+  const legends = won.filter((a) => a.tier === 'leyenda').reverse()
+  const plats = won.filter((a) => a.tier === 'platino').reverse()
+  const month = monthOf()
+  const lock = <Icon name="lock" size={40} />
+  return (
+    <section className="card-section badge-section">
+      <h2>Especiales</h2>
+      <p className="muted">Platino por un mes sin fallar un día y leyenda por un año entero.</p>
+      <div className="badge-special">
+        {legends.map((a) => <Slot key={a.id} id={a.id} day={a.day} mark={lock} hint="" className="is-legend" />)}
+        {!legends.length && <Slot id="leyenda/1" mark={lock} className="is-legend" hint={`Se gana estudiando ${LEGEND_DAYS} días seguidos. Llevas ${streakDays(days)}.`} />}
+        {!plats.some((a) => a.id.endsWith(month)) && (
+          <Slot id={`platino/${month}`} mark={lock} hint={missed(days, month + '-01')
+            ? `Se gana estudiando todos los días del mes. En ${monthName(month)} ya no puede ser, pero el día 1 empieza otro.`
+            : `Se gana estudiando todos los días del mes. Llevas ${monthDays(days, month).length} de ${daysInMonth(month)}: ¡no falles ni uno!`} />
+        )}
+        {plats.map((a) => <Slot key={a.id} id={a.id} day={a.day} mark={lock} hint="" />)}
+      </div>
+    </section>
+  )
+}
 
 export function BadgesView({ onBack }: { onBack: () => void }) {
   const days = useStore((s) => s.days)
+  const legacy = legacyBadges(days)
   return (
     <div className="page">
       <Header title="Badges" jp="バッジ" onBack={onBack} />
-      {badgeMonths(days).map((m) => <MonthSection key={m} month={m} />)}
+      <Specials />
+      {badgeWeeks(days).map((w) => <WeekSection key={w} week={w} />)}
+      {legacy.length > 0 && (
+        <section className="card-section badge-section badge-row">
+          <h2>Primeros badges</h2>
+          <p className="muted">Los que ganaste antes de que fueran por semanas.</p>
+          <div className="badge-grid">{legacy.map((b) => <Slot key={b.id} id={b.id} day={b.day} mark="" hint="" />)}</div>
+        </section>
+      )}
     </div>
   )
+}
+
+/* ---------- modales que se abren solas ---------- */
+const PARTY: Partial<Record<Tier, { title: string; text: string; cta: string }>> = {
+  diamante: {
+    title: '¡Semana perfecta!',
+    text: '¡Siete de siete! Has estudiado todos y cada uno de los días de la semana, también los que daba pereza. Eso no es suerte: es constancia, y se nota. ¡El diamante es todo tuyo! Muévelo con el dedo y mira cómo brilla.',
+    cta: '¡A por otra semana!',
+  },
+  platino: {
+    title: '¡Mes perfecto!',
+    text: '¡Increíble! Un mes entero sin fallar ni un solo día. Has convertido el japonés en parte de tu vida, y eso lo consigue muy poca gente. Este platino reúne a los protagonistas de las semanas del mes: ¡han venido a celebrarlo contigo!',
+    cta: '¡A por otro mes!',
+  },
+  leyenda: {
+    title: '¡Eres leyenda!',
+    text: `¡${LEGEND_DAYS} días seguidos! Un año entero, con sus días buenos, sus días malos y sus días imposibles, y en todos has estado aquí. Esta llama la has encendido tú, día a día, y ya no hay quien la apague. No existe un badge más grande que este. ¡Qué orgullo de trabajo!`,
+    cta: '¡Que siga ardiendo!',
+  },
+}
+
+function Party({ id, onClose }: { id: string; onClose: () => void }) {
+  useEscape(onClose)
+  const { tier } = badgeInfo(id)!
+  const p = PARTY[tier]!
+  return (
+    <div className={`modal party party-${tier}`}>
+      <div className="confetti" aria-hidden>
+        {Array.from({ length: 36 }, (_, i) => <i key={i} className={`c${i % 5}`} style={{ left: `${(i * 61) % 100}%`, animationDelay: `${((i * 7) % 36) * -0.12}s`, animationDuration: `${3 + (i % 5) * 0.5}s` }} />)}
+      </div>
+      <div className={`modal-card party-card badge-modal-${tier}`} role="dialog" aria-modal="true" aria-label={p.title}>
+        <div className="party-body">
+          <p className="party-jp" lang="ja">おめでとう！</p>
+          <h2>{p.title}</h2>
+          <div className="medal-pop"><BigBadge id={id} /></div>
+          <BadgeCaption id={id} />
+          <p className="party-text">{p.text}</p>
+        </div>
+        <button className="btn primary wide" autoFocus onClick={onClose}>{p.cta}</button>
+      </div>
+    </div>
+  )
+}
+
+/** Presentación del tema de la semana */
+function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => void; onStart: () => void }) {
+  useEscape(onClose)
+  const n = useStore((s) => weekDays(s.days, week).length)
+  const t = weekTheme(week)
+  return (
+    <div className="modal">
+      <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={`Badges de la semana: ${t.es}`}>
+        <div className="party-body">
+          <p className="badge-new">Badges de la semana</p>
+          <h2><span className="promo-jp"><Ja text={t.jp} /></span>{t.es}</h2>
+          <Badge id={`${week}/${DIAMOND}`} className="medal-promo" />
+          <p className="party-text">{t.promo}</p>
+          <div className="promo-row">{Array.from({ length: DIAMOND }, (_, i) => <Badge key={i} id={`${week}/${i + 1}`} />)}</div>
+          <p className="party-text">Cada día que estudies ganas uno: <b>2 de madera, 2 de bronce, 2 de plata y 1 de oro</b>. Si estudias los 7 días, te llevas también el de <b>diamante</b>.{n > 0 && <> ¡Ya llevas {n}!</>}</p>
+        </div>
+        <button className="btn primary wide" autoFocus onClick={onStart}>¡Empezar a estudiar!</button>
+        <button className="link promo-later" onClick={onClose}>Ahora no</button>
+      </div>
+    </div>
+  )
+}
+
+/** Día de estudio actual; se actualiza al volver a la app y si cambia con ella abierta. */
+function useToday() {
+  const [today, setToday] = useState(() => studyDay())
+  useEffect(() => {
+    const f = () => setToday(studyDay())
+    const t = setInterval(f, 60000)
+    document.addEventListener('visibilitychange', f)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', f) }
+  }, [])
+  return today
+}
+
+/**
+ * Abre la felicitación de cada badge especial recién ganado y, una vez por semana, la presentación del tema.
+ * when: «no» durante un test, «premios» en su pantalla final y «todo» en el resto de la app.
+ */
+export function BadgeNews({ when, onStart }: { when: 'no' | 'premios' | 'todo'; onStart: () => void }) {
+  const days = useStore((s) => s.days)
+  const seen = useStore((s) => s.seen)
+  const today = useToday()
+  const [open, setOpen] = useState<string | null>(null)
+  const promo = `semana/${weekOf(today)}`
+  // Los de hace más de una semana no se celebran: vienen de otro dispositivo o de una copia de seguridad.
+  const next = awards(days).find((a) => a.day > addDays(today, -7) && !seen.includes(a.id))?.id ?? (when === 'todo' && !seen.includes(promo) ? promo : null)
+  // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
+  useEffect(() => { if (!open && when !== 'no' && next) setOpen(next) }, [open, when, next])
+  if (!open) return null
+  const close = () => { markSeen(open); setOpen(null) }
+  const [kind, week] = open.split('/')
+  return kind === 'semana'
+    ? <WeekPromo week={week} onClose={close} onStart={() => { close(); onStart() }} />
+    : <Party key={open} id={open} onClose={close} />
 }

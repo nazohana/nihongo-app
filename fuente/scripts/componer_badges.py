@@ -1,27 +1,40 @@
-"""Monta los 31 badges de un mes con UN solo personaje, siempre con la misma forma.
+"""Monta los badges de estudio. En una semana hay UN solo personaje, siempre con la misma forma.
 
-  python3 componer_badges.py <carpeta del mes> <public/badges/AAAA-MM>
-  python3 componer_badges.py --marcos <carpeta de láminas de marcos> <public/badges>
+  python3 componer_badges.py semana  <carpeta> <public/badges/AAAA-MM-DD>                  8 dibujos: los 7 de la semana y el diamante
+  python3 componer_badges.py platino <fondo.png> <public/badges/platino/AAAA-MM.webp> <carpeta> <carpeta>…   junta el personaje de cada semana del mes
+  python3 componer_badges.py leyenda <dibujo.png> <public/badges/leyenda.webp>
+  python3 componer_badges.py marcos  <carpeta de láminas> <public/badges>
 
-Carpeta del mes:
-  personaje.png   recorte transparente del personaje
-  regiones.png    mismo tamaño; color de cada zona: rojo cuerpo, verde aletas (o detalles), y manchas en azul, cian, magenta y amarillo.
-                  Lo negro no se recolorea (ojos).
-  fondos-1.png y fondos-2.png   rejillas 4x4 de fondos sin personaje, con el centro despejado
-  paleta.json     {"fondos": [31 casillas, de 1 a 32], "badges": [31 × {"cuerpo", "aletas", "manchas": [4 colores o null], "detalle": 0-1}],
-                   "mover": {"n": [x, y]}}   (opcional: desplaza el fondo liso del badge n, en partes de su lado)
+Carpeta de una semana (la fecha es la de su lunes):
+  personaje.png   recorte transparente del personaje, con el cuerpo y los detalles en dos colores claros y lisos
+  fondos.png      rejilla 3x3 de fondos sin personaje, con el centro despejado, del más sencillo al más espectacular
+  paleta.json     {"fondos": [8 casillas], "alto": [primero, último] (alto del personaje respecto al hueco del marco; menos si es ancho),
+                   "zonas": {"cuerpo": color, "aletas": color} (colores originales que se cambian; lo demás se queda igual),
+                   "badges": [8 × {"cuerpo", "aletas", "detalle": 0-1}]}
+  regiones.png    opcional, en lugar de "zonas": mismo tamaño que el personaje y el color de cada zona (rojo cuerpo, verde aletas,
+                  y manchas en azul, cian, magenta y amarillo, que se colorean con "manchas": [4 colores o null]). Lo negro no cambia.
 Un color puede ser una lista: hace un degradado de arriba abajo.
 
-El personaje crece y el marco se ensancha poco a poco, de HOLE[0] a HOLE[1]."""
-import json, os, sys
+El fuego está reservado para el badge de leyenda: no usarlo en ningún otro."""
+import colorsys, json, os, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
+# Marco de cada badge de la semana: los dos con más relieve de cada material y el mejor de oro y de diamante
+WEEK = [('madera', 6), ('madera', 7), ('bronce', 5), ('bronce', 6), ('plata', 5), ('plata', 6), ('oro', 6), ('diamante', 6)]
 TIERS = [('madera', 7), ('bronce', 6), ('plata', 6), ('oro', 6), ('diamante', 6)]
 HOLE = (.80, .64)    # hueco del marco respecto a su diámetro: fino al principio, grueso al final
-HEIGHT = (.44, .86)  # alto del personaje respecto al hueco
+HEIGHT = (.6, .86)   # alto del personaje respecto al hueco
+PLATINUM_HOLE, LEGEND_HOLE = .56, .52
 ART = .84            # tamaño del dibujo respecto al marco (.medal-art en styles.css)
 SIZE = 400
+
+def ring_t(tier, level):
+    """Grosor del marco: de 0 (el primero de madera) a 1 (el último de diamante)."""
+    i = 0
+    for t, c in TIERS:
+        if t == tier: return (i + level - 1) / 30
+        i += c
 
 def lerp(ab, t): return ab[0] + (ab[1] - ab[0]) * t
 def hexa(c): return np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
@@ -71,57 +84,104 @@ def cells(path, n=4):
         out.append(im.crop((x0 + xs[0] + e, y0 + ys[0] + e, x0 + xs[-1] - e, y0 + min(ys[-1], ys[0] + xs[-1] - xs[0]) - e)))
     return out
 
-def month(src, out):
-    os.makedirs(out, exist_ok=True)
-    char = np.asarray(Image.open(f'{src}/personaje.png').convert('RGBA')).astype(np.float32)
-    zimg = np.asarray(Image.open(f'{src}/regiones.png').convert('RGB')).astype(np.float32)
-    zones = {z: (np.abs(zimg - np.array(c)).sum(2) < 120).astype(np.float32) for z, c in ZONES.items()}
+def character(src):
+    """Personaje, sus zonas y su paleta."""
     pal = json.load(open(f'{src}/paleta.json'))
-    bgs = cells(f'{src}/fondos-1.png') + cells(f'{src}/fondos-2.png')
-    # Se centra por el peso del dibujo, no por sus extremos: así una cola o una oreja largas no lo descolocan
+    char = np.asarray(Image.open(f'{src}/personaje.png').convert('RGBA'))
     ys, xs = np.where(char[..., 3] > 128)
-    mid = xs.mean() / char.shape[1], ys.mean() / char.shape[0]
-    for n in range(1, 32):
-        t = (n - 1) / 30
-        vis = lerp(HOLE, t) / ART * SIZE   # diámetro que deja ver el marco
+    box = np.s_[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    char = char[box].astype(np.float32)
+    if os.path.exists(f'{src}/regiones.png'):
+        zimg = np.asarray(Image.open(f'{src}/regiones.png').convert('RGB')).astype(np.float32)[box]
+        return char, {z: (np.abs(zimg - np.array(c)).sum(2) < 120).astype(np.float32) for z, c in ZONES.items()}, pal
+    # Por tono: cada punto va a la zona de tono más parecido; los poco saturados (cara, brillos) y los negros se quedan igual
+    hsv = np.asarray(Image.fromarray(char[..., :3].astype(np.uint8)).convert('HSV')).astype(np.float32)
+    zones = {z: np.zeros(char.shape[:2], np.float32) for z in ZONES}
+    want = {z: [v * 255 for v in colorsys.rgb_to_hsv(*(hexa(c) / 255))[:2]] for z, c in pal['zonas'].items()}
+    far = {z: np.minimum(np.abs(hsv[..., 0] - h), 256 - np.abs(hsv[..., 0] - h)) for z, (h, _) in want.items()}
+    near = np.min(list(far.values()), axis=0)
+    for z, (_, sat) in want.items():
+        m = Image.fromarray(((far[z] == near) & (near < 34) & (hsv[..., 1] > sat * .5)).astype(np.uint8) * 255)
+        zones[z] = np.asarray(m.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(.6))).astype(np.float32) / 255
+    return char, zones, pal
+
+def painted(char, zones, p, h):
+    """Personaje recoloreado, con el alto pedido. Premultiplicado, para que el borde no arrastre colores del fondo original."""
+    rgb = recolor(char, zones, p)
+    im = Image.fromarray(np.dstack([rgb, char[..., 3]]).clip(0, 255).astype(np.uint8), 'RGBA')
+    return im.convert('RGBa').resize((round(h * im.width / im.height), round(h)), Image.LANCZOS).convert('RGBA')
+
+def place(im, fig, x, y):
+    """Centra por el peso del dibujo, no por sus extremos: así una cola o una oreja largas no lo descolocan."""
+    ys, xs = np.where(np.asarray(fig)[..., 3] > 128)
+    im.alpha_composite(fig, (max(0, round(x - xs.mean())), max(0, round(y - ys.mean()))))
+
+def week(src, out):
+    os.makedirs(out, exist_ok=True)
+    char, zones, pal = character(src)
+    bgs = cells(f'{src}/fondos.png', 3)
+    for i, frame in enumerate(WEEK):
+        vis = lerp(HOLE, ring_t(*frame)) / ART * SIZE   # diámetro que deja ver el marco
         side = round(vis * 1.03)
-        bg = bgs[pal['fondos'][n - 1] - 1].resize((side, side), Image.LANCZOS)
-        dx, dy = pal.get('mover', {}).get(str(n), (0, 0))
-        bg = np.roll(np.asarray(bg), (round(dy * side), round(dx * side)), (0, 1))
         pad = (SIZE - side + 1) // 2
-        bg = np.pad(bg, ((pad, pad), (pad, pad), (0, 0)), mode='reflect')[:SIZE, :SIZE]
+        bg = np.pad(np.asarray(bgs[pal['fondos'][i] - 1].resize((side, side), Image.LANCZOS)), ((pad, pad), (pad, pad), (0, 0)), mode='reflect')[:SIZE, :SIZE]
         im = Image.fromarray(bg).convert('RGBA')
-        rgb = recolor(char, zones, pal['badges'][n - 1])
-        fish = Image.fromarray(np.dstack([rgb, char[..., 3]]).clip(0, 255).astype(np.uint8), 'RGBA')
-        h = round(vis * lerp(HEIGHT, t)); w = round(h * fish.width / fish.height)
-        # Premultiplicado, para que el borde no arrastre colores del fondo original
-        fish = fish.convert('RGBa').resize((w, h), Image.LANCZOS).convert('RGBA')
-        im.alpha_composite(fish, (round(SIZE / 2 - mid[0] * w), round(SIZE / 2 - mid[1] * h)))
-        im.convert('RGB').save(f'{out}/{n:02d}.webp', quality=80, method=6)
+        place(im, painted(char, zones, pal['badges'][i], vis * lerp(pal.get('alto', HEIGHT), i / 7)), SIZE / 2, SIZE / 2)
+        im.convert('RGB').save(f'{out}/{i + 1}.webp', quality=82, method=6)
+
+# Sitio (x, y desde el centro) y tamaño de cada personaje en el platino, según cuántas semanas tenga el mes
+SPOTS = {
+    1: (.6, [(0, .05)]), 2: (.5, [(-.21, .06), (.21, .08)]), 3: (.42, [(0, -.17), (-.22, .15), (.22, .15)]),
+    4: (.38, [(-.19, -.13), (.19, -.13), (-.2, .2), (.2, .2)]), 5: (.35, [(-.2, -.17), (.2, -.17), (-.28, .13), (.28, .13), (0, .2)]),
+}
+
+def platinum(bg, out, *srcs):
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    size = 640; vis = PLATINUM_HOLE / ART * size
+    side = round(vis * 1.03); pad = (size - side + 1) // 2
+    back = np.asarray(Image.open(bg).convert('RGB').resize((side, side), Image.LANCZOS))
+    im = Image.fromarray(np.pad(back, ((pad, pad), (pad, pad), (0, 0)), mode='reflect')[:size, :size]).convert('RGBA')
+    box, spots = SPOTS[len(srcs)]
+    for src, (x, y) in zip(srcs, spots):
+        char, zones, pal = character(src)
+        h, w = char.shape[:2]
+        place(im, painted(char, zones, pal['badges'][-1], box * vis * min(1.15 if h > w else 1, h / w)), size / 2 + x * vis, size / 2 + y * vis)
+    im.convert('RGB').save(out, quality=84, method=6)
+
+def legend(src, out):
+    """La llama llena el hueco de su marco."""
+    size = 900; side = round(LEGEND_HOLE / ART * size * 1.04); pad = (size - side + 1) // 2
+    pic = np.asarray(Image.open(src).convert('RGB').resize((side, side), Image.LANCZOS))
+    Image.fromarray(np.pad(pic, ((pad, pad), (pad, pad), (0, 0)), mode='reflect')[:size, :size]).save(out, quality=84, method=6)
 
 # ---------- marcos ----------
-def ring(cell, hole_to, plain=False, size=420):
+def ring(cell, hole_to, plain=False, size=420, once=False):
     """Redibuja un marco en coordenadas polares: redondo del todo y con el hueco pedido.
-    Si el marco es fino, el dibujo se repite más veces alrededor en lugar de aplastarse."""
+    Si el marco es fino, el dibujo se repite más veces alrededor en lugar de aplastarse; con once, da una sola vuelta."""
     solid = cell[..., 3] > 190  # lo demás es un halo semitransparente
     ys, xs = np.where(solid)
     cx, cy, rx, ry = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2, (xs.max() - xs.min()) / 2, (ys.max() - ys.min()) / 2
     row, col = solid[round(cy)], solid[:, round(cx)]
-    def gap(v, m): return next(d for d in range(300) if v[m - d]) + next(d for d in range(300) if v[m + d])
+    def gap(v, m): return next(d for d in range(m) if v[m - d]) + next(d for d in range(m) if v[m + d])
+    # El hueco puede no estar en el centro justo: se corrige poco a poco hacia dentro
+    def off(v, m): return (next(d for d in range(m) if v[m + d]) - next(d for d in range(m) if v[m - d])) / 2
+    ox, oy = off(row, round(cx)), off(col, round(cy))
     hole = (gap(row, round(cx)) / rx + gap(col, round(cy)) / ry) / 4
     ratio = ((1 + hole_to) / (1 + hole)) / ((1 - hole_to) / (1 - hole))
-    k = max(1, round(ratio * 2) / 2)  # con vueltas y media la unión queda abajo, entre dos emblemas
+    k = 1 if once else max(1, round(ratio * 2) / 2)  # con vueltas y media la unión queda abajo, entre dos emblemas
     N = size * 2
     v = (np.arange(N) + .5) / N * 2 - 1
     X, Y = np.meshgrid(v, v)
     rad, ang = np.hypot(X, Y), np.arctan2(X, -Y) * k + (np.radians(20) if k % 1 else 0)
     # El trazo oscuro de los bordes conserva su grosor; solo se adapta la banda de dentro
     u = (rad - hole_to) / (1 - hole_to)
-    e_src, e_dst = .055 / (1 - hole), .032 / (1 - hole_to)
+    e_src, e_dst = (.03 / (1 - hole), .03 / (1 - hole_to)) if once else (.055 / (1 - hole), .032 / (1 - hole_to))
     u = np.interp(u, [0, e_dst, 1 - e_dst, 1], [0, e_src, 1 - e_src, 1])
     if plain: u = np.where((u > e_src) & (u < 1 - e_src), e_src + (u - e_src) * .4, u)  # solo la veta, sin la línea grabada
     r = np.clip(hole + u * (1 - hole), hole + .012, .988)
-    sx, sy = np.clip(cx + np.sin(ang) * r * rx, 0, 510), np.clip(cy - np.cos(ang) * r * ry, 0, 510)
+    near = np.clip((1 - r) / (1 - hole), 0, 1)
+    cx, cy = cx + ox * near, cy + oy * near
+    sx, sy = np.clip(cx + np.sin(ang) * r * rx, 0, len(cell) - 2), np.clip(cy - np.cos(ang) * r * ry, 0, len(cell) - 2)
     x0, y0 = sx.astype(int), sy.astype(int)
     fx, fy = (sx - x0)[..., None], (sy - y0)[..., None]
     rgb = cell[..., :3]
@@ -130,16 +190,19 @@ def ring(cell, hole_to, plain=False, size=420):
     return Image.fromarray(np.dstack([pic, alpha]).astype(np.uint8), 'RGBA').resize((size, size), Image.LANCZOS)
 
 def rings(src, out):
-    """marcos-<material>.png: 3x2 marcos, del relieve más sencillo al más complejo. El primero de madera, sin relieve, sale de alisar el segundo."""
+    """marcos-<material>.png: 3x2 marcos, del relieve más sencillo al más complejo. El primero de madera, sin relieve, sale de alisar el segundo.
+    marco-platino.png y marco-leyenda.png: un solo marco cada uno. De bronce en adelante solo se guardan los que se usan."""
     os.makedirs(out, exist_ok=True)
-    i = 0
     for tier, count in TIERS:
         sheet = np.asarray(Image.open(f'{src}/marcos-{tier}.png').convert('RGBA')).astype(np.float32)
         cs = [sheet[r * 512:(r + 1) * 512, c * 512:(c + 1) * 512] for r in range(2) for c in range(3)]
         if count == 7: cs.insert(0, cs[0])
         for lv, cell in enumerate(cs, 1):
-            ring(cell, lerp(HOLE, i / 30), plain=i == 0).save(f'{out}/{tier}-{lv}.webp', quality=80, method=6)
-            i += 1
+            if tier != 'madera' and (tier, lv) not in WEEK: continue
+            ring(cell, lerp(HOLE, ring_t(tier, lv)), plain=tier == 'madera' and lv == 1).save(f'{out}/{tier}-{lv}.webp', quality=80, method=6)
+    for name, out_name, hole, size in (('platino', 'platino', PLATINUM_HOLE, 640), ('leyenda', 'leyenda-marco', LEGEND_HOLE, 900)):
+        cell = np.asarray(Image.open(f'{src}/marco-{name}.png').convert('RGBA')).astype(np.float32)
+        ring(cell, hole, size=size, once=True).save(f'{out}/{out_name}.webp', quality=84, method=6)
 
 if __name__ == '__main__':
-    (rings if sys.argv[1] == '--marcos' else month)(*sys.argv[-2:])
+    {'semana': week, 'platino': platinum, 'leyenda': legend, 'marcos': rings}[sys.argv[1]](*sys.argv[2:])

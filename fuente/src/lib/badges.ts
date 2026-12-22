@@ -1,53 +1,123 @@
-import { BADGE_MONTHS } from '../data/badges'
+import { BADGE_MONTHS, BADGE_WEEKS, LEGACY_END, LEGACY_MONTH, LEGACY_NAMES, LEGEND_NAME } from '../data/badges'
 import { studyDay } from './store'
 
-export type Tier = 'madera' | 'bronce' | 'plata' | 'oro' | 'diamante'
+/**
+ * Todos los badges salen de los días de estudio, así que no se guardan aparte. Su id (también el de la foto de perfil):
+ *   2026-12-21/3      tercer badge de la semana que empieza ese lunes; el 8 es el diamante, por estudiar los 7 días
+ *   platino/2027-01   mes entero sin fallar un día
+ *   leyenda/1         365 días seguidos
+ *   2026-12/3         los primeros, de cuando se ganaban por mes
+ */
+export type Tier = 'madera' | 'bronce' | 'plata' | 'oro' | 'diamante' | 'platino' | 'leyenda'
+export const RANK: Tier[] = ['madera', 'bronce', 'plata', 'oro', 'diamante', 'platino', 'leyenda']
 
+/** Marco de cada badge de la semana: material y relieve (public/badges/madera-6.webp…) */
+const WEEK_RINGS: [Tier, number][] = [['madera', 6], ['madera', 7], ['bronce', 5], ['bronce', 6], ['plata', 5], ['plata', 6], ['oro', 6], ['diamante', 6]]
+export const DIAMOND = 8
+export const LEGEND_DAYS = 365
+
+/* ---------- fechas (al mediodía, para que no falle el cambio de hora) ---------- */
+const toDate = (day: string) => new Date(day + 'T12:00')
+const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const addDays = (day: string, n: number) => { const d = toDate(day); d.setDate(d.getDate() + n); return key(d) }
+
+/** Lunes de la semana de ese día */
+export const weekOf = (day = studyDay()) => addDays(day, -((toDate(day).getDay() + 6) % 7))
 export const monthOf = (day = studyDay()) => day.slice(0, 7)
 export const daysInMonth = (month: string) => { const [y, m] = month.split('-').map(Number); return new Date(y, m, 0).getDate() }
-export const monthName = (month: string) => {
-  const [y, m] = month.split('-').map(Number)
-  return new Date(y, m - 1, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
+export const monthName = (month: string) => toDate(month + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
+export const dayName = (day: string) => toDate(day).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })
+export function weekName(week: string) {
+  const end = addDays(week, 6)
+  const from = toDate(week).toLocaleDateString('es-ES', week.slice(0, 7) === end.slice(0, 7) ? { day: 'numeric' } : { day: 'numeric', month: 'long' })
+  return `Del ${from} al ${dayName(end)}`
 }
 
-/** Reparto de los marcos, en % de los días del mes */
-const TIERS: [Tier, number][] = [['madera', 20], ['bronce', 20], ['plata', 20], ['oro', 20], ['diamante', 20]]
-/** Marcos dibujados de cada material (public/badges/madera-1.webp…), del relieve más sencillo al más complejo */
-const RINGS: Record<Tier, number> = { madera: 7, bronce: 6, plata: 6, oro: 6, diamante: 6 }
+/* ---------- lo ganado ---------- */
+/** Días estudiados de la semana, en orden: el badge n se gana en el n-ésimo, sean seguidos o no. */
+export function weekDays(days: string[], week: string) {
+  const end = addDays(week, 6)
+  return [...new Set(days)].filter((d) => d >= week && d <= end).sort()
+}
+export const monthDays = (days: string[], month: string) => [...new Set(days)].filter((d) => d.startsWith(month + '-')).sort()
+/** Badges ganados de la semana: 8 si se estudiaron los 7 días */
+export const weekCount = (days: string[], week: string) => { const n = weekDays(days, week).length; return n === 7 ? DIAMOND : n }
 
-/** Badges de cada marco. Los días que sobran al redondear van a los de mayor decimal, para que siempre sumen el mes. */
-export function tierCounts(total: number): [Tier, number][] {
-  const out = TIERS.map(([t, pct]) => ({ t, n: Math.floor((total * pct) / 100), rest: (total * pct) % 100 }))
-  const left = total - out.reduce((a, x) => a + x.n, 0)
-  ;[...out].sort((a, b) => b.rest - a.rest).slice(0, left).forEach((x) => x.n++)
-  return out.map((x) => [x.t, x.n])
+/** Semanas que se enseñan: las que tienen días de estudio y la actual, de la más reciente a la más antigua. */
+export function badgeWeeks(days: string[]) {
+  const now = weekOf()
+  return [...new Set([now, ...days.map(weekOf)])].filter((w) => w <= now).sort().reverse()
 }
 
-/** Material del badge n y su relieve: el primero de cada material es el más sencillo y el último, el más complejo. */
-export function ringOf(n: number, total: number): { tier: Tier; level: number } {
-  let start = 0
-  for (const [tier, c] of tierCounts(total)) {
-    if (n <= start + c) return { tier, level: c > 1 ? 1 + Math.round(((n - start - 1) * (RINGS[tier] - 1)) / (c - 1)) : RINGS[tier] }
-    start += c
+export interface Award { id: string; tier: Tier; day: string }
+
+/** Badges especiales ganados (diamantes, platinos y leyendas), por orden de fecha; el mismo día, del menor al mayor. */
+export function awards(days: string[]): Award[] {
+  const all = [...new Set(days)].sort()
+  const out: Award[] = []
+  for (const w of new Set(all.map(weekOf))) if (weekDays(all, w).length === 7) out.push({ id: `${w}/${DIAMOND}`, tier: 'diamante', day: addDays(w, 6) })
+  for (const m of new Set(all.map(monthOf))) {
+    const d = monthDays(all, m)
+    if (d.length === daysInMonth(m)) out.push({ id: `platino/${m}`, tier: 'platino', day: d[d.length - 1] })
   }
-  return { tier: 'diamante', level: RINGS.diamante }
+  let run = 0, legends = 0
+  all.forEach((d, i) => {
+    run = i && addDays(all[i - 1], 1) === d ? run + 1 : 1
+    if (run % LEGEND_DAYS === 0) out.push({ id: `leyenda/${++legends}`, tier: 'leyenda', day: d })
+  })
+  return out.sort((a, b) => a.day.localeCompare(b.day) || RANK.indexOf(a.tier) - RANK.indexOf(b.tier))
 }
 
-/** Días estudiados del mes, en orden: el badge n se gana en el n-ésimo, sean seguidos o no. */
-export const earnedDays = (days: string[], month: string) => [...new Set(days)].filter((d) => d.startsWith(month + '-')).sort()
+/** Los primeros badges, ganados por mes antes del cambio */
+export const legacyBadges = (days: string[]) =>
+  monthDays(days, LEGACY_MONTH).filter((d) => d <= LEGACY_END).slice(0, LEGACY_NAMES.length).map((day, i) => ({ id: `${LEGACY_MONTH}/${i + 1}`, day }))
 
-/** Meses que se enseñan: los que tienen días de estudio y el actual, del más reciente al más antiguo. */
-export function badgeMonths(days: string[]) {
-  const now = monthOf()
-  return [...new Set([now, ...days.map((d) => d.slice(0, 7))])].filter((m) => m <= now).sort().reverse()
+/**
+ * Badge que da el marco a la foto de perfil: el mejor del mes en curso. El platino se gana el último día del mes,
+ * así que se luce durante todo el siguiente; el de leyenda, para siempre.
+ */
+export function bestBadge(days: string[]): string {
+  const month = monthOf(), prev = monthOf(addDays(month + '-01', -1))
+  const special = awards(days)
+  const legend = special.filter((a) => a.tier === 'leyenda').pop()
+  if (legend) return legend.id
+  const plat = special.filter((a) => a.tier === 'platino' && (a.id.endsWith(month) || a.id.endsWith(prev))).pop()
+  if (plat) return plat.id
+  let best = 1, week = weekOf()
+  for (const w of badgeWeeks(days)) {
+    const d = weekDays(days, w)
+    if (!d.length || monthOf(d[d.length - 1]) !== month) continue
+    const n = weekCount(days, w)
+    if (n > best) { best = n; week = w }
+  }
+  return `${week}/${best}`
 }
 
-export function badgeInfo(month: string, n: number) {
-  const total = daysInMonth(month)
-  const set = BADGE_MONTHS.find((m) => m.id === month)
-  // El último badge del mes es siempre el dibujo 31, el más espectacular
-  const art = n >= total ? 31 : n
-  const [jp, es] = set?.names[art - 1]?.split('|') ?? []
-  const { tier, level } = ringOf(n, total)
-  return { tier, ring: `./badges/${tier}-${level}.webp`, theme: set?.theme, jp, es, img: set && `./badges/${month}/${String(art).padStart(2, '0')}.webp` }
+/* ---------- dibujos y nombres ---------- */
+/** Lo que toca en esa fecha o, si aún no se ha añadido, lo último que hubo antes. */
+const setFor = <T extends { id: string }>(sets: T[], id: string) => sets.filter((s) => s.id <= id).pop() ?? sets[0]
+const split = (s: string) => { const [jp, es] = s.split('|'); return { jp, es } }
+
+export function weekTheme(week: string) {
+  const set = setFor(BADGE_WEEKS, week)
+  return { ...split(set.theme), promo: set.promo }
+}
+
+export interface BadgeInfo { id: string; tier: Tier; ring: string; img: string; jp: string; es: string; /** Qué badge es: «badge 3 de 7» */ label: string }
+
+export function badgeInfo(id: string): BadgeInfo | undefined {
+  const [group, x] = id.split('/')
+  if (group === 'platino') {
+    const set = setFor(BADGE_MONTHS, x)
+    return { id, tier: 'platino', ring: './badges/platino.webp', img: `./badges/platino/${set.id}.webp`, ...split(set.name), label: monthName(x) }
+  }
+  if (group === 'leyenda') return { id, tier: 'leyenda', ring: './badges/leyenda-marco.webp', img: './badges/leyenda.webp', ...split(LEGEND_NAME), label: `${LEGEND_DAYS} días seguidos` }
+  const n = +x
+  if (group === LEGACY_MONTH && LEGACY_NAMES[n - 1]) {
+    return { id, tier: 'madera', ring: `./badges/madera-${n}.webp`, img: `./badges/${group}/0${n}.webp`, ...split(LEGACY_NAMES[n - 1]), label: `badge ${n}` }
+  }
+  if (!/^\d{4}-\d\d-\d\d$/.test(group) || !WEEK_RINGS[n - 1]) return
+  const set = setFor(BADGE_WEEKS, group)
+  const [tier, level] = WEEK_RINGS[n - 1]
+  return { id, tier, ring: `./badges/${tier}-${level}.webp`, img: `./badges/${set.id}/${n}.webp`, ...split(set.names[n - 1]), label: n === DIAMOND ? 'semana perfecta' : `badge ${n} de 7` }
 }

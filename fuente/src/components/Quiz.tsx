@@ -6,7 +6,7 @@ import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
 import { getSettings, recordAnswer, recordTest, recordExam, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, studyDay } from '../lib/store'
 import { shuffle } from '../lib/engine'
-import { earnedDays, monthOf } from '../lib/badges'
+import { weekCount, weekDays, weekOf } from '../lib/badges'
 import { Badge, BadgeCaption } from './Badges'
 import { XpBar } from './XpBar'
 import { Icon } from './ui'
@@ -34,7 +34,7 @@ export interface QuizSpec {
 export type Extra = { pick?: number; val?: string; note?: string; order?: string[] }
 export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] } & Extra
 
-export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () => void; onBadges: () => void }) {
+export function Quiz({ spec, onExit, onBadges, onSummary }: { spec: QuizSpec; onExit: () => void; onBadges: () => void; /** El test está guardado y se enseña el resultado */ onSummary: () => void }) {
   const noAlt = (list: Activity[]) => list.map((x) => (x.kind === 'choice' && x.speak && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
   const audioOff = useAudioOff()
@@ -46,7 +46,7 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
   const [score, setScore] = useState(0)
   const start = useRef(Date.now())
   /** Badge del día: se gana con el primer test y se vuelve a enseñar en los siguientes. */
-  const [badge, setBadge] = useState<{ month: string; n: number; isNew: boolean } | null>(null)
+  const [badge, setBadge] = useState<{ id: string; isNew: boolean } | null>(null)
   const parts = useRef<PartScore>({ lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
   const [gained, setGained] = useState({ from: 0, to: 0 })
@@ -74,14 +74,17 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
     if (!results[idx] || ending) return
     if (idx + 1 >= total) {
       const seconds = Math.round((Date.now() - start.current) / 1000)
-      const today = studyDay(), month = monthOf(today)
+      const today = studyDay(), week = weekOf(today)
       const isNew = !getState().days.includes(today)
       const from = getState().xp
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds }, spec.completes)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
       // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella.
       setGained({ from, to: getState().xp })
-      setBadge({ month, n: earnedDays(getState().days, month).length, isNew })
+      // El séptimo se enseña antes que el diamante, que sale después en su propia felicitación
+      const { days } = getState()
+      setBadge({ id: `${week}/${isNew ? weekDays(days, week).length : weekCount(days, week)}`, isNew })
+      onSummary()
       setEnding(true)
       setView(total)
     } else { setIdx(idx + 1); setView(idx + 1) }
@@ -100,8 +103,8 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
         <div className="quiz-body result">
           {badge && <>
             <p className="badge-new">{badge.isNew ? '¡Badge nuevo!' : 'Tu badge de hoy'}</p>
-            <Badge month={badge.month} n={badge.n} className={`medal-result ${badge.isNew ? 'medal-pop' : ''}`} />
-            <BadgeCaption month={badge.month} n={badge.n} onMore={onBadges} />
+            <Badge id={badge.id} className={`medal-result ${badge.isNew ? 'medal-pop' : ''}`} />
+            <BadgeCaption id={badge.id} onMore={onBadges} />
           </>}
           <h2>{score} / {total} correctas</h2>
           <div className="xp-gain">+{gained.to - gained.from} XP</div>
