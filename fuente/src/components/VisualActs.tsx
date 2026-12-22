@@ -182,7 +182,7 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
         <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>
       </div>
       <p className="answers-label">Tu secuencia</p>
-      <ol ref={slots} className={`order-slots n${a.steps.length} ${result ? '' : 'live'}`}>
+      <ol ref={slots} className={`order-slots ${result ? '' : 'live'}`}>
         {a.steps.map((step, i) => {
           const id = seq[i]
           return (
@@ -197,7 +197,7 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
       {result && !result.ok && (
         <>
           <p className="answers-label">Secuencia correcta</p>
-          <ol className={`order-slots n${a.steps.length}`}>
+          <ol className="order-slots">
             {a.steps.map((id, i) => <li key={id} className="correct"><Pic id={id} /><span className="panel-num">{i + 1}</span></li>)}
           </ol>
         </>
@@ -205,7 +205,7 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
       {result?.ok && <p className="context">{a.es}</p>}
       {!result && (
         <>
-          <p className="answers-label">Arrastra cada viñeta a su hueco o tócalas en orden{a.images.length > a.steps.length ? ' (alguna sobra)' : ''}</p>
+          <p className="answers-label">Arrastra cada viñeta a su hueco o tócalas en orden</p>
           <div className="order-pool">
             {a.images.map((id) => (
               <button key={id} {...bind(id, seq.includes(id) ? seq.indexOf(id) : null)} className={seq.includes(id) || drag?.id === id ? 'used' : ''} aria-label="Viñeta">

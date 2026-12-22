@@ -572,14 +572,13 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .match-cards .card.used { opacity: .35; }
 .order-text { font-size: max(10px, calc(22px + var(--fs, 0px))); text-align: left; padding-right: 48px; }
 .order-slots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.order-slots.n6 { grid-template-columns: repeat(6, 1fr); }
 .order-slots li { position: relative; aspect-ratio: 1; border: 2.5px dashed var(--muted); border-radius: 4px; overflow: hidden; }
 .order-slots li:has(img) { border: var(--border); }
 .order-slots li.correct { border-color: var(--green); }
 .order-slots li.wrong { border-color: var(--bad); }
 .order-slots button { padding: 0; width: 100%; display: block; }
 .order-slots .stamp { top: auto; bottom: 4px; right: 4px; width: 38px; height: 38px; font-size: 22px; }
-.order-pool { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.order-pool { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .order-pool button { position: relative; padding: 0; border: var(--border); border-radius: 4px; overflow: hidden; box-shadow: var(--shadow); }
 .order-pool .used .pic { opacity: .3; }
 .order-pool button, .order-slots.live button { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -595,11 +594,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
   .match-pics { gap: 8px; }
   .slot-word, .slot-fix { font-size: max(10px, calc(17px + var(--fs, 0px))); min-height: 48px; }
   .options.match-cards { grid-template-columns: 1fr 1fr; }
-  .order-slots, .order-slots.n6, .order-pool { gap: 6px; }
-  .order-slots.n6 { grid-template-columns: repeat(3, 1fr); }
-  .order-slots.n6.live { grid-template-columns: repeat(6, 1fr); gap: 4px; }
-  .order-slots.n6.live .panel-num { min-width: 20px; padding: 0 4px; }
-  .order-pool { grid-template-columns: repeat(4, 1fr); }
+  .order-slots, .order-pool { gap: 6px; }
   .order-text { padding: 12px 44px 12px 16px; }
 }
 .quiz-body { overflow-x: hidden; }

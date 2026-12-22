@@ -235,7 +235,7 @@ export const STORIES: Story[] = [
 ]
 
 // ---------- Secuencias ----------
-/** Acciones en un orden natural: de aquí salen tramos de 3 a 5 viñetas. */
+/** Acciones en un orden natural: de aquí salen tramos de 4 viñetas. */
 export const CHAINS: { id: string; when: string; whenEs: string; steps: string[] }[] = [
   { id: 'sq-manana', when: '朝{あさ}', whenEs: 'Por la mañana', steps: ['despertar', 'ventana', 'dientes', 'comer', 'salir', 'esperar'] },
   { id: 'sq-noche', when: '夜{よる}', whenEs: 'Por la noche', steps: ['volver', 'cocinar', 'platos', 'banar', 'leer', 'dormir'] },
@@ -245,12 +245,17 @@ export const CHAINS: { id: string; when: string; whenEs: string; steps: string[]
   { id: 'sq-excursion', when: '土曜日{どようび}に', whenEs: 'El sábado', steps: ['bici', 'montana', 'foto', 'descansar', 'nadar'] },
 ]
 
-/** Textos escritos a mano: el orden de las frases no siempre es el orden de las acciones. */
+/** Textos escritos a mano: el orden de las frases no siempre es el orden de las acciones. Siempre 4 viñetas, el máximo por ejercicio. */
 export const TEXTS: { id: string; subs: string[]; jp: string; es: string; steps: string[] }[] = [
   {
-    id: 'sx-pelota', subs: ['t10s4', 't11s4'], steps: ['correr', 'recoger', 'lanzar', 'caminar', 'cruzar', 'dar'],
-    jp: 'クコさんは 走{はし}って、ボールを 拾{ひろ}って、投{な}げました。それから 歩{ある}いて、道{みち}を 渡{わた}りました。そして、友{とも}だちに ボールを あげました。',
-    es: 'Cuco corrió, recogió la pelota y la lanzó. Luego caminó y cruzó la calle. Y le dio la pelota a su amiga.',
+    id: 'sx-pelota', subs: ['t10s4', 't11s4'], steps: ['correr', 'recoger', 'lanzar', 'caminar'],
+    jp: 'クコさんは 走{はし}って、ボールを 拾{ひろ}って、投{な}げました。それから、公園{こうえん}を 歩{ある}きました。',
+    es: 'Cuco corrió, recogió la pelota y la lanzó. Luego caminó por el parque.',
+  },
+  {
+    id: 'sx-amiga', subs: ['t10s4', 't11s4'], steps: ['recoger', 'caminar', 'cruzar', 'dar'],
+    jp: 'クコさんは ボールを 拾{ひろ}いました。それから 歩{ある}いて、道{みち}を 渡{わた}りました。そして、友{とも}だちに ボールを あげました。',
+    es: 'Cuco recogió una pelota. Luego caminó y cruzó la calle. Y le dio la pelota a su amiga.',
   },
   {
     id: 'sx-antes-dormir', subs: ['t12s3'], steps: ['volver', 'banar', 'dientes', 'dormir'],
