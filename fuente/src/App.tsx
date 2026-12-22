@@ -6,6 +6,7 @@ import { ProfileTab } from './views/Profile'
 import { AlphabetsTab } from './views/Alphabets'
 import { VocabTab } from './views/Vocab'
 import { WordTip } from './components/Words'
+import { Snackbar } from './components/Snackbar'
 import { isNameRef } from './lib/words'
 import { dropReview, getState, useStore } from './lib/store'
 import { Icon } from './components/ui'
@@ -59,6 +60,7 @@ export default function App() {
       {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={() => setTimeout(() => setDone(quiz), 2800)} onBadges={() => { setQuiz(null); setBadges(true); go('perfil') }} />}
       <BadgeNews when={!quiz ? 'todo' : quiz === done ? 'premios' : 'no'} onStart={() => go('temas')} />
       <WordTip />
+      <Snackbar />
     </div>
   )
 }

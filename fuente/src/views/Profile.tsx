@@ -37,15 +37,15 @@ export function ProfileTab({ badges, setBadges }: { badges: boolean; setBadges: 
       <div className="kpis kpis-main">
         <Kpi v={streakDays(s.days)} l="Días seguidos" i="racha" />
         <Kpi v={s.days.length} l="Días de estudio" i="temas" />
-        <Kpi v={`${topicsDone}/${TOPICS.length}`} l="Temas completados" i="trofeo" />
-      </div>
-      <div className="kpis kpis-sec">
-        <Kpi v={s.tests.length} l="Tests hechos" i="examen" />
-        <Kpi v={`${acc}%`} l="Aciertos" i="xp" />
-        <Kpi v={s.errors} l="Errores" i="error" />
       </div>
 
       <BadgesModule onMore={() => setBadges(true)} />
+
+      <div className="kpis kpis-sec">
+        <Kpi v={`${topicsDone}/${TOPICS.length}`} l="Temas completados" i="trofeo" />
+        <Kpi v={s.tests.length} l="Tests hechos" i="examen" />
+        <Kpi v={`${acc}%`} l="Aciertos" i="xp" />
+      </div>
 
       {s.tests.length > 0 && (
         <section className="card-section">

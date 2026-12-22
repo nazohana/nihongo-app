@@ -38,6 +38,8 @@ export interface State {
   tests: TestRecord[]
   completed: Record<string, number> // id de subtema/categoría -> mejor % 
   review: Record<string, ReviewEntry>
+  /** Quitadas de Repaso con «Aprendida»: cuándo. En negativo, cuándo se deshizo. Evita que vuelvan al sincronizar. */
+  learned?: Record<string, number>
   errors: number
   answered: number
   studySeconds: number
@@ -140,14 +142,25 @@ export function toggleMark(refs: ItemRef[], on: boolean) {
       }
     }
   })
-  clearTimeout(markTimer)
-  markTimer = setTimeout(notifyTestRecorded, 5000) // sincroniza cuando se deja de marcar
+  syncSoon() // cuando se deja de marcar
+}
+/** «Aprendida»: sale de Repaso hasta que se falle o se marque otra vez. Devuelve la función que lo deshace. */
+export function markLearned(ref: ItemRef): () => void {
+  const k = refKey(ref)
+  const entry = state.review[k]
+  update((s) => { delete s.review[k]; s.learned = { ...s.learned, [k]: Date.now() } })
+  syncSoon(8000) // cuando ya no se puede deshacer
+  return () => {
+    update((s) => { s.learned = { ...s.learned, [k]: -Date.now() }; if (entry) s.review[k] ??= entry })
+    syncSoon()
+  }
 }
 /** Borra del todo entradas de Repaso (también las falladas). */
 export function dropReview(refs: ItemRef[]) {
   if (refs.length) update((s) => { for (const r of refs) delete s.review[refKey(r)] })
 }
-let markTimer: ReturnType<typeof setTimeout> | undefined
+let syncTimer: ReturnType<typeof setTimeout> | undefined
+function syncSoon(ms = 5000) { clearTimeout(syncTimer); syncTimer = setTimeout(notifyTestRecorded, ms) }
 
 export function recordTest(t: TestRecord, completeIds: string[]) {
   update((s) => {
