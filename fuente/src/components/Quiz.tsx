@@ -8,7 +8,7 @@ import { getSettings, recordAnswer, recordTest, recordExam, level, getState, EXA
 import { shuffle } from '../lib/engine'
 import { Icon } from './ui'
 import { Markdown } from './Markdown'
-import { sameJa } from '../lib/variants'
+import { sameJa, numToEs, numToJa } from '../lib/variants'
 
 export interface QuizSpec {
   title: string
@@ -22,25 +22,30 @@ export interface QuizSpec {
   jlpt?: boolean
 }
 
-type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] }
+type Extra = { pick?: number; val?: string; note?: string }
+type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] } & Extra
 
 export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
   const noAlt = (list: Activity[]) => list.map((x) => (x.kind === 'choice' && x.speak && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
   const audioOff = useAudioOff()
   const [idx, setIdx] = useState(0)
-  const [result, setResult] = useState<Result | null>(null)
+  /** Resultado de cada pregunta ya respondida (para poder volver a verlas con swipe). */
+  const [results, setResults] = useState<(Result | null)[]>([])
+  const [view, setView] = useState(0)
+  const result = results[view] ?? null
+  const reviewing = view < idx
   const [score, setScore] = useState(0)
   const [done, setDone] = useState(false)
   const start = useRef(Date.now())
   const parts = useRef<PartScore>({ lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   const xpBefore = useRef(getState().xp)
-  const a = acts[idx]
+  const a = acts[view]
   const total = acts.length
   const cantHear = () => { setAudioOff(true); window.speechSynthesis?.cancel(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
 
-  const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[]) => {
-    if (result) return
+  const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => {
+    if (results[idx] || view !== idx) return
     recordAnswer(refs, ok, !!spec.review)
     if (ok) setScore((s) => s + 1)
     if (a.kind === 'choice' && a.section) {
@@ -48,16 +53,29 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
       p.total++
       if (ok) p.ok++
     }
-    setResult({ ok, explanation, picked, remind })
+    setResults((r) => { const c = [...r]; c[idx] = { ok, explanation, picked, remind, ...extra }; return c })
   }
   const next = () => {
-    setResult(null)
+    if (reviewing) { setView(view + 1); return }
+    if (!results[idx]) return
     if (idx + 1 >= total) {
       const seconds = Math.round((Date.now() - start.current) / 1000)
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds }, spec.completes)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
       setDone(true)
-    } else setIdx(idx + 1)
+    } else { setIdx(idx + 1); setView(idx + 1) }
+  }
+  // Swipe: derecha = pregunta anterior, izquierda = siguiente (solo entre preguntas ya respondidas).
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const onTouchStart = (e: React.TouchEvent) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY } }
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const s0 = touch.current; touch.current = null
+    if (!s0) return
+    const t = e.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.7) return
+    if ((e.target as HTMLElement).closest('input, .pairs')) return
+    if (dx > 0 && view > 0) setView(view - 1)
+    else if (dx < 0 && results[view]) next()
   }
 
   if (!total) return (
@@ -92,12 +110,13 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
       <header className="quiz-head">
         <button className="icon-btn" onClick={onExit} aria-label="Salir">✕</button>
         <div className="bar"><div style={{ width: `${(idx / total) * 100}%` }} /></div>
-        <span className="muted">{idx + 1}/{total}</span>
+        <span className="muted">{view + 1}/{total}</span>
       </header>
-      <div className="quiz-body" key={idx}>
+      {reviewing && <p className="reviewing">Revisando la pregunta {view + 1} · desliza o pulsa «Seguir» para volver</p>}
+      <div className={`quiz-body ${reviewing ? 'is-reviewing' : ''}`} key={view} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {a.kind === 'choice' && a.section && <p className="jlpt-section"><Ja text={a.section.title} /></p>}
         <h2 className="act-label">{a.label}</h2>
-        {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} result={result} onAnswer={answer} />}
+        {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} auto={!reviewing} result={result} onAnswer={answer} />}
         {a.kind === 'choice' && a.speak && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
         {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={() => setAudioOff(false)}>Reactivar</button></p>}
         {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
@@ -114,8 +133,9 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
             <strong>{result.ok ? '¡Correcto!' : 'No es correcto'}</strong>
             {!result.ok && result.picked && <p className="why"><Ja text={result.picked} /></p>}
             {!result.ok && result.explanation && <p><Ja text={result.explanation} /></p>}
+            {result.ok && result.note && <p className="note"><Ja text={result.note} /></p>}
           </div>}
-          <button className="btn primary" onClick={next} autoFocus>{idx + 1 >= total ? 'Ver resultado' : 'Siguiente'}</button>
+          <button className="btn primary" onClick={next} autoFocus>{reviewing ? (view + 1 === idx ? 'Seguir' : 'Siguiente') : idx + 1 >= total ? 'Ver resultado' : 'Siguiente'}</button>
         </footer>
       )}
     </div>
@@ -141,13 +161,16 @@ function JlptResult({ level, parts }: { level: 'N5' | 'N4'; parts: PartScore }) 
   )
 }
 
-type ActProps<K> = { a: K; result: Result | null; onAnswer: (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[]) => void }
+type ActProps<K> = { a: K; result: Result | null; onAnswer: (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => void }
 
-function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'choice' }>>) {
-  const [picked, setPicked] = useState<number | null>(null)
+/** Sello que «cae» sobre la opción validada. */
+export const Stamp = ({ ok }: { ok: boolean }) => <span className={`stamp ${ok ? 'stamp-ok' : 'stamp-bad'}`} aria-hidden><span>{ok ? '✓' : '✗'}</span></span>
+
+function ChoiceAct({ a, result, onAnswer, auto }: ActProps<Extract<Activity, { kind: 'choice' }>> & { auto: boolean }) {
+  const [picked, setPicked] = useState<number | null>(result?.pick ?? null)
   const play = (rate?: number) => (a.lines ? speakLines(a.lines, rate) : speak(a.speak!, rate))
   useEffect(() => {
-    if (!a.speak || !getSettings().autoSpeak) return
+    if (!auto || !a.speak || !getSettings().autoSpeak) return
     const t = setTimeout(() => play(), 250)
     return () => clearTimeout(t)
   }, [a])
@@ -156,7 +179,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
   const choose = (o: ChoiceOption, i: number) => {
     if (result) return
     setPicked(i)
-    onAnswer(o.correct, a.refs, a.explanation, o.correct ? undefined : o.why)
+    onAnswer(o.correct, a.refs, a.explanation, o.correct ? undefined : o.why, undefined, { pick: i })
   }
   return (
     <>
@@ -166,7 +189,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
           <button className="play slow" onClick={() => play(0.55)}>🐢 Lento</button>
         </div>
       )}
-      {a.passage && (!a.speak || result) && <div className="passage"><Markdown text={a.passage} /></div>}
+      {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} /></div>}
       {(!a.hidePrompt || result) && (
         <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
           {a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}
@@ -175,16 +198,19 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       )}
       {a.context && <p className="context">{a.context}</p>}
       <p className="answers-label">Elige la respuesta</p>
-      <div className={`options ${(a.hideOptions && !result) || a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
+      <div className={`options ${a.hideOptions && !result ? 'grid4 grid3' : a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
         {a.options.map((o, i) => {
           const cls = result ? (o.correct ? 'correct' : picked === i ? 'wrong' : 'dim') : ''
           return (
             <button key={i} className={`card ${cls}`} onClick={() => choose(o, i)}>
               {a.hideOptions && !result ? i + 1 : <Txt text={o.text} lang={o.lang} />}
+              {result && (picked === i || (o.correct && !result.ok)) && <Stamp ok={o.correct} />}
             </button>
           )
         })}
       </div>
+      {/* La transcripción del diálogo sale al responder, debajo de las opciones */}
+      {a.passage && a.speak && result && <div className="passage transcript"><Markdown text={a.passage} /></div>}
     </>
   )
 }
@@ -194,7 +220,7 @@ function PairsAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'p
   const right = useMemo(() => shuffle(a.pairs.map((p, i) => ({ ...p, i }))), [a])
   const [selL, setSelL] = useState<number | null>(null)
   const [selR, setSelR] = useState<number | null>(null)
-  const [matched, setMatched] = useState<Set<number>>(new Set())
+  const [matched, setMatched] = useState<Set<number>>(() => (result ? new Set(a.pairs.map((_, i) => i)) : new Set()))
   const [wrong, setWrong] = useState<{ l: number; r: number } | null>(null)
   const failed = useRef<Set<number>>(new Set())
 
@@ -247,27 +273,33 @@ const normEs = (s: string) =>
 const normJa = (s: string) => wanakana.toHiragana(toKana(s).replace(/[\s。、！？!?.,〜~]/g, ''), { passRomaji: false })
 
 function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'write' }>>) {
-  const [val, setVal] = useState('')
+  const [val, setVal] = useState(result?.val ?? '')
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
     const el = ref.current
-    if (!el) return
+    if (!el || result) return
     el.focus()
   }, [a])
   const convert = a.answerLang === 'ja' && getSettings().romajiInput
   const check = () => {
     if (result || !val.trim()) return
     let ok: boolean
+    let note: string | undefined
     if (a.answerLang === 'es') {
       const v = normEs(val)
       ok = a.answers.some((x) => normEs(x) === v || (normEs(x).length > 4 && v.length > 3 && normEs(x).includes(v)))
+      if (!ok && /^\d+$/.test(val.trim())) ok = a.answers.some((x) => normEs(x) === normEs(numToEs(+val.trim())))
     } else if (a.answerLang === 'romaji') {
       ok = a.answers.some((x) => x.toLowerCase() === val.trim().toLowerCase())
     } else {
       const v = normJa(convert ? wanakana.toKana(val) : val)
-      ok = a.answers.some((x) => sameJa(v, normJa(x)) || x.replace(/\s/g, '') === val.replace(/\s/g, ''))
+      const hit = (list: string[]) => list.some((x) => sameJa(v, normJa(x)) || x.replace(/\s/g, '') === val.replace(/\s/g, ''))
+      ok = hit(a.answers)
+      if (!ok && /^\d+$/.test(val.trim())) ok = a.answers.some((x) => numToJa(+val.trim()).includes(normJa(x)))
+      // Otra palabra que también es correcta (p. ej. «noche»: 晩 ばん / 夜 よる)
+      if (!ok) { const alt = a.alts?.find((x) => hit(x.answers)); if (alt) { ok = true; note = alt.note } }
     }
-    onAnswer(ok, a.refs, a.explanation, ok ? undefined : `Has escrito «${val}». La respuesta correcta es «${a.shown}».`)
+    onAnswer(ok, a.refs, a.explanation, ok ? undefined : `Has escrito «${val}». La respuesta correcta es «${a.shown}».`, undefined, { val, note })
   }
   return (
     <>
@@ -280,7 +312,8 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
         <input ref={ref} value={val} onChange={(e) => setVal(convert ? wanakana.toKana(e.target.value, { IMEMode: true }) : e.target.value)} disabled={!!result}
           lang={a.answerLang === 'ja' ? 'ja' : 'es'} autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false}
           placeholder={a.answerLang === 'ja' ? (getSettings().romajiInput ? 'Escribe en rōmaji o kana…' : 'Escribe en kana…') : a.answerLang === 'romaji' ? 'Escribe en rōmaji…' : 'Escribe en español…'} />
-        <button className="btn primary" type="submit" disabled={!!result || !val.trim()}>Comprobar</button>
+        {result && <Stamp ok={result.ok} />}
+        {!result && <div className="quiz-action"><button className="btn primary" type="submit" disabled={!val.trim()}>Comprobar</button></div>}
       </form>
       {result && <p className="answer-shown">Respuesta: <Ja text={a.shown} /></p>}
     </>

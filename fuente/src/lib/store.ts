@@ -6,6 +6,8 @@ export interface Settings {
   showFurigana: boolean
   romajiInput: boolean
   autoSpeak: boolean
+  /** Tamaño de letra: 1–8 (3 por defecto); cada paso son 4px */
+  fontLevel: number
 }
 
 export interface ReviewEntry {
@@ -51,7 +53,7 @@ const DEFAULT: State = {
   days: [],
   unlocked: { N4: false },
   exams: [],
-  settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true },
+  settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, fontLevel: 3 },
 }
 
 function load(): State {

@@ -164,7 +164,50 @@ const gGrammar: Record<string, Gen> = {
 function vocabDistractors(w: VocabWord, pool: VocabWord[], n = 3) {
   return shuffle(pool.filter((p) => p.id !== w.id && p.es !== w.es && toPlain(p.jp) !== toPlain(w.jp))).slice(0, n)
 }
+/** «profesor/a; maestro» → profesor, profesora, maestro */
+const esAnswers = (es: string) =>
+  es.split(/\s*[,;]\s*|\s+\/\s+/).flatMap((x) => (/\/a\b/.test(x) ? [x.replace(/\/a\b/g, ''), x.replace(/(\S+)\/a\b/g, '$1a')] : x.split(/\s*\/\s*/)))
 const vref = (w: VocabWord): ItemRef => ({ src: 'vocab', id: w.id })
+
+/* ---------- Sinónimos: otra palabra con el mismo significado también vale al escribir ---------- */
+const normMeaning = (x: string) =>
+  x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^(el|la|los|las|un|una)\s+/, '').replace(/\s+/g, ' ').replace(/[¿?¡!.]/g, '').trim()
+const meanings = (w: VocabWord) => w.es.split(/\s*[,;]\s*|\s+\/\s+/).map(normMeaning).filter(Boolean)
+let MEANING_INDEX: Map<string, VocabWord[]> | null = null
+function synonyms(item: VocabWord): VocabWord[] {
+  if (!MEANING_INDEX) {
+    MEANING_INDEX = new Map()
+    for (const w of VOCAB) for (const m of meanings(w)) MEANING_INDEX.set(m, [...(MEANING_INDEX.get(m) || []), w])
+  }
+  // Solo si coincide un significado completo, con su matiz entre paréntesis (p. ej. «noche» = 晩 / 夜; «(mi) padre» ≠ «padre (de otra persona)»)
+  const out = new Map<string, VocabWord>()
+  for (const m of meanings(item)) for (const w of MEANING_INDEX.get(m) || []) if (toKana(w.jp) !== toKana(item.jp)) out.set(toKana(w.jp), w)
+  return [...out.values()]
+}
+/** Matices de los pares de sinónimos más habituales. */
+const NUANCE: Record<string, string> = {
+  'ばん|よる': '晩{ばん} es la noche como momento del día (今晩{こんばん}, 晩{ばん}ご飯{はん}); 夜{よる} es la noche en general, cuando está oscuro.',
+  'あした|あす': '明日{あした} es lo normal al hablar; あす es más formal.',
+  'いえ|うち': '家{いえ} es el edificio; うち es más «mi hogar», con un tono más cercano.',
+  'ごはん|たべもの': 'ご飯{はん} es la comida como momento (desayuno, cena) o el arroz; 食{た}べ物{もの} es cualquier cosa de comer.',
+  'だいどころ|りょうり': '台所{だいどころ} es la cocina como habitación; 料理{りょうり} es cocinar o el plato.',
+  'かわいい|きれい': 'かわいい es «mono, adorable»; きれい es «bonito, bello» y también «limpio».',
+  'おもしろい|たのしい': 'おもしろい es «interesante, gracioso»; 楽{たの}しい es «divertido, que se pasa bien».',
+  'おなか|い': 'おなか es la barriga en general; 胃{い} es el órgano (estómago).',
+  'いくつ|なんさい': 'いくつ sirve para cosas y para la edad; 何歳{なんさい} solo para la edad.',
+  'わたし|わたくし': 'わたくし es más formal que わたし.',
+  'ひと|かた': '方{かた} es la forma educada de 人{ひと}.',
+  'だれ|どなた': 'どなた es la forma educada de だれ.',
+  'どこ|どちら': 'どちら es la forma educada de どこ.',
+  'ごはん|めし': 'めし es coloquial; ご飯{はん} es lo normal.',
+  'ちち|おとうさん': '父{ちち} es tu propio padre; お父{とう}さん, el de otra persona (o al dirigirte al tuyo).',
+  'はは|おかあさん': '母{はは} es tu propia madre; お母{かあ}さん, la de otra persona (o al dirigirte a la tuya).',
+}
+function synNote(item: VocabWord, w: VocabWord): string {
+  const k = [toKana(item.jp), toKana(w.jp)]
+  const nuance = NUANCE[k.join('|')] ?? NUANCE[[...k].reverse().join('|')]
+  return `También es correcto: «${w.jp}» y «${item.jp}» significan «${meanings(item).find((m) => meanings(w).includes(m))}».${nuance ? ' ' + nuance : ''} Aquí se buscaba «${item.jp}».`
+}
 const vnote = (w: VocabWord) => `«${w.jp}» significa «${w.es}»${w.note ? ` (${w.note})` : ''}.`
 
 const gVocab: Record<string, Gen> = {
@@ -194,13 +237,14 @@ const gVocab: Record<string, Gen> = {
     return {
       kind: 'write', label: 'Escríbelo en japonés', prompt: item.es, promptLang: 'es', answerLang: 'ja',
       answers: [toKana(item.jp), toPlain(item.jp)], shown: item.jp, explanation: vnote(item), refs: [vref(item)],
+      alts: synonyms(item).map((w) => ({ answers: [toKana(w.jp), toPlain(w.jp)], note: synNote(item, w) })),
     }
   },
   writeEs({ item }: Unit & { src: 'vocab' }) {
     if (item.es.length > 28) return null
     return {
       kind: 'write', label: 'Escríbelo en español', prompt: item.jp, promptLang: 'ja', answerLang: 'es',
-      answers: item.es.split(/\s*[\/,;]\s*/), shown: item.es, explanation: vnote(item), refs: [vref(item)],
+      answers: esAnswers(item.es), shown: item.es, explanation: vnote(item), refs: [vref(item)],
     }
   },
   pairs({ item, pool }: Unit & { src: 'vocab' }) {
