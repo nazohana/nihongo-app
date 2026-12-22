@@ -19,7 +19,7 @@ from PIL import Image
 
 TIERS = [('madera', 7), ('bronce', 6), ('plata', 6), ('oro', 6), ('diamante', 6)]
 HOLE = (.80, .64)    # hueco del marco respecto a su diámetro: fino al principio, grueso al final
-HEIGHT = (.44, .95)  # alto del personaje respecto al hueco
+HEIGHT = (.44, .86)  # alto del personaje respecto al hueco
 ART = .84            # tamaño del dibujo respecto al marco (.medal-art en styles.css)
 SIZE = 400
 
@@ -78,6 +78,9 @@ def month(src, out):
     zones = {z: (np.abs(zimg - np.array(c)).sum(2) < 120).astype(np.float32) for z, c in ZONES.items()}
     pal = json.load(open(f'{src}/paleta.json'))
     bgs = cells(f'{src}/fondos-1.png') + cells(f'{src}/fondos-2.png')
+    # Se centra por el peso del dibujo, no por sus extremos: así una cola o una oreja largas no lo descolocan
+    ys, xs = np.where(char[..., 3] > 128)
+    mid = xs.mean() / char.shape[1], ys.mean() / char.shape[0]
     for n in range(1, 32):
         t = (n - 1) / 30
         vis = lerp(HOLE, t) / ART * SIZE   # diámetro que deja ver el marco
@@ -93,7 +96,7 @@ def month(src, out):
         h = round(vis * lerp(HEIGHT, t)); w = round(h * fish.width / fish.height)
         # Premultiplicado, para que el borde no arrastre colores del fondo original
         fish = fish.convert('RGBa').resize((w, h), Image.LANCZOS).convert('RGBA')
-        im.alpha_composite(fish, ((SIZE - w) // 2, (SIZE - h) // 2))
+        im.alpha_composite(fish, (round(SIZE / 2 - mid[0] * w), round(SIZE / 2 - mid[1] * h)))
         im.convert('RGB').save(f'{out}/{n:02d}.webp', quality=80, method=6)
 
 # ---------- marcos ----------
