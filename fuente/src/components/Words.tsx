@@ -30,7 +30,7 @@ export function Words({ text, blank, revealed = false, knownOnly = false, ctx }:
   const h1 = hasBlank ? close - 1 : -1
   let blankDone = false
   const tokens = tokenize(src)
-  const fake = knownOnly && tokens.some((t) => t.word && !t.entry)
+  const fake = knownOnly && tokens.some((t) => t.word && !t.entry && !t.name)
   return (
     <span lang="ja" className="ja words">
       {tokens.map((t) => {
@@ -42,7 +42,7 @@ export function Words({ text, blank, revealed = false, knownOnly = false, ctx }:
         if (!t.word || fake) return <span key={t.start}><Ja text={before} />{gap}<Ja text={after} /></span>
         // Si parte de la palabra está en el hueco, solo se guarda el vocabulario: la forma sería la solución.
         const refs = refsOf(t, ctx).filter((r) => !(hidden && r.src === 'conj'))
-        const part = (s: string) => s && <Word token={t} refs={refs} on={refs.every((r) => review[refKey(r)]?.marked)} revealed={revealed} hidden={hidden}><Ja text={s} /></Word>
+        const part = (s: string) => s && <Word token={t} refs={refs} on={refs.length > 0 && refs.every((r) => review[refKey(r)]?.marked)} revealed={revealed} hidden={hidden}><Ja text={s} /></Word>
         return <span key={t.start}>{part(before)}{gap}{part(after)}</span>
       })}
     </span>
@@ -57,7 +57,7 @@ export function MarkWord({ text, base, es, revealed = false, ctx }: { text: stri
   const review = useStore((s) => s.review)
   const token = tokenFor(text, base, es)
   const refs = refsOf(token, ctx)
-  return <Word token={token} refs={refs} on={refs.every((r) => review[refKey(r)]?.marked)} revealed={revealed} hidden={false}><Ja text={text} /></Word>
+  return <Word token={token} refs={refs} on={refs.length > 0 && refs.every((r) => review[refKey(r)]?.marked)} revealed={revealed} hidden={false}><Ja text={text} /></Word>
 }
 
 /** true durante los exámenes: hasta responder, el bocadillo no da lectura ni significado. */
@@ -67,7 +67,7 @@ function Word({ token, refs, on, revealed, hidden, children }: { token: Token; r
   const exam = useContext(ExamHelp)
   const tap = (el: HTMLElement) => {
     if (tip?.el === el) return showTip(null)
-    if (!on) toggleMark(refs, true)
+    if (!on && refs.length) toggleMark(refs, true) // los nombres propios no se guardan
     showTip({ el, token, refs, secret: hidden ? 'answer' : exam && !revealed ? 'exam' : null })
   }
   return (
@@ -93,7 +93,7 @@ const KIND = { verb: 'Verbo', adjI: 'Adjetivo en い', copula: '' }
 function describe({ token, refs }: Tip) {
   const e = token.entry
   const conj = refs.find((r) => r.src === 'conj')
-  const kind = e ? kindOf(e.jp) : null
+  const kind = e && !token.name ? kindOf(e.jp) : null
   return {
     es: e?.es || (refs[0]?.src === 'word' ? refs[0].es : ''),
     kind: kind ? KIND[kind] : '',
@@ -136,10 +136,10 @@ export function WordTip() {
         ? <p className="tip-kind">{t.secret === 'exam' ? 'En el examen, la lectura y el significado salen después de responder.' : 'Es parte de la respuesta: la ayuda sale después de responder.'}</p>
         : <>
           <p className="tip-word"><Ja text={t.token.text} /> <span className="tip-romaji">{romajiOf(t.token.text)}</span></p>
-          <p className="tip-es">{d.es || 'No tengo su significado guardado.'}</p>
+          <p className="tip-es">{t.token.name ? 'Nombre propio' : d.es || 'No tengo su significado guardado.'}</p>
           {(d.conj || d.kind) && <p className="tip-kind">{d.conj ? <>{d.kind || 'Forma'}: {formTitle(d.conj.form)} de <Ja text={d.conj.base} /> ({romajiOf(d.conj.base)})</> : d.kind}</p>}
         </>}
-      <button className={`btn tip-save ${on ? 'on' : ''}`} aria-pressed={on} title={on ? 'Quitar de Repaso' : 'Guardar en Repaso'} onClick={() => toggleMark(t.refs, !on)}>{on ? 'Guardada' : 'Guardar'}</button>
+      {t.refs.length > 0 && <button className={`btn tip-save ${on ? 'on' : ''}`} aria-pressed={on} title={on ? 'Quitar de Repaso' : 'Guardar en Repaso'} onClick={() => toggleMark(t.refs, !on)}>{on ? 'Guardada' : 'Guardar'}</button>}
     </div>
   )
 }

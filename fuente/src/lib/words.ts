@@ -21,6 +21,8 @@ export interface Token {
   entry?: WordEntry
   /** Forma conjugada, si no es la base */
   form?: string
+  /** Nombre de persona: el bocadillo lo dice y no se guarda en Repaso */
+  name?: boolean
 }
 
 interface Unit { src: string; plain: string; kana: string; start: number }
@@ -122,6 +124,28 @@ const SEP = /[\s\u3000。、！？!?.,:;()（）「」『』〜~…・/／|«»"
 const JA = /[\u3040-\u30ff\u3400-\u9fff々ー]/
 const script = (c: string) => (/[\u3400-\u9fff々]/.test(c) ? 'k' : /[\u30a0-\u30ffー]/.test(c) ? 't' : /[\u3040-\u309f]/.test(c) ? 'h' : 'x')
 
+/** En los datos, los nombres propios se apuntan así: «Tanaka (apellido)». */
+const NAME_ES = /\((nombre|nombre del gato|apellido|escritor)\)$/
+const SUFFIX = /^(さん|ちゃん|くん|さま|君|様|氏|先生|先輩)/
+// Lo que termina así es un oficio o un cargo (花屋さん), no un nombre.
+const ROLE = /[屋店員者長主手官客]$/
+/** Una palabra sin significado conocido y seguida de さん, ちゃん, くん… se toma por el nombre de alguien. */
+function markNames(list: Token[]): Token[] {
+  // Los sufijos que se quedaron pegados al nombre se separan: たろうくん → たろう + くん
+  const out = list.flatMap((t) => {
+    const m = t.word && !t.entry && t.text.match(/^(.{2,}?)(さん|ちゃん|くん|さま|君\{くん\}|様\{さま\})$/)
+    if (!m) return [t]
+    const cut = t.start + m[1].length
+    return [{ ...t, text: m[1], end: cut }, { text: m[2], start: cut, end: t.end, word: true, entry: lookup(unitsOf(m[2]))?.entry }]
+  })
+  out.forEach((t, i) => {
+    if (!t.word) return
+    const u = unitsOf(t.text)
+    if (t.entry ? NAME_ES.test(t.entry.es) : out[i + 1] && SUFFIX.test(out[i + 1].text) && kanaOf(u).length > 1 && !ROLE.test(plainOf(u))) t.name = true
+  })
+  return out
+}
+
 const cache = new Map<string, Token[]>()
 
 /** Divide un texto (con lecturas entre llaves, sin corchetes) en palabras. */
@@ -169,19 +193,23 @@ export function tokenize(text: string): Token[] {
     prevScript = hit ? '' : sc
   }
   if (cache.size > 300) cache.clear()
-  cache.set(key, out)
-  return out
+  const named = markNames(out)
+  cache.set(key, named)
+  return named
 }
 
 /** Lo que se guarda en Repaso al marcar una palabra: vocabulario y, si está conjugada, su forma en gramática. */
 export function refsOf(t: Token, ctx?: { jp: string; es: string }): ItemRef[] {
-  if (!t.word) return []
+  if (!t.word || t.name) return []
   const e = t.entry
   if (!e) return [{ src: 'word', id: t.text, jp: t.text, es: '', ctx }]
   const refs: ItemRef[] = [e.vocabId ? { src: 'vocab', id: e.vocabId } : { src: 'word', id: e.jp, jp: e.jp, es: e.es }]
   if (t.form && kindOf(e.jp)) refs.push({ src: 'conj', id: `${e.vocabId ?? e.jp}|${t.form}`, base: e.jp, es: e.es, form: t.form })
   return refs
 }
+
+/** Nombres que se guardaron en Repaso antes de reconocerlos como tales. */
+export const isNameRef = (r: ItemRef) => r.src === 'word' && (NAME_ES.test(r.es) || (!r.es && !!r.ctx && tokenize(r.ctx.jp.replace(/[[\]]/g, '')).some((t) => t.name && t.text === r.jp)))
 
 export const modelOf = (r: Extract<ItemRef, { src: 'conj' }>) => conjugateTo(r.base, r.form) ?? r.base
 export const toVocab = (r: Extract<ItemRef, { src: 'word' }>): VocabWord => ({ id: r.id, jp: r.jp, es: r.es, cat: '' })
@@ -197,6 +225,7 @@ export function tokenFor(text: string, base?: string, es?: string): Token {
   if (!base || !es) return token
   const vocab = VOCAB.find((v) => v.jp === base)
   token.entry = { jp: base, es, vocabId: vocab?.id }
+  if (NAME_ES.test(es)) token.name = true
   const plain = plainOf(unitsOf(text)), kana = kanaOf(unitsOf(text))
   if (base !== text) token.form = conjugate(base).find((f) => { const u = unitsOf(f.jp); return plainOf(u) === plain || kanaOf(u) === kana })?.id
   return token
