@@ -31,13 +31,16 @@ export function Panels({ images, focus }: { images: string[]; focus?: number }) 
 /** A cada viñeta le toca una de las cards de abajo. */
 export function MatchAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'match' }>>) {
   const [put, setPut] = useState<(string | null)[]>(() => result?.order ?? a.items.map(() => null))
-  const [cur, setCur] = useState(0)
+  const [cur, setCur] = useState<number | null>(0)
   const full = put.every((x) => x !== null)
   const choose = (card: string) => {
     if (result) return
     const next = put.map((x) => (x === card ? null : x))
-    if (put[cur] === card) { setPut(next); return }
-    next[cur] = card
+    // Sin viñeta seleccionada, la card va a la primera libre; si ya estaba puesta, se quita.
+    const at = cur ?? (put.includes(card) ? put.indexOf(card) : put.indexOf(null))
+    if (at < 0) return
+    if (put[at] === card) { setPut(next); return }
+    next[at] = card
     setPut(next)
     if (a.cardLang === 'ja') speak(card)
     const empty = next.findIndex((x) => x === null)
@@ -53,7 +56,7 @@ export function MatchAct({ a, result, onAnswer }: ActProps<Extract<Activity, { k
         {a.items.map((it, i) => {
           const ok = put[i] === it.answer
           return (
-            <button key={it.img} className={`match-slot ${result ? (ok ? 'correct' : 'wrong') : cur === i ? 'selected' : ''}`} onClick={() => !result && setCur(i)} aria-label={`Viñeta ${i + 1}`}>
+            <button key={it.img} className={`match-slot ${result ? (ok ? 'correct' : 'wrong') : cur === i ? 'selected' : ''}`} aria-pressed={!result && cur === i} onClick={() => !result && setCur(cur === i ? null : i)} aria-label={`Viñeta ${i + 1}`}>
               <Pic id={it.img} />
               <span className="slot-word">{put[i] ? <Txt text={put[i]!} lang={a.cardLang} /> : '?'}</span>
               {result && !ok && <span className="slot-fix"><Txt text={it.answer} lang={a.cardLang} /></span>}
