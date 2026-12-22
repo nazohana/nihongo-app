@@ -10,13 +10,21 @@ export const monthName = (month: string) => {
   return new Date(y, m - 1, 1).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
 }
 
-/** El último del mes es de diamante; los dos anteriores, de oro. Así también cuadra en meses de 28 o 30 días. */
+/** Reparto de los marcos, en % de los días del mes */
+const TIERS: [Tier, number][] = [['madera', 40], ['bronce', 25], ['plata', 20], ['oro', 10], ['diamante', 5]]
+
+/** Badges de cada marco. Los días que sobran al redondear van a los de mayor decimal, para que siempre sumen el mes. */
+export function tierCounts(total: number): [Tier, number][] {
+  const out = TIERS.map(([t, pct]) => ({ t, n: Math.floor((total * pct) / 100), rest: (total * pct) % 100 }))
+  const left = total - out.reduce((a, x) => a + x.n, 0)
+  ;[...out].sort((a, b) => b.rest - a.rest).slice(0, left).forEach((x) => x.n++)
+  return out.map((x) => [x.t, x.n])
+}
+
 export function tierOf(n: number, total: number): Tier {
-  if (n >= total) return 'diamante'
-  if (n >= total - 2) return 'oro'
-  if (n >= 25) return 'plata'
-  if (n >= 15) return 'bronce'
-  return 'madera'
+  let end = 0
+  for (const [t, c] of tierCounts(total)) if (n <= (end += c)) return t
+  return 'diamante'
 }
 
 /** Días estudiados del mes, en orden: el badge n se gana en el n-ésimo, sean seguidos o no. */
