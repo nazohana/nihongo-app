@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Quiz, type QuizSpec } from './components/Quiz'
 import { TopicsTab } from './views/Topics'
 import { ReviewTab } from './views/Review'
@@ -25,19 +25,26 @@ export default function App() {
   const [quiz, setQuiz] = useState<QuizSpec | null>(null)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
   const furigana = useStore((s) => s.settings.showFurigana)
+  const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
+  const [visited, setVisited] = useState<Set<TabId>>(() => new Set(['temas']))
+  const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
+  useEffect(() => { document.documentElement.style.setProperty('--fs', `${(fontLevel - 3) * 4}px`) }, [fontLevel])
 
   return (
     <div className={`app ${furigana ? '' : 'no-furigana'}`}>
-      <main className="content">
-        {tab === 'temas' && <TopicsTab start={setQuiz} />}
-        {tab === 'repaso' && <ReviewTab start={setQuiz} />}
-        {tab === 'alfabetos' && <AlphabetsTab start={setQuiz} />}
-        {tab === 'vocab' && <VocabTab start={setQuiz} />}
-        {tab === 'perfil' && <ProfileTab />}
-      </main>
+      {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
+      {TABS.filter((t) => visited.has(t.id)).map((t) => (
+        <main key={t.id} className="content" hidden={tab !== t.id}>
+          {t.id === 'temas' && <TopicsTab start={setQuiz} />}
+          {t.id === 'repaso' && <ReviewTab start={setQuiz} />}
+          {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} />}
+          {t.id === 'vocab' && <VocabTab start={setQuiz} />}
+          {t.id === 'perfil' && <ProfileTab />}
+        </main>
+      ))}
       <nav className="tabbar">
         {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
+          <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => go(t.id)}>
             <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'repaso' && reviewCount > 0 && <span className="badge" aria-label={`${reviewCount} pendientes`}>{reviewCount > 99 ? '99+' : reviewCount}</span>}</span>
             <span>{t.label}</span>
           </button>
