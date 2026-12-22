@@ -54,6 +54,8 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
   const a = acts[view]
   const total = acts.length
   const cantHear = () => { setAudioOff(true); stopSpeaking(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
+  /** Vuelve a poner con audio las preguntas de este test que quedan por responder. */
+  const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...spec.activities.slice(from)]) }
 
   const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => {
     if (results[idx] || view !== idx) return
@@ -140,7 +142,7 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
         <h2 className="act-label">{a.label}</h2>
         {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} auto={!reviewing} result={result} onAnswer={answer} />}
         {a.kind === 'choice' && a.speak && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
-        {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={() => setAudioOff(false)}>Reactivar</button></p>}
+        {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={hearAgain}>Reactivar</button></p>}
         {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
         {a.kind === 'song' && <SongAct key={view} a={a} result={result} onAnswer={answer} />}
         {a.kind === 'match' && <MatchAct a={a} result={result} onAnswer={answer} />}
