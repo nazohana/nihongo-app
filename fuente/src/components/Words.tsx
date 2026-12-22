@@ -12,7 +12,7 @@ export interface WordContext { jp: string; es: string }
  * Sirve en cualquier actividad: <Words text="私{わたし}は 行{い}きました。" />
  * - blank: igual que en <Ja>, oculta la parte entre corchetes.
  * - revealed: true cuando ya se ha respondido; el aviso enseña entonces lectura y significado.
- * - knownOnly: solo se marcan palabras del diccionario (para opciones incorrectas, que pueden no existir).
+ * - knownOnly: si alguna palabra no está en el diccionario no se marca nada (para opciones incorrectas, que pueden ser formas inventadas).
  * - ctx: frase y traducción; se guarda con las palabras que no están en el diccionario.
  */
 export function Words({ text, blank, revealed = false, knownOnly = false, ctx }: { text: string; blank?: string; revealed?: boolean; knownOnly?: boolean; ctx?: WordContext }): ReactNode {
@@ -25,15 +25,17 @@ export function Words({ text, blank, revealed = false, knownOnly = false, ctx }:
   const h0 = hasBlank ? open : -1
   const h1 = hasBlank ? close - 1 : -1
   let blankDone = false
+  const tokens = tokenize(src)
+  const fake = knownOnly && tokens.some((t) => t.word && !t.entry)
   return (
     <span lang="ja" className="ja words">
-      {tokenize(src).map((t) => {
+      {tokens.map((t) => {
         const hidden = hasBlank && t.start < h1 && t.end > h0
         const before = hidden ? src.slice(t.start, Math.max(t.start, h0)) : t.text
         const after = hidden ? src.slice(Math.min(t.end, h1), t.end) : ''
         const gap = hidden && !blankDone ? <span className="blank">{blank || '\u3000\u3000'}</span> : null
         if (hidden) blankDone = true
-        if (!t.word || (knownOnly && !t.entry)) return <span key={t.start}><Ja text={before} />{gap}<Ja text={after} /></span>
+        if (!t.word || fake) return <span key={t.start}><Ja text={before} />{gap}<Ja text={after} /></span>
         // Si parte de la palabra está en el hueco, solo se guarda el vocabulario: la forma sería la solución.
         const refs = refsOf(t, ctx).filter((r) => !(hidden && r.src === 'conj'))
         const part = (s: string) => s && <Word token={t} refs={refs} on={refs.every((r) => review[refKey(r)]?.marked)} revealed={revealed} hidden={hidden}><Ja text={s} /></Word>
