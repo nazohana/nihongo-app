@@ -692,19 +692,31 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .tilting .medal-art { transition-duration: .08s; }
 .tilt-glare { position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; opacity: 0; background: radial-gradient(circle at calc(50% + var(--tx, 0) * 42%) calc(50% + var(--ty, 0) * 42%), rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 48%); }
 .tilting .tilt-glare { opacity: 1; }
-/* Diamante: reflejo holográfico, fuerte en el marco y suave en el dibujo para no tapar sus colores, que se mueve solo y también con la inclinación */
+/* Diamante y oro: reflejo holográfico, fuerte en el marco y suave en el dibujo para no tapar sus colores, que se mueve solo y también con la inclinación */
 .medal { isolation: isolate; }
-.medal-holo { position: absolute; inset: .5%; border-radius: 50%; pointer-events: none; -webkit-mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .28) 62%, #000 67%); mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .28) 62%, #000 67%); background: repeating-linear-gradient(115deg, #ff5fa2 0%, #ffd84d 8%, #6dff9c 16%, #4dd8ff 24%, #a678ff 32%, #ff5fa2 40%); background-size: 250% 250%; background-position: calc(50% + var(--tx, 0) * 45%) calc(50% + var(--ty, 0) * 45%); animation: holo 7s ease-in-out infinite alternate; }
+.medal-holo { position: absolute; inset: .5%; border-radius: 50%; pointer-events: none; -webkit-mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .28) 62%, #000 67%); mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .28) 62%, #000 67%); background: repeating-linear-gradient(115deg, #ff5fa2 0%, #ffd84d 8%, #6dff9c 16%, #4dd8ff 24%, #a678ff 32%, #ff5fa2 40%); background-size: 250% 250%; background-position: calc(50% + var(--tx, 0) * 45%) calc(50% + var(--ty, 0) * 45%); animation: holo 5s ease-in-out infinite alternate; }
 .tilting .medal-holo { animation: none; }
-/* Una capa tiñe las zonas claras y otra da luz a las oscuras */
-.holo-tint { mix-blend-mode: multiply; opacity: .5; }
-.holo-shine { mix-blend-mode: color-dodge; opacity: .28; }
-.tilting .holo-tint { opacity: .6; }
-.tilting .holo-shine { opacity: .42; }
+/* Una capa tiñe las zonas claras y otra da luz a las oscuras. En pequeño van más fuertes, para que se noten también en las casillas */
+.holo-tint { mix-blend-mode: multiply; opacity: .72; }
+.holo-shine { mix-blend-mode: color-dodge; opacity: .4; }
+.tilt .holo-tint { opacity: .55; }
+.tilt .holo-shine { opacity: .32; }
+.tilt.tilting .holo-tint { opacity: .62; }
+.tilt.tilting .holo-shine { opacity: .45; }
+/* Oro: el mismo reflejo, en dorados */
+.medal-oro .medal-holo { background-image: repeating-linear-gradient(115deg, #d97a00 0%, #ffc42e 7%, #fffbe0 13%, #ffdf6b 18%, #f2960f 26%, #ffe98c 34%, #d97a00 40%); }
+.medal-oro .medal-holo { -webkit-mask-image: radial-gradient(closest-side, transparent 66%, #000 71%); mask-image: radial-gradient(closest-side, transparent 66%, #000 71%); }
+.medal-oro .holo-tint { mix-blend-mode: hard-light; opacity: .42; }
+.medal-oro .holo-shine { opacity: .35; }
+.medal-oro .medal-spark { background: #fffbe0; }
+/* Destello que cruza el badge entero de vez en cuando */
+.medal-sheen { position: absolute; inset: .5%; border-radius: 50%; pointer-events: none; background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .25) 46%, rgba(255, 255, 255, .85) 50%, rgba(255, 255, 255, .25) 54%, transparent 58%) no-repeat; background-size: 300% 100%; background-position: 130% 0; animation: sheen 4.5s ease-in-out infinite; }
+.tilting .medal-sheen { animation: none; opacity: 0; }
+@keyframes sheen { 0%, 45% { background-position: 130% 0; } 85%, 100% { background-position: -30% 0; } }
 @keyframes holo { from { background-position: 0% 20%; } to { background-position: 100% 80%; } }
 .medal-spark { position: absolute; aspect-ratio: 1; margin: -5% 0 0 -5%; pointer-events: none; clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%); background: #fff; animation: spark 2.8s ease-in-out infinite; }
 @keyframes spark { 0%, 55%, 100% { transform: scale(0) rotate(0); opacity: 0; } 75% { transform: scale(1) rotate(40deg); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .tilt-in, .medal-holo, .medal-spark { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tilt-in, .medal-holo, .medal-spark, .medal-sheen { animation: none; } }
 .badge-empty { width: 140px; margin: 8px auto 16px; font-size: 40px; }
 .badge-jp { font-size: max(16px, calc(24px + var(--fs, 0px))); font-weight: 700; line-height: 1.9; }
 .badge-es { margin: 0; }
@@ -754,7 +766,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
   .profile-level .lv-num { align-self: flex-start; padding: 2px 8px; font-size: max(10px, calc(17px + var(--fs, 0px))); }
 }
 /* El holograma del diamante solo tiñe el marco, para que el pájaro conserve sus colores */
-.avatar .medal-holo { -webkit-mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); border-radius: 50%; }
+.avatar.medal-diamante .medal-holo { -webkit-mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); border-radius: 50%; }
 @media (max-width: 600px) { .name-form input { flex-basis: 100%; } .name-form .btn { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; } }
 /* Foto de perfil: botón y selector */
 .avatar-btn { position: relative; flex: none; padding: 0; border-radius: 50%; }

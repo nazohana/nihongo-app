@@ -65,10 +65,11 @@ function Medal({ tier, ring, img, label, className }: { tier: Tier; ring: string
     <span className={`medal medal-${tier} ${className}`} role="img" aria-label={label}>
       {img ? <img className="medal-art" src={img} alt="" draggable={false} /> : <span className="medal-art medal-none"><Icon name="racha" /></span>}
       <img className="medal-ring" src={ring} alt="" draggable={false} />
-      {tier === 'diamante' && <>
+      {(tier === 'diamante' || tier === 'oro') && <>
         <span className="medal-holo holo-tint" />
         <span className="medal-holo holo-shine" />
-        {SPARKS.map(([x, y, s], i) => <span key={i} className="medal-spark" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${i * -0.7}s` }} />)}
+        <span className="medal-sheen" />
+        {SPARKS.slice(0, tier === 'oro' ? 3 : 6).map(([x, y, s], i) => <span key={i} className="medal-spark" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${i * -0.7}s` }} />)}
       </>}
     </span>
   )
