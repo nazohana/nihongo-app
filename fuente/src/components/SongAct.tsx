@@ -3,6 +3,7 @@ import type { Activity, ItemRef } from '../lib/types'
 import { Ja } from '../lib/furigana'
 import { lineText, wordsOf } from '../lib/media'
 import { useAudioOff } from '../lib/store'
+import { stopSpeaking } from '../lib/speech'
 import { MarkWord } from './Words'
 import { Icon } from './ui'
 
@@ -66,7 +67,7 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
     if (!el) return
     stopAt.current = null
     if (playing) { el.pause(); return }
-    window.speechSynthesis?.cancel()
+    stopSpeaking()
     if (el.ended) el.currentTime = 0
     el.play().catch(() => setFailed(true))
   }
@@ -74,7 +75,7 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
   const playClip = () => {
     const el = audio.current, w = words.find((x) => find.hits.includes(x.id))
     if (!el || !w) return
-    window.speechSynthesis?.cancel()
+    stopSpeaking()
     el.currentTime = Math.max(0, w.t[0] - .05); stopAt.current = w.t[1]
     el.play().catch(() => setFailed(true))
   }
