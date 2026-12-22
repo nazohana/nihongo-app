@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { Header, Switch, Icon } from '../components/ui'
 import { getState, importState, level, resetAll, streakDays, update, useStore } from '../lib/store'
 import { TOPICS } from '../data/topics'
@@ -7,11 +7,12 @@ import { useSync, connect, disconnect, syncNow } from '../lib/sync'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
 
+const FONT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
+
 export function ProfileTab() {
   const s = useStore((x) => x)
   const lv = level(s.xp)
-  const subs = TOPICS.flatMap((t) => t.subtopics).filter((x) => x.items.length)
-  const subsDone = subs.filter((x) => (s.completed[x.id] ?? 0) >= 80).length
+  const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
   const fileRef = useRef<HTMLInputElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -29,6 +30,11 @@ export function ProfileTab() {
   return (
     <div className="page">
       <Header title="Perfil" jp="プロフィール" />
+      <div className="kpis kpis-main">
+        <Kpi v={streakDays(s.days)} l="Días seguidos" i="racha" />
+        <Kpi v={s.days.length} l="Días de estudio" i="temas" />
+        <Kpi v={`${topicsDone}/${TOPICS.length}`} l="Temas completados" i="trofeo" />
+      </div>
       <section className="card-section level-card">
         <div className="lv-num">Nv. {lv.lv}</div>
         <div className="lv-main">
@@ -37,11 +43,6 @@ export function ProfileTab() {
           <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1}</small>
         </div>
       </section>
-      <div className="kpis kpis-main">
-        <Kpi v={streakDays(s.days)} l="Días seguidos" i="racha" />
-        <Kpi v={s.days.length} l="Días de estudio" i="temas" />
-        <Kpi v={`${subsDone}/${subs.length}`} l="Subtemas completados" i="trofeo" />
-      </div>
       <div className="kpis kpis-sec">
         <Kpi v={s.tests.length} l="Tests hechos" i="examen" />
         <Kpi v={`${acc}%`} l="Aciertos" i="xp" />
@@ -67,13 +68,20 @@ export function ProfileTab() {
         <Switch on={s.settings.showFurigana} onChange={(v) => set('showFurigana', v)} label="Mostrar furigana" sub="Lectura en hiragana encima de los kanji" />
         <Switch on={s.settings.romajiInput} onChange={(v) => set('romajiInput', v)} label="Escribir en rōmaji" sub="Convierte lo que escribes a kana (ka → か)" />
         <Switch on={s.settings.autoSpeak} onChange={(v) => set('autoSpeak', v)} label="Reproducir audio automáticamente" sub="En las actividades de listening" />
-        <label className="switch-row font-row">
-          <span className="switch-label">Tamaño de letra<small>Nivel {s.settings.fontLevel} de 8 · cambia todos los textos, furigana incluido</small></span>
-          <span className="font-scale"><small aria-hidden>A</small>
-            <input type="range" min={1} max={8} step={1} value={s.settings.fontLevel} onChange={(e) => set('fontLevel', +e.target.value)} aria-label="Tamaño de letra" list="font-steps" />
-            <b aria-hidden>A</b></span>
-          <datalist id="font-steps">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option key={n} value={n} />)}</datalist>
-        </label>
+        <div className="switch-row font-row">
+          <span className="switch-label">Tamaño de letra<small>Nivel {s.settings.fontLevel} de {FONT_LEVELS.length} · cambia todos los textos, furigana incluido</small></span>
+          <div className="font-scale"><small aria-hidden>A</small>
+            <div className="font-track">
+              <input type="range" min={1} max={FONT_LEVELS.length} step={1} value={s.settings.fontLevel} onChange={(e) => set('fontLevel', +e.target.value)} aria-label="Tamaño de letra" />
+              <div className="font-marks" role="group" aria-label="Elegir tamaño de letra">
+                {FONT_LEVELS.map((n, i) => (
+                  <button key={n} type="button" className={n === s.settings.fontLevel ? 'on' : ''} aria-pressed={n === s.settings.fontLevel} aria-label={`Tamaño ${n}`}
+                    style={{ '--p': i / (FONT_LEVELS.length - 1) } as CSSProperties} onClick={() => set('fontLevel', n)}>{n}</button>
+                ))}
+              </div>
+            </div>
+            <b aria-hidden>A</b></div>
+        </div>
         <label className="switch-row">
           <span className="switch-label">Velocidad de la voz<small>{s.settings.speechRate.toFixed(2)}×{hasJapaneseVoice() ? '' : ' · no se ha encontrado voz japonesa en este dispositivo'}</small></span>
           <input type="range" min={0.5} max={1.2} step={0.05} value={s.settings.speechRate} onChange={(e) => set('speechRate', +e.target.value)} />
