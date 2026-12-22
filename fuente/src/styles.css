@@ -606,3 +606,6 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .review-tags { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
 .review-tags .link { font-size: max(10px, calc(14px + var(--fs, 0px))); }
 .review-none { text-align: center; padding: 40px 0; }
+/* El aviso no bloquea lo que tapa (la ✕ para salir); solo responde «Deshacer» */
+.mark-toast { pointer-events: none; }
+.mark-toast .link { pointer-events: auto; }
