@@ -57,12 +57,10 @@ function storyAct(st: Story, write: boolean): Activity {
 }
 
 // ---------- Ordenar la secuencia ----------
+/** Solo las 4 viñetas del texto: es el máximo por ejercicio y no sobra ninguna. */
 function orderAct(id: string, jp: string, es: string, steps: string[]): Activity {
-  const groups = new Set(steps.map((x) => SCENE_BY_ID.get(x)?.g).filter(Boolean))
-  // Una viñeta de más si caben: así no basta con mirar los dibujos
-  const extra = steps.length >= 6 ? [] : shuffle(SCENES.filter((s) => !steps.includes(s.id) && !(s.g && groups.has(s.g)))).slice(0, steps.length === 5 ? 1 : 2).map((s) => s.id)
   return {
-    kind: 'sequence', label: 'Lee el texto y pon las viñetas en orden', prompt: jp, es, steps, images: shuffle([...steps, ...extra]),
+    kind: 'sequence', label: 'Lee el texto y pon las viñetas en orden', prompt: jp, es, steps, images: shuffle(steps),
     explanation: es, refs: [sref(id)],
   }
 }
