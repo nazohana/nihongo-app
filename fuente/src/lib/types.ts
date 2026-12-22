@@ -86,6 +86,17 @@ export type ItemRef =
   /** Forma conjugada marcada: base en forma ます (o adjetivo い) y la forma (ver conjugate.ts). */
   | { src: 'conj'; id: string; base: string; es: string; form: string }
 
+/** De qué va un test: con esto se eligen las viñetas, canciones y secuencias que mejor encajan. */
+export interface Focus {
+  subs: string[]
+  /** Tema más alto (1 a 23) */
+  top: number
+  /** Palabras que se practican, como están en el vocabulario */
+  words: Set<string>
+  /** Formas verbales que se practican (ids de conjugate.ts) */
+  forms: Set<string>
+}
+
 export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string; /** viñeta en lugar de texto */ img?: string }
 
 export type JlptPart = 'lengua' | 'escucha'

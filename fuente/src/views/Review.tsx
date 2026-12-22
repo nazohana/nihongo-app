@@ -68,7 +68,7 @@ export function ReviewTab({ start }: { start: StartQuiz }) {
           ) : (
             <>
               <p className="muted">Cada elemento sale de la lista cuando lo aciertas 2 veces seguidas en Repaso.</p>
-              <button className="btn primary wide" onClick={begin}>{group === 'todo' ? 'Repasar todo' : `Repasar ${g.label.toLowerCase()}`} (10 actividades)</button>
+              <button className="btn primary wide" onClick={begin}>{group === 'todo' ? 'Repasar todo' : `Repasar ${g.label.toLowerCase()}`} (hasta 10 actividades)</button>
               <div className="list review-list">
                 {entries.map((e) => {
                   const d = describe(e.ref)

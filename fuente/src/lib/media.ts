@@ -1,8 +1,9 @@
-import type { Activity, Song, SongFind, SongWord } from './types'
+import type { Activity, Focus, Song, SongFind, SongWord } from './types'
 import { toKana, toPlain } from './furigana'
-import { shuffle } from './engine'
-import { refsOf, registerGloss, registerWords, tokenFor } from './words'
-import { MANGA } from '../data/manga'
+import { pickFresh, shuffle } from './random'
+import { refsOf, registerGloss, registerWords, tokenFor, tokenize } from './words'
+import { SONGS } from '../data/songs'
+import { MANGA, type MangaPanel } from '../data/manga'
 import { COLOQUIAL } from '../data/coloquial'
 import { MANGA2 } from '../data/manga2'
 
@@ -30,6 +31,26 @@ function finds(song: Song): SongFind[] {
   return out
 }
 
+function songAct(song: Song, find: SongFind, listenFirst: boolean): Activity {
+  const ws = wordsOf(song).filter((w) => find.hits.includes(w.id))
+  const n = find.hits.length
+  return {
+    kind: 'song', label: listenFirst ? 'Escucha la canción y sigue la letra' : 'Busca en la letra', song, find, listenFirst,
+    explanation: `«${find.shown}» (${ws[0].es}) aparece ${n === 1 ? 'una vez' : `${n} veces`}${find.by === 'base' ? `: ${[...new Set(ws.map((w) => w.jp))].join('、')}` : ''}.`,
+    refs: refsFor(song, ws[0]).filter((r) => find.by === 'text' ? r.src !== 'conj' : true),
+  }
+}
+
+/** Karaoke para un test mezclado: si se puede, se busca una palabra del tema. */
+export function songFor(f: Focus): Activity | null {
+  const all = SONGS.flatMap((song) => {
+    const words = wordsOf(song)
+    return finds(song).map((find) => ({ song, find, hit: words.some((w) => find.hits.includes(w.id) && f.words.has(w.dic)) }))
+  })
+  const x = pickFresh('song', [all.filter((s) => s.hit), all.filter((s) => s.find.by === 'base' || s.find.hits.length > 1), all], (s) => s.song.id, 3)
+  return x ? songAct(x.song, x.find, true) : null
+}
+
 /** Test de una canción: escucharla, tres búsquedas en la letra y tres palabras. */
 export function buildSong(song: Song): Activity[] {
   const all = wordsOf(song)
@@ -42,15 +63,7 @@ export function buildSong(song: Song): Activity[] {
     if (f.hits.every((h) => taken.has(h))) continue
     picked.push(f); f.hits.forEach((h) => taken.add(h))
   }
-  const songs: Activity[] = picked.map((find, i) => {
-    const ws = all.filter((w) => find.hits.includes(w.id))
-    const n = find.hits.length
-    return {
-      kind: 'song', label: i === 0 ? 'Escucha la canción y sigue la letra' : 'Busca en la letra', song, find, listenFirst: i === 0,
-      explanation: `«${find.shown}» (${ws[0].es}) aparece ${n === 1 ? 'una vez' : `${n} veces`}${find.by === 'base' ? `: ${[...new Set(ws.map((w) => w.jp))].join('、')}` : ''}.`,
-      refs: refsFor(song, ws[0]).filter((r) => find.by === 'text' ? r.src !== 'conj' : true),
-    }
-  })
+  const songs = picked.map((find, i) => songAct(song, find, i === 0))
   const seen = new Set<string>()
   const vocab = shuffle(all).filter((w) => !seen.has(w.es) && seen.add(w.es))
   const choice: Activity[] = vocab.slice(0, 3).map((w) => ({
@@ -61,15 +74,28 @@ export function buildSong(song: Song): Activity[] {
   return [...songs, ...choice]
 }
 
-/** «¿Qué ha dicho X?»: viñetas con el bocadillo transcrito y cuatro traducciones. */
-export function buildManga(n = 10): Activity[] {
-  // Sobre todo los mangas japoneses y un par de viñetas de Pepper&Carrot, que es más infantil.
-  const extra = Math.round(n / 5)
-  return shuffle([...shuffle(MANGA2).slice(0, n - extra), ...shuffle(MANGA).slice(0, extra)]).map((m) => ({
+function mangaAct(m: MangaPanel): Activity {
+  return {
     kind: 'choice', label: `¿Qué ha dicho ${m.who}?`, prompt: m.jp, promptLang: 'ja',
     panel: { src: `./manga/${m.id}.webp`, alt: m.alt, credit: m.credit },
     options: shuffle([{ text: m.es, lang: 'es' as const, correct: true }, ...m.wrong.map((w) => ({ text: w.es, lang: 'es' as const, correct: false, why: w.why }))]),
     explanation: `Dice «${m.es}». ${m.note}`,
     refs: m.words.flatMap((w) => refsOf(tokenFor(w.jp, w.jp, w.es))).filter((r) => r.src !== 'conj'),
-  }))
+  }
+}
+
+/** Viñeta de manga para un test mezclado: con palabras o formas del tema y, en los primeros temas, frases cortas. */
+export function mangaFor(f: Focus): Activity | null {
+  const all = [...MANGA2, ...MANGA]
+  const hit = all.filter((m) => tokenize(m.jp).some((t) => (t.entry && f.words.has(t.entry.jp)) || (t.form && f.forms.has(t.form))))
+  const short = all.filter((m) => toPlain(m.jp).length <= 16)
+  const m = pickFresh('manga', f.top <= 6 ? [hit.filter((x) => short.includes(x)), short, all] : [hit, all], (x) => x.id, 15)
+  return m ? mangaAct(m) : null
+}
+
+/** «¿Qué ha dicho X?»: viñetas con el bocadillo transcrito y cuatro traducciones. */
+export function buildManga(n = 10): Activity[] {
+  // Sobre todo los mangas japoneses y un par de viñetas de Pepper&Carrot, que es más infantil.
+  const extra = Math.round(n / 5)
+  return shuffle([...shuffle(MANGA2).slice(0, n - extra), ...shuffle(MANGA).slice(0, extra)]).map(mangaAct)
 }
