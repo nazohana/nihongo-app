@@ -6,6 +6,7 @@ import { speak } from '../lib/speech'
 import { getSettings, recordAnswer, recordTest, recordExam, level, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { Icon } from './ui'
+import { Words, MarkHint, hasJa } from './Words'
 import { sameJa } from '../lib/variants'
 
 export interface QuizSpec {
@@ -112,11 +113,23 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
 
 type ActProps<K> = { a: K; result: Result | null; onAnswer: (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[]) => void }
 
+/** Se pueden marcar las palabras de cualquier texto japonés, salvo en los ejercicios de kana sueltos. */
+const markable = (refs: ItemRef[], text: string, lang: string) => lang !== 'romaji' && hasJa(text) && !refs.some((r) => r.src === 'kana')
+/** Frase con su traducción, para las palabras que no están en el diccionario. */
+function contextOf(a: Extract<Activity, { kind: 'choice' | 'write' }>) {
+  if (a.context && a.promptLang === 'ja') return { jp: a.prompt, es: a.context }
+  const ok = a.kind === 'choice' ? a.options.find((o) => o.correct) : undefined
+  if (a.promptLang === 'ja' && ok?.lang === 'es') return { jp: a.prompt, es: ok.text }
+  if (a.promptLang === 'es' && ok?.lang === 'ja') return { jp: ok.text, es: a.prompt }
+}
+
 function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'choice' }>>) {
   const [picked, setPicked] = useState<number | null>(null)
   useEffect(() => {
     if (a.speak && getSettings().autoSpeak) setTimeout(() => speak(a.speak!), 250)
   }, [a])
+  const canMark = markable(a.refs, a.prompt, a.promptLang)
+  const ctx = contextOf(a)
   const choose = (o: ChoiceOption, i: number) => {
     if (result) return
     setPicked(i)
@@ -132,18 +145,19 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       )}
       {(!a.hidePrompt || result) && (
         <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
-          {a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}
+          {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={ctx} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}
           {a.promptLang === 'ja' && !a.speak && <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
         </div>
       )}
       {a.context && <p className="context">{a.context}</p>}
+      {canMark && (!a.hidePrompt || result) && <MarkHint />}
       <p className="answers-label">Elige la respuesta</p>
       <div className={`options ${a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
         {a.options.map((o, i) => {
           const cls = result ? (o.correct ? 'correct' : picked === i ? 'wrong' : 'dim') : ''
           return (
             <button key={i} className={`card ${cls}`} onClick={() => choose(o, i)}>
-              <Txt text={o.text} lang={o.lang} />
+              {result && markable(a.refs, o.text, o.lang) ? <Words text={o.text} revealed ctx={o.correct ? ctx : undefined} /> : <Txt text={o.text} lang={o.lang} />}
             </button>
           )
         })}
@@ -189,10 +203,10 @@ function PairsAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'p
     const text = side === 'l' ? p.left : p.right
     const lang = side === 'l' ? p.leftLang : p.rightLang
     return (
-      <button key={side + p.i} disabled={isMatched || !!result}
+      <button key={side + p.i} disabled={isMatched && !result}
         className={`card pair ${sel === p.i ? 'selected' : ''} ${isMatched ? 'matched' : ''} ${isWrong ? 'wrong shake' : ''}`}
-        onClick={() => (side === 'l' ? setSelL(p.i) : setSelR(p.i))}>
-        <Txt text={text} lang={lang} />
+        onClick={() => { if (!result) side === 'l' ? setSelL(p.i) : setSelR(p.i) }}>
+        {result && markable(a.refs, text, lang) ? <Words text={text} revealed ctx={lang === 'ja' ? { jp: text, es: side === 'l' ? p.right : p.left } : undefined} /> : <Txt text={text} lang={lang} />}
       </button>
     )
   }
@@ -217,6 +231,7 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
     if (!el) return
     el.focus()
   }, [a])
+  const canMark = markable(a.refs, a.prompt, a.promptLang)
   const convert = a.answerLang === 'ja' && getSettings().romajiInput
   const check = () => {
     if (result || !val.trim()) return
@@ -235,9 +250,10 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
   return (
     <>
       <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
-        {a.promptLang === 'ja' ? <Ja text={a.prompt} blank="" /> : a.prompt}
+        {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={contextOf(a)} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank="" /> : a.prompt}
       </div>
       {a.context && <p className="context">{a.context}</p>}
+      {canMark && <MarkHint />}
       <p className="answers-label">Tu respuesta</p>
       <form className="write" onSubmit={(e) => { e.preventDefault(); check() }}>
         <input ref={ref} value={val} onChange={(e) => setVal(convert ? wanakana.toKana(e.target.value, { IMEMode: true }) : e.target.value)} disabled={!!result}
@@ -245,7 +261,7 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
           placeholder={a.answerLang === 'ja' ? (getSettings().romajiInput ? 'Escribe en rōmaji o kana…' : 'Escribe en kana…') : a.answerLang === 'romaji' ? 'Escribe en rōmaji…' : 'Escribe en español…'} />
         <button className="btn primary" type="submit" disabled={!!result || !val.trim()}>Comprobar</button>
       </form>
-      {result && <p className="answer-shown">Respuesta: <Ja text={a.shown} /></p>}
+      {result && <p className="answer-shown">Respuesta: {markable(a.refs, a.shown, a.answerLang) ? <Words text={a.shown} revealed /> : <Ja text={a.shown} />}</p>}
     </>
   )
 }

@@ -456,3 +456,22 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 @media (max-width: 600px) { .grade { width: 40px; height: 40px; font-size: 23px; } }
 .sub-card .li-title { padding-right: 38px; }
 .sub-card .sub-desc { padding-right: 30px; }
+
+/* Palabras que se pueden marcar para Repaso */
+.word-tap { cursor: pointer; margin: 0 1px; border-radius: 4px; text-decoration: underline dotted var(--green-mid) 2px; text-underline-offset: 6px; transition: background .12s; }
+.word-tap.marked { background: var(--green-soft); text-decoration: underline solid var(--green) 3px; }
+.word-tap:focus-visible { outline: 2px solid var(--green); }
+@media (hover: hover) { .word-tap:hover { background: var(--green-soft); } }
+.mark-hint { margin: 10px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+.mark-toast { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 60; width: min(520px, calc(100% - 32px)); display: flex; align-items: center; gap: 14px;
+  background: var(--card); border: var(--border); border-radius: 4px; box-shadow: var(--shadow); padding: 12px 16px; animation: toast-in .18s ease; }
+.mark-toast > div { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mark-toast small { color: var(--muted); font-size: 13px; line-height: 1.6; }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.review-groups button { font-size: 16px; padding: 10px 6px; white-space: nowrap; }
+@media (max-width: 600px) { .review-groups button { font-size: 14px; padding: 10px 2px; } }
+.review-groups small { font-weight: 700; opacity: .8; }
+.review-list { margin-top: 18px; }
+.review-tags { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+.review-tags .link { font-size: 14px; }
+.review-none { text-align: center; padding: 40px 0; }
