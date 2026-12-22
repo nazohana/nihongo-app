@@ -3,7 +3,7 @@ import type { StartQuiz } from '../App'
 import { Header, PickGrid } from '../components/ui'
 import { WordList } from '../components/WordList'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
-import { buildTest, vocabUnits } from '../lib/engine'
+import { buildVocabTest, TEST_LENGTH } from '../lib/mix'
 import { useStore } from '../lib/store'
 
 export function VocabTab({ start }: { start: StartQuiz }) {
@@ -17,8 +17,8 @@ export function VocabTab({ start }: { start: StartQuiz }) {
     return (
       <div className="page">
         <Header title={c.title} onBack={() => setCat(null)} />
-        <button className="btn primary wide" onClick={() => start({ title: c.title, scope: 'voc-' + c.id, activities: buildTest(vocabUnits(words)), completes: ['voc-' + c.id] })}>
-          Practicar esta categoría (10 actividades)
+        <button className="btn primary wide" onClick={() => start({ title: c.title, scope: 'voc-' + c.id, activities: buildVocabTest(words), completes: ['voc-' + c.id] })}>
+          Practicar esta categoría ({TEST_LENGTH} actividades)
         </button>
         <WordList words={words} />
       </div>
@@ -26,7 +26,7 @@ export function VocabTab({ start }: { start: StartQuiz }) {
   }
 
   const testOf = (ids: string[], title: string, scope: string, completes: string[]) =>
-    start({ title, scope, activities: buildTest(vocabUnits(VOCAB.filter((w) => ids.includes(w.cat)))), completes })
+    start({ title, scope, activities: buildVocabTest(VOCAB.filter((w) => ids.includes(w.cat))), completes })
   return (
     <div className="page">
       <Header title="Vocabulario" jp="ことば" />

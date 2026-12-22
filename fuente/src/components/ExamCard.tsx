@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { StartQuiz } from '../App'
-import { buildExam } from '../lib/engine'
+import { buildExam } from '../lib/mix'
 import { buildJlpt } from '../lib/jlpt'
 import { EXAM_PASS, useStore } from '../lib/store'
 import { Cover, Icon } from './ui'
