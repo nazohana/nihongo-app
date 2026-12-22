@@ -4,8 +4,10 @@ import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
-import { getSettings, recordAnswer, recordTest, recordExam, level, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff } from '../lib/store'
+import { getSettings, recordAnswer, recordTest, recordExam, level, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, studyDay } from '../lib/store'
 import { shuffle } from '../lib/engine'
+import { earnedDays, monthOf } from '../lib/badges'
+import { Badge, BadgeCaption } from './Badges'
 import { Icon } from './ui'
 import { Markdown } from './Markdown'
 import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
@@ -29,7 +31,7 @@ export interface QuizSpec {
 export type Extra = { pick?: number; val?: string; note?: string; order?: string[] }
 export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] } & Extra
 
-export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
+export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () => void; onBadges: () => void }) {
   const noAlt = (list: Activity[]) => list.map((x) => (x.kind === 'choice' && x.speak && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
   const audioOff = useAudioOff()
@@ -42,6 +44,8 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
   const [score, setScore] = useState(0)
   const [done, setDone] = useState(false)
   const start = useRef(Date.now())
+  /** Badge del día: se gana con el primer test y se vuelve a enseñar en los siguientes. */
+  const [badge, setBadge] = useState<{ month: string; n: number; isNew: boolean } | null>(null)
   const parts = useRef<PartScore>({ lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   const xpBefore = useRef(getState().xp)
   const a = acts[view]
@@ -64,8 +68,11 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
     if (!results[idx]) return
     if (idx + 1 >= total) {
       const seconds = Math.round((Date.now() - start.current) / 1000)
+      const today = studyDay(), month = monthOf(today)
+      const isNew = !getState().days.includes(today)
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds }, spec.completes)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
+      setBadge({ month, n: earnedDays(getState().days, month).length, isNew })
       setDone(true)
     } else { setIdx(idx + 1); setView(idx + 1) }
   }
@@ -93,7 +100,12 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
     return (
       <div className="quiz">
         <div className="quiz-body result">
-          <img className="result-img" src={`./covers/${spec.exam ? 'exam' : 'home'}.webp`} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
+          {badge && <>
+            <p className="badge-new">{badge.isNew ? '¡Badge nuevo!' : 'Tu badge de hoy'}</p>
+            <Badge month={badge.month} n={badge.n} className={`medal-result ${badge.isNew ? 'medal-pop' : ''}`} />
+            <BadgeCaption month={badge.month} n={badge.n} />
+            <button className="btn small" onClick={onBadges}>Ver badges</button>
+          </>}
           <h2>{score} / {total} correctas</h2>
           {spec.exam && spec.jlpt && <JlptResult level={spec.exam} parts={parts.current} />}
           {spec.exam && !spec.jlpt && (pct > EXAM_PASS

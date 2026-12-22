@@ -655,3 +655,36 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .panel-fig img { display: block; margin: 0 auto; max-width: 100%; max-height: 52vh; border: var(--border); border-radius: 4px; background: #fff; }
 .panel-fig .media-credit { margin-top: 8px; }
 button.sub-card { font: inherit; color: inherit; width: 100%; }
+
+/* ---------- Badges mensuales ---------- */
+/* El hueco del marco mide el 61% de su ancho; el dibujo asoma un poco por debajo */
+.medal { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.medal-art { position: absolute; left: 18%; top: 18%; width: 64%; height: 64%; border-radius: 50%; object-fit: cover; }
+.medal-none { display: grid; place-items: center; background: var(--card); }
+.medal-none .ico { width: 60%; height: 60%; }
+.medal-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* La gema sobresale: el lienzo es 264/202 veces el de los demás marcos */
+.medal-diamante .medal-ring { inset: auto; left: -15.35%; top: -15.35%; width: 130.7%; height: 130.7%; }
+.badge-section { margin-top: 24px; }
+.badge-section h2 { display: flex; justify-content: space-between; align-items: baseline; }
+.badge-count { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); }
+.badge-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.badge-box { aspect-ratio: 1; padding: 0; display: grid; place-items: center; border: 2px dashed var(--muted); border-radius: 4px; color: var(--muted); font-weight: 700; font-size: clamp(11px, 1.8vw, 18px); }
+.badge-box.won { border: 0; }
+.badge-box:not(.won):active { background: var(--green-soft); }
+.badge-box.won:active { transform: scale(.94); }
+.badge-box:focus-visible { outline: 3px solid var(--green); }
+.badge-more { width: 100%; }
+.badge-modal { border-radius: 4px; }
+.medal-big { width: min(300px, 80%); margin: 12px auto; }
+.medal-big.medal-diamante, .medal-result.medal-diamante { margin-top: 56px; }
+.badge-empty { width: 140px; margin: 8px auto 16px; font-size: 40px; }
+.badge-jp { font-size: max(16px, calc(24px + var(--fs, 0px))); font-weight: 700; line-height: 1.9; }
+.badge-es { margin: 0; }
+.medal-result { width: min(420px, 90%); }
+.badge-new { margin: 0; font-weight: 800; font-size: max(14px, calc(20px + var(--fs, 0px))); color: var(--green); }
+.medal-pop { animation: medal-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes medal-pop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .medal-pop { animation: none; } }
+@media (max-width: 600px) { .badge-grid { gap: 5px; } .badge-box { border-width: 1.5px; } }
+.result .btn.small { margin: 10px 0; }

@@ -1,6 +1,7 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { Header, Switch, Icon } from '../components/ui'
 import { getState, importState, level, resetAll, streakDays, update, useStore } from '../lib/store'
+import { BadgesModule, BadgesView } from '../components/Badges'
 import { TOPICS } from '../data/topics'
 import { hasJapaneseVoice, speak } from '../lib/speech'
 import { useSync, connect, disconnect, syncNow } from '../lib/sync'
@@ -9,7 +10,7 @@ const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math
 
 const FONT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
 
-export function ProfileTab() {
+export function ProfileTab({ badges, setBadges }: { badges: boolean; setBadges: (v: boolean) => void }) {
   const s = useStore((x) => x)
   const lv = level(s.xp)
   const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
@@ -26,6 +27,8 @@ export function ProfileTab() {
     a.download = `nihongo-progreso-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
   }
+
+  if (badges) return <BadgesView onBack={() => setBadges(false)} />
 
   return (
     <div className="page">
@@ -48,6 +51,8 @@ export function ProfileTab() {
         <Kpi v={`${acc}%`} l="Aciertos" i="xp" />
         <Kpi v={s.errors} l="Errores" i="error" />
       </div>
+
+      <BadgesModule onMore={() => setBadges(true)} />
 
       {s.tests.length > 0 && (
         <section className="card-section">
