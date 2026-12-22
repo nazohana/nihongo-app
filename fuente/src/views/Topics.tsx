@@ -7,6 +7,7 @@ import { SUB_DESC } from '../data/subinfo'
 import { Markdown } from '../components/Markdown'
 import { Ja } from '../lib/furigana'
 import { buildExam, buildTest, grammarUnits } from '../lib/engine'
+import { MediaSection } from './Media'
 import { EXAM_PASS, useStore } from '../lib/store'
 
 const ready = (t: Topic) => t.subtopics.some((s) => s.items.length)
@@ -66,6 +67,8 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
           <button className="btn primary" onClick={() => start({ title: 'Examen N5', scope: 'exam-N5', activities: buildExam('N5'), completes: [], exam: 'N5' })}>Hacer el examen</button>
         </div>
       </section>
+
+      <MediaSection start={start} />
 
       <h2 className="level-title"><span className="level-pill n4">N4</span> Nivel intermedio {!unlocked.N4 && <span className="tag"><Icon name="lock" size={16} /> Aprueba el examen N5</span>}</h2>
       {grid(n4, !unlocked.N4, n5.length)}

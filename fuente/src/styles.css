@@ -527,3 +527,31 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .review-tags { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
 .review-tags .link { font-size: max(10px, calc(14px + var(--fs, 0px))); }
 .review-none { text-align: center; padding: 40px 0; }
+
+/* ---------- Canciones con karaoke y viñetas ---------- */
+.song-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.song-head h3 { margin: 0; font-size: max(10px, calc(24px + var(--fs, 0px))); line-height: 1.7; }
+.song-player { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.song-player .play { padding: 12px 20px; font-size: max(10px, calc(17px + var(--fs, 0px))); }
+.song-player .play.slow.on { background: var(--green-soft); outline: 2px solid var(--green); }
+.song-player .bar { flex: 1 1 140px; }
+.song-player .bar > div { transition: none; }
+.song-question { scroll-margin-top: 8px; }
+.song-question .prompt { margin: 0; font-size: max(10px, calc(24px + var(--fs, 0px))); }
+.song-question .answers-label { margin-top: 20px; }
+.lyrics p { margin: 0; padding: 4px 10px; display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: center; border-radius: 4px; transition: background .2s; }
+.lyrics p.now { background: var(--card); }
+.lyric { position: relative; font-size: max(10px, calc(25px + var(--fs, 0px))); line-height: 2; padding: 0 4px 4px; }
+.lyric::after { content: ''; position: absolute; left: 0; bottom: 2px; height: 5px; width: calc(var(--p, 0) * 100%); background: var(--red); }
+.lyrics.picking p { padding: 5px 0; }
+.lyrics.picking .lyric { background: var(--card); border: 2.5px solid var(--ink); border-radius: 4px; padding: 0 12px 4px; min-height: 48px; box-shadow: 2px 2px 0 var(--ink); }
+.lyrics.picking .lyric.selected { background: var(--green); color: #fff; }
+.lyrics.picking .lyric.selected rt { color: #fff; }
+.lyric.hit { background: var(--green-soft); outline: 2.5px solid var(--green); border-radius: 4px; }
+.lyric.missed { outline: 2.5px dashed var(--green); border-radius: 4px; }
+.lyric.extra { background: var(--bad-soft); outline: 2.5px solid var(--bad); border-radius: 4px; }
+.media-credit { color: var(--muted); font-size: max(10px, calc(12px + var(--fs, 0px))); line-height: 1.5; text-align: center; margin: 18px 0 0; }
+.panel-fig { margin: 0 0 16px; }
+.panel-fig img { display: block; margin: 0 auto; max-width: 100%; max-height: 52vh; border: var(--border); border-radius: 4px; background: #fff; }
+.panel-fig .media-credit { margin-top: 8px; }
+button.sub-card { font: inherit; color: inherit; width: 100%; }

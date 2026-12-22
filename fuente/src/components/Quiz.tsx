@@ -7,6 +7,7 @@ import { getSettings, recordAnswer, recordTest, recordExam, level, getState, EXA
 import { shuffle } from '../lib/engine'
 import { Icon } from './ui'
 import { Words, MarkHint, hasJa } from './Words'
+import { SongAct } from './SongAct'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
 
 export interface QuizSpec {
@@ -109,6 +110,7 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
         {a.kind === 'choice' && a.speak && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
         {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={() => setAudioOff(false)}>Reactivar</button></p>}
         {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
+        {a.kind === 'song' && <SongAct key={view} a={a} result={result} onAnswer={answer} />}
         {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
       </div>
       {result && (
@@ -166,6 +168,7 @@ function ChoiceAct({ a, result, onAnswer, auto }: ActProps<Extract<Activity, { k
           <button className="play slow" onClick={() => speak(a.speak!, 0.55)}>🐢 Lento</button>
         </div>
       )}
+      {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} /><figcaption className="media-credit">{a.panel.credit}</figcaption></figure>}
       {(!a.hidePrompt || result) && (
         <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
           {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={ctx} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}

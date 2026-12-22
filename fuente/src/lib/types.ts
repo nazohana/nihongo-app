@@ -84,6 +84,8 @@ export type Activity =
       /** Actividad equivalente sin audio (para «No puedo escuchar») */
       alt?: Activity
       hidePrompt?: boolean
+      /** Viñeta de manga que se enseña encima del texto */
+      panel?: { src: string; alt: string; credit: string }
       context?: string
       options: ChoiceOption[]
       explanation: string
@@ -110,3 +112,20 @@ export type Activity =
       /** Otras respuestas válidas con su explicación (sinónimos) */
       alts?: { answers: string[]; note: string }[]
     }
+  | {
+      /** Canción con karaoke: al terminar hay que tocar todos los fragmentos donde se dice algo */
+      kind: 'song'
+      label: string
+      song: Song
+      find: SongFind
+      /** La primera vez se escucha antes de preguntar */
+      listenFirst: boolean
+      explanation: string
+      refs: ItemRef[]
+    }
+
+/** Palabra cantada: t = [inicio, fin] en segundos; dic = palabra base (verbos en forma ます). */
+export interface SongWord { jp: string; dic: string; es: string; t: number[] }
+export interface Song { id: string; title: string; es: string; credit: string; meaning: string; dur: number; lines: SongWord[][] }
+/** Lo que se busca: la palabra tal como suena, o todas las formas de un verbo. */
+export interface SongFind { by: 'text' | 'base'; key: string; shown: string; hits: string[] }
