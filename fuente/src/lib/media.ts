@@ -1,11 +1,14 @@
 import type { Activity, Song, SongFind, SongWord } from './types'
 import { toKana, toPlain } from './furigana'
 import { shuffle } from './engine'
-import { refsOf, registerWords, tokenFor } from './words'
+import { refsOf, registerGloss, registerWords, tokenFor } from './words'
 import { MANGA } from '../data/manga'
+import { COLOQUIAL } from '../data/coloquial'
+import { MANGA2 } from '../data/manga2'
 
 // Así, al tocar una palabra de una viñeta, se guarda con su significado.
-registerWords(MANGA.flatMap((m) => m.words))
+registerWords([...MANGA2, ...MANGA].flatMap((m) => m.words))
+registerGloss([...MANGA2, ...MANGA].map((m) => m.jp), COLOQUIAL)
 
 export const wordsOf = (song: Song) => song.lines.flatMap((l, i) => l.map((w, j) => ({ ...w, id: `${i}-${j}` })))
 /** Frase en la que aparece una palabra, para guardarla con contexto. */
@@ -60,9 +63,11 @@ export function buildSong(song: Song): Activity[] {
 
 /** «¿Qué ha dicho X?»: viñetas con el bocadillo transcrito y cuatro traducciones. */
 export function buildManga(n = 10): Activity[] {
-  return shuffle(MANGA).slice(0, n).map((m) => ({
+  // Sobre todo los mangas japoneses y un par de viñetas de Pepper&Carrot, que es más infantil.
+  const extra = Math.round(n / 5)
+  return shuffle([...shuffle(MANGA2).slice(0, n - extra), ...shuffle(MANGA).slice(0, extra)]).map((m) => ({
     kind: 'choice', label: `¿Qué ha dicho ${m.who}?`, prompt: m.jp, promptLang: 'ja',
-    panel: { src: `./manga/${m.id}.webp`, alt: m.alt, credit: `Pepper&Carrot, episodio ${m.ep}, de David Revoy (peppercarrot.com). ${m.ep === 13 ? 'Versión japonesa: colaboradores de Pepper&Carrot' : 'Traducción al japonés: guruguru'}. CC BY 4.0. Viñeta recortada.` },
+    panel: { src: `./manga/${m.id}.webp`, alt: m.alt, credit: m.credit },
     options: shuffle([{ text: m.es, lang: 'es' as const, correct: true }, ...m.wrong.map((w) => ({ text: w.es, lang: 'es' as const, correct: false, why: w.why }))]),
     explanation: `Dice «${m.es}». ${m.note}`,
     refs: m.words.flatMap((w) => refsOf(tokenFor(w.jp, w.jp, w.es))).filter((r) => r.src !== 'conj'),

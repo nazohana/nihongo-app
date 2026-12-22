@@ -1,10 +1,10 @@
 // Generado por scripts/vinetas.py: no editar a mano.
-export interface MangaPanel { id: string; ep: number; who: string; alt: string; jp: string; es: string; wrong: { es: string; why: string }[]; note: string; words: { jp: string; es: string }[] }
+export interface MangaPanel { id: string; credit: string; who: string; alt: string; jp: string; es: string; wrong: { es: string; why: string }[]; note: string; words: { jp: string; es: string }[] }
 
 export const MANGA: MangaPanel[] = [
  {
   "id": "01",
-  "ep": 3,
+  "credit": "Pepper&Carrot, episodio 3, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper, una joven bruja, tiende una bolsa al tendero",
   "jp": "店主{てんしゅ}さん、おはようございます。星{ほし}かぼちゃを 8個{はちこ} お願{ねが}いできますか？",
@@ -37,7 +37,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "02",
-  "ep": 3,
+  "credit": "Pepper&Carrot, episodio 3, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "el tendero",
   "alt": "Unas manos sostienen una bolsa llena de calabazas",
   "jp": "はい どうぞ、60{ろくじゅう}Koに なります。",
@@ -66,7 +66,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "03",
-  "ep": 3,
+  "credit": "Pepper&Carrot, episodio 3, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper, apurada, habla con el tendero en su puesto de verduras",
   "jp": "ごめんなさい、4個{よんこ}だけで いいです…",
@@ -99,7 +99,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "04",
-  "ep": 3,
+  "credit": "Pepper&Carrot, episodio 3, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "la bruja pelirroja",
   "alt": "Saffron, una bruja pelirroja, sonríe con malicia",
   "jp": "あなたは 明日{あした}の 魔法薬{まほうやく}コンテストの 材料{ざいりょう}を 集{あつ}めてる、そうでしょう？",
@@ -132,7 +132,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "05",
-  "ep": 3,
+  "credit": "Pepper&Carrot, episodio 3, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Carrot, el gato, se hace el dormido",
   "jp": "キャロット！ 準備{じゅんび}して、一緒{いっしょ}に 材料集{ざいりょうあつ}めに 行{い}くんだから。",
@@ -165,7 +165,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "06",
-  "ep": 3,
+  "credit": "Pepper&Carrot, episodio 3, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper bebe de una taza en un sillón",
   "jp": "今{いま}までで、最高{さいこう}の コーヒー！",
@@ -198,7 +198,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "07",
-  "ep": 4,
+  "credit": "Pepper&Carrot, episodio 4, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper busca debajo de la cama",
   "jp": "珍{めずら}しい！ ベッドの 下{した}に いないなんて？",
@@ -231,7 +231,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "08",
-  "ep": 4,
+  "credit": "Pepper&Carrot, episodio 4, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper presenta al gato una poción azul",
   "jp": "さて、私{わたし}の 最新{さいしん}の 傑作{けっさく}を お見{み}せしましょう。天才{てんさい}の 魔法薬{まほうやく}です！",
@@ -264,7 +264,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "09",
-  "ep": 4,
+  "credit": "Pepper&Carrot, episodio 4, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "El gato escribe en una pizarra y Pepper se lleva las manos a la cabeza",
   "jp": "字{じ}を… 書{か}けるの？",
@@ -297,7 +297,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "10",
-  "ep": 4,
+  "credit": "Pepper&Carrot, episodio 4, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper protesta ante una pizarra donde pone E=MC²",
   "jp": "本当{ほんとう}に 全然{ぜんぜん} これが 何{なん}なのか 意味{いみ}が わからない！",
@@ -330,7 +330,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "11",
-  "ep": 4,
+  "credit": "Pepper&Carrot, episodio 4, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Es de noche; las hormigas piensan en fórmulas junto a la poción derramada",
   "jp": "おやすみなさい、キャロット。",
@@ -359,7 +359,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "12",
-  "ep": 7,
+  "credit": "Pepper&Carrot, episodio 7, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper sonríe al ver algo",
   "jp": "見{み}つけた！",
@@ -388,7 +388,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "13",
-  "ep": 7,
+  "credit": "Pepper&Carrot, episodio 7, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper se inclina hacia el gato, que duerme en la hierba",
   "jp": "ねえ 起{お}きて、お昼寝{ひるね}は おしまい。家{いえ}に 帰{かえ}りましょう！",
@@ -425,7 +425,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "14",
-  "ep": 8,
+  "credit": "Pepper&Carrot, episodio 8, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper, triste, con el gato a la espalda",
   "jp": "もうすぐ 誕生日{たんじょうび}なのに、祝{いわ}ってくれる 友達{ともだち}が 誰{だれ}も いない…",
@@ -462,7 +462,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "15",
-  "ep": 8,
+  "credit": "Pepper&Carrot, episodio 8, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper, ilusionada, habla con el gato",
   "jp": "魔法薬{まほうやく}コンテストで 会{あ}った 他{ほか}の 魔女{まじょ}を 招待{しょうたい}する？",
@@ -499,7 +499,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "16",
-  "ep": 8,
+  "credit": "Pepper&Carrot, episodio 8, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper levanta los brazos ante una mesa con té y pasteles",
   "jp": "準備{じゅんび}は 完了{かんりょう}、あとは 招待{しょうたい}した みんなが 来{く}るのを 待{ま}つだけ。",
@@ -536,7 +536,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "17",
-  "ep": 9,
+  "credit": "Pepper&Carrot, episodio 9, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper habla con una bruja atrapada por un gigante de piedra",
   "jp": "みんな 来{き}てくれて とても うれしい！ そういえば、昨日{きのう}の 夜{よる}は どうだった？",
@@ -573,7 +573,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "18",
-  "ep": 9,
+  "credit": "Pepper&Carrot, episodio 9, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "la bruja del sombrero de pico",
   "alt": "Cuatro brujas corren al atardecer con sus animales en brazos",
   "jp": "工房{こうぼう}へ 運{はこ}びましょう！",
@@ -606,7 +606,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "19",
-  "ep": 9,
+  "credit": "Pepper&Carrot, episodio 9, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "la bruja rubia",
   "alt": "Dos brujas hablan a los animales, metidos en la cama",
   "jp": "心配{しんぱい}しないで。… すぐに 元{もと}に 戻{もど}るから。",
@@ -643,7 +643,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "20",
-  "ep": 6,
+  "credit": "Pepper&Carrot, episodio 6, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper, en la cama, mira a un dragón pato que vuela a su lado",
   "jp": "でも？ どこに いるの？!",
@@ -676,7 +676,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "21",
-  "ep": 13,
+  "credit": "Pepper&Carrot, episodio 13, de David Revoy (peppercarrot.com). Versión japonesa: colaboradores de Pepper&Carrot. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper sonríe con los ojos cerrados",
   "jp": "ほら、この クエスト すっごく 簡単{かんたん}だと 思{おも}わない？",
@@ -709,7 +709,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "22",
-  "ep": 13,
+  "credit": "Pepper&Carrot, episodio 13, de David Revoy (peppercarrot.com). Versión japonesa: colaboradores de Pepper&Carrot. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper, la de la derecha",
   "alt": "Un gato gigante muerde a un caballero oscuro",
   "jp": "キャロット！ それ 離{はな}して！ 今{いま}すぐ！",
@@ -742,7 +742,7 @@ export const MANGA: MangaPanel[] = [
  },
  {
   "id": "23",
-  "ep": 1,
+  "credit": "Pepper&Carrot, episodio 1, de David Revoy (peppercarrot.com). Traducción al japonés: guruguru. CC BY 4.0. Viñeta recortada.",
   "who": "Pepper",
   "alt": "Pepper regaña al gato junto al caldero",
   "jp": "ダメ！ そんな ことしちゃ だめなんだから。",

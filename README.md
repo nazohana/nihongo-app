@@ -10,4 +10,6 @@ App web offline para estudiar japonés (JLPT N5 y N4) en español. Se instala en
 
 - `fuente/content/vocab_temas.txt`: vocabulario de cada tema. Bajo `@tNN`, una palabra por línea: `categoría|japonés{lectura}|español|fuente|grupo` (grupo 1, 2 o 3 solo en verbos; `-` si no expresa voluntad; 0 si no se conjuga). Las líneas `+` reutilizan palabras de otros temas. Con esto se crea el subtema «Vocabulario de la lección».
 - `fuente/content/practica.txt`: frases para conjugar, por subtema (`@tNNsM forma…`), con `[verbo:forma]|traducción|formas incorrectas|pista`. Añade las frases nuevas siempre al final de su subtema, porque Repaso las recuerda por su posición.
+- Manga: `fuente/scripts/vinetas_mantra.py` (OpenMantra, CC BY-NC 4.0: **la app no puede tener uso comercial** mientras lleve estas viñetas) y `fuente/scripts/vinetas.py` (Pepper&Carrot, CC BY 4.0). Si cambia el número de viñetas, ajústalo en `MANGA`, en `fuente/public/sw.js`.
+- Canciones: `fuente/scripts/canciones/` (letras de dominio público; voz VOICEVOX:四国めたん, que hay que acreditar).
 - `fuente/src/data/scenes.ts`: historietas, secuencias y qué viñeta le toca a cada palabra o kanji. Las viñetas están en `fuente/public/scenes/` y se recortan de las láminas con `fuente/scripts/cut_scenes.py`. Si añades una, ponla también en la lista `SCENES` de `fuente/public/sw.js` para que funcione sin conexión.

@@ -107,6 +107,6 @@ if __name__ == '__main__':
         im = im.crop(tuple(round(v * k) for v in box))
         if im.width > 860: im = im.resize((860, round(im.height * 860 / im.width)), Image.LANCZOS)
         f = ROOT / f'public/manga/{i + 1:02d}.webp'; im.save(f, quality=72, method=6); n += f.stat().st_size
-        out.append(dict(id=f'{i + 1:02d}', ep=int(page[1:3]), who=who, alt=alt, jp=jp, es=es, wrong=[dict(es=a, why=b) for a, b in wrong], note=note, words=[dict(jp=a, es=b) for a, b in words]))
-    (ROOT / 'src/data/manga.ts').write_text('// Generado por scripts/vinetas.py: no editar a mano.\nexport interface MangaPanel { id: string; ep: number; who: string; alt: string; jp: string; es: string; wrong: { es: string; why: string }[]; note: string; words: { jp: string; es: string }[] }\n\nexport const MANGA: MangaPanel[] = ' + json.dumps(out, ensure_ascii=False, indent=1) + '\n')
+        out.append(dict(id=f'{i + 1:02d}', credit=f"Pepper&Carrot, episodio {int(page[1:3])}, de David Revoy (peppercarrot.com). {'Versión japonesa: colaboradores de Pepper&Carrot' if page[1:3] == '13' else 'Traducción al japonés: guruguru'}. CC BY 4.0. Viñeta recortada.", who=who, alt=alt, jp=jp, es=es, wrong=[dict(es=a, why=b) for a, b in wrong], note=note, words=[dict(jp=a, es=b) for a, b in words]))
+    (ROOT / 'src/data/manga.ts').write_text('// Generado por scripts/vinetas.py: no editar a mano.\nexport interface MangaPanel { id: string; credit: string; who: string; alt: string; jp: string; es: string; wrong: { es: string; why: string }[]; note: string; words: { jp: string; es: string }[] }\n\nexport const MANGA: MangaPanel[] = ' + json.dumps(out, ensure_ascii=False, indent=1) + '\n')
     print(len(out), 'viñetas', n // 1024, 'KB')

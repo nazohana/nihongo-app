@@ -70,6 +70,13 @@ export function registerWords(list: { jp: string; es: string }[]) {
   if (index) added.forEach(addEntry)
 }
 
+/** Palabras que solo valen dentro de unos textos concretos (habla coloquial de los mangas). */
+const scoped = new Map<string, Map<string, Hit>>()
+export function registerGloss(texts: string[], list: { jp: string; es: string }[]) {
+  const m = new Map(list.map((entry) => { const u = unitsOf(entry.jp); return [plainOf(u), { entry, kana: kanaOf(u), kanaKey: false }] as [string, Hit] }))
+  for (const t of texts) scoped.set(t, m)
+}
+
 function lookup(units: Unit[]): Hit | undefined {
   const plain = plainOf(units)
   const hits = index!.get(plain)
@@ -126,6 +133,7 @@ export function tokenize(text: string): Token[] {
   if (c) return c
   const u = unitsOf(text)
   const n = u.length
+  const local = scoped.get(text)
   // Camino más barato: pocas palabras y cuantos menos caracteres desconocidos, mejor.
   const best: { cost: number; from: number; hit?: Hit }[] = [{ cost: 0, from: -1 }]
   for (let i = 1; i <= n; i++) best.push({ cost: Infinity, from: -1 })
@@ -138,7 +146,7 @@ export function tokenize(text: string): Token[] {
       len += u[j - 1].plain.length
       if (len > maxLen) break
       const us = u.slice(i, j)
-      const hit = lookup(us) ?? numberHit(us)
+      const hit = local?.get(plainOf(us)) ?? lookup(us) ?? numberHit(us)
       // Las palabras de un solo kana solo valen como partículas; cuestan algo más.
       if (hit) relax(j, len === 1 && u[i].plain === u[i].kana ? 2.5 : 2, hit)
     }
