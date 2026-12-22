@@ -12,8 +12,7 @@ const FONT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
 export function ProfileTab() {
   const s = useStore((x) => x)
   const lv = level(s.xp)
-  const subs = TOPICS.flatMap((t) => t.subtopics).filter((x) => x.items.length)
-  const subsDone = subs.filter((x) => (s.completed[x.id] ?? 0) >= 80).length
+  const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
   const fileRef = useRef<HTMLInputElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -34,7 +33,7 @@ export function ProfileTab() {
       <div className="kpis kpis-main">
         <Kpi v={streakDays(s.days)} l="Días seguidos" i="racha" />
         <Kpi v={s.days.length} l="Días de estudio" i="temas" />
-        <Kpi v={`${subsDone}/${subs.length}`} l="Subtemas completados" i="trofeo" />
+        <Kpi v={`${topicsDone}/${TOPICS.length}`} l="Temas completados" i="trofeo" />
       </div>
       <section className="card-section level-card">
         <div className="lv-num">Nv. {lv.lv}</div>
