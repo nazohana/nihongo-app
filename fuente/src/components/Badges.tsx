@@ -10,7 +10,7 @@ export function Badge({ month, n, className = '' }: { month: string; n: number; 
   return (
     <span className={`medal medal-${b.tier} ${className}`} role="img" aria-label={`Badge ${n}${b.es ? `: ${b.es}` : ''}, marco de ${b.tier}`}>
       {b.img ? <img className="medal-art" src={b.img} alt="" draggable={false} /> : <span className="medal-art medal-none"><Icon name="racha" /></span>}
-      <img className="medal-ring" src={`./badges/${b.tier}.webp`} alt="" draggable={false} />
+      <img className="medal-ring" src={b.ring} alt="" draggable={false} />
       {b.tier === 'diamante' && <>
         <span className="medal-holo holo-tint" />
         <span className="medal-holo holo-shine" />
