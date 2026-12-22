@@ -1,0 +1,10 @@
+.order-line { min-height: 76px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border: var(--border); border-style: dashed; border-radius: 4px; background: var(--card); }
+.order-line.ok { border-style: solid; border-color: var(--green); background: var(--green-soft); }
+.order-line.bad { border-style: solid; border-color: var(--bad); background: var(--bad-soft); }
+.order-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+.order-chip { background: var(--card); border: var(--border); border-radius: 4px; box-shadow: var(--shadow); padding: 8px 14px; min-height: 52px; color: var(--ink); font-size: max(14px, calc(21px + var(--fs, 0px))); line-height: 1.7; transition: transform .1s; }
+.order-chip:active { transform: translate(2px, 2px); box-shadow: none; }
+.order-chip.used { visibility: hidden; }
+.order-line .order-chip:disabled { opacity: 1; }
+.hint-btn { display: block; margin: 12px auto 0; }
+.base-word { font-size: max(16px, calc(22px + var(--fs, 0px))); font-weight: 600; }

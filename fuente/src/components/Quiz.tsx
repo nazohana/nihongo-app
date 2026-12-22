@@ -6,6 +6,7 @@ import { speak } from '../lib/speech'
 import { getSettings, recordAnswer, recordTest, recordExam, level, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { Icon } from './ui'
+import { OrderAct } from './OrderAct'
 import { Words, MarkHint, hasJa } from './Words'
 import { SongAct } from './SongAct'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
@@ -112,6 +113,7 @@ export function Quiz({ spec, onExit }: { spec: QuizSpec; onExit: () => void }) {
         {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
         {a.kind === 'song' && <SongAct key={view} a={a} result={result} onAnswer={answer} />}
         {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
+        {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
       </div>
       {result && (
         <footer className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
@@ -139,7 +141,8 @@ type ActProps<K> = { a: K; result: Result | null; onAnswer: (ok: boolean, refs: 
 const markable = (refs: ItemRef[], text: string, lang: string) => lang !== 'romaji' && hasJa(text) && !refs.some((r) => r.src === 'kana')
 /** Frase con su traducción, para las palabras que no están en el diccionario. */
 function contextOf(a: Extract<Activity, { kind: 'choice' | 'write' }>) {
-  if (a.context && a.promptLang === 'ja') return { jp: a.prompt, es: a.context }
+  const es = a.context ?? (a.kind === 'choice' ? a.hint : undefined)
+  if (es && a.promptLang === 'ja') return { jp: a.prompt, es }
   const ok = a.kind === 'choice' ? a.options.find((o) => o.correct) : undefined
   if (a.promptLang === 'ja' && ok?.lang === 'es') return { jp: a.prompt, es: ok.text }
   if (a.promptLang === 'es' && ok?.lang === 'ja') return { jp: ok.text, es: a.prompt }
@@ -153,6 +156,7 @@ function ChoiceAct({ a, result, onAnswer, auto }: ActProps<Extract<Activity, { k
   useEffect(() => {
     if (auto && a.speak && getSettings().autoSpeak) setTimeout(() => speak(a.speak!), 250)
   }, [a])
+  const [showHint, setShowHint] = useState(false)
   const canMark = markable(a.refs, a.prompt, a.promptLang)
   const ctx = contextOf(a)
   const choose = (o: ChoiceOption, i: number) => {
@@ -176,6 +180,7 @@ function ChoiceAct({ a, result, onAnswer, auto }: ActProps<Extract<Activity, { k
         </div>
       )}
       {a.context && <p className="context">{a.context}</p>}
+      {a.hint && (result || showHint ? <p className="context">{a.hint}</p> : <button className="link hint-btn" onClick={() => setShowHint(true)}>Ver traducción</button>)}
       {canMark && (!a.hidePrompt || result) && <MarkHint />}
       <p className="answers-label">Elige la respuesta</p>
       <div className={`options ${a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
@@ -285,6 +290,7 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
       <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
         {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={contextOf(a)} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank="" /> : a.prompt}
       </div>
+      {a.base && <p className="context base-word"><Ja text={a.base} /> → ?</p>}
       {a.context && <p className="context">{a.context}</p>}
       {canMark && <MarkHint />}
       <p className="answers-label">Tu respuesta</p>
