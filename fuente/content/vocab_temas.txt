@@ -1,0 +1,608 @@
+// Vocabulario de cada tema (subtema inicial «Vocabulario de la lección») y palabras nuevas.
+// @tNN               tema al que pertenecen las líneas siguientes
+// + palabra palabra  palabras que ya existen (sin furigana ni espacios)
+// cat|jp|es|origen|grupo   palabra nueva. grupo solo en verbos: 1, 2, 3; con «-» si no admite deseo, propuesta, orden…; 0 = no se conjuga en ejercicios
+@t01
++ 私 あなた あの人 だれ 先生 学生 会社員 銀行員 医者 エンジニア 研究者 大学 病院 日本人 スペイン人 中国 アメリカ 何歳 はじめまして どうぞよろしく
+personas|私{わたし}たち|nosotros/as|MN1
+profesiones|教師{きょうし}|profesor/a (al hablar de uno mismo)|MN1
+profesiones|社員{しゃいん}|empleado/a de (una empresa concreta)|MN1
+casa|電気{でんき}|electricidad; luz|MN1
+numeros|〜歳{さい}|… años (edad)|MN1
+expresiones|お名前{なまえ}は？|¿cómo te llamas?|MN1
+expresiones|失礼{しつれい}ですが|perdone, pero… (antes de preguntar)|MN1
+paises|イタリア|Italia|MN3
+paises|スイス|Suiza|MN3
+paises|インド|India|MN1
+@t02
++ 本 辞書 ノート 鉛筆 ボールペン かぎ 時計 かさ かばん テレビ 机 いす 部屋 トイレ うち 会社 国 くつ 売り場 いくら
+estudio|雑誌{ざっし}|revista|MN2
+estudio|新聞{しんぶん}|periódico|MN2
+estudio|手帳{てちょう}|agenda|MN2
+estudio|名刺{めいし}|tarjeta de visita|MN2
+casa|カード|tarjeta|MN2
+casa|ラジオ|radio|MN2
+casa|カメラ|cámara de fotos|MN2
+casa|コンピューター|ordenador (computadora)|MN2
+transporte|自動車{じどうしゃ}|automóvil|MN2
+estudio|教室{きょうしつ}|aula|MN3
+estudio|食堂{しょくどう}|comedor|MN3
+estudio|事務所{じむしょ}|oficina|MN3
+estudio|会議室{かいぎしつ}|sala de reuniones|MN3
+ciudad|受付{うけつけ}|recepción|MN3
+ciudad|階段{かいだん}|escaleras|MN3
+ciudad|エレベーター|ascensor|MN3
+ciudad|エスカレーター|escaleras mecánicas|MN3
+casa|電話{でんわ}|teléfono|MN3
+compras|ネクタイ|corbata|MN3
+comida|ワイン|vino|MN3
+casa|たばこ|tabaco; cigarrillo|MN3
+ciudad|地下{ちか}|sótano; bajo tierra|MN3
+@t03
++ 家族 父 母 兄 姉 弟 妹 お父さん お母さん お兄さん お姉さん 両親 兄弟 子ども 夫 妻 一人 二人 住みます 友だち
+familia|弟{おとうと}さん|hermano menor (de otra persona)|MN11
+familia|妹{いもうと}さん|hermana menor (de otra persona)|MN11
+familia|ご主人{しゅじん}|marido (de otra persona)|MN9
+familia|奥{おく}さん|mujer; esposa (de otra persona)|MN9
+familia|おじいさん|abuelo; anciano|MN24
+familia|おばあさん|abuela; anciana|MN24
+familia|ご家族{かぞく}|familia (de otra persona)|MN15
+personas|彼{かれ}|él; novio|MN5
+personas|彼女{かのじょ}|ella; novia|MN5
+personas|人{ひと}|persona|MN5
+personas|みんな|todos (informal)|MN11
+naturaleza|犬{いぬ}|perro|MN10
+naturaleza|猫{ねこ}|gato|MN10
+@t04
++ 食べます 飲みます 買います 肉 魚 野菜 果物 卵 パン ご飯 朝ご飯 昼ご飯 晩ご飯 水 お茶 コーヒー 牛乳 お酒 料理 レストラン 好き 嫌い 上手 下手
+verbosCasa|作{つく}ります|hacer; cocinar; fabricar|MN15|1
+verbosCasa|切{き}ります|cortar|MN7|1
+verbosCasa|食事{しょくじ}します|comer (hacer una comida)|MN13|3
+comida|サンドイッチ|sándwich|MN11
+comida|アイスクリーム|helado|MN11
+comida|刺身{さしみ}|sashimi (pescado crudo)|MN12
+comida|てんぷら|tempura|MN12
+comida|すき焼{や}き|sukiyaki|MN12
+comida|塩{しお}|sal|MN14
+comida|砂糖{さとう}|azúcar|MN14
+adjI|甘{あま}い|dulce|MN12
+adjI|辛{から}い|picante|MN12
+casa|はし|palillos|MN7
+casa|スプーン|cuchara|MN7
+casa|ナイフ|cuchillo|MN7
+casa|フォーク|tenedor|MN7
+adverbios|いつも|siempre; normalmente|MN6
+adverbios|時々{ときどき}|a veces|MN6
+adverbios|よく|a menudo; bien|MN9
+adverbios|あまり|no mucho (con negativo)|MN8
+adverbios|全然{ぜんぜん}|nada en absoluto (con negativo)|MN9
+adverbios|たくさん|mucho; muchos|MN9
+adverbios|少{すこ}し|un poco|MN9
+@t05
++ あります います 家 部屋 窓 ドア 机 いす ベッド 冷蔵庫 上 下 中 前 後ろ となり 近く 大きい 小さい 新しい 古い 広い 狭い 静か きれい にぎやか 有名
+casa|テーブル|mesa|MN10
+casa|棚{たな}|estante|MN10
+casa|箱{はこ}|caja|MN10
+casa|スイッチ|interruptor|MN10
+casa|電池{でんち}|pila; batería|MN10
+casa|物{もの}|cosa; objeto|MN10
+casa|庭{にわ}|jardín|MN6
+naturaleza|木{き}|árbol; madera|MN10
+transporte|外{そと}|fuera|MN10
+transporte|間{あいだ}|entre; en medio|MN10
+adjNa|いろいろ|variado; diverso|MN10
+adjNa|すてき|bonito; precioso|MN8
+adjNa|ハンサム|guapo|MN8
+adjNa|不便{ふべん}|incómodo; poco práctico|MN21
+adjI|冷{つめ}たい|frío (al tacto)|MN8
+adjI|明{あか}るい|luminoso; claro|MN16
+adjI|暗{くら}い|oscuro|MN16
+adverbios|とても|muy|MN8
+@t06
++ 起きます 寝ます 働きます 休みます 勉強します 今 午前 午後 朝 昼 晩 今日 昨日 明日 毎日 月曜日 水曜日 土曜日 日曜日 誕生日
+verbosGente|終{お}わります|terminar|MN4|1-
+tiempo|おととい|anteayer|MN4
+tiempo|あさって|pasado mañana|MN4
+tiempo|今朝{けさ}|esta mañana|MN4
+tiempo|今晩{こんばん}|esta noche|MN4
+tiempo|毎朝{まいあさ}|todas las mañanas|MN4
+tiempo|毎晩{まいばん}|todas las noches|MN4
+tiempo|昼休{ひるやす}み|descanso del mediodía|MN4
+tiempo|何時{なんじ}|qué hora|MN4
+tiempo|何曜日{なんようび}|qué día de la semana|MN4
+tiempo|先月{せんげつ}|el mes pasado|MN5
+tiempo|今月{こんげつ}|este mes|MN5
+tiempo|来月{らいげつ}|el mes que viene|MN5
+tiempo|去年{きょねん}|el año pasado|MN5
+tiempo|今年{ことし}|este año|MN5
+tiempo|来年{らいねん}|el año que viene|MN5
+tiempo|いつ|cuándo|MN5
+tiempo|一日{ついたち}|día 1 del mes|MN5
+tiempo|二日{ふつか}|día 2; dos días|MN5
+tiempo|三日{みっか}|día 3; tres días|MN5
+tiempo|四日{よっか}|día 4; cuatro días|MN5
+tiempo|五日{いつか}|día 5; cinco días|MN5
+tiempo|六日{むいか}|día 6; seis días|MN5
+tiempo|七日{なのか}|día 7; siete días|MN5
+tiempo|八日{ようか}|día 8; ocho días|MN5
+tiempo|九日{ここのか}|día 9; nueve días|MN5
+tiempo|十日{とおか}|día 10; diez días|MN5
+tiempo|二十日{はつか}|día 20; veinte días|MN5
+numeros|番号{ばんごう}|número (de teléfono, etc.)|MN4
+@t07
++ 見ます 聞きます 読みます 書きます 会います します わかります 映画 音楽 歌 スポーツ サッカー テニス 旅行 写真 ギター コンサート 趣味
+verbosGente|写真{しゃしん}を 撮{と}ります|hacer fotos|MN6|1
+verbosMov|遊{あそ}びます|jugar; divertirse|MN13|1
+verbosMov|泳{およ}ぎます|nadar|MN13|1
+verbosMov|散歩{さんぽ}します|pasear|MN13|3
+verbosCasa|買{か}い物{もの}します|hacer compras|MN13|3
+verbosGente|歌{うた}います|cantar|MN18|1
+verbosGente|弾{ひ}きます|tocar (piano, guitarra)|MN18|1
+aficiones|野球{やきゅう}|béisbol|MN9
+aficiones|ダンス|baile|MN9
+aficiones|カラオケ|karaoke|MN9
+aficiones|歌舞伎{かぶき}|kabuki (teatro)|MN9
+aficiones|絵{え}|dibujo; pintura|MN9
+aficiones|チケット|entrada (de concierto, cine)|MN9
+aficiones|お祭{まつ}り|festival|MN12
+aficiones|お花見{はなみ}|ir a ver los cerezos en flor|MN6
+aficiones|釣{つ}り|pesca|MN13
+aficiones|スキー|esquí|MN13
+aficiones|パーティー|fiesta|MN12
+estudio|約束{やくそく}|cita; promesa|MN9
+estudio|用事{ようじ}|asunto pendiente; algo que hacer|MN9
+adverbios|いっしょに|juntos|MN6
+adverbios|ちょっと|un poco; un momento|MN6
+@t08
++ 行きます 来ます 帰ります 電車 地下鉄 新幹線 バス タクシー 自転車 飛行機 歩いて 駅 銀行 郵便局 図書館 公園 学校 右 左
+verbosMov|乗{の}ります|subir (a un transporte)|MN16|1
+verbosMov|降{お}ります|bajar (de un transporte)|MN16|2
+verbosMov|乗{の}り換{か}えます|hacer transbordo|MN16|2
+verbosMov|曲{ま}がります|girar; doblar|MN14|1
+verbosMov|歩{ある}きます|caminar|MN23|1
+verbosMov|渡{わた}ります|cruzar|MN23|1
+verbosMov|着{つ}きます|llegar|MN25|1
+verbosMov|急{いそ}ぎます|darse prisa|MN14|1
+verbosMov|運転{うんてん}します|conducir|MN18|3
+verbosMov|止{と}めます|parar; aparcar|MN14|2
+verbosGente|かかります|tardar; costar|MN11|1-
+transporte|船{ふね}|barco|MN5
+transporte|道{みち}|camino; calle|MN23
+transporte|交差点{こうさてん}|cruce|MN23
+transporte|信号{しんごう}|semáforo|MN23
+transporte|角{かど}|esquina|MN23
+transporte|橋{はし}|puente|MN23
+transporte|駐車場{ちゅうしゃじょう}|aparcamiento|MN23
+transporte|切符{きっぷ}|billete (de transporte)|MN7
+transporte|乗{の}り場{ば}|parada; andén|MN10
+transporte|地図{ちず}|mapa|MN14
+transporte|急行{きゅうこう}|tren rápido|MN5
+transporte|特急{とっきゅう}|tren exprés|MN5
+ciudad|ビル|edificio|MN10
+ciudad|本屋{ほんや}|librería|MN10
+ciudad|ポスト|buzón|MN10
+ciudad|市役所{しやくしょ}|ayuntamiento|MN13
+ciudad|大使館{たいしかん}|embajada|MN25
+adverbios|まっすぐ|todo recto|MN14
+adverbios|どうして|por qué|MN9
+@t09
++ 買います あげます もらいます 百 千 一万 一つ 二つ 三つ いくつ いくら 円 高い 安い 服 シャツ くつ ぼうし プレゼント りんご みかん
+contadores|〜枚{まい}|contador: cosas finas y planas (papel, camisas, sellos)|MN11
+contadores|〜台{だい}|contador: máquinas y vehículos|MN11
+contadores|〜回{かい}|contador: veces|MN11
+contadores|〜本{ほん}|contador: cosas largas (botellas, lápices)|MN11
+contadores|〜冊{さつ}|contador: libros y cuadernos|MN11
+contadores|〜杯{はい}|contador: vasos, tazas y copas llenos|MN11
+contadores|〜匹{ひき}|contador: animales pequeños|MN11
+contadores|〜個{こ}|contador: objetos pequeños|MN11
+contadores|〜階{かい}|contador: pisos o plantas|MN3
+contadores|〜足{そく}|contador: pares de zapatos o calcetines|MN11
+contadores|〜着{ちゃく}|contador: prendas (trajes, abrigos)|MN11
+contadores|〜軒{けん}|contador: casas y edificios|MN11
+contadores|〜番{ばん}|contador: orden, número…|MN11
+contadores|四{よっ}つ|cuatro (cosas)|MN11
+contadores|五{いつ}つ|cinco (cosas)|MN11
+contadores|六{むっ}つ|seis (cosas)|MN11
+contadores|七{なな}つ|siete (cosas)|MN11
+contadores|八{やっ}つ|ocho (cosas)|MN11
+contadores|九{ここの}つ|nueve (cosas)|MN11
+contadores|十{とお}|diez (cosas)|MN11
+contadores|三人{さんにん}|tres personas|MN11
+contadores|四人{よにん}|cuatro personas|MN11
+contadores|一枚{いちまい}|uno (papel, camisa, sello)|MN11
+contadores|三枚{さんまい}|tres (papeles, camisas, sellos)|MN11
+contadores|一台{いちだい}|uno (coche, máquina)|MN11
+contadores|三台{さんだい}|tres (coches, máquinas)|MN11
+contadores|一本{いっぽん}|uno (botella, lápiz)|MN11
+contadores|二本{にほん}|dos (botellas, lápices)|MN11
+contadores|三本{さんぼん}|tres (botellas, lápices)|MN11
+contadores|六本{ろっぽん}|seis (botellas, lápices)|MN11
+contadores|一冊{いっさつ}|un libro (contando)|MN11
+contadores|一杯{いっぱい}|una taza; un vaso|MN11
+contadores|三杯{さんばい}|tres tazas; tres vasos|MN11
+contadores|一匹{いっぴき}|un animal pequeño|MN11
+contadores|三匹{さんびき}|tres animales pequeños|MN11
+contadores|一個{いっこ}|un objeto pequeño|MN11
+contadores|一回{いっかい}|una vez|MN11
+contadores|三回{さんかい}|tres veces|MN11
+contadores|一階{いっかい}|planta baja (primer piso)|MN3
+contadores|三階{さんがい}|tercera planta|MN3
+contadores|何枚{なんまい}|¿cuántos? (papeles, camisas)|MN11
+contadores|何台{なんだい}|¿cuántos? (coches, máquinas)|MN11
+contadores|何人{なんにん}|¿cuántas personas?|MN11
+contadores|何回{なんかい}|¿cuántas veces?|MN11
+contadores|〜時間{じかん}|… horas (duración)|MN11
+contadores|〜週間{しゅうかん}|… semanas (duración)|MN11
+contadores|〜か月{げつ}|… meses (duración)|MN11
+contadores|〜年{ねん}|… años (duración); año|MN11
+verbosGente|貸{か}します|prestar|MN7|1
+verbosGente|借{か}ります|tomar prestado|MN7|2
+verbosGente|送{おく}ります|enviar; acompañar a alguien|MN7|1
+verbosGente|くれます|dar (a mí)|MN24|2
+verbosCasa|払{はら}います|pagar|MN17|1
+verbosCasa|売{う}ります|vender|MN15|1
+estudio|切手{きって}|sello (postal)|MN11
+estudio|はがき|tarjeta postal|MN11
+estudio|封筒{ふうとう}|sobre|MN11
+estudio|紙{かみ}|papel|MN7
+estudio|手紙{てがみ}|carta|MN6
+estudio|はさみ|tijeras|MN7
+estudio|消{け}しゴム|goma de borrar|MN7
+naturaleza|花{はな}|flor|MN7
+compras|お金{かね}|dinero|MN7
+compras|荷物{にもつ}|equipaje; paquete|MN7
+compras|お釣{つ}り|cambio (al pagar)|MN23
+compras|サイズ|talla; tamaño|MN23
+casa|パソコン|ordenador personal|MN7
+adjI|欲{ほ}しい|querer (una cosa)|MN13
+adverbios|全部{ぜんぶ}で|en total|MN11
+@t10
++ 旅行 ホテル 空港 お土産 春 夏 秋 冬 暑い 寒い 暖かい 涼しい 楽しい おもしろい おいしい 忙しい 近い 遠い 多い 少ない 簡単
+adjI|速{はや}い|rápido|MN12
+adjI|早{はや}い|temprano; pronto|MN12
+adjI|遅{おそ}い|lento; tarde|MN12
+adjI|重{おも}い|pesado|MN12
+adjI|軽{かる}い|ligero|MN12
+adjI|寂{さび}しい|solo; triste|MN13
+adjNa|大変{たいへん}|duro; difícil (situación)|MN13
+naturaleza|山{やま}|montaña|MN8
+naturaleza|海{うみ}|mar|MN12
+naturaleza|川{かわ}|río|MN13
+naturaleza|桜{さくら}|cerezo (flor o árbol)|MN8
+naturaleza|紅葉{もみじ}|hojas rojas de otoño|MN12
+clima|季節{きせつ}|estación del año|MN12
+ciudad|世界{せかい}|mundo|MN12
+ciudad|田舎{いなか}|campo; pueblo natal|MN25
+ciudad|プール|piscina|MN13
+estudio|試験{しけん}|examen|MN12
+verbosGente|疲{つか}れます|cansarse|MN13|2-
+verbosGente|結婚{けっこん}します|casarse|MN13|3
+verbosMov|迎{むか}えます|recibir; ir a buscar a alguien|MN13|2
+adverbios|どちらも|los dos; ambos|MN12
+adverbios|ずっと|mucho más; todo el rato|MN12
+adverbios|初{はじ}めて|por primera vez|MN12
+adverbios|それから|y luego; además|MN6
+adverbios|でも|pero|MN12
+adverbios|そして|y (uniendo frases)|MN8
+@t11
++ 待ちます 話します 住みます 知ります 教えます 急ぎます 曲がります 止めます 乗ります 降ります 作ります
+verbosCasa|つけます|encender|MN14|2
+verbosCasa|消{け}します|apagar; borrar|MN14|1
+verbosCasa|開{あ}けます|abrir|MN14|2
+verbosCasa|閉{し}めます|cerrar|MN14|2
+verbosCasa|持{も}ちます|sostener; tener|MN14|1
+verbosCasa|取{と}ります|coger; pasar (algo)|MN14|1
+verbosGente|手伝{てつだ}います|ayudar|MN14|1
+verbosGente|呼{よ}びます|llamar (a alguien)|MN14|1
+verbosGente|見{み}せます|enseñar; mostrar|MN14|2
+verbosGente|始{はじ}めます|empezar (algo)|MN14|2
+verbosGente|コピーします|hacer fotocopias|MN14|3
+verbosMov|雨{あめ}が 降{ふ}ります|llover|MN14|1-
+verbosCasa|立{た}ちます|ponerse de pie|MN15|1
+verbosCasa|座{すわ}ります|sentarse|MN15|1
+verbosCasa|使{つか}います|usar|MN15|1
+verbosCasa|置{お}きます|poner; dejar (algo en un sitio)|MN15|1
+verbosGente|思{おも}い出{だ}します|acordarse de; recordar|MN15|1
+verbosCasa|たばこを 吸{す}います|fumar|MN6|1
+verbosMov|入{はい}ります|entrar|MN13|1
+verbosMov|出{で}ます|salir|MN13|2
+verbosCasa|シャワーを 浴{あ}びます|ducharse|MN16|2
+verbosCasa|入{い}れます|meter; introducir|MN16|2
+verbosCasa|出{だ}します|sacar; entregar|MN16|1
+verbosCasa|押{お}します|pulsar; empujar|MN16|1
+verbosGente|やめます|dejar de; dimitir|MN16|2
+estudio|名前{なまえ}|nombre|MN14
+estudio|住所{じゅうしょ}|dirección (domicilio)|MN14
+estudio|読{よ}み方{かた}|manera de leer|MN14
+estudio|資料{しりょう}|documentos; material|MN15
+transporte|パスポート|pasaporte|MN14
+adjI|若{わか}い|joven|MN16
+adjI|長{なが}い|largo|MN16
+adjI|短{みじか}い|corto|MN16
+adjI|背{せ}が 高{たか}い|alto (persona)|MN16
+adjI|頭{あたま}が いい|inteligente|MN16
+@t12
++ 払います 歌います 弾きます 運転します 薬 病気 かぜ 大切 大丈夫 趣味
+verbosGente|覚{おぼ}えます|memorizar|MN17|2
+verbosCasa|忘{わす}れます|olvidar|MN17|2
+verbosCasa|なくします|perder (un objeto)|MN17|1
+verbosGente|返{かえ}します|devolver|MN17|1
+verbosMov|出{で}かけます|salir (de casa)|MN17|2
+verbosCasa|脱{ぬ}ぎます|quitarse (ropa, zapatos)|MN17|1
+verbosMov|持{も}って 行{い}きます|llevar (algo)|MN17|1
+verbosMov|持{も}って 来{き}ます|traer (algo)|MN17|3
+verbosGente|心配{しんぱい}します|preocuparse|MN17|3
+verbosGente|残業{ざんぎょう}します|hacer horas extra|MN17|3
+verbosMov|出張{しゅっちょう}します|ir de viaje de trabajo|MN17|3
+verbosCasa|お風呂{ふろ}に 入{はい}ります|bañarse|MN17|1
+verbosGente|できます|poder; saber hacer|MN18|2-
+verbosCasa|洗{あら}います|lavar|MN18|1
+verbosCasa|集{あつ}めます|coleccionar; reunir|MN18|2
+verbosCasa|捨{す}てます|tirar (a la basura)|MN18|2
+verbosCasa|換{か}えます|cambiar; sustituir|MN18|2
+verbosGente|予約{よやく}します|reservar|MN18|3
+verbosGente|見学{けんがく}します|visitar (para aprender)|MN18|3
+adjI|危{あぶ}ない|peligroso|MN17
+estudio|問題{もんだい}|pregunta; problema|MN17
+estudio|答{こた}え|respuesta|MN17
+estudio|日記{にっき}|diario (personal)|MN18
+estudio|漢字{かんじ}|kanji; carácter chino|MN9
+estudio|宿題{しゅくだい}|deberes|MN6
+estudio|現金{げんきん}|dinero en efectivo|MN18
+profesiones|課長{かちょう}|jefe/a de sección|MN18
+profesiones|部長{ぶちょう}|jefe/a de departamento|MN18
+profesiones|社長{しゃちょう}|presidente/a de una empresa|MN18
+salud|熱{ねつ}|fiebre|MN17
+salud|禁煙{きんえん}|prohibido fumar|MN17
+adverbios|早{はや}く|pronto; rápido|MN9
+@t13
++ 掃除します 洗濯します 練習します 泊まります 登ります なります 眠い 強い 弱い
+verbosMov|登{のぼ}ります|subir (una montaña)|MN19|1
+verbosMov|泊{と}まります|alojarse|MN19|1
+verbosCasa|掃除{そうじ}します|limpiar (la casa)|MN19|3
+verbosCasa|洗濯{せんたく}します|lavar la ropa|MN19|3
+verbosGente|練習{れんしゅう}します|practicar|MN19|3
+verbosGente|なります|hacerse; ponerse; llegar a ser|MN19|1-
+verbosGente|要{い}ります|necesitar|MN20|1-
+verbosGente|調{しら}べます|buscar; investigar|MN20|2
+verbosCasa|直{なお}します|arreglar; corregir|MN20|1
+verbosCasa|修理{しゅうり}します|reparar|MN20|3
+verbosGente|電話{でんわ}します|llamar por teléfono|MN20|3
+adjI|眠{ねむ}い|con sueño|MN19
+adjI|強{つよ}い|fuerte|MN19
+adjI|弱{よわ}い|débil|MN19
+aficiones|相撲{すもう}|sumo|MN19
+aficiones|ゴルフ|golf|MN19
+salud|調子{ちょうし}|estado; condición|MN19
+adverbios|一度{いちど}|una vez|MN19
+adverbios|一度{いちど}も|ni una vez (con negativo)|MN19
+adverbios|だんだん|poco a poco|MN19
+adverbios|もうすぐ|dentro de poco|MN19
+personas|僕{ぼく}|yo (informal, masculino)|MN20
+personas|君{きみ}|tú (informal)|MN20
+expresiones|うん|sí (informal)|MN20
+expresiones|ううん|no (informal)|MN20
+compras|着物{きもの}|kimono|MN20
+compras|物価{ぶっか}|nivel de precios|MN20
+transporte|ビザ|visado|MN20
+@t14
+verbosGente|思{おも}います|pensar; creer|MN21|1
+verbosGente|言{い}います|decir|MN21|1
+verbosGente|考{かんが}えます|pensar; reflexionar|MN25|2
+verbosGente|勝{か}ちます|ganar (un partido)|MN21|1
+verbosGente|負{ま}けます|perder (un partido)|MN21|2
+verbosGente|足{た}ります|ser suficiente|MN21|2-
+verbosGente|役{やく}に 立{た}ちます|ser útil|MN21|1-
+verbosCasa|着{き}ます|ponerse (camisa, abrigo)|MN22|2
+verbosCasa|はきます|ponerse (zapatos, pantalón)|MN22|1
+verbosCasa|かぶります|ponerse (sombrero)|MN22|1
+verbosCasa|めがねを かけます|ponerse gafas|MN22|2
+verbosGente|生{う}まれます|nacer|MN22|2-
+verbosCasa|回{まわ}します|girar (algo)|MN23|1
+verbosCasa|引{ひ}きます|tirar de|MN23|1
+verbosCasa|変{か}えます|cambiar; modificar|MN23|2
+verbosCasa|触{さわ}ります|tocar (con la mano)|MN23|1
+verbosCasa|動{うご}きます|moverse; funcionar|MN23|1
+verbosGente|気{き}を つけます|tener cuidado|MN23|2
+verbosMov|引{ひ}っ越{こ}しします|mudarse|MN23|3
+verbosMov|連{つ}れて 行{い}きます|llevar (a alguien)|MN24|1
+verbosMov|連{つ}れて 来{き}ます|traer (a alguien)|MN24|3
+verbosGente|紹介{しょうかい}します|presentar (a alguien)|MN24|3
+verbosGente|案内{あんない}します|guiar; enseñar un lugar|MN24|3
+verbosGente|説明{せつめい}します|explicar|MN24|3
+verbosMov|留学{りゅうがく}します|estudiar en el extranjero|MN25|3
+estudio|意見{いけん}|opinión|MN21
+estudio|話{はなし}|conversación; historia|MN21
+estudio|意味{いみ}|significado|MN24
+estudio|試合{しあい}|partido|MN21
+estudio|政治{せいじ}|política|MN21
+estudio|ニュース|noticia|MN21
+estudio|アルバイト|trabajo por horas|MN21
+estudio|機械{きかい}|máquina|MN23
+estudio|故障{こしょう}|avería|MN23
+estudio|準備{じゅんび}|preparativos|MN24
+compras|コート|abrigo|MN22
+compras|セーター|jersey|MN22
+compras|スーツ|traje|MN22
+comida|お菓子{かし}|dulces|MN24
+adjI|すごい|increíble; impresionante|MN21
+adjNa|同{おな}じ|mismo; igual|MN21|0
+adverbios|もし|si… (en condiciones)|MN25
+@t15
++ 手伝います 直します 送ります 見せます 調べます
+verbosN4|探{さが}します|buscar|N4|1
+verbosN4|遅{おく}れます|llegar tarde; retrasarse|N4|2-
+verbosN4|間{ま}に 合{あ}います|llegar a tiempo|N4|1-
+verbosN4|見{み}えます|verse; estar a la vista|N4|0
+verbosN4|聞{き}こえます|oírse|N4|0
+verbosN4|走{はし}ります|correr|N4|1
+verbosN4|見{み}つけます|encontrar|N4|2
+verbosN4|頼{たの}みます|pedir (un favor)|N4|1
+adjI|気分{きぶん}が 悪{わる}い|encontrarse mal|N4
+estudio|参加{さんか}|participación|N4
+estudio|都合{つごう}|conveniencia; disponibilidad|N4
+estudio|作文{さくぶん}|redacción|N4
+ciudad|会場{かいじょう}|recinto; lugar del evento|N4
+ciudad|ごみ|basura|N4
+naturaleza|鳥{とり}|pájaro|N4
+adverbios|はっきり|claramente|N4
+adverbios|自分{じぶん}で|por uno mismo|MN24
+@t16
++ 掃除します 忘れます なくします 捨てます
+verbosN4|開{あ}きます|abrirse|N4|1-
+verbosN4|取{と}れます|caerse; soltarse (un botón)|N4|2-
+verbosN4|閉{し}まります|cerrarse|N4|1-
+verbosN4|つきます|encenderse (la luz)|N4|1-
+verbosN4|消{き}えます|apagarse|N4|2-
+verbosN4|壊{こわ}れます|romperse; estropearse|N4|2-
+verbosN4|落{お}ちます|caerse|N4|2-
+verbosN4|落{お}とします|dejar caer; perder|N4|1
+verbosN4|飾{かざ}ります|decorar; exponer|N4|1
+verbosN4|並{なら}べます|poner en fila; ordenar|N4|2
+verbosN4|片{かた}づけます|recoger; ordenar|N4|2
+verbosN4|戻{もど}します|devolver a su sitio|N4|1
+verbosN4|掛{か}けます|colgar (un cuadro)|N4|2
+verbosN4|通{かよ}います|ir con regularidad (a clase)|N4|1
+casa|壁{かべ}|pared|N4
+casa|カレンダー|calendario|N4
+casa|財布{さいふ}|cartera; monedero|N4
+casa|引{ひ}き出{だ}し|cajón|N4
+estudio|予定{よてい}|plan; programa|N4
+adjNa|まじめ|serio; formal|N4
+@t17
++ 休みます 留学します 引っ越しします 帰ります
+verbosN4|続{つづ}けます|continuar|N4|2
+verbosN4|決{き}めます|decidir|N4|2
+verbosN4|受{う}けます|presentarse (a un examen)|N4|2
+verbosN4|申{もう}し込{こ}みます|inscribirse; solicitar|N4|1
+verbosN4|休憩{きゅうけい}します|hacer una pausa|N4|3
+verbosN4|晴{は}れます|despejarse (el cielo)|N4|2-
+verbosN4|続{つづ}きます|continuar; durar|N4|1-
+verbosN4|治{なお}ります|curarse|N4|1-
+verbosN4|冷{ひ}やします|enfriar|N4|1
+verbosN4|戻{もど}ります|volver (a un sitio)|N4|1
+estudio|入学試験{にゅうがくしけん}|examen de ingreso|N4
+estudio|展覧会{てんらんかい}|exposición|N4
+clima|風{かぜ}|viento|N4
+clima|空{そら}|cielo|N4
+clima|星{ほし}|estrella|N4
+adjNa|無理{むり}|excesivo; imposible|N4
+salud|けが|herida|N4
+adverbios|たぶん|probablemente|MN21
+@t18
++ 急ぎます 触ります 使います 止めます 調べます
+verbosN4|逃{に}げます|huir|N4|2
+verbosN4|守{まも}ります|proteger; cumplir (normas)|N4|1
+verbosN4|伝{つた}えます|transmitir (un mensaje)|N4|2
+verbosN4|注意{ちゅうい}します|advertir; prestar atención|N4|3
+verbosN4|投{な}げます|lanzar|N4|2
+verbosN4|組{く}み立{た}てます|montar; ensamblar|N4|2
+verbosN4|折{お}ります|doblar; romper|N4|1
+verbosN4|騒{さわ}ぎます|hacer ruido; alborotar|N4|1
+verbosN4|あきらめます|rendirse|N4|2
+estudio|規則{きそく}|regla; norma|N4
+estudio|席{せき}|asiento|N4
+estudio|説明書{せつめいしょ}|manual de instrucciones|N4
+estudio|図{ず}|dibujo; esquema|N4
+transporte|危険{きけん}|peligro|N4
+ciudad|入口{いりぐち}|entrada|N4
+ciudad|出口{でぐち}|salida|N4
+ciudad|非常口{ひじょうぐち}|salida de emergencia|N4
+@t19
++ 練習します 貯金します 覚えます 泳ぎます 太ります やせます
+verbosN4|咲{さ}きます|florecer|N4|1-
+verbosN4|慣{な}れます|acostumbrarse|N4|2-
+verbosN4|貯金{ちょきん}します|ahorrar|N4|3
+verbosN4|太{ふと}ります|engordar|N4|1-
+verbosN4|やせます|adelgazar|N4|2-
+verbosN4|過{す}ぎます|pasar (un límite)|N4|2-
+verbosN4|届{とど}きます|llegar (un paquete)|N4|1-
+verbosN4|変{か}わります|cambiar (algo cambia)|N4|1-
+salud|歯医者{はいしゃ}|dentista|N4
+naturaleza|葉{は}|hoja (de árbol)|N4
+naturaleza|島{しま}|isla|N4
+estudio|機会{きかい}|ocasión|N4
+estudio|会話{かいわ}|conversación|N4
+adjI|珍{めずら}しい|poco común; raro|N4
+adjNa|必要{ひつよう}|necesario|N4
+adverbios|なかなか|(no) fácilmente (con negativo)|N4
+adverbios|必{かなら}ず|sin falta|N4
+adverbios|絶対{ぜったい}に|absolutamente|N4
+@t20
++ 呼びます 作ります 忘れます
+verbosN4|褒{ほ}めます|elogiar|N4|2
+verbosN4|叱{しか}ります|regañar|N4|1
+verbosN4|誘{さそ}います|invitar|N4|1
+verbosN4|起{お}こします|despertar (a alguien)|N4|1
+verbosN4|踏{ふ}みます|pisar|N4|1
+verbosN4|壊{こわ}します|romper; estropear (algo)|N4|1
+verbosN4|汚{よご}します|ensuciar|N4|1
+verbosN4|建{た}てます|construir|N4|2
+verbosN4|発明{はつめい}します|inventar|N4|3
+verbosN4|招待{しょうたい}します|invitar (formal)|N4|3
+verbosN4|盗{ぬす}みます|robar|N4|1
+verbosN4|育{そだ}てます|criar; cultivar|N4|2
+verbosN4|運{はこ}びます|transportar; llevar|N4|1
+verbosN4|開{ひら}きます|celebrar (un evento); abrir|N4|1
+personas|泥棒{どろぼう}|ladrón/a|N4
+personas|警官{けいかん}|agente de policía|N4
+personas|赤{あか}ちゃん|bebé|N4
+estudio|小説{しょうせつ}|novela|N4
+estudio|世紀{せいき}|siglo|N4
+@t21
++ びっくりします 安心します
+verbosN4|びっくりします|sorprenderse|N4|3-
+verbosN4|安心{あんしん}します|tranquilizarse|N4|3-
+verbosN4|離婚{りこん}します|divorciarse|N4|3
+verbosN4|倒{たお}れます|caerse; derrumbarse|N4|2-
+verbosN4|確{たし}かめます|comprobar|N4|2
+verbosN4|増{ふ}えます|aumentar|N4|2-
+verbosN4|減{へ}ります|disminuir|N4|1-
+verbosN4|切{き}れます|cortarse; romperse|N4|2-
+clima|台風{たいふう}|tifón|N4
+clima|地震{じしん}|terremoto|N4
+clima|火事{かじ}|incendio|N4
+clima|天気予報{てんきよほう}|pronóstico del tiempo|N4
+estudio|事故{じこ}|accidente|N4
+estudio|忘{わす}れ物{もの}|objeto olvidado|N4
+adjI|うれしい|contento; feliz|N4
+adjI|悲{かな}しい|triste|N4
+adjI|恥{は}ずかしい|avergonzado; vergonzoso|N4
+adjNa|複雑{ふくざつ}|complicado|N4
+adjNa|変{へん}|raro; extraño|N4
+@t22
++ あげます もらいます くれます 直します 教えます
+verbosN4|いただきます|recibir (de alguien superior)|N4|1
+verbosN4|くださいます|dar (alguien superior, a mí)|N4|0
+verbosN4|やります|dar (a plantas, animales, menores)|N4|1
+verbosN4|取{と}り替{か}えます|cambiar; reemplazar|N4|2
+verbosN4|温{あたた}めます|calentar|N4|2
+verbosGente|親切{しんせつ}に します|tratar con amabilidad|N4|3
+personas|孫{まご}|nieto/a|N4
+personas|おじ|(mi) tío|N4
+personas|おば|(mi) tía|N4
+naturaleza|えさ|comida para animales|N4
+naturaleza|猿{さる}|mono|N4
+casa|おもちゃ|juguete|N4
+casa|絵本{えほん}|libro ilustrado|N4
+casa|絵{え}はがき|postal ilustrada|N4
+@t23
++ 出張します 調べます 休みます
+verbosN4|いらっしゃいます|ir; venir; estar (respetuoso)|N4|0
+verbosN4|召{め}し上{あ}がります|comer; beber (respetuoso)|N4|0
+verbosN4|おっしゃいます|decir (respetuoso)|N4|0
+verbosN4|なさいます|hacer (respetuoso)|N4|0
+verbosN4|ご覧{らん}に なります|ver (respetuoso)|N4|0
+verbosN4|参{まい}ります|ir; venir (humilde)|N4|0
+verbosN4|申{もう}します|decir; llamarse (humilde)|N4|0
+verbosN4|いたします|hacer (humilde)|N4|0
+verbosN4|伺{うかが}います|preguntar; visitar (humilde)|N4|0
+verbosN4|拝見{はいけん}します|ver (humilde)|N4|0
+verbosN4|お目{め}に かかります|encontrarse con (humilde)|N4|0
+verbosN4|届{とど}けます|entregar; llevar a su destino|N4|2
+verbosN4|世話{せわ}を します|cuidar de|N4|3
+profesiones|部下{ぶか}|subordinado/a|N4
+profesiones|秘書{ひしょ}|secretario/a|N4
+personas|お嬢{じょう}さん|hija (de otra persona)|N4
+estudio|塾{じゅく}|academia de refuerzo|N4
+estudio|自由{じゆう}に|libremente|N4

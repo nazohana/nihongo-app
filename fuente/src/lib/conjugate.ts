@@ -69,13 +69,13 @@ const ICHIDAN_I = /(^|[ をにがで])(い|でき)$|(起\{お\}き|借\{か\}り
 /** Clase del verbo a partir de su raíz (sin ます). */
 export function verbClass(stem: string): 'suru' | 'kuru' | 'ichidan' | 'godan' {
   if (/来\{き\}$|^き$/.test(stem)) return 'kuru'
-  if (/(^|[ をァ-ヶー])し$|[\u3400-\u9fff々]{2,}\{[^}]+\}し$/.test(stem)) return 'suru'
+  if (/(^|[ をァ-ヶー])し$|(引\{ひ\}っ越\{こ\}し|買\{か\}い物\{もの\}|びっくり|がっかり)し$|[\u3400-\u9fff々]{2,}\{[^}]+\}し$/.test(stem)) return 'suru'
   if (ICHIDAN_I.test(stem)) return 'ichidan'
   return ROWS[stem.slice(-1)] ? 'godan' : 'ichidan'
 }
 
 export const kindOf = (base: string): WordKind | null =>
-  base === 'です' ? 'copula' : /ます$/.test(base) ? 'verb' : /い$/.test(base) ? 'adjI' : null
+  base === 'です' ? 'copula' : /ます$/.test(base) ? 'verb' : /い$/.test(base) && !/(きれい|嫌\{きら\}い|きらい)$/.test(base) ? 'adjI' : null
 
 const naiSet = (nai: string): Form[] => {
   const r = nai.slice(0, -1) // …な
