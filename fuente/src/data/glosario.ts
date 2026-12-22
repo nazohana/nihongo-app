@@ -689,6 +689,8 @@ const SRC = `
 お兄{にい}ちゃん|hermano mayor (cariñoso)
 店主{てんしゅ}|tendero, dueño de la tienda
 おかげさまで|gracias a usted (fórmula)
+五百年前{ごひゃくねんまえ}|hace quinientos años
+あ|ah; anda
 夏目漱石{なつめそうせき}|Natsume Sōseki (escritor)
 `
 

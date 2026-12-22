@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Activity, ItemRef } from '../lib/types'
-import { Ja } from '../lib/furigana'
+import { Ja, toPlain } from '../lib/furigana'
 import { lineText, wordsOf } from '../lib/media'
 import { useAudioOff } from '../lib/store'
 import { stopSpeaking } from '../lib/speech'
-import { MarkWord } from './Words'
+import { MarkWord, romajiPhrase } from './Words'
 import { Icon } from './ui'
 
 type A = Extract<Activity, { kind: 'song' }>
@@ -92,12 +92,14 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
     onAnswer(ok, a.refs, a.explanation, ok ? undefined : why, undefined, { val: [...sel].join(',') })
   }
   const canPlay = !audioOff && !failed
+  // Mientras se responde, la palabra va en rōmaji y la letra sin furigana: hay que saber leerla, no buscar los mismos caracteres.
   const picking = asking && !result
+  const target = romajiPhrase(find.shown, words.find((w) => find.hits.includes(w.id))!.dic)
 
   return (
     <>
       <div className="song-head">
-        <h3><Ja text={song.title} /></h3>
+        <h3><Ja text={picking ? toPlain(song.title) : song.title} /></h3>
         <span className="muted">{song.es}</span>
       </div>
       {canPlay && (
@@ -114,7 +116,7 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
       {picking && (
         <div ref={question} className="song-question">
           <p className="prompt prompt-ja">
-            {find.by === 'text' ? <Ja text={`「${find.shown}」は どこですか。`} /> : <Ja text={`「${find.shown}」の いろいろな 形{かたち}は どこですか。`} />}
+            {find.by === 'text' ? <>«<b lang="ja-Latn">{target}</b>» <Ja text="は どこですか。" /></> : <>«<b lang="ja-Latn">{target}</b>» <Ja text="の いろいろな 形{かたち}は どこですか。" /></>}
             <br /><Ja text="全部{ぜんぶ} えらんでください。" />
             {canPlay && find.by === 'text' && <button className="mini-play" onClick={playClip} aria-label="Escuchar el fragmento"><Icon name="audio" size={22} /></button>}
           </p>
@@ -133,7 +135,7 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
                 const cls = result ? (hit ? (sel.has(id) ? 'hit' : 'missed') : sel.has(id) ? 'extra' : '') : ''
                 return picking ? (
                   <button key={id} className={`lyric ${sel.has(id) ? 'selected' : ''}`} aria-pressed={sel.has(id)} style={{ '--p': p } as React.CSSProperties}
-                    onClick={() => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })}><Ja text={w.jp} /></button>
+                    onClick={() => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })}><Ja text={toPlain(w.jp)} /></button>
                 ) : (
                   <span key={id} className={`lyric ${cls}`} style={{ '--p': p } as React.CSSProperties}>
                     <MarkWord text={w.jp} base={w.dic} es={w.es} revealed={!!result} ctx={{ jp: lineText(line), es: song.es }} />

@@ -1,0 +1,571 @@
+// Viñetas de manga propias: cada una practica su subtema y solo usa vocabulario de ese tema o de los
+// anteriores, con una palabra nueva como mucho. El dibujo es public/manga/p-<id>.webp (scripts/vinetas_propias.py).
+// # id (tNNsM, con letra si hay más de una) | quién habla | % horizontal de la boca | qué se ve
+// japonés / español / tres opciones falsas con su porqué / ! nota
+# t01s1|Cuco|50|Un chico con mochila se presenta con la mano en el pecho
+私{わたし}は クコです。 学生{がくせい}です。
+Soy Cuco. Soy estudiante.
+- Soy Cuco. Soy profesor.|Profesor es 先生{せんせい}; 学生{がくせい} es «estudiante».
+- No soy Cuco. Soy estudiante.|Sería クコじゃ ありません; です afirma.
+- ¿Eres Cuco? ¿Eres estudiante?|Para preguntar haría falta か al final.
+! A は B です = «A es B». は marca de quién se habla.
+# t01s2|la amiga de Cuco|33|Una chica levanta la mano al lado de Cuco; los dos llevan mochila
+私{わたし}も 学生{がくせい}です。
+Yo también soy estudiante.
+- Yo no soy estudiante.|Sería 学生{がくせい}じゃ ありません.
+- Es mi estudiante.|«Mi estudiante» sería 私{わたし}の 学生{がくせい}, con の.
+- Yo también soy profesora.|Profesora es 先生{せんせい}.
+! も sustituye a は y significa «también».
+# t01s3|Cuco|24|Cuco habla con un turista rubio que lleva mochila y cámara
+日本語{にほんご}が できますか。
+¿Sabes japonés?
+- ¿Eres japonés?|Sería 日本人{にほんじん}ですか; 日本語{にほんご} es el idioma.
+- ¿Sabes inglés?|Inglés es 英語{えいご}.
+- No sé japonés.|Sería できません; aquí hay una pregunta con か.
+! Un idioma + が できます = «saber (hablar) ese idioma».
+# t01s4|la amiga de Cuco|22|Cuco y una chica se saludan con una reverencia
+はじめまして。 どうぞ よろしく。
+Encantada. Es un placer conocerte.
+- Buenas noches. Hasta mañana.|Al irse a dormir se dice おやすみなさい.
+- Muchas gracias. Adiós.|Gracias es ありがとうございます, y adiós, さようなら.
+- Perdona. ¿Cómo te llamas?|El nombre se pregunta con お名前{なまえ}は？
+! はじめまして solo se dice la primera vez que ves a alguien.
+# t02s1|Cuco|38|Cuco mira extrañado un libro muy gordo
+これは 本{ほん}ですか、辞書{じしょ}ですか。
+¿Esto es un libro o un diccionario?
+- ¿Eso es un cuaderno o un diccionario?|これ es «esto», lo que tiene en la mano, y cuaderno es ノート.
+- Esto es un libro, no un diccionario.|Los dos か indican que está preguntando.
+- ¿De quién es este diccionario?|«¿De quién?» es だれの.
+! Con ～ですか、～ですか se pregunta «¿es esto o es lo otro?».
+# t02s2|Cuco|30|Cuco, con mucha prisa, pregunta a una camarera
+すみません、トイレは どこですか。
+Perdone, ¿dónde está el baño?
+- Perdone, ¿qué es esto?|Sería これは 何{なん}ですか; どこ es «dónde».
+- Perdone, ¿dónde está la escalera?|Escalera es 階段{かいだん}.
+- Perdone, el baño está aquí.|Sería トイレは ここです; どこですか pregunta.
+! すみません sirve para pedir perdón y para llamar la atención.
+# t02s3|la amiga de Cuco|32|La chica sostiene un paraguas cerrado y mira alrededor
+この かさは だれのですか。
+¿De quién es este paraguas?
+- ¿Dónde está mi paraguas?|«¿Dónde?» es どこ, y «mi paraguas», 私{わたし}の かさ.
+- ¿Quién es esa persona?|Sería あの 人{ひと}は だれですか.
+- ¿De quién es este bolso?|Bolso es かばん; かさ es «paraguas».
+! だれの = «de quién». Tras の no hace falta repetir かさ.
+# t03s1|Cuco|50|Cuco enseña la foto enmarcada de una mujer
+これは 私{わたし}の 母{はは}です。
+Esta es mi madre.
+- Esta es tu madre.|A la madre de otro se la llama お母{かあ}さん; 母{はは} es la propia.
+- Esta es mi hermana mayor.|Mi hermana mayor es 姉{あね}.
+- Este es mi padre.|Mi padre es 父{ちち}.
+! Para hablar de tu familia: 母{はは}, 父{ちち}; para la de otros: お母{かあ}さん, お父{とう}さん.
+# t03s2|Cuco|38|Cuco pasea de la mano de una niña pequeña
+妹{いもうと}は 三歳{さんさい}です。
+Mi hermana pequeña tiene tres años.
+- Mi hermano pequeño tiene tres años.|Hermano pequeño es 弟{おとうと}.
+- Tengo tres hermanas pequeñas.|Las personas se cuentan con 人{にん}: 三人{さんにん}; 歳{さい} es la edad.
+- Mi hermana pequeña tiene diez años.|Diez años es 十歳{じゅっさい}.
+! La edad se dice con el número + 歳{さい}.
+# t03s3|la amiga de Cuco|34|La chica en un mirador, con una torre y una gran ciudad detrás
+私{わたし}は 東京{とうきょう}に すんで います。
+Vivo en Tokio.
+- Voy a Tokio.|«Voy» es 行{い}きます; すんで います es «vivo».
+- Mi familia vive en Tokio.|私{わたし}は es «yo»; mi familia sería 私{わたし}の 家族{かぞく}は.
+- No vivo en Tokio.|Sería すんで いません.
+! Lugar + に すんで います = «vivir en».
+# t04s1|Cuco|50|Cuco, feliz ante una tabla de sushi
+私{わたし}は すしが 好{す}きです。
+Me gusta el sushi.
+- No me gusta el sushi.|Sería 好{す}きじゃ ありません.
+- Se me da bien hacer sushi.|«Se me da bien» es 上手{じょうず}です.
+- Estoy comiendo carne.|Carne es 肉{にく}, y comer, 食{た}べます.
+! Lo que te gusta lleva が, no を.
+# t04s2|Cuco|45|Cuco desayuna una tostada con huevo
+パンと 卵{たまご}を 食{た}べます。
+Como pan y huevos.
+- Como arroz y huevos.|Arroz es ご飯{はん}.
+- Compro pan y huevos.|Comprar es 買{か}います.
+- No como pan ni huevos.|Sería 食{た}べません.
+! と une dos nombres, y を marca lo que se come.
+# t04s3|la amiga de Cuco|74|Cuco y la chica comen en una mesa con un camarero detrás
+レストランで 昼{ひる}ご飯{はん}を 食{た}べます。
+Comemos en un restaurante a mediodía.
+- Desayunamos en un restaurante.|El desayuno es 朝{あさ}ご飯{はん}.
+- Hacemos la comida en casa.|En casa es うちで, y hacer la comida, 作{つく}ります.
+- Cenamos en un restaurante.|La cena es 晩{ばん}ご飯{はん}.
+! El lugar donde se hace algo lleva で.
+# t04s4|la amiga de Cuco|33|La chica rechaza con la mano una taza de café
+コーヒーは あまり 飲{の}みません。
+No bebo mucho café.
+- Bebo mucho café.|Mucho es たくさん o よく; あまり con negativo es «no mucho».
+- No bebo té.|Té es お茶{ちゃ}.
+- Siempre bebo café.|Siempre es いつも, y el verbo está en negativo.
+! あまり siempre va con el verbo en negativo: あまり ～ません.
+# t05s1|Cuco|33|Cuco, preocupado, junto a la cesta vacía de su gato
+猫{ねこ}が いません！
+¡El gato no está!
+- ¡Aquí está el gato!|Sería 猫{ねこ}が います.
+- ¡El perro no está!|Perro es 犬{いぬ}.
+- ¡No tengo cama!|Cama es ベッド, y las cosas van con ありません.
+! います / いません es para personas y animales; あります, para cosas.
+# t05s1b|Cuco|22|Cuco mira por la ventana a un perro sentado en el jardín
+庭{にわ}に 犬{いぬ}が います。
+Hay un perro en el jardín.
+- Hay un gato en el jardín.|Gato es 猫{ねこ}.
+- Hay un árbol en el jardín.|Árbol es 木{き}, y llevaría あります.
+- Hay un perro en la habitación.|Habitación es 部屋{へや}; 庭{にわ} es «jardín».
+! Lugar に + animal が います = «hay… en…».
+# t05s2|Cuco|38|Cuco señala a un gato escondido debajo de una silla
+猫{ねこ}は いすの 下{した}に います。
+El gato está debajo de la silla.
+- El gato está encima de la silla.|Encima es 上{うえ}.
+- El gato está detrás de la mesa.|Detrás es 後{うし}ろ, y mesa, テーブル.
+- La silla está al lado del gato.|Al lado es となり; además, 猫{ねこ}は dice que hablamos del gato.
+! Cosa + の + posición: いすの 下{した} = «debajo de la silla».
+# t05s3|Cuco|50|Cuco abre los brazos en medio de una habitación enorme y vacía
+この 部屋{へや}は とても 広{ひろ}いです！
+¡Esta habitación es muy amplia!
+- ¡Esta habitación es muy pequeña!|Estrecha es 狭{せま}い, y pequeña, 小{ちい}さい.
+- ¡Esta habitación no es amplia!|Sería 広{ひろ}くないです.
+- ¡Esta habitación es muy vieja!|Vieja es 古{ふる}い.
+! とても + adjetivo = «muy».
+# t06s1|Cuco|38|Cuco pregunta algo a la chica, que mira su reloj de pulsera
+今{いま}、何時{なんじ}ですか。
+¿Qué hora es?
+- ¿Qué día es hoy?|El día de la semana es 何曜日{なんようび}, y hoy, 今日{きょう}.
+- ¿Cuándo es tu cumpleaños?|Cuándo es いつ, y cumpleaños, 誕生日{たんじょうび}.
+- ¿Es la una?|Sería 一時{いちじ}ですか; 何時{なんじ} es «qué hora».
+! 何{なん} + 時{じ} (hora) = «qué hora».
+# t06s2|Cuco|50|Cuco suda delante de un examen
+昨日{きのう}、勉強{べんきょう}しませんでした…
+Ayer no estudié…
+- Ayer estudié…|Sería 勉強{べんきょう}しました.
+- Mañana no estudio…|Mañana es 明日{あした}, y でした indica pasado.
+- Ayer no dormí…|Dormir es 寝{ね}ます.
+! ～ませんでした es el pasado negativo.
+# t06s3|el oficinista|55|Un hombre con traje, cansado, trabaja con el ordenador
+九時{くじ}から 五時{ごじ}まで 働{はたら}きます。
+Trabajo de nueve a cinco.
+- Trabajo de cinco a nueve.|から es «desde» y まで, «hasta»: desde las nueve hasta las cinco.
+- Descanso de nueve a cinco.|Descansar es 休{やす}みます.
+- Trabajo de siete a cinco.|Las siete son 七時{しちじ}; 九時{くじ} son las nueve.
+! ～から ～まで = «desde… hasta…».
+# t06s4|Cuco|56|Cuco salta de alegría en su habitación, junto al calendario
+明日{あした}は 日曜日{にちようび}です！
+¡Mañana es domingo!
+- ¡Hoy es domingo!|Hoy es 今日{きょう}.
+- ¡Mañana es lunes!|Lunes es 月曜日{げつようび}; 日曜日{にちようび} es «domingo».
+- ¡Ayer fue domingo!|Ayer es 昨日{きのう}, y sería でした.
+! Todos los días de la semana acaban en 曜日{ようび}.
+# t07s1|Cuco|40|Cuco toca la guitarra sentado junto a su gato
+ギターが 好{す}きです。 歌{うた}も 好{す}きです。
+Me gusta la guitarra. También me gustan las canciones.
+- Me gusta la guitarra, pero no las canciones.|も es «también», y las dos frases son afirmativas.
+- Me gusta el fútbol. También me gusta el tenis.|Fútbol es サッカー, y tenis, テニス.
+- No sé tocar la guitarra.|«No sé» sería できません.
+! も sustituye a が cuando añades otra cosa.
+# t07s2|la amiga de Cuco|30|La chica enseña dos entradas a Cuco a la puerta de un cine
+いっしょに 映画{えいが}を 見{み}ませんか。
+¿Vemos una película juntos?
+- No veo películas.|～ませんか con pregunta es una invitación, no una negación.
+- ¿Escuchamos música juntos?|Escuchar es 聞{き}きます, y música, 音楽{おんがく}.
+- Ayer vi una película.|Ayer es 昨日{きのう}, y sería 見{み}ました.
+! ～ませんか invita: «¿te apetece…?».
+# t07s3|Cuco|42|Cuco sale por la puerta con una cámara al cuello
+公園{こうえん}へ 写真{しゃしん}を 撮{と}りに 行{い}きます。
+Voy al parque a hacer fotos.
+- Voy al parque a jugar al tenis.|Jugar al tenis es テニスを します.
+- Vuelvo del parque.|Volver es 帰{かえ}ります; へ marca hacia dónde va.
+- Voy al parque a pasear.|Pasear es 散歩{さんぽ}します.
+! Raíz del verbo + に 行{い}きます = «ir a hacer algo».
+# t07s4|la amiga de Cuco|34|La chica, con yukata, señala unos puestos con farolillos
+公園{こうえん}で お祭{まつ}りが あります。
+Hay una fiesta tradicional en el parque.
+- Hay un concierto en el parque.|Concierto es コンサート.
+- No hay ninguna fiesta en el parque.|Sería ありません.
+- Hay un perro en el parque.|Perro es 犬{いぬ}, y llevaría に… います.
+! Los eventos «se celebran» en un lugar con で; las cosas «están» con に.
+# t08s1|Cuco|40|Cuco se despide con la mano camino de casa, al atardecer
+うちへ 帰{かえ}ります。
+Me voy a casa.
+- Me voy a la escuela.|La escuela es 学校{がっこう}, y se diría 行{い}きます.
+- Vengo de casa.|Venir es 来{き}ます; へ indica el destino.
+- No vuelvo a casa.|Sería 帰{かえ}りません.
+! 帰{かえ}ります es volver a tu casa o a tu país.
+# t08s2|Cuco|62|Cuco y la chica suben a un autobús
+友{とも}だちと バスで 行{い}きます。
+Voy en autobús con una amiga.
+- Voy en tren con una amiga.|Tren es 電車{でんしゃ}.
+- Voy solo en autobús.|友{とも}だちと es «con una amiga».
+- Voy a pie con una amiga.|A pie es 歩{ある}いて.
+! と marca la compañía y で, el medio de transporte.
+# t08s3|el policía|38|Un policía señala una librería a Cuco
+駅{えき}の 前{まえ}に 本屋{ほんや}が あります。
+Delante de la estación hay una librería.
+- Detrás de la estación hay una librería.|Detrás es 後{うし}ろ.
+- Delante de la librería hay una estación.|Lo que hay lleva が: 本屋{ほんや}が あります.
+- Delante de la estación hay un banco.|Banco es 銀行{ぎんこう}.
+! Lugar + に + cosa + が あります sitúa los edificios.
+# t08s4|Cuco|30|Cuco para un taxi bajo la lluvia
+雨{あめ}ですから、タクシーで 帰{かえ}ります。
+Como llueve, vuelvo en taxi.
+- Aunque llueve, vuelvo andando.|Andando es 歩{ある}いて, y から da la razón.
+- Como nieva, vuelvo en taxi.|Nieve es 雪{ゆき}.
+- Como llueve, espero el autobús.|Autobús es バス; aquí dice タクシー.
+! Razón + から, + lo que haces.
+# t09s1|Cuco|32|Cuco pregunta a la dependienta con un zapato en la mano
+この くつは いくらですか。
+¿Cuánto cuestan estos zapatos?
+- ¿Cuántos zapatos hay?|Cuántos es いくつ o 何足{なんそく}; いくら es el precio.
+- ¿De quién son estos zapatos?|De quién es だれの.
+- ¿Cuánto cuesta este sombrero?|Sombrero es ぼうし.
+! いくら = «cuánto (dinero)»; いくつ = «cuántos».
+# t09s2|Cuco|35|Cuco levanta tres dedos ante un puesto de manzanas
+りんごを 三{みっ}つ ください。
+Deme tres manzanas.
+- Deme cuatro manzanas.|Cuatro es 四{よっ}つ.
+- Deme tres mandarinas.|Mandarina es みかん.
+- Ya tengo tres manzanas.|ください pide algo; tener es あります.
+! El contador va detrás de を: りんごを 三{みっ}つ.
+# t09s3|Cuco|30|Cuco, con la mochila rota, mira un bolso en un escaparate
+新{あたら}しい かばんが 欲{ほ}しいです。
+Quiero un bolso nuevo.
+- Quiero unos zapatos nuevos.|Zapatos es くつ.
+- Compré un bolso nuevo.|Compré es 買{か}いました; 欲{ほ}しい es «querer (tener)».
+- No quiero un bolso nuevo.|Sería 欲{ほ}しくないです.
+! La cosa que quieres lleva が: ～が 欲{ほ}しいです.
+# t09s4|Cuco|32|Cuco, con un ramo de flores, y la chica sonriendo detrás
+友{とも}だちに 花{はな}を もらいました。
+Mi amiga me ha regalado flores.
+- Le he regalado flores a mi amiga.|Regalar a otro es あげました.
+- He comprado flores para mi madre.|Comprar es 買{か}います, y mi madre, 母{はは}.
+- Mi amiga me ha regalado un libro.|Libro es 本{ほん}.
+! Persona + に もらいます = «recibir de esa persona».
+# t10s1|Cuco|52|Cuco vuelve con una maleta y bolsas de recuerdos
+旅行{りょこう}は とても 楽{たの}しかったです！
+¡El viaje fue muy divertido!
+- ¡El viaje es muy caro!|Caro es 高{たか}い, y かったです es pasado.
+- ¡El viaje no fue divertido!|Sería 楽{たの}しくなかったです.
+- ¡El viaje será muy divertido!|～かったです es pasado: ya ha vuelto.
+! Pasado de los adjetivos い: い → かったです.
+# t10s2|la amiga de Cuco|42|La chica, abrigada, hace un muñeco de nieve
+夏{なつ}より 冬{ふゆ}の ほうが 好{す}きです。
+Me gusta más el invierno que el verano.
+- Me gusta más el verano que el invierno.|Lo que gana lleva の ほうが; lo que pierde, より.
+- Me gusta más el invierno que el otoño.|Otoño es 秋{あき}; 夏{なつ} es «verano».
+- El invierno es lo que más me gusta.|«Lo que más» es 一番{いちばん}.
+! A より B の ほうが = «más B que A».
+# t10s3|Cuco|38|Cuco suda en la playa con un flotador
+暑{あつ}い！ 海{うみ}で 泳{およ}ぎたいです。
+¡Qué calor! Quiero nadar en el mar.
+- ¡Qué frío! No quiero nadar en el mar.|Frío es 寒{さむ}い, y sería 泳{およ}ぎたくないです.
+- ¡Qué calor! He nadado en el mar.|Sería 泳{およ}ぎました; たい expresa deseo.
+- ¡Qué calor! Quiero nadar en la piscina.|Piscina es プール.
+! Raíz del verbo + たいです = «querer hacer».
+# t10s4|Cuco|50|Cuco saborea un pastel diminuto, con la cartera vacía en la mesa
+高{たか}いです。 でも、おいしいです。
+Es caro, pero está bueno.
+- Es barato y está bueno.|Barato es 安{やす}い, y でも es «pero».
+- Es caro y no está bueno.|Sería おいしくないです.
+- Es caro. Después comeré más.|Después es それから.
+! でも empieza una frase que contrasta con la anterior.
+# t11s1|Cuco|38|Cuco corre detrás de un autobús que se va
+待{ま}って！ 待{ま}って ください！
+¡Espere! ¡Espere, por favor!
+- ¡Suba! ¡Suba, por favor!|Subir es 乗{の}って.
+- ¡Siéntese! ¡Siéntese, por favor!|Sentarse es 座{すわ}って.
+- ¡Le espero! ¡Aquí le espero!|El que tiene que esperar es el conductor: ください pide.
+! 待{ま}ちます → 待{ま}って: los verbos en ち hacen って.
+# t11s2|la recepcionista|28|Una recepcionista da un formulario y un bolígrafo a Cuco
+ここに 名前{なまえ}を 書{か}いて ください。
+Escriba su nombre aquí, por favor.
+- Escriba su dirección aquí, por favor.|Dirección es 住所{じゅうしょ}.
+- Lea el nombre que pone aquí, por favor.|Leer es 読{よ}んで.
+- Estoy escribiendo mi nombre aquí.|Sería 書{か}いて います.
+! Forma て + ください = petición.
+# t11s3|el guarda|19|Un guarda cruza los brazos ante Cuco, que lleva una cámara
+ここで 写真{しゃしん}を 撮{と}っては いけません。
+Aquí no se pueden hacer fotos.
+- Aquí se pueden hacer fotos.|El permiso es 撮{と}っても いいです.
+- Aquí no se puede comer.|Comer es 食{た}べます.
+- Haga una foto aquí, por favor.|Sería 撮{と}って ください.
+! ～ては いけません prohíbe; ～ても いいです permite.
+# t11s4|Cuco|33|Cuco se lava las manos; en la mesa le espera un cuenco de arroz
+手{て}を 洗{あら}ってから、食{た}べます。
+Me lavo las manos y después como.
+- Como y después me lavo las manos.|Lo que lleva てから pasa primero.
+- Me lavo la cara y después como.|Cara es 顔{かお}.
+- Como sin lavarme las manos.|洗{あら}ってから dice que sí se las lava.
+! A てから B = «después de A, B».
+# t12s1|Cuco|40|Cuco, enfermo en la cama, mira con asco una pastilla
+薬{くすり}を 飲{の}まなければ なりません…
+Tengo que tomarme la medicina…
+- No hace falta que tome la medicina…|Aunque lleve dos negativos, ～なければ なりません es obligación.
+- No me tome la medicina, por favor…|Sería 飲{の}まないで ください.
+- Ya me he tomado la medicina…|Sería 飲{の}みました.
+! ～なければ なりません = «tener que». La medicina se «bebe»: 飲{の}みます.
+# t12s1b|la médica|32|Una médica sonríe a Cuco, que está nervioso
+大丈夫{だいじょうぶ}です。 心配{しんぱい}しないで ください。
+Está bien. No se preocupe.
+- Es peligroso. Tenga cuidado.|Peligroso es 危{あぶ}ない.
+- Está bien. No tome la medicina.|Sería 薬{くすり}を 飲{の}まないで ください.
+- Estoy preocupada. Vuelva mañana.|～ないで ください le pide a él que no se preocupe.
+! Forma ない + で ください = «no haga…, por favor».
+# t12s2|la amiga de Cuco|50|La chica lee un libro gordo, muy orgullosa
+漢字{かんじ}を 読{よ}む ことが できます！
+¡Sé leer kanji!
+- ¡No sé leer kanji!|Sería できません.
+- ¡Sé escribir kanji!|Escribir es 書{か}く.
+- ¡Me gusta leer libros!|Gustar es 好{す}きです, y libros, 本{ほん}.
+! Verbo en diccionario + ことが できます = «saber / poder hacer».
+# t12s3|Cuco|48|Cuco, en pijama, escribe de noche junto a la cama
+寝{ね}る まえに、日記{にっき}を 書{か}きます。
+Antes de dormir, escribo el diario.
+- Después de dormir, escribo el diario.|まえに es «antes de»; después sería 寝{ね}てから.
+- Antes de dormir, leo un libro.|Leer un libro es 本{ほん}を 読{よ}みます.
+- Antes de comer, escribo el diario.|Comer es 食{た}べる; 寝{ね}る es «dormir».
+! Verbo en diccionario + まえに = «antes de…».
+# t13s1|la amiga de Cuco|34|La chica, vestida de montaña, enseña una foto del Fuji
+富士山{ふじさん}に 登{のぼ}った ことが あります。
+He subido al monte Fuji alguna vez.
+- Nunca he subido al monte Fuji.|Sería 登{のぼ}った ことが ありません.
+- Quiero subir al monte Fuji.|Sería 登{のぼ}りたいです.
+- Mañana subo al monte Fuji.|登{のぼ}った es pasado; ことが あります habla de experiencia.
+! Forma た + ことが あります = «haber hecho alguna vez».
+# t13s2|Cuco|45|Cuco, con delantal, pasa la aspiradora junto a un cesto de ropa
+日曜日{にちようび}は 掃除{そうじ}したり、洗濯{せんたく}したり します。
+Los domingos limpio, lavo la ropa y cosas así.
+- Los domingos no limpio ni lavo la ropa.|El verbo final します es afirmativo.
+- Los sábados limpio, lavo la ropa y cosas así.|Sábado es 土曜日{どようび}.
+- Los domingos cocino, leo y cosas así.|掃除{そうじ} es «limpiar» y 洗濯{せんたく}, «lavar la ropa».
+! ～たり ～たり します da ejemplos de lo que haces.
+# t13s3|la amiga de Cuco|50|La chica, con abrigo y bufanda, tiembla bajo las hojas de otoño
+寒{さむ}く なりましたね。
+Ha empezado a hacer frío, ¿verdad?
+- Ha empezado a hacer calor, ¿verdad?|Calor es 暑{あつ}い → 暑{あつ}く.
+- Ya no hace frío, ¿verdad?|Sería 寒{さむ}く なくなりました; なりました dice que ahora sí.
+- Se ha hecho de noche, ¿verdad?|Oscurecer es 暗{くら}く なりました.
+! Adjetivo い → く + なります = «volverse…».
+# t13s4|la amiga de Cuco|46|La chica habla por teléfono en el sofá
+明日{あした}、暇{ひま}？ いっしょに 映画{えいが} 見{み}ない？
+¿Estás libre mañana? ¿Vemos una peli?
+- ¿Estás ocupado mañana? No veas la peli.|Ocupado es 忙{いそが}しい, y 見{み}ない？ con pregunta invita.
+- ¿Estabas libre ayer? ¿Viste la peli?|Ayer es 昨日{きのう}, y viste, 見{み}た.
+- ¿Estás libre mañana? ¿Vamos de compras?|Ir de compras es 買{か}い物{もの}する.
+! En informal desaparecen です, か y を: 見{み}ない？ = 見{み}ませんか.
+# t14s1|Cuco|28|Cuco mira unas nubes negras sobre el mar
+明日{あした}は 雨{あめ}だと 思{おも}います。
+Creo que mañana lloverá.
+- Dicen que mañana lloverá.|«Decir» es 言{い}います; 思{おも}います es «creer».
+- Creo que hoy lloverá.|Hoy es 今日{きょう}.
+- Creo que mañana nevará.|Nieve es 雪{ゆき}.
+! Lo que opinas va en estilo informal + と 思{おも}います; los nombres llevan だ.
+# t14s2|Cuco|48|Cuco enseña una tarta grande de fresas en la cocina
+これは 私{わたし}が 作{つく}った ケーキです。
+Esta es la tarta que he hecho yo.
+- Esta es la tarta que he comprado.|Comprar es 買{か}った.
+- Esta es la tarta que hizo mi madre.|Mi madre es 母{はは}.
+- Voy a hacer una tarta.|Sería ケーキを 作{つく}ります.
+! La frase va delante del nombre: 私{わたし}が 作{つく}った + ケーキ.
+# t14s3|la amiga de Cuco|34|La chica pulsa el botón de una máquina y cae té en una taza
+ここを 押{お}すと、お茶{ちゃ}が 出{で}ます。
+Si pulsas aquí, sale té.
+- Si pulsas aquí, sale café.|Café es コーヒー.
+- Si pulsas aquí, se para.|Pararse no es 出{で}ます, que es «salir».
+- Pulsé aquí, pero no salió té.|出{で}ます es afirmativo y no pasado.
+! Verbo en diccionario + と = «si / cuando», con un resultado seguro.
+# t14s4|Cuco|22|Cuco y la chica llevan una caja grande entre los dos
+友{とも}だちが 手伝{てつだ}って くれました。
+Mi amiga me ha ayudado.
+- He ayudado a mi amiga.|Sería 手伝{てつだ}って あげました; くれます viene hacia mí.
+- Mi amiga no me ha ayudado.|Sería くれませんでした.
+- Mi amiga me ha enseñado.|Enseñar es 教{おし}えて.
+! ～て くれます = alguien hace algo por mí.
+# t14s5|la amiga de Cuco|20|La chica, con una cesta, mira por la ventana un cielo gris
+雨{あめ}が 降{ふ}ったら、出{で}かけません。
+Si llueve, no salgo.
+- Aunque llueva, salgo.|«Aunque» sería 降{ふ}っても.
+- Si no llueve, no salgo.|Sería 降{ふ}らなかったら.
+- Como llovió, no salí.|Sería 出{で}かけませんでした; たら plantea una condición.
+! Forma た + ら = «si…» o «cuando…».
+# t15s1|Cuco|48|Cuco se agarra la cabeza con las dos manos
+頭{あたま}が 痛{いた}いんです。
+Es que me duele la cabeza.
+- Es que me duele la barriga.|Barriga es おなか.
+- Es que tengo sueño.|Tener sueño es 眠{ねむ}いんです.
+- ¿Te duele la cabeza?|Para preguntar haría falta か.
+! ～んです da una explicación: «es que…».
+# t15s2|Cuco|28|Cuco ofrece su cámara a una mujer delante de un templo
+写真{しゃしん}を 撮{と}って いただけませんか。
+¿Podría hacerme una foto?
+- ¿Puedo hacerle una foto?|Pedir permiso sería 撮{と}っても いいですか.
+- ¿Podría enseñarme la foto?|Enseñar es 見{み}せて.
+- No haga fotos, por favor.|Sería 撮{と}らないで ください.
+! ～て いただけませんか pide un favor con mucha educación.
+# t15s3|la amiga de Cuco|34|La chica señala el mar desde la ventana
+ここから 海{うみ}が 見{み}えます！
+¡Desde aquí se ve el mar!
+- ¡Desde aquí se oye el mar!|Se oye es 聞{き}こえます.
+- ¡Desde aquí se ve la montaña!|Montaña es 山{やま}.
+- ¡Desde aquí no se ve el mar!|Sería 見{み}えません.
+! 見{み}えます: algo se ve solo, sin esfuerzo. Lleva が.
+# t16s1|Cuco|50|Cuco estudia con auriculares
+音楽{おんがく}を 聞{き}きながら 勉強{べんきょう}します。
+Estudio escuchando música.
+- Escucho música después de estudiar.|«Después de» sería 勉強{べんきょう}してから.
+- Estudio viendo la tele.|Ver la tele es テレビを 見{み}ます.
+- Estudio música.|聞{き}きながら es «mientras escucho».
+! Raíz del verbo + ながら = dos acciones a la vez.
+# t16s2|la amiga de Cuco|34|La chica se sorprende al ver la ventana abierta
+あ、窓{まど}が 開{あ}いて います。
+Anda, la ventana está abierta.
+- Anda, la ventana está cerrada.|Cerrada es 閉{し}まって います.
+- Anda, la puerta está abierta.|Puerta es ドア.
+- Anda, la ventana está rota.|Rota es 壊{こわ}れて います.
+! が + ～て います describe cómo ha quedado algo.
+# t16s3|Cuco|50|Cuco, asustado, saca los bolsillos vacíos en plena calle
+財布{さいふ}を 落{お}として しまいました！
+¡Se me ha caído la cartera!
+- ¡He encontrado una cartera!|Encontrar es 見{み}つけました.
+- ¡Me he comprado una cartera!|Comprar es 買{か}いました.
+- ¡Se me han olvidado las llaves!|Llave es かぎ, y olvidar, 忘{わす}れます.
+! ～て しまいました expresa que algo ha pasado y da pena.
+# t17s1|la amiga de Cuco|30|La chica saluda a Cuco a la puerta del instituto
+いっしょに 帰{かえ}ろう！
+¡Volvamos juntos!
+- ¡Vuelve ya a casa!|Una orden sería 帰{かえ}れ; ろう propone.
+- ¡Me vuelvo sola!|Sola es 一人{ひとり}で; いっしょに es «juntos».
+- ¡Comamos juntos!|Comamos es 食{た}べよう.
+! La volitiva 帰{かえ}ろう es la forma informal de 帰{かえ}りましょう.
+# t17s2|la amiga de Cuco|46|La chica sueña con un pasaporte en la mano, junto a un globo terráqueo
+来年{らいねん}、外国{がいこく}へ 留学{りゅうがく}する つもりです。
+El año que viene pienso ir a estudiar al extranjero.
+- El año pasado estudié en el extranjero.|El año pasado es 去年{きょねん}.
+- El año que viene no pienso ir al extranjero.|Sería 留学{りゅうがく}しない つもりです.
+- El mes que viene pienso viajar al extranjero.|El mes que viene es 来月{らいげつ}, y 留学{りゅうがく} es ir a estudiar.
+! Verbo en diccionario + つもりです = «tener la intención de».
+# t17s3|la amiga de Cuco|34|La chica aconseja a Cuco, que tiene muchas ojeras
+早{はや}く 寝{ね}た ほうが いいですよ。
+Deberías acostarte pronto.
+- Deberías levantarte pronto.|Levantarse es 起{お}きた.
+- No deberías dormir tanto.|Sería 寝{ね}ない ほうが いいです.
+- Me acosté pronto.|ほうが いいです es un consejo, no un pasado.
+! Forma た + ほうが いいです = consejo.
+# t18s1|la cocinera|28|Una cocinera grita a Cuco, que va a tocar una olla caliente
+危{あぶ}ない！ 触{さわ}るな！
+¡Cuidado! ¡No toques!
+- ¡Cuidado! ¡Corre!|Corre sería 走{はし}れ.
+- ¡Tranquilo! Puedes tocar.|Permitir sería 触{さわ}っても いい.
+- ¡Rápido! ¡Tócalo!|La orden sería 触{さわ}れ; な prohíbe.
+! Verbo en diccionario + な = prohibición tajante.
+# t18s2|la amiga de Cuco|24|La chica señala a Cuco un cartel con un cigarrillo tachado
+ここは 「禁煙{きんえん}」と いう 意味{いみ}です。
+Significa que aquí está prohibido fumar.
+- Significa que aquí se puede fumar.|禁煙{きんえん} es «prohibido fumar».
+- Significa que aquí está la entrada.|Entrada es 入口{いりぐち}.
+- Significa que aquí hay peligro.|Peligro es 危険{きけん}.
+! ～と いう 意味{いみ}です explica qué quiere decir algo.
+# t18s3|la amiga de Cuco|22|La chica lee unas instrucciones y Cuco monta una silla
+この 図{ず}の とおりに 組{く}み立{た}てて ください。
+Móntala como en este dibujo, por favor.
+- Dibuja esta silla, por favor.|Dibujar es 絵{え}を かいて; 組{く}み立{た}てます es «montar».
+- Móntala después de ver el dibujo, por favor.|«Después de» sería ～あとで.
+- Móntala como te he dicho, por favor.|Sería 言{い}った とおりに; 図{ず} es el dibujo.
+! Nombre + の とおりに = «tal como indica…».
+# t19s1|Cuco|32|Cuco mira la etiqueta del precio de una chaqueta
+安{やす}ければ 買{か}います。
+Si es barata, la compro.
+- Si es cara, no la compro.|Sería 高{たか}ければ 買{か}いません.
+- Como es barata, la he comprado.|Sería 安{やす}かったから 買{か}いました.
+- Aunque sea barata, no la compro.|Sería 安{やす}くても 買{か}いません.
+! Adjetivo い → ければ = «si es…».
+# t19s2|la amiga de Cuco|50|La chica apunta algo en una libreta pequeña
+忘{わす}れないように、手帳{てちょう}に 書{か}きます。
+Lo apunto en la agenda para no olvidarlo.
+- Se me olvidó apuntarlo en la agenda.|Olvidar está en negativo: 忘{わす}れない.
+- Lo leo en la agenda para acordarme.|Leer es 読{よ}みます.
+- No lo apunto porque no se me olvida.|書{か}きます es afirmativo.
+! Forma ない + ように = «para no…».
+# t19s3|Cuco|50|Cuco celebra con un periódico abierto
+漢字{かんじ}が 読{よ}めるように なりました！
+¡Ya puedo leer kanji!
+- ¡Ya no puedo leer kanji!|Sería 読{よ}めなく なりました.
+- ¡Procuro leer kanji cada día!|Sería 読{よ}むように して います.
+- ¡Ya puedo escribir kanji!|Escribir es 書{か}ける.
+! Potencial + ように なりました = antes no podía y ahora sí.
+# t20s1|Cuco|45|Cuco llora ante un plato vacío y el gato huye con el pescado
+猫{ねこ}に 魚{さかな}を 食{た}べられました…
+El gato se me ha comido el pescado…
+- Le he dado el pescado al gato…|Dar sería あげました.
+- Me he comido el pescado del gato…|Sería 猫{ねこ}の 魚{さかな}を 食{た}べました.
+- El gato no se comió el pescado…|Sería 食{た}べませんでした.
+! La pasiva también sirve para lo que te fastidia: el culpable lleva に.
+# t20s2|la guía|18|Una guía turística señala un templo antiguo
+この お寺{てら}は 五百年前{ごひゃくねんまえ}に 建{た}てられました。
+Este templo fue construido hace quinientos años.
+- Este templo fue construido hace cincuenta años.|Cincuenta es 五十{ごじゅう}; 五百{ごひゃく} son quinientos.
+- Este templo se rompió hace quinientos años.|Romperse es 壊{こわ}れました.
+- Este museo fue construido hace quinientos años.|Museo es 美術館{びじゅつかん}; お寺{てら} es «templo».
+! En la pasiva de hechos no se dice quién lo hizo.
+# t20s3|Cuco|46|Cuco viaja solo en tren y mira por la ventana
+一人{ひとり}で 旅行{りょこう}するのは 楽{たの}しいです。
+Viajar solo es divertido.
+- Viajar con amigos es divertido.|Con amigos es 友{とも}だちと; 一人{ひとり}で es «solo».
+- Viajar solo es aburrido.|楽{たの}しい es «divertido».
+- Ayer viajé solo.|旅行{りょこう}するのは convierte «viajar» en el tema de la frase.
+! Verbo en diccionario + の lo convierte en nombre: «el viajar».
+# t21s1|Cuco|46|Cuco, en la cama con bufanda, habla por teléfono
+熱{ねつ}が あるので、今日{きょう}は 休{やす}みます。
+Como tengo fiebre, hoy no voy.
+- Aunque tengo fiebre, hoy voy.|ので da la causa, y 休{やす}みます es «faltar, descansar».
+- Como tengo fiebre, mañana no voy.|Mañana es 明日{あした}.
+- Como no tengo tiempo, hoy no voy.|Tiempo es 時間{じかん}; 熱{ねつ} es «fiebre».
+! ので da la causa de forma más suave que から.
+# t21s2|Cuco|34|Cuco, con la llave en la mano, mira preocupado hacia su casa
+窓{まど}を 閉{し}めたか どうか、わかりません。
+No sé si he cerrado la ventana o no.
+- No sé quién ha cerrado la ventana.|Quién sería だれが ～か.
+- No sé si he apagado la luz o no.|Apagar es 消{け}します, y luz, 電気{でんき}.
+- Sé que he cerrado la ventana.|わかりません es «no sé».
+! ～か どうか = «si… o no».
+# t21s3|la amiga de Cuco|36|La chica mira embobada las tartas de un escaparate
+この ケーキは おいしそうです！
+¡Esta tarta tiene buena pinta!
+- ¡Esta tarta está buenísima!|Si ya la hubiera probado, sería おいしいです.
+- ¡Dicen que esta tarta está buena!|Lo que se oye decir es おいしいそうです, con い.
+- ¡Esta tarta parece cara!|Sería 高{たか}そうです.
+! Adjetivo い sin い + そうです = «parece…» por su aspecto.
+# t22s1|Cuco|28|Cuco abraza un libro junto a su viejo profesor
+先生{せんせい}に 本{ほん}を いただきました。
+El profesor me ha dado un libro.
+- Le he dado un libro al profesor.|Sería 先生{せんせい}に 本{ほん}を さしあげました.
+- El profesor me ha prestado un libro.|Prestar es 貸{か}します.
+- El profesor ha escrito un libro.|Escribir es 書{か}きます.
+! いただきます es もらいます con respeto hacia quien da.
+# t22s2|la amiga de Cuco|26|Un viejo profesor explica algo a la chica ante la pizarra
+先生{せんせい}が 漢字{かんじ}を 教{おし}えて くださいました。
+El profesor me ha enseñado kanji.
+- Le he enseñado kanji al profesor.|El profesor lleva が: es él quien enseña.
+- El profesor me ha corregido los kanji.|Corregir es 直{なお}します.
+- Le he pedido al profesor que me enseñe kanji.|くださいました dice que ya lo ha hecho.
+! ～て くださいます es ～て くれます con respeto.
+# t23s1|Cuco|32|Cuco pone mala cara ante un plato de verdura y su madre lo vigila
+母{はは}は 私{わたし}に 野菜{やさい}を 食{た}べさせます。
+Mi madre me hace comer verdura.
+- Mi madre come verdura conmigo.|Conmigo sería 私{わたし}と; 食{た}べさせます es «hacer comer».
+- Hago que mi madre coma verdura.|母{はは}は es quien obliga, y 私{わたし}に, quien come.
+- Mi madre me hace comer fruta.|Fruta es 果物{くだもの}.
+! Causativa: hacer o dejar que alguien haga algo. Con を, la persona lleva に.
+# t23s2|la secretaria|28|Una secretaria se disculpa junto a una mesa vacía
+社長{しゃちょう}は もう お帰{かえ}りに なりました。
+El presidente ya se ha marchado.
+- El presidente todavía no ha llegado.|もう es «ya», y 帰{かえ}ります es irse a casa.
+- El presidente se marcha mañana.|なりました es pasado.
+- Yo ya me he marchado.|お ～に なります nunca se usa para uno mismo.
+! お + raíz + に なります muestra respeto por quien hace la acción.
+# t23s3|Cuco|34|Cuco coge la bolsa de un señor mayor
+先生{せんせい}、かばんを お持{も}ちします。
+Profesor, le llevo la bolsa.
+- Profesor, ¿me lleva la bolsa?|お ～します es algo que hago yo por él.
+- Profesor, le he comprado una bolsa.|Comprar es 買{か}います.
+- Profesor, se ha olvidado la bolsa.|Olvidar es 忘{わす}れます.
+! お + raíz + します es humilde: me ofrezco a hacer algo por alguien.
