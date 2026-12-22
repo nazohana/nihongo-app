@@ -509,6 +509,26 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .switch-row:has(input[type=range]) .switch-label { flex-basis: 100%; }
 .switch-row:has(input[type=range]) input[type=range] { flex: 1; }
 
+
+/* Exámenes de nivel y Test Real JLPT */
+.exam-body { align-items: stretch; min-width: 0; }
+.exam-body .exam-levels { margin: 6px 0; }
+.exam-levels button { font-size: max(10px, calc(16px + var(--fs, 0px))); }
+.exam-option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; background: #fff; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); margin-bottom: 6px; transition: background .12s, transform .08s; }
+.exam-option:active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.exam-option .li-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.exam-body .exam-note { font-size: max(10px, calc(13px + var(--fs, 0px))); color: var(--muted); }
+@media (hover: hover) { .exam-option:hover { background: var(--green-soft); } }
+.jlpt-section { margin: 0; font-size: max(10px, calc(14px + var(--fs, 0px))); font-weight: 700; color: var(--muted); }
+.asked { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--red); text-underline-offset: 6px; }
+.passage { background: #fff; border: 2px solid var(--ink); border-radius: 4px; padding: 14px 22px; margin-bottom: 14px; font-size: max(10px, calc(19px + var(--fs, 0px))); line-height: 2; }
+.passage .md h3 { margin-top: 6px; }
+.passage + .prompt-ja { font-size: max(10px, calc(22px + var(--fs, 0px))); padding: 18px 20px; }
+.jlpt-table { border-collapse: collapse; margin: 6px 0; }
+.jlpt-table td, .jlpt-table th { text-align: left; }
+.options.grid3 { grid-template-columns: repeat(3, 1fr); }
+.passage.transcript { margin-top: 24px; }
+
 /* ---- Actividades con ilustraciones ---- */
 .pic { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .panels { display: grid; gap: 10px; margin: 0 auto 16px; }

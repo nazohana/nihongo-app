@@ -1,0 +1,133 @@
+/** Test Real JLPT: monta rondas con los mismos tipos de ejercicio (もんだい) y el mismo orden que el examen. */
+import type { Activity, ChoiceOption, JlptPart, SpokenLine } from './types'
+import type { Dialog, JlptBank, JlptLevel, Mondai, Reading, Simple } from '../data/jlpt/types'
+import { N5 } from '../data/jlpt/n5'
+import { N4 } from '../data/jlpt/n4'
+import { shuffle } from './random'
+
+type Choice = Extract<Activity, { kind: 'choice' }>
+
+const BANKS: Record<JlptLevel, JlptBank> = { N5, N4 }
+
+const INFO: Record<Mondai, { part: JlptPart; title: string; label: string }> = {
+  kanji: { part: 'lengua', title: 'Vocabulario · 漢字読{かんじよ}み', label: '¿Cómo se lee la palabra subrayada?' },
+  hyoki: { part: 'lengua', title: 'Vocabulario · 表記{ひょうき}', label: '¿Cómo se escribe la palabra subrayada?' },
+  bunmyaku: { part: 'lengua', title: 'Vocabulario · 文脈規定{ぶんみゃくきてい}', label: '¿Qué palabra encaja en el hueco?' },
+  iikae: { part: 'lengua', title: 'Vocabulario · 言{い}い換{か}え類義{るいぎ}', label: '¿Qué frase dice casi lo mismo?' },
+  youhou: { part: 'lengua', title: 'Vocabulario · 用法{ようほう}', label: '¿En qué frase está bien usada esta palabra?' },
+  bunpou: { part: 'lengua', title: 'Gramática · 文法形式{ぶんぽうけいしき}', label: '¿Qué forma encaja en el hueco?' },
+  narabe: { part: 'lengua', title: 'Gramática · 文{ぶん}の 組{く}み立{た}て', label: 'Ordena la frase: ¿qué va en la ★?' },
+  bunsho: { part: 'lengua', title: 'Gramática · 文章{ぶんしょう}の 文法{ぶんぽう}', label: 'Lee el texto y completa el hueco' },
+  tanbun: { part: 'lengua', title: 'Lectura · 短文{たんぶん}', label: 'Lee el texto y responde' },
+  chubun: { part: 'lengua', title: 'Lectura · 中文{ちゅうぶん}', label: 'Lee el texto y responde' },
+  joho: { part: 'lengua', title: 'Lectura · 情報検索{じょうほうけんさく}', label: 'Busca la información y responde' },
+  kadai: { part: 'escucha', title: 'Escucha · 課題理解{かだいりかい}', label: 'Escucha: ¿qué hay que hacer?' },
+  pointo: { part: 'escucha', title: 'Escucha · ポイント理解{りかい}', label: 'Escucha y fíjate en lo que preguntan' },
+  hatsuwa: { part: 'escucha', title: 'Escucha · 発話表現{はつわひょうげん}', label: 'Escucha la situación: ¿qué se dice?' },
+  sokuji: { part: 'escucha', title: 'Escucha · 即時応答{そくじおうとう}', label: 'Escucha y elige la respuesta natural' },
+}
+
+/** Preguntas de cada tipo en una ronda de 30, en el orden del examen. */
+const PLAN: Record<JlptLevel, [Mondai, number][]> = {
+  N5: [['kanji', 3], ['hyoki', 2], ['bunmyaku', 3], ['iikae', 2], ['bunpou', 4], ['narabe', 2], ['bunsho', 2], ['tanbun', 1], ['chubun', 2], ['joho', 1], ['kadai', 2], ['pointo', 2], ['hatsuwa', 2], ['sokuji', 2]],
+  N4: [['kanji', 2], ['hyoki', 2], ['bunmyaku', 2], ['iikae', 1], ['youhou', 2], ['bunpou', 4], ['narabe', 2], ['bunsho', 2], ['tanbun', 1], ['chubun', 2], ['joho', 1], ['kadai', 2], ['pointo', 2], ['hatsuwa', 2], ['sokuji', 3]],
+}
+
+const isReading = (m: Mondai) => m === 'bunsho' || m === 'tanbun' || m === 'chubun' || m === 'joho'
+const options = (list: string[]): ChoiceOption[] => shuffle(list.map((text, i) => ({ text, lang: 'ja' as const, correct: i === 0 })))
+const toLine = (l: string): SpokenLine => ({ v: l[0] as 'f' | 'm', t: l.slice(2) })
+const WHO = { n: '', f: '女{おんな}：', m: '男{おとこ}：' }
+
+/** Pregunta a partir de su id: «N5-kanji-3», o «N5-tanbun-1-0» en los textos (texto 1, pregunta 0). */
+export function jlptActivity(id: string): Choice | null {
+  const [lv, mondai, i, j] = id.split('-') as [JlptLevel, Mondai, string, string?]
+  const info = INFO[mondai]
+  const entry = BANKS[lv]?.[mondai]?.[+i]
+  if (!info || !entry) return null
+  const base = { kind: 'choice' as const, label: info.label, promptLang: 'ja' as const, section: { part: info.part, title: info.title }, refs: [{ src: 'jlpt' as const, id }] }
+
+  if (mondai === 'narabe') {
+    const [before, parts, after, es] = entry as JlptBank['narabe'][number]
+    return {
+      ...base, muted: true, prompt: `${before.trim()}　＿＿　＿＿　★　＿＿　${after.trim()}`,
+      options: shuffle(parts.map((text, k) => ({ text, lang: 'ja' as const, correct: k === 2 }))),
+      explanation: `El orden es «${before}${parts.join(' ')}${after}» (${es}) La ★ es la tercera pieza: «${parts[2]}».`,
+    }
+  }
+  if (isReading(mondai)) {
+    const r = entry as Reading
+    const q = r.qs[+(j ?? -1)]
+    return q ? { ...base, passage: r.text, prompt: q[0], options: options(q[1]), explanation: q[2] } : null
+  }
+  if (mondai === 'kadai' || mondai === 'pointo') {
+    const d = entry as Dialog
+    const said = d.lines.map(toLine)
+    const written = { ...base, passage: `${d.scene}\n\n${said.map((l) => WHO[l.v] + l.t).join('\n\n')}`, prompt: d.q, options: options(d.options), explanation: d.explain }
+    return {
+      ...written, hidePrompt: true, speak: d.q,
+      lines: [{ v: 'n', t: d.scene }, ...said, { v: 'n', t: d.q }],
+      alt: { ...written, label: 'Lee el diálogo y responde' },
+    }
+  }
+  const [q, opts, explanation] = entry as Simple
+  if (mondai === 'hatsuwa' || mondai === 'sokuji') {
+    const o = options(opts)
+    const written = { ...base, prompt: q, options: o, explanation }
+    return {
+      ...written, speak: q, hideOptions: true, hidePrompt: mondai === 'sokuji',
+      lines: [{ v: mondai === 'sokuji' ? 'f' : 'n', t: q }, ...o.flatMap((x, k): SpokenLine[] => [{ v: 'n', t: `${k + 1}。` }, { v: 'm', t: x.text }])],
+      alt: { ...written, label: mondai === 'sokuji' ? 'Lee y elige la respuesta natural' : 'Lee la situación: ¿qué se dice?' },
+    }
+  }
+  // En lectura y escritura de kanji, oír el enunciado daría la respuesta.
+  return { ...base, prompt: q, muted: mondai === 'kanji' || mondai === 'hyoki', options: options(opts), explanation }
+}
+
+/** Ronda de 30 preguntas. Las de un mismo texto van seguidas y en orden. */
+export function buildJlpt(level: JlptLevel): Activity[] {
+  const ids: string[] = []
+  for (const [m, n] of PLAN[level]) {
+    const bank = BANKS[level][m]
+    const order = shuffle(bank.map((_, i) => i))
+    if (isReading(m)) {
+      let left = n
+      for (const i of order) {
+        if (left <= 0) break
+        const qs = shuffle((bank as Reading[])[i].qs.map((_, k) => k)).slice(0, left).sort()
+        ids.push(...qs.map((k) => `${level}-${m}-${i}-${k}`))
+        left -= qs.length
+      }
+    } else ids.push(...order.slice(0, n).map((i) => `${level}-${m}-${i}`))
+  }
+  return ids.map(jlptActivity).filter((a): a is Choice => !!a)
+}
+
+export const jlptSkill = (id: string): 'vocab' | 'grammar' | 'reading' | 'listening' => {
+  const m = id.split('-')[1] as Mondai
+  if (['kanji', 'hyoki', 'bunmyaku', 'iikae', 'youhou'].includes(m)) return 'vocab'
+  if (['bunpou', 'narabe', 'bunsho'].includes(m)) return 'grammar'
+  return isReading(m) ? 'reading' : 'listening'
+}
+const SKILL_NAME = { vocab: 'Vocabulario', grammar: 'Gramática', reading: 'Lectura', listening: 'Escucha' }
+
+/** Texto para la lista de Repaso. */
+export function describeJlpt(id: string): { jp: string; es: string; kind: string } {
+  const a = jlptActivity(id)
+  return { jp: a?.prompt ?? id, es: a ? `Test Real JLPT ${id.slice(0, 2)}: ${a.label}` : '', kind: SKILL_NAME[jlptSkill(id)] }
+}
+
+/** Mínimos del examen oficial: total sobre 180, lengua y lectura sobre 120, escucha sobre 60. */
+export const JLPT_PASS: Record<JlptLevel, { total: number; lengua: number; escucha: number }> = {
+  N5: { total: 80, lengua: 38, escucha: 19 },
+  N4: { total: 90, lengua: 38, escucha: 19 },
+}
+
+export type PartScore = Record<JlptPart, { ok: number; total: number }>
+
+/** Puntuación orientativa: proporción de aciertos de cada prueba (la oficial usa una escala propia). */
+export function jlptScore(level: JlptLevel, s: PartScore) {
+  const pts = (p: JlptPart, max: number) => (s[p].total ? Math.round((s[p].ok / s[p].total) * max) : 0)
+  const lengua = pts('lengua', 120), escucha = pts('escucha', 60)
+  const min = JLPT_PASS[level]
+  return { lengua, escucha, total: lengua + escucha, pass: lengua + escucha >= min.total && lengua >= min.lengua && escucha >= min.escucha }
+}

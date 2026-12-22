@@ -8,6 +8,7 @@ import { TOPICS } from '../data/topics'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { KANA, LOOKALIKES } from '../data/kana'
 import { KANJI } from '../data/kanji'
+import { jlptActivity } from './jlpt'
 import { pick, shuffle } from './random'
 import { addVisuals, kanjiVisuals, sceneById, wordVisuals } from './visual'
 
@@ -35,6 +36,7 @@ export type Unit =
   | { src: 'vocab'; item: VocabWord; pool: VocabWord[] }
   | { src: 'kana'; item: KanaChar; pool: KanaChar[] }
   | { src: 'kanji'; item: KanjiChar; pool: KanjiChar[] }
+  | { src: 'jlpt'; id: string }
   | { src: 'scene'; item: { id: string } }
   | { src: 'conj'; ref: ConjRef; pool?: ConjTarget[] }
   /** Palabra marcada sin significado conocido: se practica con su frase */
@@ -91,6 +93,8 @@ export function unitsFromRefs(refs: ItemRef[]): Unit[] {
     } else if (r.src === 'kana') {
       const k = KANA_BY_ID.get(r.id)
       if (k) out.push(...kanaUnits([k]))
+    } else if (r.src === 'jlpt') {
+      if (jlptActivity(r.id)) out.push({ src: 'jlpt', id: r.id })
     } else if (r.src === 'scene') {
       if (sceneById(r.id)) out.push({ src: 'scene', item: { id: r.id } })
     } else if (r.src === 'conj') {
@@ -426,6 +430,10 @@ const gKanji: Record<string, Gen> = {
   picMatch: ({ item }: Unit & { src: 'kanji' }) => kanjiVisuals(item, KANJI, jref, jnote)?.picMatch() ?? null,
 }
 
+const gJlpt: Record<string, Gen> = {
+  question: ({ id }: Unit & { src: 'jlpt' }) => jlptActivity(id),
+}
+
 // Dos claves con el mismo generador: `buildTest` no repite el mismo tipo dos veces seguidas
 const gScene: Record<string, Gen> = { a: (u) => sceneById(u.item.id), b: (u) => sceneById(u.item.id) }
 /* ---------- formas conjugadas marcadas ---------- */
@@ -517,7 +525,7 @@ const gLoose: Record<string, Gen> = {
   },
 }
 
-const GENS = { grammar: gGrammar, vocab: gVocab, kana: gKana, kanji: gKanji, conj: gConj, loose: gLoose, scene: gScene }
+const GENS = { grammar: gGrammar, vocab: gVocab, kana: gKana, kanji: gKanji, conj: gConj, loose: gLoose, scene: gScene, jlpt: gJlpt }
 /** Cuánto sale cada tipo de actividad: en gramática mandan conjugar y hacer frases, no traducir. */
 const WEIGHT: Partial<Record<Unit['src'], Record<string, number>>> = {
   grammar: { blank: 5, write: 3, order: 3, esToJp: 2, jpToEs: 0.7, listen: 0.7, pairs: 0.4 },
@@ -530,7 +538,7 @@ function byWeight(names: string[], w?: Record<string, number>): string[] {
 /** Dificultad de una actividad: reconocer, elegir, producir. */
 const tier = (a: Activity) => (a.kind === 'pairs' ? 0 : a.kind === 'choice' ? (a.hint && a.refs[0]?.src === 'grammar' ? 2 : 1) : 3)
 /** Generador sin audio que sustituye a cada listening */
-const ALT: Record<Unit['src'], string> = { grammar: 'jpToEs', vocab: 'jpToEs', kana: 'read', kanji: 'meaning', conj: 'form', loose: 'gap', scene: 'a' }
+const ALT: Record<Unit['src'], string> = { grammar: 'jpToEs', vocab: 'jpToEs', kana: 'read', kanji: 'meaning', conj: 'form', loose: 'gap', scene: 'a', jlpt: 'question' }
 
 
 /** Crea un test de `n` actividades variadas a partir de las unidades; `only` limita los tipos de actividad. */
@@ -545,10 +553,10 @@ export function buildTest(units: Unit[], n = 10, only?: string[]): Activity[] {
     if (!order.length) order = shuffle(units)
     const u = order.pop()!
     const gens = GENS[u.src] as Record<string, Gen>
-    const names = byWeight(Object.keys(gens), WEIGHT[u.src]).filter((g) => (!only || only.includes(g)) && !((g === 'pairs' || g === 'picMatch') && pairsCount >= 2) && g !== lastKind)
+    const names = byWeight(Object.keys(gens), WEIGHT[u.src]).filter((g) => (!only || only.includes(g)) && !((g === 'pairs' || g === 'picMatch') && pairsCount >= 2) && (g !== lastKind || u.src === 'jlpt'))
     for (const g of names) {
       const a = gens[g](u)
-      if (a && a.kind === 'choice' && a.speak) a.alt = gens[ALT[u.src]](u) ?? undefined
+      if (a && a.kind === 'choice' && a.speak && !a.alt) a.alt = gens[ALT[u.src]](u) ?? undefined
       if (a) {
         out.push(a)
         lastKind = g

@@ -78,6 +78,8 @@ export type ItemRef =
   | { src: 'vocab'; id: string }
   | { src: 'kana'; id: string }
   | { src: 'kanji'; id: string }
+  /** Pregunta del Test Real JLPT, p. ej. «N5-kanji-3» */
+  | { src: 'jlpt'; id: string }
   | { src: 'scene'; id: string }
   /** Palabra marcada que no está en el vocabulario: lleva sus datos para poder sincronizarse. */
   | { src: 'word'; id: string; jp: string; es: string; ctx?: { jp: string; es: string } }
@@ -85,6 +87,9 @@ export type ItemRef =
   | { src: 'conj'; id: string; base: string; es: string; form: string }
 
 export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string; /** viñeta en lugar de texto */ img?: string }
+
+export type JlptPart = 'lengua' | 'escucha'
+export interface SpokenLine { v: 'n' | 'f' | 'm'; t: string }
 
 export type Activity =
   | {
@@ -97,6 +102,16 @@ export type Activity =
       /** Actividad equivalente sin audio (para «No puedo escuchar») */
       alt?: Activity
       hidePrompt?: boolean
+      /** Diálogo que se escucha línea a línea (n = narración, f = mujer, m = hombre); sustituye a `speak` al reproducir */
+      lines?: SpokenLine[]
+      /** Opciones que solo se oyen: hasta responder se ven como 1, 2, 3 */
+      hideOptions?: boolean
+      /** Sin botón de audio en el enunciado (daría la respuesta) */
+      muted?: boolean
+      /** Texto, tabla o anuncio que hay que leer para responder (mini-markdown) */
+      passage?: string
+      /** Prueba y número de ejercicio del examen real */
+      section?: { part: JlptPart; title: string }
       /** Viñetas (public/scenes) que acompañan a la pregunta; `focus` resalta una */
       images?: string[]
       focus?: number

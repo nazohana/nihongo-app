@@ -17,6 +17,9 @@ export interface WordContext { jp: string; es: string }
  */
 export function Words({ text, blank, revealed = false, knownOnly = false, ctx }: { text: string; blank?: string; revealed?: boolean; knownOnly?: boolean; ctx?: WordContext }): ReactNode {
   const review = useStore((s) => s.review)
+  // << >> subraya lo que se pregunta en el examen
+  const asked = text.match(/^([^<]*)<<([^>]*)>>([\s\S]*)$/)
+  if (asked) return <span lang="ja" className="ja words"><Words text={asked[1]} revealed={revealed} ctx={ctx} /><u className="asked"><Words text={asked[2]} revealed={revealed} ctx={ctx} /></u><Words text={asked[3]} revealed={revealed} ctx={ctx} /></span>
   const open = text.indexOf('[')
   const close = text.indexOf(']')
   const hasBlank = blank !== undefined && open >= 0 && close > open

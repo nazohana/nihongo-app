@@ -3,6 +3,7 @@ import type { StartQuiz } from '../App'
 import { Header, Icon } from '../components/ui'
 import { toggleMark, useStore, type ReviewEntry } from '../lib/store'
 import { buildTest, unitsFromRefs, ITEM_BY_ID, VOCAB_BY_ID, KANA_BY_ID, KANJI_BY_ID } from '../lib/engine'
+import { describeJlpt, jlptSkill } from '../lib/jlpt'
 import { Ja, fillBlank, blankOf, toPlain } from '../lib/furigana'
 import { formTitle } from '../lib/conjugate'
 import { modelOf } from '../lib/words'
@@ -15,13 +16,14 @@ function describe(r: ItemRef): { jp: string; es: string; kind: string } {
   if (r.src === 'vocab') { const v = VOCAB_BY_ID.get(r.id); return { jp: v?.jp ?? r.id, es: v?.es ?? '', kind: 'Vocabulario' } }
   if (r.src === 'word') return { jp: r.jp, es: r.es || (r.ctx ? `En: ${toPlain(r.ctx.jp)}` : ''), kind: 'Vocabulario' }
   if (r.src === 'kana') { const k = KANA_BY_ID.get(r.id); return { jp: r.id, es: k?.r.split('/')[0] ?? '', kind: 'Kana' } }
+  if (r.src === 'jlpt') return describeJlpt(r.id)
   if (r.src === 'scene') return { ...describeScene(r.id), kind: 'Ilustración' }
   const k = KANJI_BY_ID.get(r.id); return { jp: r.id, es: k?.es ?? '', kind: 'Kanji' }
 }
 
 type Group = 'todo' | 'gramatica' | 'vocabulario'
-/** Kana y kanji van con el vocabulario: solo hay dos grupos. */
-const groupOf = (r: ItemRef): Group => (r.src === 'grammar' || r.src === 'conj' || r.src === 'scene' ? 'gramatica' : 'vocabulario')
+/** Kana y kanji van con el vocabulario; lectura y escucha del JLPT, con la gramática: solo hay dos grupos. */
+const groupOf = (r: ItemRef): Group => (r.src === 'grammar' || (r.src === 'jlpt' && jlptSkill(r.id) !== 'vocab') || r.src === 'conj' || r.src === 'scene' ? 'gramatica' : 'vocabulario')
 const GROUPS: { id: Group; label: string; title: string }[] = [
   { id: 'todo', label: 'Todo', title: 'Repaso' },
   { id: 'gramatica', label: 'Gramática', title: 'Repaso de gramática' },
