@@ -601,8 +601,8 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .tip-romaji { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); margin-left: 6px; }
 .tip-es { font-size: max(10px, calc(18px + var(--fs, 0px))); font-weight: 700; line-height: 1.4; }
 .tip-kind { font-size: max(10px, calc(14px + var(--fs, 0px))); color: var(--muted); line-height: 1.8; }
-.tip-save { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 10px; font-size: max(10px, calc(14px + var(--fs, 0px))); }
-.tip-save .btn { padding: 8px 14px; min-height: 44px; font-size: max(10px, calc(15px + var(--fs, 0px))); }
+.tip-save { width: 100%; margin: 10px 0 6px; padding: 8px 14px; min-height: 44px; font-size: max(10px, calc(16px + var(--fs, 0px))); }
+.tip-save.on { background: var(--green-soft); }
 @keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
 .review-groups button { font-size: max(10px, calc(16px + var(--fs, 0px))); padding: 10px 6px; white-space: nowrap; }
 @media (max-width: 600px) { .review-groups button { font-size: max(10px, calc(14px + var(--fs, 0px))); padding: 10px 2px; } }

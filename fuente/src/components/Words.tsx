@@ -139,10 +139,7 @@ export function WordTip() {
           <p className="tip-es">{d.es || 'No tengo su significado guardado.'}</p>
           {(d.conj || d.kind) && <p className="tip-kind">{d.conj ? <>{d.kind || 'Forma'}: {formTitle(d.conj.form)} de <Ja text={d.conj.base} /> ({romajiOf(d.conj.base)})</> : d.kind}</p>}
         </>}
-      <div className="tip-save">
-        <span role="status">{on ? '✓ Guardada en Repaso' : 'No está en Repaso'}</span>
-        <button className="btn" onClick={() => toggleMark(t.refs, !on)}>{on ? 'Quitar' : 'Guardar'}</button>
-      </div>
+      <button className={`btn tip-save ${on ? 'on' : ''}`} aria-pressed={on} title={on ? 'Quitar de Repaso' : 'Guardar en Repaso'} onClick={() => toggleMark(t.refs, !on)}>{on ? 'Guardada' : 'Guardar'}</button>
     </div>
   )
 }
