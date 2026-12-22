@@ -212,7 +212,17 @@ const gGrammar: Record<string, Gen> = {
 }
 
 function vocabDistractors(w: VocabWord, pool: VocabWord[], n = 3) {
-  return shuffle(pool.filter((p) => p.id !== w.id && p.es !== w.es && toPlain(p.jp) !== toPlain(w.jp))).slice(0, n)
+  // Ni sinónimos de la respuesta ni dos opciones que se lean o se traduzcan igual
+  const mine = meanings(w)
+  const seen = new Set([w.es, toPlain(w.jp), w.jp])
+  const out: VocabWord[] = []
+  for (const p of shuffle(pool)) {
+    if (out.length === n) break
+    if (p.id === w.id || seen.has(p.es) || seen.has(toPlain(p.jp)) || meanings(p).some((m) => mine.includes(m))) continue
+    seen.add(p.es).add(toPlain(p.jp))
+    out.push(p)
+  }
+  return out
 }
 /** «profesor/a; maestro» → profesor, profesora, maestro */
 const esAnswers = (es: string) =>
