@@ -4,16 +4,11 @@ import { TOPICS } from '../data/topics'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { KANA, LOOKALIKES } from '../data/kana'
 import { KANJI } from '../data/kanji'
+import { pick, shuffle } from './random'
+import { addVisuals, kanjiVisuals, sceneById, wordVisuals } from './visual'
 
-export const shuffle = <T,>(a: T[]): T[] => {
-  const b = [...a]
-  for (let i = b.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[b[i], b[j]] = [b[j], b[i]]
-  }
-  return b
-}
-const pick = <T,>(a: T[]): T => a[Math.floor(Math.random() * a.length)]
+export { shuffle }
+
 const uniqBy = <T,>(a: T[], f: (x: T) => string) => {
   const seen = new Set<string>()
   return a.filter((x) => (seen.has(f(x)) ? false : (seen.add(f(x)), true)))
@@ -36,6 +31,7 @@ export type Unit =
   | { src: 'vocab'; item: VocabWord; pool: VocabWord[] }
   | { src: 'kana'; item: KanaChar; pool: KanaChar[] }
   | { src: 'kanji'; item: KanjiChar; pool: KanjiChar[] }
+  | { src: 'scene'; item: { id: string } }
 
 export function grammarUnits(subs: Subtopic[]): Unit[] {
   const pool = subs.flatMap((s) => s.items)
@@ -71,6 +67,8 @@ export function unitsFromRefs(refs: ItemRef[]): Unit[] {
     } else if (r.src === 'kana') {
       const k = KANA_BY_ID.get(r.id)
       if (k) out.push(...kanaUnits([k]))
+    } else if (r.src === 'scene') {
+      if (sceneById(r.id)) out.push({ src: 'scene', item: { id: r.id } })
     } else {
       const k = KANJI_BY_ID.get(r.id)
       if (k) out.push(...kanjiUnits([k]))
@@ -254,6 +252,14 @@ const gVocab: Record<string, Gen> = {
       explanation: 'Repasa las parejas que has fallado.', refs: set.map(vref),
     }
   },
+  picToWord: ({ item }: Unit & { src: 'vocab' }) => wordVisuals(item, VOCAB, vref, vnote)?.acts.picToWord() ?? null,
+  wordToPic: ({ item }: Unit & { src: 'vocab' }) => wordVisuals(item, VOCAB, vref, vnote)?.acts.wordToPic() ?? null,
+  picMatch: ({ item }: Unit & { src: 'vocab' }) => wordVisuals(item, VOCAB, vref, vnote)?.acts.picMatch() ?? null,
+  picWrite(u: Unit & { src: 'vocab' }) {
+    const v = wordVisuals(u.item, VOCAB, vref, vnote)
+    const a = v && gVocab.writeJa(u)
+    return a && a.kind === 'write' ? { ...a, label: 'Escribe en japonés lo que ves', images: [v.me.img] } : null
+  },
 }
 
 const kref = (k: KanaChar): ItemRef => ({ src: 'kana', id: k.k })
@@ -351,14 +357,20 @@ const gKanji: Record<string, Gen> = {
       explanation: 'Repasa los kanji que has confundido.', refs: set.map(jref),
     }
   },
+  picToWord: ({ item }: Unit & { src: 'kanji' }) => kanjiVisuals(item, KANJI, jref, jnote)?.picToWord() ?? null,
+  wordToPic: ({ item }: Unit & { src: 'kanji' }) => kanjiVisuals(item, KANJI, jref, jnote)?.wordToPic() ?? null,
+  picMatch: ({ item }: Unit & { src: 'kanji' }) => kanjiVisuals(item, KANJI, jref, jnote)?.picMatch() ?? null,
 }
 
-const GENS = { grammar: gGrammar, vocab: gVocab, kana: gKana, kanji: gKanji }
-/** Generador sin audio que sustituye a cada listening */
-const ALT: Record<Unit['src'], string> = { grammar: 'jpToEs', vocab: 'jpToEs', kana: 'read', kanji: 'meaning' }
+// Dos claves con el mismo generador: `buildTest` no repite el mismo tipo dos veces seguidas
+const gScene: Record<string, Gen> = { a: (u) => sceneById(u.item.id), b: (u) => sceneById(u.item.id) }
 
-/** Crea un test de `n` actividades variadas a partir de las unidades. */
-export function buildTest(units: Unit[], n = 10): Activity[] {
+const GENS = { grammar: gGrammar, vocab: gVocab, kana: gKana, kanji: gKanji, scene: gScene }
+/** Generador sin audio que sustituye a cada listening */
+const ALT: Record<Unit['src'], string> = { grammar: 'jpToEs', vocab: 'jpToEs', kana: 'read', kanji: 'meaning', scene: 'a' }
+
+/** Crea un test de `n` actividades variadas a partir de las unidades; `only` limita los tipos de actividad. */
+export function buildTest(units: Unit[], n = 10, only?: string[]): Activity[] {
   if (!units.length) return []
   const out: Activity[] = []
   let order = shuffle(units)
@@ -369,19 +381,19 @@ export function buildTest(units: Unit[], n = 10): Activity[] {
     if (!order.length) order = shuffle(units)
     const u = order.pop()!
     const gens = GENS[u.src] as Record<string, Gen>
-    const names = shuffle(Object.keys(gens)).filter((g) => !(g === 'pairs' && pairsCount >= 2) && g !== lastKind)
+    const names = shuffle(Object.keys(gens)).filter((g) => (!only || only.includes(g)) && !((g === 'pairs' || g === 'picMatch') && pairsCount >= 2) && g !== lastKind)
     for (const g of names) {
       const a = gens[g](u)
       if (a && a.kind === 'choice' && a.speak) a.alt = gens[ALT[u.src]](u) ?? undefined
       if (a) {
         out.push(a)
         lastKind = g
-        if (g === 'pairs') pairsCount++
+        if (g === 'pairs' || g === 'picMatch') pairsCount++
         break
       }
     }
   }
-  return out
+  return addVisuals(out, [...new Set(units.flatMap((u) => (u.src === 'grammar' ? [u.sub.id] : [])))])
 }
 
 export const vocabByCats = (cats: string[]) => VOCAB.filter((v) => cats.includes(v.cat))

@@ -66,8 +66,9 @@ export type ItemRef =
   | { src: 'vocab'; id: string }
   | { src: 'kana'; id: string }
   | { src: 'kanji'; id: string }
+  | { src: 'scene'; id: string }
 
-export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string }
+export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string; /** viñeta en lugar de texto */ img?: string }
 
 export type Activity =
   | {
@@ -80,6 +81,9 @@ export type Activity =
       /** Actividad equivalente sin audio (para «No puedo escuchar») */
       alt?: Activity
       hidePrompt?: boolean
+      /** Viñetas (public/scenes) que acompañan a la pregunta; `focus` resalta una */
+      images?: string[]
+      focus?: number
       context?: string
       options: ChoiceOption[]
       explanation: string
@@ -95,6 +99,8 @@ export type Activity =
   | {
       kind: 'write'
       label: string
+      images?: string[]
+      focus?: number
       prompt: string
       promptLang: 'ja' | 'es'
       context?: string
@@ -105,4 +111,26 @@ export type Activity =
       refs: ItemRef[]
       /** Otras respuestas válidas con su explicación (sinónimos) */
       alts?: { answers: string[]; note: string }[]
+    }
+  | {
+      /** Varias viñetas y cards con palabras: a cada viñeta le toca una */
+      kind: 'match'
+      label: string
+      items: { img: string; answer: string; ref: ItemRef; note: string }[]
+      cards: string[]
+      cardLang: 'ja' | 'romaji'
+      explanation: string
+      refs: ItemRef[]
+    }
+  | {
+      /** Texto con varias acciones y viñetas desordenadas */
+      kind: 'sequence'
+      label: string
+      prompt: string
+      es: string
+      steps: string[]
+      /** todas las viñetas mostradas (con alguna que sobra) */
+      images: string[]
+      explanation: string
+      refs: ItemRef[]
     }
