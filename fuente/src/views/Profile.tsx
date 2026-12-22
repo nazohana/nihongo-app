@@ -1,3 +1,4 @@
+import { NoSound } from '../components/NoSound'
 import { useRef, useState, type CSSProperties } from 'react'
 import { Header, Switch, Icon } from '../components/ui'
 import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
@@ -84,6 +85,7 @@ export function ProfileTab({ badges, setBadges }: { badges: boolean; setBadges: 
           <input type="range" min={0.5} max={1.2} step={0.05} value={s.settings.speechRate} onChange={(e) => set('speechRate', +e.target.value)} />
           <button className="btn small" onClick={() => speak('こんにちは。にほんごを べんきょうしましょう。')}>Probar</button>
         </label>
+        <NoSound />
       </section>
 
       <SyncSection />

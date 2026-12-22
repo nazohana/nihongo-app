@@ -15,6 +15,8 @@ import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
 import { OrderAct } from './OrderAct'
 import { Words, ExamHelp, hasJa } from './Words'
 import { SongAct } from './SongAct'
+import { Pager, usePageActive } from './Pager'
+import { NoSound } from './NoSound'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
 
 export interface QuizSpec {
@@ -40,10 +42,8 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
   /** Resultado de cada pregunta ya respondida (para poder volver a verlas con swipe). */
   const [results, setResults] = useState<(Result | null)[]>([])
   const [view, setView] = useState(0)
-  const result = results[view] ?? null
   const reviewing = view < idx
   const [score, setScore] = useState(0)
-  const [done, setDone] = useState(false)
   const start = useRef(Date.now())
   /** Badge del día: se gana con el primer test y se vuelve a enseñar en los siguientes. */
   const [badge, setBadge] = useState<{ month: string; n: number; isNew: boolean } | null>(null)
@@ -52,7 +52,11 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
   const [gained, setGained] = useState({ from: 0, to: 0 })
   const a = acts[view]
   const total = acts.length
-  const cantHear = () => { setAudioOff(true); window.speechSynthesis?.cancel(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
+  /** El test ya está guardado y la pantalla de resultado está entrando */
+  const [ending, setEnding] = useState(false)
+  const cantHear = () => { setAudioOff(true); stopSpeaking(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
+  /** Vuelve a poner con audio las preguntas de este test que quedan por responder. */
+  const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...spec.activities.slice(from)]) }
 
   const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => {
     if (results[idx] || view !== idx) return
@@ -67,7 +71,7 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
   }
   const next = () => {
     if (reviewing) { setView(view + 1); return }
-    if (!results[idx]) return
+    if (!results[idx] || ending) return
     if (idx + 1 >= total) {
       const seconds = Math.round((Date.now() - start.current) / 1000)
       const today = studyDay(), month = monthOf(today)
@@ -78,34 +82,21 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
       // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella.
       setGained({ from, to: getState().xp })
       setBadge({ month, n: earnedDays(getState().days, month).length, isNew })
-      setDone(true)
+      setEnding(true)
+      setView(total)
     } else { setIdx(idx + 1); setView(idx + 1) }
   }
-  // Swipe: derecha = pregunta anterior, izquierda = siguiente (solo entre preguntas ya respondidas).
-  const touch = useRef<{ x: number; y: number } | null>(null)
-  const onTouchStart = (e: React.TouchEvent) => {
-    // Arrastrar una viñeta no cambia de pregunta.
-    if ((e.target as HTMLElement).closest('.order-pool, .order-slots.live')) { touch.current = null; return }
-    const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }
-  }
-  const onTouchEnd = (e: React.TouchEvent) => {
-    const s0 = touch.current; touch.current = null
-    if (!s0) return
-    const t = e.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y
-    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.7) return
-    if ((e.target as HTMLElement).closest('input, .pairs')) return
-    if (dx > 0 && view > 0) setView(view - 1)
-    else if (dx < 0 && results[view]) next()
-  }
-
   if (!total) return (
     <div className="quiz"><div className="quiz-body"><p>No hay actividades para esta selección.</p><button className="btn primary" onClick={onExit}>Volver</button></div></div>
   )
 
-  if (done) {
+  // Se conservan montadas las vecinas (asoman al arrastrar) y la pregunta en curso, para no perder lo que hubiera a medias.
+  const last = results[idx] ? idx + 1 : idx
+  const pages = [...new Set([view - 1, view, view + 1, idx])].filter((i) => i >= 0 && i <= last).sort((x, y) => x - y)
+
+  const summary = () => {
     const pct = Math.round((score / total) * 100)
     return (
-      <div className="quiz">
         <div className="quiz-body result">
           {badge && <>
             <p className="badge-new">{badge.isNew ? '¡Badge nuevo!' : 'Tu badge de hoy'}</p>
@@ -121,50 +112,67 @@ export function Quiz({ spec, onExit, onBadges }: { spec: QuizSpec; onExit: () =>
             : <div className="exam-banner fail">Has sacado un {pct}%. Necesitas más del {EXAM_PASS}% para aprobar. ¡Repasa y vuelve a intentarlo!</div>)}
           <div className="result-cta"><button className="btn primary" onClick={onExit}>¡A por ello!</button></div>
         </div>
-      </div>
+    )
+  }
+
+  const page = (i: number) => {
+    // Después de la última pregunta va el resultado; mientras solo asoma, aún no hay nada guardado que enseñar.
+    if (i >= total) return ending ? summary() : <div className="quiz-body result"><h2>Resultado</h2></div>
+    const a = acts[i], result = results[i] ?? null, past = i < idx
+    return (
+      <>
+        {past && <p className="reviewing">Revisando la pregunta {i + 1} · desliza o pulsa «Seguir» para volver</p>}
+        <div className={`quiz-body ${past ? 'is-reviewing' : ''}`}>
+          {a.kind === 'choice' && a.section && <p className="jlpt-section"><Ja text={a.section.title} /></p>}
+          <h2 className="act-label">{a.label}</h2>
+          {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'choice' && a.speak && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
+          {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={hearAgain}>Reactivar</button></p>}
+          {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'song' && <SongAct a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'match' && <MatchAct a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'sequence' && <SequenceAct a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
+        </div>
+        {result && <Feedback result={result} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total ? 'Ver resultado' : 'Siguiente'} onNext={next} />}
+      </>
     )
   }
 
   return (
     <div className="quiz">
-      <header className="quiz-head">
+      <header className="quiz-head" style={ending ? { visibility: 'hidden' } : undefined}>
         <button className="icon-btn" onClick={onExit} aria-label="Salir">✕</button>
         <div className="bar"><div style={{ width: `${(idx / total) * 100}%` }} /></div>
         <span className="muted">{view + 1}/{total}</span>
       </header>
-      {reviewing && <p className="reviewing">Revisando la pregunta {view + 1} · desliza o pulsa «Seguir» para volver</p>}
       <ExamHelp value={!!spec.exam}>
-      <div className={`quiz-body ${reviewing ? 'is-reviewing' : ''}`} key={view} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        {a.kind === 'choice' && a.section && <p className="jlpt-section"><Ja text={a.section.title} /></p>}
-        <h2 className="act-label">{a.label}</h2>
-        {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} auto={!reviewing} result={result} onAnswer={answer} />}
-        {a.kind === 'choice' && a.speak && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
-        {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={() => setAudioOff(false)}>Reactivar</button></p>}
-        {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
-        {a.kind === 'song' && <SongAct key={view} a={a} result={result} onAnswer={answer} />}
-        {a.kind === 'match' && <MatchAct a={a} result={result} onAnswer={answer} />}
-        {a.kind === 'sequence' && <SequenceAct a={a} result={result} onAnswer={answer} />}
-        {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
-        {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
-      </div>
+        <Pager view={view} pages={pages} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
-      {result && (
-        <footer className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
-          {result.remind ? (
-            <div>
-              <strong>¡Recuerda!</strong>
-              <ul className="remind-list">{result.remind.map((r, i) => <li key={i}><Ja text={r} /></li>)}</ul>
-            </div>
-          ) : <div>
-            <strong>{result.ok ? '¡Correcto!' : 'No es correcto'}</strong>
-            {!result.ok && result.picked && <p className="why"><Ja text={result.picked} /></p>}
-            {!result.ok && result.explanation && <p><Ja text={result.explanation} /></p>}
-            {result.ok && result.note && <p className="note"><Ja text={result.note} /></p>}
-          </div>}
-          <button className="btn primary" onClick={next} autoFocus>{reviewing ? (view + 1 === idx ? 'Seguir' : 'Siguiente') : idx + 1 >= total ? 'Ver resultado' : 'Siguiente'}</button>
-        </footer>
-      )}
     </div>
+  )
+}
+
+function Feedback({ result, label, onNext }: { result: Result; label: string; onNext: () => void }) {
+  const active = usePageActive()
+  const btn = useRef<HTMLButtonElement>(null)
+  useEffect(() => { if (active) btn.current?.focus({ preventScroll: true }) }, [active])
+  return (
+    <footer className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
+      {result.remind ? (
+        <div>
+          <strong>¡Recuerda!</strong>
+          <ul className="remind-list">{result.remind.map((r, i) => <li key={i}><Ja text={r} /></li>)}</ul>
+        </div>
+      ) : <div>
+        <strong>{result.ok ? '¡Correcto!' : 'No es correcto'}</strong>
+        {!result.ok && result.picked && <p className="why"><Ja text={result.picked} /></p>}
+        {!result.ok && result.explanation && <p><Ja text={result.explanation} /></p>}
+        {result.ok && result.note && <p className="note"><Ja text={result.note} /></p>}
+      </div>}
+      <button ref={btn} className="btn primary" onClick={onNext}>{label}</button>
+    </footer>
   )
 }
 
@@ -203,16 +211,18 @@ function contextOf(a: Extract<Activity, { kind: 'choice' | 'write' }>) {
 /** Sello que «cae» sobre la opción validada. */
 export const Stamp = ({ ok }: { ok: boolean }) => <span className={`stamp ${ok ? 'stamp-ok' : 'stamp-bad'}`} aria-hidden><span>{ok ? '✓' : '✗'}</span></span>
 
-function ChoiceAct({ a, result, onAnswer, auto }: ActProps<Extract<Activity, { kind: 'choice' }>> & { auto: boolean }) {
+function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'choice' }>>) {
+  const active = usePageActive()
+  const auto = active && !result
   const [picked, setPicked] = useState<number | null>(result?.pick ?? null)
   const play = (rate?: number) => (a.lines ? speakLines(a.lines, rate) : speak(a.speak!, rate))
   useEffect(() => {
     if (!auto || !a.speak || !getSettings().autoSpeak) return
     const t = setTimeout(() => play(), 250)
     return () => clearTimeout(t)
-  }, [a])
+  }, [a, auto])
   // Un diálogo es largo: que no siga sonando al pasar de pregunta o salir.
-  useEffect(() => (a.lines ? stopSpeaking : undefined), [a])
+  useEffect(() => (a.lines && active ? stopSpeaking : undefined), [a, active])
   const [showHint, setShowHint] = useState(false)
   const canMark = markable(a.refs, a.prompt, a.promptLang)
   const ctx = contextOf(a)
@@ -229,6 +239,7 @@ function ChoiceAct({ a, result, onAnswer, auto }: ActProps<Extract<Activity, { k
           <button className="play slow" onClick={() => play(0.55)}>🐢 Lento</button>
         </div>
       )}
+      {a.speak && !result && <NoSound />}
       {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} /><figcaption className="media-credit">{a.panel.credit}</figcaption></figure>}
       {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} tappable={result ? 'revealed' : 'hidden'} /></div>}
       {a.images && <Panels images={a.images} focus={a.focus} />}
@@ -298,7 +309,8 @@ function PairsAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'p
     return (
       <button key={side + p.i} disabled={isMatched && !result}
         className={`card pair ${sel === p.i ? 'selected' : ''} ${isMatched ? 'matched' : ''} ${isWrong ? 'wrong shake' : ''}`}
-        onClick={() => { if (!result) side === 'l' ? setSelL(p.i) : setSelR(p.i) }}>
+        aria-pressed={sel === p.i}
+        onClick={() => { if (!result && !wrong) (side === 'l' ? setSelL : setSelR)(sel === p.i ? null : p.i) }}>
         {result && markable(a.refs, text, lang) ? <Words text={text} revealed ctx={lang === 'ja' ? { jp: text, es: side === 'l' ? p.right : p.left } : undefined} /> : <Txt text={text} lang={lang} />}
       </button>
     )
@@ -317,13 +329,14 @@ const normEs = (s: string) =>
 const normJa = (s: string) => wanakana.toHiragana(toKana(s).replace(/[\s。、！？!?.,〜~]/g, ''), { passRomaji: false })
 
 function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'write' }>>) {
+  const active = usePageActive()
   const [val, setVal] = useState(result?.val ?? '')
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
     const el = ref.current
-    if (!el || result) return
-    el.focus()
-  }, [a])
+    if (!el || result || !active) return
+    el.focus({ preventScroll: true })
+  }, [a, active])
   const canMark = markable(a.refs, a.prompt, a.promptLang)
   const convert = a.answerLang === 'ja' && getSettings().romajiInput
   const check = () => {

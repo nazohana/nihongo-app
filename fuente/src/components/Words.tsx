@@ -84,6 +84,7 @@ interface Tip { el: HTMLElement; token: Token; refs: ItemRef[]; secret: 'answer'
 let tip: Tip | null = null
 const listeners = new Set<() => void>()
 function showTip(t: Tip | null) { tip = t; listeners.forEach((l) => l()) }
+export const hideWordTip = () => { if (tip) showTip(null) }
 
 const PARTICLE: Record<string, string> = { は: 'wa', へ: 'e', を: 'o' }
 /** Lectura en romaji; は, へ y を sueltas son partículas y suenan wa, e, o. */
