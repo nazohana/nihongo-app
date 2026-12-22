@@ -5,6 +5,15 @@
 .order-chip { background: var(--card); border: var(--border); border-radius: 4px; box-shadow: var(--shadow); padding: 8px 14px; min-height: 52px; color: var(--ink); font-size: max(14px, calc(21px + var(--fs, 0px))); line-height: 1.7; transition: transform .1s; }
 .order-chip:active { transform: translate(2px, 2px); box-shadow: none; }
 .order-chip.used { visibility: hidden; }
-.order-line .order-chip:disabled { opacity: 1; }
+/* Piezas que se arrastran */
+.order-line.over { border-color: var(--green); }
+.order-chip:not(.still) { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.order-chip.held { opacity: .3; box-shadow: none; transform: none; }
+.order-bank .order-chip.held { opacity: 0; }
+/* Sacada de la frase: no ocupa sitio, pero sigue en el documento para no perder el dedo */
+.order-chip.away { position: absolute; opacity: 0; pointer-events: none; }
+.order-chip.order-ghost { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; text-align: center; white-space: nowrap; transition: none; box-shadow: 6px 8px 0 rgba(70, 50, 38, .45); will-change: transform; }
+/* Comprobada: ya no se pulsa la pieza, sino sus palabras */
+.order-chip.still, .order-chip.still:active { box-shadow: none; transform: none; }
 .hint-btn { display: block; margin: 12px auto 0; }
 .base-word { font-size: max(16px, calc(22px + var(--fs, 0px))); font-weight: 600; }
