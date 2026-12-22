@@ -605,7 +605,6 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .order-slots.live { position: sticky; top: 0; z-index: 5; background: var(--bg); box-shadow: 0 0 0 6px var(--bg); }
 .order-slots .lifted { opacity: .25; }
 .drag-ghost { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; border: var(--border); border-radius: 4px; overflow: hidden; box-shadow: 6px 8px 0 rgba(70, 50, 38, .45); will-change: transform; }
-.visual-practice .sub-card { text-align: left; font: inherit; color: inherit; }
 @media (max-width: 600px) {
   .panels { gap: 6px; }
   .options.pics { grid-template-columns: 1fr 1fr; }
@@ -617,12 +616,6 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 }
 .quiz-body { overflow-x: hidden; }
 .quiz-pane:has(.feedback) .quiz-body { padding-bottom: 320px; }
-@media (min-width: 700px) {
-  .visual-practice .sub-grid { grid-template-columns: repeat(3, 1fr); }
-  .visual-practice .sub-card { flex-direction: column; display: flex; align-items: stretch; }
-  .visual-practice .sub-img { width: 100%; flex: none; }
-  .visual-practice .sub-img img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
-}
 @media (max-width: 600px) { .panels-1 { max-width: 56vw; } }
 
 /* Palabras que se pueden marcar para Repaso */

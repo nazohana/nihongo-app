@@ -159,21 +159,6 @@ export function describeScene(id: string): { jp: string; es: string } {
   return { jp: t ? t.jp.split('。')[0] + '。' : id, es: 'Secuencia' }
 }
 
-// ---------- Tests solo de ilustraciones ----------
-export type VisualMode = 'historietas' | 'secuencias'
-export function buildVisual(mode: VisualMode, level: 'N5' | 'N4', n = 10): Activity[] {
-  if (mode === 'historietas') {
-    const st = shuffle(STORIES).slice(0, Math.ceil(n / 2)).map((x) => storyAct(x, Math.random() < 0.35))
-    return shuffle([...st, ...shuffle(SCENES).slice(0, n - st.length).map((x) => sceneAct(x, 'teiru', Math.random() < 0.35))])
-  }
-  // De menos a más: frases sueltas, 〜て… y, al final, textos donde el orden no es el de las frases
-  const hard = shuffle(TEXTS).slice(0, level === 'N4' ? 5 : 3)
-  // Primero todas las cadenas y, si hace falta repetir alguna, con otro tramo
-  const windows = CHAINS.map((c) => shuffle(c.steps.slice(3).map((_, from) => ({ c, from }))))
-  const chains = [0, 1].flatMap((k) => shuffle(windows.flatMap((w) => w.slice(k, k + 1)))).slice(0, n - hard.length)
-  return [...chains.map((x, i) => chainAct(x.c, i < 2 ? 'masu' : 'te', x.from)), ...hard.map((x) => orderAct(x.id, x.jp, x.es, x.steps))].slice(0, n)
-}
-
 // ---------- Palabras y kanji ----------
 type Pic = { key: string; text: string; img: string; ref: ItemRef; note: string; group: string }
 const clash = (sets: string[][], a: string, b: string) => sets.some((s) => s.includes(a) && s.includes(b))

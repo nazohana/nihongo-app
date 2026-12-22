@@ -5,7 +5,6 @@ import type { Topic, Subtopic } from '../lib/types'
 import { Header, Progress, Cover, Icon, PickGrid, Grade } from '../components/ui'
 import { SUB_DESC } from '../data/subinfo'
 import { ExamCard } from '../components/ExamCard'
-import { VisualPractice } from '../components/VisualPractice'
 import { Markdown } from '../components/Markdown'
 import { WordList } from '../components/WordList'
 import { Ja } from '../lib/furigana'
@@ -60,7 +59,6 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
         <Cover id="home" className="hero-img" />
       </section>
 
-      <VisualPractice start={start} />
 
       <h2 className="level-title"><span className="level-pill n5">N5</span> Nivel básico</h2>
       {grid(n5, false, 0)}

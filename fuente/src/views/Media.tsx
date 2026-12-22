@@ -1,27 +1,18 @@
 import type { StartQuiz } from '../App'
 import { SONGS } from '../data/songs'
-import { buildManga, buildSong } from '../lib/media'
+import { buildSong } from '../lib/media'
 import { Ja, toKana } from '../lib/furigana'
 import { useStore } from '../lib/store'
 import { Grade, Icon, Progress } from '../components/ui'
 
-/** Tarjetas de «Manga y canciones» en la portada de Temas. */
+/** Tarjetas de «Canciones» en la portada de Temas. */
 export function MediaSection({ start }: { start: StartQuiz }) {
   const completed = useStore((s) => s.completed)
   return (
     <section className="card-section media-section">
-      <h2><Icon name="audio" size={28} /> Manga y canciones</h2>
-      <p className="muted">Averigua qué dicen los personajes de una viñeta, o escucha una canción con la letra en modo karaoke.</p>
+      <h2><Icon name="audio" size={28} /> Canciones</h2>
+      <p className="muted">Escucha una canción con la letra en modo karaoke.</p>
       <div className="sub-grid">
-        <button className="sub-card" onClick={() => start({ title: '¿Qué ha dicho el personaje?', scope: 'manga', activities: buildManga(), completes: ['manga'] })}>
-          <span className="sub-img"><img src="./media/manga.webp" alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} /></span>
-          <Grade pct={completed.manga} />
-          <span className="sub-body">
-            <span className="li-title">¿Qué ha dicho el personaje?</span>
-            <span className="sub-desc">Viñetas en japonés con 4 traducciones posibles</span>
-            <span className="sub-foot">{completed.manga === undefined ? <span className="tag">Sin empezar</span> : <Progress pct={completed.manga} />}<span className="tag">Manga</span></span>
-          </span>
-        </button>
         {SONGS.map((s) => {
           const id = 'song-' + s.id
           return (
