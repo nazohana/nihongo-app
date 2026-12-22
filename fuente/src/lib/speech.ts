@@ -1,48 +1,100 @@
+import { useSyncExternalStore } from 'react'
 import { toKana } from './furigana'
 import { getSettings } from './store'
 import type { SpokenLine } from './types'
 
+const synth: SpeechSynthesis | undefined = 'speechSynthesis' in window ? window.speechSynthesis : undefined
+
 let voice: SpeechSynthesisVoice | null = null
 function pickVoice() {
-  if (!('speechSynthesis' in window)) return
-  const vs = speechSynthesis.getVoices().filter((v) => v.lang.replace('_', '-').startsWith('ja'))
+  const vs = synth?.getVoices().filter((v) => v.lang.replace('_', '-').startsWith('ja')) ?? []
   voice = vs.find((v) => v.localService) || vs[0] || null
 }
-if ('speechSynthesis' in window) {
+if (synth) {
   pickVoice()
-  speechSynthesis.onvoiceschanged = pickVoice
+  synth.onvoiceschanged = pickVoice
 }
 
 export function hasJapaneseVoice() {
   return !!voice
 }
 
+/** La voz no ha llegado a arrancar ni al reintentarlo. (El modo silencio no se puede detectar: ahí sí «arranca».) */
+let failed = false
+const listeners = new Set<() => void>()
+function setFailed(v: boolean) {
+  if (failed === v) return
+  failed = v
+  listeners.forEach((l) => l())
+}
+export function useSpeechFailed() {
+  return useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => failed)
+}
+
+/** Pausa tras cancel(): en Safari, su aviso llega tarde y da por terminada la frase siguiente (WebKit 191745 y 238189). */
+const AFTER_CANCEL = 120
+/** Si en este tiempo la voz no ha empezado, se da por atascada. */
+const START_LIMIT = 2500
+
+type Piece = { text: string; pitch: number }
+/** Se guardan mientras suenan: Safari puede descartar las frases en cola si nadie las referencia (WebKit 241678). */
+let current: SpeechSynthesisUtterance[] = []
+let timer = 0
+
+function reset() {
+  clearTimeout(timer)
+  current = []
+  synth?.cancel()
+}
+
+function start(pieces: Piece[], rate: number, retry: boolean) {
+  if (!synth) return
+  if (!voice) pickVoice()
+  if (synth.paused) synth.resume()
+  const mine = pieces.map(({ text, pitch }) => {
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = 'ja-JP'
+    // Al reintentar se deja que el sistema elija la voz, por si la de la lista no está descargada.
+    if (voice && !retry) u.voice = voice
+    u.rate = rate
+    u.pitch = pitch
+    return u
+  })
+  current = mine
+  mine[0].onstart = () => { if (current === mine) { clearTimeout(timer); setFailed(false) } }
+  mine[mine.length - 1].onend = () => { if (current === mine) current = [] }
+  timer = window.setTimeout(() => {
+    reset()
+    if (retry) setFailed(true)
+    else timer = window.setTimeout(() => start(pieces, rate, true), AFTER_CANCEL)
+  }, START_LIMIT)
+  mine.forEach((u) => synth.speak(u))
+}
+
+function say(pieces: Piece[], rate = getSettings().speechRate) {
+  if (!synth || !pieces.length) return
+  const busy = current.length > 0 || synth.speaking || synth.pending
+  clearTimeout(timer)
+  // Sin nada sonando se habla en el acto: Safari exige que la primera vez sea dentro del toque.
+  if (!busy) { start(pieces, rate, false); return }
+  reset()
+  timer = window.setTimeout(() => start(pieces, rate, false), AFTER_CANCEL)
+}
+
 export function speak(text: string, rate?: number) {
-  if (!('speechSynthesis' in window)) return
-  speechSynthesis.cancel()
-  const u = new SpeechSynthesisUtterance(toKana(text).replace(/[〜~＿]/g, ''))
-  u.lang = 'ja-JP'
-  if (voice) u.voice = voice
-  u.rate = rate ?? getSettings().speechRate
-  speechSynthesis.speak(u)
+  say([{ text: toKana(text).replace(/[〜~＿]/g, ''), pitch: 1 }], rate)
 }
 
 const TONE = { n: 1, f: 1.25, m: 0.75 }
 
 /** Lee un diálogo seguido, con un tono distinto para cada persona. */
 export function speakLines(lines: SpokenLine[], rate?: number) {
-  if (!('speechSynthesis' in window)) return
-  speechSynthesis.cancel()
-  for (const l of lines) {
-    const u = new SpeechSynthesisUtterance(toKana(l.t))
-    u.lang = 'ja-JP'
-    if (voice) u.voice = voice
-    u.rate = rate ?? getSettings().speechRate
-    u.pitch = TONE[l.v]
-    speechSynthesis.speak(u)
-  }
+  say(lines.map((l) => ({ text: toKana(l.t), pitch: TONE[l.v] })), rate)
 }
 
 export function stopSpeaking() {
-  if ('speechSynthesis' in window) speechSynthesis.cancel()
+  reset()
 }
+
+// Al salir de la app a mitad de una frase, la voz de Safari puede quedarse atascada: se corta antes.
+document.addEventListener('visibilitychange', () => { if (document.hidden) reset() })
