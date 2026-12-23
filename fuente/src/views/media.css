@@ -11,7 +11,3 @@
   .karaoke-text { position: static; width: auto; padding: 0 20px 20px; }
   .karaoke-text h2 { font-size: calc(38px + var(--fs, 0px)); }
 }
-.sub-card.song-locked .sub-img img { filter: grayscale(1) sepia(.85) brightness(.95); }
-.sub-card.song-locked, .sub-card.song-locked:hover, .sub-card.song-locked:active { background: #e6d5b3; color: #5b452f; }
-.sub-card.song-locked .sub-desc { color: #7a6246; }
-.song-lock { position: absolute; top: 8px; right: 8px; }

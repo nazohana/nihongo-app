@@ -19,7 +19,7 @@ def legend(ring):
     big = Image.new('RGB', (round(w * 1.04),) * 2, '#2b0f0c'); big.paste(im, (round(w * .02),) * 2)
     return big
 
-arts = [pub / 'avatar/tori.webp', *sorted(badges.glob('leyenda/*.webp')), *sorted(badges.glob('platino/*.webp')), *sorted(badges.glob('20*/*.webp'))]
+arts = [*sorted(pub.glob('avatar/*.webp')), *sorted(badges.glob('leyenda/*.webp')), *sorted(badges.glob('platino/*.webp')), *sorted(f for f in badges.glob('20*/*.webp') if f.stem != 'omamori')]
 for f in arts:
     bird = f.parent.name == 'avatar'
     name = f.stem if bird else '-'.join(f.relative_to(badges).with_suffix('').parts)

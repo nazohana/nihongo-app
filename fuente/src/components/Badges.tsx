@@ -7,6 +7,9 @@ import {
 } from '../lib/badges'
 import { LEGENDS_GIFT } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
+import { boughtAvatars, useDone, useOmamori, type Done } from '../lib/pearls'
+import { SHOP_AVATARS } from '../data/shop'
+import { OmamoriModal } from './Omamori'
 import { markSeen, setPhoto, streakDays, studyDay, useStore } from '../lib/store'
 import { Header, Icon } from './ui'
 
@@ -18,15 +21,23 @@ export function Badge({ id, className = '', loop }: { id: string; className?: st
 
 /** Imagen de perfil: el pájaro o un badge ganado, con el marco del mejor badge del mes. Una leyenda lleva siempre su propio marco. */
 export function Avatar() {
-  const days = useStore((s) => s.days)
+  const { days, saved } = useDone()
   const photo = useStore((s) => s.photo)
-  const { tier, ring } = badgeInfo(photo?.startsWith('leyenda/') ? photo : bestBadge(days))!
+  const { tier, ring } = badgeInfo(photo?.startsWith('leyenda/') ? photo : bestBadge(days, saved))!
   return <Medal tier={tier} ring={ring} img={photoImg(photo)} label={`Imagen de perfil, marco de ${tier}`} className="avatar" />
+}
+
+/** Nombre de una foto: un badge o un avatar exclusivo de la tienda */
+export function photoName(id: string) {
+  const b = badgeInfo(id)
+  return b ? `${b.es}, ${b.label}` : SHOP_AVATARS.find((a) => id === `tienda/${a.id}`)?.es ?? 'Avatar'
 }
 
 /** Elegir la foto: el pájaro o el dibujo de cualquier badge ganado. */
 export function PhotoModal({ onClose }: { onClose: () => void }) {
-  const days = useStore((s) => s.days)
+  const studied = useStore((s) => s.days)
+  const { days, saved } = useDone()
+  const pearls = useStore((s) => s.pearls)
   const photo = useStore((s) => s.photo) || ''
   const gifts = useStore((s) => s.gifts)
   useEscape(onClose)
@@ -36,9 +47,10 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
     </button>
   )
   const groups = [
-    { title: 'Especiales', ids: awards(days).filter((a) => a.tier !== 'diamante').map((a) => a.id).reverse().concat(giftLegends(gifts)) },
+    { title: 'Especiales', ids: awards(days, saved).filter((a) => a.tier !== 'diamante').map((a) => a.id).reverse().concat(giftLegends(gifts)) },
     ...badgeWeeks(days).map((w) => ({ title: weekName(w), ids: Array.from({ length: weekCount(days, w) }, (_, i) => `${w}/${i + 1}`) })),
-    { title: 'Primeros badges', ids: legacyBadges(days).map((b) => b.id) },
+    { title: 'Primeros badges', ids: legacyBadges(studied).map((b) => b.id) },
+    { title: 'De la tienda', ids: boughtAvatars(pearls) },
   ].filter((g) => g.ids.length)
   return (
     <div className="modal" onClick={onClose}>
@@ -49,7 +61,7 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
           {groups.map((g) => (
             <section key={g.title}>
               <h3>{g.title}</h3>
-              <div className="photo-grid">{g.ids.map((id) => option(id, `${badgeInfo(id)?.es}, ${badgeInfo(id)?.label}`))}</div>
+              <div className="photo-grid">{g.ids.map((id) => option(id, photoName(id)))}</div>
             </section>
           ))}
           {!groups.length && <p className="muted">Cada día que estudias ganas un badge, y podrás ponerlo aquí de foto.</p>}
@@ -145,7 +157,7 @@ function useEscape(onClose: () => void) {
 }
 
 /** Un hueco: day es cuándo se ganó; gift, si es un regalo. Sin ninguno de los dos, mark y hint dicen lo que falta. */
-interface Item { id: string; day?: string; gift?: boolean; mark?: ReactNode; hint?: string }
+interface Item { id: string; day?: string; gift?: boolean; /** Comprado con perlas: el día que cubre no se estudió */ bought?: boolean; mark?: ReactNode; hint?: string }
 
 /** Hueco redondo: el badge si está ganado, o lo que falta si no. Al tocarlo se abre su detalle. */
 function Slot({ item: { id, day, gift, mark }, onOpen, className = '' }: { item: Item; onOpen: (id: string) => void; className?: string }) {
@@ -194,7 +206,7 @@ function Carousel({ items, start, onClose }: { items: Item[]; start: string; onC
   )
 }
 
-function BadgeCard({ item: { id, day, gift, mark, hint }, onClose }: { item: Item; onClose: () => void }) {
+function BadgeCard({ item: { id, day, gift, bought, mark, hint }, onClose }: { item: Item; onClose: () => void }) {
   const tier = badgeInfo(id)?.tier
   return (
     <div className={`modal-card badge-modal badge-modal-${tier}`} onClick={(e) => e.stopPropagation()}>
@@ -202,7 +214,7 @@ function BadgeCard({ item: { id, day, gift, mark, hint }, onClose }: { item: Ite
         <>
           <BigBadge id={id} />
           <BadgeCaption id={id} />
-          <p className="muted">{day ? `Conseguido el ${dayName(day)}` : 'Un regalo para ti'}</p>
+          <p className="muted">{day ? (bought ? `Comprado con perlas: cubre el ${dayName(day)}` : `Conseguido el ${dayName(day)}`) : 'Un regalo para ti'}</p>
         </>
       ) : (
         <>
@@ -222,7 +234,7 @@ function missed(days: string[], first: string, today = studyDay()) {
   return false
 }
 
-function weekItems(days: string[], week: string): Item[] {
+function weekItems(days: string[], week: string, studied: string[]): Item[] {
   const earned = weekDays(days, week)
   const now = week === weekOf()
   const hint = (n: number) => {
@@ -236,10 +248,11 @@ function weekItems(days: string[], week: string): Item[] {
   }
   return Array.from({ length: DIAMOND }, (_, i) => i + 1)
     .map((n) => ({ id: `${week}/${n}`, day: n === DIAMOND ? (earned.length === 7 ? earned[6] : undefined) : earned[n - 1], mark: n, hint: hint(n) }))
+    .map((i) => ({ ...i, bought: !!i.day && !i.id.endsWith(`/${DIAMOND}`) && !studied.includes(i.day) }))
 }
 
 function WeekSection({ week, items, onOpen, onMore }: { week: string; items: Item[]; onOpen: (id: string) => void; onMore?: () => void }) {
-  const n = useStore((s) => weekCount(s.days, week))
+  const n = weekCount(useDone().days, week)
   const { es } = weekTheme(week)
   return (
     <section className="card-section badge-section">
@@ -252,10 +265,11 @@ function WeekSection({ week, items, onOpen, onMore }: { week: string; items: Ite
 }
 
 export function BadgesModule({ onMore }: { onMore: () => void }) {
-  const days = useStore((s) => s.days)
+  const studied = useStore((s) => s.days)
+  const { days } = useDone()
   const [open, setOpen] = useState<string | null>(null)
   const week = weekOf()
-  const items = weekItems(days, week)
+  const items = weekItems(days, week, studied)
   return (
     <>
       <WeekSection week={week} items={items} onOpen={setOpen} onMore={onMore} />
@@ -265,13 +279,13 @@ export function BadgesModule({ onMore }: { onMore: () => void }) {
 }
 
 /** Leyenda y platinos: los ganados y los que están en juego. */
-function specialItems(days: string[], gifts: string[]): Item[] {
-  const won = awards(days)
+function specialItems({ days, saved }: Done, gifts: string[]): Item[] {
+  const won = awards(days, saved)
   const plats = won.filter((a) => a.tier === 'platino').reverse()
   const month = monthOf()
   const lock = <Icon name="lock" size={40} />
   // La próxima leyenda, si no se falla ningún día
-  const run = streakDays(days) % LEGEND_DAYS
+  const run = streakDays(days, saved) % LEGEND_DAYS
   const today = studyDay()
   const goal = addDays(days.includes(today) ? today : addDays(today, -1), LEGEND_DAYS - run)
   return [
@@ -288,12 +302,14 @@ function specialItems(days: string[], gifts: string[]): Item[] {
 }
 
 export function BadgesView({ onBack }: { onBack: () => void }) {
-  const days = useStore((s) => s.days)
+  const studied = useStore((s) => s.days)
+  const done = useDone()
+  const { days } = done
   const gifts = useStore((s) => s.gifts)
   const [open, setOpen] = useState<string | null>(null)
-  const special = specialItems(days, gifts)
-  const weeks = badgeWeeks(days).map((week) => ({ week, items: weekItems(days, week) }))
-  const legacy: Item[] = legacyBadges(days).map(({ id, day }) => ({ id, day }))
+  const special = specialItems(done, gifts)
+  const weeks = badgeWeeks(days).map((week) => ({ week, items: weekItems(days, week, studied) }))
+  const legacy: Item[] = legacyBadges(studied).map(({ id, day }) => ({ id, day }))
   return (
     <div className="page">
       <Header title="Badges" jp="バッジ" onBack={onBack} />
@@ -316,15 +332,17 @@ export function BadgesView({ onBack }: { onBack: () => void }) {
 }
 
 /* ---------- modales que se abren solas ---------- */
-const PARTY: Partial<Record<Tier, { title: string; text?: string; cta: string }>> = {
+const PARTY: Partial<Record<Tier, { title: string; text?: string; /** Si algún día se cubrió con un badge comprado */ bought?: string; cta: string }>> = {
   diamante: {
     title: '¡Semana perfecta!',
     text: '¡Siete de siete! Has estudiado todos y cada uno de los días de la semana, también los que daba pereza. Eso no es suerte: es constancia, y se nota. ¡El diamante es todo tuyo! Muévelo con el dedo y mira cómo brilla.',
+    bought: '¡Siete de siete! Entre lo que has estudiado y las perlas que has ganado estudiando, no queda ni un hueco en la semana. ¡El diamante es todo tuyo! Muévelo con el dedo y mira cómo brilla.',
     cta: '¡A por otra semana!',
   },
   platino: {
     title: '¡Mes perfecto!',
     text: '¡Increíble! Un mes entero sin fallar ni un solo día. Has convertido el japonés en parte de tu vida, y eso lo consigue muy poca gente. Este platino reúne a los protagonistas de las semanas del mes: ¡han venido a celebrarlo contigo!',
+    bought: '¡Increíble! Un mes entero sin un solo hueco, entre lo que has estudiado y las perlas que has ganado estudiando. Este platino reúne a los protagonistas de las semanas del mes: ¡han venido a celebrarlo contigo!',
     cta: '¡A por otro mes!',
   },
   leyenda: {
@@ -335,8 +353,8 @@ const PARTY: Partial<Record<Tier, { title: string; text?: string; cta: string }>
 
 /** La leyenda cuenta los días que llevas y explica el animal de su marco. */
 function LegendText({ id }: { id: string }) {
-  const days = useStore((s) => s.days)
-  const run = awards(days).find((a) => a.id === id)?.run ?? LEGEND_DAYS
+  const { days, saved } = useDone()
+  const run = awards(days, saved).find((a) => a.id === id)?.run ?? LEGEND_DAYS
   const day = id.split('/')[1], z = zodiacOf(day), years = run / LEGEND_DAYS
   return (
     <>
@@ -356,6 +374,9 @@ function Party({ id, onClose }: { id: string; onClose: () => void }) {
   useEscape(onClose)
   const { tier } = badgeInfo(id)!
   const p = PARTY[tier]!
+  const studied = useStore((s) => s.days)
+  const [group, x] = id.split('/')
+  const all = tier === 'diamante' ? weekDays(studied, group).length === 7 : monthDays(studied, x).length === daysInMonth(x)
   return (
     <div className={`modal party party-${tier}`}>
       <Confetti />
@@ -365,7 +386,7 @@ function Party({ id, onClose }: { id: string; onClose: () => void }) {
           <h2>{p.title}</h2>
           <div className="medal-pop"><BigBadge id={id} /></div>
           <BadgeCaption id={id} />
-          {tier === 'leyenda' ? <LegendText id={id} /> : <p className="party-text">{p.text}</p>}
+          {tier === 'leyenda' ? <LegendText id={id} /> : <p className="party-text">{all ? p.text : p.bought}</p>}
         </div>
         <button className="btn primary wide" autoFocus onClick={onClose}>{p.cta}</button>
       </div>
@@ -396,7 +417,7 @@ function GiftParty({ onClose }: { onClose: () => void }) {
 /** Presentación del tema de la semana */
 function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => void; onStart: () => void }) {
   useEscape(onClose)
-  const n = useStore((s) => weekDays(s.days, week).length)
+  const n = weekDays(useDone().days, week).length
   const t = weekTheme(week)
   return (
     <div className="modal">
@@ -429,11 +450,12 @@ function useToday() {
 }
 
 /**
- * Abre la felicitación de cada badge especial recién ganado y, una vez por semana, la presentación del tema.
+ * Abre la felicitación de cada badge especial recién ganado, después el omamori del test y, una vez por semana, la presentación del tema.
  * when: «no» durante un test, «premios» en su pantalla final y «todo» en el resto de la app.
  */
-export function BadgeNews({ when, onStart }: { when: 'no' | 'premios' | 'todo'; onStart: () => void }) {
-  const days = useStore((s) => s.days)
+export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 'todo'; onStart: () => void; onShop: () => void }) {
+  const { days, saved } = useDone()
+  const omamori = useOmamori()
   const seen = useStore((s) => s.seen)
   const today = useToday()
   const [open, setOpen] = useState<string | null>(null)
@@ -441,12 +463,14 @@ export function BadgeNews({ when, onStart }: { when: 'no' | 'premios' | 'todo'; 
   const promo = `semana/${weekOf(today)}`
   const gift = `regalo/${LEGENDS_GIFT}`
   // Los de hace más de una semana no se celebran: vienen de otro dispositivo o de una copia de seguridad.
-  const next = awards(days).find((a) => a.day > addDays(today, -7) && !seen.includes(a.id))?.id
+  const next = awards(days, saved).find((a) => a.day > addDays(today, -7) && !seen.includes(a.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
+    ?? (omamori ? 'omamori' : null)
     ?? (when === 'todo' && !seen.includes(promo) ? promo : null)
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
   useEffect(() => { if (!open && when !== 'no' && next) setOpen(next) }, [open, when, next])
   if (!open) return null
+  if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
   const close = () => { markSeen(open); setOpen(null) }
   const [kind, week] = open.split('/')
   if (kind === 'regalo') return <GiftParty onClose={close} />

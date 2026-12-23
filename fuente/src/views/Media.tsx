@@ -11,6 +11,7 @@ import './media.css'
 /** Tarjetas de «Canciones» en la portada de Temas. */
 export function MediaSection({ start }: { start: StartQuiz }) {
   const completed = useStore((s) => s.completed)
+  useStore((s) => s.pearls) // al comprar una canción, su tarjeta se abre
   return (
     <section className="media-section">
       <div className="karaoke-banner">
@@ -21,8 +22,7 @@ export function MediaSection({ start }: { start: StartQuiz }) {
         </div>
       </div>
       <div className="sub-grid">
-        {SONGS.map((s) => {
-          if (!isSongOpen(s)) return <LockedSong key={s.id} song={s} />
+        {SONGS.filter(isSongOpen).map((s) => {
           const id = 'song-' + s.id
           return (
             <button key={id} className="sub-card" onClick={() => start({ title: toKana(s.title), scope: id, activities: buildSong(s), completes: [id] })}>
@@ -37,6 +37,7 @@ export function MediaSection({ start }: { start: StartQuiz }) {
           )
         })}
       </div>
+      <div className="song-banners">{SONGS.filter((s) => !isSongOpen(s)).map((s) => <LockedSong key={s.id} song={s} />)}</div>
     </section>
   )
 }

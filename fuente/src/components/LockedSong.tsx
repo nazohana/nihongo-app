@@ -1,18 +1,22 @@
-import type { Song } from '../lib/types'
 import { Ja } from '../lib/furigana'
+import { askBuy } from '../lib/pearls'
+import type { Song } from '../lib/types'
+import { Price } from './Pearls'
+import { songProduct } from './Shop'
 import { Icon } from './ui'
+import './shop.css'
 
-/** Tarjeta de una canción que aún no se ha desbloqueado. */
+/** Banner sepia de una canción bloqueada; al tocarlo se compra con perlas. */
 export function LockedSong({ song }: { song: Song }) {
+  const p = songProduct(song)
   return (
-    <div className="sub-card song-locked">
-      <span className="sub-img"><img src={`./media/${song.id}.webp`} alt="" loading="lazy" /></span>
-      <span className="song-lock"><Icon name="lock" size={28} /></span>
-      <span className="sub-body">
-        <span className="li-title"><Ja text={song.title} /></span>
-        <span className="sub-desc">{song.es}</span>
-        <span className="sub-foot"><span className="tag">1000 perlas</span></span>
+    <button className="song-banner" onClick={() => askBuy(p)}>
+      <img className="song-banner-art" src={p.img} alt="" loading="lazy" draggable={false} />
+      <span className="song-banner-text">
+        <b><Ja text={song.title} /></b>
+        <span>{song.es}</span>
       </span>
-    </div>
+      <span className="song-banner-lock"><Icon name="lock" size={34} /><Price n={p.price} /><span className="sr-only">Canción bloqueada</span></span>
+    </button>
   )
 }
