@@ -1,11 +1,13 @@
 import { NoSound } from '../components/NoSound'
 import { useRef, useState, type CSSProperties } from 'react'
 import { Header, Switch, Icon } from '../components/ui'
-import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
+import { DEFAULT_NAME, getState, importState, level, setName, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { TOPICS } from '../data/topics'
 import { askedPhoto, iconImg, iconLink, isInstalled, isIOS } from '../lib/appIcon'
 import { hasJapaneseVoice, speak } from '../lib/speech'
+import { AccountSection } from '../components/Account'
+import { accountsEnabled, resetProgress, useAccount } from '../lib/account'
 import { redeem } from '../lib/gifts'
 import { useSync, connect, disconnect, syncNow } from '../lib/sync'
 
@@ -20,6 +22,7 @@ export function ProfileTab({ badges, setBadges }: { badges: boolean; setBadges: 
   const fileRef = useRef<HTMLInputElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [msg, setMsg] = useState('')
+  const account = useAccount().uid
   const set = (k: keyof typeof s.settings, v: any) => update((st) => { (st.settings as any)[k] = v })
 
   const exportData = () => {
@@ -92,16 +95,18 @@ export function ProfileTab({ badges, setBadges }: { badges: boolean; setBadges: 
 
       <IconSection />
 
+      {accountsEnabled && <AccountSection />}
+
       <SyncSection />
 
       <section className="card-section">
         <h2>Datos</h2>
-        <p className="muted">Tu progreso se guarda en este dispositivo. Puedes exportarlo como copia de seguridad.</p>
+        <p className="muted">Tu progreso se guarda en este dispositivo{account ? ' y en tu cuenta. «Borrar progreso» lo borra en los dos sitios' : ''}. Puedes exportarlo como copia de seguridad.</p>
         <div className="btn-row">
           <button className="btn" onClick={exportData}>Exportar progreso</button>
           <button className="btn" onClick={() => fileRef.current?.click()}>Importar</button>
           {confirmReset
-            ? <button className="btn danger" onClick={() => { resetAll(); setConfirmReset(false); setMsg('Progreso borrado.') }}>Pulsa otra vez para borrar todo</button>
+            ? <button className="btn danger" onClick={() => { resetProgress(); setConfirmReset(false); setMsg('Progreso borrado.') }}>Pulsa otra vez para borrar todo</button>
             : <button className="btn danger" onClick={() => setConfirmReset(true)}>Borrar progreso</button>}
         </div>
         {msg && <p className="muted">{msg}</p>}
@@ -163,7 +168,9 @@ function Kpi({ v, l, i }: { v: string | number; l: string; i: string }) {
 function IconSection() {
   const own = useStore((s) => s.photo)
   const photo = askedPhoto ?? own
-  const synced = !!useSync().token
+  const token = !!useSync().token
+  const account = !!useAccount().uid
+  const synced = account || token
   const [copied, setCopied] = useState('')
   const link = iconLink(photo)
   const copy = () => navigator.clipboard.writeText(link).then(() => setCopied('Enlace copiado.'), () => setCopied(link))
@@ -181,10 +188,13 @@ function IconSection() {
       {isIOS && isInstalled && (
         <>
           <ol className="icon-steps">
+            {account && <li>Mira en «Tu cuenta», más abajo, que tu progreso esté guardado.</li>}
             {!synced && <li>Pulsa «Exportar progreso», más abajo, y guarda el archivo.</li>}
             <li>Copia el enlace y ábrelo en Safari.</li>
             <li>Pulsa Compartir y «Añadir a pantalla de inicio».</li>
-            <li>{synced
+            <li>{account
+              ? 'Abre la app nueva y, en Tu cuenta, entra con la misma cuenta. No importes además una copia, porque se sumaría dos veces.'
+              : token
               ? 'Abre la app nueva y, en Sincronizar dispositivos, pega tu token de GitHub (si no lo guardaste, crea otro). No importes además una copia, porque se sumaría dos veces.'
               : 'Abre la app nueva y, en Perfil, importa el archivo.'}</li>
             <li>Cuando veas ahí tu progreso, borra la app antigua.</li>
@@ -200,8 +210,11 @@ function IconSection() {
 
 function SyncSection() {
   const c = useSync()
+  const account = useAccount().uid
   const [tok, setTok] = useState('')
   const when = c.lastSync ? new Date(c.lastSync).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : null
+  // Con las cuentas, el token solo se enseña a quien ya lo usaba y aún no ha entrado en la suya.
+  if (accountsEnabled && (account || !c.token)) return null
   return (
     <section className="card-section">
       <h2><Icon name="repaso" size={28} /> Sincronizar dispositivos</h2>

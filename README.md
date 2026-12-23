@@ -4,7 +4,14 @@ App web offline para estudiar japonés (JLPT N5 y N4) en español. Se instala en
 
 - La raíz del repositorio es la app compilada que sirve GitHub Pages.
 - `fuente/` tiene el código (React + Vite). Para recompilar: `cd fuente && npm install && npm run build`, y copiar `fuente/dist/` a la raíz.
-- El progreso se guarda en el dispositivo y, si conectas un token en Perfil, se sincroniza en un Gist privado.
+- El progreso se guarda en el dispositivo y, si se entra en una cuenta desde Perfil (Google o correo y contraseña), se sincroniza con Firebase. Lo anterior, un Gist privado con token, solo sigue en los dispositivos que ya lo usaban, y pasa a la cuenta al entrar.
+
+## Cuentas (Firebase)
+
+- `fuente/src/lib/cloudConfig.ts`: configuración web del proyecto. Es pública; aquí nunca va una clave privada. Sin ella (`null`), la app funciona sin cuentas.
+- `fuente/firestore.rules`: reglas que impiden leer o escribir los datos de otra persona. Se publican a mano en la consola de Firebase, en Firestore > Reglas; si cambian aquí, hay que volver a pegarlas allí.
+- `fuente/src/lib/account.ts` (acceso y sincronización), `google.ts` (acceso con Google en la misma ventana) y `merge.ts` (fusión entre dispositivos). La dirección de la app tiene que estar en las URI de redirección del cliente web de Google Cloud.
+- Para probar sin tocar datos reales: `firebase emulators:start --project demo-nihongo` (auth en 9099 y firestore en 8080) y `VITE_EMULATOR=1 npm run dev`.
 
 ## Contenido que se puede editar sin tocar código
 

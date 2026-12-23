@@ -10,6 +10,8 @@ import { WordList } from '../components/WordList'
 import { Ja } from '../lib/furigana'
 import { MediaSection } from './Media'
 import { buildSubsTest, TEST_LENGTH } from '../lib/mix'
+import { AccountPromo } from '../components/Account'
+import { accountsEnabled } from '../lib/account'
 import { useStore } from '../lib/store'
 
 const hasContent = (s: Subtopic) => s.items.length > 0 || !!s.words?.length
@@ -18,7 +20,7 @@ const ready = (t: Topic) => t.subtopics.some(hasContent)
 const imgOf = (s: Subtopic) => (s.words ? `./covers/${s.id.slice(0, 3)}.webp` : `./subs/${s.id}.webp`)
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para el tema.` : SUB_DESC[s.id])
 
-export function TopicsTab({ start }: { start: StartQuiz }) {
+export function TopicsTab({ start, onAccount }: { start: StartQuiz; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
   const completed = useStore((s) => s.completed)
@@ -61,6 +63,7 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
         <Cover id="home" className="hero-img" />
       </section>
 
+      {accountsEnabled && <AccountPromo onOpen={onAccount} />}
 
       <h2 className="level-title"><span className="level-pill n5">N5</span> Nivel básico</h2>
       {grid(n5, false, 0)}

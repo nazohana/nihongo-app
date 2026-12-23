@@ -48,6 +48,8 @@ export interface State {
   seen: string[]
   /** Regalos activados con un código (lib/gifts.ts) */
   gifts: string[]
+  /** Cuándo se borró el progreso de la cuenta (lib/merge.ts) */
+  epoch?: number
   settings: Settings
   unlocked: { N4: boolean }
   exams: { level: string; pct: number; at: number; /** sin valor = actividades de la app */ mode?: 'jlpt' }[]
@@ -213,14 +215,15 @@ export function addGift(id: string) {
   queueMicrotask(notifyTestRecorded)
 }
 
-export function resetAll() {
-  state = structuredClone(DEFAULT)
+export const blankState = (): State => structuredClone(DEFAULT)
+export function resetAll(epoch?: number) {
+  state = { ...blankState(), ...(epoch ? { epoch } : {}) }
   save()
 }
 
 export function importState(json: string) {
   const s = JSON.parse(json)
-  state = { ...DEFAULT, ...s, settings: { ...DEFAULT.settings, ...s.settings } }
+  state = { ...DEFAULT, ...s, epoch: state.epoch, settings: { ...DEFAULT.settings, ...s.settings } }
   save()
 }
 
@@ -280,6 +283,10 @@ export function replaceState(s: State) {
   state = { ...DEFAULT, ...s, settings: { ...DEFAULT.settings, ...s.settings } }
   save()
 }
+
+/** Vuelve a leer lo guardado, por si otra ventana de la app lo ha cambiado. */
+export function reloadState() { state = load(); listeners.forEach((l) => l()) }
+export function reloadOnStorage() { window.addEventListener('storage', (e) => { if (e.key === KEY) reloadState() }) }
 
 /** Avisa cuando termina un test, para sincronizar. */
 const testListeners = new Set<() => void>()

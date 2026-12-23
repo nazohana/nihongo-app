@@ -1,0 +1,221 @@
+/**
+ * Cuentas de usuario (Firebase): acceso con Google o con correo y contraseña, y progreso en `users/{uid}`.
+ * El dispositivo sigue siendo la fuente principal: todo funciona sin conexión y se fusiona al volver la red.
+ *
+ * El progreso del dispositivo tiene un dueño (`uid`). Sin dueño, pasa a la primera cuenta que entra. Si entra otra
+ * cuenta, el del dueño anterior se aparta en `STASH` y no se mezcla.
+ */
+import { useSyncExternalStore } from 'react'
+import { initializeApp } from 'firebase/app'
+import {
+  initializeAuth, connectAuthEmulator, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged,
+  createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification,
+  signInWithCredential, reauthenticateWithCredential, GoogleAuthProvider, EmailAuthProvider, deleteUser, signOut as fbSignOut,
+  type Auth, type User,
+} from 'firebase/auth'
+import { getFirestore, connectFirestoreEmulator, doc, runTransaction, deleteDoc, serverTimestamp, type Firestore } from 'firebase/firestore/lite'
+import { CLOUD, EMULATOR } from './cloudConfig'
+import { goToGoogle, googleReturn } from './google'
+import { merge } from './merge'
+import { finishMigration, startMigration } from './sync'
+import { blankState, getState, normalizeState, reloadState, replaceState, resetAll, type State } from './store'
+
+const KEY = 'nihongo-cuenta-v1'
+const STASH = 'nihongo-cuenta-guardada-'
+
+interface Account {
+  uid?: string
+  email?: string
+  /** Último progreso que se sabe que está en la nube */
+  base?: State | null
+  lastSync?: number
+  /** Lo que ya ha pasado del Gist a la cuenta y falta anotar en el Gist */
+  fromGist?: { state: State | null }
+}
+interface Live { signedIn: boolean; google: boolean; busy: boolean; error?: string; notice?: string; /** Google ya ha confirmado quién es y se puede borrar la cuenta */ canDelete?: boolean }
+
+const loadAccount = (): Account => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } }
+let account = loadAccount()
+let live: Live = { signedIn: false, google: false, busy: false }
+let view = { ...account, ...live }
+const listeners = new Set<() => void>()
+const emit = () => { view = { ...account, ...live }; listeners.forEach((l) => l()) }
+function setLive(p: Partial<Live>) { live = { ...live, ...p }; emit() }
+function setAccount(a: Account) { account = a; localStorage.setItem(KEY, JSON.stringify(a)); emit() }
+
+export const useAccount = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => view)
+export const accountsEnabled = !!CLOUD
+export const hasAccount = () => !!account.uid
+
+let auth: Auth
+let db: Firestore
+let deleting = false
+
+/* ---------- de quién es el progreso de este dispositivo ---------- */
+function stashCurrent() {
+  if (!account.uid) return
+  localStorage.setItem(STASH + account.uid, JSON.stringify({ state: getState(), base: account.base ?? null, fromGist: account.fromGist }))
+  replaceState({ ...blankState(), settings: getState().settings })
+  setAccount({})
+}
+
+function adopt(user: User) {
+  // Otra ventana puede haber entrado ya: se parte de lo guardado, no de lo que hay en memoria.
+  account = loadAccount()
+  reloadState()
+  const email = user.email ?? undefined
+  if (account.uid === user.uid) return setAccount({ ...account, email })
+  stashCurrent()
+  const raw = localStorage.getItem(STASH + user.uid)
+  const st: { state: State; base: State | null; fromGist?: Account['fromGist'] } | null = raw ? JSON.parse(raw) : null
+  if (st) replaceState(merge(normalizeState(st.state), getState(), null))
+  setAccount({ uid: user.uid, email, base: st?.base ?? null, fromGist: st?.fromGist })
+  localStorage.removeItem(STASH + user.uid)
+}
+
+/* ---------- sincronizar ---------- */
+let running: Promise<void> | null = null
+export function syncAccount(): Promise<void> {
+  const user = auth?.currentUser
+  if (!user || deleting || account.uid !== user.uid || navigator.onLine === false) return Promise.resolve()
+  running ??= doSync(user).finally(() => { running = null })
+  return running
+}
+
+/** Había datos en la nube y ya no están */
+class Missing extends Error {}
+
+async function doSync(user: User) {
+  setLive({ busy: true, error: undefined })
+  try {
+    // Quien usaba el Gist: se recoge por última vez lo que haya ahí antes de pasarlo a la cuenta.
+    const gist = account.fromGist ? null : await startMigration(user.uid)
+    const local = getState()
+    const base = gist ? gist.base : account.base
+    const save = (create: boolean) => runTransaction(db, async (tx) => {
+      const snap = await tx.get(doc(db, 'users', user.uid))
+      if (!snap.exists() && !create) throw new Missing()
+      const remote = snap.exists() ? normalizeState(JSON.parse(snap.data().data)) : null
+      const out = remote ? merge(remote, local, base) : local
+      const data = JSON.stringify({ ...out, settings: undefined })
+      if (!remote || data !== snap.data()!.data) tx.set(snap.ref, { data, updatedAt: serverTimestamp() })
+      return out
+    })
+    const merged = await save(!account.base).catch(async (e) => {
+      if (!(e instanceof Missing)) throw e
+      await user.reload() // falla si la cuenta se ha borrado en otro dispositivo; así no se vuelven a subir sus datos
+      return save(true)
+    })
+    if (account.uid !== user.uid || deleting) return // ha salido mientras tanto
+    // Si mientras tanto se respondió algo, no lo pisamos: se fusiona en la próxima.
+    const now = getState()
+    replaceState(now === local ? merged : merge(merged, now, local))
+    setAccount({ ...account, base: merged, lastSync: Date.now(), ...(gist ? { fromGist: { state: gist.moved } } : {}) })
+    if (account.fromGist) {
+      await finishMigration(user.uid, account.fromGist.state)
+      setAccount({ ...account, fromGist: undefined })
+    }
+  } catch (e) {
+    if (navigator.onLine !== false) setLive({ error: message(e) })
+  } finally {
+    setLive({ busy: false })
+  }
+}
+
+/** Borra el progreso; con cuenta, también el de la nube y el de los demás dispositivos. */
+export function resetProgress() {
+  resetAll(account.uid ? Date.now() : undefined)
+  if (account.uid) { setAccount({ ...account, base: getState() }); void syncAccount() }
+}
+
+/* ---------- acceso ---------- */
+const MESSAGES: Record<string, string> = {
+  'auth/invalid-credential': 'El correo o la contraseña no son correctos.',
+  'auth/wrong-password': 'La contraseña no es correcta.',
+  'auth/user-not-found': 'El correo o la contraseña no son correctos.',
+  'auth/invalid-email': 'Ese correo no parece válido.',
+  'auth/email-already-in-use': 'Ya hay una cuenta con ese correo. Pulsa «Ya tengo cuenta» para entrar.',
+  'auth/weak-password': 'La contraseña tiene que tener al menos 6 caracteres.',
+  'auth/password-does-not-meet-requirements': 'La contraseña es demasiado sencilla. Prueba con una más larga.',
+  'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos y vuelve a probar.',
+  'auth/network-request-failed': 'No hay conexión. Inténtalo cuando tengas internet.',
+  'auth/user-mismatch': 'Has elegido otra cuenta de Google. Usa la misma con la que entraste.',
+  'auth/user-token-expired': 'Tu sesión ha caducado. Vuelve a entrar.',
+  'auth/user-disabled': 'Esta cuenta está desactivada.',
+  'permission-denied': 'No se ha podido guardar en tu cuenta. Tu progreso sigue en este dispositivo.',
+  'resource-exhausted': 'Hoy se ha llegado al límite de guardados. Tu progreso sigue en este dispositivo y se guardará mañana.',
+}
+function message(e: unknown) {
+  const code = (e as { code?: string })?.code ?? ''
+  return MESSAGES[code] ?? `Algo ha fallado. Inténtalo otra vez.${code ? ` (${code})` : ''}`
+}
+/** Ejecuta una acción de la cuenta y enseña su error, si lo hay. */
+async function attempt(fn: () => Promise<unknown>): Promise<boolean> {
+  setLive({ busy: true, error: undefined, notice: undefined })
+  try { await fn(); return true } catch (e) { setLive({ error: message(e) }); return false } finally { setLive({ busy: false }) }
+}
+
+export const signInGoogle = () => goToGoogle('entrar')
+export const signIn = (email: string, password: string) => attempt(() => signInWithEmailAndPassword(auth, email.trim(), password))
+export const signUp = (email: string, password: string) => attempt(async () => {
+  const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password)
+  // Sin confirmar el correo, Firebase quita la contraseña si después se entra con Google.
+  await sendEmailVerification(user).then(() => setLive({ notice: 'Te hemos enviado un correo para confirmar tu dirección.' }), () => {})
+})
+export const resetPassword = (email: string) => attempt(async () => {
+  await sendPasswordResetEmail(auth, email.trim())
+  setLive({ notice: 'Si hay una cuenta con ese correo, te llegará un enlace para poner una contraseña nueva. Mira también en spam.' })
+})
+
+/** Sale de la cuenta. Lo que no se haya podido subir se guarda aquí para cuando vuelva a entrar. */
+export async function signOut() {
+  await Promise.race([syncAccount(), new Promise((r) => setTimeout(r, 5000))])
+  stashCurrent()
+  await attempt(() => fbSignOut(auth))
+}
+
+export const confirmWithGoogle = () => goToGoogle('borrar', account.email)
+/** Borra la cuenta y sus datos en la nube. Firebase exige haber entrado hace poco: contraseña, o Google justo antes. */
+export const deleteAccount = (password?: string) => attempt(async () => {
+  const user = auth.currentUser!
+  if (password !== undefined) await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email!, password))
+  deleting = true
+  try {
+    await running
+    await deleteDoc(doc(db, 'users', user.uid))
+    await deleteUser(user)
+    setAccount({}) // el progreso se queda en este dispositivo, sin dueño
+    setLive({ canDelete: false, notice: 'Tu cuenta y sus datos en la nube se han borrado.' })
+  } finally { deleting = false }
+})
+
+/* ---------- arranque ---------- */
+export function startAccount() {
+  if (!CLOUD) return
+  const app = initializeApp(CLOUD)
+  auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
+  auth.languageCode = 'es'
+  db = getFirestore(app)
+  if (EMULATOR) {
+    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+    connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  }
+  window.addEventListener('storage', (e) => { if (e.key === KEY) { account = loadAccount(); emit() } })
+  onAuthStateChanged(auth, (user) => {
+    if (user) adopt(user)
+    setLive({ signedIn: !!user, google: !!user && !user.providerData.some((p) => p.providerId === 'password') })
+    void syncAccount()
+  })
+  const g = googleReturn
+  if (g?.error) setLive({ error: g.error })
+  else if (g?.idToken) {
+    const cred = GoogleAuthProvider.credential(g.idToken)
+    void attempt(async () => {
+      await auth.authStateReady()
+      if (g.purpose === 'borrar' && auth.currentUser) {
+        await reauthenticateWithCredential(auth.currentUser, cred)
+        setLive({ canDelete: true })
+      } else await signInWithCredential(auth, cred)
+    })
+  }
+}

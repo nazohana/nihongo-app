@@ -11,6 +11,7 @@ import { isNameRef, knownRefsOf } from './lib/words'
 import { dropReview, getState, replaceReview, useStore, setName } from './lib/store'
 import { redeem } from './lib/gifts'
 import { Icon } from './components/ui'
+import { googleReturn } from './lib/google'
 import { BadgeNews } from './components/Badges'
 
 const TABS = [
@@ -21,11 +22,13 @@ const TABS = [
   { id: 'perfil', label: 'Perfil', icon: 'perfil' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
+/** Al volver de Google se abre Perfil, donde se ve si se ha entrado. */
+const FIRST_TAB: TabId = googleReturn ? 'perfil' : 'temas'
 
 export type StartQuiz = (spec: QuizSpec) => void
 
 export default function App() {
-  const [tab, setTab] = useState<TabId>('temas')
+  const [tab, setTab] = useState<TabId>(FIRST_TAB)
   const [quiz, setQuiz] = useState<QuizSpec | null>(null)
   const [badges, setBadges] = useState(false)
   /** Test cuyo resumen ya se ha visto un momento: se pueden abrir encima las felicitaciones */
@@ -33,7 +36,7 @@ export default function App() {
   const reviewCount = useStore((s) => Object.keys(s.review).length)
   const furigana = useStore((s) => s.settings.showFurigana)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
-  const [visited, setVisited] = useState<Set<TabId>>(() => new Set(['temas']))
+  const [visited, setVisited] = useState<Set<TabId>>(() => new Set([FIRST_TAB]))
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
@@ -50,7 +53,7 @@ export default function App() {
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} onAccount={() => { setBadges(false); go('perfil'); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }} />}
           {t.id === 'repaso' && <ReviewTab start={setQuiz} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} />}
