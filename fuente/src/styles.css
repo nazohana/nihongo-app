@@ -22,7 +22,7 @@ ruby rt { font-size: .5em; color: var(--muted); font-weight: 400; }
 .no-furigana rt { display: none; }
 
 .app { display: flex; flex-direction: column; height: 100dvh; }
-.content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.content { flex: 1; overflow: hidden auto; -webkit-overflow-scrolling: touch; }
 .page { max-width: 1040px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px 40px; }
 
 .tabbar { display: flex; justify-content: space-around; background: var(--card); border-top: 1px solid var(--line); padding: 6px 0 max(6px, env(safe-area-inset-bottom)); }

@@ -15,6 +15,7 @@ import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
 import { OrderAct } from './OrderAct'
 import { Words, ExamHelp, hasJa } from './Words'
 import { SongAct } from './SongAct'
+import { ClipPlayer } from './ClipPlayer'
 import { Pager, usePageActive } from './Pager'
 import { NoSound } from './NoSound'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
@@ -31,11 +32,14 @@ export interface QuizSpec {
   jlpt?: boolean
 }
 
+/** Actividades que no se pueden responder sin oírlas */
+const needsEars = (a: Activity): a is Extract<Activity, { kind: 'choice' | 'order' }> => (a.kind === 'choice' && !!(a.speak || a.clip)) || (a.kind === 'order' && !!a.clip)
+
 export type Extra = { pick?: number; val?: string; note?: string; order?: string[] }
 export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] } & Extra
 
 export function Quiz({ spec, onExit, onBadges, onSummary }: { spec: QuizSpec; onExit: () => void; onBadges: () => void; /** El test está guardado y se enseña el resultado */ onSummary: () => void }) {
-  const noAlt = (list: Activity[]) => list.map((x) => (x.kind === 'choice' && x.speak && x.alt ? x.alt : x))
+  const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
   const audioOff = useAudioOff()
   const [idx, setIdx] = useState(0)
@@ -129,7 +133,6 @@ export function Quiz({ spec, onExit, onBadges, onSummary }: { spec: QuizSpec; on
           {a.kind === 'choice' && a.section && <p className="jlpt-section"><Ja text={a.section.title} /></p>}
           <h2 className="act-label">{a.label}</h2>
           {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} result={result} onAnswer={answer} />}
-          {a.kind === 'choice' && a.speak && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
           {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={hearAgain}>Reactivar</button></p>}
           {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'song' && <SongAct a={a} result={result} onAnswer={answer} />}
@@ -137,6 +140,7 @@ export function Quiz({ spec, onExit, onBadges, onSummary }: { spec: QuizSpec; on
           {a.kind === 'sequence' && <SequenceAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
+          {needsEars(a) && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
         </div>
         {result && <Feedback result={result} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total ? 'Ver resultado' : 'Siguiente'} onNext={next} />}
       </>
@@ -242,6 +246,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
           <button className="play slow" onClick={() => play(0.55)}>🐢 Lento</button>
         </div>
       )}
+      {a.clip && <ClipPlayer clip={a.clip} done={!!result} />}
       {a.speak && !result && <NoSound />}
       {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} /><figcaption className="media-credit">{a.panel.credit}</figcaption></figure>}
       {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} tappable={result ? 'revealed' : 'hidden'} /></div>}
@@ -249,7 +254,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       {a.prompt && (!a.hidePrompt || result) && (
         <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
           {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={ctx} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}
-          {a.promptLang === 'ja' && !a.speak && !a.muted && <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
+          {a.promptLang === 'ja' && !a.speak && !a.clip && !a.muted && <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
         </div>
       )}
       {a.context && <p className="context">{a.context}</p>}
