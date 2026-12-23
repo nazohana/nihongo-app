@@ -463,6 +463,10 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .grade-C { color: #c93a2a; }
 .sub-card .grade { width: 40px; height: 40px; font-size: max(10px, calc(23px + var(--fs, 0px))); top: 8px; right: 8px; }
 @media (max-width: 600px) { .grade { width: 40px; height: 40px; font-size: max(10px, calc(23px + var(--fs, 0px))); } }
+/* Temas: sello 1,2 veces más grande; los completados, con la portada en sepia apagado para que destaque */
+.topic-card .grade { transform: rotate(-8deg) scale(1.2); transform-origin: top right; }
+.topic-card.done .cover img { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
+.topic-card.done .cover { background: var(--bg) !important; }
 .sub-card .li-title { padding-right: 38px; }
 .sub-card .sub-desc { padding-right: 30px; }
 .content[hidden] { display: none !important; }
