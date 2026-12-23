@@ -1,0 +1,29 @@
+.ranking-banner { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 26px; padding: 14px 18px; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); background: var(--green-soft); text-align: left; }
+.ranking-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.ranking-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.ranking-banner .ico { flex: none; }
+.ranking-banner-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: max(12px, calc(15px + var(--fs, 0px))); }
+.ranking-banner-text b { font-size: max(15px, calc(20px + var(--fs, 0px))); }
+.ranking-banner > :last-child { font-size: 28px; line-height: 1; }
+.card-section > .ranking-month { display: block; }
+.ranking-month::first-letter { text-transform: uppercase; }
+.ranking-list { list-style: none; margin: 16px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rank-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 16px 8px 10px; border: var(--border); border-radius: 4px; background: var(--card); }
+.rank-row.me { background: var(--green-soft); box-shadow: var(--shadow); }
+.rank-place { flex: none; min-width: calc(40px + var(--fs, 0px)); height: calc(40px + var(--fs, 0px)); padding: 0 4px; display: grid; place-content: center; border-radius: 20px; font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); font-variant-numeric: tabular-nums; }
+.top-1 .rank-place, .top-2 .rank-place, .top-3 .rank-place { border: 2.5px solid #3a2a20; color: #3a2a20; }
+.top-1 .rank-place { background: #ffd04a; }
+.top-2 .rank-place { background: #d5dbe2; }
+.top-3 .rank-place { background: #e0a070; }
+.rank-row .rank-photo { flex: none; width: 64px; }
+.rank-main { flex: 1 1 calc(90px + var(--fs, 0px) * 4); min-width: 0; display: flex; flex-direction: column; }
+.rank-main b { display: flex; align-items: center; gap: 8px; font-size: max(13px, calc(18px + var(--fs, 0px))); }
+.rank-main bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-main em { flex: none; padding: 1px 8px; border-radius: 10px; background: #4f6420; color: #fff; font-style: normal; font-size: max(11px, calc(13px + var(--fs, 0px))); }
+.rank-main small { color: var(--muted); font-size: max(12px, calc(14px + var(--fs, 0px))); }
+.rank-level { flex: none; margin-left: auto; font-weight: 800; font-size: max(14px, calc(20px + var(--fs, 0px))); white-space: nowrap; }
+@media (max-width: 600px) {
+  .rank-row { gap: 8px; padding: 6px 12px 6px 6px; }
+  .rank-row .rank-photo { width: 52px; }
+  .rank-place { min-width: calc(34px + var(--fs, 0px)); height: calc(34px + var(--fs, 0px)); }
+}

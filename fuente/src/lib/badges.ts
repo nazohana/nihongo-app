@@ -54,12 +54,12 @@ export function weekDays(days: string[], week: string) {
   return [...new Set(days)].filter((d) => d >= week && d <= end).sort()
 }
 type Done = { days: string[]; saved: ReadonlySet<string> }
-/** Racha más larga dentro de un año. Los días del salvador de racha no suman, pero tampoco la cortan. */
-export function yearStreak({ days, saved }: Done, year: string) {
+/** Racha más larga dentro de un año (AAAA) o de un mes (AAAA-MM). Los días del salvador de racha no suman, pero tampoco la cortan. */
+export function bestStreak({ days, saved }: Done, period: string) {
   const set = new Set(days)
   const best = { n: 0, from: '', to: '' }
   let n = 0, from = ''
-  for (let d = `${year}-01-01`; d.startsWith(year); d = addDays(d, 1)) {
+  for (let d = period.length === 4 ? `${period}-01-01` : `${period}-01`; d.startsWith(period); d = addDays(d, 1)) {
     if (set.has(d)) {
       if (!n) from = d
       if (++n > best.n) Object.assign(best, { n, from, to: d })
@@ -67,6 +67,7 @@ export function yearStreak({ days, saved }: Done, year: string) {
   }
   return best
 }
+export const yearStreak = (done: Done, year: string) => bestStreak(done, year)
 /** Leyendas de los años ya terminados, de la más antigua a la más reciente */
 export const yearLegends = (done: Done, today = studyDay()) =>
   [...new Set(done.days.map((d) => d.slice(0, 4)))].sort().filter((y) => y < today.slice(0, 4) && yearStreak(done, y).n >= LEGEND_MIN).map((y) => `leyenda/${y}`)

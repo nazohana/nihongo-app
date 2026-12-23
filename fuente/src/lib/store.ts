@@ -96,7 +96,7 @@ function studyDate(now: Date) {
 
 export const studyDay = (now = new Date()) => dateKey(studyDate(now))
 
-const testXp = (t: TestRecord) => t.correct * 10 + (t.correct === t.total ? 30 : 0)
+export const testXp = (t: Pick<TestRecord, 'correct' | 'total'>) => t.correct * 10 + (t.correct === t.total ? 30 : 0)
 
 function load(): State {
   try {
