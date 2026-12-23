@@ -692,6 +692,155 @@ const SRC = `
 五百年前{ごひゃくねんまえ}|hace quinientos años
 あ|ah; anda
 夏目漱石{なつめそうせき}|Natsume Sōseki (escritor)
+お皿{さら}|plato
+おにぎり|bola de arroz
+あおぞら|cielo azul
+皿{さら}|plato
+お腹{なか}|barriga; estómago
+お湯{ゆ}|agua caliente
+お水{みず}|agua
+お国{くに}|país (de usted)
+お名前{なまえ}|nombre (de usted)
+お元気{げんき}|bien de salud (formal)
+お買{か}い物{もの}|compras
+お姉{ねえ}ちゃん|hermana mayor (cariñoso)
+お昼寝{ひるね}|siesta
+昼寝{ひるね}|siesta
+お腰{こし}|cintura; cadera
+腰{こし}|cintura; cadera
+お祝{いわ}い|regalo o fiesta para felicitar
+お知{し}らせ|aviso
+お願{ねが}い|petición; por favor
+お前{まえ}|tú (muy informal)
+お帰{かえ}り|vuelta (formal); bienvenido a casa
+お帰{かえ}りなさい|bienvenido a casa
+おかえり|bienvenido a casa (informal)
+おかえりなさい|bienvenido a casa
+おじゃまします|con permiso (al entrar en una casa)
+ごちそうさま|gracias por la comida (al terminar)
+ごめん|perdón (informal)
+ごめんなさい|perdón, lo siento
+ご遠慮{えんりょ}ください|por favor, absténgase
+遠慮{えんりょ}|reparo; abstenerse
+ご存{ぞん}じ|saber, conocer (con respeto)
+ボール|pelota
+店長{てんちょう}|encargado de la tienda
+祖父{そふ}|mi abuelo
+祖母{そぼ}|mi abuela
+携帯電話{けいたいでんわ}|teléfono móvil
+クラス|clase
+大学生{だいがくせい}|estudiante universitario
+高校生{こうこうせい}|estudiante de instituto
+小学生{しょうがくせい}|alumno de primaria
+メール|correo electrónico; mensaje
+フィルム|carrete de fotos
+夕飯{ゆうはん}|cena
+一人部屋{ひとりべや}|habitación individual
+二人部屋{ふたりべや}|habitación doble
+家賃{やちん}|alquiler
+宿{やど}|alojamiento
+コピー|fotocopia
+コピー機{き}|fotocopiadora
+メートル|metro (medida)
+グラム|gramo
+先{さき}に|antes, primero
+魔法薬{まほうやく}|poción mágica
+魔女{まじょ}|bruja
+腹{はら}|barriga (informal)
+カエル|rana
+俺{おれ}|yo (masculino, informal)
+豆{まめ}|judía, legumbre
+角{つの}|cuerno
+槍{やり}|lanza
+目玉{めだま}|globo ocular
+夏休{なつやす}み|vacaciones de verano
+ズボン|pantalón
+印刷{いんさつ}|impresión
+カウンター|mostrador
+書道{しょどう}|caligrafía
+カップ|taza
+景色{けしき}|paisaje
+寝坊{ねぼう}|quedarse dormido
+生活{せいかつ}|vida diaria
+曜日{ようび}|día de la semana
+材料{ざいりょう}|ingrediente; material
+最高{さいこう}|lo mejor
+最新{さいしん}|lo más nuevo
+天才{てんさい}|genio
+傑作{けっさく}|obra maestra
+字{じ}|letra
+友達{ともだち}|amigo
+工房{こうぼう}|taller
+玉{たま}ねぎ|cebolla
+帽子{ぼうし}|sombrero; gorra
+美味{おい}しい|rico, delicioso
+風船{ふうせん}|globo
+宇宙{うちゅう}|espacio, universo
+街{まち}|ciudad; calles
+蝶々{ちょうちょう}|mariposa
+鬼{おに}|ogro
+亀{かめ}|tortuga
+鳩{はと}|paloma
+雲{くも}|nube
+霞{かすみ}|neblina
+レジ|caja (para pagar)
+チェック|comprobación
+クーラー|aire acondicionado
+ぐっすり|profundamente (dormir)
+そろそろ|ya es hora de; pronto
+禁止{きんし}|prohibición
+メニュー|menú, carta
+毎月{まいつき}|cada mes
+面倒{めんどう}|molestia; pesado
+工事{こうじ}|obras
+文句{もんく}|queja
+正直{しょうじき}|sincero; sinceramente
+次{つぎ}|siguiente
+市民{しみん}|ciudadano
+センター|centro
+日時{にちじ}|fecha y hora
+エプロン|delantal
+以下{いか}|o menos; siguiente
+料金{りょうきん}|tarifa, precio
+夫婦{ふうふ}|matrimonio
+数{かず}|número, cantidad
+人数{にんずう}|número de personas
+バーベキュー|barbacoa
+残業{ざんぎょう}|horas extra
+運動会{うんどうかい}|fiesta deportiva
+レポート|informe; trabajo de clase
+修理{しゅうり}|reparación
+ページ|página
+セール|rebajas
+用意{ようい}|preparativos
+完了{かんりょう}|terminado
+クエスト|misión
+墓掃除{はかそうじ}|limpieza de la tumba
+結婚式{けっこんしき}|boda
+ハンバーガー|hamburguesa
+標識{ひょうしき}|señal, cartel
+黍団子{きびだんご}|bolitas dulces de mijo
+沖縄{おきなわ}|Okinawa
+インターネット|internet
+外国語{がいこくご}|idioma extranjero
+玄関{げんかん}|entrada de la casa
+眼鏡{めがね}|gafas
+満員電車{まんいんでんしゃ}|tren abarrotado
+点{てん}|nota, puntuación
+残念{ざんねん}|una pena
+真{ま}っ暗{くら}|totalmente oscuro
+大嫌{だいきら}い|odiar, no soportar
+大{だい}っ嫌{きら}い|odiar, no soportar (enfático)
+磨{みが}きます|cepillar; pulir
+結{むす}びます|atar
+打{う}ちます|golpear
+飼{か}います|tener (una mascota)
+似合{にあ}います|quedar bien, favorecer
+間違{まちが}います|equivocarse
+飽{あ}きます|cansarse, aburrirse
+見渡{みわた}します|contemplar a lo lejos
+祝{いわ}います|celebrar
+離{はな}します|soltar
 `
 
 export const GLOSSARY: { jp: string; es: string }[] = SRC.trim().split('\n').map((l) => {

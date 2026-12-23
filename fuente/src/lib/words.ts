@@ -44,11 +44,13 @@ function addKey(key: string, h: Hit) {
   else index!.set(key, [h])
   if (key.length > maxLen) maxLen = key.length
 }
+/** Solo se reconocen en kanji: en kana se confunden con otra cosa (ほし|いか en ほしいか, 五つ|の). */
+const KANJI_ONLY = new Set(['以下{いか}', '角{つの}'])
 function addForm(jp: string, entry: WordEntry, form?: string) {
   const u = unitsOf(jp)
   const plain = plainOf(u), kana = kanaOf(u)
   addKey(plain, { entry, form, kana, kanaKey: false })
-  if (kana !== plain) addKey(kana, { entry, form, kana, kanaKey: true })
+  if (kana !== plain && !KANJI_ONLY.has(jp)) addKey(kana, { entry, form, kana, kanaKey: true })
 }
 function addEntry(e: WordEntry) {
   addForm(e.jp, e)
@@ -210,6 +212,13 @@ export function refsOf(t: Token, ctx?: { jp: string; es: string }): ItemRef[] {
 
 /** Nombres que se guardaron en Repaso antes de reconocerlos como tales. */
 export const isNameRef = (r: ItemRef) => r.src === 'word' && (NAME_ES.test(r.es) || (!r.es && !!r.ctx && tokenize(r.ctx.jp.replace(/[[\]]/g, '')).some((t) => t.name && t.text === r.jp)))
+
+/** Palabras guardadas sin significado que ahora sí se conocen: 皿 → お皿 «plato». null si sigue sin conocerse. */
+export function knownRefsOf(r: ItemRef): ItemRef[] | null {
+  if (r.src !== 'word' || r.es || !r.ctx || (plainOf(unitsOf(r.jp)).length < 2 && !r.jp.includes('{'))) return null
+  const t = tokenize(r.ctx.jp.replace(/[[\]]/g, '')).find((x) => x.entry && !x.name && x.text.includes(r.jp))
+  return t ? refsOf(t, r.ctx) : null
+}
 
 export const modelOf = (r: Extract<ItemRef, { src: 'conj' }>) => conjugateTo(r.base, r.form) ?? r.base
 export const toVocab = (r: Extract<ItemRef, { src: 'word' }>): VocabWord => ({ id: r.id, jp: r.jp, es: r.es, cat: '' })

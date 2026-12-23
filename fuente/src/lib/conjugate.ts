@@ -75,7 +75,7 @@ export function verbClass(stem: string): 'suru' | 'kuru' | 'ichidan' | 'godan' {
 }
 
 export const kindOf = (base: string): WordKind | null =>
-  base === 'です' ? 'copula' : /ます$/.test(base) ? 'verb' : /い$/.test(base) && !/(きれい|嫌\{きら\}い|きらい)$/.test(base) ? 'adjI' : null
+  base === 'です' ? 'copula' : /ます$/.test(base) ? 'verb' : /い$/.test(base) && !/(きれい|嫌\{(だい)?きら\}い|きらい|祝\{いわ\}い|願\{ねが\}い)$/.test(base) ? 'adjI' : null
 
 const naiSet = (nai: string): Form[] => {
   const r = nai.slice(0, -1) // …な
