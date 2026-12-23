@@ -1,5 +1,5 @@
 // Cache-first: la app entera vive en index.html, así que funciona sin conexión.
-const CACHE = 'nihongo-n5-v53'
+const CACHE = 'nihongo-n5-v58'
 const COVERS = [...Array.from({ length: 23 }, (_, i) => 't' + String(i + 1).padStart(2, '0')), 'home', 'exam', 'exam-n4'].map((c) => './covers/' + c + '.webp')
 const ICONS = ["ajustes", "alfabetos", "audio", "error", "examen", "lock", "mute", "perfil", "racha", "repaso", "temas", "teoria", "tiempo", "trofeo", "vocab", "xp"].map((n) => './icons/' + n + '.webp')
 const SUBS = ["t01s1", "t01s2", "t01s3", "t01s4", "t02s1", "t02s2", "t02s3", "t03s1", "t03s2", "t03s3", "t04s1", "t04s2", "t04s3", "t04s4", "t05s1", "t05s2", "t05s3", "t06s1", "t06s2", "t06s3", "t06s4", "t07s1", "t07s2", "t07s3", "t07s4", "t08s1", "t08s2", "t08s3", "t08s4", "t09s1", "t09s2", "t09s3", "t09s4", "t10s1", "t10s2", "t10s3", "t10s4", "t11s1", "t11s2", "t11s3", "t11s4", "t12s1", "t12s2", "t12s3", "t13s1", "t13s2", "t13s3", "t13s4", "t14s1", "t14s2", "t14s3", "t14s4", "t14s5", "t15s1", "t15s2", "t15s3", "t16s1", "t16s2", "t16s3", "t17s1", "t17s2", "t17s3", "t18s1", "t18s2", "t18s3", "t19s1", "t19s2", "t19s3", "t20s1", "t20s2", "t20s3", "t21s1", "t21s2", "t21s3", "t22s1", "t22s2", "t23s1", "t23s2", "t23s3"].map((n) => './subs/' + n + '.webp')
@@ -9,15 +9,13 @@ const SONGS = ['musunde', 'chocho', 'momotaro', 'usagikame', 'hato', 'katatsumur
 const MANGA = [...Array.from({ length: 23 }, (_, i) => './manga/' + String(i + 1).padStart(2, '0') + '.webp'), ...Array.from({ length: 39 }, (_, i) => './manga/m' + String(i + 1).padStart(2, '0') + '.webp')]
 const OWN_MANGA = ["t01s1", "t01s2", "t01s3", "t01s4", "t02s1", "t02s2", "t02s3", "t03s1", "t03s2", "t03s3", "t04s1", "t04s2", "t04s3", "t04s4", "t05s1", "t05s1b", "t05s2", "t05s3", "t06s1", "t06s2", "t06s3", "t06s4", "t07s1", "t07s2", "t07s3", "t07s4", "t08s1", "t08s2", "t08s3", "t08s4", "t09s1", "t09s2", "t09s3", "t09s4", "t10s1", "t10s2", "t10s3", "t10s4", "t11s1", "t11s2", "t11s3", "t11s4", "t12s1", "t12s1b", "t12s2", "t12s3", "t13s1", "t13s2", "t13s3", "t13s4", "t14s1", "t14s2", "t14s3", "t14s4", "t14s5", "t15s1", "t15s2", "t15s3", "t16s1", "t16s2", "t16s3", "t17s1", "t17s2", "t17s3", "t18s1", "t18s2", "t18s3", "t19s1", "t19s2", "t19s3", "t20s1", "t20s2", "t20s3", "t21s1", "t21s2", "t21s3", "t22s1", "t22s2", "t23s1", "t23s2", "t23s3"].map((n) => './manga/p-' + n + '.webp')
 const BADGE_WEEKS = ['2026-12-21', '2026-12-28']
-const BADGE_MONTHS = ['2026-12']
 const BADGES = [
-  ...['madera-1', 'madera-2', 'madera-3', 'madera-4', 'madera-5', 'madera-6', 'madera-7', 'bronce-5', 'bronce-6', 'plata-5', 'plata-6', 'oro-6', 'diamante-6', 'platino', 'leyenda'],
+  ...['madera-7', 'bronce-6', 'plata-6', 'oro-6', 'diamante-6', 'platino', 'leyenda'],
   ...['rata', 'buey', 'tigre', 'conejo', 'dragon', 'serpiente', 'caballo', 'oveja', 'mono', 'gallo', 'perro', 'jabali'].map((a) => 'leyenda/' + a),
-  ...BADGE_WEEKS.flatMap((w) => [...Array.from({ length: 8 }, (_, i) => w + '/' + (i + 1)), w + '/omamori']),
-  ...BADGE_MONTHS.map((m) => 'platino/' + m),
-  ...Array.from({ length: 7 }, (_, i) => '2026-12/0' + (i + 1)), // los primeros, de cuando se ganaban por mes
+  ...BADGE_WEEKS.flatMap((w) => [w + '/8', w + '/omamori']),
+  ...Array.from({ length: 7 }, (_, i) => ['2026-12-21/' + (i + 1), '2026-12/0' + (i + 1)]).flat(), // ya no se ganan, pero pueden seguir de foto
 ].map((n) => './badges/' + n + '.webp')
-const SHOP = ['lazo', 'perla', 'racha', 'tienda'].map((n) => './shop/' + n + '.webp')
+const SHOP = ['lazo', ...['bronce', 'plata', 'oro', 'diamante', 'platino'].flatMap((m) => ['lazo-' + m, 'omamori-' + m]), 'perla', 'racha', 'tienda'].map((n) => './shop/' + n + '.webp')
 const AVATARS = ['tori', 'onigiri', 'kappa', 'taiyaki'].map((n) => './avatar/' + n + '.webp')
 const FILES = ['./', './index.html', './manifest.webmanifest', ...AVATARS, ...SHOP, './fonts/fredoka.woff2', ...COVERS, ...ICONS, ...SUBS, ...CARDS, ...SCENES, ...SONGS, './media/karaoke.webp', ...MANGA, ...OWN_MANGA, ...BADGES]
 self.addEventListener('install', (e) => {

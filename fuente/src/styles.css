@@ -674,11 +674,40 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .panel-fig .media-credit { margin-top: 8px; }
 button.sub-card { font: inherit; color: inherit; width: 100%; }
 
-/* ---------- Badges mensuales ---------- */
+/* ---------- Badges ---------- */
 /* El hueco del marco va del 80% de su ancho al 64%; el dibujo mide siempre el 84% y asoma por debajo */
 .medal { position: relative; display: block; width: 100%; aspect-ratio: 1; }
 .medal-art { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; border-radius: 50%; object-fit: cover; }
 .medal-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Sin marco: el dibujo se acerca para no enseñar el borde, que es relleno para los marcos */
+.medal-bare .medal-art { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; clip-path: circle(38.6%); transform: scale(1.27); }
+.tilt .medal-bare .medal-art { transform: translate(calc(var(--tx, 0) * -1.6%), calc(var(--ty, 0) * -1.6%)) scale(1.27); }
+.medal.medal-bare .medal-holo { -webkit-mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .2) 45%, rgba(0, 0, 0, .75) 100%); mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .2) 45%, rgba(0, 0, 0, .75) 100%); }
+/* Puzzle de la semana (components/Puzzle.tsx): capas de lo que falta, los cortes y lo que se tiene */
+.puzzle { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.puzzle svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.puzzle-missing { filter: sepia(1) saturate(1.7); opacity: .5; }
+.puzzle-line { fill: none; stroke: var(--ink); stroke-width: .7; stroke-linejoin: round; }
+.puzzle-got { filter: drop-shadow(0 2px 2px rgba(70, 50, 38, .35)); }
+.piece-new { transform-origin: 50px 50px; animation: piece-in .7s cubic-bezier(.3, 1.4, .5, 1) .5s both; }
+@keyframes piece-in { from { transform: scale(1.7) rotate(14deg); opacity: 0; } 60% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .piece-new { animation: none; } }
+.puzzle-row { display: flex; align-items: center; gap: 28px; margin: 14px 0; }
+.puzzle-btn { flex: 0 0 min(300px, 46%); padding: 0; border-radius: 50%; }
+.puzzle-btn:active { transform: scale(.97); }
+.puzzle-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+.puzzle-title { margin: 0 0 6px; font-weight: 800; font-size: max(16px, calc(22px + var(--fs, 0px))); }
+.puzzle-big { width: min(300px, 80%); margin: 12px auto; }
+.puzzle-result { width: min(360px, 80%); margin: 6px auto; }
+@media (max-width: 600px) { .puzzle-row { flex-direction: column; gap: 10px; text-align: center; } .puzzle-btn { flex-basis: auto; width: min(290px, 86%); } }
+.frame-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(90px, calc(90px + var(--fs, 0px) * 3)), 1fr)); gap: 12px; margin: 14px 0; text-align: center; }
+.frame { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 4px; }
+.frame b::first-letter { text-transform: uppercase; }
+.frame small { color: var(--muted); }
+.frame.off .medal { opacity: .45; filter: grayscale(.7); }
+.frame.on { background: var(--green-soft); }
+.frame .medal { max-width: 130px; }
+.photo-frame { margin: 0; }
 .badge-section { margin-top: 24px; }
 .badge-section h2 { display: flex; justify-content: space-between; align-items: baseline; }
 .badge-count { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); }
@@ -791,7 +820,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .gift-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
 .promo-jp { display: block; line-height: 1.7; }
 .medal-promo { width: min(320px, 78%); margin: 8px auto; }
-.promo-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
 .promo-later { margin-top: 6px; padding: 8px; }
 @media (prefers-reduced-motion: reduce) { .float-in, .float-shadow { animation: none; } .ember, .confetti { display: none; } }
 /* Resumen final: aciertos junto al badge y experiencia a 4px de los aciertos */
@@ -804,10 +832,15 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .xp-level.level-up { display: flex; justify-content: center; gap: 8px; color: var(--green); font-size: max(14px, calc(24px + var(--fs, 0px))); font-weight: 800; animation: level-up .7s cubic-bezier(.3, 1.6, .5, 1) both; }
 .level-up span { color: #d9a92e; animation: level-star .9s ease-out both; }
 .leveled .bar { animation: level-glow 1.1s ease-out; }
+/* Omamori al final de la barra: sobresale por los dos lados y tapa el borde */
+.level-bar { position: relative; padding-right: 13px; }
+.level-omamori { position: absolute; right: 0; top: 50%; width: 27px; height: 39px; margin-top: -23px; overflow: visible; filter: drop-shadow(0 2px 0 rgba(70, 50, 38, .3)); }
+.leveled .level-omamori { animation: level-omamori 1s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes level-omamori { 30% { transform: translateY(-10px) scale(1.7) rotate(-12deg); } 55% { transform: translateY(-6px) scale(1.5) rotate(12deg); } }
 @keyframes level-up { from { transform: scale(.4); opacity: 0; } }
 @keyframes level-star { from { transform: scale(0) rotate(-180deg); } 60% { transform: scale(1.6) rotate(20deg); } }
 @keyframes level-glow { 30% { box-shadow: 0 0 0 7px #ffd84d; } to { box-shadow: 0 0 0 14px rgba(255, 216, 77, 0); } }
-@media (prefers-reduced-motion: reduce) { .xp-level.level-up, .level-up span, .leveled .bar { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .xp-level.level-up, .level-up span, .leveled .bar, .leveled .level-omamori { animation: none; } }
 /* En el móvil, el botón final va fijo abajo y a todo el ancho */
 @media (max-width: 600px) {
   .quiz-body.result { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
