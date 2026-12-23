@@ -546,8 +546,6 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 
 /* Exámenes de nivel y Test Real JLPT */
 .exam-body { align-items: stretch; min-width: 0; }
-.exam-body .exam-levels { margin: 6px 0; }
-.exam-levels button { font-size: max(10px, calc(16px + var(--fs, 0px))); }
 .exam-option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; background: #fff; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); margin-bottom: 6px; transition: background .12s, transform .08s; }
 .exam-option:active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .exam-option .li-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
