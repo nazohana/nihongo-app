@@ -4,7 +4,7 @@
  */
 import { yearLegends, yearStreak } from './badges'
 import { weekBadges, type Done } from './pearls'
-import { level, logTests, monthXp, studyDay, yearXp, type State } from './store'
+import { level, logTests, studyDay, yearXp, type State } from './store'
 
 const inYear = (days: string[], year: string) => [...new Set(days)].filter((d) => d.startsWith(year + '-')).sort()
 export const lastYear = (today = studyDay()) => String(+today.slice(0, 4) - 1)
@@ -18,8 +18,8 @@ export interface YearStats {
   days: string[]
   /** Racha más larga y sus fechas */
   streak: { n: number; from: string; to: string }
-  /** El nivel más alto del año y su mes (0 = enero): cada mes empieza de cero. XP de todo el año. */
-  level: ReturnType<typeof level>; levelMonth: number; xp: number
+  /** Nivel alcanzado en el año y su XP */
+  level: ReturnType<typeof level>; xp: number
   tests: number; correct: number; total: number; seconds: number
   /** Mes con más días (0 = enero) */
   topMonth: number
@@ -34,10 +34,9 @@ export function yearStats(s: State, done: Done, year: string): YearStats {
   const sum = [0, 0, 0, 0, 0]
   for (const [day, v] of Object.entries(logTests(s.log, s.tests))) if (day.startsWith(year + '-')) v.forEach((x, i) => { sum[i] += x })
   const [tests, correct, total, seconds] = sum
-  const monthly = perMonth.map((_, m) => monthXp(s, `${year}-${String(m + 1).padStart(2, '0')}`))
-  const best = Math.max(...monthly)
+  const xp = yearXp(s, year)
   return {
-    days, xp: yearXp(s, year), level: level(best), levelMonth: monthly.indexOf(best), tests, correct, total, seconds,
+    days, xp, level: level(xp), tests, correct, total, seconds,
     streak: yearStreak(done, year),
     topMonth: perMonth.indexOf(Math.max(...perMonth)),
     badges: weekBadges(s).filter((b) => b.day.startsWith(year + '-')).map((b) => b.id),
@@ -56,3 +55,5 @@ export function monthCells(year: string, m: number): (string | null)[] {
   const n = new Date(+year, m + 1, 0, 12).getDate()
   return [...Array<null>(pad).fill(null), ...Array.from({ length: n }, (_, i) => `${year}-${String(m + 1).padStart(2, '0')}-${String(i + 1).padStart(2, '0')}`)]
 }
+/** Último día de un mes (AAAA-MM) */
+export const lastDay = (month: string) => `${month}-${new Date(+month.slice(0, 4), +month.slice(5), 0, 12).getDate()}`

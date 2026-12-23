@@ -132,9 +132,9 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
       id: 'nivel', label: `Nivel ${stats.level.lv}`, cta: 'Siguiente',
       body: (
         <>
-          <h2>Tu nivel más alto<span className="wrapped-num"><CountUp to={stats.level.lv} /></span></h2>
+          <h2>Has llegado al nivel<span className="wrapped-num"><CountUp to={stats.level.lv} /></span></h2>
           <div className="level wrapped-level"><div className="bar"><div style={{ width: `${stats.level.progress * 100}%` }} /></div></div>
-          <p className="party-text">Lo alcanzaste en <b>{monthLabel(stats.levelMonth).toLowerCase()}</b>. En todo {year} has ganado {stats.xp.toLocaleString('es-ES')} XP.</p>
+          <p className="party-text">Has ganado {stats.xp.toLocaleString('es-ES')} XP en {year}. En {next} el nivel vuelve a empezar desde el 1.</p>
         </>
       ),
     },

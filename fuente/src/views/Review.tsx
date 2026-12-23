@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { Header, Icon } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
@@ -11,6 +11,7 @@ import { formTitle } from '../lib/conjugate'
 import { modelOf } from '../lib/words'
 import { describeScene } from '../lib/visual'
 import type { ItemRef } from '../lib/types'
+import './review.css'
 
 function describe(r: ItemRef): { jp: string; es: string; kind: string } {
   if (r.src === 'grammar') { const it = ITEM_BY_ID.get(r.id); return { jp: it ? fillBlank(it.jp, blankOf(it.jp) ?? '') : r.id, es: it?.es ?? '', kind: 'Gramática' } }
@@ -28,13 +29,15 @@ const LEARNED: Record<string, [string, string]> = {
   Vocabulario: ['La palabra', 'aprendida'], Conjugación: ['La forma', 'aprendida'], Gramática: ['La frase', 'aprendida'], Kana: ['El kana', 'aprendido'], Kanji: ['El kanji', 'aprendido'],
 }
 
-type Group = 'todo' | 'gramatica' | 'vocabulario'
-/** Kana y kanji van con el vocabulario; lectura y escucha del JLPT, con la gramática: solo hay dos grupos. */
-const groupOf = (r: ItemRef): Group => (r.src === 'grammar' || (r.src === 'jlpt' && jlptSkill(r.id) !== 'vocab') || r.src === 'conj' || r.src === 'scene' ? 'gramatica' : 'vocabulario')
-const GROUPS: { id: Group; label: string; title: string }[] = [
-  { id: 'todo', label: 'Todo', title: 'Repaso' },
-  { id: 'gramatica', label: 'Gramática', title: 'Repaso de gramática' },
-  { id: 'vocabulario', label: 'Vocabulario', title: 'Repaso de vocabulario' },
+export type Group = 'todo' | 'gramatica' | 'vocabulario' | 'alfabeto'
+/** Las viñetas y la lectura y escucha del JLPT van con la gramática. */
+const groupOf = (r: ItemRef): Group => (r.src === 'kana' || r.src === 'kanji' ? 'alfabeto' : r.src === 'grammar' || (r.src === 'jlpt' && jlptSkill(r.id) !== 'vocab') || r.src === 'conj' || r.src === 'scene' ? 'gramatica' : 'vocabulario')
+/** `banner` y `unit`: titular del banner y cómo se llama lo que se repasa. */
+const GROUPS: { id: Group; label: string; title: string; banner: string; unit: [string, string] }[] = [
+  { id: 'todo', label: 'Todo', title: 'Repaso', banner: '¡Repasa tus errores!', unit: ['actividad', 'actividades'] },
+  { id: 'gramatica', label: 'Gramática', title: 'Repaso de gramática', banner: '¡Mejora tu gramática!', unit: ['ejercicio', 'ejercicios'] },
+  { id: 'vocabulario', label: 'Vocabulario', title: 'Repaso de vocabulario', banner: '¡Mejora tu vocabulario!', unit: ['palabra', 'palabras'] },
+  { id: 'alfabeto', label: 'Alfabeto', title: 'Repaso de alfabeto', banner: '¡Mejora tu alfabeto!', unit: ['carácter', 'caracteres'] },
 ]
 
 /** Mitad lo más fallado y mitad lo más reciente, para que lo recién marcado también salga. */
@@ -44,11 +47,31 @@ function pickForReview(entries: ReviewEntry[], n = 30): ReviewEntry[] {
   return [...worst, ...recent].slice(0, n)
 }
 
-export function ReviewTab({ start }: { start: StartQuiz }) {
+const inGroup = (list: ReviewEntry[], g: Group) => (g === 'todo' ? list : list.filter((e) => groupOf(e.ref) === g))
+
+/** Entrada a Repaso con lo pendiente de su grupo. Sin nada pendiente solo se ve en Perfil («todo»). */
+export function ReviewBanner({ group, onOpen }: { group: Group; onOpen: () => void }) {
   const review = useStore((s) => s.review)
-  const [group, setGroup] = useState<Group>('todo')
+  const n = inGroup(Object.values(review), group).length
+  const g = GROUPS.find((x) => x.id === group)!
+  if (!n && group !== 'todo') return null
+  return (
+    <button className="review-banner" onClick={onOpen}>
+      <Icon name="repaso" size={64} />
+      <span className="review-banner-text"><b>{n ? g.banner : 'Repaso al día'}</b><span>{n ? `Tienes ${n} ${g.unit[n === 1 ? 0 : 1]} por repasar` : 'No tienes nada pendiente'}</span></span>
+      {n > 0 && <span className="review-banner-cta">Repasar</span>}
+    </button>
+  )
+}
+
+/** Con `only`, la lista de una sola sección; sin él (Perfil), todo y con filtros. */
+export function ReviewView({ start, only, onBack }: { start: StartQuiz; only?: Group; onBack: () => void }) {
+  const review = useStore((s) => s.review)
+  const [group, setGroup] = useState<Group>(only ?? 'todo')
   const [open, setOpen] = useState<{ key: string; side: 'left' | 'right' } | null>(null)
   const setOpenRow = useCallback((key: string, side: 'left' | 'right' | null) => setOpen((o) => (side ? { key, side } : o?.key === key ? null : o)), [])
+  // La pantalla de la que se viene no siempre tiene cabecera que la devuelva arriba
+  useEffect(() => () => document.querySelector('.content:not([hidden])')?.scrollTo(0, 0), [])
   const learn = (e: ReviewEntry) => {
     const d = describe(e.ref), [name, done] = LEARNED[d.kind] ?? ['La actividad', 'aprendida']
     setOpen(null)
@@ -56,28 +79,27 @@ export function ReviewTab({ start }: { start: StartQuiz }) {
     showSnack({ text: <>{name} «<Ja text={d.jp} />» ha sido {done}</>, action: 'Deshacer', onAction: undo })
   }
   const all = Object.values(review).sort((a, b) => b.fails - a.fails || b.last - a.last)
-  const inGroup = (g: Group) => (g === 'todo' ? all : all.filter((e) => groupOf(e.ref) === g))
-  const entries = inGroup(group)
+  const entries = inGroup(all, group)
   const g = GROUPS.find((x) => x.id === group)!
   const begin = () =>
     start({ title: g.title, scope: group === 'todo' ? 'repaso' : `repaso-${group}`, activities: buildTest(unitsFromRefs(pickForReview(entries).map((e) => e.ref))), completes: [], review: true })
   return (
     <div className="page">
-      <Header title="Repaso" jp="ふくしゅう" />
-      {all.length === 0 ? (
+      <Header title={only ? g.title : 'Repaso'} jp="ふくしゅう" onBack={onBack} />
+      {(only ? entries : all).length === 0 ? (
         <div className="empty">
           <div className="big-emoji"><Icon name="trofeo" size={96} /></div>
           <p>No tienes nada pendiente. Aquí aparecerán las actividades que falles y las palabras que marques al tocarlas en un enunciado.</p>
         </div>
       ) : (
         <>
-          <div className="segmented review-groups" role="tablist">
+          {!only && <div className="segmented review-groups" role="tablist">
             {GROUPS.map((x) => (
               <button key={x.id} role="tab" aria-selected={group === x.id} className={group === x.id ? 'on' : ''} onClick={() => setGroup(x.id)}>
-                {x.label} <small>{inGroup(x.id).length}</small>
+                {x.label} <small>{inGroup(all, x.id).length}</small>
               </button>
             ))}
-          </div>
+          </div>}
           {entries.length === 0 ? (
             <p className="muted review-none">No tienes nada pendiente de {g.label.toLowerCase()}.</p>
           ) : (

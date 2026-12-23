@@ -3,9 +3,10 @@
  * No se guarda el saldo, sino un registro que solo crece (State.pearls): clave → perlas, en negativo si se gastan.
  * Dos dispositivos se fusionan uniendo sus registros, así que nada se suma ni se cobra dos veces. Claves:
  *   test/<at>                    omamori de ese test
- *   nivel/<AAAA-MM>/<n>          omamori por subir ese mes al nivel n, si dio perlas
- *   nivel/pieza/<lunes>/<AAAA-MM>/<n>  ídem, si dio una pieza del puzzle de esa semana; siempre 0 perlas
- *   marco/<AAAA-MM>/<metal>      omamori del marco que se consiguió ese mes
+ *   nivel/<año>/<n>              omamori por subir ese año al nivel n, si dio perlas
+ *   nivel/pieza/<lunes>/<año>/<n>  ídem, si dio una pieza del puzzle de esa semana; siempre 0 perlas
+ *   puesto/<AAAA-MM>/<n>         omamori por acabar ese mes en el puesto n del ranking; da el marco del mes siguiente
+ *   marco/<AAAA-MM>/<metal>      de cuando los marcos se ganaban por nivel; en diciembre de 2026 los niveles eran por mes (nivel/2026-12/…)
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
  *   compra/dia/<AAAA-MM-DD>      de antes de los puzzles: ese día cuenta como cumplido, y da su pieza
  *   compra/racha/<desde>~<hasta> salvador de racha: esos días sin estudiar ya no la cortan, pero no suman
@@ -17,8 +18,8 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
 import { PRAYERS, PRICES } from '../data/shop'
-import { addDays, FRAMES, PIECES, weekBadge, weekDays, weekOf, type Tier } from './badges'
-import { getState, notifyTestRecorded, streakDays, studyDay, thisMonth, update, useStore, type State } from './store'
+import { addDays, PIECES, weekBadge, weekDays, weekOf, type Tier } from './badges'
+import { getState, notifyTestRecorded, streakDays, studyDay, update, useStore, type State } from './store'
 
 type Ledger = State['pearls']
 const BUY = 'compra/'
@@ -138,7 +139,7 @@ export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
 /** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por conseguir este marco: es el de metal */ frame?: Tier; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** Trae además experiencia doble para el día siguiente */ x2?: true }
+export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** Trae además experiencia doble para el día siguiente */ x2?: true }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
 const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
@@ -190,27 +191,21 @@ export function giveOmamori(pct: number, complete: boolean) {
 
 const LEVEL_PEARLS = [5, 30] as const
 const PIECE_CHANCE = 0.1
-/**
- * Prepara los omamoris de un test que ha subido el nivel del mes: uno normal por cada nivel, con una pieza del puzzle de la semana
- * (si falta alguna) o perlas, y el de metal de cada marco alcanzado.
- */
+/** Guarda su premio y lo pone en la cola */
+export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
+  update((s) => { s.pearls[key] = o.pearls })
+  setQueue([...queue, { week: weekOf(), prayer: randomPrayer(), ...o }])
+}
+/** Prepara un omamori por cada nivel subido en un test, con una pieza del puzzle de la semana (si falta alguna) o perlas. */
 export function giveLevelOmamoris(from: number, to: number) {
-  const week = weekOf(), month = thisMonth()
-  const add = (key: string, o: Omit<Omamori, 'week' | 'prayer'>) => {
-    update((s) => { s.pearls[key] = o.pearls })
-    setQueue([...queue, { week, prayer: randomPrayer(), ...o }])
-  }
+  const week = weekOf(), year = studyDay().slice(0, 4)
   for (let lv = from + 1; lv <= to; lv++) {
     const s = getState()
-    // Los niveles empiezan de cero cada mes. Cada uno se premia una sola vez, aunque ya se hubiera alcanzado en otro dispositivo
-    if (`nivel/${month}/${lv}` in s.pearls || Object.keys(s.pearls).some((k) => k.startsWith(GIFT) && k.endsWith(`/${month}/${lv}`))) continue
+    // Los niveles empiezan de cero cada año. Cada uno se premia una sola vez, aunque ya se hubiera alcanzado en otro dispositivo
+    const given = new RegExp(`^nivel/(pieza/[^/]+/)?${year}(-\\d\\d)?/${lv}$`)
+    if (Object.keys(s.pearls).some((k) => given.test(k))) continue
     const have = piecesOf(s, week)
-    if (have < PIECES && Math.random() < PIECE_CHANCE) add(`${GIFT}${week}/${month}/${lv}`, { pearls: 0, level: lv, piece: have + 1, ...giftOfX2() })
-    else add(`nivel/${month}/${lv}`, { pearls: between(...LEVEL_PEARLS), level: lv, ...giftOfX2() })
-  }
-  // Se miran todos y no solo el último, por si el nivel subió al sincronizar y no en un test
-  for (const f of FRAMES) {
-    const key = `marco/${month}/${f.tier}`
-    if (f.pearls && to >= f.from && !(key in getState().pearls)) add(key, { pearls: f.pearls, frame: f.tier })
+    if (have < PIECES && Math.random() < PIECE_CHANCE) addOmamori(`${GIFT}${week}/${year}/${lv}`, { pearls: 0, level: lv, piece: have + 1, ...giftOfX2() })
+    else addOmamori(`nivel/${year}/${lv}`, { pearls: between(...LEVEL_PEARLS), level: lv, ...giftOfX2() })
   }
 }

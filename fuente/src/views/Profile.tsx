@@ -5,10 +5,11 @@ import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDa
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { LevelBar } from '../components/XpBar'
 import { ShopBanner, ShopView } from '../components/Shop'
-import { RankingBanner, RankingView } from '../components/Ranking'
+import type { StartQuiz } from '../App'
+import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
-import { useMonthXp } from '../lib/today'
-import { useDone } from '../lib/pearls'
+import { useToday, useYearXp } from '../lib/today'
+import { isX2, useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
 import { askedPhoto, iconImg, iconLink, isInstalled, isIOS } from '../lib/appIcon'
 import { hasJapaneseVoice, speak } from '../lib/speech'
@@ -19,7 +20,7 @@ const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math
 
 const FONT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
 
-export function ProfileTab({ badges, setBadges, shop, setShop, ranking, setRanking }: { badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void; ranking: boolean; setRanking: (v: boolean) => void }) {
+export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void; review: boolean; setReview: (v: boolean) => void }) {
   const { days, saved } = useDone()
   const s = useStore((x) => x)
   const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
@@ -40,7 +41,7 @@ export function ProfileTab({ badges, setBadges, shop, setShop, ranking, setRanki
   if (shop) return <ShopView onBack={() => setShop(false)} />
   if (badges) return <BadgesView onBack={() => setBadges(false)} />
 
-  if (ranking) return <RankingView onBack={() => setRanking(false)} />
+  if (review) return <ReviewView start={start} onBack={() => setReview(false)} />
 
   return (
     <div className="page">
@@ -52,9 +53,9 @@ export function ProfileTab({ badges, setBadges, shop, setShop, ranking, setRanki
         <Kpi v={s.days.length} l="Días de estudio" i="temas" />
       </div>
 
-      <BadgesModule onMore={() => setBadges(true)} />
+      <ReviewBanner group="todo" onOpen={() => setReview(true)} />
 
-      <RankingBanner onOpen={() => setRanking(true)} />
+      <BadgesModule onMore={() => setBadges(true)} />
 
       <ShopBanner onOpen={() => setShop(true)} />
 
@@ -131,7 +132,9 @@ export function ProfileTab({ badges, setBadges, shop, setShop, ranking, setRanki
 
 function ProfileCard() {
   const name = useStore((s) => s.name) || DEFAULT_NAME
-  const xp = useMonthXp()
+  const xp = useYearXp()
+  const today = useToday()
+  const x2 = useStore((s) => isX2(s.pearls, today))
   const lv = level(xp)
   const [draft, setDraft] = useState<string | null>(null)
   const [photo, setPhoto] = useState(false)
@@ -160,7 +163,7 @@ function ProfileCard() {
         <div className="profile-level">
           <span className="lv-num">Nv. {lv.lv}</span>
           <div className="lv-main">
-            <b>{xp} XP este mes</b>
+            <b>{xp} XP este año{x2 && <span className="x2-tag" title="Experiencia doble hasta las 4:00">X2</span>}</b>
             <LevelBar progress={lv.progress} />
             <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1}</small>
           </div>

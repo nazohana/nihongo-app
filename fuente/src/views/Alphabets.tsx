@@ -7,15 +7,19 @@ import { buildTest, kanaUnits, kanjiUnits } from '../lib/engine'
 import { speak } from '../lib/speech'
 import { Ja } from '../lib/furigana'
 import { useStore } from '../lib/store'
+import { ReviewBanner, ReviewView } from './Review'
 import type { KanjiChar } from '../lib/types'
 
 type Mode = 'hira' | 'kata' | 'kanji'
 
 export function AlphabetsTab({ start }: { start: StartQuiz }) {
   const [mode, setMode] = useState<Mode>('hira')
+  const [review, setReview] = useState(false)
+  if (review) return <ReviewView start={start} only="alfabeto" onBack={() => setReview(false)} />
   return (
     <div className="page">
       <Header title="Alfabetos" jp="もじ" />
+      <ReviewBanner group="alfabeto" onOpen={() => setReview(true)} />
       <div className="segmented">
         <button className={mode === 'hira' ? 'on' : ''} onClick={() => setMode('hira')}>ひらがな</button>
         <button className={mode === 'kata' ? 'on' : ''} onClick={() => setMode('kata')}>カタカナ</button>

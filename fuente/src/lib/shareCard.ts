@@ -74,7 +74,7 @@ export async function shareCard(s: YearStats, year: string): Promise<File> {
 
   // Cifras
   const kpis = [
-    [String(s.level.lv), 'nivel más alto'], [String(s.streak.n), 'mejor racha'], [String(s.tests), s.tests === 1 ? 'test' : 'tests'],
+    [String(s.level.lv), 'nivel'], [String(s.streak.n), 'mejor racha'], [String(s.tests), s.tests === 1 ? 'test' : 'tests'],
     [s.total ? `${Math.round((s.correct / s.total) * 100)}%` : '–', 'aciertos'], [s.seconds < 3600 ? fmtHours(s.seconds) : `${Math.round(s.seconds / 3600)} h`, 'de estudio'],
   ]
   const kw = (W - 2 * M) / kpis.length, ky = 1372

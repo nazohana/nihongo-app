@@ -39,7 +39,7 @@ export interface State {
   name?: string
   /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el pájaro */
   photo?: string
-  /** Toda la XP ganada; el nivel sale solo de la del mes (monthXp) */
+  /** Toda la XP ganada; el nivel sale solo de la del año (yearXp) */
   xp: number
   /** Los últimos 500 */
   tests: TestRecord[]
@@ -256,7 +256,7 @@ export function importState(json: string) {
 }
 
 /** Mes en que empezó la app */
-const FIRST_MONTH = '2026-12'
+export const FIRST_MONTH = '2026-12'
 /** XP de un mes («AAAA-MM») o de un año («AAAA»). La del primero es el total menos lo posterior, porque sus primeros días no tienen resumen. */
 function periodXp(s: Pick<State, 'xp' | 'log'>, period: string) {
   let own = 0, later = 0
@@ -268,11 +268,12 @@ function periodXp(s: Pick<State, 'xp' | 'log'>, period: string) {
   return FIRST_MONTH.startsWith(period) ? Math.max(0, s.xp - later) : own
 }
 export const thisMonth = () => studyDay().slice(0, 7)
-/** XP de un mes: con ella el nivel vuelve a empezar cada día 1, a las 4:00, sin tocar el total ni lo desbloqueado. */
+/** XP de un mes: la que cuenta para el ranking (lib/ranking.ts) */
 export const monthXp = (s: Pick<State, 'xp' | 'log'>, month = thisMonth()) => periodXp(s, month)
-export const yearXp = (s: Pick<State, 'xp' | 'log'>, year: string) => periodXp(s, year)
+/** XP de un año: con ella el nivel vuelve a empezar cada 1 de enero, a las 4:00, sin tocar el total ni lo desbloqueado. */
+export const yearXp = (s: Pick<State, 'xp' | 'log'>, year = studyDay().slice(0, 4)) => periodXp(s, year)
 
-/** Nivel para una cantidad de XP: hay que pasarle la del mes (monthXp). */
+/** Nivel para una cantidad de XP: hay que pasarle la del año (yearXp). */
 export function level(xp: number) {
   const lv = Math.floor(Math.sqrt(xp / 50)) + 1
   const cur = 50 * (lv - 1) ** 2
