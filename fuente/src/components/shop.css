@@ -28,7 +28,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 /* ---------- Omamori ---------- */
 .omamori-modal { overflow: hidden; }
 .omamori-stage { display: flex; flex-direction: column; align-items: center; gap: 18px; color: #fff6e4; text-align: center; }
-.omamori-stage h2 { margin: 0; font-family: "Fredoka", var(--round); font-stretch: 87.5%; font-size: max(24px, calc(34px + var(--fs, 0px))); line-height: 1.15; animation: in .4s ease both; }
+.omamori-stage h2 { margin: 0; font-family: "Fredoka", var(--round); font-stretch: 87.5%; font-size: min(9vw, max(24px, calc(34px + var(--fs, 0px)))); line-height: 1.15; animation: in .4s ease both; }
 .omamori-hint { margin: 0; font-weight: 700; animation: hint 1.6s ease-in-out infinite; }
 @keyframes hint { 50% { opacity: .55; } }
 .omamori-stage h2, .omamori-hint { transition: opacity .2s; }
@@ -66,37 +66,46 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 @keyframes prize-up { from { transform: translateY(100vh); } }
 .prayer { margin: 14px 0 4px; font-weight: 800; font-size: max(20px, calc(27px + var(--fs, 0px))); line-height: 2; }
 
-/* Omamori dorado, al subir de nivel */
-.gold-rays { position: absolute; left: 50%; top: 50%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax; pointer-events: none; background: repeating-conic-gradient(rgba(255, 214, 92, .3) 0 9deg, transparent 9deg 24deg); -webkit-mask-image: radial-gradient(closest-side, #000 10%, transparent 62%); mask-image: radial-gradient(closest-side, #000 10%, transparent 62%); animation: gold-rays 40s linear infinite; }
-@keyframes gold-rays { to { transform: rotate(1turn); } }
-.is-gold .omamori-stage, .is-gold .omamori-prize { position: relative; }
-.is-gold .omamori-stage h2 small { display: block; font-size: 1.25em; color: #ffd84d; }
-.is-gold .omamori { touch-action: none; perspective: 900px; -webkit-user-select: none; user-select: none; }
-.is-gold .omamori::before { background: radial-gradient(closest-side, rgba(255, 220, 110, .75), rgba(255, 214, 92, 0)); animation: gold-halo 2.4s ease-in-out infinite; }
-@keyframes gold-halo { 50% { opacity: .6; } }
-.is-gold .omamori-float { transform-style: preserve-3d; animation: gold-float 3.6s ease-in-out infinite; }
-@keyframes gold-float { 0%, 100% { transform: translateY(9px); } 50% { transform: translateY(-13px); } }
+/* Omamoris de marco, cada uno de su metal: --glow es el color de sus luces */
+.metal-bronce { --glow: 255, 170, 110; }
+.metal-plata { --glow: 214, 226, 245; }
+.metal-oro { --glow: 255, 214, 92; }
+.metal-diamante { --glow: 130, 232, 255; }
+.metal-platino { --glow: 222, 206, 255; }
+.metal-rays { position: absolute; left: 50%; top: 50%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax; pointer-events: none; background: repeating-conic-gradient(rgba(var(--glow), .3) 0 9deg, transparent 9deg 24deg); -webkit-mask-image: radial-gradient(closest-side, #000 10%, transparent 62%); mask-image: radial-gradient(closest-side, #000 10%, transparent 62%); animation: metal-rays 40s linear infinite; }
+@keyframes metal-rays { to { transform: rotate(1turn); } }
+.is-metal .omamori-stage, .is-metal .omamori-prize { position: relative; }
+.omamori-stage h2 small { display: block; font-size: 1.25em; color: #ffd84d; }
+.is-metal .omamori-stage h2 small { color: rgb(var(--glow)); }
+.frame-prize { width: min(230px, 62%, 26vh); margin: 10px auto; }
+.frame-pearls { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px 0; font-weight: 800; white-space: nowrap; font-size: min(8vw, max(20px, calc(26px + var(--fs, 0px)))); }
+.frame-pearls img { width: 1.3em; height: 1.3em; filter: saturate(1.7) contrast(1.05); }
+.is-metal .omamori { touch-action: none; perspective: 900px; -webkit-user-select: none; user-select: none; }
+.is-metal .omamori::before { background: radial-gradient(closest-side, rgba(var(--glow), .75), rgba(var(--glow), 0)); animation: metal-halo 2.4s ease-in-out infinite; }
+@keyframes metal-halo { 50% { opacity: .6; } }
+.is-metal .omamori-float { transform-style: preserve-3d; animation: metal-float 3.6s ease-in-out infinite; }
+@keyframes metal-float { 0%, 100% { transform: translateY(9px); } 50% { transform: translateY(-13px); } }
 /* Sin el dedo se mece solo; con él, --tx y --ty (tilt.ts) lo inclinan */
-.gold-in { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 58%; animation: gold-sway 6s ease-in-out infinite; }
-@keyframes gold-sway { 0%, 100% { transform: rotateX(5deg) rotateY(-30deg); } 50% { transform: rotateX(-5deg) rotateY(30deg); } }
-.tilting .gold-in { animation: none; transform: rotateX(calc(var(--ty, 0) * -26deg)) rotateY(calc(var(--tx, 0) * 32deg)); }
-.gold-edge { transform: translateZ(var(--z)); filter: brightness(.55) saturate(1.2); }
-.gold-medal { clip-path: circle(25.8% at 48.2% 48.8%); transform: translateZ(16px); }
-.gold-lace { position: absolute; inset: 0; transform: translateZ(26px); }
-.gold-lights { aspect-ratio: 560 / 893; transform: translateZ(2px); }
-.gold-lights i { position: absolute; width: 11%; aspect-ratio: 1; margin: -5.5% 0 0 -5.5%; border-radius: 50%; background: radial-gradient(closest-side, #fff 22%, rgba(255, 244, 180, .85) 40%, rgba(255, 220, 90, 0)); opacity: 0; animation: rivet 2.5s linear infinite; }
+.metal-in { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 58%; animation: metal-sway 6s ease-in-out infinite; }
+@keyframes metal-sway { 0%, 100% { transform: rotateX(5deg) rotateY(-30deg); } 50% { transform: rotateX(-5deg) rotateY(30deg); } }
+.tilting .metal-in { animation: none; transform: rotateX(calc(var(--ty, 0) * -26deg)) rotateY(calc(var(--tx, 0) * 32deg)); }
+.metal-edge { transform: translateZ(var(--z)); filter: brightness(.55) saturate(1.2); }
+.metal-medal { clip-path: circle(25.8% at 48.2% 48.8%); transform: translateZ(16px); }
+.metal-lace { position: absolute; inset: 0; transform: translateZ(26px); }
+.metal-lights { aspect-ratio: 560 / 893; transform: translateZ(2px); }
+.metal-lights i { position: absolute; width: 11%; aspect-ratio: 1; margin: -5.5% 0 0 -5.5%; border-radius: 50%; background: radial-gradient(closest-side, #fff 22%, rgba(var(--glow), .85) 40%, rgba(var(--glow), 0)); opacity: 0; animation: rivet 2.5s linear infinite; }
 @keyframes rivet { 0% { opacity: 0; } 4% { opacity: 1; } 30%, 100% { opacity: 0; } }
-.gold-sheen { position: absolute; inset: 0; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
-.gold-sheen::before { content: ''; position: absolute; inset: -10% -60%; background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .3) 46%, rgba(255, 255, 255, .85) 50%, rgba(255, 255, 255, .3) 54%, transparent 58%); animation: gold-sheen 3.2s ease-in-out infinite; }
-@keyframes gold-sheen { 0% { transform: translateX(-60%); } 60%, 100% { transform: translateX(60%); } }
-.gold-spark { position: absolute; width: 17%; aspect-ratio: 1; margin: -8.5% 0 0 -8.5%; clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%); background: #fffbe0; animation: gold-spark 2.2s ease-in-out infinite backwards; }
-@keyframes gold-spark { 0%, 100% { transform: translateZ(40px) scale(0) rotate(0); } 40% { transform: translateZ(40px) scale(1) rotate(45deg); } 75% { transform: translateZ(40px) scale(0) rotate(90deg); } }
-.is-gold :is(.is-open, .is-out) .omamori::before { animation: none; }
-.is-gold :is(.is-open, .is-out) .omamori-float { animation: none; }
+.metal-sheen { position: absolute; inset: 0; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.metal-sheen::before { content: ''; position: absolute; inset: -10% -60%; background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .3) 46%, rgba(255, 255, 255, .85) 50%, rgba(255, 255, 255, .3) 54%, transparent 58%); animation: metal-sheen 3.2s ease-in-out infinite; }
+@keyframes metal-sheen { 0% { transform: translateX(-60%); } 60%, 100% { transform: translateX(60%); } }
+.metal-spark { position: absolute; width: 17%; aspect-ratio: 1; margin: -8.5% 0 0 -8.5%; clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%); background: #fffbe0; animation: metal-spark 2.2s ease-in-out infinite backwards; }
+@keyframes metal-spark { 0%, 100% { transform: translateZ(40px) scale(0) rotate(0); } 40% { transform: translateZ(40px) scale(1) rotate(45deg); } 75% { transform: translateZ(40px) scale(0) rotate(90deg); } }
+.is-metal :is(.is-open, .is-out) .omamori::before { animation: none; }
+.is-metal :is(.is-open, .is-out) .omamori-float { animation: none; }
 /* Al abrirse da una vuelta entera mientras sale la oración */
-.is-gold .is-open .gold-in { animation: gold-spin .9s cubic-bezier(.3, .8, .4, 1) both; }
-@keyframes gold-spin { from { transform: rotateY(0); } to { transform: rotateY(1turn); } }
-.is-gold .is-out .gold-in { animation: none; }
+.is-metal .is-open .metal-in { animation: metal-spin .9s cubic-bezier(.3, .8, .4, 1) both; }
+@keyframes metal-spin { from { transform: rotateY(0); } to { transform: rotateY(1turn); } }
+.is-metal .is-out .metal-in { animation: none; }
 
 /* Perlas que caen en una caja masu */
 .pearl-rain { position: relative; margin: 0 auto 10px; overflow: hidden; }
@@ -108,8 +117,8 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 @media (prefers-reduced-motion: reduce) {
   .omamori, .omamori-float, .omamori-hint, .omamori-stage h2, .omamori-prize, .pearl-chip span, .is-out .omamori { animation: none; }
   .is-open .omamori-lace, .is-out .omamori-lace, .is-open .omamori-paper, .is-out .omamori-paper { animation-duration: .01s; animation-delay: 0s; }
-  .ripple, .gold-lights i, .gold-sheen { display: none; }
-  .gold-rays, .is-gold .omamori::before, .is-gold .omamori-float, .is-gold .gold-in, .gold-spark { animation: none; }
+  .ripple, .metal-lights i, .metal-sheen { display: none; }
+  .metal-rays, .is-metal .omamori::before, .is-metal .omamori-float, .is-metal .metal-in, .metal-spark { animation: none; }
 }
 
 /* ---------- Tienda ---------- */

@@ -37,7 +37,7 @@ export interface State {
   name?: string
   /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el pájaro */
   photo?: string
-  /** Toda la XP ganada; el nivel sale solo de la del año (yearXp) */
+  /** Toda la XP ganada; el nivel sale solo de la del mes (monthXp) */
   xp: number
   /** Los últimos 500 */
   tests: TestRecord[]
@@ -253,22 +253,24 @@ export function importState(json: string) {
   save()
 }
 
-/** Año en que empezó la app */
-const FIRST_YEAR = '2026'
-/**
- * XP de un año: con ella el nivel vuelve a empezar cada 1 de enero, sin tocar el total ni lo desbloqueado.
- * La del primer año es el total menos lo posterior, porque sus primeros días no tienen resumen.
- */
-export function yearXp(s: Pick<State, 'xp' | 'log'>, year = studyDay().slice(0, 4)) {
+/** Mes en que empezó la app */
+const FIRST_MONTH = '2026-12'
+/** XP de un mes («AAAA-MM») o de un año («AAAA»). La del primero es el total menos lo posterior, porque sus primeros días no tienen resumen. */
+function periodXp(s: Pick<State, 'xp' | 'log'>, period: string) {
   let own = 0, later = 0
   for (const [day, v] of Object.entries(s.log)) {
-    if (day.startsWith(year + '-')) own += v[4]
-    else if (day.slice(0, 4) > year) later += v[4]
+    const p = day.slice(0, period.length)
+    if (p === period) own += v[4]
+    else if (p > period) later += v[4]
   }
-  return year === FIRST_YEAR ? Math.max(0, s.xp - later) : own
+  return FIRST_MONTH.startsWith(period) ? Math.max(0, s.xp - later) : own
 }
+export const thisMonth = () => studyDay().slice(0, 7)
+/** XP de un mes: con ella el nivel vuelve a empezar cada día 1, a las 4:00, sin tocar el total ni lo desbloqueado. */
+export const monthXp = (s: Pick<State, 'xp' | 'log'>, month = thisMonth()) => periodXp(s, month)
+export const yearXp = (s: Pick<State, 'xp' | 'log'>, year: string) => periodXp(s, year)
 
-/** Nivel para una cantidad de XP: hay que pasarle la del año. */
+/** Nivel para una cantidad de XP: hay que pasarle la del mes (monthXp). */
 export function level(xp: number) {
   const lv = Math.floor(Math.sqrt(xp / 50)) + 1
   const cur = 50 * (lv - 1) ** 2

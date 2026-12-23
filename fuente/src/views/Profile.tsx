@@ -6,7 +6,7 @@ import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badg
 import { LevelBar } from '../components/XpBar'
 import { ShopBanner, ShopView } from '../components/Shop'
 import { WrappedBanner } from '../components/Wrapped'
-import { useYearXp } from '../lib/today'
+import { useMonthXp } from '../lib/today'
 import { useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
 import { askedPhoto, iconImg, iconLink, isInstalled, isIOS } from '../lib/appIcon'
@@ -126,7 +126,7 @@ export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boole
 
 function ProfileCard() {
   const name = useStore((s) => s.name) || DEFAULT_NAME
-  const xp = useYearXp()
+  const xp = useMonthXp()
   const lv = level(xp)
   const [draft, setDraft] = useState<string | null>(null)
   const [photo, setPhoto] = useState(false)
@@ -155,7 +155,7 @@ function ProfileCard() {
         <div className="profile-level">
           <span className="lv-num">Nv. {lv.lv}</span>
           <div className="lv-main">
-            <b>{xp} XP</b>
+            <b>{xp} XP este mes</b>
             <LevelBar progress={lv.progress} />
             <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1}</small>
           </div>

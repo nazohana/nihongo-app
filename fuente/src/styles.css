@@ -700,13 +700,13 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .puzzle-big { width: min(300px, 80%); margin: 12px auto; }
 .puzzle-result { width: min(360px, 80%); margin: 6px auto; }
 @media (max-width: 600px) { .puzzle-row { flex-direction: column; gap: 10px; text-align: center; } .puzzle-btn { flex-basis: auto; width: min(290px, 86%); } }
-.frame-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 14px 0; text-align: center; }
+.frame-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(90px, calc(90px + var(--fs, 0px) * 3)), 1fr)); gap: 12px; margin: 14px 0; text-align: center; }
 .frame { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 4px; }
 .frame b::first-letter { text-transform: uppercase; }
 .frame small { color: var(--muted); }
 .frame.off .medal { opacity: .45; filter: grayscale(.7); }
 .frame.on { background: var(--green-soft); }
-@media (max-width: 600px) { .frame-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.frame .medal { max-width: 130px; }
 .photo-frame { margin: 0; }
 .badge-section { margin-top: 24px; }
 .badge-section h2 { display: flex; justify-content: space-between; align-items: baseline; }

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { level } from '../lib/store'
-import { useYearXp } from '../lib/today'
+import { useMonthXp } from '../lib/today'
 
-/** Barra de nivel con un omamori dorado al final: es lo que se consigue al llenarla. */
+/** Barra de nivel con un omamori al final: es lo que se consigue al llenarla. */
 export function LevelBar({ progress }: { progress: number }) {
   return (
     <div className="level-bar">
       <div className="bar"><div style={{ width: `${progress * 100}%` }} /></div>
-      <svg className="level-omamori" viewBox="0 0 28 40" role="img" aria-label="Al subir de nivel consigues un omamori dorado">
-        <title>Al subir de nivel consigues un omamori dorado</title>
+      <svg className="level-omamori" viewBox="0 0 28 40" role="img" aria-label="Al subir de nivel consigues un omamori">
+        <title>Al subir de nivel consigues un omamori</title>
         <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#46325a" strokeWidth="4" />
         <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#a877e0" strokeWidth="1.6" />
         <path d="M8 9.5h12l6 6.5v20.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V16Z" fill="#ffd04a" stroke="#4a3226" strokeWidth="2.4" strokeLinejoin="round" />
@@ -22,7 +22,7 @@ export function LevelBar({ progress }: { progress: number }) {
 
 /** Nivel en pequeño, a la izquierda de la barra superior. */
 export function LevelChip({ onClick }: { onClick: () => void }) {
-  const lv = level(useYearXp())
+  const lv = level(useMonthXp())
   return (
     <button className="level-chip" onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} XP para el siguiente. Abrir el perfil`}>
       <span>Nv. {lv.lv}</span><LevelBar progress={lv.progress} />

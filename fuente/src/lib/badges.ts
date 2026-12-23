@@ -12,17 +12,17 @@ import { studyDay } from './store'
  */
 export type Tier = 'madera' | 'bronce' | 'plata' | 'oro' | 'diamante' | 'platino' | 'leyenda'
 
-/** Marco de la foto de perfil según los días seguidos de estudio */
-export const FRAMES: { tier: Tier; from: number; ring: string }[] = [
-  { tier: 'madera', from: 0, ring: './badges/madera-7.webp' },
-  { tier: 'bronce', from: 10, ring: './badges/bronce-6.webp' },
-  { tier: 'plata', from: 20, ring: './badges/plata-6.webp' },
-  { tier: 'oro', from: 30, ring: './badges/oro-6.webp' },
-  { tier: 'diamante', from: 40, ring: './badges/diamante-6.webp' },
-  { tier: 'platino', from: 50, ring: './badges/platino.webp' },
+/** Marco de la foto de perfil según el nivel del mes. pearls: lo que da su omamori al alcanzarlo */
+export const FRAMES: { tier: Tier; from: number; pearls: number; ring: string }[] = [
+  { tier: 'madera', from: 1, pearls: 0, ring: './badges/madera-7.webp' },
+  { tier: 'bronce', from: 10, pearls: 20, ring: './badges/bronce-6.webp' },
+  { tier: 'plata', from: 20, pearls: 40, ring: './badges/plata-6.webp' },
+  { tier: 'oro', from: 30, pearls: 60, ring: './badges/oro-6.webp' },
+  { tier: 'diamante', from: 40, pearls: 80, ring: './badges/diamante-6.webp' },
+  { tier: 'platino', from: 50, pearls: 100, ring: './badges/platino.webp' },
 ]
-export const frameFor = (streak: number) => FRAMES.filter((f) => streak >= f.from).pop()!
-export const nextFrame = (streak: number) => FRAMES.find((f) => f.from > streak)
+export const frameFor = (lv: number) => FRAMES.filter((f) => lv >= f.from).pop()!
+export const nextFrame = (lv: number) => FRAMES.find((f) => f.from > lv)
 
 /** Piezas del puzzle de cada semana: una por día de estudio */
 export const PIECES = 5
