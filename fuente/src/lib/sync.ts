@@ -82,6 +82,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     learned,
     days: [...new Set([...R.days, ...L.days])].sort(),
     seen: [...new Set([...R.seen, ...L.seen])],
+    gifts: [...new Set([...R.gifts, ...L.gifts])],
     unlocked: { N4: !!(R.unlocked?.N4 || L.unlocked?.N4) },
     settings: L.settings, // los ajustes son de cada dispositivo
   }
