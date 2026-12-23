@@ -8,7 +8,8 @@ import { VocabTab } from './views/Vocab'
 import { WordTip } from './components/Words'
 import { Snackbar } from './components/Snackbar'
 import { isNameRef, knownRefsOf } from './lib/words'
-import { dropReview, getState, replaceReview, useStore } from './lib/store'
+import { dropReview, getState, replaceReview, useStore, setName } from './lib/store'
+import { redeem } from './lib/gifts'
 import { Icon } from './components/ui'
 import { BadgeNews } from './components/Badges'
 
@@ -39,6 +40,9 @@ export default function App() {
     dropReview(refs.filter(isNameRef))
     replaceReview(refs.flatMap((from) => { const to = isNameRef(from) ? null : knownRefsOf(from); return to ? [{ from, to }] : [] }))
   }, [])
+  // Si un código de regalo se guardó como nombre (con una versión anterior de la app), se canjea y vuelve el nombre por defecto.
+  const name = useStore((s) => s.name)
+  useEffect(() => { if (name) void redeem(name).then((gift) => gift && setName('')) }, [name])
   useEffect(() => { document.documentElement.style.setProperty('--fs', `${(fontLevel - 3) * 4}px`) }, [fontLevel])
 
   return (
