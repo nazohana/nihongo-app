@@ -7,6 +7,8 @@ import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
 import { getSettings, recordAnswer, recordTest, recordExam, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, studyDay } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { weekCount, weekDays, weekOf } from '../lib/badges'
+import { doneOf, giveOmamori } from '../lib/pearls'
+import { PearlChip } from './Pearls'
 import { Badge, BadgeCaption } from './Badges'
 import { XpBar } from './XpBar'
 import { Icon } from './ui'
@@ -38,7 +40,7 @@ const needsEars = (a: Activity): a is Extract<Activity, { kind: 'choice' | 'orde
 export type Extra = { pick?: number; val?: string; note?: string; order?: string[] }
 export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] } & Extra
 
-export function Quiz({ spec, onExit, onBadges, onSummary }: { spec: QuizSpec; onExit: () => void; onBadges: () => void; /** El test está guardado y se enseña el resultado */ onSummary: () => void }) {
+export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: QuizSpec; onExit: () => void; onBadges: () => void; onShop: () => void; /** El test está guardado y se enseña el resultado */ onSummary: () => void }) {
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
   const audioOff = useAudioOff()
@@ -79,15 +81,16 @@ export function Quiz({ spec, onExit, onBadges, onSummary }: { spec: QuizSpec; on
     if (idx + 1 >= total) {
       const seconds = Math.round((Date.now() - start.current) / 1000)
       const today = studyDay(), week = weekOf(today)
-      const isNew = !getState().days.includes(today)
+      const isNew = !doneOf(getState()).days.includes(today)
       const from = getState().xp
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds }, spec.completes)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
       // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella.
       setGained({ from, to: getState().xp })
       // El séptimo se enseña antes que el diamante, que sale después en su propia felicitación
-      const { days } = getState()
+      const { days } = doneOf(getState())
       setBadge({ id: `${week}/${isNew ? weekDays(days, week).length : weekCount(days, week)}`, isNew })
+      giveOmamori((score / total) * 100)
       onSummary()
       setEnding(true)
       setView(total)
@@ -149,10 +152,11 @@ export function Quiz({ spec, onExit, onBadges, onSummary }: { spec: QuizSpec; on
 
   return (
     <div className="quiz">
-      <header className="quiz-head" style={ending ? { visibility: 'hidden' } : undefined}>
+      <header className={`quiz-head ${ending ? 'ending' : ''}`}>
         <button className="icon-btn" onClick={onExit} aria-label="Salir">✕</button>
         <div className="bar"><div style={{ width: `${(idx / total) * 100}%` }} /></div>
         <span className="muted">{view + 1}/{total}</span>
+        <PearlChip onClick={ending ? onShop : undefined} />
       </header>
       <ExamHelp value={!!spec.exam}>
         <Pager view={view} pages={pages} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />

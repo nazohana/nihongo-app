@@ -3,7 +3,7 @@ import { LEGENDS_GIFT } from './gifts'
 import { studyDay } from './store'
 
 /**
- * Todos los badges salen de los días de estudio, así que no se guardan aparte. Su id (también el de la foto de perfil):
+ * Todos los badges salen de los días cumplidos (estudiados o comprados con perlas: useDone en lib/pearls.ts), así que no se guardan aparte. Su id (también el de la foto de perfil):
  *   2026-12-21/3      tercer badge de la semana que empieza ese lunes; el 8 es el diamante, por estudiar los 7 días
  *   platino/2027-01   mes entero sin fallar un día
  *   leyenda/2034-05-01  cada 365 días seguidos; la fecha es el día en que se completan y su año da el animal del marco
@@ -54,7 +54,7 @@ export function badgeWeeks(days: string[]) {
 export interface Award { id: string; tier: Tier; day: string; /** Leyenda: días seguidos que se llevaban */ run?: number }
 
 /** Badges especiales ganados (diamantes, platinos y leyendas), por orden de fecha; el mismo día, del menor al mayor. */
-export function awards(days: string[]): Award[] {
+export function awards(days: string[], saved: ReadonlySet<string> = new Set()): Award[] {
   const all = [...new Set(days)].sort()
   const out: Award[] = []
   for (const w of new Set(all.map(weekOf))) if (weekDays(all, w).length === 7) out.push({ id: `${w}/${DIAMOND}`, tier: 'diamante', day: addDays(w, 6) })
@@ -62,9 +62,11 @@ export function awards(days: string[]): Award[] {
     const d = monthDays(all, m)
     if (d.length === daysInMonth(m)) out.push({ id: `platino/${m}`, tier: 'platino', day: d[d.length - 1] })
   }
+  // Los días del salvador de racha no cuentan, pero la leyenda sigue viva
+  const follows = (a: string, b: string) => { let d = addDays(a, 1); while (d < b && saved.has(d)) d = addDays(d, 1); return d === b }
   let run = 0
   all.forEach((d, i) => {
-    run = i && addDays(all[i - 1], 1) === d ? run + 1 : 1
+    run = i && follows(all[i - 1], d) ? run + 1 : 1
     if (run % LEGEND_DAYS === 0) out.push({ id: `leyenda/${d}`, tier: 'leyenda', day: d, run })
   })
   return out.sort((a, b) => a.day.localeCompare(b.day) || RANK.indexOf(a.tier) - RANK.indexOf(b.tier))
@@ -78,9 +80,9 @@ export const legacyBadges = (days: string[]) =>
  * Badge que da el marco a la foto de perfil: el mejor del mes en curso. El platino se gana el último día del mes,
  * así que se luce durante todo el siguiente; el de leyenda, para siempre.
  */
-export function bestBadge(days: string[]): string {
+export function bestBadge(days: string[], saved?: ReadonlySet<string>): string {
   const month = monthOf(), prev = monthOf(addDays(month + '-01', -1))
-  const special = awards(days)
+  const special = awards(days, saved)
   const legend = special.filter((a) => a.tier === 'leyenda').pop()
   if (legend) return legend.id
   const plat = special.filter((a) => a.tier === 'platino' && (a.id.endsWith(month) || a.id.endsWith(prev))).pop()

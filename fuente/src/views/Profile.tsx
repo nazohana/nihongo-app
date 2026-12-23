@@ -3,6 +3,8 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { Header, Switch, Icon } from '../components/ui'
 import { DEFAULT_NAME, getState, importState, level, setName, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
+import { ShopBanner, ShopView } from '../components/Shop'
+import { useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
 import { askedPhoto, iconImg, iconLink, isInstalled, isIOS } from '../lib/appIcon'
 import { hasJapaneseVoice, speak } from '../lib/speech'
@@ -15,7 +17,8 @@ const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math
 
 const FONT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
 
-export function ProfileTab({ badges, setBadges }: { badges: boolean; setBadges: (v: boolean) => void }) {
+export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void }) {
+  const { days, saved } = useDone()
   const s = useStore((x) => x)
   const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
@@ -33,6 +36,7 @@ export function ProfileTab({ badges, setBadges }: { badges: boolean; setBadges: 
     a.click()
   }
 
+  if (shop) return <ShopView onBack={() => setShop(false)} />
   if (badges) return <BadgesView onBack={() => setBadges(false)} />
 
   return (
@@ -40,11 +44,13 @@ export function ProfileTab({ badges, setBadges }: { badges: boolean; setBadges: 
       <Header title="Perfil" jp="プロフィール" />
       <ProfileCard />
       <div className="kpis kpis-main">
-        <Kpi v={streakDays(s.days)} l="Días seguidos" i="racha" />
+        <Kpi v={streakDays(days, saved)} l="Días seguidos" i="racha" />
         <Kpi v={s.days.length} l="Días de estudio" i="temas" />
       </div>
 
       <BadgesModule onMore={() => setBadges(true)} />
+
+      <ShopBanner onOpen={() => setShop(true)} />
 
       <div className="kpis kpis-sec">
         <Kpi v={`${topicsDone}/${TOPICS.length}`} l="Temas completados" i="trofeo" />

@@ -13,6 +13,8 @@ import { redeem } from './lib/gifts'
 import { Icon } from './components/ui'
 import { googleReturn } from './lib/google'
 import { BadgeNews } from './components/Badges'
+import { PearlChip } from './components/Pearls'
+import { BuyModal } from './components/Shop'
 
 const TABS = [
   { id: 'temas', label: 'Temas', icon: 'temas' },
@@ -31,6 +33,7 @@ export default function App() {
   const [tab, setTab] = useState<TabId>(FIRST_TAB)
   const [quiz, setQuiz] = useState<QuizSpec | null>(null)
   const [badges, setBadges] = useState(false)
+  const [shop, setShop] = useState(false)
   /** Test cuyo resumen ya se ha visto un momento: se pueden abrir encima las felicitaciones */
   const [done, setDone] = useState<QuizSpec | null>(null)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
@@ -38,6 +41,7 @@ export default function App() {
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set([FIRST_TAB]))
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
+  const openShop = () => { setQuiz(null); setBadges(false); setShop(true); go('perfil') }
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
     dropReview(refs.filter(isNameRef))
@@ -50,14 +54,15 @@ export default function App() {
 
   return (
     <div className={`app ${furigana ? '' : 'no-furigana'}`}>
+      <header className="topbar"><PearlChip onClick={openShop} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} onAccount={() => { setBadges(false); go('perfil'); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} onAccount={() => { setBadges(false); setShop(false); go('perfil'); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }} />}
           {t.id === 'repaso' && <ReviewTab start={setQuiz} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} />}
-          {t.id === 'perfil' && <ProfileTab badges={badges} setBadges={setBadges} />}
+          {t.id === 'perfil' && <ProfileTab badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} />}
         </main>
       ))}
       <nav className="tabbar">
@@ -68,8 +73,9 @@ export default function App() {
           </button>
         ))}
       </nav>
-      {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={() => setTimeout(() => setDone(quiz), 2800)} onBadges={() => { setQuiz(null); setBadges(true); go('perfil') }} />}
-      <BadgeNews when={!quiz ? 'todo' : quiz === done ? 'premios' : 'no'} onStart={() => go('temas')} />
+      {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={() => setTimeout(() => setDone(quiz), 2800)} onShop={openShop} onBadges={() => { setQuiz(null); setShop(false); setBadges(true); go('perfil') }} />}
+      <BadgeNews when={!quiz ? 'todo' : quiz === done ? 'premios' : 'no'} onStart={() => go('temas')} onShop={openShop} />
+      <BuyModal />
       <WordTip />
       <Snackbar />
     </div>

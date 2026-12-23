@@ -1,6 +1,6 @@
 """Monta los badges de estudio. En una semana hay UN solo personaje, siempre con la misma forma.
 
-  python3 componer_badges.py semana  <carpeta> <public/badges/AAAA-MM-DD>                  8 dibujos: los 7 de la semana y el diamante
+  python3 componer_badges.py semana  <carpeta> <public/badges/AAAA-MM-DD>                  8 dibujos (los 7 de la semana y el diamante) y omamori.webp
   python3 componer_badges.py platino <fondo.png> <public/badges/platino/AAAA-MM.webp> <carpeta> <carpeta>…   junta el personaje de cada semana del mes
   python3 componer_badges.py leyenda <dibujo.png> <public/badges/leyenda.webp>
   python3 componer_badges.py marcos-leyenda <carpeta> <public/badges/leyenda>             un marco por animal del zodiaco japonés
@@ -14,6 +14,8 @@ Carpeta de una semana (la fecha es la de su lunes):
                    "badges": [8 × {"cuerpo", "aletas", "detalle": 0-1}]}
   regiones.png    opcional, en lugar de "zonas": mismo tamaño que el personaje y el color de cada zona (rojo cuerpo, verde aletas,
                   y manchas en azul, cian, magenta y amarillo, que se colorean con "manchas": [4 colores o null]). Lo negro no cambia.
+  Opcional en paleta.json: "omamori": {"cuerpo", "aletas"} (tela y ribete del omamori; si falta, los del badge de oro) y
+  "personaje_omamori" (cuál de los 8 colores del personaje lleva; 8 si falta).
 Un color puede ser una lista: hace un degradado de arriba abajo.
 
 El fuego está reservado para el badge de leyenda: no usarlo en ningún otro."""
@@ -85,6 +87,18 @@ def cells(path, n=4):
         out.append(im.crop((x0 + xs[0] + e, y0 + ys[0] + e, x0 + xs[-1] - e, y0 + min(ys[-1], ys[0] + xs[-1] - xs[0]) - e)))
     return out
 
+def hue_zones(char, colors):
+    """Por tono: cada punto va a la zona de tono más parecido; los poco saturados (cara, brillos) y los negros se quedan igual."""
+    hsv = np.asarray(Image.fromarray(char[..., :3].astype(np.uint8)).convert('HSV')).astype(np.float32)
+    zones = {z: np.zeros(char.shape[:2], np.float32) for z in ZONES}
+    want = {z: [v * 255 for v in colorsys.rgb_to_hsv(*(hexa(c) / 255))[:2]] for z, c in colors.items()}
+    far = {z: np.minimum(np.abs(hsv[..., 0] - h), 256 - np.abs(hsv[..., 0] - h)) for z, (h, _) in want.items()}
+    near = np.min(list(far.values()), axis=0)
+    for z, (_, sat) in want.items():
+        m = Image.fromarray(((far[z] == near) & (near < 34) & (hsv[..., 1] > sat * .5)).astype(np.uint8) * 255)
+        zones[z] = np.asarray(m.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(.6))).astype(np.float32) / 255
+    return zones
+
 def character(src):
     """Personaje, sus zonas y su paleta."""
     pal = json.load(open(f'{src}/paleta.json'))
@@ -95,16 +109,7 @@ def character(src):
     if os.path.exists(f'{src}/regiones.png'):
         zimg = np.asarray(Image.open(f'{src}/regiones.png').convert('RGB')).astype(np.float32)[box]
         return char, {z: (np.abs(zimg - np.array(c)).sum(2) < 120).astype(np.float32) for z, c in ZONES.items()}, pal
-    # Por tono: cada punto va a la zona de tono más parecido; los poco saturados (cara, brillos) y los negros se quedan igual
-    hsv = np.asarray(Image.fromarray(char[..., :3].astype(np.uint8)).convert('HSV')).astype(np.float32)
-    zones = {z: np.zeros(char.shape[:2], np.float32) for z in ZONES}
-    want = {z: [v * 255 for v in colorsys.rgb_to_hsv(*(hexa(c) / 255))[:2]] for z, c in pal['zonas'].items()}
-    far = {z: np.minimum(np.abs(hsv[..., 0] - h), 256 - np.abs(hsv[..., 0] - h)) for z, (h, _) in want.items()}
-    near = np.min(list(far.values()), axis=0)
-    for z, (_, sat) in want.items():
-        m = Image.fromarray(((far[z] == near) & (near < 34) & (hsv[..., 1] > sat * .5)).astype(np.uint8) * 255)
-        zones[z] = np.asarray(m.filter(ImageFilter.MedianFilter(3)).filter(ImageFilter.GaussianBlur(.6))).astype(np.float32) / 255
-    return char, zones, pal
+    return char, hue_zones(char, pal['zonas']), pal
 
 def painted(char, zones, p, h):
     """Personaje recoloreado, con el alto pedido. Premultiplicado, para que el borde no arrastre colores del fondo original."""
@@ -116,6 +121,16 @@ def place(im, fig, x, y):
     """Centra por el peso del dibujo, no por sus extremos: así una cola o una oreja largas no lo descolocan."""
     ys, xs = np.where(np.asarray(fig)[..., 3] > 128)
     im.alpha_composite(fig, (max(0, round(x - xs.mean())), max(0, round(y - ys.mean()))))
+
+def omamori(char, zones, pal, out):
+    """Amuleto de la semana: scripts/omamori.png con los colores de la semana y su personaje en el medallón. El lazo va aparte, en la app."""
+    base = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'omamori.png')).convert('RGBA')).astype(np.float32)
+    im = painted(base, hue_zones(base, {'cuerpo': '#7CC49A', 'aletas': '#F2BE45'}), {'detalle': 1, **(pal.get('omamori') or pal['badges'][6])}, base.shape[0])
+    w, h = im.size
+    room = w * .6                                    # diámetro del medallón
+    tall = min(1, char.shape[0] / char.shape[1])     # un personaje ancho se ajusta por el ancho
+    place(im, painted(char, zones, pal['badges'][pal.get('personaje_omamori', 8) - 1], room * .9 * tall), w / 2, h * .496)
+    im.save(f'{out}/omamori.webp', quality=86, method=6)
 
 def week(src, out):
     os.makedirs(out, exist_ok=True)
@@ -129,6 +144,7 @@ def week(src, out):
         im = Image.fromarray(bg).convert('RGBA')
         place(im, painted(char, zones, pal['badges'][i], vis * lerp(pal.get('alto', HEIGHT), i / 7)), SIZE / 2, SIZE / 2)
         im.convert('RGB').save(f'{out}/{i + 1}.webp', quality=82, method=6)
+    omamori(char, zones, pal, out)
 
 # Sitio (x, y desde el centro) y tamaño de cada personaje en el platino, según cuántas semanas tenga el mes
 SPOTS = {

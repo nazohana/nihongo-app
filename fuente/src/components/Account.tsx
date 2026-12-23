@@ -108,7 +108,7 @@ function Privacy({ onClose }: { onClose: () => void }) {
         <h3>Qué se guarda si creas una cuenta</h3>
         <ul>
           <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>
-          <li>Tu progreso: tests, aciertos, días de estudio, repaso, badges y el nombre que pongas en tu perfil.</li>
+          <li>Tu progreso: tests, aciertos, días de estudio, repaso, badges, perlas, lo que consigas en la tienda y el nombre que pongas en tu perfil.</li>
           <li>Datos técnicos de acceso, como la fecha y la dirección IP, que Google usa para proteger las cuentas.</li>
         </ul>
         <h3>Para qué y dónde</h3>

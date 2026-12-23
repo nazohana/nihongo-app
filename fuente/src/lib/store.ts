@@ -50,6 +50,8 @@ export interface State {
   gifts: string[]
   /** Cuándo se borró el progreso de la cuenta (lib/merge.ts) */
   epoch?: number
+  /** Perlas ganadas y gastadas; solo se añaden entradas (lib/pearls.ts) */
+  pearls: Record<string, number>
   settings: Settings
   unlocked: { N4: boolean }
   exams: { level: string; pct: number; at: number; /** sin valor = actividades de la app */ mode?: 'jlpt' }[]
@@ -67,6 +69,7 @@ const DEFAULT: State = {
   days: [],
   seen: [],
   gifts: [],
+  pearls: {},
   unlocked: { N4: false },
   exams: [],
   settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, fontLevel: 3 },
@@ -248,13 +251,14 @@ function studyDate(now: Date) {
 
 export const studyDay = (now = new Date()) => dateKey(studyDate(now))
 
-export function streakDays(days: string[], now = new Date()) {
+/** Días seguidos hasta hoy. Los de `saved` (salvador de racha) no suman, pero tampoco la cortan. */
+export function streakDays(days: string[], saved: ReadonlySet<string> = new Set(), now = new Date()) {
   const set = new Set(days)
   let n = 0
   const d = studyDate(now)
   if (!set.has(dateKey(d))) d.setDate(d.getDate() - 1)
-  while (set.has(dateKey(d))) {
-    n++
+  while (set.has(dateKey(d)) || saved.has(dateKey(d))) {
+    if (set.has(dateKey(d))) n++
     d.setDate(d.getDate() - 1)
   }
   return n
