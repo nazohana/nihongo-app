@@ -4,7 +4,8 @@ import { Ja } from '../lib/furigana'
 import { clearOmamori, useOmamori } from '../lib/pearls'
 import { FramedPhoto } from './Badges'
 import { CountUp, PEARL, PearlRain } from './Pearls'
-import { PIECES, type Tier } from '../lib/badges'
+import { addMonths, monthWord, PIECES, type Tier } from '../lib/badges'
+import { thisMonth } from '../lib/store'
 import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
 import './shop.css'
@@ -44,7 +45,7 @@ function MetalOmamori({ tier }: { tier: Tier }) {
 }
 
 /**
- * Omamori del final de un test, de cada subida de nivel y, de metal, de cada marco. Al tocarlo se rompe el lazo y sale la oración; después sube y se va, y desde abajo llega el premio:
+ * Omamori del final de un test, de cada subida de nivel y, de metal, del puesto final en el ranking del mes. Al tocarlo se rompe el lazo y sale la oración; después sube y se va, y desde abajo llega el premio:
  * perlas, una pieza del puzzle o un mensaje de suerte (lib/pearls.ts).
  */
 export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop: () => void }) {
@@ -85,7 +86,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
       {metal && <div className="metal-rays" aria-hidden />}
       {!prize ? (
         <div className={`omamori-stage is-${phase}`}>
-          {metal ? <h2><small>¡Marco de {gift.frame}!</small> Un omamori especial</h2> : <h2>{gift.level && <small>¡Nivel {gift.level}!</small>} ¡Un omamori para ti!</h2>}
+          {metal ? <h2><small>¡{gift.place}.º en {monthWord(gift.month!)}!</small> Un omamori especial</h2> : <h2>{gift.level && <small>¡Nivel {gift.level}!</small>} ¡Un omamori para ti!</h2>}
           <button className="omamori" onClick={open} autoFocus aria-label="Abrir el omamori" {...tilt}>
             {metal ? <MetalOmamori tier={gift.frame!} /> : <span className="omamori-float">
               <span className="omamori-paper" aria-hidden><span lang="ja">おいのり</span></span>
@@ -105,7 +106,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
                 <h2>¡Marco de {gift.frame}!</h2>
                 <div className="medal-pop frame-prize"><FramedPhoto tier={gift.frame} /></div>
                 <p className="frame-pearls" aria-label={`${n} perlas`}><img src={PEARL} alt="" />+<CountUp to={n} /> perlas</p>
-                <p className="party-text">Tu foto lo lleva puesto hasta que acabe el mes.</p>
+                <p className="party-text">Has acabado en el puesto {gift.place} del ranking de {monthWord(gift.month!)}. {addMonths(gift.month!, 1) === thisMonth() && `Tu foto lleva este marco todo ${monthWord(thisMonth())}.`}</p>
               </>
             ) : gift.piece ? (
               <>

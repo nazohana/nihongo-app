@@ -12,17 +12,16 @@ import { studyDay } from './store'
  */
 export type Tier = 'madera' | 'bronce' | 'plata' | 'oro' | 'diamante' | 'platino' | 'leyenda'
 
-/** Marco de la foto de perfil según el nivel del mes. pearls: lo que da su omamori al alcanzarlo */
-export const FRAMES: { tier: Tier; from: number; pearls: number; ring: string }[] = [
-  { tier: 'madera', from: 1, pearls: 0, ring: './badges/madera-7.webp' },
-  { tier: 'bronce', from: 5, pearls: 20, ring: './badges/bronce-6.webp' },
-  { tier: 'plata', from: 10, pearls: 40, ring: './badges/plata-6.webp' },
-  { tier: 'oro', from: 15, pearls: 60, ring: './badges/oro-6.webp' },
-  { tier: 'diamante', from: 20, pearls: 80, ring: './badges/diamante-6.webp' },
-  { tier: 'platino', from: 25, pearls: 100, ring: './badges/platino.webp' },
+/** Marco de la foto de perfil según el puesto final (place) en el ranking del mes anterior; sin puesto, madera. pearls: lo que da su omamori */
+export const FRAMES: { tier: Tier; place?: number; pearls: number; ring: string }[] = [
+  { tier: 'madera', pearls: 0, ring: './badges/madera-7.webp' },
+  { tier: 'bronce', place: 5, pearls: 20, ring: './badges/bronce-6.webp' },
+  { tier: 'plata', place: 4, pearls: 40, ring: './badges/plata-6.webp' },
+  { tier: 'oro', place: 3, pearls: 60, ring: './badges/oro-6.webp' },
+  { tier: 'diamante', place: 2, pearls: 80, ring: './badges/diamante-6.webp' },
+  { tier: 'platino', place: 1, pearls: 100, ring: './badges/platino.webp' },
 ]
-export const frameFor = (lv: number) => FRAMES.filter((f) => lv >= f.from).pop()!
-export const nextFrame = (lv: number) => FRAMES.find((f) => f.from > lv)
+export const frameFor = (place?: number) => FRAMES.find((f) => place && f.place === place) ?? FRAMES[0]
 
 /** Piezas del puzzle de cada semana: una por día de estudio */
 export const PIECES = 5
@@ -39,7 +38,11 @@ export const addDays = (day: string, n: number) => { const d = toDate(day); d.se
 
 /** Lunes de la semana de ese día */
 export const weekOf = (day = studyDay()) => addDays(day, -((toDate(day).getDay() + 6) % 7))
+/** Mes anterior o siguiente (AAAA-MM) */
+export const addMonths = (month: string, n: number) => { const d = toDate(month + '-01'); d.setMonth(d.getMonth() + n); return key(d).slice(0, 7) }
 export const monthName = (month: string) => toDate(month + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
+/** «diciembre» */
+export const monthWord = (month: string) => toDate(month + '-01').toLocaleDateString('es-ES', { month: 'long' })
 export const dayName = (day: string) => toDate(day).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })
 export function weekName(week: string) {
   const end = addDays(week, 6)

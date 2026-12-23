@@ -867,7 +867,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
   .profile-level .lv-num { align-self: flex-start; padding: 2px 8px; font-size: max(10px, calc(17px + var(--fs, 0px))); }
 }
 /* El holograma del diamante solo tiñe el marco, para que el pájaro conserve sus colores */
-.avatar.medal-diamante .medal-holo { -webkit-mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); border-radius: 50%; }
+.avatar.medal-diamante .medal-holo, .prizes .medal-diamante .medal-holo, .frame .medal-diamante .medal-holo, .frame-prize .medal-diamante .medal-holo { -webkit-mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); border-radius: 50%; }
 @media (max-width: 600px) { .name-form input { flex-basis: 100%; } .name-form .btn { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; } }
 /* Foto de perfil: botón y selector */
 .avatar-btn { position: relative; flex: none; padding: 0; border-radius: 50%; }

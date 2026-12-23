@@ -8,7 +8,7 @@ import { ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
 import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
-import { useMonthXp } from '../lib/today'
+import { useYearXp } from '../lib/today'
 import { useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
 import { askedPhoto, iconImg, iconLink, isInstalled, isIOS } from '../lib/appIcon'
@@ -132,7 +132,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
 
 function ProfileCard() {
   const name = useStore((s) => s.name) || DEFAULT_NAME
-  const xp = useMonthXp()
+  const xp = useYearXp()
   const lv = level(xp)
   const [draft, setDraft] = useState<string | null>(null)
   const [photo, setPhoto] = useState(false)
@@ -161,7 +161,7 @@ function ProfileCard() {
         <div className="profile-level">
           <span className="lv-num">Nv. {lv.lv}</span>
           <div className="lv-main">
-            <b>{xp} XP este mes</b>
+            <b>{xp} XP este año</b>
             <LevelBar progress={lv.progress} />
             <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1}</small>
           </div>

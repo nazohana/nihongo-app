@@ -14,9 +14,25 @@
 .rank-main bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rank-main em { flex: none; padding: 1px 8px; border-radius: 10px; background: #4f6420; color: #fff; font-style: normal; font-size: max(11px, calc(13px + var(--fs, 0px))); }
 .rank-main small { color: var(--muted); font-size: max(12px, calc(14px + var(--fs, 0px))); }
-.rank-level { flex: none; margin-left: auto; font-weight: 800; font-size: max(14px, calc(20px + var(--fs, 0px))); white-space: nowrap; }
+.rank-xp { text-align: right; line-height: 1.2; flex: none; margin-left: auto; font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rank-xp small { display: block; color: var(--muted); font-weight: 600; font-size: max(12px, calc(14px + var(--fs, 0px))); }
 @media (max-width: 600px) {
   .rank-row { gap: 8px; padding: 6px 12px 6px 6px; }
   .rank-row .rank-photo { width: 52px; }
   .rank-place { min-width: calc(34px + var(--fs, 0px)); height: calc(34px + var(--fs, 0px)); }
 }
+
+/* Premios */
+.prizes { margin: 0 0 26px; padding: 16px 18px 18px; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); background: var(--green-soft); }
+.prizes h2 { margin: 0; font-size: max(15px, calc(22px + var(--fs, 0px))); }
+.prizes p { margin: 6px 0 14px; }
+/* Cinco en fila o, con la letra grande, los que quepan */
+.prizes ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(50px + var(--fs, 0px) * 4), 1fr)); gap: 12px 6px; }
+.prizes li { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; font-size: max(11px, calc(14px + var(--fs, 0px))); }
+.prizes li .medal { width: min(100%, 96px); }
+.prizes li b { text-transform: capitalize; }
+.prize-place { font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); }
+.prize-pearls { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; }
+.prize-pearls img { width: 1.3em; height: 1.3em; filter: saturate(1.7) contrast(1.05); }
+@media (max-width: 600px) { .prizes { padding: 14px 10px; } .prizes ol { gap: 12px 2px; } }
+@media (max-width: 360px) { .prizes li { font-size: max(11px, calc(11px + var(--fs, 0px))); } }

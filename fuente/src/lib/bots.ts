@@ -1,12 +1,12 @@
 /**
- * Rivales inventados para que el ranking no esté vacío: lo rellenan hasta que hay tres personas más.
+ * Rivales inventados para que el ranking no esté vacío: lo rellenan hasta que somos cinco.
  * No se guardan: salen de una semilla con el mes y el día, así que son iguales en todos los dispositivos,
  * avanzan día a día y no se pueden adelantar. Nombre, foto y
  * forma de estudiar cambian cada mes. Siguen las mismas reglas de XP que un test.
  */
 import { addDays, bestStreak, weekOf } from './badges'
 import { TEST_LENGTH } from './mix'
-import { level, studyDay, testXp } from './store'
+import { FIRST_MONTH, level, studyDay, testXp } from './store'
 
 /** Número de 0 a 1 que siempre es el mismo para ese texto */
 function chance(seed: string) {
@@ -34,9 +34,11 @@ const ROLES: Role[] = [
   },
 ]
 /** Cuántos hay */
-const RIVALS = 3
-// Se reparten de tres en tres por meses, así que no se repiten de un mes al siguiente. Las dos listas tienen un número
-// de elementos que no es múltiplo de tres, para que los tríos varíen.
+const RIVALS = 4
+/** De los días en los que su forma de estudiar le haría entrar, cuántos entra de verdad (pedido por el usuario: un 15% menos) */
+const SHOWS_UP = 0.85
+// Se reparten de cuatro en cuatro por meses, así que los nombres no se repiten de un mes al siguiente. Las dos listas
+// tienen un número impar de elementos, para que los grupos varíen.
 const NAMES = [
   'Naruto', 'Tsunade', 'Rock Lee', 'Sakura', 'Itachi', 'Shikamaru', 'Hinata', 'Gaara', 'Kakashi', 'Ino', 'Jiraiya', 'Kiba', 'Sasuke',
   'Temari', 'Choji', 'Konan', 'Neji', 'Iruka', 'Tenten', 'Minato', 'Kankuro', 'Kushina', 'Shino', 'Obito', 'Might Guy',
@@ -44,19 +46,28 @@ const NAMES = [
 /** Dibujos de la app. Tienen que estar en la caché de public/sw.js, para que se vean sin conexión. */
 const PHOTOS = ['tienda/onigiri', '2026-12-21/5', '2026-12-21/3', 'tienda/kappa', '2026-12-21/6', 'tienda/taiyaki', '2026-12-21/7']
 
-export interface BotStats { id: string; name: string; photo: string; level: number; streak: number }
-/** Cómo van los rivales en el mes en curso */
+/** Desde dónde se empieza a repartir cada lista en FIRST_MONTH */
+const FIRST_NAME = 22, FIRST_PHOTO = 4
+const monthIndex = (month: string) => +month.slice(0, 4) * 12 + +month.slice(5)
+
+export interface BotStats { id: string; name: string; photo: string; /** La del mes */ xp: number; streak: number; /** Por la experiencia de todo el año, como el de cualquiera */ level: number }
+let last: { minute: number; bots: BotStats[] } | undefined
+/** Cómo van los rivales en el mes de esa fecha */
 export function botsNow(now = new Date()): BotStats[] {
-  const today = studyDay(now), month = today.slice(0, 7)
-  const turn = (+month.slice(0, 4) * 12 + +month.slice(5)) * RIVALS
-  return Array.from({ length: RIVALS }, (_, i) => {
+  const minute = Math.floor(now.getTime() / 60000)
+  if (last?.minute === minute) return last.bots
+  const today = studyDay(now), month = today.slice(0, 7), year = today.slice(0, 4)
+  const turn = Math.max(0, monthIndex(month) - monthIndex(FIRST_MONTH)) * RIVALS
+  const start = FIRST_MONTH.startsWith(year) ? `${FIRST_MONTH}-01` : `${year}-01-01`
+  const bots = Array.from({ length: RIVALS }, (_, i) => {
     const id = `rival-${month}-${i}`
     const role = ROLES[Math.floor(chance(`${id}|rol`) * ROLES.length)]
     const days: string[] = []
-    let xp = 0
-    for (let day = `${month}-01`; day <= today; day = addDays(day, 1)) {
+    let xp = 0, yearXp = 0
+    for (let day = start; day <= today; day = addDays(day, 1)) {
       const r = (what: string) => chance(`${id}|${day}|${what}`)
       const { tests, fail } = role(day, r, id)
+      if (r('aparece') >= SHOWS_UP) continue
       for (let t = 0; t < tests; t++) {
         // El test de hoy aparece a una hora entre las 8:00 y las 23:00
         const at = new Date(`${day}T00:00`)
@@ -64,10 +75,15 @@ export function botsNow(now = new Date()): BotStats[] {
         if (at > now) continue
         let correct = 0
         for (let q = 0; q < TEST_LENGTH; q++) if (r(`${t}/${q}`) >= fail) correct++
-        xp += testXp({ correct, total: TEST_LENGTH })
+        const won = testXp({ correct, total: TEST_LENGTH })
+        yearXp += won
+        if (!day.startsWith(month)) continue
+        xp += won
         if (!days.includes(day)) days.push(day)
       }
     }
-    return { id, name: NAMES[(turn + i) % NAMES.length], photo: PHOTOS[(turn + i) % PHOTOS.length], level: level(xp).lv, streak: bestStreak({ days, saved: new Set() }, month).n }
+    return { id, name: NAMES[(FIRST_NAME + turn + i) % NAMES.length], photo: PHOTOS[(FIRST_PHOTO + turn + i) % PHOTOS.length], xp, streak: bestStreak({ days, saved: new Set() }, month).n, level: level(yearXp).lv }
   })
+  last = { minute, bots }
+  return bots
 }
