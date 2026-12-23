@@ -3,7 +3,10 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { Header, Switch, Icon } from '../components/ui'
 import { DEFAULT_NAME, getState, importState, level, setName, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
+import { LevelBar } from '../components/XpBar'
 import { ShopBanner, ShopView } from '../components/Shop'
+import { WrappedBanner } from '../components/Wrapped'
+import { useMonthXp } from '../lib/today'
 import { useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
 import { askedPhoto, iconImg, iconLink, isInstalled, isIOS } from '../lib/appIcon'
@@ -43,6 +46,7 @@ export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boole
     <div className="page">
       <Header title="Perfil" jp="プロフィール" />
       <ProfileCard />
+      <WrappedBanner />
       <div className="kpis kpis-main">
         <Kpi v={streakDays(days, saved)} l="Días seguidos" i="racha" />
         <Kpi v={s.days.length} l="Días de estudio" i="temas" />
@@ -127,7 +131,7 @@ export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boole
 
 function ProfileCard() {
   const name = useStore((s) => s.name) || DEFAULT_NAME
-  const xp = useStore((s) => s.xp)
+  const xp = useMonthXp()
   const lv = level(xp)
   const [draft, setDraft] = useState<string | null>(null)
   const [photo, setPhoto] = useState(false)
@@ -156,8 +160,8 @@ function ProfileCard() {
         <div className="profile-level">
           <span className="lv-num">Nv. {lv.lv}</span>
           <div className="lv-main">
-            <b>{xp} XP</b>
-            <div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div>
+            <b>{xp} XP este mes</b>
+            <LevelBar progress={lv.progress} />
             <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1}</small>
           </div>
         </div>

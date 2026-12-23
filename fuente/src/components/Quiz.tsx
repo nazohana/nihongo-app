@@ -4,12 +4,12 @@ import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
-import { getSettings, recordAnswer, recordTest, recordExam, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, studyDay } from '../lib/store'
+import { getSettings, recordAnswer, recordTest, recordExam, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, monthXp } from '../lib/store'
 import { shuffle } from '../lib/engine'
-import { weekCount, weekDays, weekOf } from '../lib/badges'
-import { doneOf, giveOmamori } from '../lib/pearls'
+import { PIECES, weekOf } from '../lib/badges'
+import { giveLevelOmamoris, giveOmamori, piecesOf } from '../lib/pearls'
 import { PearlChip } from './Pearls'
-import { Badge, BadgeCaption } from './Badges'
+import { Puzzle } from './Puzzle'
 import { XpBar } from './XpBar'
 import { Icon } from './ui'
 import { Markdown } from './Markdown'
@@ -51,8 +51,8 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
   const reviewing = view < idx
   const [score, setScore] = useState(0)
   const start = useRef(Date.now())
-  /** Badge del día: se gana con el primer test y se vuelve a enseñar en los siguientes. */
-  const [badge, setBadge] = useState<{ id: string; isNew: boolean } | null>(null)
+  /** Puzzle de la semana: el primer test del día da una pieza. Si ya estaba completo, no se enseña. */
+  const [puzzle, setPuzzle] = useState<{ week: string; count: number; isNew: boolean } | null>(null)
   const parts = useRef<PartScore>({ lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
   const [gained, setGained] = useState({ from: 0, to: 0 })
@@ -80,17 +80,17 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
     if (!results[idx] || ending) return
     if (idx + 1 >= total) {
       const seconds = Math.round((Date.now() - start.current) / 1000)
-      const today = studyDay(), week = weekOf(today)
-      const isNew = !doneOf(getState()).days.includes(today)
-      const from = getState().xp
+      const week = weekOf()
+      const before = piecesOf(getState(), week)
+      const from = monthXp(getState())
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds }, spec.completes)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
       // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella.
-      setGained({ from, to: getState().xp })
-      // El séptimo se enseña antes que el diamante, que sale después en su propia felicitación
-      const { days } = doneOf(getState())
-      setBadge({ id: `${week}/${isNew ? weekDays(days, week).length : weekCount(days, week)}`, isNew })
-      giveOmamori((score / total) * 100)
+      setGained({ from, to: monthXp(getState()) })
+      const count = piecesOf(getState(), week)
+      if (before < PIECES) setPuzzle({ week, count, isNew: count > before })
+      giveLevelOmamoris(level(from).lv, level(monthXp(getState())).lv)
+      giveOmamori((score / total) * 100, before === PIECES)
       onSummary()
       setEnding(true)
       setView(total)
@@ -108,10 +108,10 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
-          {badge && <>
-            <p className="badge-new">{badge.isNew ? '¡Badge nuevo!' : 'Tu badge de hoy'}</p>
-            <Badge id={badge.id} className={`medal-result ${badge.isNew ? 'medal-pop' : ''}`} />
-            <BadgeCaption id={badge.id} onMore={onBadges} />
+          {puzzle && <>
+            <p className="badge-new">{puzzle.isNew ? '¡Pieza nueva!' : 'Tu puzzle de la semana'}</p>
+            <Puzzle week={puzzle.week} count={puzzle.count} fresh={puzzle.isNew} className="puzzle-result" />
+            <p className="badge-es"><b>{puzzle.count} de {PIECES} piezas</b> <button className="link badge-link" onClick={onBadges}>Ver más</button></p>
           </>}
           <h2>{score} / {total} correctas</h2>
           <div className="xp-gain">+{gained.to - gained.from} XP</div>

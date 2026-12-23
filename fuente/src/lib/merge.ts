@@ -1,5 +1,5 @@
 /** Fusión a tres bandas del progreso: remoto + (local − base), donde base es lo último que se sincronizó. */
-import type { ReviewEntry, State } from './store'
+import { logTests, mergeLog, type ReviewEntry, type State } from './store'
 
 const num = (r: number, l: number, b: number) => Math.max(0, r + (l - b))
 function mergeReview(R: State['review'], L: State['review'], B: State['review']) {
@@ -38,6 +38,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
   const completed = { ...R.completed }
   for (const [k, v] of Object.entries(L.completed)) completed[k] = Math.max(completed[k] ?? 0, v)
   const learned = mergeLearned(R.learned, L.learned)
+  const tests = uniqBy([...R.tests, ...L.tests], (t) => `${t.at}|${t.scope}`).sort((x, y) => x.at - y.at)
   return {
     ...L,
     epoch: R.epoch,
@@ -48,7 +49,8 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     errors: num(R.errors, L.errors, b.errors),
     answered: num(R.answered, L.answered, b.answered),
     studySeconds: num(R.studySeconds, L.studySeconds, b.studySeconds),
-    tests: uniqBy([...R.tests, ...L.tests], (t) => `${t.at}|${t.scope}`).sort((x, y) => x.at - y.at).slice(-500),
+    tests: tests.slice(-500),
+    log: logTests(mergeLog(R.log, L.log), tests),
     exams: uniqBy([...(R.exams || []), ...(L.exams || [])], (e) => `${e.at}|${e.level}`).sort((x, y) => x.at - y.at),
     completed,
     review: dropLearned(mergeReview(R.review, L.review, B?.review ?? {}), learned),
