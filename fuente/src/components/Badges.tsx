@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { photoImg } from '../lib/appIcon'
 import { Ja } from '../lib/furigana'
 import {
   addDays, awards, badgeInfo, badgeWeeks, bestBadge, dayName, daysInMonth, DIAMOND, LEGEND_DAYS, legacyBadges, monthDays, monthName, monthOf,
@@ -12,9 +13,6 @@ export function Badge({ id, className = '' }: { id: string; className?: string }
   const b = badgeInfo(id)
   return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} label={`${b.es}, ${b.label}, ${b.tier}`} className={className} /> : null
 }
-
-const BIRD = './avatar/tori.webp'
-const photoImg = (photo?: string) => (photo && badgeInfo(photo)?.img) || BIRD
 
 /** Imagen de perfil: el pájaro o un badge ganado, con el marco del mejor badge del mes. */
 export function Avatar() {

@@ -4,6 +4,7 @@ import { Header, Switch, Icon } from '../components/ui'
 import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { TOPICS } from '../data/topics'
+import { askedPhoto, iconLink, isInstalled, isIOS, photoImg } from '../lib/appIcon'
 import { hasJapaneseVoice, speak } from '../lib/speech'
 import { useSync, connect, disconnect, syncNow } from '../lib/sync'
 
@@ -88,6 +89,8 @@ export function ProfileTab({ badges, setBadges }: { badges: boolean; setBadges: 
         <NoSound />
       </section>
 
+      <IconSection />
+
       <SyncSection />
 
       <section className="card-section">
@@ -153,6 +156,45 @@ function ProfileCard() {
 
 function Kpi({ v, l, i }: { v: string | number; l: string; i: string }) {
   return <div className="kpi"><Icon name={i} size={40} className="kpi-ico" /><b>{v}</b><span>{l}</span></div>
+}
+
+/** El icono sigue a la foto. iOS lo guarda al añadir la app y ya no lo cambia, así que allí hay que añadirla otra vez. */
+function IconSection() {
+  const own = useStore((s) => s.photo)
+  const photo = askedPhoto ?? own
+  const synced = !!useSync().token
+  const [copied, setCopied] = useState('')
+  const link = iconLink(photo)
+  const copy = () => navigator.clipboard.writeText(link).then(() => setCopied('Enlace copiado.'), () => setCopied(link))
+  return (
+    <section className="card-section">
+      <h2>Icono de la app</h2>
+      <div className="app-icon-row">
+        <span className={`app-icon ${photoImg(photo) === photoImg() ? '' : 'zoom'}`}><img src={photoImg(photo)} alt="Icono actual de la app" draggable={false} /></span>
+        <p className="muted">{isIOS && !isInstalled
+          ? 'Pulsa Compartir y «Añadir a pantalla de inicio» y la app se añadirá con este icono. Empieza vacía: si ya la tenías, sigue los pasos que salen en el Perfil de la app antigua y no la borres hasta ver tu progreso en la nueva.'
+          : isIOS
+          ? 'Es tu foto de perfil. El iPad y el iPhone solo ponen el icono al añadir la app, así que para cambiarlo hay que añadirla de nuevo:'
+          : 'Es tu foto de perfil y cambia con ella. Si ya tienes la app instalada, puede tardar un poco o pedirte que aceptes la actualización en el menú del navegador.'}</p>
+      </div>
+      {isIOS && isInstalled && (
+        <>
+          <ol className="icon-steps">
+            {!synced && <li>Pulsa «Exportar progreso», más abajo, y guarda el archivo.</li>}
+            <li>Copia el enlace y ábrelo en Safari.</li>
+            <li>Pulsa Compartir y «Añadir a pantalla de inicio».</li>
+            <li>{synced
+              ? 'Abre la app nueva y, en Sincronizar dispositivos, pega tu token de GitHub (si no lo guardaste, crea otro). No importes además una copia, porque se sumaría dos veces.'
+              : 'Abre la app nueva y, en Perfil, importa el archivo.'}</li>
+            <li>Cuando veas ahí tu progreso, borra la app antigua.</li>
+          </ol>
+          <p><b>No borres la antigua antes:</b> <span className="muted">la app nueva empieza vacía y al borrar la antigua se pierde lo que tenga guardado.</span></p>
+          <div className="btn-row"><button className="btn" onClick={copy}>Copiar enlace</button></div>
+          {copied && <p className="muted icon-link" role="status">{copied}</p>}
+        </>
+      )}
+    </section>
+  )
 }
 
 function SyncSection() {

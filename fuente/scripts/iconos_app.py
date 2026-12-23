@@ -1,0 +1,22 @@
+"""Icono de la app para cada foto de perfil posible: public/iconos/<nombre>.png y su <nombre>.webmanifest.
+Uso, desde fuente/: python3 scripts/iconos_app.py   (hace falta al añadir badges; si falta alguno, el build avisa)
+El nombre sale de la ruta del dibujo, igual que en src/lib/appIcon.ts. PNG y sin transparencia, como pide iOS.
+"""
+import json, pathlib
+from PIL import Image
+
+pub = pathlib.Path('public'); out = pub / 'iconos'; out.mkdir(exist_ok=True)
+base = json.loads((pub / 'manifest.webmanifest').read_text())
+badges = pub / 'badges'
+arts = [pub / 'avatar/tori.webp', badges / 'leyenda.webp', *sorted(badges.glob('platino/*.webp')), *sorted(badges.glob('20*/*.webp'))]
+for f in arts:
+    bird = f.parent.name == 'avatar'
+    name = f.stem if bird else '-'.join(f.relative_to(badges).with_suffix('').parts)
+    im = Image.open(f).convert('RGB')
+    # Los badges tienen mucho fondo alrededor: se acercan para que se distingan en pequeño
+    m = 0 if bird else round(im.width * .14)
+    im = im.crop((m, m, im.width - m, im.height - m)).resize((360, 360), Image.LANCZOS)
+    im.quantize(256, dither=Image.Dither.NONE).save(out / f'{name}.png')
+    icon = {'src': f'{name}.png', 'sizes': '360x360', 'type': 'image/png'}
+    man = {**base, 'start_url': '../index.html', 'icons': [{**icon, 'purpose': 'any'}, {**icon, 'purpose': 'maskable'}]}
+    (out / f'{name}.webmanifest').write_text(json.dumps(man, ensure_ascii=False, indent=2) + '\n')
