@@ -3,6 +3,7 @@
  * No se guarda el saldo, sino un registro que solo crece (State.pearls): clave → perlas, en negativo si se gastan.
  * Dos dispositivos se fusionan uniendo sus registros, así que nada se suma ni se cobra dos veces. Claves:
  *   test/<at>                    omamori de ese test
+ *   mision/<lunes>/<historia>    misión semanal de esa semana, ya hecha (lib/mission.ts); dice también qué historias se han leído
  *   nivel/<año>/<n>              premio por subir ese año al nivel n (lib/levels.ts): omamori con perlas
  *   nivel/perlas/<año>/<n>       ídem, perlas directas
  *   nivel/pieza/<lunes>/<año>/<n>  ídem, una pieza del puzzle de esa semana, directa o en un omamori; siempre 0 perlas

@@ -15,6 +15,7 @@ import { BadgeNews } from './components/Badges'
 import { PearlChip } from './components/Pearls'
 import { LevelChip } from './components/XpBar'
 import { BuyModal } from './components/Shop'
+import { StoryReader } from './components/Mission'
 
 const TABS = [
   { id: 'temas', label: 'Temas', icon: 'temas' },
@@ -36,6 +37,8 @@ export default function App() {
   const [review, setReview] = useState(false)
   /** Test cuyo resumen ya se ha visto un momento: se pueden abrir encima las felicitaciones */
   const [done, setDone] = useState<QuizSpec | null>(null)
+  /** Misión cuya historieta ya se ha leído: toca el quiz */
+  const [read, setRead] = useState<QuizSpec | null>(null)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
   const furigana = useStore((s) => s.settings.showFurigana)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
@@ -76,7 +79,8 @@ export default function App() {
           </button>
         ))}
       </nav>
-      {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={() => setTimeout(() => setDone(quiz), 2800)} onShop={openShop} onBadges={() => { setQuiz(null); openProfile(); setBadges(true) }} />}
+      {quiz?.mission && quiz !== read ? <StoryReader mission={quiz.mission} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
+        : quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={() => setTimeout(() => setDone(quiz), 2800)} onShop={openShop} onBadges={() => { setQuiz(null); openProfile(); setBadges(true) }} />}
       <BadgeNews when={!quiz ? 'todo' : quiz === done ? 'premios' : 'no'} onStart={() => go('temas')} onShop={openShop} />
       <BuyModal />
       <WordTip />

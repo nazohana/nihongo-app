@@ -29,6 +29,8 @@ export interface TestRecord {
   seconds: number
   /** Hecho con la experiencia doble activa (lib/pearls.ts) */
   x2?: true
+  /** XP fija, sin contar los aciertos: la de la misión semanal */
+  xp?: number
 }
 
 /** Tests, aciertos, preguntas, segundos y XP de un día */
@@ -100,7 +102,7 @@ export const studyDay = (now = new Date()) => dateKey(studyDate(now))
 
 /** XP de cada acierto y extra por no fallar ninguna */
 export const XP_HIT = 10, XP_PERFECT = 30
-export const testXp = (t: Pick<TestRecord, 'correct' | 'total' | 'x2'>) => (t.correct * XP_HIT + (t.correct === t.total ? XP_PERFECT : 0)) * (t.x2 ? 2 : 1)
+export const testXp = (t: Pick<TestRecord, 'correct' | 'total' | 'x2' | 'xp'>) => (t.xp ?? t.correct * XP_HIT + (t.correct === t.total ? XP_PERFECT : 0)) * (t.x2 ? 2 : 1)
 
 function load(): State {
   try {

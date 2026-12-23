@@ -1,0 +1,475 @@
+// Historietas de la misión semanal: una por semana, siempre 4 páginas de 60 caracteres como máximo (sin contar las lecturas).
+// @id|tema a partir del cual sale|título|tipo de palabra de la ranura (comida, bebida, lugar, animal, cosa, vehiculo)|palabras que no valen en la ranura
+// viñeta|japonés|español       cuatro líneas; la viñeta es una de public/scenes y no se repite en la historia
+// *q|qEs|a|aEs                 pregunta por la palabra de la ranura; las respuestas falsas salen solas
+// ?página|q|qEs|a|aEs          pregunta de comprensión; debajo, sus respuestas falsas: -japonés|español
+// ＊ es la ranura: la app pone ahí una palabra que la persona ha fallado o aprendido, y su dibujo en la esquina.
+// No cambies los id ni los reutilices: con ellos se sabe qué historias ya se han leído. Al terminar: node scripts/revisar_misiones.mjs
+@manana|4|La mañana de Cuco|comida|ご飯
+despertar|朝{あさ}です。クコさんは 起{お}きます。|Es por la mañana. Cuco se levanta.
+dientes|クコさんは 歯{は}を 磨{みが}きます。まだ 眠{ねむ}いです。|Cuco se cepilla los dientes. Todavía tiene sueño.
+comer|それから、ご飯{はん}と ＊を 食{た}べます。おいしいです。|Luego come arroz y ＊. ¡Qué rico!
+salir|「いってきます！」 クコさんは 学校{がっこう}へ 行{い}きます。|«¡Me voy!» Cuco va a la escuela.
+*クコさんは ご飯{はん}と 何{なに}を 食{た}べますか。|¿Qué come Cuco con el arroz?|＊を 食{た}べます。|Come ＊.
+?4|クコさんは どこへ 行{い}きますか。|¿Adónde va Cuco?|学校{がっこう}へ 行{い}きます。|Va a la escuela.
+-会社{かいしゃ}へ 行{い}きます。|Va a la empresa.
+-どこも 行{い}きません。|No va a ningún sitio.
+@pescado|5|El ladrón de pescado|animal|猫
+pescado|クコさんは 魚{さかな}が 大好{だいす}きです。今日{きょう}の 晩{ばん}ご飯{はん}は 魚{さかな}です。|A Cuco le encanta el pescado. La cena de hoy es pescado.
+gato-roba|あっ！ ねこが 魚{さかな}を 取{と}ります。|¡Ah! El gato coge el pescado.
+plato-vacio|ねこは 魚{さかな}を 全部{ぜんぶ} 食{た}べます。クコさんの 魚{さかな}は ありません。|El gato se come todo el pescado. No queda pescado para Cuco.
+tele|クコさんは 一人{ひとり}で テレビを 見{み}ます。テレビに ＊が います。|Cuco ve la tele solo. En la tele sale ＊.
+*テレビに 何{なに}が いますか。|¿Qué animal sale en la tele?|＊が います。|Sale ＊.
+?3|だれが 魚{さかな}を 食{た}べますか。|¿Quién se come el pescado?|ねこが 食{た}べます。|Se lo come el gato.
+-クコさんが 食{た}べます。|Se lo come Cuco.
+-友{とも}だちが 食{た}べます。|Se lo come un amigo.
+@compra|4|Vamos a la compra|comida|りんご,ご飯
+cruzar|クコさんは スーパーへ 行{い}きます。|Cuco va al supermercado.
+comprar|りんごと ＊を 買{か}います。全部{ぜんぶ}で 八百円{はっぴゃくえん}です。|Compra manzanas y ＊. En total son 800 yenes.
+cocinar|うちで 料理{りょうり}を 作{つく}ります。クコさんは 料理{りょうり}が 上手{じょうず}です。|Cocina en casa. A Cuco se le da bien cocinar.
+platos|それから、お皿{さら}を 洗{あら}います。|Luego lava los platos.
+*クコさんは りんごと 何{なに}を 買{か}いますか。|¿Qué compra Cuco además de manzanas?|＊を 買{か}います。|Compra ＊.
+?2|全部{ぜんぶ}で いくらですか。|¿Cuánto es todo?|八百円{はっぴゃくえん}です。|Son 800 yenes.
+-六百円{ろっぴゃくえん}です。|Son 600 yenes.
+-八千円{はっせんえん}です。|Son 8000 yenes.
+@domingo|4|Un domingo en casa|bebida|
+limpiar|今日{きょう}は 日曜日{にちようび}です。クコさんは 部屋{へや}を 掃除{そうじ}します。|Hoy es domingo. Cuco limpia la habitación.
+musica|それから、音楽{おんがく}を 聞{き}きます。クコさんは 音楽{おんがく}が 好{す}きです。|Luego escucha música. A Cuco le gusta la música.
+beber|うちで ＊を 飲{の}みます。|En casa bebe ＊.
+leer|そして、本{ほん}を 読{よ}みます。とても 静{しず}かです。|Y lee un libro. Todo está muy tranquilo.
+*クコさんは 何{なに}を 飲{の}みますか。|¿Qué bebe Cuco?|＊を 飲{の}みます。|Bebe ＊.
+?1|今日{きょう}は 何曜日{なんようび}ですか。|¿Qué día es hoy?|日曜日{にちようび}です。|Es domingo.
+-月曜日{げつようび}です。|Es lunes.
+-水曜日{すいようび}です。|Es miércoles.
+@musico|5|Cuco, el músico|animal|
+guitarra|クコさんは ギターが 上手{じょうず}です。毎日{まいにち} ギターを 弾{ひ}きます。|A Cuco se le da bien la guitarra. Toca la guitarra todos los días.
+cantar|歌{うた}も 歌{うた}います。でも、歌{うた}は 下手{へた}です。|También canta. Pero cantar se le da mal.
+bailar|それから、部屋{へや}で 踊{おど}ります。とても 楽{たの}しいです。|Luego baila en la habitación. Es muy divertido.
+ventana|窓{まど}の 外{そと}に ＊が います。クコさんの 歌{うた}を 聞{き}きます。|Al otro lado de la ventana hay ＊. Escucha la canción de Cuco.
+*外{そと}に 何{なに}が いますか。|¿Qué hay fuera?|＊が います。|Hay ＊.
+?2|クコさんは 歌{うた}が 上手{じょうず}ですか。|¿A Cuco se le da bien cantar?|いいえ、下手{へた}です。|No, se le da mal.
+-はい、上手{じょうず}です。|Sí, se le da bien.
+-いいえ、歌{うた}を 歌{うた}いません。|No, no canta.
+@gato|5|¿Dónde está el gato?|cosa|かばん
+limpiar|クコさんの ねこが いません。どこですか。部屋{へや}を 掃除{そうじ}します。|El gato de Cuco no está. ¿Dónde está? Limpia la habitación.
+gato-debajo|あ、机{つくえ}の 下{した}に います。小{ちい}さい ねこです。|Ah, está debajo de la mesa. Es un gato pequeño.
+gato-dentro|今{いま}は 箱{はこ}の 中{なか}に います。箱{はこ}の 中{なか}に ＊も あります。|Ahora está dentro de la caja. En la caja también hay ＊.
+gato-encima|そして、机{つくえ}の 上{うえ}に います。元気{げんき}な ねこです。|Y ahora está encima de la mesa. Es un gato con mucha energía.
+*箱{はこ}の 中{なか}に 何{なに}が ありますか。|¿Qué cosa hay dentro de la caja?|＊が あります。|Hay ＊.
+?2|はじめに ねこは どこに いますか。|¿Dónde está el gato al principio?|机{つくえ}の 下{した}に います。|Está debajo de la mesa.
+-机{つくえ}の 上{うえ}に います。|Está encima de la mesa.
+-いすの 後{うし}ろに います。|Está detrás de la silla.
+@parque|5|El parque del barrio|animal|牛,馬,豚,ぞう
+caminar|うちの 近{ちか}くに 公園{こうえん}が あります。大{おお}きい 公園{こうえん}です。|Cerca de casa hay un parque. Es un parque grande.
+foto|公園{こうえん}に 木{き}と 花{はな}が たくさん あります。写真{しゃしん}を 撮{と}ります。|En el parque hay muchos árboles y flores. Hace fotos.
+descansar|いすの 前{まえ}に ＊が います。とても かわいいです。|Delante del banco hay ＊. Es una monada.
+volver|今日{きょう}は 楽{たの}しい 日{ひ}です。クコさんは うちへ 帰{かえ}ります。|Hoy es un día divertido. Cuco vuelve a casa.
+*いすの 前{まえ}に 何{なに}が いますか。|¿Qué hay delante del banco?|＊が います。|Hay ＊.
+?1|どんな 公園{こうえん}ですか。|¿Cómo es el parque?|大{おお}きい 公園{こうえん}です。|Es un parque grande.
+-小{ちい}さい 公園{こうえん}です。|Es un parque pequeño.
+-うるさい 公園{こうえん}です。|Es un parque ruidoso.
+@calor|5|¡Qué calor!|bebida|
+aire|今日{きょう}は とても 暑{あつ}いです。友{とも}だちは 元気{げんき}じゃ ありません。|Hoy hace mucho calor. Su amiga no está muy animada.
+ventana|クコさんは 窓{まど}を 開{あ}けます。でも、外{そと}も 暑{あつ}いです。|Cuco abre la ventana. Pero fuera también hace calor.
+nadar|二人{ふたり}は プールへ 行{い}きます。水{みず}は 冷{つめ}たいです。|Los dos van a la piscina. El agua está fría.
+beber|それから、＊を 飲{の}みます。ああ、おいしいです。|Luego beben ＊. Ah, qué rico.
+*二人{ふたり}は 何{なに}を 飲{の}みますか。|¿Qué beben los dos?|＊を 飲{の}みます。|Beben ＊.
+?3|二人{ふたり}は どこへ 行{い}きますか。|¿Adónde van los dos?|プールへ 行{い}きます。|Van a la piscina.
+-海{うみ}へ 行{い}きます。|Van al mar.
+-山{やま}へ 行{い}きます。|Van a la montaña.
+@amigos|4|Mi amiga|comida|
+dar|私{わたし}は クコです。これは 私{わたし}の 友{とも}だちです。|Soy Cuco. Esta es mi amiga.
+prestar|友{とも}だちは 学生{がくせい}です。いつも いっしょに 勉強{べんきょう}します。|Mi amiga es estudiante. Siempre estudiamos juntos.
+comer|私{わたし}は ＊が 好{す}きです。毎日{まいにち} 食{た}べます。|A mí me gusta comer ＊. Es lo que como todos los días.
+telefono|夜{よる}、友{とも}だちと 電話{でんわ}で 話{はな}します。楽{たの}しいです。|Por la noche hablo por teléfono con mi amiga. Es divertido.
+*クコさんは 何{なに}が 好{す}きですか。|¿Qué le gusta comer a Cuco?|＊が 好{す}きです。|Le gusta comer ＊.
+?2|友{とも}だちは 学生{がくせい}ですか。|¿Su amiga es estudiante?|はい、学生{がくせい}です。|Sí, es estudiante.
+-いいえ、先生{せんせい}です。|No, es profesora.
+-いいえ、医者{いしゃ}です。|No, es médica.
+@futbol|4|Cuco y el fútbol|bebida|
+futbol|クコさんは サッカーが 好{す}きです。公園{こうえん}で サッカーを します。|A Cuco le gusta el fútbol. Juega al fútbol en el parque.
+descansar|それから、少{すこ}し 休{やす}みます。|Luego descansa un poco.
+beber|うちで ＊を たくさん 飲{の}みます。|En casa bebe mucha cantidad de ＊.
+banar|そして、おふろに 入{はい}ります。気持{きも}ちが いいです。|Y se da un baño. Qué gusto.
+*クコさんは 何{なに}を たくさん 飲{の}みますか。|¿Qué bebe Cuco en cantidad?|＊を 飲{の}みます。|Bebe ＊.
+?1|クコさんは どこで サッカーを しますか。|¿Dónde juega Cuco al fútbol?|公園{こうえん}で します。|Juega en el parque.
+-学校{がっこう}で します。|Juega en la escuela.
+-うちで します。|Juega en casa.
+@tarde|6|Cuco llega tarde|lugar|駅,学校
+dormido|七時{しちじ}でした。でも、クコさんは 起{お}きませんでした。|Eran las siete. Pero Cuco no se levantó.
+prisa|八時{はちじ}に 駅{えき}へ 行{い}きました。パンを 食{た}べました。|A las ocho fue a la estación. Comió pan.
+tren-perdido|電車{でんしゃ}は もう 出{で}ました。クコさんは 困{こま}りました。|El tren ya había salido. Cuco se vio en un apuro.
+caminar|クコさんは 歩{ある}きました。＊の 前{まえ}で 先生{せんせい}に 会{あ}いました。|Cuco fue andando. Delante de ＊ se encontró con su profesor.
+*クコさんは どこで 先生{せんせい}に 会{あ}いましたか。|¿Dónde se encontró Cuco con su profesor?|＊の 前{まえ}で 会{あ}いました。|Delante de ＊.
+?2|クコさんは 何時{なんじ}に 駅{えき}へ 行{い}きましたか。|¿A qué hora fue Cuco a la estación?|八時{はちじ}に 行{い}きました。|Fue a las ocho.
+-七時{しちじ}に 行{い}きました。|Fue a las siete.
+-九時{くじ}に 行{い}きました。|Fue a las nueve.
+@noche|6|La noche de Cuco|comida|
+volver|クコさんは 六時{ろくじ}に うちへ 帰{かえ}りました。|Cuco volvió a casa a las seis.
+cocinar|晩{ばん}ご飯{はん}を 作{つく}りました。＊を たくさん 食{た}べました。|Preparó la cena. Comió mucha cantidad de ＊.
+banar|八時{はちじ}に おふろに 入{はい}りました。それから、本{ほん}を 読{よ}みました。|A las ocho se bañó. Luego leyó un libro.
+dormir|十時{じゅうじ}に 寝{ね}ました。おやすみなさい。|Se acostó a las diez. Buenas noches.
+*クコさんは 何{なに}を たくさん 食{た}べましたか。|¿Qué comió Cuco en cantidad?|＊を 食{た}べました。|Comió ＊.
+?4|クコさんは 何時{なんじ}に 寝{ね}ましたか。|¿A qué hora se acostó Cuco?|十時{じゅうじ}に 寝{ね}ました。|Se acostó a las diez.
+-八時{はちじ}に 寝{ね}ました。|Se acostó a las ocho.
+-六時{ろくじ}に 寝{ね}ました。|Se acostó a las seis.
+@lluvia|6|El paraguas rojo|lugar|
+nubes|昨日{きのう}、クコさんは ＊へ 行{い}きました。くもりでした。|Ayer Cuco fue a ＊. Estaba nublado.
+mojarse|それから、雨{あめ}が 降{ふ}りました。かさが ありませんでした。|Luego llovió. No tenía paraguas.
+paraguas|友{とも}だちが 来{き}ました。友{とも}だちの かさは 赤{あか}いです。|Vino su amiga. El paraguas de su amiga es rojo.
+beber|うちで いっしょに お茶{ちゃ}を 飲{の}みました。|En casa bebieron té juntos.
+*昨日{きのう}、クコさんは どこへ 行{い}きましたか。|¿Adónde fue Cuco ayer?|＊へ 行{い}きました。|A ＊.
+?3|友{とも}だちの かさは 何色{なにいろ}ですか。|¿De qué color es el paraguas de su amiga?|赤{あか}いです。|Es rojo.
+-青{あお}いです。|Es azul.
+-黒{くろ}いです。|Es negro.
+@cumple|9|Un regalo especial|cosa|ぼうし,かぎ
+sombrero|明日{あした}は 友{とも}だちの 誕生日{たんじょうび}です。クコさんは 店{みせ}で ぼうしを 見{み}ました。|Mañana es el cumpleaños de su amiga. Cuco vio un sombrero en la tienda.
+regalo|クコさんは 友{とも}だちに プレゼントを あげました。|Cuco le dio un regalo a su amiga.
+feliz|プレゼントは 赤{あか}い ぼうしでした。友{とも}だちは「ありがとう！」と 言{い}いました。|El regalo era un sombrero rojo. Su amiga dijo «¡gracias!».
+dar|次{つぎ}の 日{ひ}、クコさんは 友{とも}だちに ＊を もらいました。|Al día siguiente, Cuco recibió de su amiga ＊.
+*クコさんは 友{とも}だちに 何{なに}を もらいましたか。|¿Qué recibió Cuco de su amiga?|＊を もらいました。|Recibió ＊.
+?3|クコさんは 友{とも}だちに 何{なに}を あげましたか。|¿Qué le regaló Cuco a su amiga?|赤{あか}い ぼうしを あげました。|Le regaló un sombrero rojo.
+-黒{くろ}い くつを あげました。|Le regaló unos zapatos negros.
+-何{なに}も あげませんでした。|No le regaló nada.
+@carta|7|Una carta para la abuela|animal|ぞう
+escribir|クコさんは おばあさんに 手紙{てがみ}を 書{か}きました。|Cuco le escribió una carta a su abuela.
+pintar|花{はな}の 絵{え}も かきました。とても きれいな 絵{え}です。|También dibujó una flor. Es un dibujo muy bonito.
+cruzar|それから、郵便局{ゆうびんきょく}へ 行{い}きました。|Luego fue a la oficina de correos.
+telefono|「クコちゃん、ありがとう。うちに ＊が いますよ。来{き}てね！」|«Cuco, gracias. En casa tengo ＊. ¡Ven!»
+*おばあさんの うちに 何{なに}が いますか。|¿Qué animal hay en casa de la abuela?|＊が います。|Hay ＊.
+?1|クコさんは だれに 手紙{てがみ}を 書{か}きましたか。|¿A quién le escribió Cuco una carta?|おばあさんに 書{か}きました。|Se la escribió a su abuela.
+-お母{かあ}さんに 書{か}きました。|Se la escribió a su madre.
+-先生{せんせい}に 書{か}きました。|Se la escribió a su profesor.
+@fuji|8|El monte Fuji|vehiculo|飛行機,自転車,車
+maleta|クコさんは 旅行{りょこう}が 好{す}きです。かばんに 服{ふく}を 入{い}れました。|A Cuco le gusta viajar. Metió ropa en la maleta.
+avion|日本{にほん}へ 飛行機{ひこうき}で 行{い}きました。十二時間{じゅうにじかん} かかりました。|Fue a Japón en avión. Tardó doce horas.
+esperar|それから、＊で 富士山{ふじさん}へ 行{い}きました。|Luego fue al monte Fuji en ＊.
+fuji|富士山{ふじさん}は とても 高{たか}かったです。写真{しゃしん}を たくさん 撮{と}りました。|El monte Fuji era muy alto. Hizo muchas fotos.
+*クコさんは 何{なに}で 富士山{ふじさん}へ 行{い}きましたか。|¿En qué fue Cuco al monte Fuji?|＊で 行{い}きました。|Fue en ＊.
+?2|日本{にほん}まで どのくらい かかりましたか。|¿Cuánto tardó hasta Japón?|十二時間{じゅうにじかん} かかりました。|Tardó doce horas.
+-二時間{にじかん} かかりました。|Tardó dos horas.
+-十二日{じゅうににち} かかりました。|Tardó doce días.
+@medico|6|Cuco tiene fiebre|comida|ご飯
+fiebre|クコさんは 熱{ねつ}が ありました。頭{あたま}も 痛{いた}かったです。|Cuco tenía fiebre. También le dolía la cabeza.
+medico|午後{ごご}、病院{びょういん}へ 行{い}きました。医者{いしゃ}は 親切{しんせつ}でした。|Por la tarde fue al hospital. El médico fue amable.
+pastilla|うちで 薬{くすり}を 飲{の}みました。そして、＊を 少{すこ}し 食{た}べました。|En casa se tomó la medicina. Y comió un poco de ＊.
+futbol|次{つぎ}の 日{ひ}、クコさんは もう 元気{げんき}でした。|Al día siguiente, Cuco ya estaba bien.
+*クコさんは 何{なに}を 少{すこ}し 食{た}べましたか。|¿Qué comió Cuco en poca cantidad?|＊を 食{た}べました。|Comió ＊.
+?2|医者{いしゃ}は どんな 人{ひと}でしたか。|¿Cómo era el médico?|親切{しんせつ}な 人{ひと}でした。|Era una persona amable.
+-うるさい 人{ひと}でした。|Era una persona ruidosa.
+-有名{ゆうめい}な 人{ひと}でした。|Era una persona famosa.
+@bici|8|En bici al mar|bebida|
+bici|土曜日{どようび}、クコさんは 自転車{じてんしゃ}で 海{うみ}へ 行{い}きました。|El sábado, Cuco fue al mar en bici.
+descansar|海{うみ}は 遠{とお}かったです。クコさんは 公園{こうえん}で 休{やす}みました。|El mar estaba lejos. Cuco descansó en un parque.
+beber|そこで ＊を 飲{の}みました。おいしかったです。|Allí bebió ＊. Estaba rico.
+nadar|それから、海{うみ}で 一時間{いちじかん} 泳{およ}ぎました。|Luego nadó una hora en el mar.
+*クコさんは 何{なに}を 飲{の}みましたか。|¿Qué bebió Cuco?|＊を 飲{の}みました。|Bebió ＊.
+?1|クコさんは 何{なに}で 海{うみ}へ 行{い}きましたか。|¿En qué fue Cuco al mar?|自転車{じてんしゃ}で 行{い}きました。|Fue en bici.
+-電車{でんしゃ}で 行{い}きました。|Fue en tren.
+-歩{ある}いて 行{い}きました。|Fue andando.
+@bolsas|9|¡Cuántas bolsas!|cosa|かばん,かぎ
+ayudar|友{とも}だちは 買{か}い物{もの}が 好{す}きです。今日{きょう}も たくさん 買{か}いました。|A su amiga le gusta ir de compras. Hoy también ha comprado mucho.
+tren|クコさんは 友{とも}だちと 電車{でんしゃ}で 帰{かえ}りました。人{ひと}が 多{おお}かったです。|Cuco volvió en tren con su amiga. Había mucha gente.
+regalo|うちで クコさんは 友{とも}だちに ＊を もらいました。|En casa, Cuco recibió de su amiga ＊.
+telefono|夜{よる}、クコさんは 電話{でんわ}で「ありがとう」と 言{い}いました。|Por la noche, Cuco le dijo «gracias» por teléfono.
+*クコさんは 友{とも}だちに 何{なに}を もらいましたか。|¿Qué recibió Cuco de su amiga?|＊を もらいました。|Recibió ＊.
+?2|電車{でんしゃ}は どうでしたか。|¿Cómo estaba el tren?|人{ひと}が 多{おお}かったです。|Había mucha gente.
+-人{ひと}が 少{すく}なかったです。|Había poca gente.
+-とても 静{しず}かでした。|Estaba muy tranquilo.
+@sueno|7|El sueño de Cuco|animal|
+dormir|クコさんは 十一時{じゅういちじ}に 寝{ね}ました。|Cuco se acostó a las once.
+avion|夢{ゆめ}で 飛行機{ひこうき}に 乗{の}りました。空{そら}は 青{あお}かったです。|En su sueño subió a un avión. El cielo estaba azul.
+bailar|それから、＊と いっしょに 踊{おど}りました。|Luego bailó junto con ＊.
+despertar|朝{あさ}です！ とても おもしろい 夢{ゆめ}でした。|¡Es de día! Fue un sueño muy gracioso.
+*クコさんは 何{なに}と 踊{おど}りましたか。|¿Con qué animal bailó Cuco?|＊と 踊{おど}りました。|Bailó con ＊.
+?4|どんな 夢{ゆめ}でしたか。|¿Cómo fue el sueño?|おもしろい 夢{ゆめ}でした。|Fue un sueño gracioso.
+-悲{かな}しい 夢{ゆめ}でした。|Fue un sueño triste.
+-こわい 夢{ゆめ}でした。|Fue un sueño de miedo.
+@tele|7|Noche de película|comida|ご飯
+telefono|「もしもし、クコさん。今晩{こんばん}、いっしょに 映画{えいが}を 見{み}ませんか。」|«¿Diga? ¿Cuco? ¿Vemos una película juntos esta noche?»
+comprar|クコさんは スーパーで ＊を 買{か}いました。|Cuco compró ＊ en el supermercado.
+limpiar|それから、急{いそ}いで 部屋{へや}を 掃除{そうじ}しました。|Luego limpió la habitación a toda prisa.
+tele|七時{しちじ}に テレビで 映画{えいが}を 見{み}ました。おもしろかったです。|A las siete vieron la película en la tele. Fue interesante.
+*クコさんは スーパーで 何{なに}を 買{か}いましたか。|¿Qué compró Cuco en el supermercado?|＊を 買{か}いました。|Compró ＊.
+?4|映画{えいが}は どうでしたか。|¿Qué tal la película?|おもしろかったです。|Fue interesante.
+-つまらなかったです。|Fue aburrida.
+-難{むずか}しかったです。|Fue difícil.
+@pelota|6|La pelota perdida|animal|牛,馬,豚,ぞう
+caminar|クコさんは 公園{こうえん}を 散歩{さんぽ}しました。|Cuco paseó por el parque.
+recoger|木{き}の 下{した}に 赤{あか}い ボールが ありました。だれの ボールですか。|Debajo de un árbol había una pelota roja. ¿De quién es la pelota?
+lanzar|クコさんは ボールを 投{な}げました。＊が 走{はし}りました。|Cuco lanzó la pelota. Corrió ＊.
+dar|「それは 私{わたし}の ボールです。」 女{おんな}の子{こ}は うれしかったです。|«Esa pelota es mía.» La niña se puso contenta.
+*何{なに}が 走{はし}りましたか。|¿Qué animal corrió?|＊が 走{はし}りました。|Corrió ＊.
+?2|ボールは どこに ありましたか。|¿Dónde estaba la pelota?|木{き}の 下{した}に ありました。|Estaba debajo de un árbol.
+-箱{はこ}の 中{なか}に ありました。|Estaba dentro de una caja.
+-机{つくえ}の 上{うえ}に ありました。|Estaba encima de la mesa.
+@montana|8|La montaña|comida|
+montana|クコさんは 朝{あさ} 早{はや}く 山{やま}に 登{のぼ}りました。|Cuco subió a la montaña por la mañana temprano.
+foto|山{やま}の 花{はな}は きれいでした。クコさんは 写真{しゃしん}を 撮{と}りました。|Las flores de la montaña eran bonitas. Cuco hizo fotos.
+descansar|十二時{じゅうにじ}に 休{やす}みました。クコさんの 昼{ひる}ご飯{はん}は ＊でした。|A las doce descansó. El almuerzo de Cuco fue ＊.
+dormir|夜{よる}、クコさんは とても 疲{つか}れました。すぐ 寝{ね}ました。|Por la noche Cuco estaba muy cansado. Se durmió enseguida.
+*昼{ひる}ご飯{はん}は 何{なん}でしたか。|¿Qué hubo de almuerzo?|＊でした。|Hubo ＊.
+?1|クコさんは いつ 山{やま}に 登{のぼ}りましたか。|¿Cuándo subió Cuco a la montaña?|朝{あさ} 早{はや}く 登{のぼ}りました。|Subió por la mañana temprano.
+-夜{よる} 登{のぼ}りました。|Subió por la noche.
+-昼{ひる} 登{のぼ}りました。|Subió a mediodía.
+@lapiz|7|El examen|cosa|鉛筆
+prestar|今日{きょう}は テストです。クコさんは 友{とも}だちに 鉛筆{えんぴつ}を 借{か}りました。|Hoy hay examen. Cuco le pidió prestado un lápiz a su amiga.
+escribir|テストは 難{むずか}しかったです。でも、クコさんは 全部{ぜんぶ} 書{か}きました。|El examen era difícil. Pero Cuco lo escribió todo.
+volver|五時{ごじ}に うちへ 帰{かえ}りました。学校{がっこう}に ＊を 忘{わす}れました。|A las cinco volvió a casa. Se olvidó en la escuela ＊.
+leer|夜{よる}、また 本{ほん}を 読{よ}みました。クコさんは いい 学生{がくせい}です。|Por la noche volvió a leer. Cuco es un buen estudiante.
+*クコさんは 学校{がっこう}に 何{なに}を 忘{わす}れましたか。|¿Qué se olvidó Cuco en la escuela?|＊を 忘{わす}れました。|Se olvidó ＊.
+?2|テストは どうでしたか。|¿Qué tal fue el examen?|難{むずか}しかったです。|Fue difícil.
+-やさしかったです。|Fue fácil.
+-短{みじか}かったです。|Fue corto.
+@autobus|8|El autobús que no llega|lugar|
+esperar|クコさんは バスを 待{ま}ちました。三十分{さんじゅっぷん} 待{ま}ちました。|Cuco esperó el autobús. Esperó treinta minutos.
+nubes|バスは 来{き}ませんでした。空{そら}は 暗{くら}かったです。|El autobús no vino. El cielo estaba oscuro.
+correr|クコさんは ＊まで 走{はし}りました。|Cuco corrió hasta ＊.
+telefono|「すみません、少{すこ}し 遅{おそ}く なりました。」|«Perdona, se me ha hecho un poco tarde.»
+*クコさんは どこまで 走{はし}りましたか。|¿Hasta dónde corrió Cuco?|＊まで 走{はし}りました。|Hasta ＊.
+?1|クコさんは どのくらい バスを 待{ま}ちましたか。|¿Cuánto esperó Cuco el autobús?|三十分{さんじゅっぷん} 待{ま}ちました。|Esperó treinta minutos.
+-三時間{さんじかん} 待{ま}ちました。|Esperó tres horas.
+-十分{じゅっぷん} 待{ま}ちました。|Esperó diez minutos.
+@karaoke|7|Tarde de karaoke|bebida|
+salir|金曜日{きんようび}に、クコさんは 友{とも}だちと カラオケへ 行{い}きました。|El viernes, Cuco fue al karaoke con sus amigos.
+cantar|クコさんは 日本{にほん}の 歌{うた}を 五{いつ}つ 歌{うた}いました。|Cuco cantó cinco canciones japonesas.
+bailar|友{とも}だちと いっしょに 踊{おど}りました。にぎやかでした。|Bailó junto con sus amigos. Había mucho ambiente.
+beber|それから、＊を 飲{の}みました。また 来週{らいしゅう}！|Luego bebió ＊. ¡Hasta la semana que viene!
+*クコさんは 何{なに}を 飲{の}みましたか。|¿Qué bebió Cuco?|＊を 飲{の}みました。|Bebió ＊.
+?2|歌{うた}を いくつ 歌{うた}いましたか。|¿Cuántas canciones cantó?|五{いつ}つ 歌{うた}いました。|Cantó cinco.
+-三{みっ}つ 歌{うた}いました。|Cantó tres.
+-八{やっ}つ 歌{うた}いました。|Cantó ocho.
+@pintor|7|Cuco pinta|animal|
+pintar|クコさんの 趣味{しゅみ}は 絵{え}です。今日{きょう}は ＊の 絵{え}を かきました。|La afición de Cuco es dibujar. Hoy ha dibujado ＊.
+gato-encima|ねこは 机{つくえ}の 上{うえ}で 絵{え}を 見{み}ました。|El gato miró el dibujo desde encima de la mesa.
+feliz|友{とも}だちも 絵{え}を 見{み}ました。「わあ、上手{じょうず}ですね！」|Su amiga también vio el dibujo. «¡Hala, qué bien dibujas!»
+regalo|クコさんは 友{とも}だちに 絵{え}を あげました。|Cuco le regaló el dibujo a su amiga.
+*クコさんは 何{なん}の 絵{え}を かきましたか。|¿Qué dibujó Cuco?|＊の 絵{え}を かきました。|Dibujó ＊.
+?4|クコさんは 友{とも}だちに 何{なに}を あげましたか。|¿Qué le regaló Cuco a su amiga?|絵{え}を あげました。|Le regaló el dibujo.
+-本{ほん}を あげました。|Le regaló un libro.
+-花{はな}を あげました。|Le regaló flores.
+@frio|8|Primer día de invierno|bebida|水
+ventana|朝{あさ}、クコさんは 窓{まど}を 開{あ}けました。寒{さむ}かったです。|Por la mañana, Cuco abrió la ventana. Hacía frío.
+sombrero|デパートで 新{あたら}しい ぼうしを 買{か}いました。二千円{にせんえん}でした。|Se compró un sombrero nuevo en los grandes almacenes. Costó 2000 yenes.
+beber|喫茶店{きっさてん}で 温{あたた}かい ＊を 飲{の}みました。|En una cafetería bebió ＊ caliente.
+banar|夜{よる}、おふろに 入{はい}りました。冬{ふゆ}の おふろは いいですね。|Por la noche se dio un baño. Qué bien sienta un baño en invierno.
+*クコさんは 喫茶店{きっさてん}で 何{なに}を 飲{の}みましたか。|¿Qué bebió Cuco en la cafetería?|＊を 飲{の}みました。|Bebió ＊.
+?2|ぼうしは いくらでしたか。|¿Cuánto costó el sombrero?|二千円{にせんえん}でした。|Costó 2000 yenes.
+-三千円{さんぜんえん}でした。|Costó 3000 yenes.
+-二万円{にまんえん}でした。|Costó 20 000 yenes.
+@visita|10|Quiero ir a Japón|comida|
+leer|クコさんは 日本{にほん}の 本{ほん}を 読{よ}みました。日本{にほん}へ 行{い}きたいです。|Cuco leyó un libro sobre Japón. Quiere ir a Japón.
+maleta|夏休{なつやす}みに 日本{にほん}へ 遊{あそ}びに 行{い}きました。|En las vacaciones de verano fue de viaje a Japón.
+comer|日本{にほん}で ＊を 食{た}べました。日本{にほん}の ほうが おいしいです。|En Japón comió ＊. En Japón está todo más rico.
+escribir|「お母{かあ}さん、来年{らいねん}も ここへ 来{き}たいです。」|«Mamá, el año que viene también quiero venir aquí.»
+*クコさんは 日本{にほん}で 何{なに}を 食{た}べましたか。|¿Qué comió Cuco en Japón?|＊を 食{た}べました。|Comió ＊.
+?2|クコさんは いつ 日本{にほん}へ 行{い}きましたか。|¿Cuándo fue Cuco a Japón?|夏休{なつやす}みに 行{い}きました。|Fue en las vacaciones de verano.
+-冬休{ふゆやす}みに 行{い}きました。|Fue en las vacaciones de invierno.
+-去年{きょねん}の 春{はる}に 行{い}きました。|Fue en la primavera del año pasado.
+@deseo|14|¿Qué quieres?|cosa|かぎ,写真
+sombrero|クコさんは 店{みせ}に 買{か}い物{もの}に 行{い}きました。|Cuco fue de compras a una tienda.
+comprar|「何{なに}が ほしいですか。」「＊が ほしいです。でも、高{たか}いですね。」|«¿Qué quieres?» «Quiero ＊. ¡Pero qué precio!»
+volver|クコさんは 何{なに}も 買{か}いませんでした。|Cuco no compró nada.
+regalo|次{つぎ}の 日{ひ}、友{とも}だちが それを くれました。クコさんは うれしかったです。|Al día siguiente, su amiga le hizo ese regalo. Cuco se puso contento.
+*クコさんは 何{なに}が ほしいですか。|¿Qué quiere Cuco?|＊が ほしいです。|Quiere ＊.
+?3|クコさんは 店{みせ}で 何{なに}を 買{か}いましたか。|¿Qué compró Cuco en la tienda?|何{なに}も 買{か}いませんでした。|No compró nada.
+-りんごを 買{か}いました。|Compró manzanas.
+-全部{ぜんぶ} 買{か}いました。|Lo compró todo.
+@carrera|10|El más rápido|animal|牛,豚,ぞう
+correr|クコさんは 走{はし}るのが 好{す}きです。クラスで いちばん 速{はや}いです。|A Cuco le gusta correr. Es el más rápido de la clase.
+lanzar|でも、ボールは 友{とも}だちの ほうが 上手{じょうず}です。|Pero con la pelota es mejor su amiga.
+caminar|今日{きょう}は 公園{こうえん}で ＊を 見{み}ました。クコさんより 速{はや}いです！|Hoy vio en el parque ＊. ¡Es más rápido que Cuco!
+banar|クコさんは 疲{つか}れました。早{はや}く おふろに 入{はい}りたいです。|Cuco se ha cansado. Quiere darse un baño pronto.
+*クコさんは 公園{こうえん}で 何{なに}を 見{み}ましたか。|¿Qué animal vio Cuco en el parque?|＊を 見{み}ました。|Vio ＊.
+?1|クラスで だれが いちばん 速{はや}いですか。|¿Quién es el más rápido de la clase?|クコさんが いちばん 速{はや}いです。|El más rápido es Cuco.
+-友{とも}だちが いちばん 速{はや}いです。|La más rápida es su amiga.
+-先生{せんせい}が いちばん 速{はや}いです。|El más rápido es el profesor.
+@recado|11|Los recados de Cuco|lugar|
+telefono|お母{かあ}さんは「クコ、＊へ 行{い}って ください」と 言{い}いました。|Su madre dijo: «Cuco, ve a ＊, por favor».
+bici|クコさんは 自転車{じてんしゃ}に 乗{の}って、町{まち}へ 行{い}きました。|Cuco montó en la bici y fue al centro.
+comprar|買{か}い物{もの}も して、三時{さんじ}に 帰{かえ}りました。|También hizo la compra, y volvió a las tres.
+descansar|今{いま}、クコさんは 休{やす}んで います。今日{きょう}は 忙{いそが}しかったです。|Ahora Cuco está descansando. Hoy ha tenido mucho lío.
+*お母{かあ}さんは どこへ 行{い}って くださいと 言{い}いましたか。|¿Adónde le pidió su madre que fuera?|＊へ 行{い}って ください。|A ＊.
+?4|今{いま}、クコさんは 何{なに}を して いますか。|¿Qué está haciendo Cuco ahora?|休{やす}んで います。|Está descansando.
+-買{か}い物{もの}を して います。|Está haciendo la compra.
+-自転車{じてんしゃ}に 乗{の}って います。|Está montando en bici.
+@museo|11|En el museo|animal|
+tren|クコさんは 電車{でんしゃ}に 乗{の}って、美術館{びじゅつかん}へ 行{い}きました。|Cuco cogió el tren y fue al museo.
+no-fotos|美術館{びじゅつかん}で 写真{しゃしん}を 撮{と}っては いけません。|En el museo no se pueden hacer fotos.
+leer|クコさんは ＊の 絵{え}の 本{ほん}を 買{か}いました。|Cuco compró un libro con dibujos de ＊.
+pintar|今{いま}、うちで 花{はな}の 絵{え}を かいて います。|Ahora, en casa, está dibujando una flor.
+*何{なん}の 絵{え}の 本{ほん}を 買{か}いましたか。|¿De qué animal son los dibujos del libro que compró?|＊の 絵{え}の 本{ほん}です。|Son dibujos de ＊.
+?2|美術館{びじゅつかん}で 写真{しゃしん}を 撮{と}っても いいですか。|¿Se pueden hacer fotos en el museo?|いいえ、いけません。|No, no se puede.
+-はい、いいです。|Sí, se puede.
+-はい、撮{と}って ください。|Sí, haga fotos, por favor.
+@biblioteca|11|Hambre en la biblioteca|bebida|
+leer|クコさんは 図書館{としょかん}で 本{ほん}を 読{よ}んで いました。|Cuco estaba leyendo un libro en la biblioteca.
+no-comer|おなかが すいて、ハンバーガーを 食{た}べました。「ここで 食{た}べては いけません！」|Le entró hambre y comió una hamburguesa. «¡Aquí no se puede comer!»
+salir|「すみません。」 クコさんは 外{そと}へ 出{で}ました。|«Perdón.» Cuco salió fuera.
+beber|外{そと}で ＊を 飲{の}んで、全部{ぜんぶ} 食{た}べました。|Fuera bebió ＊ y se lo comió todo.
+*クコさんは 外{そと}で 何{なに}を 飲{の}みましたか。|¿Qué bebió Cuco fuera?|＊を 飲{の}みました。|Bebió ＊.
+?2|図書館{としょかん}で 何{なに}を しては いけませんか。|¿Qué no se puede hacer en la biblioteca?|食{た}べては いけません。|No se puede comer.
+-本{ほん}を 読{よ}んでは いけません。|No se pueden leer libros.
+-勉強{べんきょう}しては いけません。|No se puede estudiar.
+@aparcar|11|La bici y la señal|lugar|
+bici|クコさんは 自転車{じてんしゃ}で ＊へ 行{い}きました。|Cuco fue en bici a ＊.
+no-bici|「ここに 自転車{じてんしゃ}を 止{と}めては いけません。」 クコさんは 困{こま}りました。|«Aquí no se pueden aparcar bicis.» Cuco se vio en un apuro.
+telefono|「もしもし、どこに 止{と}めても いいですか。」|«¿Diga? ¿Dónde se puede aparcar?»
+caminar|クコさんは 駅{えき}に 止{と}めて、歩{ある}いて 行{い}きました。|Cuco aparcó en la estación y fue andando.
+*クコさんは 自転車{じてんしゃ}で どこへ 行{い}きましたか。|¿Adónde fue Cuco en bici?|＊へ 行{い}きました。|A ＊.
+?4|自転車{じてんしゃ}を どこに 止{と}めましたか。|¿Dónde aparcó la bici?|駅{えき}に 止{と}めました。|La aparcó en la estación.
+-うちの 前{まえ}に 止{と}めました。|La aparcó delante de casa.
+-公園{こうえん}に 止{と}めました。|La aparcó en el parque.
+@receta|11|El cocinero|comida|ご飯
+comprar|クコさんは ＊を 買{か}って、うちへ 帰{かえ}りました。|Cuco compró ＊ y volvió a casa.
+cocinar|今{いま}、晩{ばん}ご飯{はん}を 作{つく}って います。いい におい！|Ahora está preparando la cena. ¡Qué bien huele!
+comer|友{とも}だちと いっしょに 食{た}べました。友{とも}だちは「おいしい」と 言{い}いました。|Comieron juntos él y su amiga. Su amiga dijo «está rico».
+platos|食{た}べてから、クコさんは お皿{さら}を 洗{あら}いました。|Después de comer, Cuco lavó los platos.
+*クコさんは 何{なに}を 買{か}いましたか。|¿Qué compró Cuco?|＊を 買{か}いました。|Compró ＊.
+?4|食{た}べてから、クコさんは 何{なに}を しましたか。|¿Qué hizo Cuco después de comer?|お皿{さら}を 洗{あら}いました。|Lavó los platos.
+-料理{りょうり}を 作{つく}りました。|Cocinó.
+-テレビを 見{み}ました。|Vio la tele.
+@secreto|12|El secreto del gato|cosa|
+gato-dentro|ねこが 箱{はこ}の 中{なか}に います。「ねこちゃん、出{で}て ください。」|El gato está dentro de la caja. «Gatito, sal, por favor.»
+limpiar|クコさんは 掃除{そうじ}を しなければ なりません。|Cuco tiene que limpiar.
+gato-debajo|ねこは やっと 出{で}ました。箱{はこ}の 中{なか}に ＊が ありました！|El gato salió por fin. ¡En la caja había ＊!
+telefono|「心配{しんぱい}しないで ください。ありましたよ！」|«No te preocupes. ¡Ha aparecido!»
+*箱{はこ}の 中{なか}に 何{なに}が ありましたか。|¿Qué había en la caja?|＊が ありました。|Había ＊.
+?2|クコさんは 何{なに}を しなければ なりませんか。|¿Qué tiene que hacer Cuco?|掃除{そうじ}を しなければ なりません。|Tiene que limpiar.
+-料理{りょうり}を しなければ なりません。|Tiene que cocinar.
+-仕事{しごと}を しなければ なりません。|Tiene que trabajar.
+@excursion|12|Antes de la excursión|vehiculo|飛行機,自転車,車
+dormir|明日{あした}は 旅行{りょこう}です。寝{ね}る まえに、準備{じゅんび}を しました。|Mañana hay viaje. Antes de dormir lo preparó todo.
+dientes|朝{あさ}、歯{は}を 磨{みが}いてから、うちを 出{で}ました。|Por la mañana, después de cepillarse los dientes, salió de casa.
+esperar|＊で 行{い}かなければ なりません。一時間{いちじかん} 待{ま}ちました。|Hay que ir en ＊. Esperó una hora.
+fuji|山{やま}は とても きれいでした。クコさんは 写真{しゃしん}を 撮{と}りました。|La montaña era preciosa. Cuco hizo fotos.
+*何{なに}で 行{い}かなければ なりませんか。|¿En qué hay que ir?|＊で 行{い}かなければ なりません。|Hay que ir en ＊.
+?1|いつ 準備{じゅんび}を しましたか。|¿Cuándo lo preparó todo?|寝{ね}る まえに しました。|Antes de dormir.
+-ご飯{はん}を 食{た}べる まえに しました。|Antes de comer.
+-山{やま}に 登{のぼ}る まえに しました。|Antes de subir a la montaña.
+@aventura|13|¿Alguna vez…?|comida|
+prestar|「クコさんは 日本{にほん}へ 行{い}った ことが ありますか。」|«Cuco, ¿has estado alguna vez en Japón?»
+fuji|「はい、あります。山{やま}の 写真{しゃしん}を 撮{と}ったり、＊を 食{た}べたり しました。」|«Sí. Hice cosas como fotos de la montaña y comer ＊.»
+feliz|友{とも}だちは「いいですね！」と 言{い}いました。|Su amiga dijo: «¡Qué bien!»
+avion|友{とも}だちは 日本{にほん}へ 行{い}った ことが ありません。来年{らいねん} いっしょに 行{い}きます。|Su amiga no ha estado nunca en Japón. El año que viene irán juntos.
+*クコさんは 日本{にほん}で 何{なに}を 食{た}べましたか。|¿Qué comió Cuco en Japón?|＊を 食{た}べました。|Comió ＊.
+?4|友{とも}だちは 日本{にほん}へ 行{い}った ことが ありますか。|¿Su amiga ha estado alguna vez en Japón?|いいえ、ありません。|No, nunca.
+-はい、あります。|Sí, ha estado.
+-はい、去年{きょねん} 行{い}きました。|Sí, fue el año pasado.
+@findes|13|Un fin de semana completo|lugar|病院,銀行
+bici|土曜日{どようび}、クコさんは 自転車{じてんしゃ}で ＊へ 行{い}きました。|El sábado, Cuco fue en bici a ＊.
+nadar|それから、プールで 泳{およ}いだり、友{とも}だちと 話{はな}したり しました。|Luego hizo cosas como nadar en la piscina y hablar con sus amigos.
+musica|日曜日{にちようび}は うちで 音楽{おんがく}を 聞{き}いたり、本{ほん}を 読{よ}んだり しました。|El domingo, en casa, escuchó música, leyó y cosas así.
+dormir|おもしろい 週末{しゅうまつ}でした。クコさんは 早{はや}く 寝{ね}ました。|Fue un fin de semana interesante. Cuco se acostó temprano.
+*土曜日{どようび}、クコさんは どこへ 行{い}きましたか。|¿Adónde fue Cuco el sábado?|＊へ 行{い}きました。|A ＊.
+?3|日曜日{にちようび}、クコさんは どこに いましたか。|¿Dónde estuvo Cuco el domingo?|うちに いました。|Estuvo en casa.
+-プールに いました。|Estuvo en la piscina.
+-山{やま}に いました。|Estuvo en la montaña.
+@resfriado|17|El consejo del médico|bebida|水
+mojarse|昨日{きのう} 雨{あめ}が 降{ふ}って、クコさんは ぬれて しまいました。|Ayer llovió y Cuco acabó empapado.
+fiebre|今日{きょう}は 熱{ねつ}が あります。風邪{かぜ}だと 思{おも}います。|Hoy tiene fiebre. Cree que es un resfriado.
+medico|医者{いしゃ}は「温{あたた}かい ＊を 飲{の}んだ ほうが いいです」と 言{い}いました。|El médico dijo: «Es mejor que bebas ＊ caliente».
+dormir|クコさんは 薬{くすり}を 飲{の}んで、すぐ 寝{ね}ました。|Cuco se tomó la medicina y se durmió enseguida.
+*何{なに}を 飲{の}んだ ほうが いいですか。|¿Qué es mejor que beba?|＊を 飲{の}んだ ほうが いいです。|Es mejor que beba ＊.
+?1|どうして クコさんは ぬれましたか。|¿Por qué se mojó Cuco?|雨{あめ}が 降{ふ}りましたから。|Porque llovió.
+-プールで 泳{およ}ぎましたから。|Porque nadó en la piscina.
+-おふろに 入{はい}りましたから。|Porque se bañó.
+@plan|17|El plan del sábado|lugar|銀行,郵便局,病院,学校,駅
+telefono|「土曜日{どようび}、いっしょに ＊へ 行{い}こうと 思{おも}って います。」|«Estoy pensando en que el sábado vayamos juntos a ＊.»
+nubes|でも、土曜日{どようび}は 天気{てんき}が 悪{わる}かったです。|Pero el sábado hizo mal tiempo.
+tele|それで、うちで 映画{えいが}を 見{み}る ことに しました。|Por eso decidieron ver una película en casa.
+feliz|映画{えいが}は とても おもしろかったです。友{とも}だちは 笑{わら}いました。|La película fue muy divertida. Su amiga se rio.
+*クコさんは どこへ 行{い}こうと 思{おも}って いましたか。|¿Adónde pensaba ir Cuco?|＊へ 行{い}こうと 思{おも}って いました。|A ＊.
+?3|土曜日{どようび}、二人{ふたり}は 何{なに}を しましたか。|¿Qué hicieron los dos el sábado?|うちで 映画{えいが}を 見{み}ました。|Vieron una película en casa.
+-山{やま}に 登{のぼ}りました。|Subieron a la montaña.
+-海{うみ}で 泳{およ}ぎました。|Nadaron en el mar.
+@ayuda|16|Una mano amiga|cosa|かばん,かぎ
+ayudar|友{とも}だちは 荷物{にもつ}が 多{おお}くて、困{こま}って いました。|Su amiga llevaba muchos bultos y estaba en apuros.
+cruzar|クコさんは 荷物{にもつ}を 持{も}って あげました。二人{ふたり}で 道{みち}を 渡{わた}りました。|Cuco le llevó los bultos. Los dos cruzaron la calle.
+regalo|「手伝{てつだ}って くれて、ありがとう。」 友{とも}だちは ＊を くれました。|«Gracias por ayudarme.» Su amiga le dio ＊.
+volver|クコさんは うれしく なって、歌{うた}いながら 帰{かえ}りました。|Cuco se puso contento y volvió cantando.
+*友{とも}だちは クコさんに 何{なに}を くれましたか。|¿Qué le dio a Cuco su amiga?|＊を くれました。|Le dio ＊.
+?2|クコさんは 何{なに}を して あげましたか。|¿Qué hizo Cuco por su amiga?|荷物{にもつ}を 持{も}って あげました。|Le llevó los bultos.
+-料理{りょうり}を 作{つく}って あげました。|Le preparó la comida.
+-本{ほん}を 読{よ}んで あげました。|Le leyó un libro.
+@futuro|16|Si mañana hace bueno|vehiculo|飛行機,自転車,車
+ventana|もし 明日{あした} 天気{てんき}が よかったら、海{うみ}へ 行{い}きます。|Si mañana hace buen tiempo, iré al mar.
+maleta|クコさんは もう かばんに 服{ふく}を 入{い}れて おきました。|Cuco ya ha dejado la ropa metida en la maleta.
+esperar|海{うみ}までは ＊が 便利{べんり}です。でも、少{すこ}し 遠{とお}いです。|Hasta el mar lo práctico es ir en ＊. Pero está un poco lejos.
+mojarse|次{つぎ}の 日{ひ}、雨{あめ}が 降{ふ}って しまいました。残念{ざんねん}！|Al día siguiente se puso a llover. ¡Qué pena!
+*海{うみ}まで 何{なに}が 便利{べんり}ですか。|¿En qué es práctico ir al mar?|＊が 便利{べんり}です。|Lo práctico es ir en ＊.
+?4|次{つぎ}の 日{ひ}の 天気{てんき}は どうでしたか。|¿Qué tiempo hizo al día siguiente?|雨{あめ}でした。|Llovió.
+-いい 天気{てんき}でした。|Hizo buen tiempo.
+-雪{ゆき}でした。|Nevó.
+@ahorro|10|La guitarra de Cuco|comida|果物,りんご,パン,ご飯,すし
+musica|クコさんは 音楽{おんがく}が 大好{だいす}きです。ギターが ほしいです。|A Cuco le encanta la música. Quiere una guitarra.
+cocinar|毎日{まいにち} レストランで 働{はたら}きました。＊を 料理{りょうり}しました。|Trabajó todos los días en un restaurante. Cocinó ＊.
+guitarra|三{さん}か月後{げつご}、ギターを 買{か}いました。もっと 上手{じょうず}に なりたいです。|Tres meses después se compró la guitarra. Quiere tocar mejor.
+cantar|今度{こんど}、いっしょに 歌{うた}を 歌{うた}いましょう！|¡La próxima vez cantemos juntos!
+*クコさんは レストランで 何{なに}を 料理{りょうり}しましたか。|¿Qué cocinó Cuco en el restaurante?|＊を 料理{りょうり}しました。|Cocinó ＊.
+?2|クコさんは どこで 働{はたら}きましたか。|¿Dónde trabajó Cuco?|レストランで 働{はたら}きました。|Trabajó en un restaurante.
+-銀行{ぎんこう}で 働{はたら}きました。|Trabajó en un banco.
+-学校{がっこう}で 働{はたら}きました。|Trabajó en una escuela.
+@reto|15|Aprender a nadar|animal|牛,馬,豚,ぞう,うさぎ,猫
+nadar|クコさんは 前{まえ}は 泳{およ}げませんでした。でも、毎週{まいしゅう} 練習{れんしゅう}しました。|Antes Cuco no sabía nadar. Pero practicó todas las semanas.
+descansar|とても 疲{つか}れましたが、やめませんでした。|Se cansó mucho, pero no lo dejó.
+foto|ある日{ひ}、海{うみ}で ＊を 見{み}ました。写真{しゃしん}も 撮{と}れました。|Un día vio en el mar ＊. También pudo hacerle una foto.
+feliz|今{いま}は 一人{ひとり}で 泳{およ}げます。友{とも}だちも 喜{よろこ}んで います。|Ahora puede nadar solo. Su amiga también está contenta.
+*クコさんは 海{うみ}で 何{なに}を 見{み}ましたか。|¿Qué animal vio Cuco en el mar?|＊を 見{み}ました。|Vio ＊.
+?4|クコさんは 今{いま} 泳{およ}げますか。|¿Sabe nadar Cuco ahora?|はい、一人{ひとり}で 泳{およ}げます。|Sí, puede nadar solo.
+-いいえ、泳{およ}げません。|No, no sabe nadar.
+-はい、でも 一人{ひとり}では 泳{およ}げません。|Sí, pero no puede solo.
+@olvido|16|Algo se me olvida|cosa|
+prisa|クコさんは 急{いそ}いで 駅{えき}へ 走{はし}りました。|Cuco corrió a toda prisa a la estación.
+tren|電車{でんしゃ}の 中{なか}で「あっ！」と 言{い}いました。＊を 忘{わす}れて しまいました。|En el tren dijo «¡ah!». Se había dejado ＊.
+telefono|「お母{かあ}さん、駅{えき}まで 持{も}って きて くれませんか。」|«Mamá, ¿me traes eso a la estación?»
+volver|夜{よる}、クコさんは お母{かあ}さんに 花{はな}を あげました。|Por la noche, Cuco le regaló flores a su madre.
+*クコさんは 何{なに}を 忘{わす}れましたか。|¿Qué se dejó Cuco?|＊を 忘{わす}れました。|Se dejó ＊.
+?4|クコさんは お母{かあ}さんに 何{なに}を あげましたか。|¿Qué le regaló Cuco a su madre?|花{はな}を あげました。|Le regaló flores.
+-絵{え}を あげました。|Le regaló un dibujo.
+-お金{かね}を あげました。|Le dio dinero.
+@pesca|12|El gato sin cena|comida|魚,肉,野菜,果物,卵,りんご
+gato-encima|ねこは おなかが すいて います。クコさんを 待{ま}って います。|El gato tiene hambre. Está esperando a Cuco.
+cocinar|「待{ま}って ください。今{いま}、＊を 作{つく}って いますから。」|«Espera, por favor. Es que ahora estoy preparando ＊.»
+gato-roba|でも、ねこは 待{ま}ちませんでした。机{つくえ}の 上{うえ}の 魚{さかな}を 取{と}りました。|Pero el gato no esperó. Cogió el pescado de la mesa.
+plato-vacio|「それは 食{た}べないで ください！」 もう 遅{おそ}いです。|«¡No te comas eso, por favor!» Ya es tarde.
+*クコさんは 何{なに}を 作{つく}って いますか。|¿Qué está preparando Cuco?|＊を 作{つく}って います。|Está preparando ＊.
+?3|ねこは 何{なに}を 取{と}りましたか。|¿Qué cogió el gato?|魚{さかな}を 取{と}りました。|Cogió el pescado.
+-お皿{さら}を 取{と}りました。|Cogió el plato.
+-何{なに}も 取{と}りませんでした。|No cogió nada.
+@rutina|8|Lunes, martes, miércoles|lugar|
+correr|月曜日{げつようび}、クコさんは 公園{こうえん}で 走{はし}りました。|El lunes, Cuco corrió en el parque.
+escribir|火曜日{かようび}、日本語{にほんご}の 宿題{しゅくだい}を しました。|El martes hizo los deberes de japonés.
+esperar|水曜日{すいようび}、バスで ＊へ 行{い}きました。|El miércoles fue en autobús a ＊.
+dormido|木曜日{もくようび}、クコさんは 十時{じゅうじ}まで 寝{ね}ました。|El jueves, Cuco durmió hasta las diez.
+*水曜日{すいようび}、クコさんは どこへ 行{い}きましたか。|¿Adónde fue Cuco el miércoles?|＊へ 行{い}きました。|A ＊.
+?2|いつ 宿題{しゅくだい}を しましたか。|¿Cuándo hizo los deberes?|火曜日{かようび}に しました。|Los hizo el martes.
+-月曜日{げつようび}に しました。|Los hizo el lunes.
+-木曜日{もくようび}に しました。|Los hizo el jueves.
+@baile|12|Cuco aprende a bailar|bebida|
+tele|クコさんは テレビで ダンスを 見{み}ました。でも、踊{おど}る ことが できませんでした。|Cuco vio un baile en la tele. Pero no sabía bailar.
+bailar|それから、毎日{まいにち} 一時間{いちじかん} 練習{れんしゅう}しました。|Desde entonces practicó una hora todos los días.
+beber|練習{れんしゅう}の まえに、いつも ＊を 飲{の}みました。|Antes de practicar siempre bebía ＊.
+feliz|今{いま}は 上手{じょうず}に 踊{おど}る ことが できます。友{とも}だちも うれしいです。|Ahora sabe bailar bien. Su amiga también está contenta.
+*練習{れんしゅう}の まえに 何{なに}を 飲{の}みましたか。|¿Qué bebía antes de practicar?|＊を 飲{の}みました。|Bebía ＊.
+?2|毎日{まいにち} どのくらい 練習{れんしゅう}しましたか。|¿Cuánto practicaba cada día?|一時間{いちじかん} 練習{れんしゅう}しました。|Practicaba una hora.
+-三時間{さんじかん} 練習{れんしゅう}しました。|Practicaba tres horas.
+-十分{じゅっぷん} 練習{れんしゅう}しました。|Practicaba diez minutos.
+@primavera|13|Ya es primavera|animal|牛,馬,豚,ぞう
+ventana|春{はる}に なりました。外{そと}は 暖{あたた}かく なりました。|Ha llegado la primavera. Fuera ya hace un tiempo templado.
+foto|クコさんは 花{はな}の 写真{しゃしん}を 撮{と}ったり、散歩{さんぽ}したり しました。|Cuco hizo cosas como fotos de las flores y pasear.
+caminar|公園{こうえん}で ＊を 見{み}ました。すぐ 友{とも}だちに なりました。|En el parque vio ＊. Enseguida se hicieron amigos.
+descansar|クコさんは 春{はる}が いちばん 好{す}きです。|La primavera es lo que más le gusta a Cuco.
+*クコさんは 公園{こうえん}で 何{なに}を 見{み}ましたか。|¿Qué animal vio Cuco en el parque?|＊を 見{み}ました。|Vio ＊.
+?4|クコさんは いつが いちばん 好{す}きですか。|¿Qué época le gusta más a Cuco?|春{はる}が いちばん 好{す}きです。|Lo que más le gusta es la primavera.
+-冬{ふゆ}が いちばん 好{す}きです。|Lo que más le gusta es el invierno.
+-夏{なつ}が いちばん 好{す}きです。|Lo que más le gusta es el verano.
+@abuela|14|La abuela viene de visita|comida|魚,肉,野菜,果物,卵,りんご
+escribir|「おばあさん、遊{あそ}びに 来{き}て ください。」 クコさんは 手紙{てがみ}を 書{か}きました。|«Abuela, ven a visitarme.» Cuco escribió una carta.
+tren|おばあさんが 来{き}た とき、クコさんは 電車{でんしゃ}で 駅{えき}へ 行{い}きました。|Cuando vino la abuela, Cuco fue en tren a la estación.
+comer|おばあさんは ＊を 作{つく}って くれました。とても おいしかったです。|La abuela le preparó ＊. ¡Qué rico estaba todo!
+platos|それで、クコさんは お皿{さら}を 洗{あら}いました。|Por eso Cuco lavó los platos.
+*おばあさんは 何{なに}を 作{つく}って くれましたか。|¿Qué le preparó la abuela?|＊を 作{つく}って くれました。|Le preparó ＊.
+?4|だれが お皿{さら}を 洗{あら}いましたか。|¿Quién lavó los platos?|クコさんが 洗{あら}いました。|Los lavó Cuco.
+-おばあさんが 洗{あら}いました。|Los lavó la abuela.
+-だれも 洗{あら}いませんでした。|No los lavó nadie.

@@ -3,6 +3,7 @@ import { PRICES } from '../data/shop'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DIRECT_PEARLS, INSTEAD_PEARLS, SHARE } from '../lib/levels'
 import { COMPLETE_PEARLS, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
+import { MISSION_PEARLS, MISSION_XP } from '../lib/mission'
 import { PRIZES } from '../lib/ranking'
 import { EXAM_PASS, levelXp, XP_HIT, XP_PERFECT } from '../lib/store'
 import { Price } from './Pearls'
@@ -49,6 +50,13 @@ export function Rules({ onClose }: { onClose: () => void }) {
             [`Menos del ${PEARL_PCT}%`, `${FEW} (${pct(FEW_CHANCE)} de las veces) o un mensaje de suerte`],
           ]} />
           <p>Un rato nuevo empieza tras una hora sin hacer tests.</p>
+
+          <h3>Misión semanal</h3>
+          <ul>
+            <li>Cada lunes a las 4:00 hay una historieta nueva en Temas, con palabras que has fallado o aprendido. Tiene 4 páginas y un quiz de 5 preguntas.</li>
+            <li>Al terminar el quiz recibes {MISSION_PEARLS} perlas y {MISSION_XP} XP, aciertes lo que aciertes, en lugar del premio normal de un test. También cuenta como día de estudio.</li>
+            <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
+          </ul>
 
           <h3>Premio de cada nivel</h3>
           <p>Cada nivel que subes tiene su premio, además del omamori del test. Los ves todos en el camino de niveles, tocando tu nivel. Se reparten al azar, y de cada 10 niveles:</p>
