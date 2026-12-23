@@ -27,6 +27,8 @@ export interface TestRecord {
   correct: number
   total: number
   seconds: number
+  /** Hecho con la experiencia doble activa (lib/pearls.ts) */
+  x2?: true
 }
 
 /** Tests, aciertos, preguntas, segundos y XP de un día */
@@ -96,7 +98,7 @@ function studyDate(now: Date) {
 
 export const studyDay = (now = new Date()) => dateKey(studyDate(now))
 
-export const testXp = (t: Pick<TestRecord, 'correct' | 'total'>) => t.correct * 10 + (t.correct === t.total ? 30 : 0)
+export const testXp = (t: Pick<TestRecord, 'correct' | 'total' | 'x2'>) => (t.correct * 10 + (t.correct === t.total ? 30 : 0)) * (t.x2 ? 2 : 1)
 
 function load(): State {
   try {

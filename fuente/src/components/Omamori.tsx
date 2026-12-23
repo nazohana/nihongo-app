@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
 import { Ja } from '../lib/furigana'
-import { clearOmamori, useOmamori } from '../lib/pearls'
+import { clearOmamori, useOmamori, x2Start } from '../lib/pearls'
 import { FramedPhoto } from './Badges'
 import { CountUp, PEARL, PearlRain } from './Pearls'
 import { PIECES, type Tier } from '../lib/badges'
@@ -127,7 +127,13 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
               </>
             )}
           </div>
-          <button className="btn primary wide" autoFocus onClick={close}>{n > 0 || gift.piece ? '¡Genial!' : '¡Gracias!'}</button>
+          {gift.x2 && (
+            <div className="x2-gift">
+              <img src="./shop/x2.webp" alt="" draggable={false} />
+              <p><b>¡Y un regalo! X2 en experiencia</b> No empieza ahora: se activa {x2Start()} y dura 24 horas.</p>
+            </div>
+          )}
+          <button className="btn primary wide" autoFocus onClick={close}>{n > 0 || gift.piece || gift.x2 ? '¡Genial!' : '¡Gracias!'}</button>
           {n > 0 && <button className="link promo-later" onClick={() => { clearOmamori(); onShop() }}>Ir a la tienda</button>}
         </div>
       )}

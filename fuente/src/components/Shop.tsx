@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react'
 import { PRICES, SHOP_AVATARS } from '../data/shop'
 import { SONGS } from '../data/songs'
 import { photoImg } from '../lib/appIcon'
-import { PIECES } from '../lib/badges'
+import { addDays, PIECES } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {
-  askBuy, avatarKey, balance, brokenStreak, buy, pastAvatars, pieceOffers, SAVE_DAYS, songKey, useCart, useDone, usePearls, type Product,
+  askBuy, avatarKey, balance, brokenStreak, buy, isX2, pastAvatars, pieceOffers, SAVE_DAYS, songKey, useCart, useDone, usePearls, x2Key, x2Start, type Product,
 } from '../lib/pearls'
 import { isSongOpen } from '../lib/songLock'
 import type { Song } from '../lib/types'
 import { setPhoto, streakDays, useStore } from '../lib/store'
+import { useToday } from '../lib/today'
 import { photoName } from './Badges'
 import { PEARL, Price } from './Pearls'
 import { Puzzle } from './Puzzle'
@@ -63,6 +64,7 @@ export const songProduct = (s: Song): Product => ({
 const FEW = 6
 
 export function ShopView({ onBack }: { onBack: () => void }) {
+  const today = useToday()
   const done = useDone()
   const days = useStore((s) => s.days)
   const pearls = useStore((s) => s.pearls)
@@ -94,6 +96,16 @@ export function ShopView({ onBack }: { onBack: () => void }) {
             </div>
           </>
         ) : <p className="muted">Ya has completado el puzzle de esta semana. El lunes empieza otro.</p>}
+      </section>
+
+      <section className="card-section">
+        <h2>Experiencia doble</h2>
+        {isX2(pearls, today) && <p className="x2-now"><span className="x2-tag">X2</span> Ahora está activa: cada test da el doble de experiencia hasta las 4:00.</p>}
+        <Card wide note={`Se activa ${x2Start()}, no al comprarla.`} off={isX2(pearls, addDays(today, 1)) ? `Ya la tienes: se activa ${x2Start()} y dura 24 horas.` : undefined} p={{
+          key: x2Key(addDays(today, 1)), price: PRICES.x2, img: './shop/x2.webp', title: 'X2 en experiencia durante 24 h',
+          text: `Todos los tests te darán el doble de experiencia durante 24 horas. No empieza ahora: se activa ${x2Start()}.`,
+          thanks: `Se activa ${x2Start()} y dura 24 horas.`,
+        }} />
       </section>
 
       <section className="card-section">

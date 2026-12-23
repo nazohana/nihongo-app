@@ -9,6 +9,8 @@
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
  *   compra/dia/<AAAA-MM-DD>      de antes de los puzzles: ese día cuenta como cumplido, y da su pieza
  *   compra/racha/<desde>~<hasta> salvador de racha: esos días sin estudiar ya no la cortan, pero no suman
+ *   compra/x2/<AAAA-MM-DD>       experiencia doble comprada para ese día (de 4:00 a 4:00)
+ *   x2/<AAAA-MM-DD>              ídem, regalada en un omamori; siempre 0 perlas
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó
  *   compra/cancion/<id>          canción desbloqueada
  */
@@ -109,6 +111,16 @@ export function buy(key: string, price: number): boolean {
   return true
 }
 
+/* ---------- experiencia doble ---------- */
+const giftX2 = (day: string) => `x2/${day}`
+export const x2Key = (day: string) => `${BUY}x2/${day}`
+/** Si ese día de estudio (de 4:00 a 4:00, así que son 24 horas) la experiencia vale el doble */
+export const isX2 = (p: Ledger, day = studyDay()) => giftX2(day) in p || x2Key(day) in p
+/** El día para el que se consigue ahora: siempre el siguiente */
+export const nextX2 = () => addDays(studyDay(), 1)
+/** Cuándo empieza la del día siguiente. De madrugada, antes de las 4:00, es ese mismo día. */
+export const x2Start = (now = new Date()) => `${now.getHours() < 4 ? 'hoy' : 'mañana'} a las 4:00`
+
 /* ---------- estado de las ventanas ---------- */
 function slot<T>() {
   let value: T | null = null
@@ -126,7 +138,7 @@ export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
 /** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por conseguir este marco: es el de metal */ frame?: Tier; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number }
+export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por conseguir este marco: es el de metal */ frame?: Tier; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** Trae además experiencia doble para el día siguiente */ x2?: true }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
 const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
@@ -159,12 +171,21 @@ export const prize = (sessions: number, complete: boolean) =>
 
 const randomPrayer = () => PRAYERS[between(0, PRAYERS.length - 1)]
 
+const X2_CHANCE = 0.2
+/** Regalo añadido de los omamoris normales. Solo hay una experiencia doble por día: si la de mañana ya está, no sale. */
+function giftOfX2(): { x2?: true } {
+  const day = nextX2()
+  if (isX2(getState().pearls, day) || Math.random() >= X2_CHANCE) return {}
+  update((s) => { s.pearls[giftX2(day)] = 0 })
+  return { x2: true }
+}
+
 /** Prepara el omamori de un test recién guardado. complete: si el puzzle ya estaba completo antes de hacerlo. */
 export function giveOmamori(pct: number, complete: boolean) {
   const { tests } = getState()
   const pearls = pct >= PEARL_PCT ? prize(sessionsToday(tests), complete) : Math.random() < FEW_CHANCE ? FEW : 0
   if (pearls) update((s) => { s.pearls[`test/${tests[tests.length - 1].at}`] = pearls })
-  setQueue([...queue, { week: weekOf(), pearls, prayer: randomPrayer() }])
+  setQueue([...queue, { week: weekOf(), pearls, prayer: randomPrayer(), ...giftOfX2() }])
 }
 
 const LEVEL_PEARLS = [5, 30] as const
@@ -184,8 +205,8 @@ export function giveLevelOmamoris(from: number, to: number) {
     // Los niveles empiezan de cero cada mes. Cada uno se premia una sola vez, aunque ya se hubiera alcanzado en otro dispositivo
     if (`nivel/${month}/${lv}` in s.pearls || Object.keys(s.pearls).some((k) => k.startsWith(GIFT) && k.endsWith(`/${month}/${lv}`))) continue
     const have = piecesOf(s, week)
-    if (have < PIECES && Math.random() < PIECE_CHANCE) add(`${GIFT}${week}/${month}/${lv}`, { pearls: 0, level: lv, piece: have + 1 })
-    else add(`nivel/${month}/${lv}`, { pearls: between(...LEVEL_PEARLS), level: lv })
+    if (have < PIECES && Math.random() < PIECE_CHANCE) add(`${GIFT}${week}/${month}/${lv}`, { pearls: 0, level: lv, piece: have + 1, ...giftOfX2() })
+    else add(`nivel/${month}/${lv}`, { pearls: between(...LEVEL_PEARLS), level: lv, ...giftOfX2() })
   }
   // Se miran todos y no solo el último, por si el nivel subió al sincronizar y no en un test
   for (const f of FRAMES) {
