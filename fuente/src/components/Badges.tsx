@@ -9,7 +9,10 @@ import { LEGENDS_GIFT } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
 import { boughtAvatars, useDone, useOmamori, type Done } from '../lib/pearls'
 import { SHOP_AVATARS } from '../data/shop'
+import { useSync } from '../lib/sync'
+import { hasWrapped, lastYear } from '../lib/year'
 import { OmamoriModal } from './Omamori'
+import { Wrapped } from './Wrapped'
 import { markSeen, setPhoto, streakDays, studyDay, useStore } from '../lib/store'
 import { Header, Icon } from './ui'
 
@@ -131,7 +134,7 @@ function Float({ children }: { children: ReactNode }) {
 }
 
 /** Badge en grande: el diamante se inclina con el dedo, el de leyenda flota y es 1,5 veces más grande, y los demás están quietos. */
-function BigBadge({ id }: { id: string }) {
+export function BigBadge({ id }: { id: string }) {
   const tier = badgeInfo(id)?.tier
   if (tier === 'diamante') return <Tilt><Badge id={id} loop /></Tilt>
   if (tier === 'leyenda') return <Float><Badge id={id} loop /></Float>
@@ -364,7 +367,7 @@ function LegendText({ id }: { id: string }) {
   )
 }
 
-const Confetti = () => (
+export const Confetti = () => (
   <div className="confetti" aria-hidden>
     {Array.from({ length: 36 }, (_, i) => <i key={i} className={`c${i % 5}`} style={{ left: `${(i * 61) % 100}%`, animationDelay: `${((i * 7) % 36) * -0.12}s`, animationDuration: `${3 + (i % 5) * 0.5}s` }} />)}
   </div>
@@ -438,7 +441,7 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
 }
 
 /** Día de estudio actual; se actualiza al volver a la app y si cambia con ella abierta. */
-function useToday() {
+export function useToday() {
   const [today, setToday] = useState(() => studyDay())
   useEffect(() => {
     const f = () => setToday(studyDay())
@@ -449,8 +452,20 @@ function useToday() {
   return today
 }
 
+/** Sincronizando: el resumen del año espera a los días de los otros dispositivos, pero no más de 8 segundos. */
+function useSyncing(wait: boolean) {
+  const busy = !!useSync().busy
+  const [late, setLate] = useState(false)
+  useEffect(() => {
+    if (!wait) return
+    const t = setTimeout(() => setLate(true), 8000)
+    return () => { clearTimeout(t); setLate(false) }
+  }, [wait])
+  return busy && !late
+}
+
 /**
- * Abre la felicitación de cada badge especial recién ganado, después el omamori del test y, una vez por semana, la presentación del tema.
+ * Abre la felicitación de cada badge especial recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
  * when: «no» durante un test, «premios» en su pantalla final y «todo» en el resto de la app.
  */
 export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 'todo'; onStart: () => void; onShop: () => void }) {
@@ -462,17 +477,24 @@ export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 
   const gifts = useStore((s) => s.gifts)
   const promo = `semana/${weekOf(today)}`
   const gift = `regalo/${LEGENDS_GIFT}`
+  const studied = useStore((s) => s.days)
+  const year = lastYear(today)
+  const wrapped = `wrapped/${year}`
+  const showWrapped = when === 'todo' && !seen.includes(wrapped) && hasWrapped(studied, year)
+  const syncing = useSyncing(showWrapped)
   // Los de hace más de una semana no se celebran: vienen de otro dispositivo o de una copia de seguridad.
   const next = awards(days, saved).find((a) => a.day > addDays(today, -7) && !seen.includes(a.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
     ?? (omamori ? 'omamori' : null)
-    ?? (when === 'todo' && !seen.includes(promo) ? promo : null)
+    ?? (showWrapped ? (syncing ? null : wrapped) : null)
+    ?? (when === 'todo' && !showWrapped && !seen.includes(promo) ? promo : null)
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
   useEffect(() => { if (!open && when !== 'no' && next) setOpen(next) }, [open, when, next])
   if (!open) return null
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
   const close = () => { markSeen(open); setOpen(null) }
   const [kind, week] = open.split('/')
+  if (kind === 'wrapped') return <Wrapped year={week} onClose={close} />
   if (kind === 'regalo') return <GiftParty onClose={close} />
   return kind === 'semana'
     ? <WeekPromo week={week} onClose={close} onStart={() => { close(); onStart() }} />

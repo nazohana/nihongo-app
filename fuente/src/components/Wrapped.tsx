@@ -1,0 +1,169 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { zodiacOf } from '../lib/badges'
+import { Ja } from '../lib/furigana'
+import { doneOf } from '../lib/pearls'
+import { shareCard, shareFile } from '../lib/shareCard'
+import { useStore } from '../lib/store'
+import { fmtHours, hasWrapped, lastYear, LEGEND_MIN, monthCells, monthLabel, wrappedWeek, yearStats, type YearStats } from '../lib/year'
+import { Badge, BadgeCaption, BigBadge, Confetti, useToday } from './Badges'
+import { CountUp } from './Pearls'
+import { Icon } from './ui'
+import './wrapped.css'
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
+
+/** Los doce meses, con los días de estudio marcados */
+function YearCalendar({ year, days }: { year: string; days: string[] }) {
+  const on = new Set(days)
+  return (
+    <div className="year-cal">
+      {Array.from({ length: 12 }, (_, m) => {
+        const cells = monthCells(year, m)
+        const n = cells.filter((d) => d && on.has(d)).length
+        return (
+          <div key={m} className="year-month" role="img" aria-label={`${monthLabel(m)}: ${n} ${plural(n, 'día', 'días')} de estudio`}>
+            <b>{monthLabel(m, 'short')}</b>
+            <div className="year-days">{cells.map((d, i) => <i key={i} className={!d ? 'gap' : on.has(d) ? 'on' : ''} style={{ animationDelay: `${0.3 + m * 0.07}s` }} />)}</div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+const Stat = ({ icon, v, l }: { icon: string; v: ReactNode; l: string }) => (
+  <div className="wrapped-stat"><Icon name={icon} size={44} /><span><b>{v}</b><small>{l}</small></span></div>
+)
+
+/** La imagen se prepara al llegar aquí, para que el menú de compartir se abra en el mismo toque (Safari lo exige). */
+function Share({ stats, year }: { stats: YearStats; year: string }) {
+  const [img, setImg] = useState<{ file: File; url: string } | null>(null)
+  const [msg, setMsg] = useState('')
+  useEffect(() => {
+    let url = '', off = false
+    shareCard(stats, year).then((file) => {
+      if (off) return
+      url = URL.createObjectURL(file)
+      setImg({ file, url })
+    }).catch(() => !off && setMsg('No se ha podido crear la imagen.'))
+    return () => { off = true; if (url) URL.revokeObjectURL(url) }
+  }, [stats, year])
+  return (
+    <>
+      <h2>Comparte tu {year}</h2>
+      <div className="wrapped-card">{img && <img src={img.url} alt={`Resumen de tu ${year} en japonés`} />}</div>
+      <button className="btn wide" disabled={!img} onClick={() => img && void shareFile(img.file).then((r) => setMsg(r === 'saved' ? 'Imagen guardada.' : ''))}>Compartir imagen</button>
+      <p className="muted wrapped-msg" role="status">{msg}</p>
+    </>
+  )
+}
+
+/** Resumen del año que acaba de terminar: se abre solo la primera vez que se entra en la app en el año nuevo (BadgeNews) y, durante una semana, también desde Perfil. */
+export function Wrapped({ year, onClose }: { year: string; onClose: () => void }) {
+  const state = useStore((s) => s)
+  const stats = useMemo(() => yearStats(state, doneOf(state), year), [state, year])
+  const [at, setAt] = useState(0)
+  const body = useRef<HTMLDivElement>(null)
+  const { days, legend, badges } = stats
+  const next = +year + 1
+  const z = zodiacOf(year)
+
+  const steps: { id: string; label: string; cta: string; body: ReactNode }[] = [
+    {
+      id: 'inicio', label: `Tu ${year} en japonés`, cta: 'Ver mi año',
+      body: (
+        <>
+          <p className="party-jp"><Ja text="明{あ}けまして おめでとう！" /></p>
+          <h2>Tu {year} en japonés</h2>
+          <img className="wrapped-hero" src="./covers/home.webp" alt="" draggable={false} />
+          <p className="party-text">Se acaba el <b>{z.es}</b> y toca mirar atrás: esto es todo lo que has hecho.</p>
+        </>
+      ),
+    },
+    {
+      id: 'dias', label: 'Días de estudio', cta: 'Siguiente',
+      body: (
+        <>
+          <h2><span className="wrapped-num"><CountUp to={days.length} /></span>{plural(days.length, 'día de estudio', 'días de estudio')}</h2>
+          <YearCalendar year={year} days={days} />
+          <p className="party-text">Tu mejor mes fue <b>{monthLabel(stats.topMonth).toLowerCase()}</b>.{!legend && <> Con {LEGEND_MIN} días de estudio en {next} te llevas el badge de <b>leyenda</b>.</>}</p>
+        </>
+      ),
+    },
+    ...(legend ? [{
+      id: 'leyenda', label: '¡Eres leyenda!', cta: '¡Que siga ardiendo!',
+      body: (
+        <>
+          <p className="party-jp" lang="ja">おめでとう！</p>
+          <h2>¡Eres leyenda!</h2>
+          <div className="medal-pop"><BigBadge id={legend} /></div>
+          <BadgeCaption id={legend} />
+          <p className="party-text">Has estudiado {days.length} días, más de la mitad del año. Esta llama la has encendido tú, día a día. Su marco lleva <b>{z.pair}</b> porque {year} ha sido el <b>{z.es}</b>: <Ja text={z.jp} /></p>
+        </>
+      ),
+    }] : []),
+    {
+      id: 'cifras', label: 'Tu año en cifras', cta: 'Siguiente',
+      body: (
+        <>
+          <h2>Tu año en cifras</h2>
+          <div className="wrapped-stats">
+            <Stat icon="racha" v={<CountUp to={stats.streak} />} l={plural(stats.streak, 'día en tu mejor racha', 'días en tu mejor racha')} />
+            <Stat icon="tiempo" v={fmtHours(stats.seconds)} l="de estudio" />
+            <Stat icon="examen" v={<CountUp to={stats.tests} />} l={plural(stats.tests, 'test hecho', 'tests hechos')} />
+            <Stat icon="vocab" v={<CountUp to={stats.total} />} l="preguntas respondidas" />
+            <Stat icon="xp" v={stats.total ? <><CountUp to={Math.round((stats.correct / stats.total) * 100)} />%</> : '–'} l="de aciertos" />
+            {badges.length > 0 && <Stat icon="trofeo" v={<CountUp to={badges.length} />} l={plural(badges.length, 'badge semanal', 'badges semanales')} />}
+          </div>
+        </>
+      ),
+    },
+    ...(badges.length ? [{
+      id: 'badges', label: 'Tus badges', cta: 'Siguiente',
+      body: (
+        <>
+          <h2>Tus badges de {year}</h2>
+          <div className={`wrapped-badges ${badges.length < 5 ? 'few' : ''}`}>{badges.map((id) => <Badge key={id} id={id} />)}</div>
+          <p className="party-text">{badges.length === 1 ? 'Un puzzle completado, un badge para siempre.' : `${badges.length} puzzles completados, semana a semana.`}</p>
+        </>
+      ),
+    }] : []),
+    { id: 'compartir', label: `Comparte tu ${year}`, cta: `¡A por ${next}!`, body: <Share stats={stats} year={year} /> },
+  ]
+  const step = steps[Math.min(at, steps.length - 1)]
+  const last = at >= steps.length - 1
+  useEffect(() => { body.current?.scrollTo(0, 0) }, [at])
+
+  return (
+    <div className={`modal party wrapped ${step.id === 'leyenda' ? 'party-leyenda' : ''}`}>
+      {(step.id === 'inicio' || step.id === 'leyenda') && <Confetti />}
+      <div className={`modal-card party-card ${step.id === 'leyenda' ? 'badge-modal-leyenda' : ''}`} role="dialog" aria-modal="true" aria-label={step.label}>
+        <div className="wrapped-dots" role="img" aria-label={`Paso ${at + 1} de ${steps.length}`}>{steps.map((s, i) => <i key={s.id} className={i <= at ? 'on' : ''} />)}</div>
+        <div key={step.id} ref={body} className="party-body wrapped-body" aria-live="polite">{step.body}</div>
+        <button className="btn primary wide" autoFocus onClick={() => (last ? onClose() : setAt(at + 1))}>{step.cta}</button>
+        {at > 0 && <button className="link promo-later" onClick={() => setAt(at - 1)}>Atrás</button>}
+      </div>
+    </div>
+  )
+}
+
+/** Módulo de Perfil para volver a ver el resumen; desaparece el 8 de enero. */
+export function WrappedBanner() {
+  const today = useToday()
+  const days = useStore((s) => s.days)
+  const [open, setOpen] = useState<string | null>(null)
+  const year = lastYear(today)
+  const show = wrappedWeek(today) && hasWrapped(days, year)
+  return (
+    <>
+      {show && (
+        <button className="wrapped-banner" onClick={() => setOpen(year)}>
+          <img src="./covers/home.webp" alt="" draggable={false} />
+          <span className="wrapped-banner-text"><b>Tu {year} en japonés</b><span>Vuelve a ver tu resumen del año. Solo hasta el 7 de enero.</span></span>
+          <span className="wrapped-banner-go" aria-hidden>›</span>
+        </button>
+      )}
+      {open && <Wrapped year={open} onClose={() => setOpen(null)} />}
+    </>
+  )
+}

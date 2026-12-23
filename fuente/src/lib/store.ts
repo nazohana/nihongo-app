@@ -29,13 +29,19 @@ export interface TestRecord {
   seconds: number
 }
 
+/** Tests, aciertos, preguntas y segundos de un día */
+export type DayLog = [tests: number, correct: number, total: number, seconds: number]
+
 export interface State {
   /** Nombre del perfil; sin valor o vacío = DEFAULT_NAME */
   name?: string
   /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el pájaro */
   photo?: string
   xp: number
+  /** Los últimos 500 */
   tests: TestRecord[]
+  /** Resumen por día de todos los tests, también de los que ya no están en `tests` (logTests) */
+  log: Record<string, DayLog>
   completed: Record<string, number> // id de subtema/categoría -> mejor % 
   review: Record<string, ReviewEntry>
   /** Quitadas de Repaso con «Aprendida»: cuándo. En negativo, cuándo se deshizo. Evita que vuelvan al sincronizar. */
@@ -59,6 +65,7 @@ const KEY = 'nihongo-n5-state-v1'
 const DEFAULT: State = {
   xp: 0,
   tests: [],
+  log: {},
   completed: {},
   review: {},
   errors: 0,
@@ -183,6 +190,7 @@ function syncSoon(ms = 5000) { clearTimeout(syncTimer); syncTimer = setTimeout(n
 export function recordTest(t: TestRecord, completeIds: string[]) {
   update((s) => {
     s.tests.push(t)
+    s.log = logTests(s.log, s.tests)
     if (s.tests.length > 500) s.tests = s.tests.slice(-500)
     const pct = Math.round((t.correct / t.total) * 100)
     s.xp += t.correct * 10 + (t.correct === t.total ? 30 : 0)
@@ -247,6 +255,22 @@ function studyDate(now: Date) {
 }
 
 export const studyDay = (now = new Date()) => dateKey(studyDate(now))
+
+/** Une dos resúmenes: de cada día, el más completo. Se puede repetir sin sumar nada dos veces. */
+export function mergeLog(a: State['log'] = {}, b: State['log'] = {}): State['log'] {
+  const out = { ...a }
+  for (const [day, v] of Object.entries(b)) out[day] = out[day] ? (out[day].map((x, i) => Math.max(x, v[i])) as DayLog) : v
+  return out
+}
+/** Pone el resumen al día con esos tests. Hay que hacerlo antes de recortar la lista. */
+export function logTests(log: State['log'] | undefined, tests: TestRecord[]): State['log'] {
+  const days: State['log'] = {}
+  for (const t of tests) {
+    const d = (days[studyDay(new Date(t.at))] ??= [0, 0, 0, 0])
+    d[0]++; d[1] += t.correct; d[2] += t.total; d[3] += t.seconds
+  }
+  return mergeLog(log, days)
+}
 
 /** Días seguidos hasta hoy. Los de `saved` (salvador de racha) no suman, pero tampoco la cortan. */
 export function streakDays(days: string[], saved: ReadonlySet<string> = new Set(), now = new Date()) {

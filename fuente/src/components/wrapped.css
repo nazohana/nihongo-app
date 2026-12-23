@@ -1,0 +1,45 @@
+/* Resumen del año: una sola tarjeta que va cambiando de contenido */
+.wrapped .party-card { width: min(560px, 100%); }
+.wrapped-dots { display: flex; gap: 6px; margin-bottom: 16px; }
+.wrapped .wrapped-dots i { flex: 1; width: auto; height: 6px; border-radius: 3px; background: var(--bg); }
+.wrapped .wrapped-dots .on { background: var(--red); }
+.wrapped-body { animation: in .35s ease-out; }
+.wrapped-hero { display: block; width: min(380px, 100%); margin: 18px auto 4px; border: var(--border); border-radius: 4px; }
+.wrapped-num { display: block; font-size: max(64px, calc(104px + var(--fs, 0px))); line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
+.year-cal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px; margin: 20px 0 4px; text-align: left; }
+.year-month b { font-size: max(12px, calc(14px + var(--fs, 0px))); }
+.year-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 4px; }
+.year-days i { aspect-ratio: 1; border-radius: 50%; background: #dccdb2; }
+.year-days .gap { background: none; }
+.year-days .on { background: var(--red); animation: medal-pop .4s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+/* Dos columnas, o una si la letra es muy grande */
+.wrapped-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(40%, min(100%, calc(130px + var(--fs, 0px) * 6))), 1fr)); gap: 24px 16px; margin: 24px 0 10px; text-align: left; }
+.wrapped-stat { display: flex; align-items: center; gap: 12px; }
+.wrapped-stat .ico { flex: none; }
+.wrapped-stat span { min-width: 0; }
+.wrapped-stat b { display: block; font-family: "Fredoka", var(--round); font-size: max(20px, calc(30px + var(--fs, 0px))); line-height: 1.1; }
+.wrapped-stat small { display: block; color: var(--muted); font-size: max(12px, calc(15px + var(--fs, 0px))); line-height: 1.25; }
+.wrapped-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; margin: 18px 0 4px; }
+.wrapped-badges.few { display: flex; flex-wrap: wrap; justify-content: center; }
+.wrapped-badges.few .medal { width: min(200px, 44%); }
+.wrapped-card { height: min(480px, 48vh); height: min(480px, 48dvh); margin: 14px 0 6px; }
+.wrapped-card img { height: 100%; border: var(--border); border-radius: 4px; animation: in .35s ease-out; }
+.wrapped-msg { margin: 8px 0 0; }
+@media (max-width: 600px) {
+  .wrapped-num { font-size: max(56px, calc(76px + var(--fs, 0px))); }
+  .year-cal { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 18px; margin-top: 12px; }
+  .wrapped-stats { gap: 20px 10px; }
+  .wrapped-stat { gap: 8px; }
+  .wrapped-stat .ico { width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) { .wrapped-body, .year-days .on, .wrapped-card img { animation: none; } }
+/* Módulo de Perfil, la primera semana de enero */
+.wrapped-banner { display: flex; align-items: center; gap: 18px; width: 100%; margin: 0 0 28px; padding: 14px; text-align: left; color: #fff; background: #b8452a; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); }
+.wrapped-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.wrapped-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.wrapped-banner img { flex: none; width: 96px; height: 96px; object-fit: cover; border: var(--border); border-radius: 4px; }
+.wrapped-banner-text { flex: 1; min-width: 0; }
+.wrapped-banner-text b { display: block; font-family: "Fredoka", var(--round); font-size: max(20px, calc(28px + var(--fs, 0px))); line-height: 1.15; }
+.wrapped-banner-text span { display: block; margin-top: 4px; }
+.wrapped-banner-go { font-size: 34px; font-weight: 700; }
+@media (max-width: 600px) { .wrapped-banner { gap: 12px; padding: 10px; } .wrapped-banner img { width: 72px; height: 72px; } }
