@@ -93,7 +93,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-card:disabled .shop-art { filter: grayscale(.8); opacity: .6; }
 .shop-art { display: block; }
 .shop-art > img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
-.shop-art > .medal { width: min(200px, 84%); margin: 14px auto 4px; }
+.shop-art > .puzzle { width: min(200px, 84%); margin: 14px auto 4px; }
 .shop-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 10px 14px 12px; }
 .shop-info b { font-size: max(13px, calc(17px + var(--fs, 0px))); line-height: 1.25; }
 .shop-info small { font-size: max(11px, calc(14px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }
@@ -103,7 +103,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-card.wide .shop-art img { height: 100%; }
 .shop-card.wide .shop-info { padding: 14px 18px; }
 .shop-art.big { width: min(230px, 62%); margin: 8px auto 14px; }
-.shop-art.big > .medal { width: 100%; margin: 0; }
+.shop-art.big > .puzzle { width: 100%; margin: 0; }
 .shop-art.big > img { border: var(--border); border-radius: 50%; }
 .modal.buy { z-index: 65; }
 .buy .btn-row { justify-content: center; }

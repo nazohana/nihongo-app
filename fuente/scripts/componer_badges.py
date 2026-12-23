@@ -1,5 +1,10 @@
 """Monta los badges de estudio. En una semana hay UN solo personaje, siempre con la misma forma.
 
+  python3 componer_badges.py puzzle  <carpeta> <public/badges/AAAA-MM-DD> <lámina> <n> <casilla>   el badge de la semana (8.webp) y omamori.webp.
+                                     La lámina tiene n x n fondos sin personaje (sirve una para todo el mes); con n = 1, es un solo fondo.
+                                     Usa el último de "badges" de la paleta, que puede ser el único, y el último de "alto".
+
+Ya no se usan; quedan por si hay que rehacer algo antiguo:
   python3 componer_badges.py semana  <carpeta> <public/badges/AAAA-MM-DD>                  8 dibujos (los 7 de la semana y el diamante) y omamori.webp
   python3 componer_badges.py platino <fondo.png> <public/badges/platino/AAAA-MM.webp> <carpeta> <carpeta>…   junta el personaje de cada semana del mes
   python3 componer_badges.py leyenda <dibujo.png> <public/badges/leyenda.webp>
@@ -125,11 +130,11 @@ def place(im, fig, x, y):
 def omamori(char, zones, pal, out):
     """Amuleto de la semana: scripts/omamori.png con los colores de la semana y su personaje en el medallón. El lazo va aparte, en la app."""
     base = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'omamori.png')).convert('RGBA')).astype(np.float32)
-    im = painted(base, hue_zones(base, {'cuerpo': '#7CC49A', 'aletas': '#F2BE45'}), {'detalle': 1, **(pal.get('omamori') or pal['badges'][6])}, base.shape[0])
+    im = painted(base, hue_zones(base, {'cuerpo': '#7CC49A', 'aletas': '#F2BE45'}), {'detalle': 1, **(pal.get('omamori') or pal['badges'][min(6, len(pal['badges']) - 1)])}, base.shape[0])
     w, h = im.size
     room = w * .6                                    # diámetro del medallón
     tall = min(1, char.shape[0] / char.shape[1])     # un personaje ancho se ajusta por el ancho
-    place(im, painted(char, zones, pal['badges'][pal.get('personaje_omamori', 8) - 1], room * .9 * tall), w / 2, h * .496)
+    place(im, painted(char, zones, pal['badges'][pal.get('personaje_omamori', len(pal['badges'])) - 1], room * .9 * tall), w / 2, h * .496)
     im.save(f'{out}/omamori.webp', quality=86, method=6)
 
 def week(src, out):
@@ -144,6 +149,18 @@ def week(src, out):
         im = Image.fromarray(bg).convert('RGBA')
         place(im, painted(char, zones, pal['badges'][i], vis * lerp(pal.get('alto', HEIGHT), i / 7)), SIZE / 2, SIZE / 2)
         im.convert('RGB').save(f'{out}/{i + 1}.webp', quality=82, method=6)
+    omamori(char, zones, pal, out)
+
+def puzzle(src, out, sheet, n, cell):
+    """El badge de la semana. El centro es lo que se ve sin marco; alrededor va un relleno, que asoma si se usa de foto con un marco fino."""
+    os.makedirs(out, exist_ok=True)
+    char, zones, pal = character(src)
+    size = 800; vis = lerp(HOLE, ring_t('diamante', 6)) / ART * size
+    side = round(vis * 1.03); pad = (size - side + 1) // 2
+    back = Image.open(sheet).convert('RGB') if n == '1' else cells(sheet, int(n))[int(cell) - 1]
+    im = Image.fromarray(np.pad(np.asarray(back.resize((side, side), Image.LANCZOS)), ((pad, pad), (pad, pad), (0, 0)), mode='reflect')[:size, :size]).convert('RGBA')
+    place(im, painted(char, zones, pal['badges'][-1], vis * pal.get('alto', HEIGHT)[-1]), size / 2, size / 2)
+    im.convert('RGB').save(f'{out}/8.webp', quality=84, method=6)
     omamori(char, zones, pal, out)
 
 # Sitio (x, y desde el centro) y tamaño de cada personaje en el platino, según cuántas semanas tenga el mes
@@ -227,4 +244,4 @@ def legend_rings(src, out):
         ring(cell, LEGEND_HOLE, size=900, once=True).save(f'{out}/{f[:-4]}.webp', quality=78, method=6)
 
 if __name__ == '__main__':
-    {'semana': week, 'platino': platinum, 'leyenda': legend, 'marcos-leyenda': legend_rings, 'marcos': rings}[sys.argv[1]](*sys.argv[2:])
+    {'puzzle': puzzle, 'semana': week, 'platino': platinum, 'leyenda': legend, 'marcos-leyenda': legend_rings, 'marcos': rings}[sys.argv[1]](*sys.argv[2:])

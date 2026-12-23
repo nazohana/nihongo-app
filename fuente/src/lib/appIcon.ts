@@ -12,7 +12,7 @@ export const photoImg = (photo?: string) => photo?.startsWith('tienda/') ? `./av
 /** ./badges/2026-12-21/3.webp → ./iconos/2026-12-21-3. Las leyendas comparten dibujo, así que las distingue el marco de su animal. */
 function iconBase(photo?: string) {
   const b = photo ? badgeInfo(photo) : undefined
-  const art = b?.tier === 'leyenda' ? b.ring : photoImg(photo)
+  const art = b?.tier === 'leyenda' ? b.ring! : photoImg(photo)
   return './iconos/' + art.replace(/^\.\/(badges|avatar)\//, '').replace('.webp', '').replaceAll('/', '-')
 }
 export const iconImg = (photo?: string) => iconBase(photo) + '.png'

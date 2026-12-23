@@ -2,16 +2,17 @@ import { useEffect, useState } from 'react'
 import { PRICES, SHOP_AVATARS } from '../data/shop'
 import { SONGS } from '../data/songs'
 import { photoImg } from '../lib/appIcon'
-import { badgeInfo, dayName, weekOf } from '../lib/badges'
+import { PIECES } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {
-  askBuy, avatarKey, badgeOffers, balance, brokenStreak, buy, pastAvatars, SAVE_DAYS, songKey, useCart, useDone, usePearls, type Product,
+  askBuy, avatarKey, balance, brokenStreak, buy, pastAvatars, pieceOffers, SAVE_DAYS, songKey, useCart, useDone, usePearls, type Product,
 } from '../lib/pearls'
 import { isSongOpen } from '../lib/songLock'
 import type { Song } from '../lib/types'
 import { setPhoto, streakDays, useStore } from '../lib/store'
-import { Badge, photoName } from './Badges'
+import { photoName } from './Badges'
 import { PEARL, Price } from './Pearls'
+import { Puzzle } from './Puzzle'
 import { Header } from './ui'
 import './shop.css'
 
@@ -20,7 +21,7 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
   return (
     <button className="shop-banner" onClick={onOpen}>
       <img src="./shop/tienda.webp" alt="" draggable={false} />
-      <span className="shop-banner-text"><b>Tienda de perlas</b><span>Badges, avatares, canciones y tu racha</span></span>
+      <span className="shop-banner-text"><b>Tienda de perlas</b><span>Piezas del puzzle, avatares, canciones y tu racha</span></span>
     </button>
   )
 }
@@ -29,7 +30,7 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
 function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string; wide?: boolean }) {
   return (
     <button className={`shop-card ${wide ? 'wide' : ''}`} disabled={!!off} onClick={() => askBuy(p)}>
-      <span className="shop-art">{p.badge ? <Badge id={p.badge} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />}</span>
+      <span className="shop-art">{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />}</span>
       <span className="shop-info">
         <b><Ja text={p.title} /></b>
         {(off ?? note) && <small>{off ?? note}</small>}
@@ -63,36 +64,36 @@ const FEW = 6
 
 export function ShopView({ onBack }: { onBack: () => void }) {
   const done = useDone()
-  const studied = useStore((s) => s.days)
+  const days = useStore((s) => s.days)
   const pearls = useStore((s) => s.pearls)
   const [all, setAll] = useState(false)
-  const badges = badgeOffers(done, pearls)
+  const pieces = pieceOffers({ days, pearls })
   const broken = brokenStreak(done)
   const streak = streakDays(done.days, done.saved)
   const songs = SONGS.filter((s) => !isSongOpen(s))
-  const past = pastAvatars(studied, done).filter((id) => !(avatarKey(id) in pearls))
+  const past = pastAvatars({ days, pearls }).filter((id) => !(avatarKey(id) in pearls))
   return (
     <div className="page shop">
       <Header title="Tienda" jp="おみせ" onBack={onBack} />
       <img className="shop-hero" src="./shop/tienda.webp" alt="" draggable={false} />
-      <p className="shop-how">Consigue perlas en el omamori que sale al acabar cada test. Con un 70% o más de aciertos ganas de 30 a 50, y más si repartes el estudio en varios ratos del día.</p>
+      <p className="shop-how">Consigue perlas en el omamori que sale al acabar cada test. Con un 70% o más de aciertos ganas de 10 a 30, y más si repartes el estudio en varios ratos del día. Con el puzzle de la semana completo, siempre 50.</p>
 
       <section className="card-section">
-        <h2>Badges de la semana</h2>
-        {badges.length ? (
+        <h2>Piezas del puzzle</h2>
+        {pieces.length ? (
           <>
-            <p className="muted">Cada badge cumple un día de la semana, aunque no estudies. También cuenta para el diamante, el platino, la leyenda y tu racha.</p>
+            <p className="muted">Completa antes el puzzle de esta semana. Una pieza comprada no cuenta como día de estudio ni para tu racha.</p>
             <div className="shop-grid">
-              {badges.map((b, i) => (
-                <Card key={b.key} note={`Cumple el ${dayName(b.day)}`} off={i ? 'Primero consigue el anterior' : undefined} p={{
-                  key: b.key, price: b.price, badge: b.id, title: badgeInfo(b.id)!.es,
-                  text: `Llena el siguiente hueco de la semana y cumple el ${dayName(b.day)} sin tener que estudiar ese día.${b.last ? ' Con él completas la semana y te llevas también el diamante.' : ''}`,
-                  thanks: `El ${dayName(b.day)} ya está cumplido.`,
+              {pieces.map(({ week, n, key, price }, i) => (
+                <Card key={key} note={n === PIECES ? 'Completa el puzzle' : `Te quedas con ${n} de ${PIECES}`} off={i ? 'Primero consigue la anterior' : undefined} p={{
+                  key, price, puzzle: { week, n }, title: `Pieza ${n} de ${PIECES}`,
+                  text: n === PIECES ? 'La última pieza del puzzle de esta semana. Con ella te llevas también el badge.' : 'La siguiente pieza del puzzle de esta semana. No cuenta como día de estudio.',
+                  thanks: n === PIECES ? '¡Puzzle completo! El badge de la semana ya es tuyo.' : `Ya tienes ${n} de las ${PIECES} piezas.`,
                 }} />
               ))}
             </div>
           </>
-        ) : <p className="muted">Ya tienes todos los de esta semana. El lunes llegan otros.</p>}
+        ) : <p className="muted">Ya has completado el puzzle de esta semana. El lunes empieza otro.</p>}
       </section>
 
       <section className="card-section">
@@ -100,7 +101,7 @@ export function ShopView({ onBack }: { onBack: () => void }) {
         {broken ? (
           <Card wide note={`Tenías ${broken.lost} días seguidos. Vuelves a ${broken.total}.`} p={{
             key: broken.key, price: PRICES.streak, img: './shop/racha.webp', title: 'Recupera tu última racha',
-            text: `Une tu racha de ${broken.lost} días con la de ahora: te quedas con ${broken.total} días seguidos. Los días sin estudiar no suman ni dan badges.`,
+            text: `Une tu racha de ${broken.lost} días con la de ahora: te quedas con ${broken.total} días seguidos. Los días sin estudiar no suman ni dan piezas.`,
             thanks: `Tu racha vuelve a ser de ${broken.total} días.`,
           }} />
         ) : (
@@ -131,7 +132,7 @@ export function ShopView({ onBack }: { onBack: () => void }) {
       {past.length > 0 && (
         <section className="card-section">
           <h2>Avatares de otras semanas</h2>
-          <p className="muted">Los dibujos de los badges que se te escaparon, para tu foto de perfil.</p>
+          <p className="muted">Las ilustraciones de los puzzles que no completaste, para tu foto de perfil. No incluyen el badge.</p>
           <div className="shop-grid three">{(all ? past : past.slice(0, FEW)).map((id) => <Card key={id} p={avatar(id)} />)}</div>
           {past.length > FEW && !all && <button className="btn badge-more" onClick={() => setAll(true)}>Ver los {past.length}</button>}
         </section>
@@ -163,7 +164,7 @@ function Buy({ p }: { p: Product }) {
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={toKana(p.title)} onClick={(e) => e.stopPropagation()}>
         <div className="party-body">
           {bought && <p className="party-jp" lang="ja">ありがとう！</p>}
-          <span key={String(bought)} className={`shop-art big ${bought ? 'medal-pop' : ''}`}>{p.badge ? <Badge id={p.badge} loop /> : <img src={p.img} alt="" draggable={false} />}</span>
+          <span key={String(bought)} className={`shop-art big ${bought ? 'medal-pop' : ''}`}>{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} fresh={bought} /> : <img src={p.img} alt="" draggable={false} />}</span>
           <h2>{bought ? '¡Es tuyo!' : <Ja text={p.title} />}</h2>
           <p className="party-text">{bought ? p.thanks : p.text}</p>
           {!bought && <p className="buy-have">Tienes <img src={PEARL} alt="" /> <b>{have}</b>{left > 0 && <> · te faltan <b>{left}</b></>}</p>}

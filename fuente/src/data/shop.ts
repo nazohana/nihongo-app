@@ -1,5 +1,5 @@
 /** Tienda de perlas: precios y avatares que solo se consiguen en ella. */
-export const PRICES = { firstBadge: 200, nextBadge: 400, streak: 500, avatar: 800, song: 1000 }
+export const PRICES = { firstPiece: 200, nextPiece: 400, streak: 500, avatar: 800, song: 1000 }
 
 /**
  * Avatares exclusivos: public/avatar/<id>.webp. Su id de foto es «tienda/<id>»; no cambiarlo, porque la compra se guarda con él.

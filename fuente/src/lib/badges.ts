@@ -1,22 +1,36 @@
-import { BADGE_MONTHS, BADGE_WEEKS, LEGACY_END, LEGACY_MONTH, LEGACY_NAMES, LEGEND_NAME, ZODIAC } from '../data/badges'
+import { BADGE_MONTHS, BADGE_WEEKS, LEGACY_MONTH, LEGACY_NAMES, LEGEND_NAME, ZODIAC } from '../data/badges'
 import { LEGENDS_GIFT } from './gifts'
 import { studyDay } from './store'
 
 /**
- * Todos los badges salen de los días cumplidos (estudiados o comprados con perlas: useDone en lib/pearls.ts), así que no se guardan aparte. Su id (también el de la foto de perfil):
- *   2026-12-21/3      tercer badge de la semana que empieza ese lunes; el 8 es el diamante, por estudiar los 7 días
- *   platino/2027-01   mes entero sin fallar un día
- *   leyenda/2034-05-01  cada 365 días seguidos; la fecha es el día en que se completan y su año da el animal del marco
- *   leyenda/regalo-tigre  leyenda regalada (lib/gifts.ts): no cuenta como ganada
- *   2026-12/3         los primeros, de cuando se ganaban por mes
+ * Badges: el de cada semana, por completar su puzzle (lib/pearls.ts: piecesOf y weekBadges), y la leyenda de cada año.
+ * Salen de lo guardado, así que no se guardan aparte. Su id (también el de la foto de perfil):
+ *   2026-12-21/8          el de la semana que empieza ese lunes
+ *   leyenda/2027          por estudiar LEGEND_MIN días o más ese año, cuando termina; el año da el animal del marco
+ *   leyenda/regalo-tigre  leyenda regalada (lib/gifts.ts)
+ * Ya no se ganan, pero pueden seguir puestos de foto o comprados como avatar: 2026-12-21/1 a 7, 2026-12/3 y platino/2027-01.
  */
 export type Tier = 'madera' | 'bronce' | 'plata' | 'oro' | 'diamante' | 'platino' | 'leyenda'
-export const RANK: Tier[] = ['madera', 'bronce', 'plata', 'oro', 'diamante', 'platino', 'leyenda']
 
-/** Marco de cada badge de la semana: material y relieve (public/badges/madera-6.webp…) */
-const WEEK_RINGS: [Tier, number][] = [['madera', 6], ['madera', 7], ['bronce', 5], ['bronce', 6], ['plata', 5], ['plata', 6], ['oro', 6], ['diamante', 6]]
-export const DIAMOND = 8
-export const LEGEND_DAYS = 365
+/** Marco de la foto de perfil según los días seguidos de estudio */
+export const FRAMES: { tier: Tier; from: number; ring: string }[] = [
+  { tier: 'madera', from: 0, ring: './badges/madera-7.webp' },
+  { tier: 'bronce', from: 10, ring: './badges/bronce-6.webp' },
+  { tier: 'plata', from: 20, ring: './badges/plata-6.webp' },
+  { tier: 'oro', from: 30, ring: './badges/oro-6.webp' },
+  { tier: 'diamante', from: 40, ring: './badges/diamante-6.webp' },
+  { tier: 'platino', from: 50, ring: './badges/platino.webp' },
+]
+export const frameFor = (streak: number) => FRAMES.filter((f) => streak >= f.from).pop()!
+export const nextFrame = (streak: number) => FRAMES.find((f) => f.from > streak)
+
+/** Piezas del puzzle de cada semana: una por día de estudio */
+export const PIECES = 5
+/** Número del dibujo del badge dentro de su semana (los otros siete son de cuando se ganaba uno al día) */
+const ART = 8
+export const weekBadge = (week: string) => `${week}/${ART}`
+/** Días de estudio que pide la leyenda del año */
+export const LEGEND_MIN = 184
 
 /* ---------- fechas (al mediodía, para que no falle el cambio de hora) ---------- */
 const toDate = (day: string) => new Date(day + 'T12:00')
@@ -25,8 +39,6 @@ export const addDays = (day: string, n: number) => { const d = toDate(day); d.se
 
 /** Lunes de la semana de ese día */
 export const weekOf = (day = studyDay()) => addDays(day, -((toDate(day).getDay() + 6) % 7))
-export const monthOf = (day = studyDay()) => day.slice(0, 7)
-export const daysInMonth = (month: string) => { const [y, m] = month.split('-').map(Number); return new Date(y, m, 0).getDate() }
 export const monthName = (month: string) => toDate(month + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
 export const dayName = (day: string) => toDate(day).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })
 export function weekName(week: string) {
@@ -36,66 +48,16 @@ export function weekName(week: string) {
 }
 
 /* ---------- lo ganado ---------- */
-/** Días estudiados de la semana, en orden: el badge n se gana en el n-ésimo, sean seguidos o no. */
+/** Días de la semana que están en la lista, en orden */
 export function weekDays(days: string[], week: string) {
   const end = addDays(week, 6)
   return [...new Set(days)].filter((d) => d >= week && d <= end).sort()
 }
-export const monthDays = (days: string[], month: string) => [...new Set(days)].filter((d) => d.startsWith(month + '-')).sort()
-/** Badges ganados de la semana: 8 si se estudiaron los 7 días */
-export const weekCount = (days: string[], week: string) => { const n = weekDays(days, week).length; return n === 7 ? DIAMOND : n }
-
-/** Semanas que se enseñan: las que tienen días de estudio y la actual, de la más reciente a la más antigua. */
-export function badgeWeeks(days: string[]) {
-  const now = weekOf()
-  return [...new Set([now, ...days.map(weekOf)])].filter((w) => w <= now).sort().reverse()
-}
-
-export interface Award { id: string; tier: Tier; day: string; /** Leyenda: días seguidos que se llevaban */ run?: number }
-
-/** Badges especiales ganados (diamantes, platinos y leyendas), por orden de fecha; el mismo día, del menor al mayor. */
-export function awards(days: string[], saved: ReadonlySet<string> = new Set()): Award[] {
-  const all = [...new Set(days)].sort()
-  const out: Award[] = []
-  for (const w of new Set(all.map(weekOf))) if (weekDays(all, w).length === 7) out.push({ id: `${w}/${DIAMOND}`, tier: 'diamante', day: addDays(w, 6) })
-  for (const m of new Set(all.map(monthOf))) {
-    const d = monthDays(all, m)
-    if (d.length === daysInMonth(m)) out.push({ id: `platino/${m}`, tier: 'platino', day: d[d.length - 1] })
-  }
-  // Los días del salvador de racha no cuentan, pero la leyenda sigue viva
-  const follows = (a: string, b: string) => { let d = addDays(a, 1); while (d < b && saved.has(d)) d = addDays(d, 1); return d === b }
-  let run = 0
-  all.forEach((d, i) => {
-    run = i && follows(all[i - 1], d) ? run + 1 : 1
-    if (run % LEGEND_DAYS === 0) out.push({ id: `leyenda/${d}`, tier: 'leyenda', day: d, run })
-  })
-  return out.sort((a, b) => a.day.localeCompare(b.day) || RANK.indexOf(a.tier) - RANK.indexOf(b.tier))
-}
-
-/** Los primeros badges, ganados por mes antes del cambio */
-export const legacyBadges = (days: string[]) =>
-  monthDays(days, LEGACY_MONTH).filter((d) => d <= LEGACY_END).slice(0, LEGACY_NAMES.length).map((day, i) => ({ id: `${LEGACY_MONTH}/${i + 1}`, day }))
-
-/**
- * Badge que da el marco a la foto de perfil: el mejor del mes en curso. El platino se gana el último día del mes,
- * así que se luce durante todo el siguiente; el de leyenda, para siempre.
- */
-export function bestBadge(days: string[], saved?: ReadonlySet<string>): string {
-  const month = monthOf(), prev = monthOf(addDays(month + '-01', -1))
-  const special = awards(days, saved)
-  const legend = special.filter((a) => a.tier === 'leyenda').pop()
-  if (legend) return legend.id
-  const plat = special.filter((a) => a.tier === 'platino' && (a.id.endsWith(month) || a.id.endsWith(prev))).pop()
-  if (plat) return plat.id
-  let best = 1, week = weekOf()
-  for (const w of badgeWeeks(days)) {
-    const d = weekDays(days, w)
-    if (!d.length || monthOf(d[d.length - 1]) !== month) continue
-    const n = weekCount(days, w)
-    if (n > best) { best = n; week = w }
-  }
-  return `${week}/${best}`
-}
+/** Días de estudio de un año */
+export const yearDays = (days: string[], year: string) => new Set(days.filter((d) => d.startsWith(year + '-'))).size
+/** Leyendas de los años ya terminados, de la más antigua a la más reciente */
+export const yearLegends = (days: string[], today = studyDay()) =>
+  [...new Set(days.map((d) => d.slice(0, 4)))].sort().filter((y) => y < today.slice(0, 4) && yearDays(days, y) >= LEGEND_MIN).map((y) => `leyenda/${y}`)
 
 /** Las leyendas de regalo, una por animal del zodiaco */
 export const giftLegends = (gifts: string[]) => (gifts.includes(LEGENDS_GIFT) ? ZODIAC.map((z) => `leyenda/regalo-${z.file}`) : [])
@@ -113,7 +75,7 @@ export function weekTheme(week: string) {
   return { ...split(set.theme), promo: set.promo }
 }
 
-export interface BadgeInfo { id: string; tier: Tier; ring: string; img: string; jp: string; es: string; /** Qué badge es: «badge 3 de 7» */ label: string }
+export interface BadgeInfo { id: string; tier: Tier; /** Sin marco en los de la semana */ ring?: string; img: string; jp: string; es: string; /** De cuándo es */ label: string }
 
 export function badgeInfo(id: string): BadgeInfo | undefined {
   const [group, x] = id.split('/')
@@ -128,10 +90,10 @@ export function badgeInfo(id: string): BadgeInfo | undefined {
   }
   const n = +x
   if (group === LEGACY_MONTH && LEGACY_NAMES[n - 1]) {
-    return { id, tier: 'madera', ring: `./badges/madera-${n}.webp`, img: `./badges/${group}/0${n}.webp`, ...split(LEGACY_NAMES[n - 1]), label: `badge ${n}` }
+    return { id, tier: 'madera', img: `./badges/${group}/0${n}.webp`, ...split(LEGACY_NAMES[n - 1]), label: `badge ${n}` }
   }
-  if (!/^\d{4}-\d\d-\d\d$/.test(group) || !WEEK_RINGS[n - 1]) return
+  if (!/^\d{4}-\d\d-\d\d$/.test(group)) return
   const set = setFor(BADGE_WEEKS, group)
-  const [tier, level] = WEEK_RINGS[n - 1]
-  return { id, tier, ring: `./badges/${tier}-${level}.webp`, img: `./badges/${set.id}/${n}.webp`, ...split(set.names[n - 1]), label: n === DIAMOND ? 'semana perfecta' : `badge ${n} de 7` }
+  if (!set.names[n - 1]) return
+  return { id, tier: 'diamante', img: `./badges/${set.id}/${n}.webp`, ...split(set.names[n - 1]), label: `semana ${weekName(group).toLowerCase()}` }
 }
