@@ -31,16 +31,18 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
     <div className="topic-grid">
       {list.map((t, i) => {
         const done = t.subtopics.filter((s) => (completed[s.id] ?? 0) >= 80).length
+        // Aprobar el test del tema lo completa aunque no se hayan hecho los subtemas por separado.
+        const complete = !locked && (completed[t.id] ?? 0) >= 80
         return (
-          <button key={t.id} className={`topic-card ${locked ? 'locked' : ''}`} onClick={() => !locked && ready(t) && setTopic(t)} disabled={locked}>
+          <button key={t.id} className={`topic-card ${locked ? 'locked' : ''} ${complete ? 'done' : ''}`} onClick={() => !locked && ready(t) && setTopic(t)} disabled={locked}>
             <Cover id={t.id} />
             {!locked && <Grade pct={completed[t.id]} />}
             <span className="tc-body">
               <span className="tc-num">{offset + i + 1}</span>
               <span className="tc-title">{t.title}</span>
               <span className="tc-jp" lang="ja">{t.jp}</span>
-              <span className="tc-bar"><span style={{ width: `${(done / t.subtopics.length) * 100}%` }} /></span>
-              <span className="tc-meta">{locked ? <><Icon name="lock" size={16} /> Bloqueado</> : (completed[t.id] ?? 0) >= 80 ? <span className="tag">✓ Tema completado</span> : `${done}/${t.subtopics.length} subtemas`}</span>
+              <span className="tc-bar"><span style={{ width: `${complete ? 100 : (done / t.subtopics.length) * 100}%` }} /></span>
+              <span className="tc-meta">{locked ? <><Icon name="lock" size={16} /> Bloqueado</> : complete ? <span className="tag">✓ Tema completado</span> : `${done}/${t.subtopics.length} subtemas`}</span>
             </span>
           </button>
         )
