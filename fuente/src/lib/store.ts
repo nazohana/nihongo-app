@@ -159,6 +159,17 @@ export function markLearned(ref: ItemRef): () => void {
 export function dropReview(refs: ItemRef[]) {
   if (refs.length) update((s) => { for (const r of refs) delete s.review[refKey(r)] })
 }
+/** Cambia entradas de Repaso por otras (palabras que ahora sí tienen significado) sin perder sus fallos. */
+export function replaceReview(changes: { from: ItemRef; to: ItemRef[] }[]) {
+  if (changes.length) update((s) => {
+    for (const { from, to } of changes) {
+      const e = s.review[refKey(from)]
+      if (!e) continue
+      delete s.review[refKey(from)]
+      for (const r of to) s.review[refKey(r)] ??= { ...e, ref: r }
+    }
+  })
+}
 let syncTimer: ReturnType<typeof setTimeout> | undefined
 function syncSoon(ms = 5000) { clearTimeout(syncTimer); syncTimer = setTimeout(notifyTestRecorded, ms) }
 
