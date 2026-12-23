@@ -16,6 +16,7 @@ import { PearlChip } from './components/Pearls'
 import { LevelChip } from './components/XpBar'
 import { BuyModal } from './components/Shop'
 import { StoryReader } from './components/Mission'
+import { PIECE_MS } from './components/Puzzle'
 
 const TABS = [
   { id: 'temas', label: 'Temas', icon: 'temas' },
@@ -80,7 +81,7 @@ export default function App() {
         ))}
       </nav>
       {quiz?.mission && quiz !== read ? <StoryReader mission={quiz.mission} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
-        : quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={() => setTimeout(() => setDone(quiz), 2800)} onShop={openShop} onBadges={() => { setQuiz(null); openProfile(); setBadges(true) }} />}
+        : quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={(piece) => setTimeout(() => setDone(quiz), piece ? PIECE_MS + 1200 : 2800)} onShop={openShop} onBadges={() => { setQuiz(null); openProfile(); setBadges(true) }} />}
       <BadgeNews when={!quiz ? 'todo' : quiz === done ? 'premios' : 'no'} onStart={() => go('temas')} onShop={openShop} />
       <BuyModal />
       <WordTip />

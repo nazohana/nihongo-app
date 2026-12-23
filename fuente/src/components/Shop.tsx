@@ -13,6 +13,7 @@ import { setPhoto, streakDays, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { photoName } from './Badges'
 import { PEARL, Price } from './Pearls'
+import { playPrize, type PrizeSound } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
 import { Header } from './ui'
 import './shop.css'
@@ -159,6 +160,9 @@ export function BuyModal() {
   return p ? <Buy key={p.key} p={p} /> : null
 }
 
+/** Sonido de cada clase de compra, por su clave (lib/pearls.ts). La pieza del puzzle pone el suyo. */
+const BUY_SOUND: Record<string, PrizeSound | undefined> = { avatar: 'avatar', cancion: 'cancion', racha: 'racha', x2: 'x2' }
+
 function Buy({ p }: { p: Product }) {
   const [bought, setBought] = useState(false)
   const have = usePearls()
@@ -176,7 +180,7 @@ function Buy({ p }: { p: Product }) {
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={toKana(p.title)} onClick={(e) => e.stopPropagation()}>
         <div className="party-body">
           {bought && <p className="party-jp" lang="ja">ありがとう！</p>}
-          <span key={String(bought)} className={`shop-art big ${bought ? 'medal-pop' : ''}`}>{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} fresh={bought} /> : <img src={p.img} alt="" draggable={false} />}</span>
+          <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} fresh={bought} /> : <img src={p.img} alt="" draggable={false} />}</span>
           <h2>{bought ? '¡Es tuyo!' : <Ja text={p.title} />}</h2>
           <p className="party-text">{bought ? p.thanks : p.text}</p>
           {!bought && <p className="buy-have">Tienes <img src={PEARL} alt="" /> <b>{have}</b>{left > 0 && <> · te faltan <b>{left}</b></>}</p>}
@@ -188,7 +192,12 @@ function Buy({ p }: { p: Product }) {
           </>
         ) : (
           <>
-            <button className="btn primary wide buy-btn" disabled={left > 0} onClick={() => buy(p.key, p.price) && setBought(true)}>Comprar por <Price n={p.price} /></button>
+            <button className="btn primary wide buy-btn" disabled={left > 0} onClick={() => {
+              if (!buy(p.key, p.price)) return
+              setBought(true)
+              const sound = BUY_SOUND[p.key.split('/')[1]]
+              if (sound) playPrize(sound)
+            }}>Comprar por <Price n={p.price} /></button>
             <button className="link promo-later" onClick={close}>Ahora no</button>
           </>
         )}

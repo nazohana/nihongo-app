@@ -1,0 +1,121 @@
+/**
+ * Sonidos cortos de los premios, uno por categoría. Se crean al momento con Web Audio, así que no hay archivos que descargar y suenan sin conexión.
+ * No suenan con el ajuste apagado (Perfil), con «No puedo escuchar» ni con el iPad en modo silencio.
+ */
+import { getSettings, isAudioOff } from './store'
+
+interface Note { /** Frecuencia, en Hz */ f: number; /** Cuándo empieza y cuánto dura, en segundos */ t: number; d: number; v?: number; type?: OscillatorType; /** Frecuencia a la que llega */ to?: number; /** Entrada, en segundos */ a?: number }
+/** Soplo de ruido filtrado: roces, golpes y brillos */
+interface Air { t: number; d: number; f: number; to?: number; q?: number; v?: number }
+
+// Todos usan la misma escala pentatónica, para que suenen bien aunque coincidan dos
+const G4 = 392, C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99, A5 = 880, C6 = 1046.5, D6 = 1174.66, E6 = 1318.51, G6 = 1567.98, C7 = 2093, E7 = 2637.02
+
+/** Campanilla: la nota con un armónico que se apaga antes */
+const bell = (f: number, t: number, d = .7, v = .22): Note[] => [{ f, t, d, v }, { f: f * 2.76, t, d: d * .4, v: v * .3 }]
+const run = (fs: number[], gap: number, each: (f: number, t: number) => Note[]) => fs.flatMap((f, i) => each(f, i * gap))
+
+export const SOUNDS = {
+  /** Cascabel del omamori que aparece */
+  omamori: { notes: [0, .13, .3].flatMap((t, i) => bell([E6, G6, E6][i], t, .5, .16)), air: [{ t: 0, d: .08, f: 7000, v: .08 }, { t: .13, d: .08, f: 7500, v: .08 }, { t: .3, d: .16, f: 7000, v: .06 }] },
+  /** El lazo se rompe y sale la oración */
+  lazo: { notes: [{ f: G4, to: C6, t: .02, d: .22, v: .1 }], air: [{ t: 0, d: .3, f: 1200, to: 5200, q: 1.2, v: .22 }] },
+  /** Gotas, una por perla */
+  perlas: { notes: [C6, E6, D6, G6, E6, C7].map((f, i) => ({ f: f * .72, to: f, t: i * .085, d: .16, v: .26 })) },
+  /** Pieza del puzzle: burbuja al aparecer, brillo al cruzarla la luz y clic de madera al encajar */
+  pieza: { notes: [{ f: 220, to: 720, t: 0, d: .16, v: .4 }, { f: 480, to: 640, t: .3, d: .1, v: .16 }, { f: 540, to: 660, t: .5, d: .08, v: .08 }] },
+  brillo: { notes: run([G6, C7, E7], .1, (f, t) => [{ f, t, d: .45, v: .07, a: .03 }]), air: [{ t: 0, d: .55, f: 3000, to: 9000, q: 2, v: .07 }] },
+  encaja: { notes: [{ f: 330, to: 170, t: 0, d: .1, v: .5, type: 'triangle' }, ...bell(G5, .05, .45, .16), ...bell(C6, .13, .6, .18)], air: [{ t: 0, d: .035, f: 2400, v: .5 }] },
+  /** Avatar exclusivo: saludo alegre */
+  avatar: { notes: run([G5, C6, E6], .11, (f, t) => [{ f, t, d: t > .2 ? .5 : .16, v: .16, type: 'triangle' }, { f: f * 2, t, d: .12, v: .04 }]) },
+  /** Marco del ranking: gong y dos campanas */
+  marco: { notes: [{ f: 196, t: 0, d: 1.5, v: .32 }, { f: 294, t: 0, d: 1.1, v: .14 }, { f: 541, t: 0, d: .6, v: .07 }, ...bell(G5, .28, .9, .14), ...bell(D6, .42, 1, .14)] },
+  /** Mensaje de suerte: campana de templo, tranquila */
+  suerte: { notes: [...bell(D5, 0, 1.3, .24), ...bell(A5, .32, 1.1, .12)] },
+  /** Experiencia doble: dos subidas, la segunda más alta */
+  x2: { notes: [{ f: C5, to: G5, t: 0, d: .13, v: .1, type: 'square' }, { f: G5, to: E6, t: .15, d: .24, v: .1, type: 'square' }] },
+  /** Salvador de racha: dos notas que se unen */
+  racha: { notes: [{ f: E5, t: 0, d: .22, v: .2, type: 'triangle' }, { f: A5, t: .17, d: .5, v: .22, type: 'triangle' }, { f: E6, t: .17, d: .4, v: .06 }] },
+  /** Canción desbloqueada: arpegio de koto */
+  cancion: { notes: run([C5, D5, G5, A5, D6], .075, (f, t) => [{ f, t, d: .6, v: .16, type: 'triangle' }, { f: f * 3, t, d: .1, v: .05 }]) },
+  /** Puzzle completo: pequeña fanfarria */
+  badge: { notes: [...run([C5, E5, G5], .1, (f, t) => [{ f, t, d: .18, v: .18, type: 'triangle' as const }]), ...[C5, E5, G5, C6].map((f) => ({ f, t: .32, d: 1, v: .13, type: 'triangle' as const })), ...bell(C7, .38, .8, .08), ...bell(E7, .5, .8, .06)] },
+  /** Leyenda: llama que prende y acorde largo */
+  leyenda: { notes: [{ f: 98, to: 196, t: 0, d: .7, v: .3 }, ...[G4, D5, G5, D6].map((f, i) => ({ f, t: .4 + i * .06, d: 1.5, v: .13, type: 'triangle' as const })), ...bell(G6, .72, 1.1, .08)], air: [{ t: 0, d: .75, f: 400, to: 3200, q: .8, v: .28 }] },
+} satisfies Record<string, { notes: Note[]; air?: Air[] }>
+export type PrizeSound = keyof typeof SOUNDS
+
+const LEAD = .02
+/** Programa un sonido en un contexto de audio y devuelve cuándo acaba */
+export function schedule(ctx: BaseAudioContext, name: PrizeSound, at = ctx.currentTime + LEAD) {
+  const { notes, air = [] }: { notes: Note[]; air?: Air[] } = SOUNDS[name]
+  const out = ctx.createGain()
+  out.gain.value = 1.2
+  out.connect(ctx.destination)
+  let end = at
+  /** Volumen: entra casi de golpe y se apaga poco a poco */
+  const envelope = (t: number, d: number, v: number, a: number) => {
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(v, t + a)
+    g.gain.exponentialRampToValueAtTime(.0001, t + d)
+    g.connect(out)
+    end = Math.max(end, t + d)
+    return g
+  }
+  for (const { f, to, t, d, v = .2, type = 'sine', a = .006 } of notes) {
+    const o = ctx.createOscillator(), t0 = at + t
+    o.type = type
+    o.frequency.setValueAtTime(f, t0)
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + d * .7)
+    o.connect(envelope(t0, d, v, a))
+    o.start(t0)
+    o.stop(t0 + d)
+  }
+  for (const { t, d, f, to, q = 1, v = .1 } of air) {
+    const src = ctx.createBufferSource(), band = ctx.createBiquadFilter(), t0 = at + t
+    const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * d), ctx.sampleRate)
+    const data = buf.getChannelData(0)
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+    src.buffer = buf
+    band.type = 'bandpass'
+    band.Q.value = q
+    band.frequency.setValueAtTime(f, t0)
+    if (to) band.frequency.exponentialRampToValueAtTime(to, t0 + d)
+    src.connect(band)
+    band.connect(envelope(t0, d, v, .004))
+    src.start(t0)
+  }
+  return end
+}
+
+let ctx: AudioContext | null = null
+let idle = 0
+/** Safari solo deja sonar si el audio se ha activado dentro de un toque: se hace con el primero, y luego se deja en pausa. */
+function unlock() {
+  if (!('AudioContext' in window)) return
+  ctx ??= new AudioContext()
+  if (ctx.state === 'running') { document.removeEventListener('click', unlock, true); rest(1) }
+  else ctx.resume().catch(() => {})
+}
+document.addEventListener('click', unlock, true)
+
+/** Pausa el audio cuando ya no suena nada, para no gastar batería ni estorbar a la voz. */
+function rest(after: number) {
+  clearTimeout(idle)
+  idle = window.setTimeout(() => { ctx?.suspend().catch(() => {}) }, (after + 1) * 1000)
+}
+
+/** Hace sonar un premio. wait: segundos de espera, para que siga a otro. */
+export function playPrize(name: PrizeSound, wait = 0) {
+  if (!ctx || !getSettings().prizeSounds || isAudioOff() || document.hidden) return
+  const c = ctx, asked = performance.now()
+  const go = () => {
+    // Si el navegador ha tardado en dejar sonar, ya no viene a cuento
+    if (performance.now() - asked > 500) return rest(0)
+    rest(schedule(c, name, c.currentTime + LEAD + wait) - c.currentTime)
+  }
+  clearTimeout(idle)
+  if (c.state === 'running') go()
+  else c.resume().then(go).catch(() => {})
+}

@@ -1,4 +1,5 @@
 import { NoSound } from '../components/NoSound'
+import { playPrize } from '../lib/sounds'
 import { useRef, useState, type CSSProperties } from 'react'
 import { Header, Switch, Icon } from '../components/ui'
 import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
@@ -89,6 +90,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         <Switch on={s.settings.showFurigana} onChange={(v) => set('showFurigana', v)} label="Mostrar furigana" sub="Lectura en hiragana encima de los kanji" />
         <Switch on={s.settings.romajiInput} onChange={(v) => set('romajiInput', v)} label="Escribir en rōmaji" sub="Convierte lo que escribes a kana (ka → か)" />
         <Switch on={s.settings.autoSpeak} onChange={(v) => set('autoSpeak', v)} label="Reproducir audio automáticamente" sub="En las actividades de listening" />
+        <Switch on={s.settings.prizeSounds} onChange={(v) => { set('prizeSounds', v); if (v) playPrize('perlas') }} label="Sonidos de los premios" sub="Al conseguir perlas, omamoris, piezas del puzzle y demás" />
         <div className="switch-row font-row">
           <span className="switch-label">Tamaño de letra<small>Nivel {s.settings.fontLevel} de {FONT_LEVELS.length} · cambia todos los textos, furigana incluido</small></span>
           <div className="font-scale"><small aria-hidden>A</small>

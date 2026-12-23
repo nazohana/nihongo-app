@@ -15,6 +15,7 @@ import { hasWrapped, lastYear } from '../lib/year'
 import { closeMonth, monthsToClose, useMyFrame } from '../lib/ranking'
 import { OmamoriModal } from './Omamori'
 import { Wrapped } from './Wrapped'
+import { playPrize } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
 import { markSeen, setPhoto, studyDay, useStore } from '../lib/store'
@@ -344,6 +345,7 @@ export const Confetti = () => (
 /** Al completar el puzzle de la semana */
 function Party({ id, onClose }: { id: string; onClose: () => void }) {
   useEscape(onClose)
+  useEffect(() => playPrize('badge'), [])
   return (
     <div className="modal party party-diamante">
       <Confetti />
@@ -364,6 +366,7 @@ function Party({ id, onClose }: { id: string; onClose: () => void }) {
 /** Al activar el regalo de las leyendas */
 function GiftParty({ onClose }: { onClose: () => void }) {
   useEscape(onClose)
+  useEffect(() => playPrize('leyenda'), [])
   return (
     <div className="modal party party-leyenda">
       <Confetti />
