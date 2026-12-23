@@ -112,6 +112,8 @@ export type Activity =
       speak?: string
       /** Actividad equivalente sin audio (para «No puedo escuchar») */
       alt?: Activity
+      /** Fragmento cantado que se escucha en vez de `speak` */
+      clip?: SongClip
       hidePrompt?: boolean
       /** Viñeta de manga que se enseña encima del texto */
       panel?: { src: string; alt: string; credit: string }
@@ -191,6 +193,10 @@ export type Activity =
       chunks: string[]
       /** Piezas que sobran */
       decoys: string[]
+      /** Fragmento cantado que hay que ordenar tal como suena; `prompt` (su traducción) solo se ve al responder */
+      clip?: SongClip
+      /** Actividad equivalente sin audio */
+      alt?: Activity
       explanation: string
       refs: ItemRef[]
     }
@@ -208,6 +214,8 @@ export type Activity =
 
 /** Palabra cantada: t = [inicio, fin] en segundos; dic = palabra base (verbos en forma ます). */
 export interface SongWord { jp: string; dic: string; es: string; t: number[] }
-export interface Song { id: string; title: string; es: string; credit: string; meaning: string; /** Crédito obligatorio de la voz */ voice: string; dur: number; lines: SongWord[][] }
+export interface Song { id: string; title: string; es: string; credit: string; meaning: string; /** Crédito obligatorio de la voz */ voice: string; dur: number; lines: SongWord[][]; /** Hay que desbloquearla: ver isSongOpen */ locked?: boolean }
+/** Fragmento de una canción que se escucha, en segundos */
+export interface SongClip { song: string; t: [number, number] }
 /** Lo que se busca: la palabra tal como suena, o todas las formas de un verbo. */
 export interface SongFind { by: 'text' | 'base'; key: string; shown: string; hits: string[] }

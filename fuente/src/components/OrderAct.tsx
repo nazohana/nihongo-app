@@ -5,6 +5,8 @@ import { Ja } from '../lib/furigana'
 import { shuffle } from '../lib/engine'
 import { validOrder } from '../lib/order'
 import { speak } from '../lib/speech'
+import { playClip } from '../lib/songAudio'
+import { ClipPlayer } from './ClipPlayer'
 import { Words } from './Words'
 import './order.css'
 
@@ -24,7 +26,8 @@ export function OrderAct({ a, done, value, onAnswer }: {
   const pieces = useMemo(() => shuffle([...a.chunks, ...a.decoys]), [a])
   const [sel, setSel] = useState<number[]>(() => (value ? value.split('|').map((v) => pieces.indexOf(v)) : []))
   const chosen = sel.map((i) => pieces[i])
-  const ok = validOrder(chosen, a.chunks)
+  // Lo que se ha oído solo tiene un orden
+  const ok = a.clip ? chosen.join('|') === a.chunks.join('|') : validOrder(chosen, a.chunks)
   const ctx = { jp: a.chunks.join(' '), es: a.prompt }
 
   const tap = (i: number) => setSel((s) => (s.includes(i) ? s.filter((x) => x !== i) : [...s, i]))
@@ -36,12 +39,13 @@ export function OrderAct({ a, done, value, onAnswer }: {
 
   const check = () => {
     if (done || !sel.length) return
-    if (ok) speak(chosen.join(' '))
+    if (ok) { if (a.clip) playClip(a.clip).catch(() => {}); else speak(chosen.join(' ')) }
     onAnswer(ok, a.refs, a.explanation, ok ? undefined : `Has formado «${chosen.join(' ')}».`, undefined, { val: chosen.join('|') })
   }
 
   if (done) return (
     <>
+      {a.clip && <ClipPlayer clip={a.clip} done />}
       <div className="prompt">{a.prompt}</div>
       <p className="answers-label">Tu frase</p>
       <div className={`order-line ${ok ? 'ok' : 'bad'}`}>
@@ -64,7 +68,7 @@ export function OrderAct({ a, done, value, onAnswer }: {
   const orderOf = (i: number) => { const k = others.indexOf(i); return drag && drag.at !== null && k >= drag.at ? k + 1 : k }
   return (
     <>
-      <div className="prompt">{a.prompt}</div>
+      {a.clip ? <ClipPlayer clip={a.clip} done={false} /> : <div className="prompt">{a.prompt}</div>}
       <p className="answers-label">Tu frase</p>
       <div ref={line} className={`order-line ${drag && drag.at !== null ? 'over' : ''}`} aria-live="polite">
         {others.length === 0 && !(drag && drag.at !== null) && <span className="muted">Arrastra las piezas o tócalas en orden</span>}

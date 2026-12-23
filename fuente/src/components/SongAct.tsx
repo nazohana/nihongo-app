@@ -4,27 +4,14 @@ import { Ja, toPlain } from '../lib/furigana'
 import { lineText, wordsOf } from '../lib/media'
 import { useAudioOff } from '../lib/store'
 import { stopSpeaking } from '../lib/speech'
-import { MarkWord, romajiPhrase } from './Words'
+import { songUrl } from '../lib/songAudio'
+import { romajiPhrase } from '../lib/romaji'
+import { MarkWord } from './Words'
 import { Icon } from './ui'
 import { usePageActive } from './Pager'
 
 type A = Extract<Activity, { kind: 'song' }>
 type Answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: { val?: string }) => void
-
-/**
- * El audio se descarga entero y se usa desde memoria: Safari pide los audios por trozos (Range)
- * y el service worker no puede servirle trozos desde la caché sin conexión.
- */
-const urls = new Map<string, Promise<string>>()
-function songUrl(id: string) {
-  let u = urls.get(id)
-  if (!u) {
-    u = fetch(`./songs/${id}.m4a`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob() }).then((b) => URL.createObjectURL(b.type.startsWith('audio') ? b : new Blob([b], { type: 'audio/mp4' })))
-    u.catch(() => urls.delete(id))
-    urls.set(id, u)
-  }
-  return u
-}
 
 export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; val?: string } | null; onAnswer: Answer }) {
   const { song, find } = a

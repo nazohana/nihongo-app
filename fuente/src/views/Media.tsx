@@ -3,17 +3,26 @@ import { SONGS } from '../data/songs'
 import { buildSong } from '../lib/media'
 import { Ja, toKana } from '../lib/furigana'
 import { useStore } from '../lib/store'
-import { Grade, Icon, Progress } from '../components/ui'
+import { isSongOpen } from '../lib/songLock'
+import { LockedSong } from '../components/LockedSong'
+import { Grade, Progress } from '../components/ui'
+import './media.css'
 
 /** Tarjetas de «Canciones» en la portada de Temas. */
 export function MediaSection({ start }: { start: StartQuiz }) {
   const completed = useStore((s) => s.completed)
   return (
-    <section className="card-section media-section">
-      <h2><Icon name="audio" size={28} /> Canciones</h2>
-      <p className="muted">Escucha una canción con la letra en modo karaoke.</p>
+    <section className="media-section">
+      <div className="karaoke-banner">
+        <img src="./media/karaoke.webp" alt="" />
+        <div className="karaoke-text">
+          <h2>¡Empieza el karaoke!</h2>
+          <p>Canciones japonesas para cantar y aprender</p>
+        </div>
+      </div>
       <div className="sub-grid">
         {SONGS.map((s) => {
+          if (!isSongOpen(s)) return <LockedSong key={s.id} song={s} />
           const id = 'song-' + s.id
           return (
             <button key={id} className="sub-card" onClick={() => start({ title: toKana(s.title), scope: id, activities: buildSong(s), completes: [id] })}>

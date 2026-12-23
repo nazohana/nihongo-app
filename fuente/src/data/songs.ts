@@ -1323,5 +1323,998 @@ export const SONGS: Song[] = [
     }
    ]
   ]
+ },
+ {
+  "id": "usagi",
+  "title": "うさぎ",
+  "es": "El conejo y la luna",
+  "credit": "Canción tradicional japonesa del periodo Edo.",
+  "meaning": "Conejo, conejo, ¿qué miras cuando saltas? Salto mirando la luna llena de la noche quince.",
+  "voice": "VOICEVOX:波音リツ",
+  "dur": 20.13,
+  "locked": true,
+  "lines": [
+   [
+    {
+     "jp": "うさぎ",
+     "dic": "うさぎ",
+     "es": "conejo",
+     "t": [
+      3.48,
+      5.22
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "うさぎ",
+     "dic": "うさぎ",
+     "es": "conejo",
+     "t": [
+      5.22,
+      6.52
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "何{なに}",
+     "dic": "何{なに}",
+     "es": "qué",
+     "t": [
+      6.96,
+      7.83
+     ]
+    },
+    {
+     "jp": "見{み}て",
+     "dic": "見{み}ます",
+     "es": "ver, mirar",
+     "t": [
+      7.83,
+      8.7
+     ]
+    },
+    {
+     "jp": "はねる",
+     "dic": "跳{は}ねます",
+     "es": "saltar, brincar",
+     "t": [
+      8.7,
+      10.0
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "十五夜{じゅうごや}",
+     "dic": "十五夜{じゅうごや}",
+     "es": "noche quince: la de la luna llena",
+     "t": [
+      10.43,
+      12.17
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "お月{つき}さま",
+     "dic": "月{つき}",
+     "es": "luna",
+     "t": [
+      12.17,
+      13.91
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "見{み}て",
+     "dic": "見{み}ます",
+     "es": "ver, mirar",
+     "t": [
+      13.91,
+      14.78
+     ]
+    },
+    {
+     "jp": "はねる",
+     "dic": "跳{は}ねます",
+     "es": "saltar, brincar",
+     "t": [
+      14.78,
+      19.13
+     ]
+    }
+   ]
+  ]
+ },
+ {
+  "id": "kagome",
+  "title": "かごめかごめ",
+  "es": "Kagome, kagome",
+  "credit": "Canción de corro tradicional japonesa.",
+  "meaning": "Kagome, kagome: el pájaro de la jaula, ¿cuándo, cuándo saldrá? En la noche del amanecer, la grulla y la tortuga resbalaron. ¿Quién está justo detrás de ti?",
+  "voice": "VOICEVOX:四国めたん",
+  "dur": 24.33,
+  "locked": true,
+  "lines": [
+   [
+    {
+     "jp": "かごめ",
+     "dic": "かごめ",
+     "es": "nombre del juego; quizá «rodead» o la trama de un cesto",
+     "t": [
+      3.33,
+      5.0
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "かごめ",
+     "dic": "かごめ",
+     "es": "nombre del juego; quizá «rodead» o la trama de un cesto",
+     "t": [
+      5.0,
+      6.25
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "かごの",
+     "dic": "籠{かご}",
+     "es": "jaula; cesto",
+     "t": [
+      6.67,
+      7.5
+     ]
+    },
+    {
+     "jp": "中{なか}の",
+     "dic": "中{なか}",
+     "es": "dentro, interior",
+     "t": [
+      7.5,
+      8.33
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "鳥{とり}は",
+     "dic": "鳥{とり}",
+     "es": "pájaro",
+     "t": [
+      8.33,
+      9.58
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "いついつ",
+     "dic": "いつ",
+     "es": "cuándo",
+     "t": [
+      10.0,
+      11.67
+     ]
+    },
+    {
+     "jp": "出{で}やる",
+     "dic": "出{で}ます",
+     "es": "salir (出やる: forma antigua)",
+     "t": [
+      11.67,
+      12.92
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "夜明{よあ}けの",
+     "dic": "夜明{よあ}け",
+     "es": "amanecer",
+     "t": [
+      13.33,
+      15.0
+     ]
+    },
+    {
+     "jp": "晩{ばん}に",
+     "dic": "晩{ばん}",
+     "es": "noche",
+     "t": [
+      15.0,
+      16.25
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "鶴{つる}と",
+     "dic": "鶴{つる}",
+     "es": "grulla",
+     "t": [
+      16.67,
+      17.5
+     ]
+    },
+    {
+     "jp": "亀{かめ}と",
+     "dic": "亀{かめ}",
+     "es": "tortuga",
+     "t": [
+      17.5,
+      18.33
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "すべった",
+     "dic": "滑{すべ}ります",
+     "es": "resbalar",
+     "t": [
+      18.33,
+      19.58
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "後{うし}ろの",
+     "dic": "後{うし}ろ",
+     "es": "detrás",
+     "t": [
+      20.0,
+      20.83
+     ]
+    },
+    {
+     "jp": "正面{しょうめん}",
+     "dic": "正面{しょうめん}",
+     "es": "frente; justo enfrente",
+     "t": [
+      20.83,
+      21.67
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "だあれ",
+     "dic": "誰{だれ}",
+     "es": "quién",
+     "t": [
+      21.67,
+      22.92
+     ]
+    }
+   ]
+  ]
+ },
+ {
+  "id": "toryanse",
+  "title": "通{とお}りゃんせ",
+  "es": "Pasad, pasad",
+  "credit": "Canción de juego tradicional del periodo Edo, con el arreglo de Motoori Nagayo (†1945).",
+  "meaning": "Pasad, pasad. ¿De dónde es este caminito? Es el caminito del santuario de Tenjin. Dejadme pasar un momento. Quien no tenga un motivo no pasa. Vengo a llevar una ofrenda para celebrar que este niño cumple siete años. La ida es fácil; la vuelta da miedo. Aunque dé miedo, pasad, pasad.",
+  "voice": "VOICEVOX:波音リツ",
+  "dur": 42.38,
+  "locked": true,
+  "lines": [
+   [
+    {
+     "jp": "通{とお}りゃんせ",
+     "dic": "通{とお}ります",
+     "es": "pasar (通りゃんせ = «pasad», antiguo)",
+     "t": [
+      2.07,
+      4.14
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "通{とお}りゃんせ",
+     "dic": "通{とお}ります",
+     "es": "pasar (通りゃんせ = «pasad», antiguo)",
+     "t": [
+      4.14,
+      5.69
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "ここは",
+     "dic": "ここ",
+     "es": "aquí",
+     "t": [
+      6.21,
+      7.24
+     ]
+    },
+    {
+     "jp": "どこの",
+     "dic": "どこ",
+     "es": "dónde",
+     "t": [
+      7.24,
+      8.28
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "細道{ほそみち}じゃ",
+     "dic": "細道{ほそみち}",
+     "es": "camino estrecho (じゃ = だ)",
+     "t": [
+      8.28,
+      9.83
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "天神様{てんじんさま}の",
+     "dic": "天神様{てんじんさま}",
+     "es": "Tenjin, dios del estudio, y su santuario",
+     "t": [
+      10.34,
+      12.41
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "細道{ほそみち}じゃ",
+     "dic": "細道{ほそみち}",
+     "es": "camino estrecho (じゃ = だ)",
+     "t": [
+      12.41,
+      13.97
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "ちっと",
+     "dic": "ちょっと",
+     "es": "un poco, un momento",
+     "t": [
+      14.48,
+      15.52
+     ]
+    },
+    {
+     "jp": "通{とお}して",
+     "dic": "通{とお}します",
+     "es": "dejar pasar",
+     "t": [
+      15.52,
+      16.55
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "くだしゃんせ",
+     "dic": "ください",
+     "es": "por favor (antiguo)",
+     "t": [
+      16.55,
+      18.1
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "ご用{よう}の",
+     "dic": "用{よう}",
+     "es": "asunto, motivo",
+     "t": [
+      18.62,
+      19.66
+     ]
+    },
+    {
+     "jp": "ない",
+     "dic": "ない",
+     "es": "no hay, no tener",
+     "t": [
+      19.66,
+      20.17
+     ]
+    },
+    {
+     "jp": "者{もの}",
+     "dic": "者{もの}",
+     "es": "persona, alguien",
+     "t": [
+      20.17,
+      20.69
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "通{とお}しゃせぬ",
+     "dic": "通{とお}します",
+     "es": "dejar pasar (通しゃせぬ = «no dejo pasar»)",
+     "t": [
+      20.69,
+      22.24
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "この",
+     "dic": "この",
+     "es": "este, esta",
+     "t": [
+      22.76,
+      23.28
+     ]
+    },
+    {
+     "jp": "子{こ}の",
+     "dic": "子{こ}",
+     "es": "niño",
+     "t": [
+      23.28,
+      23.79
+     ]
+    },
+    {
+     "jp": "七{なな}つの",
+     "dic": "七{なな}つ",
+     "es": "siete (años)",
+     "t": [
+      23.79,
+      24.83
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "お祝{いわ}いに",
+     "dic": "お祝{いわ}い",
+     "es": "celebración",
+     "t": [
+      24.83,
+      26.64
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "お札{ふだ}を",
+     "dic": "お札{ふだ}",
+     "es": "amuleto de papel del santuario",
+     "t": [
+      26.9,
+      27.93
+     ]
+    },
+    {
+     "jp": "納{おさ}めに",
+     "dic": "納{おさ}めます",
+     "es": "entregar, ofrendar",
+     "t": [
+      27.93,
+      28.97
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "参{まい}ります",
+     "dic": "参{まい}ります",
+     "es": "ir, venir (humilde)",
+     "t": [
+      28.97,
+      31.03
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "行{い}きは",
+     "dic": "行{い}き",
+     "es": "la ida",
+     "t": [
+      31.29,
+      32.07
+     ]
+    },
+    {
+     "jp": "よいよい",
+     "dic": "よい",
+     "es": "bueno, bien",
+     "t": [
+      32.07,
+      33.1
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "帰{かえ}りは",
+     "dic": "帰{かえ}り",
+     "es": "la vuelta",
+     "t": [
+      33.1,
+      34.14
+     ]
+    },
+    {
+     "jp": "怖{こわ}い",
+     "dic": "怖{こわ}い",
+     "es": "que da miedo",
+     "t": [
+      34.14,
+      35.17
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "怖{こわ}いながらも",
+     "dic": "怖{こわ}い",
+     "es": "que da miedo (ながらも = «aunque»)",
+     "t": [
+      35.43,
+      37.24
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "通{とお}りゃんせ",
+     "dic": "通{とお}ります",
+     "es": "pasar (通りゃんせ = «pasad», antiguo)",
+     "t": [
+      37.24,
+      39.31
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "通{とお}りゃんせ",
+     "dic": "通{とお}ります",
+     "es": "pasar (通りゃんせ = «pasad», antiguo)",
+     "t": [
+      39.31,
+      41.38
+     ]
+    }
+   ]
+  ]
+ },
+ {
+  "id": "komoriuta",
+  "title": "江戸{えど}の子守唄{こもりうた}",
+  "es": "Nana de Edo",
+  "credit": "Nana tradicional japonesa del periodo Edo.",
+  "meaning": "Duerme, duérmete ya. El niño es un niño bueno: duérmete.",
+  "voice": "VOICEVOX:四国めたん",
+  "dur": 31.86,
+  "locked": true,
+  "lines": [
+   [
+    {
+     "jp": "ねんねん",
+     "dic": "ねんね",
+     "es": "mimir (dormir, a un bebé)",
+     "t": [
+      3.43,
+      6.86
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "ころりよ",
+     "dic": "ころり",
+     "es": "duérmete (arrullo)",
+     "t": [
+      7.29,
+      10.29
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "おころりよ",
+     "dic": "ころり",
+     "es": "duérmete (arrullo)",
+     "t": [
+      10.71,
+      16.29
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "坊{ぼう}やは",
+     "dic": "坊{ぼう}や",
+     "es": "niño, chiquitín",
+     "t": [
+      17.14,
+      20.57
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "良{よ}い",
+     "dic": "良{よ}い",
+     "es": "bueno",
+     "t": [
+      21.0,
+      22.29
+     ]
+    },
+    {
+     "jp": "子{こ}だ",
+     "dic": "子{こ}",
+     "es": "niño",
+     "t": [
+      22.29,
+      24.0
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "ねんねしな",
+     "dic": "ねんね",
+     "es": "mimir (dormir, a un bebé)",
+     "t": [
+      24.43,
+      30.0
+     ]
+    }
+   ]
+  ]
+ },
+ {
+  "id": "yuki",
+  "title": "雪{ゆき}",
+  "es": "Nieve",
+  "credit": "Canción escolar anónima de 1911.",
+  "meaning": "Cae la nieve, cae el granizo. Cae y cae, y se va amontonando. Los montes y los campos se ponen un gorro de algodón y todos los árboles secos florecen. Por más que cae, aún no para. El perro, contento, corre por el jardín; el gato se hace un ovillo en el brasero.",
+  "voice": "VOICEVOX:波音リツ",
+  "dur": 45.35,
+  "locked": true,
+  "lines": [
+   [
+    {
+     "jp": "雪{ゆき}や",
+     "dic": "雪{ゆき}",
+     "es": "nieve",
+     "t": [
+      2.61,
+      3.91
+     ]
+    },
+    {
+     "jp": "こんこ",
+     "dic": "こんこ",
+     "es": "que caiga (la nieve)",
+     "t": [
+      3.91,
+      4.89
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "あられや",
+     "dic": "あられ",
+     "es": "granizo",
+     "t": [
+      5.22,
+      6.52
+     ]
+    },
+    {
+     "jp": "こんこ",
+     "dic": "こんこ",
+     "es": "que caiga (la nieve)",
+     "t": [
+      6.52,
+      7.5
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "降{ふ}っては",
+     "dic": "降{ふ}ります",
+     "es": "caer (lluvia, nieve)",
+     "t": [
+      7.83,
+      9.13
+     ]
+    },
+    {
+     "jp": "降{ふ}っては",
+     "dic": "降{ふ}ります",
+     "es": "caer (lluvia, nieve)",
+     "t": [
+      9.13,
+      10.43
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "ずんずん",
+     "dic": "ずんずん",
+     "es": "sin parar, cada vez más",
+     "t": [
+      10.43,
+      11.74
+     ]
+    },
+    {
+     "jp": "積{つ}もる",
+     "dic": "積{つ}もります",
+     "es": "amontonarse",
+     "t": [
+      11.74,
+      12.72
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "山{やま}も",
+     "dic": "山{やま}",
+     "es": "montaña",
+     "t": [
+      13.04,
+      14.35
+     ]
+    },
+    {
+     "jp": "野原{のはら}も",
+     "dic": "野原{のはら}",
+     "es": "campo, prado",
+     "t": [
+      14.35,
+      15.65
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "綿帽子{わたぼうし}",
+     "dic": "綿帽子{わたぼうし}",
+     "es": "gorro de algodón (de nieve)",
+     "t": [
+      15.65,
+      16.96
+     ]
+    },
+    {
+     "jp": "かぶり",
+     "dic": "かぶります",
+     "es": "ponerse (en la cabeza)",
+     "t": [
+      16.96,
+      17.93
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "枯木{かれき}",
+     "dic": "枯木{かれき}",
+     "es": "árbol seco, sin hojas",
+     "t": [
+      18.26,
+      19.57
+     ]
+    },
+    {
+     "jp": "残{のこ}らず",
+     "dic": "残{のこ}らず",
+     "es": "todos, sin excepción",
+     "t": [
+      19.57,
+      20.87
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "花{はな}が",
+     "dic": "花{はな}",
+     "es": "flor",
+     "t": [
+      20.87,
+      22.01
+     ]
+    },
+    {
+     "jp": "咲{さ}く",
+     "dic": "咲{さ}きます",
+     "es": "florecer",
+     "t": [
+      22.01,
+      22.83
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "雪{ゆき}や",
+     "dic": "雪{ゆき}",
+     "es": "nieve",
+     "t": [
+      23.48,
+      24.78
+     ]
+    },
+    {
+     "jp": "こんこ",
+     "dic": "こんこ",
+     "es": "que caiga (la nieve)",
+     "t": [
+      24.78,
+      25.76
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "あられや",
+     "dic": "あられ",
+     "es": "granizo",
+     "t": [
+      26.09,
+      27.39
+     ]
+    },
+    {
+     "jp": "こんこ",
+     "dic": "こんこ",
+     "es": "que caiga (la nieve)",
+     "t": [
+      27.39,
+      28.37
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "降{ふ}っても",
+     "dic": "降{ふ}ります",
+     "es": "caer (lluvia, nieve)",
+     "t": [
+      28.7,
+      30.0
+     ]
+    },
+    {
+     "jp": "降{ふ}っても",
+     "dic": "降{ふ}ります",
+     "es": "caer (lluvia, nieve)",
+     "t": [
+      30.0,
+      31.3
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "まだ",
+     "dic": "まだ",
+     "es": "todavía",
+     "t": [
+      31.3,
+      31.96
+     ]
+    },
+    {
+     "jp": "降{ふ}りやまぬ",
+     "dic": "降{ふ}り止{や}みます",
+     "es": "dejar de caer (やまぬ = «no para»)",
+     "t": [
+      31.96,
+      33.59
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "犬{いぬ}は",
+     "dic": "犬{いぬ}",
+     "es": "perro",
+     "t": [
+      33.91,
+      35.22
+     ]
+    },
+    {
+     "jp": "喜{よろこ}び",
+     "dic": "喜{よろこ}びます",
+     "es": "alegrarse",
+     "t": [
+      35.22,
+      36.52
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "庭{にわ}",
+     "dic": "庭{にわ}",
+     "es": "jardín",
+     "t": [
+      36.52,
+      37.17
+     ]
+    },
+    {
+     "jp": "駆{か}けまわり",
+     "dic": "駆{か}け回{まわ}ります",
+     "es": "corretear",
+     "t": [
+      37.17,
+      38.8
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "猫{ねこ}は",
+     "dic": "猫{ねこ}",
+     "es": "gato",
+     "t": [
+      39.13,
+      40.43
+     ]
+    },
+    {
+     "jp": "こたつで",
+     "dic": "こたつ",
+     "es": "mesa baja con brasero y manta",
+     "t": [
+      40.43,
+      41.74
+     ]
+    }
+   ],
+   [
+    {
+     "jp": "丸{まる}く",
+     "dic": "丸{まる}い",
+     "es": "redondo",
+     "t": [
+      41.74,
+      42.88
+     ]
+    },
+    {
+     "jp": "なる",
+     "dic": "なります",
+     "es": "volverse, ponerse",
+     "t": [
+      42.88,
+      43.7
+     ]
+    }
+   ]
+  ]
  }
 ]
