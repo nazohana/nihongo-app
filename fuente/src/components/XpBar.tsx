@@ -25,7 +25,7 @@ export function LevelChip({ onClick }: { onClick: () => void }) {
   const lv = level(useMonthXp())
   return (
     <button className="level-chip" onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} XP para el siguiente. Abrir el perfil`}>
-      <span>Nv. {lv.lv}</span><LevelBar progress={lv.progress} />
+      <span>Nv. {lv.lv}</span><div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div>
     </button>
   )
 }
