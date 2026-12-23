@@ -94,6 +94,6 @@ export function badgeInfo(id: string): BadgeInfo | undefined {
   }
   if (!/^\d{4}-\d\d-\d\d$/.test(group)) return
   const set = setFor(BADGE_WEEKS, group)
-  if (!set.names[n - 1]) return
-  return { id, tier: 'diamante', img: `./badges/${set.id}/${n}.webp`, ...split(set.names[n - 1]), label: `semana ${weekName(group).toLowerCase()}` }
+  if (!set.names[n]) return
+  return { id, tier: 'diamante', img: `./badges/${set.id}/${n}.webp`, ...split(set.names[n]), label: `semana ${weekName(group).toLowerCase()}` }
 }
