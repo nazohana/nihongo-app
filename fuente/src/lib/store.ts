@@ -6,6 +6,8 @@ export interface Settings {
   showFurigana: boolean
   romajiInput: boolean
   autoSpeak: boolean
+  /** Sonidos al recibir un premio (lib/sounds.ts) */
+  prizeSounds: boolean
   /** Tamaño de letra: 1–8 (3 por defecto); cada paso son 4px */
   fontLevel: number
 }
@@ -80,7 +82,7 @@ const DEFAULT: State = {
   pearls: {},
   unlocked: { N4: false },
   exams: [],
-  settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, fontLevel: 3 },
+  settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, prizeSounds: true, fontLevel: 3 },
 }
 
 // Lo que usa load() va antes que ella: se ejecuta al cargar el módulo.
