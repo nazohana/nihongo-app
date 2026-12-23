@@ -8,8 +8,13 @@ import { getState, subscribe } from './store'
 const BIRD = './avatar/tori.webp'
 export const photoImg = (photo?: string) => (photo && badgeInfo(photo)?.img) || BIRD
 
-/** ./badges/2026-12-21/3.webp → ./iconos/2026-12-21-3 */
-const iconBase = (photo?: string) => './iconos/' + photoImg(photo).replace(/^\.\/(badges|avatar)\//, '').replace('.webp', '').replaceAll('/', '-')
+/** ./badges/2026-12-21/3.webp → ./iconos/2026-12-21-3. Las leyendas comparten dibujo, así que las distingue el marco de su animal. */
+function iconBase(photo?: string) {
+  const b = photo ? badgeInfo(photo) : undefined
+  const art = b?.tier === 'leyenda' ? b.ring : photoImg(photo)
+  return './iconos/' + art.replace(/^\.\/(badges|avatar)\//, '').replace('.webp', '').replaceAll('/', '-')
+}
+export const iconImg = (photo?: string) => iconBase(photo) + '.png'
 
 /** El iPad se presenta como un Mac, pero con pantalla táctil */
 export const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)

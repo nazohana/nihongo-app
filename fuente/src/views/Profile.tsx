@@ -4,8 +4,9 @@ import { Header, Switch, Icon } from '../components/ui'
 import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { TOPICS } from '../data/topics'
-import { askedPhoto, iconLink, isInstalled, isIOS, photoImg } from '../lib/appIcon'
+import { askedPhoto, iconImg, iconLink, isInstalled, isIOS } from '../lib/appIcon'
 import { hasJapaneseVoice, speak } from '../lib/speech'
+import { redeem } from '../lib/gifts'
 import { useSync, connect, disconnect, syncNow } from '../lib/sync'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
@@ -133,7 +134,7 @@ function ProfileCard() {
             <button className="link" onClick={() => setDraft(name)} aria-label="Editar nombre">Editar</button>
           </div>
         ) : (
-          <form className="name-form" onSubmit={(e) => { e.preventDefault(); setName(draft); setDraft(null) }}
+          <form className="name-form" onSubmit={(e) => { e.preventDefault(); void redeem(draft).then((gift) => gift || setName(draft)); setDraft(null) }}
             onKeyDown={(e) => e.key === 'Escape' && !e.nativeEvent.isComposing && setDraft(null)}>
             <input autoFocus value={draft} maxLength={24} placeholder={DEFAULT_NAME} aria-label="Tu nombre" autoComplete="off" enterKeyHint="done"
               onFocus={(e) => e.target.select()} onChange={(e) => setDraft(e.target.value)} />
@@ -170,7 +171,7 @@ function IconSection() {
     <section className="card-section">
       <h2>Icono de la app</h2>
       <div className="app-icon-row">
-        <span className={`app-icon ${photoImg(photo) === photoImg() ? '' : 'zoom'}`}><img src={photoImg(photo)} alt="Icono actual de la app" draggable={false} /></span>
+        <img className="app-icon" src={iconImg(photo)} alt="Icono actual de la app" draggable={false} />
         <p className="muted">{isIOS && !isInstalled
           ? 'Pulsa Compartir y «Añadir a pantalla de inicio» y la app se añadirá con este icono. Empieza vacía: si ya la tenías, sigue los pasos que salen en el Perfil de la app antigua y no la borres hasta ver tu progreso en la nueva.'
           : isIOS

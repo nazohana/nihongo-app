@@ -1,4 +1,5 @@
 import { BADGE_MONTHS, BADGE_WEEKS, LEGACY_END, LEGACY_MONTH, LEGACY_NAMES, LEGEND_NAME, ZODIAC } from '../data/badges'
+import { LEGENDS_GIFT } from './gifts'
 import { studyDay } from './store'
 
 /**
@@ -6,6 +7,7 @@ import { studyDay } from './store'
  *   2026-12-21/3      tercer badge de la semana que empieza ese lunes; el 8 es el diamante, por estudiar los 7 días
  *   platino/2027-01   mes entero sin fallar un día
  *   leyenda/2034-05-01  cada 365 días seguidos; la fecha es el día en que se completan y su año da el animal del marco
+ *   leyenda/regalo-tigre  leyenda regalada (lib/gifts.ts): no cuenta como ganada
  *   2026-12/3         los primeros, de cuando se ganaban por mes
  */
 export type Tier = 'madera' | 'bronce' | 'plata' | 'oro' | 'diamante' | 'platino' | 'leyenda'
@@ -93,6 +95,9 @@ export function bestBadge(days: string[]): string {
   return `${week}/${best}`
 }
 
+/** Las leyendas de regalo, una por animal del zodiaco */
+export const giftLegends = (gifts: string[]) => (gifts.includes(LEGENDS_GIFT) ? ZODIAC.map((z) => `leyenda/regalo-${z.file}`) : [])
+
 /* ---------- dibujos y nombres ---------- */
 /** Lo que toca en esa fecha o, si aún no se ha añadido, lo último que hubo antes. */
 const setFor = <T extends { id: string }>(sets: T[], id: string) => sets.filter((s) => s.id <= id).pop() ?? sets[0]
@@ -115,8 +120,9 @@ export function badgeInfo(id: string): BadgeInfo | undefined {
     return { id, tier: 'platino', ring: './badges/platino.webp', img: `./badges/platino/${set.id}.webp`, ...split(set.name), label: monthName(x) }
   }
   if (group === 'leyenda') {
-    const z = zodiacOf(x)
-    return { id, tier: 'leyenda', ring: `./badges/leyenda/${z.file}.webp`, img: './badges/leyenda.webp', ...split(LEGEND_NAME), label: `${z.es} (${x.slice(0, 4)})` }
+    const gift = ZODIAC.find((a) => x === `regalo-${a.file}`)
+    const z = gift ?? zodiacOf(x)
+    return { id, tier: 'leyenda', ring: `./badges/leyenda/${z.file}.webp`, img: './badges/leyenda.webp', ...split(LEGEND_NAME), label: gift ? z.es : `${z.es} (${x.slice(0, 4)})` }
   }
   const n = +x
   if (group === LEGACY_MONTH && LEGACY_NAMES[n - 1]) {

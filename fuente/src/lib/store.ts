@@ -46,6 +46,8 @@ export interface State {
   days: string[]
   /** Felicitaciones y presentaciones de badges ya vistas: id del badge o «semana/<lunes>» */
   seen: string[]
+  /** Regalos activados con un código (lib/gifts.ts) */
+  gifts: string[]
   settings: Settings
   unlocked: { N4: boolean }
   exams: { level: string; pct: number; at: number; /** sin valor = actividades de la app */ mode?: 'jlpt' }[]
@@ -62,6 +64,7 @@ const DEFAULT: State = {
   studySeconds: 0,
   days: [],
   seen: [],
+  gifts: [],
   unlocked: { N4: false },
   exams: [],
   settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, fontLevel: 3 },
@@ -202,6 +205,11 @@ export function setPhoto(photo: string) {
 
 export function markSeen(id: string) {
   update((s) => { if (!s.seen.includes(id)) s.seen.push(id) })
+  queueMicrotask(notifyTestRecorded)
+}
+
+export function addGift(id: string) {
+  update((s) => { if (!s.gifts.includes(id)) s.gifts.push(id) })
   queueMicrotask(notifyTestRecorded)
 }
 

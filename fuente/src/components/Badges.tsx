@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, typ
 import { photoImg } from '../lib/appIcon'
 import { Ja } from '../lib/furigana'
 import {
-  addDays, awards, badgeInfo, badgeWeeks, bestBadge, dayName, daysInMonth, DIAMOND, LEGEND_DAYS, legacyBadges, monthDays, monthName, monthOf,
+  addDays, awards, badgeInfo, badgeWeeks, bestBadge, dayName, daysInMonth, DIAMOND, giftLegends, LEGEND_DAYS, legacyBadges, monthDays, monthName, monthOf,
   weekCount, weekDays, weekName, weekOf, weekTheme, zodiacOf, type Tier,
 } from '../lib/badges'
+import { LEGENDS_GIFT } from '../lib/gifts'
 import { markSeen, setPhoto, streakDays, studyDay, useStore } from '../lib/store'
 import { Header, Icon } from './ui'
 
@@ -14,11 +15,11 @@ export function Badge({ id, className = '' }: { id: string; className?: string }
   return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} label={`${b.es}, ${b.label}, ${b.tier}`} className={className} /> : null
 }
 
-/** Imagen de perfil: el pájaro o un badge ganado, con el marco del mejor badge del mes. */
+/** Imagen de perfil: el pájaro o un badge ganado, con el marco del mejor badge del mes. Una leyenda lleva siempre su propio marco. */
 export function Avatar() {
   const days = useStore((s) => s.days)
   const photo = useStore((s) => s.photo)
-  const { tier, ring } = badgeInfo(bestBadge(days))!
+  const { tier, ring } = badgeInfo(photo?.startsWith('leyenda/') ? photo : bestBadge(days))!
   return <Medal tier={tier} ring={ring} img={photoImg(photo)} label={`Imagen de perfil, marco de ${tier}`} className="avatar" />
 }
 
@@ -26,14 +27,15 @@ export function Avatar() {
 export function PhotoModal({ onClose }: { onClose: () => void }) {
   const days = useStore((s) => s.days)
   const photo = useStore((s) => s.photo) || ''
+  const gifts = useStore((s) => s.gifts)
   useEscape(onClose)
   const option = (id: string, label: string) => (
     <button key={id} className="photo-opt" aria-pressed={photo === id} aria-label={label} onClick={() => setPhoto(id)}>
-      <img src={photoImg(id)} alt="" loading="lazy" draggable={false} />
+      {id.startsWith('leyenda/') ? <Badge id={id} /> : <img src={photoImg(id)} alt="" loading="lazy" draggable={false} />}
     </button>
   )
   const groups = [
-    { title: 'Especiales', ids: awards(days).filter((a) => a.tier !== 'diamante').map((a) => a.id).reverse() },
+    { title: 'Especiales', ids: awards(days).filter((a) => a.tier !== 'diamante').map((a) => a.id).reverse().concat(giftLegends(gifts)) },
     ...badgeWeeks(days).map((w) => ({ title: weekName(w), ids: Array.from({ length: weekCount(days, w) }, (_, i) => `${w}/${i + 1}`) })),
     { title: 'Primeros badges', ids: legacyBadges(days).map((b) => b.id) },
   ].filter((g) => g.ids.length)
@@ -46,7 +48,7 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
           {groups.map((g) => (
             <section key={g.title}>
               <h3>{g.title}</h3>
-              <div className="photo-grid">{g.ids.map((id) => option(id, badgeInfo(id)?.es ?? ''))}</div>
+              <div className="photo-grid">{g.ids.map((id) => option(id, `${badgeInfo(id)?.es}, ${badgeInfo(id)?.label}`))}</div>
             </section>
           ))}
           {!groups.length && <p className="muted">Cada día que estudias ganas un badge, y podrás ponerlo aquí de foto.</p>}
@@ -138,30 +140,30 @@ function useEscape(onClose: () => void) {
   }, [onClose])
 }
 
-/** Hueco redondo: el badge si está ganado (day es cuándo) o lo que falta si no. Al tocarlo se abre su detalle. */
-function Slot({ id, day, mark, hint, className = '' }: { id: string; day?: string; mark: ReactNode; hint: string; className?: string }) {
+/** Hueco redondo: el badge si está ganado (day es cuándo) o es un regalo, o lo que falta si no. Al tocarlo se abre su detalle. */
+function Slot({ id, day, gift, mark, hint, className = '' }: { id: string; day?: string; gift?: boolean; mark?: ReactNode; hint?: string; className?: string }) {
   const [open, setOpen] = useState(false)
   return (
     <>
-      {day
+      {day || gift
         ? <button className={`badge-box won ${className}`} onClick={() => setOpen(true)}><Badge id={id} /></button>
         : <button className={`badge-box ${className}`} onClick={() => setOpen(true)} aria-label={`Badge de ${badgeInfo(id)?.tier}, sin conseguir`}>{mark}</button>}
-      {open && <BadgeModal id={id} day={day} mark={mark} hint={hint} onClose={() => setOpen(false)} />}
+      {open && <BadgeModal id={id} day={day} gift={gift} mark={mark} hint={hint} onClose={() => setOpen(false)} />}
     </>
   )
 }
 
-function BadgeModal({ id, day, mark, hint, onClose }: { id: string; day?: string; mark: ReactNode; hint: string; onClose: () => void }) {
+function BadgeModal({ id, day, gift, mark, hint, onClose }: { id: string; day?: string; gift?: boolean; mark?: ReactNode; hint?: string; onClose: () => void }) {
   useEscape(onClose)
   const tier = badgeInfo(id)?.tier
   return (
     <div className="modal" onClick={onClose}>
       <div className={`modal-card badge-modal badge-modal-${tier}`} role="dialog" aria-modal="true" aria-label={`Badge de ${tier}`} onClick={(e) => e.stopPropagation()}>
-        {day ? (
+        {day || gift ? (
           <>
             <BigBadge id={id} />
             <BadgeCaption id={id} />
-            <p className="muted">Conseguido el {dayName(day)}</p>
+            <p className="muted">{day ? `Conseguido el ${dayName(day)}` : 'Un regalo para ti'}</p>
           </>
         ) : (
           <>
@@ -222,6 +224,7 @@ export const BadgesModule = ({ onMore }: { onMore: () => void }) => <WeekSection
 /** Leyenda y platinos: los ganados y los que están en juego. */
 function Specials() {
   const days = useStore((s) => s.days)
+  const gifts = useStore((s) => s.gifts)
   const won = awards(days)
   const legends = won.filter((a) => a.tier === 'leyenda').reverse()
   const plats = won.filter((a) => a.tier === 'platino').reverse()
@@ -238,6 +241,7 @@ function Specials() {
       <div className="badge-special">
         {legends.map((a) => <Slot key={a.id} id={a.id} day={a.day} mark={lock} hint="" className="is-legend" />)}
         <Slot id={`leyenda/${goal}`} mark={lock} className="is-legend" hint={`Se gana cada ${LEGEND_DAYS} días seguidos de estudio. Llevas ${run}. Si no fallas, la completas en ${goal.slice(0, 4)}, ${zodiacOf(goal).es}, y su marco llevará ${zodiacOf(goal).pair}.`} />
+        {giftLegends(gifts).map((id) => <Slot key={id} id={id} gift className="is-legend" />)}
         {!plats.some((a) => a.id.endsWith(month)) && (
           <Slot id={`platino/${month}`} mark={lock} hint={missed(days, month + '-01')
             ? `Se gana estudiando todos los días del mes. En ${monthName(month)} ya no puede ser, pero el día 1 empieza otro.`
@@ -299,15 +303,19 @@ function LegendText({ id }: { id: string }) {
   )
 }
 
+const Confetti = () => (
+  <div className="confetti" aria-hidden>
+    {Array.from({ length: 36 }, (_, i) => <i key={i} className={`c${i % 5}`} style={{ left: `${(i * 61) % 100}%`, animationDelay: `${((i * 7) % 36) * -0.12}s`, animationDuration: `${3 + (i % 5) * 0.5}s` }} />)}
+  </div>
+)
+
 function Party({ id, onClose }: { id: string; onClose: () => void }) {
   useEscape(onClose)
   const { tier } = badgeInfo(id)!
   const p = PARTY[tier]!
   return (
     <div className={`modal party party-${tier}`}>
-      <div className="confetti" aria-hidden>
-        {Array.from({ length: 36 }, (_, i) => <i key={i} className={`c${i % 5}`} style={{ left: `${(i * 61) % 100}%`, animationDelay: `${((i * 7) % 36) * -0.12}s`, animationDuration: `${3 + (i % 5) * 0.5}s` }} />)}
-      </div>
+      <Confetti />
       <div className={`modal-card party-card badge-modal-${tier}`} role="dialog" aria-modal="true" aria-label={p.title}>
         <div className="party-body">
           <p className="party-jp" lang="ja">おめでとう！</p>
@@ -317,6 +325,26 @@ function Party({ id, onClose }: { id: string; onClose: () => void }) {
           {tier === 'leyenda' ? <LegendText id={id} /> : <p className="party-text">{p.text}</p>}
         </div>
         <button className="btn primary wide" autoFocus onClick={onClose}>{p.cta}</button>
+      </div>
+    </div>
+  )
+}
+
+/** Al activar el regalo de las leyendas */
+function GiftParty({ onClose }: { onClose: () => void }) {
+  useEscape(onClose)
+  return (
+    <div className="modal party party-leyenda">
+      <Confetti />
+      <div className="modal-card party-card badge-modal-leyenda" role="dialog" aria-modal="true" aria-label="¡Las 12 leyendas son tuyas!">
+        <div className="party-body">
+          <p className="party-jp" lang="ja">おめでとう！</p>
+          <h2>¡Las 12 leyendas son tuyas!</h2>
+          <div className="gift-grid medal-pop">{giftLegends([LEGENDS_GIFT]).map((id) => <Badge key={id} id={id} />)}</div>
+          <p className="party-text">Un regalo solo para ti: la llama legendaria con los 12 animales del zodiaco japonés. Las tienes en «Ver más», dentro de tus badges, y puedes poner cualquiera como foto de perfil.</p>
+          <p className="party-text">Tu racha sigue contando igual: la próxima leyenda te la ganas tú.</p>
+        </div>
+        <button className="btn primary wide" autoFocus onClick={onClose}>¡Qué pasada!</button>
       </div>
     </div>
   )
@@ -366,14 +394,19 @@ export function BadgeNews({ when, onStart }: { when: 'no' | 'premios' | 'todo'; 
   const seen = useStore((s) => s.seen)
   const today = useToday()
   const [open, setOpen] = useState<string | null>(null)
+  const gifts = useStore((s) => s.gifts)
   const promo = `semana/${weekOf(today)}`
+  const gift = `regalo/${LEGENDS_GIFT}`
   // Los de hace más de una semana no se celebran: vienen de otro dispositivo o de una copia de seguridad.
-  const next = awards(days).find((a) => a.day > addDays(today, -7) && !seen.includes(a.id))?.id ?? (when === 'todo' && !seen.includes(promo) ? promo : null)
+  const next = awards(days).find((a) => a.day > addDays(today, -7) && !seen.includes(a.id))?.id
+    ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
+    ?? (when === 'todo' && !seen.includes(promo) ? promo : null)
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
   useEffect(() => { if (!open && when !== 'no' && next) setOpen(next) }, [open, when, next])
   if (!open) return null
   const close = () => { markSeen(open); setOpen(null) }
   const [kind, week] = open.split('/')
+  if (kind === 'regalo') return <GiftParty onClose={close} />
   return kind === 'semana'
     ? <WeekPromo week={week} onClose={close} onStart={() => { close(); onStart() }} />
     : <Party key={open} id={open} onClose={close} />

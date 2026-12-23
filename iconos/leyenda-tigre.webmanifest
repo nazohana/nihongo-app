@@ -7,13 +7,13 @@
   "theme_color": "#e3d7bf",
   "icons": [
     {
-      "src": "leyenda.png",
+      "src": "leyenda-tigre.png",
       "sizes": "360x360",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "leyenda.png",
+      "src": "leyenda-tigre.png",
       "sizes": "360x360",
       "type": "image/png",
       "purpose": "maskable"

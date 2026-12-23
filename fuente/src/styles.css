@@ -773,6 +773,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .party-platino .c0, .party-platino .c3 { background: #e8ecf6; } .party-platino .c2 { background: #a9a4d8; }
 .party-leyenda i { border-radius: 50%; width: 9px; height: 9px; } .party-leyenda .c2, .party-leyenda .c3 { background: #ff7a1e; } .party-leyenda .c4 { background: #e2362c; }
 @keyframes confetti { to { transform: translateY(calc(100vh + 40px)) rotate(720deg); } }
+.gift-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
 .promo-jp { display: block; line-height: 1.7; }
 .medal-promo { width: min(320px, 78%); margin: 8px auto; }
 .promo-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
@@ -834,6 +835,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
 .photo-opt { padding: 0; aspect-ratio: 1; border-radius: 50%; border: 2.5px solid var(--ink); overflow: hidden; }
 .photo-opt img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.photo-opt:has(.medal) { border: 0; }
 .photo-opt[aria-pressed=true] { box-shadow: 0 0 0 4px var(--green); }
 .photo-opt:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 
@@ -866,9 +868,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 /* Icono de la app, en Perfil */
 .app-icon-row { display: flex; align-items: center; gap: 16px; }
 .app-icon-row p { margin: 0; }
-.app-icon { flex: none; width: 76px; height: 76px; border-radius: 22.5%; overflow: hidden; border: 2.5px solid var(--ink); }
-.app-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.app-icon.zoom img { transform: scale(1.39); }
+.app-icon { flex: none; width: 76px; height: 76px; border-radius: 22.5%; object-fit: cover; border: 2.5px solid var(--ink); }
 .icon-steps { margin: 14px 0; padding-left: 1.4em; }
 .icon-steps li { margin: 6px 0; }
 .icon-link { overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
