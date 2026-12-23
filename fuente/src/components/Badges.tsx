@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { photoImg } from '../lib/appIcon'
 import { Ja } from '../lib/furigana'
 import {
@@ -6,13 +6,14 @@ import {
   weekCount, weekDays, weekName, weekOf, weekTheme, zodiacOf, type Tier,
 } from '../lib/badges'
 import { LEGENDS_GIFT } from '../lib/gifts'
+import { replayGlow, watchGlow } from '../lib/glow'
 import { markSeen, setPhoto, streakDays, studyDay, useStore } from '../lib/store'
 import { Header, Icon } from './ui'
 
-/** Dibujo con su marco. El id dice qué badge es: ver lib/badges.ts */
-export function Badge({ id, className = '' }: { id: string; className?: string }) {
+/** Dibujo con su marco. El id dice qué badge es: ver lib/badges.ts. Con loop, el brillo se repite. */
+export function Badge({ id, className = '', loop }: { id: string; className?: string; loop?: boolean }) {
   const b = badgeInfo(id)
-  return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} label={`${b.es}, ${b.label}, ${b.tier}`} className={className} /> : null
+  return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} label={`${b.es}, ${b.label}, ${b.tier}`} className={className} loop={loop} /> : null
 }
 
 /** Imagen de perfil: el pájaro o un badge ganado, con el marco del mejor badge del mes. Una leyenda lleva siempre su propio marco. */
@@ -64,16 +65,19 @@ const GLOW: Partial<Record<Tier, number>> = { oro: 3, diamante: 6, platino: 5, l
 /** Destellos: x, y y tamaño, en % del badge */
 const SPARKS = [[13, 30, 12], [86, 24, 14], [50, 9, 11], [18, 80, 13], [82, 74, 11], [60, 38, 9]]
 
-function Medal({ tier, ring, img, label, className }: { tier: Tier; ring: string; img: string; label: string; className: string }) {
+function Medal({ tier, ring, img, label, className, loop = false }: { tier: Tier; ring: string; img: string; label: string; className: string; loop?: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const glows = !!GLOW[tier]
+  useEffect(() => { if (glows) return watchGlow(ref.current!, loop) }, [glows, loop])
   return (
-    <span className={`medal medal-${tier} ${className}`} role="img" aria-label={label}>
+    <span ref={ref} className={`medal medal-${tier} ${className}`} role="img" aria-label={label}>
       <img className="medal-art" src={img} alt="" draggable={false} />
       <img className="medal-ring" src={ring} alt="" draggable={false} />
       {GLOW[tier] && <>
         <span className="medal-holo holo-tint" />
         <span className="medal-holo holo-shine" />
         <span className="medal-sheen" />
-        {SPARKS.slice(0, GLOW[tier]).map(([x, y, s], i) => <span key={i} className="medal-spark" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${i * -0.7}s` }} />)}
+        {SPARKS.slice(0, GLOW[tier]).map(([x, y, s], i) => <span key={i} className="medal-spark" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${i * 0.2}s` }} />)}
       </>}
     </span>
   )
@@ -117,9 +121,9 @@ function Float({ children }: { children: ReactNode }) {
 /** Badge en grande: el diamante se inclina con el dedo, el de leyenda flota y es 1,5 veces más grande, y los demás están quietos. */
 function BigBadge({ id }: { id: string }) {
   const tier = badgeInfo(id)?.tier
-  if (tier === 'diamante') return <Tilt><Badge id={id} /></Tilt>
-  if (tier === 'leyenda') return <Float><Badge id={id} /></Float>
-  return <Badge id={id} className="medal-big" />
+  if (tier === 'diamante') return <Tilt><Badge id={id} loop /></Tilt>
+  if (tier === 'leyenda') return <Float><Badge id={id} loop /></Float>
+  return <Badge id={id} className="medal-big" loop />
 }
 
 export function BadgeCaption({ id, onMore }: { id: string; onMore?: () => void }) {
@@ -140,40 +144,74 @@ function useEscape(onClose: () => void) {
   }, [onClose])
 }
 
-/** Hueco redondo: el badge si está ganado (day es cuándo) o es un regalo, o lo que falta si no. Al tocarlo se abre su detalle. */
-function Slot({ id, day, gift, mark, hint, className = '' }: { id: string; day?: string; gift?: boolean; mark?: ReactNode; hint?: string; className?: string }) {
-  const [open, setOpen] = useState(false)
+/** Un hueco: day es cuándo se ganó; gift, si es un regalo. Sin ninguno de los dos, mark y hint dicen lo que falta. */
+interface Item { id: string; day?: string; gift?: boolean; mark?: ReactNode; hint?: string }
+
+/** Hueco redondo: el badge si está ganado, o lo que falta si no. Al tocarlo se abre su detalle. */
+function Slot({ item: { id, day, gift, mark }, onOpen, className = '' }: { item: Item; onOpen: (id: string) => void; className?: string }) {
+  return day || gift
+    ? <button className={`badge-box won ${className}`} onClick={() => onOpen(id)}><Badge id={id} /></button>
+    : <button className={`badge-box ${className}`} onClick={() => onOpen(id)} aria-label={`Badge de ${badgeInfo(id)?.tier}, sin conseguir`}>{mark}</button>
+}
+
+/** Detalle de los badges de la pantalla: se pasa de uno a otro deslizando, con las flechas de abajo o con las del teclado. */
+function Carousel({ items, start, onClose }: { items: Item[]; start: string; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [at, setAt] = useState(() => Math.max(0, items.findIndex((i) => i.id === start)))
+  const first = useRef(at)
+  const close = () => { replayGlow(); onClose() }
+  useEscape(close)
+  useLayoutEffect(() => { ref.current!.scrollLeft = first.current * ref.current!.clientWidth }, [])
+  const go = (step: number) => {
+    const el = ref.current!, to = Math.round(el.scrollLeft / el.clientWidth) + step
+    el.scrollTo({ left: to * el.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+      if (step) { e.preventDefault(); go(step) }
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [])
   return (
-    <>
-      {day || gift
-        ? <button className={`badge-box won ${className}`} onClick={() => setOpen(true)}><Badge id={id} /></button>
-        : <button className={`badge-box ${className}`} onClick={() => setOpen(true)} aria-label={`Badge de ${badgeInfo(id)?.tier}, sin conseguir`}>{mark}</button>}
-      {open && <BadgeModal id={id} day={day} gift={gift} mark={mark} hint={hint} onClose={() => setOpen(false)} />}
-    </>
+    <div className="modal carousel" role="dialog" aria-modal="true" aria-label="Detalle del badge">
+      <div ref={ref} className="carousel-track" onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+        {items.map((item, i) => (
+          <div key={item.id} className="carousel-slide" inert={i !== at} onClick={close}>
+            {Math.abs(i - at) < 2 && <BadgeCard item={item} onClose={close} />}
+          </div>
+        ))}
+      </div>
+      {items.length > 1 && (
+        <div className="carousel-nav">
+          <button onClick={() => go(-1)} disabled={at === 0} aria-label="Badge anterior">‹</button>
+          <span aria-live="polite">{at + 1} / {items.length}</span>
+          <button onClick={() => go(1)} disabled={at === items.length - 1} aria-label="Badge siguiente">›</button>
+        </div>
+      )}
+    </div>
   )
 }
 
-function BadgeModal({ id, day, gift, mark, hint, onClose }: { id: string; day?: string; gift?: boolean; mark?: ReactNode; hint?: string; onClose: () => void }) {
-  useEscape(onClose)
+function BadgeCard({ item: { id, day, gift, mark, hint }, onClose }: { item: Item; onClose: () => void }) {
   const tier = badgeInfo(id)?.tier
   return (
-    <div className="modal" onClick={onClose}>
-      <div className={`modal-card badge-modal badge-modal-${tier}`} role="dialog" aria-modal="true" aria-label={`Badge de ${tier}`} onClick={(e) => e.stopPropagation()}>
-        {day || gift ? (
-          <>
-            <BigBadge id={id} />
-            <BadgeCaption id={id} />
-            <p className="muted">{day ? `Conseguido el ${dayName(day)}` : 'Un regalo para ti'}</p>
-          </>
-        ) : (
-          <>
-            <span className="badge-box badge-empty">{mark}</span>
-            <p className="badge-es"><b>Badge de {tier}</b></p>
-            <p className="muted">{hint}</p>
-          </>
-        )}
-        <button className="btn primary wide" autoFocus onClick={onClose}>Cerrar</button>
-      </div>
+    <div className={`modal-card badge-modal badge-modal-${tier}`} onClick={(e) => e.stopPropagation()}>
+      {day || gift ? (
+        <>
+          <BigBadge id={id} />
+          <BadgeCaption id={id} />
+          <p className="muted">{day ? `Conseguido el ${dayName(day)}` : 'Un regalo para ti'}</p>
+        </>
+      ) : (
+        <>
+          <span className="badge-box badge-empty">{mark}</span>
+          <p className="badge-es"><b>Badge de {tier}</b></p>
+          <p className="muted">{hint}</p>
+        </>
+      )}
+      <button className="btn primary wide" onClick={onClose}>Cerrar</button>
     </div>
   )
 }
@@ -184,8 +222,7 @@ function missed(days: string[], first: string, today = studyDay()) {
   return false
 }
 
-function WeekGrid({ week }: { week: string }) {
-  const days = useStore((s) => s.days)
+function weekItems(days: string[], week: string): Item[] {
   const earned = weekDays(days, week)
   const now = week === weekOf()
   const hint = (n: number) => {
@@ -197,36 +234,39 @@ function WeekGrid({ week }: { week: string }) {
     const left = n - earned.length
     return !now ? 'Este se quedó sin conseguir.' : left === 1 ? 'Es el siguiente: lo ganas en tu próximo día de estudio de la semana.' : `Te faltan ${left} días de estudio esta semana para ganarlo.`
   }
-  return (
-    <div className="badge-grid">
-      {Array.from({ length: DIAMOND }, (_, i) => i + 1).map((n) => (
-        <Slot key={n} id={`${week}/${n}`} day={n === DIAMOND ? (earned.length === 7 ? earned[6] : undefined) : earned[n - 1]} mark={n} hint={hint(n)} />
-      ))}
-    </div>
-  )
+  return Array.from({ length: DIAMOND }, (_, i) => i + 1)
+    .map((n) => ({ id: `${week}/${n}`, day: n === DIAMOND ? (earned.length === 7 ? earned[6] : undefined) : earned[n - 1], mark: n, hint: hint(n) }))
 }
 
-function WeekSection({ week, onMore }: { week: string; onMore?: () => void }) {
+function WeekSection({ week, items, onOpen, onMore }: { week: string; items: Item[]; onOpen: (id: string) => void; onMore?: () => void }) {
   const n = useStore((s) => weekCount(s.days, week))
   const { es } = weekTheme(week)
   return (
     <section className="card-section badge-section">
       <h2>{onMore ? 'Badges de la semana' : weekName(week)}<span className="badge-count">{n}/{DIAMOND}</span></h2>
       <p className="muted">{es}{onMore && '. Cada día que estudias ganas uno y, con los 7 días, el de diamante.'}</p>
-      <WeekGrid week={week} />
+      <div className="badge-grid">{items.map((i) => <Slot key={i.id} item={i} onOpen={onOpen} />)}</div>
       {onMore && <button className="btn badge-more" onClick={onMore}>Ver más</button>}
     </section>
   )
 }
 
-export const BadgesModule = ({ onMore }: { onMore: () => void }) => <WeekSection week={weekOf()} onMore={onMore} />
+export function BadgesModule({ onMore }: { onMore: () => void }) {
+  const days = useStore((s) => s.days)
+  const [open, setOpen] = useState<string | null>(null)
+  const week = weekOf()
+  const items = weekItems(days, week)
+  return (
+    <>
+      <WeekSection week={week} items={items} onOpen={setOpen} onMore={onMore} />
+      {open && <Carousel items={items} start={open} onClose={() => setOpen(null)} />}
+    </>
+  )
+}
 
 /** Leyenda y platinos: los ganados y los que están en juego. */
-function Specials() {
-  const days = useStore((s) => s.days)
-  const gifts = useStore((s) => s.gifts)
+function specialItems(days: string[], gifts: string[]): Item[] {
   const won = awards(days)
-  const legends = won.filter((a) => a.tier === 'leyenda').reverse()
   const plats = won.filter((a) => a.tier === 'platino').reverse()
   const month = monthOf()
   const lock = <Icon name="lock" size={40} />
@@ -234,40 +274,43 @@ function Specials() {
   const run = streakDays(days) % LEGEND_DAYS
   const today = studyDay()
   const goal = addDays(days.includes(today) ? today : addDays(today, -1), LEGEND_DAYS - run)
-  return (
-    <section className="card-section badge-section">
-      <h2>Especiales</h2>
-      <p className="muted">Platino por cada mes sin fallar un día y leyenda por cada 365 días seguidos.</p>
-      <div className="badge-special">
-        {legends.map((a) => <Slot key={a.id} id={a.id} day={a.day} mark={lock} hint="" className="is-legend" />)}
-        <Slot id={`leyenda/${goal}`} mark={lock} className="is-legend" hint={`Se gana cada ${LEGEND_DAYS} días seguidos de estudio. Llevas ${run}. Si no fallas, la completas en ${goal.slice(0, 4)}, ${zodiacOf(goal).es}, y su marco llevará ${zodiacOf(goal).pair}.`} />
-        {giftLegends(gifts).map((id) => <Slot key={id} id={id} gift className="is-legend" />)}
-        {!plats.some((a) => a.id.endsWith(month)) && (
-          <Slot id={`platino/${month}`} mark={lock} hint={missed(days, month + '-01')
-            ? `Se gana estudiando todos los días del mes. En ${monthName(month)} ya no puede ser, pero el día 1 empieza otro.`
-            : `Se gana estudiando todos los días del mes. Llevas ${monthDays(days, month).length} de ${daysInMonth(month)}: ¡no falles ni uno!`} />
-        )}
-        {plats.map((a) => <Slot key={a.id} id={a.id} day={a.day} mark={lock} hint="" />)}
-      </div>
-    </section>
-  )
+  return [
+    ...won.filter((a) => a.tier === 'leyenda').reverse().map(({ id, day }) => ({ id, day })),
+    { id: `leyenda/${goal}`, mark: lock, hint: `Se gana cada ${LEGEND_DAYS} días seguidos de estudio. Llevas ${run}. Si no fallas, la completas en ${goal.slice(0, 4)}, ${zodiacOf(goal).es}, y su marco llevará ${zodiacOf(goal).pair}.` },
+    ...giftLegends(gifts).map((id) => ({ id, gift: true })),
+    ...(plats.some((a) => a.id.endsWith(month)) ? [] : [{
+      id: `platino/${month}`, mark: lock, hint: missed(days, month + '-01')
+        ? `Se gana estudiando todos los días del mes. En ${monthName(month)} ya no puede ser, pero el día 1 empieza otro.`
+        : `Se gana estudiando todos los días del mes. Llevas ${monthDays(days, month).length} de ${daysInMonth(month)}: ¡no falles ni uno!`,
+    }]),
+    ...plats.map(({ id, day }) => ({ id, day })),
+  ]
 }
 
 export function BadgesView({ onBack }: { onBack: () => void }) {
   const days = useStore((s) => s.days)
-  const legacy = legacyBadges(days)
+  const gifts = useStore((s) => s.gifts)
+  const [open, setOpen] = useState<string | null>(null)
+  const special = specialItems(days, gifts)
+  const weeks = badgeWeeks(days).map((week) => ({ week, items: weekItems(days, week) }))
+  const legacy: Item[] = legacyBadges(days).map(({ id, day }) => ({ id, day }))
   return (
     <div className="page">
       <Header title="Badges" jp="バッジ" onBack={onBack} />
-      <Specials />
-      {badgeWeeks(days).map((w) => <WeekSection key={w} week={w} />)}
+      <section className="card-section badge-section">
+        <h2>Especiales</h2>
+        <p className="muted">Platino por cada mes sin fallar un día y leyenda por cada 365 días seguidos.</p>
+        <div className="badge-special">{special.map((i) => <Slot key={i.id} item={i} onOpen={setOpen} className={i.id.startsWith('leyenda/') ? 'is-legend' : ''} />)}</div>
+      </section>
+      {weeks.map((w) => <WeekSection key={w.week} {...w} onOpen={setOpen} />)}
       {legacy.length > 0 && (
         <section className="card-section badge-section">
           <h2>Primeros badges</h2>
           <p className="muted">Los que ganaste antes de que fueran por semanas.</p>
-          <div className="badge-grid">{legacy.map((b) => <Slot key={b.id} id={b.id} day={b.day} mark="" hint="" />)}</div>
+          <div className="badge-grid">{legacy.map((i) => <Slot key={i.id} item={i} onOpen={setOpen} />)}</div>
         </section>
       )}
+      {open && <Carousel items={[...special, ...weeks.flatMap((w) => w.items), ...legacy]} start={open} onClose={() => setOpen(null)} />}
     </div>
   )
 }
