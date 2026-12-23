@@ -32,6 +32,7 @@ export default function App() {
   const [quiz, setQuiz] = useState<QuizSpec | null>(null)
   const [badges, setBadges] = useState(false)
   const [shop, setShop] = useState(false)
+  const [ranking, setRanking] = useState(false)
   /** Test cuyo resumen ya se ha visto un momento: se pueden abrir encima las felicitaciones */
   const [done, setDone] = useState<QuizSpec | null>(null)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
@@ -39,7 +40,9 @@ export default function App() {
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set(['temas']))
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
-  const openShop = () => { setQuiz(null); setBadges(false); setShop(true); go('perfil') }
+  /** Abre Perfil en su pantalla principal */
+  const openProfile = () => { setShop(false); setBadges(false); setRanking(false); go('perfil') }
+  const openShop = () => { setQuiz(null); openProfile(); setShop(true) }
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
     dropReview(refs.filter(isNameRef))
@@ -52,7 +55,7 @@ export default function App() {
 
   return (
     <div className={`app ${furigana ? '' : 'no-furigana'}`}>
-      <header className="topbar"><LevelChip onClick={() => { setShop(false); setBadges(false); go('perfil') }} /><PearlChip onClick={openShop} /></header>
+      <header className="topbar"><LevelChip onClick={openProfile} /><PearlChip onClick={openShop} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
@@ -60,7 +63,7 @@ export default function App() {
           {t.id === 'repaso' && <ReviewTab start={setQuiz} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} />}
-          {t.id === 'perfil' && <ProfileTab badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} />}
+          {t.id === 'perfil' && <ProfileTab badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} ranking={ranking} setRanking={setRanking} />}
         </main>
       ))}
       <nav className="tabbar">
@@ -71,7 +74,7 @@ export default function App() {
           </button>
         ))}
       </nav>
-      {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={() => setTimeout(() => setDone(quiz), 2800)} onShop={openShop} onBadges={() => { setQuiz(null); setShop(false); setBadges(true); go('perfil') }} />}
+      {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={() => setTimeout(() => setDone(quiz), 2800)} onShop={openShop} onBadges={() => { setQuiz(null); openProfile(); setBadges(true) }} />}
       <BadgeNews when={!quiz ? 'todo' : quiz === done ? 'premios' : 'no'} onStart={() => go('temas')} onShop={openShop} />
       <BuyModal />
       <WordTip />

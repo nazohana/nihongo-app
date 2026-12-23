@@ -5,6 +5,7 @@ import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDa
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { LevelBar } from '../components/XpBar'
 import { ShopBanner, ShopView } from '../components/Shop'
+import { RankingBanner, RankingView } from '../components/Ranking'
 import { WrappedBanner } from '../components/Wrapped'
 import { useMonthXp } from '../lib/today'
 import { useDone } from '../lib/pearls'
@@ -18,7 +19,7 @@ const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math
 
 const FONT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
 
-export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void }) {
+export function ProfileTab({ badges, setBadges, shop, setShop, ranking, setRanking }: { badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void; ranking: boolean; setRanking: (v: boolean) => void }) {
   const { days, saved } = useDone()
   const s = useStore((x) => x)
   const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
@@ -39,6 +40,8 @@ export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boole
   if (shop) return <ShopView onBack={() => setShop(false)} />
   if (badges) return <BadgesView onBack={() => setBadges(false)} />
 
+  if (ranking) return <RankingView onBack={() => setRanking(false)} />
+
   return (
     <div className="page">
       <Header title="Perfil" jp="プロフィール" />
@@ -50,6 +53,8 @@ export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boole
       </div>
 
       <BadgesModule onMore={() => setBadges(true)} />
+
+      <RankingBanner onOpen={() => setRanking(true)} />
 
       <ShopBanner onOpen={() => setShop(true)} />
 
