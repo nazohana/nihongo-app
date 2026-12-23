@@ -2,20 +2,21 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { photoImg } from '../lib/appIcon'
 import { Ja } from '../lib/furigana'
 import {
-  addDays, badgeInfo, dayName, FRAMES, frameFor, giftLegends, LEGEND_MIN, nextFrame, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
+  addDays, badgeInfo, dayName, FRAMES, giftLegends, LEGEND_MIN, monthWord, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
 } from '../lib/badges'
 import { LEGENDS_GIFT } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
 import { boughtAvatars, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
 import { SHOP_AVATARS } from '../data/shop'
 import { useSync } from '../lib/sync'
-import { useMonthXp, useToday } from '../lib/today'
+import { useToday } from '../lib/today'
 import { hasWrapped, lastYear } from '../lib/year'
+import { closeMonth, monthsToClose, useMyFrame } from '../lib/ranking'
 import { OmamoriModal } from './Omamori'
 import { Wrapped } from './Wrapped'
 import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
-import { level, markSeen, setPhoto, studyDay, useStore } from '../lib/store'
+import { markSeen, setPhoto, studyDay, useStore } from '../lib/store'
 import { Header, Icon } from './ui'
 
 /** Dibujo de un badge; la leyenda, con su marco. El id dice qué badge es: ver lib/badges.ts. Con loop, el brillo se repite. */
@@ -24,20 +25,20 @@ export function Badge({ id, className = '', loop }: { id: string; className?: st
   return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} label={`${b.es}, ${b.label}`} className={className} loop={loop} /> : null
 }
 
-const useLevel = () => level(useMonthXp()).lv
-
-/** Imagen de perfil: el pájaro, un badge o un avatar, con el marco que toca por el nivel del mes. Una leyenda lleva siempre el suyo. */
+/** Imagen de perfil: el pájaro, un badge o un avatar, con el marco ganado en el ranking del mes pasado. Una leyenda lleva siempre el suyo. */
 export function Avatar() {
   const photo = useStore((s) => s.photo)
   const own = photo?.startsWith('leyenda/') ? badgeInfo(photo) : undefined
-  const { tier, ring } = own ?? frameFor(useLevel())
+  const mine = useMyFrame()
+  const { tier, ring } = own ?? mine
   return <Medal tier={tier} ring={ring} img={photoImg(photo)} label={`Imagen de perfil, marco de ${tier}`} className="avatar" />
 }
 
 const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
-function frameText(lv: number) {
-  const next = nextFrame(lv)
-  return `Marco de ${frameFor(lv).tier}: este mes estás en el nivel ${lv}.${next ? ` En el nivel ${next.from} pasa a ${next.tier}.` : ' ¡Es el mejor que hay!'}`
+/** Qué marco se lleva y por qué */
+function useFrameText() {
+  const { tier, place, month } = useMyFrame()
+  return `Llevas el marco de ${tier}${place ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}` : ''}. Al acabar este mes, tu puesto decidirá el siguiente.`
 }
 
 /** Tu foto con un marco, para enseñarlo al ganarlo. Una leyenda lleva el suyo, así que con ella se ve el pájaro. */
@@ -56,7 +57,7 @@ export function photoName(id: string) {
 export function PhotoModal({ onClose }: { onClose: () => void }) {
   const done = useDone()
   const weeks = useWeekBadges()
-  const lv = useLevel()
+  const text = useFrameText()
   const pearls = useStore((s) => s.pearls)
   const photo = useStore((s) => s.photo) || ''
   const gifts = useStore((s) => s.gifts)
@@ -79,7 +80,7 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
     <div className="modal" onClick={onClose}>
       <div className="modal-card photo-modal" role="dialog" aria-modal="true" aria-label="Foto de perfil" onClick={(e) => e.stopPropagation()}>
         <Avatar />
-        <p className="muted photo-frame">{frameText(lv)}</p>
+        <p className="muted photo-frame">{text}</p>
         <div className="photo-list">
           <div className="photo-grid">{option('', 'Pajarito')}</div>
           {groups.map((g) => (
@@ -277,21 +278,21 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
 }
 export const BadgesModule = ({ onMore }: { onMore: () => void }) => <WeekPuzzle onMore={onMore} />
 
-/** Los marcos de la foto, con los que ya se alcanzan este mes */
+/** Los marcos de la foto y el puesto que da cada uno */
 function Frames() {
-  const lv = useLevel()
+  const text = useFrameText()
+  const mine = useMyFrame().tier
   const photo = useStore((s) => s.photo)
-  const mine = frameFor(lv).tier
   return (
     <section className="card-section badge-section">
-      <h2>Marcos de nivel</h2>
-      <p className="muted">{frameText(lv)} El día 1 de cada mes vuelves a empezar en el nivel 1, con el de madera.{photo?.startsWith('leyenda/') && ' Ahora no lo ves porque tu foto es una leyenda, que lleva su propio marco.'}</p>
+      <h2>Marcos del ranking</h2>
+      <p className="muted">{text}{photo?.startsWith('leyenda/') && ' Ahora no lo ves porque tu foto es una leyenda, que lleva su propio marco.'}</p>
       <div className="frame-grid">
-        {FRAMES.map((f, i) => (
-          <div key={f.tier} className={`frame ${f.from > lv ? 'off' : ''} ${f.tier === mine ? 'on' : ''}`}>
+        {FRAMES.map((f) => (
+          <div key={f.tier} className={`frame ${f.tier === mine ? 'on' : 'off'}`}>
             <FramedPhoto tier={f.tier} />
             <b>{f.tier}</b>
-            <small>{FRAMES[i + 1] ? `nivel ${f.from} a ${FRAMES[i + 1].from - 1}` : `desde el ${f.from}`}</small>
+            <small>{f.place ? `puesto ${f.place}` : 'sin premio'}</small>
           </div>
         ))}
       </div>
@@ -413,7 +414,7 @@ function useSyncing(wait: boolean) {
 }
 
 /**
- * Abre los omamoris de los niveles y marcos alcanzados, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
+ * Al empezar un mes cierra el ranking del anterior. Abre los omamoris de los niveles y del ranking, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
  * when: «no» durante un test, «premios» en su pantalla final y «todo» en el resto de la app.
  */
 export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 'todo'; onStart: () => void; onShop: () => void }) {
@@ -431,10 +432,14 @@ export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 
   const year = lastYear(today)
   const wrapped = `wrapped/${year}`
   const showWrapped = when === 'todo' && !seen.includes(wrapped) && hasWrapped(studied, year)
-  const syncing = useSyncing(showWrapped)
+  const ended = useStore((s) => monthsToClose(s, today.slice(0, 7)).join())
+  const closing = when === 'todo' && !!ended
+  // Con los tests de los otros dispositivos ya contados
+  const syncing = useSyncing(showWrapped || closing)
+  useEffect(() => { if (closing && !syncing) ended.split(',').forEach(closeMonth) }, [closing, syncing, ended])
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
   // Los omamoris de nivel van los primeros: su pieza puede completar el puzzle.
-  const next = (omamori?.level || omamori?.frame ? 'omamori' : null)
+  const next = closing ? null : (omamori?.level || omamori?.frame ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
     ?? (omamori ? 'omamori' : null)

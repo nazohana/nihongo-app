@@ -4,10 +4,10 @@ import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
-import { getSettings, recordAnswer, recordTest, recordExam, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, monthXp } from '../lib/store'
+import { getSettings, recordAnswer, recordTest, recordExam, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, yearXp } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
-import { giveLevelOmamoris, giveOmamori, piecesOf } from '../lib/pearls'
+import { giveLevelOmamoris, giveOmamori, isX2, piecesOf } from '../lib/pearls'
 import { PearlChip } from './Pearls'
 import { Puzzle } from './Puzzle'
 import { XpBar } from './XpBar'
@@ -55,7 +55,7 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
   const [puzzle, setPuzzle] = useState<{ week: string; count: number; isNew: boolean } | null>(null)
   const parts = useRef<PartScore>({ lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
-  const [gained, setGained] = useState({ from: 0, to: 0 })
+  const [gained, setGained] = useState<{ from: number; to: number; x2?: true }>({ from: 0, to: 0 })
   const a = acts[view]
   const total = acts.length
   /** El test ya está guardado y la pantalla de resultado está entrando */
@@ -82,14 +82,15 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
       const seconds = Math.round((Date.now() - start.current) / 1000)
       const week = weekOf()
       const before = piecesOf(getState(), week)
-      const from = monthXp(getState())
-      recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds }, spec.completes)
+      const from = yearXp(getState())
+      const x2 = isX2(getState().pearls) || undefined
+      recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(x2 && { x2 }) }, spec.completes)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
       // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella.
-      setGained({ from, to: monthXp(getState()) })
+      setGained({ x2, from, to: yearXp(getState()) })
       const count = piecesOf(getState(), week)
       if (before < PIECES) setPuzzle({ week, count, isNew: count > before })
-      giveLevelOmamoris(level(from).lv, level(monthXp(getState())).lv)
+      giveLevelOmamoris(level(from).lv, level(yearXp(getState())).lv)
       giveOmamori((score / total) * 100, before === PIECES)
       onSummary()
       setEnding(true)
@@ -114,7 +115,7 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
             <p className="badge-es"><b>{puzzle.count} de {PIECES} piezas</b> <button className="link badge-link" onClick={onBadges}>Ver más</button></p>
           </>}
           <h2>{score} / {total} correctas</h2>
-          <div className="xp-gain">+{gained.to - gained.from} XP</div>
+          <div className="xp-gain">+{gained.to - gained.from} XP{gained.x2 && <span className="x2-tag">X2</span>}</div>
           <XpBar from={gained.from} to={gained.to} />
           {spec.exam && spec.jlpt && <JlptResult level={spec.exam} parts={parts.current} />}
           {spec.exam && !spec.jlpt && (pct > EXAM_PASS

@@ -1,0 +1,105 @@
+import { useEffect, type ReactNode } from 'react'
+import { PRICES } from '../data/shop'
+import { LEGEND_MIN, PIECES } from '../lib/badges'
+import { COMPLETE_PEARLS, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
+import { PRIZES } from '../lib/ranking'
+import { EXAM_PASS, levelXp, XP_HIT, XP_PERFECT } from '../lib/store'
+import { Price } from './Pearls'
+import './rules.css'
+
+const pct = (n: number) => `${Math.round(n * 100)}%`
+const range = ([a, b]: readonly [number, number]) => `${a} a ${b}`
+const LEVELS = [2, 3, 5, 10, 15, 20, 30]
+
+const Rows = ({ head, rows }: { head: [string, string]; rows: [ReactNode, ReactNode][] }) => (
+  <table>
+    <thead><tr>{head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+    <tbody>{rows.map(([a, b], i) => <tr key={i}><td>{a}</td><td>{b}</td></tr>)}</tbody>
+  </table>
+)
+
+/** Todas las reglas de premios, desde el enlace del final de Perfil. Las cifras salen del código, así que no hay que copiarlas al cambiarlas. */
+export function Rules({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+  return (
+    <div className="modal" onClick={onClose}>
+      <div className="modal-card rules" role="dialog" aria-modal="true" aria-labelledby="rules-title" onClick={(e) => e.stopPropagation()}>
+        <h2 id="rules-title">Reglas y premios</h2>
+        <div className="rules-body" tabIndex={0}>
+          <p>El día va de 4:00 a 4:00: lo que estudias de madrugada cuenta para el día anterior.</p>
+
+          <h3>Experiencia y nivel</h3>
+          <ul>
+            <li>Cada acierto da {XP_HIT} XP. Si no fallas ninguna, {XP_PERFECT} XP más.</li>
+            <li>El nivel sale de la experiencia del año y vuelve a 1 cada 1 de enero. Nada de lo desbloqueado se pierde.</li>
+          </ul>
+          <Rows head={['Nivel', 'XP del año']} rows={LEVELS.map((n) => [n, levelXp(n).toLocaleString('es-ES', { useGrouping: true })])} />
+
+          <h3>Omamori de cada test</h3>
+          <Rows head={['Resultado', 'Perlas']} rows={[
+            [`${PEARL_PCT}% o más, primer rato del día`, range(TEST_PEARLS[0])],
+            [`${PEARL_PCT}% o más, segundo rato`, range(TEST_PEARLS[1])],
+            [`${PEARL_PCT}% o más, tercer rato o siguientes`, range(TEST_PEARLS[2])],
+            [`${PEARL_PCT}% o más, con el puzzle ya completo`, COMPLETE_PEARLS],
+            [`Menos del ${PEARL_PCT}%`, `${FEW} (${pct(FEW_CHANCE)} de las veces) o un mensaje de suerte`],
+          ]} />
+          <p>Un rato nuevo empieza tras una hora sin hacer tests.</p>
+
+          <h3>Omamori de cada nivel</h3>
+          <ul>
+            <li>Sale uno por cada nivel que subes, además del que da el test.</li>
+            <li>Da una pieza del puzzle ({pct(PIECE_CHANCE)}, si te falta alguna) o de {range(LEVEL_PEARLS)} perlas.</li>
+          </ul>
+
+          <h3>X2 en experiencia</h3>
+          <ul>
+            <li>Los omamoris de test y de nivel lo traen de regalo el {pct(X2_CHANCE)} de las veces, además de su premio. También se compra.</li>
+            <li>Se activa al día siguiente, a las 4:00, y dura 24 horas. Solo puedes tener uno para cada día.</li>
+            <li>Cuenta para el nivel y para el ranking.</li>
+          </ul>
+
+          <h3>Puzzle de la semana</h3>
+          <ul>
+            <li>Tiene {PIECES} piezas y va de lunes a domingo. El primer test de cada día da una.</li>
+            <li>Al completarlo ganas el badge de la semana, que también sirve de foto de perfil.</li>
+          </ul>
+
+          <h3>Racha</h3>
+          <ul>
+            <li>Suma un día por cada día seguido con al menos un test terminado.</li>
+            <li>Si se corta, tienes {SAVE_DAYS} días para recuperarla en la tienda. Los días perdidos no suman.</li>
+          </ul>
+
+          <h3>Ranking del mes y marcos</h3>
+          <p>Gana quien consiga más experiencia en el mes. Si hay empate, cuenta la mejor racha y después el nivel. Al empezar el mes siguiente recibes un omamori especial, y tu foto lleva el marco todo ese mes. Sin puesto, el marco es de madera.</p>
+          <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier} y {f.pearls} perlas</>])} />
+
+          <h3>Leyenda del año</h3>
+          <p>Se consigue con una racha de {LEGEND_MIN} días o más dentro del mismo año. Llega el 1 de enero, con el resumen del año, y lleva el animal del zodiaco de ese año.</p>
+
+          <h3>Precios de la tienda</h3>
+          <Rows head={['Producto', 'Precio']} rows={[
+            ['X2 en experiencia durante 24 h', <Price n={PRICES.x2} />],
+            ['Primera pieza del puzzle que compras en la semana', <Price n={PRICES.firstPiece} />],
+            ['Cada pieza siguiente', <Price n={PRICES.nextPiece} />],
+            ['Canción', <Price n={PRICES.song} />],
+            ['Recuperar la racha', <Price n={PRICES.streak} />],
+            ['Avatar', <Price n={PRICES.avatar} />],
+          ]} />
+          <p>Una pieza comprada o regalada no cuenta como día de estudio.</p>
+
+          <h3>Temas y exámenes</h3>
+          <ul>
+            <li>Un tema queda completado con un 80% o más en su test.</li>
+            <li>Con más de un {EXAM_PASS}% en el examen de N5 se desbloquea el N4.</li>
+          </ul>
+        </div>
+        <button className="btn primary wide" autoFocus onClick={onClose}>Cerrar</button>
+      </div>
+    </div>
+  )
+}

@@ -1,0 +1,11 @@
+.review-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; width: 100%; margin: 0 0 26px; padding: 14px 18px; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); background: var(--green-soft); text-align: left; }
+.review-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.review-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.review-banner .ico { flex: none; }
+.review-banner-text { flex: 1 1 calc(170px + var(--fs, 0px) * 6); min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: max(12px, calc(15px + var(--fs, 0px))); }
+.review-banner-text b { font-size: max(15px, calc(20px + var(--fs, 0px))); line-height: 1.2; }
+.review-banner-cta { flex: none; padding: 10px 18px; border: 2px solid var(--ink); border-radius: 4px; background: var(--red); color: #fff; font-weight: 800; font-size: max(13px, calc(16px + var(--fs, 0px))); }
+@media (max-width: 600px) {
+  .review-banner-cta { flex: 1 0 100%; text-align: center; }
+  .segmented.review-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(130px + var(--fs, 0px) * 6)), 1fr)); }
+}
