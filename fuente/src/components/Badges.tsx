@@ -7,7 +7,8 @@ import {
 import { LEGENDS_GIFT } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
 import { boughtAvatars, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
-import { SHOP_AVATARS } from '../data/shop'
+import { LEVEL_AVATARS, SHOP_AVATARS } from '../data/shop'
+import { levelAvatars } from '../lib/levels'
 import { useSync } from '../lib/sync'
 import { useToday } from '../lib/today'
 import { hasWrapped, lastYear } from '../lib/year'
@@ -47,10 +48,10 @@ export function FramedPhoto({ tier }: { tier: Tier }) {
   return <Medal tier={tier} ring={FRAMES.find((f) => f.tier === tier)!.ring} img={photoImg(photo?.startsWith('leyenda/') ? '' : photo)} label={`Marco de ${tier}`} className="" loop />
 }
 
-/** Nombre de una foto: un badge o un avatar exclusivo de la tienda */
+/** Nombre de una foto: un badge o un avatar exclusivo */
 export function photoName(id: string) {
   const b = badgeInfo(id)
-  return b ? `${b.es}, ${b.label}` : SHOP_AVATARS.find((a) => id === `tienda/${a.id}`)?.es ?? 'Avatar'
+  return b ? `${b.es}, ${b.label}` : (id.startsWith('nivel/') ? LEVEL_AVATARS : SHOP_AVATARS).find((a) => id.endsWith(`/${a.id}`))?.es ?? 'Avatar'
 }
 
 /** Elegir la foto: el pájaro o el dibujo de cualquier badge ganado. */
@@ -70,6 +71,7 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
   const won = [
     { title: 'Badges', ids: weeks.map((b) => b.id).reverse() },
     { title: 'Leyendas', ids: [...yearLegends(done).reverse(), ...giftLegends(gifts)] },
+    { title: 'Del camino de niveles', ids: levelAvatars(pearls).map((id) => `nivel/${id}`) },
     { title: 'De la tienda', ids: boughtAvatars(pearls) },
   ]
   // La foto puesta sigue disponible aunque sea de un badge que ya no se gana. Se fija al abrir, para poder volver a ella.
@@ -414,7 +416,7 @@ function useSyncing(wait: boolean) {
 }
 
 /**
- * Al empezar un mes cierra el ranking del anterior. Abre los omamoris de los niveles y del ranking, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
+ * Al empezar un mes cierra el ranking del anterior. Abre los premios de los niveles y los omamoris del ranking, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
  * when: «no» durante un test, «premios» en su pantalla final y «todo» en el resto de la app.
  */
 export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 'todo'; onStart: () => void; onShop: () => void }) {
@@ -438,7 +440,7 @@ export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 
   const syncing = useSyncing(showWrapped || closing)
   useEffect(() => { if (closing && !syncing) ended.split(',').forEach(closeMonth) }, [closing, syncing, ended])
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
-  // Los omamoris de nivel van los primeros: su pieza puede completar el puzzle.
+  // Los premios de nivel van los primeros: su pieza puede completar el puzzle.
   const next = closing ? null : (omamori?.level || omamori?.frame ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)

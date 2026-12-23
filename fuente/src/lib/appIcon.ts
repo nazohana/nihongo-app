@@ -6,8 +6,8 @@ import { badgeInfo } from './badges'
 import { getState, subscribe } from './store'
 
 const BIRD = './avatar/tori.webp'
-/** Los avatares exclusivos de la tienda son «tienda/<id>» (data/shop.ts) */
-export const photoImg = (photo?: string) => photo?.startsWith('tienda/') ? `./avatar/${photo.slice(7)}.webp` : (photo && badgeInfo(photo)?.img) || BIRD
+/** Los avatares exclusivos son «tienda/<id>» y «nivel/<id>» (data/shop.ts) */
+export const photoImg = (photo?: string) => photo && /^(tienda|nivel)\//.test(photo) ? `./avatar/${photo.split('/')[1]}.webp` : (photo && badgeInfo(photo)?.img) || BIRD
 
 /** ./badges/2026-12-21/3.webp → ./iconos/2026-12-21-3. Las leyendas comparten dibujo, así que las distingue el marco de su animal. */
 function iconBase(photo?: string) {

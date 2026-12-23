@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { PRICES } from '../data/shop'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
+import { DIRECT_PEARLS, INSTEAD_PEARLS, SHARE } from '../lib/levels'
 import { COMPLETE_PEARLS, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
 import { PRIZES } from '../lib/ranking'
 import { EXAM_PASS, levelXp, XP_HIT, XP_PERFECT } from '../lib/store'
@@ -49,10 +50,18 @@ export function Rules({ onClose }: { onClose: () => void }) {
           ]} />
           <p>Un rato nuevo empieza tras una hora sin hacer tests.</p>
 
-          <h3>Omamori de cada nivel</h3>
+          <h3>Premio de cada nivel</h3>
+          <p>Cada nivel que subes tiene su premio, además del omamori del test. Los ves todos en el camino de niveles, tocando tu nivel. Se reparten al azar, y de cada 10 niveles:</p>
+          <Rows head={['Premio', 'Niveles']} rows={[
+            ['Omamori', pct(SHARE.omamori / 10)],
+            [`De ${range(DIRECT_PEARLS)} perlas`, pct(SHARE.perlas / 10)],
+            ['Pieza del puzzle de la semana', pct(SHARE.pieza / 10)],
+            ['Avatar exclusivo', pct(SHARE.avatar / 10)],
+          ]} />
           <ul>
-            <li>Sale uno por cada nivel que subes, además del que da el test.</li>
-            <li>Da una pieza del puzzle ({pct(PIECE_CHANCE)}, si te falta alguna) o de {range(LEVEL_PEARLS)} perlas.</li>
+            <li>El omamori de un nivel trae de {range(LEVEL_PEARLS)} perlas o una pieza del puzzle ({pct(PIECE_CHANCE)}, si te falta alguna).</li>
+            <li>Si te toca una pieza con el puzzle ya completo, o un avatar cuando ya los tienes todos, recibes {INSTEAD_PEARLS} perlas.</li>
+            <li>Los avatares y las perlas son tuyos para siempre, aunque el camino empiece de nuevo cada año.</li>
           </ul>
 
           <h3>X2 en experiencia</h3>

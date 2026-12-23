@@ -3,7 +3,8 @@
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; max-width: 1136px; margin: 0 auto; padding: calc(6px + env(safe-area-inset-top)) max(48px, env(safe-area-inset-right)) 6px 48px; }
 .level-chip { position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 14px; line-height: 1; white-space: nowrap; }
 .level-chip::after { content: ''; position: absolute; inset: -4px; }
-.level-chip .bar { flex: none; width: clamp(80px, 22vw, 140px); height: 10px; }
+.level-chip .lv-num { min-width: 36px; padding: 6px 8px; border-radius: 4px; font-size: 20px; line-height: 1; text-align: center; }
+.level-chip .bar { flex: none; width: clamp(56px, 16vw, 96px); height: 18px; }
 .topbar .pearl-chip { margin-left: auto; }
 .app .page { padding-top: 10px; }
 .pearl-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 2px 12px 2px 6px; border: var(--border); border-radius: 20px; background: var(--card); font-weight: 800; font-size: 16px; line-height: 1; flex-shrink: 0; }
@@ -105,6 +106,8 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .is-metal .is-open .metal-in { animation: metal-spin .9s cubic-bezier(.3, .8, .4, 1) both; }
 @keyframes metal-spin { from { transform: rotateY(0); } to { transform: rotateY(1turn); } }
 .is-metal .is-out .metal-in { animation: none; }
+
+.prize-photo { display: block; width: min(230px, 62%, 30vh); margin: 10px auto 14px; border: var(--border); border-radius: 50%; }
 
 /* Experiencia doble */
 .x2-tag { display: inline-block; margin-left: 8px; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 4px; background: #ffd84d; color: var(--ink); font-size: max(12px, calc(15px + var(--fs, 0px))); font-weight: 800; line-height: 1; vertical-align: middle; white-space: nowrap; }
