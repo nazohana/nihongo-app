@@ -98,7 +98,9 @@ function studyDate(now: Date) {
 
 export const studyDay = (now = new Date()) => dateKey(studyDate(now))
 
-export const testXp = (t: Pick<TestRecord, 'correct' | 'total' | 'x2'>) => (t.correct * 10 + (t.correct === t.total ? 30 : 0)) * (t.x2 ? 2 : 1)
+/** XP de cada acierto y extra por no fallar ninguna */
+export const XP_HIT = 10, XP_PERFECT = 30
+export const testXp = (t: Pick<TestRecord, 'correct' | 'total' | 'x2'>) => (t.correct * XP_HIT + (t.correct === t.total ? XP_PERFECT : 0)) * (t.x2 ? 2 : 1)
 
 function load(): State {
   try {
@@ -273,11 +275,13 @@ export const monthXp = (s: Pick<State, 'xp' | 'log'>, month = thisMonth()) => pe
 /** XP de un año: con ella el nivel vuelve a empezar cada 1 de enero, a las 4:00, sin tocar el total ni lo desbloqueado. */
 export const yearXp = (s: Pick<State, 'xp' | 'log'>, year = studyDay().slice(0, 4)) => periodXp(s, year)
 
+/** XP del año que hace falta para llegar a un nivel */
+export const levelXp = (lv: number) => 50 * (lv - 1) ** 2
+
 /** Nivel para una cantidad de XP: hay que pasarle la del año (yearXp). */
 export function level(xp: number) {
   const lv = Math.floor(Math.sqrt(xp / 50)) + 1
-  const cur = 50 * (lv - 1) ** 2
-  const next = 50 * lv ** 2
+  const cur = levelXp(lv), next = levelXp(lv + 1)
   return { lv, progress: (xp - cur) / (next - cur), toNext: next - xp }
 }
 

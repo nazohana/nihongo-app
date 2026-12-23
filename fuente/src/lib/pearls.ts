@@ -152,7 +152,9 @@ export function usePearls() {
 
 /* ---------- premio ---------- */
 export const PEARL_PCT = 70
-const FEW = 5, FEW_CHANCE = 0.4
+export const FEW = 5, FEW_CHANCE = 0.4
+/** Perlas de un test aprobado, según los ratos de estudio de ese día (1, 2, 3 o más), y con el puzzle completo */
+export const TEST_PEARLS: (readonly [number, number])[] = [[10, 16], [17, 23], [24, 30]], COMPLETE_PEARLS = 50
 const REST_MS = 60 * 60 * 1000
 const between = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1))
 
@@ -168,11 +170,11 @@ export function sessionsToday(tests: State['tests'], today = studyDay()) {
 
 /** Con el puzzle completo son siempre 50. Mientras falten piezas, de 10 a 30: más cuantos más ratos distintos se haya estudiado hoy. */
 export const prize = (sessions: number, complete: boolean) =>
-  complete ? 50 : sessions <= 1 ? between(10, 16) : sessions === 2 ? between(17, 23) : between(24, 30)
+  complete ? COMPLETE_PEARLS : between(...TEST_PEARLS[Math.min(3, Math.max(1, sessions)) - 1])
 
 const randomPrayer = () => PRAYERS[between(0, PRAYERS.length - 1)]
 
-const X2_CHANCE = 0.2
+export const X2_CHANCE = 0.2
 /** Regalo añadido de los omamoris normales. Solo hay una experiencia doble por día: si la de mañana ya está, no sale. */
 function giftOfX2(): { x2?: true } {
   const day = nextX2()
@@ -189,8 +191,8 @@ export function giveOmamori(pct: number, complete: boolean) {
   setQueue([...queue, { week: weekOf(), pearls, prayer: randomPrayer(), ...giftOfX2() }])
 }
 
-const LEVEL_PEARLS = [5, 30] as const
-const PIECE_CHANCE = 0.1
+export const LEVEL_PEARLS = [5, 30] as const
+export const PIECE_CHANCE = 0.1
 /** Guarda su premio y lo pone en la cola */
 export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
   update((s) => { s.pearls[key] = o.pearls })

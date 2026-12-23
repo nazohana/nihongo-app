@@ -4,6 +4,7 @@ import { Header, Switch, Icon } from '../components/ui'
 import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { LevelBar } from '../components/XpBar'
+import { Rules } from '../components/Rules'
 import { ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
 import { ReviewBanner, ReviewView } from './Review'
@@ -28,6 +29,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   const fileRef = useRef<HTMLInputElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [msg, setMsg] = useState('')
+  const [rules, setRules] = useState(false)
   const set = (k: keyof typeof s.settings, v: any) => update((st) => { (st.settings as any)[k] = v })
 
   const exportData = () => {
@@ -126,6 +128,9 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
           if (f) { try { importState(await f.text()); setMsg('Progreso importado.') } catch { setMsg('El archivo no es válido.') } }
         }} />
       </section>
+
+      <p className="rules-link"><button className="link" onClick={() => setRules(true)}>Reglas y premios</button></p>
+      {rules && <Rules onClose={() => setRules(false)} />}
     </div>
   )
 }
