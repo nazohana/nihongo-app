@@ -4,22 +4,10 @@ import { badgeInfo, frameFor, monthName } from '../lib/badges'
 import { entryOf, ME, standings, type Entry, type Placed } from '../lib/ranking'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
-import { Header, Icon } from './ui'
+import { Header } from './ui'
 import './ranking.css'
 
 const days = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
-
-/** Entrada a Rankings, en Perfil */
-export function RankingBanner({ onOpen }: { onOpen: () => void }) {
-  const month = monthName(useToday().slice(0, 7))
-  return (
-    <button className="ranking-banner" onClick={onOpen}>
-      <Icon name="trofeo" size={64} />
-      <span className="ranking-banner-text"><b>Rankings</b><span>Compara tu nivel y tu racha de {month}</span></span>
-      <span aria-hidden>›</span>
-    </button>
-  )
-}
 
 function useMyEntry(): Entry {
   const month = useToday().slice(0, 7)
@@ -27,12 +15,12 @@ function useMyEntry(): Entry {
   return useMemo(() => entryOf(s, month), [s, month])
 }
 
-export function RankingView({ onBack }: { onBack: () => void }) {
+export function RankingView() {
   const month = useToday().slice(0, 7)
   const me = useMyEntry()
   return (
     <div className="page">
-      <Header title="Rankings" jp="ランキング" onBack={onBack} />
+      <Header title="Ranking" jp="ランキング" />
       <section className="card-section">
         <h2 className="ranking-month">{monthName(month)}</h2>
         <p className="muted">Se ordena por el nivel del mes y, si hay empate, por la mejor racha del mes. El día 1 de cada mes todos empiezan de cero.</p>

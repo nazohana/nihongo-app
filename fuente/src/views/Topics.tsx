@@ -8,6 +8,7 @@ import { ExamCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
 import { WordList } from '../components/WordList'
 import { Ja } from '../lib/furigana'
+import { ReviewBanner, ReviewView } from './Review'
 import { MediaSection } from './Media'
 import { buildSubsTest, TEST_LENGTH } from '../lib/mix'
 import { useStore } from '../lib/store'
@@ -21,9 +22,11 @@ const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, 
 export function TopicsTab({ start }: { start: StartQuiz }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
+  const [review, setReview] = useState(false)
   const completed = useStore((s) => s.completed)
   const unlocked = useStore((s) => s.unlocked)
 
+  if (review) return <ReviewView start={start} only="gramatica" onBack={() => setReview(false)} />
   if (topic && sub) return <SubtopicView topic={topic} sub={sub} start={start} onBack={() => setSub(null)} />
   if (topic) return <TopicView topic={topic} start={start} onBack={() => setTopic(null)} onSub={setSub} />
 
@@ -61,6 +64,7 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
         <Cover id="home" className="hero-img" />
       </section>
 
+      <ReviewBanner group="gramatica" onOpen={() => setReview(true)} />
 
       <h2 className="level-title"><span className="level-pill n5">N5</span> Nivel básico</h2>
       {grid(n5, false, 0)}
