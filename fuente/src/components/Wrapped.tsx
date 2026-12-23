@@ -3,6 +3,7 @@ import { dayName, LEGEND_MIN, zodiacOf } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { doneOf } from '../lib/pearls'
 import { shareCard, shareFile } from '../lib/shareCard'
+import { playPrize } from '../lib/sounds'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { fmtHours, hasWrapped, lastYear, monthCells, monthLabel, wrappedWeek, yearStats, type YearStats } from '../lib/year'
@@ -153,6 +154,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
   const step = steps[Math.min(at, steps.length - 1)]
   const last = at >= steps.length - 1
   useEffect(() => { body.current?.scrollTo(0, 0) }, [at])
+  useEffect(() => { if (step.id === 'leyenda') playPrize('leyenda') }, [step.id])
 
   return (
     <div className={`modal party wrapped ${step.id === 'leyenda' ? 'party-leyenda' : ''}`}>

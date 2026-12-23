@@ -7,7 +7,8 @@ import { FramedPhoto, photoName } from './Badges'
 import { CountUp, PEARL, PearlRain } from './Pearls'
 import { addMonths, monthWord, PIECES, type Tier } from '../lib/badges'
 import { setPhoto, thisMonth } from '../lib/store'
-import { Puzzle } from './Puzzle'
+import { playPrize } from '../lib/sounds'
+import { PIECE_MS, Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
 import './shop.css'
 
@@ -60,6 +61,14 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
     if (phase !== 'open' && phase !== 'out') return
     const t = setTimeout(() => setPhase(phase === 'open' ? 'out' : 'prize'), phase === 'open' ? OPEN_MS : OUT_MS)
     return () => clearTimeout(t)
+  }, [phase])
+  // Suena al aparecer, al romperse el lazo y, según lo que traiga, al salir el premio. La pieza del puzzle pone su propio sonido.
+  useEffect(() => {
+    if (!gift || phase === 'out') return
+    if (phase === 'idle') return playPrize('omamori')
+    if (phase === 'open') return playPrize('lazo')
+    if (!gift.piece) playPrize(gift.avatar ? 'avatar' : gift.frame ? 'marco' : gift.pearls > 0 ? 'perlas' : 'suerte')
+    if (gift.x2) playPrize('x2', gift.piece ? PIECE_MS / 1000 + .8 : 1.3)
   }, [phase])
   const close = () => { clearOmamori(); onClose() }
   const prize = phase === 'prize'

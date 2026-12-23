@@ -41,7 +41,7 @@ const needsEars = (a: Activity): a is Extract<Activity, { kind: 'choice' | 'orde
 export type Extra = { pick?: number; val?: string; note?: string; order?: string[] }
 export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] } & Extra
 
-export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: QuizSpec; onExit: () => void; onBadges: () => void; onShop: () => void; /** El test está guardado y se enseña el resultado */ onSummary: () => void }) {
+export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: QuizSpec; onExit: () => void; onBadges: () => void; onShop: () => void; /** El test está guardado y se enseña el resultado, con una pieza nueva del puzzle o sin ella */ onSummary: (piece: boolean) => void }) {
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
   const audioOff = useAudioOff()
@@ -93,7 +93,7 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
       if (before < PIECES) setPuzzle({ week, count, isNew: count > before })
       giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
       giveOmamori((score / total) * 100, before === PIECES)
-      onSummary()
+      onSummary(count > before)
       setEnding(true)
       setView(total)
     } else { setIdx(idx + 1); setView(idx + 1) }
