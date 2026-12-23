@@ -5,6 +5,7 @@
  * forma de estudiar cambian cada mes. Siguen las mismas reglas de XP que un test.
  */
 import { addDays, bestStreak, weekOf } from './badges'
+import { TEST_LENGTH } from './mix'
 import { level, studyDay, testXp } from './store'
 
 /** Número de 0 a 1 que siempre es el mismo para ese texto */
@@ -42,7 +43,6 @@ const NAMES = [
 ]
 /** Dibujos de la app. Tienen que estar en la caché de public/sw.js, para que se vean sin conexión. */
 const PHOTOS = ['tienda/onigiri', '2026-12-21/5', '2026-12-21/3', 'tienda/kappa', '2026-12-21/6', 'tienda/taiyaki', '2026-12-21/7']
-const QUESTIONS = 10
 
 export interface BotStats { id: string; name: string; photo: string; level: number; streak: number }
 /** Cómo van los rivales en el mes en curso */
@@ -63,8 +63,8 @@ export function botsNow(now = new Date()): BotStats[] {
         at.setMinutes(480 + Math.floor(r(`hora${t}`) * 900))
         if (at > now) continue
         let correct = 0
-        for (let q = 0; q < QUESTIONS; q++) if (r(`${t}/${q}`) >= fail) correct++
-        xp += testXp({ correct, total: QUESTIONS })
+        for (let q = 0; q < TEST_LENGTH; q++) if (r(`${t}/${q}`) >= fail) correct++
+        xp += testXp({ correct, total: TEST_LENGTH })
         if (!days.includes(day)) days.push(day)
       }
     }
