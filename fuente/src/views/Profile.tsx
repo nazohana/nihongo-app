@@ -4,6 +4,7 @@ import { Header, Switch, Icon } from '../components/ui'
 import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { LevelBar } from '../components/XpBar'
+import { LevelPathView } from '../components/LevelPath'
 import { Rules } from '../components/Rules'
 import { ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
@@ -21,7 +22,7 @@ const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math
 
 const FONT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
 
-export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void; review: boolean; setReview: (v: boolean) => void }) {
+export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, path, setPath }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void; review: boolean; setReview: (v: boolean) => void; path: boolean; setPath: (v: boolean) => void }) {
   const { days, saved } = useDone()
   const s = useStore((x) => x)
   const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
@@ -41,6 +42,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   }
 
   if (shop) return <ShopView onBack={() => setShop(false)} />
+  if (path) return <LevelPathView onBack={() => setPath(false)} />
   if (badges) return <BadgesView onBack={() => setBadges(false)} />
 
   if (review) return <ReviewView start={start} onBack={() => setReview(false)} />
@@ -49,6 +51,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
     <div className="page">
       <Header title="Perfil" jp="プロフィール" />
       <ProfileCard />
+      <LevelCard onOpen={() => setPath(true)} />
       <WrappedBanner />
       <div className="kpis kpis-main">
         <Kpi v={streakDays(days, saved)} l="Días seguidos" i="racha" />
@@ -137,10 +140,6 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
 
 function ProfileCard() {
   const name = useStore((s) => s.name) || DEFAULT_NAME
-  const xp = useYearXp()
-  const today = useToday()
-  const x2 = useStore((s) => isX2(s.pearls, today))
-  const lv = level(xp)
   const [draft, setDraft] = useState<string | null>(null)
   const [photo, setPhoto] = useState(false)
   return (
@@ -165,16 +164,27 @@ function ProfileCard() {
             <button type="button" className="btn" onClick={() => setDraft(null)}>Cancelar</button>
           </form>
         )}
-        <div className="profile-level">
-          <span className="lv-num">Nv. {lv.lv}</span>
-          <div className="lv-main">
-            <b>{xp} XP este año{x2 && <span className="x2-tag" title="Experiencia doble hasta las 4:00">X2</span>}</b>
-            <LevelBar progress={lv.progress} />
-            <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1}</small>
-          </div>
-        </div>
       </div>
     </section>
+  )
+}
+
+/** Nivel y experiencia; abre el camino de premios. */
+function LevelCard({ onOpen }: { onOpen: () => void }) {
+  const xp = useYearXp()
+  const today = useToday()
+  const x2 = useStore((s) => isX2(s.pearls, today))
+  const lv = level(xp)
+  return (
+    <button className="level-card" onClick={onOpen}>
+      <span className="lv-num">Nv. {lv.lv}</span>
+      <span className="lv-main">
+        <b>{xp} XP este año{x2 && <span className="x2-tag" title="Experiencia doble hasta las 4:00">X2</span>}</b>
+        <LevelBar lv={lv.lv} progress={lv.progress} />
+        <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1} · Ver premios</small>
+      </span>
+      <span className="level-card-go" aria-hidden>›</span>
+    </button>
   )
 }
 

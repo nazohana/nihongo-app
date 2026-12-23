@@ -834,13 +834,13 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .leveled .bar { animation: level-glow 1.1s ease-out; }
 /* Omamori al final de la barra: sobresale por los dos lados y tapa el borde */
 .level-bar { position: relative; padding-right: 13px; }
-.level-omamori { position: absolute; right: 0; top: 50%; width: 27px; height: 39px; margin-top: -23px; overflow: visible; filter: drop-shadow(0 2px 0 rgba(70, 50, 38, .3)); }
-.leveled .level-omamori { animation: level-omamori 1s cubic-bezier(.3, 1.6, .5, 1); }
-@keyframes level-omamori { 30% { transform: translateY(-10px) scale(1.7) rotate(-12deg); } 55% { transform: translateY(-6px) scale(1.5) rotate(12deg); } }
+.level-prize { position: absolute; right: 0; top: 50%; display: grid; place-items: center; width: 34px; height: 40px; margin-top: -21px; filter: drop-shadow(0 2px 0 rgba(70, 50, 38, .3)); }
+.leveled .level-prize { animation: level-prize 1s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes level-prize { 30% { transform: translateY(-10px) scale(1.7) rotate(-12deg); } 55% { transform: translateY(-6px) scale(1.5) rotate(12deg); } }
 @keyframes level-up { from { transform: scale(.4); opacity: 0; } }
 @keyframes level-star { from { transform: scale(0) rotate(-180deg); } 60% { transform: scale(1.6) rotate(20deg); } }
 @keyframes level-glow { 30% { box-shadow: 0 0 0 7px #ffd84d; } to { box-shadow: 0 0 0 14px rgba(255, 216, 77, 0); } }
-@media (prefers-reduced-motion: reduce) { .xp-level.level-up, .level-up span, .leveled .bar, .leveled .level-omamori { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .xp-level.level-up, .level-up span, .leveled .bar, .leveled .level-prize { animation: none; } }
 /* En el móvil, el botón final va fijo abajo y a todo el ancho */
 @media (max-width: 600px) {
   .quiz-body.result { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
@@ -848,7 +848,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
   .result-cta .btn { width: 100%; padding: 16px; }
 }
 /* Perfil: avatar, nombre y nivel */
-.profile-card { display: flex; align-items: center; gap: 24px; margin-bottom: 28px; }
+.profile-card { display: flex; align-items: center; gap: 24px; margin-bottom: 18px; }
 .avatar { flex: none; width: 188px; }
 .profile-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .profile-name { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
@@ -856,15 +856,19 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .profile-name .link { padding: 10px 6px; margin: -10px 0; font-weight: 700; }
 .name-form { display: flex; flex-wrap: wrap; gap: 8px; }
 .name-form input { flex: 1 1 180px; min-width: 0; font: inherit; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); padding: 8px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }
-.profile-level { display: flex; align-items: center; gap: 14px; }
-.profile-level .lv-num { white-space: nowrap; border-radius: 4px; padding: 8px 12px; }
-.profile-level .bar { flex: none; }
+.level-card { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 22px; padding: 14px 16px; text-align: left; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
+.level-card:active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+@media (hover: hover) { .level-card:hover { background: var(--green-soft); } }
+.level-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.level-card-go { flex: none; font-size: 30px; font-weight: 800; line-height: 1; }
+.level-card .lv-num { white-space: nowrap; border-radius: 4px; padding: 8px 12px; }
+.level-card .bar { flex: none; }
 @media (max-width: 600px) {
   .profile-card { gap: 12px; }
   .avatar { width: 128px; }
   .profile-name h2 { font-size: max(16px, calc(24px + var(--fs, 0px))); }
-  .profile-level { flex-direction: column; align-items: stretch; gap: 6px; }
-  .profile-level .lv-num { align-self: flex-start; padding: 2px 8px; font-size: max(10px, calc(17px + var(--fs, 0px))); }
+  .level-card { gap: 12px; padding: 12px; }
+  .level-card .lv-num { padding: 6px 8px; font-size: max(10px, calc(19px + var(--fs, 0px))); }
 }
 /* El holograma del diamante solo tiñe el marco, para que el pájaro conserve sus colores */
 .avatar.medal-diamante .medal-holo, .prizes .medal-diamante .medal-holo, .frame .medal-diamante .medal-holo, .frame-prize .medal-diamante .medal-holo { -webkit-mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); border-radius: 50%; }

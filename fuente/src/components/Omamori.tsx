@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
 import { Ja } from '../lib/furigana'
+import { photoImg } from '../lib/appIcon'
 import { clearOmamori, useOmamori, x2Start } from '../lib/pearls'
-import { FramedPhoto } from './Badges'
+import { FramedPhoto, photoName } from './Badges'
 import { CountUp, PEARL, PearlRain } from './Pearls'
 import { addMonths, monthWord, PIECES, type Tier } from '../lib/badges'
-import { thisMonth } from '../lib/store'
+import { setPhoto, thisMonth } from '../lib/store'
 import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
 import './shop.css'
@@ -46,12 +47,12 @@ function MetalOmamori({ tier }: { tier: Tier }) {
 
 /**
  * Omamori del final de un test, de cada subida de nivel y, de metal, del puesto final en el ranking del mes. Al tocarlo se rompe el lazo y sale la oración; después sube y se va, y desde abajo llega el premio:
- * perlas, una pieza del puzzle o un mensaje de suerte (lib/pearls.ts).
+ * perlas, una pieza del puzzle o un mensaje de suerte (lib/pearls.ts). Los premios directos de un nivel (lib/levels.ts) se abren ya en ese último paso.
  */
 export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop: () => void }) {
   const now = useOmamori()
   const gift = useRef(now).current // el que se abre no cambia aunque se vacíe el pendiente
-  const [phase, setPhase] = useState<'idle' | 'open' | 'out' | 'prize'>('idle')
+  const [phase, setPhase] = useState<'idle' | 'open' | 'out' | 'prize'>(gift?.direct ? 'prize' : 'idle')
   /** Dónde empezó el toque: si se arrastra para inclinar el de metal, no se abre */
   const down = useRef([0, 0])
   const [at, setAt] = useState<CSSProperties>({})
@@ -101,7 +102,15 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
       ) : (
         <div className="modal-card party-card omamori-prize">
           <div className="party-body">
-            {gift.frame ? (
+            {gift.direct && <p className="badge-new">¡Nivel {gift.level}!</p>}
+            {gift.avatar ? (
+              <>
+                <h2>¡Un avatar exclusivo!</h2>
+                <img className="medal-pop prize-photo" src={photoImg(`nivel/${gift.avatar}`)} alt="" draggable={false} />
+                <p className="badge-es"><b>{photoName(`nivel/${gift.avatar}`)}</b></p>
+                <p className="party-text">Solo se consigue subiendo de nivel. Lo tienes para siempre entre tus fotos de perfil.</p>
+              </>
+            ) : gift.frame ? (
               <>
                 <h2>¡Marco de {gift.frame}!</h2>
                 <div className="medal-pop frame-prize"><FramedPhoto tier={gift.frame} /></div>
@@ -134,7 +143,8 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
               </div>
             )}
           </div>
-          <button className="btn primary wide" autoFocus onClick={close}>{n > 0 || gift.piece || gift.x2 ? '¡Genial!' : '¡Gracias!'}</button>
+          {gift.avatar && <button className="btn wide" onClick={() => { setPhoto(`nivel/${gift.avatar}`); close() }}>Poner de foto de perfil</button>}
+          <button className="btn primary wide" autoFocus onClick={close}>{n > 0 || gift.avatar || gift.piece || gift.x2 ? '¡Genial!' : '¡Gracias!'}</button>
           {n > 0 && <button className="link promo-later" onClick={() => { clearOmamori(); onShop() }}>Ir a la tienda</button>}
         </div>
       )}

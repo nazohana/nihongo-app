@@ -7,7 +7,8 @@ import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
 import { getSettings, recordAnswer, recordTest, recordExam, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, yearXp } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
-import { giveLevelOmamoris, giveOmamori, isX2, piecesOf } from '../lib/pearls'
+import { giveLevelPrizes } from '../lib/levels'
+import { giveOmamori, isX2, piecesOf } from '../lib/pearls'
 import { PearlChip } from './Pearls'
 import { Puzzle } from './Puzzle'
 import { XpBar } from './XpBar'
@@ -90,7 +91,7 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
       setGained({ x2, from, to: yearXp(getState()) })
       const count = piecesOf(getState(), week)
       if (before < PIECES) setPuzzle({ week, count, isNew: count > before })
-      giveLevelOmamoris(level(from).lv, level(yearXp(getState())).lv)
+      giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
       giveOmamori((score / total) * 100, before === PIECES)
       onSummary()
       setEnding(true)

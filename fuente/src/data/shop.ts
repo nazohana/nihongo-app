@@ -11,6 +11,15 @@ export const SHOP_AVATARS: { id: string; jp: string; es: string }[] = [
   { id: 'taiyaki', jp: 'たいやき 犬{いぬ}', es: 'Shiba taiyaki' },
 ]
 
+/** Avatares que solo se consiguen en el camino de niveles, en este orden. Su id de foto es «nivel/<id>». Se añaden igual que los de la tienda, siempre al final. */
+export const LEVEL_AVATARS: { id: string; es: string }[] = [
+  { id: 'tanuki', es: 'Tanuki sumo' },
+  { id: 'kitsune', es: 'Zorro del santuario' },
+  { id: 'maneki', es: 'Gato de la suerte astronauta' },
+  { id: 'samurai', es: 'Shiba samurái' },
+  { id: 'usagi', es: 'Conejo mochi' },
+]
+
 /** Oraciones del omamori: japonés con furigana | español */
 export const PRAYERS = [
   'きっと いい 日{ひ}が 来{き}ます。|Seguro que se acerca un buen día.',
