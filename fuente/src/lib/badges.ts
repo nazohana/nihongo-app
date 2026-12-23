@@ -15,11 +15,11 @@ export type Tier = 'madera' | 'bronce' | 'plata' | 'oro' | 'diamante' | 'platino
 /** Marco de la foto de perfil según el nivel del mes. pearls: lo que da su omamori al alcanzarlo */
 export const FRAMES: { tier: Tier; from: number; pearls: number; ring: string }[] = [
   { tier: 'madera', from: 1, pearls: 0, ring: './badges/madera-7.webp' },
-  { tier: 'bronce', from: 10, pearls: 20, ring: './badges/bronce-6.webp' },
-  { tier: 'plata', from: 20, pearls: 40, ring: './badges/plata-6.webp' },
-  { tier: 'oro', from: 30, pearls: 60, ring: './badges/oro-6.webp' },
-  { tier: 'diamante', from: 40, pearls: 80, ring: './badges/diamante-6.webp' },
-  { tier: 'platino', from: 50, pearls: 100, ring: './badges/platino.webp' },
+  { tier: 'bronce', from: 5, pearls: 20, ring: './badges/bronce-6.webp' },
+  { tier: 'plata', from: 10, pearls: 40, ring: './badges/plata-6.webp' },
+  { tier: 'oro', from: 15, pearls: 60, ring: './badges/oro-6.webp' },
+  { tier: 'diamante', from: 20, pearls: 80, ring: './badges/diamante-6.webp' },
+  { tier: 'platino', from: 25, pearls: 100, ring: './badges/platino.webp' },
 ]
 export const frameFor = (lv: number) => FRAMES.filter((f) => lv >= f.from).pop()!
 export const nextFrame = (lv: number) => FRAMES.find((f) => f.from > lv)
