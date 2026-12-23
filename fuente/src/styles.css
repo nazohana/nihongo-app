@@ -686,7 +686,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 /* Puzzle de la semana (components/Puzzle.tsx): capas de lo que falta, los cortes y lo que se tiene */
 .puzzle { position: relative; display: block; width: 100%; aspect-ratio: 1; }
 .puzzle svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.puzzle-missing { filter: sepia(1); opacity: .5; }
+.puzzle-missing { filter: sepia(1) saturate(1.7); opacity: .5; }
 .puzzle-line { fill: none; stroke: var(--ink); stroke-width: .7; stroke-linejoin: round; }
 .puzzle-got { filter: drop-shadow(0 2px 2px rgba(70, 50, 38, .35)); }
 .piece-new { transform-origin: 50px 50px; animation: piece-in .7s cubic-bezier(.3, 1.4, .5, 1) .5s both; }

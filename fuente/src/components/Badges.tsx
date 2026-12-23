@@ -6,7 +6,7 @@ import {
 } from '../lib/badges'
 import { LEGENDS_GIFT } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
-import { boughtAvatars, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
+import { boughtAvatars, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
 import { SHOP_AVATARS } from '../data/shop'
 import { useSync } from '../lib/sync'
 import { hasWrapped, lastYear } from '../lib/year'
@@ -439,6 +439,8 @@ function useSyncing(wait: boolean) {
 export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 'todo'; onStart: () => void; onShop: () => void }) {
   const weeks = useWeekBadges()
   const omamori = useOmamori()
+  /** Con una compra abierta se espera: la última pieza del puzzle también se puede comprar */
+  const buying = !!useCart()
   const seen = useStore((s) => s.seen)
   const today = useToday()
   const [open, setOpen] = useState<string | null>(null)
@@ -457,7 +459,7 @@ export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 
     ?? (showWrapped ? (syncing ? null : wrapped) : null)
     ?? (when === 'todo' && !showWrapped && !seen.includes(promo) ? promo : null)
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
-  useEffect(() => { if (!open && when !== 'no' && next) setOpen(next) }, [open, when, next])
+  useEffect(() => { if (!open && !buying && when !== 'no' && next) setOpen(next) }, [open, buying, when, next])
   if (!open) return null
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
   const close = () => { markSeen(open); setOpen(null) }
