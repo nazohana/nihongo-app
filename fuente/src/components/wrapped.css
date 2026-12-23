@@ -43,3 +43,4 @@
 .wrapped-banner-text span { display: block; margin-top: 4px; }
 .wrapped-banner-go { font-size: 34px; font-weight: 700; }
 @media (max-width: 600px) { .wrapped-banner { gap: 12px; padding: 10px; } .wrapped-banner img { width: 72px; height: 72px; } }
+.wrapped .wrapped-level { margin: 18px auto 0; }

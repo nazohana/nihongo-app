@@ -4,7 +4,7 @@ import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
-import { getSettings, recordAnswer, recordTest, recordExam, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff } from '../lib/store'
+import { getSettings, recordAnswer, recordTest, recordExam, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, yearXp } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
 import { giveOmamori, piecesOf } from '../lib/pearls'
@@ -82,11 +82,11 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
       const seconds = Math.round((Date.now() - start.current) / 1000)
       const week = weekOf()
       const before = piecesOf(getState(), week)
-      const from = getState().xp
+      const from = yearXp(getState())
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds }, spec.completes)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
       // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella.
-      setGained({ from, to: getState().xp })
+      setGained({ from, to: yearXp(getState()) })
       const count = piecesOf(getState(), week)
       if (before < PIECES) setPuzzle({ week, count, isNew: count > before })
       giveOmamori((score / total) * 100, before === PIECES)

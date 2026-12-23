@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { LEGEND_MIN, zodiacOf } from '../lib/badges'
+import { dayName, LEGEND_MIN, zodiacOf } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { doneOf } from '../lib/pearls'
 import { shareCard, shareFile } from '../lib/shareCard'
 import { useStore } from '../lib/store'
+import { useToday } from '../lib/today'
 import { fmtHours, hasWrapped, lastYear, monthCells, monthLabel, wrappedWeek, yearStats, type YearStats } from '../lib/year'
-import { Badge, BadgeCaption, BigBadge, Confetti, useToday } from './Badges'
+import { Badge, BadgeCaption, BigBadge, Confetti } from './Badges'
 import { CountUp } from './Pearls'
 import { Icon } from './ui'
 import './wrapped.css'
@@ -64,7 +65,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
   const stats = useMemo(() => yearStats(state, doneOf(state), year), [state, year])
   const [at, setAt] = useState(0)
   const body = useRef<HTMLDivElement>(null)
-  const { days, legend, badges } = stats
+  const { days, legend, badges, streak } = stats
   const next = +year + 1
   const z = zodiacOf(year)
 
@@ -86,7 +87,17 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
         <>
           <h2><span className="wrapped-num"><CountUp to={days.length} /></span>{plural(days.length, 'día de estudio', 'días de estudio')}</h2>
           <YearCalendar year={year} days={days} />
-          <p className="party-text">Tu mejor mes fue <b>{monthLabel(stats.topMonth).toLowerCase()}</b>.{!legend && <> Con {LEGEND_MIN} días de estudio en {next} te llevas el badge de <b>leyenda</b>.</>}</p>
+          <p className="party-text">Tu mejor mes fue <b>{monthLabel(stats.topMonth).toLowerCase()}</b>.</p>
+        </>
+      ),
+    },
+    {
+      id: 'racha', label: 'Tu mejor racha', cta: 'Siguiente',
+      body: (
+        <>
+          <Icon name="racha" size={120} />
+          <h2><span className="wrapped-num"><CountUp to={streak.n} /></span>{plural(streak.n, 'día en tu mejor racha', 'días seguidos')}</h2>
+          <p className="party-text">{streak.n > 1 && <>Del {dayName(streak.from)} al {dayName(streak.to)}, sin fallar. </>}{!legend && <>Con una racha de {LEGEND_MIN} días en {next} te llevas el badge de <b>leyenda</b>.</>}</p>
         </>
       ),
     },
@@ -98,7 +109,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
           <h2>¡Eres leyenda!</h2>
           <div className="medal-pop"><BigBadge id={legend} /></div>
           <BadgeCaption id={legend} />
-          <p className="party-text">Has estudiado {days.length} días, más de la mitad del año. Esta llama la has encendido tú, día a día. Su marco lleva <b>{z.pair}</b> porque {year} ha sido el <b>{z.es}</b>: <Ja text={z.jp} /></p>
+          <p className="party-text">{streak.n} días seguidos, más de medio año sin fallar. Esta llama la has encendido tú, día a día. Su marco lleva <b>{z.pair}</b> porque {year} ha sido el <b>{z.es}</b>: <Ja text={z.jp} /></p>
         </>
       ),
     }] : []),
@@ -108,13 +119,22 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
         <>
           <h2>Tu año en cifras</h2>
           <div className="wrapped-stats">
-            <Stat icon="racha" v={<CountUp to={stats.streak} />} l={plural(stats.streak, 'día en tu mejor racha', 'días en tu mejor racha')} />
             <Stat icon="tiempo" v={fmtHours(stats.seconds)} l="de estudio" />
             <Stat icon="examen" v={<CountUp to={stats.tests} />} l={plural(stats.tests, 'test hecho', 'tests hechos')} />
             <Stat icon="vocab" v={<CountUp to={stats.total} />} l="preguntas respondidas" />
             <Stat icon="xp" v={stats.total ? <><CountUp to={Math.round((stats.correct / stats.total) * 100)} />%</> : '–'} l="de aciertos" />
             {badges.length > 0 && <Stat icon="trofeo" v={<CountUp to={badges.length} />} l={plural(badges.length, 'badge semanal', 'badges semanales')} />}
           </div>
+        </>
+      ),
+    },
+    {
+      id: 'nivel', label: `Nivel ${stats.level.lv}`, cta: 'Siguiente',
+      body: (
+        <>
+          <h2>Has llegado al nivel<span className="wrapped-num"><CountUp to={stats.level.lv} /></span></h2>
+          <div className="level wrapped-level"><div className="bar"><div style={{ width: `${stats.level.progress * 100}%` }} /></div></div>
+          <p className="party-text">Con {stats.xp.toLocaleString('es-ES')} XP ganados en {year}. En {next} empiezas otra vez desde el nivel 1: ¿hasta dónde llegarás?</p>
         </>
       ),
     },

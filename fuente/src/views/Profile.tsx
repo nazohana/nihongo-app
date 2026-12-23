@@ -5,6 +5,7 @@ import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDa
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { ShopBanner, ShopView } from '../components/Shop'
 import { WrappedBanner } from '../components/Wrapped'
+import { useYearXp } from '../lib/today'
 import { useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
 import { askedPhoto, iconImg, iconLink, isInstalled, isIOS } from '../lib/appIcon'
@@ -124,7 +125,7 @@ export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boole
 
 function ProfileCard() {
   const name = useStore((s) => s.name) || DEFAULT_NAME
-  const xp = useStore((s) => s.xp)
+  const xp = useYearXp()
   const lv = level(xp)
   const [draft, setDraft] = useState<string | null>(null)
   const [photo, setPhoto] = useState(false)

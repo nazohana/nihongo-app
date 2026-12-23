@@ -2,13 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { photoImg } from '../lib/appIcon'
 import { Ja } from '../lib/furigana'
 import {
-  addDays, badgeInfo, dayName, FRAMES, frameFor, giftLegends, LEGEND_MIN, nextFrame, PIECES, weekBadge, weekName, weekOf, weekTheme, yearDays, yearLegends, zodiacOf, type Tier,
+  addDays, badgeInfo, dayName, FRAMES, frameFor, giftLegends, LEGEND_MIN, nextFrame, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
 } from '../lib/badges'
 import { LEGENDS_GIFT } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
 import { boughtAvatars, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
 import { SHOP_AVATARS } from '../data/shop'
 import { useSync } from '../lib/sync'
+import { useToday } from '../lib/today'
 import { hasWrapped, lastYear } from '../lib/year'
 import { OmamoriModal } from './Omamori'
 import { Wrapped } from './Wrapped'
@@ -49,7 +50,7 @@ export function photoName(id: string) {
 
 /** Elegir la foto: el pájaro o el dibujo de cualquier badge ganado. */
 export function PhotoModal({ onClose }: { onClose: () => void }) {
-  const days = useStore((s) => s.days)
+  const done = useDone()
   const weeks = useWeekBadges()
   const streak = useStreak()
   const pearls = useStore((s) => s.pearls)
@@ -63,7 +64,7 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
   )
   const won = [
     { title: 'Badges', ids: weeks.map((b) => b.id).reverse() },
-    { title: 'Leyendas', ids: [...yearLegends(days).reverse(), ...giftLegends(gifts)] },
+    { title: 'Leyendas', ids: [...yearLegends(done).reverse(), ...giftLegends(gifts)] },
     { title: 'De la tienda', ids: boughtAvatars(pearls) },
   ]
   // La foto puesta sigue disponible aunque sea de un badge que ya no se gana. Se fija al abrir, para poder volver a ella.
@@ -308,14 +309,14 @@ function Frames() {
 }
 
 export function BadgesView({ onBack }: { onBack: () => void }) {
-  const days = useStore((s) => s.days)
+  const done = useDone()
   const gifts = useStore((s) => s.gifts)
   const [open, setOpen] = useState<string | null>(null)
   const year = studyDay().slice(0, 4)
   const weeks: Item[] = useWeekBadges().map((b) => ({ id: b.id, note: `Puzzle completado el ${dayName(b.day)}` })).reverse()
   const legends: Item[] = [
-    ...yearLegends(days).reverse().map((id) => ({ id, note: `${yearDays(days, id.split('/')[1])} días de estudio en ${id.split('/')[1]}` })),
-    { id: `leyenda/${year}`, locked: true, note: `Se gana estudiando ${LEGEND_MIN} días o más en el año, y se entrega cuando termina. En ${year} llevas ${yearDays(days, year)}. Su marco llevará ${zodiacOf(year).pair}, porque es el ${zodiacOf(year).es}.` },
+    ...yearLegends(done).reverse().map((id) => ({ id, note: `${yearStreak(done, id.split('/')[1]).n} días seguidos en ${id.split('/')[1]}` })),
+    { id: `leyenda/${year}`, locked: true, note: `Se gana con una racha de ${LEGEND_MIN} días seguidos o más dentro del año, y se entrega cuando termina. Tu mejor racha de ${year} es de ${daysText(yearStreak(done, year).n)}. Su marco llevará ${zodiacOf(year).pair}, porque es el ${zodiacOf(year).es}.` },
     ...giftLegends(gifts).map((id) => ({ id, note: 'Un regalo para ti' })),
   ]
   return (
@@ -331,7 +332,7 @@ export function BadgesView({ onBack }: { onBack: () => void }) {
       <Frames />
       <section className="card-section badge-section">
         <h2>Leyendas</h2>
-        <p className="muted">Una por cada año con {LEGEND_MIN} días de estudio o más. Se entrega al terminar el año.</p>
+        <p className="muted">Una por cada año con una racha de {LEGEND_MIN} días o más. Se entrega al terminar el año.</p>
         <div className="badge-special">{legends.map((i) => <Slot key={i.id} item={i} onOpen={setOpen} className="is-legend" />)}</div>
       </section>
       {open && <Carousel items={[...weeks, ...legends]} start={open} onClose={() => setOpen(null)} />}
@@ -406,18 +407,6 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
       </div>
     </div>
   )
-}
-
-/** Día de estudio actual; se actualiza al volver a la app y si cambia con ella abierta. */
-export function useToday() {
-  const [today, setToday] = useState(() => studyDay())
-  useEffect(() => {
-    const f = () => setToday(studyDay())
-    const t = setInterval(f, 60000)
-    document.addEventListener('visibilitychange', f)
-    return () => { clearInterval(t); document.removeEventListener('visibilitychange', f) }
-  }, [])
-  return today
 }
 
 /** Sincronizando: el resumen del año espera a los días de los otros dispositivos, pero no más de 8 segundos. */

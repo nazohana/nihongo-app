@@ -74,13 +74,13 @@ export async function shareCard(s: YearStats, year: string): Promise<File> {
 
   // Cifras
   const kpis = [
-    [String(s.streak), 'mejor racha'], [String(s.tests), s.tests === 1 ? 'test' : 'tests'],
+    [String(s.level.lv), 'nivel'], [String(s.streak.n), 'mejor racha'], [String(s.tests), s.tests === 1 ? 'test' : 'tests'],
     [s.total ? `${Math.round((s.correct / s.total) * 100)}%` : '–', 'aciertos'], [s.seconds < 3600 ? fmtHours(s.seconds) : `${Math.round(s.seconds / 3600)} h`, 'de estudio'],
   ]
-  const kw = (W - 2 * M) / 4, ky = 1372
+  const kw = (W - 2 * M) / kpis.length, ky = 1372
   g.fillStyle = C.ink; g.fillRect(M, ky, W - 2 * M, 4)
   kpis.forEach(([v, l], i) => {
-    text(v, M + kw * (i + 0.5), ky + 88, v.length > 6 ? 48 : 64, { font: TITLE })
+    text(v, M + kw * (i + 0.5), ky + 88, v.length > 6 ? 40 : 56, { font: TITLE })
     text(l, M + kw * (i + 0.5), ky + 130, 27, { color: C.muted })
   })
   g.fillStyle = C.ink; g.fillRect(M, ky + 164, W - 2 * M, 4)

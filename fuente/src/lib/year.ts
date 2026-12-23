@@ -2,9 +2,9 @@
  * Resumen del año (components/Wrapped.tsx) y leyenda anual. El año cambia el 1 de enero a las 4:00, como los días de estudio.
  * Todo sale de los días y los tests guardados: solo se apunta en State.seen que ya se vio («wrapped/2026»).
  */
-import { yearLegends } from './badges'
+import { yearLegends, yearStreak } from './badges'
 import { weekBadges, type Done } from './pearls'
-import { logTests, studyDay, type State } from './store'
+import { level, logTests, studyDay, yearXp, type State } from './store'
 
 const inYear = (days: string[], year: string) => [...new Set(days)].filter((d) => d.startsWith(year + '-')).sort()
 export const lastYear = (today = studyDay()) => String(+today.slice(0, 4) - 1)
@@ -13,22 +13,14 @@ export const hasWrapped = (days: string[], year: string) => days.some((d) => d.s
 /** Del 1 al 7 de enero, el resumen se puede volver a ver desde Perfil. */
 export const wrappedWeek = (today = studyDay()) => /-01-0[1-7]$/.test(today)
 
-/** Racha más larga dentro del año. Los días del salvador no suman, pero tampoco la cortan. */
-function bestStreak({ days, saved }: Done, year: string) {
-  const set = new Set(days)
-  let best = 0, run = 0
-  for (const d = new Date(+year, 0, 1, 12); d.getFullYear() === +year; d.setDate(d.getDate() + 1)) {
-    const k = studyDay(d)
-    if (set.has(k)) best = Math.max(best, ++run)
-    else if (!saved.has(k)) run = 0
-  }
-  return best
-}
-
 export interface YearStats {
   /** Días estudiados de verdad, en orden */
   days: string[]
-  streak: number; tests: number; correct: number; total: number; seconds: number
+  /** Racha más larga y sus fechas */
+  streak: { n: number; from: string; to: string }
+  /** Nivel y XP del año */
+  level: ReturnType<typeof level>; xp: number
+  tests: number; correct: number; total: number; seconds: number
   /** Mes con más días (0 = enero) */
   topMonth: number
   /** Badges semanales ganados ese año, en orden */
@@ -39,15 +31,16 @@ export interface YearStats {
 export function yearStats(s: State, done: Done, year: string): YearStats {
   const days = inYear(s.days, year)
   const perMonth = Array.from({ length: 12 }, (_, m) => days.filter((d) => +d.slice(5, 7) === m + 1).length)
-  const sum = [0, 0, 0, 0]
+  const sum = [0, 0, 0, 0, 0]
   for (const [day, v] of Object.entries(logTests(s.log, s.tests))) if (day.startsWith(year + '-')) v.forEach((x, i) => { sum[i] += x })
   const [tests, correct, total, seconds] = sum
+  const xp = yearXp(s, year)
   return {
-    days, tests, correct, total, seconds,
-    streak: bestStreak(done, year),
+    days, xp, level: level(xp), tests, correct, total, seconds,
+    streak: yearStreak(done, year),
     topMonth: perMonth.indexOf(Math.max(...perMonth)),
     badges: weekBadges(s).filter((b) => b.day.startsWith(year + '-')).map((b) => b.id),
-    legend: yearLegends(s.days).find((id) => id === `leyenda/${year}`) ?? null,
+    legend: yearLegends(done).find((id) => id === `leyenda/${year}`) ?? null,
   }
 }
 
