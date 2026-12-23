@@ -3,6 +3,7 @@ import { useRef, useState, type CSSProperties } from 'react'
 import { Header, Switch, Icon } from '../components/ui'
 import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
+import { LevelBar } from '../components/XpBar'
 import { ShopBanner, ShopView } from '../components/Shop'
 import { useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
@@ -152,7 +153,7 @@ function ProfileCard() {
           <span className="lv-num">Nv. {lv.lv}</span>
           <div className="lv-main">
             <b>{xp} XP</b>
-            <div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div>
+            <LevelBar progress={lv.progress} />
             <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1}</small>
           </div>
         </div>

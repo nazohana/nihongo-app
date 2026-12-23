@@ -4,10 +4,10 @@ import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
-import { getSettings, recordAnswer, recordTest, recordExam, getState, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff } from '../lib/store'
+import { getSettings, recordAnswer, recordTest, recordExam, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
-import { giveOmamori, piecesOf } from '../lib/pearls'
+import { giveLevelOmamoris, giveOmamori, piecesOf } from '../lib/pearls'
 import { PearlChip } from './Pearls'
 import { Puzzle } from './Puzzle'
 import { XpBar } from './XpBar'
@@ -89,6 +89,7 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
       setGained({ from, to: getState().xp })
       const count = piecesOf(getState(), week)
       if (before < PIECES) setPuzzle({ week, count, isNew: count > before })
+      giveLevelOmamoris(level(from).lv, level(getState().xp).lv)
       giveOmamori((score / total) * 100, before === PIECES)
       onSummary()
       setEnding(true)

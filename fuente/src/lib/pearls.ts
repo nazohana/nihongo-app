@@ -3,6 +3,8 @@
  * No se guarda el saldo, sino un registro que solo crece (State.pearls): clave → perlas, en negativo si se gastan.
  * Dos dispositivos se fusionan uniendo sus registros, así que nada se suma ni se cobra dos veces. Claves:
  *   test/<at>                    omamori de ese test
+ *   nivel/<año>/<n>              omamori dorado por subir ese año al nivel n, si dio perlas
+ *   nivel/pieza/<lunes>/<año>/<n>  ídem, si dio una pieza del puzzle de esa semana; siempre 0 perlas
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
  *   compra/dia/<AAAA-MM-DD>      de antes de los puzzles: ese día cuenta como cumplido, y da su pieza
  *   compra/racha/<desde>~<hasta> salvador de racha: esos días sin estudiar ya no la cortan, pero no suman
@@ -41,18 +43,21 @@ export function useDone(): Done {
 /* ---------- puzzle de la semana ---------- */
 type Progress = Pick<State, 'days' | 'pearls'>
 const boughtPieces = (p: Ledger, week: string) => bought(p, `pieza/${week}`).length
-/** Piezas que se tienen del puzzle de una semana: una por día cumplido más las compradas, hasta completarlo */
-export const piecesOf = (s: Progress, week = weekOf()) => Math.min(PIECES, weekDays(doneOf(s).days, week).length + boughtPieces(s.pearls, week))
+const GIFT = 'nivel/pieza/'
+/** Semanas de las piezas que han salido en un omamori de nivel, una entrada por pieza */
+const giftWeeks = (p: Ledger) => Object.keys(p).filter((k) => k.startsWith(GIFT)).map((k) => k.slice(GIFT.length).split('/')[0])
+/** Piezas que se tienen del puzzle de una semana: una por día cumplido más las compradas y las de los omamoris de nivel, hasta completarlo */
+export const piecesOf = (s: Progress, week = weekOf()) => Math.min(PIECES, weekDays(doneOf(s).days, week).length + boughtPieces(s.pearls, week) + giftWeeks(s.pearls).filter((w) => w === week).length)
 export function usePieces(week = weekOf()) {
   const days = useStore((s) => s.days)
   const pearls = useStore((s) => s.pearls)
   return useMemo(() => piecesOf({ days, pearls }, week), [days, pearls, week])
 }
 
-/** Badges de las semanas con el puzzle completo, por orden de fecha. day: cuándo se completó (con piezas compradas, el último día estudiado de esa semana). */
+/** Badges de las semanas con el puzzle completo, por orden de fecha. day: cuándo se completó (con piezas compradas o regaladas, el último día estudiado de esa semana). */
 export function weekBadges(s: Progress): { id: string; week: string; day: string }[] {
   const { days } = doneOf(s)
-  return [...new Set([...days.map(weekOf), ...bought(s.pearls, 'pieza').map((k) => k.split('/')[0])])].sort()
+  return [...new Set([...days.map(weekOf), ...bought(s.pearls, 'pieza').map((k) => k.split('/')[0]), ...giftWeeks(s.pearls)])].sort()
     .filter((w) => piecesOf(s, w) === PIECES)
     .map((week) => { const d = weekDays(days, week); return { id: weekBadge(week), week, day: d[PIECES - 1] ?? d[d.length - 1] ?? week } })
 }
@@ -119,14 +124,16 @@ const cart = slot<Product>()
 export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
-/** Omamori sin abrir. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string }
-const pending = slot<Omamori>()
-export const useOmamori = pending.use
-export const clearOmamori = () => pending.set(null)
+/** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
+export interface Omamori { week: string; pearls: number; prayer: string; /** El dorado: nivel al que se ha subido */ level?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number }
+const pending = slot<Omamori[]>()
+let queue: Omamori[] = []
+const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
+export const useOmamori = () => pending.use()?.[0] ?? null
+export const clearOmamori = () => setQueue(queue.slice(1))
 export function usePearls() {
   const total = useStore((s) => balance(s.pearls))
-  return Math.max(0, total - (pending.use()?.pearls ?? 0))
+  return Math.max(0, total - (pending.use() ?? []).reduce((n, o) => n + o.pearls, 0))
 }
 
 /* ---------- premio ---------- */
@@ -149,10 +156,27 @@ export function sessionsToday(tests: State['tests'], today = studyDay()) {
 export const prize = (sessions: number, complete: boolean) =>
   complete ? 50 : sessions <= 1 ? between(10, 16) : sessions === 2 ? between(17, 23) : between(24, 30)
 
+const randomPrayer = () => PRAYERS[between(0, PRAYERS.length - 1)]
+
 /** Prepara el omamori de un test recién guardado. complete: si el puzzle ya estaba completo antes de hacerlo. */
 export function giveOmamori(pct: number, complete: boolean) {
   const { tests } = getState()
   const pearls = pct >= PEARL_PCT ? prize(sessionsToday(tests), complete) : Math.random() < FEW_CHANCE ? FEW : 0
   if (pearls) update((s) => { s.pearls[`test/${tests[tests.length - 1].at}`] = pearls })
-  pending.set({ week: weekOf(), pearls, prayer: PRAYERS[between(0, PRAYERS.length - 1)] })
+  setQueue([...queue, { week: weekOf(), pearls, prayer: randomPrayer() }])
+}
+
+const LEVEL_PEARLS = [30, 50] as const
+/** Prepara un omamori dorado por cada nivel subido: al azar, una pieza del puzzle de la semana (si falta alguna) o de 30 a 50 perlas. */
+export function giveLevelOmamoris(from: number, to: number) {
+  const week = weekOf(), year = studyDay().slice(0, 4)
+  for (let lv = from + 1; lv <= to; lv++) {
+    const s = getState()
+    // Los niveles empiezan de cero cada año. Cada uno se premia una sola vez, aunque ya se hubiera alcanzado en otro dispositivo
+    if (`nivel/${year}/${lv}` in s.pearls || Object.keys(s.pearls).some((k) => k.startsWith(GIFT) && k.endsWith(`/${year}/${lv}`))) continue
+    const piece = piecesOf(s, week) < PIECES && Math.random() < 0.5
+    const pearls = piece ? 0 : between(...LEVEL_PEARLS)
+    update((d) => { d.pearls[piece ? `${GIFT}${week}/${year}/${lv}` : `nivel/${year}/${lv}`] = pearls })
+    setQueue([...queue, { week, pearls, prayer: randomPrayer(), level: lv, piece: piece ? piecesOf(getState(), week) : undefined }])
+  }
 }

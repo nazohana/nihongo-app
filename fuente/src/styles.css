@@ -832,10 +832,15 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .xp-level.level-up { display: flex; justify-content: center; gap: 8px; color: var(--green); font-size: max(14px, calc(24px + var(--fs, 0px))); font-weight: 800; animation: level-up .7s cubic-bezier(.3, 1.6, .5, 1) both; }
 .level-up span { color: #d9a92e; animation: level-star .9s ease-out both; }
 .leveled .bar { animation: level-glow 1.1s ease-out; }
+/* Omamori al final de la barra: sobresale por los dos lados y tapa el borde */
+.level-bar { position: relative; padding-right: 13px; }
+.level-omamori { position: absolute; right: 0; top: 50%; width: 27px; height: 39px; margin-top: -23px; overflow: visible; filter: drop-shadow(0 2px 0 rgba(70, 50, 38, .3)); }
+.leveled .level-omamori { animation: level-omamori 1s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes level-omamori { 30% { transform: translateY(-10px) scale(1.7) rotate(-12deg); } 55% { transform: translateY(-6px) scale(1.5) rotate(12deg); } }
 @keyframes level-up { from { transform: scale(.4); opacity: 0; } }
 @keyframes level-star { from { transform: scale(0) rotate(-180deg); } 60% { transform: scale(1.6) rotate(20deg); } }
 @keyframes level-glow { 30% { box-shadow: 0 0 0 7px #ffd84d; } to { box-shadow: 0 0 0 14px rgba(255, 216, 77, 0); } }
-@media (prefers-reduced-motion: reduce) { .xp-level.level-up, .level-up span, .leveled .bar { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .xp-level.level-up, .level-up span, .leveled .bar, .leveled .level-omamori { animation: none; } }
 /* En el móvil, el botón final va fijo abajo y a todo el ancho */
 @media (max-width: 600px) {
   .quiz-body.result { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }

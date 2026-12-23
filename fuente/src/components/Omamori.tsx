@@ -1,21 +1,57 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
 import { Ja } from '../lib/furigana'
 import { clearOmamori, useOmamori } from '../lib/pearls'
 import { CountUp, PearlRain } from './Pearls'
+import { PIECES } from '../lib/badges'
+import { Puzzle } from './Puzzle'
+import { tiltEvents } from './tilt'
 import './shop.css'
 
 /** Cuánto dura cada paso; los mismos tiempos están en shop.css. */
 const OPEN_MS = 1500, OUT_MS = 480
 
+/** Remaches del omamori dorado, en % de su dibujo: se encienden uno tras otro, dando la vuelta */
+const SIDE = [24.9, 30.1, 35.4, 40.8, 46.1, 51.5, 57, 62.4, 67.7, 73.3, 78.7]
+const RIVETS = [...SIDE.map((y) => [92.5, y]), ...[60.9, 48.4, 35.9].map((x) => [x, 97.1]), ...[...SIDE].reverse().map((y) => [3.9, y])]
+/** Destellos alrededor, en % del omamori */
+const SPARKS = [[-14, 30], [108, 22], [-8, 74], [112, 66], [20, 10], [84, 98], [6, 102], [50, 48]]
+const RIVET_LOOP = 2.5
+
+/** El dorado: con grosor, el medallón en relieve y luces. Se mece solo y se inclina siguiendo el dedo. */
+function GoldenOmamori() {
+  const img = './shop/omamori-dorado.webp'
+  return (
+    <span className="omamori-float">
+      <span className="gold-in">
+        <span className="omamori-paper" aria-hidden><span lang="ja">おいのり</span></span>
+        {[1, 2, 3, 4].map((i) => <img key={i} className="omamori-body gold-edge" style={{ '--z': `${i * -4}px` } as CSSProperties} src={img} alt="" draggable={false} />)}
+        <img className="omamori-body" src={img} alt="" draggable={false} />
+        <span className="omamori-body gold-lights">
+          <span className="gold-sheen" style={{ WebkitMaskImage: `url(${img})`, maskImage: `url(${img})` }} />
+          {RIVETS.map(([x, y], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i / RIVETS.length - 1) * RIVET_LOOP}s` }} />)}
+        </span>
+        <img className="omamori-body gold-medal" src={img} alt="" draggable={false} />
+        <span className="gold-lace">
+          <img className="omamori-lace left" src="./shop/lazo-dorado.webp" alt="" draggable={false} />
+          <img className="omamori-lace right" src="./shop/lazo-dorado.webp" alt="" draggable={false} />
+        </span>
+        {SPARKS.map(([x, y], i) => <b key={i} className="gold-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 0.37) % 2.2}s` }} />)}
+      </span>
+    </span>
+  )
+}
+
 /**
- * Omamori del final de un test. Al tocarlo se rompe el lazo y sale la oración; después sube y se va, y desde abajo llega el premio:
- * perlas o un mensaje de suerte (lib/pearls.ts).
+ * Omamori del final de un test, y el dorado de cada subida de nivel. Al tocarlo se rompe el lazo y sale la oración; después sube y se va, y desde abajo llega el premio:
+ * perlas, una pieza del puzzle o un mensaje de suerte (lib/pearls.ts).
  */
 export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop: () => void }) {
   const now = useOmamori()
   const gift = useRef(now).current // el que se abre no cambia aunque se vacíe el pendiente
   const [phase, setPhase] = useState<'idle' | 'open' | 'out' | 'prize'>('idle')
+  /** Dónde empezó el toque: si se arrastra para inclinar el dorado, no se abre */
+  const down = useRef([0, 0])
   const [at, setAt] = useState<CSSProperties>({})
   useEffect(() => {
     if (phase !== 'open' && phase !== 'out') return
@@ -33,6 +69,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
   const week = (BADGE_WEEKS.filter((w) => w.id <= gift.week).pop() ?? BADGE_WEEKS[0]).id
   const open = (e: MouseEvent<HTMLButtonElement>) => {
     if (phase !== 'idle') return
+    if (gift.level && e.detail && Math.hypot(e.clientX - down.current[0], e.clientY - down.current[1]) > 12) return
     const r = e.currentTarget.getBoundingClientRect()
     // Con el teclado no hay punto de toque: la onda sale del centro
     setAt(e.detail ? { left: e.clientX - r.left, top: e.clientY - r.top } : { left: '50%', top: '55%' })
@@ -40,18 +77,21 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
   }
   const [jp, es] = gift.prayer.split('|')
   const n = gift.pearls
+  const gold = !!gift.level
+  const tilt = gold && phase === 'idle' ? { ...tiltEvents, onPointerDown: (e: PointerEvent<HTMLElement>) => { down.current = [e.clientX, e.clientY]; tiltEvents.onPointerDown(e) } } : {}
   return (
-    <div className="modal party omamori-modal" role="dialog" aria-modal="true" aria-label={prize ? 'Tu premio' : 'Un omamori para ti'}>
+    <div className={`modal party omamori-modal ${gold ? 'is-gold' : ''}`} role="dialog" aria-modal="true" aria-label={prize ? 'Tu premio' : gold ? 'Un omamori dorado para ti' : 'Un omamori para ti'}>
+      {gold && <div className="gold-rays" aria-hidden />}
       {!prize ? (
         <div className={`omamori-stage is-${phase}`}>
-          <h2>¡Un omamori para ti!</h2>
-          <button className="omamori" onClick={open} autoFocus aria-label="Abrir el omamori">
-            <span className="omamori-float">
+          {gold ? <h2><small>¡Nivel {gift.level}!</small> Un omamori dorado</h2> : <h2>¡Un omamori para ti!</h2>}
+          <button className="omamori" onClick={open} autoFocus aria-label="Abrir el omamori" {...tilt}>
+            {gold ? <GoldenOmamori /> : <span className="omamori-float">
               <span className="omamori-paper" aria-hidden><span lang="ja">おいのり</span></span>
               <img className="omamori-body" src={`./badges/${week}/omamori.webp`} alt="" draggable={false} />
               <img className="omamori-lace left" src="./shop/lazo.webp" alt="" draggable={false} />
               <img className="omamori-lace right" src="./shop/lazo.webp" alt="" draggable={false} />
-            </span>
+            </span>}
             {phase !== 'idle' && [0, 1, 2].map((i) => <span key={i} className="ripple" style={{ ...at, animationDelay: `${i * 0.14}s` }} />)}
           </button>
           <p className="omamori-hint">Tócalo para abrirlo</p>
@@ -59,11 +99,17 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
       ) : (
         <div className="modal-card party-card omamori-prize">
           <div className="party-body">
-            {n > 0 ? (
+            {gift.piece ? (
+              <>
+                <h2>¡Una pieza del puzzle!</h2>
+                <Puzzle week={gift.week} count={gift.piece} fresh className="puzzle-result" />
+                <p className="party-text">{gift.piece === PIECES ? '¡Con ella completas el puzzle de la semana!' : `Ya tienes ${gift.piece} de ${PIECES}.`}</p>
+              </>
+            ) : n > 0 ? (
               <>
                 <PearlRain count={Math.min(6, n)} />
                 <h2 aria-label={`${n} perlas`}>+<CountUp to={n} /> perlas</h2>
-                <p className="party-text">{n > 5 ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas del puzzle, avatares y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
+                <p className="party-text">{gold ? `Es tu premio por llegar al nivel ${gift.level}. Úsalas en la tienda.` : n > 5 ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas del puzzle, avatares y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
               </>
             ) : (
               <>
@@ -73,7 +119,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
               </>
             )}
           </div>
-          <button className="btn primary wide" autoFocus onClick={close}>{n > 0 ? '¡Genial!' : '¡Gracias!'}</button>
+          <button className="btn primary wide" autoFocus onClick={close}>{n > 0 || gift.piece ? '¡Genial!' : '¡Gracias!'}</button>
           {n > 0 && <button className="link promo-later" onClick={() => { clearOmamori(); onShop() }}>Ir a la tienda</button>}
         </div>
       )}

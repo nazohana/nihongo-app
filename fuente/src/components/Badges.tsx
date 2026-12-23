@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { photoImg } from '../lib/appIcon'
 import { Ja } from '../lib/furigana'
 import {
@@ -10,6 +10,7 @@ import { boughtAvatars, useCart, useDone, useOmamori, usePieces, useWeekBadges }
 import { SHOP_AVATARS } from '../data/shop'
 import { OmamoriModal } from './Omamori'
 import { Puzzle } from './Puzzle'
+import { tiltEvents } from './tilt'
 import { markSeen, setPhoto, streakDays, studyDay, useStore } from '../lib/store'
 import { Header, Icon } from './ui'
 
@@ -113,21 +114,8 @@ function Medal({ tier, ring, img, label, className, loop = false }: { tier: Tier
 
 /** Para los badges de la semana: inclina en 3D lo que lleva dentro siguiendo el dedo o el ratón; al soltar vuelve a su sitio. */
 function Tilt({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const set = (x: number, y: number) => {
-    ref.current?.style.setProperty('--tx', x.toFixed(3))
-    ref.current?.style.setProperty('--ty', y.toFixed(3))
-  }
-  const move = (e: PointerEvent) => {
-    const r = ref.current!.getBoundingClientRect()
-    const lim = (v: number) => Math.max(-1, Math.min(1, v))
-    ref.current!.classList.add('tilting')
-    set(lim((e.clientX - r.left) / r.width * 2 - 1), lim((e.clientY - r.top) / r.height * 2 - 1))
-  }
-  const end = () => { ref.current?.classList.remove('tilting'); set(0, 0) }
   return (
-    <div ref={ref} className="tilt" onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); move(e) }} onPointerMove={move}
-      onPointerUp={(e) => e.pointerType !== 'mouse' && end()} onPointerCancel={end} onPointerLeave={end}>
+    <div className="tilt" {...tiltEvents}>
       <div className="tilt-in">{children}<span className="tilt-glare" /></div>
     </div>
   )
@@ -418,7 +406,7 @@ function useToday() {
 }
 
 /**
- * Abre la felicitación del badge de la semana recién ganado, después el omamori del test y, una vez por semana, la presentación del tema.
+ * Abre el omamori dorado si se ha subido de nivel, la felicitación del badge de la semana recién ganado, después el omamori del test y, una vez por semana, la presentación del tema.
  * when: «no» durante un test, «premios» en su pantalla final y «todo» en el resto de la app.
  */
 export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 'todo'; onStart: () => void; onShop: () => void }) {
@@ -433,7 +421,9 @@ export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 
   const promo = `semana/${weekOf(today)}`
   const gift = `regalo/${LEGENDS_GIFT}`
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
-  const next = weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
+  // El omamori de nivel va el primero: su pieza puede ser la que complete el puzzle.
+  const next = (omamori?.level ? 'omamori' : null)
+    ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
     ?? (omamori ? 'omamori' : null)
     ?? (when === 'todo' && !seen.includes(promo) ? promo : null)
