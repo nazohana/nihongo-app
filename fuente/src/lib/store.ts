@@ -29,13 +29,20 @@ export interface TestRecord {
   seconds: number
 }
 
+/** Tests, aciertos, preguntas, segundos y XP de un día */
+export type DayLog = [tests: number, correct: number, total: number, seconds: number, xp: number]
+
 export interface State {
   /** Nombre del perfil; sin valor o vacío = DEFAULT_NAME */
   name?: string
   /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el pájaro */
   photo?: string
+  /** Toda la XP ganada; el nivel sale solo de la del año (yearXp) */
   xp: number
+  /** Los últimos 500 */
   tests: TestRecord[]
+  /** Resumen por día de todos los tests, también de los que ya no están en `tests` (logTests) */
+  log: Record<string, DayLog>
   completed: Record<string, number> // id de subtema/categoría -> mejor % 
   review: Record<string, ReviewEntry>
   /** Quitadas de Repaso con «Aprendida»: cuándo. En negativo, cuándo se deshizo. Evita que vuelvan al sincronizar. */
@@ -59,6 +66,7 @@ const KEY = 'nihongo-n5-state-v1'
 const DEFAULT: State = {
   xp: 0,
   tests: [],
+  log: {},
   completed: {},
   review: {},
   errors: 0,
@@ -73,12 +81,29 @@ const DEFAULT: State = {
   settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, fontLevel: 3 },
 }
 
+// Lo que usa load() va antes que ella: se ejecuta al cargar el módulo.
+/** El día de estudio empieza a las 4:00 (hora del dispositivo): lo de madrugada cuenta para el día anterior. */
+const DAY_START_HOUR = 4
+
+const dateKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+/** Fecha del día de estudio. Se guía por el reloj y no resta 4 horas, para que no falle con el cambio de hora. */
+function studyDate(now: Date) {
+  const back = now.getHours() < DAY_START_HOUR ? 1 : 0
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 12)
+}
+
+export const studyDay = (now = new Date()) => dateKey(studyDate(now))
+
+const testXp = (t: TestRecord) => t.correct * 10 + (t.correct === t.total ? 30 : 0)
+
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const s = JSON.parse(raw)
-      return { ...DEFAULT, ...s, settings: { ...DEFAULT.settings, ...s.settings } }
+      return { ...DEFAULT, ...s, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
     }
   } catch {}
   return structuredClone(DEFAULT)
@@ -183,9 +208,10 @@ function syncSoon(ms = 5000) { clearTimeout(syncTimer); syncTimer = setTimeout(n
 export function recordTest(t: TestRecord, completeIds: string[]) {
   update((s) => {
     s.tests.push(t)
+    s.log = logTests(s.log, s.tests)
     if (s.tests.length > 500) s.tests = s.tests.slice(-500)
     const pct = Math.round((t.correct / t.total) * 100)
-    s.xp += t.correct * 10 + (t.correct === t.total ? 30 : 0)
+    s.xp += testXp(t)
     s.studySeconds += t.seconds
     for (const id of completeIds) s.completed[id] = Math.max(s.completed[id] ?? 0, pct)
     const day = studyDay()
@@ -223,10 +249,26 @@ export function resetAll() {
 
 export function importState(json: string) {
   const s = JSON.parse(json)
-  state = { ...DEFAULT, ...s, settings: { ...DEFAULT.settings, ...s.settings } }
+  state = { ...DEFAULT, ...s, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
   save()
 }
 
+/** Año en que empezó la app */
+const FIRST_YEAR = '2026'
+/**
+ * XP de un año: con ella el nivel vuelve a empezar cada 1 de enero, sin tocar el total ni lo desbloqueado.
+ * La del primer año es el total menos lo posterior, porque sus primeros días no tienen resumen.
+ */
+export function yearXp(s: Pick<State, 'xp' | 'log'>, year = studyDay().slice(0, 4)) {
+  let own = 0, later = 0
+  for (const [day, v] of Object.entries(s.log)) {
+    if (day.startsWith(year + '-')) own += v[4]
+    else if (day.slice(0, 4) > year) later += v[4]
+  }
+  return year === FIRST_YEAR ? Math.max(0, s.xp - later) : own
+}
+
+/** Nivel para una cantidad de XP: hay que pasarle la del año. */
 export function level(xp: number) {
   const lv = Math.floor(Math.sqrt(xp / 50)) + 1
   const cur = 50 * (lv - 1) ** 2
@@ -234,19 +276,21 @@ export function level(xp: number) {
   return { lv, progress: (xp - cur) / (next - cur), toNext: next - xp }
 }
 
-/** El día de estudio empieza a las 4:00 (hora del dispositivo): lo de madrugada cuenta para el día anterior. */
-const DAY_START_HOUR = 4
-
-const dateKey = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-
-/** Fecha del día de estudio. Se guía por el reloj y no resta 4 horas, para que no falle con el cambio de hora. */
-function studyDate(now: Date) {
-  const back = now.getHours() < DAY_START_HOUR ? 1 : 0
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 12)
+/** Une dos resúmenes: de cada día, el más completo. Se puede repetir sin sumar nada dos veces. */
+export function mergeLog(a: State['log'] = {}, b: State['log'] = {}): State['log'] {
+  const out = { ...a }
+  for (const [day, v] of Object.entries(b)) out[day] = out[day] ? (out[day].map((x, i) => Math.max(x, v[i])) as DayLog) : v
+  return out
 }
-
-export const studyDay = (now = new Date()) => dateKey(studyDate(now))
+/** Pone el resumen al día con esos tests. Hay que hacerlo antes de recortar la lista. */
+export function logTests(log: State['log'] | undefined, tests: TestRecord[]): State['log'] {
+  const days: State['log'] = {}
+  for (const t of tests) {
+    const d = (days[studyDay(new Date(t.at))] ??= [0, 0, 0, 0, 0])
+    d[0]++; d[1] += t.correct; d[2] += t.total; d[3] += t.seconds; d[4] += testXp(t)
+  }
+  return mergeLog(log, days)
+}
 
 /** Días seguidos hasta hoy. Los de `saved` (salvador de racha) no suman, pero tampoco la cortan. */
 export function streakDays(days: string[], saved: ReadonlySet<string> = new Set(), now = new Date()) {
@@ -281,7 +325,7 @@ export function useAudioOff() {
 
 /** Sustituye el estado entero (lo usa la sincronización). */
 export function replaceState(s: State) {
-  state = { ...DEFAULT, ...s, settings: { ...DEFAULT.settings, ...s.settings } }
+  state = { ...DEFAULT, ...s, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
   save()
 }
 
@@ -289,4 +333,4 @@ export function replaceState(s: State) {
 const testListeners = new Set<() => void>()
 export const onTestRecorded = (l: () => void) => { testListeners.add(l); return () => testListeners.delete(l) }
 export const notifyTestRecorded = () => testListeners.forEach((l) => l())
-export const normalizeState = (s: Partial<State>): State => ({ ...structuredClone(DEFAULT), ...s, settings: { ...DEFAULT.settings, ...(s.settings || {}) } })
+export const normalizeState = (s: Partial<State>): State => ({ ...structuredClone(DEFAULT), ...s, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...(s.settings || {}) } })

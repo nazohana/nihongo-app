@@ -6,7 +6,7 @@ import { studyDay } from './store'
  * Badges: el de cada semana, por completar su puzzle (lib/pearls.ts: piecesOf y weekBadges), y la leyenda de cada año.
  * Salen de lo guardado, así que no se guardan aparte. Su id (también el de la foto de perfil):
  *   2026-12-21/8          el de la semana que empieza ese lunes
- *   leyenda/2027          por estudiar LEGEND_MIN días o más ese año, cuando termina; el año da el animal del marco
+ *   leyenda/2027          por una racha de LEGEND_MIN días o más dentro de ese año, cuando termina; el año da el animal del marco
  *   leyenda/regalo-tigre  leyenda regalada (lib/gifts.ts)
  * Ya no se ganan, pero pueden seguir puestos de foto o comprados como avatar: 2026-12-21/1 a 7, 2026-12/3 y platino/2027-01.
  */
@@ -29,7 +29,7 @@ export const PIECES = 5
 /** Número del dibujo del badge dentro de su semana (los otros siete son de cuando se ganaba uno al día) */
 const ART = 8
 export const weekBadge = (week: string) => `${week}/${ART}`
-/** Días de estudio que pide la leyenda del año */
+/** Días seguidos que pide la leyenda del año: más de 183 */
 export const LEGEND_MIN = 184
 
 /* ---------- fechas (al mediodía, para que no falle el cambio de hora) ---------- */
@@ -53,11 +53,23 @@ export function weekDays(days: string[], week: string) {
   const end = addDays(week, 6)
   return [...new Set(days)].filter((d) => d >= week && d <= end).sort()
 }
-/** Días de estudio de un año */
-export const yearDays = (days: string[], year: string) => new Set(days.filter((d) => d.startsWith(year + '-'))).size
+type Done = { days: string[]; saved: ReadonlySet<string> }
+/** Racha más larga dentro de un año. Los días del salvador de racha no suman, pero tampoco la cortan. */
+export function yearStreak({ days, saved }: Done, year: string) {
+  const set = new Set(days)
+  const best = { n: 0, from: '', to: '' }
+  let n = 0, from = ''
+  for (let d = `${year}-01-01`; d.startsWith(year); d = addDays(d, 1)) {
+    if (set.has(d)) {
+      if (!n) from = d
+      if (++n > best.n) Object.assign(best, { n, from, to: d })
+    } else if (!saved.has(d)) n = 0
+  }
+  return best
+}
 /** Leyendas de los años ya terminados, de la más antigua a la más reciente */
-export const yearLegends = (days: string[], today = studyDay()) =>
-  [...new Set(days.map((d) => d.slice(0, 4)))].sort().filter((y) => y < today.slice(0, 4) && yearDays(days, y) >= LEGEND_MIN).map((y) => `leyenda/${y}`)
+export const yearLegends = (done: Done, today = studyDay()) =>
+  [...new Set(done.days.map((d) => d.slice(0, 4)))].sort().filter((y) => y < today.slice(0, 4) && yearStreak(done, y).n >= LEGEND_MIN).map((y) => `leyenda/${y}`)
 
 /** Las leyendas de regalo, una por animal del zodiaco */
 export const giftLegends = (gifts: string[]) => (gifts.includes(LEGENDS_GIFT) ? ZODIAC.map((z) => `leyenda/regalo-${z.file}`) : [])

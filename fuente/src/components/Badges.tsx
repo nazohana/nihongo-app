@@ -2,13 +2,17 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { photoImg } from '../lib/appIcon'
 import { Ja } from '../lib/furigana'
 import {
-  addDays, badgeInfo, dayName, FRAMES, frameFor, giftLegends, LEGEND_MIN, nextFrame, PIECES, weekBadge, weekName, weekOf, weekTheme, yearDays, yearLegends, zodiacOf, type Tier,
+  addDays, badgeInfo, dayName, FRAMES, frameFor, giftLegends, LEGEND_MIN, nextFrame, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
 } from '../lib/badges'
 import { LEGENDS_GIFT } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
 import { boughtAvatars, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
 import { SHOP_AVATARS } from '../data/shop'
+import { useSync } from '../lib/sync'
+import { useToday } from '../lib/today'
+import { hasWrapped, lastYear } from '../lib/year'
 import { OmamoriModal } from './Omamori'
+import { Wrapped } from './Wrapped'
 import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
 import { markSeen, setPhoto, streakDays, studyDay, useStore } from '../lib/store'
@@ -47,7 +51,7 @@ export function photoName(id: string) {
 
 /** Elegir la foto: el pájaro o el dibujo de cualquier badge ganado. */
 export function PhotoModal({ onClose }: { onClose: () => void }) {
-  const days = useStore((s) => s.days)
+  const done = useDone()
   const weeks = useWeekBadges()
   const streak = useStreak()
   const pearls = useStore((s) => s.pearls)
@@ -61,7 +65,7 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
   )
   const won = [
     { title: 'Badges', ids: weeks.map((b) => b.id).reverse() },
-    { title: 'Leyendas', ids: [...yearLegends(days).reverse(), ...giftLegends(gifts)] },
+    { title: 'Leyendas', ids: [...yearLegends(done).reverse(), ...giftLegends(gifts)] },
     { title: 'De la tienda', ids: boughtAvatars(pearls) },
   ]
   // La foto puesta sigue disponible aunque sea de un badge que ya no se gana. Se fija al abrir, para poder volver a ella.
@@ -293,14 +297,14 @@ function Frames() {
 }
 
 export function BadgesView({ onBack }: { onBack: () => void }) {
-  const days = useStore((s) => s.days)
+  const done = useDone()
   const gifts = useStore((s) => s.gifts)
   const [open, setOpen] = useState<string | null>(null)
   const year = studyDay().slice(0, 4)
   const weeks: Item[] = useWeekBadges().map((b) => ({ id: b.id, note: `Puzzle completado el ${dayName(b.day)}` })).reverse()
   const legends: Item[] = [
-    ...yearLegends(days).reverse().map((id) => ({ id, note: `${yearDays(days, id.split('/')[1])} días de estudio en ${id.split('/')[1]}` })),
-    { id: `leyenda/${year}`, locked: true, note: `Se gana estudiando ${LEGEND_MIN} días o más en el año, y se entrega cuando termina. En ${year} llevas ${yearDays(days, year)}. Su marco llevará ${zodiacOf(year).pair}, porque es el ${zodiacOf(year).es}.` },
+    ...yearLegends(done).reverse().map((id) => ({ id, note: `${yearStreak(done, id.split('/')[1]).n} días seguidos en ${id.split('/')[1]}` })),
+    { id: `leyenda/${year}`, locked: true, note: `Se gana con una racha de ${LEGEND_MIN} días seguidos o más dentro del año, y se entrega cuando termina. Tu mejor racha de ${year} es de ${daysText(yearStreak(done, year).n)}. Su marco llevará ${zodiacOf(year).pair}, porque es el ${zodiacOf(year).es}.` },
     ...giftLegends(gifts).map((id) => ({ id, note: 'Un regalo para ti' })),
   ]
   return (
@@ -316,7 +320,7 @@ export function BadgesView({ onBack }: { onBack: () => void }) {
       <Frames />
       <section className="card-section badge-section">
         <h2>Leyendas</h2>
-        <p className="muted">Una por cada año con {LEGEND_MIN} días de estudio o más. Se entrega al terminar el año.</p>
+        <p className="muted">Una por cada año con una racha de {LEGEND_MIN} días o más. Se entrega al terminar el año.</p>
         <div className="badge-special">{legends.map((i) => <Slot key={i.id} item={i} onOpen={setOpen} className="is-legend" />)}</div>
       </section>
       {open && <Carousel items={[...weeks, ...legends]} start={open} onClose={() => setOpen(null)} />}
@@ -393,20 +397,20 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
   )
 }
 
-/** Día de estudio actual; se actualiza al volver a la app y si cambia con ella abierta. */
-function useToday() {
-  const [today, setToday] = useState(() => studyDay())
+/** Sincronizando: el resumen del año espera a los días de los otros dispositivos, pero no más de 8 segundos. */
+function useSyncing(wait: boolean) {
+  const busy = !!useSync().busy
+  const [late, setLate] = useState(false)
   useEffect(() => {
-    const f = () => setToday(studyDay())
-    const t = setInterval(f, 60000)
-    document.addEventListener('visibilitychange', f)
-    return () => { clearInterval(t); document.removeEventListener('visibilitychange', f) }
-  }, [])
-  return today
+    if (!wait) return
+    const t = setTimeout(() => setLate(true), 8000)
+    return () => { clearTimeout(t); setLate(false) }
+  }, [wait])
+  return busy && !late
 }
 
 /**
- * Abre el omamori dorado si se ha subido de nivel, la felicitación del badge de la semana recién ganado, después el omamori del test y, una vez por semana, la presentación del tema.
+ * Abre el omamori dorado si se ha subido de nivel, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
  * when: «no» durante un test, «premios» en su pantalla final y «todo» en el resto de la app.
  */
 export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 'todo'; onStart: () => void; onShop: () => void }) {
@@ -420,19 +424,26 @@ export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 
   const gifts = useStore((s) => s.gifts)
   const promo = `semana/${weekOf(today)}`
   const gift = `regalo/${LEGENDS_GIFT}`
+  const studied = useStore((s) => s.days)
+  const year = lastYear(today)
+  const wrapped = `wrapped/${year}`
+  const showWrapped = when === 'todo' && !seen.includes(wrapped) && hasWrapped(studied, year)
+  const syncing = useSyncing(showWrapped)
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
   // El omamori de nivel va el primero: su pieza puede ser la que complete el puzzle.
   const next = (omamori?.level ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
     ?? (omamori ? 'omamori' : null)
-    ?? (when === 'todo' && !seen.includes(promo) ? promo : null)
+    ?? (showWrapped ? (syncing ? null : wrapped) : null)
+    ?? (when === 'todo' && !showWrapped && !seen.includes(promo) ? promo : null)
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
   useEffect(() => { if (!open && !buying && when !== 'no' && next) setOpen(next) }, [open, buying, when, next])
   if (!open) return null
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
   const close = () => { markSeen(open); setOpen(null) }
   const [kind, week] = open.split('/')
+  if (kind === 'wrapped') return <Wrapped year={week} onClose={close} />
   if (kind === 'regalo') return <GiftParty onClose={close} />
   return kind === 'semana'
     ? <WeekPromo week={week} onClose={close} onStart={() => { close(); onStart() }} />
