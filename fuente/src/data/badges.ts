@@ -1,7 +1,8 @@
 /**
  * Badges de cada semana: un personaje y 8 dibujos en public/badges/<lunes>/1.webp … 8.webp (los 7 días y el diamante).
  * Para añadir una semana: prepara su carpeta y móntala con scripts/componer_badges.py, añade aquí su entrada
- * y pon su id en BADGE_WEEKS de public/sw.js. El platino del mes junta los personajes de las semanas que empiezan en él.
+ * y pon su id en BADGE_WEEKS de public/sw.js. Después, scripts/iconos_app.py crea sus iconos de la app.
+ * El platino del mes junta los personajes de las semanas que empiezan en él.
  * El fuego está reservado para el badge de leyenda: ninguna semana ni ningún mes puede usarlo.
  */
 export interface BadgeWeek {
@@ -36,7 +37,7 @@ export const BADGE_WEEKS: BadgeWeek[] = [
   },
 ]
 
-/** Platino de cada mes: public/badges/platino/<id>.webp. Añade también el id en BADGE_MONTHS de public/sw.js. */
+/** Platino de cada mes: public/badges/platino/<id>.webp. Añade también el id en BADGE_MONTHS de public/sw.js y ejecuta scripts/iconos_app.py. */
 export const BADGE_MONTHS: { id: string; name: string }[] = [
   { id: '2026-12', name: '満月{まんげつ}の 夜{よる}|Noche de luna llena' },
 ]

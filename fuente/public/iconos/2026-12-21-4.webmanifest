@@ -1,0 +1,22 @@
+{
+  "name": "Nihongo N5",
+  "short_name": "Nihongo",
+  "start_url": "../index.html",
+  "display": "standalone",
+  "background_color": "#e3d7bf",
+  "theme_color": "#e3d7bf",
+  "icons": [
+    {
+      "src": "2026-12-21-4.png",
+      "sizes": "360x360",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "2026-12-21-4.png",
+      "sizes": "360x360",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

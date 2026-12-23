@@ -5,5 +5,5 @@
   "display": "standalone",
   "background_color": "#e3d7bf",
   "theme_color": "#e3d7bf",
-  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+  "icons": [{ "src": "iconos/tori.png", "sizes": "360x360", "type": "image/png" }]
 }

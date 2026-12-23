@@ -2,7 +2,9 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import './styles.css'
 
+import { startAppIcon } from './lib/appIcon'
 import { startAutoSync } from './lib/sync'
+startAppIcon()
 startAutoSync()
 createRoot(document.getElementById('root')!).render(<App />)
 

@@ -83,6 +83,7 @@ function load(): State {
 
 let state: State = load()
 const listeners = new Set<() => void>()
+export const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
 
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {}
