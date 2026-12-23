@@ -5,6 +5,7 @@ import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDa
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { TOPICS } from '../data/topics'
 import { hasJapaneseVoice, speak } from '../lib/speech'
+import { redeem } from '../lib/gifts'
 import { useSync, connect, disconnect, syncNow } from '../lib/sync'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
@@ -130,7 +131,7 @@ function ProfileCard() {
             <button className="link" onClick={() => setDraft(name)} aria-label="Editar nombre">Editar</button>
           </div>
         ) : (
-          <form className="name-form" onSubmit={(e) => { e.preventDefault(); setName(draft); setDraft(null) }}
+          <form className="name-form" onSubmit={(e) => { e.preventDefault(); void redeem(draft).then((gift) => gift || setName(draft)); setDraft(null) }}
             onKeyDown={(e) => e.key === 'Escape' && !e.nativeEvent.isComposing && setDraft(null)}>
             <input autoFocus value={draft} maxLength={24} placeholder={DEFAULT_NAME} aria-label="Tu nombre" autoComplete="off" enterKeyHint="done"
               onFocus={(e) => e.target.select()} onChange={(e) => setDraft(e.target.value)} />
