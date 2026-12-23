@@ -19,7 +19,7 @@ export async function shareCard(s: YearStats, year: string): Promise<File> {
   const shown = s.badges.slice(-MAX_BADGES)
   const legend = s.legend ? badgeInfo(s.legend) : undefined
   const [flame, ring, , ...art] = await Promise.all([
-    legend ? load(legend.img) : null, legend ? load(legend.ring) : null,
+    legend ? load(legend.img) : null, legend?.ring ? load(legend.ring) : null,
     document.fonts.load(`700 100px "Fredoka"`).catch(() => null),
     ...shown.map((id) => load(badgeInfo(id)?.img ?? '')),
   ]) as (HTMLImageElement | null)[]

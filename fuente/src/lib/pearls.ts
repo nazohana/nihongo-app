@@ -3,15 +3,16 @@
  * No se guarda el saldo, sino un registro que solo crece (State.pearls): clave → perlas, en negativo si se gastan.
  * Dos dispositivos se fusionan uniendo sus registros, así que nada se suma ni se cobra dos veces. Claves:
  *   test/<at>                    omamori de ese test
- *   compra/dia/<AAAA-MM-DD>      badge comprado: ese día cuenta como cumplido
- *   compra/racha/<desde>~<hasta> salvador de racha: esos días sin estudiar ya no la cortan, pero no cuentan como cumplidos
+ *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
+ *   compra/dia/<AAAA-MM-DD>      de antes de los puzzles: ese día cuenta como cumplido, y da su pieza
+ *   compra/racha/<desde>~<hasta> salvador de racha: esos días sin estudiar ya no la cortan, pero no suman
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó
  *   compra/cancion/<id>          canción desbloqueada
  */
 import { useMemo, useSyncExternalStore } from 'react'
-import { BADGE_WEEKS, LEGACY_MONTH, LEGACY_NAMES } from '../data/badges'
+import { BADGE_WEEKS } from '../data/badges'
 import { PRAYERS, PRICES } from '../data/shop'
-import { addDays, legacyBadges, weekCount, weekDays, weekOf } from './badges'
+import { addDays, PIECES, weekBadge, weekDays, weekOf } from './badges'
 import { getState, notifyTestRecorded, streakDays, studyDay, update, useStore, type State } from './store'
 
 type Ledger = State['pearls']
@@ -30,20 +31,43 @@ export function doneOf({ days, pearls }: Pick<State, 'days' | 'pearls'>): Done {
   }
   return { days: [...new Set([...days, ...bought(pearls, 'dia')])].sort(), saved }
 }
-/** Lo que cuenta para los badges y la racha. Los días de estudio de verdad son solo State.days. */
+/** Lo que cuenta para la racha. Los días de estudio de verdad son solo State.days. */
 export function useDone(): Done {
   const days = useStore((s) => s.days)
   const pearls = useStore((s) => s.pearls)
   return useMemo(() => doneOf({ days, pearls }), [days, pearls])
 }
 
+/* ---------- puzzle de la semana ---------- */
+type Progress = Pick<State, 'days' | 'pearls'>
+const boughtPieces = (p: Ledger, week: string) => bought(p, `pieza/${week}`).length
+/** Piezas que se tienen del puzzle de una semana: una por día cumplido más las compradas, hasta completarlo */
+export const piecesOf = (s: Progress, week = weekOf()) => Math.min(PIECES, weekDays(doneOf(s).days, week).length + boughtPieces(s.pearls, week))
+export function usePieces(week = weekOf()) {
+  const days = useStore((s) => s.days)
+  const pearls = useStore((s) => s.pearls)
+  return useMemo(() => piecesOf({ days, pearls }, week), [days, pearls, week])
+}
+
+/** Badges de las semanas con el puzzle completo, por orden de fecha. day: cuándo se completó (con piezas compradas, el último día estudiado de esa semana). */
+export function weekBadges(s: Progress): { id: string; week: string; day: string }[] {
+  const { days } = doneOf(s)
+  return [...new Set([...days.map(weekOf), ...bought(s.pearls, 'pieza').map((k) => k.split('/')[0])])].sort()
+    .filter((w) => piecesOf(s, w) === PIECES)
+    .map((week) => { const d = weekDays(days, week); return { id: weekBadge(week), week, day: d[PIECES - 1] ?? d[d.length - 1] ?? week } })
+}
+export function useWeekBadges() {
+  const days = useStore((s) => s.days)
+  const pearls = useStore((s) => s.pearls)
+  return useMemo(() => weekBadges({ days, pearls }), [days, pearls])
+}
+
 /* ---------- lo que se puede comprar ---------- */
-/** Los dos siguientes badges de la semana. Comprar uno cumple el primer día de la semana que siga pendiente. */
-export function badgeOffers(done: Done, pearls: Ledger, week = weekOf()) {
-  const n = weekDays(done.days, week).length
-  const pending = Array.from({ length: 7 }, (_, i) => addDays(week, i)).filter((d) => !done.days.includes(d))
-  const first = bought(pearls, 'dia').some((d) => weekOf(d) === week) ? PRICES.nextBadge : PRICES.firstBadge
-  return pending.slice(0, 2).map((day, i) => ({ id: `${week}/${n + 1 + i}`, day, key: `${BUY}dia/${day}`, price: i ? PRICES.nextBadge : first, last: pending.length === 1 }))
+/** Las dos piezas siguientes del puzzle de la semana: n es cuántas se tendrán con ella */
+export function pieceOffers(s: Progress, week = weekOf()) {
+  const have = piecesOf(s, week), mine = boughtPieces(s.pearls, week)
+  const first = mine || bought(s.pearls, 'dia').some((d) => weekOf(d) === week) ? PRICES.nextPiece : PRICES.firstPiece
+  return [1, 2].filter((i) => have + i <= PIECES).map((i) => ({ week, n: have + i, key: `${BUY}pieza/${week}/${mine + i}`, price: i > 1 ? PRICES.nextPiece : first }))
 }
 
 /** Días que hay para salvar una racha desde el último sin estudiar */
@@ -62,12 +86,10 @@ export function brokenStreak({ days, saved }: Done, today = studyDay()) {
 
 export const avatarKey = (photo: string) => `${BUY}avatar/${photo}`
 export const boughtAvatars = (p: Ledger) => bought(p, 'avatar')
-/** Dibujos de semanas pasadas que no se ganaron, de los más nuevos a los más antiguos. Los diamantes no se venden. */
-export function pastAvatars(studied: string[], done: Done, week = weekOf()) {
-  const weeks = BADGE_WEEKS.filter((w) => w.id < week).reverse()
-    .flatMap((w) => Array.from({ length: 7 }, (_, i) => i + 1).filter((n) => n > weekCount(done.days, w.id)).map((n) => `${w.id}/${n}`))
-  const legacy = LEGACY_NAMES.map((_, i) => `${LEGACY_MONTH}/${i + 1}`).slice(legacyBadges(studied).length)
-  return [...weeks, ...legacy]
+/** Dibujos de las semanas pasadas sin completar, de la más nueva a la más antigua */
+export function pastAvatars(s: Progress, week = weekOf()) {
+  const won = new Set(weekBadges(s).map((b) => b.week))
+  return BADGE_WEEKS.filter((w) => w.id < week && !won.has(w.id)).reverse().map((w) => weekBadge(w.id))
 }
 
 export const songKey = (id: string) => `${BUY}cancion/${id}`
@@ -92,7 +114,7 @@ function slot<T>() {
 }
 
 /** Compra que se está confirmando (BuyModal, en components/Shop.tsx) */
-export interface Product { key: string; price: number; title: string; text: string; /** Dibujo cuadrado, o badge con su marco */ img?: string; badge?: string; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string }
+export interface Product { key: string; price: number; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string }
 const cart = slot<Product>()
 export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
@@ -123,13 +145,14 @@ export function sessionsToday(tests: State['tests'], today = studyDay()) {
   return n
 }
 
-/** De 30 a 50 perlas: más cuantos más ratos distintos se haya estudiado hoy. */
-export const prize = (sessions: number) => (sessions <= 1 ? between(30, 37) : sessions === 2 ? between(38, 44) : between(45, 50))
+/** Con el puzzle completo son siempre 50. Mientras falten piezas, de 10 a 30: más cuantos más ratos distintos se haya estudiado hoy. */
+export const prize = (sessions: number, complete: boolean) =>
+  complete ? 50 : sessions <= 1 ? between(10, 16) : sessions === 2 ? between(17, 23) : between(24, 30)
 
-/** Prepara el omamori de un test recién guardado. */
-export function giveOmamori(pct: number) {
+/** Prepara el omamori de un test recién guardado. complete: si el puzzle ya estaba completo antes de hacerlo. */
+export function giveOmamori(pct: number, complete: boolean) {
   const { tests } = getState()
-  const pearls = pct >= PEARL_PCT ? prize(sessionsToday(tests)) : Math.random() < FEW_CHANCE ? FEW : 0
+  const pearls = pct >= PEARL_PCT ? prize(sessionsToday(tests), complete) : Math.random() < FEW_CHANCE ? FEW : 0
   if (pearls) update((s) => { s.pearls[`test/${tests[tests.length - 1].at}`] = pearls })
   pending.set({ week: weekOf(), pearls, prayer: PRAYERS[between(0, PRAYERS.length - 1)] })
 }

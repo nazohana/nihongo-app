@@ -2,12 +2,9 @@
  * Resumen del año (components/Wrapped.tsx) y leyenda anual. El año cambia el 1 de enero a las 4:00, como los días de estudio.
  * Todo sale de los días y los tests guardados: solo se apunta en State.seen que ya se vio («wrapped/2026»).
  */
-import { awards } from './badges'
-import type { Done } from './pearls'
+import { yearLegends } from './badges'
+import { weekBadges, type Done } from './pearls'
 import { logTests, studyDay, type State } from './store'
-
-/** Días de estudio de verdad que pide la leyenda: más de 183 */
-export const LEGEND_MIN = 184
 
 const inYear = (days: string[], year: string) => [...new Set(days)].filter((d) => d.startsWith(year + '-')).sort()
 export const lastYear = (today = studyDay()) => String(+today.slice(0, 4) - 1)
@@ -15,12 +12,6 @@ export const hasWrapped = (days: string[], year: string) => days.some((d) => d.s
 
 /** Del 1 al 7 de enero, el resumen se puede volver a ver desde Perfil. */
 export const wrappedWeek = (today = studyDay()) => /-01-0[1-7]$/.test(today)
-
-export const legendId = (year: string) => `leyenda/${year}`
-export const hasLegend = (days: string[], year: string) => inYear(days, year).length >= LEGEND_MIN
-/** Leyendas de los años ya terminados, de la más antigua a la más reciente */
-export const yearLegends = (days: string[], today = studyDay()) =>
-  [...new Set(days.map((d) => d.slice(0, 4)))].sort().filter((y) => y < today.slice(0, 4) && hasLegend(days, y)).map(legendId)
 
 /** Racha más larga dentro del año. Los días del salvador no suman, pero tampoco la cortan. */
 function bestStreak({ days, saved }: Done, year: string) {
@@ -55,8 +46,8 @@ export function yearStats(s: State, done: Done, year: string): YearStats {
     days, tests, correct, total, seconds,
     streak: bestStreak(done, year),
     topMonth: perMonth.indexOf(Math.max(...perMonth)),
-    badges: awards(done.days, done.saved).filter((a) => a.tier === 'diamante' && a.day.startsWith(year + '-')).map((a) => a.id),
-    legend: hasLegend(s.days, year) ? legendId(year) : null,
+    badges: weekBadges(s).filter((b) => b.day.startsWith(year + '-')).map((b) => b.id),
+    legend: yearLegends(s.days).find((id) => id === `leyenda/${year}`) ?? null,
   }
 }
 
