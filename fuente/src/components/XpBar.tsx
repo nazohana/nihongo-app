@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { level } from '../lib/store'
+import { level, useStore } from '../lib/store'
 
 /** Barra de nivel con un omamori dorado al final: es lo que se consigue al llenarla. */
 export function LevelBar({ progress }: { progress: number }) {
@@ -16,6 +16,16 @@ export function LevelBar({ progress }: { progress: number }) {
         <path d="m14 20.8 1.4 3.3 3.3 1.4-3.3 1.4-1.4 3.3-1.4-3.3-3.3-1.4 3.3-1.4Z" fill="#ffe27a" />
       </svg>
     </div>
+  )
+}
+
+/** Nivel en pequeño, a la izquierda de la barra superior. */
+export function LevelChip({ onClick }: { onClick: () => void }) {
+  const lv = level(useStore((s) => s.xp))
+  return (
+    <button className="level-chip" onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} XP para el siguiente. Abrir el perfil`}>
+      <span>Nv. {lv.lv}</span><LevelBar progress={lv.progress} />
+    </button>
   )
 }
 

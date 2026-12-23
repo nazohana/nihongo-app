@@ -13,6 +13,7 @@ import { redeem } from './lib/gifts'
 import { Icon } from './components/ui'
 import { BadgeNews } from './components/Badges'
 import { PearlChip } from './components/Pearls'
+import { LevelChip } from './components/XpBar'
 import { BuyModal } from './components/Shop'
 
 const TABS = [
@@ -51,7 +52,7 @@ export default function App() {
 
   return (
     <div className={`app ${furigana ? '' : 'no-furigana'}`}>
-      <header className="topbar"><PearlChip onClick={openShop} /></header>
+      <header className="topbar"><LevelChip onClick={() => { setShop(false); setBadges(false); go('perfil') }} /><PearlChip onClick={openShop} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
