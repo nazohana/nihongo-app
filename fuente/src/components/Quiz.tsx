@@ -10,7 +10,7 @@ import type { ExamShare } from '../lib/shareCard'
 import { PIECES, weekOf } from '../lib/badges'
 import { duelSave, playDuel } from '../lib/duels'
 import { giveLevelPrizes } from '../lib/levels'
-import { giveDayPiece, giveGoldOmamori, giveMissionOmamori, giveOmamori, boostOn, piecesOf } from '../lib/pearls'
+import { giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, piecesOf } from '../lib/pearls'
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { WEEKLY_TIMES } from '../lib/weekly'
@@ -121,11 +121,11 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       setGained({ weekly, boost, from, to: yearXp(getState()) })
       const count = piecesOf(getState(), week)
       giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
-      if (mission) giveMissionOmamori(missionKey(mission.week), before === PIECES)
-      else if (!jlptLevel && !spec.duel) giveOmamori((score / total) * 100, before === PIECES)
+      if (!weekly && !jlptLevel && !spec.duel) giveOmamori((score / total) * 100, before === PIECES)
       if (count > before) giveDayPiece(count)
+      if (weekly) giveGoldOmamori({ weekly: mission ? missionKey(mission.week) : `semanal/${spec.weekly}` })
       if (jlptLevel) {
-        if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori(jlptLevel)
+        if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })
         else giveOmamori((score / total) * 100, before === PIECES, jlptLevel)
       }
       setEnding(true)
