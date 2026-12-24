@@ -45,3 +45,7 @@
 @media (max-width: 600px) {
   .path > li { grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr); }
 }
+.path-node.tap-number { position: relative; font-family: inherit; text-decoration: underline dotted 2px; text-underline-offset: 5px; }
+/* Zona de toque cómoda, de 48px como mínimo */
+.path-node.tap-number::before { content: ''; position: absolute; inset: -6px -4px; }
+.path-node.tap-number.marked { text-decoration-style: solid; text-decoration-thickness: 3px; }

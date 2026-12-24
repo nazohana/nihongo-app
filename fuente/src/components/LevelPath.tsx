@@ -8,7 +8,7 @@ import { useToday, useYearXp } from '../lib/today'
 import { photoName } from './Badges'
 import { PEARL } from './Pearls'
 import { Stamp } from './Quiz'
-import { LevelNum } from './ui'
+import { TapNumber, hideWordTip } from './Words'
 import './path.css'
 
 /** Dibujo del examen JLPT, para los premios y la compra */
@@ -70,6 +70,7 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
   const next = all.find((p) => p.lv > lv && p.kind === 'avatar')
   const prizes = all.slice(0, Math.max(lv + AHEAD, next?.lv ?? 0) - 1).reverse()
   const here = useRef<HTMLLIElement>(null)
+  useEffect(() => hideWordTip, []) // al cerrar el camino, también el bocadillo
   useEffect(() => { here.current?.scrollIntoView({ block: 'center' }) }, [lv])
   useEffect(() => {
     // Con un premio abierto encima, Escape es para él
@@ -89,7 +90,7 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
               <li key={p.lv} ref={p.lv === lv ? here : undefined} value={p.lv} aria-current={p.lv === lv ? 'step' : undefined}
                 className={`${p.lv % 2 ? 'left' : 'right'} ${p.got ? 'got' : claim ? 'claim' : ''} ${reached ? 'reached' : ''} ${p.lv === lv ? 'now' : ''}`}>
                 <span className="path-line" aria-hidden><i style={{ height: `${p.lv < lv ? 100 : p.lv === lv ? progress * 100 : 0}%` }} /></span>
-                <span className="path-node"><LevelNum n={p.lv} /></span>
+                <TapNumber className="path-node" n={p.lv} label={`Nivel ${p.lv}`} />
                 <div className="path-card">
                   <PrizeArt prize={p} />
                   <b>{prizeText(p)}</b>
@@ -102,7 +103,7 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
           })}
           <li ref={lv === 1 ? here : undefined} value={1} className={`start reached ${lv === 1 ? 'now' : ''}`}>
             <span className="path-line" aria-hidden><i style={{ height: `${lv > 1 ? 100 : progress * 100}%` }} /></span>
-            <span className="path-node"><LevelNum n={1} /></span>
+            <TapNumber className="path-node" n={1} label="Nivel 1" />
           </li>
         </ol>
       </div>
