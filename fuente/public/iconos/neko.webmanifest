@@ -13,8 +13,14 @@
       "purpose": "any"
     },
     {
-      "src": "neko.png",
-      "sizes": "360x360",
+      "src": "neko-332.png",
+      "sizes": "332x332",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "splash.png",
+      "sizes": "768x768",
       "type": "image/png",
       "purpose": "maskable"
     }
