@@ -27,10 +27,23 @@ export function AlphabetsTab({ start, home }: { start: StartQuiz; home?: number 
   const completed = useStore((s) => s.completed)
   if (review) return <ReviewView start={start} only="alfabeto" onBack={() => setReview(false)} />
   const script = SCRIPTS.find((s) => s.id === mode)
+  const next = script && SCRIPTS[SCRIPTS.indexOf(script) + 1]
   if (script) return (
     <div className="page" key={script.id}>
       <Header title={script.title} jp={<Ja text={script.jp} />} onBack={() => setMode(null)} />
       {script.id === 'kanji' ? <KanjiSection start={start} /> : <KanaSection script={script.id} start={start} />}
+      {next && (
+        <div className="sub-grid alpha-list">
+          <button className="sub-card" onClick={() => setMode(next.id)}>
+            <span className="sub-img"><img src={`./cards/${next.img}.webp`} alt="" /></span>
+            <span className="sub-body">
+              <span className="sub-desc">Continúa con el siguiente</span>
+              <span className="li-title">Estudia {next.title.toLowerCase()} <span className="alpha-jp">(<Ja text={next.jp} />)</span></span>
+              <span className="sub-foot"><span className="chev alpha-next" aria-hidden>›</span></span>
+            </span>
+          </button>
+        </div>
+      )}
     </div>
   )
   return (

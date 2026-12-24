@@ -1032,3 +1032,4 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .alpha-list .sub-img img { position: absolute; inset: 0; }
 .alpha-list .li-title, .alpha-list .sub-desc { padding-right: 0; }
 .alpha-jp { white-space: nowrap; }
+.alpha-next { margin-left: auto; }
