@@ -27,7 +27,7 @@
 .prize-text { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: calc(100% - var(--u) * 7.4); padding: 18px 0 18px 16px; }
 .prize-text p { margin: 0; font-weight: 700; font-size: max(12px, calc(14px + var(--fs, 0px))); color: #ffd97a; max-width: calc(100% - var(--u) * 2); }
 .prize-text h2 { margin: 0; font-size: max(18px, calc(25px + var(--fs, 0px))); line-height: 1.12; overflow-wrap: anywhere; }
-.prize-text .btn { margin-top: 6px; padding: 11px 14px; font-size: max(12px, calc(15px + var(--fs, 0px))); }
+.prize-text .btn { margin-top: 8px; padding: 11px 14px; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .prize-ring { position: absolute; display: block; height: auto; filter: drop-shadow(0 4px 5px rgba(10, 20, 40, .45)); }
 /* El grande ya viene recortado: es solo su cuarto de arriba a la izquierda */
 .prize-ring.big { right: 0; bottom: 0; width: calc(var(--u) * 6.2); }
@@ -57,5 +57,5 @@
 .prize-list .basic p { margin-bottom: 0; }
 .prize-pearls { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; }
 .prize-pearls img { width: 1.4em; height: 1.4em; filter: saturate(1.7) contrast(1.05); }
-.sheet-body h3 { margin: 20px 0 6px; }
+.sheet-body h3 { margin: 26px 0 16px; }
 .sheet-body h3 + p { margin: 0; }

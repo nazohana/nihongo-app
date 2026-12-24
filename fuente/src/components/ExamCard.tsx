@@ -1,5 +1,5 @@
 import type { StartQuiz } from '../App'
-import { buildExam } from '../lib/mix'
+import { appExam } from '../lib/lesson'
 import { PRICES } from '../data/shop'
 import { JLPT_LENGTH } from '../lib/jlpt'
 import { examCover, useJlptTry } from './jlptTry'
@@ -23,7 +23,7 @@ export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
       <Cover id={examCover(level)} />
       <div className="exam-body">
         <h3><Icon name="examen" size={30} /> Examen de nivel {level}</h3>
-        <button className="exam-option" onClick={() => start({ title: `Examen ${level}`, scope: `exam-${level}`, activities: buildExam(level), completes: [], exam: level })}>
+        <button className="exam-option" onClick={() => start(appExam(level))}>
           <span className="li-main">
             <span className="li-title">Actividades de la app</span>
             <span className="sub-desc">30 actividades de los temas {level} y el vocabulario.{level === 'N5' && !unlocked && ` Con más del ${EXAM_PASS}% desbloqueas los temas N4.`}</span>

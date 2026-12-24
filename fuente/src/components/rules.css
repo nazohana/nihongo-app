@@ -1,14 +1,14 @@
 /* Reglas y premios (Perfil) */
 .rules-link { margin: 32px 0 0; text-align: center; font-size: max(12px, calc(14px + var(--fs, 0px))); }
 .rules-link .link { padding: 12px; color: var(--muted); font-size: inherit; font-weight: 400; }
-.modal-card.rules { display: flex; flex-direction: column; gap: 14px; width: min(620px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); text-align: left; }
+.modal-card.rules { display: flex; flex-direction: column; gap: 16px; width: min(620px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); text-align: left; }
 .rules h2 { margin: 0; }
 .rules-body { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 8px; line-height: 1.5; overflow-wrap: anywhere; }
 .rules-body:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 .rules-body p, .rules-body ul { margin: 0 0 10px; }
 .rules-body ul { padding-left: 1.2em; }
 .rules-body li { margin: 0 0 4px; }
-.rules h3 { margin: 22px 0 8px; }
+.rules h3 { margin: 28px 0 16px; }
 .modal-card.rules table { width: 100%; border: 0; margin: 0 0 10px; border-collapse: collapse; }
 .modal-card.rules th { font-size: .85em; color: var(--muted); }
 .modal-card.rules :is(th, td) { padding: 7px 0; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; vertical-align: top; }

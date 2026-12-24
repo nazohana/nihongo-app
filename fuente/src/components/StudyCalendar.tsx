@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
+import type { StartQuiz } from '../App'
+import { adherence, longestStreak } from '../lib/badges'
+import { Ja } from '../lib/furigana'
+import { nextLesson } from '../lib/lesson'
 import { useDone } from '../lib/pearls'
 import { streakDays, streakRun, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
@@ -36,7 +40,7 @@ export function StreakChip({ onClick }: { onClick: () => void }) {
  * Un calendario por mes, del primero en que se estudió al actual. Se abre en el actual.
  * Punto naranja: día de la racha actual, hueco si se recuperó en la tienda. Punto verde: día con un test terminado. Hay tantos de cada color como dice la leyenda.
  */
-export function StudyCalendar({ onBack }: { onBack: () => void }) {
+export function StudyCalendar({ start, onBack }: { start: StartQuiz; onBack: () => void }) {
   const studied = useStore((s) => s.days)
   const { days: done, saved } = useDone()
   const today = useToday()
@@ -46,8 +50,12 @@ export function StudyCalendar({ onBack }: { onBack: () => void }) {
   const recovered = [...streak].some((d) => !counted.has(d))
   const first = [...studied, ...done].reduce((a, b) => (b < a ? b : a), today)
   const months = monthsBetween(first, today)
-  const now = useRef<HTMLElement>(null)
-  useEffect(() => { now.current?.scrollIntoView({ block: 'end' }) }, [])
+  const adh = useMemo(() => adherence(studied, today), [studied, today])
+  const longest = useMemo(() => longestStreak({ days: done, saved }), [done, saved])
+  const completed = useStore((s) => s.completed), unlocked = useStore((s) => s.unlocked)
+  const lesson = useMemo(() => nextLesson({ completed, unlocked }), [completed, unlocked])
+  const end = useRef<HTMLDivElement>(null)
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [])
 
   return (
     <div className="page study-cal">
@@ -56,18 +64,15 @@ export function StudyCalendar({ onBack }: { onBack: () => void }) {
         <ul className="cal-legend">
           <li><i className="cal-dot streak" aria-hidden />Racha <b>{plural(total)}</b></li>
           <li><i className="cal-dot" aria-hidden />Día de estudio <b>{plural(study.size)}</b></li>
-          {recovered && <li><i className="cal-dot saved" aria-hidden />Recuperado en la tienda: mantiene la racha, pero no suma</li>}
+          {recovered && <li><i className="cal-dot saved" aria-hidden />Recuperado</li>}
         </ul>
       </div>
-      <p className="muted cal-note">
-        {!study.has(today) && (total > 0 ? 'Termina un test hoy para no perder la racha. ' : 'Termina un test para marcar el día de hoy. ')}
-        El día cambia a las 4:00.
-      </p>
+      <p className="muted cal-note">El día cambia a las 4:00.</p>
       {months.map((month) => {
         const cells = monthCells(month.slice(0, 4), +month.slice(5) - 1)
         const label = `${monthLabel(+month.slice(5) - 1)} ${month.slice(0, 4)}`
         return (
-          <section key={month} className="cal-month" aria-label={label} ref={month === today.slice(0, 7) ? now : undefined}>
+          <section key={month} className="cal-month" aria-label={label}>
             <h2>{label}<small>{plural(cells.filter((d) => d && study.has(d)).length)}</small></h2>
             <div className="cal-grid cal-week" aria-hidden>{WEEK.map(([l, name]) => <span key={name}>{l}</span>)}</div>
             <ol className="cal-grid">
@@ -86,6 +91,24 @@ export function StudyCalendar({ onBack }: { onBack: () => void }) {
           </section>
         )
       })}
+      <div className="cal-end" ref={end}>
+        {adh.total > 0 && (
+          <div className="cal-kpis">
+            <p><b>{adh.pct}%</b>Adherencia<small>{adh.total === 1 ? 'Has estudiado el último día' : `${adh.done} de los últimos ${adh.total} días`}</small></p>
+            <p><b>{plural(longest)}</b>Racha más larga<small>{total === longest ? 'Es la que llevas ahora' : 'Tu récord'}</small></p>
+          </div>
+        )}
+        {!study.has(today) && (
+          <section className="cal-cta">
+            <Icon name="racha-triste" size={56} />
+            <div>
+              <h2>¿Aún no has hecho tu lección?</h2>
+              <p>{total > 0 ? 'Sigue con tu racha' : 'Empieza hoy una racha'}. Te toca: <b><Ja text={lesson.title} /></b></p>
+            </div>
+            <button className="btn primary wide" onClick={() => start(lesson.make())}>Empezar</button>
+          </section>
+        )}
+      </div>
     </div>
   )
 }
