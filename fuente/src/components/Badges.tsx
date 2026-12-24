@@ -78,7 +78,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
     </button>
   )
   const won = [
-    { title: 'Badges', ids: weeks.map((b) => b.id).reverse() },
+    { title: 'Avatares semanales', ids: weeks.map((b) => b.id).reverse() },
     { title: 'Leyendas', ids: [...yearLegends(done).reverse(), ...giftLegends(gifts)] },
     { title: 'Del camino de niveles', ids: levelAvatars(pearls).map((id) => `nivel/${id}`) },
     { title: 'De la tienda', ids: boughtAvatars(pearls) },
@@ -106,7 +106,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
               <div className="photo-grid">{g.ids.map((id) => option(id, photoName(id)))}</div>
             </section>
           ))}
-          {!groups.length && <p className="muted">Completa el puzzle de la semana y podrás poner su badge aquí de foto.</p>}
+          {!groups.length && <p className="muted">Completa el puzzle de la semana y podrás poner su avatar aquí de foto.</p>}
         </div>
         <button className="btn primary wide" autoFocus onClick={close}>Listo</button>
       </div>
@@ -215,7 +215,7 @@ function Carousel({ items, start, onClose }: { items: Item[]; start: string; onC
     return () => window.removeEventListener('keydown', k)
   }, [])
   return (
-    <div className="modal carousel" role="dialog" aria-modal="true" aria-label="Detalle del badge">
+    <div className="modal carousel" role="dialog" aria-modal="true" aria-label="Detalle del avatar">
       <div ref={ref} className="carousel-track" onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {items.map((item, i) => (
           <div key={item.id} className="carousel-slide" inert={i !== at} onClick={close}>
@@ -225,9 +225,9 @@ function Carousel({ items, start, onClose }: { items: Item[]; start: string; onC
       </div>
       {items.length > 1 && (
         <div className="carousel-nav">
-          <button onClick={() => go(-1)} disabled={at === 0} aria-label="Badge anterior">‹</button>
+          <button onClick={() => go(-1)} disabled={at === 0} aria-label="Avatar anterior">‹</button>
           <span aria-live="polite">{at + 1} / {items.length}</span>
-          <button onClick={() => go(1)} disabled={at === items.length - 1} aria-label="Badge siguiente">›</button>
+          <button onClick={() => go(1)} disabled={at === items.length - 1} aria-label="Avatar siguiente">›</button>
         </div>
       )}
     </div>
@@ -285,10 +285,10 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
         <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <Badge id={item.id} /> : <Puzzle week={week} count={n} />}</button>
         <div>
           <p className="puzzle-title">{item.count === undefined ? '¡Puzzle completo!' : weekTheme(week).es}</p>
-          <p className="muted">{item.count === undefined ? 'El badge ya es tuyo. El lunes empieza otro puzzle y, mientras tanto, tus omamori traen 50 perlas.' : `${item.note} Al completarlo ganas el badge.`}</p>
+          <p className="muted">{item.count === undefined ? 'El avatar ya es tuyo. El lunes empieza otro puzzle y, mientras tanto, tus omamori traen 50 perlas.' : `${item.note} Al completarlo ganas el avatar.`}</p>
         </div>
       </div>
-      {onMore && <button className="btn badge-more" onClick={onMore}>Ver mis badges</button>}
+      {onMore && <button className="btn badge-more" onClick={onMore}>Ver avatares</button>}
       {open && <Carousel items={[item]} start={item.id} onClose={() => setOpen(false)} />}
     </section>
   )
@@ -330,13 +330,13 @@ export function BadgesView({ onBack }: { onBack: () => void }) {
   ]
   return (
     <div className="page">
-      <Header title="Badges" jp="バッジ" onBack={onBack} />
+      <Header title="Avatares" jp="アバター" onBack={onBack} />
       <WeekPuzzle />
       <section className="card-section badge-section">
-        <h2>Badges de semana{weeks.length > 0 && <span className="badge-count">{weeks.length}</span>}</h2>
+        <h2>Avatares semanales{weeks.length > 0 && <span className="badge-count">{weeks.length}</span>}</h2>
         {weeks.length
           ? <div className="badge-grid">{weeks.map((i) => <Slot key={i.id} item={i} onOpen={setOpen} />)}</div>
-          : <p className="muted">Aquí irán los badges de los puzzles que completes.</p>}
+          : <p className="muted">Aquí irán los avatares de los puzzles que completes.</p>}
       </section>
       <Frames />
       <section className="card-section badge-section">
@@ -369,7 +369,7 @@ function Party({ id, onClose }: { id: string; onClose: () => void }) {
           <h2>¡Puzzle completo!</h2>
           <div className="medal-pop"><BigBadge id={id} /></div>
           <BadgeCaption id={id} />
-          <p className="party-text">¡Has encajado las {PIECES} piezas y el badge de la semana es todo tuyo! Eso no es suerte: es constancia, y se nota. Muévelo con el dedo y mira cómo brilla. También puedes ponerlo de foto de perfil.</p>
+          <p className="party-text">¡Has encajado las {PIECES} piezas y el avatar de la semana es todo tuyo! Eso no es suerte: es constancia, y se nota. Muévelo con el dedo y mira cómo brilla. También puedes ponerlo de foto de perfil.</p>
         </div>
         <button className="btn primary wide" autoFocus onClick={onClose}>¡Qué bien!</button>
       </div>
@@ -389,7 +389,7 @@ function GiftParty({ onClose }: { onClose: () => void }) {
           <p className="party-jp" lang="ja">おめでとう！</p>
           <h2>¡Las 12 leyendas son tuyas!</h2>
           <div className="gift-grid medal-pop">{giftLegends([LEGENDS_GIFT]).map((id) => <Badge key={id} id={id} />)}</div>
-          <p className="party-text">Un regalo solo para ti: la llama legendaria con los 12 animales del zodiaco japonés. Las tienes en «Ver más», dentro de tus badges, y puedes poner cualquiera como foto de perfil.</p>
+          <p className="party-text">Un regalo solo para ti: la llama legendaria con los 12 animales del zodiaco japonés. Las tienes en «Ver avatares», en Perfil, y puedes poner cualquiera como foto de perfil.</p>
           <p className="party-text">La leyenda de este año te la puedes ganar tú estudiando.</p>
         </div>
         <button className="btn primary wide" autoFocus onClick={onClose}>¡Qué pasada!</button>
@@ -411,7 +411,7 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
           <h2><span className="promo-jp"><Ja text={t.jp} /></span>{t.es}</h2>
           <Badge id={weekBadge(week)} className="medal-promo" />
           <p className="party-text">{t.promo}</p>
-          <p className="party-text">Cada día que estudies consigues una pieza de esta ilustración. <b>Con {PIECES} completas el puzzle</b> y te llevas el badge.{n > 0 && n < PIECES && <> ¡Ya tienes {n}!</>}</p>
+          <p className="party-text">Cada día que estudies consigues una pieza de esta ilustración. <b>Con {PIECES} completas el puzzle</b> y te llevas el avatar.{n > 0 && n < PIECES && <> ¡Ya tienes {n}!</>}</p>
         </div>
         <button className="btn primary wide" autoFocus onClick={onStart}>¡Empezar a estudiar!</button>
         <button className="link promo-later" onClick={onClose}>Ahora no</button>
