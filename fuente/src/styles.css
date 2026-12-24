@@ -527,9 +527,6 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 /* Titulares de bienvenida y de resultado: más gruesos, semicondensados y 24px más grandes */
 .hero h1, .result h2 { font-family: "Fredoka", var(--round); font-weight: 700; font-stretch: 87.5%; font-variation-settings: "wdth" 87.5; letter-spacing: -.01em; }
 .hero h1 { font-size: calc(clamp(30px, 4.5vw, 46px) + 24px + var(--fs, 0px)); line-height: 1.02; }
-/* La etiqueta no se separa de la última palabra al partir la línea */
-.hero-end { white-space: nowrap; }
-.hero .beta { margin-left: 12px; vertical-align: middle; font-family: var(--round); font-size: max(12px, calc(15px + var(--fs, 0px))); font-stretch: normal; font-variation-settings: normal; letter-spacing: 0; line-height: 1.3; }
 .result h2 { font-size: calc(48px + var(--fs, 0px)); line-height: 1.05; margin: 8px 0 4px; }
 
 .font-row { flex-wrap: wrap; }
