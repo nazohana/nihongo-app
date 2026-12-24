@@ -4,7 +4,7 @@ import { Ja } from '../lib/furigana'
 import { photoImg } from '../lib/appIcon'
 import { clearOmamori, useOmamori, x2Start } from '../lib/pearls'
 import { FramedPhoto, photoName } from './Badges'
-import { CountUp, PEARL, PearlRain } from './Pearls'
+import { CountUp, PEARL, PearlRain, SHEET_MS } from './Pearls'
 import { addMonths, monthWord, PIECES, type Tier } from '../lib/badges'
 import { setPhoto, thisMonth } from '../lib/store'
 import { playPrize } from '../lib/sounds'
@@ -67,7 +67,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
     if (!gift || phase === 'out') return
     if (phase === 'idle') return playPrize('omamori')
     if (phase === 'open') return playPrize('lazo')
-    if (!gift.piece) playPrize(gift.avatar ? 'avatar' : gift.frame ? 'marco' : gift.pearls > 0 ? 'perlas' : 'suerte')
+    if (!gift.piece) playPrize(gift.avatar ? 'avatar' : gift.frame ? 'marco' : gift.pearls > 0 ? 'perlas' : 'suerte', SHEET_MS / 1000)
     if (gift.x2) playPrize('x2', gift.piece ? PIECE_MS / 1000 + .8 : 1.3)
   }, [phase])
   const close = () => { clearOmamori(); onClose() }
@@ -111,7 +111,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
       ) : (
         <div className="modal-card party-card omamori-prize">
           <div className="party-body">
-            {gift.direct && <p className="badge-new">¡Nivel {gift.level}!</p>}
+            {gift.direct && <p className="badge-new">{gift.level ? `¡Nivel ${gift.level}!` : '¡Por estudiar hoy!'}</p>}
             {gift.avatar ? (
               <>
                 <h2>¡Un avatar exclusivo!</h2>
@@ -128,9 +128,9 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
               </>
             ) : gift.piece ? (
               <>
-                <h2>¡Una pieza del puzzle!</h2>
+                <h2>{gift.today && gift.level ? '¡Dos piezas del puzzle!' : '¡Una pieza del puzzle!'}</h2>
                 <Puzzle week={gift.week} count={gift.piece} fresh className="puzzle-result" />
-                <p className="party-text">{gift.piece === PIECES ? '¡Con ella completas el puzzle de la semana!' : `Ya tienes ${gift.piece} de ${PIECES}.`}</p>
+                <p className="party-text">{gift.today && gift.level && 'Una por estudiar hoy y otra por subir de nivel. '}{gift.piece === PIECES ? '¡Con ella completas el puzzle de la semana!' : `Ya tienes ${gift.piece} de ${PIECES}.`}</p>
               </>
             ) : n > 0 ? (
               <>

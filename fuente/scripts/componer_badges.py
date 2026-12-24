@@ -1,6 +1,7 @@
 """Monta los badges de estudio. En una semana hay UN solo personaje, siempre con la misma forma.
 
-  python3 componer_badges.py puzzle  <carpeta> <public/badges/AAAA-MM-DD> <lámina> <n> <casilla>   el badge de la semana (8.webp) y omamori.webp.
+  python3 componer_badges.py puzzle  <carpeta> <public/badges/AAAA-MM-DD> <lámina> <n> <casilla>   el badge de la semana (8.webp), las piezas (puzzle.webp) y omamori.webp.
+                                     Lo que ya exista no se rehace, salvo puzzle.webp.
                                      La lámina tiene n x n fondos sin personaje (sirve una para todo el mes); con n = 1, es un solo fondo.
                                      Usa el último de "badges" de la paleta, que puede ser el único, y el último de "alto".
 
@@ -151,17 +152,29 @@ def week(src, out):
         im.convert('RGB').save(f'{out}/{i + 1}.webp', quality=82, method=6)
     omamori(char, zones, pal, out)
 
+def scene(char, zones, pal, back, size):
+    """Personaje sobre su fondo. El centro es lo que se ve sin marco; alrededor va un relleno, que asoma si se usa de foto con un marco fino."""
+    vis = lerp(HOLE, ring_t('diamante', 6)) / ART * size
+    side = round(vis * 1.03); pad = (size - side + 1) // 2
+    pic = back.resize((side, side), Image.LANCZOS)
+    if side > back.width * 2:  # muy ampliado: se recupera el filo y se le da el grano del papel
+        pic = pic.filter(ImageFilter.UnsharpMask(side / back.width, 70, 2))
+        grain = np.random.default_rng(1).normal(0, 7, (side, side, 1))
+        pic = Image.fromarray((np.asarray(pic) + grain).clip(0, 255).astype(np.uint8))
+    im = Image.fromarray(np.pad(np.asarray(pic), ((pad, pad), (pad, pad), (0, 0)), mode='reflect')[:size, :size]).convert('RGBA')
+    place(im, painted(char, zones, pal['badges'][-1], vis * pal.get('alto', HEIGHT)[-1]), size / 2, size / 2)
+    return im.convert('RGB')
+
+CENTER = 100 / 127   # lo que se ve del dibujo sin marco (el resto es relleno)
 def puzzle(src, out, sheet, n, cell):
-    """El badge de la semana. El centro es lo que se ve sin marco; alrededor va un relleno, que asoma si se usa de foto con un marco fino."""
+    """El badge de la semana (8.webp), el dibujo de las piezas (puzzle.webp: solo el centro, al doble de detalle, porque la pieza nueva se ve ampliada) y el omamori."""
     os.makedirs(out, exist_ok=True)
     char, zones, pal = character(src)
-    size = 800; vis = lerp(HOLE, ring_t('diamante', 6)) / ART * size
-    side = round(vis * 1.03); pad = (size - side + 1) // 2
     back = Image.open(sheet).convert('RGB') if n == '1' else cells(sheet, int(n))[int(cell) - 1]
-    im = Image.fromarray(np.pad(np.asarray(back.resize((side, side), Image.LANCZOS)), ((pad, pad), (pad, pad), (0, 0)), mode='reflect')[:size, :size]).convert('RGBA')
-    place(im, painted(char, zones, pal['badges'][-1], vis * pal.get('alto', HEIGHT)[-1]), size / 2, size / 2)
-    im.convert('RGB').save(f'{out}/8.webp', quality=84, method=6)
-    omamori(char, zones, pal, out)
+    if not os.path.exists(f'{out}/8.webp'): scene(char, zones, pal, back, 800).save(f'{out}/8.webp', quality=84, method=6)
+    big = 1640; e = round(big * (1 - CENTER) / 2)
+    scene(char, zones, pal, back, big).crop((e, e, big - e, big - e)).save(f'{out}/puzzle.webp', quality=80, method=6)
+    if not os.path.exists(f'{out}/omamori.webp'): omamori(char, zones, pal, out)
 
 # Sitio (x, y desde el centro) y tamaño de cada personaje en el platino, según cuántas semanas tenga el mes
 SPOTS = {

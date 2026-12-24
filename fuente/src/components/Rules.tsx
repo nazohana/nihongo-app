@@ -90,7 +90,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
 
           <h3>Puzzle de la semana</h3>
           <ul>
-            <li>Tiene {PIECES} piezas y va de lunes a domingo. El primer test de cada día da una.</li>
+            <li>Tiene {PIECES} piezas y va de lunes a domingo. El primer test de cada día da una, que sale después del resultado.</li>
             <li>Al completarlo ganas el badge de la semana, que también sirve de foto de perfil.</li>
           </ul>
 

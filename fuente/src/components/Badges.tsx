@@ -390,7 +390,7 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
   const n = usePieces(week)
   const t = weekTheme(week)
   return (
-    <div className="modal">
+    <div className="modal party">
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={`Puzzle de la semana: ${t.es}`}>
         <div className="party-body">
           <p className="badge-new">Puzzle de la semana</p>
@@ -420,9 +420,9 @@ function useSyncing(wait: boolean) {
 
 /**
  * Al empezar un mes cierra el ranking del anterior. Abre los premios de los niveles y los omamoris del ranking, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
- * when: «no» durante un test, «premios» en su pantalla final y «todo» en el resto de la app.
+ * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado.
  */
-export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 'todo'; onStart: () => void; onShop: () => void }) {
+export function BadgeNews({ paused, onStart, onShop }: { paused: boolean; onStart: () => void; onShop: () => void }) {
   const weeks = useWeekBadges()
   const omamori = useOmamori()
   /** Con una compra abierta se espera: la última pieza del puzzle también se puede comprar */
@@ -436,22 +436,22 @@ export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 
   const studied = useStore((s) => s.days)
   const year = lastYear(today)
   const wrapped = `wrapped/${year}`
-  const showWrapped = when === 'todo' && !seen.includes(wrapped) && hasWrapped(studied, year)
+  const showWrapped = !paused && !seen.includes(wrapped) && hasWrapped(studied, year)
   const ended = useStore((s) => monthsToClose(s, today.slice(0, 7)).join())
-  const closing = when === 'todo' && !!ended
+  const closing = !paused && !!ended
   // Con los tests de los otros dispositivos ya contados
   const syncing = useSyncing(showWrapped || closing)
   useEffect(() => { if (closing && !syncing) ended.split(',').forEach(closeMonth) }, [closing, syncing, ended])
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
-  // Los premios de nivel van los primeros: su pieza puede completar el puzzle.
-  const next = closing ? null : (omamori?.level || omamori?.frame ? 'omamori' : null)
+  // La pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
+  const next = closing ? null : (omamori?.level || omamori?.frame || omamori?.piece ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
     ?? (omamori ? 'omamori' : null)
     ?? (showWrapped ? (syncing ? null : wrapped) : null)
-    ?? (when === 'todo' && !showWrapped && !seen.includes(promo) ? promo : null)
+    ?? (!showWrapped && !seen.includes(promo) ? promo : null)
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
-  useEffect(() => { if (!open && !buying && when !== 'no' && next) setOpen(next) }, [open, buying, when, next])
+  useEffect(() => { if (!open && !buying && !paused && next) setOpen(next) }, [open, buying, paused, next])
   if (!open) return null
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
   const close = () => { markSeen(open); setOpen(null) }

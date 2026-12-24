@@ -189,7 +189,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
   }, [])
   const left = p.price - total
   return (
-    <div className="modal buy" onClick={close}>
+    <div className={`modal buy ${bought ? 'party' : ''}`} onClick={close}>
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={toKana(p.title)} onClick={(e) => e.stopPropagation()}>
         <div className="party-body">
           {bought && <p className="party-jp" lang="ja">ありがとう！</p>}

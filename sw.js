@@ -12,7 +12,7 @@ const BADGE_WEEKS = ['2026-12-21', '2026-12-28']
 const BADGES = [
   ...['madera-7', 'bronce-6', 'plata-6', 'oro-6', 'diamante-6', 'platino', 'leyenda'],
   ...['rata', 'buey', 'tigre', 'conejo', 'dragon', 'serpiente', 'caballo', 'oveja', 'mono', 'gallo', 'perro', 'jabali'].map((a) => 'leyenda/' + a),
-  ...BADGE_WEEKS.flatMap((w) => [w + '/8', w + '/omamori']),
+  ...BADGE_WEEKS.flatMap((w) => [w + '/8', w + '/puzzle', w + '/omamori']),
   ...Array.from({ length: 7 }, (_, i) => ['2026-12-21/' + (i + 1), '2026-12/0' + (i + 1)]).flat(), // ya no se ganan, pero pueden seguir de foto
 ].map((n) => './badges/' + n + '.webp')
 const SHOP = ['lazo', ...['bronce', 'plata', 'oro', 'diamante', 'platino'].flatMap((m) => ['lazo-' + m, 'omamori-' + m]), 'perla', 'pieza', 'bambu-verde', 'bambu-seco', 'x2', 'racha', 'tienda'].map((n) => './shop/' + n + '.webp')

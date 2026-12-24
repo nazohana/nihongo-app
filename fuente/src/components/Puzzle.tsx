@@ -31,9 +31,9 @@ const SEAMS = [...sides, ...rays].map((c) => `M${n(c[0])}${go(c)}`).join('')
 /** Centro de cada pieza, en el mismo orden */
 const CENTERS: Pt[] = [[50, 20], [80, 50], [50, 80], [20, 50], [50, 50]]
 /** Lo que dura la llegada de una pieza nueva; los pasos están en styles.css (piece-pop, piece-shine y piece-place) */
-export const PIECE_MS = 3500
+export const PIECE_MS = 3750
 
-/** Pieza que acaba de llegar: sale al doble de tamaño en medio del puzzle, la cruza un brillo y baja a su hueco. Se dibuja ya en grande y se reduce, para que no se vea borrosa. */
+/** Pieza que acaba de llegar: entra girando en 3D hasta quedar algo más grande que su hueco, la cruza un brillo y se coloca. Se dibuja ya en grande y se reduce, para que no se vea borrosa. */
 function NewPiece({ img, i, onDone }: { img: string; i: number; onDone: () => void }) {
   const uid = useId()
   const [x, y] = CENTERS[i]
@@ -50,8 +50,9 @@ function NewPiece({ img, i, onDone }: { img: string; i: number; onDone: () => vo
         <clipPath id={uid}><path d={SHAPES[i]} /></clipPath>
         <linearGradient id={`${uid}s`}><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".9" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
       </defs>
+      <path d={SHAPES[i]} className="piece-shadow" transform="translate(0 1.8)" />
       <g clipPath={`url(#${uid})`}>
-        <image href={img} x="-13.5" y="-13.5" width="127" height="127" />
+        <image href={img} width="100" height="100" />
         <rect className="piece-shine" x={x - 80} y={y - 40} width="26" height="80" fill={`url(#${uid}s)`} />
       </g>
       <path d={SHAPES[i]} className="puzzle-line" />
@@ -62,15 +63,15 @@ function NewPiece({ img, i, onDone }: { img: string; i: number; onDone: () => vo
 /** count: piezas que se tienen. fresh: la última acaba de llegar y baja a su sitio. Las que faltan se ven en sepia. */
 export function Puzzle({ week, count, fresh, className = '' }: { week: string; count: number; fresh?: boolean; className?: string }) {
   const uid = useId()
-  const { img, es } = badgeInfo(weekBadge(week))!
+  const { img: badge, es } = badgeInfo(weekBadge(week))!
+  const img = badge.replace('8.webp', 'puzzle.webp') // el mismo dibujo al doble de detalle y sin el borde
   const [flying, setFlying] = useState(() => !!fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => { if (fresh && !flying) playPrize('encaja') }, []) // sin animación, solo el sonido
   /** Las que ya están en su sitio */
   const placed = flying ? count - 1 : count
-  // El dibujo se acerca un 27%, igual que en .medal-bare: su borde es relleno para los marcos
   const pieces = (from: number, to: number) => SHAPES.slice(from, to).map((_, i) => (
     <g key={from + i}>
-      <image href={img} x="-13.5" y="-13.5" width="127" height="127" clipPath={`url(#${uid}${from + i})`} />
+      <image href={img} width="100" height="100" clipPath={`url(#${uid}${from + i})`} />
     </g>
   ))
   return (

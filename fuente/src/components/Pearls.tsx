@@ -17,13 +17,16 @@ export function PearlChip({ onClick }: { onClick?: () => void }) {
     : <span className="pearl-chip" role="img" aria-label={`${fmt(n)} perlas`}>{inner}</span>
 }
 
+/** Lo que tarda en subir la ventana de un premio (sheet-up, en styles.css): lo de dentro empieza a moverse después */
+export const SHEET_MS = 450
+
 /** Número que sube desde cero. */
 export function CountUp({ to, ms = 1300 }: { to: number; ms?: number }) {
   const [n, setN] = useState(() => (calm() ? to : 0))
   useEffect(() => {
     if (calm()) return
     let raf = 0
-    const t0 = performance.now()
+    const t0 = performance.now() + SHEET_MS
     const step = (t: number) => {
       const k = Math.min(1, Math.max(0, (t - t0) / ms))
       setN(Math.round(to * (1 - (1 - k) ** 3)))
@@ -63,28 +66,36 @@ function step(balls: Ball[]) {
   }
 }
 
-/** Perlas que caen de una en una en una caja masu y se amontonan. */
+/** Perlas que caen de una en una desde lo alto de la pantalla en una caja masu y se amontonan. */
 export function PearlRain({ count = 6 }: { count?: number }) {
   const refs = useRef<(HTMLImageElement | null)[]>([])
+  const box = useRef<HTMLDivElement>(null)
+  const [falling, setFalling] = useState(() => !calm())
   useEffect(() => {
     const balls: Ball[] = Array.from({ length: count }, (_, i) => ({ x: W / 2 + (i % 2 ? 1 : -1) * (12 + Math.random() * 38), y: -R - i * 150 - Math.random() * 40, vx: (Math.random() - 0.5) * 90, vy: 0, a: 0 }))
     const draw = () => balls.forEach((b, i) => { const el = refs.current[i]; if (el) el.style.transform = `translate(${b.x - R}px, ${b.y - R}px) rotate(${b.a}rad)` })
     let done = 0
     if (calm()) { for (; done < LAST; done += DT) step(balls); draw(); return }
-    let raf = 0, t0 = 0
+    let raf = 0, last = 0, now = 0
     const frame = (t: number) => {
-      t0 ||= t
-      const now = Math.min(LAST, (t - t0) / 1000)
+      // Un fotograma que llega tarde no da un salto: solo retrasa la caída
+      now += Math.min(1 / 30, (t - (last || t)) / 1000)
+      last = t
       for (; done < now; done += DT) step(balls)
       draw()
       if (now < LAST) raf = requestAnimationFrame(frame)
+      else setFalling(false)
     }
-    draw()
-    raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
+    // Con la ventana ya quieta se sabe cuánto hay hasta el borde de arriba, y las perlas entran desde fuera
+    const wait = setTimeout(() => {
+      const top = Math.max(0, box.current?.getBoundingClientRect().top ?? 0)
+      balls.forEach((b) => { b.y -= top })
+      raf = requestAnimationFrame(frame)
+    }, SHEET_MS)
+    return () => { clearTimeout(wait); cancelAnimationFrame(raf) }
   }, [count])
   return (
-    <div className="pearl-rain" aria-hidden style={{ width: W, height: H }}>
+    <div ref={box} className={`pearl-rain ${falling ? 'is-falling' : ''}`} aria-hidden style={{ width: W, height: H }}>
       <span className="masu-back" />
       {Array.from({ length: count }, (_, i) => <img key={i} ref={(el) => { refs.current[i] = el }} src={PEARL} alt="" width={2 * R} height={2 * R} draggable={false} />)}
       <span className="masu" />
