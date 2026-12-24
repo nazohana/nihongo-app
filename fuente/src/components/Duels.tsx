@@ -47,8 +47,8 @@ export function DuelSheet({ rival, onClose }: { rival: Rival; onClose: () => voi
         <ul className="duel-rules">
           <li>Los dos haréis el mismo test, con lo que ya has estudiado.</li>
           <li>Quien acierte más gana {DUEL_WIN} XP: el triple de los {DUEL_LOSS} que pierde el otro.</li>
-          <li>Tendréis {DUEL_HOURS} horas. Quien no lo haga a tiempo pierde.</li>
-          <li>Los dos ganáis un omamori por participar.</li>
+          <li>Tendréis {DUEL_HOURS} horas. Si solo uno hace el test, gana. Si no lo hace nadie, nadie gana ni pierde.</li>
+          <li>Quien haga el test gana un omamori por participar.</li>
         </ul>
       )}
       {no && <p className="duel-no" role="status">{no}</p>}
@@ -81,7 +81,7 @@ function DuelCall({ duel, mine, onClose, start }: { duel: DuelEntry; mine: boole
           <Versus left={<bdi>{me}</bdi>} right={<bdi>{name}</bdi>} />
           <h2>{title}</h2>
           <p className="party-text">{mine ? <><b>{name}</b> ha aceptado. </> : <><b>{name}</b> quiere medirse contigo. </>}Los dos haréis el mismo test. Quien saque mejor puntuación gana <b>{DUEL_WIN} puntos de experiencia</b>, el triple de los {DUEL_LOSS} que pierde el otro.</p>
-          <p className="party-text">Tenéis <b>{DUEL_HOURS} horas</b> para hacerlo, y los dos ganáis un omamori por participar.</p>
+          <p className="party-text">Tenéis <b>{DUEL_HOURS} horas</b> para hacerlo. Si solo uno lo hace, gana; si no lo hace nadie, nadie gana ni pierde. Por hacer el test te llevas un omamori.</p>
         </div>
         {mine ? <button className="btn primary wide" autoFocus onClick={() => { onClose(); start(duelTest(duel)) }}>Hacer el test ahora</button>
           : <button className="btn primary wide" autoFocus onClick={() => { answerChallenge(duel, true); onClose(); start(duelTest(duel)) }}>Aceptar el duelo</button>}
@@ -96,7 +96,7 @@ function DuelEnd({ duel, onClose }: { duel: DuelEntry; onClose: () => void }) {
   const me = useMyName(), { mine, theirs, rival: { name } } = duel
   const won = outcome(duel), xp = duel.end!.xp
   useEffect(() => playPrize(won > 0 ? 'badge' : 'suerte', .6), [won])
-  const title = won > 0 ? '¡Has ganado el duelo!' : won < 0 ? 'Has perdido el duelo' : '¡Empate!'
+  const title = won > 0 ? '¡Has ganado el duelo!' : won < 0 ? 'Has perdido el duelo' : mine ? '¡Empate!' : 'Se ha acabado el tiempo'
   const score = (s: typeof mine) => <b>{s ? `${s.correct}/${s.total}` : 'Sin hacer'}</b>
   return (
     <div className={`modal party duel-modal ${won > 0 ? 'party-diamante' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
@@ -107,9 +107,9 @@ function DuelEnd({ duel, onClose }: { duel: DuelEntry; onClose: () => void }) {
           <h2>{title}</h2>
           <p className={`duel-xp ${xp < 0 ? 'lost' : ''}`}>{xp > 0 ? '+' : xp < 0 ? '−' : ''}{Math.abs(xp)} XP</p>
           <p className="party-text">{won > 0 ? <>{!theirs && `${name} no ha hecho el test a tiempo. `}Te llevas {xp} puntos de experiencia, y {name} pierde {-duel.end!.rivalXp}.</>
-            : won < 0 ? <>{mine ? 'Has acertado menos' : 'No has hecho el test a tiempo'}{xp ? `: pierdes ${-xp} puntos de experiencia.` : '. No tenías puntos este mes, así que no pierdes nada.'}</>
+            : won < 0 ? <>{mine ? 'Has acertado menos' : `No has hecho el test a tiempo y ${name} sí`}{xp ? `: pierdes ${-xp} puntos de experiencia.` : '. No tenías puntos este mes, así que no pierdes nada.'}</>
             : mine ? 'Habéis acertado lo mismo: nadie gana ni pierde puntos.' : 'Ninguno ha hecho el test: nadie gana ni pierde puntos.'}</p>
-          {mine && <p className="party-text">Por participar, los dos os lleváis un omamori.</p>}
+          {mine && <p className="party-text">Por participar, te llevas un omamori.</p>}
         </div>
         <button className="btn primary wide" autoFocus onClick={onClose}>{mine ? '¡A por mi omamori!' : 'Cerrar'}</button>
       </div>
