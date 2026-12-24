@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
 import { photoImg } from '../lib/photo'
 import { BADGE_WEEKS } from '../data/badges'
-import { weekOf } from '../lib/badges'
+import { ZODIAC_ART } from '../data/zodiaco'
+import { weekOf, zodiacOf } from '../lib/badges'
 import { claimLevel, levelPrizes, type LevelPrize, type PrizeKind } from '../lib/levels'
 import { level, levelXp, useStore } from '../lib/store'
 import { useToday, useYearXp } from '../lib/today'
@@ -62,12 +63,20 @@ function prizeText({ kind, pearls, avatar }: LevelPrize) {
   return 'Omamori'
 }
 
+/** El animal del año en un círculo del tamaño de una ola, con los colores y el trazo del fondo */
+function zodiacWave(day: string) {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-36 -36 72 72'><circle r='35' fill='#24528c' stroke='#e9b949' stroke-width='2'/><circle r='30.5' fill='none' stroke='#fff3d6' stroke-width='1.6' opacity='.42'/><path transform='scale(.44)' fill='#e9b949' d='${ZODIAC_ART[zodiacOf(day).file]}'/><circle r='36' opacity='.4'/></svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+
 /** Niveles que se enseñan por delante, como mínimo */
 const AHEAD = 10
 
 /** Camino de niveles: de abajo arriba, los premios ya recogidos y los próximos. Se abre en el nivel actual, encima de la pantalla en la que se estaba, que sigue montada debajo. */
 export function LevelPathView({ onClose }: { onClose: () => void }) {
   const xp = useYearXp()
+  const today = useToday()
+  const animal = useMemo(() => ({ '--animal': zodiacWave(today) }) as CSSProperties, [today])
   const { lv, progress, toNext } = level(xp)
   // Con 10 más hay siempre un avatar por delante, mientras queden
   const all = useLevelPrizes(lv + 2 * AHEAD)
@@ -83,9 +92,9 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
     return () => window.removeEventListener('keydown', k)
   })
   return (
-    <div className="level-path" role="dialog" aria-modal="true" aria-label="Camino de niveles">
+    <div className="level-path" style={animal} role="dialog" aria-modal="true" aria-label="Camino de niveles">
       <button className="icon-btn path-close" onClick={onClose} aria-label="Cerrar">✕</button>
-      <div className="path-scroll">
+      <div className="path-scroll"><div className="path-waves">
         <ol className="path" reversed>
           {prizes.map((p) => {
             const reached = p.lv <= lv
@@ -110,8 +119,8 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
             <TapNumber className="path-node" n={1} label="Nivel 1" />
           </li>
         </ol>
-      </div>
-      <p className="path-left">Te {toNext === 1 ? 'queda' : 'quedan'} <b>{toNext.toLocaleString('es-ES', { useGrouping: true })}</b> {toNext === 1 ? 'punto' : 'puntos'} de experiencia para subir al <b>nivel {lv + 1}</b></p>
+      </div></div>
+      <p className="path-left">Te {toNext === 1 ? 'queda' : 'quedan'} <b>{toNext.toLocaleString('es-ES', { useGrouping: true })}</b> {toNext === 1 ? 'punto' : 'puntos'} de experiencia para subir al <b>nivel {lv + 1}</b><small>El nivel se reinicia cada año.</small></p>
     </div>
   )
 }
