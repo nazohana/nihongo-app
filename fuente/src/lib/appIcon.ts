@@ -5,9 +5,10 @@
 import { badgeInfo } from './badges'
 import { getState, subscribe } from './store'
 
-const BIRD = './avatar/tori.webp'
-/** Los avatares exclusivos de la tienda son «tienda/<id>» (data/shop.ts) */
-export const photoImg = (photo?: string) => photo?.startsWith('tienda/') ? `./avatar/${photo.slice(7)}.webp` : (photo && badgeInfo(photo)?.img) || BIRD
+/** El gato de la app: la foto de quien aún no ha elegido otra */
+const CAT = './avatar/neko.webp'
+/** Los avatares exclusivos son «tienda/<id>» y «nivel/<id>» (data/shop.ts) */
+export const photoImg = (photo?: string) => photo && /^(tienda|nivel)\//.test(photo) ? `./avatar/${photo.split('/')[1]}.webp` : (photo && badgeInfo(photo)?.img) || CAT
 
 /** ./badges/2026-12-21/3.webp → ./iconos/2026-12-21-3. Las leyendas comparten dibujo, así que las distingue el marco de su animal. */
 function iconBase(photo?: string) {
@@ -25,7 +26,7 @@ export const isInstalled = matchMedia('(display-mode: standalone)').matches || !
 const PARAM = 'icono'
 export const iconLink = (photo?: string) => {
   const url = new URL('./', location.href)
-  url.searchParams.set(PARAM, photo || 'tori')
+  url.searchParams.set(PARAM, photo || 'neko')
   return url.href
 }
 

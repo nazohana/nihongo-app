@@ -104,7 +104,7 @@ function Privacy({ onClose }: { onClose: () => void }) {
     <div className="modal" onClick={onClose}>
       <div className="modal-card account-modal" role="dialog" aria-modal="true" aria-label="Aviso de privacidad" onClick={(e) => e.stopPropagation()}>
         <h2 tabIndex={-1} ref={focusOnOpen}>Aviso de privacidad</h2>
-        <p>Nihongo es una app personal, gratuita y sin publicidad de <b>nazohana</b>, que es responsable de estos datos. Puedes usarla sin cuenta: entonces tu progreso no sale de tu dispositivo.</p>
+        <p>Nekongo es una app personal, gratuita y sin publicidad de <b>nazohana</b>, que es responsable de estos datos. Puedes usarla sin cuenta: entonces tu progreso no sale de tu dispositivo.</p>
         <h3>Qué se guarda si creas una cuenta</h3>
         <ul>
           <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>

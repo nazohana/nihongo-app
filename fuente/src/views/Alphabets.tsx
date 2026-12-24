@@ -3,19 +3,23 @@ import type { StartQuiz } from '../App'
 import { Header, Progress, Icon, PickGrid } from '../components/ui'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
-import { buildTest, kanaUnits, kanjiUnits } from '../lib/engine'
+import { buildKanaTest, buildTest, kanjiUnits } from '../lib/engine'
 import { speak } from '../lib/speech'
 import { Ja } from '../lib/furigana'
 import { useStore } from '../lib/store'
+import { ReviewBanner, ReviewView } from './Review'
 import type { KanjiChar } from '../lib/types'
 
 type Mode = 'hira' | 'kata' | 'kanji'
 
 export function AlphabetsTab({ start }: { start: StartQuiz }) {
   const [mode, setMode] = useState<Mode>('hira')
+  const [review, setReview] = useState(false)
+  if (review) return <ReviewView start={start} only="alfabeto" onBack={() => setReview(false)} />
   return (
     <div className="page">
       <Header title="Alfabetos" jp="もじ" />
+      <ReviewBanner group="alfabeto" onOpen={() => setReview(true)} />
       <div className="segmented">
         <button className={mode === 'hira' ? 'on' : ''} onClick={() => setMode('hira')}>ひらがな</button>
         <button className={mode === 'kata' ? 'on' : ''} onClick={() => setMode('kata')}>カタカナ</button>
@@ -32,7 +36,7 @@ function KanaSection({ script, start }: { script: 'hira' | 'kata'; start: StartQ
   const completed = useStore((s) => s.completed)
   const begin = () => {
     const chars = KANA.filter((k) => sel.has(k.group))
-    start({ title: script === 'hira' ? 'Hiragana' : 'Katakana', scope: script, activities: buildTest(kanaUnits(chars)), completes: [...sel] })
+    start({ title: script === 'hira' ? 'Hiragana' : 'Katakana', scope: script, activities: buildKanaTest(chars), completes: [...sel] })
   }
   return (
     <>
@@ -41,7 +45,7 @@ function KanaSection({ script, start }: { script: 'hira' | 'kata'; start: StartQ
         <PickGrid unit={['grupo', 'grupos']} selected={sel} setSelected={setSel} onStart={begin}
           items={groups.map((g) => ({ id: g.id, title: g.title, desc: `${KANA.filter((k) => k.group === g.id).length} caracteres`, img: `./cards/${g.id}.webp`, pct: completed[g.id] }))}
           onOpen={(id) => document.getElementById('g-' + id)?.scrollIntoView({ behavior: 'smooth' })}
-          onTest={(id) => start({ title: groups.find((g) => g.id === id)!.title, scope: id, activities: buildTest(kanaUnits(KANA.filter((k) => k.group === id))), completes: [id] })} />
+          onTest={(id) => start({ title: groups.find((g) => g.id === id)!.title, scope: id, activities: buildKanaTest(KANA.filter((k) => k.group === id)), completes: [id] })} />
       </section>
       {groups.map((g) => (
         <section className="card-section" key={g.id} id={'g-' + g.id}>

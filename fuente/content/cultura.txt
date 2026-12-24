@@ -1,0 +1,1751 @@
+// Misión semanal: un tema tradicional japonés por semana (fiestas, leyendas y costumbres; nada moderno), según la fecha.
+// @id|desde MM-DD|hasta MM-DD|título|en japonés|paisaje (public/mision)     días del año en los que encaja
+//    Si la fecha cambia cada año: «10-L2|» es el segundo lunes de octubre y «05-D2|», el segundo domingo de mayo.
+//    Las fiestas con fecha tienen preferencia; el resto de semanas las llenan los temas de temporada (themeOf, en src/lib/mission.ts).
+// >resumen en español, que se ve al pedirlo
+// 1texto, 2texto y 3texto: lo que se lee, en japonés, según lo estudiado (stageOf, en src/lib/mission.ts):
+//    1 frases cortas con です y ます · 2 formas て, たい, から, とき… (todo el N5) · 3 condicionales, pasiva, ように… (N4)
+// ?pregunta en español|respuesta        3 preguntas, cada una con la misma en japonés debajo; se responden con cualquiera de los tres textos
+// !pregunta|respuesta|falsa|falsa
+// +japonés|español                      5 palabras
+// =japonés|español                      al final del archivo: otras palabras de los textos
+// *frase con una de las palabras entre corchetes|traducción       3 frases
+// No cambies los id. Al terminar, desde fuente/: node scripts/revisar_cultura.mjs
+@shogatsu|01-01|01-07|El Año Nuevo|お正月{しょうがつ}|fuji
+>El Año Nuevo es la fiesta más importante de Japón. Los primeros días se visita un santuario o un templo: es el 初詣{はつもうで}. Se come おせち, platos fríos en cajas apiladas, y los niños reciben お年玉{としだま}, dinero en un sobre pequeño.
+1お正月{しょうがつ}は 日本{にほん}の 大{おお}きい お祭{まつ}りです。一{いち}月{がつ}の はじめに 神社{じんじゃ}や お寺{てら}へ 行{い}きます。これは 初詣{はつもうで}です。きれいな 箱{はこ}の おせちを 食{た}べます。子{こ}どもは お年玉{としだま}を もらいます。お年玉{としだま}は お金{かね}です。
+2お正月{しょうがつ}は 日本{にほん}で いちばん 大切{たいせつ}な 行事{ぎょうじ}です。はじめの 三日{みっか}に 神社{じんじゃ}や お寺{てら}へ 行{い}って、いい 年{とし}を お願{ねが}いします。これを 初詣{はつもうで}と いいます。おせちは 冷{つめ}たい 料理{りょうり}で、重{かさ}ねた 箱{はこ}に 入{はい}って います。子{こ}どもは 小{ちい}さい 封筒{ふうとう}に 入{はい}った お金{かね}を もらって、とても 喜{よろこ}びます。
+3お正月{しょうがつ}は 日本{にほん}で いちばん 大切{たいせつ}な 行事{ぎょうじ}だと 言{い}われて います。年{とし}が 明{あ}けると、おおぜいの 人{ひと}が 神社{じんじゃ}や お寺{てら}へ 初詣{はつもうで}に 出{で}かけます。おせちは 前{まえ}の 日{ひ}までに 作{つく}って、重{かさ}ねた 箱{はこ}に 入{い}れて おく 料理{りょうり}です。だから、お正月{しょうがつ}は 料理{りょうり}を しなくても いいのです。子{こ}どもたちは お年玉{としだま}の 封筒{ふうとう}を 開{あ}けて、いくら 入{はい}って いるか 数{かぞ}えます。
+?¿Qué es el 初詣{はつもうで}?|La primera visita del año a un santuario o templo
+!初詣{はつもうで}は 何{なん}ですか。|年{とし}の はじめに 神社{じんじゃ}や お寺{てら}へ 行{い}く こと|年{とし}の はじめに おふろに 入{はい}る こと|年{とし}の はじめに 見{み}る 夢{ゆめ}
+?¿Qué hay dentro del sobre del お年玉{としだま}?|Dinero
+!お年玉{としだま}は 何{なん}ですか。|お金{かね}|手紙{てがみ}|お守{まも}り
+?¿Cómo se sirve el おせち?|En cajas apiladas
+!おせちは 何{なに}に 入{はい}って いますか。|箱{はこ}|大{おお}きい なべ|竹{たけ}の 葉{は}
++お正月{しょうがつ}|Año Nuevo
++初詣{はつもうで}|primera visita del año al santuario
++お年玉{としだま}|dinero de Año Nuevo
++お餅{もち}|mochi, pastel de arroz
++年賀状{ねんがじょう}|postal de Año Nuevo
+*子{こ}どもは [お年玉{としだま}]を もらいます。|Los niños reciben dinero de Año Nuevo.
+*家族{かぞく}と [お餅{もち}]を 食{た}べます。|Como mochi con la familia.
+*友{とも}だちに [年賀状{ねんがじょう}]を 書{か}きます。|Escribo postales de Año Nuevo a mis amigos.
+@daruma|01-05|01-26|El daruma|だるま|fuji
+>El だるま es un muñeco redondo, normalmente rojo, que siempre vuelve a ponerse de pie. Se vende sin pupilas: pintas un ojo al pedir un deseo y el otro cuando se cumple. La ciudad de Takasaki es la que más daruma fabrica y su gran feria es en enero.
+1だるまは 赤{あか}い 人形{にんぎょう}です。丸{まる}いですから、いつも また 立{た}ちます。はじめは 目{め}が ありません。お願{ねが}いの 日{ひ}に 目{め}を 一{ひと}つ かきます。お願{ねが}いが かないました。もう 一{ひと}つの 目{め}を かきます。高崎{たかさき}の だるまは 有名{ゆうめい}です。
+2だるまは 丸{まる}くて 赤{あか}い 人形{にんぎょう}です。倒{たお}れても、すぐに 起{お}きます。買{か}った ときは 目{め}が ありません。まず、お願{ねが}いを して、目{め}を 一{ひと}つ かきます。そして、お願{ねが}いが かなってから、もう 一{ひと}つの 目{め}を かきます。高崎{たかさき}は だるまで 有名{ゆうめい}な 町{まち}で、一{いち}月{がつ}に 大{おお}きい 市{いち}が あります。
+3だるまは 押{お}しても 必{かなら}ず 起{お}き上{あ}がるので、あきらめない 心{こころ}の しるしに なりました。店{みせ}で 売{う}って いる だるまには、目{め}が かいて ありません。お願{ねが}いを する ときに 片方{かたほう}の 目{め}を かいて、かなったら もう 片方{かたほう}も かきます。日本{にほん}で いちばん 多{おお}く だるまを 作{つく}って いるのは 高崎{たかさき}で、一{いち}月{がつ}の 市{いち}には おおぜいの 人{ひと}が 集{あつ}まります。
+?¿Cuándo se pinta el segundo ojo del daruma?|Cuando se cumple el deseo
+!二{ふた}つ目{め}の 目{め}は いつ かきますか。|お願{ねが}いが かなった とき|だるまを 買{か}った とき|十二{じゅうに}月{がつ}の 最後{さいご}の 日{ひ}
+?¿Qué hace un daruma si lo empujas?|Vuelve a ponerse de pie
+!だるまは 押{お}すと、どう なりますか。|また 起{お}きます|開{ひら}きます|音{おと}が 出{で}ます
+?¿Qué ciudad es famosa por sus daruma?|Takasaki
+!だるまで 有名{ゆうめい}な 町{まち}は どこですか。|高崎{たかさき}|大阪{おおさか}|長崎{ながさき}
++だるま|daruma, muñeco de los deseos
++願{ねが}い|deseo
++赤{あか}い|rojo
++丸{まる}い|redondo
++人形{にんぎょう}|muñeco
+*この [人形{にんぎょう}]は 赤{あか}いです。|Este muñeco es rojo.
+*店{みせ}で 小{ちい}さい [だるま]を 買{か}いました。|Compré un daruma pequeño en la tienda.
+*私{わたし}の [願{ねが}い]は 日本{にほん}へ 行{い}く ことです。|Mi deseo es ir a Japón.
+@sumo|01-08|01-28|El sumo|相撲{すもう}|festival
+>En enero se celebra en Tokio el primer gran torneo de 相撲{すもう} del año. Hay seis al año y cada uno dura 15 días. Pierde quien sale del círculo o toca el suelo con algo que no sean los pies. El rango más alto es 横綱{よこづな}. Antes de luchar lanzan sal para purificar el lugar.
+1一{いち}月{がつ}に 東京{とうきょう}で 大{おお}きい 相撲{すもう}の 大会{たいかい}が あります。大会{たいかい}は 十五日{じゅうごにち}です。力士{りきし}は はじめに 塩{しお}を まきます。丸{まる}い 所{ところ}の 外{そと}に 出{で}ました。その 人{ひと}は 負{ま}けです。いちばん 強{つよ}い 力士{りきし}は 横綱{よこづな}です。
+2大{おお}きい 相撲{すもう}の 大会{たいかい}は 一{いち}年{ねん}に 六回{ろっかい} あって、一回{いっかい}は 十五日{じゅうごにち} 続{つづ}きます。一{いち}月{がつ}の 大会{たいかい}は 東京{とうきょう}です。力士{りきし}は 戦{たたか}う 前{まえ}に 塩{しお}を まいて、その 場所{ばしょ}を きれいに します。丸{まる}い 所{ところ}から 出{で}たり、手{て}が 下{した}に ついたり したら 負{ま}けです。いちばん 上{うえ}の 力士{りきし}を 横綱{よこづな}と いいます。
+3相撲{すもう}の 大会{たいかい}は 一{いち}年{ねん}に 六回{ろっかい} 開{ひら}かれ、一回{いっかい}が 十五日間{じゅうごにちかん} 続{つづ}きます。力士{りきし}は 戦{たたか}う 前{まえ}に 塩{しお}を まきますが、これは 場所{ばしょ}を 清{きよ}める ためです。相手{あいて}を 丸{まる}い 所{ところ}の 外{そと}に 出{だ}すか、足{あし}の 裏{うら}の ほかの 所{ところ}を 地面{じめん}に つけさせれば 勝{か}ちです。勝{か}ち続{つづ}けると 番付{ばんづけ}が 上{あ}がり、いちばん 上{うえ}の 横綱{よこづな}に なれる 人{ひと}は とても 少{すく}ないです。
+?¿Cuántos días dura un gran torneo de sumo?|15 días
+!大会{たいかい}は 何日{なんにち} 続{つづ}きますか。|十五日{じゅうごにち}|三日{みっか}|三十日{さんじゅうにち}
+?¿Cuál es el rango más alto?|横綱{よこづな}
+!いちばん 強{つよ}い 力士{りきし}は 何{なん}と いいますか。|横綱{よこづな}|侍{さむらい}|先生{せんせい}
+?¿Qué lanzan los luchadores antes de luchar?|Sal
+!戦{たたか}う 前{まえ}に 何{なに}を まきますか。|塩{しお}|米{こめ}|水{みず}
++相撲{すもう}|sumo
++力士{りきし}|luchador de sumo
++横綱{よこづな}|gran campeón de sumo
++塩{しお}|sal
++強{つよ}い|fuerte
+*この [力士{りきし}]は とても 大{おお}きいです。|Este luchador es muy grande.
+*テレビで [相撲{すもう}]を 見{み}ます。|Veo el sumo en la tele.
+*横綱{よこづな}は いちばん [強{つよ}い]です。|El gran campeón es el más fuerte.
+@fukujin|01-08|01-24|Los siete dioses de la suerte|七福神{しちふくじん}|fuji
+>Los 七福神{しちふくじん} son siete dioses que traen buena suerte y viajan juntos en un barco lleno de tesoros. El más conocido es えびす, el dios de la pesca, que lleva una caña y un gran pez. En Año Nuevo mucha gente visita siete templos y santuarios, uno por cada dios. También se guarda un dibujo del barco bajo la almohada para tener un buen primer sueño.
+1七福神{しちふくじん}は 七人{しちにん}の 神{かみ}様{さま}です。七人{しちにん}は 宝{たから}の 船{ふね}に 乗{の}ります。えびすは 魚{さかな}の 神{かみ}様{さま}です。大{おお}きい 魚{さかな}を 持{も}って います。お正月{しょうがつ}に 船{ふね}の 絵{え}を まくらの 下{した}に 置{お}きます。いい 夢{ゆめ}を 見{み}ます。
+2七福神{しちふくじん}は 幸{しあわ}せを 持{も}って くる 七人{しちにん}の 神{かみ}様{さま}です。宝物{たからもの}が たくさん ある 船{ふね}に 乗{の}って、いっしょに 旅行{りょこう}を します。えびすは 釣{つ}りの 神{かみ}様{さま}で、釣{つ}りざおと 大{おお}きい 魚{さかな}を 持{も}って います。お正月{しょうがつ}に 船{ふね}の 絵{え}を まくらの 下{した}に 置{お}いて 寝{ね}ると、いい 夢{ゆめ}を 見{み}ると いいます。
+3七福神{しちふくじん}は、宝物{たからもの}を いっぱい のせた 船{ふね}で 海{うみ}を 渡{わた}って くると 言{い}われて いる 七人{しちにん}の 神{かみ}様{さま}です。中{なか}でも えびすは 有名{ゆうめい}で、釣{つ}りざおと 大{おお}きな 魚{さかな}を 持{も}って いるので、すぐに わかります。お正月{しょうがつ}には 七人{しちにん}を まつる 神社{じんじゃ}や お寺{てら}を 回{まわ}る 人{ひと}も います。船{ふね}の 絵{え}を まくらの 下{した}に 入{い}れて 寝{ね}れば、一{いち}年{ねん}の はじめに いい 夢{ゆめ}が 見{み}られるそうです。
+?¿En qué viajan los siete dioses?|En un barco de tesoros
+!七福神{しちふくじん}は 何{なに}に 乗{の}りますか。|宝{たから}の 船{ふね}|雲{くも}|白{しろ}い 馬{うま}
+?¿Qué lleva えびす?|Una caña y un pez
+!えびすは 何{なに}を 持{も}って いますか。|魚{さかな}|弓{ゆみ}|太鼓{たいこ}
+?¿Dónde se pone el dibujo del barco?|Bajo la almohada
+!船{ふね}の 絵{え}は どこに 置{お}きますか。|まくらの 下{した}|ドアの 前{まえ}|川{かわ}の 中{なか}
++神様{かみさま}|dios
++七福神{しちふくじん}|siete dioses de la suerte
++船{ふね}|barco
++宝{たから}|tesoro
++夢{ゆめ}|sueño
+*海{うみ}に 大{おお}きい [船{ふね}]が あります。|En el mar hay un barco grande.
+*いい [夢{ゆめ}]を 見{み}ました。|Tuve un buen sueño.
+*船{ふね}の 中{なか}に [宝{たから}]が あります。|Dentro del barco hay un tesoro.
+@onsen|01-14|02-20|Los baños termales|温泉{おんせん}|onsen
+>Japón tiene miles de 温泉{おんせん}, baños de agua caliente natural. Hay que lavarse bien antes de entrar, porque el agua se comparte, y se entra sin bañador. La toalla pequeña no se mete en el agua. Al baño exterior se le llama 露天風呂{ろてんぶろ}. En Nagano hay monos que se bañan en un onsen cuando hace frío.
+1日本{にほん}に 温泉{おんせん}が たくさん あります。温泉{おんせん}の 前{まえ}に 体{からだ}を 洗{あら}います。水着{みずぎ}は 着{き}ません。露天風呂{ろてんぶろ}は 外{そと}の おふろです。長野{ながの}の 温泉{おんせん}に 猿{さる}が います。猿{さる}も おふろが 好{す}きです。
+2日本{にほん}には 温泉{おんせん}が たくさん あります。みんなで 同{おな}じ お湯{ゆ}に 入{はい}るので、先{さき}に 体{からだ}を 洗{あら}って ください。水着{みずぎ}を 着{き}たり、タオルを お湯{ゆ}に 入{い}れたり しては いけません。外{そと}に ある おふろを 露天風呂{ろてんぶろ}と いいます。長野{ながの}には、寒{さむ}い 日{ひ}に 温泉{おんせん}に 入{はい}る 猿{さる}が います。
+3温泉{おんせん}に 入{はい}る 前{まえ}には、必{かなら}ず 体{からだ}を 洗{あら}わなければ なりません。同{おな}じ お湯{ゆ}を みんなで 使{つか}うからです。タオルも お湯{ゆ}に 入{い}れない ように しましょう。露天風呂{ろてんぶろ}なら、山{やま}や 雪{ゆき}を 見{み}ながら ゆっくり 入{い}れます。長野{ながの}の ある 温泉{おんせん}では、寒{さむ}く なると 猿{さる}が 山{やま}から 下{お}りて きて、気持{きも}ち よさそうに お湯{ゆ}に つかって います。
+?¿Qué hay que hacer antes de entrar en el onsen?|Lavarse bien
+!温泉{おんせん}に 入{はい}る 前{まえ}に 何{なに}を しますか。|体{からだ}を 洗{あら}います|お酒{さけ}を 飲{の}みます|水着{みずぎ}を 着{き}ます
+?¿Qué es un 露天風呂{ろてんぶろ}?|Un baño al aire libre
+!露天風呂{ろてんぶろ}は どんな おふろですか。|外{そと}の おふろ|とても 小{ちい}さい おふろ|冷{つめ}たい おふろ
+?¿Qué animales se bañan en un onsen de Nagano?|Monos
+!長野{ながの}では 何{なに}が 温泉{おんせん}に 入{はい}りますか。|猿{さる}|熊{くま}|猫{ねこ}
++温泉{おんせん}|baño termal
++お湯{ゆ}|agua caliente
++旅館{りょかん}|hotel tradicional
++猿{さる}|mono
++熱{あつ}い|muy caliente
+*この [温泉{おんせん}]は とても 有名{ゆうめい}です。|Este baño termal es muy famoso.
+*山{やま}の [旅館{りょかん}]に 泊{と}まります。|Me alojo en un hotel tradicional de la montaña.
+*雪{ゆき}の 中{なか}に [猿{さる}]が います。|Hay un mono en la nieve.
+@yukionna|01-20|02-14|La mujer de las nieves|雪女{ゆきおんな}|jizo
+>La 雪女{ゆきおんな} es un espíritu que aparece en las noches de nieve. Tiene la piel blanca, el pelo negro y largo, y un aliento que congela. En el cuento más famoso perdona la vida a un joven leñador si promete no contarlo nunca. Años después él se casa y una noche se lo cuenta a su mujer: era ella. La mujer de las nieves se marcha y no vuelve.
+1雪{ゆき}の 夜{よる}に 雪女{ゆきおんな}が 来{き}ます。顔{かお}は 白{しろ}いです。髪{かみ}は 長{なが}いです。雪女{ゆきおんな}は 若{わか}い 男{おとこ}の 人{ひと}に 言{い}いました。「今日{きょう}の ことを 話{はな}しては いけません。」男{おとこ}の 人{ひと}は 結婚{けっこん}しました。ある 夜{よる}、妻{つま}に 雪女{ゆきおんな}の 話{はなし}を しました。妻{つま}は 雪女{ゆきおんな}でした。雪女{ゆきおんな}は 家{いえ}を 出{で}ました。
+2雪{ゆき}の 夜{よる}、若{わか}い 男{おとこ}の 人{ひと}が 雪女{ゆきおんな}に 会{あ}いました。雪女{ゆきおんな}は 「だれにも 話{はな}さないで ください」と 言{い}って、帰{かえ}りました。何年{なんねん}か あとで、男{おとこ}の 人{ひと}は きれいな 女{おんな}の 人{ひと}と 結婚{けっこん}しました。ある 夜{よる}、妻{つま}に 雪女{ゆきおんな}の ことを 話{はな}して しまいました。すると、妻{つま}は 「それは 私{わたし}です」と 言{い}いました。そして、出{で}て いって、もう 帰{かえ}りませんでした。
+3吹雪{ふぶき}の 夜{よる}、若{わか}い 木{き}こりは 白{しろ}い 顔{かお}の 雪女{ゆきおんな}に 出会{であ}いました。雪女{ゆきおんな}は 「だれにも 話{はな}さなければ、助{たす}けて あげます」と 約束{やくそく}させて、消{き}えました。何年{なんねん}か たって、木{き}こりは 結婚{けっこん}し、幸{しあわ}せに 暮{く}らして いました。ところが ある 夜{よる}、妻{つま}の 顔{かお}を 見{み}て いる うちに 雪女{ゆきおんな}を 思{おも}い出{だ}し、つい 話{はな}して しまいました。妻{つま}は 「あれは 私{わたし}だったのです」と 言{い}うと、雪{ゆき}の 中{なか}へ 消{き}えて、二{に}度{ど}と 戻{もど}りませんでした。
+?¿Cuándo aparece la 雪女{ゆきおんな}?|En las noches de nieve
+!雪女{ゆきおんな}は いつ 来{き}ますか。|雪{ゆき}の 夜{よる}|雨{あめ}の 夕方{ゆうがた}|晴{は}れた 日{ひ}
+?¿Qué tiene que prometer el joven?|No contarlo nunca
+!男{おとこ}の 人{ひと}は 何{なに}を 約束{やくそく}しましたか。|だれにも 話{はな}さない こと|木{き}を 切{き}らない こと|家{いえ}から 出{で}ない こと
+?¿Quién era la mujer del leñador?|La mujer de las nieves
+!妻{つま}は だれでしたか。|雪女{ゆきおんな}|お姫{ひめ}様{さま}|きつね
++雪女{ゆきおんな}|mujer de las nieves
++雪{ゆき}|nieve
++息{いき}|aliento
++約束{やくそく}|promesa
++白{しろ}い|blanco
+*山{やま}に [雪{ゆき}]が たくさん あります。|En la montaña hay mucha nieve.
+*友{とも}だちと [約束{やくそく}]を しました。|Hice una promesa con un amigo.
+*雪女{ゆきおんな}の 着物{きもの}は [白{しろ}い]です。|El kimono de la mujer de las nieves es blanco.
+@setsubun|02-02|02-03|Setsubun|節分{せつぶん}|templo
+>El 節分{せつぶん} es el día antes de que empiece la primavera en el calendario antiguo, casi siempre el 3 de febrero. Se lanzan judías de soja tostadas gritando «鬼{おに}は外{そと}、福{ふく}は内{うち}»: «¡fuera los demonios, dentro la suerte!». Luego se come una judía por cada año que se tiene.
+1二月三日{にがつみっか}ごろは 節分{せつぶん}です。家{いえ}で 豆{まめ}を まきます。そして、「鬼{おに}は 外{そと}、福{ふく}は 内{うち}」と 言{い}います。鬼{おに}は 悪{わる}いです。福{ふく}は いい ことです。それから 豆{まめ}を 食{た}べます。十歳{じゅっさい}の 子{こ}どもは 十{とお} 食{た}べます。
+2節分{せつぶん}は 春{はる}が 始{はじ}まる 前{まえ}の 日{ひ}で、だいたい 二月三日{にがつみっか}です。「鬼{おに}は 外{そと}、福{ふく}は 内{うち}」と 大{おお}きい 声{こえ}で 言{い}って、豆{まめ}を 投{な}げます。悪{わる}い ものを 家{いえ}から 出{だ}して、いい ことを 家{いえ}に 入{い}れる ためです。そのあとで、自分{じぶん}の 年{とし}と 同{おな}じ 数{かず}の 豆{まめ}を 食{た}べます。
+3昔{むかし}の カレンダーでは、節分{せつぶん}の 次{つぎ}の 日{ひ}から 春{はる}に なります。季節{きせつ}が 変{か}わる ときには 鬼{おに}が 来{く}ると 考{かんが}えられて いたので、豆{まめ}を 投{な}げて 追{お}い出{だ}しました。「鬼{おに}は 外{そと}、福{ふく}は 内{うち}」と いう 言葉{ことば}には、悪{わる}い ものは 出{で}て いけ、幸{しあわ}せは 入{はい}って こいと いう 意味{いみ}が あります。最後{さいご}に、自分{じぶん}の 年{とし}の 数{かず}だけ 豆{まめ}を 食{た}べると、一{いち}年{ねん} 元気{げんき}に 過{す}ごせるそうです。
+?¿Qué se lanza en Setsubun?|Judías de soja
+!節分{せつぶん}に 何{なに}を 投{な}げますか。|豆{まめ}|米{こめ}|花{はな}
+?¿Qué significa 鬼{おに}は外{そと}?|«Fuera los demonios»
+!「鬼{おに}は 外{そと}」は どんな 意味{いみ}ですか。|鬼{おに}は 出{で}て ください|みなさん、おはよう|鬼{おに}は 入{はい}って ください
+?¿Cuántas judías se come cada uno?|Una por cada año que tiene
+!豆{まめ}を いくつ 食{た}べますか。|自分{じぶん}の 年{とし}と 同{おな}じ 数{かず}|いつも 七{なな}つ|全部{ぜんぶ}
++節分{せつぶん}|víspera de la primavera
++鬼{おに}|demonio; ogro
++豆{まめ}|judía; legumbre
++福{ふく}|buena suerte
++投{な}げます|lanzar
+*子{こ}どもは [鬼{おに}]が こわいです。|A los niños les dan miedo los demonios.
+*家{いえ}の 外{そと}へ [豆{まめ}]を 投{な}げます。|Lanzo judías hacia fuera de casa.
+*二月{にがつ}に [節分{せつぶん}]が あります。|En febrero es Setsubun.
+@namahage|02-05|02-24|Los namahage|なまはげ|jizo
+>En la península de Oga, en el norte de Japón, los なまはげ bajan de la montaña la última noche del año. Son hombres con máscara de ogro y capa de paja que entran en las casas gritando: «¿hay algún niño llorón?». Asustan a los perezosos, pero traen salud y buenas cosechas, así que se les ofrece comida y sake. En febrero hay además un festival en la nieve, con hogueras.
+1なまはげは 日本{にほん}の 北{きた}の 行事{ぎょうじ}です。なまはげは 山{やま}から 来{き}ます。怖{こわ}い お面{めん}を かぶります。家{いえ}に 入{はい}って、「泣{な}く 子{こ}は いませんか」と 言{い}います。怠{なま}ける 人{ひと}は 怖{こわ}いです。でも、なまはげは いい ものも くれます。元気{げんき}と お米{こめ}です。
+2十二{じゅうに}月{がつ}の 最後{さいご}の 夜{よる}、秋田{あきた}の 男鹿{おが}では、なまはげが 山{やま}から 下{お}りて きます。怖{こわ}い お面{めん}を つけて、家{いえ}に 入{はい}って、「泣{な}く 子{こ}は いないか」と 大{おお}きい 声{こえ}で 言{い}います。怠{なま}けて いる 人{ひと}を しかりますが、悪{わる}い 鬼{おに}では ありません。元気{げんき}と お米{こめ}を 持{も}って きて くれるので、家{いえ}の 人{ひと}は 食{た}べ物{もの}や お酒{さけ}を 出{だ}します。
+3男鹿{おが}では、一{いち}年{ねん}の 最後{さいご}の 夜{よる}に なると、怖{こわ}い お面{めん}を かぶった なまはげが 山{やま}から 下{お}りて きて、家{いえ}を 一軒{いっけん}ずつ 回{まわ}ります。「泣{な}く 子{こ}は いないか、怠{なま}け者{もの}は いないか」と 叫{さけ}ぶので、小{ちい}さい 子{こ}どもは 泣{な}き出{だ}して しまいます。けれども、なまはげは 人々{ひとびと}が 元気{げんき}に 暮{く}らせて、お米{こめ}が たくさん とれる ように して くれる 神{かみ}様{さま}の 使{つか}いです。だから 家{いえ}の 人{ひと}は お酒{さけ}を 用意{ようい}して 待{ま}って います。
+?¿De dónde bajan los なまはげ?|De la montaña
+!なまはげは どこから 来{き}ますか。|山{やま}|空{そら}|船{ふね}
+?¿A quién asustan?|A los perezosos
+!なまはげは だれを しかりますか。|怠{なま}ける 人{ひと}|魚{さかな}を 釣{つ}る 人{ひと}|お寺{てら}の 人{ひと}
+?¿Qué traen a las casas?|Salud y buenas cosechas
+!なまはげは 何{なに}を 持{も}って きますか。|元気{げんき}と お米{こめ}|雪{ゆき}と 風{かぜ}|本{ほん}と 服{ふく}
++お面{めん}|máscara
++山{やま}|montaña
++泣{な}きます|llorar
++怖{こわ}い|que da miedo
++火{ひ}|fuego
+*この [お面{めん}]は とても 大{おお}きいです。|Esta máscara es muy grande.
+*なまはげは [山{やま}]から 来{き}ます。|Los namahage vienen de la montaña.
+*子{こ}どもが 大{おお}きい 声{こえ}で [泣{な}きます]。|El niño llora muy fuerte.
+@ume|02-12|03-10|Los ciruelos en flor|梅{うめ}の花{はな}|pagoda
+>Antes que los cerezos florecen los ciruelos, 梅{うめ}, cuando todavía hace frío. Por eso anuncian la primavera. Con su fruto se hace el 梅干{うめぼ}し, un encurtido muy salado y ácido que se pone en el centro del arroz: blanco y rojo, como la bandera de Japón.
+1梅{うめ}は 二{に}月{がつ}ごろ 咲{さ}きます。桜{さくら}の 前{まえ}です。まだ 寒{さむ}いです。梅{うめ}の 実{み}で 梅干{うめぼ}しを 作{つく}ります。梅干{うめぼ}しは 赤{あか}くて、とても すっぱいです。塩{しお}の 味{あじ}も します。白{しろ}い ご飯{はん}の 真{ま}ん中{なか}に 梅干{うめぼ}しを 置{お}きます。日本{にほん}の 旗{はた}と 同{おな}じです。
+2梅{うめ}の 花{はな}は 桜{さくら}より 早{はや}く、まだ 寒{さむ}い ときに 咲{さ}きます。だから、梅{うめ}を 見{み}ると、「もう すぐ 春{はる}だ」と 思{おも}います。梅{うめ}の 実{み}に 塩{しお}を 入{い}れて 梅干{うめぼ}しを 作{つく}ります。塩{しお}が 多{おお}くて すっぱいですが、ご飯{はん}に よく 合{あ}います。白{しろ}い ご飯{はん}の 真{ま}ん中{なか}に 赤{あか}い 梅干{うめぼ}しを のせると、日本{にほん}の 旗{はた}に 似{に}て います。
+3まだ 寒{さむ}い うちに 咲{さ}き始{はじ}める 梅{うめ}は、春{はる}が 近{ちか}い ことを 教{おし}えて くれる 花{はな}です。桜{さくら}が 咲{さ}くのは、梅{うめ}が 終{お}わった あとです。梅{うめ}の 実{み}は そのまま 食{た}べられないので、塩{しお}に つけて 梅干{うめぼ}しに します。すっぱくて 塩{しお}辛{から}い ため、少{すこ}しで ご飯{はん}が たくさん 食{た}べられます。お弁当{べんとう}の ご飯{はん}の 真{ま}ん中{なか}に 一{ひと}つ のせた ものは、日本{にほん}の 旗{はた}の ように 見{み}えます。
+?¿Qué florece antes en Japón?|El ciruelo
+!先{さき}に 咲{さ}く 花{はな}は どちらですか。|梅{うめ}|桜{さくら}|ひまわり
+?¿A qué sabe el 梅干{うめぼ}し?|Salado y ácido
+!梅干{うめぼ}しは どんな 味{あじ}ですか。|すっぱい 味{あじ}|甘{あま}い 味{あじ}|辛{から}くて 熱{あつ}い 味{あじ}
+?¿A qué se parece el arroz con un 梅干{うめぼ}し en el centro?|A la bandera de Japón
+!ご飯{はん}と 梅干{うめぼ}しは 何{なに}に 似{に}て いますか。|日本{にほん}の 旗{はた}|富士山{ふじさん}|猫{ねこ}
++梅{うめ}|ciruelo; ciruela
++梅干{うめぼ}し|ciruela encurtida
++春{はる}|primavera
++咲{さ}きます|florecer
++すっぱい|ácido
+*二月{にがつ}に [梅{うめ}]の 花{はな}が 咲{さ}きます。|En febrero florecen los ciruelos.
+*梅干{うめぼ}しは とても [すっぱい]です。|La ciruela encurtida es muy ácida.
+*もうすぐ [春{はる}]です。|Ya casi es primavera.
+@maneki|02-16|03-10|El gato de la suerte|招{まね}き猫{ねこ}|templo
+>El 招{まね}き猫{ねこ} es la figura de un gato que llama a la suerte con la pata. Según una leyenda, un señor se refugiaba bajo un árbol cuando un gato le hizo un gesto desde la puerta de un templo. Se acercó, y un rayo cayó en el árbol. Agradecido, ayudó al templo, que hoy está lleno de gatos blancos. Se dice que la pata derecha llama al dinero y la izquierda, a los clientes.
+1昔{むかし}、お寺{てら}の 前{まえ}に 白{しろ}い 猫{ねこ}が いました。木{き}の 下{した}に 男{おとこ}の 人{ひと}が いました。猫{ねこ}が 手{て}を 上{あ}げました。男{おとこ}の 人{ひと}は 猫{ねこ}の 所{ところ}へ 行{い}きました。その とき、木{き}に 雷{かみなり}が 落{お}ちました。猫{ねこ}の 右{みぎ}の 手{て}は お金{かね}を 呼{よ}びます。左{ひだり}の 手{て}は お客{きゃく}さんを 呼{よ}びます。
+2昔{むかし}、偉{えら}い 人{ひと}が 雨{あめ}の 日{ひ}に 大{おお}きい 木{き}の 下{した}で 休{やす}んで いました。お寺{てら}の 門{もん}に 白{しろ}い 猫{ねこ}が いて、手{て}を 上{あ}げて 呼{よ}んで いました。猫{ねこ}の 所{ところ}へ 行{い}くと、後{うし}ろの 木{き}に 雷{かみなり}が 落{お}ちました。その 人{ひと}は とても 喜{よろこ}んで、お寺{てら}を 助{たす}けました。今{いま}も 招{まね}き猫{ねこ}は 店{みせ}に あります。右{みぎ}の 手{て}は お金{かね}を、左{ひだり}の 手{て}は お客{きゃく}さんを 呼{よ}ぶと いいます。
+3雨{あめ}が 降{ふ}って きたので、ある 偉{えら}い 人{ひと}が 木{き}の 下{した}で 雨{あめ}が やむのを 待{ま}って いました。ふと 見{み}ると、お寺{てら}の 門{もん}で 猫{ねこ}が 手招{てまね}きを して います。不思議{ふしぎ}に 思{おも}って 近{ちか}づいた とたん、さっきまで いた 木{き}に 雷{かみなり}が 落{お}ちました。命{いのち}を 助{たす}けられた その 人{ひと}は、お寺{てら}に たくさんの お金{かね}を 出{だ}したそうです。招{まね}き猫{ねこ}の 右手{みぎて}は お金{かね}を、左手{ひだりて}は お客{きゃく}さんを 招{まね}くと 言{い}われて います。
+?¿Dónde estaba el gato de la leyenda?|En la puerta de un templo
+!猫{ねこ}は どこに いましたか。|お寺{てら}の 前{まえ}|船{ふね}の 中{なか}|山{やま}の 上{うえ}
+?¿Qué cayó en el árbol?|Un rayo
+!木{き}に 何{なに}が 落{お}ちましたか。|雷{かみなり}|石{いし}|雪{ゆき}
+?¿A qué llama la pata derecha?|Al dinero
+!右{みぎ}の 手{て}は 何{なに}を 呼{よ}びますか。|お金{かね}|雨{あめ}|友{とも}だち
++招{まね}き猫{ねこ}|gato de la suerte
++お寺{てら}|templo budista
++お金{かね}|dinero
++右{みぎ}|derecha
++左{ひだり}|izquierda
+*店{みせ}の 前{まえ}に [招{まね}き猫{ねこ}]が います。|Delante de la tienda hay un gato de la suerte.
+*この [お寺{てら}]は とても 古{ふる}いです。|Este templo es muy antiguo.
+*[右{みぎ}]の 手{て}を 上{あ}げます。|Levanto la mano derecha.
+@tengu|03-02|03-28|El tengu de la montaña|天狗{てんぐ}|cedros
+>El 天狗{てんぐ} vive en lo profundo de las montañas. Tiene la cara roja, la nariz muy larga y alas para volar. Con su abanico de plumas levanta vientos enormes. Antes se le temía, pero también protege el bosque y castiga a los presumidos: de quien presume se dice que «se vuelve un tengu». En el monte Takao, cerca de Tokio, hay estatuas suyas.
+1天狗{てんぐ}は 山{やま}の 森{もり}に 住{す}んで います。顔{かお}は 赤{あか}いです。鼻{はな}は とても 長{なが}いです。大{おお}きい うちわを 持{も}って います。うちわで 強{つよ}い 風{かぜ}を 作{つく}ります。天狗{てんぐ}は 森{もり}の 友{とも}だちです。「私{わたし}は すごい」と いつも 言{い}う 人{ひと}は、天狗{てんぐ}に なります。
+2天狗{てんぐ}は 深{ふか}い 山{やま}に 住{す}んで いて、空{そら}を 飛{と}ぶ ことが できます。赤{あか}い 顔{かお}で、鼻{はな}が とても 長{なが}いです。羽{はね}の うちわを 使{つか}って、強{つよ}い 風{かぜ}を 起{お}こします。昔{むかし}の 人{ひと}は 天狗{てんぐ}を 怖{こわ}いと 思{おも}って いましたが、天狗{てんぐ}は 森{もり}を 守{まも}って います。自慢{じまん}ばかり する 人{ひと}の ことを 「天狗{てんぐ}に なって いる」と いいます。
+3天狗{てんぐ}は 深{ふか}い 山{やま}に 住{す}むと 言{い}われて いる、赤{あか}い 顔{かお}と 長{なが}い 鼻{はな}の 不思議{ふしぎ}な 生{い}き物{もの}です。羽{はね}で できた うちわを 一度{いちど} 動{うご}かすだけで、木{き}が 倒{たお}れるほどの 風{かぜ}が 吹{ふ}きます。森{もり}を 荒{あ}らす 人{ひと}には 厳{きび}しいですが、山{やま}を 大切{たいせつ}に する 人{ひと}は 守{まも}って くれます。鼻{はな}が 高{たか}い ことから、自慢{じまん}ばかり して いる 人{ひと}は 「天狗{てんぐ}に なって いる」と 言{い}われます。
+?¿Cómo es la nariz del 天狗{てんぐ}?|Muy larga
+!天狗{てんぐ}の 鼻{はな}は どうですか。|とても 長{なが}いです|とても 小{ちい}さいです|黒{くろ}いです
+?¿Qué levanta con su abanico?|Vientos enormes
+!天狗{てんぐ}は うちわで 何{なに}を 起{お}こしますか。|強{つよ}い 風{かぜ}|海{うみ}の 波{なみ}|雨{あめ}
+?¿De quién se dice que se vuelve un tengu?|De quien presume
+!どんな 人{ひと}を 「天狗{てんぐ}に なって いる」と いいますか。|自慢{じまん}を する 人{ひと}|よく 寝{ね}る 人{ひと}|おなかが すいた 人{ひと}
++天狗{てんぐ}|tengu, espíritu de la montaña
++鼻{はな}|nariz
++森{もり}|bosque
++風{かぜ}|viento
++赤{あか}い|rojo
+*天狗{てんぐ}の [鼻{はな}]は 長{なが}いです。|La nariz del tengu es larga.
+*山{やま}の [森{もり}]は 静{しず}かです。|El bosque de la montaña es tranquilo.
+*今日{きょう}は [風{かぜ}]が 強{つよ}いです。|Hoy el viento es fuerte.
+@hina|03-03|03-03|La Fiesta de las Niñas|ひな祭{まつ}り|pagoda
+>El 3 de marzo es el ひな祭{まつ}り. Las familias con niñas ponen muñecos de la corte antigua sobre escalones cubiertos de tela roja: arriba van el emperador y la emperatriz. Se come ちらし寿司{ずし}. Dicen que, si tardas en guardar los muñecos, la hija tardará en casarse.
+1三月三日{さんがつみっか}は ひな祭{まつ}りです。女{おんな}の子{こ}の お祭{まつ}りです。家{いえ}に ひな人形{にんぎょう}を 飾{かざ}ります。階段{かいだん}の 布{ぬの}は 赤{あか}いです。いちばん 上{うえ}に 天皇{てんのう}と 皇后{こうごう}の 人形{にんぎょう}が います。ちらしずしを 食{た}べます。お祭{まつ}りの あと、すぐ 人形{にんぎょう}を 片{かた}づけます。
+2三月三日{さんがつみっか}の ひな祭{まつ}りは、女{おんな}の子{こ}の 幸{しあわ}せを 願{ねが}う 日{ひ}です。赤{あか}い 布{ぬの}の 階段{かいだん}に ひな人形{にんぎょう}を 並{なら}べて、いちばん 上{うえ}に 天皇{てんのう}と 皇后{こうごう}の 人形{にんぎょう}を 置{お}きます。家族{かぞく}で ちらしずしを 食{た}べて お祝{いわ}いします。人形{にんぎょう}を 片{かた}づけるのが 遅{おそ}いと、結婚{けっこん}も 遅{おそ}く なると いいます。
+3ひな祭{まつ}りが 近{ちか}づくと、女{おんな}の子{こ}の いる 家{いえ}では、赤{あか}い 布{ぬの}を かけた 階段{かいだん}に ひな人形{にんぎょう}を 飾{かざ}ります。いちばん 上{うえ}に 座{すわ}って いるのが 天皇{てんのう}と 皇后{こうごう}で、その 下{した}に 音楽{おんがく}を する 人{ひと}たちなどが 並{なら}びます。お祭{まつ}りが 終{お}わったら、早{はや}く 片{かた}づけなければ なりません。いつまでも 出{だ}して おくと、娘{むすめ}の 結婚{けっこん}が 遅{おく}れると 言{い}われて いるからです。
+?¿Quiénes van en el escalón de arriba?|El emperador y la emperatriz
+!いちばん 上{うえ}の 人形{にんぎょう}は だれですか。|天皇{てんのう}と 皇后{こうごう}|二匹{にひき}の 猫{ねこ}|音楽{おんがく}の 人{ひと}たち
+?¿De qué color es la tela de los escalones?|Roja
+!階段{かいだん}の 布{ぬの}は 何色{なにいろ}ですか。|赤{あか}|青{あお}|白{しろ}
+?¿Qué dicen que pasa si tardas en guardar los muñecos?|Que la hija tardará en casarse
+!人形{にんぎょう}を 遅{おそ}く 片{かた}づけると、どう なると いいますか。|結婚{けっこん}が 遅{おそ}く なります|雨{あめ}が 降{ふ}ります|人形{にんぎょう}が 壊{こわ}れます
++ひな祭{まつ}り|Fiesta de las Niñas
++ひな人形{にんぎょう}|muñecos de la corte
++女{おんな}の子{こ}|niña
++桃{もも}|melocotón; melocotonero
++飾{かざ}ります|adornar
+*三月三日{さんがつみっか}は [ひな祭{まつ}り]です。|El 3 de marzo es la Fiesta de las Niñas.
+*部屋{へや}に [ひな人形{にんぎょう}]を 飾{かざ}ります。|Pongo los muñecos de la corte en la habitación.
+*[女{おんな}の子{こ}]は 着物{きもの}を 着{き}ます。|La niña se pone un kimono.
+@wagashi|03-08|04-05|Los dulces japoneses|和菓子{わがし}|te
+>Los dulces tradicionales son los 和菓子{わがし}. Muchos llevan あんこ, una pasta dulce de judías rojas, y su forma cambia con la estación: en primavera imitan flores de cerezo. Se comen antes de beber el té verde, que es amargo. El 桜餅{さくらもち} va envuelto en una hoja de cerezo.
+1和菓子{わがし}は 日本{にほん}の お菓子{かし}です。中{なか}に あんこが あります。あんこは 赤{あか}い 豆{まめ}と 砂糖{さとう}で 作{つく}ります。春{はる}の 和菓子{わがし}は 桜{さくら}の 花{はな}の 形{かたち}です。桜餅{さくらもち}は 桜{さくら}の 葉{は}の 中{なか}に あります。はじめに 和菓子{わがし}を 食{た}べます。それから 苦{にが}い お茶{ちゃ}を 飲{の}みます。
+2和菓子{わがし}は 季節{きせつ}で 形{かたち}が 変{か}わります。春{はる}には 桜{さくら}の 花{はな}の 形{かたち}の お菓子{かし}が あります。よく 使{つか}う あんこは、赤{あか}い 豆{まめ}を 甘{あま}く 煮{に}て 作{つく}ります。桜餅{さくらもち}は 塩{しお}に つけた 桜{さくら}の 葉{は}で 包{つつ}んで あって、葉{は}も 食{た}べられます。抹茶{まっちゃ}は 苦{にが}いので、飲{の}む 前{まえ}に 甘{あま}い 和菓子{わがし}を 食{た}べます。
+3和菓子{わがし}は 目{め}でも 楽{たの}しむ お菓子{かし}です。職人{しょくにん}は 季節{きせつ}に 合{あ}わせて 花{はな}や 葉{は}の 形{かたち}を 作{つく}るので、和菓子{わがし}を 見{み}れば 季節{きせつ}が わかります。中{なか}に 入{はい}って いる あんこは、赤{あか}い 豆{まめ}を ゆっくり 煮{に}た ものです。桜餅{さくらもち}は、桜{さくら}の 葉{は}で 包{つつ}む ことで いい においが つきます。お茶{ちゃ}の 席{せき}では、苦{にが}い 抹茶{まっちゃ}が おいしく 飲{の}める ように、先{さき}に 和菓子{わがし}を いただきます。
+?¿De qué está hecho el あんこ?|De judías rojas
+!あんこは 何{なに}から 作{つく}りますか。|赤{あか}い 豆{まめ}|チョコレート|米{こめ}と 牛乳{ぎゅうにゅう}
+?¿En qué va envuelto el 桜餅{さくらもち}?|En una hoja de cerezo
+!桜餅{さくらもち}は 何{なに}で 包{つつ}みますか。|桜{さくら}の 葉{は}|紙{かみ}|のり
+?¿Cuándo se come el dulce en el té?|Antes de beber
+!和菓子{わがし}は いつ 食{た}べますか。|お茶{ちゃ}を 飲{の}む 前{まえ}|晩{ばん}ご飯{はん}の あと|お茶{ちゃ}を 作{つく}る とき
++和菓子{わがし}|dulce japonés
++あんこ|pasta de judías rojas
++お茶{ちゃ}|té
++苦{にが}い|amargo
++桜餅{さくらもち}|mochi con hoja de cerezo
+*この お茶{ちゃ}は 少{すこ}し [苦{にが}い]です。|Este té está un poco amargo.
+*京都{きょうと}で [和菓子{わがし}]を 買{か}いました。|Compré dulces japoneses en Kioto.
+*私{わたし}は [あんこ]が 大好{だいす}きです。|Me encanta la pasta de judías rojas.
+@higan|03-20|03-20|El equinoccio de primavera|春分{しゅんぶん}の日{ひ}|templo
+>Hacia el 20 de marzo el día y la noche duran lo mismo. Es fiesta nacional y cae en mitad del お彼岸{ひがん}, una semana en la que las familias budistas visitan y limpian las tumbas de sus antepasados. Se comen ぼたもち, bolas de arroz cubiertas de pasta de judías.
+1三{さん}月{がつ}二十日{はつか}ごろは 春分{しゅんぶん}の 日{ひ}です。昼{ひる}と 夜{よる}の 長{なが}さが 同{おな}じです。学校{がっこう}は 休{やす}みです。家族{かぞく}で お墓{はか}へ 行{い}きます。お墓{はか}を 掃除{そうじ}します。花{はな}を 置{お}きます。それから、ぼたもちを 食{た}べます。ぼたもちは 米{こめ}と あんこの お菓子{かし}です。
+2春分{しゅんぶん}の 日{ひ}には、昼{ひる}と 夜{よる}の 長{なが}さが だいたい 同{おな}じに なります。この日{ひ}の 前{まえ}と あとの 三日{みっか}ずつを 合{あ}わせた 一週間{いっしゅうかん}が お彼岸{ひがん}です。家族{かぞく}で 先祖{せんぞ}の お墓{はか}へ 行{い}って、掃除{そうじ}を して、花{はな}を 飾{かざ}ります。お彼岸{ひがん}に 食{た}べる ぼたもちは、丸{まる}い お米{こめ}を あんこで 包{つつ}んだ お菓子{かし}です。
+3春分{しゅんぶん}の 日{ひ}を 過{す}ぎると、昼{ひる}が 夜{よる}より 長{なが}く なって いきます。昼{ひる}と 夜{よる}が 同{おな}じ 長{なが}さに なる この ころは お彼岸{ひがん}と 呼{よ}ばれ、亡{な}くなった 人{ひと}の ことを 思{おも}い出{だ}す 大切{たいせつ}な 一週間{いっしゅうかん}です。家族{かぞく}で 先祖{せんぞ}の お墓{はか}を 訪{たず}ねて、きれいに 掃除{そうじ}し、花{はな}や ぼたもちを 供{そな}えます。ぼたもちは、お米{こめ}を 丸{まる}めて あんこで 包{つつ}んだ ものです。
+?¿Qué ocurre en el equinoccio?|El día y la noche duran lo mismo
+!春分{しゅんぶん}の 日{ひ}には 何{なに}が 同{おな}じですか。|昼{ひる}と 夜{よる}の 長{なが}さ|夏{なつ}と 冬{ふゆ}の 天気{てんき}|月{つき}と 星{ほし}の 大{おお}きさ
+?¿Qué hacen las familias en el お彼岸{ひがん}?|Visitar las tumbas de sus antepasados
+!お彼岸{ひがん}に 家族{かぞく}は どこへ 行{い}きますか。|先祖{せんぞ}の お墓{はか}|海{うみ}|デパート
+?¿Qué son los ぼたもち?|Bolas de arroz con pasta de judías
+!ぼたもちは どんな お菓子{かし}ですか。|お米{こめ}と あんこの お菓子{かし}|冷{つめ}たい そば|しょうゆの クッキー
++春分{しゅんぶん}|equinoccio de primavera
++お墓{はか}|tumba
++昼{ひる}|día; mediodía
++夜{よる}|noche
++先祖{せんぞ}|antepasados
+*家族{かぞく}と [お墓{はか}]へ 行{い}きます。|Voy a la tumba con mi familia.
+*今日{きょう}は 昼{ひる}と [夜{よる}]が 同{おな}じです。|Hoy el día y la noche son iguales.
+*[先祖{せんぞ}]に 花{はな}を あげます。|Ofrezco flores a los antepasados.
+@hanami|03-22|04-12|Ver los cerezos|花見{はなみ}|pagoda
+>Cuando florecen los cerezos, 桜{さくら}, la gente hace 花見{はなみ}: extiende una lona azul bajo los árboles y come y bebe con amigos. Las flores duran más o menos una semana. La televisión da la previsión de la floración, que empieza en el sur y va subiendo hacia el norte.
+1春{はる}に 桜{さくら}が 咲{さ}きます。とても きれいです。桜{さくら}の 木{き}の 下{した}で お弁当{べんとう}を 食{た}べます。友{とも}だちと お酒{さけ}も 飲{の}みます。これは 花見{はなみ}です。花{はな}は 一週間{いっしゅうかん}ぐらいです。桜{さくら}は はじめに 南{みなみ}で 咲{さ}きます。それから 北{きた}で 咲{さ}きます。
+2春{はる}に なると、みんな 花見{はなみ}に 行{い}きます。桜{さくら}の 木{き}の 下{した}に 座{すわ}って、花{はな}を 見{み}ながら お弁当{べんとう}を 食{た}べたり、お酒{さけ}を 飲{の}んだり します。花{はな}は 一週間{いっしゅうかん}ぐらいで 散{ち}って しまうので、咲{さ}く 日{ひ}が 大切{たいせつ}です。桜{さくら}は 暖{あたた}かい 南{みなみ}から 咲{さ}き始{はじ}めて、だんだん 北{きた}へ 進{すす}みます。
+3桜{さくら}の 季節{きせつ}が 近{ちか}づくと、テレビでは 毎日{まいにち} 「いつ 咲{さ}くか」と いう ニュースが 流{なが}れます。桜{さくら}は 暖{あたた}かい 南{みなみ}から 咲{さ}き始{はじ}め、ひと月{がつ}以上{いじょう} かけて 北{きた}へ 上{あ}がって いきます。満開{まんかい}に なっても、一週間{いっしゅうかん}ほどで 散{ち}って しまうので、人々{ひとびと}は 急{いそ}いで 花見{はなみ}の 準備{じゅんび}を します。木{き}の 下{した}に シートを しいて、みんなで 食{た}べたり 飲{の}んだり するのが 楽{たの}しみです。
+?¿Cuánto duran las flores más o menos?|Una semana
+!桜{さくら}の 花{はな}は どのぐらい 咲{さ}いて いますか。|一週間{いっしゅうかん}ぐらい|一{いち}か月{げつ}ぐらい|一{いち}日{にち}
+?¿Qué se hace en un 花見{はなみ}?|Comer y beber bajo los cerezos
+!花見{はなみ}で 何{なに}を しますか。|桜{さくら}の 下{した}で 食{た}べたり 飲{の}んだり します|木{き}を 植{う}えます|花{はな}を 切{き}ります
+?¿Dónde florecen antes los cerezos?|En el sur
+!桜{さくら}は どこから 咲{さ}きますか。|南{みなみ}|北{きた}|どこも 同{おな}じ 日{ひ}
++桜{さくら}|cerezo
++花見{はなみ}|ver los cerezos en flor
++お弁当{べんとう}|comida para llevar
++満開{まんかい}|en plena floración
++写真{しゃしん}|foto
+*公園{こうえん}で [花見{はなみ}]を します。|Vemos los cerezos en el parque.
+*木{き}の 下{した}で [お弁当{べんとう}]を 食{た}べました。|Comí la comida bajo un árbol.
+*今日{きょう} 桜{さくら}は [満開{まんかい}]です。|Hoy los cerezos están en plena floración.
+@hanasaka|04-01|04-24|El abuelo que hacía florecer|花咲{はなさ}かじいさん|pagoda
+>Un anciano bondadoso tiene un perro blanco que un día ladra: «¡cava aquí!». Bajo la tierra encuentra monedas de oro. El vecino envidioso se lleva al perro, solo halla basura y lo mata. El anciano, muy triste, acaba esparciendo unas cenizas sobre un cerezo seco y el árbol florece. Un gran señor lo ve y lo premia.
+1おじいさんは 白{しろ}い 犬{いぬ}と 住{す}んで いました。犬{いぬ}は 「ここ、ワンワン！」と 言{い}いました。土{つち}の 中{なか}に お金{かね}が たくさん ありました。金{きん}の お金{かね}です。でも、悪{わる}い 隣{となり}の 人{ひと}が 犬{いぬ}を 殺{ころ}しました。おじいさんは 泣{な}きました。古{ふる}い 桜{さくら}の 木{き}に 灰{はい}を まきました。花{はな}が 咲{さ}きました。
+2優{やさ}しい おじいさんの 犬{いぬ}が、「ここを 掘{ほ}って、ワンワン」と 鳴{な}きました。土{つち}を 掘{ほ}ると、金{きん}の お金{かね}が たくさん 出{で}て きました。隣{となり}の 人{ひと}は それを 見{み}て 犬{いぬ}を 借{か}りましたが、ごみしか 出{で}ないので、怒{おこ}って 犬{いぬ}を 殺{ころ}して しまいました。悲{かな}しい おじいさんが 枯{か}れた 桜{さくら}の 木{き}に 灰{はい}を まくと、花{はな}が いっぱい 咲{さ}きました。
+3ある 日{ひ}、優{やさ}しい おじいさんは、犬{いぬ}が 鳴{な}く 所{ところ}を 掘{ほ}って、金{きん}の お金{かね}を 見{み}つけました。それを うらやましく 思{おも}った 隣{となり}の 人{ひと}は、無理{むり}に 犬{いぬ}を 連{つ}れて いきましたが、ごみしか 出{で}なかったので、犬{いぬ}を 殺{ころ}して しまいました。おじいさんは 犬{いぬ}の 思{おも}い出{で}の 灰{はい}を 大切{たいせつ}に して いました。その 灰{はい}を 枯{か}れた 桜{さくら}に まくと、見{み}る 見{み}る うちに 花{はな}が 咲{さ}き、通{とお}りかかった 殿様{とのさま}から ほうびを もらいました。
+?¿Qué encuentra el anciano bajo la tierra?|Monedas de oro
+!土{つち}の 中{なか}に 何{なに}が ありましたか。|金{きん}の お金{かね}|刀{かたな}|水{みず}
+?¿Qué esparce sobre el árbol seco?|Cenizas
+!おじいさんは 木{き}に 何{なに}を まきましたか。|灰{はい}|水{みず}|塩{しお}
+?¿Qué le pasa al cerezo?|Florece
+!桜{さくら}の 木{き}は どう なりましたか。|花{はな}が 咲{さ}きました|倒{たお}れました|燃{も}えました
++犬{いぬ}|perro
++桜{さくら}|cerezo; flor de cerezo
++木{き}|árbol
++花{はな}|flor
++咲{さ}きます|florecer
+*春{はる}に [桜{さくら}]が 咲{さ}きます。|En primavera florecen los cerezos.
+*おじいさんは 白{しろ}い [犬{いぬ}]と 住{す}んでいます。|El anciano vive con un perro blanco.
+*[木{き}]の 下{した}に お金{かね}が ありました。|Debajo del árbol había dinero.
+@kimono|04-12|05-20|El kimono|着物{きもの}|te
+>着物{きもの} significa «cosa para vestir». El lado izquierdo va siempre por encima del derecho: al revés solo se viste a los muertos. Se cierra con una faja, el 帯{おび}. En verano se lleva el 浴衣{ゆかた}, de algodón, más ligero y barato.
+1着物{きもの}は 日本{にほん}の 服{ふく}です。右{みぎ}を 先{さき}に 着{き}ます。左{ひだり}は 上{うえ}です。それから 帯{おび}を します。帯{おび}は 長{なが}い 布{ぬの}です。夏{なつ}は 浴衣{ゆかた}を 着{き}ます。浴衣{ゆかた}は 木綿{もめん}です。軽{かる}くて 安{やす}いです。
+2着物{きもの}を 着{き}る ときは、左{ひだり}の 方{ほう}を 上{うえ}に します。右{みぎ}を 上{うえ}に するのは、亡{な}くなった 人{ひと}だけですから、気{き}を つけて ください。着物{きもの}は 長{なが}い 布{ぬの}の 帯{おび}で しめます。夏{なつ}には 浴衣{ゆかた}を 着{き}て、お祭{まつ}りや 花火{はなび}に 行{い}きます。浴衣{ゆかた}は 木綿{もめん}なので、軽{かる}くて 涼{すず}しいです。
+3「着物{きもの}」は もともと 「着{き}る 物{もの}」と いう 意味{いみ}でした。着{き}る ときに いちばん 大切{たいせつ}なのは、左側{ひだりがわ}を 上{うえ}に する ことです。反対{はんたい}に すると、亡{な}くなった 人{ひと}の 着方{きかた}に なって しまいます。着物{きもの}が 開{ひら}かない ように、おなかの 所{ところ}を 帯{おび}で しめます。夏{なつ}なら、木綿{もめん}で できた 浴衣{ゆかた}が おすすめです。軽{かる}い 上{うえ}に、一人{ひとり}でも 簡単{かんたん}に 着{き}られます。
+?¿Qué lado del kimono va encima?|El izquierdo
+!着物{きもの}は どちらを 上{うえ}に しますか。|左{ひだり}|右{みぎ}|どちらでも いい
+?¿Qué es el 帯{おび}?|La faja que lo cierra
+!帯{おび}は 何{なに}を しますか。|着物{きもの}を しめます|足{あし}を 守{まも}ります|髪{かみ}を 飾{かざ}ります
+?¿De qué es el 浴衣{ゆかた}?|De algodón
+!浴衣{ゆかた}は 何{なに}で できて いますか。|木綿{もめん}|羊{ひつじ}の 毛{け}|革{かわ}
++着物{きもの}|kimono
++帯{おび}|faja del kimono
++浴衣{ゆかた}|kimono ligero de verano
++着{き}ます|ponerse (ropa)
++左{ひだり}|izquierda
+*祖母{そぼ}の [着物{きもの}]は とても きれいです。|El kimono de mi abuela es muy bonito.
+*夏{なつ}に [浴衣{ゆかた}]を 着{き}ます。|En verano me pongo un kimono ligero.
+*この [帯{おび}]は 長{なが}いです。|Esta faja es larga.
+@kintaro|04-12|05-10|Kintaro, el niño del monte|金太郎{きんたろう}|carpas
+>金太郎{きんたろう} es un niño fortísimo que crece en el monte Ashigara. Lleva un hacha al hombro y un delantal rojo, y sus amigos son los animales: hace sumo con un oso y le gana. De mayor se convierte en un samurái famoso. El Día de los Niños muchas familias ponen su muñeco en casa para que sus hijos crezcan sanos y fuertes.
+1金太郎{きんたろう}は 山{やま}の 子{こ}どもです。とても 強{つよ}いです。いつも 大{おお}きい おのを 持{も}って います。友{とも}だちは 山{やま}の 動物{どうぶつ}です。熊{くま}と 相撲{すもう}を しました。金太郎{きんたろう}が 勝{か}ちました。五{ご}月{がつ}に 家{いえ}で 金太郎{きんたろう}の 人形{にんぎょう}を 飾{かざ}ります。「子{こ}どもも 強{つよ}く なって ください。」
+2金太郎{きんたろう}は 山{やま}で 育{そだ}った とても 強{つよ}い 男{おとこ}の子{こ}です。赤{あか}い 服{ふく}を 着{き}て、肩{かた}に 大{おお}きい おのを のせて います。山{やま}の 動物{どうぶつ}は みんな 友{とも}だちで、熊{くま}と 相撲{すもう}を して 勝{か}ちました。大人{おとな}に なって、有名{ゆうめい}な 侍{さむらい}に なりました。五月五日{ごがついつか}には、子{こ}どもが 強{つよ}く 元気{げんき}に なる ように、金太郎{きんたろう}の 人形{にんぎょう}を 飾{かざ}ります。
+3金太郎{きんたろう}は、足柄山{あしがらやま}で 動物{どうぶつ}たちと 遊{あそ}びながら 育{そだ}った 男{おとこ}の子{こ}です。おのを 肩{かた}に かついで 歩{ある}き、熊{くま}と 相撲{すもう}を しても 負{ま}けない ほど 力{ちから}が ありました。その うわさを 聞{き}いた 偉{えら}い 侍{さむらい}に 連{つ}れられて 都{みやこ}へ 行{い}き、立派{りっぱ}な 侍{さむらい}に なったと 言{い}われて います。金太郎{きんたろう}の ように 強{つよ}く 育{そだ}って ほしいと 願{ねが}って、今{いま}でも 五{ご}月{がつ}に 人形{にんぎょう}を 飾{かざ}る 家{いえ}が あります。
+?¿Con quién hace sumo Kintaro?|Con un oso
+!金太郎{きんたろう}は だれと 相撲{すもう}を しましたか。|熊{くま}|魚{さかな}|お父{とう}さん
+?¿Qué lleva al hombro?|Un hacha
+!金太郎{きんたろう}は 何{なに}を 持{も}って いますか。|おの|釣{つ}りざお|かさ
+?¿Para qué se pone su muñeco en casa?|Para que los hijos crezcan fuertes
+!どうして 金太郎{きんたろう}の 人形{にんぎょう}を 飾{かざ}りますか。|子{こ}どもが 強{つよ}く なる ように|雨{あめ}が 降{ふ}る ように|お金{かね}が 増{ふ}える ように
++熊{くま}|oso
++力{ちから}|fuerza
++動物{どうぶつ}|animal
++強{つよ}い|fuerte
++人形{にんぎょう}|muñeco
+*金太郎{きんたろう}は とても [強{つよ}い]です。|Kintaro es muy fuerte.
+*山{やま}に 大{おお}きい [熊{くま}]が います。|En la montaña hay un oso grande.
+*森{もり}の [動物{どうぶつ}]は 友{とも}だちです。|Los animales del bosque son sus amigos.
+@issun|04-20|05-31|El guerrero de tres centímetros|一寸法師{いっすんぼうし}|carpas
+>Una pareja mayor pide un hijo a los dioses y nace un niño que mide solo tres centímetros. De joven quiere ser guerrero y viaja a la capital por el río: su barco es un cuenco; su remo, un palillo, y su espada, una aguja. Allí defiende a una princesa de un ogro, que se lo traga; él le pincha por dentro. El ogro huye y olvida un mazo mágico, que hace crecer al pequeño héroe.
+1とても 小{ちい}さい 男{おとこ}の子{こ}が いました。三{さん}センチです。お椀{わん}の 船{ふね}に 乗{の}りました。はしで 川{かわ}を 行{い}きました。刀{かたな}は 針{はり}です。町{まち}で 鬼{おに}が お姫{ひめ}様{さま}の 所{ところ}へ 来{き}ました。男{おとこ}の子{こ}は 針{はり}で 戦{たたか}いました。鬼{おに}は 逃{に}げました。小{ちい}さい つちを 忘{わす}れました。つちの 力{ちから}で 男{おとこ}の子{こ}は 大{おお}きく なりました。
+2一寸法師{いっすんぼうし}は 三{さん}センチしか ない 男{おとこ}の子{こ}です。侍{さむらい}に なりたくて、お椀{わん}の 船{ふね}に 乗{の}って、はしを 使{つか}って 川{かわ}を 進{すす}みました。刀{かたな}は 針{はり}です。都{みやこ}で お姫{ひめ}様{さま}を 守{まも}って いる とき、鬼{おに}に 食{た}べられて しまいました。でも、おなかの 中{なか}を 針{はり}で 刺{さ}したので、鬼{おに}は 痛{いた}くて 逃{に}げました。鬼{おに}が 忘{わす}れた 不思議{ふしぎ}な つちを 使{つか}うと、一寸法師{いっすんぼうし}は 大{おお}きく なりました。
+3背{せ}が 三{さん}センチしか ない 一寸法師{いっすんぼうし}は、侍{さむらい}に なる ために 都{みやこ}へ 行{い}く ことに しました。お椀{わん}を 船{ふね}に、はしを かいに、針{はり}を 刀{かたな}に して 川{かわ}を 上{のぼ}って いきました。ある 日{ひ}、お姫{ひめ}様{さま}を さらおうと した 鬼{おに}に 飲{の}み込{こ}まれましたが、おなかの 中{なか}を 針{はり}で 刺{さ}し続{つづ}けたので、鬼{おに}は たまらず 逃{に}げ出{だ}しました。鬼{おに}が 落{お}として いった 不思議{ふしぎ}な つちを お姫{ひめ}様{さま}が 振{ふ}ると、一寸法師{いっすんぼうし}は 立派{りっぱ}な 若者{わかもの}に なりました。
+?¿Qué usa como barco?|Un cuenco
+!何{なに}を 船{ふね}に しましたか。|お椀{わん}|くつ|葉{は}
+?¿Cuál es su espada?|Una aguja
+!刀{かたな}は 何{なん}でしたか。|針{はり}|はし|魚{さかな}の 骨{ほね}
+?¿Qué olvida el ogro?|Un mazo mágico
+!鬼{おに}は 何{なに}を 忘{わす}れましたか。|不思議{ふしぎ}な つち|地図{ちず}|かぎ
++小{ちい}さい|pequeño
++お椀{わん}|cuenco
++針{はり}|aguja
++川{かわ}|río
++お姫様{ひめさま}|princesa
+*この 男{おとこ}の子{こ}は とても [小{ちい}さい]です。|Este niño es muy pequeño.
+*[川{かわ}]の 水{みず}は 冷{つめ}たいです。|El agua del río está fría.
+*きれいな [お姫様{ひめさま}]に 会{あ}いました。|Conocí a una princesa hermosa.
+@yabusame|05-01|05-22|Flechas a caballo|流鏑馬{やぶさめ}|cedros
+>En el 流鏑馬{やぶさめ}, un jinete con ropa antigua galopa y dispara flechas a tres blancos de madera. Hace siglos lo practicaban los samuráis; hoy es una ceremonia que se ofrece a los dioses en los santuarios, para pedir paz y buenas cosechas. Uno de los más conocidos se celebra en mayo en Kioto. Cuando la flecha rompe la madera, el público grita de alegría.
+1流鏑馬{やぶさめ}は 古{ふる}い 行事{ぎょうじ}です。人{ひと}が 馬{うま}に 乗{の}ります。馬{うま}は 速{はや}いです。馬{うま}の 上{うえ}から 矢{や}を 打{う}ちます。的{まと}は 三{みっ}つです。神社{じんじゃ}で します。神{かみ}様{さま}に 見{み}せます。京都{きょうと}の 流鏑馬{やぶさめ}は 有名{ゆうめい}です。
+2流鏑馬{やぶさめ}では、昔{むかし}の 服{ふく}を 着{き}た 人{ひと}が 速{はや}い 馬{うま}に 乗{の}って、三{みっ}つの 的{まと}に 矢{や}を 打{う}ちます。昔{むかし}は 侍{さむらい}の 練習{れんしゅう}でしたが、今{いま}は 神社{じんじゃ}の 行事{ぎょうじ}です。神{かみ}様{さま}に 見{み}せて、平和{へいわ}と たくさんの お米{こめ}を お願{ねが}いします。矢{や}が 当{あ}たって 的{まと}が 割{わ}れると、見{み}て いる 人{ひと}は 大{おお}きい 声{こえ}を 出{だ}して 喜{よろこ}びます。
+3走{はし}って いる 馬{うま}の 上{うえ}から 弓{ゆみ}を 引{ひ}くのは、とても 難{むずか}しい 技{わざ}です。流鏑馬{やぶさめ}は もともと 侍{さむらい}が 練習{れんしゅう}の ために して いた ものですが、今{いま}では 神{かみ}様{さま}に ささげる 行事{ぎょうじ}に なりました。昔{むかし}の 服{ふく}を 着{き}た 人{ひと}が 馬{うま}を 走{はし}らせながら、三{みっ}つの 的{まと}を 次々{つぎつぎ}に ねらいます。矢{や}が 当{あ}たって 木{き}の 的{まと}が 割{わ}れると、その 年{とし}は お米{こめ}が よく とれると 言{い}われて います。
+?¿Desde dónde se dispara?|Desde un caballo
+!どこから 矢{や}を 打{う}ちますか。|馬{うま}の 上{うえ}|船{ふね}の 上{うえ}|高{たか}い 建物{たてもの}
+?¿Cuántos blancos hay?|Tres
+!的{まと}は いくつ ありますか。|三{みっ}つ|十{とお}|一{ひと}つ
+?¿A quién se ofrece la ceremonia?|A los dioses
+!流鏑馬{やぶさめ}は だれに 見{み}せる 行事{ぎょうじ}ですか。|神{かみ}様{さま}|外国{がいこく}の 人{ひと}|子{こ}ども
++馬{うま}|caballo
++弓{ゆみ}|arco
++矢{や}|flecha
++神社{じんじゃ}|santuario sintoísta
++速{はや}い|rápido
+*この [馬{うま}]は とても 速{はや}いです。|Este caballo es muy rápido.
+*神社{じんじゃ}で [弓{ゆみ}]を 見{み}ました。|Vi un arco en el santuario.
+*五月{ごがつ}に [神社{じんじゃ}]へ 行{い}きます。|En mayo voy al santuario.
+@cha|05-02|06-05|El té nuevo|新茶{しんちゃ}|arrozal
+>En mayo se recoge el primer té del año, el 新茶{しんちゃ}. La canción infantil 茶摘{ちゃつ}み cuenta que la recogida llega 88 días después del comienzo de la primavera. Shizuoka es una de las regiones que más té produce. En la ceremonia del té se usa 抹茶{まっちゃ}, té verde en polvo que se bate con agua caliente.
+1五{ご}月{がつ}に 新茶{しんちゃ}が できます。新茶{しんちゃ}は 今年{ことし}の はじめての お茶{ちゃ}です。茶畑{ちゃばたけ}で 若{わか}い 葉{は}を とります。静岡{しずおか}の お茶{ちゃ}は 有名{ゆうめい}です。茶道{さどう}の お茶{ちゃ}は 抹茶{まっちゃ}です。抹茶{まっちゃ}は 緑{みどり}の 粉{こな}です。熱{あつ}い お湯{ゆ}を 入{い}れて 飲{の}みます。
+2新茶{しんちゃ}は、その 年{とし}の はじめに とった 葉{は}で 作{つく}った お茶{ちゃ}です。春{はる}が 始{はじ}まってから 八十八日目{はちじゅうはちにちめ}の ころ、茶畑{ちゃばたけ}で 若{わか}い 葉{は}を とります。静岡{しずおか}は お茶{ちゃ}を たくさん 作{つく}って いる 有名{ゆうめい}な 所{ところ}です。茶道{さどう}では 抹茶{まっちゃ}を 使{つか}います。抹茶{まっちゃ}は 緑{みどり}の 粉{こな}で、お湯{ゆ}を 入{い}れて よく 混{ま}ぜてから 飲{の}みます。
+3春{はる}が 始{はじ}まってから 数{かぞ}えて 八十八日目{はちじゅうはちにちめ}に とった お茶{ちゃ}を 飲{の}むと、長生{ながい}きが できると 言{い}われて います。その ころ 出{で}る 新茶{しんちゃ}は、一{いち}年{ねん}で いちばん はじめの お茶{ちゃ}なので、香{かお}りが よくて 甘{あま}いです。静岡{しずおか}では 山{やま}まで 茶畑{ちゃばたけ}が 続{つづ}いて いる 景色{けしき}が 見{み}られます。茶道{さどう}で 使{つか}う 抹茶{まっちゃ}は、葉{は}を 粉{こな}に した ものなので、葉{は}を 全部{ぜんぶ} 飲{の}む ことに なります。
+?¿Qué es el 新茶{しんちゃ}?|El primer té del año
+!新茶{しんちゃ}は どんな お茶{ちゃ}ですか。|その 年{とし}の はじめの お茶{ちゃ}|牛乳{ぎゅうにゅう}の お茶{ちゃ}|葉{は}が ない お茶{ちゃ}
+?¿Qué té se usa en la ceremonia del té?|抹茶{まっちゃ}, en polvo
+!茶道{さどう}で 使{つか}う お茶{ちゃ}は 何{なん}ですか。|抹茶{まっちゃ}|紅茶{こうちゃ}|花{はな}の お茶{ちゃ}
+?¿Qué región es famosa por su té?|Shizuoka
+!お茶{ちゃ}で 有名{ゆうめい}な 所{ところ}は どこですか。|静岡{しずおか}|北海道{ほっかいどう}|沖縄{おきなわ}
++新茶{しんちゃ}|té nuevo
++抹茶{まっちゃ}|té verde en polvo
++畑{はたけ}|campo de cultivo
++葉{は}|hoja
++飲{の}みます|beber
+*静岡{しずおか}で [新茶{しんちゃ}]を 飲{の}みました。|Bebí té nuevo en Shizuoka.
+*お茶{ちゃ}の [葉{は}]は 緑{みどり}です。|Las hojas del té son verdes.
+*[抹茶{まっちゃ}]の アイスクリームが 好{す}きです。|Me gusta el helado de té verde.
+@kodomo|05-05|05-05|El Día de los Niños|こどもの日{ひ}|carpas
+>El 5 de mayo se colocan en el aire こいのぼり, banderas con forma de carpa, una por cada miembro de la familia. La carpa es símbolo de fuerza porque nada contra la corriente. En casa se pone un casco de samurái y se comen 柏餅{かしわもち}, envueltos en una hoja de roble.
+1五月五日{ごがついつか}は こどもの日{ひ}です。空{そら}に こいのぼりが あります。こいは 強{つよ}い 魚{さかな}です。川{かわ}の 水{みず}は 速{はや}いです。でも、こいは 上{うえ}へ 泳{およ}ぎます。家{いえ}に 侍{さむらい}の かぶとを 飾{かざ}ります。柏餅{かしわもち}を 食{た}べます。
+2五月五日{ごがついつか}は こどもの日{ひ}で、子{こ}どもの 元気{げんき}を 願{ねが}います。外{そと}には 家族{かぞく}の 数{かず}だけ こいのぼりを 上{あ}げます。こいは 速{はや}い 川{かわ}でも 上{うえ}へ 泳{およ}いで いくので、強{つよ}い 魚{さかな}だと 思{おも}われて います。家{いえ}の 中{なか}には 侍{さむらい}の かぶとを 飾{かざ}って、葉{は}で 包{つつ}んだ 柏餅{かしわもち}を 食{た}べます。
+3こどもの日{ひ}が 近{ちか}づくと、風{かぜ}の 中{なか}を 泳{およ}ぐ こいのぼりが あちこちで 見{み}られます。流{なが}れの 速{はや}い 川{かわ}を 上{のぼ}った こいは 竜{りゅう}に なると いう 古{ふる}い 話{はなし}が あるので、子{こ}どもも 困難{こんなん}に 負{ま}けないで 育{そだ}つ ようにと 願{ねが}って 上{あ}げるのです。家{いえ}の 中{なか}には 侍{さむらい}の かぶとを 飾{かざ}ります。危{あぶ}ない ことから 子{こ}どもを 守{まも}って くれると 考{かんが}えられて いるからです。
+?¿Qué animal representan los こいのぼり?|La carpa
+!こいのぼりは 何{なん}の 形{かたち}ですか。|こい|竜{りゅう}|虎{とら}
+?¿Por qué ese animal es símbolo de fuerza?|Porque nada contra la corriente
+!どうして こいは 強{つよ}いですか。|速{はや}い 川{かわ}を 上{うえ}へ 泳{およ}ぎますから|空{そら}を 飛{と}びますから|千{せん}年{ねん} 生{い}きますから
+?¿Qué se pone en casa ese día?|Un casco de samurái
+!こどもの日{ひ}に 家{いえ}に 何{なに}を 飾{かざ}りますか。|侍{さむらい}の かぶと|クリスマスの 木{き}|かぼちゃ
++こいのぼり|bandera con forma de carpa
++子{こ}ども|niño
++かぶと|casco de samurái
++空{そら}|cielo
++魚{さかな}|pez; pescado
+*空{そら}に [こいのぼり]が あります。|En el cielo hay banderas de carpas.
+*[子{こ}ども]は 外{そと}で 遊{あそ}びます。|Los niños juegan fuera.
+*部屋{へや}に 古{ふる}い [かぶと]が あります。|En la habitación hay un casco antiguo.
+@kabuki|05-08|06-20|El teatro kabuki|歌舞伎{かぶき}|festival
+>El 歌舞伎{かぶき} nació hacia 1603, cuando Okuni, una mujer, empezó a actuar en Kioto. Más tarde se prohibió actuar a las mujeres y desde entonces los hombres hacen todos los papeles. El maquillaje dice cómo es el personaje: el rojo es para los héroes y el azul para los malvados.
+1歌舞伎{かぶき}は 古{ふる}い 劇{げき}です。はじめは 京都{きょうと}の 阿国{おくに}が しました。阿国{おくに}は 女{おんな}の 人{ひと}です。今{いま}、俳優{はいゆう}は みんな 男{おとこ}の 人{ひと}です。女{おんな}の 人{ひと}の 役{やく}も します。俳優{はいゆう}は 顔{かお}に 色{いろ}を ぬります。赤{あか}い 顔{かお}は いい 人{ひと}です。青{あお}い 顔{かお}は 悪{わる}い 人{ひと}です。
+2歌舞伎{かぶき}は 四百{よんひゃく}年{ねん}ぐらい 前{まえ}に、阿国{おくに}と いう 女{おんな}の 人{ひと}が 京都{きょうと}で 始{はじ}めました。でも、そのあと、女{おんな}の 人{ひと}は 出{で}ては いけない ことに なりました。それで、今{いま}も 男{おとこ}の 俳優{はいゆう}が 女{おんな}の 役{やく}を します。顔{かお}の 色{いろ}を 見{み}ると、どんな 人{ひと}か わかります。赤{あか}は 強{つよ}くて いい 人{ひと}、青{あお}は 悪{わる}い 人{ひと}です。
+3歌舞伎{かぶき}を 始{はじ}めたのは、阿国{おくに}と いう 女{おんな}の 人{ひと}だと 言{い}われて います。ところが、のちに 女{おんな}の 人{ひと}が 舞台{ぶたい}に 出{で}る ことが 禁止{きんし}された ため、男{おとこ}の 俳優{はいゆう}が 女{おんな}の 役{やく}も する ように なりました。歩{ある}き方{かた}や 声{こえ}まで 女{おんな}の 人{ひと}の ように 見{み}せるのは、長{なが}い 練習{れんしゅう}が 必要{ひつよう}です。顔{かお}に かく 色{いろ}にも 意味{いみ}が あり、赤{あか}は 正{ただ}しい 心{こころ}を 持{も}つ 強{つよ}い 人{ひと}、青{あお}は 悪{わる}い 人{ひと}を 表{あらわ}します。
+?¿Quién creó el kabuki?|Una mujer llamada Okuni
+!歌舞伎{かぶき}を 始{はじ}めた 人{ひと}は だれですか。|阿国{おくに}と いう 女{おんな}の 人{ひと}|天皇{てんのう}|侍{さむらい}
+?¿Quién hace hoy los papeles de mujer?|Actores hombres
+!今{いま}、女{おんな}の 役{やく}は だれが しますか。|男{おとこ}の 俳優{はいゆう}|女{おんな}の子{こ}|人形{にんぎょう}
+?¿Qué indica el maquillaje rojo?|Un héroe
+!赤{あか}い 顔{かお}は どんな 人{ひと}ですか。|いい 人{ひと}|悪{わる}い 人{ひと}|お化{ば}け
++歌舞伎{かぶき}|teatro kabuki
++俳優{はいゆう}|actor; actriz
++顔{かお}|cara
++赤{あか}|rojo (color)
++有名{ゆうめい}|famoso
+*東京{とうきょう}で [歌舞伎{かぶき}]を 見{み}ました。|Vi kabuki en Tokio.
+*俳優{はいゆう}の [顔{かお}]は 白{しろ}いです。|La cara del actor es blanca.
+*あの [俳優{はいゆう}]は 有名{ゆうめい}です。|Ese actor es famoso.
+@taue|05-10|06-14|Plantar el arroz|田植{たう}え|arrozal
+>A finales de la primavera los campos se llenan de agua y reflejan el cielo. Es el momento del 田植{たう}え, plantar el arroz. Antes lo hacía todo el pueblo junto, a mano y cantando para llevar el ritmo. Todavía hay fiestas en las que se planta así, con trajes tradicionales y tambores, para pedir una buena cosecha al dios del campo. El arroz se recoge en otoño.
+1五{ご}月{がつ}に 田{た}んぼに 水{みず}を 入{い}れます。田{た}んぼに 空{そら}が 見{み}えます。それから 米{こめ}を 植{う}えます。これは 田植{たう}えです。昔{むかし}は 村{むら}の 人{ひと}が みんなで しました。歌{うた}を 歌{うた}いました。歌{うた}で 同{おな}じ 時{とき}に 手{て}を 動{うご}かしました。秋{あき}に 米{こめ}が できます。
+2春{はる}の 終{お}わりに、田{た}んぼは 水{みず}で いっぱいに なって、空{そら}が 映{うつ}ります。この ころ 田植{たう}えを します。昔{むかし}は 機械{きかい}が なかったので、村{むら}の 人{ひと}が みんなで 手{て}で 植{う}えました。同{おな}じ リズムで 仕事{しごと}を する ために、歌{うた}を 歌{うた}いました。今{いま}も 太鼓{たいこ}を たたいて、昔{むかし}の 服{ふく}で 田植{たう}えを する お祭{まつ}りが あります。お米{こめ}は 秋{あき}に とります。
+3水{みず}を 入{い}れた 田{た}んぼは、鏡{かがみ}の ように 空{そら}を 映{うつ}します。田植{たう}えは 腰{こし}が 痛{いた}く なる 大変{たいへん}な 仕事{しごと}だったので、昔{むかし}は 村{むら}じゅうの 人{ひと}が 集{あつ}まって、歌{うた}で リズムを 合{あ}わせながら 植{う}えて いきました。今{いま}では ほとんど 機械{きかい}で しますが、昔{むかし}の やり方{かた}を 残{のこ}して いる お祭{まつ}りも あります。秋{あき}に お米{こめ}が たくさん とれる ように、田{た}んぼの 神{かみ}様{さま}に お願{ねが}いするのです。
+?¿Con qué se llenan los campos?|Con agua
+!田{た}んぼに 何{なに}を 入{い}れますか。|水{みず}|雪{ゆき}|塩{しお}
+?¿Por qué se cantaba al plantar?|Para llevar el ritmo
+!どうして 歌{うた}を 歌{うた}いましたか。|リズムを 合{あ}わせる ため|熊{くま}を 怖{こわ}がらせる ため|寝{ね}ない ため
+?¿Cuándo se recoge el arroz?|En otoño
+!お米{こめ}は いつ とりますか。|秋{あき}|冬{ふゆ}|次{つぎ}の 日{ひ}
++田{た}んぼ|campo de arroz
++米{こめ}|arroz (crudo)
++水{みず}|agua
++村{むら}|pueblo; aldea
++歌{うた}|canción
+*田{た}んぼに [水{みず}]を 入{い}れます。|Se echa agua en el campo de arroz.
+*この [村{むら}]の 米{こめ}は おいしいです。|El arroz de esta aldea está rico.
+*みんなで [歌{うた}]を 歌{うた}います。|Cantamos una canción todos juntos.
+@hotaru|05-24|06-28|Las luciérnagas|ほたる|luciernagas
+>A principios de verano, junto a los ríos limpios, se ven luciérnagas: ほたる. Solo viven donde el agua está limpia y, ya adultas, viven una o dos semanas. Los estudiantes de una vieja historia leían con su luz porque no tenían dinero para aceite.
+1夏{なつ}の はじめに ほたるが 飛{と}びます。ほたるは 小{ちい}さい 虫{むし}です。夜{よる}、光{ひか}ります。きれいな 川{かわ}の 近{ちか}くに います。大人{おとな}の ほたるは 一週間{いっしゅうかん}か 二週間{にしゅうかん} 生{い}きます。昔{むかし}、貧{まず}しい 学生{がくせい}が いました。夜{よる}、ほたるの 光{ひかり}で 本{ほん}を 読{よ}みました。
+2夏{なつ}の はじめの 夜{よる}、きれいな 川{かわ}の 近{ちか}くで ほたるが 光{ひか}ります。水{みず}が 汚{きたな}いと、ほたるは 生{い}きる ことが できません。大人{おとな}に なってからは、一週間{いっしゅうかん}か 二週間{にしゅうかん}しか 生{い}きません。昔{むかし}、貧{まず}しくて 明{あ}かりが 買{か}えない 学生{がくせい}が いました。その 人{ひと}は ほたるを 集{あつ}めて、その 光{ひかり}で 勉強{べんきょう}したと いいます。
+3ほたるが いる 川{かわ}は、水{みず}が きれいな 川{かわ}です。大人{おとな}に なった ほたるは ほとんど 何{なに}も 食{た}べず、一{いち}、二週間{にしゅうかん}ほど 光{ひか}って 死{し}んで しまいます。中国{ちゅうごく}の 古{ふる}い 話{はなし}に、油{あぶら}を 買{か}う お金{かね}が なかった 若者{わかもの}が、ほたるの 光{ひかり}で 本{ほん}を 読{よ}み続{つづ}け、立派{りっぱ}な 人{ひと}に なったと いう ものが あります。日本{にほん}の 卒業式{そつぎょうしき}で よく 歌{うた}われた 「蛍{ほたる}の光{ひかり}」と いう 歌{うた}は、この 話{はなし}から できました。
+?¿Dónde viven las luciérnagas?|Junto a ríos limpios
+!ほたるは どこに いますか。|きれいな 川{かわ}の 近{ちか}く|雪{ゆき}の 中{なか}|海{うみ}の 中{なか}
+?¿Cuánto viven ya adultas?|Una o dos semanas
+!大人{おとな}の ほたるは どのぐらい 生{い}きますか。|一週間{いっしゅうかん}か 二週間{にしゅうかん}|十{じゅう}年{ねん}|六{ろく}か月{げつ}
+?¿Para qué usa su luz el estudiante de la historia?|Para leer
+!学生{がくせい}は ほたるの 光{ひかり}で 何{なに}を しましたか。|本{ほん}を 読{よ}みました|魚{さかな}を 釣{つ}りました|料理{りょうり}を しました
++ほたる|luciérnaga
++川{かわ}|río
++光{ひかり}|luz
++夏{なつ}|verano
++虫{むし}|insecto
+*夜{よる}、[川{かわ}]へ 行{い}きます。|Por la noche voy al río.
+*ほたるは 小{ちい}さい [虫{むし}]です。|La luciérnaga es un insecto pequeño.
+*青{あお}い [光{ひかり}]が きれいです。|La luz azul es bonita.
+@tsuyu|06-06|07-14|La época de lluvias|梅雨{つゆ}|hortensias
+>Entre junio y julio llueve muchos días seguidos: es la 梅雨{つゆ}, que se escribe «lluvia de ciruelas», porque es cuando maduran. En Hokkaido casi no hay. Los niños cuelgan en la ventana un てるてる坊主{ぼうず}, un muñeco blanco, para pedir que haga sol.
+1六{ろく}月{がつ}と 七{しち}月{がつ}は 雨{あめ}が 多{おお}いです。これは 梅雨{つゆ}です。漢字{かんじ}は 「梅{うめ}」と 「雨{あめ}」です。梅{うめ}の 実{み}が できる ころです。北海道{ほっかいどう}に 梅雨{つゆ}は あまり ありません。子{こ}どもは 窓{まど}に てるてる坊主{ぼうず}を 飾{かざ}ります。「あした、晴{は}れて ください。」
+2六{ろく}月{がつ}から 七{しち}月{がつ}まで、雨{あめ}の 日{ひ}が 続{つづ}きます。これを 梅雨{つゆ}と いいます。梅{うめ}の 実{み}が 大{おお}きく なる ころなので、「梅{うめ}の 雨{あめ}」と 書{か}きます。でも、北海道{ほっかいどう}には 梅雨{つゆ}が ほとんど ありません。遠足{えんそく}の 前{まえ}の 日{ひ}、子{こ}どもは 白{しろ}い 人形{にんぎょう}の てるてる坊主{ぼうず}を 作{つく}って、窓{まど}に 飾{かざ}ります。晴{は}れて ほしいからです。
+3梅雨{つゆ}に 入{はい}ると、洗濯物{せんたくもの}が 乾{かわ}かなくて 困{こま}りますが、この 雨{あめ}の おかげで お米{こめ}が 育{そだ}ちます。「梅{うめ}の 雨{あめ}」と 書{か}くのは、ちょうど 梅{うめ}の 実{み}が 熟{じゅく}す ころだからだと 言{い}われて います。北海道{ほっかいどう}だけは 梅雨{つゆ}が ほとんど ないので、この 時期{じき}に 旅行{りょこう}する 人{ひと}が 増{ふ}えます。どうしても 晴{は}れて ほしい 日{ひ}の 前{まえ}には、窓{まど}に てるてる坊主{ぼうず}を つるして お願{ねが}いします。
+?¿Qué significan los kanji de 梅雨{つゆ}?|Lluvia de ciruelas
+!「梅雨{つゆ}」の 漢字{かんじ}は どんな 意味{いみ}ですか。|梅{うめ}の 雨{あめ}|空{そら}の 水{みず}|米{こめ}の 月{つき}
+?¿Para qué sirve el てるてる坊主{ぼうず}?|Para pedir que haga sol
+!てるてる坊主{ぼうず}は 何{なん}の ためですか。|晴{は}れて ほしいから|鳥{とり}を 怖{こわ}がらせる ため|かさを 入{い}れる ため
+?¿Dónde casi no hay 梅雨{つゆ}?|En Hokkaido
+!梅雨{つゆ}が ほとんど ない 所{ところ}は どこですか。|北海道{ほっかいどう}|東京{とうきょう}|京都{きょうと}
++梅雨{つゆ}|época de lluvias
++雨{あめ}|lluvia
++かさ|paraguas
++天気{てんき}|tiempo (meteorológico)
++窓{まど}|ventana
+*六月{ろくがつ}は [雨{あめ}]が 多{おお}いです。|En junio llueve mucho.
+*明日{あした}の [天気{てんき}]は どうですか。|¿Qué tiempo hará mañana?
+*駅{えき}で [かさ]を 忘{わす}れました。|Me olvidé el paraguas en la estación.
+@ajisai|06-07|07-05|Las hortensias|あじさい|hortensias
+>La flor de la época de lluvias es la hortensia, あじさい. Su color depende de la tierra: si es ácida, sale azul; si no, rosa. Kamakura es famosa por sus templos llenos de hortensias. A menudo se dibuja con un caracol, かたつむり, encima de una hoja.
+1六{ろく}月{がつ}の 花{はな}は あじさいです。雨{あめ}の 日{ひ}も きれいです。青{あお}い 花{はな}と ピンクの 花{はな}が あります。土{つち}が 違{ちが}います。だから、色{いろ}も 違{ちが}います。葉{は}の 上{うえ}に かたつむりが います。鎌倉{かまくら}の お寺{てら}に あじさいが たくさん あります。
+2あじさいは 雨{あめ}の 季節{きせつ}に 咲{さ}く 花{はな}です。同{おな}じ あじさいでも、土{つち}に よって 色{いろ}が 変{か}わります。青{あお}く なる 土{つち}と、ピンクに なる 土{つち}が あります。鎌倉{かまくら}には、あじさいで 有名{ゆうめい}な お寺{てら}が いくつも あって、六{ろく}月{がつ}は 人{ひと}で いっぱいです。絵{え}では、葉{は}の 上{うえ}に よく かたつむりが いっしょに います。
+3あじさいの 色{いろ}は、植{う}えた 土{つち}で 決{き}まります。酸性{さんせい}の 土{つち}なら 青{あお}く、そうで なければ ピンクに なるので、同{おな}じ 庭{にわ}でも 違{ちが}う 色{いろ}の 花{はな}が 咲{さ}く ことが あります。雨{あめ}に ぬれた あじさいは 特{とく}に 美{うつく}しく、鎌倉{かまくら}の お寺{てら}には 雨{あめ}の 日{ひ}でも おおぜいの 人{ひと}が 見{み}に 来{き}ます。絵{え}や 手紙{てがみ}には、葉{は}の 上{うえ}を ゆっくり 歩{ある}く かたつむりが いっしょに かかれる ことが 多{おお}いです。
+?¿De qué depende el color de la hortensia?|De la tierra
+!あじさいの 色{いろ}は 何{なに}で 変{か}わりますか。|土{つち}|月{がつ}|年{とし}
+?¿Qué animal se dibuja junto a ella?|Un caracol
+!絵{え}で あじさいと いっしょに いるのは 何{なん}ですか。|かたつむり|うさぎ|からす
+?¿Qué ciudad es famosa por sus templos con hortensias?|Kamakura
+!あじさいの お寺{てら}で 有名{ゆうめい}な 町{まち}は どこですか。|鎌倉{かまくら}|札幌{さっぽろ}|那覇{なは}
++あじさい|hortensia
++かたつむり|caracol
++お寺{てら}|templo budista
++青{あお}い|azul
++色{いろ}|color
+*お寺{てら}に [あじさい]が 咲{さ}いて います。|En el templo hay hortensias en flor.
+*どんな [色{いろ}]が 好{す}きですか。|¿Qué color te gusta?
+*葉{は}の 上{うえ}に [かたつむり]が います。|Hay un caracol encima de la hoja.
+@kappa|06-10|07-20|El kappa del río|かっぱ|hortensias
+>El かっぱ es un ser verde que vive en los ríos. Tiene caparazón y, en la cabeza, un plato con agua que le da la fuerza. Es travieso, pero muy educado: si te inclinas para saludar, él también lo hace, se le cae el agua y se queda débil. Le encantan los pepinos; por eso el rollito de sushi de pepino se llama かっぱ巻{ま}き.
+1かっぱは 川{かわ}に 住{す}んで います。体{からだ}は 緑{みどり}です。頭{あたま}の 上{うえ}に お皿{さら}が あります。お皿{さら}の 中{なか}に 水{みず}が あります。水{みず}は かっぱの 力{ちから}です。かっぱは あいさつが 好{す}きです。頭{あたま}を 下{さ}げます。水{みず}が 落{お}ちます。かっぱは 弱{よわ}く なります。かっぱの 好{す}きな 食{た}べ物{もの}は きゅうりです。
+2かっぱは 川{かわ}に 住{す}む 緑{みどり}の 生{い}き物{もの}です。頭{あたま}の お皿{さら}に 水{みず}が 入{はい}って いて、この 水{みず}が 力{ちから}に なります。いたずらが 好{す}きですが、とても 礼儀{れいぎ}正{ただ}しいです。人{ひと}が おじぎを すると、かっぱも おじぎを します。すると、水{みず}が こぼれて、弱{よわ}く なって しまいます。きゅうりが 大好{だいす}きなので、きゅうりの すしを かっぱ巻{ま}きと いいます。
+3もし 川{かわ}で かっぱに 会{あ}ったら、ていねいに おじぎを して みましょう。かっぱは 礼儀{れいぎ}正{ただ}しいので、必{かなら}ず おじぎを 返{かえ}します。その とき 頭{あたま}の お皿{さら}の 水{みず}が こぼれると、力{ちから}が 出{で}なく なって しまうのです。いたずらを して 人{ひと}を 困{こま}らせる ことも ありますが、約束{やくそく}は 守{まも}ると 言{い}われて います。好物{こうぶつ}は きゅうりで、「かっぱ巻{ま}き」と いう すしの 名前{なまえ}も ここから 来{き}ました。
+?¿Qué lleva el かっぱ en la cabeza?|Un plato con agua
+!かっぱの 頭{あたま}に 何{なに}が ありますか。|水{みず}の お皿{さら}|花{はな}|ぼうし
+?¿Qué le pasa si se inclina?|Se le cae el agua y se queda débil
+!おじぎを すると、かっぱは どう なりますか。|水{みず}が 落{お}ちて、弱{よわ}く なります|大{おお}きく なります|空{そら}を 飛{と}びます
+?¿Qué le encanta comer?|Pepinos
+!かっぱは 何{なに}が 好{す}きですか。|きゅうり|みかん|きのこ
++かっぱ|kappa, ser del río
++川{かわ}|río
++頭{あたま}|cabeza
++お皿{さら}|plato
++きゅうり|pepino
+*かっぱは [川{かわ}]に 住{す}んでいます。|El kappa vive en el río.
+*頭{あたま}の 上{うえ}に [お皿{さら}]が あります。|Encima de la cabeza hay un plato.
+*かっぱは [きゅうり]が 大好{だいす}きです。|Al kappa le encantan los pepinos.
+@urashima|06-20|08-02|El pescador Urashima|浦島太郎{うらしまたろう}|torii
+>浦島太郎{うらしまたろう} es un pescador que salva a una tortuga. Ella, agradecida, lo lleva al palacio del fondo del mar, donde vive una princesa. Pasa allí unos días felices y, al irse, la princesa le da una caja que no debe abrir nunca. En su pueblo ya no conoce a nadie: han pasado cientos de años. Triste, abre la caja, sale humo blanco y se convierte en un anciano.
+1浦島太郎{うらしまたろう}は 海{うみ}で 亀{かめ}を 助{たす}けました。亀{かめ}は 「ありがとう」と 言{い}いました。二人{ふたり}は 海{うみ}の 中{なか}の お城{しろ}へ 行{い}きました。そこに お姫{ひめ}様{さま}が いました。楽{たの}しい 三日{みっか}でした。お姫{ひめ}様{さま}は 箱{はこ}を くれました。「開{あ}けては いけません。」村{むら}に 帰{かえ}りました。友{とも}だちが いません。太郎{たろう}は 箱{はこ}を 開{あ}けました。おじいさんに なりました。
+2浦島太郎{うらしまたろう}は、子{こ}どもたちに いじめられて いる 亀{かめ}を 助{たす}けました。亀{かめ}は お礼{れい}に、海{うみ}の 底{そこ}の お城{しろ}へ 連{つ}れて いって くれました。きれいな お姫{ひめ}様{さま}と 何日{なんにち}も 楽{たの}しく 遊{あそ}びました。帰{かえ}る とき、お姫{ひめ}様{さま}は 「絶対{ぜったい}に 開{あ}けないで ください」と 言{い}って、箱{はこ}を くれました。村{むら}に 帰{かえ}ると、知{し}って いる 人{ひと}は だれも いません。悲{かな}しくて 箱{はこ}を 開{あ}けると、白{しろ}い 煙{けむり}が 出{で}て、太郎{たろう}は おじいさんに なりました。
+3助{たす}けた 亀{かめ}に 連{つ}れられて、浦島太郎{うらしまたろう}は 海{うみ}の 底{そこ}の お城{しろ}へ 行{い}きました。お姫{ひめ}様{さま}に もてなされ、夢{ゆめ}の ような 毎日{まいにち}を 過{す}ごしましたが、だんだん 家{いえ}が 恋{こい}しく なりました。お姫{ひめ}様{さま}は 「決{けっ}して 開{あ}けては いけません」と 言{い}いながら、箱{はこ}を 渡{わた}しました。ところが、村{むら}に 戻{もど}って みると、何百年{なんびゃくねん}も たって いたのです。寂{さび}しさの あまり 約束{やくそく}を 忘{わす}れて 箱{はこ}を 開{あ}けると、煙{けむり}が 出{で}て、太郎{たろう}は 年{とし}を とった おじいさんに なって しまいました。
+?¿A quién salva Urashima?|A una tortuga
+!太郎{たろう}は 何{なに}を 助{たす}けましたか。|亀{かめ}|猫{ねこ}|大{おお}きい くじら
+?¿Dónde está el palacio?|En el fondo del mar
+!お城{しろ}は どこに ありますか。|海{うみ}の 中{なか}|月{がつ}|山{やま}の 上{うえ}
+?¿Qué pasa al abrir la caja?|Se convierte en un anciano
+!箱{はこ}を 開{あ}けると、太郎{たろう}は どう なりましたか。|おじいさんに なりました|お金持{かねも}ちに なりました|お城{しろ}に 帰{かえ}りました
++亀{かめ}|tortuga
++海{うみ}|mar
++箱{はこ}|caja
++魚{さかな}|pez
++開{あ}けます|abrir
+*海{うみ}で 大{おお}きい [亀{かめ}]を 見{み}ました。|Vi una tortuga grande en el mar.
+*この [箱{はこ}]を 開{あ}けないで ください。|No abras esta caja, por favor.
+*[海{うみ}]の 中{なか}は とても きれいです。|El fondo del mar es muy bonito.
+@fuji|07-05|09-05|Subir al monte Fuji|富士山{ふじさん}|fuji
+>El 富士山{ふじさん} mide 3776 metros y es la montaña más alta de Japón. Solo se sube oficialmente en verano, de julio a principios de septiembre. Muchos suben de noche para ver la salida del sol, el ご来光{らいこう}. Es un volcán y entró en erupción por última vez en 1707.
+1富士山{ふじさん}は 日本{にほん}で いちばん 高{たか}い 山{やま}です。三千七百七十六{さんぜんななひゃくななじゅうろく}メートルです。火山{かざん}です。夏{なつ}に 登{のぼ}ります。夜{よる}、おおぜいの 人{ひと}が 登{のぼ}ります。山{やま}の 上{うえ}で 朝日{あさひ}を 見{み}ます。とても きれいです。でも、寒{さむ}いです。
+2富士山{ふじさん}は 高{たか}さが 三千七百七十六{さんぜんななひゃくななじゅうろく}メートルで、日本{にほん}で いちばん 高{たか}い 山{やま}です。火山{かざん}ですが、千七百七年{せんななひゃくしちねん}から 静{しず}かです。登{のぼ}る ことが できるのは 夏{なつ}だけです。朝日{あさひ}を 見{み}たいので、夜{よる}に 登{のぼ}る 人{ひと}が 多{おお}いです。頂上{ちょうじょう}は 夏{なつ}でも とても 寒{さむ}いですから、暖{あたた}かい 服{ふく}を 持{も}って いって ください。
+3富士山{ふじさん}に 登{のぼ}れるのは、七{しち}月{がつ}から 九{く}月{がつ}の はじめまでです。頂上{ちょうじょう}で 朝日{あさひ}を 見{み}る ために、暗{くら}い うちから 登{のぼ}り続{つづ}ける 人{ひと}が おおぜい います。三千七百七十六{さんぜんななひゃくななじゅうろく}メートルも あるので、急{いそ}いで 登{のぼ}ると 頭{あたま}が 痛{いた}く なる ことが あります。途中{とちゅう}の 山小屋{やまごや}で 休{やす}みながら 行{い}きましょう。富士山{ふじさん}は 火山{かざん}で、最後{さいご}に 噴火{ふんか}したのは 千七百七年{せんななひゃくしちねん}です。今{いま}は 静{しず}かですが、また 噴火{ふんか}する かもしれません。
+?¿Cuánto mide el monte Fuji?|3776 metros
+!富士山{ふじさん}は 何{なん}メートルですか。|三千七百七十六{さんぜんななひゃくななじゅうろく}メートル|千二百{せんにひゃく}メートル|八千八百四十八{はっせんはっぴゃくよんじゅうはち}メートル
+?¿Por qué se sube de noche?|Para ver salir el sol
+!どうして 夜{よる}に 登{のぼ}りますか。|朝日{あさひ}が 見{み}たいから|安{やす}いから|熊{くま}が 見{み}たいから
+?¿Qué tipo de montaña es?|Un volcán
+!富士山{ふじさん}は どんな 山{やま}ですか。|火山{かざん}|砂{すな}の 山{やま}|氷{こおり}の 山{やま}
++富士山{ふじさん}|monte Fuji
++登{のぼ}ります|subir (una montaña)
++高{たか}い|alto; caro
++頂上{ちょうじょう}|cima
++朝日{あさひ}|sol de la mañana
+*富士山{ふじさん}は いちばん [高{たか}い]です。|El monte Fuji es el más alto.
+*[頂上{ちょうじょう}]は とても 寒{さむ}いです。|En la cima hace mucho frío.
+*山{やま}で [朝日{あさひ}]を 見{み}ました。|Vi el sol de la mañana en la montaña.
+@tanabata|07-07|07-07|La fiesta de las estrellas|七夕{たなばた}|luciernagas
+>El 7 de julio se celebra el 七夕{たなばた}. Orihime y Hikoboshi, dos enamorados convertidos en estrellas, están separados por la Vía Láctea y solo pueden verse ese día. La gente escribe un deseo en un papel de color, 短冊{たんざく}, y lo cuelga de una rama de bambú.
+1七月七日{しちがつなのか}は 七夕{たなばた}です。織姫{おりひめ}と 彦星{ひこぼし}は 恋人{こいびと}です。でも、いつも 会{あ}いません。二人{ふたり}の 間{あいだ}に 天{あま}の川{がわ}が あります。二人{ふたり}は 一{いち}年{ねん}に 一回{いっかい}、七月七日{しちがつなのか}に 会{あ}います。人{ひと}は 紙{かみ}に お願{ねが}いを 書{か}きます。竹{たけ}に 飾{かざ}ります。
+2織姫{おりひめ}と 彦星{ひこぼし}は とても 仲{なか}が いい 恋人{こいびと}でしたが、遊{あそ}んでばかり いて、仕事{しごと}を しませんでした。それで、神{かみ}様{さま}は 二人{ふたり}を 天{あま}の川{がわ}の 両側{りょうがわ}に 分{わ}けました。二人{ふたり}が 会{あ}えるのは、一{いち}年{ねん}に 一回{いっかい}、七月七日{しちがつなのか}だけです。この日{ひ}、みんなは 短冊{たんざく}に お願{ねが}いを 書{か}いて、竹{たけ}の 枝{えだ}に 飾{かざ}ります。
+3天{あま}の川{がわ}の 両側{りょうがわ}で 光{ひか}る 二{ふた}つの 星{ほし}は、織姫{おりひめ}と 彦星{ひこぼし}だと 言{い}われて います。結婚{けっこん}してから 仕事{しごと}を しなく なった 二人{ふたり}は、神{かみ}様{さま}に 怒{おこ}られ、離{はな}れて 暮{く}らす ことに なりました。会{あ}う ことが 許{ゆる}されて いるのは、一{いち}年{ねん}に 一度{いちど}、七月七日{しちがつなのか}の 夜{よる}だけです。雨{あめ}が 降{ふ}ると 川{かわ}を 渡{わた}れないので、人々{ひとびと}は 晴{は}れる ように 祈{いの}ります。そして 自分{じぶん}の 願{ねが}いも 短冊{たんざく}に 書{か}いて、竹{たけ}の 枝{えだ}に つるします。
+?¿Cuántas veces al año se ven los dos enamorados?|Una
+!二人{ふたり}は 一{いち}年{ねん}に 何回{なんかい} 会{あ}いますか。|一回{いっかい}|十二回{じゅうにかい}|会{あ}いません
+?¿Qué los separa?|La Vía Láctea
+!二人{ふたり}の 間{あいだ}に 何{なに}が ありますか。|天{あま}の川{がわ}|山{やま}|海{うみ}
+?¿Dónde se cuelgan los deseos?|En una rama de bambú
+!お願{ねが}いは どこに 飾{かざ}りますか。|竹{たけ}|桜{さくら}の 木{き}|ドア
++七夕{たなばた}|fiesta de las estrellas
++星{ほし}|estrella
++短冊{たんざく}|papel de los deseos
++竹{たけ}|bambú
++天{あま}の川{がわ}|Vía Láctea
+*夜{よる}の 空{そら}に [星{ほし}]が 見{み}えます。|En el cielo nocturno se ven estrellas.
+*[短冊{たんざく}]に 願{ねが}いを 書{か}きます。|Escribo un deseo en el papel.
+*七月七日{しちがつなのか}は [七夕{たなばた}]です。|El 7 de julio es la fiesta de las estrellas.
+@gion|07-08|07-26|El Gion Matsuri|祇園祭{ぎおんまつり}|festival
+>Durante todo julio, Kioto celebra el 祇園祭{ぎおんまつり}. Empezó en el año 869 para pedir el fin de una epidemia. El 17 y el 24 desfilan enormes carrozas, 山鉾{やまほこ}. Las más grandes pesan unas doce toneladas y la gente tira de ellas con cuerdas.
+1祇園祭{ぎおんまつり}は 京都{きょうと}の お祭{まつ}りです。七{しち}月{がつ}に あります。昔{むかし}、病気{びょうき}の 人{ひと}が おおぜい いました。「病気{びょうき}が なくなって ください。」これが お祭{まつ}りの はじまりです。町{まち}を 大{おお}きい 車{くるま}が 通{とお}ります。とても 重{おも}いです。おおぜいの 人{ひと}が 綱{つな}で 引{ひ}きます。
+2京都{きょうと}の 祇園祭{ぎおんまつり}は 七{しち}月{がつ}に 一{いち}か月{げつ} 続{つづ}く お祭{まつ}りです。千{せん}年{ねん}以上{いじょう} 前{まえ}、悪{わる}い 病気{びょうき}で おおぜいの 人{ひと}が 亡{な}くなりました。病気{びょうき}が 終{お}わる ように 神{かみ}様{さま}に お願{ねが}いしたのが 始{はじ}まりです。十七日{じゅうしちにち}と 二十四日{にじゅうよっか}には、山鉾{やまほこ}と いう 大{おお}きい 車{くるま}が 町{まち}を 進{すす}みます。重{おも}い ものは 十二{じゅうに}トンも ありますが、エンジンは なくて、人{ひと}が 綱{つな}で 引{ひ}きます。
+3祇園祭{ぎおんまつり}は、八百六十九年{はっぴゃくろくじゅうきゅうねん}に 悪{わる}い 病気{びょうき}が 広{ひろ}がった とき、それが 終{お}わる ように 神{かみ}様{さま}に 祈{いの}った ことから 始{はじ}まりました。それから 千{せん}年{ねん}以上{いじょう}、京都{きょうと}の 人々{ひとびと}に 守{まも}られて きました。いちばんの 見{み}どころは、山鉾{やまほこ}と 呼{よ}ばれる 立派{りっぱ}な 車{くるま}の 行列{ぎょうれつ}です。十二{じゅうに}トンも ある 車{くるま}を、綱{つな}を 持{も}った 人{ひと}たちが 声{こえ}を 合{あ}わせて 引{ひ}きます。角{かど}を 曲{ま}がる ときは、竹{たけ}を しいて すべらせながら 向{む}きを 変{か}えます。
+?¿En qué ciudad es el Gion Matsuri?|Kioto
+!祇園祭{ぎおんまつり}は どこの お祭{まつ}りですか。|京都{きょうと}|東京{とうきょう}|福岡{ふくおか}
+?¿Por qué empezó?|Para pedir el fin de una epidemia
+!お祭{まつ}りは どうして 始{はじ}まりましたか。|病気{びょうき}が 終{お}わる ように|結婚{けっこん}を 祝{いわ}う ために|船{ふね}を 待{ま}つ ために
+?¿Cómo se mueven las carrozas?|La gente tira con cuerdas
+!大{おお}きい 車{くるま}は どう やって 動{うご}きますか。|人{ひと}が 綱{つな}で 引{ひ}きます|馬{うま}が 引{ひ}きます|エンジンで 動{うご}きます
++祭{まつ}り|festival; fiesta
++京都{きょうと}|Kioto
++町{まち}|ciudad; barrio
++人{ひと}|persona
++七月{しちがつ}|julio
+*七月{しちがつ}に [京都{きょうと}]へ 行{い}きます。|En julio voy a Kioto.
+*祭{まつ}りに [人{ひと}]が たくさん 来{き}ます。|Viene mucha gente al festival.
+*この [町{まち}]は とても 古{ふる}いです。|Esta ciudad es muy antigua.
+@miyajima|07-08|08-12|La puerta sobre el mar|厳島神社{いつくしまじんじゃ}|torii
+>En la isla de Miyajima, cerca de Hiroshima, hay un santuario construido sobre el agua: 厳島神社{いつくしまじんじゃ}. Delante está su enorme puerta roja, el 鳥居{とりい}. Con la marea alta parece flotar y con la baja se puede ir andando hasta ella. La isla entera se consideraba sagrada. Es uno de los tres paisajes más famosos de Japón, y los ciervos pasean por sus calles.
+1広島{ひろしま}の 近{ちか}くに 小{ちい}さい 島{しま}が あります。海{うみ}の 上{うえ}に 神社{じんじゃ}が あります。赤{あか}くて 大{おお}きい 鳥居{とりい}も あります。海{うみ}の 水{みず}が 多{おお}い とき、鳥居{とりい}は 水{みず}の 上{うえ}に 浮{う}かびます。水{みず}が 少{すく}ない とき、鳥居{とりい}まで 歩{ある}きます。島{しま}には 鹿{しか}が います。
+2宮島{みやじま}の 厳島神社{いつくしまじんじゃ}は、海{うみ}の 上{うえ}に 建{た}って いる 珍{めずら}しい 神社{じんじゃ}です。水{みず}が 多{おお}い ときは、大{おお}きい 赤{あか}い 鳥居{とりい}が 海{うみ}に 浮{う}かんで いる ように 見{み}えます。水{みず}が 少{すく}なく なると、鳥居{とりい}の 所{ところ}まで 歩{ある}いて いく ことが できます。島{しま}には 鹿{しか}が たくさん いて、道{みち}を ゆっくり 歩{ある}いて います。日本{にほん}の 三{みっ}つの 有名{ゆうめい}な 景色{けしき}の 一{ひと}つです。
+3宮島{みやじま}は、昔{むかし}から 島{しま}全体{ぜんたい}が 神{かみ}様{さま}の いる 所{ところ}だと 考{かんが}えられて きました。だから、土{つち}を 傷{きず}つけない ように、神社{じんじゃ}を 海{うみ}の 上{うえ}に 建{た}てたと 言{い}われて います。水{みず}が 満{み}ちて くると、赤{あか}い 鳥居{とりい}は まるで 海{うみ}に 浮{う}かんで いる ように 見{み}えます。水{みず}が 引{ひ}けば、すぐ 下{した}まで 歩{ある}いて いけるので、両方{りょうほう}の 景色{けしき}を 見{み}る ために 一{いち}日{にち} 過{す}ごす 人{ひと}も います。町{まち}を 歩{ある}く 鹿{しか}に お弁当{べんとう}を 取{と}られない ように 気{き}を つけましょう。
+?¿Qué parece hacer la puerta con la marea alta?|Flotar
+!水{みず}が 多{おお}い とき、鳥居{とりい}は どう 見{み}えますか。|海{うみ}に 浮{う}かんで います|光{ひか}って います|回{まわ}って います
+?¿Cuándo se puede ir andando hasta ella?|Con la marea baja
+!いつ 鳥居{とりい}まで 歩{ある}きますか。|水{みず}が 少{すく}ない とき|雪{ゆき}が 降{ふ}る とき|夜{よる}だけ
+?¿Qué animales pasean por la isla?|Ciervos
+!島{しま}に どんな 動物{どうぶつ}が いますか。|鹿{しか}|熊{くま}|くじゃく
++島{しま}|isla
++鳥居{とりい}|puerta de un santuario
++海{うみ}|mar
++鹿{しか}|ciervo
++有名{ゆうめい}|famoso
+*海{うみ}の 中{なか}に [鳥居{とりい}]が あります。|En el mar hay una puerta de santuario.
+*船{ふね}で [島{しま}]へ 行{い}きます。|Voy a la isla en barco.
+*この 神社{じんじゃ}は とても [有名{ゆうめい}]です。|Este santuario es muy famoso.
+@hanabi|07-18|08-26|Los fuegos artificiales|花火{はなび}|festival
+>花火{はなび} se escribe «flor de fuego». En verano hay cientos de espectáculos; el del río Sumida, en Tokio, viene de 1733. Cuando un cohete gusta, la gente grita «¡たまや!» o «¡かぎや!», los nombres de dos antiguos fabricantes. En casa se encienden bengalas finas, 線香花火{せんこうはなび}.
+1花火{はなび}は 「花{はな}」と 「火{ひ}」です。夏{なつ}の 夜{よる}、空{そら}に 大{おお}きい 花{はな}が 咲{さ}きます。東京{とうきょう}の 隅田川{すみだがわ}の 花火{はなび}は 有名{ゆうめい}です。みんな 大{おお}きい 声{こえ}で 「たまや」「かぎや」と 言{い}います。昔{むかし}の 花火{はなび}の 店{みせ}の 名前{なまえ}です。家{いえ}では 小{ちい}さい 花火{はなび}を します。
+2「花火{はなび}」は 「花{はな}」と 「火{ひ}」と いう 漢字{かんじ}で 書{か}きます。夏{なつ}には、日本{にほん}の いろいろな 所{ところ}で 花火{はなび}大会{たいかい}が あります。東京{とうきょう}の 隅田川{すみだがわ}の 花火{はなび}大会{たいかい}は 千七百三十三年{せんななひゃくさんじゅうさんねん}に 始{はじ}まりました。きれいな 花火{はなび}が 上{あ}がると、「たまや」「かぎや」と 言{い}う 人{ひと}が います。これは 昔{むかし} 花火{はなび}を 作{つく}って いた 店{みせ}の 名前{なまえ}です。家{いえ}の 庭{にわ}でも 小{ちい}さい 花火{はなび}を 楽{たの}しみます。
+3夜空{よぞら}に 火{ひ}の 花{はな}が 開{ひら}くので、「花火{はなび}」と 書{か}きます。隅田川{すみだがわ}の 花火{はなび}大会{たいかい}は 千七百三十三年{せんななひゃくさんじゅうさんねん}に 始{はじ}まったと 言{い}われ、今{いま}でも 毎年{まいとし} おおぜいの 人{ひと}が 集{あつ}まります。花火{はなび}が 上{あ}がると 聞{き}こえて くる 「たまや」「かぎや」と いう 声{こえ}は、昔{むかし} 競争{きょうそう}して いた 二{ふた}つの 花火{はなび}の 店{みせ}の 名前{なまえ}です。線香花火{せんこうはなび}は、家{いえ}で 楽{たの}しむ 小{ちい}さい 花火{はなび}です。火{ひ}が 落{お}ちない ように 静{しず}かに 持{も}って いると、少{すこ}しずつ 形{かたち}が 変{か}わって いきます。
+?¿Qué significan los kanji de 花火{はなび}?|Flor de fuego
+!「花火{はなび}」の 漢字{かんじ}は どんな 意味{いみ}ですか。|火{ひ}の 花{はな}|夏{なつ}の 星{ほし}|川{かわ}の 光{ひかり}
+?¿Qué son «Tamaya» y «Kagiya»?|Dos antiguos fabricantes
+!「たまや」と 「かぎや」は 何{なん}ですか。|昔{むかし}の 花火{はなび}の 店{みせ}|二{ふた}つの 町{まち}|二{ふた}つの 料理{りょうり}
+?¿Junto a qué río es el famoso espectáculo de Tokio?|El Sumida
+!東京{とうきょう}の 有名{ゆうめい}な 花火{はなび}は どの 川{かわ}ですか。|隅田川{すみだがわ}|鴨川{かもがわ}|石狩川{いしかりがわ}
++花火{はなび}|fuegos artificiales
++浴衣{ゆかた}|kimono ligero de verano
++川{かわ}|río
++音{おと}|sonido
++夜{よる}|noche
+*友{とも}だちと [花火{はなび}]を 見{み}ました。|Vi los fuegos artificiales con mis amigos.
+*花火{はなび}の [音{おと}]は 大{おお}きいです。|El sonido de los fuegos artificiales es fuerte.
+*[浴衣{ゆかた}]を 着{き}て、祭{まつ}りに 行{い}きます。|Me pongo un kimono ligero y voy al festival.
+@yatai|07-20|08-31|Los puestos de festival|屋台{やたい}|festival
+>En las fiestas de verano se montan 屋台{やたい}, puestos de comida y juegos. Los clásicos son los たこ焼{や}き, bolas de masa con pulpo típicas de Osaka, los fideos やきそば y las manzanas con caramelo. En el 金魚{きんぎょ}すくい hay que pescar peces de colores con una pala de papel que se rompe al mojarse.
+1夏祭{なつまつ}りに 屋台{やたい}が たくさん あります。屋台{やたい}は 小{ちい}さい 店{みせ}です。たこ焼{や}きを 食{た}べます。中{なか}に たこが あります。大阪{おおさか}の 食{た}べ物{もの}です。金魚{きんぎょ}の ゲームも あります。紙{かみ}の 道具{どうぐ}で 金魚{きんぎょ}を 取{と}ります。紙{かみ}は 水{みず}に 弱{よわ}いです。
+2夏祭{なつまつ}りの 楽{たの}しみは 屋台{やたい}です。たこ焼{や}きは 中{なか}に たこが 入{はい}った 丸{まる}い 食{た}べ物{もの}で、大阪{おおさか}で 生{う}まれました。焼{や}きそばや りんごあめも 人気{にんき}が あります。金魚{きんぎょ}すくいは、紙{かみ}を はった 道具{どうぐ}で 金魚{きんぎょ}を 取{と}る ゲームです。紙{かみ}は ぬれると すぐ 破{やぶ}れるので、早{はや}く しなければ なりません。
+3祭{まつ}りの 夜{よる}、神社{じんじゃ}までの 道{みち}に 屋台{やたい}が 並{なら}び、いい においが して きます。大阪{おおさか}で 生{う}まれた たこ焼{や}きは、小{ちい}さく 切{き}った たこを 中{なか}に 入{い}れて、くるくる 回{まわ}しながら 丸{まる}く 焼{や}きます。子{こ}どもに 人気{にんき}なのは 金魚{きんぎょ}すくいです。道具{どうぐ}には 薄{うす}い 紙{かみ}が はって あるだけなので、水{みず}の 中{なか}で 急{きゅう}に 動{うご}かすと 破{やぶ}れて しまいます。上手{じょうず}な 人{ひと}は、紙{かみ}を なるべく ぬらさない ように して 取{と}るそうです。
+?¿Qué llevan dentro los たこ焼{や}き?|Pulpo
+!たこ焼{や}きの 中{なか}に 何{なに}が ありますか。|たこ|チーズ|りんご
+?¿De qué es la pala para pescar peces de colores?|De papel
+!金魚{きんぎょ}を 取{と}る 道具{どうぐ}は 何{なに}で できて いますか。|紙{かみ}|木{き}|ガラス
+?¿De qué ciudad son típicos los たこ焼{や}き?|Osaka
+!たこ焼{や}きは どこの 食{た}べ物{もの}ですか。|大阪{おおさか}|札幌{さっぽろ}|奈良{なら}
++屋台{やたい}|puesto callejero
++たこ焼{や}き|bolas de pulpo
++金魚{きんぎょ}|pez de colores
++お面{めん}|máscara
++にぎやか|animado
+*大阪{おおさか}で [たこ焼{や}き]を 食{た}べました。|Comí bolas de pulpo en Osaka.
+*赤{あか}い [金魚{きんぎょ}]が 三匹{さんびき} います。|Hay tres peces de colores rojos.
+*夏{なつ}の 祭{まつ}りは [にぎやか]です。|Los festivales de verano son animados.
+@kaidan|07-20|08-31|Cuentos de miedo en verano|怪談{かいだん}|luciernagas
+>En Japón los cuentos de fantasmas, 怪談{かいだん}, son cosa del verano: dicen que el escalofrío quita el calor. Antiguamente se jugaba al 百物語{ひゃくものがたり}: de noche, un grupo encendía cien velas y apagaba una después de cada historia. Al quedar a oscuras, tras la última, se creía que aparecía un espíritu. Por eso muchos paraban en la número noventa y nueve.
+1夏{なつ}の 夜{よる}、日本{にほん}人{ひと}は 怖{こわ}い 話{はなし}を します。怖{こわ}い 話{はなし}を 聞{き}きます。体{からだ}が 寒{さむ}く なります。だから、夏{なつ}に いいです。昔{むかし}は ろうそくが 百{ひゃく} ありました。話{はなし}が 一{ひと}つ 終{お}わります。ろうそくを 一{ひと}つ 消{け}します。百{ひゃく}の 話{はなし}の あと、お化{ば}けが 来{き}ます。だから、九十九{きゅうじゅうきゅう}で やめました。
+2日本{にほん}では、夏{なつ}に 怖{こわ}い 話{はなし}を します。怖{こわ}いと 背中{せなか}が 寒{さむ}く なって、暑{あつ}さを 忘{わす}れるからです。昔{むかし}は 百物語{ひゃくものがたり}と いう 遊{あそ}びが ありました。夜{よる}、みんなで 集{あつ}まって、ろうそくを 百本{ひゃっぽん} つけます。話{はなし}が 一{ひと}つ 終{お}わると、ろうそくを 一本{いっぽん} 消{け}します。全部{ぜんぶ} 消{き}えて 暗{くら}く なると、お化{ば}けが 出{で}ると いいます。だから、九十九番目{きゅうじゅうきゅうばんめ}の 話{はなし}で やめる 人{ひと}が 多{おお}かったです。
+3エアコンが なかった 時代{じだい}、人々{ひとびと}は 怖{こわ}い 話{はなし}を 聞{き}いて ぞっと する ことで、暑{あつ}さを 忘{わす}れようと しました。百物語{ひゃくものがたり}では、一{ひと}つ 話{はなし}が 終{お}わる たびに、ろうそくを 一本{いっぽん}ずつ 消{け}して いきます。部屋{へや}は だんだん 暗{くら}く なり、最後{さいご}の 一本{いっぽん}が 消{き}えた とき、本当{ほんとう}に お化{ば}けが 現{あらわ}れると 信{しん}じられて いました。それで、九十九{きゅうじゅうきゅう}まで 話{はな}したら、朝{あさ}まで 待{ま}って 終{お}わりに したそうです。
+?¿Por qué se cuentan en verano?|Porque el escalofrío quita el calor
+!どうして 夏{なつ}に 怖{こわ}い 話{はなし}を しますか。|寒{さむ}く なって、暑{あつ}さを 忘{わす}れますから|昼{ひる}が 短{みじか}いですから|月{つき}が 出{で}ませんから
+?¿Cuándo se apagaba una vela?|Después de cada historia
+!いつ ろうそくを 消{け}しますか。|話{はなし}が 一{ひと}つ 終{お}わった とき|一{いち}時間{じかん}に 一回{いっかい}|だれかが 泣{な}いた とき
+?¿Dónde paraban muchos?|En la historia noventa y nueve
+!いくつ目{め}の 話{はなし}で やめましたか。|九十九{きゅうじゅうきゅう}|一{ひと}つ目{め}|五十{ごじゅう}
++夏{なつ}|verano
++夜{よる}|noche
++話{はなし}|historia; conversación
++ろうそく|vela
++お化{ば}け|fantasma
+*夏{なつ}の [夜{よる}]は 暑{あつ}いです。|Las noches de verano son calurosas.
+*祖母{そぼ}は 怖{こわ}い [話{はなし}]を します。|Mi abuela cuenta historias de miedo.
+*暗{くら}い 部屋{へや}に [お化{ば}け]が います。|En la habitación oscura hay un fantasma.
+@furin|08-10|09-12|Las campanillas de viento|風鈴{ふうりん}|hortensias
+>En verano se cuelga en la ventana una 風鈴{ふうりん}, una campanilla de cristal o hierro. Cuando sopla el viento suena, y ese sonido hace sentir fresco. De ella cuelga una tira de papel que recoge el aire. Antiguamente se colgaban en los templos para alejar el mal.
+1風鈴{ふうりん}は 夏{なつ}の 物{もの}です。ガラスの 風鈴{ふうりん}が 多{おお}いです。窓{まど}に 飾{かざ}ります。風{かぜ}が 来{き}ます。いい 音{おと}が します。音{おと}を 聞{き}きます。涼{すず}しいです。下{した}に 長{なが}い 紙{かみ}が あります。紙{かみ}に 風{かぜ}が 当{あ}たります。昔{むかし}は お寺{てら}に ありました。悪{わる}い 物{もの}が 来{き}ませんでした。
+2夏{なつ}に なると、窓{まど}に 風鈴{ふうりん}を 飾{かざ}ります。風{かぜ}が 吹{ふ}くと、ガラスが 小{ちい}さい 音{おと}を 出{だ}します。その 音{おと}を 聞{き}くと、涼{すず}しいと 感{かん}じます。下{した}に ついて いる 紙{かみ}は、風{かぜ}を 受{う}ける ための 物{もの}です。昔{むかし}は お寺{てら}の 屋根{やね}に ついて いました。音{おと}が 聞{き}こえる 所{ところ}には 悪{わる}い ものが 来{こ}ないと 思{おも}って いたからです。
+3風鈴{ふうりん}の 音{おと}を 聞{き}くと、暑{あつ}い 日{ひ}でも 少{すこ}し 涼{すず}しく 感{かん}じるから 不思議{ふしぎ}です。風{かぜ}が 吹{ふ}いて いる ことを、耳{みみ}が 教{おし}えて くれるのです。下{した}に つるした 細長{ほそなが}い 紙{かみ}が 風{かぜ}を 受{う}けて 動{うご}き、中{なか}の 小{ちい}さい 部品{ぶひん}が ガラスに 当{あ}たって 鳴{な}ります。もともとは お寺{てら}の 屋根{やね}の 角{かど}に つけられて いた もので、その 音{おと}が 聞{き}こえる 所{ところ}には 悪{わる}い ものが 近{ちか}づけないと 信{しん}じられて いました。
+?¿Qué hace sentir el sonido de la 風鈴{ふうりん}?|Frescor
+!風鈴{ふうりん}の 音{おと}を 聞{き}くと、どう 感{かん}じますか。|涼{すず}しい|おなかが すいた|眠{ねむ}い
+?¿Para qué sirve la tira de papel?|Para recoger el aire
+!下{した}の 紙{かみ}は 何{なん}の ために ありますか。|風{かぜ}を 受{う}ける ため|日{ひ}を 書{か}く ため|きれいに ふく ため
+?¿Para qué se colgaban antiguamente en los templos?|Para alejar el mal
+!昔{むかし}、どうして お寺{てら}に ありましたか。|悪{わる}い ものが 来{こ}ない ように|ご飯{はん}の 時間{じかん}を 教{おし}える ため|時計{とけい}を 見{み}る ため
++風鈴{ふうりん}|campanilla de viento
++風{かぜ}|viento
++涼{すず}しい|fresco (tiempo)
++ガラス|cristal
++窓{まど}|ventana
+*今日{きょう}は [風{かぜ}]が 強{つよ}いです。|Hoy el viento es fuerte.
+*朝{あさ}は 少{すこ}し [涼{すず}しい]です。|Por la mañana hace un poco de fresco.
+*この 風鈴{ふうりん}は [ガラス]です。|Esta campanilla es de cristal.
+@awa|08-11|08-22|El baile de Awa|阿波踊{あわおど}り|festival
+>Del 12 al 15 de agosto, la ciudad de Tokushima, en la isla de Shikoku, baila el 阿波踊{あわおど}り. Los grupos recorren las calles con flautas y tambores. La canción dice: «Tontos los que bailan y tontos los que miran; si todos somos tontos, ¡mejor bailar!».
+1八{はち}月{がつ}に 徳島{とくしま}で 阿波踊{あわおど}りが あります。徳島{とくしま}は 四国{しこく}の 町{まち}です。おおぜいの 人{ひと}が 道{みち}で 踊{おど}ります。笛{ふえ}と 太鼓{たいこ}の 音{おと}が します。歌{うた}は 言{い}います。「踊{おど}る 人{ひと}も ばか、見{み}る 人{ひと}も ばか。同{おな}じ ばかですから、踊{おど}りましょう。」
+2阿波踊{あわおど}りは、四国{しこく}の 徳島{とくしま}で 八{はち}月{がつ}に ある お祭{まつ}りです。笛{ふえ}や 太鼓{たいこ}に 合{あ}わせて、グループで 踊{おど}りながら 道{みち}を 進{すす}みます。有名{ゆうめい}な 歌{うた}が あります。「踊{おど}る 人{ひと}も 見{み}る 人{ひと}も ばかだ。同{おな}じ ばかなら、踊{おど}らないと 損{そん}だ」と いう 意味{いみ}です。だから、見{み}て いる 人{ひと}も いっしょに 踊{おど}って いいのです。
+3四国{しこく}の 徳島{とくしま}では、八{はち}月{がつ}に なると 町{まち}じゅうが 阿波踊{あわおど}りの 舞台{ぶたい}に 変{か}わります。笛{ふえ}や 太鼓{たいこ}の リズムに 乗{の}って、いくつもの グループが 踊{おど}りながら 通{とお}りを 進{すす}んで いきます。「踊{おど}る 人{ひと}も 見{み}る 人{ひと}も 同{おな}じ ばかなら、踊{おど}らなければ 損{そん}だ」と いう 歌{うた}の 通{とお}り、見{み}に 来{き}た 人{ひと}が 飛{と}び入{い}りで 参加{さんか}できる グループも あります。手{て}を 上{あ}げて、足{あし}を 前{まえ}に 出{だ}せば、だれでも すぐに 踊{おど}れます。
+?¿En qué ciudad se baila el 阿波踊{あわおど}り?|Tokushima
+!阿波踊{あわおど}りは どこの 町{まち}の お祭{まつ}りですか。|徳島{とくしま}|神戸{こうべ}|名古屋{なごや}
+?¿Qué aconseja la canción?|Bailar
+!歌{うた}は 何{なに}を しましょうと 言{い}いますか。|踊{おど}りましょう|寝{ね}ましょう|静{しず}かに 見{み}ましょう
+?¿En qué isla está esa ciudad?|Shikoku
+!その 町{まち}は どの 島{しま}に ありますか。|四国{しこく}|北海道{ほっかいどう}|本州{ほんしゅう}
++踊{おど}り|baile
++太鼓{たいこ}|tambor japonés
++笛{ふえ}|flauta
++道{みち}|calle; camino
++見{み}ます|ver; mirar
+*大{おお}きい [太鼓{たいこ}]の 音{おと}が します。|Se oye un tambor grande.
+*兄{あに}は [笛{ふえ}]が 上手{じょうず}です。|A mi hermano mayor se le da bien la flauta.
+*[道{みち}]で みんなが 踊{おど}ります。|Todos bailan en la calle.
+@obon|08-13|08-16|El Obon|お盆{ぼん}|festival
+>A mediados de agosto, los espíritus de los antepasados vuelven a casa: es el お盆{ぼん}. Se encienden farolillos para guiarlos y al final se despiden, a veces con luces que flotan en el río. Mucha gente vuelve a su pueblo. Por la noche se baila el 盆踊{ぼんおど}り en círculo alrededor de una torre.
+1八{はち}月{がつ}に お盆{ぼん}が あります。先祖{せんぞ}が 家{いえ}に 帰{かえ}ります。先祖{せんぞ}は 昔{むかし}の 家族{かぞく}です。もう 亡{な}くなりました。ちょうちんを つけます。先祖{せんぞ}に 道{みち}を 見{み}せます。夜{よる}、みんなで 盆踊{ぼんおど}りを します。丸{まる}く なって 踊{おど}ります。会社{かいしゃ}は 休{やす}みです。田舎{いなか}へ 帰{かえ}ります。
+2お盆{ぼん}は、亡{な}くなった 先祖{せんぞ}が 家{いえ}に 帰{かえ}って くる 時{とき}です。道{みち}が わかる ように、ちょうちんを つけます。お盆{ぼん}が 終{お}わると、川{かわ}に 明{あ}かりを 流{なが}して 送{おく}る 所{ところ}も あります。会社{かいしゃ}も 休{やす}みに なるので、田舎{いなか}へ 帰{かえ}って、家族{かぞく}と 過{す}ごす 人{ひと}が 多{おお}いです。夜{よる}は 真{ま}ん中{なか}の 台{だい}の 周{まわ}りを 回{まわ}りながら、みんなで 盆踊{ぼんおど}りを します。
+3お盆{ぼん}の 間{あいだ}、先祖{せんぞ}が 家{いえ}に 帰{かえ}って くると 信{しん}じられて います。迷{まよ}わない ように ちょうちんで 道{みち}を 照{て}らし、好{す}きだった 食{た}べ物{もの}を 用意{ようい}して 迎{むか}えます。最後{さいご}の 日{ひ}には、川{かわ}に 明{あ}かりを 流{なが}して 見送{みおく}る 地方{ちほう}も あります。夜{よる}に なると、広場{ひろば}に 建{た}てた 高{たか}い 台{だい}を 囲{かこ}んで、子{こ}どもから お年寄{としよ}りまで 輪{わ}に なって 盆踊{ぼんおど}りを 踊{おど}ります。この 時期{じき}は、田舎{いなか}へ 帰{かえ}る 人{ひと}で 電車{でんしゃ}も 道{みち}も とても 込{こ}みます。
+?¿Quién vuelve a casa en el Obon?|Los espíritus de los antepasados
+!お盆{ぼん}に だれが 家{いえ}に 帰{かえ}りますか。|先祖{せんぞ}|鬼{おに}|魚{さかな}
+?¿Para qué son los farolillos?|Para guiar a los espíritus
+!ちょうちんは 何{なん}の ためですか。|先祖{せんぞ}に 道{みち}を 見{み}せる ため|料理{りょうり}を する ため|本{ほん}を 読{よ}む ため
+?¿Cómo se baila el 盆踊{ぼんおど}り?|En círculo
+!盆踊{ぼんおど}りは どう 踊{おど}りますか。|丸{まる}く なって 踊{おど}ります|二人{ふたり}で 踊{おど}ります|座{すわ}って 踊{おど}ります
++お盆{ぼん}|Obon, fiesta de los antepasados
++盆踊{ぼんおど}り|baile del Obon
++ちょうちん|farolillo de papel
++田舎{いなか}|pueblo; campo
++踊{おど}ります|bailar
+*お盆{ぼん}に [田舎{いなか}]へ 帰{かえ}ります。|En Obon vuelvo al pueblo.
+*家{いえ}の 前{まえ}に [ちょうちん]が あります。|Delante de casa hay un farolillo.
+*みんなで [盆踊{ぼんおど}り]を します。|Bailamos todos el baile del Obon.
+@fujin|08-28|09-30|Los dioses del viento y del trueno|風神雷神{ふうじんらいじん}|arrozal
+>Cuando llegan los tifones se piensa en dos dioses con aspecto de ogro. 風神{ふうじん} lleva al hombro un gran saco lleno de viento y 雷神{らいじん} toca unos tambores que hacen los truenos. Sus estatuas guardan la puerta del templo más antiguo de Tokio, en Asakusa. A los niños se les dice que se tapen la barriga si truena, porque 雷神{らいじん} roba ombligos.
+1風神{ふうじん}は 風{かぜ}の 神{かみ}様{さま}です。大{おお}きい 袋{ふくろ}を 持{も}って います。袋{ふくろ}の 中{なか}は 風{かぜ}です。雷神{らいじん}は 雷{かみなり}の 神{かみ}様{さま}です。太鼓{たいこ}を たたきます。大{おお}きい 音{おと}は 雷{かみなり}です。東京{とうきょう}の 浅草{あさくさ}に 二人{ふたり}の 像{ぞう}が あります。雷{かみなり}の 日{ひ}、子{こ}どもは おなかを 隠{かく}します。雷神{らいじん}は おへそが 好{す}きです。
+2風神{ふうじん}と 雷神{らいじん}は、鬼{おに}の ような 怖{こわ}い 顔{かお}の 神{かみ}様{さま}です。風神{ふうじん}は 風{かぜ}が 入{はい}った 大{おお}きい 袋{ふくろ}を 持{も}って いて、雷神{らいじん}は 太鼓{たいこ}を たたいて 雷{かみなり}を 鳴{な}らします。東京{とうきょう}の 浅草{あさくさ}の お寺{てら}では、門{もん}の 右{みぎ}と 左{ひだり}に 立{た}って います。雷{かみなり}が 鳴{な}ると、大人{おとな}は 子{こ}どもに 「おなかを 隠{かく}して。雷神{らいじん}に おへそを 取{と}られるよ」と 言{い}います。
+3台風{たいふう}が 来{く}ると、昔{むかし}の 人{ひと}は 二人{ふたり}の 神{かみ}様{さま}が 空{そら}で 暴{あば}れて いるのだと 考{かんが}えました。風神{ふうじん}が 肩{かた}の 袋{ふくろ}を 開{あ}けると 強{つよ}い 風{かぜ}が 吹{ふ}き、雷神{らいじん}が 背中{せなか}の 太鼓{たいこ}を たたくと 雷{かみなり}が 鳴{な}ります。浅草{あさくさ}の お寺{てら}の 門{もん}に 二人{ふたり}の 像{ぞう}が あるのは、お寺{てら}を 守{まも}って もらう ためです。「おなかを 出{だ}して いると、雷神{らいじん}に おへそを 取{と}られる」と いう 話{はなし}は、子{こ}どもが おなかを 冷{ひ}やさない ように 教{おし}える ためだったのかもしれません。
+?¿Qué lleva 風神{ふうじん}?|Un saco lleno de viento
+!風神{ふうじん}は 何{なに}を 持{も}って いますか。|風{かぜ}の 袋{ふくろ}|水{みず}の バケツ|ランプ
+?¿Cómo hace los truenos 雷神{らいじん}?|Tocando tambores
+!雷神{らいじん}は どう やって 雷{かみなり}を 鳴{な}らしますか。|太鼓{たいこ}を たたきます|手{て}を たたきます|石{いし}を 投{な}げます
+?¿Qué se tapan los niños cuando truena?|La barriga
+!雷{かみなり}の とき、子{こ}どもは どこを 隠{かく}しますか。|おなか|鼻{はな}|足{あし}
++風{かぜ}|viento
++雷{かみなり}|trueno; rayo
++太鼓{たいこ}|tambor
++雨{あめ}|lluvia
++おなか|barriga
+*夜{よる}に [雷{かみなり}]が 鳴{な}ります。|Por la noche suenan truenos.
+*神様{かみさま}は [太鼓{たいこ}]を たたきます。|El dios toca el tambor.
+*今晩{こんばん}は [雨{あめ}]と 風{かぜ}が 強{つよ}いです。|Esta noche la lluvia y el viento son fuertes.
+@kaguya|09-06|10-10|La princesa de la luna|かぐや姫{ひめ}|luna
+>Un anciano corta bambú y encuentra dentro de una caña que brilla a una niña diminuta. Crece y es tan hermosa que cinco nobles quieren casarse con ella. かぐや姫{ひめ} les pide tesoros imposibles y ninguno lo consigue. Una noche de luna llena confiesa que viene de la luna, y su gente baja a buscarla. Es el cuento más antiguo de Japón: tiene más de mil años.
+1おじいさんは 竹{たけ}を 切{き}りました。竹{たけ}の 中{なか}に 小{ちい}さい 女{おんな}の子{こ}が いました。女{おんな}の子{こ}は とても きれいな 人{ひと}に なりました。名前{なまえ}は かぐや姫{ひめ}です。五人{ごにん}の 男{おとこ}の 人{ひと}が 「結婚{けっこん}して ください」と 言{い}いました。かぐや姫{ひめ}は 難{むずか}しい 宝物{たからもの}を お願{ねが}いしました。だれも 持{も}って いません。秋{あき}の 夜{よる}、かぐや姫{ひめ}は 月{つき}に 帰{かえ}りました。
+2昔{むかし}、おじいさんが 光{ひか}る 竹{たけ}を 切{き}ると、中{なか}に 小{ちい}さい 女{おんな}の子{こ}が いました。大{おお}きく なった かぐや姫{ひめ}は とても きれいで、五人{ごにん}の 男{おとこ}の 人{ひと}が 結婚{けっこん}したいと 言{い}いました。でも、かぐや姫{ひめ}は 世界{せかい}に ない ような 宝物{たからもの}を 頼{たの}んだので、だれも 持{も}って くる ことが できませんでした。ある 夜{よる}、かぐや姫{ひめ}は 「私{わたし}は 月{つき}の 人{ひと}です」と 言{い}って 泣{な}きました。そして、満月{まんげつ}の 夜{よる}、月{つき}に 帰{かえ}って しまいました。
+3竹{たけ}の 中{なか}から 見{み}つかった かぐや姫{ひめ}は、おじいさんと おばあさんに 大切{たいせつ}に 育{そだ}てられ、だれも 見{み}た ことが ない ほど 美{うつく}しく なりました。結婚{けっこん}を 申{もう}し込{こ}んだ 五人{ごにん}には、見{み}つけられるはずの ない 宝物{たからもの}を 持{も}って くる ように 頼{たの}み、みんな 失敗{しっぱい}しました。やがて 月{つき}を 見{み}て 泣{な}く ように なり、「次{つぎ}の 満月{まんげつ}に 迎{むか}えが 来{き}ます」と 打{う}ち明{あ}けました。おおぜいの 侍{さむらい}が 守{まも}りましたが、月{つき}の 人々{ひとびと}を 止{と}める ことは できませんでした。千{せん}年{ねん}以上{いじょう} 前{まえ}に 書{か}かれた、日本{にほん}で いちばん 古{ふる}い 物語{ものがたり}です。
+?¿Dónde encuentra el anciano a la niña?|Dentro de una caña de bambú
+!女{おんな}の子{こ}は どこに いましたか。|竹{たけ}の 中{なか}|かごの 中{なか}|橋{はし}の 下{した}
+?¿Qué les pide a los nobles?|Tesoros imposibles
+!かぐや姫{ひめ}は 男{おとこ}の 人{ひと}たちに 何{なに}を 頼{たの}みましたか。|とても 難{むずか}しい 宝物{たからもの}|家{いえ}|馬{うま}
+?¿Adónde vuelve?|A la luna
+!かぐや姫{ひめ}は どこへ 帰{かえ}りましたか。|月{がつ}|海{うみ}|山{やま}
++竹{たけ}|bambú
++月{つき}|luna
++お姫様{ひめさま}|princesa
++昔話{むかしばなし}|cuento tradicional
++帰{かえ}ります|volver a casa
+*竹{たけ}の 中{なか}に [お姫様{ひめさま}]が いました。|Dentro del bambú había una princesa.
+*お姫様{ひめさま}は [月{つき}]へ 帰{かえ}ります。|La princesa vuelve a la luna.
+*これは 古{ふる}い [昔話{むかしばなし}]です。|Este es un cuento tradicional antiguo.
+@tsukimi|09-10|10-08|Mirar la luna|お月見{つきみ}|luna
+>En otoño se contempla la luna llena más bonita del año: es el お月見{つきみ}. Se ponen だんご, bolitas blancas de arroz, y hierba de la pampa, すすき. Los japoneses no ven una cara en la luna, sino un conejo que hace mochi.
+1秋{あき}の 月{つき}は とても きれいです。みんなで 月{つき}を 見{み}ます。これは お月見{つきみ}です。白{しろ}い だんごを 置{お}きます。だんごは お米{こめ}の お菓子{かし}です。すすきも 飾{かざ}ります。月{つき}の 中{なか}に うさぎが います。うさぎは 餅{もち}を 作{つく}って います。
+2お月見{つきみ}は、一{いち}年{ねん}で いちばん きれいな 秋{あき}の 満月{まんげつ}を 見{み}る 行事{ぎょうじ}です。お米{こめ}の 粉{こな}で 作{つく}った 丸{まる}い だんごを 積{つ}んで、すすきを 飾{かざ}ります。月{つき}を よく 見{み}て ください。日本{にほん}人{ひと}には、うさぎが 餅{もち}を ついて いる ように 見{み}えます。食{た}べた あとの だんごも おいしいですが、まず 月{つき}に あげます。
+3秋{あき}は 空気{くうき}が きれいなので、月{つき}が 特{とく}に 明{あか}るく 見{み}えます。お月見{つきみ}の 夜{よる}は、窓{まど}の 近{ちか}くに すすきを 飾{かざ}り、お米{こめ}の 粉{こな}を 丸{まる}めた だんごを 積{つ}んで、月{つき}に 供{そな}えます。お米{こめ}が とれた ことに 感謝{かんしゃ}する 意味{いみ}も あるそうです。月{つき}の 模様{もよう}は、国{くに}に よって 顔{かお}に 見{み}えたり、かにに 見{み}えたり しますが、日本{にほん}では うさぎが 餅{もち}を ついて いる 姿{すがた}だと 言{い}われて います。
+?¿Qué ven los japoneses en la luna?|Un conejo que hace mochi
+!日本{にほん}人{ひと}は 月{つき}に 何{なに}が 見{み}えますか。|餅{もち}を 作{つく}る うさぎ|人{ひと}の 顔{かお}|船{ふね}
+?¿Qué son los だんご?|Bolitas de arroz
+!だんごは 何{なに}から 作{つく}りますか。|お米{こめ}|魚{さかな}|野菜{やさい}
+?¿Qué planta se pone como adorno?|すすき, hierba de la pampa
+!お月見{つきみ}に どんな 草{くさ}を 飾{かざ}りますか。|すすき|ばら|松{まつ}
++月{つき}|luna
++お月見{つきみ}|contemplación de la luna
++だんご|bolitas de arroz
++うさぎ|conejo
++秋{あき}|otoño
+*今晩{こんばん}の [月{つき}]は 丸{まる}いです。|La luna de esta noche es redonda.
+*月{つき}に [うさぎ]が います。|En la luna hay un conejo.
+*白{しろ}い [だんご]を 作{つく}りました。|Hice bolitas de arroz blancas.
+@tanuki|09-18|10-31|El tanuki que se transforma|たぬき|luna
+>El たぬき existe de verdad: se parece a un mapache. En los cuentos se pone una hoja en la cabeza y se transforma en persona, en tetera o en lo que quiera para gastar bromas. Las noches de luna se da golpes en la barriga como si fuera un tambor. Delante de muchos restaurantes hay un たぬき de cerámica con sombrero de paja, que atrae a los clientes.
+1たぬきは 山{やま}の 動物{どうぶつ}です。昔話{むかしばなし}の たぬきは おもしろいです。頭{あたま}に 葉{は}っぱを のせます。そして、人{ひと}に なります。月{つき}の 夜{よる}、おなかを たたきます。ポンポコポン。太鼓{たいこ}の 音{おと}です。お店{みせ}の 前{まえ}にも たぬきの 人形{にんぎょう}が あります。お客{きゃく}さんを 呼{よ}びます。
+2たぬきは 本当{ほんとう}に いる 動物{どうぶつ}ですが、昔話{むかしばなし}では 不思議{ふしぎ}な 力{ちから}が あります。頭{あたま}に 葉{は}っぱを のせると、人{ひと}や お茶{ちゃ}の 道具{どうぐ}に 化{ば}ける ことが できます。いたずらが 好{す}きですが、あまり 怖{こわ}く ありません。月{つき}が きれいな 夜{よる}には、おなかを 太鼓{たいこ}の ように たたいて 遊{あそ}びます。レストランの 前{まえ}に ある かさを かぶった たぬきは、お客{きゃく}さんを 呼{よ}ぶ 人形{にんぎょう}です。
+3日本{にほん}の 昔話{むかしばなし}では、きつねと たぬきは 人{ひと}を だます 動物{どうぶつ}として 知{し}られて います。たぬきは 頭{あたま}に 葉{は}っぱを のせて 化{ば}けますが、しっぽが 出{で}て いて、すぐに 見{み}つかって しまう ことも あります。満月{まんげつ}の 夜{よる}には、仲間{なかま}と 集{あつ}まって おなかを 太鼓{たいこ}の ように たたくそうです。お店{みせ}の 前{まえ}に たぬきの 置物{おきもの}が あるのは、お客{きゃく}さんが 来{き}て、店{みせ}が うまく いく ようにと いう 願{ねが}いからです。
+?¿Qué se pone para transformarse?|Una hoja en la cabeza
+!たぬきは 化{ば}ける とき、何{なに}を しますか。|頭{あたま}に 葉{は}っぱを のせます|お面{めん}を かぶります|着物{きもの}を 着{き}ます
+?¿Qué hace las noches de luna?|Tocarse la barriga como un tambor
+!月{つき}の 夜{よる}に 何{なに}を しますか。|おなかを たたきます|川{かわ}で 泳{およ}ぎます|木{き}に 登{のぼ}ります
+?¿Dónde se ve su figura?|Delante de los restaurantes
+!たぬきの 人形{にんぎょう}は どこに ありますか。|お店{みせ}の 前{まえ}|電車{でんしゃ}の 中{なか}|船{ふね}の 上{うえ}
++たぬき|tanuki, parecido al mapache
++葉{は}っぱ|hoja
++頭{あたま}|cabeza
++お店{みせ}|tienda; restaurante
++夜{よる}|noche
+*お店{みせ}の 前{まえ}に [たぬき]が います。|Delante del restaurante hay un tanuki.
+*頭{あたま}の 上{うえ}に [葉{は}っぱ]が あります。|Encima de la cabeza hay una hoja.
+*森{もり}の [夜{よる}]は 暗{くら}いです。|La noche del bosque es oscura.
+@origami|09-22|11-04|El origami|折{お}り紙{がみ}|te
+>折{お}り紙{がみ} viene de «doblar» y «papel». La figura más famosa es la grulla, 鶴{つる}. Se dice que quien hace mil, 千羽鶴{せんばづる}, ve cumplido un deseo. Sadako Sasaki, una niña de Hiroshima, las hizo cuando estaba enferma, y hoy son un símbolo de la paz.
+1折{お}り紙{がみ}は 紙{かみ}の 遊{あそ}びです。紙{かみ}を 折{お}ります。切{き}りません。鶴{つる}が 有名{ゆうめい}です。千羽{せんば}の 鶴{つる}を 作{つく}ります。お願{ねが}いが かないます。広島{ひろしま}に 禎子{さだこ}さんが いました。病気{びょうき}でした。鶴{つる}を たくさん 折{お}りました。今{いま}、鶴{つる}は 平和{へいわ}の しるしです。
+2折{お}り紙{がみ}は、一枚{いちまい}の 紙{かみ}を 折{お}って、動物{どうぶつ}や 花{はな}を 作{つく}る 遊{あそ}びです。いちばん 有名{ゆうめい}なのは 鶴{つる}です。鶴{つる}を 千羽{せんば} 折{お}ると、お願{ねが}いが かなうと いいます。広島{ひろしま}の 佐々木禎子{ささきさだこ}さんは、病気{びょうき}に なって、元気{げんき}に なりたいと 思{おも}いながら 鶴{つる}を 折{お}りました。今{いま}、広島{ひろしま}には 世界{せかい}から 鶴{つる}が 届{とど}きます。鶴{つる}は 平和{へいわ}の しるしに なりました。
+3「折{お}る」と 「紙{かみ}」を 合{あ}わせた 折{お}り紙{がみ}は、はさみも のりも 使{つか}わずに、一枚{いちまい}の 紙{かみ}から いろいろな 形{かたち}を 作{つく}ります。病気{びょうき}の 人{ひと}には、早{はや}く よく なる ようにと、千羽{せんば}の 鶴{つる}を 折{お}って 贈{おく}る ことが あります。広島{ひろしま}の 禎子{さだこ}さんは、原爆{げんばく}が もとで 病気{びょうき}に なりましたが、最後{さいご}まで あきらめずに 鶴{つる}を 折{お}り続{つづ}けました。その 話{はなし}が 世界{せかい}に 伝{つた}わって、折{お}り鶴{づる}は 平和{へいわ}を 願{ねが}う しるしに なったのです。
+?¿Cuántas grullas hay que hacer para pedir un deseo?|Mil
+!お願{ねが}いの ために、鶴{つる}を いくつ 折{お}りますか。|千羽{せんば}|七羽{ななわ}|百羽{ひゃくわ}
+?¿De qué son símbolo hoy las grullas de Sadako?|De la paz
+!今{いま}、鶴{つる}は 何{なん}の しるしですか。|平和{へいわ}|お金{かね}|秋{あき}
+?¿Cómo se hace?|Doblando papel
+!折{お}り紙{がみ}は どう やって 作{つく}りますか。|紙{かみ}を 折{お}ります|紙{かみ}を 切{き}ります|紙{かみ}に 絵{え}を かきます
++折{お}り紙{がみ}|papiroflexia
++鶴{つる}|grulla
++紙{かみ}|papel
++千{せん}|mil
++平和{へいわ}|paz
+*赤{あか}い [紙{かみ}]を ください。|Deme papel rojo, por favor.
+*折{お}り紙{がみ}で [鶴{つる}]を 作{つく}ります。|Hago una grulla de papiroflexia.
+*世界{せかい}の [平和{へいわ}]は 大切{たいせつ}です。|La paz del mundo es importante.
+@inari|10-01|11-14|Los zorros de Inari|お稲荷{いなり}さん|zorros
+>お稲荷{いなり}さん es el dios del arroz y de los negocios. Sus mensajeros son los zorros, きつね, y por eso hay dos de piedra a la entrada. El santuario más famoso está en Kioto: miles de puertas rojas forman un túnel que sube por la montaña. Cada una la ha regalado alguien que pedía o agradecía un deseo. A los zorros se les ofrece tofu frito, que dicen que les encanta.
+1お稲荷{いなり}さんは 米{こめ}の 神{かみ}様{さま}です。きつねは 神{かみ}様{さま}の 手伝{てつだ}いを します。神社{じんじゃ}の 前{まえ}に 石{いし}の きつねが 二匹{にひき} います。京都{きょうと}の 神社{じんじゃ}は 有名{ゆうめい}です。赤{あか}い 鳥居{とりい}が 何千{なんぜん}も あります。トンネルと 同{おな}じです。きつねの 好{す}きな 食{た}べ物{もの}は 油揚{あぶらあ}げです。油揚{あぶらあ}げは 豆腐{とうふ}です。
+2お稲荷{いなり}さんは、お米{こめ}と 商売{しょうばい}の 神{かみ}様{さま}です。きつねは 神{かみ}様{さま}の お使{つか}いなので、入{い}り口{ぐち}に 石{いし}の きつねが 座{すわ}って います。京都{きょうと}の 伏見稲荷{ふしみいなり}には 赤{あか}い 鳥居{とりい}が 何千{なんぜん}も 並{なら}んで いて、山{やま}の 上{うえ}まで トンネルの ように 続{つづ}きます。お願{ねが}いが かなった 人{ひと}が お礼{れい}に あげた 鳥居{とりい}も あります。きつねには 油{あぶら}で 揚{あ}げた 豆腐{とうふ}を あげます。
+3日本{にほん}で いちばん 数{かず}が 多{おお}いと 言{い}われるのが、お稲荷{いなり}さんの 神社{じんじゃ}です。もともとは お米{こめ}の 神{かみ}様{さま}でしたが、今{いま}では 商売{しょうばい}を する 人{ひと}にも 信{しん}じられて います。きつねは 神{かみ}様{さま}では なく、神{かみ}様{さま}の 言葉{ことば}を 伝{つた}える お使{つか}いです。京都{きょうと}の 伏見稲荷{ふしみいなり}では、人々{ひとびと}が 贈{おく}った 何千{なんぜん}もの 赤{あか}い 鳥居{とりい}が 重{かさ}なって、山{やま}の 上{うえ}まで 続{つづ}く トンネルに なって います。きつねの 好物{こうぶつ}だと 言{い}われる 油揚{あぶらあ}げを 供{そな}える 人{ひと}も います。
+?¿Quiénes son los mensajeros de Inari?|Los zorros
+!神{かみ}様{さま}の お使{つか}いは 何{なん}ですか。|きつね|うさぎ|鶴{つる}
+?¿Qué forma un túnel en Kioto?|Miles de puertas rojas
+!京都{きょうと}の 神社{じんじゃ}の トンネルは 何{なん}ですか。|たくさんの 赤{あか}い 鳥居{とりい}|桜{さくら}の 木{き}|青{あお}い ちょうちん
+?¿Qué se ofrece a los zorros?|Tofu frito
+!きつねに 何{なに}を あげますか。|油揚{あぶらあ}げ|生{なま}の 魚{さかな}|すいか
++きつね|zorro
++米{こめ}|arroz (crudo)
++鳥居{とりい}|puerta de un santuario
++赤{あか}い|rojo
++石{いし}|piedra
+*神社{じんじゃ}に 白{しろ}い [きつね]が います。|En el santuario hay un zorro blanco.
+*[赤{あか}い] 鳥居{とりい}が たくさん あります。|Hay muchas puertas rojas.
+*これは [石{いし}]の きつねです。|Este es un zorro de piedra.
+@momotaro|10-04|11-10|Momotaro, el niño del melocotón|桃太郎{ももたろう}|carpas
+>Una anciana lava la ropa en el río cuando baja flotando un melocotón gigante. Dentro hay un niño: 桃太郎{ももたろう}. De mayor decide ir a la isla de los ogros, que roban a la gente. Por el camino reparte unas bolitas dulces, きびだんご, y se le unen un perro, un mono y un faisán. Juntos vencen a los ogros y devuelven los tesoros al pueblo.
+1おばあさんは 川{かわ}で 大{おお}きい 桃{もも}を 見{み}ました。桃{もも}の 中{なか}に 男{おとこ}の子{こ}が いました。名前{なまえ}は 桃太郎{ももたろう}です。桃太郎{ももたろう}は 鬼{おに}の 島{しま}へ 行{い}きました。きびだんごを 持{も}って いました。犬{いぬ}と 猿{さる}と きじに きびだんごを あげました。三匹{さんびき}は 友{とも}だちに なりました。みんなで 鬼{おに}に 勝{か}ちました。
+2おばあさんが 川{かわ}で 洗濯{せんたく}を して いると、大{おお}きい 桃{もも}が 流{なが}れて きました。桃{もも}を 切{き}ると、中{なか}から 元気{げんき}な 男{おとこ}の子{こ}が 出{で}て きました。大{おお}きく なった 桃太郎{ももたろう}は、悪{わる}い 鬼{おに}を 倒{たお}しに 行{い}く ことに しました。途中{とちゅう}で 犬{いぬ}、猿{さる}、きじに きびだんごを あげて、いっしょに 島{しま}へ 行{い}きました。みんなで 戦{たたか}って、鬼{おに}が 取{と}った 宝物{たからもの}を 村{むら}に 持{も}って 帰{かえ}りました。
+3桃{もも}から 生{う}まれた 桃太郎{ももたろう}は、人々{ひとびと}を 困{こま}らせて いる 鬼{おに}を 倒{たお}す ために、おばあさんが 作{つく}って くれた きびだんごを 持{も}って 出発{しゅっぱつ}しました。途中{とちゅう}で 会{あ}った 犬{いぬ}と 猿{さる}と きじは、「きびだんごを くれたら、いっしょに 行{い}きます」と 言{い}いました。島{しま}に 着{つ}くと、三匹{さんびき}は それぞれ 得意{とくい}な やり方{かた}で 戦{たたか}い、とうとう 鬼{おに}は 謝{あやま}りました。桃太郎{ももたろう}は 取{と}られた 宝物{たからもの}を 村{むら}の 人{ひと}に 返{かえ}して、みんなで 幸{しあわ}せに 暮{く}らしました。
+?¿De dónde sale Momotaro?|De un melocotón
+!桃太郎{ももたろう}は 何{なに}から 生{う}まれましたか。|桃{もも}|雲{くも}|卵{たまご}
+?¿Quiénes lo acompañan?|Un perro, un mono y un faisán
+!だれが いっしょに 行{い}きましたか。|犬{いぬ}と 猿{さる}と きじ|猫{ねこ}と 熊{くま}と 魚{さかな}|三人{さんにん}の 兄弟{きょうだい}
+?¿Qué reparte por el camino?|Bolitas dulces
+!桃太郎{ももたろう}は 動物{どうぶつ}に 何{なに}を あげましたか。|きびだんご|お金{かね}|花{はな}
++桃{もも}|melocotón
++犬{いぬ}|perro
++猿{さる}|mono
++鬼{おに}|demonio; ogro
++島{しま}|isla
+*川{かわ}に 大{おお}きい [桃{もも}]が あります。|En el río hay un melocotón grande.
+*鬼{おに}は [島{しま}]に 住{す}んでいます。|Los ogros viven en la isla.
+*犬{いぬ}と [猿{さる}]は 友{とも}だちです。|El perro y el mono son amigos.
+@jinja|10-10|11-25|Los santuarios|神社{じんじゃ}|zorros
+>En un 神社{じんじゃ}, santuario sintoísta, se entra por una puerta llamada 鳥居{とりい}. Antes de rezar te lavas las manos y la boca con agua. Luego echas una moneda, haces dos reverencias, das dos palmadas y haces otra reverencia. La moneda de cinco yenes, 五円{ごえん}, da suerte porque suena como «buena relación».
+1神社{じんじゃ}の 入{い}り口{ぐち}に 鳥居{とりい}が あります。はじめに 手{て}と 口{くち}を 洗{あら}います。それから お金{かね}を 入{い}れます。五{ご}円{えん}が いいです。頭{あたま}を 二回{にかい} 下{さ}げます。手{て}を 二回{にかい} たたきます。お願{ねが}いを します。もう 一回{いっかい} 頭{あたま}を 下{さ}げます。
+2神社{じんじゃ}に 行{い}ったら、まず 鳥居{とりい}を 通{とお}って、水{みず}で 手{て}と 口{くち}を 洗{あら}います。神{かみ}様{さま}の 前{まえ}で 箱{はこ}に お金{かね}を 入{い}れます。五{ご}円{えん}は 「ご縁{えん}」と 同{おな}じ 音{おと}なので、いい 出会{であ}いが あると いいます。二回{にかい} おじぎを して、二回{にかい} 手{て}を たたいて、お願{ねが}いを します。最後{さいご}に もう 一度{いちど} おじぎを します。
+3鳥居{とりい}は、神{かみ}様{さま}の いる 場所{ばしょ}の 入{い}り口{ぐち}です。くぐる 前{まえ}に 軽{かる}く おじぎを すると いいでしょう。水{みず}で 手{て}と 口{くち}を 清{きよ}めたら、お金{かね}を 入{い}れて、おじぎを 二回{にかい}、手{て}を 二回{にかい} たたいて、もう 一度{いちど} おじぎを します。五円玉{ごえんだま}を 入{い}れる 人{ひと}が 多{おお}いのは、「ご縁{えん}が あります ように」と いう 願{ねが}いを 込{こ}めて いるからです。道{みち}の 真{ま}ん中{なか}は 神{かみ}様{さま}が 通{とお}る 所{ところ}なので、少{すこ}し 横{よこ}を 歩{ある}きましょう。
+?¿Cómo se llama la puerta de un santuario?|鳥居{とりい}
+!神社{じんじゃ}の 入{い}り口{ぐち}に 何{なに}が ありますか。|鳥居{とりい}|窓{まど}|駅{えき}
+?¿Qué moneda da suerte?|La de cinco yenes
+!どの お金{かね}が いいですか。|五{ご}円{えん}|十{じゅう}円{えん}|五百{ごひゃく}円{えん}
+?¿Cuántas palmadas se dan?|Dos
+!手{て}を 何回{なんかい} たたきますか。|二回{にかい}|五回{ごかい}|たたきません
++神社{じんじゃ}|santuario sintoísta
++鳥居{とりい}|puerta de santuario
++お守{まも}り|amuleto
++神様{かみさま}|dios; divinidad
++五円{ごえん}|cinco yenes
+*神社{じんじゃ}の 前{まえ}に [鳥居{とりい}]が あります。|Delante del santuario hay una puerta.
+*母{はは}に [お守{まも}り]を 買{か}いました。|Le compré un amuleto a mi madre.
+*この [神社{じんじゃ}]は とても 古{ふる}いです。|Este santuario es muy antiguo.
+@sado|10-18|11-28|La ceremonia del té|茶道{さどう}|te
+>El 茶道{さどう} es el arte de preparar y servir té verde en polvo, 抹茶{まっちゃ}. Se hace en una sala de tatami, en silencio, con gestos muy cuidados. Primero se come un dulce, porque el té es amargo. Antes de beber se gira el cuenco, para no usar su lado más bonito. La idea es disfrutar del momento: 一期一会{いちごいちえ}, «cada encuentro es único».
+1茶道{さどう}は お茶{ちゃ}の 時間{じかん}です。畳{たたみ}の 部屋{へや}で します。とても 静{しず}かです。はじめに 甘{あま}い お菓子{かし}を 食{た}べます。抹茶{まっちゃ}は 苦{にが}いです。飲{の}む 前{まえ}に お茶{ちゃ}わんを 回{まわ}します。きれいな 所{ところ}から 飲{の}みません。一期一会{いちごいちえ}は 「この 時間{じかん}は 一回{いっかい}だけ」です。
+2茶道{さどう}では、静{しず}かな 畳{たたみ}の 部屋{へや}で お客{きゃく}さんの ために 抹茶{まっちゃ}を 作{つく}ります。抹茶{まっちゃ}は 苦{にが}いので、先{さき}に 甘{あま}い お菓子{かし}を 食{た}べます。飲{の}む 前{まえ}に お茶{ちゃ}わんを 少{すこ}し 回{まわ}します。いちばん きれいな 所{ところ}に 口{くち}を つけない ためです。「一期一会{いちごいちえ}」と いう 言葉{ことば}は、「同{おな}じ 時間{じかん}は もう ないから、この 出会{であ}いを 大切{たいせつ}に しましょう」と いう 意味{いみ}です。
+3茶道{さどう}は、ただ お茶{ちゃ}を 飲{の}むだけでは ありません。庭{にわ}の 花{はな}、部屋{へや}の 絵{え}、お湯{ゆ}の 音{おと}まで、お客{きゃく}さんの ために 考{かんが}えられて います。先{さき}に お菓子{かし}を いただくと、苦{にが}い 抹茶{まっちゃ}が おいしく 感{かん}じられます。お茶{ちゃ}わんを 回{まわ}すのは、いちばん 美{うつく}しい 正面{しょうめん}に 口{くち}を つけない ようにと いう 気持{きも}ちからです。同{おな}じ 人{ひと}が 集{あつ}まっても、今日{きょう}と 同{おな}じ 時間{じかん}は 二{に}度{ど}と 来{き}ません。これが 「一期一会{いちごいちえ}」の 心{こころ}です。
+?¿Qué se toma antes del té?|Un dulce
+!お茶{ちゃ}の 前{まえ}に 何{なに}を 食{た}べますか。|甘{あま}い お菓子{かし}|スープ|サラダ
+?¿Por qué se gira el cuenco?|Para no usar su lado más bonito
+!どうして お茶{ちゃ}わんを 回{まわ}しますか。|きれいな 所{ところ}から 飲{の}まない ため|冷{つめ}たく する ため|お茶{ちゃ}を 混{ま}ぜる ため
+?¿Qué significa 一期一会{いちごいちえ}?|«Cada encuentro es único»
+!「一期一会{いちごいちえ}」は どんな 意味{いみ}ですか。|この 出会{であ}いは 一回{いっかい}だけ|お茶{ちゃ}が できました|お帰{かえ}りなさい
++お茶{ちゃ}|té
++お菓子{かし}|dulce
++畳{たたみ}|tatami, suelo de paja
++庭{にわ}|jardín
++静{しず}か|tranquilo; silencioso
+*畳{たたみ}の 部屋{へや}で [お茶{ちゃ}]を 飲{の}みます。|Bebo té en una habitación de tatami.
+*この [庭{にわ}]は とても きれいです。|Este jardín es muy bonito.
+*甘{あま}い [お菓子{かし}]を 食{た}べました。|Comí un dulce.
+@yokai|10-24|11-08|El desfile de los espíritus|百鬼夜行{ひゃっきやこう}|zorros
+>Cuentan que algunas noches los espíritus, 妖怪{ようかい}, desfilan por las calles: es el 百鬼夜行{ひゃっきやこう}, y quien lo ve tiene mala suerte. Muchos son objetos viejos. Se creía que una cosa, al cumplir cien años, consigue un alma: así nace el から傘{かさ}お化{ば}け, un paraguas con un ojo y una pierna. Era una forma de enseñar a cuidar las cosas.
+1夜{よる}、妖怪{ようかい}が 道{みち}を 歩{ある}きます。おおぜい います。これは 百鬼夜行{ひゃっきやこう}です。見{み}る 人{ひと}は 運{うん}が 悪{わる}いです。古{ふる}い 物{もの}も 妖怪{ようかい}に なります。百{ひゃく}年{ねん}の あと、物{もの}に 心{こころ}が できます。から傘{かさ}お化{ば}けは 古{ふる}い 傘{かさ}です。目{め}は 一{ひと}つです。足{あし}も 一本{いっぽん}です。
+2昔{むかし}の 人{ひと}は、夜{よる} 遅{おそ}く、妖怪{ようかい}が 並{なら}んで 道{みち}を 歩{ある}くと 思{おも}って いました。これを 百鬼夜行{ひゃっきやこう}と いいます。見{み}ると 悪{わる}い ことが あるので、夜{よる}は 外{そと}に 出{で}ませんでした。古{ふる}い 道具{どうぐ}も、百{ひゃく}年{ねん} たつと 心{こころ}を 持{も}って、妖怪{ようかい}に なると いいます。から傘{かさ}お化{ば}けは、一{ひと}つの 目{め}と 一本{いっぽん}の 足{あし}が ある 傘{かさ}の 妖怪{ようかい}です。だから、物{もの}を 大切{たいせつ}に 使{つか}って ください。
+3電気{でんき}が なかった 時代{じだい}の 夜{よる}は 本当{ほんとう}に 暗{くら}く、人々{ひとびと}は 闇{やみ}の 中{なか}を 妖怪{ようかい}の 行列{ぎょうれつ}が 通{とお}ると 信{しん}じて いました。それが 百鬼夜行{ひゃっきやこう}です。その 中{なか}には、捨{す}てられた 道具{どうぐ}の 妖怪{ようかい}も いました。物{もの}は 百{ひゃく}年{ねん} 使{つか}われると 心{こころ}を 持{も}つと 考{かんが}えられて いたので、大切{たいせつ}に しないで 捨{す}てると、怒{おこ}って 出{で}て くるのです。一{ひと}つ目{め}で 一本足{いっぽんあし}の から傘{かさ}お化{ば}けも その 一{ひと}つです。物{もの}を 大事{だいじ}に しなさいと いう 教{おし}えだったのでしょう。
+?¿Qué hacen los espíritus algunas noches?|Desfilar por las calles
+!妖怪{ようかい}は 夜{よる}、何{なに}を しますか。|道{みち}を 歩{ある}きます|お寺{てら}で 寝{ね}ます|川{かわ}で 釣{つ}りを します
+?¿Qué consigue un objeto a los cien años?|Un alma
+!百{ひゃく}年{ねん} たつと、物{もの}は 何{なに}を 持{も}ちますか。|心{こころ}|高{たか}い 値段{ねだん}|新{あたら}しい 色{いろ}
+?¿Cómo es el から傘{かさ}お化{ば}け?|Un paraguas con un ojo y una pierna
+!から傘{かさ}お化{ば}けは どんな 妖怪{ようかい}ですか。|目{め}が 一{ひと}つ、足{あし}が 一本{いっぽん}の 傘{かさ}|しっぽが 二本{にほん}の 猫{ねこ}|羽{はね}が ある ランプ
++妖怪{ようかい}|espíritu del folclore
++傘{かさ}|paraguas
++目{め}|ojo
++足{あし}|pierna; pie
++古{ふる}い|viejo; antiguo
+*この [傘{かさ}]は とても 古{ふる}いです。|Este paraguas es muy viejo.
+*お化{ば}けの [目{め}]は 大{おお}きいです。|Los ojos del fantasma son grandes.
+*夜{よる}の 道{みち}に [妖怪{ようかい}]が います。|En la calle, de noche, hay espíritus.
+@momiji|11-04|12-08|Las hojas rojas|紅葉{こうよう}|arces
+>En otoño los arces, もみじ, se vuelven rojos y los ginkgos, いちょう, amarillos. Salir a verlos se llama 紅葉狩{もみじが}り, «caza de hojas», aunque no se coge ninguna. Al contrario que los cerezos, el color empieza en el norte y baja hacia el sur. En Osaka se comen hojas de arce fritas.
+1秋{あき}に 山{やま}の 木{き}の 色{いろ}が 変{か}わります。もみじは 赤{あか}く なります。いちょうは 黄色{きいろ}く なります。みんなで 山{やま}へ 見{み}に 行{い}きます。はじめに 北{きた}の 葉{は}が 赤{あか}く なります。それから 南{みなみ}です。大阪{おおさか}に おもしろい お菓子{かし}が あります。もみじの 葉{は}の 天{てん}ぷらです。
+2秋{あき}に なると、もみじは 赤{あか}く、いちょうは 黄色{きいろ}く なります。山{やま}へ 葉{は}を 見{み}に 行{い}く ことを 紅葉狩{もみじが}りと いいますが、葉{は}を 取{と}っては いけません。桜{さくら}は 南{みなみ}から 咲{さ}きますが、紅葉{こうよう}は 寒{さむ}い 北{きた}から 始{はじ}まって、南{みなみ}へ 進{すす}みます。大阪{おおさか}の 箕面{みのお}では、もみじの 葉{は}を 油{あぶら}で 揚{あ}げた 甘{あま}い お菓子{かし}を 食{た}べます。
+3夜{よる}の 気温{きおん}が 下{さ}がると、葉{は}の 色{いろ}が 変{か}わり始{はじ}めます。桜{さくら}とは 反対{はんたい}に、紅葉{こうよう}は 北{きた}の 山{やま}から 始{はじ}まって、だんだん 南{みなみ}へ 下{お}りて きます。真{ま}っ赤{か}な もみじと 黄色{きいろ}い いちょうを 見{み}に 出{で}かける ことを 「紅葉狩{もみじが}り」と 呼{よ}びますが、「狩{か}り」と いっても、ただ 眺{なが}めて 楽{たの}しむだけです。大阪{おおさか}の 箕面{みのお}には、塩{しお}に つけた もみじの 葉{は}を 揚{あ}げた お菓子{かし}が あり、千{せん}年{ねん}以上{いじょう} 前{まえ}から 食{た}べられて いるそうです。
+?¿Dónde empieza el color de otoño?|En el norte
+!紅葉{こうよう}は どこから 始{はじ}まりますか。|北{きた}|南{みなみ}|小{ちい}さい 島{しま}
+?¿De qué color se pone el いちょう?|Amarillo
+!いちょうは 何色{なにいろ}に なりますか。|黄色{きいろ}|赤{あか}|青{あお}
+?¿Qué se hace con las hojas en Osaka?|Se comen fritas
+!大阪{おおさか}では もみじの 葉{は}を どう しますか。|揚{あ}げて 食{た}べます|紙{かみ}に します|お茶{ちゃ}に します
++もみじ|arce
++いちょう|ginkgo
++秋{あき}|otoño
++山{やま}|montaña
++葉{は}|hoja
+*[秋{あき}]の 京都{きょうと}は きれいです。|Kioto en otoño es bonito.
+*赤{あか}い [もみじ]の 写真{しゃしん}を 撮{と}ります。|Hago fotos de los arces rojos.
+*[山{やま}]の 木{き}は 赤{あか}いです。|Los árboles de la montaña están rojos.
+@torinoichi|11-04|12-03|La feria del gallo|酉{とり}の市{いち}|festival
+>En noviembre, los días del gallo del calendario antiguo, hay una feria llamada 酉{とり}の市{いち}. Se venden 熊手{くまで}, rastrillos de bambú muy adornados que «recogen» la suerte y el dinero. Cada año se compra uno un poco más grande, para que el negocio crezca, y al venderlo todos dan palmas.
+1十一{じゅういち}月{がつ}に 酉{とり}の市{いち}が あります。神社{じんじゃ}の 市{いち}です。熊手{くまで}を 売{う}ります。熊手{くまで}は 竹{たけ}の 道具{どうぐ}です。幸{しあわ}せと お金{かね}を 集{あつ}めます。毎年{まいとし} 買{か}います。去年{きょねん}より 大{おお}きい 熊手{くまで}を 買{か}います。お店{みせ}も 大{おお}きく なります。買{か}った とき、みんなで 手{て}を たたきます。
+2酉{とり}の市{いち}は、十一{じゅういち}月{がつ}の 酉{とり}の 日{ひ}に 神社{じんじゃ}で 開{ひら}く 市{いち}です。飾{かざ}りが たくさん ついた 熊手{くまで}を 売{う}って います。熊手{くまで}は 葉{は}を 集{あつ}める 竹{たけ}の 道具{どうぐ}ですが、ここでは 幸{しあわ}せと お金{かね}を 集{あつ}めます。商売{しょうばい}が 大{おお}きく なる ように、毎年{まいとし} 前{まえ}より 少{すこ}し 大{おお}きい 熊手{くまで}を 買{か}います。売{う}れると、店{みせ}の 人{ひと}と お客{きゃく}さんが いっしょに 手{て}を たたきます。
+3十一{じゅういち}月{がつ}の 夜{よる}、酉{とり}の市{いち}には 金色{きんいろ}に 光{ひか}る 熊手{くまで}が ずらりと 並{なら}びます。落{お}ち葉{ば}を 集{あつ}める 道具{どうぐ}なので、幸{しあわ}せや お金{かね}も かき集{あつ}めて くれると 考{かんが}えられたのです。はじめは 小{ちい}さい ものを 買{か}い、商売{しょうばい}が 大{おお}きく なる ように、毎年{まいとし} 少{すこ}しずつ 大{おお}きい ものに 替{か}えて いきます。値段{ねだん}が 決{き}まると、店{みせ}の 人{ひと}たちが 元気{げんき}な 声{こえ}を かけて、お客{きゃく}さんと いっしょに 手{て}を たたいて 祝{いわ}います。
+?¿Para qué sirve el 熊手{くまで}?|Para recoger la suerte
+!熊手{くまで}は 何{なに}を 集{あつ}めますか。|幸{しあわ}せと お金{かね}|米{こめ}|鳥{とり}
+?¿Por qué se compra cada año uno más grande?|Para que crezca el negocio
+!どうして 毎年{まいとし} 大{おお}きい 熊手{くまで}を 買{か}いますか。|商売{しょうばい}が 大{おお}きく なる ように|古{ふる}い 熊手{くまで}を 食{た}べますから|決{き}まりですから
+?¿Qué se hace al vender uno?|Dar palmas
+!熊手{くまで}を 買{か}った とき、何{なに}を しますか。|手{て}を たたきます|静{しず}かに します|走{はし}ります
++熊手{くまで}|rastrillo de la suerte
++鳥{とり}|pájaro; ave
++お金{かね}|dinero
++市場{いちば}|mercado
++売{う}ります|vender
+*市場{いちば}で [熊手{くまで}]を 買{か}いました。|Compré un rastrillo de la suerte en el mercado.
+*[お金{かね}]が たくさん ほしいです。|Quiero mucho dinero.
+*木{き}の 上{うえ}に [鳥{とり}]が います。|Hay un pájaro en el árbol.
+@kagura|11-12|12-12|El baile de los dioses|神楽{かぐら}|festival
+>El 神楽{かぐら} es un baile con música y máscaras para los dioses. Su origen está en un mito: la diosa del sol se escondió en una cueva y el mundo quedó a oscuras. Otra diosa bailó delante, todos rieron, y ella salió a mirar: la luz volvió. En Takachiho, en el sur, los vecinos bailan durante toda la noche en invierno, hasta que amanece.
+1神楽{かぐら}は 神{かみ}様{さま}の 踊{おど}りです。お面{めん}を かぶります。音楽{おんがく}も あります。昔{むかし}、太陽{たいよう}の 神{かみ}様{さま}が 怒{おこ}りました。洞窟{どうくつ}に 入{はい}りました。世界{せかい}は 暗{くら}く なりました。一人{ひとり}の 神{かみ}様{さま}が おもしろい 踊{おど}りを しました。みんな 笑{わら}いました。太陽{たいよう}の 神{かみ}様{さま}は 外{そと}を 見{み}ました。また 明{あか}るく なりました。高千穂{たかちほ}では 朝{あさ}まで 踊{おど}ります。
+2神楽{かぐら}は、神{かみ}様{さま}の ために お面{めん}を かぶって 踊{おど}る ものです。こんな 話{はなし}が あります。昔{むかし}、太陽{たいよう}の 神{かみ}様{さま}が 怒{おこ}って 洞窟{どうくつ}に 隠{かく}れたので、世界{せかい}が 真{ま}っ暗{くら}に なりました。困{こま}った 神{かみ}様{さま}たちが 集{あつ}まって、一人{ひとり}が おもしろい 踊{おど}りを すると、みんな 大{おお}きい 声{こえ}で 笑{わら}いました。太陽{たいよう}の 神{かみ}様{さま}が 「何{なん}だろう」と 思{おも}って 外{そと}を 見{み}た とき、光{ひかり}が 戻{もど}りました。高千穂{たかちほ}の 人{ひと}たちは、冬{ふゆ}の 夜{よる}、朝{あさ}まで 神楽{かぐら}を 踊{おど}ります。
+3太陽{たいよう}の 神{かみ}様{さま}が 弟{おとうと}の 乱暴{らんぼう}に 怒{おこ}って 洞窟{どうくつ}に 隠{かく}れて しまうと、世界{せかい}は 闇{やみ}に 包{つつ}まれました。何{なに}を 言{い}っても 出{で}て きません。そこで、一人{ひとり}の 女{おんな}の 神{かみ}様{さま}が 洞窟{どうくつ}の 前{まえ}で 踊{おど}り出{だ}すと、神{かみ}様{さま}たちは おなかを 抱{かか}えて 笑{わら}いました。太陽{たいよう}の 神{かみ}様{さま}が 何{なに}が 起{お}きて いるのか 気{き}に なって 戸{と}を 少{すこ}し 開{あ}けた ところを、力{ちから}の 強{つよ}い 神{かみ}様{さま}が 引{ひ}き出{だ}したのです。この 踊{おど}りが 神楽{かぐら}の 始{はじ}まりだと 言{い}われ、高千穂{たかちほ}では 今{いま}も 冬{ふゆ}の 夜{よる}に 朝{あさ}まで 踊{おど}り続{つづ}けます。
+?¿Dónde se escondió la diosa del sol?|En una cueva
+!太陽{たいよう}の 神{かみ}様{さま}は どこに 隠{かく}れましたか。|洞窟{どうくつ}|海{うみ}|木{き}の 上{うえ}
+?¿Qué la hizo salir?|El baile y las risas
+!どうして 外{そと}を 見{み}ましたか。|踊{おど}りと 笑{わら}う 声{こえ}が ありましたから|おなかが すきましたから|雨{あめ}が 降{ふ}りましたから
+?¿Hasta cuándo bailan en Takachiho?|Hasta que amanece
+!高千穂{たかちほ}では いつまで 踊{おど}りますか。|朝{あさ}まで|晩{ばん}ご飯{はん}まで|春{はる}まで
++神様{かみさま}|dios
++踊{おど}ります|bailar
++太陽{たいよう}|sol
++お面{めん}|máscara
++音楽{おんがく}|música
+*古{ふる}い [音楽{おんがく}]を 聞{き}きます。|Escucho música antigua.
+*赤{あか}い [お面{めん}]を 見{み}ました。|Vi una máscara roja.
+*神様{かみさま}の 前{まえ}で [踊{おど}ります]。|Se baila delante de los dioses.
+@shichigosan|11-15|11-15|Siete, cinco, tres|七五三{しちごさん}|arces
+>El 15 de noviembre, las niñas de 3 y 7 años y los niños de 5 (en algunas zonas también de 3) van al santuario en kimono para dar gracias por crecer sanos. Reciben 千歳飴{ちとせあめ}, un caramelo largo rojo o blanco: «caramelo de mil años», para que tengan una vida larga.
+1十一{じゅういち}月{がつ}十五日{じゅうごにち}は 七五三{しちごさん}です。七歳{ななさい}と 三歳{さんさい}の 女{おんな}の子{こ}、五歳{ごさい}の 男{おとこ}の子{こ}の お祝{いわ}いです。きれいな 着物{きもの}を 着{き}ます。家族{かぞく}で 神社{じんじゃ}へ 行{い}きます。写真{しゃしん}を とります。千歳飴{ちとせあめ}を もらいます。長{なが}い 飴{あめ}です。赤{あか}と 白{しろ}です。「長{なが}く 生{い}きて ください。」
+2七五三{しちごさん}は、七歳{ななさい}、五歳{ごさい}、三歳{さんさい}の 子{こ}どもの お祝{いわ}いです。昔{むかし}は 病気{びょうき}で 亡{な}くなる 子{こ}どもが 多{おお}かったので、この 年{とし}まで 元気{げんき}に 育{そだ}った ことを 神{かみ}様{さま}に お礼{れい}を 言{い}います。子{こ}どもは 着物{きもの}を 着{き}て、神社{じんじゃ}で 写真{しゃしん}を とります。もらう 千歳飴{ちとせあめ}は、赤{あか}と 白{しろ}の 細{ほそ}くて 長{なが}い 飴{あめ}です。長{なが}く 生{い}きて ほしいと いう 気持{きも}ちが 入{はい}って います。
+3昔{むかし}は 小{ちい}さい うちに 亡{な}くなる 子{こ}どもが 少{すく}なく ありませんでした。だから、三歳{さんさい}、五歳{ごさい}、七歳{ななさい}まで 無事{ぶじ}に 育{そだ}つと、神社{じんじゃ}へ お礼{れい}に 行{い}きました。それが 七五三{しちごさん}の 始{はじ}まりです。慣{な}れない 着物{きもの}を 着{き}た 子{こ}どもが、疲{つか}れて 泣{な}いて しまう ことも よく あります。千歳飴{ちとせあめ}の 「千歳{ちとせ}」は 「千{せん}年{ねん}」と いう 意味{いみ}で、赤{あか}と 白{しろ}の 長{なが}い 形{かたち}には、できるだけ 長{なが}く 生{い}きて ほしいと いう 親{おや}の 願{ねが}いが 込{こ}められて います。
+?¿Qué edades se celebran?|Siete, cinco y tres años
+!七五三{しちごさん}は 何歳{なんさい}の お祝{いわ}いですか。|七歳{ななさい}、五歳{ごさい}、三歳{さんさい}|十五歳{じゅうごさい}|十一歳{じゅういっさい}
+?¿Cómo es el 千歳飴{ちとせあめ}?|Largo, rojo o blanco
+!千歳飴{ちとせあめ}は どんな 飴{あめ}ですか。|長{なが}くて、赤{あか}と 白{しろ}|丸{まる}くて 黒{くろ}い|小{ちい}さくて 青{あお}い
+?¿Qué desea ese caramelo?|Una vida larga
+!千歳飴{ちとせあめ}には どんな 願{ねが}いが ありますか。|長{なが}く 生{い}きる こと|勉強{べんきょう}が できる こと|お金{かね}が 増{ふ}える こと
++七五三{しちごさん}|fiesta de los 7, 5 y 3 años
++飴{あめ}|caramelo
++着物{きもの}|kimono
++家族{かぞく}|familia
++写真{しゃしん}|foto
+*神社{じんじゃ}で [写真{しゃしん}]を 撮{と}ります。|Hacemos una foto en el santuario.
+*子{こ}どもに 長{なが}い [飴{あめ}]を あげます。|Le doy un caramelo largo al niño.
+*[家族{かぞく}]と 神社{じんじゃ}へ 行{い}きます。|Voy al santuario con la familia.
+@kotatsu|11-28|12-24|El kotatsu|こたつ|te
+>El こたつ es una mesa baja con una manta y una estufa debajo. Como muchas casas no tienen calefacción central, la familia pasa el invierno con las piernas dentro. Lo típico es comer mandarinas, みかん. Salir cuesta tanto que se habla en broma de «la trampa del kotatsu».
+1こたつは 低{ひく}い テーブルです。毛布{もうふ}が あります。下{した}に ヒーターが あります。足{あし}を 入{い}れます。とても 暖{あたた}かいです。冬{ふゆ}、家族{かぞく}は こたつで みかんを 食{た}べます。テレビも 見{み}ます。外{そと}は 寒{さむ}いです。だから、こたつから 出{で}ません。
+2こたつは、毛布{もうふ}を かけた 低{ひく}い テーブルで、下{した}に ヒーターが ついて います。部屋{へや}が 寒{さむ}くても、足{あし}を 入{い}れると とても 暖{あたた}かいです。冬{ふゆ}は 家族{かぞく}が 集{あつ}まって、みかんを 食{た}べながら テレビを 見{み}ます。一度{いちど} 入{はい}ると 出{で}たく ないので、「こたつの わな」と 冗談{じょうだん}を 言{い}う 人{ひと}も います。でも、こたつで 寝{ね}ると かぜを ひきますよ。
+3日本{にほん}の 家{いえ}には、部屋{へや}全体{ぜんたい}を 暖{あたた}めない 所{ところ}が 多{おお}いので、冬{ふゆ}は こたつが 人気{にんき}です。低{ひく}い テーブルに 毛布{もうふ}を かけ、下{した}に ヒーターを つけただけの ものですが、足{あし}が 暖{あたた}まると 体{からだ}じゅう 気持{きも}ちが よく なります。みかんを 食{た}べて いる うちに 眠{ねむ}く なり、トイレに 行{い}くのも 面倒{めんどう}に なって しまいます。「こたつの わな」と いう 冗談{じょうだん}は、一度{いちど} 入{はい}ったら なかなか 出{で}られない ことから 来{き}て います。
+?¿Qué hay debajo del kotatsu?|Una estufa
+!こたつの 下{した}に 何{なに}が ありますか。|ヒーター|猫{ねこ}の 人形{にんぎょう}|お湯{ゆ}
+?¿Qué fruta se come en el kotatsu?|Mandarinas
+!こたつで よく 食{た}べる 果物{くだもの}は 何{なん}ですか。|みかん|すいか|いちご
+?¿Por qué se habla de una trampa?|Porque cuesta salir de él
+!「こたつの わな」は どうしてですか。|出{で}たく なく なるから|危{あぶ}ないから|見{み}えないから
++こたつ|mesa con estufa y manta
++みかん|mandarina
++冬{ふゆ}|invierno
++暖{あたた}かい|templado; agradable
++毛布{もうふ}|manta
+*こたつは とても [暖{あたた}かい]です。|El kotatsu da mucho calorcito.
+*冬{ふゆ}に [みかん]を たくさん 食{た}べます。|En invierno como muchas mandarinas.
+*日本{にほん}の [冬{ふゆ}]は 寒{さむ}いです。|El invierno de Japón es frío.
+@tsuru|12-01|12-26|La grulla agradecida|鶴{つる}の恩返{おんがえ}し|jizo
+>Un día de nieve, un hombre pobre libera a una grulla de una trampa. Esa noche llama a su puerta una joven y se queda a vivir allí. Teje telas preciosas, pero le pide una cosa: «no mires nunca mientras trabajo». Él no aguanta y mira: es la grulla, que teje con sus propias plumas. Al ser descubierta, se despide y se va volando.
+1雪{ゆき}の 日{ひ}、男{おとこ}の 人{ひと}が 鶴{つる}を 助{たす}けました。夜{よる}、若{わか}い 女{おんな}の 人{ひと}が 家{いえ}に 来{き}ました。いっしょに 住{す}みました。女{おんな}の 人{ひと}は きれいな 布{ぬの}を 作{つく}ります。「部屋{へや}の 中{なか}を 見{み}ないで ください。」でも、男{おとこ}の 人{ひと}は 見{み}ました。女{おんな}の 人{ひと}は 鶴{つる}でした。自分{じぶん}の 羽{はね}で 布{ぬの}を 作{つく}って いました。鶴{つる}は 空{そら}へ 帰{かえ}りました。
+2雪{ゆき}の 日{ひ}、貧{まず}しい 男{おとこ}の 人{ひと}が、わなに かかった 鶴{つる}を 助{たす}けて あげました。その 夜{よる}、若{わか}い 女{おんな}の 人{ひと}が 来{き}て、いっしょに 暮{く}らし始{はじ}めました。女{おんな}の 人{ひと}は 「仕事{しごと}を して いる 間{あいだ}、絶対{ぜったい}に 見{み}ないで ください」と 言{い}って、美{うつく}しい 布{ぬの}を 作{つく}りました。男{おとこ}の 人{ひと}は 我慢{がまん}できなくて、見{み}て しまいました。部屋{へや}に いたのは、自分{じぶん}の 羽{はね}で 布{ぬの}を 作{つく}って いる 鶴{つる}でした。鶴{つる}は 悲{かな}しそうに 飛{と}んで いきました。
+3わなから 助{たす}けて もらった 鶴{つる}は、恩返{おんがえ}しを する ために、若{わか}い 女{おんな}の 人{ひと}に なって 男{おとこ}の 人{ひと}の 家{いえ}へ やって きました。女{おんな}の 人{ひと}が 作{つく}る 布{ぬの}は 町{まち}で 高{たか}く 売{う}れましたが、作{つく}る たびに 少{すこ}しずつ やせて いきました。「決{けっ}して 見{み}ないで」と 言{い}われて いたのに、男{おとこ}の 人{ひと}は とうとう 戸{と}を 開{あ}けて しまいます。鶴{つる}が 自分{じぶん}の 羽{はね}を 抜{ぬ}いて 布{ぬの}に して いたのです。姿{すがた}を 見{み}られた 鶴{つる}は、もう いっしょに いられないと 言{い}って、空{そら}へ 飛{と}んで いきました。
+?¿Qué hace el hombre un día de nieve?|Libera a una grulla
+!男{おとこ}の 人{ひと}は 雪{ゆき}の 日{ひ}に 何{なに}を しましたか。|鶴{つる}を 助{たす}けました|家{いえ}を なくしました|布{ぬの}を 買{か}いました
+?¿Qué le pide la joven?|Que no mire mientras trabaja
+!女{おんな}の 人{ひと}は 何{なに}を お願{ねが}いしましたか。|部屋{へや}を 見{み}ない こと|着物{きもの}を 買{か}う こと|火{ひ}を 消{け}す こと
+?¿Con qué teje la tela?|Con sus plumas
+!布{ぬの}は 何{なに}で 作{つく}りましたか。|鶴{つる}の 羽{はね}|葉{は}|金{きん}
++鶴{つる}|grulla
++雪{ゆき}|nieve
++鳥{とり}|pájaro
++部屋{へや}|habitación
++見{み}ます|mirar; ver
+*白{しろ}い [鶴{つる}]が 飛{と}んでいます。|Vuela una grulla blanca.
+*私{わたし}の [部屋{へや}]を 見{み}ないで ください。|No mires mi habitación, por favor.
+*外{そと}は [雪{ゆき}]が 降{ふ}っています。|Fuera está nevando.
+@osoji|12-08|12-30|La gran limpieza|大掃除{おおそうじ}|templo
+>Antes de Año Nuevo se hace la 大掃除{おおそうじ}, la gran limpieza de la casa, la escuela y la oficina, para recibir limpios al dios del año. Luego se adorna la entrada con 門松{かどまつ}, de pino y bambú. En las escuelas japonesas, los alumnos limpian su clase durante todo el año.
+1十二{じゅうに}月{がつ}に 大掃除{おおそうじ}を します。家{いえ}と 学校{がっこう}と 会社{かいしゃ}を 掃除{そうじ}します。お正月{しょうがつ}に 神{かみ}様{さま}が 来{き}ます。だから、きれいに します。それから、ドアの 前{まえ}に 門松{かどまつ}を 置{お}きます。門松{かどまつ}は 松{まつ}と 竹{たけ}です。日本{にほん}の 学校{がっこう}では、学生{がくせい}が 毎日{まいにち} 教室{きょうしつ}を 掃除{そうじ}します。
+2年{とし}の 終{お}わりには、家{いえ}や 会社{かいしゃ}で 大掃除{おおそうじ}を します。新{あたら}しい 年{とし}の 神{かみ}様{さま}を きれいな 家{いえ}に 迎{むか}える ためです。いつもは 掃除{そうじ}しない 窓{まど}や 台所{だいどころ}も きれいに します。終{お}わったら、入{い}り口{ぐち}に 松{まつ}と 竹{たけ}で 作{つく}った 門松{かどまつ}を 飾{かざ}ります。日本{にほん}の 学校{がっこう}では、大掃除{おおそうじ}の ときだけで なく、毎日{まいにち} 学生{がくせい}が 自分{じぶん}で 教室{きょうしつ}を 掃除{そうじ}します。
+3十二{じゅうに}月{がつ}の 終{お}わりが 近{ちか}づくと、日本{にほん}じゅうが 大掃除{おおそうじ}で 忙{いそが}しく なります。汚{よご}れた 家{いえ}には 年{とし}の 神{かみ}様{さま}が 来{き}て くれないと 考{かんが}えられて きたからです。高{たか}い 所{ところ}から 始{はじ}めて、下{した}へ 進{すす}めると いいそうです。きれいに なったら、神{かみ}様{さま}が 迷{まよ}わない ように、入{い}り口{ぐち}に 松{まつ}と 竹{たけ}の 門松{かどまつ}を 立{た}てます。日本{にほん}の 学校{がっこう}で 学生{がくせい}が 自分{じぶん}たちの 教室{きょうしつ}を 掃除{そうじ}するのも、使{つか}う 場所{ばしょ}を 大切{たいせつ}に する 心{こころ}を 育{そだ}てる ためです。
+?¿Para qué se limpia antes de Año Nuevo?|Para recibir al dios del año
+!どうして 大掃除{おおそうじ}を しますか。|年{とし}の 神{かみ}様{さま}を 迎{むか}える ため|家{いえ}を 売{う}る ため|お金{かね}を 探{さが}す ため
+?¿De qué es el 門松{かどまつ}?|De pino y bambú
+!門松{かどまつ}は 何{なに}で 作{つく}りますか。|松{まつ}と 竹{たけ}|紙{かみ}|氷{こおり}
+?¿Quién limpia las clases en las escuelas?|Los alumnos
+!学校{がっこう}の 教室{きょうしつ}は だれが 掃除{そうじ}しますか。|学生{がくせい}|お父{とう}さんと お母{かあ}さん|だれも しません
++大掃除{おおそうじ}|gran limpieza
++掃除{そうじ}|limpieza
++部屋{へや}|habitación
++窓{まど}|ventana
++ごみ|basura
+*家族{かぞく}と [大掃除{おおそうじ}]を します。|Hago la gran limpieza con la familia.
+*私{わたし}は [窓{まど}]を ふきます。|Yo limpio las ventanas.
+*[部屋{へや}]は きれいに なりました。|La habitación ha quedado limpia.
+@yuzu|12-15|12-23|El baño con yuzu|冬至{とうじ}|onsen
+>El 冬至{とうじ}, hacia el 22 de diciembre, es el día más corto del año. Se toma un baño con ゆず, un cítrico muy aromático, para no resfriarse en todo el invierno, y se come calabaza, かぼちゃ. En algunos zoos bañan así a los capibaras.
+1十二{じゅうに}月{がつ}二十二日{にじゅうににち}ごろは 冬至{とうじ}です。昼{ひる}が いちばん 短{みじか}い 日{ひ}です。おふろに ゆずを 入{い}れます。ゆずは 黄色{きいろ}い 果物{くだもの}です。いい においが します。かぜを ひきません。それから、かぼちゃを 食{た}べます。
+2冬至{とうじ}は 一{いち}年{ねん}で いちばん 昼{ひる}が 短{みじか}い 日{ひ}です。この日{ひ}、おふろに 黄色{きいろ}い ゆずを 入{い}れます。体{からだ}が 暖{あたた}かく なって、冬{ふゆ}の 間{あいだ} かぜを ひかないと いいます。体{からだ}に いい かぼちゃも 食{た}べます。動物園{どうぶつえん}では、カピバラも ゆずの おふろに 入{はい}ります。とても 気持{きも}ちが よさそうです。
+3冬至{とうじ}は 昼{ひる}が いちばん 短{みじか}い 日{ひ}ですが、次{つぎ}の 日{ひ}からは 少{すこ}しずつ 昼{ひる}が 長{なが}く なって いきます。だから、昔{むかし}の 人{ひと}は 冬至{とうじ}を 新{あたら}しい 始{はじ}まりの 日{ひ}だと 考{かんが}えました。ゆずを 浮{う}かべた おふろに 入{はい}ると、いい 香{かお}りが して 体{からだ}が よく 暖{あたた}まり、かぜを ひかないと 言{い}われて います。野菜{やさい}が 少{すく}ない 冬{ふゆ}に かぼちゃを 食{た}べるのも、元気{げんき}に 過{す}ごす ための 知恵{ちえ}です。
+?¿Qué se echa al baño en el 冬至{とうじ}?|Yuzu
+!冬至{とうじ}の おふろに 何{なに}を 入{い}れますか。|ゆず|塩{しお}|お茶{ちゃ}
+?¿Qué se come ese día?|Calabaza
+!冬至{とうじ}に 何{なに}を 食{た}べますか。|かぼちゃ|すいか|チョコレート
+?¿Qué tiene de especial el 冬至{とうじ}?|Es el día más corto del año
+!冬至{とうじ}は どんな 日{ひ}ですか。|昼{ひる}が いちばん 短{みじか}い 日{ひ}|昼{ひる}が いちばん 長{なが}い 日{ひ}|年{とし}の 最初{さいしょ}の 日{ひ}
++冬至{とうじ}|solsticio de invierno
++ゆず|yuzu, cítrico japonés
++かぼちゃ|calabaza
++おふろ|baño; bañera
++短{みじか}い|corto
+*[おふろ]に ゆずを 入{い}れます。|Pongo yuzu en el baño.
+*冬{ふゆ}は 昼{ひる}が [短{みじか}い]です。|En invierno el día es corto.
+*今晩{こんばん} [かぼちゃ]を 食{た}べます。|Esta noche como calabaza.
+@kasajizo|12-24|12-28|Los sombreros de los Jizo|笠地蔵{かさじぞう}|jizo
+>La víspera de Año Nuevo un anciano muy pobre va a vender sombreros de paja, pero nadie los compra. Al volver por la nieve ve seis estatuas de お地蔵{じぞう}さん, el protector de los niños y los viajeros. Le dan pena y les pone los sombreros; al último, que se queda sin ninguno, le da su propio pañuelo. Esa noche oye pasos: las estatuas le han dejado en la puerta arroz, mochi y pescado para celebrar el año.
+1おじいさんと おばあさんは お金{かね}が ありません。おじいさんは 町{まち}で 笠{かさ}を 売{う}ります。でも、だれも 買{か}いません。雪{ゆき}の 中{なか}に お地蔵{じぞう}さんが 六人{ろくにん} います。とても 寒{さむ}いです。おじいさんは 笠{かさ}を あげました。笠{かさ}は 五{いつ}つです。最後{さいご}の お地蔵{じぞう}さんに 自分{じぶん}の 手{て}ぬぐいを あげました。夜{よる}、音{おと}が しました。家{いえ}の 前{まえ}に 餅{もち}と 魚{さかな}が ありました。
+2年{とし}の 最後{さいご}の 日{ひ}、貧{まず}しい おじいさんは 町{まち}へ 笠{かさ}を 売{う}りに 行{い}きましたが、一{ひと}つも 売{う}れませんでした。帰{かえ}る 途中{とちゅう}、雪{ゆき}の 中{なか}に お地蔵{じぞう}さんが 六人{ろくにん} 立{た}って いました。寒{さむ}そうなので、おじいさんは 笠{かさ}を かぶせて あげました。一{ひと}つ 足{た}りなかったので、最後{さいご}の お地蔵{じぞう}さんには 自分{じぶん}の 手{て}ぬぐいを あげました。その 夜{よる}、外{そと}で 音{おと}が して、戸{と}を 開{あ}けると、お正月{しょうがつ}の 食{た}べ物{もの}が たくさん 置{お}いて ありました。
+3お正月{しょうがつ}の 餅{もち}も 買{か}えない おじいさんは、笠{かさ}を 売{う}りに 町{まち}へ 出{で}かけましたが、だれも 買{か}って くれませんでした。帰{かえ}り道{みち}、雪{ゆき}を かぶった 六人{ろくにん}の お地蔵{じぞう}さんを 見{み}て、かわいそうに なり、売{う}れ残{のこ}った 笠{かさ}を 一{ひと}つずつ かぶせました。足{た}りない 分{ぶん}は、自分{じぶん}の 手{て}ぬぐいを 使{つか}いました。話{はなし}を 聞{き}いた おばあさんは 「それは いい ことを しましたね」と 喜{よろこ}びました。その 夜{よる}、重{おも}い 足音{あしおと}が して、戸{と}を 開{あ}けると、餅{もち}や 魚{さかな}が 山{やま}の ように 積{つ}んで あり、笠{かさ}を かぶった お地蔵{じぞう}さんたちが 帰{かえ}って いく ところでした。
+?¿Qué quería vender el anciano?|Sombreros de paja
+!おじいさんは 何{なに}を 売{う}りに 行{い}きましたか。|笠{かさ}|米{こめ}|木{き}
+?¿Qué le da a la última estatua?|Su pañuelo
+!最後{さいご}の お地蔵{じぞう}さんに 何{なに}を あげましたか。|自分{じぶん}の 手{て}ぬぐい|コート|りんご
+?¿Qué encuentra en la puerta?|Comida para Año Nuevo
+!家{いえ}の 前{まえ}に 何{なに}が ありましたか。|お正月{しょうがつ}の 食{た}べ物{もの}|たくさんの 雪{ゆき}|手紙{てがみ}
++お地蔵{じぞう}さん|Jizo, protector de los niños
++笠{かさ}|sombrero de paja
++雪{ゆき}|nieve
++お餅{もち}|mochi, pastel de arroz
++売{う}ります|vender
+*町{まち}で [笠{かさ}]を 売{う}ります。|Vendo sombreros de paja en la ciudad.
+*雪{ゆき}の 中{なか}に [お地蔵{じぞう}さん]が います。|En la nieve hay un Jizo.
+*おいしい [お餅{もち}]を 食{た}べました。|Comí un mochi muy rico.
+@omisoka|12-31|12-31|Nochevieja|大{おお}みそか|templo
+>El 31 de diciembre es 大{おお}みそか. Se cenan 年越{としこ}しそば, fideos largos y finos que simbolizan una vida larga. A medianoche, los templos tocan la campana 108 veces, una por cada deseo que hace sufrir a las personas. Mucha gente ve por la tele un concurso de canciones entre el equipo rojo y el blanco.
+1十二{じゅうに}月{がつ}三十一日{さんじゅういちにち}は 大{おお}みそかです。夜{よる}、そばを 食{た}べます。そばは 長{なが}いです。だから、「長{なが}く 生{い}きましょう」の 意味{いみ}です。十二{じゅうに}時{じ}ごろ、お寺{てら}の 鐘{かね}が 鳴{な}ります。百八回{ひゃくはちかい}です。テレビで 歌{うた}の 番組{ばんぐみ}を 見{み}ます。もう すぐ 来年{らいねん}です。
+2大{おお}みそかは 一{いち}年{ねん}の 最後{さいご}の 日{ひ}です。夜{よる}は 家族{かぞく}で 年越{としこ}しそばを 食{た}べます。そばは 細{ほそ}くて 長{なが}いので、長{なが}く 生{い}きる ことを 願{ねが}って 食{た}べるのです。テレビでは、赤{あか}と 白{しろ}の チームに 分{わ}かれて 歌{うた}う 番組{ばんぐみ}が 人気{にんき}です。十二{じゅうに}時{じ}が 近{ちか}く なると、お寺{てら}の 鐘{かね}が 百八回{ひゃくはちかい} 鳴{な}ります。静{しず}かに 聞{き}きながら、新{あたら}しい 年{とし}を 待{ま}ちます。
+3大{おお}みそかの 夜{よる}、日本{にほん}じゅうの お寺{てら}で 鐘{かね}が 鳴{な}り始{はじ}めます。人間{にんげん}には 百八{ひゃくはち}の 悩{なや}みや 欲{よく}が あり、鐘{かね}を 一回{いっかい} 鳴{な}らす たびに 一{ひと}つずつ 消{き}えて いくと 言{い}われて います。だから、百八回{ひゃくはちかい} 鳴{な}らすのです。年越{としこ}しそばは、長{なが}く 生{い}きられる ようにと 願{ねが}って 食{た}べますが、年{とし}が 明{あ}ける 前{まえ}に 食{た}べ終{お}わらなければ ならないそうです。赤{あか}と 白{しろ}の チームが 歌{うた}で 戦{たたか}う 番組{ばんぐみ}を 見{み}ながら、家族{かぞく}で 過{す}ごす 人{ひと}も 多{おお}いです。
+?¿Cuántas veces suena la campana?|108
+!鐘{かね}は 何回{なんかい} 鳴{な}りますか。|百八回{ひゃくはちかい}|十二回{じゅうにかい}|二十四回{にじゅうよんかい}
+?¿Qué se cena en Nochevieja?|Fideos soba
+!大{おお}みそかに 何{なに}を 食{た}べますか。|そば|ぶどう|ピザ
+?¿Qué simbolizan esos fideos?|Una vida larga
+!そばは どんな 意味{いみ}ですか。|長{なが}く 生{い}きる こと|お金{かね}が 増{ふ}える こと|いい 旅行{りょこう}を する こと
++大{おお}みそか|Nochevieja
++そば|fideos de trigo sarraceno
++鐘{かね}|campana
++お寺{てら}|templo budista
++来年{らいねん}|el año que viene
+*夜{よる}、家族{かぞく}と [そば]を 食{た}べます。|Por la noche como fideos con la familia.
+*お寺{てら}の [鐘{かね}]の 音{おと}が します。|Se oye la campana del templo.
+*[来年{らいねん}]も よろしく お願{ねが}いします。|Cuento contigo también el año que viene.
+// Otras palabras que salen en estos textos y no están en el vocabulario: =japonés|español
+=おせち|comida de Año Nuevo en cajas
+=侍{さむらい}|samurái
+=露天風呂{ろてんぶろ}|baño termal al aire libre
+=鬼{おに}は外{そと}|¡fuera los demonios!
+=福{ふく}は内{うち}|¡dentro la suerte!
+=ちらし寿司{ずし}|sushi en cuenco, con ingredientes por encima
+=三月三日{さんがつみっか}|3 de marzo
+=お彼岸{ひがん}|semana del equinoccio
+=ぼたもち|bola de arroz con pasta de judías
+=柏餅{かしわもち}|mochi en hoja de roble
+=茶摘{ちゃつ}み|recogida del té
+=静岡{しずおか}|Shizuoka
+=てるてる坊主{ぼうず}|muñeco para pedir sol
+=七月七日{しちがつなのか}|7 de julio
+=祇園祭{ぎおんまつり}|festival de Gion
+=山鉾{やまほこ}|carroza del festival de Gion
+=ご来光{らいこう}|salida del sol desde la montaña
+=たまや|Tamaya, antiguo fabricante de fuegos
+=かぎや|Kagiya, antiguo fabricante de fuegos
+=線香花火{せんこうはなび}|bengala fina
+=やきそば|fideos salteados
+=金魚{きんぎょ}すくい|juego de pescar peces de colores
+=阿波踊{あわおど}り|baile de Awa
+=すすき|hierba de la pampa
+=千羽鶴{せんばづる}|mil grullas de papel
+=から傘{かさ}お化{ば}け|paraguas fantasma
+=千歳飴{ちとせあめ}|caramelo de los mil años
+=紅葉{こうよう}|hojas rojas de otoño
+=紅葉狩{もみじが}り|salir a ver las hojas rojas
+=酉{とり}の市{いち}|feria del gallo
+=門松{かどまつ}|adorno de pino y bambú
+=年越{としこ}しそば|fideos de Nochevieja
+=よろしく お願{ねが}いします|cuento contigo
+=ぼうし|sombrero; gorra
+=こどもの日{ひ}|Día de los Niños
+=ふきます|limpiar con un paño
+=えびす|Ebisu, dios de la pesca
+=なまはげ|namahage, ogro que visita las casas
+=上{あ}げます|levantar
+=花咲{はなさ}かじいさん|el abuelo que hacía florecer
+=金太郎{きんたろう}|Kintaro, niño de gran fuerza
+=一寸法師{いっすんぼうし}|el guerrero de tres centímetros
+=流鏑馬{やぶさめ}|tiro con arco a caballo
+=緑{みどり}|verde
+=田植{たう}え|plantar el arroz
+=かっぱ巻{ま}き|rollito de sushi de pepino
+=浦島太郎{うらしまたろう}|Urashima Taro, pescador de un cuento
+=厳島神社{いつくしまじんじゃ}|santuario de Itsukushima
+=怪談{かいだん}|cuento de miedo
+=百物語{ひゃくものがたり}|cien historias de miedo
+=風神雷神{ふうじんらいじん}|dioses del viento y del trueno
+=風神{ふうじん}|dios del viento
+=雷神{らいじん}|dios del trueno
+=鳴{な}ります|sonar
+=たたきます|golpear; tocar (un tambor)
+=かぐや姫{ひめ}|Kaguya, la princesa de la luna
+=桃太郎{ももたろう}|Momotaro, el niño del melocotón
+=茶道{さどう}|ceremonia del té
+=一期一会{いちごいちえ}|cada encuentro es único
+=百鬼夜行{ひゃっきやこう}|desfile nocturno de los espíritus
+=神楽{かぐら}|baile para los dioses
+=恩返{おんがえ}し|devolver un favor
+=笠地蔵{かさじぞう}|los Jizo con sombrero
+=行事{ぎょうじ}|fiesta o ceremonia tradicional
+=年{とし}|año; edad
+=重{かさ}ねます|apilar
+=重{かさ}なります|superponerse
+=明{あ}けます|empezar (el año, el día)
+=数{かぞ}えます|contar
+=高崎{たかさき}|Takasaki (ciudad)
+=市{いち}|mercado; feria
+=片方{かたほう}|uno de los dos
+=最後{さいご}|último; final
+=最初{さいしょ}|primero
+=長崎{ながさき}|Nagasaki (ciudad)
+=大会{たいかい}|torneo; gran evento
+=花火大会{はなびたいかい}|espectáculo de fuegos artificiales
+=戦{たたか}います|luchar
+=開{ひら}きます|abrir(se); celebrar
+=開{ひら}かれます|celebrarse
+=開{ひら}かれ|se celebra
+=十五日間{じゅうごにちかん}|durante 15 días
+=清{きよ}めます|purificar
+=相手{あいて}|rival; la otra persona
+=裏{うら}|planta (del pie); reverso
+=地面{じめん}|suelo; tierra
+=番付{ばんづけ}|clasificación de sumo
+=まくら|almohada
+=宝物{たからもの}|tesoro
+=釣{つ}りざお|caña de pescar
+=回{まわ}ります|recorrer; girar
+=水着{みずぎ}|bañador
+=長野{ながの}|Nagano (región)
+=タオル|toalla
+=つかります|meterse en el agua
+=何年{なんねん}か|algunos años
+=何百年{なんびゃくねん}|cientos de años
+=何千{なんぜん}|miles
+=吹雪{ふぶき}|ventisca
+=木{き}こり|leñador
+=出会{であ}います|encontrarse con
+=出会{であ}い|encuentro
+=助{たす}けます|salvar; ayudar
+=助{たす}けられた|a quien salvaron
+=暮{く}らします|vivir
+=暮{く}らし始{はじ}めました|empezó a vivir
+=つい|sin querer
+=二度{にど}と|nunca más
+=うち|mientras
+=夕方{ゆうがた}|atardecer
+=二月三日{にがつみっか}|3 de febrero
+=五月五日{ごがついつか}|5 de mayo
+=内{うち}|dentro
+=追{お}い出{だ}します|echar fuera
+=過{す}ごします|pasar (el tiempo)
+=過{す}ごせる|poder pasar (el tiempo)
+=怠{なま}けます|holgazanear
+=怠{なま}け者{もの}|perezoso
+=秋田{あきた}|Akita (región)
+=男鹿{おが}|Oga (península)
+=一軒{いっけん}ずつ|casa por casa
+=叫{さけ}びます|gritar
+=人々{ひとびと}|la gente
+=とれます|recogerse (la cosecha)
+=使{つか}い|mensajero
+=実{み}|fruto
+=味{あじ}|sabor
+=真{ま}ん中{なか}|centro
+=旗{はた}|bandera
+=合{あ}います|combinar bien
+=似{に}て|parecido
+=すっぱく|ácido
+=終{お}わり|final
+=塩辛{しおから}い|salado
+=偉{えら}い|importante
+=門{もん}|puerta grande; portal
+=ふと|de pronto
+=手招{てまね}き|gesto para llamar
+=不思議{ふしぎ}|misterioso
+=近{ちか}づきます|acercarse
+=近{ちか}づけない|no poder acercarse
+=とたん|justo en ese momento
+=さっきまで|hasta hace un momento
+=命{いのち}|vida
+=招{まね}きます|llamar; invitar
+=やみます|parar (la lluvia)
+=深{ふか}い|profundo
+=羽{はね}|pluma; ala
+=自慢{じまん}|presumir
+=ばかり|solo; todo el rato
+=動{うご}きます|moverse
+=動{うご}かします|mover
+=動{うご}かすだけで|solo con mover
+=荒{あ}らします|destrozar
+=厳{きび}しい|severo
+=波{なみ}|ola
+=うちわ|abanico
+=布{ぬの}|tela
+=天皇{てんのう}|emperador
+=皇后{こうごう}|emperatriz
+=ちらしずし|sushi en cuenco
+=娘{むすめ}|hija
+=青{あお}|azul (color)
+=形{かたち}|forma
+=煮{に}て|cocer
+=煮{に}た|cocido
+=包{つつ}みます|envolver
+=包{つつ}まれます|quedar envuelto
+=楽{たの}しみます|disfrutar
+=楽{たの}しみ|lo que más ilusión hace
+=職人{しょくにん}|artesano
+=合{あ}わせます|juntar; ajustar
+=合{あ}わせながら|acompasando
+=合{あ}わせた|sumado; junto
+=長{なが}さ|duración; longitud
+=高{たか}さ|altura
+=暑{あつ}さ|calor
+=寂{さび}しさ|soledad
+=いろいろ|varios
+=呼{よ}ばれます|llamarse
+=呼{よ}ばれ|se llama
+=呼{よ}ばれる|llamado
+=亡{な}くなります|morir
+=訪{たず}ねます|visitar
+=供{そな}えます|ofrecer (a los dioses)
+=丸{まる}めます|hacer una bola
+=しょうゆ|salsa de soja
+=クッキー|galleta
+=散{ち}ります|caer (las flores)
+=進{すす}みます|avanzar
+=進{すす}めます|hacer avanzar
+=流{なが}れます|fluir; emitirse
+=流{なが}れ|corriente
+=流{なが}します|dejar ir por el agua
+=以上{いじょう}|más de
+=ほど|más o menos; tanto como
+=シート|lona
+=しきます|extender
+=しいて|extendiendo
+=植{う}えます|plantar
+=金{きん}|oro
+=隣{となり}|al lado; vecino
+=殺{ころ}します|matar
+=灰{はい}|ceniza
+=掘{ほ}ります|cavar
+=鳴{な}きます|ladrar; hacer su sonido (un animal)
+=ワンワン|guau, guau
+=枯{か}れます|secarse (una planta)
+=まきます|esparcir
+=うらやましい|dar envidia
+=うらやましく|con envidia
+=無理{むり}に|a la fuerza
+=連{つ}れます|llevar (a alguien)
+=連{つ}れられて|llevado por
+=連{つ}れて いきます|llevarse (a alguien)
+=通{とお}りかかった|que pasaba por allí
+=通{とお}ります|pasar
+=通{とお}り|calle
+=殿様{とのさま}|gran señor
+=ほうび|recompensa
+=刀{かたな}|espada
+=燃{も}えます|arder
+=木綿{もめん}|algodón
+=方{ほう}|lado; parte
+=左側{ひだりがわ}|lado izquierdo
+=両側{りょうがわ}|los dos lados
+=両方{りょうほう}|ambos
+=反対{はんたい}|al contrario
+=着方{きかた}|forma de vestirse
+=やり方{かた}|manera de hacer
+=歩{ある}き方{かた}|forma de andar
+=羊{ひつじ}|oveja
+=毛{け}|pelo; lana
+=革{かわ}|cuero
+=しめます|apretar; ceñir
+=育{そだ}ちます|crecer; criarse
+=育{そだ}てます|criar; cultivar
+=育{そだ}てられ|criada
+=大人{おとな}|adulto
+=足柄山{あしがらやま}|monte Ashigara
+=うわさ|rumor
+=おの|hacha
+=かつぎます|llevar al hombro
+=都{みやこ}|la capital
+=立派{りっぱ}|magnífico
+=センチ|centímetro
+=刺{さ}します|pinchar
+=上{のぼ}ります|subir
+=かい|remo
+=さらおうと した|que quiso raptarla
+=飲{の}み込{こ}まれました|se lo tragó
+=たまらず|sin poder aguantar
+=つち|mazo
+=振{ふ}ります|agitar
+=若者{わかもの}|joven
+=骨{ほね}|hueso; espina
+=的{まと}|blanco; diana
+=当{あ}たります|dar en; tocar
+=技{わざ}|técnica
+=ささげます|ofrecer
+=走{はし}らせます|hacer correr
+=ねらいます|apuntar
+=次々{つぎつぎ}に|uno tras otro
+=建物{たてもの}|edificio
+=茶畑{ちゃばたけ}|campo de té
+=粉{こな}|polvo; harina
+=八十八日目{はちじゅうはちにちめ}|el día 88
+=混{ま}ぜます|mezclar
+=長生{ながい}き|vida larga
+=香{かお}り|aroma
+=竜{りゅう}|dragón
+=困難{こんなん}|dificultad
+=虎{とら}|tigre
+=クリスマス|Navidad
+=劇{げき}|teatro
+=阿国{おくに}|Okuni (actriz)
+=役{やく}|papel (en una obra)
+=ぬります|pintar; untar
+=舞台{ぶたい}|escenario
+=正{ただ}しい|correcto; justo
+=表{あらわ}します|representar
+=映{うつ}ります|reflejarse
+=映{うつ}します|reflejar
+=リズム|ritmo
+=鏡{かがみ}|espejo
+=残{のこ}します|conservar; dejar
+=残{のこ}ります|quedar
+=怖{こわ}がらせます|asustar
+=光{ひか}ります|brillar
+=貧{まず}しい|pobre
+=汚{きたな}い|sucio
+=汚{よご}れます|ensuciarse
+=明{あ}かり|luz
+=油{あぶら}|aceite
+=卒業式{そつぎょうしき}|graduación
+=蛍{ほたる}の光{ひかり}|«La luz de las luciérnagas» (canción)
+=蛍{ほたる}|luciérnaga
+=遠足{えんそく}|excursión
+=洗濯物{せんたくもの}|ropa lavada
+=乾{かわ}きます|secarse
+=おかげで|gracias a
+=熟{じゅく}します|madurar
+=熟{じゅく}す|madurar
+=時期{じき}|época
+=つるします|colgar
+=ピンク|rosa (color)
+=鎌倉{かまくら}|Kamakura (ciudad)
+=酸性{さんせい}|ácido (la tierra)
+=特{とく}に|sobre todo
+=札幌{さっぽろ}|Sapporo (ciudad)
+=那覇{なは}|Naha (ciudad)
+=下{さ}げます|bajar
+=下{さ}がります|bajar
+=下{お}ります|bajar
+=礼儀正{れいぎただ}しい|muy educado
+=礼儀{れいぎ}|modales
+=正{ただ}しいです|es correcto
+=おじぎ|reverencia
+=こぼれます|derramarse
+=好物{こうぶつ}|comida favorita
+=いたずら|travesura
+=城{しろ}|castillo; palacio
+=太郎{たろう}|Taro (nombre)
+=いじめられて|maltratada
+=いじめます|maltratar; acosar
+=もてなされ|muy bien atendido
+=お礼{れい}|agradecimiento
+=底{そこ}|fondo
+=煙{けむり}|humo
+=決{けっ}して|de ninguna manera
+=渡{わた}します|entregar
+=渡{わた}ります|cruzar
+=恋{こい}しい|echar de menos
+=お金持{かねも}ち|rico
+=火山{かざん}|volcán
+=途中{とちゅう}|a mitad de camino
+=山小屋{やまごや}|refugio de montaña
+=噴火{ふんか}|erupción
+=砂{すな}|arena
+=氷{こおり}|hielo
+=織姫{おりひめ}|Orihime (la tejedora)
+=彦星{ひこぼし}|Hikoboshi (el pastor)
+=恋人{こいびと}|enamorado; pareja
+=仲{なか}が いい|llevarse bien
+=分{わ}けます|separar; repartir
+=枝{えだ}|rama
+=怒{おこ}られ|les riñeron
+=離{はな}れます|separarse
+=離{はな}れて|separados
+=許{ゆる}されて|permitido
+=祈{いの}ります|rezar; pedir
+=綱{つな}|cuerda gruesa
+=トン|tonelada
+=エンジン|motor
+=広{ひろ}がります|extenderse
+=見{み}どころ|lo que hay que ver
+=行列{ぎょうれつ}|desfile
+=すべらせます|hacer deslizar
+=すべらせながら|haciendo deslizar
+=向{む}き|dirección
+=福岡{ふくおか}|Fukuoka (ciudad)
+=広島{ひろしま}|Hiroshima (ciudad)
+=宮島{みやじま}|Miyajima (isla)
+=浮{う}かびます|flotar
+=浮{う}かべます|hacer flotar
+=建{た}ちます|estar construido
+=建{た}てます|construir
+=全体{ぜんたい}|todo; entero
+=傷{きず}つけます|dañar
+=満{み}ちて|subir (la marea)
+=引{ひ}きます|bajar (la marea); tirar
+=まるで|como si
+=くじゃく|pavo real
+=隅田川{すみだがわ}|río Sumida
+=鴨川{かもがわ}|río Kamo
+=石狩川{いしかりがわ}|río Ishikari
+=夜空{よぞら}|cielo nocturno
+=毎年{まいとし}|cada año
+=競争{きょうそう}|competir
+=夏祭{なつまつ}り|fiesta de verano
+=道具{どうぐ}|herramienta; utensilio
+=りんごあめ|manzana con caramelo
+=はった|pegado
+=はって|pegado
+=ぬれます|mojarse
+=ぬらさない|no mojar
+=焼{や}きます|asar; hacer a la plancha
+=くるくる|dando vueltas
+=人気{にんき}|popular
+=破{やぶ}れます|romperse (papel)
+=薄{うす}い|fino
+=急{きゅう}に|de repente
+=チーズ|queso
+=背中{せなか}|espalda
+=九十九番目{きゅうじゅうきゅうばんめ}|número 99
+=時代{じだい}|época
+=ぞっと します|dar un escalofrío
+=ぞっと|escalofrío
+=たび|cada vez
+=エアコン|aire acondicionado
+=現{あらわ}れます|aparecer
+=信{しん}じられて|se cree
+=屋根{やね}|tejado
+=細長{ほそなが}い|largo y estrecho
+=細{ほそ}い|fino
+=部品{ぶひん}|pieza
+=もともと|en origen
+=角{かど}|esquina
+=徳島{とくしま}|Tokushima (ciudad)
+=四国{しこく}|Shikoku (isla)
+=本州{ほんしゅう}|Honshu (isla)
+=神戸{こうべ}|Kobe (ciudad)
+=名古屋{なごや}|Nagoya (ciudad)
+=グループ|grupo
+=損{そん}|salir perdiendo
+=飛{と}び入{い}り|unirse sin avisar
+=ばか|tonto
+=ばかだ|es tonto
+=通{とお}りを|por la calle
+=周{まわ}り|alrededor
+=迷{まよ}います|perderse; dudar
+=照{て}らします|iluminar
+=迎{むか}えます|recibir
+=迎{むか}え|quien viene a recoger
+=見送{みおく}ります|despedir
+=地方{ちほう}|región
+=広場{ひろば}|plaza
+=囲{かこ}みます|rodear
+=お年寄{としよ}り|persona mayor
+=輪{わ}|círculo
+=袋{ふくろ}|saco; bolsa
+=浅草{あさくさ}|Asakusa (barrio de Tokio)
+=像{ぞう}|estatua
+=隠{かく}します|tapar; esconder
+=隠{かく}れます|esconderse
+=おへそ|ombligo
+=暴{あば}れます|armar jaleo
+=鳴{な}らします|hacer sonar
+=冷{ひ}やします|enfriar
+=かもしれません|quizá
+=バケツ|cubo
+=ランプ|lámpara
+=満月{まんげつ}|luna llena
+=申{もう}し込{こ}みます|pedir; solicitar
+=申{もう}し込{こ}んだ|que pidieron
+=見{み}つけられるはずの ない|imposible de encontrar
+=失敗{しっぱい}|fracaso
+=やがて|con el tiempo
+=打{う}ち明{あ}けます|confesar
+=打{う}ち明{あ}けました|confesó
+=物語{ものがたり}|historia; cuento
+=餅{もち}|mochi, pastel de arroz
+=積{つ}みます|amontonar
+=空気{くうき}|aire
+=感謝{かんしゃ}|agradecimiento
+=模様{もよう}|dibujo; motivo
+=姿{すがた}|figura; aspecto
+=かに|cangrejo
+=草{くさ}|hierba
+=ばら|rosa
+=松{まつ}|pino
+=ポンポコポン|(sonido de la barriga del tanuki)
+=化{ば}ける|transformarse
+=化{ば}けます|transformarse
+=しっぽ|cola (de animal)
+=だまします|engañar
+=だます|engañar
+=仲間{なかま}|compañero
+=置物{おきもの}|figura de adorno
+=千羽{せんば}|mil (pájaros)
+=七羽{ななわ}|siete (pájaros)
+=百羽{ひゃくわ}|cien (pájaros)
+=使{つか}わずに|sin usar
+=あきらめずに|sin rendirse
+=あきらめない|no rendirse
+=はさみ|tijeras
+=のり|pegamento; alga
+=贈{おく}ります|regalar
+=原爆{げんばく}|bomba atómica
+=もとで|a causa de
+=伝{つた}わります|transmitirse
+=伝{つた}えます|transmitir
+=佐々木禎子{ささきさだこ}|Sadako Sasaki
+=禎子{さだこ}|Sadako (nombre)
+=しるし|símbolo; señal
+=トンネル|túnel
+=油揚{あぶらあ}げ|tofu frito
+=豆腐{とうふ}|tofu
+=商売{しょうばい}|negocio
+=伏見稲荷{ふしみいなり}|Fushimi Inari (santuario)
+=揚{あ}げます|freír
+=生{なま}|crudo
+=倒{たお}します|derrotar; tumbar
+=倒{たお}れます|caerse
+=出発{しゅっぱつ}|salida; partir
+=それぞれ|cada uno
+=得意{とくい}|que se le da bien
+=とうとう|al final
+=謝{あやま}ります|pedir perdón
+=きじ|faisán
+=きびだんご|bolitas dulces de mijo
+=くぐります|pasar por debajo
+=五円玉{ごえんだま}|moneda de cinco yenes
+=縁{えん}|buena relación
+=込{こ}めます|poner (un sentimiento)
+=込{こ}められて|puesto (un sentimiento)
+=横{よこ}|lado
+=正面{しょうめん}|parte de delante
+=スープ|sopa
+=サラダ|ensalada
+=運{うん}|suerte
+=闇{やみ}|oscuridad
+=一本足{いっぽんあし}|una sola pierna
+=一{ひと}つ目{め}|un solo ojo; primero
+=大事{だいじ}|importante
+=値段{ねだん}|precio
+=箕面{みのお}|Minoo (cerca de Osaka)
+=気温{きおん}|temperatura
+=真{ま}っ赤{か}|rojo intenso
+=真{ま}っ暗{くら}|completamente oscuro
+=狩{か}り|caza
+=眺{なが}めます|contemplar
+=黄色{きいろ}い|amarillo
+=黄色{きいろ}|amarillo (color)
+=天{てん}ぷら|tempura
+=酉{とり}|gallo (del zodiaco)
+=金色{きんいろ}|dorado
+=ずらりと|en fila
+=かき集{あつ}めます|juntar con rastrillo
+=落{お}ち葉{ば}|hojas caídas
+=替{か}えます|cambiar
+=洞窟{どうくつ}|cueva
+=高千穂{たかちほ}|Takachiho (pueblo)
+=乱暴{らんぼう}|mal comportamiento
+=抱{かか}えます|agarrarse; abrazar
+=戸{と}|puerta corredera
+=引{ひ}き出{だ}します|sacar
+=引{ひ}き出{だ}した|la sacó
+=無事{ぶじ}に|sin problemas
+=親{おや}|padres
+=ヒーター|calefactor
+=テーブル|mesa
+=冗談{じょうだん}|broma
+=わな|trampa
+=暖{あたた}めます|calentar
+=暖{あたた}まります|entrar en calor
+=面倒{めんどう}|pereza; molestia
+=我慢{がまん}|aguantar
+=抜{ぬ}きます|arrancar
+=やせて|adelgazar
+=悲{かな}しそうに|con aire triste
+=動物園{どうぶつえん}|zoo
+=カピバラ|capibara
+=知恵{ちえ}|sabiduría
+=手{て}ぬぐい|pañuelo japonés
+=かぶせます|poner encima (de la cabeza)
+=かぶります|ponerse (en la cabeza)
+=売{う}れ残{のこ}った|que no se vendieron
+=分{ぶん}|parte
+=足音{あしおと}|pasos (sonido)
+=かわいそう|dar pena
+=番組{ばんぐみ}|programa de televisión
+=チーム|equipo
+=人間{にんげん}|ser humano
+=悩{なや}み|preocupación
+=欲{よく}|deseo; codicia
+=ぶどう|uvas
+=ピザ|pizza
+=分{わ}かれます|dividirse
+=かないます|cumplirse (un deseo)
+=起{お}き上{あ}がります|levantarse
+=押{お}します|empujar
+=封筒{ふうとう}|sobre
+=悪{わる}い|malo
+=神様{かみさま}|dios
+=おじいさん|anciano; abuelo
+=おばあさん|anciana; abuela
+=おおぜい|mucha gente
+=おおぜいの|mucha
+=こい|carpa (pez)
+=はし|palillos
+=くつ|zapatos
+=ちょうちん|farolillo
+=だけ|solo
+=ころ|época
+=チョコレート|chocolate
+=ため|para; por
+=ばらばら|desordenado
+=なべ|olla
+=まず|primero
+=ほか|otro
+=ほかの|otras
+=上{あ}がります|subir
+=のせます|poner encima
+=のせた|cargado de; puesto encima
+=大{おお}きな|grande
+=まつります|venerar
+=まつる|que veneran
+=ひまわり|girasol
+=大{おお}きさ|tamaño
+=あちこち|por todas partes
+=のちに|más tarde
+=あり|haber; y
+=なり|volverse; y
+=ほとんど|casi; casi nada
+=に よって|según
+=からす|cuervo
+=くじら|ballena
+=言{い}われ|se dice
+=たこ|pulpo
+=うまく いきます|ir bien
+=うまく|bien
+=お茶{ちゃ}わん|cuenco de té
+=ただ|solo; simplemente
+=なく なります|dejar de (querer)
+=出{で}たく|querer salir

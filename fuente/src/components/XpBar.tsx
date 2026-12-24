@@ -1,31 +1,26 @@
 import { useEffect, useState } from 'react'
 import { level } from '../lib/store'
-import { useMonthXp } from '../lib/today'
+import { useYearXp } from '../lib/today'
+import { LevelNum } from './ui'
+import { PRIZE_NAME, PrizeArt, useLevelPrizes } from './LevelPath'
 
-/** Barra de nivel con un omamori al final: es lo que se consigue al llenarla. */
-export function LevelBar({ progress }: { progress: number }) {
+/** Barra de nivel con el premio del siguiente al final: es lo que se consigue al llenarla. */
+export function LevelBar({ lv, progress }: { lv: number; progress: number }) {
+  const prize = useLevelPrizes(lv + 1)[lv - 1]
   return (
     <div className="level-bar">
       <div className="bar"><div style={{ width: `${progress * 100}%` }} /></div>
-      <svg className="level-omamori" viewBox="0 0 28 40" role="img" aria-label="Al subir de nivel consigues un omamori">
-        <title>Al subir de nivel consigues un omamori</title>
-        <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#46325a" strokeWidth="4" />
-        <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#a877e0" strokeWidth="1.6" />
-        <path d="M8 9.5h12l6 6.5v20.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V16Z" fill="#ffd04a" stroke="#4a3226" strokeWidth="2.4" strokeLinejoin="round" />
-        <path d="M5 17.5 9.3 12.6" stroke="#fff6cf" strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="14" cy="25.5" r="6.6" fill="#5b2f94" stroke="#4a3226" strokeWidth="1.8" />
-        <path d="m14 20.8 1.4 3.3 3.3 1.4-3.3 1.4-1.4 3.3-1.4-3.3-3.3-1.4 3.3-1.4Z" fill="#ffe27a" />
-      </svg>
+      <span className="level-prize" role="img" aria-label={`Premio del nivel ${lv + 1}: ${PRIZE_NAME[prize.kind]}`}><PrizeArt prize={prize} small /></span>
     </div>
   )
 }
 
 /** Nivel en pequeño, a la izquierda de la barra superior. */
 export function LevelChip({ onClick }: { onClick: () => void }) {
-  const lv = level(useMonthXp())
+  const lv = level(useYearXp())
   return (
-    <button className="level-chip" onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} XP para el siguiente. Abrir el perfil`}>
-      <span>Nv. {lv.lv}</span><LevelBar progress={lv.progress} />
+    <button className="level-chip" onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} XP para el siguiente. Ver los premios de cada nivel`}>
+      <span className="lv-num"><LevelNum n={lv.lv} /></span><div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div>
     </button>
   )
 }
@@ -57,7 +52,7 @@ export function XpBar({ from, to }: { from: number; to: number }) {
       <div key={lv.lv} className={`xp-level ${up ? 'level-up' : ''}`} role="status">
         {up && <span aria-hidden>★</span>}{up ? `¡Subes al nivel ${lv.lv}!` : `Nivel ${lv.lv}`}{up && <span aria-hidden>★</span>}
       </div>
-      <LevelBar progress={lv.progress} />
+      <LevelBar lv={lv.lv} progress={lv.progress} />
       <small>{Math.ceil(lv.toNext)} XP para el siguiente nivel</small>
     </div>
   )

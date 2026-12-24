@@ -1,27 +1,33 @@
 import { NoSound } from '../components/NoSound'
-import { useRef, useState, type CSSProperties } from 'react'
-import { Header, Switch, Icon } from '../components/ui'
-import { DEFAULT_NAME, getState, importState, level, setName, streakDays, update, useStore } from '../lib/store'
-import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
+import { playPrize } from '../lib/sounds'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Switch, Icon, LevelNum } from '../components/ui'
+import { DEFAULT_NAME, getState, importState, level, streakDays, update, useStore } from '../lib/store'
+import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { LevelBar } from '../components/XpBar'
+import { LevelPathView } from '../components/LevelPath'
+import { StudyCalendar, type CalendarKind } from '../components/StudyCalendar'
+import { Rules } from '../components/Rules'
 import { ShopBanner, ShopView } from '../components/Shop'
+import type { StartQuiz } from '../App'
+import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
-import { useMonthXp } from '../lib/today'
-import { useDone } from '../lib/pearls'
+import { useToday, useYearXp } from '../lib/today'
+import { isX2, useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
 import { askedPhoto, iconImg, iconLink, isInstalled, isIOS } from '../lib/appIcon'
 import { hasJapaneseVoice, speak } from '../lib/speech'
 import { AccountSection } from '../components/Account'
 import { accountsEnabled, resetProgress, useAccount } from '../lib/account'
-import { redeem } from '../lib/gifts'
 import { useSync, connect, disconnect, syncNow } from '../lib/sync'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
 
 const FONT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
 
-export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void }) {
+export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, path, setPath, calendar, setCalendar }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void; review: boolean; setReview: (v: boolean) => void; path: boolean; setPath: (v: boolean) => void; calendar: CalendarKind | null; setCalendar: (v: CalendarKind | null) => void }) {
   const { days, saved } = useDone()
+  const today = useToday()
   const s = useStore((x) => x)
   const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
@@ -29,6 +35,7 @@ export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boole
   const [confirmReset, setConfirmReset] = useState(false)
   const [msg, setMsg] = useState('')
   const account = useAccount().uid
+  const [rules, setRules] = useState(false)
   const set = (k: keyof typeof s.settings, v: any) => update((st) => { (st.settings as any)[k] = v })
 
   const exportData = () => {
@@ -39,18 +46,24 @@ export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boole
     a.click()
   }
 
-  if (shop) return <ShopView onBack={() => setShop(false)} />
+  if (shop) return <ShopView start={start} onBack={() => setShop(false)} />
+  if (path) return <LevelPathView onBack={() => setPath(false)} />
+  if (calendar) return <StudyCalendar kind={calendar} onBack={() => setCalendar(null)} />
   if (badges) return <BadgesView onBack={() => setBadges(false)} />
+
+  if (review) return <ReviewView start={start} onBack={() => setReview(false)} />
 
   return (
     <div className="page">
-      <Header title="Perfil" jp="プロフィール" />
       <ProfileCard />
-      <WrappedBanner />
       <div className="kpis kpis-main">
-        <Kpi v={streakDays(days, saved)} l="Días seguidos" i="racha" />
-        <Kpi v={s.days.length} l="Días de estudio" i="temas" />
+        <Kpi v={streakDays(days, saved)} l="Días seguidos" i={days.includes(today) ? 'racha' : 'racha-triste'} onOpen={() => setCalendar('racha')} />
+        <Kpi v={s.days.length} l="Días de estudio" i="temas" onOpen={() => setCalendar('estudio')} />
       </div>
+      <LevelCard onOpen={() => setPath(true)} />
+      <WrappedBanner />
+
+      <ReviewBanner group="todo" onOpen={() => setReview(true)} />
 
       <BadgesModule onMore={() => setBadges(true)} />
 
@@ -81,6 +94,7 @@ export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boole
         <Switch on={s.settings.showFurigana} onChange={(v) => set('showFurigana', v)} label="Mostrar furigana" sub="Lectura en hiragana encima de los kanji" />
         <Switch on={s.settings.romajiInput} onChange={(v) => set('romajiInput', v)} label="Escribir en rōmaji" sub="Convierte lo que escribes a kana (ka → か)" />
         <Switch on={s.settings.autoSpeak} onChange={(v) => set('autoSpeak', v)} label="Reproducir audio automáticamente" sub="En las actividades de listening" />
+        <Switch on={s.settings.prizeSounds} onChange={(v) => { set('prizeSounds', v); if (v) playPrize('perlas') }} label="Sonidos de los premios" sub="Al conseguir perlas, omamoris, piezas del puzzle y demás" />
         <div className="switch-row font-row">
           <span className="switch-label">Tamaño de letra<small>Nivel {s.settings.fontLevel} de {FONT_LEVELS.length} · cambia todos los textos, furigana incluido</small></span>
           <div className="font-scale"><small aria-hidden>A</small>
@@ -125,53 +139,53 @@ export function ProfileTab({ badges, setBadges, shop, setShop }: { badges: boole
           if (f) { try { importState(await f.text()); setMsg('Progreso importado.') } catch { setMsg('El archivo no es válido.') } }
         }} />
       </section>
+
+      <p className="rules-link"><button className="link" onClick={() => setRules(true)}>Reglas y premios</button></p>
+      {rules && <Rules onClose={() => setRules(false)} />}
     </div>
   )
 }
 
 function ProfileCard() {
   const name = useStore((s) => s.name) || DEFAULT_NAME
-  const xp = useMonthXp()
-  const lv = level(xp)
-  const [draft, setDraft] = useState<string | null>(null)
-  const [photo, setPhoto] = useState(false)
+  // Al volver de la tienda, los badges, etc., la pantalla empieza por arriba
+  useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [])
+  const [edit, setEdit] = useState(false)
   return (
     <section className="profile-card">
-      <button className="avatar-btn" onClick={() => setPhoto(true)} aria-label="Cambiar foto de perfil">
+      <button className="avatar-btn" onClick={() => setEdit(true)} aria-label="Cambiar tu nombre y tu foto">
         <Avatar />
         <span className="avatar-edit" aria-hidden><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.4 4.2a1.7 1.7 0 0 1 2.4 0l1 1a1.7 1.7 0 0 1 0 2.4L8.6 18.8 4 20z" /></svg></span>
       </button>
-      {photo && <PhotoModal onClose={() => setPhoto(false)} />}
+      {edit && <ProfileModal onClose={() => setEdit(false)} />}
       <div className="profile-main">
-        {draft === null ? (
-          <div className="profile-name">
-            <h2>{name}</h2>
-            <button className="link" onClick={() => setDraft(name)} aria-label="Editar nombre">Editar</button>
-          </div>
-        ) : (
-          <form className="name-form" onSubmit={(e) => { e.preventDefault(); void redeem(draft).then((gift) => gift || setName(draft)); setDraft(null) }}
-            onKeyDown={(e) => e.key === 'Escape' && !e.nativeEvent.isComposing && setDraft(null)}>
-            <input autoFocus value={draft} maxLength={24} placeholder={DEFAULT_NAME} aria-label="Tu nombre" autoComplete="off" enterKeyHint="done"
-              onFocus={(e) => e.target.select()} onChange={(e) => setDraft(e.target.value)} />
-            <button type="submit" className="btn primary">Guardar</button>
-            <button type="button" className="btn" onClick={() => setDraft(null)}>Cancelar</button>
-          </form>
-        )}
-        <div className="profile-level">
-          <span className="lv-num">Nv. {lv.lv}</span>
-          <div className="lv-main">
-            <b>{xp} XP este mes</b>
-            <LevelBar progress={lv.progress} />
-            <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1}</small>
-          </div>
-        </div>
+        <h1 className="profile-hello">Hola {name}</h1>
       </div>
     </section>
   )
 }
 
-function Kpi({ v, l, i }: { v: string | number; l: string; i: string }) {
-  return <div className="kpi"><Icon name={i} size={40} className="kpi-ico" /><b>{v}</b><span>{l}</span></div>
+/** Progreso hacia el siguiente nivel; abre el camino de premios. */
+function LevelCard({ onOpen }: { onOpen: () => void }) {
+  const today = useToday()
+  const x2 = useStore((s) => isX2(s.pearls, today))
+  const lv = level(useYearXp())
+  return (
+    <button className="level-card" onClick={onOpen}>
+      <span className="lv-main">
+        <b>Sube de nivel{x2 && <span className="x2-tag" title="Experiencia doble hasta las 4:00">X2</span>}</b>
+        <span className="level-join"><span className="lv-num"><LevelNum n={lv.lv} /></span><LevelBar lv={lv.lv} progress={lv.progress} /></span>
+        <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1} · Ver premios</small>
+      </span>
+      <span className="level-card-go" aria-hidden>›</span>
+    </button>
+  )
+}
+
+/** Con onOpen es un botón que abre su calendario. */
+function Kpi({ v, l, i, onOpen }: { v: string | number; l: string; i: string; onOpen?: () => void }) {
+  const inner = <><Icon name={i} size={40} className="kpi-ico" /><b>{v}</b><span>{l}</span></>
+  return onOpen ? <button className="kpi kpi-btn" onClick={onOpen}>{inner}</button> : <div className="kpi">{inner}</div>
 }
 
 /** El icono sigue a la foto. iOS lo guarda al añadir la app y ya no lo cambia, así que allí hay que añadirla otra vez. */

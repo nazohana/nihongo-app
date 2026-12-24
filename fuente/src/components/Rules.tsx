@@ -1,0 +1,161 @@
+import { useEffect, type ReactNode } from 'react'
+import { PRICES } from '../data/shop'
+import { LEGEND_MIN, PIECES } from '../lib/badges'
+import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
+import { GOLD_AVATAR_CHANCE, GOLD_PEARLS, COMPLETE_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
+import { JLPT_LENGTH } from '../lib/jlpt'
+import { MISSION_PEARLS, MISSION_XP, STAGE_TOPICS } from '../lib/mission'
+import { PRIZES } from '../lib/ranking'
+import { EXAM_PASS, levelXp, XP_HIT, XP_PERFECT } from '../lib/store'
+import { Price } from './Pearls'
+import './rules.css'
+
+const pct = (n: number) => `${Math.round(n * 100)}%`
+const range = ([a, b]: readonly [number, number]) => `${a} a ${b}`
+/** Lo que queda para el premio normal, y cuántos niveles de cada 10 dan omamori */
+const NORMAL = 1 - X2_CHANCE - EXAM_CHANCE, IN_OMAMORI = 10 - SHARE.avatar
+const LEVELS = [2, 3, 5, 10, 15, 20, 30]
+
+const Rows = ({ head, rows }: { head: [string, string]; rows: [ReactNode, ReactNode][] }) => (
+  <table>
+    <thead><tr>{head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
+    <tbody>{rows.map(([a, b], i) => <tr key={i}><td>{a}</td><td>{b}</td></tr>)}</tbody>
+  </table>
+)
+
+/** Todas las reglas de premios, desde el enlace del final de Perfil. Las cifras salen del código, así que no hay que copiarlas al cambiarlas. */
+export function Rules({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+  return (
+    <div className="modal" onClick={onClose}>
+      <div className="modal-card rules" role="dialog" aria-modal="true" aria-labelledby="rules-title" onClick={(e) => e.stopPropagation()}>
+        <h2 id="rules-title">Reglas y premios</h2>
+        <div className="rules-body" tabIndex={0}>
+          <p>El día va de 4:00 a 4:00: lo que estudias de madrugada cuenta para el día anterior.</p>
+
+          <h3>Experiencia y nivel</h3>
+          <ul>
+            <li>Cada acierto da {XP_HIT} XP. Si no fallas ninguna, {XP_PERFECT} XP más.</li>
+            <li>El nivel sale de la experiencia del año y vuelve a 1 cada 1 de enero. Nada de lo desbloqueado se pierde.</li>
+          </ul>
+          <Rows head={['Nivel', 'XP del año']} rows={LEVELS.map((n) => [n, levelXp(n).toLocaleString('es-ES', { useGrouping: true })])} />
+
+          <h3>Qué trae un omamori de test o de nivel</h3>
+          <Rows head={['Premio', 'Probabilidad']} rows={[
+            ['Su premio normal: perlas, pieza o mensaje', pct(NORMAL)],
+            ['X2 en experiencia', pct(X2_CHANCE)],
+            ['Examen JLPT gratis', pct(EXAM_CHANCE)],
+          ]} />
+          <p>Cada omamori trae una sola cosa. Si ya tienes el X2 del día siguiente, en su lugar sale el premio normal.</p>
+
+          <h3>Premio normal de cada test</h3>
+          <Rows head={['Resultado', 'Perlas']} rows={[
+            [`${PEARL_PCT}% o más, primer rato del día`, range(TEST_PEARLS[0])],
+            [`${PEARL_PCT}% o más, segundo rato`, range(TEST_PEARLS[1])],
+            [`${PEARL_PCT}% o más, tercer rato o siguientes`, range(TEST_PEARLS[2])],
+            [`${PEARL_PCT}% o más, con el puzzle ya completo`, COMPLETE_PEARLS],
+            [`Menos del ${PEARL_PCT}%`, `${FEW} (${pct(FEW_CHANCE)} de las veces) o un mensaje de suerte`],
+          ]} />
+          <p>Un rato nuevo empieza tras una hora sin hacer tests.</p>
+
+          <h3>Misión semanal</h3>
+          <ul>
+            <li>Cada lunes a las 4:00 hay en Temas un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
+            <li>El japonés se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
+            <li>Al terminarlo recibes {MISSION_PEARLS} perlas y {MISSION_XP} XP, aciertes lo que aciertes, en lugar del premio normal de un test. También cuenta como día de estudio.</li>
+            <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
+          </ul>
+
+          <h3>Karaoke e historietas</h3>
+          <ul>
+            <li>Cada lunes a las 4:00 cambian la canción y la historieta de Temas.</li>
+            <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla.</li>
+            <li>Dan el omamori normal de un test.</li>
+            <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan en Temas para siempre.</li>
+          </ul>
+
+          <h3>Premio de cada nivel</h3>
+          <p>Cada nivel que subes tiene su premio, además del omamori del test. Los ves todos en el camino de niveles, tocando tu nivel. Se reparten al azar, y de cada 10 niveles:</p>
+          <Rows head={['Premio', 'Niveles']} rows={[
+            ['Omamori', pct(1 - SHARE.avatar / 10)],
+            ['Avatar exclusivo', pct(SHARE.avatar / 10)],
+          ]} />
+          <p>Lo que puede traer el omamori de un nivel:</p>
+          <Rows head={['Premio', 'Probabilidad']} rows={[
+            [`${range(LEVEL_PEARLS)} perlas`, pct(NORMAL * SHARE.omamori * (1 - PIECE_CHANCE) / IN_OMAMORI)],
+            [`${range(RICH_PEARLS)} perlas`, pct(NORMAL * SHARE.perlas / IN_OMAMORI)],
+            ['Pieza del puzzle', pct(NORMAL * (SHARE.pieza + SHARE.omamori * PIECE_CHANCE) / IN_OMAMORI)],
+            ['X2 en experiencia', pct(X2_CHANCE)],
+            ['Examen JLPT gratis', pct(EXAM_CHANCE)],
+          ]} />
+          <ul>
+            <li>Cuando abres uno, el camino de niveles enseña lo que había dentro.</li>
+            <li>Si te toca una pieza con el puzzle ya completo, el omamori trae {INSTEAD_PEARLS} perlas en su lugar. Si te toca un avatar cuando ya los tienes todos, recibes un omamori con {INSTEAD_PEARLS} perlas.</li>
+            <li>Los avatares y las perlas son tuyos para siempre, aunque el camino empiece de nuevo cada año.</li>
+          </ul>
+
+          <h3>Omamoris del Test Real JLPT</h3>
+          <p>Al terminar un intento sale el suyo, en lugar del de un test. Si apruebas es dorado:</p>
+          <Rows head={['Premio', 'Probabilidad']} rows={[
+            ['Avatar exclusivo', pct(GOLD_AVATAR_CHANCE)],
+            [`${GOLD_PEARLS} perlas`, pct(1 - GOLD_AVATAR_CHANCE)],
+          ]} />
+          <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los de la tienda. Con todos conseguidos trae {GOLD_PEARLS} perlas. Si no apruebas, recibes un omamori pequeño, que trae lo mismo que el de cualquier test.</p>
+
+          <h3>X2 en experiencia</h3>
+          <ul>
+            <li>Sale en el {pct(X2_CHANCE)} de los omamoris de test y de nivel. También se compra.</li>
+            <li>Se activa al día siguiente, a las 4:00, y dura 24 horas. Solo puedes tener uno para cada día.</li>
+            <li>Cuenta para el nivel y para el ranking.</li>
+          </ul>
+
+          <h3>Puzzle de la semana</h3>
+          <ul>
+            <li>Tiene {PIECES} piezas y va de lunes a domingo. El primer test de cada día da una, que sale después del resultado.</li>
+            <li>Al completarlo ganas el badge de la semana, que también sirve de foto de perfil.</li>
+          </ul>
+
+          <h3>Racha</h3>
+          <ul>
+            <li>Suma un día por cada día seguido con al menos un test terminado.</li>
+            <li>Si se corta, tienes {SAVE_DAYS} días para recuperarla en la tienda. Los días perdidos no suman.</li>
+            <li>La llama de arriba está triste hasta que terminas el primer test del día. Al tocarla se abre el calendario de tu racha.</li>
+          </ul>
+
+          <h3>Ranking del mes y marcos</h3>
+          <p>Gana quien consiga más experiencia en el mes. Si hay empate, cuenta la mejor racha y después el nivel. Al empezar el mes siguiente, los tres primeros reciben un omamori especial, y su foto lleva el marco todo ese mes. El resto lleva el marco básico.</p>
+          <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier} y {f.pearls} perlas</>])} />
+
+          <h3>Leyenda del año</h3>
+          <p>Se consigue con una racha de {LEGEND_MIN} días o más dentro del mismo año. Llega el 1 de enero, con el resumen del año, y lleva el animal del zodiaco de ese año.</p>
+
+          <h3>Precios de la tienda</h3>
+          <Rows head={['Producto', 'Precio']} rows={[
+            ['X2 en experiencia durante 24 h', <Price n={PRICES.x2} />],
+            ['Primera pieza del puzzle que compras en la semana', <Price n={PRICES.firstPiece} />],
+            ['Cada pieza siguiente', <Price n={PRICES.nextPiece} />],
+            ['Canción de la semana', <Price n={PRICES.song} />],
+            ['Historieta de la semana', <Price n={PRICES.story} />],
+            ['Recuperar la racha', <Price n={PRICES.streak} />],
+            ['Avatar', <Price n={PRICES.avatar} />],
+            ['Cada intento del Test Real JLPT', <Price n={PRICES.jlpt} />],
+          ]} />
+          <p>Una pieza comprada o regalada no cuenta como día de estudio.</p>
+
+          <h3>Temas y exámenes</h3>
+          <ul>
+            <li>Un tema queda completado con un 80% o más en su test.</li>
+            <li>Con más de un {EXAM_PASS}% en el examen de N5 se desbloquea el N4.</li>
+            <li>El examen con actividades de la app es gratis. Cada intento del Test Real JLPT, de {JLPT_LENGTH} preguntas, cuesta {PRICES.jlpt} perlas o usa un examen gratis, que vale para N5 o N4 y no caduca.</li>
+            <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>
+          </ul>
+        </div>
+        <button className="btn primary wide" autoFocus onClick={onClose}>Cerrar</button>
+      </div>
+    </div>
+  )
+}

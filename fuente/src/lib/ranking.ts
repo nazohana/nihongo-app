@@ -1,0 +1,87 @@
+/**
+ * Ranking del mes: por la experiencia ganada ese mes; si hay empate, por la mejor racha del mes y después por el nivel.
+ * Sale todo de lo guardado en el dispositivo, así que funciona sin conexión. Los rivales salen de lib/bots.ts.
+ * Al acabar el mes se cierra (closeMonth): los tres primeros reciben un omamori con perlas y el marco de su foto del mes siguiente.
+ */
+import { useMemo } from 'react'
+import { addMonths, bestStreak, FRAMES, frameFor } from './badges'
+import { botsNow } from './bots'
+import { addOmamori, doneOf } from './pearls'
+import { DEFAULT_NAME, getState, level, monthXp, notifyTestRecorded, studyDay, thisMonth, update, useStore, yearXp, type State } from './store'
+import { useToday } from './today'
+
+export interface Entry {
+  name: string
+  photo: string
+  /** AAAAMM */
+  month: number
+  /** La ganada ese mes */
+  xp: number
+  streak: number
+  level: number
+  /** month, xp, streak y level en un solo número, para ordenar */
+  score: number
+}
+export interface Row extends Entry { id: string; bot?: boolean }
+export interface Placed extends Row { /** Los empatados en todo comparten puesto */ place: number }
+
+const MAX_XP = 99999, MAX_LEVEL = 99, MAX_STREAK = 31, MAX_NAME = 24
+export const ME = 'yo'
+
+const toEntry = (e: Omit<Entry, 'month' | 'score'>, month: string): Entry => {
+  const m = +month.replace('-', ''), xp = Math.min(MAX_XP, e.xp), streak = Math.min(MAX_STREAK, e.streak), lv = Math.min(MAX_LEVEL, e.level)
+  return { name: e.name, photo: e.photo, month: m, xp, streak, level: lv, score: m * 1e9 + xp * 1e4 + streak * 100 + lv }
+}
+
+export const entryOf = (s: State, month = thisMonth()) => toEntry({
+  name: [...(s.name?.trim() || DEFAULT_NAME)].slice(0, MAX_NAME).join(''),
+  photo: s.photo ?? '',
+  xp: monthXp(s, month),
+  streak: bestStreak(doneOf(s), month).n,
+  level: level(yearXp(s, month.slice(0, 4))).lv,
+}, month)
+
+/** Clasificación del mes de esa fecha con esas personas, yo y los rivales que hagan falta para ser cinco */
+export function standings(me: Entry, people: Row[] = [], now = new Date()): Placed[] {
+  const month = studyDay(now).slice(0, 7)
+  const all = botsNow(now)
+  const bots: Row[] = all.slice(0, Math.max(0, all.length - people.length)).map((b) => ({ ...toEntry(b, month), id: b.id, bot: true }))
+  const rows = [{ ...me, id: ME }, ...people, ...bots].sort((a, b) => b.score - a.score)
+  return rows.map((r) => ({ ...r, place: rows.findIndex((x) => x.score === r.score) + 1 }))
+}
+
+/* ---------- cierre del mes ---------- */
+const RESULT = 'puesto/'
+/** Último instante de un mes: acaba a las 4:00 del día 1 del siguiente */
+const endOf = (month: string) => new Date(`${addMonths(month, 1)}-01T03:59:59`)
+/** Puesto final de ese mes. Si dos dispositivos lo cerraron con datos distintos, vale el mejor. */
+function resultOf(pearls: State['pearls'], month: string) {
+  const places = Object.keys(pearls).filter((k) => k.startsWith(`${RESULT}${month}/`)).map((k) => +k.split('/')[2])
+  return places.length ? Math.min(...places) : undefined
+}
+/** Meses terminados en los que se ha estudiado y que aún no tienen puesto, del más antiguo al más reciente */
+export const monthsToClose = (s: Pick<State, 'log' | 'xp' | 'pearls'>, month = thisMonth()) =>
+  [...new Set(Object.keys(s.log).map((d) => d.slice(0, 7)))].sort().filter((m) => m < month && monthXp(s, m) > 0 && !resultOf(s.pearls, m))
+
+/** Da el puesto final de ese mes, con su omamori si está entre los tres primeros */
+export function closeMonth(month: string) {
+  const s = getState()
+  const { place } = standings(entryOf(s, month), [], endOf(month)).find((r) => r.id === ME)!
+  const frame = frameFor(place)
+  const key = `${RESULT}${month}/${place}`
+  if (frame.place) addOmamori(key, { pearls: frame.pearls, frame: frame.tier, month, place })
+  else update((x) => { x.pearls[key] = 0 })
+  queueMicrotask(notifyTestRecorded)
+}
+
+/** Marco que llevo este mes y el puesto del mes pasado que me lo dio */
+export function useMyFrame() {
+  const last = addMonths(useToday().slice(0, 7), -1)
+  const pearls = useStore((s) => s.pearls)
+  return useMemo(() => {
+    const place = resultOf(pearls, last)
+    return { ...frameFor(place), place, month: last }
+  }, [pearls, last])
+}
+/** Premios, del primer puesto al último */
+export const PRIZES = FRAMES.filter((f) => f.place).reverse() as (typeof FRAMES[number] & { place: number })[]

@@ -1,0 +1,89 @@
+/**
+ * Rivales inventados para que el ranking no esté vacío: lo rellenan hasta que somos cinco.
+ * No se guardan: salen de una semilla con el mes y el día, así que son iguales en todos los dispositivos,
+ * avanzan día a día y no se pueden adelantar. Nombre, foto y
+ * forma de estudiar cambian cada mes. Siguen las mismas reglas de XP que un test.
+ */
+import { addDays, bestStreak, weekOf } from './badges'
+import { TEST_LENGTH } from './mix'
+import { FIRST_MONTH, level, studyDay, testXp } from './store'
+
+/** Número de 0 a 1 que siempre es el mismo para ese texto */
+function chance(seed: string) {
+  let h = 2166136261
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619)
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b)
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35)
+  return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32
+}
+
+/** Lo que hace un rival en un día: cuántos tests y qué parte de las respuestas falla */
+interface Plan { tests: number; fail: number }
+/** r da el azar de ese día para ese rival; `id` sirve de semilla para lo que dura una semana */
+type Role = (day: string, r: (what: string) => number, id: string) => Plan
+const ROLES: Role[] = [
+  // Adopter: casi todos los días, apenas falla y alguna vez hace dos tests
+  (_, r) => ({ tests: r('entra') >= 0.9 ? 0 : r('doble') < 0.05 ? 2 : 1, fail: 0.05 }),
+  // Medium: algún día no entra, y va fallando
+  (_, r) => ({ tests: r('entra') < 0.8 ? 1 : 0, fail: 0.15 }),
+  // Light: la mitad de las semanas entra a diario y las otras, uno o dos días; unos días lo hace todo bien y otros no
+  (day, r, id) => {
+    const week = weekOf(day)
+    const loose = [0, 1].map((i) => addDays(week, Math.floor(chance(`${id}|${week}|suelto${i}`) * 7)))
+    return { tests: chance(`${id}|${week}|entera`) < 0.5 || loose.includes(day) ? 1 : 0, fail: r('bien') < 0.5 ? 0 : 0.4 }
+  },
+]
+/** Cuántos hay */
+const RIVALS = 4
+/** De los días en los que su forma de estudiar le haría entrar, cuántos entra de verdad (pedido por el usuario: un 15% menos) */
+const SHOWS_UP = 0.85
+// Se reparten de cuatro en cuatro por meses, así que los nombres no se repiten de un mes al siguiente. Las dos listas
+// tienen un número impar de elementos, para que los grupos varíen.
+const NAMES = [
+  'Naruto', 'Tsunade', 'Rock Lee', 'Sakura', 'Itachi', 'Shikamaru', 'Hinata', 'Gaara', 'Kakashi', 'Ino', 'Jiraiya', 'Kiba', 'Sasuke',
+  'Temari', 'Choji', 'Konan', 'Neji', 'Iruka', 'Tenten', 'Minato', 'Kankuro', 'Kushina', 'Shino', 'Obito', 'Might Guy',
+]
+/** Dibujos de la app. Tienen que estar en la caché de public/sw.js, para que se vean sin conexión. */
+const PHOTOS = ['tienda/onigiri', '2026-12-21/5', '2026-12-21/3', 'tienda/kappa', '2026-12-21/6', 'tienda/taiyaki', '2026-12-21/7']
+
+/** Desde dónde se empieza a repartir cada lista en FIRST_MONTH */
+const FIRST_NAME = 22, FIRST_PHOTO = 4
+const monthIndex = (month: string) => +month.slice(0, 4) * 12 + +month.slice(5)
+
+export interface BotStats { id: string; name: string; photo: string; /** La del mes */ xp: number; streak: number; /** Por la experiencia de todo el año, como el de cualquiera */ level: number }
+let last: { minute: number; bots: BotStats[] } | undefined
+/** Cómo van los rivales en el mes de esa fecha */
+export function botsNow(now = new Date()): BotStats[] {
+  const minute = Math.floor(now.getTime() / 60000)
+  if (last?.minute === minute) return last.bots
+  const today = studyDay(now), month = today.slice(0, 7), year = today.slice(0, 4)
+  const turn = Math.max(0, monthIndex(month) - monthIndex(FIRST_MONTH)) * RIVALS
+  const start = FIRST_MONTH.startsWith(year) ? `${FIRST_MONTH}-01` : `${year}-01-01`
+  const bots = Array.from({ length: RIVALS }, (_, i) => {
+    const id = `rival-${month}-${i}`
+    const role = ROLES[Math.floor(chance(`${id}|rol`) * ROLES.length)]
+    const days: string[] = []
+    let xp = 0, yearXp = 0
+    for (let day = start; day <= today; day = addDays(day, 1)) {
+      const r = (what: string) => chance(`${id}|${day}|${what}`)
+      const { tests, fail } = role(day, r, id)
+      if (r('aparece') >= SHOWS_UP) continue
+      for (let t = 0; t < tests; t++) {
+        // El test de hoy aparece a una hora entre las 8:00 y las 23:00
+        const at = new Date(`${day}T00:00`)
+        at.setMinutes(480 + Math.floor(r(`hora${t}`) * 900))
+        if (at > now) continue
+        let correct = 0
+        for (let q = 0; q < TEST_LENGTH; q++) if (r(`${t}/${q}`) >= fail) correct++
+        const won = testXp({ correct, total: TEST_LENGTH })
+        yearXp += won
+        if (!day.startsWith(month)) continue
+        xp += won
+        if (!days.includes(day)) days.push(day)
+      }
+    }
+    return { id, name: NAMES[(FIRST_NAME + turn + i) % NAMES.length], photo: PHOTOS[(FIRST_PHOTO + turn + i) % PHOTOS.length], xp, streak: bestStreak({ days, saved: new Set() }, month).n, level: level(yearXp).lv }
+  })
+  last = { minute, bots }
+  return bots
+}

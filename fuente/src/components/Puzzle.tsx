@@ -1,5 +1,6 @@
-import { useId } from 'react'
+import { useEffect, useId, useState, type AnimationEvent, type CSSProperties } from 'react'
 import { badgeInfo, PIECES, weekBadge } from '../lib/badges'
+import { playPrize } from '../lib/sounds'
 
 /**
  * Puzzle redondo de la semana, en un cuadro de 100 × 100: una pieza cuadrada en el centro y cuatro alrededor.
@@ -27,27 +28,64 @@ const SHAPES = [
 ]
 const SEAMS = [...sides, ...rays].map((c) => `M${n(c[0])}${go(c)}`).join('')
 
-/** count: piezas que se tienen. fresh: la última acaba de llegar y encaja con un golpe. Las que faltan se ven en sepia. */
+/** Centro de cada pieza, en el mismo orden */
+const CENTERS: Pt[] = [[50, 20], [80, 50], [50, 80], [20, 50], [50, 50]]
+/** Lo que dura la llegada de una pieza nueva; los pasos están en styles.css (piece-pop, piece-shine y piece-place) */
+export const PIECE_MS = 3750
+
+/** Pieza que acaba de llegar: entra girando en 3D hasta quedar algo más grande que su hueco, la cruza un brillo y se coloca. Se dibuja ya en grande y se reduce, para que no se vea borrosa. */
+function NewPiece({ img, i, onDone }: { img: string; i: number; onDone: () => void }) {
+  const uid = useId()
+  const [x, y] = CENTERS[i]
+  const start = (e: AnimationEvent) => {
+    if (e.animationName === 'piece-pop') playPrize('pieza')
+    if (e.animationName === 'piece-shine') playPrize('brillo')
+  }
+  const end = (e: AnimationEvent) => { if (e.animationName === 'piece-place') { playPrize('encaja'); onDone() } }
+  // En grande va centrada; las de los lados son altas y salen algo más abajo, para que quepan
+  return (
+    <svg viewBox="0 0 100 100" className="piece-new" aria-hidden onAnimationStart={start} onAnimationEnd={end}
+      style={{ '--x': `${50 - x}%`, '--y': `${(i % 2 ? 55 : 52) - y}%`, '--home-x': `${(50 - x) / 2}%`, '--home-y': `${(50 - y) / 2}%`, transformOrigin: `${x}% ${y}%` } as CSSProperties}>
+      <defs>
+        <clipPath id={uid}><path d={SHAPES[i]} /></clipPath>
+        <linearGradient id={`${uid}s`}><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".9" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+      </defs>
+      <path d={SHAPES[i]} className="piece-shadow" transform="translate(0 1.8)" />
+      <g clipPath={`url(#${uid})`}>
+        <image href={img} width="100" height="100" />
+        <rect className="piece-shine" x={x - 80} y={y - 40} width="26" height="80" fill={`url(#${uid}s)`} />
+      </g>
+      <path d={SHAPES[i]} className="puzzle-line" />
+    </svg>
+  )
+}
+
+/** count: piezas que se tienen. fresh: la última acaba de llegar y baja a su sitio. Las que faltan se ven en sepia. */
 export function Puzzle({ week, count, fresh, className = '' }: { week: string; count: number; fresh?: boolean; className?: string }) {
   const uid = useId()
-  const { img, es } = badgeInfo(weekBadge(week))!
-  // El dibujo se acerca un 27%, igual que en .medal-bare: su borde es relleno para los marcos
+  const { img: badge, es } = badgeInfo(weekBadge(week))!
+  const img = badge.replace('8.webp', 'puzzle.webp') // el mismo dibujo al doble de detalle y sin el borde
+  const [flying, setFlying] = useState(() => !!fresh && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => { if (fresh && !flying) playPrize('encaja') }, []) // sin animación, solo el sonido
+  /** Las que ya están en su sitio */
+  const placed = flying ? count - 1 : count
   const pieces = (from: number, to: number) => SHAPES.slice(from, to).map((_, i) => (
-    <g key={from + i} className={fresh && from + i === count - 1 ? 'piece-new' : undefined}>
-      <image href={img} x="-13.5" y="-13.5" width="127" height="127" clipPath={`url(#${uid}${from + i})`} />
+    <g key={from + i}>
+      <image href={img} width="100" height="100" clipPath={`url(#${uid}${from + i})`} />
     </g>
   ))
   return (
-    <span className={`puzzle ${className}`} role="img" aria-label={`Puzzle ${es}: ${count} de ${PIECES} piezas`}>
+    <span className={`puzzle ${flying ? 'is-flying' : ''} ${className}`} role="img" aria-label={`Puzzle ${es}: ${count} de ${PIECES} piezas`}>
       <svg viewBox="0 0 100 100" className="puzzle-missing" aria-hidden>
         <defs>{SHAPES.map((d, i) => <clipPath key={i} id={uid + i}><path d={d} /></clipPath>)}</defs>
-        {pieces(count, PIECES)}
+        {pieces(placed, PIECES)}
       </svg>
       <svg viewBox="0 0 100 100" aria-hidden><circle cx="50" cy="50" r={R} className="puzzle-line" /><path d={SEAMS} className="puzzle-line" /></svg>
       <svg viewBox="0 0 100 100" className="puzzle-got" aria-hidden>
-        {pieces(0, count)}
-        {SHAPES.slice(0, count).map((d, i) => <path key={i} d={d} className={`puzzle-line ${fresh && i === count - 1 ? 'piece-new' : ''}`} />)}
+        {pieces(0, placed)}
+        {SHAPES.slice(0, placed).map((d, i) => <path key={i} d={d} className="puzzle-line" />)}
       </svg>
+      {flying && <NewPiece img={img} i={count - 1} onDone={() => setFlying(false)} />}
     </span>
   )
 }

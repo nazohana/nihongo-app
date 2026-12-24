@@ -10,19 +10,18 @@ import { studyDay } from './store'
  *   leyenda/regalo-tigre  leyenda regalada (lib/gifts.ts)
  * Ya no se ganan, pero pueden seguir puestos de foto o comprados como avatar: 2026-12-21/1 a 7, 2026-12/3 y platino/2027-01.
  */
-export type Tier = 'madera' | 'bronce' | 'plata' | 'oro' | 'diamante' | 'platino' | 'leyenda'
+export type Tier = 'madera' | 'bronce' | 'oro' | 'diamante' | 'platino' | 'leyenda'
 
-/** Marco de la foto de perfil según el nivel del mes. pearls: lo que da su omamori al alcanzarlo */
-export const FRAMES: { tier: Tier; from: number; pearls: number; ring: string }[] = [
-  { tier: 'madera', from: 1, pearls: 0, ring: './badges/madera-7.webp' },
-  { tier: 'bronce', from: 5, pearls: 20, ring: './badges/bronce-6.webp' },
-  { tier: 'plata', from: 10, pearls: 40, ring: './badges/plata-6.webp' },
-  { tier: 'oro', from: 15, pearls: 60, ring: './badges/oro-6.webp' },
-  { tier: 'diamante', from: 20, pearls: 80, ring: './badges/diamante-6.webp' },
-  { tier: 'platino', from: 25, pearls: 100, ring: './badges/platino.webp' },
+/** Marco de la foto de perfil según el puesto final (place) en el ranking del mes anterior. Solo hay premio para los tres primeros; el resto lleva el de bronce, que se llama básico. pearls: lo que da su omamori */
+export const FRAMES: { tier: Tier; place?: number; pearls: number; ring: string }[] = [
+  { tier: 'bronce', pearls: 0, ring: './badges/bronce-6.webp' },
+  { tier: 'oro', place: 3, pearls: 60, ring: './badges/oro-6.webp' },
+  { tier: 'diamante', place: 2, pearls: 80, ring: './badges/diamante-6.webp' },
+  { tier: 'platino', place: 1, pearls: 100, ring: './badges/platino.webp' },
 ]
-export const frameFor = (lv: number) => FRAMES.filter((f) => lv >= f.from).pop()!
-export const nextFrame = (lv: number) => FRAMES.find((f) => f.from > lv)
+/** «marco de oro», pero «marco básico» */
+export const frameName = (tier: Tier) => (tier === 'bronce' ? 'marco básico' : `marco de ${tier}`)
+export const frameFor = (place?: number) => FRAMES.find((f) => place && f.place === place) ?? FRAMES[0]
 
 /** Piezas del puzzle de cada semana: una por día de estudio */
 export const PIECES = 5
@@ -39,7 +38,11 @@ export const addDays = (day: string, n: number) => { const d = toDate(day); d.se
 
 /** Lunes de la semana de ese día */
 export const weekOf = (day = studyDay()) => addDays(day, -((toDate(day).getDay() + 6) % 7))
+/** Mes anterior o siguiente (AAAA-MM) */
+export const addMonths = (month: string, n: number) => { const d = toDate(month + '-01'); d.setMonth(d.getMonth() + n); return key(d).slice(0, 7) }
 export const monthName = (month: string) => toDate(month + '-01').toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })
+/** «diciembre» */
+export const monthWord = (month: string) => toDate(month + '-01').toLocaleDateString('es-ES', { month: 'long' })
 export const dayName = (day: string) => toDate(day).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })
 export function weekName(week: string) {
   const end = addDays(week, 6)
@@ -54,12 +57,12 @@ export function weekDays(days: string[], week: string) {
   return [...new Set(days)].filter((d) => d >= week && d <= end).sort()
 }
 type Done = { days: string[]; saved: ReadonlySet<string> }
-/** Racha más larga dentro de un año. Los días del salvador de racha no suman, pero tampoco la cortan. */
-export function yearStreak({ days, saved }: Done, year: string) {
+/** Racha más larga dentro de un año (AAAA) o de un mes (AAAA-MM). Los días del salvador de racha no suman, pero tampoco la cortan. */
+export function bestStreak({ days, saved }: Done, period: string) {
   const set = new Set(days)
   const best = { n: 0, from: '', to: '' }
   let n = 0, from = ''
-  for (let d = `${year}-01-01`; d.startsWith(year); d = addDays(d, 1)) {
+  for (let d = period.length === 4 ? `${period}-01-01` : `${period}-01`; d.startsWith(period); d = addDays(d, 1)) {
     if (set.has(d)) {
       if (!n) from = d
       if (++n > best.n) Object.assign(best, { n, from, to: d })
@@ -67,6 +70,7 @@ export function yearStreak({ days, saved }: Done, year: string) {
   }
   return best
 }
+export const yearStreak = (done: Done, year: string) => bestStreak(done, year)
 /** Leyendas de los años ya terminados, de la más antigua a la más reciente */
 export const yearLegends = (done: Done, today = studyDay()) =>
   [...new Set(done.days.map((d) => d.slice(0, 4)))].sort().filter((y) => y < today.slice(0, 4) && yearStreak(done, y).n >= LEGEND_MIN).map((y) => `leyenda/${y}`)

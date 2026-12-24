@@ -1,0 +1,54 @@
+import { useEffect, type CSSProperties } from 'react'
+import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
+import { playPrize } from '../lib/sounds'
+import type { ExamLevel } from '../lib/pearls'
+import { Confetti } from './Badges'
+import { XpBar } from './XpBar'
+import './jlpt-end.css'
+
+/** Corazones que suben flotando: x y tamaño, en % del ancho y en px, y cuándo sale y cuánto tarda cada uno */
+const HEARTS = Array.from({ length: 14 }, (_, i) => ({ x: (i * 37 + 6) % 96, w: 20 + (i * 11) % 24, delay: (i * 1.7) % 6, time: 5 + (i % 4) * .8 }))
+
+const Hearts = () => (
+  <div className="hearts" aria-hidden>
+    {HEARTS.map((h, i) => (
+      <span key={i} style={{ left: `${h.x}%`, width: h.w, animationDelay: `${h.delay}s`, animationDuration: `${h.time}s` } as CSSProperties}>
+        <svg viewBox="0 0 32 29" className={`h${i % 3}`}><path d="M16 26.5C6 19 2.5 14.5 2.5 9.5 2.5 5.5 5.5 2.5 9.2 2.5c2.9 0 5.3 1.6 6.8 4.3 1.5-2.7 3.9-4.3 6.8-4.3 3.7 0 6.7 3 6.7 7 0 5-3.5 9.5-13.5 17Z" /></svg>
+      </span>
+    ))}
+  </div>
+)
+
+/** Confeti y corazones de haber aprobado: van por encima de toda la pantalla, sin desplazarse con el resultado */
+export const JlptParty = () => <div className="jlpt-party" aria-hidden><Confetti /><Hearts /></div>
+
+/** Pantalla final del Test Real JLPT: aprobado, a lo grande; si no, ánimos. Al seguir sale su omamori (giveGoldOmamori o giveOmamori, en lib/pearls.ts). */
+export function JlptEnd({ level, parts, gained, onExit }: { level: ExamLevel; parts: PartScore; gained: { from: number; to: number; x2?: true }; onExit: () => void }) {
+  const r = jlptScore(level, parts)
+  const min = JLPT_PASS[level]
+  const ok = parts.lengua.ok + parts.escucha.ok, total = parts.lengua.total + parts.escucha.total
+  useEffect(() => playPrize(r.pass ? 'badge' : 'suerte', .3), [])
+  const weak = r.escucha / 60 < r.lengua / 120 ? 'la escucha' : 'la lengua y la lectura'
+  return (
+    <div className={`quiz-body result jlpt-end ${r.pass ? 'is-pass' : 'is-fail'}`}>
+      <div className="cat-up" aria-hidden><img src={`./covers/${r.pass ? 'gato-banzai' : 'gato-bandana'}.webp`} alt="" draggable={false} /></div>
+      <p className="party-jp" lang="ja">{r.pass ? 'おめでとう！' : 'がんばって！'}</p>
+      <h2>{r.pass ? '¡Felicidades, lo has conseguido!' : '¡Ánimo, tú puedes!'}</h2>
+      <p className="jlpt-msg">{r.pass
+        ? <>Has aprobado el <b>Test Real JLPT {level}</b> con {ok} de {total} aciertos.</>
+        : <>Esta vez no ha podido ser, pero has llegado hasta el final y eso ya es mucho. Repasa sobre todo <b>{weak}</b>: tus fallos te esperan en Repaso.</>}</p>
+      <div className="xp-gain">+{gained.to - gained.from} XP{gained.x2 && <span className="x2-tag">X2</span>}</div>
+      <XpBar from={gained.from} to={gained.to} />
+      <table className="jlpt-table">
+        <thead><tr><th>Prueba</th><th>Aciertos</th><th>Puntos</th><th>Mínimo</th></tr></thead>
+        <tbody>
+          <tr><td>Lengua y lectura</td><td>{parts.lengua.ok}/{parts.lengua.total}</td><td>{r.lengua}/120</td><td>{min.lengua}</td></tr>
+          <tr><td>Escucha</td><td>{parts.escucha.ok}/{parts.escucha.total}</td><td>{r.escucha}/60</td><td>{min.escucha}</td></tr>
+          <tr><th>Total</th><th>{ok}/{total}</th><th>{r.total}/180</th><th>{min.total}</th></tr>
+        </tbody>
+      </table>
+      <p className="muted">Puntuación orientativa: el examen oficial usa su propia escala.</p>
+      <div className="result-cta"><button className="btn primary" onClick={onExit}>Continuar</button></div>
+    </div>
+  )
+}

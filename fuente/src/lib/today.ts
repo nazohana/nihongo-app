@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { studyDay, useStore, monthXp } from './store'
+import { studyDay, useStore, yearXp } from './store'
 
 /** Día de estudio actual; se actualiza al volver a la app y si cambia con ella abierta. */
 export function useToday() {
@@ -13,8 +13,8 @@ export function useToday() {
   return today
 }
 
-/** XP del mes en curso: la que cuenta para el nivel */
-export function useMonthXp() {
-  const month = useToday().slice(0, 7)
-  return useStore((s) => monthXp(s, month))
+/** XP del año en curso: la que cuenta para el nivel */
+export function useYearXp() {
+  const year = useToday().slice(0, 4)
+  return useStore((s) => yearXp(s, year))
 }

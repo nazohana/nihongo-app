@@ -4,6 +4,7 @@
  * misma ventana y se vuelve a la app con un id_token en el fragmento de la dirección, que no llega a ningún servidor.
  */
 import { CLOUD } from './cloudConfig'
+import { skipNextSplash } from './splash'
 
 const KEY = 'nihongo-google-v1'
 const MAX_AGE = 15 * 60000
@@ -33,6 +34,7 @@ function read(): GoogleReturn | null {
   const q = new URLSearchParams(location.hash.slice(1))
   if (!q.has('state') || !(q.has('id_token') || q.has('error'))) return null
   history.replaceState(null, '', location.pathname + location.search) // el token no se queda en la dirección
+  skipNextSplash() // la portada ya se vio antes de ir a Google
   let p: Pending | null = null
   try { p = JSON.parse(localStorage.getItem(KEY) || 'null') } catch {}
   localStorage.removeItem(KEY)

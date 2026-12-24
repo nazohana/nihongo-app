@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Quiz, type QuizSpec } from './components/Quiz'
 import { TopicsTab } from './views/Topics'
-import { ReviewTab } from './views/Review'
 import { ProfileTab } from './views/Profile'
 import { AlphabetsTab } from './views/Alphabets'
 import { VocabTab } from './views/Vocab'
+import { RankingView } from './components/Ranking'
 import { WordTip } from './components/Words'
 import { Snackbar } from './components/Snackbar'
 import { isNameRef, knownRefsOf } from './lib/words'
@@ -15,13 +15,16 @@ import { googleReturn } from './lib/google'
 import { BadgeNews } from './components/Badges'
 import { PearlChip } from './components/Pearls'
 import { LevelChip } from './components/XpBar'
+import { StreakChip, type CalendarKind } from './components/StudyCalendar'
 import { BuyModal } from './components/Shop'
+import { ComicReader } from './components/Comic'
+import { MissionIntro } from './components/Mission'
 
 const TABS = [
   { id: 'temas', label: 'Temas', icon: 'temas' },
-  { id: 'repaso', label: 'Repaso', icon: 'repaso' },
   { id: 'alfabetos', label: 'Alfabetos', icon: 'alfabetos' },
   { id: 'vocab', label: 'Vocabulario', icon: 'vocab' },
+  { id: 'ranking', label: 'Ranking', icon: 'trofeo' },
   { id: 'perfil', label: 'Perfil', icon: 'perfil' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
@@ -35,14 +38,26 @@ export default function App() {
   const [quiz, setQuiz] = useState<QuizSpec | null>(null)
   const [badges, setBadges] = useState(false)
   const [shop, setShop] = useState(false)
-  /** Test cuyo resumen ya se ha visto un momento: se pueden abrir encima las felicitaciones */
-  const [done, setDone] = useState<QuizSpec | null>(null)
+  const [path, setPath] = useState(false)
+  const [review, setReview] = useState(false)
+  const [calendar, setCalendar] = useState<CalendarKind | null>(null)
+  /** Misión o historieta ya leída: toca el quiz */
+  const [read, setRead] = useState<QuizSpec | null>(null)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
   const furigana = useStore((s) => s.settings.showFurigana)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set([FIRST_TAB]))
+  /** El camino de niveles tiene su propio fondo, también en la barra de estado del móvil */
+  const onPath = tab === 'perfil' && path && !shop
+  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', onPath && !quiz ? '#163154' : '#e3d7bf') }, [onPath, quiz])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
-  const openShop = () => { setQuiz(null); setBadges(false); setShop(true); go('perfil') }
+  /** Abre Perfil en su pantalla principal */
+  const openProfile = () => { setShop(false); setBadges(false); setReview(false); setPath(false); setCalendar(null); go('perfil') }
+  const openPath = () => { openProfile(); setPath(true) }
+  const openStreak = () => { openProfile(); setCalendar('racha') }
+  /** Lleva a una sección de la portada de Temas (la portada puede no estar a la vista: entonces solo cambia de pestaña) */
+  const openPlace = (id: string) => { go('temas'); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })) }
+  const openShop = () => { setQuiz(null); openProfile(); setShop(true) }
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
     dropReview(refs.filter(isNameRef))
@@ -54,29 +69,31 @@ export default function App() {
   useEffect(() => { document.documentElement.style.setProperty('--fs', `${(fontLevel - 3) * 4}px`) }, [fontLevel])
 
   return (
-    <div className={`app ${furigana ? '' : 'no-furigana'}`}>
-      <header className="topbar"><LevelChip onClick={() => { setShop(false); setBadges(false); go('perfil') }} /><PearlChip onClick={openShop} /></header>
+    <div className={`app ${furigana ? '' : 'no-furigana'} ${onPath ? 'on-path' : ''}`}>
+      <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /></>}<PearlChip onClick={openShop} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} onAccount={() => { setBadges(false); setShop(false); go('perfil'); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }} />}
-          {t.id === 'repaso' && <ReviewTab start={setQuiz} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} onAccount={() => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} />}
-          {t.id === 'perfil' && <ProfileTab badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} />}
+          {t.id === 'ranking' && <RankingView />}
+          {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} path={path} setPath={setPath} calendar={calendar} setCalendar={setCalendar} />}
         </main>
       ))}
       <nav className="tabbar">
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => go(t.id)}>
-            <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'repaso' && reviewCount > 0 && <span className="badge" aria-label={`${reviewCount} pendientes`}>{reviewCount > 99 ? '99+' : reviewCount}</span>}</span>
+            <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'perfil' && reviewCount > 0 && <span className="badge" aria-label={`${reviewCount} por repasar`}>{reviewCount > 99 ? '99+' : reviewCount}</span>}</span>
             <span>{t.label}</span>
           </button>
         ))}
       </nav>
-      {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={() => setTimeout(() => setDone(quiz), 2800)} onShop={openShop} onBadges={() => { setQuiz(null); setShop(false); setBadges(true); go('perfil') }} />}
-      <BadgeNews when={!quiz ? 'todo' : quiz === done ? 'premios' : 'no'} onStart={() => go('temas')} onShop={openShop} />
-      <BuyModal />
+      {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
+        : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
+        : quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onShop={openShop} />}
+      <BadgeNews paused={!!quiz} onStart={() => go('temas')} onShop={openShop} />
+      <BuyModal onPlace={openPlace} />
       <WordTip />
       <Snackbar />
     </div>

@@ -6,6 +6,8 @@ export interface Settings {
   showFurigana: boolean
   romajiInput: boolean
   autoSpeak: boolean
+  /** Sonidos al recibir un premio (lib/sounds.ts) */
+  prizeSounds: boolean
   /** Tamaño de letra: 1–8 (3 por defecto); cada paso son 4px */
   fontLevel: number
 }
@@ -27,6 +29,10 @@ export interface TestRecord {
   correct: number
   total: number
   seconds: number
+  /** Hecho con la experiencia doble activa (lib/pearls.ts) */
+  x2?: true
+  /** XP fija, sin contar los aciertos: la de la misión semanal */
+  xp?: number
 }
 
 /** Tests, aciertos, preguntas, segundos y XP de un día */
@@ -35,9 +41,9 @@ export type DayLog = [tests: number, correct: number, total: number, seconds: nu
 export interface State {
   /** Nombre del perfil; sin valor o vacío = DEFAULT_NAME */
   name?: string
-  /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el pájaro */
+  /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el gato */
   photo?: string
-  /** Toda la XP ganada; el nivel sale solo de la del mes (monthXp) */
+  /** Toda la XP ganada; el nivel sale solo de la del año (yearXp) */
   xp: number
   /** Los últimos 500 */
   tests: TestRecord[]
@@ -80,7 +86,7 @@ const DEFAULT: State = {
   pearls: {},
   unlocked: { N4: false },
   exams: [],
-  settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, fontLevel: 3 },
+  settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, prizeSounds: true, fontLevel: 3 },
 }
 
 // Lo que usa load() va antes que ella: se ejecuta al cargar el módulo.
@@ -98,7 +104,9 @@ function studyDate(now: Date) {
 
 export const studyDay = (now = new Date()) => dateKey(studyDate(now))
 
-const testXp = (t: TestRecord) => t.correct * 10 + (t.correct === t.total ? 30 : 0)
+/** XP de cada acierto y extra por no fallar ninguna */
+export const XP_HIT = 10, XP_PERFECT = 30
+export const testXp = (t: Pick<TestRecord, 'correct' | 'total' | 'x2' | 'xp'>) => (t.xp ?? t.correct * XP_HIT + (t.correct === t.total ? XP_PERFECT : 0)) * (t.x2 ? 2 : 1)
 
 function load(): State {
   try {
@@ -222,7 +230,7 @@ export function recordTest(t: TestRecord, completeIds: string[]) {
   queueMicrotask(notifyTestRecorded)
 }
 
-export const DEFAULT_NAME = 'とりちゃん'
+export const DEFAULT_NAME = 'ねこんごちゃん'
 export function setName(name: string) {
   const v = name.trim()
   update((s) => { s.name = v === DEFAULT_NAME ? '' : v })
@@ -257,7 +265,7 @@ export function importState(json: string) {
 }
 
 /** Mes en que empezó la app */
-const FIRST_MONTH = '2026-12'
+export const FIRST_MONTH = '2026-12'
 /** XP de un mes («AAAA-MM») o de un año («AAAA»). La del primero es el total menos lo posterior, porque sus primeros días no tienen resumen. */
 function periodXp(s: Pick<State, 'xp' | 'log'>, period: string) {
   let own = 0, later = 0
@@ -269,15 +277,18 @@ function periodXp(s: Pick<State, 'xp' | 'log'>, period: string) {
   return FIRST_MONTH.startsWith(period) ? Math.max(0, s.xp - later) : own
 }
 export const thisMonth = () => studyDay().slice(0, 7)
-/** XP de un mes: con ella el nivel vuelve a empezar cada día 1, a las 4:00, sin tocar el total ni lo desbloqueado. */
+/** XP de un mes: la que cuenta para el ranking (lib/ranking.ts) */
 export const monthXp = (s: Pick<State, 'xp' | 'log'>, month = thisMonth()) => periodXp(s, month)
-export const yearXp = (s: Pick<State, 'xp' | 'log'>, year: string) => periodXp(s, year)
+/** XP de un año: con ella el nivel vuelve a empezar cada 1 de enero, a las 4:00, sin tocar el total ni lo desbloqueado. */
+export const yearXp = (s: Pick<State, 'xp' | 'log'>, year = studyDay().slice(0, 4)) => periodXp(s, year)
 
-/** Nivel para una cantidad de XP: hay que pasarle la del mes (monthXp). */
+/** XP del año que hace falta para llegar a un nivel */
+export const levelXp = (lv: number) => 50 * (lv - 1) ** 2
+
+/** Nivel para una cantidad de XP: hay que pasarle la del año (yearXp). */
 export function level(xp: number) {
   const lv = Math.floor(Math.sqrt(xp / 50)) + 1
-  const cur = 50 * (lv - 1) ** 2
-  const next = 50 * lv ** 2
+  const cur = levelXp(lv), next = levelXp(lv + 1)
   return { lv, progress: (xp - cur) / (next - cur), toNext: next - xp }
 }
 

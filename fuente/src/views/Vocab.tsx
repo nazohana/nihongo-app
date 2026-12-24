@@ -5,12 +5,15 @@ import { WordList } from '../components/WordList'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { buildVocabTest, TEST_LENGTH } from '../lib/mix'
 import { useStore } from '../lib/store'
+import { ReviewBanner, ReviewView } from './Review'
 
 export function VocabTab({ start }: { start: StartQuiz }) {
   const [cat, setCat] = useState<string | null>(null)
   const [sel, setSel] = useState(new Set(VOCAB_CATS.slice(0, 3).map((c) => c.id)))
+  const [review, setReview] = useState(false)
   const completed = useStore((s) => s.completed)
 
+  if (review) return <ReviewView start={start} only="vocabulario" onBack={() => setReview(false)} />
   if (cat) {
     const c = VOCAB_CATS.find((x) => x.id === cat)!
     const words = VOCAB.filter((w) => w.cat === cat)
@@ -30,6 +33,7 @@ export function VocabTab({ start }: { start: StartQuiz }) {
   return (
     <div className="page">
       <Header title="Vocabulario" jp="ことば" />
+      <ReviewBanner group="vocabulario" onOpen={() => setReview(true)} />
       <section className="card-section">
         <h2>Categorías</h2>
         <p className="muted">Entra en una categoría para ver sus palabras, pulsa «Test» para practicar solo esa, o marca varias y haz un test mezclado.</p>

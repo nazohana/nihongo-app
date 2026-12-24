@@ -1,11 +1,12 @@
 /* ---------- Perlas: barra superior y contador ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; max-width: 1136px; margin: 0 auto; padding: calc(6px + env(safe-area-inset-top)) max(48px, env(safe-area-inset-right)) 6px 48px; }
-.level-chip { position: relative; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 14px; line-height: 1; white-space: nowrap; }
+.level-chip { position: relative; display: flex; align-items: center; gap: 0; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 14px; line-height: 1; white-space: nowrap; }
 .level-chip::after { content: ''; position: absolute; inset: -4px; }
-.level-chip .level-bar { width: clamp(84px, 24vw, 150px); padding-right: 9px; }
-.level-chip .bar { height: 10px; }
-.level-chip .level-omamori { width: 20px; height: 29px; margin-top: -17px; }
+.level-chip .lv-num { position: relative; z-index: 1; min-width: 36px; padding: 6px 8px; border-radius: 4px; font-size: 20px; line-height: 1; text-align: center; }
+.level-chip .bar { flex: none; width: clamp(56px, 16vw, 96px); height: 18px; margin-left: -2px; border-radius: 0 4px 4px 0; }
+.level-chip .bar > div { border-radius: 0; }
+.topbar .pearl-chip { margin-left: auto; }
 .app .page { padding-top: 10px; }
 .pearl-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 2px 12px 2px 6px; border: var(--border); border-radius: 20px; background: var(--card); font-weight: 800; font-size: 16px; line-height: 1; flex-shrink: 0; }
 .pearl-chip img, .price img, .buy-have img { filter: saturate(1.7) contrast(1.05); }
@@ -16,7 +17,7 @@ button.pearl-chip { position: relative; box-shadow: 2px 2px 0 var(--ink); }
 button.pearl-chip::after { content: ''; position: absolute; inset: -6px -4px; }
 button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
 @keyframes chip-pop { 40% { transform: scale(1.3); } }
-.quiz-head.ending { visibility: hidden; }
+.quiz-head.ending { transform: translateY(-200vh); }
 .quiz-head.ending .pearl-chip { visibility: visible; }
 .price { position: relative; display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: max(14px, calc(17px + var(--fs, 0px))); }
 .price img { width: 1.3em; height: 1.3em; }
@@ -27,13 +28,15 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 
 /* ---------- Omamori ---------- */
 .omamori-modal { overflow: hidden; }
-.omamori-stage { display: flex; flex-direction: column; align-items: center; gap: 18px; color: #fff6e4; text-align: center; }
+.omamori-stage { place-self: center; display: flex; flex-direction: column; align-items: center; gap: 18px; color: #fff6e4; text-align: center; }
 .omamori-stage h2 { margin: 0; font-family: "Fredoka", var(--round); font-stretch: 87.5%; font-size: min(9vw, max(24px, calc(34px + var(--fs, 0px)))); line-height: 1.15; animation: in .4s ease both; }
 .omamori-hint { margin: 0; font-weight: 700; animation: hint 1.6s ease-in-out infinite; }
 @keyframes hint { 50% { opacity: .55; } }
 .omamori-stage h2, .omamori-hint { transition: opacity .2s; }
 .omamori-stage:not(.is-idle) h2, .omamori-stage:not(.is-idle) .omamori-hint { opacity: 0; animation: none; }
 .omamori { --w: min(230px, 58vw, 30vh); position: relative; display: block; width: var(--w); height: calc(var(--w) * 2.05); padding: 0; transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); animation: omamori-in .7s cubic-bezier(.3, 1.4, .5, 1) both; -webkit-touch-callout: none; }
+/* El pequeño, por terminar el Test Real JLPT sin aprobar */
+.is-small .omamori { --w: min(140px, 36vw, 19vh); }
 .omamori:focus-visible { outline: 3px solid #fff6e4; outline-offset: 10px; border-radius: 4px; }
 @keyframes omamori-in { from { transform: translateY(60px) scale(.5); opacity: 0; } }
 /* Halo suave por detrás */
@@ -62,13 +65,9 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 @keyframes omamori-out { from { transform: scale(1.2); } to { transform: translateY(-110vh) scale(1.2); } }
 .ripple { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border: 5px solid #ffe9b8; border-radius: 50%; pointer-events: none; animation: ripple .8s ease-out both; }
 @keyframes ripple { from { transform: scale(.1); opacity: 1; } to { transform: scale(4); opacity: 0; } }
-.omamori-prize { animation: prize-up .55s cubic-bezier(.45, 0, .3, 1) both; }
-@keyframes prize-up { from { transform: translateY(100vh); } }
 .prayer { margin: 14px 0 4px; font-weight: 800; font-size: max(20px, calc(27px + var(--fs, 0px))); line-height: 2; }
 
 /* Omamoris de marco, cada uno de su metal: --glow es el color de sus luces */
-.metal-bronce { --glow: 255, 170, 110; }
-.metal-plata { --glow: 214, 226, 245; }
 .metal-oro { --glow: 255, 214, 92; }
 .metal-diamante { --glow: 130, 232, 255; }
 .metal-platino { --glow: 222, 206, 255; }
@@ -107,15 +106,26 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 @keyframes metal-spin { from { transform: rotateY(0); } to { transform: rotateY(1turn); } }
 .is-metal .is-out .metal-in { animation: none; }
 
+.prize-photo { display: block; aspect-ratio: 1; object-fit: cover; width: min(230px, 62%, 30vh); margin: 10px auto 14px; border: var(--border); border-radius: 50%; }
+
+/* Experiencia doble */
+.x2-tag { display: inline-block; margin-left: 8px; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 4px; background: #ffd84d; color: var(--ink); font-size: max(12px, calc(15px + var(--fs, 0px))); font-weight: 800; line-height: 1; vertical-align: middle; white-space: nowrap; }
+.x2-now { font-weight: 700; }
+.x2-now .x2-tag { margin: 0 4px 0 0; }
+.buy .party-card { min-width: 0; }
+.buy .buy-btn { flex-wrap: wrap; font-size: min(5.6vw, max(14px, calc(17px + var(--fs, 0px)))); }
+.buy .party-body h2 { font-size: min(8vw, max(20px, calc(30px + var(--fs, 0px)))); }
+.buy h2, .shop-info b { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
+
 /* Perlas que caen en una caja masu */
-.pearl-rain { position: relative; margin: 0 auto 10px; overflow: hidden; }
-.pearl-rain img { position: absolute; left: 0; top: 0; will-change: transform; transform: translateY(-100px); }
+.pearl-rain { position: relative; margin: 0 auto 10px; }
+.pearl-rain img { position: absolute; left: 0; top: 0; will-change: transform; transform: translateY(-200vh); }
 .masu, .masu-back { position: absolute; left: 0; right: 0; bottom: 0; border: 3px solid var(--ink); border-radius: 4px; }
 .masu { height: 38px; background: repeating-linear-gradient(2deg, #e0b26f 0 9px, #d9a75f 9px 11px); }
 .masu-back { height: 56px; background: #a97842; }
 
 @media (prefers-reduced-motion: reduce) {
-  .omamori, .omamori-float, .omamori-hint, .omamori-stage h2, .omamori-prize, .pearl-chip span, .is-out .omamori { animation: none; }
+  .omamori, .omamori-float, .omamori-hint, .omamori-stage h2, .pearl-chip span, .is-out .omamori { animation: none; }
   .is-open .omamori-lace, .is-out .omamori-lace, .is-open .omamori-paper, .is-out .omamori-paper { animation-duration: .01s; animation-delay: 0s; }
   .ripple, .metal-lights i, .metal-sheen { display: none; }
   .metal-rays, .is-metal .omamori::before, .is-metal .omamori-float, .is-metal .metal-in, .metal-spark { animation: none; }
@@ -165,12 +175,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 }
 
 /* ---------- Canciones bloqueadas en Temas ---------- */
-.song-banners { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
-.song-banner { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; min-height: 116px; padding: 0 18px 0 0; text-align: left; overflow: hidden; border: var(--border); border-radius: 4px; background: #dcc59b; color: #57412b; box-shadow: var(--shadow); }
-.song-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-.song-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-.song-banner-art { flex: 0 0 34%; align-self: stretch; min-width: 0; height: auto; max-height: 150px; object-fit: cover; border-right: var(--border); filter: grayscale(1) sepia(.85) brightness(.92); }
-.song-banner-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 10px 0; font-size: max(11px, calc(14px + var(--fs, 0px))); line-height: 1.35; }
-.song-banner-text b { font-size: max(15px, calc(20px + var(--fs, 0px))); line-height: 1.7; }
-.song-banner-lock { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
-@media (max-width: 600px) { .song-banner { gap: 12px; padding-right: 12px; } .song-banner-art { flex-basis: 28%; } }
+
+/* Tarjeta de Temas de lo que se acaba de comprar */
+.buy-card { width: min(100%, 360px); margin: 6px auto 14px; cursor: default; }
+.buy-card .tag { align-self: flex-start; }

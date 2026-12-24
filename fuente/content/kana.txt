@@ -1,0 +1,139 @@
+// Palabras y frases de los tests de hiragana y katakana (lib/kanaWords.ts). Cada línea: kana | español.
+// Las palabras van seguidas en «=»: ねこ=gato; …
+// Espacio entre palabras; «_» une la partícula a la suya (ねこ_は). Las partículas は, へ y を se leen wa, e, o.
+// En hiragana no se usan ぢ ni づ, porque su rōmaji se confunde con じ y ず. Comprobar con: node scripts/revisar_kana.mjs
+
+@hira
+ねこ=gato; いぬ=perro; さかな=pez; とり=pájaro; うし=vaca; うま=caballo; はな=flor; やま=montaña; かわ=río; うみ=mar
+そら=cielo; ほし=estrella; つき=luna; ゆき=nieve; あめ=lluvia; はる=primavera; なつ=verano; あき=otoño; ふゆ=invierno
+あさ=mañana; よる=noche; ひる=mediodía; いえ=casa; へや=habitación; まち=ciudad; いす=silla; つくえ=mesa de estudio
+ほん=libro; かみ=papel; くつ=zapatos; かさ=paraguas; とけい=reloj; くるま=coche; ふね=barco; えき=estación; みせ=tienda
+ひと=persona; わたし=yo; おとこ=hombre; おんな=mujer; せんせい=profesor; あたま=cabeza; かお=cara; みみ=oreja; くち=boca
+あし=pie; いろ=color; あおい=azul; しろい=blanco; くろい=negro; にく=carne; こめ=arroz crudo; しお=sal; さくら=cerezo
+もり=bosque; いけ=estanque; むし=insecto; なまえ=nombre; おかね=dinero; ゆめ=sueño; ぬの=tela; にもつ=equipaje
+きもの=kimono; ふとん=futón; おはよう=buenos días; さようなら=adiós; すみません=perdón; ろく=seis; のりもの=vehículo
+せなか=espalda; ちかてつ=metro; てんき=tiempo (el que hace); ひこうき=avión; れきし=historia; やさい=verdura; ぬいもの=costura
+まほう=magia; たいふう=tifón; けむり=humo; ほそい=delgado; ぬるい=templado; おふろ=baño
+
+みず=agua; たまご=huevo; りんご=manzana; ごはん=comida; ともだち=amigo; かぞく=familia; こども=niño; でんわ=teléfono
+かぎ=llave; かばん=bolso; めがね=gafas; ぼうし=sombrero; ちず=mapa; てがみ=carta; えんぴつ=lápiz; さんぽ=paseo
+てんぷら=tempura; くだもの=fruta; たべもの=comida; のみもの=bebida; うさぎ=conejo; ぞう=elefante; ぶた=cerdo; ひつじ=oveja
+かぜ=viento; だいがく=universidad; がくせい=estudiante; どうぶつ=animal; ゆび=dedo; のど=garganta; まど=ventana; ひざ=rodilla
+げんき=con energía; ばんごう=número; おべんとう=comida para llevar; ぜんぶ=todo; ざせき=asiento; ぎんこう=banco
+かんぱい=¡salud! (al brindar); しんぱい=preocupación; ぴかぴか=reluciente; ぺこぺこ=con mucha hambre; かぐ=muebles; しごと=trabajo
+すずしい=fresco; みぎ=derecha; ひだり=izquierda; かべ=pared; ねずみ=ratón; ざっし=revista; がっこう=escuela; きっぷ=billete
+
+おちゃ=té; きょう=hoy; しゃしん=foto; じてんしゃ=bicicleta; でんしゃ=tren; きんぎょ=pez de colores; ぎゅうにゅう=leche
+きゅう=nueve; ひゃく=cien; さんびゃく=trescientos; ろっぴゃく=seiscientos; りょこう=viaje; りょうり=cocina; しゅくだい=deberes
+じゅぎょう=clase; びょういん=hospital; びょうき=enfermedad; しょうゆ=salsa de soja; としょかん=biblioteca; かいしゃ=empresa
+ちょうちょう=mariposa; おきゃくさん=cliente; にんぎょう=muñeco; とうきょう=Tokio; きょうと=Kioto; みょうじ=apellido
+さんみゃく=cordillera; りゅう=dragón; しゅみ=afición; じしょ=diccionario; じゃがいも=patata; ぎょうざ=empanadilla japonesa
+はっぴょう=presentación; ひょうし=portada; ちゅうい=atención; きょうだい=hermanos; ぎゃく=al revés; りゃく=abreviatura
+いっしょ=juntos; こんにゃく=gelatina de konjac; ぴょんぴょん=dando saltitos
+
+ねこ_は しろい。=El gato es blanco.
+うみ_は ひろい。=El mar es amplio.
+そら_は あおい。=El cielo es azul.
+さくら_は きれい。=El cerezo es bonito.
+ほん_を よむ。=Leo un libro.
+はな_を みる。=Miro las flores.
+くつ_を かう。=Compro unos zapatos.
+いす_に すわる。=Me siento en la silla.
+くるま_に のる。=Subo al coche.
+あの ひと_は せんせい。=Esa persona es profesora.
+とけい_は あそこ。=El reloj está allí.
+あした_は あめ。=Mañana llueve.
+わたし_の へや=Mi habitación
+ちいさい いぬ=Un perro pequeño
+
+これ_は みず です。=Esto es agua.
+わたし_は がくせい です。=Soy estudiante.
+りんご_を たべます。=Como una manzana.
+ともだち_と はなします。=Hablo con un amigo.
+まど_を あけます。=Abro la ventana.
+ごはん_が すき です。=Me gusta el arroz.
+でんわ_は どこ です_か？=¿Dónde está el teléfono?
+かばん_の なか_に かぎ_が あります。=Hay una llave en el bolso.
+うさぎ_が にわ_に います。=Hay un conejo en el jardín.
+みず_を ください。=Agua, por favor.
+あした_は どようび です。=Mañana es sábado.
+みぎ_へ いきます。=Voy hacia la derecha.
+
+でんしゃ_に のります。=Subo al tren.
+しゃしん_を とります。=Hago una foto.
+きょう_は あつい です。=Hoy hace calor.
+おちゃ_を のみます。=Bebo té.
+びょういん_へ いきます。=Voy al hospital.
+としょかん_で べんきょう します。=Estudio en la biblioteca.
+しゅくだい_が たくさん あります。=Tengo muchos deberes.
+りょこう_が すき です。=Me gusta viajar.
+じてんしゃ_で いきます。=Voy en bicicleta.
+とうきょう_に きょうだい_が います。=Tengo hermanos en Tokio.
+ぎゅうにゅう_を ください。=Leche, por favor.
+
+@kata
+テニス=tenis; ホテル=hotel; トイレ=lavabo; カメラ=cámara; アメリカ=Estados Unidos; イタリア=Italia; フランス=Francia
+スイス=Suiza; メキシコ=México; ワイン=vino; ナイフ=cuchillo; ミルク=leche; アイス=helado; トマト=tomate; ケーキ=tarta
+コーヒー=café; ラーメン=ramen; カレー=curry; タクシー=taxi; ノート=cuaderno; スカート=falda; セーター=jersey; コート=abrigo
+ネクタイ=corbata; レストラン=restaurante; エアコン=aire acondicionado; カラオケ=karaoke; スキー=esquí; ハワイ=Hawái
+マスク=mascarilla; ソース=salsa; クラス=clase; テスト=examen; ルール=regla; ロシア=Rusia; ユーモア=humor; カヌー=canoa
+ヒーロー=héroe; ヘルメット=casco; メモ=nota; レモン=limón; メロン=melón; ウール=lana; オムレツ=tortilla francesa; チーム=equipo
+チキン=pollo; シーツ=sábana; スーツ=traje; セロリ=apio; アニメ=anime; ハム=jamón; リモコン=mando a distancia; キウイ=kiwi
+ライオン=león; マフラー=bufanda; タオル=toalla; トラック=camión; サッカー=fútbol; クッキー=galleta; ロケット=cohete; ヨーヨー=yoyó
+サラリーマン=oficinista; イヤリング=pendientes; ムース=mousse; ヌードル=fideos
+
+パン=pan; テレビ=televisión; バス=autobús; ピアノ=piano; ギター=guitarra; ドア=puerta; ベッド=cama; ビール=cerveza
+ゲーム=videojuego; デパート=grandes almacenes; アパート=apartamento; ラジオ=radio; バナナ=plátano; サラダ=ensalada
+チーズ=queso; ピザ=pizza; ゴルフ=golf; プール=piscina; スポーツ=deporte; カード=tarjeta; バター=mantequilla; ブラジル=Brasil
+ドイツ=Alemania; スペイン=España; インド=India; イギリス=Reino Unido; ズボン=pantalón; ペン=bolígrafo; ポスト=buzón
+パスポート=pasaporte; テーブル=mesa; グラス=vaso de cristal; ダンス=baile; ハンバーガー=hamburguesa; プレゼント=regalo
+エレベーター=ascensor; カレンダー=calendario; ボール=pelota; ページ=página; リゾート=lugar de vacaciones; ビデオ=vídeo
+デザート=postre; ヨーグルト=yogur; サングラス=gafas de sol; アルバイト=trabajo por horas; ゼロ=cero; ボタン=botón; ロボット=robot
+スーパー=supermercado; パソコン=ordenador personal; ジム=gimnasio
+
+シャツ=camisa; ジュース=zumo; ニュース=noticias; シャワー=ducha; キャベツ=repollo; チョコレート=chocolate; ジャム=mermelada
+コンピューター=ordenador; メニュー=menú; シャンプー=champú; キャンプ=acampada; ショー=espectáculo; ジョギング=correr
+ミュージカル=musical; リュック=mochila; チューリップ=tulipán; ジャケット=chaqueta; バーベキュー=barbacoa; ピューマ=puma
+ジャズ=jazz; ギャラリー=galería; キャラメル=caramelo; レギュラー=normal, habitual; ショッピング=ir de compras; チャンス=oportunidad
+マンション=piso; ボリューム=volumen; インタビュー=entrevista
+
+パーティー=fiesta; フォーク=tenedor; ソファー=sofá; カフェ=cafetería; フィルム=película (de fotos); ディスコ=discoteca
+チェス=ajedrez; シェフ=chef; ファイル=archivo; ティッシュ=pañuelo de papel; スマートフォン=móvil; フィンランド=Finlandia
+チェック=comprobación; フェリー=ferri; キャンディー=caramelo; メロディー=melodía; ミルクティー=té con leche; カリフォルニア=California
+プロジェクト=proyecto; オフィス=oficina; ハロウィン=Halloween; ウェブ=web; ウォーキング=caminar; ジェットコースター=montaña rusa
+ファン=fan; ファッション=moda; ウェイター=camarero; ウイスキー=whisky
+
+コーヒー_を ください。=Un café, por favor.
+トイレ_は どこ です_か？=¿Dónde está el lavabo?
+タクシー_に のります。=Subo a un taxi.
+テニス_が すき です。=Me gusta el tenis.
+カメラ_を かいました。=He comprado una cámara.
+ホテル_の レストラン=El restaurante del hotel
+テニス_と サッカー=Tenis y fútbol
+レモン_と トマト=Limón y tomate
+ケーキ_と アイス=Tarta y helado
+ネクタイ_と スーツ=Corbata y traje
+
+バス_で いきます。=Voy en autobús.
+テレビ_を みます。=Veo la televisión.
+パン_と チーズ_を たべます。=Como pan y queso.
+ピアノ_が すき です。=Me gusta el piano.
+ドア_を あけて ください。=Abre la puerta, por favor.
+スペイン_の ビール です。=Es cerveza española.
+これ_は プレゼント です。=Esto es un regalo.
+プール_へ いきます。=Voy a la piscina.
+
+ジュース_を ください。=Un zumo, por favor.
+ニュース_を みます。=Veo las noticias.
+シャワー_を あびます。=Me ducho.
+チョコレート_が すき です。=Me gusta el chocolate.
+シャツ_を かいました。=He comprado una camisa.
+これ_は メニュー です。=Esto es la carta.
+キャンプ_に いきます。=Voy de acampada.
+
+パーティー_に いきます。=Voy a una fiesta.
+カフェ_で ケーキ_を たべます。=Como tarta en una cafetería.
+ソファー_で ねます。=Duermo en el sofá.
+フォーク_を ください。=Un tenedor, por favor.
+オフィス_は どこ です_か？=¿Dónde está la oficina?
+ミルクティー_が すき です。=Me gusta el té con leche.

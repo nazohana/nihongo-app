@@ -3,6 +3,7 @@ import { dayName, LEGEND_MIN, zodiacOf } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { doneOf } from '../lib/pearls'
 import { shareCard, shareFile } from '../lib/shareCard'
+import { playPrize } from '../lib/sounds'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { fmtHours, hasWrapped, lastYear, monthCells, monthLabel, wrappedWeek, yearStats, type YearStats } from '../lib/year'
@@ -132,9 +133,9 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
       id: 'nivel', label: `Nivel ${stats.level.lv}`, cta: 'Siguiente',
       body: (
         <>
-          <h2>Tu nivel más alto<span className="wrapped-num"><CountUp to={stats.level.lv} /></span></h2>
+          <h2>Has llegado al nivel<span className="wrapped-num"><CountUp to={stats.level.lv} /></span></h2>
           <div className="level wrapped-level"><div className="bar"><div style={{ width: `${stats.level.progress * 100}%` }} /></div></div>
-          <p className="party-text">Lo alcanzaste en <b>{monthLabel(stats.levelMonth).toLowerCase()}</b>. En todo {year} has ganado {stats.xp.toLocaleString('es-ES')} XP.</p>
+          <p className="party-text">Has ganado {stats.xp.toLocaleString('es-ES')} XP en {year}. En {next} el nivel vuelve a empezar desde el 1.</p>
         </>
       ),
     },
@@ -153,6 +154,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
   const step = steps[Math.min(at, steps.length - 1)]
   const last = at >= steps.length - 1
   useEffect(() => { body.current?.scrollTo(0, 0) }, [at])
+  useEffect(() => { if (step.id === 'leyenda') playPrize('leyenda') }, [step.id])
 
   return (
     <div className={`modal party wrapped ${step.id === 'leyenda' ? 'party-leyenda' : ''}`}>

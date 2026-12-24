@@ -339,6 +339,20 @@ const SRC = `
 頑張{がんば}ります|esforzarse
 疲{つか}れます|cansarse
 困{こま}ります|tener un problema
+ありがとう|gracias
+もしもし|¿diga? (al teléfono)
+うるさい|ruidoso; molesto
+怖{こわ}い|que da miedo
+つまらない|aburrido
+におい|olor
+何色{なにいろ}|qué color
+冬休{ふゆやす}み|vacaciones de invierno
+温{あたた}かい|caliente; templado (al tacto)
+ぬれます|mojarse
+わあ|¡hala!
+ああ|ah
+あっ|¡ah!
+三{さん}か月後{げつご}|tres meses después
 笑{わら}います|reír
 泣{な}きます|llorar
 怒{おこ}ります|enfadarse

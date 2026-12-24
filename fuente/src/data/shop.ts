@@ -1,5 +1,5 @@
 /** Tienda de perlas: precios y avatares que solo se consiguen en ella. */
-export const PRICES = { firstPiece: 200, nextPiece: 400, streak: 500, avatar: 800, song: 200 }
+export const PRICES = { firstPiece: 200, nextPiece: 400, streak: 500, avatar: 800, x2: 100, song: 200, story: 200, jlpt: 300 }
 
 /**
  * Avatares exclusivos: public/avatar/<id>.webp. Su id de foto es «tienda/<id>»; no cambiarlo, porque la compra se guarda con él.
@@ -9,6 +9,15 @@ export const SHOP_AVATARS: { id: string; jp: string; es: string }[] = [
   { id: 'onigiri', jp: 'おにぎり 忍者{にんじゃ}', es: 'Onigiri ninja' },
   { id: 'kappa', jp: '温泉{おんせん}の かっぱ', es: 'Kappa en el onsen' },
   { id: 'taiyaki', jp: 'たいやき 犬{いぬ}', es: 'Shiba taiyaki' },
+]
+
+/** Avatares que solo se consiguen en el camino de niveles, en este orden. Su id de foto es «nivel/<id>». Se añaden igual que los de la tienda, siempre al final. */
+export const LEVEL_AVATARS: { id: string; es: string }[] = [
+  { id: 'tanuki', es: 'Tanuki sumo' },
+  { id: 'kitsune', es: 'Zorro del santuario' },
+  { id: 'maneki', es: 'Gato de la suerte astronauta' },
+  { id: 'samurai', es: 'Shiba samurái' },
+  { id: 'usagi', es: 'Conejo mochi' },
 ]
 
 /** Oraciones del omamori: japonés con furigana | español */
