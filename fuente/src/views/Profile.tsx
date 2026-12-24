@@ -1,7 +1,7 @@
 import { NoSound } from '../components/NoSound'
 import { playPrize } from '../lib/sounds'
-import { useRef, useState, type CSSProperties } from 'react'
-import { Header, Switch, Icon } from '../components/ui'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Switch, Icon } from '../components/ui'
 import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { LevelBar } from '../components/XpBar'
@@ -50,14 +50,13 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
 
   return (
     <div className="page">
-      <Header title="Perfil" jp="プロフィール" />
       <ProfileCard />
-      <LevelCard onOpen={() => setPath(true)} />
-      <WrappedBanner />
       <div className="kpis kpis-main">
         <Kpi v={streakDays(days, saved)} l="Días seguidos" i="racha" />
         <Kpi v={s.days.length} l="Días de estudio" i="temas" />
       </div>
+      <LevelCard onOpen={() => setPath(true)} />
+      <WrappedBanner />
 
       <ReviewBanner group="todo" onOpen={() => setReview(true)} />
 
@@ -142,7 +141,10 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
 
 function ProfileCard() {
   const name = useStore((s) => s.name) || DEFAULT_NAME
+  const lv = level(useYearXp())
   const [draft, setDraft] = useState<string | null>(null)
+  // Al volver de la tienda, los badges, etc., la pantalla empieza por arriba
+  useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [])
   const [photo, setPhoto] = useState(false)
   return (
     <section className="profile-card">
@@ -152,12 +154,8 @@ function ProfileCard() {
       </button>
       {photo && <PhotoModal onClose={() => setPhoto(false)} />}
       <div className="profile-main">
-        {draft === null ? (
-          <div className="profile-name">
-            <h2>{name}</h2>
-            <button className="link" onClick={() => setDraft(name)} aria-label="Editar nombre">Editar</button>
-          </div>
-        ) : (
+        <h1 className="profile-hello">Hola{draft === null && ` ${name}`}</h1>
+        {draft !== null && (
           <form className="name-form" onSubmit={(e) => { e.preventDefault(); void redeem(draft).then((gift) => gift || setName(draft)); setDraft(null) }}
             onKeyDown={(e) => e.key === 'Escape' && !e.nativeEvent.isComposing && setDraft(null)}>
             <input autoFocus value={draft} maxLength={24} placeholder={DEFAULT_NAME} aria-label="Tu nombre" autoComplete="off" enterKeyHint="done"
@@ -166,22 +164,22 @@ function ProfileCard() {
             <button type="button" className="btn" onClick={() => setDraft(null)}>Cancelar</button>
           </form>
         )}
+        <p className="profile-level">Nivel {lv.lv}</p>
+        {draft === null && <button className="link" onClick={() => setDraft(name)} aria-label="Editar nombre">Editar</button>}
       </div>
     </section>
   )
 }
 
-/** Nivel y experiencia; abre el camino de premios. */
+/** Progreso hacia el siguiente nivel; abre el camino de premios. */
 function LevelCard({ onOpen }: { onOpen: () => void }) {
-  const xp = useYearXp()
   const today = useToday()
   const x2 = useStore((s) => isX2(s.pearls, today))
-  const lv = level(xp)
+  const lv = level(useYearXp())
   return (
     <button className="level-card" onClick={onOpen}>
-      <span className="lv-num">Nv. {lv.lv}</span>
       <span className="lv-main">
-        <b>{xp} XP este año{x2 && <span className="x2-tag" title="Experiencia doble hasta las 4:00">X2</span>}</b>
+        <b>Sube de nivel{x2 && <span className="x2-tag" title="Experiencia doble hasta las 4:00">X2</span>}</b>
         <LevelBar lv={lv.lv} progress={lv.progress} />
         <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1} · Ver premios</small>
       </span>

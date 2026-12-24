@@ -864,27 +864,23 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
   .result-cta .btn { width: 100%; padding: 16px; }
 }
 /* Perfil: avatar, nombre y nivel */
-.profile-card { display: flex; align-items: center; gap: 24px; margin-bottom: 18px; }
+.profile-card { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 24px; text-align: center; }
 .avatar { flex: none; width: 188px; }
-.profile-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.profile-name { display: flex; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; }
-.profile-name h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.2; font-size: max(18px, calc(34px + var(--fs, 0px))); }
-.profile-name .link { padding: 10px 6px; margin: -10px 0; font-weight: 700; }
-.name-form { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile-main { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.profile-hello { margin: 0; max-width: 100%; overflow-wrap: anywhere; line-height: 1.2; font-size: max(10px, calc(32px + var(--fs, 0px))); }
+.profile-level { margin: 0; color: #435618; font-weight: 800; font-size: max(10px, calc(20px + var(--fs, 0px))); }
+.profile-main .link { padding: 8px 12px; font-weight: 700; }
+.name-form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 520px; margin-bottom: 10px; }
 .name-form input { flex: 1 1 180px; min-width: 0; font: inherit; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); padding: 8px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }
 .level-card { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 22px; padding: 14px 16px; text-align: left; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
 .level-card:active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 @media (hover: hover) { .level-card:hover { background: var(--green-soft); } }
 .level-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .level-card-go { flex: none; font-size: 30px; font-weight: 800; line-height: 1; }
-.level-card .lv-num { white-space: nowrap; border-radius: 4px; padding: 8px 12px; }
 .level-card .bar { flex: none; }
 @media (max-width: 600px) {
-  .profile-card { gap: 12px; }
   .avatar { width: 128px; }
-  .profile-name h2 { font-size: max(16px, calc(24px + var(--fs, 0px))); }
   .level-card { gap: 12px; padding: 12px; }
-  .level-card .lv-num { padding: 6px 8px; font-size: max(10px, calc(19px + var(--fs, 0px))); }
 }
 /* El holograma del diamante solo tiñe el marco, para que el pájaro conserve sus colores */
 .avatar.medal-diamante .medal-holo, .prizes .medal-diamante .medal-holo, .frame .medal-diamante .medal-holo, .frame-prize .medal-diamante .medal-holo { -webkit-mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); border-radius: 50%; }
