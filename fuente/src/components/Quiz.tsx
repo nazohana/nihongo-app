@@ -3,17 +3,18 @@ import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
-import { jlptScore, JLPT_PASS, saveJlpt, type JlptSave, type PartScore } from '../lib/jlpt'
+import { jlptScore, saveJlpt, type JlptSave, type PartScore } from '../lib/jlpt'
 import { getSettings, recordAnswer, recordTest, recordExam, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, yearXp } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
 import { giveLevelPrizes } from '../lib/levels'
-import { addOmamori, giveDayPiece, giveOmamori, isX2, piecesOf } from '../lib/pearls'
+import { addOmamori, giveDayPiece, giveExamOmamori, giveOmamori, isX2, piecesOf } from '../lib/pearls'
 import { isMissionDone, MISSION_PEARLS, MISSION_XP, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { PearlChip } from './Pearls'
 import { XpBar } from './XpBar'
 import { Icon } from './ui'
+import { JlptEnd, JlptParty } from './JlptEnd'
 import { Markdown } from './Markdown'
 import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
 import { OrderAct } from './OrderAct'
@@ -106,8 +107,9 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       const count = piecesOf(getState(), week)
       giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
       if (mission) addOmamori(missionKey(mission.week), { pearls: MISSION_PEARLS })
-      else giveOmamori((score / total) * 100, before === PIECES)
+      else if (!jlptLevel) giveOmamori((score / total) * 100, before === PIECES)
       if (count > before) giveDayPiece(count)
+      if (jlptLevel) giveExamOmamori(jlptLevel, jlptScore(jlptLevel, parts.current).pass)
       setEnding(true)
       setView(total)
     } else { setIdx(idx + 1); setView(idx + 1) }
@@ -121,15 +123,15 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   const pages = [...new Set([view - 1, view, view + 1, idx])].filter((i) => i >= 0 && i <= last).sort((x, y) => x - y)
 
   const summary = () => {
+    if (jlptLevel) return <JlptEnd level={jlptLevel} parts={parts.current} gained={gained} onExit={onExit} />
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
-          {!(spec.exam && !spec.jlpt && pct <= EXAM_PASS) && <ThumbsUp />}
+          {!(spec.exam && pct <= EXAM_PASS) && <ThumbsUp />}
           <h2>{score} / {total} correctas</h2>
           <div className="xp-gain">+{gained.to - gained.from} XP{gained.x2 && <span className="x2-tag">X2</span>}</div>
           <XpBar from={gained.from} to={gained.to} />
-          {spec.exam && spec.jlpt && <JlptResult level={spec.exam} parts={parts.current} />}
-          {spec.exam && !spec.jlpt && (pct > EXAM_PASS
+          {spec.exam && (pct > EXAM_PASS
             ? <div className="exam-banner pass">¡Aprobado con un {pct}%!{spec.exam === 'N5' && ' Has desbloqueado el nivel N4.'}</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Necesitas más del {EXAM_PASS}% para aprobar. ¡Repasa y vuelve a intentarlo!</div>)}
           <div className="result-cta"><button className="btn primary" onClick={onExit}>¡A por mi premio!</button></div>
@@ -173,6 +175,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       <ExamHelp value={!!spec.exam}>
         <Pager view={view} pages={pages} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
+      {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
     </div>
   )
 }
@@ -209,25 +212,6 @@ function ThumbsUp() {
       <img src="./covers/gato-pulgar.webp" alt="" draggable={false} />
       {CAT_SPARKS.map(([x, y, w], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, animationDelay: `${.7 + i * .22}s` }} />)}
     </div>
-  )
-}
-
-function JlptResult({ level, parts }: { level: 'N5' | 'N4'; parts: PartScore }) {
-  const r = jlptScore(level, parts)
-  const min = JLPT_PASS[level]
-  return (
-    <>
-      <div className={`exam-banner ${r.pass ? 'pass' : 'fail'}`}>{r.pass ? `Con este resultado aprobarías el ${level}` : `Todavía no llegas al aprobado del ${level}`}</div>
-      <table className="jlpt-table">
-        <thead><tr><th>Prueba</th><th>Aciertos</th><th>Puntos</th><th>Mínimo</th></tr></thead>
-        <tbody>
-          <tr><td>Lengua y lectura</td><td>{parts.lengua.ok}/{parts.lengua.total}</td><td>{r.lengua}/120</td><td>{min.lengua}</td></tr>
-          <tr><td>Escucha</td><td>{parts.escucha.ok}/{parts.escucha.total}</td><td>{r.escucha}/60</td><td>{min.escucha}</td></tr>
-          <tr><th>Total</th><th>{parts.lengua.ok + parts.escucha.ok}/{parts.lengua.total + parts.escucha.total}</th><th>{r.total}/180</th><th>{min.total}</th></tr>
-        </tbody>
-      </table>
-      <p className="muted">Puntuación orientativa: el examen oficial usa su propia escala.</p>
-    </>
   )
 }
 

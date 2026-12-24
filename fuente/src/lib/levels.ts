@@ -5,7 +5,7 @@
  */
 import { LEVEL_AVATARS } from '../data/shop'
 import { PIECES, weekOf } from './badges'
-import { addOmamori, between, LEVEL_PEARLS, PIECE_CHANCE, piecesOf, specialPrize } from './pearls'
+import { addOmamori, between, levelAvatars, LEVEL_PEARLS, PIECE_CHANCE, piecesOf, specialPrize } from './pearls'
 import { getState, level, notifyTestRecorded, studyDay, yearXp, type State } from './store'
 
 /** Las perlas y las piezas van siempre dentro de un omamori: los demás, menos el avatar, son lo que ya salió de uno */
@@ -45,7 +45,6 @@ export interface LevelPrize { lv: number; kind: PrizeKind; /** Las que dio o, si
 
 /** nivel/2026/5, nivel/perlas/2026/5 (también x2 y examen), nivel/pieza/<lunes>/2026/5, nivel/avatar/<id>/2026/5 y, de cuando los niveles eran por mes, nivel/2026-12/5 */
 const KEY = /^nivel\/(?:(perlas|x2|examen)\/|(pieza)\/[^/]+\/|(avatar)\/([^/]+)\/)?(\d{4})(?:-\d\d)?\/(\d+)$/
-export const levelAvatars = (p: State['pearls']) => Object.keys(p).flatMap((k) => KEY.exec(k)?.[4] ?? [])
 
 /**
  * Premios del nivel 2 a `to`: de los recibidos, lo que había dentro; los demás, como están fijados y sin abrir.
@@ -78,7 +77,7 @@ function givePrize(lv: number) {
   const piece = () => addOmamori(`nivel/pieza/${week}/${year}/${lv}`, { pearls: 0, level: lv, piece: have + 1 })
   const rich = (pearls: number) => addOmamori(`nivel/perlas/${year}/${lv}`, { pearls, level: lv })
   const special = p.kind === 'avatar' ? null : specialPrize()
-  if (p.kind === 'avatar') addOmamori(`nivel/avatar/${p.avatar}/${year}/${lv}`, { pearls: 0, level: lv, avatar: p.avatar, direct: true })
+  if (p.kind === 'avatar') addOmamori(`nivel/avatar/${p.avatar}/${year}/${lv}`, { pearls: 0, level: lv, avatar: `nivel/${p.avatar}`, direct: true })
   else if (special) addOmamori(`nivel/${special}/${year}/${lv}`, { pearls: 0, level: lv, ...(special === 'x2' ? { x2: true } : { exam: true }) })
   // Un omamori normal también puede traer pieza, por suerte. Con el puzzle completo, la pieza se cambia por perlas.
   else if (p.piece || (!p.pearls && Math.random() < PIECE_CHANCE)) {

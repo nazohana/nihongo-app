@@ -81,7 +81,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
   const week = (BADGE_WEEKS.filter((w) => w.id <= gift.week).pop() ?? BADGE_WEEKS[0]).id
   const open = (e: MouseEvent<HTMLButtonElement>) => {
     if (phase !== 'idle') return
-    if (gift.frame && e.detail && Math.hypot(e.clientX - down.current[0], e.clientY - down.current[1]) > 12) return
+    if (metal && e.detail && Math.hypot(e.clientX - down.current[0], e.clientY - down.current[1]) > 12) return
     const r = e.currentTarget.getBoundingClientRect()
     // Con el teclado no hay punto de toque: la onda sale del centro
     setAt(e.detail ? { left: e.clientX - r.left, top: e.clientY - r.top } : { left: '50%', top: '55%' })
@@ -89,16 +89,18 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
   }
   const [jp, es] = gift.prayer.split('|')
   const n = gift.pearls
-  const metal = !!gift.frame
+  /** De qué metal es: el del marco, o dorado por aprobar el Test Real JLPT */
+  const metal: Tier | undefined = gift.frame ?? (gift.jlpt?.pass ? 'oro' : undefined)
+  const small = gift.jlpt && !gift.jlpt.pass
   const tilt = metal && phase === 'idle' ? { ...tiltEvents, onPointerDown: (e: PointerEvent<HTMLElement>) => { down.current = [e.clientX, e.clientY]; tiltEvents.onPointerDown(e) } } : {}
   return (
-    <div className={`modal party omamori-modal ${metal ? `is-metal metal-${gift.frame}` : ''}`} role="dialog" aria-modal="true" aria-label={prize ? 'Tu premio' : metal ? `Un omamori de ${gift.frame} para ti` : 'Un omamori para ti'}>
-      {metal && <div className="metal-rays" aria-hidden />}
+    <div className={`modal party omamori-modal ${metal ? `is-metal metal-${metal}` : ''}`} role="dialog" aria-modal="true" aria-label={prize ? 'Tu premio' : metal ? `Un omamori de ${metal} para ti` : 'Un omamori para ti'}>
+      {metal && !prize && <div className="metal-rays" aria-hidden />}
       {!prize ? (
-        <div className={`omamori-stage is-${phase}`}>
-          {metal ? <h2><small>¡{gift.place}.º en {monthWord(gift.month!)}!</small> Un omamori especial</h2> : <h2>{gift.level && <small>¡Nivel {gift.level}!</small>} ¡Un omamori para ti!</h2>}
+        <div className={`omamori-stage is-${phase} ${small ? 'is-small' : ''}`}>
+          {gift.jlpt ? <h2>{gift.jlpt.pass ? <><small>¡Aprobado el {gift.jlpt.level}!</small> Un omamori dorado</> : <><small>¡No te rindas!</small> Un omamori pequeño</>}</h2> : metal ? <h2><small>¡{gift.place}.º en {monthWord(gift.month!)}!</small> Un omamori especial</h2> : <h2>{gift.level && <small>¡Nivel {gift.level}!</small>} ¡Un omamori para ti!</h2>}
           <button className="omamori" onClick={open} autoFocus aria-label="Abrir el omamori" {...tilt}>
-            {metal ? <MetalOmamori tier={gift.frame!} /> : <span className="omamori-float">
+            {metal ? <MetalOmamori tier={metal} /> : <span className="omamori-float">
               <span className="omamori-paper" aria-hidden><span lang="ja">おいのり</span></span>
               <img className="omamori-body" src={`./badges/${week}/omamori.webp`} alt="" draggable={false} />
               <img className="omamori-lace left" src="./shop/lazo.webp" alt="" draggable={false} />
@@ -115,9 +117,9 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
             {gift.avatar ? (
               <>
                 <h2>¡Un avatar exclusivo!</h2>
-                <img className="medal-pop prize-photo" src={photoImg(`nivel/${gift.avatar}`)} alt="" draggable={false} />
-                <p className="badge-es"><b>{photoName(`nivel/${gift.avatar}`)}</b></p>
-                <p className="party-text">Solo se consigue subiendo de nivel. Lo tienes para siempre entre tus fotos de perfil.</p>
+                <img className="medal-pop prize-photo" src={photoImg(gift.avatar)} alt="" draggable={false} />
+                <p className="badge-es"><b>{photoName(gift.avatar)}</b></p>
+                <p className="party-text">{!gift.avatar.startsWith('nivel/') ? 'De la tienda, sin gastar perlas.' : gift.jlpt ? 'Es de los del camino de niveles, que no se venden.' : 'Solo se consigue subiendo de nivel.'} Lo tienes para siempre entre tus fotos de perfil.</p>
               </>
             ) : gift.frame ? (
               <>
@@ -148,7 +150,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
               <>
                 <PearlRain count={Math.min(6, n)} />
                 <h2 aria-label={`${n} perlas`}>+<CountUp to={n} /> perlas</h2>
-                <p className="party-text">{gift.level ? `Es tu premio por llegar al nivel ${gift.level}. Úsalas en la tienda.` : n > 5 ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas del puzzle, avatares y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
+                <p className="party-text">{gift.jlpt ? (gift.jlpt.pass ? `Es tu premio por aprobar el Test Real JLPT ${gift.jlpt.level}. Úsalas en la tienda.` : 'Por llegar hasta el final. Guárdalas para volver a intentarlo.') : gift.level ? `Es tu premio por llegar al nivel ${gift.level}. Úsalas en la tienda.` : n > 5 ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas del puzzle, avatares y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
               </>
             ) : (
               <>
@@ -158,7 +160,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
               </>
             )}
           </div>
-          {gift.avatar && <button className="btn wide" onClick={() => { setPhoto(`nivel/${gift.avatar}`); close() }}>Poner de foto de perfil</button>}
+          {gift.avatar && <button className="btn wide" onClick={() => { setPhoto(gift.avatar!); close() }}>Poner de foto de perfil</button>}
           <button className="btn primary wide" autoFocus onClick={close}>{n > 0 || gift.avatar || gift.piece || gift.x2 || gift.exam ? '¡Genial!' : '¡Gracias!'}</button>
           {n > 0 && <button className="link promo-later" onClick={() => { clearOmamori(); onShop() }}>Ir a la tienda</button>}
         </div>

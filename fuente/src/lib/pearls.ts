@@ -11,6 +11,9 @@
  *   examen/test/<at>             examen JLPT gratis del omamori de ese test; siempre 0 perlas
  *   nivel/pieza/<lunes>/<año>/<n>  ídem, una pieza del puzzle de esa semana, en un omamori; siempre 0 perlas
  *   nivel/avatar/<id>/<año>/<n>  ídem, un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
+ *   aprobado/<nivel>/<at>        omamori dorado por aprobar el Test Real JLPT, con perlas
+ *   aprobado/avatar/<id>/<at>    ídem, con un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
+ *   animo/<nivel>/<at>           omamori pequeño por terminarlo sin aprobar
  *   puesto/<AAAA-MM>/<n>         omamori por acabar ese mes en el puesto n del ranking; da el marco del mes siguiente
  *   marco/<AAAA-MM>/<metal>      de cuando los marcos se ganaban por nivel; en diciembre de 2026 los niveles eran por mes (nivel/2026-12/…)
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
@@ -19,13 +22,13 @@
  *   compra/x2/<AAAA-MM-DD>       experiencia doble comprada para ese día (de 4:00 a 4:00)
  *   x2/<AAAA-MM-DD>              ídem, regalada en un omamori; siempre 0 perlas
  *   compra/examen/<nivel>/<at>   intento del Test Real JLPT; 0 perlas si se usó uno gratis. Dura hasta que se termina un examen de ese nivel
- *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó
+ *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó; 0 perlas si salió en un omamori dorado
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
  *   compra/historieta/<id>/<lunes>  ídem, historieta
  */
 import { useMemo, useSyncExternalStore } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
-import { PRAYERS, PRICES } from '../data/shop'
+import { LEVEL_AVATARS, PRAYERS, PRICES, SHOP_AVATARS } from '../data/shop'
 import { addDays, PIECES, weekBadge, weekDays, weekOf, type Tier } from './badges'
 import { getState, notifyTestRecorded, streakDays, studyDay, update, useStore, type State } from './store'
 
@@ -167,7 +170,7 @@ export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
 /** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar exclusivo del camino de niveles */ avatar?: string; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
+export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Por terminar el Test Real JLPT: dorado si se aprueba y, si no, pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
 const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
@@ -238,4 +241,25 @@ export const PIECE_CHANCE = 0.1
 export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
   update((s) => { s.pearls[key] = o.pearls })
   setQueue([...queue, { week: weekOf(), prayer: randomPrayer(), ...o }])
+}
+
+/* ---------- omamoris del Test Real JLPT ---------- */
+export const GOLD_AVATAR_CHANCE = 0.4, GOLD_PEARLS = 100, CHEER_PEARLS = 20
+const LEVEL_AVATAR = /^(?:nivel|aprobado)\/avatar\/([^/]+)\//
+/** Avatares del camino de niveles que ya se tienen, también los de un omamori dorado */
+export const levelAvatars = (p: Ledger) => Object.keys(p).flatMap((k) => LEVEL_AVATAR.exec(k)?.[1] ?? [])
+
+/** Premio por terminar el Test Real JLPT, en lugar del omamori de un test; se abre el primero. El dorado trae un avatar del camino de niveles que falte (después, de la tienda) o perlas, y con todos conseguidos, siempre perlas. */
+export function giveExamOmamori(level: ExamLevel, pass: boolean) {
+  const { pearls: p } = getState(), at = Date.now()
+  let key = `${pass ? 'aprobado' : 'animo'}/${level}/${at}`, pearls = pass ? GOLD_PEARLS : CHEER_PEARLS, avatar: string | undefined
+  if (pass && Math.random() < GOLD_AVATAR_CHANCE) {
+    const mine = levelAvatars(p)
+    const own = LEVEL_AVATARS.find((a) => !mine.includes(a.id)), shop = SHOP_AVATARS.find((a) => !(avatarKey(`tienda/${a.id}`) in p))
+    if (own) { avatar = `nivel/${own.id}`; key = `aprobado/avatar/${own.id}/${at}` }
+    else if (shop) { avatar = `tienda/${shop.id}`; key = avatarKey(avatar) }
+    if (avatar) pearls = 0
+  }
+  update((s) => { s.pearls[key] = pearls })
+  setQueue([{ week: weekOf(), prayer: randomPrayer(), pearls, jlpt: { level, pass }, ...(avatar && { avatar }) }, ...queue])
 }

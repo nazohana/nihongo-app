@@ -6,9 +6,8 @@ import {
 } from '../lib/badges'
 import { LEGENDS_GIFT, redeem } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
-import { boughtAvatars, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
+import { boughtAvatars, levelAvatars, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
 import { LEVEL_AVATARS, SHOP_AVATARS } from '../data/shop'
-import { levelAvatars } from '../lib/levels'
 import { useSync } from '../lib/sync'
 import { useToday } from '../lib/today'
 import { hasWrapped, lastYear } from '../lib/year'
@@ -455,8 +454,8 @@ export function BadgeNews({ paused, onStart, onShop }: { paused: boolean; onStar
   const syncing = useSyncing(showWrapped || closing)
   useEffect(() => { if (closing && !syncing) ended.split(',').forEach(closeMonth) }, [closing, syncing, ended])
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
-  // La pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
-  const next = closing ? null : (omamori?.level || omamori?.frame || omamori?.piece ? 'omamori' : null)
+  // El omamori del Test Real JLPT, la pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
+  const next = closing ? null : (omamori?.jlpt || omamori?.level || omamori?.frame || omamori?.piece ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
     ?? (omamori ? 'omamori' : null)
