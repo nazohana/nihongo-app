@@ -9,9 +9,6 @@
 .mission-text, .mission-cta, .mission-title { position: relative; z-index: 2; }
 .mission-text { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: max(12px, calc(18px + var(--fs, 0px))); line-height: 1.4; }
 .mission-text b { font-size: max(20px, calc(36px + var(--fs, 0px))); line-height: 1.1; overflow-wrap: anywhere; }
-.mission-prize { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 4px; font-weight: 800; }
-.mission-prize > span { display: inline-flex; align-items: center; gap: 6px; }
-.mission-prize img { width: 28px; height: 28px; object-fit: contain; }
 .mission-cta { display: block; margin-top: 16px; padding: 13px 26px; border: 2px solid var(--ink); border-radius: 4px; background: var(--red); color: #fff; font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); text-align: center; }
 @media (max-width: 600px) {
   .mission-card { min-height: 500px; padding: 200px 16px 16px; }

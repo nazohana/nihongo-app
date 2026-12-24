@@ -1,12 +1,12 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { StartQuiz } from '../App'
 import { weekOf } from '../lib/badges'
-import { isMissionDone, MISSION_PEARLS, MISSION_XP, missionTest, stageOf, themeOf, type Theme } from '../lib/mission'
+import { isMissionDone, MISSION_XP, missionTest, stageOf, themeOf, type Theme } from '../lib/mission'
 import { speak, stopSpeaking } from '../lib/speech'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Markdown } from './Markdown'
-import { PEARL } from './Pearls'
+import { WeeklyPrize } from './WeeklyPrize'
 import { Icon } from './ui'
 import { Words } from './Words'
 import './mission.css'
@@ -35,10 +35,7 @@ export function MissionCard({ start }: { start: StartQuiz }) {
         <span className="tag">Misión semanal</span>
         <b>{theme.title}</b>
         <span>Lee en japonés sencillo una leyenda o tradición y responde a las preguntas.</span>
-        <span className="mission-prize">
-          <span><img src={PEARL} alt="" draggable={false} />{MISSION_PEARLS} perlas</span>
-          <span><Icon name="xp" size={26} />{MISSION_XP} XP</span>
-        </span>
+        <WeeklyPrize xp={MISSION_XP} />
       </span>
       <span className="mission-cta">Empezar</span>
     </button>
