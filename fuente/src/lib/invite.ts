@@ -10,6 +10,7 @@
  * Con cuentas, el paso 3 será automático: cada invitado apunta en la nube su `invitacion/de/…` y quien invitó llama a creditFriend() con cada uno.
  * Todo va en State.pearls (ver sus claves en pearls.ts), así que se une solo al sincronizar.
  */
+import { isInstalled, isIos, mustInstall } from './install'
 import { getState, notifyTestRecorded, update, type State } from './store'
 
 export const INVITE_PEARLS = 50, INVITE_MAX = 10
@@ -105,10 +106,8 @@ export function redeemCode(text: string, { me, app }: Pick<Arrival, 'me' | 'app'
 }
 
 /* ---------- enlaces ---------- */
-const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-const installed = () => !!(navigator as { standalone?: boolean }).standalone || matchMedia('(display-mode: standalone)').matches
 /** La app instalada en un iPhone o iPad: no recibe los enlaces */
-export const iosApp = () => isIos() && installed()
+export const iosApp = () => isIos() && isInstalled()
 
 const cookie = (value: string, seconds: number) => { document.cookie = `${COOKIE}=${value}; path=${location.pathname.replace(/[^/]*$/, '')}; max-age=${seconds}; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}` }
 const dropCookie = () => cookie('', 0)
@@ -124,7 +123,7 @@ export function arrival(): Arrival | null {
   if (code && inviterOf(code)) {
     const app = q.get(APP) === '1'
     // Por si después instala la app
-    if (isIos() && !installed() && checkCode(code) === 'bienvenida') cookie([clean(code), ensureId(), app ? 1 : 0].join('.'), WEEK)
+    if (mustInstall() && checkCode(code) === 'bienvenida') cookie([clean(code), ensureId(), app ? 1 : 0].join('.'), WEEK)
     return { code: clean(code), app }
   }
   const kept = iosApp() && document.cookie.split('; ').find((c) => c.startsWith(`${COOKIE}=`))

@@ -1,5 +1,5 @@
 /* Términos y condiciones legales, con las reglas de los premios (Perfil) */
-.terms-link { margin: 32px 0 0; text-align: center; font-size: max(12px, calc(14px + var(--fs, 0px))); }
+.terms-link { display: flex; flex-wrap: wrap; justify-content: center; margin: 32px 0 0; text-align: center; font-size: max(12px, calc(14px + var(--fs, 0px))); }
 .terms-link .link { padding: 12px; color: var(--muted); font-size: inherit; font-weight: 400; }
 .modal-card.terms { display: flex; flex-direction: column; gap: 16px; width: min(620px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); text-align: left; }
 .terms h2 { margin: 0; }
