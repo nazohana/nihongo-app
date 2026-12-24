@@ -8,6 +8,7 @@ import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Ba
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
 import { StudyCalendar } from '../components/StudyCalendar'
+import { InviteSection } from '../components/Invite'
 import { Rules } from '../components/Rules'
 import { ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
@@ -91,6 +92,8 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
           )}
         </div>
       </section>
+
+      <InviteSection />
 
       <section className="card-section">
         <h2>Ajustes</h2>
