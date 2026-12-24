@@ -12,7 +12,8 @@ import { botScore, botsNow, chance } from './bots'
 import { loadTest, saveTest } from './jlpt'
 import { hasContent } from './lesson'
 import { giveLevelPrizes } from './levels'
-import { buildSubsTest, TEST_LENGTH } from './mix'
+import { buildSubsTest } from './mix'
+import { MAX_LENGTH, testLength } from './pace'
 import { giveDuelOmamori } from './pearls'
 import { withSeed } from './random'
 import { entryOf, ME, standings } from './ranking'
@@ -34,6 +35,8 @@ export interface Duel {
   at: number
   /** Temas de los que sale el test. Con ellos y el id del duelo, los dos reciben el mismo. */
   topics: string[]
+  /** Preguntas del test: las que tocaban al jugador al crear el duelo. Sin valor, MAX_LENGTH */
+  n?: number
   accepted?: number
   declined?: number
   mine?: Score
@@ -77,7 +80,7 @@ export function whyNot(duels: Duels, rival: Rival, now = Date.now()): string | n
 export function sendDuel({ id, name, photo }: Rival) {
   const s = getState(), at = Date.now()
   if (whyNot(s.duels, { id, name, photo }, at)) return
-  update((x) => { x.duels[`yo-${at}`] = { rival: { id, name, photo }, by: 'yo', at, topics: studiedTopics(s) } })
+  update((x) => { x.duels[`yo-${at}`] = { rival: { id, name, photo }, by: 'yo', at, topics: studiedTopics(s), n: testLength(s) } })
   queueMicrotask(notifyTestRecorded)
 }
 
@@ -110,7 +113,7 @@ export function challengeNow(s: State, now = Date.now()): DuelEntry | null {
   const free = fresh.length ? fresh : last && times(last.id) === 1 && !repeated ? [last] : []
   if (!free.length) return null
   const { id, name, photo } = free[Math.floor(chance(`${call.id}|quien`) * free.length)]
-  return { ...call, rival: { id, name, photo }, by: 'rival', topics: studiedTopics(s) }
+  return { ...call, rival: { id, name, photo }, by: 'rival', topics: studiedTopics(s), n: testLength(s, studyDay(new Date(now))) }
 }
 export function answerChallenge({ id, ...duel }: DuelEntry, yes: boolean) {
   update((s) => { s.duels[id] ??= { ...duel, [yes ? 'accepted' : 'declined']: Date.now() } })
@@ -119,10 +122,10 @@ export function answerChallenge({ id, ...duel }: DuelEntry, yes: boolean) {
 
 /* ---------- jugar ---------- */
 /** El test de un duelo, el mismo para los dos; si se dejó a medias, sigue por la misma pregunta */
-export function duelTest({ id, rival, topics }: DuelEntry): QuizSpec {
+export function duelTest({ id, rival, topics, n = MAX_LENGTH }: DuelEntry): QuizSpec {
   const saved = loadTest(duelSave(id))
   const subs = TOPICS.filter((t) => topics.includes(t.id)).flatMap((t) => t.subtopics.filter(hasContent))
-  return { title: `Duelo con ${rival.name}`, scope: 'duelo', activities: saved?.activities ?? withSeed(id, () => buildSubsTest(subs)), completes: [], duel: id, saved }
+  return { title: `Duelo con ${rival.name}`, scope: 'duelo', activities: saved?.activities ?? withSeed(id, () => buildSubsTest(subs, n)), completes: [], duel: id, saved }
 }
 export function playDuel(id: string, correct: number, total: number) {
   update((s) => { const d = s.duels[id]; if (d && !d.end) d.mine ??= { correct, total, at: Date.now() } })
@@ -145,7 +148,8 @@ export function refreshDuels(now = Date.now()) {
   if (!d.accepted && now >= acceptsAt(id, d)) d.accepted = Math.round(acceptsAt(id, d))
   if (d.accepted) {
     const at = Math.round(playsAt(id, d))
-    if (!d.theirs && now >= at) d.theirs = { correct: botScore(d.rival.id, id, studyDay(new Date(at)), TEST_LENGTH), total: TEST_LENGTH, at }
+    const total = d.n ?? MAX_LENGTH
+    if (!d.theirs && now >= at) d.theirs = { correct: botScore(d.rival.id, id, studyDay(new Date(at)), total), total, at }
     const done = d.mine && d.theirs ? Math.max(d.mine.at, d.theirs.at) : now >= deadline(d) ? deadline(d) : null
     if (done) {
       const won = outcome(d), month = studyDay(new Date(done)).slice(0, 7)
@@ -193,7 +197,7 @@ export function mergeDuels(R: Duels = {}, L: Duels = {}): Duels {
     // Uno lo dio por perdido sin saber que en el otro sí se había jugado: se vuelve a calcular
     if (end && mine && theirs && end.at !== Math.max(mine.at, theirs.at)) end = undefined
     out[id] = {
-      rival: r.rival, by: r.by, at: r.at, topics: r.topics,
+      rival: r.rival, by: r.by, at: r.at, topics: r.topics, ...(r.n && { n: r.n }),
       ...(accepted ? { accepted } : { declined: r.declined ?? l.declined }), ...(mine && { mine }), ...(theirs && { theirs }), ...(end && { end }),
     }
   }

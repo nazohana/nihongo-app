@@ -1,6 +1,6 @@
 /**
  * Badge de cada semana: un dibujo, public/badges/<lunes>/8.webp, que se consigue completando su puzzle de 4 piezas (puzzle.webp, el mismo dibujo más grande).
- * Para añadir una semana: prepara su carpeta y móntala con «scripts/componer_badges.py puzzle», añade aquí su entrada
+ * Para añadir una semana: móntala con «scripts/componer_badges.py kami», añade aquí su entrada
  * y pon su id en BADGE_WEEKS de public/sw.js.
  * El fuego está reservado para el badge de leyenda: ninguna semana puede usarlo.
  */
@@ -22,7 +22,7 @@ export const BADGE_WEEKS: BadgeWeek[] = [
     promo: 'En Japón la carpa es símbolo de constancia: nada contra la corriente y, según la leyenda, la que remonta la cascada se convierte en dragón. ¡Esta semana te toca remontar a ti!',
     names: {
       1: '川{かわ}の 石{いし}|Piedras del río', 2: '水草{みずくさ}|Una planta acuática', 3: 'ハスの つぼみ|Capullo de loto', 4: 'ハスの 花{はな}|Flor de loto',
-      5: '青{あお}い コイ|Carpa azul', 6: 'サンゴの 庭{にわ}|Jardín de coral', 7: '白{しろ}い 波{なみ}|Olas blancas', 8: '虹色{にじいろ}の コイ|Carpa arcoíris',
+      5: '青{あお}い コイ|Carpa azul', 6: 'サンゴの 庭{にわ}|Jardín de coral', 7: '白{しろ}い 波{なみ}|Olas blancas', 8: '滝{たき}を 登{のぼ}る コイ|Carpa que remonta la cascada',
     },
   },
   {
