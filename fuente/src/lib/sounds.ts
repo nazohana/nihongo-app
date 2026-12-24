@@ -38,6 +38,8 @@ export const SOUNDS = {
   racha: { notes: [{ f: E5, t: 0, d: .22, v: .2, type: 'triangle' }, { f: A5, t: .17, d: .5, v: .22, type: 'triangle' }, { f: E6, t: .17, d: .4, v: .06 }] },
   /** Canción desbloqueada: arpegio de koto */
   cancion: { notes: run([C5, D5, G5, A5, D6], .075, (f, t) => [{ f, t, d: .6, v: .16, type: 'triangle' }, { f: f * 3, t, d: .1, v: .05 }]) },
+  /** Historieta desbloqueada: dos páginas que pasan y dos notas */
+  historieta: { notes: [...bell(E5, .3, .5, .2), ...bell(A5, .42, .7, .2)], air: [{ t: 0, d: .14, f: 1800, to: 4200, q: .9, v: .22 }, { t: .16, d: .14, f: 2000, to: 4800, q: .9, v: .2 }] },
   /** Puzzle completo: pequeña fanfarria */
   badge: { notes: [...run([C5, E5, G5], .1, (f, t) => [{ f, t, d: .18, v: .18, type: 'triangle' as const }]), ...[C5, E5, G5, C6].map((f) => ({ f, t: .32, d: 1, v: .13, type: 'triangle' as const })), ...bell(C7, .38, .8, .08), ...bell(E7, .5, .8, .06)] },
   /** Leyenda: llama que prende y acorde largo */

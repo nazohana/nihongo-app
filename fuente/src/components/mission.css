@@ -1,0 +1,28 @@
+.mission-card { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; width: 100%; margin: 0 0 26px; padding: 14px 18px 14px 14px; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); background: var(--card); text-align: left; }
+.mission-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.mission-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.mission-pic { flex: none; width: 150px; border: var(--border); border-radius: 4px; overflow: hidden; }
+.mission-text { flex: 1 1 calc(180px + var(--fs, 0px) * 6); min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: max(12px, calc(16px + var(--fs, 0px))); }
+.mission-text b { font-size: max(17px, calc(24px + var(--fs, 0px))); line-height: 1.15; }
+.mission-prize { display: flex; flex-wrap: wrap; gap: 4px 16px; font-weight: 800; }
+.mission-prize > span { display: inline-flex; align-items: center; gap: 6px; }
+.mission-prize img { width: 26px; height: 26px; object-fit: contain; }
+.mission-cta { flex: none; padding: 12px 26px; border: 2px solid var(--ink); border-radius: 4px; background: var(--red); color: #fff; font-weight: 800; font-size: max(13px, calc(17px + var(--fs, 0px))); }
+@media (max-width: 600px) {
+  .mission-card { flex-wrap: wrap; align-items: flex-start; }
+  .mission-pic { width: 96px; }
+  .mission-text { flex-basis: 0; }
+  .mission-cta { flex: 1 0 100%; text-align: center; }
+}
+
+/* Presentación del tema, antes del test */
+.mission-intro h3 { margin: 26px 0 10px; font-size: max(14px, calc(20px + var(--fs, 0px))); }
+.mission-intro p { font-size: max(12px, calc(18px + var(--fs, 0px))); line-height: 1.9; }
+.mission-head { display: flex; align-items: center; gap: 20px; }
+.mission-head h3 { margin: 0; font-size: max(18px, calc(28px + var(--fs, 0px))); line-height: 1.15; }
+.mission-head .mission-jp { margin: 6px 0 0; font-size: max(14px, calc(22px + var(--fs, 0px))); }
+.mission-words { list-style: none; margin: 0; padding: 0; border: var(--border); border-radius: 4px; background: var(--card); }
+.mission-words li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; padding: 10px 16px; font-size: max(12px, calc(17px + var(--fs, 0px))); }
+.mission-words li + li { border-top: 1px solid var(--ink); }
+.mission-words li > :first-child { font-size: max(14px, calc(21px + var(--fs, 0px))); line-height: 1.8; }
+@media (max-width: 600px) { .mission-head .mission-pic { width: 110px; } }

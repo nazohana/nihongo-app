@@ -8,7 +8,9 @@ import { getSettings, recordAnswer, recordTest, recordExam, getState, level, EXA
 import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
 import { giveLevelPrizes } from '../lib/levels'
-import { giveOmamori, isX2, piecesOf } from '../lib/pearls'
+import { addOmamori, giveOmamori, isX2, piecesOf } from '../lib/pearls'
+import { isMissionDone, MISSION_PEARLS, MISSION_XP, missionKey, type Theme } from '../lib/mission'
+import type { Comic } from '../lib/stories'
 import { PearlChip } from './Pearls'
 import { Puzzle } from './Puzzle'
 import { XpBar } from './XpBar'
@@ -33,6 +35,10 @@ export interface QuizSpec {
   exam?: 'N5' | 'N4'
   /** Test Real JLPT: el resultado se da por pruebas, como en el examen */
   jlpt?: boolean
+  /** Misión semanal: primero se presenta su tema (components/Mission.tsx) y su premio es fijo */
+  mission?: { week: string; theme: Theme }
+  /** Historieta que se lee antes del quiz (components/Comic.tsx) */
+  comic?: Comic
 }
 
 /** Actividades que no se pueden responder sin oírlas */
@@ -85,14 +91,17 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
       const before = piecesOf(getState(), week)
       const from = yearXp(getState())
       const x2 = isX2(getState().pearls) || undefined
-      recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(x2 && { x2 }) }, spec.completes)
+      // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
+      const mission = spec.mission && !isMissionDone(getState().pearls, spec.mission.week) ? spec.mission : undefined
+      recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(x2 && { x2 }), ...(mission && { xp: MISSION_XP }) }, spec.completes)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
       // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella.
       setGained({ x2, from, to: yearXp(getState()) })
       const count = piecesOf(getState(), week)
       if (before < PIECES) setPuzzle({ week, count, isNew: count > before })
       giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
-      giveOmamori((score / total) * 100, before === PIECES)
+      if (mission) addOmamori(missionKey(mission.week), { pearls: MISSION_PEARLS })
+      else giveOmamori((score / total) * 100, before === PIECES)
       onSummary(count > before)
       setEnding(true)
       setView(total)

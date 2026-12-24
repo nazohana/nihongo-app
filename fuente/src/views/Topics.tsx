@@ -9,7 +9,8 @@ import { Markdown } from '../components/Markdown'
 import { WordList } from '../components/WordList'
 import { Ja } from '../lib/furigana'
 import { ReviewBanner, ReviewView } from './Review'
-import { MediaSection } from './Media'
+import { ComicSection, KaraokeSection } from './Media'
+import { MissionCard } from '../components/Mission'
 import { buildSubsTest, TEST_LENGTH } from '../lib/mix'
 import { useStore } from '../lib/store'
 
@@ -56,6 +57,8 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
 
   return (
     <div className="page">
+      <MissionCard start={start} />
+
       <section className="hero">
         <div className="hero-text">
           <h1>Aprende japonés, <span className="accent">paso a paso</span></h1>
@@ -70,7 +73,8 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
 
       <ExamCard start={start} level="N5" />
 
-      <MediaSection start={start} />
+      <KaraokeSection start={start} />
+      <ComicSection start={start} />
 
       <h2 className="level-title"><span className="level-pill n4">N4</span> Nivel intermedio {!unlocked.N4 && <span className="tag"><Icon name="lock" size={16} /> Aprueba el examen N5</span>}</h2>
       {grid(n4, !unlocked.N4, n5.length)}

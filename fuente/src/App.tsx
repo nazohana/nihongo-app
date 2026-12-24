@@ -15,6 +15,8 @@ import { BadgeNews } from './components/Badges'
 import { PearlChip } from './components/Pearls'
 import { LevelChip } from './components/XpBar'
 import { BuyModal } from './components/Shop'
+import { ComicReader } from './components/Comic'
+import { MissionIntro } from './components/Mission'
 import { PIECE_MS } from './components/Puzzle'
 
 const TABS = [
@@ -37,6 +39,8 @@ export default function App() {
   const [review, setReview] = useState(false)
   /** Test cuyo resumen ya se ha visto un momento: se pueden abrir encima las felicitaciones */
   const [done, setDone] = useState<QuizSpec | null>(null)
+  /** Misión o historieta ya leída: toca el quiz */
+  const [read, setRead] = useState<QuizSpec | null>(null)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
   const furigana = useStore((s) => s.settings.showFurigana)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
@@ -48,6 +52,8 @@ export default function App() {
   /** Abre Perfil en su pantalla principal */
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setPath(false); go('perfil') }
   const openPath = () => { openProfile(); setPath(true) }
+  /** Lleva a una sección de la portada de Temas (la portada puede no estar a la vista: entonces solo cambia de pestaña) */
+  const openPlace = (id: string) => { go('temas'); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })) }
   const openShop = () => { setQuiz(null); openProfile(); setShop(true) }
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
@@ -80,9 +86,11 @@ export default function App() {
           </button>
         ))}
       </nav>
-      {quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={(piece) => setTimeout(() => setDone(quiz), piece ? PIECE_MS + 1200 : 2800)} onShop={openShop} onBadges={() => { setQuiz(null); openProfile(); setBadges(true) }} />}
+      {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
+        : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
+        : quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={(piece) => setTimeout(() => setDone(quiz), piece ? PIECE_MS + 1200 : 2800)} onShop={openShop} onBadges={() => { setQuiz(null); openProfile(); setBadges(true) }} />}
       <BadgeNews when={!quiz ? 'todo' : quiz === done ? 'premios' : 'no'} onStart={() => go('temas')} onShop={openShop} />
-      <BuyModal />
+      <BuyModal onPlace={openPlace} />
       <WordTip />
       <Snackbar />
     </div>
