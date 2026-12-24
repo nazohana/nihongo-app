@@ -16,6 +16,7 @@ const LINES = Array.from({ length: 44 }, (_, i) => ({ a: i * (360 / 44) + ((i * 
 function Versus({ left, right, won, small }: { left: ReactNode; right: ReactNode; won?: number; small?: boolean }) {
   return (
     <div className={`versus ${small ? 'versus-small' : ''} ${won === undefined ? '' : won > 0 ? 'left-wins' : won < 0 ? 'right-wins' : ''}`}>
+      <img className="versus-rays" src="./duelo/rayos.webp" alt="" draggable={false} />
       <svg className="versus-lines" viewBox="-200 -150 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden>
         {LINES.map(({ a, from, w, wait }, i) => (
           <g key={i} transform={`rotate(${a})`}><polygon points={`${from},0 420,${-w * 2.4} 420,${w * 2.4}`} style={{ animationDelay: `${wait}s` }} /></g>
@@ -24,7 +25,7 @@ function Versus({ left, right, won, small }: { left: ReactNode; right: ReactNode
       <img className="versus-cat cat-left" src="./duelo/blanco.webp" alt="" draggable={false} />
       <img className="versus-cat cat-right" src="./duelo/anil.webp" alt="" draggable={false} />
       <span className="versus-flash" aria-hidden />
-      <svg className="versus-vs" viewBox="0 0 200 130" role="img" aria-label="contra"><text x="100" y="104" textAnchor="middle">VS</text></svg>
+      <img className="versus-vs" src="./duelo/vs.webp" alt="contra" draggable={false} />
       <span className="versus-tag tag-left">{left}</span>
       <span className="versus-tag tag-right">{right}</span>
     </div>
@@ -127,7 +128,7 @@ export function DuelBanner({ start }: { start: StartQuiz }) {
   const half = play && !!loadTest(duelSave(duel.id))
   const text = (
     <>
-      <span className="duel-cats" aria-hidden><img src="./duelo/blanco.webp" alt="" draggable={false} /><img src="./duelo/anil.webp" alt="" draggable={false} /></span>
+      <span className="duel-cats" aria-hidden><img src="./duelo/blanco.webp" alt="" draggable={false} /><img src="./duelo/anil.webp" alt="" draggable={false} /><img className="duel-vs" src="./duelo/vs.webp" alt="" draggable={false} /></span>
       {play && <span className="badge duel-badge" aria-hidden>1</span>}
       <span className="duel-text">
         <b>{!accepted ? 'Reto enviado' : mine ? 'Duelo en marcha' : 'Duelo aceptado'}</b>

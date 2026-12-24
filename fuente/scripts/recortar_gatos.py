@@ -42,3 +42,7 @@ duel = Image.open(src / 'duelo.png')
 half = duel.width // 2
 save(cut(duel.crop((0, 0, half, duel.height))), 'duelo/blanco', 640, 86)
 save(cut(duel.crop((half, 0, duel.width, duel.height))), 'duelo/anil', 640, 86)
+# El VS y el fondo de rayos del duelo
+save(cut(Image.open(src / 'duelo-vs.png')), 'duelo/vs', 360, 86)
+rays = Image.open(src / 'duelo-rayos.png').convert('RGB')
+rays.resize((1000, round(rays.height * 1000 / rays.width)), Image.LANCZOS).save('public/duelo/rayos.webp', quality=78, method=6)
