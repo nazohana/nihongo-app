@@ -1,0 +1,37 @@
+/** La lección que toca: el primer subtema sin aprobar, por orden de temas; con los subtemas hechos, el test del tema y, al acabar el N5, su examen. */
+import type { QuizSpec } from '../components/Quiz'
+import { topicsOf } from '../data/topics'
+import { toPlain } from './furigana'
+import { buildExam, buildSubsTest } from './mix'
+import type { State } from './store'
+import type { Subtopic, Topic } from './types'
+
+/** Con esta nota o más, un tema o un subtema está completado */
+export const DONE_PCT = 80
+export const hasContent = (s: Subtopic) => s.items.length > 0 || !!s.words?.length
+
+export const subTest = (sub: Subtopic): QuizSpec => ({ title: toPlain(sub.title), scope: sub.id, activities: buildSubsTest([sub]), completes: [sub.id] })
+export const topicTest = (topic: Topic, subs = topic.subtopics.filter(hasContent)): QuizSpec =>
+  ({ title: topic.title, scope: topic.id, activities: buildSubsTest(subs), completes: subs.length === topic.subtopics.filter(hasContent).length ? [topic.id] : [] })
+export const appExam = (level: 'N5' | 'N4'): QuizSpec => ({ title: `Examen ${level}`, scope: `exam-${level}`, activities: buildExam(level), completes: [], exam: level })
+
+/** Las actividades solo se preparan al empezar (make) */
+export interface Lesson { title: string; make: () => QuizSpec }
+export function nextLesson({ completed, unlocked }: Pick<State, 'completed' | 'unlocked'>): Lesson {
+  const pct = (id: string) => completed[id] ?? 0
+  const pending = (list: Topic[]): Lesson | undefined => {
+    for (const t of list) {
+      const subs = t.subtopics.filter(hasContent)
+      if (!subs.length || pct(t.id) >= DONE_PCT) continue
+      const sub = subs.find((s) => pct(s.id) < DONE_PCT)
+      return sub ? { title: `${t.title} · ${sub.title.replace(/^[\d.]+\s*/, '')}`, make: () => subTest(sub) } : { title: `Test del tema «${t.title}»`, make: () => topicTest(t) }
+    }
+  }
+  const n5 = topicsOf('N5'), n4 = topicsOf('N4')
+  const next = pending(n5)
+  if (next) return next
+  if (!unlocked.N4) return { title: 'Examen de nivel N5', make: () => appExam('N5') }
+  // Con todo hecho, el tema con la nota más baja
+  const worst = [...n5, ...n4].filter((t) => t.subtopics.some(hasContent)).sort((a, b) => pct(a.id) - pct(b.id))[0]
+  return pending(n4) ?? { title: `Test del tema «${worst.title}»`, make: () => topicTest(worst) }
+}

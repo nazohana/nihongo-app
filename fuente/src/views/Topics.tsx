@@ -11,10 +11,10 @@ import { Ja } from '../lib/furigana'
 import { ReviewBanner, ReviewView } from './Review'
 import { ComicSection, KaraokeSection } from './Media'
 import { MissionCard } from '../components/Mission'
-import { buildSubsTest, TEST_LENGTH } from '../lib/mix'
+import { hasContent, subTest, topicTest } from '../lib/lesson'
+import { TEST_LENGTH } from '../lib/mix'
 import { useStore } from '../lib/store'
 
-const hasContent = (s: Subtopic) => s.items.length > 0 || !!s.words?.length
 const ready = (t: Topic) => t.subtopics.some(hasContent)
 /** El repaso de vocabulario usa la portada del tema y sus propias primeras palabras. */
 const imgOf = (s: Subtopic) => (s.words ? `./covers/${s.id.slice(0, 3)}.webp` : `./subs/${s.id}.webp`)
@@ -103,10 +103,7 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
   const avail = topic.subtopics.filter(hasContent)
   const [sel, setSel] = useState(new Set(avail.map((s) => s.id)))
   const completed = useStore((s) => s.completed)
-  const begin = () => {
-    const subs = avail.filter((s) => sel.has(s.id))
-    start({ title: topic.title, scope: topic.id, activities: buildSubsTest(subs), completes: subs.length === avail.length ? [topic.id] : [] })
-  }
+  const begin = () => start(topicTest(topic, avail.filter((s) => sel.has(s.id))))
   return (
     <div className="page">
       <Header title={topic.title} jp={topic.jp} onBack={onBack} />
@@ -121,7 +118,7 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
         <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
           items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), pct: completed[s.id], disabled: !hasContent(s) }))}
           onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)}
-          onTest={(id) => { const sub = topic.subtopics.find((x) => x.id === id)!; start({ title: sub.title.replace(/\{.*?\}/g, ''), scope: sub.id, activities: buildSubsTest([sub]), completes: [sub.id] }) }} />
+          onTest={(id) => start(subTest(topic.subtopics.find((x) => x.id === id)!))} />
       </section>
     </div>
   )
@@ -146,7 +143,7 @@ function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtop
       </section>
       )}
       <div className="sticky-cta">
-        <button className="btn primary wide" onClick={() => start({ title: sub.title.replace(/\{.*?\}/g, ''), scope: sub.id, activities: buildSubsTest([sub]), completes: [sub.id] })}>
+        <button className="btn primary wide" onClick={() => start(subTest(sub))}>
           Practicar este subtema ({TEST_LENGTH} actividades) {pct !== undefined && <small>· mejor: {pct}%</small>}
         </button>
       </div>

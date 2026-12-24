@@ -31,7 +31,7 @@
 .mission-head rt { color: inherit; }
 .mission-head .mini-play { position: static; opacity: 1; flex: none; padding: 5px; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); line-height: 0; }
 .mission-head .mission-jp { display: flex; align-items: center; gap: 12px; margin: 6px 0 0; font-size: max(14px, calc(22px + var(--fs, 0px))); }
-.mission-intro h3 { margin: 26px 0 10px; font-size: max(14px, calc(20px + var(--fs, 0px))); }
+.mission-intro h3 { margin: 26px 0 16px; font-size: max(14px, calc(20px + var(--fs, 0px))); }
 .mission-intro p { font-size: max(12px, calc(18px + var(--fs, 0px))); line-height: 1.9; }
 .mission-words { list-style: none; margin: 0; padding: 0; border: var(--border); border-radius: 4px; background: var(--card); }
 .mission-words li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 16px; padding: 10px 16px; font-size: max(12px, calc(17px + var(--fs, 0px))); }
