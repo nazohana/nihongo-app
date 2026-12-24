@@ -114,8 +114,8 @@ export function ShopView({ start, onBack }: { start: StartQuiz; onBack: () => vo
               {pieces.map(({ week, n, key, price }, i) => (
                 <Card key={key} note={n === PIECES ? 'Completa el puzzle' : `Te quedas con ${n} de ${PIECES}`} off={i ? 'Primero consigue la anterior' : undefined} p={{
                   key, price, puzzle: { week, n }, title: `Pieza ${n} de ${PIECES}`,
-                  text: n === PIECES ? 'La última pieza del puzzle de esta semana. Con ella te llevas también el badge.' : 'La siguiente pieza del puzzle de esta semana. No cuenta como día de estudio.',
-                  thanks: n === PIECES ? '¡Puzzle completo! El badge de la semana ya es tuyo.' : `Ya tienes ${n} de las ${PIECES} piezas.`,
+                  text: n === PIECES ? 'La última pieza del puzzle de esta semana. Con ella te llevas también el avatar.' : 'La siguiente pieza del puzzle de esta semana. No cuenta como día de estudio.',
+                  thanks: n === PIECES ? '¡Puzzle completo! El avatar de la semana ya es tuyo.' : `Ya tienes ${n} de las ${PIECES} piezas.`,
                 }} />
               ))}
             </div>
@@ -178,7 +178,7 @@ export function ShopView({ start, onBack }: { start: StartQuiz; onBack: () => vo
       {past.length > 0 && (
         <section className="card-section">
           <h2>Avatares de otras semanas</h2>
-          <p className="muted">Las ilustraciones de los puzzles que no completaste, para tu foto de perfil. No incluyen el badge.</p>
+          <p className="muted">Las ilustraciones de los puzzles que no completaste, para tu foto de perfil. No completan el puzzle de su semana.</p>
           <div className="shop-grid three">{(all ? past : past.slice(0, FEW)).map((id) => <Card key={id} p={avatar(id)} />)}</div>
           {past.length > FEW && !all && <button className="btn badge-more" onClick={() => setAll(true)}>Ver los {past.length}</button>}
         </section>

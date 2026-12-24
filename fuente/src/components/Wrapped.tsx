@@ -98,7 +98,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
         <>
           <Icon name="racha" size={120} />
           <h2><span className="wrapped-num"><CountUp to={streak.n} /></span>{plural(streak.n, 'día en tu mejor racha', 'días seguidos')}</h2>
-          <p className="party-text">{streak.n > 1 && <>Del {dayName(streak.from)} al {dayName(streak.to)}, sin fallar. </>}{!legend && <>Con una racha de {LEGEND_MIN} días en {next} te llevas el badge de <b>leyenda</b>.</>}</p>
+          <p className="party-text">{streak.n > 1 && <>Del {dayName(streak.from)} al {dayName(streak.to)}, sin fallar. </>}{!legend && <>Con una racha de {LEGEND_MIN} días en {next} te llevas el avatar de <b>leyenda</b>.</>}</p>
         </>
       ),
     },
@@ -124,7 +124,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
             <Stat icon="examen" v={<CountUp to={stats.tests} />} l={plural(stats.tests, 'test hecho', 'tests hechos')} />
             <Stat icon="vocab" v={<CountUp to={stats.total} />} l="preguntas respondidas" />
             <Stat icon="xp" v={stats.total ? <><CountUp to={Math.round((stats.correct / stats.total) * 100)} />%</> : '–'} l="de aciertos" />
-            {badges.length > 0 && <Stat icon="trofeo" v={<CountUp to={badges.length} />} l={plural(badges.length, 'badge semanal', 'badges semanales')} />}
+            {badges.length > 0 && <Stat icon="trofeo" v={<CountUp to={badges.length} />} l={plural(badges.length, 'avatar semanal', 'avatares semanales')} />}
           </div>
         </>
       ),
@@ -140,12 +140,12 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
       ),
     },
     ...(badges.length ? [{
-      id: 'badges', label: 'Tus badges', cta: 'Siguiente',
+      id: 'badges', label: 'Tus avatares', cta: 'Siguiente',
       body: (
         <>
-          <h2>Tus badges de {year}</h2>
+          <h2>Tus avatares de {year}</h2>
           <div className={`wrapped-badges ${badges.length < 5 ? 'few' : ''}`}>{badges.map((id) => <Badge key={id} id={id} />)}</div>
-          <p className="party-text">{badges.length === 1 ? 'Un puzzle completado, un badge para siempre.' : `${badges.length} puzzles completados, semana a semana.`}</p>
+          <p className="party-text">{badges.length === 1 ? 'Un puzzle completado, un avatar para siempre.' : `${badges.length} puzzles completados, semana a semana.`}</p>
         </>
       ),
     }] : []),
