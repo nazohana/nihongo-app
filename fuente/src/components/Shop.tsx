@@ -26,7 +26,7 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
   return (
     <button className="shop-banner" onClick={onOpen}>
       <img src="./shop/tienda.webp" alt="" draggable={false} />
-      <span className="shop-banner-text"><b>Tienda de perlas</b><span>Piezas del puzzle, avatares, canciones, historietas, exámenes y tu racha</span></span>
+      <span className="shop-banner-text"><b>Tienda de perlas</b><span>Piezas del puzzle, avatares, canciones, historietas, exámenes y tu racha</span><span className="shop-banner-cta"><img src="./shop/perla.webp" alt="" draggable={false} /> ¡Ver productos!</span></span>
     </button>
   )
 }
