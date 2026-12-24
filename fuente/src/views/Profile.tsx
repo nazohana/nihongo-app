@@ -6,6 +6,7 @@ import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDa
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { LevelBar } from '../components/XpBar'
 import { LevelPathView } from '../components/LevelPath'
+import { StudyCalendar, type CalendarKind } from '../components/StudyCalendar'
 import { Rules } from '../components/Rules'
 import { ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
@@ -23,8 +24,9 @@ const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math
 
 const FONT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
 
-export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, path, setPath }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void; review: boolean; setReview: (v: boolean) => void; path: boolean; setPath: (v: boolean) => void }) {
+export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, path, setPath, calendar, setCalendar }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void; review: boolean; setReview: (v: boolean) => void; path: boolean; setPath: (v: boolean) => void; calendar: CalendarKind | null; setCalendar: (v: CalendarKind | null) => void }) {
   const { days, saved } = useDone()
+  const today = useToday()
   const s = useStore((x) => x)
   const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
@@ -44,6 +46,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
 
   if (shop) return <ShopView onBack={() => setShop(false)} />
   if (path) return <LevelPathView onBack={() => setPath(false)} />
+  if (calendar) return <StudyCalendar kind={calendar} onBack={() => setCalendar(null)} />
   if (badges) return <BadgesView onBack={() => setBadges(false)} />
 
   if (review) return <ReviewView start={start} onBack={() => setReview(false)} />
@@ -55,8 +58,8 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
       <LevelCard onOpen={() => setPath(true)} />
       <WrappedBanner />
       <div className="kpis kpis-main">
-        <Kpi v={streakDays(days, saved)} l="Días seguidos" i="racha" />
-        <Kpi v={s.days.length} l="Días de estudio" i="temas" />
+        <Kpi v={streakDays(days, saved)} l="Días seguidos" i={days.includes(today) ? 'racha' : 'racha-triste'} onOpen={() => setCalendar('racha')} />
+        <Kpi v={s.days.length} l="Días de estudio" i="temas" onOpen={() => setCalendar('estudio')} />
       </div>
 
       <ReviewBanner group="todo" onOpen={() => setReview(true)} />
@@ -190,8 +193,10 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-function Kpi({ v, l, i }: { v: string | number; l: string; i: string }) {
-  return <div className="kpi"><Icon name={i} size={40} className="kpi-ico" /><b>{v}</b><span>{l}</span></div>
+/** Con onOpen es un botón que abre su calendario. */
+function Kpi({ v, l, i, onOpen }: { v: string | number; l: string; i: string; onOpen?: () => void }) {
+  const inner = <><Icon name={i} size={40} className="kpi-ico" /><b>{v}</b><span>{l}</span></>
+  return onOpen ? <button className="kpi kpi-btn" onClick={onOpen}>{inner}</button> : <div className="kpi">{inner}</div>
 }
 
 /** El icono sigue a la foto. iOS lo guarda al añadir la app y ya no lo cambia, así que allí hay que añadirla otra vez. */
