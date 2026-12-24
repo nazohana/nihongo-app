@@ -3,7 +3,7 @@ export const PRICES = { firstPiece: 200, nextPiece: 400, streak: 500, avatar: 80
 
 /**
  * Avatares exclusivos: public/avatar/<id>.webp. Su id de foto es «tienda/<id>»; no cambiarlo, porque la compra se guarda con él.
- * Al añadir uno: ponlo también en AVATARS de public/sw.js y ejecuta scripts/iconos_app.py.
+ * Al añadir uno: ponlo también en AVATARS de public/sw.js.
  */
 export const SHOP_AVATARS: { id: string; jp: string; es: string }[] = [
   { id: 'onigiri', jp: 'おにぎり 忍者{にんじゃ}', es: 'Onigiri ninja' },

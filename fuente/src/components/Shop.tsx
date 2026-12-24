@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PRICES, SHOP_AVATARS } from '../data/shop'
-import { photoImg } from '../lib/appIcon'
+import { photoImg } from '../lib/photo'
 import { addDays, PIECES, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {

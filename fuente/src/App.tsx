@@ -14,7 +14,7 @@ import { Icon } from './components/ui'
 import { BadgeNews } from './components/Badges'
 import { PearlChip } from './components/Pearls'
 import { LevelChip } from './components/XpBar'
-import { StreakChip, type CalendarKind } from './components/StudyCalendar'
+import { StreakChip } from './components/StudyCalendar'
 import { BuyModal } from './components/Shop'
 import { ComicReader } from './components/Comic'
 import { MissionIntro } from './components/Mission'
@@ -37,7 +37,7 @@ export default function App() {
   const [shop, setShop] = useState(false)
   const [path, setPath] = useState(false)
   const [review, setReview] = useState(false)
-  const [calendar, setCalendar] = useState<CalendarKind | null>(null)
+  const [calendar, setCalendar] = useState(false)
   /** Misión o historieta ya leída: toca el quiz */
   const [read, setRead] = useState<QuizSpec | null>(null)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
@@ -49,9 +49,9 @@ export default function App() {
   useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', onPath && !quiz ? '#163154' : '#e3d7bf') }, [onPath, quiz])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   /** Abre Perfil en su pantalla principal */
-  const openProfile = () => { setShop(false); setBadges(false); setReview(false); setPath(false); setCalendar(null); go('perfil') }
+  const openProfile = () => { setShop(false); setBadges(false); setReview(false); setPath(false); setCalendar(false); go('perfil') }
   const openPath = () => { openProfile(); setPath(true) }
-  const openStreak = () => { openProfile(); setCalendar('racha') }
+  const openStreak = () => { openProfile(); setCalendar(true) }
   /** Tocar la pestaña en la que ya se está lleva a su pantalla principal, desde arriba. Desde otra pestaña se vuelve al mismo punto. */
   const [home, setHome] = useState<Partial<Record<TabId, number>>>({})
   const pressTab = (id: TabId) => {

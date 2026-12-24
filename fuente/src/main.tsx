@@ -2,10 +2,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import './styles.css'
 import { playSplash, skipNextSplash } from './lib/splash'
-
-import { startAppIcon } from './lib/appIcon'
 import { startAutoSync } from './lib/sync'
-startAppIcon()
 startAutoSync()
 // La app se monta al acabar la portada, para que las felicitaciones y sus sonidos no salgan debajo
 void playSplash().then(() => createRoot(document.getElementById('root')!).render(<App />))
