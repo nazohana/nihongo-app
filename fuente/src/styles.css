@@ -436,23 +436,23 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 /* KPIs jerarquizados: 2 principales y 3 secundarios por fila, siempre */
 .kpis.kpis-main, .kpis.kpis-sec { grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .kpis.kpis-main { grid-template-columns: repeat(2, 1fr); margin-bottom: 24px; }
-.kpis.kpis-main .kpi { border-left: none; padding-left: 0; }
+.kpis .kpi { position: relative; border-left: none; }
 .kpis-main .kpi { padding: 14px 8px 14px 0; }
-/* Línea entre la racha y los días de estudio, en medio del hueco. Si con la letra grande pasan a una columna, queda fuera por la izquierda y se recorta. */
-.kpis.kpis-main { --gap: 32px; column-gap: var(--gap); clip-path: inset(-10px -10px -10px 0); }
-.kpis-main .kpi + .kpi::before { content: ''; position: absolute; left: calc(var(--gap) / -2 - 2px); top: 0; bottom: 0; width: 4px; background: var(--ink); }
+/* Línea entre un KPI y el siguiente, en medio del hueco. Si con la letra grande uno baja a otra fila, la suya queda fuera por la izquierda y se recorta. */
+.kpis.kpis-main, .kpis.kpis-sec { --gap: 32px; column-gap: var(--gap); clip-path: inset(-10px -10px -10px 0); }
+.kpis .kpi + .kpi::before { content: ''; position: absolute; left: calc(var(--gap) / -2 - 2px); top: 0; bottom: 0; width: 4px; background: var(--ink); }
 .kpis-main .kpi-btn:focus-visible { outline-offset: -3px; }
 .kpis-main .kpi-ico { width: 56px; height: 56px; }
 .kpis-main .kpi b { font-size: max(10px, calc(34px + var(--fs, 0px))); }
-.kpis-sec .kpi { padding: 10px 4px 10px 14px; border-left-color: var(--green) !important; }
+.kpis-sec .kpi { padding: 10px 0; }
 .kpis-sec .kpi b { font-size: max(10px, calc(22px + var(--fs, 0px))); }
 .kpis-sec .kpi-ico { width: 44px; height: 44px; }
 @media (max-width: 600px) {
   .kpis.kpis-main, .kpis.kpis-sec { gap: 8px; }
   /* Con letra grande caben menos columnas: el ancho mínimo crece con ella */
   .kpis.kpis-main { --gap: 24px; column-gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(calc(140px + var(--fs, 0px) * 3), 1fr)); }
-  .kpis.kpis-sec { grid-template-columns: repeat(auto-fit, minmax(calc(90px + var(--fs, 0px) * 5.4), 1fr)); }
-  .kpis .kpi { padding: 8px 2px 8px 10px; gap: 4px 8px; }
+  .kpis.kpis-sec { --gap: 16px; column-gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(calc(86px + var(--fs, 0px) * 5.4), 1fr)); }
+  .kpis .kpi { padding: 8px 2px 8px 0; gap: 4px 8px; }
   /* En tres columnas estrechas la etiqueta va debajo, a todo el ancho */
   .kpis-main .kpi-ico { width: 44px; height: 44px; }
   .kpis-sec .kpi-ico { width: 30px; height: 30px; grid-row: auto; }
