@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { PRICES } from '../data/shop'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
-import { DUEL_HOURS, DUEL_LOSS, DUEL_WIN } from '../lib/duels'
+import { DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
 import { GOLD_PEARLS, GOLD_SHARE, GOLD_SOME, COMPLETE_PEARLS, DUEL_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
 import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
@@ -131,12 +131,12 @@ export function Rules() {
 
       <h4>Duelos</h4>
       <ul>
-        <li>Toca a un rival del ranking para retarle. Cada semana, además, uno te retará a ti.</li>
+        <li>Toca a un rival del ranking para retarle. Los rivales a los que superes también pueden retarte a ti: una vez por semana cada uno y {WEEK_CALLS} entre todos. El último de la clasificación puede hacerlo dos veces y, con esa segunda, son {WEEK_CALLS + 1} como máximo. Si no superas a nadie, nadie te reta.</li>
         <li>Los dos hacéis el mismo test, con lo que ya has estudiado, y tenéis {DUEL_HOURS} horas desde que se acepta el reto. Solo se puede hacer una vez: si sales a medias, sigues por la misma pregunta.</li>
         <li>Gana quien acierte más: se lleva {DUEL_WIN} XP, el triple de los {DUEL_LOSS} que pierde el otro. Quien pierde nunca baja de cero en el mes, y el premio de quien gana no cambia por eso. Con el mismo resultado hay empate y nadie gana ni pierde puntos.</li>
-        <li>Si no haces el test a tiempo, pierdes el duelo. Rechazar un reto no quita nada.</li>
-        <li>El test suma también su experiencia normal y cuenta como día de estudio. En lugar del omamori de un test, recibes el del duelo cuando acabáis los dos, ganes o pierdas. Trae {range(DUEL_PEARLS)} perlas, un X2 o un examen JLPT gratis.</li>
-        <li>Solo puedes tener un duelo a la vez, y uno por semana con cada rival.</li>
+        <li>Si a las {DUEL_HOURS} horas solo uno ha hecho el test, gana ese, sea quien sea. Si no lo ha hecho nadie, nadie gana ni pierde puntos. Rechazar un reto no quita nada.</li>
+        <li>El test suma también su experiencia normal y cuenta como día de estudio. En lugar del omamori de un test, recibes el del duelo al terminar el duelo, ganes o pierdas. Si no haces el test, no hay omamori. Trae {range(DUEL_PEARLS)} perlas, un X2 o un examen JLPT gratis.</li>
+        <li>Solo puedes tener un duelo a la vez. Puedes retar a cualquier rival con el que no hayas tenido ya un duelo esa semana.</li>
         <li>Los puntos cuentan para el nivel y para el ranking del mes. Si bajas de nivel conservas sus premios, pero no se repiten al volver a subir.</li>
       </ul>
 
