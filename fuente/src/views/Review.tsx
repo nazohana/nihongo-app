@@ -4,6 +4,7 @@ import { Header, Icon } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
 import { showSnack } from '../components/Snackbar'
 import { markLearned, refKey, toggleMark, useStore, type ReviewEntry } from '../lib/store'
+import { testLength } from '../lib/pace'
 import { buildTest, unitsFromRefs, ITEM_BY_ID, VOCAB_BY_ID, KANA_BY_ID, KANJI_BY_ID } from '../lib/engine'
 import { describeJlpt, jlptSkill } from '../lib/jlpt'
 import { Ja, fillBlank, blankOf, toPlain } from '../lib/furigana'
@@ -88,7 +89,7 @@ export function ReviewView({ start, only, onBack }: { start: StartQuiz; only?: G
   const entries = inGroup(all, group)
   const g = GROUPS.find((x) => x.id === group)!
   const begin = () =>
-    start({ title: g.title, scope: group === 'todo' ? 'repaso' : `repaso-${group}`, activities: buildTest(unitsFromRefs(pickForReview(entries).map((e) => e.ref))), completes: [], review: true })
+    start({ title: g.title, scope: group === 'todo' ? 'repaso' : `repaso-${group}`, activities: buildTest(unitsFromRefs(pickForReview(entries).map((e) => e.ref)), testLength()), completes: [], review: true })
   return (
     <div className="page">
       <Header title={only ? g.title : 'Repaso'} jp="ふくしゅう" onBack={onBack} />
@@ -111,7 +112,7 @@ export function ReviewView({ start, only, onBack }: { start: StartQuiz; only?: G
           ) : (
             <>
               <p className="muted">Cada elemento sale de la lista cuando lo aciertas 2 veces seguidas en Repaso. Si ya te lo sabes, desliza su fila hacia un lado y márcalo como aprendido.</p>
-              <button className="btn primary wide" onClick={begin}>{group === 'todo' ? 'Repasar todo' : `Repasar ${g.label.toLowerCase()}`} (hasta 10 actividades)</button>
+              <button className="btn primary wide" onClick={begin}>{group === 'todo' ? 'Repasar todo' : `Repasar ${g.label.toLowerCase()}`} (hasta {testLength()} actividades)</button>
               <div className="list review-list">
                 {entries.map((e, i) => {
                   const d = describe(e.ref)
