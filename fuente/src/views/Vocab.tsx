@@ -3,7 +3,8 @@ import type { StartQuiz } from '../App'
 import { Header, PickGrid } from '../components/ui'
 import { WordList } from '../components/WordList'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
-import { buildVocabTest, TEST_LENGTH } from '../lib/mix'
+import { buildVocabTest } from '../lib/mix'
+import { testLength } from '../lib/pace'
 import { useStore } from '../lib/store'
 import { ReviewBanner, ReviewView } from './Review'
 
@@ -23,7 +24,7 @@ export function VocabTab({ start, home }: { start: StartQuiz; home?: number }) {
       <div className="page">
         <Header title={c.title} onBack={() => setCat(null)} />
         <button className="btn primary wide" onClick={() => start({ title: c.title, scope: 'voc-' + c.id, activities: buildVocabTest(words), completes: ['voc-' + c.id] })}>
-          Practicar esta categoría ({TEST_LENGTH} actividades)
+          Practicar esta categoría ({testLength()} actividades)
         </button>
         <WordList words={words} />
       </div>

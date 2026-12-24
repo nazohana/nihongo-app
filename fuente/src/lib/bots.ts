@@ -5,7 +5,7 @@
  * forma de estudiar cambian cada mes. Siguen las mismas reglas de XP que un test.
  */
 import { addDays, bestStreak, weekOf } from './badges'
-import { TEST_LENGTH } from './mix'
+import { MAX_LENGTH } from './pace'
 import { FIRST_MONTH, studyDay, testXp } from './store'
 
 /** Número de 0 a 1 que siempre es el mismo para ese texto */
@@ -74,8 +74,8 @@ export function botsNow(now = new Date()): BotStats[] {
         at.setMinutes(480 + Math.floor(r(`hora${t}`) * 900))
         if (at > now) continue
         let correct = 0
-        for (let q = 0; q < TEST_LENGTH; q++) if (r(`${t}/${q}`) >= fail) correct++
-        const won = testXp({ correct, total: TEST_LENGTH })
+        for (let q = 0; q < MAX_LENGTH; q++) if (r(`${t}/${q}`) >= fail) correct++
+        const won = testXp({ correct, total: MAX_LENGTH })
         yearXp += won
         if (!day.startsWith(month)) continue
         xp += won
