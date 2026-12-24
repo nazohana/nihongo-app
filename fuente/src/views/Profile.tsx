@@ -1,8 +1,8 @@
 import { NoSound } from '../components/NoSound'
 import { playPrize } from '../lib/sounds'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Switch, Icon, LevelNum } from '../components/ui'
-import { Slider } from '../components/Slider'
+import { LevelSlider } from '../components/LevelSlider'
 import { DEFAULT_NAME, getState, importState, level, resetAll, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { DuelBanner } from '../components/Duels'
@@ -21,7 +21,10 @@ import { useSync, connect, disconnect, syncNow } from '../lib/sync'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
 
-const FONT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
+const FONT_LEVELS = 8
+/** Velocidad de la voz en cada nivel. Una guardada de antes que caiga entre dos (0,85) se conserva y se ve en el más cercano */
+const RATES = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
+const rateLevel = (r: number) => RATES.reduce((best, v, i) => (Math.abs(v - r) <= Math.abs(RATES[best] - r) + 1e-9 ? i : best), 0) + 1
 
 export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, openPath, calendar, setCalendar }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void }) {
   const { days, saved } = useDone()
@@ -100,23 +103,13 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         <Switch on={s.settings.autoSpeak} onChange={(v) => set('autoSpeak', v)} label="Reproducir audio automáticamente" sub="En las actividades de listening" />
         <Switch on={s.settings.prizeSounds} onChange={(v) => { set('prizeSounds', v); if (v) playPrize('perlas') }} label="Sonidos de los premios" sub="Al conseguir perlas, omamoris, piezas del puzzle y demás" />
         <div className="switch-row font-row">
-          <span className="switch-label">Tamaño de letra<small>Nivel {s.settings.fontLevel} de {FONT_LEVELS.length} · cambia todos los textos, furigana incluido</small></span>
-          <div className="font-scale"><small aria-hidden>A</small>
-            <div className="font-track">
-              <Slider min={1} max={FONT_LEVELS.length} step={1} value={s.settings.fontLevel} onChange={(v) => set('fontLevel', v)} label="Tamaño de letra" thumb={24} />
-              <div className="font-marks" role="group" aria-label="Elegir tamaño de letra">
-                {FONT_LEVELS.map((n, i) => (
-                  <button key={n} type="button" className={n === s.settings.fontLevel ? 'on' : ''} aria-pressed={n === s.settings.fontLevel} aria-label={`Tamaño ${n}`}
-                    style={{ '--p': i / (FONT_LEVELS.length - 1) } as CSSProperties} onClick={() => set('fontLevel', n)}>{n}</button>
-                ))}
-              </div>
-            </div>
-            <b aria-hidden>A</b></div>
+          <span className="switch-label">Tamaño de letra<small>Nivel {s.settings.fontLevel} de {FONT_LEVELS} · cambia todos los textos, furigana incluido</small></span>
+          <LevelSlider count={FONT_LEVELS} value={s.settings.fontLevel} onChange={(n) => set('fontLevel', n)} label="Tamaño de letra" markLabel="Tamaño" ends={['A', 'A']} />
         </div>
-        <div className="switch-row voice-row">
-          <span className="switch-label">Velocidad de la voz<small>{s.settings.speechRate.toFixed(2)}×{hasJapaneseVoice() ? '' : ' · no se ha encontrado voz japonesa en este dispositivo'}</small></span>
-          <Slider min={0.5} max={1.2} step={0.05} value={s.settings.speechRate} onChange={(v) => set('speechRate', v)} label="Velocidad de la voz" />
+        <div className="switch-row font-row voice-row">
+          <span className="switch-label">Velocidad de la voz<small>Nivel {rateLevel(s.settings.speechRate)} de {RATES.length} · {s.settings.speechRate.toLocaleString('es')}×{hasJapaneseVoice() ? '' : ' · no se ha encontrado voz japonesa en este dispositivo'}</small></span>
           <button className="btn small" onClick={() => speak('こんにちは。にほんごを べんきょうしましょう。')}>Probar</button>
+          <LevelSlider count={RATES.length} value={rateLevel(s.settings.speechRate)} onChange={(n) => set('speechRate', RATES[n - 1])} label="Velocidad de la voz" markLabel="Velocidad" ends={['−', '+']} />
         </div>
         <NoSound />
       </section>
