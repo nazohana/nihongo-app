@@ -722,20 +722,21 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
   25% { opacity: 1; }
   to { transform: perspective(1200px) translate3d(var(--x), var(--y), 0) rotate3d(.35, 1, .15, 0deg) scale(.6); opacity: 1; }
 }
-@keyframes piece-shine { from { transform: translateX(0) skewX(-20deg); } to { transform: translateX(135px) skewX(-20deg); } }
+@keyframes piece-shine { from { transform: translateX(0) skewX(-20deg); } to { transform: translateX(165px) skewX(-20deg); } }
 @keyframes piece-place { from { transform: translate(var(--x), var(--y)) scale(.6); } to { transform: translate(var(--home-x), var(--home-y)) scale(.5); } }
 /* Mientras se mueven, la pieza y las perlas pueden salirse del texto del premio */
 .party-body:has(.piece-new, .is-falling) { overflow: visible; }
 .puzzle-row { display: flex; align-items: center; gap: 28px; margin: 14px 0; }
 /* Va en una tarjeta como las demás, no en una sección abierta */
 .card-section.puzzle-card { margin: 0 0 26px; padding: 16px 18px 18px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
-.puzzle-btn { flex: 0 0 min(300px, 46%); padding: 0; border-radius: 50%; }
+.puzzle-btn { flex: 0 0 min(240px, 36.8%); padding: 0; border-radius: 10%; }
+.puzzle-btn:has(.medal) { border-radius: 50%; }
 .puzzle-btn:active { transform: scale(.97); }
 .puzzle-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 .puzzle-title { margin: 0 0 6px; font-weight: 800; font-size: max(16px, calc(22px + var(--fs, 0px))); }
 .puzzle-big { width: min(300px, 80%); margin: 12px auto; }
-.puzzle-result { width: min(360px, 80%, 68vw); margin: 6px auto; }
-@media (max-width: 600px) { .puzzle-row { flex-direction: column; gap: 10px; text-align: center; } .puzzle-btn { flex-basis: auto; width: min(290px, 86%); } }
+.puzzle-result { width: min(360px, 80%, 68vw); margin: 36px auto; }
+@media (max-width: 600px) { .puzzle-row { flex-direction: column; gap: 10px; text-align: center; } .puzzle-btn { flex-basis: auto; width: min(232px, 68.8%); } }
 .frame-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(90px, calc(90px + var(--fs, 0px) * 3)), 1fr)); gap: 12px; margin: 14px 0; text-align: center; }
 .frame { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 4px; }
 .frame b::first-letter { text-transform: uppercase; }

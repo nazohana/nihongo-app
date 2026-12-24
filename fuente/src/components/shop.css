@@ -160,7 +160,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-card.wide .shop-art img { height: 100%; }
 .shop-card.wide .shop-info { padding: 14px 18px; }
 .shop-art.big { width: min(230px, 62%); margin: 8px auto 14px; }
-.shop-art.big > .puzzle { width: 100%; margin: 0; }
+.shop-art.big > .puzzle { width: 100%; margin: 24px 0; }
 .shop-art.big > img { border: var(--border); border-radius: 50%; }
 .modal.buy { z-index: 65; }
 .buy .btn-row { justify-content: center; }
