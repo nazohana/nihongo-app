@@ -300,7 +300,7 @@ input:checked + .switch { background: var(--olive); }
 :root {
   color-scheme: light;
   --bg: #dac79b; --card: #fbf3e1; --ink: #563925; --line: #563925; --muted: #7f6047;
-  --green: #6f8a2c; --green-mid: #a3b55c; --green-soft: #e3e8c2; --olive-soft: #e3e8c2;
+  --green: #50691c; --olive: #50691c; --green-mid: #a3b55c; --green-soft: #e3e8c2; --olive-soft: #e3e8c2;
   --red-soft: #fbe0cf; --bad-soft: #fbe0d6; --pink-soft: #f6dde4;
 }
 @media (prefers-color-scheme: dark) {
