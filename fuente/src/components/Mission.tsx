@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { StartQuiz } from '../App'
 import { weekOf } from '../lib/badges'
-import { isMissionDone, MISSION_XP, missionTest, stageOf, themeOf, type Theme } from '../lib/mission'
+import { isMissionDone, missionTest, stageOf, themeOf, type Theme } from '../lib/mission'
 import { speak, stopSpeaking } from '../lib/speech'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
@@ -35,7 +35,7 @@ export function MissionCard({ start }: { start: StartQuiz }) {
         <span className="tag">Misión semanal</span>
         <b>{theme.title}</b>
         <span>Lee en japonés sencillo una leyenda o tradición y responde a las preguntas.</span>
-        <WeeklyPrize xp={MISSION_XP} />
+        <WeeklyPrize />
       </span>
       <span className="mission-cta">Empezar</span>
     </button>

@@ -5,10 +5,10 @@ import { DUEL_HOURS, DUEL_LOSS, DUEL_WIN } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
 import { GOLD_AVATAR_CHANCE, GOLD_PEARLS, COMPLETE_PEARLS, DUEL_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
 import { JLPT_LENGTH } from '../lib/jlpt'
-import { MISSION_XP, STAGE_TOPICS } from '../lib/mission'
-import { WEEKLY_XP } from '../lib/weekly'
+import { STAGE_TOPICS } from '../lib/mission'
+import { WEEKLY_TIMES } from '../lib/weekly'
 import { PRIZES } from '../lib/ranking'
-import { EXAM_PASS, levelXp, XP_HIT, XP_PERFECT } from '../lib/store'
+import { EXAM_PASS, levelXp, XP_HIT, XP_MIN, XP_PERFECT } from '../lib/store'
 import { Price } from './Pearls'
 import './rules.css'
 
@@ -42,6 +42,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <h3>Experiencia y nivel</h3>
           <ul>
             <li>Cada acierto da {XP_HIT} XP. Si no fallas ninguna, {XP_PERFECT} XP más.</li>
+            <li>Terminar un test da siempre al menos {XP_MIN} XP, aunque falles casi todo.</li>
             <li>El nivel sale de la experiencia del año y vuelve a 1 cada 1 de enero. Nada de lo desbloqueado se pierde.</li>
           </ul>
           <Rows head={['Nivel', 'XP del año']} rows={LEVELS.map((n) => [n, levelXp(n).toLocaleString('es-ES', { useGrouping: true })])} />
@@ -68,7 +69,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <ul>
             <li>Cada lunes a las 4:00 hay en Temas un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
             <li>El japonés se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
-            <li>Al terminarlo recibes {MISSION_XP} XP y un omamori, aciertes lo que aciertes. El omamori trae lo mismo que el de un test con un {PEARL_PCT}% o más. También cuenta como día de estudio.</li>
+            <li>Al terminarlo recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori. El omamori trae, aciertes lo que aciertes, lo mismo que el de un test con un {PEARL_PCT}% o más. También cuenta como día de estudio.</li>
             <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
           </ul>
 
@@ -76,7 +77,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <ul>
             <li>Cada lunes a las 4:00 cambian la canción y la historieta de Temas.</li>
             <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla.</li>
-            <li>Cada una da {WEEKLY_XP} XP, aciertes lo que aciertes, y el omamori normal de un test. Los {WEEKLY_XP} XP son solo la primera vez de cada semana: si la repites, sumas la experiencia normal de un test.</li>
+            <li>Cada una da por {WEEKLY_TIMES} la experiencia de tus aciertos y el omamori normal de un test. El x{WEEKLY_TIMES} es solo la primera vez de cada semana: si la repites, sumas la experiencia normal.</li>
             <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan en Temas para siempre.</li>
           </ul>
 
@@ -112,7 +113,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <ul>
             <li>Sale en el {pct(X2_CHANCE)} de los omamoris de test y de nivel. También se compra.</li>
             <li>Se activa al día siguiente, a las 4:00, y dura 24 horas. Solo puedes tener uno para cada día.</li>
-            <li>Cuenta para el nivel y para el ranking.</li>
+            <li>Cuenta para el nivel y para el ranking, y se suma al x{WEEKLY_TIMES} de las misiones semanales: con los dos, la experiencia va por {WEEKLY_TIMES * 2}.</li>
           </ul>
 
           <h3>Puzzle de la semana</h3>

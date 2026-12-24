@@ -9,7 +9,7 @@ import { getState, useStore } from '../lib/store'
 import { buildComic, chooseWord, comicQuiz, type Story } from '../lib/stories'
 import { useToday } from '../lib/today'
 import type { Song } from '../lib/types'
-import { mySongs, myStories, songId, storyId, weeklySong, weeklyStories, weekScore, WEEKLY_XP } from '../lib/weekly'
+import { mySongs, myStories, songId, storyId, weeklySong, weeklyStories, weekScore } from '../lib/weekly'
 import './media.css'
 
 interface Item { id: string; title: string; es: string; img: string; tag: string; open: () => void }
@@ -32,7 +32,7 @@ function WeeklySection({ place, title, text, week, item, mine }: { place: 'karao
           <span className="tag">{tag}</span>
           <span className="li-title"><Ja text={x.title} /></span>
           <span className="sub-desc">{x.es}</span>
-          {!done && <WeeklyPrize xp={WEEKLY_XP} />}
+          {!done && <WeeklyPrize />}
           <span className="sub-foot">{done ? <Progress pct={pct} /> : <span className="weekly-cta">Empezar</span>}{!done && <span className="muted">{x.tag}</span>}</span>
         </span>
       </button>

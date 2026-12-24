@@ -32,7 +32,7 @@ export interface TestRecord {
   seconds: number
   /** Hecho con la experiencia doble activa (lib/pearls.ts) */
   x2?: true
-  /** XP fija, sin contar los aciertos: la de la misión semanal */
+  /** XP propia de este test, antes del X2, en lugar de la que darían sus aciertos: la de lo semanal (el triple; hasta la v104, fija) o la que hace falta para llegar a XP_MIN */
   xp?: number
 }
 
@@ -108,6 +108,8 @@ export const studyDay = (now = new Date()) => dateKey(studyDate(now))
 
 /** XP de cada acierto y extra por no fallar ninguna */
 export const XP_HIT = 10, XP_PERFECT = 30
+/** Lo mínimo que da terminar un test, ya con todo multiplicado */
+export const XP_MIN = 20
 export const testXp = (t: Pick<TestRecord, 'correct' | 'total' | 'x2' | 'xp'>) => (t.xp ?? t.correct * XP_HIT + (t.correct === t.total ? XP_PERFECT : 0)) * (t.x2 ? 2 : 1)
 
 function load(): State {
@@ -217,7 +219,9 @@ export function replaceReview(changes: { from: ItemRef; to: ItemRef[] }[]) {
 let syncTimer: ReturnType<typeof setTimeout> | undefined
 function syncSoon(ms = 5000) { clearTimeout(syncTimer); syncTimer = setTimeout(notifyTestRecorded, ms) }
 
-export function recordTest(t: TestRecord, completeIds: string[]) {
+export function recordTest(test: TestRecord, completeIds: string[]) {
+  // El mínimo se guarda en el propio test y no en testXp, para no cambiar la XP de los ya hechos
+  const t = testXp(test) < XP_MIN ? { ...test, xp: XP_MIN / (test.x2 ? 2 : 1) } : test
   update((s) => {
     s.tests.push(t)
     s.log = logTests(s.log, s.tests)
