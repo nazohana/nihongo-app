@@ -8,8 +8,8 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
  * Fila que se desliza a izquierda o derecha y deja ver un botón. Deslizar solo lo enseña: la acción se hace al pulsarlo.
  * `open` lo lleva la lista, para que solo haya una fila abierta.
  */
-export function SwipeRow({ open, onOpen, action, onAction, children }: {
-  open: Side | null; onOpen: (s: Side | null) => void; action: ReactNode; onAction: () => void; children: ReactNode
+export function SwipeRow({ open, onOpen, action, onAction, demo, children }: {
+  open: Side | null; onOpen: (s: Side | null) => void; action: ReactNode; onAction: () => void; /** Se desliza sola una vez para enseñar que se puede; avisa al terminar o si la tocan antes */ demo?: () => void; children: ReactNode
 }) {
   const row = useRef<HTMLDivElement>(null)
   const card = useRef<HTMLDivElement>(null)
@@ -19,12 +19,24 @@ export function SwipeRow({ open, onOpen, action, onAction, children }: {
   const width = () => btn.current!.offsetWidth + GAP
   /** El botón de la derecha se descubre al llevar la tarjeta a la izquierda, y al revés. */
   const rest = (s: Side | null) => (s === 'right' ? -width() : s === 'left' ? width() : 0)
-  const place = (x: number, animate: boolean) => {
-    card.current!.style.transition = animate && !reduced() ? 'transform .22s cubic-bezier(.22, .8, .3, 1)' : 'none'
+  const place = (x: number, animate: boolean, ms = 220) => {
+    card.current!.style.transition = animate && !reduced() ? `transform ${ms}ms cubic-bezier(.22, .8, .3, 1)` : 'none'
     card.current!.style.transform = x ? `translateX(${x}px)` : ''
     row.current!.dataset.side = x < 0 ? 'right' : x > 0 ? 'left' : ''
   }
   useLayoutEffect(() => { place(rest(open), true) }, [open])
+
+  useEffect(() => {
+    if (!demo) return
+    const timers = [
+      setTimeout(() => place(rest('right'), true, 600), 700),
+      setTimeout(() => place(0, true, 500), 2100),
+      setTimeout(() => demo(), 2600),
+    ]
+    const stop = () => { timers.forEach(clearTimeout); demo() }
+    document.addEventListener('pointerdown', stop, true)
+    return () => { timers.forEach(clearTimeout); document.removeEventListener('pointerdown', stop, true); if (card.current && !drag.current) place(rest(open), true) }
+  }, [demo])
 
   // Tocar fuera de una fila abierta la cierra.
   useEffect(() => {

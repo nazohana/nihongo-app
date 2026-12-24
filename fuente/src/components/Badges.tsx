@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { photoImg } from '../lib/appIcon'
 import { Ja } from '../lib/furigana'
 import {
-  addDays, badgeInfo, dayName, FRAMES, giftLegends, LEGEND_MIN, monthWord, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
+  addDays, badgeInfo, dayName, frameName, FRAMES, giftLegends, LEGEND_MIN, monthWord, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
 } from '../lib/badges'
 import { LEGENDS_GIFT } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
@@ -27,26 +27,26 @@ export function Badge({ id, className = '', loop }: { id: string; className?: st
   return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} label={`${b.es}, ${b.label}`} className={className} loop={loop} /> : null
 }
 
-/** Imagen de perfil: el pájaro, un badge o un avatar, con el marco ganado en el ranking del mes pasado. Una leyenda lleva siempre el suyo. */
+/** Imagen de perfil: el gato, un badge o un avatar, con el marco ganado en el ranking del mes pasado. Una leyenda lleva siempre el suyo. */
 export function Avatar() {
   const photo = useStore((s) => s.photo)
   const own = photo?.startsWith('leyenda/') ? badgeInfo(photo) : undefined
   const mine = useMyFrame()
   const { tier, ring } = own ?? mine
-  return <Medal tier={tier} ring={ring} img={photoImg(photo)} label={`Imagen de perfil, marco de ${tier}`} className="avatar" />
+  return <Medal tier={tier} ring={ring} img={photoImg(photo)} label={`Imagen de perfil, ${frameName(tier)}`} className="avatar" />
 }
 
 const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
 /** Qué marco se lleva y por qué */
 function useFrameText() {
   const { tier, place, month } = useMyFrame()
-  return `Llevas el marco de ${tier}${place ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}` : ''}. Al acabar este mes, tu puesto decidirá el siguiente.`
+  return `Llevas el ${frameName(tier)}${place && tier !== 'bronce' ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}` : ''}. Al acabar este mes, los tres primeros ganan uno nuevo.`
 }
 
-/** Tu foto con un marco, para enseñarlo al ganarlo. Una leyenda lleva el suyo, así que con ella se ve el pájaro. */
+/** Tu foto con un marco, para enseñarlo al ganarlo. Una leyenda lleva el suyo, así que con ella se ve el gato. */
 export function FramedPhoto({ tier }: { tier: Tier }) {
   const photo = useStore((s) => s.photo)
-  return <Medal tier={tier} ring={FRAMES.find((f) => f.tier === tier)!.ring} img={photoImg(photo?.startsWith('leyenda/') ? '' : photo)} label={`Marco de ${tier}`} className="" loop />
+  return <Medal tier={tier} ring={FRAMES.find((f) => f.tier === tier)!.ring} img={photoImg(photo?.startsWith('leyenda/') ? '' : photo)} label={frameName(tier)} className="" loop />
 }
 
 /** Nombre de una foto: un badge o un avatar exclusivo */
@@ -55,7 +55,7 @@ export function photoName(id: string) {
   return b ? `${b.es}, ${b.label}` : (id.startsWith('nivel/') ? LEVEL_AVATARS : SHOP_AVATARS).find((a) => id.endsWith(`/${a.id}`))?.es ?? 'Avatar'
 }
 
-/** Elegir la foto: el pájaro o el dibujo de cualquier badge ganado. */
+/** Elegir la foto: el gato o el dibujo de cualquier badge ganado. */
 export function PhotoModal({ onClose }: { onClose: () => void }) {
   const done = useDone()
   const weeks = useWeekBadges()
@@ -85,7 +85,7 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
         <Avatar />
         <p className="muted photo-frame">{text}</p>
         <div className="photo-list">
-          <div className="photo-grid">{option('', 'Pajarito')}</div>
+          <div className="photo-grid">{option('', 'Gato')}</div>
           {groups.map((g) => (
             <section key={g.title}>
               <h3>{g.title}</h3>
@@ -265,7 +265,7 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
   const week = item.id.split('/')[0]
   const n = item.count ?? PIECES
   return (
-    <section className="card-section badge-section">
+    <section className="card-section badge-section puzzle-card">
       <h2>Puzzle de la semana<span className="badge-count">{n}/{PIECES}</span></h2>
       <div className="puzzle-row">
         <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <Badge id={item.id} /> : <Puzzle week={week} count={n} />}</button>
@@ -294,8 +294,8 @@ function Frames() {
         {FRAMES.map((f) => (
           <div key={f.tier} className={`frame ${f.tier === mine ? 'on' : 'off'}`}>
             <FramedPhoto tier={f.tier} />
-            <b>{f.tier}</b>
-            <small>{f.place ? `puesto ${f.place}` : 'sin premio'}</small>
+            <b>{f.place ? f.tier : 'básico'}</b>
+            <small>{f.place ? `puesto ${f.place}` : 'para todos'}</small>
           </div>
         ))}
       </div>
@@ -390,7 +390,7 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
   const n = usePieces(week)
   const t = weekTheme(week)
   return (
-    <div className="modal">
+    <div className="modal party">
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={`Puzzle de la semana: ${t.es}`}>
         <div className="party-body">
           <p className="badge-new">Puzzle de la semana</p>
@@ -420,9 +420,9 @@ function useSyncing(wait: boolean) {
 
 /**
  * Al empezar un mes cierra el ranking del anterior. Abre los premios de los niveles y los omamoris del ranking, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
- * when: «no» durante un test, «premios» en su pantalla final y «todo» en el resto de la app.
+ * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado.
  */
-export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 'todo'; onStart: () => void; onShop: () => void }) {
+export function BadgeNews({ paused, onStart, onShop }: { paused: boolean; onStart: () => void; onShop: () => void }) {
   const weeks = useWeekBadges()
   const omamori = useOmamori()
   /** Con una compra abierta se espera: la última pieza del puzzle también se puede comprar */
@@ -436,22 +436,22 @@ export function BadgeNews({ when, onStart, onShop }: { when: 'no' | 'premios' | 
   const studied = useStore((s) => s.days)
   const year = lastYear(today)
   const wrapped = `wrapped/${year}`
-  const showWrapped = when === 'todo' && !seen.includes(wrapped) && hasWrapped(studied, year)
+  const showWrapped = !paused && !seen.includes(wrapped) && hasWrapped(studied, year)
   const ended = useStore((s) => monthsToClose(s, today.slice(0, 7)).join())
-  const closing = when === 'todo' && !!ended
+  const closing = !paused && !!ended
   // Con los tests de los otros dispositivos ya contados
   const syncing = useSyncing(showWrapped || closing)
   useEffect(() => { if (closing && !syncing) ended.split(',').forEach(closeMonth) }, [closing, syncing, ended])
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
-  // Los premios de nivel van los primeros: su pieza puede completar el puzzle.
-  const next = closing ? null : (omamori?.level || omamori?.frame ? 'omamori' : null)
+  // La pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
+  const next = closing ? null : (omamori?.level || omamori?.frame || omamori?.piece ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
     ?? (omamori ? 'omamori' : null)
     ?? (showWrapped ? (syncing ? null : wrapped) : null)
-    ?? (when === 'todo' && !showWrapped && !seen.includes(promo) ? promo : null)
+    ?? (!showWrapped && !seen.includes(promo) ? promo : null)
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
-  useEffect(() => { if (!open && !buying && when !== 'no' && next) setOpen(next) }, [open, buying, when, next])
+  useEffect(() => { if (!open && !buying && !paused && next) setOpen(next) }, [open, buying, paused, next])
   if (!open) return null
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
   const close = () => { markSeen(open); setOpen(null) }

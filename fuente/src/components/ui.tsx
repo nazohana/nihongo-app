@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { kanjiNumber } from '../lib/kanjiNumber'
 
 export function Header({ title, jp, onBack, right }: { title: string; jp?: string; onBack?: () => void; right?: ReactNode }) {
   useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [title])
@@ -22,6 +23,12 @@ export function Switch({ on, onChange, label, sub }: { on: boolean; onChange: (v
       <span className="check-box" aria-hidden>✓</span>
     </label>
   )
+}
+
+/** Número de nivel en kanji. Los lectores de pantalla leen la cifra. */
+export function LevelNum({ n }: { n: number }) {
+  const text = kanjiNumber(n)
+  return <><span className="sr-only">Nivel {n}</span><span className={`knum ${text.length > 2 ? 'long' : ''}`} lang="ja" aria-hidden>{text}</span></>
 }
 
 /** Icono ilustrado (public/icons/<name>.webp). */

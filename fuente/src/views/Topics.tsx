@@ -54,11 +54,11 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
     </div>
   )
   const n5 = topicsOf('N5'), n4 = topicsOf('N4')
+  const half5 = Math.ceil(n5.length / 2), half4 = Math.ceil(n4.length / 2)
+  const n4Title = <h2 className="level-title"><span className="level-pill n4">N4</span> Nivel intermedio {!unlocked.N4 && <span className="tag"><Icon name="lock" size={16} /> Aprueba el examen N5</span>}</h2>
 
   return (
     <div className="page">
-      <MissionCard start={start} />
-
       <section className="hero">
         <div className="hero-text">
           <h1>Aprende japonés, <span className="accent">paso a paso</span></h1>
@@ -66,20 +66,33 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
         </div>
       </section>
 
+      <MissionCard start={start} />
       <ReviewBanner group="gramatica" onOpen={() => setReview(true)} />
 
       <h2 className="level-title"><span className="level-pill n5">N5</span> Nivel básico</h2>
-      {grid(n5, false, 0)}
+      {grid(n5.slice(0, half5), false, 0)}
 
-      <ExamCard start={start} level="N5" />
-
-      <KaraokeSection start={start} />
       <ComicSection start={start} />
 
-      <h2 className="level-title"><span className="level-pill n4">N4</span> Nivel intermedio {!unlocked.N4 && <span className="tag"><Icon name="lock" size={16} /> Aprueba el examen N5</span>}</h2>
-      {grid(n4, !unlocked.N4, n5.length)}
+      {grid(n5.slice(half5), false, half5)}
+      <ExamCard start={start} level="N5" />
 
-      <ExamCard start={start} level="N4" />
+      {unlocked.N4 ? (
+        <>
+          {n4Title}
+          {grid(n4.slice(0, half4), false, n5.length)}
+          <KaraokeSection start={start} />
+          {grid(n4.slice(half4), false, n5.length + half4)}
+          <ExamCard start={start} level="N4" />
+        </>
+      ) : (
+        <>
+          <KaraokeSection start={start} />
+          {n4Title}
+          {/* Hasta aprobar el N5, solo un adelanto que se desvanece */}
+          <div className="n4-teaser">{grid(n4.slice(0, 3), true, n5.length)}</div>
+        </>
+      )}
     </div>
   )
 }

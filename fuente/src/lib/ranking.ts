@@ -1,13 +1,13 @@
 /**
  * Ranking del mes: por la experiencia ganada ese mes; si hay empate, por la mejor racha del mes y después por el nivel.
  * Sale todo de lo guardado en el dispositivo, así que funciona sin conexión. Los rivales salen de lib/bots.ts.
- * Al acabar el mes se cierra (closeMonth): el puesto final da un omamori con perlas y el marco de la foto del mes siguiente.
+ * Al acabar el mes se cierra (closeMonth): los tres primeros reciben un omamori con perlas y el marco de su foto del mes siguiente.
  */
 import { useMemo } from 'react'
 import { addMonths, bestStreak, FRAMES, frameFor } from './badges'
 import { botsNow } from './bots'
 import { addOmamori, doneOf } from './pearls'
-import { DEFAULT_NAME, getState, level, monthXp, notifyTestRecorded, studyDay, thisMonth, useStore, yearXp, type State } from './store'
+import { DEFAULT_NAME, getState, level, monthXp, notifyTestRecorded, studyDay, thisMonth, update, useStore, yearXp, type State } from './store'
 import { useToday } from './today'
 
 export interface Entry {
@@ -63,12 +63,14 @@ function resultOf(pearls: State['pearls'], month: string) {
 export const monthsToClose = (s: Pick<State, 'log' | 'xp' | 'pearls'>, month = thisMonth()) =>
   [...new Set(Object.keys(s.log).map((d) => d.slice(0, 7)))].sort().filter((m) => m < month && monthXp(s, m) > 0 && !resultOf(s.pearls, m))
 
-/** Da el puesto final de ese mes, con su omamori si tiene premio */
+/** Da el puesto final de ese mes, con su omamori si está entre los tres primeros */
 export function closeMonth(month: string) {
   const s = getState()
   const { place } = standings(entryOf(s, month), [], endOf(month)).find((r) => r.id === ME)!
   const frame = frameFor(place)
-  addOmamori(`${RESULT}${month}/${place}`, { pearls: frame.pearls, frame: frame.tier, month, place })
+  const key = `${RESULT}${month}/${place}`
+  if (frame.place) addOmamori(key, { pearls: frame.pearls, frame: frame.tier, month, place })
+  else update((x) => { x.pearls[key] = 0 })
   queueMicrotask(notifyTestRecorded)
 }
 

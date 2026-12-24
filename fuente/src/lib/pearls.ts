@@ -147,7 +147,7 @@ export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
 /** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** Trae además experiencia doble para el día siguiente */ x2?: true; /** Avatar exclusivo del camino de niveles */ avatar?: string; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
+export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae además experiencia doble para el día siguiente */ x2?: true; /** Avatar exclusivo del camino de niveles */ avatar?: string; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
 const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
@@ -197,6 +197,12 @@ export function giveOmamori(pct: number, complete: boolean) {
   const pearls = pct >= PEARL_PCT ? prize(sessionsToday(tests), complete) : Math.random() < FEW_CHANCE ? FEW : 0
   if (pearls) update((s) => { s.pearls[`test/${tests[tests.length - 1].at}`] = pearls })
   setQueue([...queue, { week: weekOf(), pearls, prayer: randomPrayer(), ...giftOfX2() }])
+}
+
+/** Enseña la pieza del primer test del día, que ya está guardada, antes que los demás premios. Si un nivel trae otra, salen juntas: solo hay una ventana de pieza por test. */
+export function giveDayPiece(piece: number) {
+  if (queue.some((o) => o.piece)) setQueue(queue.map((o) => (o === queue.find((x) => x.piece) ? { ...o, today: true } : o)))
+  else setQueue([{ week: weekOf(), pearls: 0, prayer: '', piece, today: true, direct: true }, ...queue])
 }
 
 /** Lo que da el omamori de un nivel */

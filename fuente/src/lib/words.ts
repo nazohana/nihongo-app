@@ -77,7 +77,10 @@ export function registerWords(list: { jp: string; es: string }[]) {
 /** Palabras que solo valen dentro de unos textos concretos (habla coloquial de los mangas). */
 const scoped = new Map<string, Map<string, Hit>>()
 export function registerGloss(texts: string[], list: { jp: string; es: string }[]) {
-  const m = new Map(list.map((entry) => { const u = unitsOf(entry.jp); return [plainOf(u), { entry, kana: kanaOf(u), kanaKey: false }] as [string, Hit] }))
+  const m = new Map<string, Hit>()
+  const add = (jp: string, entry: WordEntry, form?: string) => { const u = unitsOf(jp); m.set(plainOf(u), { entry, form, kana: kanaOf(u), kanaKey: false }) }
+  for (const e of list) for (const f of conjugate(e.jp)) add(f.jp, e, f.id)
+  for (const e of list) add(e.jp, e) // la palabra tal cual gana a la forma de otra
   for (const t of texts) scoped.set(t, m)
 }
 

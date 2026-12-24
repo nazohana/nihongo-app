@@ -16,15 +16,15 @@ for (const t of M.themes()) {
   const bad = (m) => errors.push(`${t.id}: ${m}`)
   if (seen.has(t.id)) bad('id repetido')
   seen.add(t.id)
-  if (!existsSync(`public/scenes/${t.pic}.webp`)) bad(`no existe la viñeta ${t.pic}`)
-  if (!t.text || t.asks.length !== 3 || t.words.length !== 5 || t.lines.length !== 3) { bad('faltan partes'); continue }
+  if (!existsSync(`public/mision/${t.pic}.webp`)) bad(`no existe el paisaje ${t.pic}`)
+  if (!t.text || t.tales.length !== 3 || t.asks.length !== 3 || t.words.length !== 5 || t.lines.length !== 3) { bad('faltan partes'); continue }
   for (const q of t.asks) if (q.wrong.length !== 2 || new Set([q.a, ...q.wrong]).size !== 3) bad(`respuestas: ${q.q}`)
   if (new Set(t.words.map((w) => w.es)).size !== 5) bad('dos palabras con el mismo significado')
   const jps = [t.jp, ...t.words.map((w) => w.jp), ...t.lines.map((l) => l.jp)]
-  for (const s of [...jps, t.text, ...t.asks.flatMap((q) => [q.q, q.a, ...q.wrong])]) if (/[\u3400-\u9fff々]/.test(s.replace(/[\u3400-\u9fff々]+\{[^}]+\}/g, ''))) bad(`kanji sin lectura: ${s}`)
+  for (const s of [...jps, t.text, ...t.tales, ...t.asks.flatMap((q) => [q.es, q.esA, q.q, q.a, ...q.wrong])]) if (/[\u3400-\u9fff々]/.test(s.replace(/[\u3400-\u9fff々]+\{[^}]+\}/g, ''))) bad(`kanji sin lectura: ${s}`)
   for (const l of t.lines) if (!t.words.some((w) => l.jp.includes(`[${w.jp}]`)) || !l.es) bad(`el hueco no es una de sus palabras: ${l.jp}`)
   if (!t.lines.some((l) => chunksOf(l.jp))) { bad('ninguna frase se puede ordenar'); continue }
-  try { for (let i = 0; i < 6; i++) if (M.missionTest(t).length !== 8) bad('no salen 8 actividades') } catch (e) { bad(e.message) }
+  try { for (let i = 0; i < 6; i++) if (M.missionTest(t, i % 3).length !== 8) bad('no salen 8 actividades') } catch (e) { bad(e.message) }
   for (const s of M.textsOf(t)) for (const x of tokenize(s)) if (x.word && !x.entry && !x.name) unknown.set(x.text, t.id)
 }
 

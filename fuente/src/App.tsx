@@ -18,7 +18,6 @@ import { StreakChip, type CalendarKind } from './components/StudyCalendar'
 import { BuyModal } from './components/Shop'
 import { ComicReader } from './components/Comic'
 import { MissionIntro } from './components/Mission'
-import { PIECE_MS } from './components/Puzzle'
 
 const TABS = [
   { id: 'temas', label: 'Temas', icon: 'temas' },
@@ -39,8 +38,6 @@ export default function App() {
   const [path, setPath] = useState(false)
   const [review, setReview] = useState(false)
   const [calendar, setCalendar] = useState<CalendarKind | null>(null)
-  /** Test cuyo resumen ya se ha visto un momento: se pueden abrir encima las felicitaciones */
-  const [done, setDone] = useState<QuizSpec | null>(null)
   /** Misión o historieta ya leída: toca el quiz */
   const [read, setRead] = useState<QuizSpec | null>(null)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
@@ -49,7 +46,7 @@ export default function App() {
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set(['temas']))
   /** El camino de niveles tiene su propio fondo, también en la barra de estado del móvil */
   const onPath = tab === 'perfil' && path && !shop
-  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', onPath && !quiz ? '#24528c' : '#e3d7bf') }, [onPath, quiz])
+  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', onPath && !quiz ? '#163154' : '#e3d7bf') }, [onPath, quiz])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   /** Abre Perfil en su pantalla principal */
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setPath(false); setCalendar(null); go('perfil') }
@@ -70,7 +67,7 @@ export default function App() {
 
   return (
     <div className={`app ${furigana ? '' : 'no-furigana'} ${onPath ? 'on-path' : ''}`}>
-      <header className="topbar">{tab !== 'perfil' && <LevelChip onClick={openPath} />}<StreakChip onClick={openStreak} /><PearlChip onClick={openShop} /></header>
+      <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /></>}<PearlChip onClick={openShop} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
@@ -89,10 +86,10 @@ export default function App() {
           </button>
         ))}
       </nav>
-      {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
+      {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
-        : quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={(piece) => setTimeout(() => setDone(quiz), piece ? PIECE_MS + 1200 : 2800)} onShop={openShop} onBadges={() => { setQuiz(null); openProfile(); setBadges(true) }} />}
-      <BadgeNews when={!quiz ? 'todo' : quiz === done ? 'premios' : 'no'} onStart={() => go('temas')} onShop={openShop} />
+        : quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onShop={openShop} />}
+      <BadgeNews paused={!!quiz} onStart={() => go('temas')} onShop={openShop} />
       <BuyModal onPlace={openPlace} />
       <WordTip />
       <Snackbar />

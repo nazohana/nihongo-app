@@ -229,6 +229,15 @@ input:checked + .switch { background: var(--olive); }
 .tc-meta { font-size: max(10px, calc(13px + var(--fs, 0px))); color: var(--muted); }
 .topic-card.locked { filter: grayscale(.85); opacity: .6; cursor: not-allowed; }
 .topic-card.locked .tc-num { background: var(--muted); }
+/* Adelanto del N4 bloqueado: se desvanece hasta la mitad de la tercera tarjeta. En una o dos columnas va hacia abajo y la tercera es solo su portada. */
+.n4-teaser { margin: 0 -8px 0 0; padding: 0 8px 0 0; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+.n4-teaser .topic-card { box-shadow: none; }
+@media (max-width: 699px) { .n4-teaser .topic-card:last-child .tc-body { display: none; } }
+/* En pantallas anchas las tres van en fila y se desvanecen hacia la derecha */
+@media (min-width: 700px) {
+  .n4-teaser .topic-grid { grid-template-columns: repeat(3, 1fr); }
+  .n4-teaser { -webkit-mask-image: linear-gradient(to right, #000 25%, transparent 83%); mask-image: linear-gradient(to right, #000 25%, transparent 83%); }
+}
 
 .exam-card { display: grid; grid-template-columns: 1fr 1.2fr; background: var(--pink-soft); border-radius: var(--radius); overflow: hidden; margin: 26px 0; }
 .exam-card .cover { height: 100%; min-height: 200px; border-right: var(--border); }
@@ -291,7 +300,7 @@ input:checked + .switch { background: var(--olive); }
 :root {
   color-scheme: light;
   --bg: #dac79b; --card: #fbf3e1; --ink: #563925; --line: #563925; --muted: #7f6047;
-  --green: #6f8a2c; --green-mid: #a3b55c; --green-soft: #e3e8c2; --olive-soft: #e3e8c2;
+  --green: #50691c; --olive: #50691c; --green-mid: #a3b55c; --green-soft: #e3e8c2; --olive-soft: #e3e8c2;
   --red-soft: #fbe0cf; --bad-soft: #fbe0d6; --pink-soft: #f6dde4;
 }
 @media (prefers-color-scheme: dark) {
@@ -300,6 +309,9 @@ input:checked + .switch { background: var(--olive); }
 }
 body { color: var(--ink); }
 ruby rt { color: var(--muted); }
+/* Número de nivel en kanji; con tres o más signos, más pequeño para no ensanchar su etiqueta */
+.knum { white-space: nowrap; }
+.knum.long { font-size: .72em; }
 .ico { display: inline-block; vertical-align: middle; object-fit: contain; flex-shrink: 0; }
 h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tc-meta .ico, .tag .ico { width: 15px; height: 15px; margin: -2px 2px 0 0; }
@@ -689,24 +701,24 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .puzzle-line { fill: none; stroke: var(--ink); stroke-width: .7; stroke-linejoin: round; }
 .puzzle-got { filter: drop-shadow(0 2px 2px rgba(70, 50, 38, .35)); }
 .puzzle.is-flying { z-index: 3; }
-/* Pieza nueva: aparece botando (0,45 a 1,2 s), la cruza un brillo (hasta 1,8 s), espera 1 s y baja a su hueco en 0,7 s. El total está en PIECE_MS.
-   Mide el doble que el puzzle, así que scale(1) es una pieza al doble y scale(.5), la de su sitio. */
-.puzzle svg.piece-new { inset: auto; left: -50%; top: -50%; width: 200%; height: 200%; pointer-events: none; animation: piece-pop .75s .45s both, piece-place .7s cubic-bezier(.68, -.6, .32, 1.6) 2.8s forwards; }
+/* Pieza nueva: cuando la ventana ya ha subido (0,45 s) entra girando en 1 s, la cruza un brillo (hasta 2,05 s), espera 1 s y baja a su hueco en 0,7 s. El total está en PIECE_MS.
+   Mide el doble que el puzzle, así que scale(.5) es la de su sitio; de .2 a .6 son .4 y 1,2 veces ese tamaño. */
+.puzzle svg.piece-new { inset: auto; left: -50%; top: -50%; width: 200%; height: 200%; pointer-events: none; animation: piece-pop 1s cubic-bezier(.68, -.6, .32, 1.6) .45s both, piece-place .7s cubic-bezier(.68, -.6, .32, 1.6) 3.05s forwards; }
 .piece-new .puzzle-line { stroke-width: .8; }
-.piece-shine { transform-box: fill-box; transform-origin: center; animation: piece-shine .6s ease-in-out 1.2s both; }
+.piece-shadow { fill: rgba(40, 22, 14, .45); }
+.piece-shine { transform-box: fill-box; transform-origin: center; animation: piece-shine .6s ease-in-out 1.45s both; }
 @keyframes piece-pop {
-  0% { transform: translate(var(--x), var(--y)) scale(.2); opacity: 0; animation-timing-function: cubic-bezier(.3, .6, .5, 1); }
-  15% { opacity: 1; }
-  45% { transform: translate(var(--x), var(--y)) scale(1.12); animation-timing-function: ease-in-out; }
-  65% { transform: translate(var(--x), var(--y)) scale(.88); animation-timing-function: ease-in-out; }
-  82% { transform: translate(var(--x), var(--y)) scale(1.05); animation-timing-function: ease-in-out; }
-  100% { transform: translate(var(--x), var(--y)) scale(1); }
+  from { transform: perspective(1200px) translate3d(calc(var(--x) + 14%), calc(var(--y) + 26%), -300px) rotate3d(.35, 1, .15, -360deg) scale(.2); opacity: 0; }
+  25% { opacity: 1; }
+  to { transform: perspective(1200px) translate3d(var(--x), var(--y), 0) rotate3d(.35, 1, .15, 0deg) scale(.6); opacity: 1; }
 }
 @keyframes piece-shine { from { transform: translateX(0) skewX(-20deg); } to { transform: translateX(135px) skewX(-20deg); } }
-@keyframes piece-place { from { transform: translate(var(--x), var(--y)) scale(1); } to { transform: translate(var(--home-x), var(--home-y)) scale(.5); } }
-/* Mientras baja, la pieza puede salirse de la ventana del premio */
-.party-body:has(.piece-new) { overflow: visible; }
+@keyframes piece-place { from { transform: translate(var(--x), var(--y)) scale(.6); } to { transform: translate(var(--home-x), var(--home-y)) scale(.5); } }
+/* Mientras se mueven, la pieza y las perlas pueden salirse del texto del premio */
+.party-body:has(.piece-new, .is-falling) { overflow: visible; }
 .puzzle-row { display: flex; align-items: center; gap: 28px; margin: 14px 0; }
+/* Va en una tarjeta como las demás, no en una sección abierta */
+.card-section.puzzle-card { margin: 0 0 26px; padding: 16px 18px 18px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
 .puzzle-btn { flex: 0 0 min(300px, 46%); padding: 0; border-radius: 50%; }
 .puzzle-btn:active { transform: scale(.97); }
 .puzzle-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
@@ -808,7 +820,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .badge-box .ico { opacity: .55; }
 @media (max-width: 600px) { .badge-special { --w: 104px; } }
 .medal-big { width: min(300px, 80%); margin: 12px auto; filter: drop-shadow(0 8px 7px rgba(70, 50, 38, .35)); }
-.badge-modal-leyenda { width: min(540px, 100%); }
 /* Leyenda: flota sobre su sombra, con ascuas que suben */
 .float { position: relative; width: min(450px, 100%); margin: 26px auto 34px; }
 .float-in { animation: float 4s ease-in-out infinite; filter: drop-shadow(0 0 22px rgba(255, 120, 30, .6)); }
@@ -817,15 +828,21 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 @keyframes float-shadow { 50% { transform: scale(.75); opacity: .55; } }
 .ember { position: absolute; bottom: 4%; width: 7px; height: 7px; border-radius: 50%; background: #ffb02e; box-shadow: 0 0 8px 2px #ff6a1e; pointer-events: none; opacity: 0; animation: ember 4s linear infinite; }
 @keyframes ember { 10% { opacity: 1; } 70% { opacity: .9; } 100% { transform: translate(var(--dx), -420px) scale(.3); opacity: 0; } }
-/* Felicitaciones y presentación de la semana: el texto se desplaza si no cabe y el botón queda siempre a la vista */
-.party { background: rgba(50, 30, 20, .72); z-index: 60; }
+/* Ventanas de premio: cada una sube y ocupa toda la pantalla, y al aceptarla sale la siguiente. El texto se desplaza si no cabe y el botón queda siempre a la vista */
+.party { grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch; padding: 0; background: #1b3a66; z-index: 60; }
 .party-card { display: flex; flex-direction: column; border-radius: 4px; width: min(520px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); padding: 20px; }
-.party-card.badge-modal-leyenda { width: min(540px, 100%); }
+.party > .party-card { width: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: max(20px, env(safe-area-inset-top)) max(16px, calc((100% - 560px) / 2)) max(20px, env(safe-area-inset-bottom)); animation: sheet-up .45s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes sheet-up { from { transform: translateY(100%); } }
 .party-body { min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 4px 14px; }
+/* Centrado en lo alto, sin cortarse por arriba cuando no cabe */
+.party > .party-card > .party-body { flex: 1; display: flex; flex-direction: column; }
+.party > .party-card > .party-body > * { flex: none; }
+.party > .party-card > .party-body::before, .party > .party-card > .party-body::after { content: ''; margin: auto; }
+@media (prefers-reduced-motion: reduce) { .party > .party-card { animation: none; } }
 .party-body h2 { margin: 0; font-family: "Fredoka", var(--round); font-stretch: 87.5%; font-variation-settings: "wdth" 87.5; font-size: max(24px, calc(36px + var(--fs, 0px))); line-height: 1.15; }
 .party-jp { margin: 0; font-weight: 800; font-size: max(16px, calc(22px + var(--fs, 0px))); color: var(--red); }
 .party-text { margin: 12px 0 0; }
-.confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.confetti { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: confetti 3.5s linear infinite; }
 .confetti .c0 { background: #e76d4b; } .confetti .c1 { background: #ffd24a; } .confetti .c2 { background: #8fb04a; } .confetti .c3 { background: #6fb4e0; } .confetti .c4 { background: #f39ab0; }
 .party-platino .c0, .party-platino .c3 { background: #e8ecf6; } .party-platino .c2 { background: #a9a4d8; }
@@ -836,6 +853,30 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .medal-promo { width: min(320px, 78%); margin: 8px auto; }
 .promo-later { margin-top: 6px; padding: 8px; }
 @media (prefers-reduced-motion: reduce) { .float-in, .float-shadow { animation: none; } .ember, .confetti { display: none; } }
+/* El resultado es la primera de las ventanas de premio: centrado como ellas */
+.quiz-pane .quiz-body.result { min-height: 100%; box-sizing: border-box; }
+.quiz-body.result::before, .quiz-body.result::after { content: ''; margin: auto; }
+/* El gato con el pulgar arriba: aparece, se balancea 40 grados (de -20 a 20) botando, como si moviera la mano, y se va frenando */
+.cat-up { position: relative; flex: none; width: min(190px, 25vh); margin: 14px auto 18px; }
+.cat-up img { display: block; width: 100%; transform-origin: 50% 94%; animation: cat-up 3.6s .25s both; }
+@keyframes cat-up {
+  0% { transform: scale(.3); opacity: 0; animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); }
+  4% { opacity: 1; }
+  14% { transform: none; animation-timing-function: ease-in-out; }
+  25% { transform: translateY(-9%) rotate(-20deg); animation-timing-function: ease-in-out; }
+  32% { transform: rotate(0) scale(1.06, .93); animation-timing-function: ease-in-out; }
+  41% { transform: translateY(-9%) rotate(20deg); animation-timing-function: ease-in-out; }
+  48% { transform: rotate(0) scale(1.06, .93); animation-timing-function: ease-in-out; }
+  57% { transform: translateY(-7%) rotate(-20deg); animation-timing-function: ease-in-out; }
+  64% { transform: rotate(0) scale(1.05, .95); animation-timing-function: ease-in-out; }
+  73% { transform: translateY(-5%) rotate(14deg); animation-timing-function: ease-in-out; }
+  80% { transform: rotate(0) scale(1.03, .97); animation-timing-function: ease-in-out; }
+  88% { transform: translateY(-2%) rotate(-6deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+.cat-up i { position: absolute; aspect-ratio: 1; translate: -50% -50%; opacity: 0; background: #e9a91f; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); animation: cat-spark 1.3s ease-in-out 3 both; }
+@keyframes cat-spark { 0%, 100% { transform: scale(0); opacity: 1; } 45% { transform: scale(1) rotate(45deg); opacity: 1; } 80% { transform: scale(0) rotate(90deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cat-up img, .cat-up i { animation: none; } }
 /* Resumen final: aciertos junto al badge y experiencia a 4px de los aciertos */
 .badge-link { padding: 8px 6px; margin: -8px 0; font-weight: 700; }
 .result h2 { margin: 0; }
@@ -866,7 +907,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .avatar { flex: none; width: 188px; }
 .profile-main { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .profile-hello { margin: 0; max-width: 100%; overflow-wrap: anywhere; line-height: 1.2; font-size: max(10px, calc(32px + var(--fs, 0px))); }
-.profile-level { margin: 0; color: #435618; font-weight: 800; font-size: max(10px, calc(20px + var(--fs, 0px))); }
 .profile-main .link { padding: 8px 12px; font-weight: 700; }
 .name-form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 520px; margin-bottom: 10px; }
 .name-form input { flex: 1 1 180px; min-width: 0; font: inherit; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); padding: 8px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }
@@ -876,6 +916,12 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .level-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .level-card-go { flex: none; font-size: 30px; font-weight: 800; line-height: 1; }
 .level-card .bar { flex: none; }
+/* El número y la barra forman una sola pieza, como en la barra superior */
+.level-join { display: flex; align-items: center; }
+.level-join .lv-num { position: relative; z-index: 1; flex: none; min-width: 44px; padding: 8px 10px; border-radius: 4px; font-size: max(16px, calc(22px + var(--fs, 0px))); line-height: 1; text-align: center; }
+.level-join .level-bar { flex: 1; min-width: 0; margin-left: -2px; }
+.level-join .bar { height: 20px; border-radius: 0 4px 4px 0; }
+.level-join .bar > div { border-radius: 0; }
 @media (max-width: 600px) {
   .avatar { width: 128px; }
   .level-card { gap: 12px; padding: 12px; }

@@ -1,7 +1,7 @@
 import { NoSound } from '../components/NoSound'
 import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Switch, Icon } from '../components/ui'
+import { Switch, Icon, LevelNum } from '../components/ui'
 import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
 import { LevelBar } from '../components/XpBar'
@@ -144,7 +144,6 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
 
 function ProfileCard() {
   const name = useStore((s) => s.name) || DEFAULT_NAME
-  const lv = level(useYearXp())
   const [draft, setDraft] = useState<string | null>(null)
   // Al volver de la tienda, los badges, etc., la pantalla empieza por arriba
   useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [])
@@ -167,7 +166,6 @@ function ProfileCard() {
             <button type="button" className="btn" onClick={() => setDraft(null)}>Cancelar</button>
           </form>
         )}
-        <p className="profile-level">Nivel {lv.lv}</p>
         {draft === null && <button className="link" onClick={() => setDraft(name)} aria-label="Editar nombre">Editar</button>}
       </div>
     </section>
@@ -183,7 +181,7 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
     <button className="level-card" onClick={onOpen}>
       <span className="lv-main">
         <b>Sube de nivel{x2 && <span className="x2-tag" title="Experiencia doble hasta las 4:00">X2</span>}</b>
-        <LevelBar lv={lv.lv} progress={lv.progress} />
+        <span className="level-join"><span className="lv-num"><LevelNum n={lv.lv} /></span><LevelBar lv={lv.lv} progress={lv.progress} /></span>
         <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1} · Ver premios</small>
       </span>
       <span className="level-card-go" aria-hidden>›</span>

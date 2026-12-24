@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { level } from '../lib/store'
 import { useYearXp } from '../lib/today'
+import { LevelNum } from './ui'
 import { PRIZE_NAME, PrizeArt, useLevelPrizes } from './LevelPath'
 
 /** Barra de nivel con el premio del siguiente al final: es lo que se consigue al llenarla. */
@@ -19,7 +20,7 @@ export function LevelChip({ onClick }: { onClick: () => void }) {
   const lv = level(useYearXp())
   return (
     <button className="level-chip" onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} XP para el siguiente. Ver los premios de cada nivel`}>
-      <span className="lv-num">{lv.lv}</span><div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div>
+      <span className="lv-num"><LevelNum n={lv.lv} /></span><div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div>
     </button>
   )
 }

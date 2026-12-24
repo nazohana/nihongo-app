@@ -1,0 +1,42 @@
+import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
+import './sheet.css'
+
+/** Ventana que sube desde abajo. Se cierra con la ✕, tocando fuera, con Escape o arrastrando su cabecera hacia abajo. */
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const card = useRef<HTMLDivElement>(null)
+  const from = useRef<number | null>(null)
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null
+    card.current?.focus({ preventScroll: true })
+    return () => back?.focus({ preventScroll: true })
+  }, [])
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+  const down = (e: PointerEvent) => {
+    if ((e.target as Element).closest('button')) return
+    from.current = e.clientY
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const move = (e: PointerEvent) => { if (from.current !== null) card.current!.style.translate = `0 ${Math.max(0, e.clientY - from.current)}px` }
+  const up = (e: PointerEvent) => {
+    if (from.current === null) return
+    const far = e.type === 'pointerup' && e.clientY - from.current > 90
+    from.current = null
+    if (far) onClose()
+    else card.current!.style.translate = ''
+  }
+  return (
+    <div className="modal sheet" onClick={onClose}>
+      <div ref={card} className="sheet-card" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
+        <div className="sheet-head" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          <h2>{title}</h2>
+          <button className="icon-btn" onClick={onClose} aria-label="Cerrar">✕</button>
+        </div>
+        <div className="sheet-body">{children}</div>
+      </div>
+    </div>
+  )
+}

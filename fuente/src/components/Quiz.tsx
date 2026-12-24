@@ -8,11 +8,10 @@ import { getSettings, recordAnswer, recordTest, recordExam, getState, level, EXA
 import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
 import { giveLevelPrizes } from '../lib/levels'
-import { addOmamori, giveOmamori, isX2, piecesOf } from '../lib/pearls'
+import { addOmamori, giveDayPiece, giveOmamori, isX2, piecesOf } from '../lib/pearls'
 import { isMissionDone, MISSION_PEARLS, MISSION_XP, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { PearlChip } from './Pearls'
-import { Puzzle } from './Puzzle'
 import { XpBar } from './XpBar'
 import { Icon } from './ui'
 import { Markdown } from './Markdown'
@@ -36,7 +35,7 @@ export interface QuizSpec {
   /** Test Real JLPT: el resultado se da por pruebas, como en el examen */
   jlpt?: boolean
   /** Misión semanal: primero se presenta su tema (components/Mission.tsx) y su premio es fijo */
-  mission?: { week: string; theme: Theme }
+  mission?: { week: string; theme: Theme; stage: number }
   /** Historieta que se lee antes del quiz (components/Comic.tsx) */
   comic?: Comic
 }
@@ -47,7 +46,7 @@ const needsEars = (a: Activity): a is Extract<Activity, { kind: 'choice' | 'orde
 export type Extra = { pick?: number; val?: string; note?: string; order?: string[] }
 export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] } & Extra
 
-export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: QuizSpec; onExit: () => void; onBadges: () => void; onShop: () => void; /** El test está guardado y se enseña el resultado, con una pieza nueva del puzzle o sin ella */ onSummary: (piece: boolean) => void }) {
+export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => void; onShop: () => void }) {
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
   const audioOff = useAudioOff()
@@ -58,8 +57,6 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
   const reviewing = view < idx
   const [score, setScore] = useState(0)
   const start = useRef(Date.now())
-  /** Puzzle de la semana: el primer test del día da una pieza. Si ya estaba completo, no se enseña. */
-  const [puzzle, setPuzzle] = useState<{ week: string; count: number; isNew: boolean } | null>(null)
   const parts = useRef<PartScore>({ lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
   const [gained, setGained] = useState<{ from: number; to: number; x2?: true }>({ from: 0, to: 0 })
@@ -95,14 +92,13 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
       const mission = spec.mission && !isMissionDone(getState().pearls, spec.mission.week) ? spec.mission : undefined
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(x2 && { x2 }), ...(mission && { xp: MISSION_XP }) }, spec.completes)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
-      // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella.
+      // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
       setGained({ x2, from, to: yearXp(getState()) })
       const count = piecesOf(getState(), week)
-      if (before < PIECES) setPuzzle({ week, count, isNew: count > before })
       giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
       if (mission) addOmamori(missionKey(mission.week), { pearls: MISSION_PEARLS })
       else giveOmamori((score / total) * 100, before === PIECES)
-      onSummary(count > before)
+      if (count > before) giveDayPiece(count)
       setEnding(true)
       setView(total)
     } else { setIdx(idx + 1); setView(idx + 1) }
@@ -119,11 +115,7 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
-          {puzzle && <>
-            <p className="badge-new">{puzzle.isNew ? '¡Pieza nueva!' : 'Tu puzzle de la semana'}</p>
-            <Puzzle week={puzzle.week} count={puzzle.count} fresh={puzzle.isNew} className="puzzle-result" />
-            <p className="badge-es"><b>{puzzle.count} de {PIECES} piezas</b> <button className="link badge-link" onClick={onBadges}>Ver más</button></p>
-          </>}
+          {!(spec.exam && !spec.jlpt && pct <= EXAM_PASS) && <ThumbsUp />}
           <h2>{score} / {total} correctas</h2>
           <div className="xp-gain">+{gained.to - gained.from} XP{gained.x2 && <span className="x2-tag">X2</span>}</div>
           <XpBar from={gained.from} to={gained.to} />
@@ -131,7 +123,7 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
           {spec.exam && !spec.jlpt && (pct > EXAM_PASS
             ? <div className="exam-banner pass">¡Aprobado con un {pct}%!{spec.exam === 'N5' && ' Has desbloqueado el nivel N4.'}</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Necesitas más del {EXAM_PASS}% para aprobar. ¡Repasa y vuelve a intentarlo!</div>)}
-          <div className="result-cta"><button className="btn primary" onClick={onExit}>¡A por ello!</button></div>
+          <div className="result-cta"><button className="btn primary" onClick={onExit}>¡A por mi premio!</button></div>
         </div>
     )
   }
@@ -195,6 +187,19 @@ function Feedback({ result, label, onNext }: { result: Result; label: string; on
       </div>}
       <button ref={btn} className="btn primary" onClick={onNext}>{label}</button>
     </footer>
+  )
+}
+
+/** Destellos alrededor del gato: x, y y tamaño, en % de su ancho */
+const CAT_SPARKS = [[4, 4, 20], [97, 12, 15], [-6, 48, 13], [106, 46, 19], [30, -6, 12], [92, 84, 13]]
+
+/** El gato de la app, con el pulgar arriba: se balancea a botes unos segundos y se queda quieto */
+function ThumbsUp() {
+  return (
+    <div className="cat-up" aria-hidden>
+      <img src="./covers/gato-pulgar.webp" alt="" draggable={false} />
+      {CAT_SPARKS.map(([x, y, w], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, animationDelay: `${.7 + i * .22}s` }} />)}
+    </div>
   )
 }
 

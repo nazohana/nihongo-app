@@ -1,9 +1,11 @@
 /**
  * Misión semanal: un test sobre un tema de la cultura japonesa propio de esas fechas.
+ * Se cuenta en japonés, con frases más o menos sencillas según lo estudiado, y luego se pregunta sobre el texto.
  * Los temas están en content/cultura.txt y van dentro de la app, así que funciona sin conexión. El de cada semana sale solo de la fecha: es el mismo para todos.
  * Lo hecho se guarda en State.pearls con la clave mision/<lunes>/<tema>, con las perlas del premio.
  */
 import raw from '../../content/cultura.txt?raw'
+import { topicsOf } from '../data/topics'
 import { addDays, weekOf } from './badges'
 import { toKana, toPlain } from './furigana'
 import { chunksOf } from './order'
@@ -15,7 +17,7 @@ import { refsOf, registerGloss, tokenFor, tokenize } from './words'
 export const MISSION_PEARLS = 50, MISSION_XP = 200
 
 interface Line { jp: string; es: string }
-export interface Theme { id: string; from: string; to: string; title: string; jp: string; pic: string; text: string; asks: { q: string; a: string; wrong: string[] }[]; words: Line[]; lines: Line[] }
+export interface Theme { id: string; from: string; to: string; title: string; jp: string; pic: string; /** Resumen en español */ text: string; /** El mismo relato en japonés, de más fácil a más difícil */ tales: string[]; asks: { es: string; esA: string; q: string; a: string; wrong: string[] }[]; words: Line[]; lines: Line[] }
 
 /** Otras palabras de los textos (líneas «=» del archivo) */
 const EXTRA: Line[] = []
@@ -26,16 +28,18 @@ function parse(): Theme[] {
     const f = line.slice(1).split('|').map((x) => x.trim())
     const t = out[out.length - 1]
     if (line[0] === '=') EXTRA.push({ jp: f[0], es: f[1] })
-    else if (line[0] === '@') out.push({ id: f[0], from: f[1], to: f[2], title: f[3], jp: f[4], pic: f[5], text: '', asks: [], words: [], lines: [] })
+    else if (line[0] === '@') out.push({ id: f[0], from: f[1], to: f[2], title: f[3], jp: f[4], pic: f[5], text: '', tales: [], asks: [], words: [], lines: [] })
     else if (line[0] === '>') t.text = f[0]
-    else if (line[0] === '?') t.asks.push({ q: f[0], a: f[1], wrong: f.slice(2) })
+    else if (/[123]/.test(line[0])) t.tales.push(f[0])
+    else if (line[0] === '?') t.asks.push({ es: f[0], esA: f[1], q: '', a: '', wrong: [] })
+    else if (line[0] === '!') Object.assign(t.asks[t.asks.length - 1], { q: f[0], a: f[1], wrong: f.slice(2) })
     else if (line[0] === '+') t.words.push({ jp: f[0], es: f[1] })
     else if (line[0] === '*') t.lines.push({ jp: f[0], es: f[1] })
   }
   return out
 }
 const bare = (s: string) => s.replace(/[[\]]/g, '')
-export const textsOf = (t: Theme) => [t.jp, t.title, t.text, ...t.asks.flatMap((q) => [q.q, q.a, ...q.wrong]), ...t.words.map((w) => w.jp), ...t.lines.map((l) => bare(l.jp))]
+export const textsOf = (t: Theme) => [t.jp, t.title, t.text, ...t.tales, ...t.asks.flatMap((q) => [q.es, q.esA, q.q, q.a, ...q.wrong]), ...t.words.map((w) => w.jp), ...t.lines.map((l) => bare(l.jp))]
 let all: Theme[] | null = null
 export function themes(): Theme[] {
   if (all) return all
@@ -93,15 +97,21 @@ export const isMissionDone = (p: State['pearls'], week: string) => Object.keys(p
 const refsIn = (jp: string): ItemRef[] => tokenize(jp).flatMap((t) => refsOf(t)).filter((r) => r.src === 'vocab')
 const wordRef = (w: Line): ItemRef[] => refsOf(tokenFor(w.jp, w.jp, w.es)).filter((r) => r.src !== 'conj')
 const KANJI = /[\u3400-\u9fff]/
-/** Japonés sin nada de español */
-const langOf = (s: string) => (/[a-záéíóúñ0-9]/i.test(s) ? 'es' as const : 'ja' as const)
 
-/** 8 actividades: 3 preguntas sobre el texto, parejas, completar, escribir la lectura, escuchar y ordenar. */
-export function missionTest(t: Theme): Activity[] {
-  const asks = shuffle(t.asks).map(({ q, a, wrong }): Activity => ({
-    kind: 'choice', label: '¿Lo recuerdas?', prompt: q, promptLang: 'es',
-    options: shuffle([a, ...wrong].map((text) => ({ text, lang: langOf(text), correct: text === a }))),
-    explanation: `La respuesta es «${a}».`, refs: [],
+/** Temas del N5 terminados (80% o más en su test) para pasar de las frases más cortas a las normales de ese nivel */
+export const STAGE_TOPICS = 6
+/** Dificultad del relato: 0 al empezar, 1 con la mitad de los temas del N5 y 2 con el N4 abierto. */
+export function stageOf({ unlocked, completed }: Pick<State, 'unlocked' | 'completed'>): number {
+  if (unlocked.N4) return 2
+  return topicsOf('N5').filter((t) => (completed[t.id] ?? 0) >= 80).length >= STAGE_TOPICS ? 1 : 0
+}
+
+/** 8 actividades: 3 preguntas de comprensión con el texto delante, parejas, completar, escribir la lectura, escuchar y ordenar. */
+export function missionTest(t: Theme, stage: number): Activity[] {
+  const asks = shuffle(t.asks).map(({ es, esA, q, a, wrong }): Activity => ({
+    kind: 'choice', label: 'Lee y responde', passage: t.tales[stage], prompt: q, promptLang: 'ja',
+    options: shuffle([a, ...wrong].map((text) => ({ text, lang: 'ja' as const, correct: text === a }))),
+    explanation: `${es} ${esA}.`, refs: [],
   }))
   const note = (w: Line) => `«${w.jp}» significa «${w.es}».`
   const pairs: Activity = {
@@ -132,5 +142,5 @@ export function missionTest(t: Theme): Activity[] {
   }
   const listen: Activity = { ...base, label: 'Escucha y elige la traducción', speak: whole(heard), hidePrompt: true, alt: { ...base, label: '¿Qué significa?' } }
   const order: Activity = { kind: 'order', label: 'Ordena la frase', prompt: toOrder.es, chunks: chunksOf(toOrder.jp)!, decoys: [], explanation: `La frase es «${whole(toOrder)}».`, refs: refsIn(whole(toOrder)) }
-  return [asks[0], pairs, gap, asks[1], read, listen, asks[2], order]
+  return [...asks, pairs, gap, read, listen, order]
 }
