@@ -60,8 +60,6 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
       <LevelCard onOpen={() => setPath(true)} />
       <WrappedBanner />
 
-      <ReviewBanner group="todo" onOpen={() => setReview(true)} />
-
       <BadgesModule onMore={() => setBadges(true)} />
 
       <ShopBanner onOpen={() => setShop(true)} />
@@ -76,7 +74,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         <section className="card-section">
           <h2>Últimos tests</h2>
           <div className="list">
-            {s.tests.slice(-8).reverse().map((t, i) => (
+            {s.tests.slice(-3).reverse().map((t, i) => (
               <div key={i} className="list-item static">
                 <span className="li-main"><span className="li-title">{t.scopeTitle}</span><span className="li-sub">{new Date(t.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })} · {fmtTime(t.seconds)}</span></span>
                 <span className={`pct ${t.correct / t.total >= 0.8 ? 'good' : ''}`}>{t.correct}/{t.total}</span>
@@ -85,6 +83,8 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
           </div>
         </section>
       )}
+
+      <ReviewBanner group="todo" onOpen={() => setReview(true)} />
 
       <section className="card-section">
         <h2><Icon name="ajustes" size={28} /> Ajustes</h2>
