@@ -143,7 +143,8 @@ export function Rules() {
 
       <h4>Invitar a un amigo</h4>
       <ul>
-        <li>Comparte tu enlace o tu código desde Perfil. Si tu amigo estrena Nekongo con él, recibe {INVITE_PEARLS} perlas y un código para ti. Cuando te lo envíe y lo escribas en Perfil, recibes otras {INVITE_PEARLS}.</li>
+        <li>Comparte tu enlace desde Perfil. Si tu amigo estrena Nekongo con él, recibe {INVITE_PEARLS} perlas al entrar y puede enviarte un enlace de agradecimiento. Al abrirlo en el navegador desde el que le invitaste, recibes otras {INVITE_PEARLS}.</li>
+        <li>Quien invita desde la aplicación instalada en un iPhone o iPad no puede recibir las suyas, porque allí los enlaces se abren en Safari.</li>
         <li>Las perlas de bienvenida se dan una sola vez y solo a quien estrena la aplicación, como mucho en su primer día de estudio.</li>
         <li>Cada amigo cuenta una vez, hasta un máximo de {INVITE_MAX}. No vale invitarse a uno mismo.</li>
       </ul>

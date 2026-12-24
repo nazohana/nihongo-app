@@ -1,7 +1,7 @@
 /** Navegadores de los que se explica cómo instalar la app (components/Install.tsx) */
 export type Browser = 'safari' | 'chrome-ios' | 'chrome-android'
 
-const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+export const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 
 /** El navegador de ahora o, en un ordenador, null. El iPad se hace pasar por un Mac, y Chrome en iPhone y iPad se identifica como CriOS. */
 export function browserNow(): Browser | null {

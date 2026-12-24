@@ -9,7 +9,7 @@ const ShareIcon = () => (
 
 /**
  * Pasos dentro del navegador, con la app ya abierta en él. Los nombres de los menús son los de las ayudas de Apple y Google (diciembre de 2026):
- * support.apple.com/es-es/guide/iphone/iphea86e5236/ios y support.google.com/chrome/answer/9658361. Los usa también la invitación de un amigo (Invite.tsx).
+ * support.apple.com/es-es/guide/iphone/iphea86e5236/ios y support.google.com/chrome/answer/9658361.
  */
 export function InstallSteps({ browser }: { browser: Browser }) {
   if (browser === 'chrome-android') return (
