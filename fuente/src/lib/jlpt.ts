@@ -28,11 +28,11 @@ const INFO: Record<Mondai, { part: JlptPart; title: string; label: string }> = {
 }
 
 /** Preguntas de un examen: el real tiene 67 (N5) y 85 (N4) */
-export const JLPT_LENGTH = 50
+export const JLPT_LENGTH = 75
 /** Cuántas de cada tipo, en el orden del examen y con sus mismas proporciones (N5: 21 de vocabulario, 17 de gramática, 5 de lectura y 24 de escucha; N4: 28, 21, 8 y 28). */
 const PLAN: Record<JlptLevel, [Mondai, number][]> = {
-  N5: [['kanji', 5], ['hyoki', 4], ['bunmyaku', 5], ['iikae', 2], ['bunpou', 6], ['narabe', 3], ['bunsho', 3], ['tanbun', 1], ['chubun', 2], ['joho', 1], ['kadai', 5], ['pointo', 5], ['hatsuwa', 4], ['sokuji', 4]],
-  N4: [['kanji', 4], ['hyoki', 3], ['bunmyaku', 5], ['iikae', 2], ['youhou', 2], ['bunpou', 8], ['narabe', 2], ['bunsho', 2], ['tanbun', 2], ['chubun', 2], ['joho', 1], ['kadai', 5], ['pointo', 4], ['hatsuwa', 3], ['sokuji', 5]],
+  N5: [['kanji', 8], ['hyoki', 6], ['bunmyaku', 7], ['iikae', 3], ['bunpou', 10], ['narabe', 4], ['bunsho', 5], ['tanbun', 2], ['chubun', 2], ['joho', 1], ['kadai', 8], ['pointo', 7], ['hatsuwa', 6], ['sokuji', 6]],
+  N4: [['kanji', 6], ['hyoki', 4], ['bunmyaku', 7], ['iikae', 4], ['youhou', 4], ['bunpou', 11], ['narabe', 4], ['bunsho', 3], ['tanbun', 3], ['chubun', 2], ['joho', 2], ['kadai', 7], ['pointo', 6], ['hatsuwa', 5], ['sokuji', 7]],
 }
 
 const isReading = (m: Mondai) => m === 'bunsho' || m === 'tanbun' || m === 'chubun' || m === 'joho'
@@ -89,7 +89,7 @@ export function jlptActivity(id: string): Choice | null {
 const SEEN = 'nihongo-jlpt-vistas'
 const readSeen = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '{}') } catch { return {} } }
 
-/** Examen de 50 preguntas. Las de un mismo texto van seguidas y en orden. */
+/** Examen de JLPT_LENGTH preguntas. Las de un mismo texto van seguidas y en orden. */
 export function buildJlpt(level: JlptLevel): Activity[] {
   const ids: string[] = []
   const seen = readSeen(), now = Date.now()
@@ -111,6 +111,12 @@ export function buildJlpt(level: JlptLevel): Activity[] {
   try { localStorage.setItem(SEEN, JSON.stringify(seen)) } catch { /* sin espacio: solo se pierde el orden */ }
   return ids.map(jlptActivity).filter((a): a is Choice => !!a)
 }
+
+/** Examen a medias, guardado en este dispositivo para seguir por la misma pregunta */
+export interface JlptSave<R> { activities: Activity[]; results: R[]; idx: number; score: number; parts: PartScore; seconds: number }
+const saveKey = (level: JlptLevel) => `nihongo-jlpt-${level}`
+export const loadJlpt = (level: JlptLevel): JlptSave<never> | undefined => { try { return JSON.parse(localStorage.getItem(saveKey(level)) ?? 'null') ?? undefined } catch { return undefined } }
+export const saveJlpt = (level: JlptLevel, s: JlptSave<unknown> | null) => { try { if (s) localStorage.setItem(saveKey(level), JSON.stringify(s)); else localStorage.removeItem(saveKey(level)) } catch { /* sin espacio: habría que empezar de nuevo */ } }
 
 export const jlptSkill = (id: string): 'vocab' | 'grammar' | 'reading' | 'listening' => {
   const m = id.split('-')[1] as Mondai

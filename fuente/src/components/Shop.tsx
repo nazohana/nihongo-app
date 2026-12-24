@@ -4,8 +4,11 @@ import { photoImg } from '../lib/appIcon'
 import { addDays, PIECES, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {
-  askBuy, avatarKey, balance, brokenStreak, buy, isX2, itemKey, pastAvatars, pieceOffers, SAVE_DAYS, useCart, useDone, usePearls, x2Key, x2Start, type Product,
+  askBuy, avatarKey, balance, brokenStreak, buy, isX2, itemKey, pastAvatars, pieceOffers, SAVE_DAYS, useCart, useDone, usePearls, x2Key, x2Start, type ExamLevel, type Product,
 } from '../lib/pearls'
+import type { StartQuiz } from '../App'
+import { JLPT_LENGTH } from '../lib/jlpt'
+import { examCover, useJlptTry } from './jlptTry'
 import type { Story } from '../lib/stories'
 import type { Song } from '../lib/types'
 import { songOffer, weeklyStories } from '../lib/weekly'
@@ -23,7 +26,7 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
   return (
     <button className="shop-banner" onClick={onOpen}>
       <img src="./shop/tienda.webp" alt="" draggable={false} />
-      <span className="shop-banner-text"><b>Tienda de perlas</b><span>Piezas del puzzle, avatares, canciones, historietas y tu racha</span></span>
+      <span className="shop-banner-text"><b>Tienda de perlas</b><span>Piezas del puzzle, avatares, canciones, historietas, exámenes y tu racha</span></span>
     </button>
   )
 }
@@ -38,6 +41,17 @@ function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string;
         {(off ?? note) && <small>{off ?? note}</small>}
         <Price n={p.price} />
       </span>
+    </button>
+  )
+}
+
+/** Un intento del Test Real JLPT: al pagarlo empieza */
+function ExamProduct({ level, start }: { level: ExamLevel; start: StartQuiz }) {
+  const { title, open, label } = useJlptTry(level, start)
+  return (
+    <button className="shop-card" onClick={open}>
+      <span className="shop-art"><img src={`./covers/${examCover(level)}.webp`} alt="" draggable={false} /></span>
+      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas</small>{label ? <span className="tag">{label}</span> : <Price n={PRICES.jlpt} />}</span>
     </button>
   )
 }
@@ -68,7 +82,7 @@ const storyProduct = (s: Story, week: string): Product => ({
 
 const FEW = 6
 
-export function ShopView({ onBack }: { onBack: () => void }) {
+export function ShopView({ start, onBack }: { start: StartQuiz; onBack: () => void }) {
   const today = useToday()
   const done = useDone()
   const days = useStore((s) => s.days)
@@ -117,6 +131,12 @@ export function ShopView({ onBack }: { onBack: () => void }) {
           text: `Todos los tests te darán el doble de experiencia durante 24 horas. No empieza ahora: se activa ${x2Start()}.`,
           thanks: `Se activa ${x2Start()} y dura 24 horas.`,
         }} />
+      </section>
+
+      <section className="card-section">
+        <h2>Examen JLPT</h2>
+        <p className="muted">También está al final de los temas de cada nivel. A veces sale uno gratis en un omamori.</p>
+        <div className="shop-grid"><ExamProduct level="N5" start={start} /><ExamProduct level="N4" start={start} /></div>
       </section>
 
       <section className="card-section">

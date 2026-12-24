@@ -3,7 +3,7 @@ import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
-import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
+import { jlptScore, JLPT_PASS, saveJlpt, type JlptSave, type PartScore } from '../lib/jlpt'
 import { getSettings, recordAnswer, recordTest, recordExam, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, yearXp } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
@@ -35,6 +35,8 @@ export interface QuizSpec {
   exam?: 'N5' | 'N4'
   /** Test Real JLPT: el resultado se da por pruebas, como en el examen */
   jlpt?: boolean
+  /** Test Real JLPT dejado a medias: sigue por la misma pregunta */
+  saved?: JlptSave<Result | null>
   /** Misión semanal: primero se presenta su tema (components/Mission.tsx) y su premio es fijo */
   mission?: { week: string; theme: Theme; stage: number }
   /** Historieta que se lee antes del quiz (components/Comic.tsx) */
@@ -51,20 +53,25 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
   const audioOff = useAudioOff()
-  const [idx, setIdx] = useState(0)
+  const saved = spec.saved
+  const [idx, setIdx] = useState(saved?.idx ?? 0)
   /** Resultado de cada pregunta ya respondida (para poder volver a verlas con swipe). */
-  const [results, setResults] = useState<(Result | null)[]>([])
-  const [view, setView] = useState(0)
+  const [results, setResults] = useState<(Result | null)[]>(saved?.results ?? [])
+  const [view, setView] = useState(saved?.idx ?? 0)
   const reviewing = view < idx
-  const [score, setScore] = useState(0)
-  const start = useRef(Date.now())
-  const parts = useRef<PartScore>({ lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
+  const [score, setScore] = useState(saved?.score ?? 0)
+  const start = useRef(Date.now() - (saved?.seconds ?? 0) * 1000)
+  const parts = useRef<PartScore>(saved?.parts ?? { lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
   const [gained, setGained] = useState<{ from: number; to: number; x2?: true }>({ from: 0, to: 0 })
   const a = acts[view]
   const total = acts.length
   /** El test ya está guardado y la pantalla de resultado está entrando */
   const [ending, setEnding] = useState(false)
+  const jlptLevel = spec.jlpt ? spec.exam : undefined
+  useEffect(() => {
+    if (jlptLevel && !ending) saveJlpt(jlptLevel, { activities: spec.activities, results, idx, score, parts: parts.current, seconds: Math.round((Date.now() - start.current) / 1000) })
+  }, [jlptLevel, ending, results, idx, score, spec])
   const cantHear = () => { setAudioOff(true); stopSpeaking(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
   /** Vuelve a poner con audio las preguntas de este test que quedan por responder. */
   const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...spec.activities.slice(from)]) }
@@ -92,6 +99,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
       const mission = spec.mission && !isMissionDone(getState().pearls, spec.mission.week) ? spec.mission : undefined
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(x2 && { x2 }), ...(mission && { xp: MISSION_XP }) }, spec.completes)
+      if (jlptLevel) saveJlpt(jlptLevel, null)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
       // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
       setGained({ x2, from, to: yearXp(getState()) })

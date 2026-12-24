@@ -143,7 +143,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
             <li>Un tema queda completado con un 80% o más en su test.</li>
             <li>Con más de un {EXAM_PASS}% en el examen de N5 se desbloquea el N4.</li>
             <li>El examen con actividades de la app es gratis. Cada intento del Test Real JLPT, de {JLPT_LENGTH} preguntas, cuesta {PRICES.jlpt} perlas o usa un examen gratis, que vale para N5 o N4 y no caduca.</li>
-            <li>Si sales de un intento a medias no lo pierdes: puedes empezarlo de nuevo.</li>
+            <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>
           </ul>
         </div>
         <button className="btn primary wide" autoFocus onClick={onClose}>Cerrar</button>
