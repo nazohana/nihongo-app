@@ -14,6 +14,7 @@ import { Icon } from './components/ui'
 import { BadgeNews } from './components/Badges'
 import { PearlChip } from './components/Pearls'
 import { LevelChip } from './components/XpBar'
+import { StreakChip, type CalendarKind } from './components/StudyCalendar'
 import { BuyModal } from './components/Shop'
 import { ComicReader } from './components/Comic'
 import { MissionIntro } from './components/Mission'
@@ -37,6 +38,7 @@ export default function App() {
   const [shop, setShop] = useState(false)
   const [path, setPath] = useState(false)
   const [review, setReview] = useState(false)
+  const [calendar, setCalendar] = useState<CalendarKind | null>(null)
   /** Test cuyo resumen ya se ha visto un momento: se pueden abrir encima las felicitaciones */
   const [done, setDone] = useState<QuizSpec | null>(null)
   /** Misión o historieta ya leída: toca el quiz */
@@ -50,8 +52,9 @@ export default function App() {
   useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', onPath && !quiz ? '#24528c' : '#e3d7bf') }, [onPath, quiz])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   /** Abre Perfil en su pantalla principal */
-  const openProfile = () => { setShop(false); setBadges(false); setReview(false); setPath(false); go('perfil') }
+  const openProfile = () => { setShop(false); setBadges(false); setReview(false); setPath(false); setCalendar(null); go('perfil') }
   const openPath = () => { openProfile(); setPath(true) }
+  const openStreak = () => { openProfile(); setCalendar('racha') }
   /** Lleva a una sección de la portada de Temas (la portada puede no estar a la vista: entonces solo cambia de pestaña) */
   const openPlace = (id: string) => { go('temas'); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })) }
   const openShop = () => { setQuiz(null); openProfile(); setShop(true) }
@@ -67,7 +70,7 @@ export default function App() {
 
   return (
     <div className={`app ${furigana ? '' : 'no-furigana'} ${onPath ? 'on-path' : ''}`}>
-      <header className="topbar">{tab !== 'perfil' && <LevelChip onClick={openPath} />}<PearlChip onClick={openShop} /></header>
+      <header className="topbar">{tab !== 'perfil' && <LevelChip onClick={openPath} />}<StreakChip onClick={openStreak} /><PearlChip onClick={openShop} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
@@ -75,7 +78,7 @@ export default function App() {
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} />}
           {t.id === 'ranking' && <RankingView />}
-          {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} path={path} setPath={setPath} />}
+          {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} path={path} setPath={setPath} calendar={calendar} setCalendar={setCalendar} />}
         </main>
       ))}
       <nav className="tabbar">
