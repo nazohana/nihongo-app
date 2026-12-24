@@ -1,0 +1,11 @@
+.story-pic { position: relative; width: min(100%, 420px, 46vh); margin: 0 auto 18px; }
+.story-pic > .pic { border: var(--border); border-radius: 4px; }
+/* La palabra de la ranura, en una esquina, como un detalle ampliado de la viñeta */
+.story-inset { position: absolute; right: -14px; bottom: -14px; width: 36%; border: var(--border); border-radius: 50%; overflow: hidden; box-shadow: var(--shadow); background: var(--card); }
+.story-text { text-align: left; }
+.story-nav { display: flex; gap: 12px; }
+.story-nav .btn { flex: 1; }
+.story-nav .btn.primary { flex: 2; }
+.panels-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 600px) { .panels-4 { grid-template-columns: 1fr 1fr; max-width: 60vw; } }
+@media (max-width: 600px) { .story-pic { width: min(100%, 34vh); } .story-inset { right: -20px; } }
