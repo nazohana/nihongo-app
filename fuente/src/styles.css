@@ -562,7 +562,13 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .font-row .font-scale { flex-basis: 100%; }
 .switch-row:has(input[type=range]) { flex-wrap: wrap; }
 .switch-row:has(input[type=range]) .switch-label { flex-basis: 100%; }
-.switch-row:has(input[type=range]) input[type=range] { flex: 1; }
+.switch-row:has(input[type=range]) .slider { flex: 1; }
+.switch-row:has(+ .switch-row) { border-bottom: 1px solid var(--line); }
+.switch-row.voice-row { border-bottom: none; cursor: default; }
+/* El input no recibe toques: los gestos los lleva Slider.tsx para que hacer scroll por encima no cambie el valor */
+.slider { min-width: 0; touch-action: pan-y; cursor: pointer; }
+.slider input[type=range] { display: block; width: 100%; margin: 0; pointer-events: none; }
+.voice-row .slider { padding: 14px 0; }
 
 
 /* Exámenes de nivel y Test Real JLPT */
