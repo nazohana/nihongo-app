@@ -15,6 +15,8 @@
  *   aprobado/avatar/<id>/<at>    ídem, con un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   puesto/<AAAA-MM>/<n>         omamori por acabar ese mes en el puesto n del ranking; da el marco del mes siguiente
  *   marco/<AAAA-MM>/<metal>      de cuando los marcos se ganaban por nivel; en diciembre de 2026 los niveles eran por mes (nivel/2026-12/…)
+ *   duelo/<id>                   omamori por participar en ese duelo (lib/duels.ts); 0 perlas si trajo otra cosa
+ *   examen/test/duelo-<id>       examen JLPT gratis del omamori de ese duelo; siempre 0 perlas
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
  *   compra/dia/<AAAA-MM-DD>      de antes de los puzzles: ese día cuenta como cumplido, y da su pieza
  *   compra/racha/<desde>~<hasta> salvador de racha: esos días sin estudiar ya no la cortan, pero no suman
@@ -241,6 +243,16 @@ export const PIECE_CHANCE = 0.1
 export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
   update((s) => { s.pearls[key] = o.pearls })
   setQueue([...queue, { week: weekOf(), prayer: randomPrayer(), ...o }])
+}
+
+/** Omamori por participar en un duelo, uno por duelo: trae lo mismo que el de un test, con DUEL_PEARLS perlas */
+export const DUEL_PEARLS = [10, 30] as const
+export function giveDuelOmamori(id: string) {
+  const key = `duelo/${id}`
+  if (key in getState().pearls) return
+  const special = specialPrize()
+  if (special === 'examen') update((s) => { s.pearls[`examen/test/duelo-${id}`] = 0 })
+  addOmamori(key, { pearls: special ? 0 : between(...DUEL_PEARLS), ...(special && { [special === 'x2' ? 'x2' : 'exam']: true }) })
 }
 
 /* ---------- omamori dorado del Test Real JLPT ---------- */

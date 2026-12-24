@@ -5,6 +5,7 @@ import { Switch, Icon, LevelNum } from '../components/ui'
 import { Slider } from '../components/Slider'
 import { DEFAULT_NAME, getState, importState, level, resetAll, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
+import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
 import { StudyCalendar } from '../components/StudyCalendar'
 import { Rules } from '../components/Rules'
@@ -59,6 +60,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         <span className="level-card-go" aria-hidden>›</span>
       </button>
       <LevelCard onOpen={openPath} />
+      <DuelBanner start={start} />
       <WrappedBanner />
 
       <BadgesModule onMore={() => setBadges(true)} />

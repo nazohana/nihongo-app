@@ -1,7 +1,12 @@
-.card-section > .ranking-month { display: block; }
-.ranking-month::first-letter { text-transform: uppercase; }
+.card-section > .muted.soon { color: #b3261e; font-weight: 700; }
 .ranking-list { list-style: none; margin: 16px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .rank-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 16px 8px 10px; border: var(--border); border-radius: 4px; background: var(--card); }
+.rank-row { position: relative; }
+.rank-hit { position: absolute; inset: 0; border-radius: 2px; }
+.rank-hit:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.rank-row:has(.rank-hit:active) { background: var(--green-soft); }
+@media (hover: hover) { .rank-row:has(.rank-hit:hover) { background: var(--green-soft); } }
+.rank-xp small { display: block; margin-top: 3px; color: #b0401f; font-size: max(12px, calc(14px + var(--fs, 0px))); }
 .rank-row.me { background: var(--green-soft); box-shadow: var(--shadow); }
 .rank-place { flex: none; min-width: calc(40px + var(--fs, 0px)); height: calc(40px + var(--fs, 0px)); padding: 0 4px; display: grid; place-content: center; border-radius: 20px; font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); font-variant-numeric: tabular-nums; }
 .top-1 .rank-place, .top-2 .rank-place, .top-3 .rank-place { border: 2.5px solid #3a2a20; color: #3a2a20; }

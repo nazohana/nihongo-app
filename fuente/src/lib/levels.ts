@@ -6,6 +6,7 @@
 import { LEVEL_AVATARS } from '../data/shop'
 import { PIECES, weekOf } from './badges'
 import { addOmamori, between, levelAvatars, LEVEL_PEARLS, PIECE_CHANCE, piecesOf, specialPrize } from './pearls'
+import { seeded } from './random'
 import { getState, level, notifyTestRecorded, studyDay, yearXp, type State } from './store'
 
 /** Las perlas y las piezas van siempre dentro de un omamori: los demás, menos el avatar, son lo que ya salió de uno */
@@ -17,18 +18,6 @@ export const RICH_PEARLS = [30, 50] as const
 /** Las que trae el de un nivel cuyo premio ya no se puede dar: puzzle completo o todos los avatares conseguidos */
 export const INSTEAD_PEARLS = RICH_PEARLS[1]
 const GROUP = Object.entries(SHARE).flatMap(([k, n]) => Array<keyof typeof SHARE>(n).fill(k as keyof typeof SHARE))
-
-/** Números de 0 a 1 que siempre salen iguales para la misma semilla */
-function seeded(seed: string) {
-  let h = 2166136261
-  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
-  return () => {
-    h = (h + 0x6d2b79f5) | 0
-    let t = Math.imul(h ^ (h >>> 15), 1 | h)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
 
 /** Premio fijado para un nivel (del 2 en adelante). No cambiar el reparto a mitad de año: movería los premios que ya se han visto. */
 function planned(year: string, lv: number): { kind: keyof typeof SHARE; pearls: number } {

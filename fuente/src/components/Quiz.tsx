@@ -3,10 +3,11 @@ import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
-import { jlptScore, saveJlpt, type JlptSave, type PartScore } from '../lib/jlpt'
+import { jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
 import { getSettings, recordAnswer, recordTest, recordExam, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, yearXp } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
+import { duelSave, playDuel } from '../lib/duels'
 import { giveLevelPrizes } from '../lib/levels'
 import { addOmamori, giveDayPiece, giveGoldOmamori, giveOmamori, isX2, piecesOf } from '../lib/pearls'
 import { isMissionDone, MISSION_PEARLS, MISSION_XP, missionKey, type Theme } from '../lib/mission'
@@ -36,8 +37,10 @@ export interface QuizSpec {
   exam?: 'N5' | 'N4'
   /** Test Real JLPT: el resultado se da por pruebas, como en el examen */
   jlpt?: boolean
-  /** Test Real JLPT dejado a medias: sigue por la misma pregunta */
-  saved?: JlptSave<Result | null>
+  /** Test Real JLPT o duelo dejado a medias: sigue por la misma pregunta */
+  saved?: TestSave<Result | null>
+  /** Duelo del que es el test (lib/duels.ts): su omamori llega con el resultado de los dos */
+  duel?: string
   /** Misión semanal: primero se presenta su tema (components/Mission.tsx) y su premio es fijo */
   mission?: { week: string; theme: Theme; stage: number }
   /** Historieta que se lee antes del quiz (components/Comic.tsx) */
@@ -70,9 +73,10 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   /** El test ya está guardado y la pantalla de resultado está entrando */
   const [ending, setEnding] = useState(false)
   const jlptLevel = spec.jlpt ? spec.exam : undefined
+  const saveId = jlptLevel ?? (spec.duel && duelSave(spec.duel))
   useEffect(() => {
-    if (jlptLevel && !ending) saveJlpt(jlptLevel, { activities: spec.activities, results, idx, score, parts: parts.current, seconds: Math.round((Date.now() - start.current) / 1000) })
-  }, [jlptLevel, ending, results, idx, score, spec])
+    if (saveId && !ending) saveTest(saveId, { activities: spec.activities, results, idx, score, parts: parts.current, seconds: Math.round((Date.now() - start.current) / 1000) })
+  }, [saveId, ending, results, idx, score, spec])
   const cantHear = () => { setAudioOff(true); stopSpeaking(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
   /** Vuelve a poner con audio las preguntas de este test que quedan por responder. */
   const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...spec.activities.slice(from)]) }
@@ -100,14 +104,15 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
       const mission = spec.mission && !isMissionDone(getState().pearls, spec.mission.week) ? spec.mission : undefined
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(x2 && { x2 }), ...(mission && { xp: MISSION_XP }) }, spec.completes)
-      if (jlptLevel) saveJlpt(jlptLevel, null)
+      if (saveId) saveTest(saveId, null)
+      if (spec.duel) playDuel(spec.duel, score, total)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
       // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
       setGained({ x2, from, to: yearXp(getState()) })
       const count = piecesOf(getState(), week)
       giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
       if (mission) addOmamori(missionKey(mission.week), { pearls: MISSION_PEARLS })
-      else if (!jlptLevel) giveOmamori((score / total) * 100, before === PIECES)
+      else if (!jlptLevel && !spec.duel) giveOmamori((score / total) * 100, before === PIECES)
       if (count > before) giveDayPiece(count)
       if (jlptLevel) {
         if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori(jlptLevel)
@@ -137,7 +142,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
           {spec.exam && (pct > EXAM_PASS
             ? <div className="exam-banner pass">¡Aprobado con un {pct}%!{spec.exam === 'N5' && ' Has desbloqueado el nivel N4.'}</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Necesitas más del {EXAM_PASS}% para aprobar. ¡Repasa y vuelve a intentarlo!</div>)}
-          <div className="result-cta"><button className="btn primary" onClick={onExit}>¡A por mi premio!</button></div>
+          <div className="result-cta"><button className="btn primary" onClick={onExit}>{spec.duel ? 'Continuar' : '¡A por mi premio!'}</button></div>
         </div>
     )
   }

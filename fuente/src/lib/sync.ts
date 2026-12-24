@@ -4,6 +4,7 @@
  * remoto + (local − base), donde base es lo último que se sincronizó.
  */
 import { useSyncExternalStore } from 'react'
+import { mergeDuels } from './duels'
 import { getState, logTests, mergeLog, replaceState, onTestRecorded, normalizeState, type State, type ReviewEntry } from './store'
 
 const KEY = 'nihongo-sync-v1'
@@ -85,6 +86,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     days: [...new Set([...R.days, ...L.days])].sort(),
     seen: [...new Set([...R.seen, ...L.seen])],
     gifts: [...new Set([...R.gifts, ...L.gifts])],
+    duels: mergeDuels(R.duels, L.duels),
     pearls: { ...R.pearls, ...L.pearls }, // cada entrada es única: ni se duplican ni se pierden
     unlocked: { N4: !!(R.unlocked?.N4 || L.unlocked?.N4) },
     settings: L.settings, // los ajustes son de cada dispositivo
