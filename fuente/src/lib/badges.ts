@@ -24,7 +24,9 @@ export const frameName = (tier: Tier) => (tier === 'bronce' ? 'marco básico' : 
 export const frameFor = (place?: number) => FRAMES.find((f) => place && f.place === place) ?? FRAMES[0]
 
 /** Piezas del puzzle de cada semana: una por día de estudio */
-export const PIECES = 5
+export const PIECES = 4
+/** Las semanas de antes del 21 de diciembre de 2026 eran de 5: así no cambia lo que ya se ganó o no */
+export const piecesIn = (week: string) => (week < '2026-12-21' ? 5 : PIECES)
 /** Número del dibujo del badge dentro de su semana (los otros siete son de cuando se ganaba uno al día) */
 const ART = 8
 export const weekBadge = (week: string) => `${week}/${ART}`
