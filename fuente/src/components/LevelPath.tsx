@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { photoImg } from '../lib/appIcon'
+import { photoImg } from '../lib/photo'
 import { BADGE_WEEKS } from '../data/badges'
 import { weekOf } from '../lib/badges'
 import { claimLevel, levelPrizes, type LevelPrize, type PrizeKind } from '../lib/levels'
