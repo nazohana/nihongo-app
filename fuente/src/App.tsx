@@ -49,7 +49,7 @@ export default function App() {
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set(['temas']))
   /** El camino de niveles tiene su propio fondo, también en la barra de estado del móvil */
   const onPath = tab === 'perfil' && path && !shop
-  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', onPath && !quiz ? '#24528c' : '#e3d7bf') }, [onPath, quiz])
+  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', onPath && !quiz ? '#1d4270' : '#e3d7bf') }, [onPath, quiz])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   /** Abre Perfil en su pantalla principal */
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setPath(false); setCalendar(null); go('perfil') }
