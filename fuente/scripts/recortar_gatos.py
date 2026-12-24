@@ -1,4 +1,4 @@
-"""Recorta los gatos dibujados sobre verde liso (resultado, Test Real JLPT y duelo) y los deja en public/covers y public/duelo. Uso: python3 scripts/recortar_gatos.py <carpeta de los originales>
+"""Recorta los gatos dibujados sobre verde liso (resultado, Test JLPT y duelo) y los deja en public/covers y public/duelo. Uso: python3 scripts/recortar_gatos.py <carpeta de los originales>
 En los dibujos con tinta gastada el verde asoma por las motas de dentro del gato: ahí se rellena con el color de alrededor y solo se hace transparente lo que rodea la figura."""
 import sys
 from pathlib import Path

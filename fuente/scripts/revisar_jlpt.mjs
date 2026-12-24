@@ -1,4 +1,4 @@
-// Comprueba el banco del Test Real JLPT y monta exámenes de prueba. Desde fuente/: node scripts/revisar_jlpt.mjs
+// Comprueba el banco del Test JLPT y monta exámenes de prueba. Desde fuente/: node scripts/revisar_jlpt.mjs
 import { createServer } from 'vite'
 const mem = {}
 globalThis.localStorage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v }, removeItem: (k) => { delete mem[k] } }

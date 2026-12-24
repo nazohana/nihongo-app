@@ -82,7 +82,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
               <div className="list">
                 {s.tests.slice(-3).reverse().map((t, i) => (
                   <div key={i} className="list-item static">
-                    <span className="li-main"><span className="li-title">{t.scopeTitle}</span><span className="li-sub">{new Date(t.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })} · {fmtTime(t.seconds)}</span></span>
+                    <span className="li-main"><span className="li-title">{t.scopeTitle.replace('Test Real JLPT', 'Test JLPT') /* nombre anterior, en los tests ya guardados */}</span><span className="li-sub">{new Date(t.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })} · {fmtTime(t.seconds)}</span></span>
                     <span className={`pct ${t.correct / t.total >= 0.8 ? 'good' : ''}`}>{t.correct}/{t.total}</span>
                   </div>
                 ))}
