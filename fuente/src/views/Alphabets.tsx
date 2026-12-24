@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { Header, Progress, Icon, PickGrid } from '../components/ui'
 import { KANA, KANA_GROUPS } from '../data/kana'
@@ -12,9 +12,11 @@ import type { KanjiChar } from '../lib/types'
 
 type Mode = 'hira' | 'kata' | 'kanji'
 
-export function AlphabetsTab({ start }: { start: StartQuiz }) {
+export function AlphabetsTab({ start, home }: { start: StartQuiz; home?: number }) {
   const [mode, setMode] = useState<Mode>('hira')
   const [review, setReview] = useState(false)
+  // Al tocar otra vez su pestaña se cierran las pantallas interiores
+  useEffect(() => { setReview(false) }, [home])
   if (review) return <ReviewView start={start} only="alfabeto" onBack={() => setReview(false)} />
   return (
     <div className="page">
