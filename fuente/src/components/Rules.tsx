@@ -123,7 +123,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <ul>
             <li>Suma un día por cada día seguido con al menos un test terminado.</li>
             <li>Si se corta, tienes {SAVE_DAYS} días para recuperarla en la tienda. Los días perdidos no suman.</li>
-            <li>La llama de arriba está triste hasta que terminas el primer test del día. Al tocarla se abre el calendario de tu racha.</li>
+            <li>La llama de arriba está triste hasta que terminas el primer test del día. Al tocarla se abre el calendario: punto naranja en los días de tu racha actual y punto verde en cada día de estudio.</li>
           </ul>
 
           <h3>Ranking del mes y marcos</h3>

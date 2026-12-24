@@ -1,13 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useDone } from '../lib/pearls'
-import { streakDays, useStore } from '../lib/store'
+import { streakDays, streakRun, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { monthCells, monthLabel } from '../lib/year'
 import { Header, Icon } from './ui'
 import './calendar.css'
-
-/** racha: días que cuentan para la racha (punto naranja). estudio: días con un test terminado (punto verde). */
-export type CalendarKind = 'racha' | 'estudio'
 
 const WEEK = [['L', 'lunes'], ['M', 'martes'], ['X', 'miércoles'], ['J', 'jueves'], ['V', 'viernes'], ['S', 'sábado'], ['D', 'domingo']]
 const plural = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
@@ -35,44 +32,53 @@ export function StreakChip({ onClick }: { onClick: () => void }) {
   )
 }
 
-/** Un calendario por mes, del primero en que se estudió al actual. Se abre en el actual. */
-export function StudyCalendar({ kind, onBack }: { kind: CalendarKind; onBack: () => void }) {
+/**
+ * Un calendario por mes, del primero en que se estudió al actual. Se abre en el actual.
+ * Punto naranja: día de la racha actual, hueco si se recuperó en la tienda. Punto verde: día con un test terminado. Hay tantos de cada color como dice la leyenda.
+ */
+export function StudyCalendar({ onBack }: { onBack: () => void }) {
   const studied = useStore((s) => s.days)
   const { days: done, saved } = useDone()
   const today = useToday()
-  const streak = kind === 'racha'
-  const on = useMemo(() => new Set(streak ? done : studied), [streak, done, studied])
-  const first = [...on].reduce((a, b) => (b < a ? b : a), today)
+  const study = useMemo(() => new Set(studied), [studied])
+  const { counted, streak } = useMemo(() => ({ counted: new Set(done), streak: new Set(streakRun(done, saved)) }), [done, saved, today])
+  const total = streakDays(done, saved)
+  const recovered = [...streak].some((d) => !counted.has(d))
+  const first = [...studied, ...done].reduce((a, b) => (b < a ? b : a), today)
   const months = monthsBetween(first, today)
-  const total = streak ? streakDays(done, saved) : studied.length
-  const isSaved = (day: string) => streak && saved.has(day) && !on.has(day)
   const now = useRef<HTMLElement>(null)
-  useEffect(() => { now.current?.scrollIntoView({ block: 'end' }) }, [kind])
+  useEffect(() => { now.current?.scrollIntoView({ block: 'end' }) }, [])
 
   return (
-    <div className={`page study-cal ${kind}`}>
+    <div className="page study-cal">
       <div className="cal-head">
-        <Header title={streak ? 'Racha' : 'Días de estudio'} jp={streak ? 'れんぞく' : 'べんきょうした ひ'} onBack={onBack}
-          right={<span className="cal-total"><Icon name={streak ? (on.has(today) ? 'racha' : 'racha-triste') : 'temas'} size={40} /><b>{total}</b><span className="sr-only">{total === 1 ? ' día' : ' días'}</span></span>} />
+        <Header title="Racha y estudio" jp="べんきょうの カレンダー" onBack={onBack} />
+        <ul className="cal-legend">
+          <li><i className="cal-dot streak" aria-hidden />Racha <b>{plural(total)}</b></li>
+          <li><i className="cal-dot" aria-hidden />Día de estudio <b>{plural(study.size)}</b></li>
+          {recovered && <li><i className="cal-dot saved" aria-hidden />Recuperado en la tienda: mantiene la racha, pero no suma</li>}
+        </ul>
       </div>
       <p className="muted cal-note">
-        {!on.has(today) && (streak && total > 0 ? 'Termina un test hoy para no perder la racha. ' : 'Termina un test para marcar el día de hoy. ')}
+        {!study.has(today) && (total > 0 ? 'Termina un test hoy para no perder la racha. ' : 'Termina un test para marcar el día de hoy. ')}
         El día cambia a las 4:00.
       </p>
-      {streak && saved.size > 0 && <p className="muted cal-note"><i className="cal-dot saved" aria-hidden /> Día recuperado en la tienda: no corta la racha, pero no suma.</p>}
       {months.map((month) => {
         const cells = monthCells(month.slice(0, 4), +month.slice(5) - 1)
         const label = `${monthLabel(+month.slice(5) - 1)} ${month.slice(0, 4)}`
         return (
           <section key={month} className="cal-month" aria-label={label} ref={month === today.slice(0, 7) ? now : undefined}>
-            <h2>{label}<small>{plural(cells.filter((d) => d && on.has(d)).length)}</small></h2>
+            <h2>{label}<small>{plural(cells.filter((d) => d && study.has(d)).length)}</small></h2>
             <div className="cal-grid cal-week" aria-hidden>{WEEK.map(([l, name]) => <span key={name}>{l}</span>)}</div>
             <ol className="cal-grid">
               {cells.map((d, i) => d
                 ? (
                   <li key={d} className={`${d === today ? 'today' : ''} ${d > today || d < first ? 'out' : ''}`} aria-current={d === today ? 'date' : undefined}>
                     {+d.slice(8)}
-                    {on.has(d) ? <i className="cal-dot"><span className="sr-only">, estudiado</span></i> : isSaved(d) && <i className="cal-dot saved"><span className="sr-only">, recuperado</span></i>}
+                    <span className="cal-dots">
+                      {streak.has(d) && <i className={`cal-dot ${counted.has(d) ? 'streak' : 'saved'}`}><span className="sr-only">{counted.has(d) ? ', racha' : ', recuperado'}</span></i>}
+                      {study.has(d) && <i className="cal-dot"><span className="sr-only">, estudiado</span></i>}
+                    </span>
                   </li>
                 )
                 : <li key={i} role="presentation" />)}

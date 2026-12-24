@@ -305,17 +305,22 @@ export function logTests(log: State['log'] | undefined, tests: TestRecord[]): St
   return mergeLog(log, days)
 }
 
-/** Días seguidos hasta hoy. Los de `saved` (salvador de racha) no suman, pero tampoco la cortan. */
-export function streakDays(days: string[], saved: ReadonlySet<string> = new Set(), now = new Date()) {
+/** Los días de la racha actual, del último al primero, también los de `saved` (salvador de racha) que la mantienen. */
+export function streakRun(days: string[], saved: ReadonlySet<string> = new Set(), now = new Date()) {
   const set = new Set(days)
-  let n = 0
+  const run: string[] = []
   const d = studyDate(now)
   if (!set.has(dateKey(d))) d.setDate(d.getDate() - 1)
-  while (set.has(dateKey(d)) || saved.has(dateKey(d))) {
-    if (set.has(dateKey(d))) n++
+  for (let k = dateKey(d); set.has(k) || saved.has(k); k = dateKey(d)) {
+    run.push(k)
     d.setDate(d.getDate() - 1)
   }
-  return n
+  return run
+}
+/** Días seguidos hasta hoy. Los de `saved` no suman, pero tampoco la cortan. */
+export function streakDays(days: string[], saved?: ReadonlySet<string>, now?: Date) {
+  const set = new Set(days)
+  return streakRun(days, saved, now).filter((k) => set.has(k)).length
 }
 
 export const EXAM_PASS = 80
