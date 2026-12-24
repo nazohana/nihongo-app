@@ -13,6 +13,7 @@ import { redeem } from './lib/gifts'
 import { Icon } from './components/ui'
 import { BadgeNews } from './components/Badges'
 import { PearlChip } from './components/Pearls'
+import { LevelPathView } from './components/LevelPath'
 import { LevelChip } from './components/XpBar'
 import { StreakChip } from './components/StudyCalendar'
 import { BuyModal } from './components/Shop'
@@ -45,12 +46,19 @@ export default function App() {
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set(['temas']))
   /** El camino de niveles tiene su propio fondo, también en la barra de estado del móvil */
-  const onPath = tab === 'perfil' && path && !shop
-  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', onPath && !quiz ? '#163154' : '#e3d7bf') }, [onPath, quiz])
+  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', path ? '#163154' : '#e3d7bf') }, [path])
+  /** Se abre encima de donde se esté y añade un paso al historial: así el botón atrás del móvil hace lo mismo que su X. */
+  const openPath = () => { if (!path) { history.pushState({ path: true }, ''); setPath(true) } }
+  const closePath = () => { setPath(false); if (history.state?.path) history.back() }
+  useEffect(() => {
+    if (history.state?.path) history.replaceState(null, '') // la app se recargó con él abierto
+    const f = () => setPath(!!history.state?.path)
+    window.addEventListener('popstate', f)
+    return () => window.removeEventListener('popstate', f)
+  }, [])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   /** Abre Perfil en su pantalla principal */
-  const openProfile = () => { setShop(false); setBadges(false); setReview(false); setPath(false); setCalendar(false); go('perfil') }
-  const openPath = () => { openProfile(); setPath(true) }
+  const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); go('perfil') }
   const openStreak = () => { openProfile(); setCalendar(true) }
   /** Tocar la pestaña en la que ya se está lleva a su pantalla principal, desde arriba. Desde otra pestaña se vuelve al mismo punto. */
   const [home, setHome] = useState<Partial<Record<TabId, number>>>({})
@@ -62,7 +70,7 @@ export default function App() {
   }
   /** Lleva a una sección de la portada de Temas (la portada puede no estar a la vista: entonces solo cambia de pestaña) */
   const openPlace = (id: string) => { go('temas'); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })) }
-  const openShop = () => { setQuiz(null); openProfile(); setShop(true) }
+  const openShop = () => { closePath(); setQuiz(null); openProfile(); setShop(true) }
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
     dropReview(refs.filter(isNameRef))
@@ -74,7 +82,7 @@ export default function App() {
   useEffect(() => { document.documentElement.style.setProperty('--fs', `${(fontLevel - 3) * 4}px`) }, [fontLevel])
 
   return (
-    <div className={`app ${furigana ? '' : 'no-furigana'} ${onPath ? 'on-path' : ''}`}>
+    <div className={`app ${furigana ? '' : 'no-furigana'}`}>
       <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /></>}<PearlChip onClick={openShop} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
@@ -83,7 +91,7 @@ export default function App() {
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} home={home.vocab} />}
           {t.id === 'ranking' && <RankingView />}
-          {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} path={path} setPath={setPath} calendar={calendar} setCalendar={setCalendar} />}
+          {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} />}
         </main>
       ))}
       <nav className="tabbar">
@@ -97,7 +105,8 @@ export default function App() {
       {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onShop={openShop} />}
-      <BadgeNews paused={!!quiz} onStart={() => go('temas')} onShop={openShop} />
+      {path && <LevelPathView onClose={closePath} />}
+      <BadgeNews paused={!!quiz} onStart={() => { closePath(); go('temas') }} onShop={openShop} />
       <BuyModal onPlace={openPlace} />
       <WordTip />
       <Snackbar />

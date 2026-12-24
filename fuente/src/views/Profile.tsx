@@ -6,7 +6,6 @@ import { Slider } from '../components/Slider'
 import { DEFAULT_NAME, getState, importState, level, resetAll, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { LevelBar } from '../components/XpBar'
-import { LevelPathView } from '../components/LevelPath'
 import { StudyCalendar } from '../components/StudyCalendar'
 import { Rules } from '../components/Rules'
 import { ShopBanner, ShopView } from '../components/Shop'
@@ -23,7 +22,7 @@ const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math
 
 const FONT_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8]
 
-export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, path, setPath, calendar, setCalendar }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void; review: boolean; setReview: (v: boolean) => void; path: boolean; setPath: (v: boolean) => void; calendar: boolean; setCalendar: (v: boolean) => void }) {
+export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, openPath, calendar, setCalendar }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void }) {
   const { days, saved } = useDone()
   const today = useToday()
   const s = useStore((x) => x)
@@ -44,7 +43,6 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   }
 
   if (shop) return <ShopView start={start} onBack={() => setShop(false)} />
-  if (path) return <LevelPathView onBack={() => setPath(false)} />
   if (calendar) return <StudyCalendar start={start} onBack={() => setCalendar(false)} />
   if (badges) return <BadgesView onBack={() => setBadges(false)} />
 
@@ -60,7 +58,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         </span>
         <span className="level-card-go" aria-hidden>›</span>
       </button>
-      <LevelCard onOpen={() => setPath(true)} />
+      <LevelCard onOpen={openPath} />
       <WrappedBanner />
 
       <BadgesModule onMore={() => setBadges(true)} />
