@@ -30,3 +30,4 @@
   .weekly:has(.weekly-card:only-child) .weekly-text { position: relative; min-height: clamp(150px, 18vw, 260px); padding-block: 36px 20px; }
   .weekly:has(.weekly-card:only-child) .weekly-cards { margin-top: 0; padding-bottom: 34px; }
 }
+@media (min-width: 641px) { .weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 14em; } }

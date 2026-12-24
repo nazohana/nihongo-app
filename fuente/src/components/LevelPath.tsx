@@ -23,7 +23,6 @@ export function useLevelPrizes(to: number) {
 
 /** Dibujo de un premio; en pequeño, el omamori es más sencillo para que se distinga. */
 export function PrizeArt({ prize: { kind, avatar }, small }: { prize: LevelPrize; small?: boolean }) {
-  const today = useToday()
   const cls = `prize-art prize-${kind}`
   if (kind === 'avatar') return <img className={cls} src={photoImg(`nivel/${avatar}`)} alt="" draggable={false} />
   if (kind === 'perlas') return <img className={cls} src={PEARL} alt="" draggable={false} />
@@ -39,9 +38,15 @@ export function PrizeArt({ prize: { kind, avatar }, small }: { prize: LevelPrize
       <path d="m14 20.8 1.4 3.3 3.3 1.4-3.3 1.4-1.4 3.3-1.4-3.3-3.3-1.4 3.3-1.4Z" fill="#ffe27a" />
     </svg>
   )
+  return <OmamoriArt className={cls} />
+}
+
+/** El omamori ilustrado de esta semana, cerrado */
+export function OmamoriArt({ className }: { className: string }) {
+  const today = useToday()
   const week = (BADGE_WEEKS.filter((w) => w.id <= weekOf(today)).pop() ?? BADGE_WEEKS[0]).id
   return (
-    <span className={cls}>
+    <span className={className}>
       <img src={`./badges/${week}/omamori.webp`} alt="" draggable={false} />
       <img className="prize-lace" src="./shop/lazo.webp" alt="" draggable={false} />
     </span>

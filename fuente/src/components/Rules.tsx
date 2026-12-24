@@ -5,7 +5,8 @@ import { DUEL_HOURS, DUEL_LOSS, DUEL_WIN } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
 import { GOLD_AVATAR_CHANCE, GOLD_PEARLS, COMPLETE_PEARLS, DUEL_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
 import { JLPT_LENGTH } from '../lib/jlpt'
-import { MISSION_PEARLS, MISSION_XP, STAGE_TOPICS } from '../lib/mission'
+import { MISSION_XP, STAGE_TOPICS } from '../lib/mission'
+import { WEEKLY_XP } from '../lib/weekly'
 import { PRIZES } from '../lib/ranking'
 import { EXAM_PASS, levelXp, XP_HIT, XP_PERFECT } from '../lib/store'
 import { Price } from './Pearls'
@@ -67,7 +68,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <ul>
             <li>Cada lunes a las 4:00 hay en Temas un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
             <li>El japonés se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
-            <li>Al terminarlo recibes {MISSION_PEARLS} perlas y {MISSION_XP} XP, aciertes lo que aciertes, en lugar del premio normal de un test. También cuenta como día de estudio.</li>
+            <li>Al terminarlo recibes {MISSION_XP} XP y un omamori, aciertes lo que aciertes. El omamori trae lo mismo que el de un test con un {PEARL_PCT}% o más. También cuenta como día de estudio.</li>
             <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
           </ul>
 
@@ -75,7 +76,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <ul>
             <li>Cada lunes a las 4:00 cambian la canción y la historieta de Temas.</li>
             <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla.</li>
-            <li>Dan el omamori normal de un test.</li>
+            <li>Cada una da {WEEKLY_XP} XP, aciertes lo que aciertes, y el omamori normal de un test. Los {WEEKLY_XP} XP son solo la primera vez de cada semana: si la repites, sumas la experiencia normal de un test.</li>
             <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan en Temas para siempre.</li>
           </ul>
 

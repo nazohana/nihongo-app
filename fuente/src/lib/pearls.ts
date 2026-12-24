@@ -3,7 +3,8 @@
  * No se guarda el saldo, sino un registro que solo crece (State.pearls): clave → perlas, en negativo si se gastan.
  * Dos dispositivos se fusionan uniendo sus registros, así que nada se suma ni se cobra dos veces. Claves:
  *   test/<at>                    omamori de ese test
- *   mision/<lunes>/<tema>        misión semanal de esa semana, ya hecha (lib/mission.ts)
+ *   mision/<lunes>/<tema>        misión semanal de esa semana, ya hecha (lib/mission.ts), con las perlas de su omamori; 0 si trajo otra cosa
+ *   examen/test/mision-…         examen JLPT gratis de ese omamori; siempre 0 perlas
  *   nivel/<año>/<n>              premio por subir ese año al nivel n (lib/levels.ts): omamori con perlas
  *   nivel/perlas/<año>/<n>       ídem, omamori con más perlas
  *   nivel/x2/<año>/<n>           ídem, un X2 en experiencia; siempre 0 perlas
@@ -245,15 +246,18 @@ export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
   setQueue([...queue, { week: weekOf(), prayer: randomPrayer(), ...o }])
 }
 
-/** Omamori por participar en un duelo, uno por duelo: trae lo mismo que el de un test, con DUEL_PEARLS perlas */
-export const DUEL_PEARLS = [10, 30] as const
-export function giveDuelOmamori(id: string) {
-  const key = `duelo/${id}`
+/** Omamori que se da sea cual sea el resultado, uno por clave: trae lo mismo que el de un test, con esas perlas. `exam`: con qué clave se guarda su examen gratis. */
+function giveSureOmamori(key: string, exam: string, pearls: number) {
   if (key in getState().pearls) return
   const special = specialPrize()
-  if (special === 'examen') update((s) => { s.pearls[`examen/test/duelo-${id}`] = 0 })
-  addOmamori(key, { pearls: special ? 0 : between(...DUEL_PEARLS), ...(special && { [special === 'x2' ? 'x2' : 'exam']: true }) })
+  if (special === 'examen') update((s) => { s.pearls[`examen/test/${exam}`] = 0 })
+  addOmamori(key, { pearls: special ? 0 : pearls, ...(special && { [special === 'x2' ? 'x2' : 'exam']: true }) })
 }
+/** El de la misión semanal, con las perlas de un test aprobado. key: missionKey (lib/mission.ts) */
+export const giveMissionOmamori = (key: string, complete: boolean) => giveSureOmamori(key, key.replaceAll('/', '-'), prize(sessionsToday(getState().tests), complete))
+/** Por participar en un duelo */
+export const DUEL_PEARLS = [10, 30] as const
+export const giveDuelOmamori = (id: string) => giveSureOmamori(`duelo/${id}`, `duelo-${id}`, between(...DUEL_PEARLS))
 
 /* ---------- omamori dorado del Test Real JLPT ---------- */
 export const GOLD_AVATAR_CHANCE = 0.4, GOLD_PEARLS = 100

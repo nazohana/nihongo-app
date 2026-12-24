@@ -8,6 +8,8 @@ import type { State } from './store'
 import { choose, stories, type Story } from './stories'
 import type { Song } from './types'
 
+/** XP fija de cada canción e historieta, la primera vez de cada semana */
+export const WEEKLY_XP = 100
 export const weekScore = (id: string, week: string) => `${id}@${week}`
 export const songId = (s: Song) => 'song-' + s.id
 export const storyId = (s: Story) => 'story-' + s.id

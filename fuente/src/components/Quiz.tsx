@@ -9,9 +9,10 @@ import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
 import { duelSave, playDuel } from '../lib/duels'
 import { giveLevelPrizes } from '../lib/levels'
-import { addOmamori, giveDayPiece, giveGoldOmamori, giveOmamori, isX2, piecesOf } from '../lib/pearls'
-import { isMissionDone, MISSION_PEARLS, MISSION_XP, missionKey, type Theme } from '../lib/mission'
+import { giveDayPiece, giveGoldOmamori, giveMissionOmamori, giveOmamori, isX2, piecesOf } from '../lib/pearls'
+import { isMissionDone, MISSION_XP, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
+import { WEEKLY_XP } from '../lib/weekly'
 import { PearlChip } from './Pearls'
 import { XpBar } from './XpBar'
 import { Icon } from './ui'
@@ -43,6 +44,8 @@ export interface QuizSpec {
   duel?: string
   /** Misión semanal: primero se presenta su tema (components/Mission.tsx) y su premio es fijo */
   mission?: { week: string; theme: Theme; stage: number }
+  /** Canción o historieta: su clave de esta semana en State.completed (weekScore, en lib/weekly.ts) */
+  weekly?: string
   /** Historieta que se lee antes del quiz (components/Comic.tsx) */
   comic?: Comic
 }
@@ -103,7 +106,9 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       const x2 = isX2(getState().pearls) || undefined
       // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
       const mission = spec.mission && !isMissionDone(getState().pearls, spec.mission.week) ? spec.mission : undefined
-      recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(x2 && { x2 }), ...(mission && { xp: MISSION_XP }) }, spec.completes)
+      // Canción o historieta de la semana: XP fija la primera vez; repetirla para mejorar la nota da la de un test
+      const xp = mission ? MISSION_XP : spec.weekly && getState().completed[spec.weekly] === undefined ? WEEKLY_XP : undefined
+      recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(x2 && { x2 }), ...(xp && { xp }) }, spec.completes)
       if (saveId) saveTest(saveId, null)
       if (spec.duel) playDuel(spec.duel, score, total)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
@@ -111,7 +116,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       setGained({ x2, from, to: yearXp(getState()) })
       const count = piecesOf(getState(), week)
       giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
-      if (mission) addOmamori(missionKey(mission.week), { pearls: MISSION_PEARLS })
+      if (mission) giveMissionOmamori(missionKey(mission.week), before === PIECES)
       else if (!jlptLevel && !spec.duel) giveOmamori((score / total) * 100, before === PIECES)
       if (count > before) giveDayPiece(count)
       if (jlptLevel) {
