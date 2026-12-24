@@ -14,8 +14,6 @@ import type { State } from './store'
 import type { Activity, ItemRef } from './types'
 import { refsOf, registerGloss, tokenFor, tokenize } from './words'
 
-export const MISSION_XP = 200
-
 interface Line { jp: string; es: string }
 export interface Theme { id: string; from: string; to: string; title: string; jp: string; pic: string; /** Resumen en español */ text: string; /** El mismo relato en japonés, de más fácil a más difícil */ tales: string[]; asks: { es: string; esA: string; q: string; a: string; wrong: string[] }[]; words: Line[]; lines: Line[] }
 
