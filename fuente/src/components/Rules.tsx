@@ -30,7 +30,7 @@ const Rows = ({ head, rows }: { head: [string, string]; rows: [ReactNode, ReactN
 export function Rules() {
   return (
     <>
-      <p>El día va de 4:00 a 4:00: lo que estudias de madrugada cuenta para el día anterior.</p>
+      <p>El día va de 0:00 a 24:00, con la hora de tu dispositivo.</p>
 
       <h4>Experiencia y nivel</h4>
       <ul>
@@ -60,7 +60,7 @@ export function Rules() {
 
       <h4>Misión semanal</h4>
       <ul>
-        <li>Cada lunes a las 4:00 hay en Temas un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
+        <li>Cada lunes hay en Temas un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
         <li>El japonés se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
         <li>Al terminarlo recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. También cuenta como día de estudio.</li>
         <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
@@ -68,7 +68,7 @@ export function Rules() {
 
       <h4>Karaoke e historietas</h4>
       <ul>
-        <li>Cada lunes a las 4:00 cambian la canción y la historieta de Temas.</li>
+        <li>Cada lunes cambian la canción y la historieta de Temas.</li>
         <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla.</li>
         <li>Cada una da por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. Es solo la primera vez de cada semana: si la repites, recibes la experiencia y el omamori normales de un test.</li>
         <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan en Temas para siempre.</li>
@@ -108,7 +108,7 @@ export function Rules() {
       <h4>X2 y X3 en experiencia</h4>
       <ul>
         <li>El X2 da el doble y sale en el {pct(X2_CHANCE)} de los omamoris de test y de nivel. El X3 da el triple y sale en el {GOLD_SHARE.x3}% de los omamoris dorados. Los dos se compran en la tienda.</li>
-        <li>Se activan al día siguiente, a las 4:00, y duran 24 horas. No se acumulan: solo puede haber uno, X2 o X3, para cada día. Si el X3 de un omamori dorado coincide con otro, pasa al primer día libre.</li>
+        <li>Se activan al día siguiente, a las 0:00, y duran 24 horas. No se acumulan: solo puede haber uno, X2 o X3, para cada día. Si el X3 de un omamori dorado coincide con otro, pasa al primer día libre.</li>
         <li>Cuentan para el nivel y para el ranking, y multiplican también el x{WEEKLY_TIMES} de las misiones semanales: por {WEEKLY_TIMES * 2} con un X2 y por {WEEKLY_TIMES * 3} con un X3.</li>
       </ul>
 
@@ -121,8 +121,9 @@ export function Rules() {
       <h4>Racha</h4>
       <ul>
         <li>Suma un día por cada día seguido con al menos un test terminado.</li>
-        <li>Si se corta, tienes {SAVE_DAYS} días para recuperarla en la tienda. Los días perdidos no suman.</li>
-        <li>Cada mes hay un salvador gratis en la tienda. Si no lo canjeas antes de que acabe el mes, se pierde. Una vez canjeado se guarda sin caducar, y lo usas en la tienda cuando se corte una racha.</li>
+        <li>Un protector de racha la mantiene un día que no estudies. Se gasta solo, uno por cada día, y vale para rachas de 2 días o más. Los días protegidos no la cortan, pero tampoco suman.</li>
+        <li>Si faltas más días que protectores tienes, la racha se corta y no se gasta ninguno. Tienes {SAVE_DAYS} días para conseguir los que faltan: en cuanto los tengas, se recupera sola.</li>
+        <li>Cada mes hay un protector gratis en la tienda. Si no lo canjeas antes de que acabe el mes, se pierde. Los que canjeas o compras se guardan sin caducar.</li>
         <li>La llama de arriba está triste hasta que terminas el primer test del día. Al tocarla se abre el calendario: punto naranja en los días de tu racha actual y punto verde en cada día de estudio.</li>
       </ul>
 
@@ -160,7 +161,7 @@ export function Rules() {
         ['Cada pieza siguiente', <Price n={PRICES.nextPiece} />],
         ['Canción de la semana', <Price n={PRICES.song} />],
         ['Historieta de la semana', <Price n={PRICES.story} />],
-        ['Recuperar la racha, sin un salvador gratis', <Price n={PRICES.streak} />],
+        ['Protector de racha', <Price n={PRICES.streak} />],
         ['Avatar', <Price n={PRICES.avatar} />],
         ['Cada intento del Test JLPT N5', <Price n={PRICES.jlpt.N5} />],
         ['Cada intento del Test JLPT N4', <Price n={PRICES.jlpt.N4} />],

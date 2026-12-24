@@ -1,5 +1,5 @@
 /**
- * Lo que toca cada semana (de lunes a lunes, a las 4:00) en el karaoke y en las historietas, y lo que se vende de ellos en la tienda.
+ * Lo que toca cada semana (de lunes a lunes) en el karaoke y en las historietas, y lo que se vende de ellos en la tienda.
  * La nota de la semana se guarda en State.completed con la clave <id>@<lunes>, además de la mejor de siempre.
  */
 import { SONGS } from '../data/songs'
