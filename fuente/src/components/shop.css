@@ -66,8 +66,6 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .prayer { margin: 14px 0 4px; font-weight: 800; font-size: max(20px, calc(27px + var(--fs, 0px))); line-height: 2; }
 
 /* Omamoris de marco, cada uno de su metal: --glow es el color de sus luces */
-.metal-bronce { --glow: 255, 170, 110; }
-.metal-plata { --glow: 214, 226, 245; }
 .metal-oro { --glow: 255, 214, 92; }
 .metal-diamante { --glow: 130, 232, 255; }
 .metal-platino { --glow: 222, 206, 255; }

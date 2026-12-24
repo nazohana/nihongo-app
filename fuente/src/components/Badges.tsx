@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { photoImg } from '../lib/appIcon'
 import { Ja } from '../lib/furigana'
 import {
-  addDays, badgeInfo, dayName, FRAMES, giftLegends, LEGEND_MIN, monthWord, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
+  addDays, badgeInfo, dayName, frameName, FRAMES, giftLegends, LEGEND_MIN, monthWord, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
 } from '../lib/badges'
 import { LEGENDS_GIFT } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
@@ -33,20 +33,20 @@ export function Avatar() {
   const own = photo?.startsWith('leyenda/') ? badgeInfo(photo) : undefined
   const mine = useMyFrame()
   const { tier, ring } = own ?? mine
-  return <Medal tier={tier} ring={ring} img={photoImg(photo)} label={`Imagen de perfil, marco de ${tier}`} className="avatar" />
+  return <Medal tier={tier} ring={ring} img={photoImg(photo)} label={`Imagen de perfil, ${frameName(tier)}`} className="avatar" />
 }
 
 const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
 /** Qué marco se lleva y por qué */
 function useFrameText() {
   const { tier, place, month } = useMyFrame()
-  return `Llevas el marco de ${tier}${place ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}` : ''}. Al acabar este mes, tu puesto decidirá el siguiente.`
+  return `Llevas el ${frameName(tier)}${place && tier !== 'bronce' ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}` : ''}. Al acabar este mes, los tres primeros ganan uno nuevo.`
 }
 
 /** Tu foto con un marco, para enseñarlo al ganarlo. Una leyenda lleva el suyo, así que con ella se ve el pájaro. */
 export function FramedPhoto({ tier }: { tier: Tier }) {
   const photo = useStore((s) => s.photo)
-  return <Medal tier={tier} ring={FRAMES.find((f) => f.tier === tier)!.ring} img={photoImg(photo?.startsWith('leyenda/') ? '' : photo)} label={`Marco de ${tier}`} className="" loop />
+  return <Medal tier={tier} ring={FRAMES.find((f) => f.tier === tier)!.ring} img={photoImg(photo?.startsWith('leyenda/') ? '' : photo)} label={frameName(tier)} className="" loop />
 }
 
 /** Nombre de una foto: un badge o un avatar exclusivo */
@@ -294,8 +294,8 @@ function Frames() {
         {FRAMES.map((f) => (
           <div key={f.tier} className={`frame ${f.tier === mine ? 'on' : 'off'}`}>
             <FramedPhoto tier={f.tier} />
-            <b>{f.tier}</b>
-            <small>{f.place ? `puesto ${f.place}` : 'sin premio'}</small>
+            <b>{f.place ? f.tier : 'básico'}</b>
+            <small>{f.place ? `puesto ${f.place}` : 'para todos'}</small>
           </div>
         ))}
       </div>

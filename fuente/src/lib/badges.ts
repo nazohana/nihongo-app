@@ -10,17 +10,17 @@ import { studyDay } from './store'
  *   leyenda/regalo-tigre  leyenda regalada (lib/gifts.ts)
  * Ya no se ganan, pero pueden seguir puestos de foto o comprados como avatar: 2026-12-21/1 a 7, 2026-12/3 y platino/2027-01.
  */
-export type Tier = 'madera' | 'bronce' | 'plata' | 'oro' | 'diamante' | 'platino' | 'leyenda'
+export type Tier = 'madera' | 'bronce' | 'oro' | 'diamante' | 'platino' | 'leyenda'
 
-/** Marco de la foto de perfil según el puesto final (place) en el ranking del mes anterior; sin puesto, madera. pearls: lo que da su omamori */
+/** Marco de la foto de perfil según el puesto final (place) en el ranking del mes anterior. Solo hay premio para los tres primeros; el resto lleva el de bronce, que se llama básico. pearls: lo que da su omamori */
 export const FRAMES: { tier: Tier; place?: number; pearls: number; ring: string }[] = [
-  { tier: 'madera', pearls: 0, ring: './badges/madera-7.webp' },
-  { tier: 'bronce', place: 5, pearls: 20, ring: './badges/bronce-6.webp' },
-  { tier: 'plata', place: 4, pearls: 40, ring: './badges/plata-6.webp' },
+  { tier: 'bronce', pearls: 0, ring: './badges/bronce-6.webp' },
   { tier: 'oro', place: 3, pearls: 60, ring: './badges/oro-6.webp' },
   { tier: 'diamante', place: 2, pearls: 80, ring: './badges/diamante-6.webp' },
   { tier: 'platino', place: 1, pearls: 100, ring: './badges/platino.webp' },
 ]
+/** «marco de oro», pero «marco básico» */
+export const frameName = (tier: Tier) => (tier === 'bronce' ? 'marco básico' : `marco de ${tier}`)
 export const frameFor = (place?: number) => FRAMES.find((f) => place && f.place === place) ?? FRAMES[0]
 
 /** Piezas del puzzle de cada semana: una por día de estudio */

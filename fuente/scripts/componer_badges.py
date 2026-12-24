@@ -249,6 +249,11 @@ def rings(src, out):
             ring(cell, lerp(HOLE, ring_t(tier, lv)), plain=tier == 'madera' and lv == 1).save(f'{out}/{tier}-{lv}.webp', quality=80, method=6)
     cell = np.asarray(Image.open(f'{src}/marco-platino.png').convert('RGBA')).astype(np.float32)
     ring(cell, PLATINUM_HOLE, size=640, once=True).save(f'{out}/platino.webp', quality=84, method=6)
+    platinum_corner(cell, out)
+
+def platinum_corner(cell, out):
+    """Cuarto del marco de platino, de arriba a la izquierda, con más detalle: en el banner del ranking se ve muy grande."""
+    ring(cell, PLATINUM_HOLE, size=1100, once=True).crop((0, 0, 550, 550)).save(f'{out}/platino-cuarto.webp', quality=84, method=6)
 
 def legend_rings(src, out):
     os.makedirs(out, exist_ok=True)

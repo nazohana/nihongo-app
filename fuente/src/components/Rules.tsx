@@ -102,7 +102,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
           </ul>
 
           <h3>Ranking del mes y marcos</h3>
-          <p>Gana quien consiga más experiencia en el mes. Si hay empate, cuenta la mejor racha y después el nivel. Al empezar el mes siguiente recibes un omamori especial, y tu foto lleva el marco todo ese mes. Sin puesto, el marco es de madera.</p>
+          <p>Gana quien consiga más experiencia en el mes. Si hay empate, cuenta la mejor racha y después el nivel. Al empezar el mes siguiente, los tres primeros reciben un omamori especial, y su foto lleva el marco todo ese mes. El resto lleva el marco básico.</p>
           <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier} y {f.pearls} perlas</>])} />
 
           <h3>Leyenda del año</h3>

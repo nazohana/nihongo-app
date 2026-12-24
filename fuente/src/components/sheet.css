@@ -1,0 +1,8 @@
+.modal.sheet { place-items: end center; padding: 0; animation: sheet-fade .25s ease-out both; }
+.sheet-card { display: flex; flex-direction: column; width: min(640px, 100%); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); border: var(--border); border-bottom: 0; border-radius: 16px 16px 0 0; background: var(--card); animation: sheet-up .4s cubic-bezier(.2, .7, .2, 1) both; transition: translate .2s; outline: none; }
+.sheet-head { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 18px 10px; touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; }
+.sheet-head::before { content: ''; position: absolute; left: 50%; top: 9px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: var(--ink); opacity: .35; }
+.sheet-head h2 { margin: 0; font-size: max(18px, calc(26px + var(--fs, 0px))); line-height: 1.15; }
+.sheet-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px max(24px, env(safe-area-inset-bottom)); }
+@keyframes sheet-fade { from { background-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .modal.sheet, .sheet-card { animation: none; } }
