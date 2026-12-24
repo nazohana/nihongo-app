@@ -729,7 +729,7 @@ export function draw(units: Unit[], n: number, asked = new Asked(), only?: strin
 }
 
 /** Crea un test de `n` actividades variadas a partir de las unidades; `only` limita los tipos de actividad. */
-export function buildTest(units: Unit[], n = 10, only?: string[]): Activity[] {
+export function buildTest(units: Unit[], n: number, only?: string[]): Activity[] {
   const out = draw(units, n, undefined, only)
   const subs = [...new Set(units.flatMap((u) => (u.src === 'grammar' ? [u.sub.id] : [])))]
   if (!subs.length) return out
@@ -737,10 +737,12 @@ export function buildTest(units: Unit[], n = 10, only?: string[]): Activity[] {
   return addVisuals(out, subs).map((a, i) => ({ a, i })).sort((x, y) => tier(x.a) - tier(y.a) || x.i - y.i).map((x) => x.a)
 }
 
-/** Test de hiragana o katakana: primero caracteres sueltos, después palabras (una de cada tipo) y, al final, dos frases. */
-export function buildKanaTest(chars: KanaChar[]): Activity[] {
+/** Test de hiragana o katakana: primero caracteres sueltos, después palabras (una de cada tipo) y, al final, dos frases. En los tests cortos, menos de cada y una sola frase. */
+export function buildKanaTest(chars: KanaChar[], n: number): Activity[] {
   const units = kanaUnits(chars), asked = new Asked()
-  return [...draw(units, 5, asked, KANA_KINDS.char), ...KANA_KINDS.word.flatMap((k) => draw(units, 1, asked, [k])), ...shuffle(KANA_KINDS.sentence).slice(0, 2).flatMap((k) => draw(units, 1, asked, [k]))]
+  const sentences = n < 10 ? 1 : 2, some = Math.floor((n - sentences) / 2)
+  const words = shuffle(KANA_KINDS.word).slice(0, some)
+  return [...draw(units, n - sentences - some, asked, KANA_KINDS.char), ...KANA_KINDS.word.filter((k) => words.includes(k)).flatMap((k) => draw(units, 1, asked, [k])), ...shuffle(KANA_KINDS.sentence).slice(0, sentences).flatMap((k) => draw(units, 1, asked, [k]))]
 }
 
 export const vocabByCats = (cats: string[]) => VOCAB.filter((v) => cats.includes(v.cat))
