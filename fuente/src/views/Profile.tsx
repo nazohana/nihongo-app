@@ -57,7 +57,6 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
           <DaysKpi v={streakDays(days, saved)} l="Días seguidos" i={days.includes(today) ? 'racha' : 'racha-triste'} />
           <DaysKpi v={s.days.length} l="Días de estudio" i="temas" />
         </span>
-        <span className="level-card-go" aria-hidden>›</span>
       </button>
       <LevelCard onOpen={openPath} />
       <DuelBanner start={start} />
@@ -173,7 +172,6 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
         <span className="level-join"><span className="lv-num"><LevelNum n={lv.lv} /></span><LevelBar lv={lv.lv} progress={lv.progress} /></span>
         <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1} · Ver premios</small>
       </span>
-      <span className="level-card-go" aria-hidden>›</span>
     </button>
   )
 }
