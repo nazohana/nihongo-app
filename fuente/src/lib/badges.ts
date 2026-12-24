@@ -121,7 +121,7 @@ export function badgeInfo(id: string): BadgeInfo | undefined {
   }
   const n = +x
   if (group === LEGACY_MONTH && LEGACY_NAMES[n - 1]) {
-    return { id, tier: 'madera', img: `./badges/${group}/0${n}.webp`, ...split(LEGACY_NAMES[n - 1]), label: `badge ${n}` }
+    return { id, tier: 'madera', img: `./badges/${group}/0${n}.webp`, ...split(LEGACY_NAMES[n - 1]), label: `avatar ${n}` }
   }
   if (!/^\d{4}-\d\d-\d\d$/.test(group)) return
   const set = setFor(BADGE_WEEKS, group)
