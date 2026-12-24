@@ -549,6 +549,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .font-marks button::before { content: ''; position: absolute; top: 0; left: 50%; width: 2px; height: 10px; margin-left: -1px; background: var(--ink); }
 .font-marks button.on { color: var(--green); font-weight: 800; }
 .font-marks button.on::before { width: 4px; margin-left: -2px; background: var(--green); }
+.voice-row .font-marks button { font-size: clamp(11px, 3.6vw, 15px); white-space: nowrap; }
 .font-marks button:focus-visible { outline: 2px solid var(--green); }
 /* La barra de navegación no escala con el tamaño de letra (para que siempre quepa) */
 .tabbar button { font-size: 12px !important; }
@@ -1031,3 +1032,4 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .alpha-list .sub-img img { position: absolute; inset: 0; }
 .alpha-list .li-title, .alpha-list .sub-desc { padding-right: 0; }
 .alpha-jp { white-space: nowrap; }
+.alpha-next { margin-left: auto; }
