@@ -708,12 +708,13 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .puzzle svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .puzzle-missing { filter: sepia(1) saturate(1.7); opacity: .5; }
 .puzzle-line { fill: none; stroke: var(--ink); stroke-width: .7; stroke-linejoin: round; }
-.puzzle-got { filter: drop-shadow(0 2px 2px rgba(70, 50, 38, .35)); }
+/* Cortes en blanco con una sombra dura, como la de las tarjetas pero más fina */
+.puzzle-cut, .puzzle-cut-shadow { fill: none; stroke: #fff; stroke-width: 1.1; stroke-linejoin: round; }
+.puzzle-cut-shadow { stroke: rgba(70, 50, 38, .6); }
 .puzzle.is-flying { z-index: 3; }
 /* Pieza nueva: cuando la ventana ya ha subido (0,45 s) entra girando en 1 s, la cruza un brillo (hasta 2,05 s), espera 1 s y baja a su hueco en 0,7 s. El total está en PIECE_MS.
    Mide el doble que el puzzle, así que scale(.5) es la de su sitio; de .2 a .6 son .4 y 1,2 veces ese tamaño. */
 .puzzle svg.piece-new { inset: auto; left: -50%; top: -50%; width: 200%; height: 200%; pointer-events: none; animation: piece-pop 1s cubic-bezier(.68, -.6, .32, 1.6) .45s both, piece-place .7s cubic-bezier(.68, -.6, .32, 1.6) 3.05s forwards; }
-.piece-new .puzzle-line { stroke-width: .8; }
 .piece-shadow { fill: rgba(40, 22, 14, .45); }
 .piece-shine { transform-box: fill-box; transform-origin: center; animation: piece-shine .6s ease-in-out 1.45s both; }
 @keyframes piece-pop {
@@ -721,7 +722,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
   25% { opacity: 1; }
   to { transform: perspective(1200px) translate3d(var(--x), var(--y), 0) rotate3d(.35, 1, .15, 0deg) scale(.6); opacity: 1; }
 }
-@keyframes piece-shine { from { transform: translateX(0) skewX(-20deg); } to { transform: translateX(165px) skewX(-20deg); } }
+@keyframes piece-shine { from { transform: translateX(0) skewX(-20deg); } to { transform: translateX(135px) skewX(-20deg); } }
 @keyframes piece-place { from { transform: translate(var(--x), var(--y)) scale(.6); } to { transform: translate(var(--home-x), var(--home-y)) scale(.5); } }
 /* Mientras se mueven, la pieza y las perlas pueden salirse del texto del premio */
 .party-body:has(.piece-new, .is-falling) { overflow: visible; }
@@ -734,7 +735,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .puzzle-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 .puzzle-title { margin: 0 0 6px; font-weight: 800; font-size: max(16px, calc(22px + var(--fs, 0px))); }
 .puzzle-big { width: min(300px, 80%); margin: 12px auto; }
-.puzzle-result { width: min(360px, 80%, 68vw); margin: 36px auto; }
+.puzzle-result { width: min(360px, 80%, 68vw); margin: 6px auto; }
 @media (max-width: 600px) { .puzzle-row { flex-direction: column; gap: 10px; text-align: center; } .puzzle-btn { flex-basis: auto; width: min(232px, 68.8%); } }
 .frame-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(90px, calc(90px + var(--fs, 0px) * 3)), 1fr)); gap: 12px; margin: 14px 0; text-align: center; }
 .frame { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 4px; }
@@ -916,6 +917,8 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
   .result-cta .btn { width: 100%; padding: 16px; }
 }
 /* Perfil: avatar, nombre y nivel */
+/* En Perfil, los títulos de los módulos van sin línea debajo */
+.profile .card-section > h2 { border-bottom: none; padding-bottom: 0; }
 .profile-card { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 24px; text-align: center; }
 .avatar { flex: none; width: 188px; }
 .profile-main { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }

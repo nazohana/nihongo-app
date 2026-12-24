@@ -50,7 +50,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   if (review) return <ReviewView start={start} onBack={() => setReview(false)} />
 
   return (
-    <div className="page">
+    <div className="page profile">
       <ProfileCard />
       <button className="level-card days-card" onClick={() => setCalendar(true)}>
         <span className="days-kpis">
@@ -90,7 +90,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
       <ReviewBanner group="todo" onOpen={() => setReview(true)} />
 
       <section className="card-section">
-        <h2><Icon name="ajustes" size={28} /> Ajustes</h2>
+        <h2>Ajustes</h2>
         <Switch on={s.settings.showFurigana} onChange={(v) => set('showFurigana', v)} label="Mostrar furigana" sub="Lectura en hiragana encima de los kanji" />
         <Switch on={s.settings.romajiInput} onChange={(v) => set('romajiInput', v)} label="Escribir en rōmaji" sub="Convierte lo que escribes a kana (ka → か)" />
         <Switch on={s.settings.autoSpeak} onChange={(v) => set('autoSpeak', v)} label="Reproducir audio automáticamente" sub="En las actividades de listening" />

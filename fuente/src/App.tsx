@@ -6,10 +6,11 @@ import { AlphabetsTab } from './views/Alphabets'
 import { VocabTab } from './views/Vocab'
 import { RankingView } from './components/Ranking'
 import { WordTip } from './components/Words'
-import { Snackbar } from './components/Snackbar'
+import { showSnack, Snackbar } from './components/Snackbar'
 import { isNameRef, knownRefsOf } from './lib/words'
 import { dropReview, getState, replaceReview, useStore, setName } from './lib/store'
-import { duelWaits } from './lib/duels'
+import { deadline, duelWaits } from './lib/duels'
+import { timeLeft } from './lib/today'
 import { redeem } from './lib/gifts'
 import { Icon } from './components/ui'
 import { BadgeNews } from './components/Badges'
@@ -73,6 +74,12 @@ export default function App() {
   }
   /** Lleva a una sección de la portada de Temas (la portada puede no estar a la vista: entonces solo cambia de pestaña) */
   const openPlace = (id: string) => { go('temas'); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })) }
+  /** Al salir de un test; si es el de un duelo y queda por hacer, dice dónde encontrarlo y hasta cuándo */
+  const closeQuiz = () => {
+    const duel = quiz?.duel && getState().duels[quiz.duel]
+    setQuiz(null)
+    if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
+  }
   const openShop = () => { closePath(); setQuiz(null); openProfile(); setShop(true) }
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
@@ -107,7 +114,7 @@ export default function App() {
       </nav>
       {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
-        : quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onShop={openShop} />}
+        : quiz && <Quiz spec={quiz} onExit={closeQuiz} onShop={openShop} />}
       {path && <LevelPathView onClose={closePath} />}
       <BadgeNews start={setQuiz} paused={!!quiz} onStart={() => { closePath(); go('temas') }} onShop={openShop} />
       <BuyModal onPlace={openPlace} />
