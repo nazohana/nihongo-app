@@ -5,8 +5,9 @@
  *   test/<at>                    omamori de ese test
  *   mision/<lunes>/<tema>        misión semanal de esa semana, ya hecha (lib/mission.ts)
  *   nivel/<año>/<n>              premio por subir ese año al nivel n (lib/levels.ts): omamori con perlas
- *   nivel/perlas/<año>/<n>       ídem, perlas directas
- *   nivel/pieza/<lunes>/<año>/<n>  ídem, una pieza del puzzle de esa semana, directa o en un omamori; siempre 0 perlas
+ *   nivel/perlas/<año>/<n>       ídem, omamori con más perlas
+ *   nivel/x2/<año>/<n>           el omamori de ese nivel traía además un X2; siempre 0 perlas
+ *   nivel/pieza/<lunes>/<año>/<n>  ídem, una pieza del puzzle de esa semana, en un omamori; siempre 0 perlas
  *   nivel/avatar/<id>/<año>/<n>  ídem, un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   puesto/<AAAA-MM>/<n>         omamori por acabar ese mes en el puesto n del ranking; da el marco del mes siguiente
  *   marco/<AAAA-MM>/<metal>      de cuando los marcos se ganaban por nivel; en diciembre de 2026 los niveles eran por mes (nivel/2026-12/…)
@@ -208,6 +209,7 @@ export function giveDayPiece(piece: number) {
 /** Lo que da el omamori de un nivel */
 export const LEVEL_PEARLS = [5, 30] as const
 export const PIECE_CHANCE = 0.1
+export const markX2 = (key: string) => update((s) => { s.pearls[key] = 0 })
 /** Guarda su premio y lo pone en la cola */
 export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
   update((s) => { s.pearls[key] = o.pearls })

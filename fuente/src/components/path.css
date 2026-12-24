@@ -4,8 +4,6 @@
 .level-path .jp-sub { font-weight: 700; }
 .prize-art { display: block; }
 .level-prize .prize-omamori { height: 39px; width: 27px; overflow: visible; }
-.level-prize .prize-perlas { width: 30px; height: 30px; filter: saturate(1.7) contrast(1.05); }
-.level-prize .prize-pieza { width: 38px; height: 38px; }
 .level-prize .prize-avatar { width: 34px; height: 34px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; }
 
 /* Siempre a la vista: nivel actual y próximo avatar */

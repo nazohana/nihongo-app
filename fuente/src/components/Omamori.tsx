@@ -48,7 +48,7 @@ function MetalOmamori({ tier }: { tier: Tier }) {
 
 /**
  * Omamori del final de un test, de cada subida de nivel y, de metal, del puesto final en el ranking del mes. Al tocarlo se rompe el lazo y sale la oración; después sube y se va, y desde abajo llega el premio:
- * perlas, una pieza del puzzle o un mensaje de suerte (lib/pearls.ts). Los premios directos de un nivel (lib/levels.ts) se abren ya en ese último paso.
+ * perlas, una pieza del puzzle o un mensaje de suerte (lib/pearls.ts). Los avatares de un nivel (lib/levels.ts) se abren ya en ese último paso.
  */
 export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop: () => void }) {
   const now = useOmamori()

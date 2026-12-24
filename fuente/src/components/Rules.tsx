@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { PRICES } from '../data/shop'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
-import { DIRECT_PEARLS, INSTEAD_PEARLS, SHARE } from '../lib/levels'
+import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
 import { COMPLETE_PEARLS, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
 import { MISSION_PEARLS, MISSION_XP, STAGE_TOPICS } from '../lib/mission'
 import { PRIZES } from '../lib/ranking'
@@ -70,14 +70,13 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <h3>Premio de cada nivel</h3>
           <p>Cada nivel que subes tiene su premio, además del omamori del test. Los ves todos en el camino de niveles, tocando tu nivel. Se reparten al azar, y de cada 10 niveles:</p>
           <Rows head={['Premio', 'Niveles']} rows={[
-            ['Omamori', pct(SHARE.omamori / 10)],
-            [`De ${range(DIRECT_PEARLS)} perlas`, pct(SHARE.perlas / 10)],
-            ['Pieza del puzzle de la semana', pct(SHARE.pieza / 10)],
+            ['Omamori', pct(1 - SHARE.avatar / 10)],
             ['Avatar exclusivo', pct(SHARE.avatar / 10)],
           ]} />
           <ul>
-            <li>El omamori de un nivel trae de {range(LEVEL_PEARLS)} perlas o una pieza del puzzle ({pct(PIECE_CHANCE)}, si te falta alguna).</li>
-            <li>Si te toca una pieza con el puzzle ya completo, o un avatar cuando ya los tienes todos, recibes {INSTEAD_PEARLS} perlas.</li>
+            <li>De cada {10 - SHARE.avatar} omamoris de nivel, {SHARE.pieza} traen una pieza del puzzle de la semana y {SHARE.perlas}, de {range(RICH_PEARLS)} perlas. Los otros {SHARE.omamori} traen de {range(LEVEL_PEARLS)} perlas o una pieza del puzzle ({pct(PIECE_CHANCE)}).</li>
+            <li>Cuando abres uno, el camino de niveles enseña lo que había dentro.</li>
+            <li>Si te toca una pieza con el puzzle ya completo, el omamori trae {INSTEAD_PEARLS} perlas en su lugar. Si te toca un avatar cuando ya los tienes todos, recibes un omamori con {INSTEAD_PEARLS} perlas.</li>
             <li>Los avatares y las perlas son tuyos para siempre, aunque el camino empiece de nuevo cada año.</li>
           </ul>
 

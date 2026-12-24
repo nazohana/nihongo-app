@@ -5,16 +5,17 @@
  */
 import { LEVEL_AVATARS } from '../data/shop'
 import { PIECES, weekOf } from './badges'
-import { addOmamori, between, giftOfX2, LEVEL_PEARLS, PIECE_CHANCE, piecesOf } from './pearls'
+import { markX2, addOmamori, between, giftOfX2, LEVEL_PEARLS, PIECE_CHANCE, piecesOf } from './pearls'
 import { getState, level, notifyTestRecorded, studyDay, yearXp, type State } from './store'
 
+/** Las perlas y las piezas van siempre dentro de un omamori: «perlas» y «pieza» son lo que ya salió de uno */
 export type PrizeKind = 'pieza' | 'omamori' | 'perlas' | 'avatar'
-/** Cuántos niveles de cada 10 dan cada premio */
+/** Cuántos niveles de cada 10 dan cada premio; «perlas» y «pieza» son omamoris con más perlas (RICH_PEARLS) o con una pieza segura */
 export const SHARE: Record<PrizeKind, number> = { pieza: 2, omamori: 4, perlas: 3, avatar: 1 }
-/** Perlas directas de un nivel */
-export const DIRECT_PEARLS = [30, 50] as const
-/** Las que da un nivel cuyo premio ya no se puede dar: puzzle completo o todos los avatares conseguidos */
-export const INSTEAD_PEARLS = DIRECT_PEARLS[1]
+/** Lo que traen los omamoris con más perlas */
+export const RICH_PEARLS = [30, 50] as const
+/** Las que trae el de un nivel cuyo premio ya no se puede dar: puzzle completo o todos los avatares conseguidos */
+export const INSTEAD_PEARLS = RICH_PEARLS[1]
 const GROUP = Object.entries(SHARE).flatMap(([k, n]) => Array<PrizeKind>(n).fill(k as PrizeKind))
 
 /** Números de 0 a 1 que siempre salen iguales para la misma semilla */
@@ -35,23 +36,27 @@ function planned(year: string, lv: number): { kind: PrizeKind; pearls: number } 
   const rnd = seeded(`${year}/${group}`)
   const bag = [...GROUP]
   for (let a = bag.length - 1; a > 0; a--) { const b = Math.floor(rnd() * (a + 1)); [bag[a], bag[b]] = [bag[b], bag[a]] }
-  const [min, max] = DIRECT_PEARLS
+  const [min, max] = RICH_PEARLS
   const kind = bag[i % GROUP.length]
   return { kind, pearls: kind === 'perlas' ? min + Math.floor(seeded(`${year}/perlas/${lv}`)() * (max - min + 1)) : 0 }
 }
 
-export interface LevelPrize { lv: number; kind: PrizeKind; /** Las que da o dio */ pearls: number; /** id de LEVEL_AVATARS */ avatar?: string; got: boolean }
+export interface LevelPrize { lv: number; kind: PrizeKind; /** Las que dio o, si ya están fijadas, las que dará */ pearls: number; /** Traía además experiencia doble */ x2?: boolean; /** Sin abrir: trae seguro una pieza del puzzle */ piece?: boolean; /** id de LEVEL_AVATARS */ avatar?: string; got: boolean }
 
 /** nivel/2026/5, nivel/perlas/2026/5, nivel/pieza/<lunes>/2026/5, nivel/avatar/<id>/2026/5 y, de cuando los niveles eran por mes, nivel/2026-12/5 */
 const KEY = /^nivel\/(?:(perlas)\/|(pieza)\/[^/]+\/|(avatar)\/([^/]+)\/)?(\d{4})(?:-\d\d)?\/(\d+)$/
+/** Marca de que el omamori de ese nivel traía un X2 */
+const x2Mark = (year: string, lv: number) => `nivel/x2/${year}/${lv}`
 export const levelAvatars = (p: State['pearls']) => Object.keys(p).flatMap((k) => KEY.exec(k)?.[4] ?? [])
 
-/** Premios del nivel 2 a `to`: los recibidos, tal como fueron, y los demás, como están fijados. */
+/**
+ * Premios del nivel 2 a `to`: de los recibidos, lo que había dentro; los demás, como están fijados y sin abrir.
+ */
 export function levelPrizes(pearls: State['pearls'], year: string, to: number): LevelPrize[] {
   const got = new Map<number, LevelPrize>()
   for (const [key, n] of Object.entries(pearls)) {
     const m = KEY.exec(key)
-    if (m?.[5] === year) got.set(+m[6], { lv: +m[6], kind: (m[1] ?? m[2] ?? m[3] ?? 'omamori') as PrizeKind, pearls: n, avatar: m[4], got: true })
+    if (m?.[5] === year) got.set(+m[6], { lv: +m[6], kind: (m[2] ?? m[3] ?? 'perlas') as PrizeKind, pearls: n, avatar: m[4], x2: x2Mark(year, +m[6]) in pearls, got: true })
   }
   const owned = levelAvatars(pearls)
   const left = LEVEL_AVATARS.map((a) => a.id).filter((id) => !owned.includes(id))
@@ -60,9 +65,9 @@ export function levelPrizes(pearls: State['pearls'], year: string, to: number): 
     const mine = got.get(lv)
     if (mine) return mine
     const p = planned(year, lv)
-    if (p.kind !== 'avatar') return { lv, ...p, got: false }
+    if (p.kind !== 'avatar') return { lv, kind: 'omamori', pearls: p.pearls, piece: p.kind === 'pieza', got: false }
     const avatar = left.shift()
-    return avatar ? { lv, kind: 'avatar', pearls: 0, avatar, got: false } : { lv, kind: 'perlas', pearls: INSTEAD_PEARLS, got: false }
+    return avatar ? { lv, kind: 'avatar', pearls: 0, avatar, got: false } : { lv, kind: 'omamori', pearls: INSTEAD_PEARLS, got: false }
   })
 }
 
@@ -72,13 +77,16 @@ function givePrize(lv: number) {
   const p = levelPrizes(s.pearls, year, lv)[lv - 2]
   if (!p || p.got) return
   const week = weekOf(), have = piecesOf(s, week)
-  const piece = () => addOmamori(`nivel/pieza/${week}/${year}/${lv}`, { pearls: 0, level: lv, piece: have + 1, ...(p.kind === 'pieza' ? { direct: true } : giftOfX2()) })
-  if (p.kind === 'omamori') {
-    if (have < PIECES && Math.random() < PIECE_CHANCE) piece()
-    else addOmamori(`nivel/${year}/${lv}`, { pearls: between(...LEVEL_PEARLS), level: lv, ...giftOfX2() })
-  } else if (p.kind === 'avatar') addOmamori(`nivel/avatar/${p.avatar}/${year}/${lv}`, { pearls: 0, level: lv, avatar: p.avatar, direct: true })
-  else if (p.kind === 'pieza' && have < PIECES) piece()
-  else addOmamori(`nivel/perlas/${year}/${lv}`, { pearls: p.pearls || INSTEAD_PEARLS, level: lv, direct: true })
+  const extra = () => { const x = giftOfX2(); if (x.x2) markX2(x2Mark(year, lv)); return x }
+  const piece = () => addOmamori(`nivel/pieza/${week}/${year}/${lv}`, { pearls: 0, level: lv, piece: have + 1, ...extra() })
+  const rich = (pearls: number) => addOmamori(`nivel/perlas/${year}/${lv}`, { pearls, level: lv, ...extra() })
+  if (p.kind === 'avatar') addOmamori(`nivel/avatar/${p.avatar}/${year}/${lv}`, { pearls: 0, level: lv, avatar: p.avatar, direct: true })
+  // Un omamori normal también puede traer pieza, por suerte. Con el puzzle completo, la pieza se cambia por perlas.
+  else if (p.piece || (!p.pearls && Math.random() < PIECE_CHANCE)) {
+    if (have < PIECES) piece()
+    else rich(INSTEAD_PEARLS)
+  } else if (p.pearls) rich(p.pearls)
+  else addOmamori(`nivel/${year}/${lv}`, { pearls: between(...LEVEL_PEARLS), level: lv, ...extra() })
 }
 
 /** Los premios de los niveles subidos en un test */

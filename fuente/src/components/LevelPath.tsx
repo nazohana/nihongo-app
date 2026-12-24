@@ -45,11 +45,11 @@ export function PrizeArt({ prize: { kind, avatar }, small }: { prize: LevelPrize
   )
 }
 
-function prizeText({ kind, pearls, avatar, got }: LevelPrize) {
+function prizeText({ kind, pearls, avatar }: LevelPrize) {
   if (kind === 'avatar') return photoName(`nivel/${avatar}`)
   if (kind === 'pieza') return 'Pieza del puzzle'
   if (kind === 'perlas') return `${pearls} perlas`
-  return got ? `Omamori: ${pearls} perlas` : 'Omamori'
+  return 'Omamori'
 }
 
 /** Niveles que se enseñan por delante, como mínimo */
@@ -89,6 +89,7 @@ export function LevelPathView({ onBack }: { onBack: () => void }) {
               <div className="path-card">
                 <PrizeArt prize={p} />
                 <b>{prizeText(p)}</b>
+                {p.x2 && <small>y X2 en experiencia</small>}
                 {p.got ? <span className="path-stamp">Recogido</span>
                   : claim ? <button className="btn primary small" onClick={() => claimLevel(p.lv)} aria-label={`Recoger el premio del nivel ${p.lv}`}>Recoger</button>
                   : <small>{(levelXp(p.lv) - xp).toLocaleString('es-ES', { useGrouping: true })} XP más</small>}
