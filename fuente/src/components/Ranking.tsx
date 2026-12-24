@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { photoImg } from '../lib/appIcon'
+import { photoImg } from '../lib/photo'
 import { addMonths, badgeInfo, dayName, frameFor, frameName, monthName, monthWord, type Tier } from '../lib/badges'
 import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed } from '../lib/ranking'
 import { useStore } from '../lib/store'

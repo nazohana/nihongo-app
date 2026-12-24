@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
 import { Ja } from '../lib/furigana'
-import { photoImg } from '../lib/appIcon'
+import { photoImg } from '../lib/photo'
 import { clearOmamori, useOmamori, x2Start } from '../lib/pearls'
 import { EXAM_ART } from './LevelPath'
 import { FramedPhoto, photoName } from './Badges'
