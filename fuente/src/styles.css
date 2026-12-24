@@ -280,7 +280,8 @@ input:checked + .switch { background: var(--olive); }
 .num, .tc-num { border-radius: 50%; }
 /* Contenido informativo: sin tarjeta */
 .card-section { background: none; border: none; box-shadow: none; padding: 0; margin-bottom: 30px; }
-.card-section > h2 { font-size: max(10px, calc(22px + var(--fs, 0px))); border-bottom: 2.5px solid var(--ink); padding-bottom: 6px; margin-bottom: 16px; }
+/* Títulos sin línea debajo en toda la app */
+.card-section > h2 { font-size: max(10px, calc(22px + var(--fs, 0px))); margin-bottom: 16px; }
 .card-section .list-item { background: var(--card); border: 2.5px solid var(--ink); box-shadow: var(--shadow); }
 .kpi { background: none; border: none; box-shadow: none; border-left: 4px solid var(--red); border-radius: 0; padding: 4px 14px; }
 .example { background: none; border-left: 4px solid var(--salmon); }
@@ -332,7 +333,6 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .pct.good { color: #fff; background: var(--green); border: 2px solid var(--ink); border-radius: 4px; padding: 1px 8px; }
 .tc-bar span, .bar > div { background: var(--green) !important; }
 .level-pill { border: 2px solid var(--ink); }
-.card-section h2 { border-bottom-color: var(--green) !important; }
 
 /* Hover / press: verde */
 @media (hover: hover) {
@@ -920,8 +920,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
   .result-cta .btn { width: 100%; padding: 16px; }
 }
 /* Perfil: avatar, nombre y nivel */
-/* En Perfil, los títulos de los módulos van sin línea debajo */
-.profile .card-section h2 { border-bottom: none; padding-bottom: 0; }
 /* «Sigue con tu estudio»: dibujo a todo el ancho, los tres KPIs y los últimos tests, en una sola tarjeta */
 .card-section.study-card { margin: 0 0 26px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
 .study-card > img { display: block; width: 100%; height: clamp(150px, 24vw, 230px); object-fit: cover; object-position: 50% 40%; border-bottom: var(--border); }
