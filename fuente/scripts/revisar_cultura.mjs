@@ -16,7 +16,7 @@ for (const t of M.themes()) {
   const bad = (m) => errors.push(`${t.id}: ${m}`)
   if (seen.has(t.id)) bad('id repetido')
   seen.add(t.id)
-  if (!existsSync(`public/scenes/${t.pic}.webp`)) bad(`no existe la viñeta ${t.pic}`)
+  if (!existsSync(`public/mision/${t.pic}.webp`)) bad(`no existe el paisaje ${t.pic}`)
   if (!t.text || t.asks.length !== 3 || t.words.length !== 5 || t.lines.length !== 3) { bad('faltan partes'); continue }
   for (const q of t.asks) if (q.wrong.length !== 2 || new Set([q.a, ...q.wrong]).size !== 3) bad(`respuestas: ${q.q}`)
   if (new Set(t.words.map((w) => w.es)).size !== 5) bad('dos palabras con el mismo significado')

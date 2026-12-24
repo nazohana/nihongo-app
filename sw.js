@@ -17,7 +17,8 @@ const BADGES = [
 ].map((n) => './badges/' + n + '.webp')
 const SHOP = ['lazo', ...['bronce', 'plata', 'oro', 'diamante', 'platino'].flatMap((m) => ['lazo-' + m, 'omamori-' + m]), 'perla', 'pieza', 'bambu-verde', 'bambu-seco', 'x2', 'racha', 'tienda'].map((n) => './shop/' + n + '.webp')
 const AVATARS = ['tori', 'onigiri', 'kappa', 'taiyaki', 'tanuki', 'kitsune', 'maneki', 'samurai', 'usagi'].map((n) => './avatar/' + n + '.webp')
-const FILES = ['./', './index.html', './manifest.webmanifest', ...AVATARS, ...SHOP, './fonts/fredoka.woff2', ...COVERS, ...ICONS, ...SUBS, ...CARDS, ...SCENES, ...SONGS, './media/karaoke.webp', './media/historietas.webp', ...MANGA, ...OWN_MANGA, ...BADGES]
+const MISSION = ['jizo', 'fuji', 'onsen', 'templo', 'pagoda', 'arrozal', 'cedros', 'carpas', 'torii', 'hortensias', 'festival', 'luciernagas', 'luna', 'arces', 'zorros', 'te'].map((n) => './mision/' + n + '.webp')
+const FILES = ['./', './index.html', './manifest.webmanifest', ...AVATARS, ...SHOP, './fonts/fredoka.woff2', ...COVERS, ...ICONS, ...SUBS, ...CARDS, ...SCENES, ...MISSION, ...SONGS, './media/karaoke.webp', './media/historietas.webp', ...MANGA, ...OWN_MANGA, ...BADGES]
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting()))
 })

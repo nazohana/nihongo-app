@@ -1,5 +1,5 @@
-// Misión semanal: un tema de la cultura japonesa por semana, según la fecha.
-// @id|desde MM-DD|hasta MM-DD|título|en japonés|viñeta (public/scenes)     días del año en los que encaja
+// Misión semanal: un tema tradicional japonés por semana (fiestas, leyendas y costumbres; nada moderno), según la fecha.
+// @id|desde MM-DD|hasta MM-DD|título|en japonés|paisaje (public/mision)     días del año en los que encaja
 //    Si la fecha cambia cada año: «10-L2|» es el segundo lunes de octubre y «05-D2|», el segundo domingo de mayo.
 //    Las fiestas con fecha tienen preferencia; el resto de semanas las llenan los temas de temporada (themeOf, en src/lib/mission.ts).
 // >texto que se lee antes del test: en él están las respuestas de las preguntas
@@ -8,7 +8,7 @@
 // =japonés|español                      al final del archivo: otras palabras de los textos
 // *frase con una de las palabras entre corchetes|traducción       3 frases
 // No cambies los id. Al terminar, desde fuente/: node scripts/revisar_cultura.mjs
-@shogatsu|01-01|01-07|El Año Nuevo|お正月{しょうがつ}|v-sol
+@shogatsu|01-01|01-07|El Año Nuevo|お正月{しょうがつ}|fuji
 >El Año Nuevo es la fiesta más importante de Japón. Los primeros días se visita un santuario o un templo: es el 初詣{はつもうで}. Se come おせち, platos fríos en cajas apiladas, y los niños reciben お年玉{としだま}, dinero en un sobre pequeño.
 ?¿Qué es el 初詣{はつもうで}?|La primera visita del año a un santuario o templo|El primer baño del año|El primer sueño del año
 ?¿Qué hay dentro del sobre del お年玉{としだま}?|Dinero|Una carta|Un amuleto
@@ -21,20 +21,7 @@
 *子{こ}どもは [お年玉{としだま}]を もらいます。|Los niños reciben dinero de Año Nuevo.
 *家族{かぞく}と [お餅{もち}]を 食{た}べます。|Como mochi con la familia.
 *友{とも}だちに [年賀状{ねんがじょう}]を 書{か}きます。|Escribo postales de Año Nuevo a mis amigos.
-@seijin|01-L2||El Día de la Mayoría de Edad|成人{せいじん}の日{ひ}|feliz
->El segundo lunes de enero se celebra a los jóvenes que se hacen adultos. Van a una ceremonia de su ciudad: muchas chicas llevan 振袖{ふりそで}, un kimono de mangas muy largas. Desde 2022 la mayoría de edad es a los 18 años, pero muchas ciudades siguen haciendo la ceremonia a los 20.
-?¿Cuándo es el Día de la Mayoría de Edad?|El segundo lunes de enero|El primer domingo de marzo|El 15 de agosto
-?¿Cómo es el 振袖{ふりそで}?|Un kimono de mangas muy largas|Un kimono sin mangas|Un sombrero de ceremonia
-?¿Desde qué edad se es adulto en Japón desde 2022?|Desde los 18 años|Desde los 21 años|Desde los 16 años
-+成人{せいじん}|adulto; mayor de edad
-+振袖{ふりそで}|kimono de mangas largas
-+式{しき}|ceremonia
-+二十歳{はたち}|veinte años (edad)
-+大人{おとな}|adulto, persona mayor
-*姉{あね}は [二十歳{はたち}]に なりました。|Mi hermana mayor ha cumplido veinte años.
-*きれいな [振袖{ふりそで}]を 着{き}ます。|Me pongo un bonito kimono de mangas largas.
-*友{とも}だちと [式{しき}]に 行{い}きます。|Voy a la ceremonia con mis amigos.
-@daruma|01-05|01-26|El daruma|だるま|v-ojo
+@daruma|01-05|01-26|El daruma|だるま|fuji
 >El だるま es un muñeco redondo, normalmente rojo, que siempre vuelve a ponerse de pie. Se vende sin pupilas: pintas un ojo al pedir un deseo y el otro cuando se cumple. La ciudad de Takasaki es la que más daruma fabrica y su gran feria es en enero.
 ?¿Cuándo se pinta el segundo ojo del daruma?|Cuando se cumple el deseo|Al comprarlo|El último día del año
 ?¿Qué hace un daruma si lo empujas?|Vuelve a ponerse de pie|Se abre|Suena como una campana
@@ -47,7 +34,7 @@
 *この [人形{にんぎょう}]は 赤{あか}いです。|Este muñeco es rojo.
 *店{みせ}で 小{ちい}さい [だるま]を 買{か}いました。|Compré un daruma pequeño en la tienda.
 *私{わたし}の [願{ねが}い]は 日本{にほん}へ 行{い}く ことです。|Mi deseo es ir a Japón.
-@sumo|01-08|01-28|El sumo|相撲{すもう}|v-animado
+@sumo|01-08|01-28|El sumo|相撲{すもう}|festival
 >En enero se celebra en Tokio el primer gran torneo de 相撲{すもう} del año. Hay seis al año y cada uno dura 15 días. Pierde quien sale del círculo o toca el suelo con algo que no sean los pies. El rango más alto es 横綱{よこづな}. Antes de luchar lanzan sal para purificar el lugar.
 ?¿Cuántos días dura un gran torneo de sumo?|15 días|3 días|30 días
 ?¿Cuál es el rango más alto?|横綱{よこづな}|侍{さむらい}|先生{せんせい}
@@ -60,7 +47,20 @@
 *この [力士{りきし}]は とても 大{おお}きいです。|Este luchador es muy grande.
 *テレビで [相撲{すもう}]を 見{み}ます。|Veo el sumo en la tele.
 *横綱{よこづな}は いちばん [強{つよ}い]です。|El gran campeón es el más fuerte.
-@onsen|01-14|02-20|Los baños termales|温泉{おんせん}|banar
+@fukujin|01-08|01-24|Los siete dioses de la suerte|七福神{しちふくじん}|fuji
+>Los 七福神{しちふくじん} son siete dioses que traen buena suerte y viajan juntos en un barco lleno de tesoros. El más conocido es えびす, el dios de la pesca, que lleva una caña y un gran pez. En Año Nuevo mucha gente visita siete templos y santuarios, uno por cada dios. También se guarda un dibujo del barco bajo la almohada para tener un buen primer sueño.
+?¿En qué viajan los siete dioses?|En un barco de tesoros|En una nube|En un caballo blanco
+?¿Qué lleva えびす?|Una caña y un pez|Una espada y un arco|Un tambor
+?¿Dónde se pone el dibujo del barco?|Bajo la almohada|En la puerta|En el río
++神様{かみさま}|dios
++七福神{しちふくじん}|siete dioses de la suerte
++船{ふね}|barco
++宝{たから}|tesoro
++夢{ゆめ}|sueño
+*海{うみ}に 大{おお}きい [船{ふね}]が あります。|En el mar hay un barco grande.
+*いい [夢{ゆめ}]を 見{み}ました。|Tuve un buen sueño.
+*船{ふね}の 中{なか}に [宝{たから}]が あります。|Dentro del barco hay un tesoro.
+@onsen|01-14|02-20|Los baños termales|温泉{おんせん}|onsen
 >Japón tiene miles de 温泉{おんせん}, baños de agua caliente natural. Hay que lavarse bien antes de entrar, porque el agua se comparte, y se entra sin bañador. La toalla pequeña no se mete en el agua. Al baño exterior se le llama 露天風呂{ろてんぶろ}. En Nagano hay monos que se bañan en un onsen cuando hace frío.
 ?¿Qué hay que hacer antes de entrar en el onsen?|Lavarse bien|Beber sake|Ponerse el bañador
 ?¿Qué es un 露天風呂{ろてんぶろ}?|Un baño al aire libre|Una sauna|Una ducha fría
@@ -73,7 +73,20 @@
 *この [温泉{おんせん}]は とても 有名{ゆうめい}です。|Este baño termal es muy famoso.
 *山{やま}の [旅館{りょかん}]に 泊{と}まります。|Me alojo en un hotel tradicional de la montaña.
 *雪{ゆき}の 中{なか}に [猿{さる}]が います。|Hay un mono en la nieve.
-@setsubun|02-02|02-03|Setsubun|節分{せつぶん}|v-puerta
+@yukionna|01-20|02-14|La mujer de las nieves|雪女{ゆきおんな}|jizo
+>La 雪女{ゆきおんな} es un espíritu que aparece en las noches de nieve. Tiene la piel blanca, el pelo negro y largo, y un aliento que congela. En el cuento más famoso perdona la vida a un joven leñador si promete no contarlo nunca. Años después él se casa y una noche se lo cuenta a su mujer: era ella. La mujer de las nieves se marcha y no vuelve.
+?¿Cuándo aparece la 雪女{ゆきおんな}?|En las noches de nieve|En las tardes de lluvia|Los días de sol
+?¿Qué tiene que prometer el joven?|No contarlo nunca|No cortar más árboles|No salir de casa
+?¿Quién era la mujer del leñador?|La mujer de las nieves|Una princesa|Una zorra
++雪女{ゆきおんな}|mujer de las nieves
++雪{ゆき}|nieve
++息{いき}|aliento
++約束{やくそく}|promesa
++白{しろ}い|blanco
+*山{やま}に [雪{ゆき}]が たくさん あります。|En la montaña hay mucha nieve.
+*友{とも}だちと [約束{やくそく}]を しました。|Hice una promesa con un amigo.
+*雪女{ゆきおんな}の 着物{きもの}は [白{しろ}い]です。|El kimono de la mujer de las nieves es blanco.
+@setsubun|02-02|02-03|Setsubun|節分{せつぶん}|templo
 >El 節分{せつぶん} es el día antes de que empiece la primavera en el calendario antiguo, casi siempre el 3 de febrero. Se lanzan judías de soja tostadas gritando «鬼{おに}は外{そと}、福{ふく}は内{うち}»: «¡fuera los demonios, dentro la suerte!». Luego se come una judía por cada año que se tiene.
 ?¿Qué se lanza en Setsubun?|Judías de soja|Arroz|Flores
 ?¿Qué significa 鬼{おに}は外{そと}?|«Fuera los demonios»|«Buenos días a todos»|«Dentro la suerte»
@@ -86,46 +99,20 @@
 *子{こ}どもは [鬼{おに}]が こわいです。|A los niños les dan miedo los demonios.
 *家{いえ}の 外{そと}へ [豆{まめ}]を 投{な}げます。|Lanzo judías hacia fuera de casa.
 *二月{にがつ}に [節分{せつぶん}]が あります。|En febrero es Setsubun.
-@yuki|02-04|02-11|El Festival de la Nieve|雪{ゆき}まつり|v-nieve
->A principios de febrero, Sapporo, en la isla de Hokkaido, se llena de esculturas enormes de nieve y hielo. El festival empezó en 1950 con seis figuras hechas por estudiantes. Hoy vienen a verlo unos dos millones de personas.
-?¿En qué ciudad se celebra el gran Festival de la Nieve?|Sapporo|Kioto|Hiroshima
-?¿Quiénes hicieron las primeras figuras?|Unos estudiantes|Unos monjes|Unos cocineros
-?¿En qué isla está Sapporo?|Hokkaido|Kyushu|Okinawa
-+雪{ゆき}|nieve
-+祭{まつ}り|festival; fiesta
-+氷{こおり}|hielo
-+北海道{ほっかいどう}|Hokkaido
-+寒{さむ}い|frío (tiempo)
-*二月{にがつ}の 北海道{ほっかいどう}は [寒{さむ}い]です。|En febrero hace frío en Hokkaido.
-*[雪{ゆき}]の うさぎを 作{つく}りました。|Hice un conejo de nieve.
-*来年{らいねん} [北海道{ほっかいどう}]へ 行{い}きたいです。|El año que viene quiero ir a Hokkaido.
-@valentin|02-14|02-14|San Valentín a la japonesa|バレンタインデー|v-regalo
->En Japón, el 14 de febrero son sobre todo las chicas quienes regalan chocolate. El 本命{ほんめい}チョコ es para la persona que te gusta y el 義理{ぎり}チョコ, de compromiso, para compañeros y jefes. Un mes después, el 14 de marzo, llega el White Day y los chicos devuelven el regalo.
-?¿Quién suele regalar chocolate en San Valentín en Japón?|Las chicas|Los chicos|Los abuelos
-?¿Para quién es el 義理{ぎり}チョコ?|Para compañeros y jefes, por compromiso|Para la persona que te gusta|Para uno mismo
-?¿Qué día se devuelve el regalo?|El 14 de marzo|El 24 de diciembre|El 1 de abril
-+チョコレート|chocolate
-+本命{ほんめい}|la persona que de verdad te gusta
-+義理{ぎり}|compromiso; deber social
-+甘{あま}い|dulce
-+お返{かえ}し|regalo de vuelta
-*この チョコレートは [甘{あま}い]です。|Este chocolate es dulce.
-*友{とも}だちに [チョコレート]を あげました。|Le di chocolate a mi amiga.
-*三月{さんがつ}に [お返{かえ}し]を もらいました。|En marzo recibí un regalo de vuelta.
-@neko|02-22|02-22|El Día del Gato|猫{ねこ}の日{ひ}|v-gato
->El 22 de febrero es el Día del Gato en Japón, porque 2/22 se puede leer «ni, ni, ni», parecido a «nyan, nyan, nyan», el maullido japonés. El gato que saluda en las tiendas es el 招{まね}き猫{ねこ}: llama a los clientes y a la suerte. En la isla de Aoshima viven más gatos que personas.
-?¿Por qué el Día del Gato es el 22 de febrero?|Porque suena como un maullido|Porque nació un gato famoso|Porque hace mucho frío
-?¿Para qué se pone un 招{まね}き猫{ねこ} en una tienda?|Para atraer clientes y suerte|Para cazar ratones|Para decir la hora
-?¿Qué pasa en la isla de Aoshima?|Hay más gatos que personas|No hay gatos|Los gatos llevan ropa
-+猫{ねこ}|gato
-+招{まね}き猫{ねこ}|gato de la suerte
-+島{しま}|isla
-+鳴{な}きます|maullar; cantar (animales)
-+お客{きゃく}さん|cliente; invitado
-*この [島{しま}]には 猫{ねこ}が たくさん います。|En esta isla hay muchos gatos.
-*店{みせ}に [招{まね}き猫{ねこ}]が あります。|En la tienda hay un gato de la suerte.
-*今日{きょう}は [お客{きゃく}さん]が 多{おお}いです。|Hoy hay muchos clientes.
-@ume|02-12|03-10|Los ciruelos en flor|梅{うめ}の花{はな}|v-flor
+@namahage|02-05|02-24|Los namahage|なまはげ|jizo
+>En la península de Oga, en el norte de Japón, los なまはげ bajan de la montaña la última noche del año. Son hombres con máscara de ogro y capa de paja que entran en las casas gritando: «¿hay algún niño llorón?». Asustan a los perezosos, pero traen salud y buenas cosechas, así que se les ofrece comida y sake. En febrero hay además un festival en la nieve, con hogueras.
+?¿De dónde bajan los なまはげ?|De la montaña|Del cielo|De un barco
+?¿A quién asustan?|A los perezosos|A los pescadores|A los monjes
+?¿Qué traen a las casas?|Salud y buenas cosechas|Nieve y frío|Libros y ropa
++お面{めん}|máscara
++山{やま}|montaña
++泣{な}きます|llorar
++怖{こわ}い|que da miedo
++火{ひ}|fuego
+*この [お面{めん}]は とても 大{おお}きいです。|Esta máscara es muy grande.
+*なまはげは [山{やま}]から 来{き}ます。|Los namahage vienen de la montaña.
+*子{こ}どもが 大{おお}きい 声{こえ}で [泣{な}きます]。|El niño llora muy fuerte.
+@ume|02-12|03-10|Los ciruelos en flor|梅{うめ}の花{はな}|pagoda
 >Antes que los cerezos florecen los ciruelos, 梅{うめ}, cuando todavía hace frío. Por eso anuncian la primavera. Con su fruto se hace el 梅干{うめぼ}し, un encurtido muy salado y ácido que se pone en el centro del arroz: blanco y rojo, como la bandera de Japón.
 ?¿Qué florece antes en Japón?|El ciruelo|El cerezo|El girasol
 ?¿A qué sabe el 梅干{うめぼ}し?|Salado y ácido|Dulce|Picante
@@ -138,7 +125,33 @@
 *二月{にがつ}に [梅{うめ}]の 花{はな}が 咲{さ}きます。|En febrero florecen los ciruelos.
 *梅干{うめぼ}しは とても [すっぱい]です。|La ciruela encurtida es muy ácida.
 *もうすぐ [春{はる}]です。|Ya casi es primavera.
-@hina|03-03|03-03|La Fiesta de las Niñas|ひな祭{まつ}り|v-animado
+@maneki|02-16|03-10|El gato de la suerte|招{まね}き猫{ねこ}|templo
+>El 招{まね}き猫{ねこ} es la figura de un gato que llama a la suerte con la pata. Según una leyenda, un señor se refugiaba bajo un árbol cuando un gato le hizo un gesto desde la puerta de un templo. Se acercó, y un rayo cayó en el árbol. Agradecido, ayudó al templo, que hoy está lleno de gatos blancos. Se dice que la pata derecha llama al dinero y la izquierda, a los clientes.
+?¿Dónde estaba el gato de la leyenda?|En la puerta de un templo|En un barco|En lo alto de una montaña
+?¿Qué cayó en el árbol?|Un rayo|Una piedra|La nieve
+?¿A qué llama la pata derecha?|Al dinero|A la lluvia|A los amigos
++招{まね}き猫{ねこ}|gato de la suerte
++お寺{てら}|templo budista
++お金{かね}|dinero
++右{みぎ}|derecha
++左{ひだり}|izquierda
+*店{みせ}の 前{まえ}に [招{まね}き猫{ねこ}]が います。|Delante de la tienda hay un gato de la suerte.
+*この [お寺{てら}]は とても 古{ふる}いです。|Este templo es muy antiguo.
+*[右{みぎ}]の 手{て}を 上{あ}げます。|Levanto la mano derecha.
+@tengu|03-02|03-28|El tengu de la montaña|天狗{てんぐ}|cedros
+>El 天狗{てんぐ} vive en lo profundo de las montañas. Tiene la cara roja, la nariz muy larga y alas para volar. Con su abanico de plumas levanta vientos enormes. Antes se le temía, pero también protege el bosque y castiga a los presumidos: de quien presume se dice que «se vuelve un tengu». En el monte Takao, cerca de Tokio, hay estatuas suyas.
+?¿Cómo es la nariz del 天狗{てんぐ}?|Muy larga|Muy pequeña|Negra
+?¿Qué levanta con su abanico?|Vientos enormes|Olas del mar|Piedras
+?¿De quién se dice que se vuelve un tengu?|De quien presume|De quien duerme mucho|De quien tiene hambre
++天狗{てんぐ}|tengu, espíritu de la montaña
++鼻{はな}|nariz
++森{もり}|bosque
++風{かぜ}|viento
++赤{あか}い|rojo
+*天狗{てんぐ}の [鼻{はな}]は 長{なが}いです。|La nariz del tengu es larga.
+*山{やま}の [森{もり}]は 静{しず}かです。|El bosque de la montaña es tranquilo.
+*今日{きょう}は [風{かぜ}]が 強{つよ}いです。|Hoy el viento es fuerte.
+@hina|03-03|03-03|La Fiesta de las Niñas|ひな祭{まつ}り|pagoda
 >El 3 de marzo es el ひな祭{まつ}り. Las familias con niñas ponen muñecos de la corte antigua sobre escalones cubiertos de tela roja: arriba van el emperador y la emperatriz. Se come ちらし寿司{ずし}. Dicen que, si tardas en guardar los muñecos, la hija tardará en casarse.
 ?¿Quiénes van en el escalón de arriba?|El emperador y la emperatriz|Dos gatos|Los músicos
 ?¿De qué color es la tela de los escalones?|Roja|Azul|Blanca
@@ -151,20 +164,7 @@
 *三月三日{さんがつみっか}は [ひな祭{まつ}り]です。|El 3 de marzo es la Fiesta de las Niñas.
 *部屋{へや}に [ひな人形{にんぎょう}]を 飾{かざ}ります。|Pongo los muñecos de la corte en la habitación.
 *[女{おんな}の子{こ}]は 着物{きもの}を 着{き}ます。|La niña se pone un kimono.
-@sotsugyo|03-02|03-25|La graduación|卒業式{そつぎょうしき}|v-escuela
->El curso escolar japonés termina en marzo y empieza en abril. En la ceremonia de graduación, 卒業式{そつぎょうしき}, se canta y se llora mucho. Es tradición que una chica le pida al chico que le gusta el segundo botón de su uniforme, porque es el que está más cerca del corazón.
-?¿En qué mes termina el curso escolar?|En marzo|En junio|En diciembre
-?¿Qué botón del uniforme se pide?|El segundo|El primero|El último
-?¿Por qué ese botón?|Porque está cerca del corazón|Porque es de oro|Porque lleva el nombre
-+卒業{そつぎょう}|graduación
-+制服{せいふく}|uniforme
-+ボタン|botón
-+泣{な}きます|llorar
-+学校{がっこう}|escuela
-*三月{さんがつ}に 大学{だいがく}を [卒業{そつぎょう}]します。|En marzo me gradúo en la universidad.
-*学校{がっこう}の [制服{せいふく}]は 青{あお}いです。|El uniforme de la escuela es azul.
-*シャツの [ボタン]が ありません。|A la camisa le falta un botón.
-@wagashi|03-08|04-05|Los dulces japoneses|和菓子{わがし}|v-te
+@wagashi|03-08|04-05|Los dulces japoneses|和菓子{わがし}|te
 >Los dulces tradicionales son los 和菓子{わがし}. Muchos llevan あんこ, una pasta dulce de judías rojas, y su forma cambia con la estación: en primavera imitan flores de cerezo. Se comen antes de beber el té verde, que es amargo. El 桜餅{さくらもち} va envuelto en una hoja de cerezo.
 ?¿De qué está hecho el あんこ?|De judías rojas|De chocolate|De arroz con leche
 ?¿En qué va envuelto el 桜餅{さくらもち}?|En una hoja de cerezo|En papel|En alga
@@ -177,7 +177,7 @@
 *この お茶{ちゃ}は 少{すこ}し [苦{にが}い]です。|Este té está un poco amargo.
 *京都{きょうと}で [和菓子{わがし}]を 買{か}いました。|Compré dulces japoneses en Kioto.
 *私{わたし}は [あんこ]が 大好{だいす}きです。|Me encanta la pasta de judías rojas.
-@higan|03-20|03-20|El equinoccio de primavera|春分{しゅんぶん}の日{ひ}|v-primavera
+@higan|03-20|03-20|El equinoccio de primavera|春分{しゅんぶん}の日{ひ}|templo
 >Hacia el 20 de marzo el día y la noche duran lo mismo. Es fiesta nacional y cae en mitad del お彼岸{ひがん}, una semana en la que las familias budistas visitan y limpian las tumbas de sus antepasados. Se comen ぼたもち, bolas de arroz cubiertas de pasta de judías.
 ?¿Qué ocurre en el equinoccio?|El día y la noche duran lo mismo|Es la noche más larga|Hay luna llena
 ?¿Qué hacen las familias en el お彼岸{ひがん}?|Visitar las tumbas de sus antepasados|Ir a la playa|Regalar chocolate
@@ -190,7 +190,7 @@
 *家族{かぞく}と [お墓{はか}]へ 行{い}きます。|Voy a la tumba con mi familia.
 *今日{きょう}は 昼{ひる}と [夜{よる}]が 同{おな}じです。|Hoy el día y la noche son iguales.
 *[先祖{せんぞ}]に 花{はな}を あげます。|Ofrezco flores a los antepasados.
-@hanami|03-22|04-12|Ver los cerezos|花見{はなみ}|foto
+@hanami|03-22|04-12|Ver los cerezos|花見{はなみ}|pagoda
 >Cuando florecen los cerezos, 桜{さくら}, la gente hace 花見{はなみ}: extiende una lona azul bajo los árboles y come y bebe con amigos. Las flores duran más o menos una semana. La televisión da la previsión de la floración, que empieza en el sur y va subiendo hacia el norte.
 ?¿Cuánto duran las flores más o menos?|Una semana|Un mes|Un día
 ?¿Qué se hace en un 花見{はなみ}?|Comer y beber bajo los cerezos|Plantar árboles|Cortar flores
@@ -203,33 +203,20 @@
 *公園{こうえん}で [花見{はなみ}]を します。|Vemos los cerezos en el parque.
 *木{き}の 下{した}で [お弁当{べんとう}]を 食{た}べました。|Comí la comida bajo un árbol.
 *今日{きょう} 桜{さくら}は [満開{まんかい}]です。|Hoy los cerezos están en plena floración.
-@nyugaku|04-01|04-14|El primer día de escuela|入学式{にゅうがくしき}|v-estudiante
->En abril empieza todo en Japón: el curso y también muchos trabajos. En la 入学式{にゅうがくしき} los niños de seis años estrenan su ランドセル, una mochila rígida de cuero que usan los seis años de primaria. Las mochilas suelen regalarlas los abuelos.
-?¿En qué mes empieza el curso en Japón?|En abril|En septiembre|En enero
-?¿Cuántos años se usa la misma mochila?|Seis|Uno|Tres
-?¿Quién suele regalar la mochila?|Los abuelos|La escuela|Los compañeros
-+入学{にゅうがく}|ingreso en la escuela
-+ランドセル|mochila de primaria
-+小学校{しょうがっこう}|escuela primaria
-+一年生{いちねんせい}|alumno de primero
-+新{あたら}しい|nuevo
-*弟{おとうと}は 小学校{しょうがっこう}の [一年生{いちねんせい}]です。|Mi hermano pequeño es alumno de primero de primaria.
-*赤{あか}い [ランドセル]を 買{か}いました。|Compramos una mochila roja.
-*四月{しがつ}に [新{あたら}しい] 友{とも}だちが できました。|En abril hice un nuevo amigo.
-@bento|04-10|05-02|El bento|お弁当{べんとう}|v-arroz
->El お弁当{べんとう} es una comida preparada en una caja: arroz, algo de carne o pescado, huevo y verdura. Si tiene forma de personajes se llama キャラ弁{べん}. En las estaciones se vende el 駅弁{えきべん}, con productos de cada región, para comerlo en el tren.
-?¿Dónde se vende el 駅弁{えきべん}?|En las estaciones|En los hospitales|En los templos
-?¿Qué tiene de especial el キャラ弁{べん}?|Tiene forma de personajes|Está siempre caliente|Solo lleva fruta
-?¿Dónde se come el 駅弁{えきべん}?|En el tren|En la cama|En el trabajo
-+お弁当{べんとう}|comida para llevar
-+駅弁{えきべん}|bento de estación
-+箱{はこ}|caja
-+卵焼{たまごや}き|tortilla japonesa
-+ご飯{はん}|arroz; comida
-*母{はは}は 毎朝{まいあさ} [お弁当{べんとう}]を 作{つく}ります。|Mi madre prepara la comida todas las mañanas.
-*新幹線{しんかんせん}で [駅弁{えきべん}]を 食{た}べました。|Comí un bento de estación en el tren bala.
-*この [箱{はこ}]は 小{ちい}さいです。|Esta caja es pequeña.
-@kimono|04-12|05-20|El kimono|着物{きもの}|v-camisa
+@hanasaka|04-01|04-24|El abuelo que hacía florecer|花咲{はなさ}かじいさん|pagoda
+>Un anciano bondadoso tiene un perro blanco que un día ladra: «¡cava aquí!». Bajo la tierra encuentra monedas de oro. El vecino envidioso se lleva al perro, solo halla basura y lo mata. El anciano, muy triste, acaba esparciendo unas cenizas sobre un cerezo seco y el árbol florece. Un gran señor lo ve y lo premia.
+?¿Qué encuentra el anciano bajo la tierra?|Monedas de oro|Una espada|Un pozo
+?¿Qué esparce sobre el árbol seco?|Cenizas|Agua|Sal
+?¿Qué le pasa al cerezo?|Florece|Se cae|Se quema
++犬{いぬ}|perro
++桜{さくら}|cerezo; flor de cerezo
++木{き}|árbol
++花{はな}|flor
++咲{さ}きます|florecer
+*春{はる}に [桜{さくら}]が 咲{さ}きます。|En primavera florecen los cerezos.
+*おじいさんは 白{しろ}い [犬{いぬ}]と 住{す}んでいます。|El anciano vive con un perro blanco.
+*[木{き}]の 下{した}に お金{かね}が ありました。|Debajo del árbol había dinero.
+@kimono|04-12|05-20|El kimono|着物{きもの}|te
 >着物{きもの} significa «cosa para vestir». El lado izquierdo va siempre por encima del derecho: al revés solo se viste a los muertos. Se cierra con una faja, el 帯{おび}. En verano se lleva el 浴衣{ゆかた}, de algodón, más ligero y barato.
 ?¿Qué lado del kimono va encima?|El izquierdo|El derecho|Da igual
 ?¿Qué es el 帯{おび}?|La faja que lo cierra|El calzado|El peinado
@@ -242,59 +229,46 @@
 *祖母{そぼ}の [着物{きもの}]は とても きれいです。|El kimono de mi abuela es muy bonito.
 *夏{なつ}に [浴衣{ゆかた}]を 着{き}ます。|En verano me pongo un kimono ligero.
 *この [帯{おび}]は 長{なが}いです。|Esta faja es larga.
-@shinkansen|04-14|05-31|El tren bala|新幹線{しんかんせん}|v-tren
->El 新幹線{しんかんせん} se inauguró en 1964, el año de los primeros Juegos Olímpicos de Tokio. Llega a 320 km/h y su retraso medio es de alrededor de un minuto. En la terminal, un equipo limpia el tren entero en unos siete minutos.
-?¿En qué año se inauguró el tren bala?|1964|1900|2002
-?¿Cuánto tarda el equipo en limpiar el tren?|Unos siete minutos|Una hora|Medio día
-?¿Qué más hubo en Tokio ese año?|Los Juegos Olímpicos|Un gran terremoto|El primer manga
-+新幹線{しんかんせん}|tren bala
-+切符{きっぷ}|billete
+@kintaro|04-12|05-10|Kintaro, el niño del monte|金太郎{きんたろう}|carpas
+>金太郎{きんたろう} es un niño fortísimo que crece en el monte Ashigara. Lleva un hacha al hombro y un delantal rojo, y sus amigos son los animales: hace sumo con un oso y le gana. De mayor se convierte en un samurái famoso. El Día de los Niños muchas familias ponen su muñeco en casa para que sus hijos crezcan sanos y fuertes.
+?¿Con quién hace sumo Kintaro?|Con un oso|Con un pez|Con su padre
+?¿Qué lleva al hombro?|Un hacha|Una caña|Un paraguas
+?¿Para qué se pone su muñeco en casa?|Para que los hijos crezcan fuertes|Para que llueva|Para ganar dinero
++熊{くま}|oso
++力{ちから}|fuerza
++動物{どうぶつ}|animal
++強{つよ}い|fuerte
++人形{にんぎょう}|muñeco
+*金太郎{きんたろう}は とても [強{つよ}い]です。|Kintaro es muy fuerte.
+*山{やま}に 大{おお}きい [熊{くま}]が います。|En la montaña hay un oso grande.
+*森{もり}の [動物{どうぶつ}]は 友{とも}だちです。|Los animales del bosque son sus amigos.
+@issun|04-20|05-31|El guerrero de tres centímetros|一寸法師{いっすんぼうし}|carpas
+>Una pareja mayor pide un hijo a los dioses y nace un niño que mide solo tres centímetros. De joven quiere ser guerrero y viaja a la capital por el río: su barco es un cuenco; su remo, un palillo, y su espada, una aguja. Allí defiende a una princesa de un ogro, que se lo traga; él le pincha por dentro. El ogro huye y olvida un mazo mágico, que hace crecer al pequeño héroe.
+?¿Qué usa como barco?|Un cuenco|Un zapato|Una hoja
+?¿Cuál es su espada?|Una aguja|Un palillo|Una espina de pez
+?¿Qué olvida el ogro?|Un mazo mágico|Un mapa|Una llave
++小{ちい}さい|pequeño
++お椀{わん}|cuenco
++針{はり}|aguja
++川{かわ}|río
++お姫様{ひめさま}|princesa
+*この 男{おとこ}の子{こ}は とても [小{ちい}さい]です。|Este niño es muy pequeño.
+*[川{かわ}]の 水{みず}は 冷{つめ}たいです。|El agua del río está fría.
+*きれいな [お姫様{ひめさま}]に 会{あ}いました。|Conocí a una princesa hermosa.
+@yabusame|05-01|05-22|Flechas a caballo|流鏑馬{やぶさめ}|cedros
+>En el 流鏑馬{やぶさめ}, un jinete con ropa antigua galopa y dispara flechas a tres blancos de madera. Hace siglos lo practicaban los samuráis; hoy es una ceremonia que se ofrece a los dioses en los santuarios, para pedir paz y buenas cosechas. Uno de los más conocidos se celebra en mayo en Kioto. Cuando la flecha rompe la madera, el público grita de alegría.
+?¿Desde dónde se dispara?|Desde un caballo|Desde un barco|Desde una torre
+?¿Cuántos blancos hay?|Tres|Diez|Uno
+?¿A quién se ofrece la ceremonia?|A los dioses|A los turistas|A los niños
++馬{うま}|caballo
++弓{ゆみ}|arco
++矢{や}|flecha
++神社{じんじゃ}|santuario sintoísta
 +速{はや}い|rápido
-+駅{えき}|estación
-+席{せき}|asiento
-*新幹線{しんかんせん}は とても [速{はや}い]です。|El tren bala es muy rápido.
-*駅{えき}で [切符{きっぷ}]を 買{か}います。|Compro el billete en la estación.
-*私{わたし}の [席{せき}]は どこですか。|¿Dónde está mi asiento?
-@golden|04-29|05-02|La Semana Dorada|ゴールデンウィーク|maleta
->Entre el 29 de abril y el 5 de mayo se juntan cuatro fiestas nacionales: es la ゴールデンウィーク. Es una de las épocas con más viajes del año, así que hay atascos y los trenes van llenos. El 4 de mayo es みどりの日{ひ}, el Día del Verde, dedicado a la naturaleza.
-?¿Cuántas fiestas nacionales se juntan?|Cuatro|Una|Diez
-?¿A qué está dedicado el みどりの日{ひ}?|A la naturaleza|A los trenes|A los médicos
-?¿Qué pasa con los trenes en esas fechas?|Van llenos|No funcionan|Son gratis
-+休{やす}み|descanso; vacaciones
-+旅行{りょこう}|viaje
-+緑{みどり}|verde
-+予約{よやく}|reserva
-+込{こ}みます|llenarse de gente
-*五月{ごがつ}の [休{やす}み]に 何{なに}を しますか。|¿Qué haces en las vacaciones de mayo?
-*家族{かぞく}と [旅行{りょこう}]に 行{い}きます。|Voy de viaje con mi familia.
-*ホテルの [予約{よやく}]を しました。|Hice la reserva del hotel.
-@kodomo|05-05|05-05|El Día de los Niños|こどもの日{ひ}|v-pez
->El 5 de mayo se colocan en el aire こいのぼり, banderas con forma de carpa, una por cada miembro de la familia. La carpa es símbolo de fuerza porque nada contra la corriente. En casa se pone un casco de samurái y se comen 柏餅{かしわもち}, envueltos en una hoja de roble.
-?¿Qué animal representan los こいのぼり?|La carpa|El dragón|El tigre
-?¿Por qué ese animal es símbolo de fuerza?|Porque nada contra la corriente|Porque vuela|Porque vive mil años
-?¿Qué se pone en casa ese día?|Un casco de samurái|Un árbol de Navidad|Una calabaza
-+こいのぼり|bandera con forma de carpa
-+子{こ}ども|niño
-+かぶと|casco de samurái
-+空{そら}|cielo
-+魚{さかな}|pez; pescado
-*空{そら}に [こいのぼり]が あります。|En el cielo hay banderas de carpas.
-*[子{こ}ども]は 外{そと}で 遊{あそ}びます。|Los niños juegan fuera.
-*部屋{へや}に 古{ふる}い [かぶと]が あります。|En la habitación hay un casco antiguo.
-@haha|05-D2||El Día de la Madre|母{はは}の日{ひ}|v-madre
->En Japón el Día de la Madre es el segundo domingo de mayo. El regalo típico son claveles rojos, カーネーション. Al hablar de tu madre con otras personas dices 母{はは}, pero para llamarla o hablar de la madre de otro dices お母{かあ}さん.
-?¿Cuándo es el Día de la Madre en Japón?|El segundo domingo de mayo|El 8 de marzo|El primer lunes de junio
-?¿Qué flor se regala?|Claveles rojos|Girasoles|Tulipanes blancos
-?¿Cómo llamas tú a tu propia madre?|お母{かあ}さん|母{はは}|奥{おく}さん
-+母{はは}|(mi) madre
-+カーネーション|clavel
-+花{はな}|flor
-+手紙{てがみ}|carta
-+感謝{かんしゃ}|gratitud
-*母{はは}に 赤{あか}い [カーネーション]を あげます。|Le regalo claveles rojos a mi madre.
-*お母{かあ}さんに [手紙{てがみ}]を 書{か}きました。|Le escribí una carta a mi madre.
-*[母{はは}]は 料理{りょうり}が 上手{じょうず}です。|A mi madre se le da bien cocinar.
-@cha|05-02|06-05|El té nuevo|新茶{しんちゃ}|v-te
+*この [馬{うま}]は とても 速{はや}いです。|Este caballo es muy rápido.
+*神社{じんじゃ}で [弓{ゆみ}]を 見{み}ました。|Vi un arco en el santuario.
+*五月{ごがつ}に [神社{じんじゃ}]へ 行{い}きます。|En mayo voy al santuario.
+@cha|05-02|06-05|El té nuevo|新茶{しんちゃ}|arrozal
 >En mayo se recoge el primer té del año, el 新茶{しんちゃ}. La canción infantil 茶摘{ちゃつ}み cuenta que la recogida llega 88 días después del comienzo de la primavera. Shizuoka es una de las regiones que más té produce. En la ceremonia del té se usa 抹茶{まっちゃ}, té verde en polvo que se bate con agua caliente.
 ?¿Qué es el 新茶{しんちゃ}?|El primer té del año|Té con leche|Té sin hojas
 ?¿Qué té se usa en la ceremonia del té?|抹茶{まっちゃ}, en polvo|Té negro|Té de flores
@@ -307,7 +281,20 @@
 *静岡{しずおか}で [新茶{しんちゃ}]を 飲{の}みました。|Bebí té nuevo en Shizuoka.
 *お茶{ちゃ}の [葉{は}]は 緑{みどり}です。|Las hojas del té son verdes.
 *[抹茶{まっちゃ}]の アイスクリームが 好{す}きです。|Me gusta el helado de té verde.
-@kabuki|05-08|06-20|El teatro kabuki|歌舞伎{かぶき}|cantar
+@kodomo|05-05|05-05|El Día de los Niños|こどもの日{ひ}|carpas
+>El 5 de mayo se colocan en el aire こいのぼり, banderas con forma de carpa, una por cada miembro de la familia. La carpa es símbolo de fuerza porque nada contra la corriente. En casa se pone un casco de samurái y se comen 柏餅{かしわもち}, envueltos en una hoja de roble.
+?¿Qué animal representan los こいのぼり?|La carpa|El dragón|El tigre
+?¿Por qué ese animal es símbolo de fuerza?|Porque nada contra la corriente|Porque vuela|Porque vive mil años
+?¿Qué se pone en casa ese día?|Un casco de samurái|Un árbol de Navidad|Una calabaza
++こいのぼり|bandera con forma de carpa
++子{こ}ども|niño
++かぶと|casco de samurái
++空{そら}|cielo
++魚{さかな}|pez; pescado
+*空{そら}に [こいのぼり]が あります。|En el cielo hay banderas de carpas.
+*[子{こ}ども]は 外{そと}で 遊{あそ}びます。|Los niños juegan fuera.
+*部屋{へや}に 古{ふる}い [かぶと]が あります。|En la habitación hay un casco antiguo.
+@kabuki|05-08|06-20|El teatro kabuki|歌舞伎{かぶき}|festival
 >El 歌舞伎{かぶき} nació hacia 1603, cuando Okuni, una mujer, empezó a actuar en Kioto. Más tarde se prohibió actuar a las mujeres y desde entonces los hombres hacen todos los papeles. El maquillaje dice cómo es el personaje: el rojo es para los héroes y el azul para los malvados.
 ?¿Quién creó el kabuki?|Una mujer llamada Okuni|Un emperador|Un samurái
 ?¿Quién hace hoy los papeles de mujer?|Actores hombres|Niñas|Muñecos
@@ -320,7 +307,20 @@
 *東京{とうきょう}で [歌舞伎{かぶき}]を 見{み}ました。|Vi kabuki en Tokio.
 *俳優{はいゆう}の [顔{かお}]は 白{しろ}いです。|La cara del actor es blanca.
 *あの [俳優{はいゆう}]は 有名{ゆうめい}です。|Ese actor es famoso.
-@hotaru|05-24|06-28|Las luciérnagas|ほたる|v-estrella
+@taue|05-10|06-14|Plantar el arroz|田植{たう}え|arrozal
+>A finales de la primavera los campos se llenan de agua y reflejan el cielo. Es el momento del 田植{たう}え, plantar el arroz. Antes lo hacía todo el pueblo junto, a mano y cantando para llevar el ritmo. Todavía hay fiestas en las que se planta así, con trajes tradicionales y tambores, para pedir una buena cosecha al dios del campo. El arroz se recoge en otoño.
+?¿Con qué se llenan los campos?|Con agua|Con nieve|Con sal
+?¿Por qué se cantaba al plantar?|Para llevar el ritmo|Para asustar a los osos|Para no dormirse
+?¿Cuándo se recoge el arroz?|En otoño|En invierno|Al día siguiente
++田{た}んぼ|campo de arroz
++米{こめ}|arroz (crudo)
++水{みず}|agua
++村{むら}|pueblo; aldea
++歌{うた}|canción
+*田{た}んぼに [水{みず}]を 入{い}れます。|Se echa agua en el campo de arroz.
+*この [村{むら}]の 米{こめ}は おいしいです。|El arroz de esta aldea está rico.
+*みんなで [歌{うた}]を 歌{うた}います。|Cantamos una canción todos juntos.
+@hotaru|05-24|06-28|Las luciérnagas|ほたる|luciernagas
 >A principios de verano, junto a los ríos limpios, se ven luciérnagas: ほたる. Solo viven donde el agua está limpia y, ya adultas, viven una o dos semanas. Los estudiantes de una vieja historia leían con su luz porque no tenían dinero para aceite.
 ?¿Dónde viven las luciérnagas?|Junto a ríos limpios|En la nieve|En el mar
 ?¿Cuánto viven ya adultas?|Una o dos semanas|Diez años|Seis meses
@@ -333,7 +333,7 @@
 *夜{よる}、[川{かわ}]へ 行{い}きます。|Por la noche voy al río.
 *ほたるは 小{ちい}さい [虫{むし}]です。|La luciérnaga es un insecto pequeño.
 *青{あお}い [光{ひかり}]が きれいです。|La luz azul es bonita.
-@tsuyu|06-06|07-14|La época de lluvias|梅雨{つゆ}|v-lluvia
+@tsuyu|06-06|07-14|La época de lluvias|梅雨{つゆ}|hortensias
 >Entre junio y julio llueve muchos días seguidos: es la 梅雨{つゆ}, que se escribe «lluvia de ciruelas», porque es cuando maduran. En Hokkaido casi no hay. Los niños cuelgan en la ventana un てるてる坊主{ぼうず}, un muñeco blanco, para pedir que haga sol.
 ?¿Qué significan los kanji de 梅雨{つゆ}?|Lluvia de ciruelas|Agua del cielo|Mes del arroz
 ?¿Para qué sirve el てるてる坊主{ぼうず}?|Para pedir que haga sol|Para asustar pájaros|Para guardar el paraguas
@@ -346,7 +346,7 @@
 *六月{ろくがつ}は [雨{あめ}]が 多{おお}いです。|En junio llueve mucho.
 *明日{あした}の [天気{てんき}]は どうですか。|¿Qué tiempo hará mañana?
 *駅{えき}で [かさ]を 忘{わす}れました。|Me olvidé el paraguas en la estación.
-@ajisai|06-07|07-05|Las hortensias|あじさい|v-flor
+@ajisai|06-07|07-05|Las hortensias|あじさい|hortensias
 >La flor de la época de lluvias es la hortensia, あじさい. Su color depende de la tierra: si es ácida, sale azul; si no, rosa. Kamakura es famosa por sus templos llenos de hortensias. A menudo se dibuja con un caracol, かたつむり, encima de una hoja.
 ?¿De qué depende el color de la hortensia?|De la tierra|De la luna|De la edad
 ?¿Qué animal se dibuja junto a ella?|Un caracol|Un conejo|Un cuervo
@@ -359,71 +359,32 @@
 *お寺{てら}に [あじさい]が 咲{さ}いて います。|En el templo hay hortensias en flor.
 *どんな [色{いろ}]が 好{す}きですか。|¿Qué color te gusta?
 *葉{は}の 上{うえ}に [かたつむり]が います。|Hay un caracol encima de la hoja.
-@chichi|06-D3||El Día del Padre|父{ちち}の日{ひ}|v-padre
->El Día del Padre es el tercer domingo de junio. Su color es el amarillo, y por eso se regalan rosas amarillas. También son regalos típicos la cerveza y las corbatas. Hablando con otros, tu padre es 父{ちち}; el de otra persona, お父{とう}さん.
-?¿Cuándo es el Día del Padre en Japón?|El tercer domingo de junio|El 19 de marzo|El primer lunes de mayo
-?¿Cuál es su color?|El amarillo|El rojo|El negro
-?¿Cómo se dice «el padre de otra persona»?|お父{とう}さん|父{ちち}|兄{あに}
-+父{ちち}|(mi) padre
-+黄色{きいろ}い|amarillo
-+ネクタイ|corbata
-+ビール|cerveza
-+日曜日{にちようび}|domingo
-*父{ちち}に [ネクタイ]を あげました。|Le regalé una corbata a mi padre.
-*[黄色{きいろ}い] 花{はな}を 買{か}います。|Compro flores amarillas.
-*父{ちち}は [ビール]が 好{す}きです。|A mi padre le gusta la cerveza.
-@sushi|06-18|07-31|El sushi|すし|v-sushi
->El すし empezó como una forma de conservar pescado dentro de arroz fermentado. El de hoy, el 握{にぎ}り寿司{ずし}, nació en Tokio a comienzos del siglo XIX como comida rápida de puesto. Se puede comer con las manos. En los 回転寿司{かいてんずし} los platos llegan en una cinta y el color indica el precio.
-?¿Qué era el すし al principio?|Una forma de conservar pescado|Un postre|Una sopa
-?¿Cómo llegan los platos en un 回転寿司{かいてんずし}?|En una cinta|En barco de verdad|Los lleva el cocinero a casa
-?¿Se puede comer sushi con las manos?|Sí|No, nunca|Solo los niños
-+すし|sushi
-+わさび|wasabi
-+しょうゆ|salsa de soja
-+皿{さら}|plato
-+手{て}|mano
-*私{わたし}は [わさび]が 嫌{きら}いです。|No me gusta el wasabi.
-*すしを [手{て}]で 食{た}べます。|Como el sushi con la mano.
-*赤{あか}い [皿{さら}]は 二百円{にひゃくえん}です。|El plato rojo cuesta 200 yenes.
-@tanabata|07-07|07-07|La fiesta de las estrellas|七夕{たなばた}|v-estrella
->El 7 de julio se celebra el 七夕{たなばた}. Orihime y Hikoboshi, dos enamorados convertidos en estrellas, están separados por la Vía Láctea y solo pueden verse ese día. La gente escribe un deseo en un papel de color, 短冊{たんざく}, y lo cuelga de una rama de bambú.
-?¿Cuántas veces al año se ven los dos enamorados?|Una|Doce|Ninguna
-?¿Qué los separa?|La Vía Láctea|Una montaña|El mar
-?¿Dónde se cuelgan los deseos?|En una rama de bambú|En un cerezo|En la puerta
-+七夕{たなばた}|fiesta de las estrellas
-+星{ほし}|estrella
-+短冊{たんざく}|papel de los deseos
-+竹{たけ}|bambú
-+天{あま}の川{がわ}|Vía Láctea
-*夜{よる}の 空{そら}に [星{ほし}]が 見{み}えます。|En el cielo nocturno se ven estrellas.
-*[短冊{たんざく}]に 願{ねが}いを 書{か}きます。|Escribo un deseo en el papel.
-*七月七日{しちがつなのか}は [七夕{たなばた}]です。|El 7 de julio es la fiesta de las estrellas.
-@gion|07-08|07-26|El Gion Matsuri|祇園祭{ぎおんまつり}|v-animado
->Durante todo julio, Kioto celebra el 祇園祭{ぎおんまつり}. Empezó en el año 869 para pedir el fin de una epidemia. El 17 y el 24 desfilan enormes carrozas, 山鉾{やまほこ}. Las más grandes pesan unas doce toneladas y la gente tira de ellas con cuerdas.
-?¿En qué ciudad es el Gion Matsuri?|Kioto|Tokio|Fukuoka
-?¿Por qué empezó?|Para pedir el fin de una epidemia|Para celebrar una boda|Para recibir a un barco
-?¿Cómo se mueven las carrozas?|La gente tira con cuerdas|Con caballos|Con motor
-+祭{まつ}り|festival; fiesta
-+京都{きょうと}|Kioto
-+町{まち}|ciudad; barrio
-+人{ひと}|persona
-+七月{しちがつ}|julio
-*七月{しちがつ}に [京都{きょうと}]へ 行{い}きます。|En julio voy a Kioto.
-*祭{まつ}りに [人{ひと}]が たくさん 来{き}ます。|Viene mucha gente al festival.
-*この [町{まち}]は とても 古{ふる}いです。|Esta ciudad es muy antigua.
-@umi|07-L3||El Día del Mar|海{うみ}の日{ひ}|v-mar
->El tercer lunes de julio se dan gracias al mar por sus regalos. Japón está rodeado de agua y tiene más de 14 000 islas. En la playa se juega al スイカ割{わ}り: con los ojos tapados hay que partir una sandía con un palo mientras los demás te guían.
-?¿Cuántas islas tiene Japón?|Más de 14 000|Cuatro|Unas 100
-?¿Qué hay que partir en el スイカ割{わ}り?|Una sandía|Un coco|Un hielo
-?¿Cómo juega quien lleva el palo?|Con los ojos tapados|Con un solo pie|Dentro del agua
+@kappa|06-10|07-20|El kappa del río|かっぱ|hortensias
+>El かっぱ es un ser verde que vive en los ríos. Tiene caparazón y, en la cabeza, un plato con agua que le da la fuerza. Es travieso, pero muy educado: si te inclinas para saludar, él también lo hace, se le cae el agua y se queda débil. Le encantan los pepinos; por eso el rollito de sushi de pepino se llama かっぱ巻{ま}き.
+?¿Qué lleva el かっぱ en la cabeza?|Un plato con agua|Una corona|Un sombrero de paja
+?¿Qué le pasa si se inclina?|Se le cae el agua y se queda débil|Se hace gigante|Sale volando
+?¿Qué le encanta comer?|Pepinos|Mandarinas|Setas
++かっぱ|kappa, ser del río
++川{かわ}|río
++頭{あたま}|cabeza
++お皿{さら}|plato
++きゅうり|pepino
+*かっぱは [川{かわ}]に 住{す}んでいます。|El kappa vive en el río.
+*頭{あたま}の 上{うえ}に [お皿{さら}]が あります。|Encima de la cabeza hay un plato.
+*かっぱは [きゅうり]が 大好{だいす}きです。|Al kappa le encantan los pepinos.
+@urashima|06-20|08-02|El pescador Urashima|浦島太郎{うらしまたろう}|torii
+>浦島太郎{うらしまたろう} es un pescador que salva a una tortuga. Ella, agradecida, lo lleva al palacio del fondo del mar, donde vive una princesa. Pasa allí unos días felices y, al irse, la princesa le da una caja que no debe abrir nunca. En su pueblo ya no conoce a nadie: han pasado cientos de años. Triste, abre la caja, sale humo blanco y se convierte en un anciano.
+?¿A quién salva Urashima?|A una tortuga|A un gato|A una ballena
+?¿Dónde está el palacio?|En el fondo del mar|En la luna|En un volcán
+?¿Qué pasa al abrir la caja?|Se convierte en un anciano|Encuentra oro|Vuelve al palacio
++亀{かめ}|tortuga
 +海{うみ}|mar
-+すいか|sandía
-+島{しま}|isla
-+泳{およ}ぎます|nadar
-+夏休{なつやす}み|vacaciones de verano
-*夏{なつ}に [海{うみ}]で 泳{およ}ぎます。|En verano nado en el mar.
-*冷{つめ}たい [すいか]は おいしいです。|La sandía fría está rica.
-*[夏休{なつやす}み]は 四十日{よんじゅうにち}です。|Las vacaciones de verano son de cuarenta días.
++箱{はこ}|caja
++魚{さかな}|pez
++開{あ}けます|abrir
+*海{うみ}で 大{おお}きい [亀{かめ}]を 見{み}ました。|Vi una tortuga grande en el mar.
+*この [箱{はこ}]を 開{あ}けないで ください。|No abras esta caja, por favor.
+*[海{うみ}]の 中{なか}は とても きれいです。|El fondo del mar es muy bonito.
 @fuji|07-05|09-05|Subir al monte Fuji|富士山{ふじさん}|fuji
 >El 富士山{ふじさん} mide 3776 metros y es la montaña más alta de Japón. Solo se sube oficialmente en verano, de julio a principios de septiembre. Muchos suben de noche para ver la salida del sol, el ご来光{らいこう}. Es un volcán y entró en erupción por última vez en 1707.
 ?¿Cuánto mide el monte Fuji?|3776 metros|1200 metros|8848 metros
@@ -437,7 +398,46 @@
 *富士山{ふじさん}は いちばん [高{たか}い]です。|El monte Fuji es el más alto.
 *[頂上{ちょうじょう}]は とても 寒{さむ}いです。|En la cima hace mucho frío.
 *山{やま}で [朝日{あさひ}]を 見{み}ました。|Vi el sol de la mañana en la montaña.
-@hanabi|07-18|08-26|Los fuegos artificiales|花火{はなび}|v-verano
+@tanabata|07-07|07-07|La fiesta de las estrellas|七夕{たなばた}|luciernagas
+>El 7 de julio se celebra el 七夕{たなばた}. Orihime y Hikoboshi, dos enamorados convertidos en estrellas, están separados por la Vía Láctea y solo pueden verse ese día. La gente escribe un deseo en un papel de color, 短冊{たんざく}, y lo cuelga de una rama de bambú.
+?¿Cuántas veces al año se ven los dos enamorados?|Una|Doce|Ninguna
+?¿Qué los separa?|La Vía Láctea|Una montaña|El mar
+?¿Dónde se cuelgan los deseos?|En una rama de bambú|En un cerezo|En la puerta
++七夕{たなばた}|fiesta de las estrellas
++星{ほし}|estrella
++短冊{たんざく}|papel de los deseos
++竹{たけ}|bambú
++天{あま}の川{がわ}|Vía Láctea
+*夜{よる}の 空{そら}に [星{ほし}]が 見{み}えます。|En el cielo nocturno se ven estrellas.
+*[短冊{たんざく}]に 願{ねが}いを 書{か}きます。|Escribo un deseo en el papel.
+*七月七日{しちがつなのか}は [七夕{たなばた}]です。|El 7 de julio es la fiesta de las estrellas.
+@gion|07-08|07-26|El Gion Matsuri|祇園祭{ぎおんまつり}|festival
+>Durante todo julio, Kioto celebra el 祇園祭{ぎおんまつり}. Empezó en el año 869 para pedir el fin de una epidemia. El 17 y el 24 desfilan enormes carrozas, 山鉾{やまほこ}. Las más grandes pesan unas doce toneladas y la gente tira de ellas con cuerdas.
+?¿En qué ciudad es el Gion Matsuri?|Kioto|Tokio|Fukuoka
+?¿Por qué empezó?|Para pedir el fin de una epidemia|Para celebrar una boda|Para recibir a un barco
+?¿Cómo se mueven las carrozas?|La gente tira con cuerdas|Con caballos|Con motor
++祭{まつ}り|festival; fiesta
++京都{きょうと}|Kioto
++町{まち}|ciudad; barrio
++人{ひと}|persona
++七月{しちがつ}|julio
+*七月{しちがつ}に [京都{きょうと}]へ 行{い}きます。|En julio voy a Kioto.
+*祭{まつ}りに [人{ひと}]が たくさん 来{き}ます。|Viene mucha gente al festival.
+*この [町{まち}]は とても 古{ふる}いです。|Esta ciudad es muy antigua.
+@miyajima|07-08|08-12|La puerta sobre el mar|厳島神社{いつくしまじんじゃ}|torii
+>En la isla de Miyajima, cerca de Hiroshima, hay un santuario construido sobre el agua: 厳島神社{いつくしまじんじゃ}. Delante está su enorme puerta roja, el 鳥居{とりい}. Con la marea alta parece flotar y con la baja se puede ir andando hasta ella. La isla entera se consideraba sagrada. Es uno de los tres paisajes más famosos de Japón, y los ciervos pasean por sus calles.
+?¿Qué parece hacer la puerta con la marea alta?|Flotar|Brillar|Girar
+?¿Cuándo se puede ir andando hasta ella?|Con la marea baja|Cuando nieva|Solo de noche
+?¿Qué animales pasean por la isla?|Ciervos|Osos|Pavos reales
++島{しま}|isla
++鳥居{とりい}|puerta de un santuario
++海{うみ}|mar
++鹿{しか}|ciervo
++有名{ゆうめい}|famoso
+*海{うみ}の 中{なか}に [鳥居{とりい}]が あります。|En el mar hay una puerta de santuario.
+*船{ふね}で [島{しま}]へ 行{い}きます。|Voy a la isla en barco.
+*この 神社{じんじゃ}は とても [有名{ゆうめい}]です。|Este santuario es muy famoso.
+@hanabi|07-18|08-26|Los fuegos artificiales|花火{はなび}|festival
 >花火{はなび} se escribe «flor de fuego». En verano hay cientos de espectáculos; el del río Sumida, en Tokio, viene de 1733. Cuando un cohete gusta, la gente grita «¡たまや!» o «¡かぎや!», los nombres de dos antiguos fabricantes. En casa se encienden bengalas finas, 線香花火{せんこうはなび}.
 ?¿Qué significan los kanji de 花火{はなび}?|Flor de fuego|Estrella de verano|Luz de río
 ?¿Qué son «Tamaya» y «Kagiya»?|Dos antiguos fabricantes|Dos ciudades|Dos platos
@@ -450,7 +450,7 @@
 *友{とも}だちと [花火{はなび}]を 見{み}ました。|Vi los fuegos artificiales con mis amigos.
 *花火{はなび}の [音{おと}]は 大{おお}きいです。|El sonido de los fuegos artificiales es fuerte.
 *[浴衣{ゆかた}]を 着{き}て、祭{まつ}りに 行{い}きます。|Me pongo un kimono ligero y voy al festival.
-@yatai|07-20|08-31|Los puestos de festival|屋台{やたい}|comprar
+@yatai|07-20|08-31|Los puestos de festival|屋台{やたい}|festival
 >En las fiestas de verano se montan 屋台{やたい}, puestos de comida y juegos. Los clásicos son los たこ焼{や}き, bolas de masa con pulpo típicas de Osaka, los fideos やきそば y las manzanas con caramelo. En el 金魚{きんぎょ}すくい hay que pescar peces de colores con una pala de papel que se rompe al mojarse.
 ?¿Qué llevan dentro los たこ焼{や}き?|Pulpo|Queso|Manzana
 ?¿De qué es la pala para pescar peces de colores?|De papel|De madera|De cristal
@@ -463,46 +463,20 @@
 *大阪{おおさか}で [たこ焼{や}き]を 食{た}べました。|Comí bolas de pulpo en Osaka.
 *赤{あか}い [金魚{きんぎょ}]が 三匹{さんびき} います。|Hay tres peces de colores rojos.
 *夏{なつ}の 祭{まつ}りは [にぎやか]です。|Los festivales de verano son animados.
-@kakigori|07-18|08-31|El hielo con sirope|かき氷{ごおり}|v-calor
->El かき氷{ごおり} es hielo picado muy fino con sirope de fresa, melón o té verde. En la época Heian, hace mil años, ya lo comían los nobles, y entonces el hielo era un lujo. Las tiendas cuelgan una bandera con el kanji 氷{こおり}, «hielo», en rojo. Si comes deprisa, te duele la cabeza.
-?¿Quién comía かき氷{ごおり} hace mil años?|Los nobles|Los pescadores|Todo el mundo
-?¿Qué kanji sale en la bandera de las tiendas?|氷{こおり}|火{ひ}|夏{なつ}
-?¿Qué pasa si comes deprisa?|Te duele la cabeza|Te duermes|Se pone caliente
-+かき氷{ごおり}|hielo picado con sirope
-+いちご|fresa
-+冷{つめ}たい|frío (al tacto)
-+暑{あつ}い|caluroso
-+頭{あたま}|cabeza
-*八月{はちがつ}は とても [暑{あつ}い]です。|En agosto hace mucho calor.
-*[いちご]の かき氷{ごおり}を ください。|Un hielo picado de fresa, por favor.
-*[頭{あたま}]が 痛{いた}いです。|Me duele la cabeza.
-@obon|08-13|08-16|El Obon|お盆{ぼん}|v-luna
->A mediados de agosto, los espíritus de los antepasados vuelven a casa: es el お盆{ぼん}. Se encienden farolillos para guiarlos y al final se despiden, a veces con luces que flotan en el río. Mucha gente vuelve a su pueblo. Por la noche se baila el 盆踊{ぼんおど}り en círculo alrededor de una torre.
-?¿Quién vuelve a casa en el Obon?|Los espíritus de los antepasados|Los demonios|Los peces
-?¿Para qué son los farolillos?|Para guiar a los espíritus|Para cocinar|Para leer
-?¿Cómo se baila el 盆踊{ぼんおど}り?|En círculo|En pareja|Sentados
-+お盆{ぼん}|Obon, fiesta de los antepasados
-+盆踊{ぼんおど}り|baile del Obon
-+ちょうちん|farolillo de papel
-+田舎{いなか}|pueblo; campo
-+踊{おど}ります|bailar
-*お盆{ぼん}に [田舎{いなか}]へ 帰{かえ}ります。|En Obon vuelvo al pueblo.
-*家{いえ}の 前{まえ}に [ちょうちん]が あります。|Delante de casa hay un farolillo.
-*みんなで [盆踊{ぼんおど}り]を します。|Bailamos todos el baile del Obon.
-@awa|08-11|08-22|El baile de Awa|阿波踊{あわおど}り|bailar
->Del 12 al 15 de agosto, la ciudad de Tokushima, en la isla de Shikoku, baila el 阿波踊{あわおど}り. Los grupos recorren las calles con flautas y tambores. La canción dice: «Tontos los que bailan y tontos los que miran; si todos somos tontos, ¡mejor bailar!».
-?¿En qué ciudad se baila el 阿波踊{あわおど}り?|Tokushima|Kobe|Nagoya
-?¿Qué aconseja la canción?|Bailar|Dormir|Mirar en silencio
-?¿En qué isla está esa ciudad?|Shikoku|Hokkaido|Honshu
-+踊{おど}り|baile
-+太鼓{たいこ}|tambor japonés
-+笛{ふえ}|flauta
-+道{みち}|calle; camino
-+見{み}ます|ver; mirar
-*大{おお}きい [太鼓{たいこ}]の 音{おと}が します。|Se oye un tambor grande.
-*兄{あに}は [笛{ふえ}]が 上手{じょうず}です。|A mi hermano mayor se le da bien la flauta.
-*[道{みち}]で みんなが 踊{おど}ります。|Todos bailan en la calle.
-@furin|08-10|09-12|Las campanillas de viento|風鈴{ふうりん}|ventana
+@kaidan|07-20|08-31|Cuentos de miedo en verano|怪談{かいだん}|luciernagas
+>En Japón los cuentos de fantasmas, 怪談{かいだん}, son cosa del verano: dicen que el escalofrío quita el calor. Antiguamente se jugaba al 百物語{ひゃくものがたり}: de noche, un grupo encendía cien velas y apagaba una después de cada historia. Al quedar a oscuras, tras la última, se creía que aparecía un espíritu. Por eso muchos paraban en la número noventa y nueve.
+?¿Por qué se cuentan en verano?|Porque el escalofrío quita el calor|Porque los días son cortos|Porque no hay luna
+?¿Cuándo se apagaba una vela?|Después de cada historia|Cada hora|Cuando alguien gritaba
+?¿Dónde paraban muchos?|En la historia noventa y nueve|En la primera|En la cincuenta
++夏{なつ}|verano
++夜{よる}|noche
++話{はなし}|historia; conversación
++ろうそく|vela
++お化{ば}け|fantasma
+*夏{なつ}の [夜{よる}]は 暑{あつ}いです。|Las noches de verano son calurosas.
+*祖母{そぼ}は 怖{こわ}い [話{はなし}]を します。|Mi abuela cuenta historias de miedo.
+*暗{くら}い 部屋{へや}に [お化{ば}け]が います。|En la habitación oscura hay un fantasma.
+@furin|08-10|09-12|Las campanillas de viento|風鈴{ふうりん}|hortensias
 >En verano se cuelga en la ventana una 風鈴{ふうりん}, una campanilla de cristal o hierro. Cuando sopla el viento suena, y ese sonido hace sentir fresco. De ella cuelga una tira de papel que recoge el aire. Antiguamente se colgaban en los templos para alejar el mal.
 ?¿Qué hace sentir el sonido de la 風鈴{ふうりん}?|Frescor|Hambre|Sueño
 ?¿Para qué sirve la tira de papel?|Para recoger el aire|Para escribir la fecha|Para limpiarla
@@ -515,33 +489,59 @@
 *今日{きょう}は [風{かぜ}]が 強{つよ}いです。|Hoy el viento es fuerte.
 *朝{あさ}は 少{すこ}し [涼{すず}しい]です。|Por la mañana hace un poco de fresco.
 *この 風鈴{ふうりん}は [ガラス]です。|Esta campanilla es de cristal.
-@taifu|08-28|09-30|Los tifones|台風{たいふう}|mojarse
->Septiembre es época de 台風{たいふう}. En Japón no llevan nombre de persona como los huracanes: se numeran cada año, «tifón número 1, número 2…». El 1 de septiembre es el Día de la Prevención de Desastres, por el gran terremoto de 1923, y en las escuelas se hacen simulacros.
-?¿Cómo se identifican los tifones en Japón?|Con un número|Con un nombre de flor|Con un color
-?¿Qué se recuerda el 1 de septiembre?|El gran terremoto de 1923|El primer tren|Una victoria deportiva
-?¿Qué se hace en las escuelas ese día?|Simulacros|Exámenes|Una excursión
-+台風{たいふう}|tifón
-+地震{じしん}|terremoto
-+危{あぶ}ない|peligroso
-+強{つよ}い|fuerte
-+水{みず}|agua
-*明日{あした} [台風{たいふう}]が 来{き}ます。|Mañana viene un tifón.
-*昨日{きのう}、[地震{じしん}]が ありました。|Ayer hubo un terremoto.
-*今日{きょう} 海{うみ}は [危{あぶ}ない]です。|Hoy el mar es peligroso.
-@keiro|09-L3||El Día de los Mayores|敬老{けいろう}の日{ひ}|v-padre
->El tercer lunes de septiembre se da las gracias a las personas mayores. En Japón casi una de cada tres personas tiene 65 años o más, y hay unas 100 000 que tienen 100 o más. Cumplir 60 años se celebra con ropa roja: es el 還暦{かんれき}, el comienzo de una vida nueva.
-?¿De qué color es la ropa del 還暦{かんれき}?|Roja|Negra|Verde
-?¿Qué edad se celebra en el 還暦{かんれき}?|60 años|18 años|100 años
-?¿Cuándo es el Día de los Mayores?|El tercer lunes de septiembre|El 1 de enero|El último domingo de mayo
-+おじいさん|abuelo; anciano
-+おばあさん|abuela; anciana
-+元気{げんき}|sano; con energía
-+長生{ながい}き|vida larga
-+百歳{ひゃくさい}|cien años (edad)
-*[おばあさん]に 電話{でんわ}を します。|Llamo por teléfono a la abuela.
-*おじいさんは とても [元気{げんき}]です。|El abuelo está muy sano.
-*来年{らいねん} [百歳{ひゃくさい}]に なります。|El año que viene cumple cien años.
-@tsukimi|09-10|10-08|Mirar la luna|お月見{つきみ}|v-luna
+@awa|08-11|08-22|El baile de Awa|阿波踊{あわおど}り|festival
+>Del 12 al 15 de agosto, la ciudad de Tokushima, en la isla de Shikoku, baila el 阿波踊{あわおど}り. Los grupos recorren las calles con flautas y tambores. La canción dice: «Tontos los que bailan y tontos los que miran; si todos somos tontos, ¡mejor bailar!».
+?¿En qué ciudad se baila el 阿波踊{あわおど}り?|Tokushima|Kobe|Nagoya
+?¿Qué aconseja la canción?|Bailar|Dormir|Mirar en silencio
+?¿En qué isla está esa ciudad?|Shikoku|Hokkaido|Honshu
++踊{おど}り|baile
++太鼓{たいこ}|tambor japonés
++笛{ふえ}|flauta
++道{みち}|calle; camino
++見{み}ます|ver; mirar
+*大{おお}きい [太鼓{たいこ}]の 音{おと}が します。|Se oye un tambor grande.
+*兄{あに}は [笛{ふえ}]が 上手{じょうず}です。|A mi hermano mayor se le da bien la flauta.
+*[道{みち}]で みんなが 踊{おど}ります。|Todos bailan en la calle.
+@obon|08-13|08-16|El Obon|お盆{ぼん}|festival
+>A mediados de agosto, los espíritus de los antepasados vuelven a casa: es el お盆{ぼん}. Se encienden farolillos para guiarlos y al final se despiden, a veces con luces que flotan en el río. Mucha gente vuelve a su pueblo. Por la noche se baila el 盆踊{ぼんおど}り en círculo alrededor de una torre.
+?¿Quién vuelve a casa en el Obon?|Los espíritus de los antepasados|Los demonios|Los peces
+?¿Para qué son los farolillos?|Para guiar a los espíritus|Para cocinar|Para leer
+?¿Cómo se baila el 盆踊{ぼんおど}り?|En círculo|En pareja|Sentados
++お盆{ぼん}|Obon, fiesta de los antepasados
++盆踊{ぼんおど}り|baile del Obon
++ちょうちん|farolillo de papel
++田舎{いなか}|pueblo; campo
++踊{おど}ります|bailar
+*お盆{ぼん}に [田舎{いなか}]へ 帰{かえ}ります。|En Obon vuelvo al pueblo.
+*家{いえ}の 前{まえ}に [ちょうちん]が あります。|Delante de casa hay un farolillo.
+*みんなで [盆踊{ぼんおど}り]を します。|Bailamos todos el baile del Obon.
+@fujin|08-28|09-30|Los dioses del viento y del trueno|風神雷神{ふうじんらいじん}|arrozal
+>Cuando llegan los tifones se piensa en dos dioses con aspecto de ogro. 風神{ふうじん} lleva al hombro un gran saco lleno de viento y 雷神{らいじん} toca unos tambores que hacen los truenos. Sus estatuas guardan la puerta del templo más antiguo de Tokio, en Asakusa. A los niños se les dice que se tapen la barriga si truena, porque 雷神{らいじん} roba ombligos.
+?¿Qué lleva 風神{ふうじん}?|Un saco lleno de viento|Un cubo de agua|Una lámpara
+?¿Cómo hace los truenos 雷神{らいじん}?|Tocando tambores|Dando palmas|Tirando piedras
+?¿Qué se tapan los niños cuando truena?|La barriga|La nariz|Los pies
++風{かぜ}|viento
++雷{かみなり}|trueno; rayo
++太鼓{たいこ}|tambor
++雨{あめ}|lluvia
++おなか|barriga
+*夜{よる}に [雷{かみなり}]が 鳴{な}ります。|Por la noche suenan truenos.
+*神様{かみさま}は [太鼓{たいこ}]を たたきます。|El dios toca el tambor.
+*今晩{こんばん}は [雨{あめ}]と 風{かぜ}が 強{つよ}いです。|Esta noche la lluvia y el viento son fuertes.
+@kaguya|09-06|10-10|La princesa de la luna|かぐや姫{ひめ}|luna
+>Un anciano corta bambú y encuentra dentro de una caña que brilla a una niña diminuta. Crece y es tan hermosa que cinco nobles quieren casarse con ella. かぐや姫{ひめ} les pide tesoros imposibles y ninguno lo consigue. Una noche de luna llena confiesa que viene de la luna, y su gente baja a buscarla. Es el cuento más antiguo de Japón: tiene más de mil años.
+?¿Dónde encuentra el anciano a la niña?|Dentro de una caña de bambú|En una cesta|Bajo un puente
+?¿Qué les pide a los nobles?|Tesoros imposibles|Una casa|Un caballo
+?¿Adónde vuelve?|A la luna|Al mar|A la montaña
++竹{たけ}|bambú
++月{つき}|luna
++お姫様{ひめさま}|princesa
++昔話{むかしばなし}|cuento tradicional
++帰{かえ}ります|volver a casa
+*竹{たけ}の 中{なか}に [お姫様{ひめさま}]が いました。|Dentro del bambú había una princesa.
+*お姫様{ひめさま}は [月{つき}]へ 帰{かえ}ります。|La princesa vuelve a la luna.
+*これは 古{ふる}い [昔話{むかしばなし}]です。|Este es un cuento tradicional antiguo.
+@tsukimi|09-10|10-08|Mirar la luna|お月見{つきみ}|luna
 >En otoño se contempla la luna llena más bonita del año: es el お月見{つきみ}. Se ponen だんご, bolitas blancas de arroz, y hierba de la pampa, すすき. Los japoneses no ven una cara en la luna, sino un conejo que hace mochi.
 ?¿Qué ven los japoneses en la luna?|Un conejo que hace mochi|Una cara|Un barco
 ?¿Qué son los だんご?|Bolitas de arroz|Farolillos|Insectos
@@ -554,20 +554,20 @@
 *今晩{こんばん}の [月{つき}]は 丸{まる}いです。|La luna de esta noche es redonda.
 *月{つき}に [うさぎ]が います。|En la luna hay un conejo.
 *白{しろ}い [だんご]を 作{つく}りました。|Hice bolitas de arroz blancas.
-@manga|09-15|10-31|El manga|漫画{まんが}|leer
->El 漫画{まんが} se lee de derecha a izquierda. Osamu Tezuka, autor de Astro Boy, es conocido como «el dios del manga». Las historias salen primero por capítulos en revistas gruesas y luego en tomos, 単行本{たんこうぼん}. Las de chicos se llaman 少年{しょうねん} y las de chicas, 少女{しょうじょ}.
-?¿En qué dirección se lee el manga?|De derecha a izquierda|De izquierda a derecha|De abajo arriba
-?¿A quién llaman «el dios del manga»?|A Osamu Tezuka|A Hokusai|A Okuni
-?¿Dónde salen primero las historias?|En revistas, por capítulos|En la radio|En los templos
-+漫画{まんが}|manga, cómic
-+読{よ}みます|leer
-+右{みぎ}|derecha
-+雑誌{ざっし}|revista
-+絵{え}|dibujo; cuadro
-*電車{でんしゃ}で [漫画{まんが}]を 読{よ}みます。|Leo manga en el tren.
-*毎週{まいしゅう} この [雑誌{ざっし}]を 買{か}います。|Compro esta revista todas las semanas.
-*この 漫画{まんが}は [絵{え}]が きれいです。|Los dibujos de este manga son bonitos.
-@origami|09-22|11-04|El origami|折{お}り紙{がみ}|v-pajaro
+@tanuki|09-18|10-31|El tanuki que se transforma|たぬき|luna
+>El たぬき existe de verdad: se parece a un mapache. En los cuentos se pone una hoja en la cabeza y se transforma en persona, en tetera o en lo que quiera para gastar bromas. Las noches de luna se da golpes en la barriga como si fuera un tambor. Delante de muchos restaurantes hay un たぬき de cerámica con sombrero de paja, que atrae a los clientes.
+?¿Qué se pone para transformarse?|Una hoja en la cabeza|Una máscara|Un kimono
+?¿Qué hace las noches de luna?|Tocarse la barriga como un tambor|Bañarse en el río|Subir a los árboles
+?¿Dónde se ve su figura?|Delante de los restaurantes|Dentro de los trenes|En los barcos
++たぬき|tanuki, parecido al mapache
++葉{は}っぱ|hoja
++頭{あたま}|cabeza
++お店{みせ}|tienda; restaurante
++夜{よる}|noche
+*お店{みせ}の 前{まえ}に [たぬき]が います。|Delante del restaurante hay un tanuki.
+*頭{あたま}の 上{うえ}に [葉{は}っぱ]が あります。|Encima de la cabeza hay una hoja.
+*森{もり}の [夜{よる}]は 暗{くら}いです。|La noche del bosque es oscura.
+@origami|09-22|11-04|El origami|折{お}り紙{がみ}|te
 >折{お}り紙{がみ} viene de «doblar» y «papel». La figura más famosa es la grulla, 鶴{つる}. Se dice que quien hace mil, 千羽鶴{せんばづる}, ve cumplido un deseo. Sadako Sasaki, una niña de Hiroshima, las hizo cuando estaba enferma, y hoy son un símbolo de la paz.
 ?¿Cuántas grullas hay que hacer para pedir un deseo?|Mil|Siete|Cien
 ?¿De qué son símbolo hoy las grullas de Sadako?|De la paz|De la riqueza|Del otoño
@@ -580,33 +580,33 @@
 *赤{あか}い [紙{かみ}]を ください。|Deme papel rojo, por favor.
 *折{お}り紙{がみ}で [鶴{つる}]を 作{つく}ります。|Hago una grulla de papiroflexia.
 *世界{せかい}の [平和{へいわ}]は 大切{たいせつ}です。|La paz del mundo es importante.
-@undokai|10-L2||El Día del Deporte|スポーツの日{ひ}|correr
->El segundo lunes de octubre se celebra el スポーツの日{ひ}. Recuerda la inauguración de los Juegos de Tokio, el 10 de octubre de 1964. En las escuelas se hace el 運動会{うんどうかい}: todos los alumnos compiten en dos equipos, el rojo y el blanco, y las familias van a verlo con comida.
-?¿Qué recuerda el Día del Deporte?|Los Juegos de Tokio de 1964|El primer torneo de sumo|Un partido de béisbol
-?¿De qué colores son los equipos del 運動会{うんどうかい}?|Rojo y blanco|Azul y verde|Negro y amarillo
-?¿Quién va a ver el 運動会{うんどうかい}?|Las familias|Solo los profesores|Nadie
-+運動会{うんどうかい}|fiesta deportiva escolar
-+白{しろ}い|blanco
-+走{はし}ります|correr
-+十月{じゅうがつ}|octubre
-+スポーツ|deporte
-*どんな [スポーツ]が 好{す}きですか。|¿Qué deporte te gusta?
-*土曜日{どようび}に [運動会{うんどうかい}]が あります。|El sábado hay fiesta deportiva en la escuela.
-*[白{しろ}い] ぼうしを かぶります。|Me pongo una gorra blanca.
-@ramen|10-01|11-12|El ramen|ラーメン|v-ramen
->El ラーメン llegó de China y cada región hizo el suyo: Sapporo, con miso; Fukuoka, con caldo de hueso de cerdo, 豚骨{とんこつ}. En Japón no es de mala educación hacer ruido al sorber los fideos. En muchas tiendas se paga antes, en una máquina que da un tique.
-?¿De qué país llegó el ramen?|De China|De Corea|De la India
-?¿De qué es el caldo 豚骨{とんこつ}?|De hueso de cerdo|De verduras|De marisco
-?¿Dónde se paga en muchas tiendas?|En una máquina, antes de comer|En casa|En la cocina
-+ラーメン|ramen
-+味噌{みそ}|miso
-+店{みせ}|tienda; local
-+おいしい|rico
-+食{た}べます|comer
-*この [店{みせ}]の ラーメンは 有名{ゆうめい}です。|El ramen de este local es famoso.
-*札幌{さっぽろ}の ラーメンは [おいしい]です。|El ramen de Sapporo está rico.
-*昼{ひる}ご飯{はん}に [ラーメン]を 食{た}べました。|Comí ramen al mediodía.
-@jinja|10-10|11-25|Los santuarios|神社{じんじゃ}|v-templo
+@inari|10-01|11-14|Los zorros de Inari|お稲荷{いなり}さん|zorros
+>お稲荷{いなり}さん es el dios del arroz y de los negocios. Sus mensajeros son los zorros, きつね, y por eso hay dos de piedra a la entrada. El santuario más famoso está en Kioto: miles de puertas rojas forman un túnel que sube por la montaña. Cada una la ha regalado alguien que pedía o agradecía un deseo. A los zorros se les ofrece tofu frito, que dicen que les encanta.
+?¿Quiénes son los mensajeros de Inari?|Los zorros|Los conejos|Las grullas
+?¿Qué forma un túnel en Kioto?|Miles de puertas rojas|Los cerezos|Farolillos azules
+?¿Qué se ofrece a los zorros?|Tofu frito|Pescado crudo|Sandía
++きつね|zorro
++米{こめ}|arroz (crudo)
++鳥居{とりい}|puerta de un santuario
++赤{あか}い|rojo
++石{いし}|piedra
+*神社{じんじゃ}に 白{しろ}い [きつね]が います。|En el santuario hay un zorro blanco.
+*[赤{あか}い] 鳥居{とりい}が たくさん あります。|Hay muchas puertas rojas.
+*これは [石{いし}]の きつねです。|Este es un zorro de piedra.
+@momotaro|10-04|11-10|Momotaro, el niño del melocotón|桃太郎{ももたろう}|carpas
+>Una anciana lava la ropa en el río cuando baja flotando un melocotón gigante. Dentro hay un niño: 桃太郎{ももたろう}. De mayor decide ir a la isla de los ogros, que roban a la gente. Por el camino reparte unas bolitas dulces, きびだんご, y se le unen un perro, un mono y un faisán. Juntos vencen a los ogros y devuelven los tesoros al pueblo.
+?¿De dónde sale Momotaro?|De un melocotón|De una nube|De un huevo
+?¿Quiénes lo acompañan?|Un perro, un mono y un faisán|Un gato, un oso y un pez|Tres hermanos
+?¿Qué reparte por el camino?|Bolitas dulces|Monedas|Flores
++桃{もも}|melocotón
++犬{いぬ}|perro
++猿{さる}|mono
++鬼{おに}|demonio; ogro
++島{しま}|isla
+*川{かわ}に 大{おお}きい [桃{もも}]が あります。|En el río hay un melocotón grande.
+*鬼{おに}は [島{しま}]に 住{す}んでいます。|Los ogros viven en la isla.
+*犬{いぬ}と [猿{さる}]は 友{とも}だちです。|El perro y el mono son amigos.
+@jinja|10-10|11-25|Los santuarios|神社{じんじゃ}|zorros
 >En un 神社{じんじゃ}, santuario sintoísta, se entra por una puerta llamada 鳥居{とりい}. Antes de rezar te lavas las manos y la boca con agua. Luego echas una moneda, haces dos reverencias, das dos palmadas y haces otra reverencia. La moneda de cinco yenes, 五円{ごえん}, da suerte porque suena como «buena relación».
 ?¿Cómo se llama la puerta de un santuario?|鳥居{とりい}|窓{まど}|駅{えき}
 ?¿Qué moneda da suerte?|La de cinco yenes|La de diez yenes|La de quinientos yenes
@@ -619,46 +619,33 @@
 *神社{じんじゃ}の 前{まえ}に [鳥居{とりい}]が あります。|Delante del santuario hay una puerta.
 *母{はは}に [お守{まも}り]を 買{か}いました。|Le compré un amuleto a mi madre.
 *この [神社{じんじゃ}]は とても 古{ふる}いです。|Este santuario es muy antiguo.
-@halloween|10-31|10-31|Halloween y los yokai|お化{ば}け|v-luna
->Halloween es reciente en Japón y se vive sobre todo como fiesta de disfraces. Pero el país tiene sus propios monstruos, los 妖怪{ようかい}: el 河童{かっぱ}, que vive en los ríos y adora los pepinos, o el から傘{かさ}お化{ば}け, un paraguas viejo con un ojo y una pierna. Las historias de miedo, por cierto, son típicas del verano.
-?¿Qué le encanta al 河童{かっぱ}?|El pepino|El chocolate|La calabaza
-?¿En qué estación se cuentan historias de miedo?|En verano|En invierno|En primavera
-?¿Qué era el から傘{かさ}お化{ば}け?|Un paraguas viejo|Un gato|Un samurái
-+お化{ば}け|fantasma; monstruo
-+妖怪{ようかい}|criatura sobrenatural
-+河童{かっぱ}|kappa, criatura del río
-+きゅうり|pepino
-+怖{こわ}い|que da miedo
-*川{かわ}に [河童{かっぱ}]が います。|En el río hay un kappa.
-*この 映画{えいが}は とても [怖{こわ}い]です。|Esta película da mucho miedo.
-*サラダに [きゅうり]を 入{い}れます。|Pongo pepino en la ensalada.
-@bunka|11-03|11-03|El Día de la Cultura|文化{ぶんか}の日{ひ}|pintar
->El 3 de noviembre es el 文化{ぶんか}の日{ひ}. Muchos museos abren gratis y el emperador entrega medallas a artistas y científicos. Es también época del 文化祭{ぶんかさい}, el festival cultural de las escuelas, en el que cada clase monta una cafetería, una obra de teatro o una casa del terror.
-?¿Qué día es el Día de la Cultura?|El 3 de noviembre|El 5 de mayo|El 23 de febrero
-?¿Qué hacen muchos museos?|Abren gratis|Cierran|Venden sus cuadros
-?¿Quién organiza el 文化祭{ぶんかさい}?|Los alumnos de las escuelas|El emperador|Los bomberos
-+文化{ぶんか}|cultura
-+美術館{びじゅつかん}|museo de arte
-+喫茶店{きっさてん}|cafetería
-+先生{せんせい}|profesor
-+学生{がくせい}|estudiante
-*休{やす}みの 日{ひ}に [美術館{びじゅつかん}]へ 行{い}きます。|Los días libres voy al museo.
-*日本{にほん}の [文化{ぶんか}]が 好{す}きです。|Me gusta la cultura japonesa.
-*[学生{がくせい}]は 喫茶店{きっさてん}を 作{つく}りました。|Los estudiantes montaron una cafetería.
-@shichigosan|11-15|11-15|Siete, cinco, tres|七五三{しちごさん}|feliz
->El 15 de noviembre, las niñas de 3 y 7 años y los niños de 5 (en algunas zonas también de 3) van al santuario en kimono para dar gracias por crecer sanos. Reciben 千歳飴{ちとせあめ}, un caramelo largo rojo o blanco: «caramelo de mil años», para que tengan una vida larga.
-?¿Qué significa 七五三{しちごさん}?|Siete, cinco, tres|Quince de noviembre|Niños sanos
-?¿Cómo es el 千歳飴{ちとせあめ}?|Largo, rojo o blanco|Redondo y negro|Pequeño y azul
-?¿Qué desea ese caramelo?|Una vida larga|Buenas notas|Mucho dinero
-+七五三{しちごさん}|fiesta de los 7, 5 y 3 años
-+飴{あめ}|caramelo
-+着物{きもの}|kimono
-+家族{かぞく}|familia
-+写真{しゃしん}|foto
-*神社{じんじゃ}で [写真{しゃしん}]を 撮{と}ります。|Hacemos una foto en el santuario.
-*子{こ}どもに 長{なが}い [飴{あめ}]を あげます。|Le doy un caramelo largo al niño.
-*[家族{かぞく}]と 神社{じんじゃ}へ 行{い}きます。|Voy al santuario con la familia.
-@momiji|11-04|12-08|Las hojas rojas|紅葉{こうよう}|v-otono
+@sado|10-18|11-28|La ceremonia del té|茶道{さどう}|te
+>El 茶道{さどう} es el arte de preparar y servir té verde en polvo, 抹茶{まっちゃ}. Se hace en una sala de tatami, en silencio, con gestos muy cuidados. Primero se come un dulce, porque el té es amargo. Antes de beber se gira el cuenco, para no usar su lado más bonito. La idea es disfrutar del momento: 一期一会{いちごいちえ}, «cada encuentro es único».
+?¿Qué se toma antes del té?|Un dulce|Una sopa|Un vaso de agua fría
+?¿Por qué se gira el cuenco?|Para no usar su lado más bonito|Para enfriarlo|Para mezclar el té
+?¿Qué significa 一期一会{いちごいちえ}?|«Cada encuentro es único»|«El té está listo»|«Bienvenido a casa»
++お茶{ちゃ}|té
++お菓子{かし}|dulce
++畳{たたみ}|tatami, suelo de paja
++庭{にわ}|jardín
++静{しず}か|tranquilo; silencioso
+*畳{たたみ}の 部屋{へや}で [お茶{ちゃ}]を 飲{の}みます。|Bebo té en una habitación de tatami.
+*この [庭{にわ}]は とても きれいです。|Este jardín es muy bonito.
+*甘{あま}い [お菓子{かし}]を 食{た}べました。|Comí un dulce.
+@yokai|10-24|11-08|El desfile de los espíritus|百鬼夜行{ひゃっきやこう}|zorros
+>Cuentan que algunas noches los espíritus, 妖怪{ようかい}, desfilan por las calles: es el 百鬼夜行{ひゃっきやこう}, y quien lo ve tiene mala suerte. Muchos son objetos viejos. Se creía que una cosa, al cumplir cien años, consigue un alma: así nace el から傘{かさ}お化{ば}け, un paraguas con un ojo y una pierna. Era una forma de enseñar a cuidar las cosas.
+?¿Qué hacen los espíritus algunas noches?|Desfilar por las calles|Dormir en los templos|Pescar en el río
+?¿Qué consigue un objeto a los cien años?|Un alma|Un precio más alto|Otro color
+?¿Cómo es el から傘{かさ}お化{ば}け?|Un paraguas con un ojo y una pierna|Un gato con dos colas|Una lámpara con alas
++妖怪{ようかい}|espíritu del folclore
++傘{かさ}|paraguas
++目{め}|ojo
++足{あし}|pierna; pie
++古{ふる}い|viejo; antiguo
+*この [傘{かさ}]は とても 古{ふる}いです。|Este paraguas es muy viejo.
+*お化{ば}けの [目{め}]は 大{おお}きいです。|Los ojos del fantasma son grandes.
+*夜{よる}の 道{みち}に [妖怪{ようかい}]が います。|En la calle, de noche, hay espíritus.
+@momiji|11-04|12-08|Las hojas rojas|紅葉{こうよう}|arces
 >En otoño los arces, もみじ, se vuelven rojos y los ginkgos, いちょう, amarillos. Salir a verlos se llama 紅葉狩{もみじが}り, «caza de hojas», aunque no se coge ninguna. Al contrario que los cerezos, el color empieza en el norte y baja hacia el sur. En Osaka se comen hojas de arce fritas.
 ?¿Dónde empieza el color de otoño?|En el norte|En el sur|En las islas pequeñas
 ?¿De qué color se pone el いちょう?|Amarillo|Rojo|Azul
@@ -671,7 +658,7 @@
 *[秋{あき}]の 京都{きょうと}は きれいです。|Kioto en otoño es bonito.
 *赤{あか}い [もみじ]の 写真{しゃしん}を 撮{と}ります。|Hago fotos de los arces rojos.
 *[山{やま}]の 木{き}は 赤{あか}いです。|Los árboles de la montaña están rojos.
-@torinoichi|11-04|12-03|La feria del gallo|酉{とり}の市{いち}|v-oro
+@torinoichi|11-04|12-03|La feria del gallo|酉{とり}の市{いち}|festival
 >En noviembre, los días del gallo del calendario antiguo, hay una feria llamada 酉{とり}の市{いち}. Se venden 熊手{くまで}, rastrillos de bambú muy adornados que «recogen» la suerte y el dinero. Cada año se compra uno un poco más grande, para que el negocio crezca, y al venderlo todos dan palmas.
 ?¿Para qué sirve el 熊手{くまで}?|Para recoger la suerte|Para plantar arroz|Para peinar al gallo
 ?¿Por qué se compra cada año uno más grande?|Para que crezca el negocio|Porque el viejo se come|Porque lo manda la ley
@@ -684,20 +671,33 @@
 *市場{いちば}で [熊手{くまで}]を 買{か}いました。|Compré un rastrillo de la suerte en el mercado.
 *[お金{かね}]が たくさん ほしいです。|Quiero mucho dinero.
 *木{き}の 上{うえ}に [鳥{とり}]が います。|Hay un pájaro en el árbol.
-@kinro|11-23|11-23|Dar gracias por el trabajo|勤労感謝{きんろうかんしゃ}の日{ひ}|v-ocupado
->El 23 de noviembre se dan las gracias a quienes trabajan. Viene de una fiesta muy antigua por la cosecha del arroz. Los niños hacen tarjetas para policías y bomberos. Al irse del trabajo se dice お先{さき}に失礼{しつれい}します, y a los compañeros, お疲{つか}れさまでした.
-?¿De qué fiesta antigua viene?|De la cosecha del arroz|De la luna|De la nieve
-?¿Qué hacen los niños ese día?|Tarjetas para policías y bomberos|Muñecos de nieve|Exámenes
-?¿Qué se dice a los compañeros al acabar el trabajo?|お疲{つか}れさまでした|いただきます|はじめまして
-+仕事{しごと}|trabajo
-+働{はたら}きます|trabajar
-+会社{かいしゃ}|empresa
-+米{こめ}|arroz (crudo)
-+警察{けいさつ}|policía
-*父{ちち}の [仕事{しごと}]は 忙{いそが}しいです。|El trabajo de mi padre es ajetreado.
-*秋{あき}の [米{こめ}]は おいしいです。|El arroz de otoño está rico.
-*電車{でんしゃ}で [会社{かいしゃ}]へ 行{い}きます。|Voy a la empresa en tren.
-@kotatsu|11-28|12-24|El kotatsu|こたつ|v-invierno
+@kagura|11-12|12-12|El baile de los dioses|神楽{かぐら}|festival
+>El 神楽{かぐら} es un baile con música y máscaras para los dioses. Su origen está en un mito: la diosa del sol se escondió en una cueva y el mundo quedó a oscuras. Otra diosa bailó delante, todos rieron, y ella salió a mirar: la luz volvió. En Takachiho, en el sur, los vecinos bailan durante toda la noche en invierno, hasta que amanece.
+?¿Dónde se escondió la diosa del sol?|En una cueva|En el mar|En un árbol
+?¿Qué la hizo salir?|El baile y las risas|El hambre|La lluvia
+?¿Hasta cuándo bailan en Takachiho?|Hasta que amanece|Hasta la cena|Hasta la primavera
++神様{かみさま}|dios
++踊{おど}ります|bailar
++太陽{たいよう}|sol
++お面{めん}|máscara
++音楽{おんがく}|música
+*古{ふる}い [音楽{おんがく}]を 聞{き}きます。|Escucho música antigua.
+*赤{あか}い [お面{めん}]を 見{み}ました。|Vi una máscara roja.
+*神様{かみさま}の 前{まえ}で [踊{おど}ります]。|Se baila delante de los dioses.
+@shichigosan|11-15|11-15|Siete, cinco, tres|七五三{しちごさん}|arces
+>El 15 de noviembre, las niñas de 3 y 7 años y los niños de 5 (en algunas zonas también de 3) van al santuario en kimono para dar gracias por crecer sanos. Reciben 千歳飴{ちとせあめ}, un caramelo largo rojo o blanco: «caramelo de mil años», para que tengan una vida larga.
+?¿Qué significa 七五三{しちごさん}?|Siete, cinco, tres|Quince de noviembre|Niños sanos
+?¿Cómo es el 千歳飴{ちとせあめ}?|Largo, rojo o blanco|Redondo y negro|Pequeño y azul
+?¿Qué desea ese caramelo?|Una vida larga|Buenas notas|Mucho dinero
++七五三{しちごさん}|fiesta de los 7, 5 y 3 años
++飴{あめ}|caramelo
++着物{きもの}|kimono
++家族{かぞく}|familia
++写真{しゃしん}|foto
+*神社{じんじゃ}で [写真{しゃしん}]を 撮{と}ります。|Hacemos una foto en el santuario.
+*子{こ}どもに 長{なが}い [飴{あめ}]を あげます。|Le doy un caramelo largo al niño.
+*[家族{かぞく}]と 神社{じんじゃ}へ 行{い}きます。|Voy al santuario con la familia.
+@kotatsu|11-28|12-24|El kotatsu|こたつ|te
 >El こたつ es una mesa baja con una manta y una estufa debajo. Como muchas casas no tienen calefacción central, la familia pasa el invierno con las piernas dentro. Lo típico es comer mandarinas, みかん. Salir cuesta tanto que se habla en broma de «la trampa del kotatsu».
 ?¿Qué hay debajo del kotatsu?|Una estufa|Un gato de barro|Agua caliente
 ?¿Qué fruta se come en el kotatsu?|Mandarinas|Sandía|Fresas
@@ -710,46 +710,20 @@
 *こたつは とても [暖{あたた}かい]です。|El kotatsu da mucho calorcito.
 *冬{ふゆ}に [みかん]を たくさん 食{た}べます。|En invierno como muchas mandarinas.
 *日本{にほん}の [冬{ふゆ}]は 寒{さむ}いです。|El invierno de Japón es frío.
-@nabe|12-01|12-26|Cenar de la olla|鍋{なべ}|cocinar
->En invierno se come 鍋{なべ}: una olla en el centro de la mesa de la que se sirven todos. El すき焼{や}き lleva carne y salsa dulce, y se moja en huevo crudo. El おでん se vende hasta en las tiendas de 24 horas. Los luchadores de sumo engordan con el ちゃんこ鍋{なべ}. Al final se echa arroz o fideos al caldo.
-?¿Dónde se pone la olla?|En el centro de la mesa|En el jardín|En la nevera
-?¿En qué se moja el すき焼{や}き?|En huevo crudo|En leche|En té
-?¿Quién come ちゃんこ鍋{なべ}?|Los luchadores de sumo|Los monjes|Los actores
-+鍋{なべ}|olla; guiso en olla
-+肉{にく}|carne
-+野菜{やさい}|verdura
-+卵{たまご}|huevo
-+みんな|todos
-*みんなで [鍋{なべ}]を 食{た}べます。|Comemos todos de la olla.
-*鍋{なべ}に [野菜{やさい}]を 入{い}れます。|Pongo verdura en la olla.
-*スーパーで [肉{にく}]を 買{か}いました。|Compré carne en el supermercado.
-@yuzu|12-15|12-23|El baño con yuzu|冬至{とうじ}|banar
->El 冬至{とうじ}, hacia el 22 de diciembre, es el día más corto del año. Se toma un baño con ゆず, un cítrico muy aromático, para no resfriarse en todo el invierno, y se come calabaza, かぼちゃ. En algunos zoos bañan así a los capibaras.
-?¿Qué se echa al baño en el 冬至{とうじ}?|Yuzu|Sal|Té verde
-?¿Qué se come ese día?|Calabaza|Sandía|Chocolate
-?¿Qué tiene de especial el 冬至{とうじ}?|Es el día más corto del año|Es el día más largo|Es el primer día del año
-+冬至{とうじ}|solsticio de invierno
-+ゆず|yuzu, cítrico japonés
-+かぼちゃ|calabaza
-+おふろ|baño; bañera
-+短{みじか}い|corto
-*[おふろ]に ゆずを 入{い}れます。|Pongo yuzu en el baño.
-*冬{ふゆ}は 昼{ひる}が [短{みじか}い]です。|En invierno el día es corto.
-*今晩{こんばん} [かぼちゃ]を 食{た}べます。|Esta noche como calabaza.
-@navidad|12-24|12-25|La Navidad en Japón|クリスマス|regalo
->En Japón la Navidad no es fiesta nacional: se trabaja. La Nochebuena, イブ, es una noche para parejas, parecida a San Valentín. Lo típico es comer pollo frito, por una campaña de publicidad de los años 70, y una tarta de nata con fresas, la クリスマスケーキ. Las calles se llenan de luces.
-?¿Qué se come en Navidad en Japón?|Pollo frito|Cordero|Sushi de anguila
-?¿Cómo es la tarta típica?|De nata con fresas|De queso|De chocolate negro
-?¿Para quién es sobre todo la Nochebuena?|Para las parejas|Para los abuelos|Para los jefes
-+クリスマス|Navidad
-+ケーキ|tarta; pastel
-+鶏肉{とりにく}|carne de pollo
-+恋人{こいびと}|novio/a
-+いちご|fresa
-*クリスマスに [ケーキ]を 食{た}べます。|En Navidad como tarta.
-*[恋人{こいびと}]に プレゼントを あげます。|Le doy un regalo a mi pareja.
-*ケーキの 上{うえ}に [いちご]が あります。|Encima de la tarta hay fresas.
-@osoji|12-08|12-30|La gran limpieza|大掃除{おおそうじ}|limpiar
+@tsuru|12-01|12-26|La grulla agradecida|鶴{つる}の恩返{おんがえ}し|jizo
+>Un día de nieve, un hombre pobre libera a una grulla de una trampa. Esa noche llama a su puerta una joven y se queda a vivir allí. Teje telas preciosas, pero le pide una cosa: «no mires nunca mientras trabajo». Él no aguanta y mira: es la grulla, que teje con sus propias plumas. Al ser descubierta, se despide y se va volando.
+?¿Qué hace el hombre un día de nieve?|Libera a una grulla|Pierde su casa|Compra una tela
+?¿Qué le pide la joven?|Que no mire mientras trabaja|Que le compre un kimono|Que apague el fuego
+?¿Con qué teje la tela?|Con sus plumas|Con hojas|Con oro
++鶴{つる}|grulla
++雪{ゆき}|nieve
++鳥{とり}|pájaro
++部屋{へや}|habitación
++見{み}ます|mirar; ver
+*白{しろ}い [鶴{つる}]が 飛{と}んでいます。|Vuela una grulla blanca.
+*私{わたし}の [部屋{へや}]を 見{み}ないで ください。|No mires mi habitación, por favor.
+*外{そと}は [雪{ゆき}]が 降{ふ}っています。|Fuera está nevando.
+@osoji|12-08|12-30|La gran limpieza|大掃除{おおそうじ}|templo
 >Antes de Año Nuevo se hace la 大掃除{おおそうじ}, la gran limpieza de la casa, la escuela y la oficina, para recibir limpios al dios del año. Luego se adorna la entrada con 門松{かどまつ}, de pino y bambú. En las escuelas japonesas, los alumnos limpian su clase durante todo el año.
 ?¿Para qué se limpia antes de Año Nuevo?|Para recibir al dios del año|Para vender la casa|Para buscar monedas
 ?¿De qué es el 門松{かどまつ}?|De pino y bambú|De papel|De hielo
@@ -762,7 +736,33 @@
 *家族{かぞく}と [大掃除{おおそうじ}]を します。|Hago la gran limpieza con la familia.
 *私{わたし}は [窓{まど}]を ふきます。|Yo limpio las ventanas.
 *[部屋{へや}]は きれいに なりました。|La habitación ha quedado limpia.
-@omisoka|12-31|12-31|Nochevieja|大{おお}みそか|v-templo
+@yuzu|12-15|12-23|El baño con yuzu|冬至{とうじ}|onsen
+>El 冬至{とうじ}, hacia el 22 de diciembre, es el día más corto del año. Se toma un baño con ゆず, un cítrico muy aromático, para no resfriarse en todo el invierno, y se come calabaza, かぼちゃ. En algunos zoos bañan así a los capibaras.
+?¿Qué se echa al baño en el 冬至{とうじ}?|Yuzu|Sal|Té verde
+?¿Qué se come ese día?|Calabaza|Sandía|Chocolate
+?¿Qué tiene de especial el 冬至{とうじ}?|Es el día más corto del año|Es el día más largo|Es el primer día del año
++冬至{とうじ}|solsticio de invierno
++ゆず|yuzu, cítrico japonés
++かぼちゃ|calabaza
++おふろ|baño; bañera
++短{みじか}い|corto
+*[おふろ]に ゆずを 入{い}れます。|Pongo yuzu en el baño.
+*冬{ふゆ}は 昼{ひる}が [短{みじか}い]です。|En invierno el día es corto.
+*今晩{こんばん} [かぼちゃ]を 食{た}べます。|Esta noche como calabaza.
+@kasajizo|12-24|12-28|Los sombreros de los Jizo|笠地蔵{かさじぞう}|jizo
+>La víspera de Año Nuevo un anciano muy pobre va a vender sombreros de paja, pero nadie los compra. Al volver por la nieve ve seis estatuas de お地蔵{じぞう}さん, el protector de los niños y los viajeros. Le dan pena y les pone los sombreros; al último, que se queda sin ninguno, le da su propio pañuelo. Esa noche oye pasos: las estatuas le han dejado en la puerta arroz, mochi y pescado para celebrar el año.
+?¿Qué quería vender el anciano?|Sombreros de paja|Arroz|Leña
+?¿Qué le da a la última estatua?|Su pañuelo|Su abrigo|Una manzana
+?¿Qué encuentra en la puerta?|Comida para Año Nuevo|Más nieve|Una carta
++お地蔵{じぞう}さん|Jizo, protector de los niños
++笠{かさ}|sombrero de paja
++雪{ゆき}|nieve
++お餅{もち}|mochi, pastel de arroz
++売{う}ります|vender
+*町{まち}で [笠{かさ}]を 売{う}ります。|Vendo sombreros de paja en la ciudad.
+*雪{ゆき}の 中{なか}に [お地蔵{じぞう}さん]が います。|En la nieve hay un Jizo.
+*おいしい [お餅{もち}]を 食{た}べました。|Comí un mochi muy rico.
+@omisoka|12-31|12-31|Nochevieja|大{おお}みそか|templo
 >El 31 de diciembre es 大{おお}みそか. Se cenan 年越{としこ}しそば, fideos largos y finos que simbolizan una vida larga. A medianoche, los templos tocan la campana 108 veces, una por cada deseo que hace sufrir a las personas. Mucha gente ve por la tele un concurso de canciones entre el equipo rojo y el blanco.
 ?¿Cuántas veces suena la campana?|108|12|24
 ?¿Qué se cena en Nochevieja?|Fideos soba|Uvas|Pizza
@@ -781,29 +781,17 @@
 =露天風呂{ろてんぶろ}|baño termal al aire libre
 =鬼{おに}は外{そと}|¡fuera los demonios!
 =福{ふく}は内{うち}|¡dentro la suerte!
-=バレンタインデー|Día de San Valentín
-=チョコ|chocolate
-=義理{ぎり}チョコ|chocolate de compromiso
-=本命{ほんめい}チョコ|chocolate para quien te gusta
 =ちらし寿司{ずし}|sushi en cuenco, con ingredientes por encima
 =三月三日{さんがつみっか}|3 de marzo
-=卒業式{そつぎょうしき}|ceremonia de graduación
 =お彼岸{ひがん}|semana del equinoccio
 =ぼたもち|bola de arroz con pasta de judías
-=入学式{にゅうがくしき}|ceremonia de ingreso
-=キャラ弁{べん}|bento con forma de personajes
-=ゴールデンウィーク|Semana Dorada
-=みどりの日{ひ}|Día del Verde
 =柏餅{かしわもち}|mochi en hoja de roble
 =茶摘{ちゃつ}み|recogida del té
 =静岡{しずおか}|Shizuoka
 =てるてる坊主{ぼうず}|muñeco para pedir sol
-=握{にぎ}り寿司{ずし}|sushi hecho a mano
-=回転寿司{かいてんずし}|sushi en cinta giratoria
 =七月七日{しちがつなのか}|7 de julio
 =祇園祭{ぎおんまつり}|festival de Gion
 =山鉾{やまほこ}|carroza del festival de Gion
-=スイカ割{わ}り|juego de partir la sandía
 =ご来光{らいこう}|salida del sol desde la montaña
 =たまや|Tamaya, antiguo fabricante de fuegos
 =かぎや|Kagiya, antiguo fabricante de fuegos
@@ -811,34 +799,43 @@
 =やきそば|fideos salteados
 =金魚{きんぎょ}すくい|juego de pescar peces de colores
 =阿波踊{あわおど}り|baile de Awa
-=敬老{けいろう}の日{ひ}|Día de los Mayores
-=還暦{かんれき}|cumplir 60 años
 =すすき|hierba de la pampa
-=単行本{たんこうぼん}|tomo de manga
-=少年{しょうねん}|chico
-=少女{しょうじょ}|chica
 =千羽鶴{せんばづる}|mil grullas de papel
-=スポーツの日{ひ}|Día del Deporte
-=豚骨{とんこつ}|hueso de cerdo
-=札幌{さっぽろ}|Sapporo
 =から傘{かさ}お化{ば}け|paraguas fantasma
-=サラダ|ensalada
-=文化祭{ぶんかさい}|festival cultural de la escuela
 =千歳飴{ちとせあめ}|caramelo de los mil años
 =紅葉{こうよう}|hojas rojas de otoño
 =紅葉狩{もみじが}り|salir a ver las hojas rojas
 =酉{とり}の市{いち}|feria del gallo
-=勤労感謝{きんろうかんしゃ}の日{ひ}|Día de Acción de Gracias por el Trabajo
-=お先{さき}に失礼{しつれい}します|me voy antes que vosotros
-=お疲{つか}れさまでした|buen trabajo (al acabar)
-=すき焼{や}き|carne en salsa dulce
-=おでん|guiso de invierno
-=ちゃんこ鍋{なべ}|guiso de los luchadores de sumo
-=イブ|Nochebuena
-=クリスマスケーキ|tarta de Navidad
 =門松{かどまつ}|adorno de pino y bambú
 =年越{としこ}しそば|fideos de Nochevieja
 =よろしく お願{ねが}いします|cuento contigo
 =ぼうし|sombrero; gorra
 =こどもの日{ひ}|Día de los Niños
 =ふきます|limpiar con un paño
+=えびす|Ebisu, dios de la pesca
+=なまはげ|namahage, ogro que visita las casas
+=上{あ}げます|levantar
+=花咲{はなさ}かじいさん|el abuelo que hacía florecer
+=金太郎{きんたろう}|Kintaro, niño de gran fuerza
+=一寸法師{いっすんぼうし}|el guerrero de tres centímetros
+=流鏑馬{やぶさめ}|tiro con arco a caballo
+=緑{みどり}|verde
+=田植{たう}え|plantar el arroz
+=かっぱ巻{ま}き|rollito de sushi de pepino
+=浦島太郎{うらしまたろう}|Urashima Taro, pescador de un cuento
+=厳島神社{いつくしまじんじゃ}|santuario de Itsukushima
+=怪談{かいだん}|cuento de miedo
+=百物語{ひゃくものがたり}|cien historias de miedo
+=風神雷神{ふうじんらいじん}|dioses del viento y del trueno
+=風神{ふうじん}|dios del viento
+=雷神{らいじん}|dios del trueno
+=鳴{な}ります|sonar
+=たたきます|golpear; tocar (un tambor)
+=かぐや姫{ひめ}|Kaguya, la princesa de la luna
+=桃太郎{ももたろう}|Momotaro, el niño del melocotón
+=茶道{さどう}|ceremonia del té
+=一期一会{いちごいちえ}|cada encuentro es único
+=百鬼夜行{ひゃっきやこう}|desfile nocturno de los espíritus
+=神楽{かぐら}|baile para los dioses
+=恩返{おんがえ}し|devolver un favor
+=笠地蔵{かさじぞう}|los Jizo con sombrero
