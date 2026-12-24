@@ -1,3 +1,5 @@
+.card-section > .ranking-title { margin-bottom: 4px; line-height: 1.2; }
+.card-section > .ranking-end { margin: 0 0 16px; }
 .card-section > .muted.soon { color: #b3261e; font-weight: 700; }
 .ranking-list { list-style: none; margin: 16px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .rank-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 16px 8px 10px; border: var(--border); border-radius: 4px; background: var(--card); }
@@ -26,23 +28,23 @@
   .rank-place { min-width: calc(34px + var(--fs, 0px)); height: calc(34px + var(--fs, 0px)); }
 }
 
-/* Banner de los marcos del mes. Su composición se mide desde la derecha con --u, la décima parte del alto de base */
-.prize-banner { --u: 22px; position: relative; display: flex; align-items: center; min-height: calc(var(--u) * 10); margin: 0 0 26px; overflow: hidden; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); color: #fff6e4;
+/* Banner de los marcos del mes. Su composición se mide desde la derecha con --u, la novena parte del alto de base */
+.prize-banner { --u: 18px; position: relative; display: flex; align-items: center; min-height: calc(var(--u) * 9); margin: 0 0 26px; overflow: hidden; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); color: #fff6e4;
   background: radial-gradient(circle at 78% 60%, #3f74b4, transparent 62%), #1f4274; }
-.prize-text { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: calc(100% - var(--u) * 7.4); padding: 18px 0 18px 16px; }
+.prize-text { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: calc(100% - var(--u) * 7.4); padding: 12px 0 14px 16px; }
 .prize-text p { margin: 0; font-weight: 700; font-size: max(12px, calc(14px + var(--fs, 0px))); color: #ffd97a; max-width: calc(100% - var(--u) * 2); }
 .prize-text h2 { margin: 0; font-size: max(18px, calc(25px + var(--fs, 0px))); line-height: 1.12; overflow-wrap: anywhere; }
 .prize-text .btn { margin-top: 8px; padding: 11px 14px; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .prize-ring { position: absolute; display: block; height: auto; filter: drop-shadow(0 4px 5px rgba(10, 20, 40, .45)); }
 /* El grande ya viene recortado: es solo su cuarto de arriba a la izquierda */
-.prize-ring.big { right: 0; bottom: 0; width: calc(var(--u) * 6.2); }
+.prize-ring.big { right: 0; bottom: 0; width: calc(var(--u) * 5.6); }
 .prize-ring.half { right: calc(var(--u) * 4); top: calc(var(--u) * -2.5); width: calc(var(--u) * 5); }
 /* El diamante, con los mismos reflejos de color que lleva en la foto, pero quietos */
 .prize-ring.half img { display: block; width: 100%; }
 .prize-ring.half::after { content: ''; position: absolute; inset: 0; background: conic-gradient(from 200deg, #7fe3ff, #b79bff, #ff9fd6, #ffe08a, #8ff0c0, #7fe3ff); mix-blend-mode: color; opacity: .85; -webkit-mask: url(./badges/diamante-6.webp) center / 100% 100%; mask: url(./badges/diamante-6.webp) center / 100% 100%; }
 .prize-ring.small { right: calc(var(--u) * .5); top: calc(var(--u) * .5); width: calc(var(--u) * 3); }
 @media (min-width: 700px) {
-  .prize-banner { --u: 27px; }
+  .prize-banner { --u: 20px; }
   .prize-text { padding-left: 30px; width: calc(100% - var(--u) * 11); }
   .prize-text p { max-width: none; }
   .prize-text h2 { font-size: max(24px, calc(36px + var(--fs, 0px))); }

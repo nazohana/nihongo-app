@@ -35,7 +35,7 @@ export function RankingView() {
       <Header title="Ranking" jp="ランキング" />
       <PrizeBanner month={month} onMore={() => setInfo(true)} />
       <section className="card-section">
-        <h2>Sube en el ranking y gana premios</h2>
+        <h2 className="ranking-title">Sube en el ranking y gana premios</h2>
         <MonthEnd month={month} />
         <RankList rows={standings(me, duels)} onPick={setRival} />
       </section>
@@ -48,7 +48,7 @@ export function RankingView() {
 /** Cuándo acaba el ranking del mes: en rojo si quedan menos de 3 días y, el último día, con las horas que faltan */
 function MonthEnd({ month }: { month: string }) {
   const left = endOf(month).getTime() - useNow()
-  return <p className={`muted ${left < 3 * DAY ? 'soon' : ''}`}>{left < DAY ? timeLeft(left) : `Hasta el ${dayName(lastDay(month))}`}</p>
+  return <p className={`muted ranking-end ${left < 3 * DAY ? 'soon' : ''}`}>{left < DAY ? timeLeft(left) : `Hasta el ${dayName(lastDay(month))}`}</p>
 }
 
 /** Los tres marcos que se ganan este mes: el primero asoma un cuarto; el segundo, la mitad, y el tercero se ve entero */
