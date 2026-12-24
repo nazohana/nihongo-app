@@ -12,27 +12,52 @@ import type { KanjiChar } from '../lib/types'
 
 type Mode = 'hira' | 'kata' | 'kanji'
 
+/** Las tres subsecciones: nombre en rōmaji y, entre paréntesis, en su propia escritura. */
+const SCRIPTS: { id: Mode; title: string; jp: string; desc: string; img: string; groups: string[] }[] = [
+  { id: 'hira', title: 'Hiragana', jp: 'ひらがな', desc: 'El primero que se aprende. Cada carácter es una sílaba y sirve para las palabras japonesas y la gramática.', img: 'hira-basico', groups: KANA_GROUPS.filter((g) => g.id.startsWith('hira')).map((g) => g.id) },
+  { id: 'kata', title: 'Katakana', jp: 'カタカナ', desc: 'Las mismas sílabas con otra forma. Se usa para palabras de otros idiomas y nombres extranjeros.', img: 'kata-extranjero', groups: KANA_GROUPS.filter((g) => g.id.startsWith('kata')).map((g) => g.id) },
+  { id: 'kanji', title: 'Kanji', jp: '漢字{かんじ}', desc: 'Caracteres de origen chino. Cada uno tiene un significado y puede leerse de varias formas.', img: 'kanji-lugares', groups: KANJI_GROUPS.map((g) => 'kanji-' + g.id) },
+]
+
 export function AlphabetsTab({ start, home }: { start: StartQuiz; home?: number }) {
-  const [mode, setMode] = useState<Mode>('hira')
+  const [mode, setMode] = useState<Mode | null>(null)
   const [review, setReview] = useState(false)
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
-  useEffect(() => { setReview(false) }, [home])
+  useEffect(() => { setMode(null); setReview(false) }, [home])
+  const completed = useStore((s) => s.completed)
   if (review) return <ReviewView start={start} only="alfabeto" onBack={() => setReview(false)} />
+  const script = SCRIPTS.find((s) => s.id === mode)
+  if (script) return (
+    <div className="page" key={script.id}>
+      <Header title={script.title} jp={<Ja text={script.jp} />} onBack={() => setMode(null)} />
+      {script.id === 'kanji' ? <KanjiSection start={start} /> : <KanaSection script={script.id} start={start} />}
+    </div>
+  )
   return (
-    <div className="page">
+    <div className="page" key="portada">
       <Header title="Alfabetos" jp="もじ" />
-      <ReviewBanner group="alfabeto" onOpen={() => setReview(true)} />
-      <div className="segmented">
-        <button className={mode === 'hira' ? 'on' : ''} onClick={() => setMode('hira')}>ひらがな</button>
-        <button className={mode === 'kata' ? 'on' : ''} onClick={() => setMode('kata')}>カタカナ</button>
-        <button className={mode === 'kanji' ? 'on' : ''} onClick={() => setMode('kanji')}>漢字</button>
+      <p className="alpha-intro">En japonés existen tres tipos de alfabetos, que se mezclan en una misma frase: hiragana, katakana y kanji. Empieza estudiando cada uno por separado, en este orden.</p>
+      <div className="sub-grid alpha-list">
+        {SCRIPTS.map((s) => {
+          const done = s.groups.filter((g) => (completed[g] ?? 0) >= 80).length
+          return (
+            <button key={s.id} className="sub-card" onClick={() => setMode(s.id)}>
+              <span className="sub-img"><img src={`./cards/${s.img}.webp`} alt="" /></span>
+              <span className="sub-body">
+                <span className="li-title">{s.title} <span className="alpha-jp">(<Ja text={s.jp} />)</span></span>
+                <span className="sub-desc">{s.desc}</span>
+                <span className="sub-foot"><span className="tag">{done === s.groups.length ? '✓ Completado' : `${done}/${s.groups.length} grupos`}</span><span className="chev" aria-hidden>›</span></span>
+              </span>
+            </button>
+          )
+        })}
       </div>
-      {mode === 'kanji' ? <KanjiSection start={start} /> : <KanaSection key={mode} script={mode} start={start} />}
+      <ReviewBanner group="alfabeto" onOpen={() => setReview(true)} />
     </div>
   )
 }
 
-function KanaSection({ script, start }: { script: 'hira' | 'kata'; start: StartQuiz }) {
+function KanaSection({ script, start }: { script: Exclude<Mode, 'kanji'>; start: StartQuiz }) {
   const groups = KANA_GROUPS.filter((g) => g.id.startsWith(script))
   const [sel, setSel] = useState(new Set([groups[0].id]))
   const completed = useStore((s) => s.completed)
@@ -43,7 +68,8 @@ function KanaSection({ script, start }: { script: 'hira' | 'kata'; start: StartQ
   return (
     <>
       <section className="card-section">
-        <h2>Practicar</h2>
+        <h2>Tests</h2>
+        <p className="muted">Toca un grupo para ver sus caracteres, pulsa «Test» para practicar solo ese, o marca varios y haz un test mezclado.</p>
         <PickGrid unit={['grupo', 'grupos']} selected={sel} setSelected={setSel} onStart={begin}
           items={groups.map((g) => ({ id: g.id, title: g.title, desc: `${KANA.filter((k) => k.group === g.id).length} caracteres`, img: `./cards/${g.id}.webp`, pct: completed[g.id] }))}
           onOpen={(id) => document.getElementById('g-' + id)?.scrollIntoView({ behavior: 'smooth' })}
@@ -74,7 +100,8 @@ function KanjiSection({ start }: { start: StartQuiz }) {
   return (
     <>
       <section className="card-section">
-        <h2>Practicar</h2>
+        <h2>Tests</h2>
+        <p className="muted">Toca un grupo para ver sus caracteres, pulsa «Test» para practicar solo ese, o marca varios y haz un test mezclado.</p>
         <PickGrid unit={['grupo', 'grupos']} selected={sel} setSelected={setSel} onStart={begin}
           items={KANJI_GROUPS.map((g) => ({ id: g.id, title: g.title, desc: `${KANJI.filter((k) => k.group === g.id).length} kanji`, img: `./cards/kanji-${g.id}.webp`, pct: completed['kanji-' + g.id] }))}
           onOpen={(id) => document.getElementById('k-' + id)?.scrollIntoView({ behavior: 'smooth' })}
