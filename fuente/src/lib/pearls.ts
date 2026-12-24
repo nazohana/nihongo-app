@@ -34,7 +34,7 @@
  *   compra/historieta/<id>/<lunes>  ídem, historieta
  *   invitacion/yo/<id>           identificador al azar para invitar a amigos (lib/invite.ts); siempre 0 perlas
  *   invitacion/bienvenida        perlas por estrenar la app con la invitación de un amigo
- *   invitacion/de/<id>/<yo>      quién invitó, y el identificador con el que se le devuelve el código; siempre 0 perlas
+ *   invitacion/de/<id>/<yo>      quién invitó, y mi identificador para él; acaba en /app si invitó desde la app instalada en un iPhone o iPad, que no puede recibir las suyas; siempre 0 perlas
  *   invitacion/amigo/<id>        perlas por un amigo que ha estrenado la app
  */
 import { useMemo, useSyncExternalStore } from 'react'
