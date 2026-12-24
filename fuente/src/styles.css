@@ -371,7 +371,8 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-hero img { width: 30%; max-width: 260px; aspect-ratio: 1; object-fit: cover; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); }
 .sub-hero h2 { margin: 0 0 16px; font-size: max(10px, calc(24px + var(--fs, 0px))); }
 .sub-hero .sub-desc { font-size: max(10px, calc(15px + var(--fs, 0px))); margin: 0; }
-.link { color: #4f6420; text-decoration: underline; text-decoration-color: var(--green-mid); text-underline-offset: 3px; }
+/* Botones secundarios de solo texto: gris oscuro, nunca verde */
+.link { color: #4a4642; text-decoration: underline; text-decoration-color: #8f8880; text-underline-offset: 3px; }
 .tabbar button.active { background: transparent; }
 .options .card, .pairs .card { background: var(--card); }
 .ex-play { opacity: 1; display: grid; place-items: center; }
