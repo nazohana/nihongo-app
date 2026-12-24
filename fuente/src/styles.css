@@ -921,7 +921,17 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 }
 /* Perfil: avatar, nombre y nivel */
 /* En Perfil, los títulos de los módulos van sin línea debajo */
-.profile .card-section > h2 { border-bottom: none; padding-bottom: 0; }
+.profile .card-section h2 { border-bottom: none; padding-bottom: 0; }
+/* «Sigue con tu estudio»: dibujo a todo el ancho, los tres KPIs y los últimos tests, en una sola tarjeta */
+.card-section.study-card { margin: 0 0 26px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+.study-card > img { display: block; width: 100%; height: clamp(150px, 24vw, 230px); object-fit: cover; object-position: 50% 40%; border-bottom: var(--border); }
+.study-body { padding: 16px 18px 20px; }
+.study-body h2 { font-size: max(10px, calc(22px + var(--fs, 0px))); }
+.study-body h3 { margin: 0 0 16px; font-size: max(10px, calc(17px + var(--fs, 0px))); }
+.study-body .kpis.kpis-sec { margin-bottom: 0; }
+/* Alineados arriba: en el móvil una etiqueta puede ocupar dos líneas y las cifras siguen a la misma altura */
+.study-body .kpi { align-content: start; }
+.study-body .kpis-sec + h3 { margin-top: 24px; }
 .profile-card { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 24px; text-align: center; }
 .avatar { flex: none; width: 188px; }
 .profile-main { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
