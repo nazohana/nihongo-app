@@ -1,20 +1,12 @@
-/* Camino de niveles. Toda la pantalla, menos las pestañas, lleva olas seigaiha sobre azul, como los omamoris */
-.app.on-path { background: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .4)), #24528c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='36'%3E%3Cdefs%3E%3Cg id='o'%3E%3Ccircle r='36' fill='%2324528c'/%3E%3Cg fill='none' stroke='%23fff3d6'%3E%3Ccircle r='35' stroke='%23e9b949' stroke-width='2'/%3E%3Cg stroke-width='1.6' opacity='.42'%3E%3Ccircle r='28'/%3E%3Ccircle r='21'/%3E%3Ccircle r='14'/%3E%3Ccircle r='7'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23o' x='-36' y='-18'/%3E%3Cuse href='%23o' x='36' y='-18'/%3E%3Cuse href='%23o' x='108' y='-18'/%3E%3Cuse href='%23o' x='180' y='-18'/%3E%3Cuse href='%23o' x='-72' y='0'/%3E%3Cuse href='%23o' x='0' y='0'/%3E%3Cuse href='%23o' x='72' y='0'/%3E%3Cuse href='%23o' x='144' y='0'/%3E%3Cuse href='%23o' x='-36' y='18'/%3E%3Cuse href='%23o' x='36' y='18'/%3E%3Cuse href='%23o' x='108' y='18'/%3E%3Cuse href='%23o' x='180' y='18'/%3E%3Cuse href='%23o' x='-72' y='36'/%3E%3Cuse href='%23o' x='0' y='36'/%3E%3Cuse href='%23o' x='72' y='36'/%3E%3Cuse href='%23o' x='144' y='36'/%3E%3Cuse href='%23o' x='-36' y='54'/%3E%3Cuse href='%23o' x='36' y='54'/%3E%3Cuse href='%23o' x='108' y='54'/%3E%3Cuse href='%23o' x='180' y='54'/%3E%3Cuse href='%23o' x='-72' y='72'/%3E%3Cuse href='%23o' x='0' y='72'/%3E%3Cuse href='%23o' x='72' y='72'/%3E%3Cuse href='%23o' x='144' y='72'/%3E%3C/svg%3E"); }
-.level-path .page-head h1, .level-path .jp-sub { color: #fff6e4; text-shadow: 0 0 3px #163a68, 0 0 6px #163a68, 0 0 10px #163a68, 0 0 16px #163a68; }
-.level-path .jp-sub { font-weight: 700; }
+/* Camino de niveles, a pantalla completa. Lleva olas seigaiha sobre azul, como los omamoris */
+.level-path { position: fixed; inset: 0; z-index: 20; animation: in .25s ease; background: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .4)), #24528c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='36'%3E%3Cdefs%3E%3Cg id='o'%3E%3Ccircle r='36' fill='%2324528c'/%3E%3Cg fill='none' stroke='%23fff3d6'%3E%3Ccircle r='35' stroke='%23e9b949' stroke-width='2'/%3E%3Cg stroke-width='1.6' opacity='.42'%3E%3Ccircle r='28'/%3E%3Ccircle r='21'/%3E%3Ccircle r='14'/%3E%3Ccircle r='7'/%3E%3C/g%3E%3C/g%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23o' x='-36' y='-18'/%3E%3Cuse href='%23o' x='36' y='-18'/%3E%3Cuse href='%23o' x='108' y='-18'/%3E%3Cuse href='%23o' x='180' y='-18'/%3E%3Cuse href='%23o' x='-72' y='0'/%3E%3Cuse href='%23o' x='0' y='0'/%3E%3Cuse href='%23o' x='72' y='0'/%3E%3Cuse href='%23o' x='144' y='0'/%3E%3Cuse href='%23o' x='-36' y='18'/%3E%3Cuse href='%23o' x='36' y='18'/%3E%3Cuse href='%23o' x='108' y='18'/%3E%3Cuse href='%23o' x='180' y='18'/%3E%3Cuse href='%23o' x='-72' y='36'/%3E%3Cuse href='%23o' x='0' y='36'/%3E%3Cuse href='%23o' x='72' y='36'/%3E%3Cuse href='%23o' x='144' y='36'/%3E%3Cuse href='%23o' x='-36' y='54'/%3E%3Cuse href='%23o' x='36' y='54'/%3E%3Cuse href='%23o' x='108' y='54'/%3E%3Cuse href='%23o' x='180' y='54'/%3E%3Cuse href='%23o' x='-72' y='72'/%3E%3Cuse href='%23o' x='0' y='72'/%3E%3Cuse href='%23o' x='72' y='72'/%3E%3Cuse href='%23o' x='144' y='72'/%3E%3C/svg%3E"); }
+.path-scroll { height: 100%; overflow: hidden auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: calc(24px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.icon-btn.path-close { position: absolute; z-index: 6; top: calc(12px + env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); font-size: 28px; }
+/* Siempre a la vista, abajo */
+.path-left { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; margin: 0; padding: 44px 20px calc(18px + env(safe-area-inset-bottom)); pointer-events: none; text-align: center; text-wrap: balance; color: #fff; font-size: min(5vw, max(14px, calc(17px + var(--fs, 0px)))); line-height: 1.35; background: linear-gradient(transparent, rgba(9, 22, 40, .92) 44px); }
 .prize-art { display: block; }
 .level-prize .prize-omamori { height: 39px; width: 27px; overflow: visible; }
 .level-prize .prize-avatar { width: 34px; height: 34px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; }
-
-/* Siempre a la vista: nivel actual y próximo avatar */
-.path-now { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; max-width: 680px; margin: 0 auto 10px; padding: 10px 14px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
-.path-now .lv-num { flex: none; padding: 8px 12px; border-radius: 4px; }
-.path-now-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.path-now-main .bar { flex: none; height: 16px; }
-.path-now small { font-size: min(3.7vw, max(11px, calc(13px + var(--fs, 0px)))); line-height: 1.25; }
-.path-next { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; padding-left: 12px; border-left: 2px solid var(--ink); }
-.path-next img { flex: none; width: 48px; height: 48px; border: 2px solid var(--ink); border-radius: 50%; }
-.path-next b { display: block; }
 
 .path { --row: calc(124px + max(0px, var(--fs, 0px)) * 2.4); max-width: 680px; margin: 0 auto; padding: 50px 0 0; list-style: none; }
 .path > li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr); align-items: center; height: var(--row); }
@@ -42,18 +34,14 @@
 .path-card .prize-omamori { position: relative; width: 42px; height: 80px; }
 .path-card .prize-omamori img { position: absolute; left: 0; bottom: 0; width: 100%; }
 .path-card .prize-omamori .prize-lace { left: 9%; bottom: auto; top: -5px; width: 82%; }
-.got .path-card { background: #dccfb2; }
-.got .prize-art { opacity: .45; }
+.got .path-card { background: #e9dec7; }
+.got .prize-art { opacity: .75; }
 .got .path-card b { color: var(--muted); }
-.path-stamp { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) rotate(-5deg); padding: 5px 10px; border: 2.5px solid var(--ink); border-radius: 4px; background: var(--green); color: #fff; font-weight: 800; font-size: min(4.2vw, max(12px, calc(15px + var(--fs, 0px) * .6))); line-height: 1; white-space: nowrap; }
+/* El mismo sello de tinta de los tests, sin tapar el premio. No se anima: al abrir el camino ya estaba puesto. */
+.path-card .stamp { top: 8px; right: 8px; margin: 0; animation: none; }
 .claim .path-card { background: var(--green-soft); }
-.path > .start { height: auto; min-height: var(--row); align-items: start; }
+.path > .start { height: auto; align-items: start; }
 .start .path-line { bottom: auto; top: calc(var(--row) / -2); height: calc(var(--row) / 2 + 20px); }
-.start small { grid-column: 1 / -1; justify-self: center; max-width: 440px; margin-top: 14px; padding: 10px 14px; text-align: center; border: var(--border); border-radius: 4px; background: var(--card); color: var(--muted); font-size: max(11px, calc(14px + var(--fs, 0px))); }
 @media (max-width: 600px) {
   .path > li { grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr); }
-  .path-now { gap: 10px; padding: 8px 10px; }
-  .path-now .lv-num { padding: 6px 8px; }
-  .path-next { padding-left: 10px; }
-  .path-next img { width: 40px; height: 40px; }
 }

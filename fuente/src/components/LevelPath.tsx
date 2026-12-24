@@ -7,7 +7,8 @@ import { level, levelXp, useStore } from '../lib/store'
 import { useToday, useYearXp } from '../lib/today'
 import { photoName } from './Badges'
 import { PEARL } from './Pearls'
-import { Header, LevelNum } from './ui'
+import { Stamp } from './Quiz'
+import { LevelNum } from './ui'
 import './path.css'
 
 /** Dibujo del examen JLPT, para los premios y la compra */
@@ -60,10 +61,9 @@ function prizeText({ kind, pearls, avatar }: LevelPrize) {
 /** Niveles que se enseñan por delante, como mínimo */
 const AHEAD = 10
 
-/** Camino de niveles: de abajo arriba, los premios ya recogidos y los próximos. Se abre en el nivel actual. */
-export function LevelPathView({ onBack }: { onBack: () => void }) {
+/** Camino de niveles: de abajo arriba, los premios ya recogidos y los próximos. Se abre en el nivel actual, encima de la pantalla en la que se estaba, que sigue montada debajo. */
+export function LevelPathView({ onClose }: { onClose: () => void }) {
   const xp = useYearXp()
-  const year = useToday().slice(0, 4)
   const { lv, progress, toNext } = level(xp)
   // Con 10 más hay siempre un avatar por delante, mientras queden
   const all = useLevelPrizes(lv + 2 * AHEAD)
@@ -71,42 +71,42 @@ export function LevelPathView({ onBack }: { onBack: () => void }) {
   const prizes = all.slice(0, Math.max(lv + AHEAD, next?.lv ?? 0) - 1).reverse()
   const here = useRef<HTMLLIElement>(null)
   useEffect(() => { here.current?.scrollIntoView({ block: 'center' }) }, [lv])
+  useEffect(() => {
+    // Con un premio abierto encima, Escape es para él
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.modal') && onClose()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  })
   return (
-    <div className="page level-path">
-      <Header title="Camino de niveles" jp="レベルの みち" onBack={onBack} />
-      <div className="path-now">
-        <span className="lv-num"><LevelNum n={lv} /></span>
-        <div className="path-now-main">
-          <div className="bar"><div style={{ width: `${progress * 100}%` }} /></div>
-          <small>{toNext} XP para el nivel {lv + 1}</small>
-        </div>
-        {next && <div className="path-next"><img src={photoImg(`nivel/${next.avatar}`)} alt="" draggable={false} /><small>Avatar exclusivo<b>Nivel {next.lv}</b></small></div>}
+    <div className="level-path" role="dialog" aria-modal="true" aria-label="Camino de niveles">
+      <button className="icon-btn path-close" onClick={onClose} aria-label="Cerrar">✕</button>
+      <div className="path-scroll">
+        <ol className="path" reversed>
+          {prizes.map((p) => {
+            const reached = p.lv <= lv
+            const claim = reached && !p.got
+            return (
+              <li key={p.lv} ref={p.lv === lv ? here : undefined} value={p.lv} aria-current={p.lv === lv ? 'step' : undefined}
+                className={`${p.lv % 2 ? 'left' : 'right'} ${p.got ? 'got' : claim ? 'claim' : ''} ${reached ? 'reached' : ''} ${p.lv === lv ? 'now' : ''}`}>
+                <span className="path-line" aria-hidden><i style={{ height: `${p.lv < lv ? 100 : p.lv === lv ? progress * 100 : 0}%` }} /></span>
+                <span className="path-node"><LevelNum n={p.lv} /></span>
+                <div className="path-card">
+                  <PrizeArt prize={p} />
+                  <b>{prizeText(p)}</b>
+                  {p.got ? <><span className="sr-only">Recogido</span><Stamp ok /></>
+                    : claim ? <button className="btn primary small" onClick={() => claimLevel(p.lv)} aria-label={`Recoger el premio del nivel ${p.lv}`}>Recoger</button>
+                    : <small>{(levelXp(p.lv) - xp).toLocaleString('es-ES', { useGrouping: true })} XP más</small>}
+                </div>
+              </li>
+            )
+          })}
+          <li ref={lv === 1 ? here : undefined} value={1} className={`start reached ${lv === 1 ? 'now' : ''}`}>
+            <span className="path-line" aria-hidden><i style={{ height: `${lv > 1 ? 100 : progress * 100}%` }} /></span>
+            <span className="path-node"><LevelNum n={1} /></span>
+          </li>
+        </ol>
       </div>
-      <ol className="path" reversed>
-        {prizes.map((p) => {
-          const reached = p.lv <= lv
-          const claim = reached && !p.got
-          return (
-            <li key={p.lv} ref={p.lv === lv ? here : undefined} value={p.lv} aria-current={p.lv === lv ? 'step' : undefined}
-              className={`${p.lv % 2 ? 'left' : 'right'} ${p.got ? 'got' : claim ? 'claim' : ''} ${reached ? 'reached' : ''} ${p.lv === lv ? 'now' : ''}`}>
-              <span className="path-line" aria-hidden><i style={{ height: `${p.lv < lv ? 100 : p.lv === lv ? progress * 100 : 0}%` }} /></span>
-              <span className="path-node"><LevelNum n={p.lv} /></span>
-              <div className="path-card">
-                <PrizeArt prize={p} />
-                <b>{prizeText(p)}</b>
-                {p.got ? <span className="path-stamp">Recogido</span>
-                  : claim ? <button className="btn primary small" onClick={() => claimLevel(p.lv)} aria-label={`Recoger el premio del nivel ${p.lv}`}>Recoger</button>
-                  : <small>{(levelXp(p.lv) - xp).toLocaleString('es-ES', { useGrouping: true })} XP más</small>}
-              </div>
-            </li>
-          )
-        })}
-        <li ref={lv === 1 ? here : undefined} value={1} className={`start reached ${lv === 1 ? 'now' : ''}`}>
-          <span className="path-line" aria-hidden><i style={{ height: `${lv > 1 ? 100 : progress * 100}%` }} /></span>
-          <span className="path-node"><LevelNum n={1} /></span>
-          <small>Aquí empezaste {year}. El 1 de enero empieza un camino nuevo y conservas todo lo conseguido.</small>
-        </li>
-      </ol>
+      <p className="path-left">Te {toNext === 1 ? 'queda' : 'quedan'} <b>{toNext.toLocaleString('es-ES', { useGrouping: true })}</b> {toNext === 1 ? 'punto' : 'puntos'} de experiencia para subir al <b>nivel {lv + 1}</b></p>
     </div>
   )
 }
