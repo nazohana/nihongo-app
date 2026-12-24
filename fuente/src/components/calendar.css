@@ -5,12 +5,20 @@
 .streak-chip { position: relative; grid-column: 2; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
 .streak-chip::after { content: ''; position: absolute; inset: -4px -8px; }
 .streak-chip .ico { animation: chip-pop .4s ease; }
-.streak-chip:focus-visible, .kpi-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-radius: 4px; }
+.streak-chip:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-radius: 4px; }
 
-/* Los dos KPIs principales de Perfil abren el mismo calendario */
-.kpi.kpi-btn { position: relative; width: 100%; padding-right: 26px; text-align: left; }
-.kpi-btn::after { content: '›'; position: absolute; right: 8px; top: 50%; transform: translateY(-54%); font-size: 26px; font-weight: 700; line-height: 1; }
-.kpi-btn:active { transform: translate(1px, 1px); }
+/* Racha y días de estudio en Perfil: una sola tarjeta que abre el calendario. Con letra muy grande, uno debajo del otro */
+.days-kpis { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(116px + var(--fs, 0px) * 4)), 1fr)); gap: 10px 8px; }
+.days-kpi { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.days-kpi .ico { flex: none; }
+.days-kpi b { display: block; font-family: var(--round); font-size: max(16px, calc(30px + var(--fs, 0px))); line-height: 1.05; }
+.days-kpi small { display: block; color: var(--muted); font-size: max(10px, calc(13px + var(--fs, 0px))); line-height: 1.25; }
+@media (max-width: 600px) {
+  .days-kpi { gap: 8px; }
+  .days-kpi .ico { width: 42px; height: 42px; }
+  .days-kpi b { font-size: max(16px, calc(24px + var(--fs, 0px))); }
+  .days-kpi small { font-size: max(10px, calc(12px + var(--fs, 0px))); }
+}
 
 /* Calendario de racha (punto naranja) y de días de estudio (punto verde) */
 .cal-head { position: sticky; top: 0; z-index: 2; margin: 0 -8px; padding: 6px 8px 8px; background: var(--bg) var(--paper); }
