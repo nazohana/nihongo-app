@@ -50,6 +50,7 @@ button.duel-banner:active { background: var(--green-soft); transform: translate(
 .duel-cats img { width: 50%; height: auto; }
 .duel-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .duel-text > b { font-family: var(--round); font-weight: 800; font-size: max(16px, calc(21px + var(--fs, 0px))); line-height: 1.2; }
+.duel-mine b { white-space: nowrap; }
 .duel-time { color: #b3261e; font-weight: 800; font-variant-numeric: tabular-nums; }
 .duel-go { font-weight: 800; }
 @media (max-width: 600px) { .duel-banner { gap: 12px; padding: 12px; } .duel-cats { width: 108px; margin: -12px 0 -12px -12px; } }

@@ -35,10 +35,11 @@
 .path-card .prize-omamori img { position: absolute; left: 0; bottom: 0; width: 100%; }
 .path-card .prize-omamori .prize-lace { left: 9%; bottom: auto; top: -5px; width: 82%; }
 .got .path-card { background: #e9dec7; }
-.got .prize-art { opacity: .75; }
+.got .path-card .prize-art { filter: grayscale(1) brightness(.82) sepia(1) hue-rotate(-8deg) saturate(1.7); }
 .got .path-card b { color: var(--muted); }
-/* El mismo sello de tinta de los tests, sin tapar el premio. No se anima: al abrir el camino ya estaba puesto. */
-.path-card .stamp { top: 8px; right: 8px; margin: 0; animation: none; }
+/* El sello de tinta de los tests, con texto y encima del premio, que queda en sepia. No se anima: al abrir el camino ya estaba puesto. */
+.path-art { position: relative; flex: none; }
+.path-card .stamp { top: 50%; left: 50%; right: auto; width: auto; height: auto; margin: 0; padding: 7px 10px 6px; font-size: min(4.2vw, max(13px, calc(15px + var(--fs, 0px) * .5))); white-space: nowrap; background: color-mix(in srgb, var(--card) 80%, transparent); transform: translate(-50%, -50%) rotate(-10deg); animation: none; }
 .claim .path-card { background: var(--green-soft); }
 .path > .start { height: auto; align-items: start; }
 .start .path-line { bottom: auto; top: calc(var(--row) / -2); height: calc(var(--row) / 2 + 20px); }
