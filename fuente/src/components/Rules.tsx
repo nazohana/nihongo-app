@@ -62,7 +62,7 @@ export function Rules() {
       <ul>
         <li>Cada lunes a las 4:00 hay en Temas un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
         <li>El japonés se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
-        <li>Al terminarlo recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori. El omamori trae, aciertes lo que aciertes, lo mismo que el de un test con un {PEARL_PCT}% o más. También cuenta como día de estudio.</li>
+        <li>Al terminarlo recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. También cuenta como día de estudio.</li>
         <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
       </ul>
 
@@ -70,7 +70,7 @@ export function Rules() {
       <ul>
         <li>Cada lunes a las 4:00 cambian la canción y la historieta de Temas.</li>
         <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla.</li>
-        <li>Cada una da por {WEEKLY_TIMES} la experiencia de tus aciertos y el omamori normal de un test. El x{WEEKLY_TIMES} es solo la primera vez de cada semana: si la repites, sumas la experiencia normal.</li>
+        <li>Cada una da por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. Es solo la primera vez de cada semana: si la repites, recibes la experiencia y el omamori normales de un test.</li>
         <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan en Temas para siempre.</li>
       </ul>
 
@@ -94,8 +94,8 @@ export function Rules() {
         <li>Los avatares y las perlas son tuyos para siempre, aunque el camino empiece de nuevo cada año.</li>
       </ul>
 
-      <h4>Omamoris del Test JLPT</h4>
-      <p>Al terminar un intento sale el suyo, en lugar del de un test. Si apruebas es dorado:</p>
+      <h4>Omamori dorado</h4>
+      <p>Lo dan la misión, el karaoke y la historieta de la semana, y aprobar el Test JLPT. Sale en lugar del omamori de un test y puede traer:</p>
       <Rows head={['Premio', 'Probabilidad']} rows={[
         [`${range(GOLD_SOME)} perlas`, `${GOLD_SHARE.perlas}%`],
         [`${GOLD_PEARLS} perlas`, `${GOLD_SHARE.cien}%`],
@@ -103,7 +103,7 @@ export function Rules() {
         ['Avatar exclusivo', `${GOLD_SHARE.avatar}%`],
         ['Pieza del puzzle', `${GOLD_SHARE.pieza}%`],
       ]} />
-      <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los de la tienda. Con todos conseguidos, o si toca una pieza con el puzzle ya completo, trae {GOLD_PEARLS} perlas. Si no apruebas, recibes un omamori pequeño, que trae lo mismo que el de cualquier test.</p>
+      <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los de la tienda. Con todos conseguidos, o si toca una pieza con el puzzle ya completo, trae {GOLD_PEARLS} perlas. Si no apruebas el Test JLPT, recibes un omamori pequeño, que trae lo mismo que el de cualquier test.</p>
 
       <h4>X2 y X3 en experiencia</h4>
       <ul>
