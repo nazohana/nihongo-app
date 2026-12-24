@@ -6,7 +6,7 @@ import {
 } from '../lib/badges'
 import { LEGENDS_GIFT, redeem } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
-import { boughtAvatars, levelAvatars, useCart, saverKey, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
+import { boughtAvatars, levelAvatars, protectStreak, useCart, saverKey, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
 import { LEVEL_AVATARS, SHOP_AVATARS } from '../data/shop'
 import { useSync } from '../lib/sync'
 import { useNow, useToday } from '../lib/today'
@@ -21,6 +21,7 @@ import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
 import { DEFAULT_NAME, markSeen, setName, setPhoto, studyDay, useStore } from '../lib/store'
 import type { StartQuiz } from '../App'
+import { showSnack } from './Snackbar'
 import { Header, Icon } from './ui'
 
 /** Dibujo de un badge; la leyenda, con su marco. El id dice qué badge es: ver lib/badges.ts. Con loop, el brillo se repite. */
@@ -420,7 +421,7 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
   )
 }
 
-/** Último día en que se avisó del salvador de racha gratis; es de cada dispositivo */
+/** Último día en que se avisó del protector de racha gratis; es de cada dispositivo */
 const SAVER_SEEN = 'nihongo-aviso-salvador'
 
 /** Sincronizando: se espera a lo que venga de los otros dispositivos, pero no más de 8 segundos. */
@@ -438,9 +439,9 @@ function useSyncing(wait: boolean) {
 /**
  * Al empezar un mes cierra el ranking del anterior. Abre los premios de los niveles y los omamoris del ranking, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
  * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta.
- * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado. Cuando no queda ninguna, si el salvador de racha gratis del mes está sin canjear, llama a onSaver una vez al día; `covered`: hay otra pantalla encima o es la tienda, así que se espera.
+ * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado. Cuando no queda ninguna, si el protector de racha gratis del mes está sin canjear, llama a onSaver una vez al día; `covered`: hay otra pantalla encima o es la tienda, así que se espera.
  */
-export function BadgeNews({ paused, covered, onStart, onShop, onSaver, start }: { paused: boolean; covered: boolean; onStart: () => void; onShop: () => void; onSaver: () => void; start: StartQuiz }) {
+export function BadgeNews({ paused, covered, onStart, onShop, onSaver, onStreak, start }: { paused: boolean; covered: boolean; onStart: () => void; onShop: () => void; onSaver: () => void; onStreak: () => void; start: StartQuiz }) {
   const weeks = useWeekBadges()
   const omamori = useOmamori()
   /** Con una compra abierta se espera: la última pieza del puzzle también se puede comprar */
@@ -478,15 +479,32 @@ export function BadgeNews({ paused, covered, onStart, onShop, onSaver, start }: 
     ?? (showWrapped ? null : challenge)
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
   useEffect(() => { if (!open && !buying && !paused && next) setOpen(next) }, [open, buying, paused, next])
+  // Los protectores se gastan solos, con los días de los otros dispositivos ya contados. El aviso espera a que no quede ninguna ventana.
+  const days = useStore((s) => s.days), pearls = useStore((s) => s.pearls)
+  const [shield, setShield] = useState<ReturnType<typeof protectStreak>>(null)
+  const loading = useSyncing(!paused)
+  useEffect(() => { if (!paused && !loading && !buying) { const r = protectStreak(); if (r) setShield(r) } }, [paused, loading, buying, today, days, pearls])
+  const [told, setTold] = useState(false)
+  const quiet = !!shield && !open && !buying && !paused && !next
+  useEffect(() => {
+    if (!quiet || !shield) return
+    const one = shield.used === 1
+    const t = setTimeout(() => {
+      showSnack({ text: <><b>{one ? 'Un protector ha salvado tu racha.' : `${shield.used} protectores han salvado tu racha.`}</b> Sigues con {shield.streak} días.</>, action: 'Ver', whole: true, ms: 10000, onAction: onStreak })
+      setTold(true)
+      setShield(null)
+    }, 700)
+    return () => clearTimeout(t)
+  }, [quiet, shield])
   const saver = useStore((s) => !(saverKey(today) in s.pearls))
-  const free = saver && !open && !buying && !paused && !covered && !closing && !next
+  const free = saver && !shield && !open && !buying && !paused && !covered && !closing && !next
   // Mientras sincroniza se espera: puede estar canjeado en otro dispositivo
   const waiting = useSyncing(free)
   useEffect(() => {
     if (!free || waiting || localStorage.getItem(SAVER_SEEN) === today) return
-    const t = setTimeout(() => { localStorage.setItem(SAVER_SEEN, today); onSaver() }, 700)
+    const t = setTimeout(() => { localStorage.setItem(SAVER_SEEN, today); onSaver() }, told ? 11000 : 700)
     return () => clearTimeout(t)
-  }, [free, waiting, today])
+  }, [free, waiting, today, told])
   if (!open) return null
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
   const close = () => { markSeen(open); setOpen(null) }

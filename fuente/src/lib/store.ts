@@ -93,15 +93,20 @@ const DEFAULT: State = {
 }
 
 // Lo que usa load() va antes que ella: se ejecuta al cargar el módulo.
-/** El día de estudio empieza a las 4:00 (hora del dispositivo): lo de madrugada cuenta para el día anterior. */
-const DAY_START_HOUR = 4
+/**
+ * El día de estudio va de 0:00 a 24:00 (hora del dispositivo). Hasta el 25 de diciembre de 2026 empezaba a las 4:00:
+ * lo de antes se sigue contando así, para que ningún test cambie de día, de mes ni de semana.
+ */
+export const CHANGE_DAY = '2026-12-25'
+const OLD_START_HOUR = 4
+const CHANGE = new Date(`${CHANGE_DAY}T0${OLD_START_HOUR}:00`)
 
 const dateKey = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-/** Fecha del día de estudio. Se guía por el reloj y no resta 4 horas, para que no falle con el cambio de hora. */
+/** Fecha del día de estudio, al mediodía para que no falle con el cambio de hora. */
 function studyDate(now: Date) {
-  const back = now.getHours() < DAY_START_HOUR ? 1 : 0
+  const back = now < CHANGE && now.getHours() < OLD_START_HOUR ? 1 : 0
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() - back, 12)
 }
 
@@ -288,7 +293,7 @@ function periodXp(s: XpSource, period: string) {
 export const thisMonth = () => studyDay().slice(0, 7)
 /** XP de un mes: la que cuenta para el ranking (lib/ranking.ts) */
 export const monthXp = (s: XpSource, month = thisMonth()) => periodXp(s, month)
-/** XP de un año: con ella el nivel vuelve a empezar cada 1 de enero, a las 4:00, sin tocar el total ni lo desbloqueado. */
+/** XP de un año: con ella el nivel vuelve a empezar cada 1 de enero sin tocar el total ni lo desbloqueado. */
 export const yearXp = (s: XpSource, year = studyDay().slice(0, 4)) => periodXp(s, year)
 
 /** XP del año que hace falta para llegar a un nivel */
@@ -317,7 +322,7 @@ export function logTests(log: State['log'] | undefined, tests: TestRecord[]): St
   return mergeLog(log, days)
 }
 
-/** Los días de la racha actual, del último al primero, también los de `saved` (salvador de racha) que la mantienen. */
+/** Los días de la racha actual, del último al primero, también los de `saved` (protector de racha) que la mantienen. */
 export function streakRun(days: string[], saved: ReadonlySet<string> = new Set(), now = new Date()) {
   const set = new Set(days)
   const run: string[] = []
@@ -327,6 +332,8 @@ export function streakRun(days: string[], saved: ReadonlySet<string> = new Set()
     run.push(k)
     d.setDate(d.getDate() - 1)
   }
+  // Los protegidos sin ningún día de racha antes no son de esta
+  while (run.length && !set.has(run[run.length - 1])) run.pop()
   return run
 }
 /** Días seguidos hasta hoy. Los de `saved` no suman, pero tampoco la cortan. */

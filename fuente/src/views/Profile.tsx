@@ -7,10 +7,10 @@ import { DEFAULT_NAME, getState, importState, level, resetAll, streakDays, updat
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
-import { StudyCalendar } from '../components/StudyCalendar'
+import { ProtectorBadge, StudyCalendar } from '../components/StudyCalendar'
 import { InviteSection } from '../components/Invite'
 import { Terms } from '../components/Terms'
-import { ShopBanner, ShopView } from '../components/Shop'
+import { SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
 import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
@@ -24,7 +24,7 @@ const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math
 
 const FONT_LEVELS = 8
 
-export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, openPath, calendar, setCalendar }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean | string; setShop: (v: boolean) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void }) {
+export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, openPath, calendar, setCalendar }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean | string; setShop: (v: boolean | string) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void }) {
   const { days, saved } = useDone()
   const today = useToday()
   const s = useStore((x) => x)
@@ -45,7 +45,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   }
 
   if (shop) return <ShopView start={start} at={typeof shop === 'string' ? shop : undefined} onBack={() => setShop(false)} />
-  if (calendar) return <StudyCalendar start={start} onBack={() => setCalendar(false)} />
+  if (calendar) return <StudyCalendar start={start} onShop={() => setShop(SAVER_PLACE)} onBack={() => setCalendar(false)} />
   if (badges) return <BadgesView onBack={() => setBadges(false)} />
 
   if (review) return <ReviewView start={start} onBack={() => setReview(false)} />
@@ -58,6 +58,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
           <DaysKpi v={streakDays(days, saved)} l="Días seguidos" i={days.includes(today) ? 'racha' : 'racha-triste'} />
           <DaysKpi v={s.days.length} l="Días de estudio" i="temas" />
         </span>
+        <ProtectorBadge />
       </button>
       <LevelCard onOpen={openPath} />
       <DuelBanner start={start} />
@@ -165,7 +166,7 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
   return (
     <button className="level-card" onClick={onOpen}>
       <span className="lv-main">
-        <b>Sube de nivel{boost && <span className="x2-tag" title={`Experiencia ${boost === 3 ? 'triple' : 'doble'} hasta las 4:00`}>X{boost}</span>}</b>
+        <b>Sube de nivel{boost && <span className="x2-tag" title={`Experiencia ${boost === 3 ? 'triple' : 'doble'} hasta las 24:00`}>X{boost}</span>}</b>
         <span className="level-join"><span className="lv-num"><LevelNum n={lv.lv} /></span><LevelBar lv={lv.lv} progress={lv.progress} /></span>
         <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1} · Ver premios</small>
       </span>

@@ -1,5 +1,5 @@
 /**
- * Resumen del año (components/Wrapped.tsx) y leyenda anual. El año cambia el 1 de enero a las 4:00, como los días de estudio.
+ * Resumen del año (components/Wrapped.tsx) y leyenda anual. El año cambia el 1 de enero, como los días de estudio.
  * Todo sale de los días y los tests guardados: solo se apunta en State.seen que ya se vio («wrapped/2026»).
  */
 import { yearLegends, yearStreak } from './badges'

@@ -59,7 +59,7 @@ export function weekDays(days: string[], week: string) {
   return [...new Set(days)].filter((d) => d >= week && d <= end).sort()
 }
 type Done = { days: string[]; saved: ReadonlySet<string> }
-/** Racha más larga entre dos fechas. Los días del salvador de racha no suman, pero tampoco la cortan. */
+/** Racha más larga entre dos fechas. Los días protegidos no suman, pero tampoco la cortan. */
 function longest({ days, saved }: Done, first: string, last: string) {
   const set = new Set(days)
   const best = { n: 0, from: '', to: '' }
