@@ -64,7 +64,6 @@ export function TopicsTab({ start }: { start: StartQuiz }) {
           <h1>Aprende japonés, <span className="accent">paso a paso</span></h1>
           <p>Gramática, vocabulario y escritura de los niveles N5 y N4, con ejercicios variados y explicaciones en español.</p>
         </div>
-        <Cover id="home" className="hero-img" />
       </section>
 
       <ReviewBanner group="gramatica" onOpen={() => setReview(true)} />
