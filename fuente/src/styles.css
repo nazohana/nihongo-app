@@ -439,7 +439,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .kpis .kpi { position: relative; border-left: none; }
 /* Línea entre un KPI y el siguiente, en medio del hueco. Si con la letra grande uno baja a otra fila, la suya queda fuera por la izquierda y se recorta. */
 .kpis.kpis-sec { --gap: 32px; column-gap: var(--gap); clip-path: inset(-10px -10px -10px 0); }
-.kpis .kpi + .kpi::before { content: ''; position: absolute; left: calc(var(--gap) / -2 - 2px); top: 0; bottom: 0; width: 4px; background: var(--ink); }
+.kpis .kpi + .kpi::before { content: ''; position: absolute; left: calc(var(--gap) / -2); top: 0; bottom: 0; width: 1px; background: var(--ink); }
 .kpis-sec .kpi { padding: 10px 0; }
 .kpis-sec .kpi b { font-size: max(10px, calc(22px + var(--fs, 0px))); }
 .kpis-sec .kpi-ico { width: 44px; height: 44px; }

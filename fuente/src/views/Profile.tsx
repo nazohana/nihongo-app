@@ -63,6 +63,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
       </button>
       <LevelCard onOpen={openPath} />
       <DuelBanner start={start} />
+      <ReviewBanner group="todo" onOpen={() => setReview(true)} />
       <WrappedBanner />
 
       <BadgesModule onMore={() => setBadges(true)} />
@@ -93,8 +94,6 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
           )}
         </div>
       </section>
-
-      <ReviewBanner group="todo" onOpen={() => setReview(true)} />
 
       <section className="card-section">
         <h2>Ajustes</h2>
