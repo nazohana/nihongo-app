@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
-import { checkCode, clearLink, ensureId, INVITE_MAX, INVITE_PEARLS, inviteInfo, inviteUrl, mustInstall, pretty, redeemCode, type Redeemed } from '../lib/invite'
+import { checkCode, clearLink, ensureId, INVITE_MAX, INVITE_PEARLS, inviteInfo, inviteUrl, pretty, redeemCode, type Redeemed } from '../lib/invite'
+import { browserNow, mustInstall } from '../lib/install'
 import { APP_URL, shareLink } from '../lib/shareLink'
 import { playPrize } from '../lib/sounds'
 import { useStore } from '../lib/store'
+import { InstallSteps } from './Install'
 import { PEARL } from './Pearls'
 import './invite.css'
 
@@ -99,7 +101,7 @@ export function InviteModal({ code, onClose }: { code: string; onClose: () => vo
               <p className="party-text">Te regala <b>{INVITE_PEARLS} perlas</b>. Instala antes la app, porque lo que ganes en el navegador no pasa a ella:</p>
               <ol className="invite-steps">
                 <li>Copia este código: <span className="invite-code">{pretty(code)}</span></li>
-                <li>En Safari, toca Compartir y «Añadir a pantalla de inicio».</li>
+                <InstallSteps browser={browserNow() ?? 'safari'} />
                 <li>Abre Nekongo desde su icono y escribe el código en {PLACE}.</li>
               </ol>
               <p className="muted" role="status">{copied}</p>
