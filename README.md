@@ -1,4 +1,4 @@
-# Nihongo N5/N4
+# Nekongo (JLPT N5 y N4)
 
 App web offline para estudiar japonés (JLPT N5 y N4) en español. Se instala en el iPad o en el móvil desde Safari con «Añadir a pantalla de inicio».
 

@@ -156,6 +156,10 @@ export type Activity =
       base?: string
       answerLang: 'ja' | 'es' | 'romaji'
       answers: string[]
+      /** Texto en kana que hay que leer: vale cualquier forma de escribir su lectura (lib/kanaWords.ts) */
+      reads?: string
+      /** Hay que escribirlo en este alfabeto, no vale el otro */
+      script?: 'hira' | 'kata'
       shown: string
       explanation: string
       refs: ItemRef[]

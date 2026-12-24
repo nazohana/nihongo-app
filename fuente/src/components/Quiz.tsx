@@ -22,6 +22,7 @@ import { SongAct } from './SongAct'
 import { ClipPlayer } from './ClipPlayer'
 import { Pager, usePageActive } from './Pager'
 import { NoSound } from './NoSound'
+import { sameReading, typeKana } from '../lib/kanaWords'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
 
 export interface QuizSpec {
@@ -376,7 +377,10 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
       ok = a.answers.some((x) => normEs(x) === v || (normEs(x).length > 4 && v.length > 3 && normEs(x).includes(v)))
       if (!ok && /^\d+$/.test(val.trim())) ok = a.answers.some((x) => normEs(x) === normEs(numToEs(+val.trim())))
     } else if (a.answerLang === 'romaji') {
-      ok = a.answers.some((x) => x.toLowerCase() === val.trim().toLowerCase())
+      ok = a.reads ? sameReading(val, a.reads) : a.answers.some((x) => x.toLowerCase() === val.trim().toLowerCase())
+    } else if (a.script) {
+      const bare = (x: string) => x.replace(/[\s。、？]/g, '')
+      ok = a.answers.some((x) => bare(x) === bare(convert ? typeKana(val, a.script) : val))
     } else {
       const v = normJa(convert ? wanakana.toKana(val) : val)
       const hit = (list: string[]) => list.some((x) => sameJa(v, normJa(x)) || x.replace(/\s/g, '') === val.replace(/\s/g, ''))
@@ -397,7 +401,7 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
       {a.context && <p className="context">{a.context.includes('{') ? <Ja text={a.context} /> : a.context}</p>}
       <p className="answers-label">Tu respuesta</p>
       <form className="write" onSubmit={(e) => { e.preventDefault(); check() }}>
-        <input ref={ref} value={val} onChange={(e) => setVal(convert ? wanakana.toKana(e.target.value, { IMEMode: true }) : e.target.value)} disabled={!!result}
+        <input ref={ref} value={val} onChange={(e) => setVal(convert ? typeKana(e.target.value, a.script, true) : e.target.value)} disabled={!!result}
           lang={a.answerLang === 'ja' ? 'ja' : 'es'} autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false}
           placeholder={a.answerLang === 'ja' ? (getSettings().romajiInput ? 'Escribe en rōmaji o kana…' : 'Escribe en kana…') : a.answerLang === 'romaji' ? 'Escribe en rōmaji…' : 'Escribe en español…'} />
         {result && <Stamp ok={result.ok} />}

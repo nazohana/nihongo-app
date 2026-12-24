@@ -228,7 +228,7 @@ export function recordTest(t: TestRecord, completeIds: string[]) {
   queueMicrotask(notifyTestRecorded)
 }
 
-export const DEFAULT_NAME = 'とりちゃん'
+export const DEFAULT_NAME = 'ねこんごちゃん'
 export function setName(name: string) {
   const v = name.trim()
   update((s) => { s.name = v === DEFAULT_NAME ? '' : v })

@@ -733,7 +733,8 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .frame.off .medal { opacity: .45; filter: grayscale(.7); }
 .frame.on { background: var(--green-soft); }
 .frame .medal { max-width: 130px; }
-.photo-frame { margin: 0; }
+.photo-frame { margin: 0 0 12px; }
+.photo-list > h3:first-child { margin-top: 0; }
 .badge-section { margin-top: 24px; }
 .badge-section h2 { display: flex; justify-content: space-between; align-items: baseline; }
 .badge-count { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); }
@@ -857,7 +858,9 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .quiz-pane .quiz-body.result { min-height: 100%; box-sizing: border-box; }
 .quiz-body.result::before, .quiz-body.result::after { content: ''; margin: auto; }
 /* El gato con el pulgar arriba: aparece, se balancea 40 grados (de -20 a 20) botando, como si moviera la mano, y se va frenando */
-.cat-up { position: relative; flex: none; width: min(190px, 25vh); margin: 14px auto 18px; }
+/* Detrás, quieto y centrado, un círculo rosado del 75% de su alto */
+.cat-up { position: relative; isolation: isolate; flex: none; width: min(210px, 25vh); margin: 14px auto 18px; }
+.cat-up::before { content: ''; position: absolute; z-index: -1; top: 50%; left: 50%; height: 75%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #f2a3a5; }
 .cat-up img { display: block; width: 100%; transform-origin: 50% 94%; animation: cat-up 3.6s .25s both; }
 @keyframes cat-up {
   0% { transform: scale(.3); opacity: 0; animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); }
@@ -907,9 +910,9 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .avatar { flex: none; width: 188px; }
 .profile-main { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .profile-hello { margin: 0; max-width: 100%; overflow-wrap: anywhere; line-height: 1.2; font-size: max(10px, calc(32px + var(--fs, 0px))); }
-.profile-main .link { padding: 8px 12px; font-weight: 700; }
-.name-form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 520px; margin-bottom: 10px; }
-.name-form input { flex: 1 1 180px; min-width: 0; font: inherit; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); padding: 8px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }
+.name-form { width: 100%; }
+.name-form label { display: block; margin: 0 0 8px; text-align: left; font-weight: 700; font-size: max(12px, calc(17px + var(--fs, 0px))); }
+.name-form input { width: 100%; box-sizing: border-box; font: inherit; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); padding: 8px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }
 .level-card { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 22px; padding: 14px 16px; text-align: left; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
 .level-card:active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 @media (hover: hover) { .level-card:hover { background: var(--green-soft); } }
@@ -928,7 +931,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 }
 /* El holograma del diamante solo tiñe el marco, para que el pájaro conserve sus colores */
 .avatar.medal-diamante .medal-holo, .prizes .medal-diamante .medal-holo, .frame .medal-diamante .medal-holo, .frame-prize .medal-diamante .medal-holo { -webkit-mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); border-radius: 50%; }
-@media (max-width: 600px) { .name-form input { flex-basis: 100%; } .name-form .btn { flex: 1 1 auto; padding-left: 8px; padding-right: 8px; } }
 /* Foto de perfil: botón y selector */
 .avatar-btn { position: relative; flex: none; padding: 0; border-radius: 50%; }
 .avatar-btn:active { transform: scale(.97); }
