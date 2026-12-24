@@ -23,7 +23,7 @@ import { StreakChip } from './components/StudyCalendar'
 import { BuyModal, SAVER_PLACE } from './components/Shop'
 import { ComicReader } from './components/Comic'
 import { InviteModal } from './components/Invite'
-import { linkCode } from './lib/invite'
+import { arrival } from './lib/invite'
 import { MissionIntro } from './components/Mission'
 
 const TABS = [
@@ -43,7 +43,7 @@ export default function App() {
   const [tab, setTab] = useState<TabId>(FIRST_TAB)
   const [quiz, setQuiz] = useState<QuizSpec | null>(null)
   /** Se ha abierto con el enlace de un amigo */
-  const [invited, setInvited] = useState(linkCode)
+  const [invited, setInvited] = useState(arrival)
   const [badges, setBadges] = useState(false)
   /** Con texto, la sección en la que se abre */
   const [shop, setShop] = useState<boolean | string>(false)
@@ -127,7 +127,7 @@ export default function App() {
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onShop={() => openShop()} />}
       {path && <LevelPathView onClose={closePath} />}
       <BadgeNews start={setQuiz} paused={!!quiz || !!invited} covered={path || (tab === 'perfil' && !!shop)} onSaver={showSaver} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} />
-      {invited && <InviteModal code={invited} onClose={() => setInvited(null)} />}
+      {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />
       <WordTip />
       <Snackbar />

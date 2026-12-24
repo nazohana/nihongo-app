@@ -89,8 +89,8 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
   }
   const [jp, es] = gift.prayer.split('|')
   const n = gift.pearls
-  /** De qué metal es: el del marco, o dorado por aprobar el Test JLPT */
-  const metal: Tier | undefined = gift.frame ?? (gift.jlpt?.pass ? 'oro' : undefined)
+  /** De qué metal es: el del marco, o dorado por aprobar el Test JLPT o por una misión semanal */
+  const metal: Tier | undefined = gift.frame ?? (gift.jlpt?.pass || gift.weekly ? 'oro' : undefined)
   const small = gift.jlpt && !gift.jlpt.pass
   const tilt = metal && phase === 'idle' ? { ...tiltEvents, onPointerDown: (e: PointerEvent<HTMLElement>) => { down.current = [e.clientX, e.clientY]; tiltEvents.onPointerDown(e) } } : {}
   return (
@@ -98,7 +98,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
       {metal && !prize && <div className="metal-rays" aria-hidden />}
       {!prize ? (
         <div className={`omamori-stage is-${phase} ${small ? 'is-small' : ''}`}>
-          {gift.jlpt ? <h2>{gift.jlpt.pass ? <><small>¡Aprobado el {gift.jlpt.level}!</small> Un omamori dorado</> : <><small>¡No te rindas!</small> Un omamori pequeño</>}</h2> : metal ? <h2><small>¡{gift.place}.º en {monthWord(gift.month!)}!</small> Un omamori especial</h2> : <h2>{gift.level && <small>¡Nivel {gift.level}!</small>} ¡Un omamori para ti!</h2>}
+          {gift.weekly ? <h2><small>¡Misión semanal hecha!</small> Un omamori dorado</h2> : gift.jlpt ? <h2>{gift.jlpt.pass ? <><small>¡Aprobado el {gift.jlpt.level}!</small> Un omamori dorado</> : <><small>¡No te rindas!</small> Un omamori pequeño</>}</h2> : metal ? <h2><small>¡{gift.place}.º en {monthWord(gift.month!)}!</small> Un omamori especial</h2> : <h2>{gift.level && <small>¡Nivel {gift.level}!</small>} ¡Un omamori para ti!</h2>}
           <button className="omamori" onClick={open} autoFocus aria-label="Abrir el omamori" {...tilt}>
             {metal ? <MetalOmamori tier={metal} /> : <span className="omamori-float">
               <span className="omamori-paper" aria-hidden><span lang="ja">おいのり</span></span>
@@ -119,14 +119,14 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
                 <h2>¡Un avatar exclusivo!</h2>
                 <img className="medal-pop prize-photo" src={photoImg(gift.avatar)} alt="" draggable={false} />
                 <p className="badge-es"><b>{photoName(gift.avatar)}</b></p>
-                <p className="party-text">{!gift.avatar.startsWith('nivel/') ? 'De la tienda, sin gastar perlas.' : gift.jlpt ? 'Es de los del camino de niveles, que no se venden.' : 'Solo se consigue subiendo de nivel.'} Lo tienes para siempre entre tus fotos de perfil.</p>
+                <p className="party-text">{!gift.avatar.startsWith('nivel/') ? 'De la tienda, sin gastar perlas.' : gift.jlpt || gift.weekly ? 'Es de los del camino de niveles, que no se venden.' : 'Solo se consigue subiendo de nivel.'} Lo tienes para siempre entre tus fotos de perfil.</p>
               </>
             ) : gift.frame ? (
               <>
                 <h2>¡Marco de {gift.frame}!</h2>
                 <div className="medal-pop frame-prize"><FramedPhoto tier={gift.frame} /></div>
                 <p className="frame-pearls" aria-label={`${n} perlas`}><img src={PEARL} alt="" />+<CountUp to={n} /> perlas</p>
-                <p className="party-text">Has acabado en el puesto {gift.place} del ranking de {monthWord(gift.month!)}. {addMonths(gift.month!, 1) === thisMonth() && `Tu foto lleva este marco todo ${monthWord(thisMonth())}.`}</p>
+                <p className="party-text">Has acabado en el puesto {gift.place} del ranking de {monthWord(gift.month!)}. {addMonths(gift.month!, 1) === thisMonth() && `Llevas este marco en tu foto todo ${monthWord(thisMonth())}.`}</p>
               </>
             ) : gift.piece ? (
               <>
@@ -156,7 +156,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
               <>
                 <PearlRain count={Math.min(6, n)} />
                 <h2 aria-label={`${n} perlas`}>+<CountUp to={n} /> perlas</h2>
-                <p className="party-text">{gift.jlpt?.pass ? `Es tu premio por aprobar el Test JLPT ${gift.jlpt.level}. Úsalas en la tienda.` : gift.level ? `Es tu premio por llegar al nivel ${gift.level}. Úsalas en la tienda.` : n > 5 ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas del puzzle, avatares y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
+                <p className="party-text">{gift.jlpt?.pass ? `Es tu premio por aprobar el Test JLPT ${gift.jlpt.level}. Úsalas en la tienda.` : gift.weekly ? 'Es tu premio por la misión semanal. Úsalas en la tienda.' : gift.level ? `Es tu premio por llegar al nivel ${gift.level}. Úsalas en la tienda.` : n > 5 ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas del puzzle, avatares y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
               </>
             ) : (
               <>

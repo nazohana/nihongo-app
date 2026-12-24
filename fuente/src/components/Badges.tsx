@@ -42,7 +42,7 @@ const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
 /** Qué marco se lleva y por qué */
 function useFrameText() {
   const { tier, place, month } = useMyFrame()
-  return `Llevas el ${frameName(tier)}${place && tier !== 'bronce' ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}` : ''}. Al acabar este mes, los tres primeros ganan uno nuevo.`
+  return `Llevas el ${frameName(tier)}${place && tier !== 'bronce' ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}` : ''}. Si acabas este mes en uno de los tres primeros puestos, ganas uno nuevo.`
 }
 
 /** Tu foto con un marco, para enseñarlo al ganarlo. Una leyenda lleva el suyo, así que con ella se ve el gato. */

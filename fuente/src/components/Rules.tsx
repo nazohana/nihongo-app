@@ -6,6 +6,7 @@ import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
 import { GOLD_PEARLS, GOLD_SHARE, GOLD_SOME, COMPLETE_PEARLS, DUEL_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
 import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
 import { JLPT_LENGTH } from '../lib/jlpt'
+import { STEPS } from '../lib/pace'
 import { STAGE_TOPICS } from '../lib/mission'
 import { WEEKLY_TIMES } from '../lib/weekly'
 import { PRIZES } from '../lib/ranking'
@@ -61,7 +62,7 @@ export function Rules() {
       <ul>
         <li>Cada lunes a las 4:00 hay en Temas un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
         <li>El japonés se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
-        <li>Al terminarlo recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori. El omamori trae, aciertes lo que aciertes, lo mismo que el de un test con un {PEARL_PCT}% o más. También cuenta como día de estudio.</li>
+        <li>Al terminarlo recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. También cuenta como día de estudio.</li>
         <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
       </ul>
 
@@ -69,7 +70,7 @@ export function Rules() {
       <ul>
         <li>Cada lunes a las 4:00 cambian la canción y la historieta de Temas.</li>
         <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla.</li>
-        <li>Cada una da por {WEEKLY_TIMES} la experiencia de tus aciertos y el omamori normal de un test. El x{WEEKLY_TIMES} es solo la primera vez de cada semana: si la repites, sumas la experiencia normal.</li>
+        <li>Cada una da por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. Es solo la primera vez de cada semana: si la repites, recibes la experiencia y el omamori normales de un test.</li>
         <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan en Temas para siempre.</li>
       </ul>
 
@@ -93,8 +94,8 @@ export function Rules() {
         <li>Los avatares y las perlas son tuyos para siempre, aunque el camino empiece de nuevo cada año.</li>
       </ul>
 
-      <h4>Omamoris del Test JLPT</h4>
-      <p>Al terminar un intento sale el suyo, en lugar del de un test. Si apruebas es dorado:</p>
+      <h4>Omamori dorado</h4>
+      <p>Lo dan la misión, el karaoke y la historieta de la semana, y aprobar el Test JLPT. Sale en lugar del omamori de un test y puede traer:</p>
       <Rows head={['Premio', 'Probabilidad']} rows={[
         [`${range(GOLD_SOME)} perlas`, `${GOLD_SHARE.perlas}%`],
         [`${GOLD_PEARLS} perlas`, `${GOLD_SHARE.cien}%`],
@@ -102,7 +103,7 @@ export function Rules() {
         ['Avatar exclusivo', `${GOLD_SHARE.avatar}%`],
         ['Pieza del puzzle', `${GOLD_SHARE.pieza}%`],
       ]} />
-      <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los de la tienda. Con todos conseguidos, o si toca una pieza con el puzzle ya completo, trae {GOLD_PEARLS} perlas. Si no apruebas, recibes un omamori pequeño, que trae lo mismo que el de cualquier test.</p>
+      <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los de la tienda. Con todos conseguidos, o si toca una pieza con el puzzle ya completo, trae {GOLD_PEARLS} perlas. Si no apruebas el Test JLPT, recibes un omamori pequeño, que trae lo mismo que el de cualquier test.</p>
 
       <h4>X2 y X3 en experiencia</h4>
       <ul>
@@ -126,7 +127,7 @@ export function Rules() {
       </ul>
 
       <h4>Ranking del mes y marcos</h4>
-      <p>Gana quien consiga más experiencia en el mes. Si hay empate, cuenta la mejor racha y después el nivel. Al empezar el mes siguiente, los tres primeros reciben un omamori especial, y su foto lleva el marco todo ese mes. El resto lleva el marco básico.</p>
+      <p>Tu puesto depende de la experiencia que ganas en el mes. Si empatas con alguien, cuenta la mejor racha y después el nivel. Si acabas en uno de los tres primeros puestos, al empezar el mes siguiente recibes un omamori especial y llevas su marco en tu foto todo ese mes. Si no, llevas el marco básico.</p>
       <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier} y {f.pearls} perlas</>])} />
 
       <h4>Duelos</h4>
@@ -142,7 +143,8 @@ export function Rules() {
 
       <h4>Invitar a un amigo</h4>
       <ul>
-        <li>Comparte tu enlace o tu código desde Perfil. Si tu amigo estrena Nekongo con él, recibe {INVITE_PEARLS} perlas y un código para ti. Cuando te lo envíe y lo escribas en Perfil, recibes otras {INVITE_PEARLS}.</li>
+        <li>Comparte tu enlace desde Perfil. Si tu amigo estrena Nekongo con él, recibe {INVITE_PEARLS} perlas al entrar y puede enviarte un enlace de agradecimiento. Al abrirlo en el navegador desde el que le invitaste, recibes otras {INVITE_PEARLS}.</li>
+        <li>Quien invita desde la aplicación instalada en un iPhone o iPad no puede recibir las suyas, porque allí los enlaces se abren en Safari.</li>
         <li>Las perlas de bienvenida se dan una sola vez y solo a quien estrena la aplicación, como mucho en su primer día de estudio.</li>
         <li>Cada amigo cuenta una vez, hasta un máximo de {INVITE_MAX}. No vale invitarse a uno mismo.</li>
       </ul>
@@ -167,6 +169,7 @@ export function Rules() {
 
       <h4>Temas y exámenes</h4>
       <ul>
+        <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
         <li>Un tema queda completado con un 80% o más en su test.</li>
         <li>Con más de un {EXAM_PASS}% en el examen de N5 se desbloquea el N4.</li>
         <li>El examen con actividades de la app es gratis. Cada intento del Test JLPT, de {JLPT_LENGTH} preguntas, cuesta {PRICES.jlpt.N5} perlas en N5 y {PRICES.jlpt.N4} en N4, o usa un examen gratis, que vale para N5 o N4 y no caduca.</li>

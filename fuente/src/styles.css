@@ -702,6 +702,8 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 /* El hueco del marco va del 80% de su ancho al 64%; el dibujo mide siempre el 84% y asoma por debajo */
 .medal { position: relative; display: block; width: 100%; aspect-ratio: 1; }
 .medal-art { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; border-radius: 50%; object-fit: cover; }
+/* Los avatares de kamis llenan su dibujo: con marco van algo más pequeños, para que se vean enteros */
+.medal:not(.medal-bare) .medal-art[src*="/avatar/"]:not([src*="neko"]) { left: 12%; top: 12%; width: 76%; height: 76%; }
 .medal-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Sin marco: el dibujo se acerca para no enseñar el borde, que es relleno para los marcos */
 .medal-bare .medal-art { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; clip-path: circle(38.6%); transform: scale(1.27); }
@@ -1010,7 +1012,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .snack button { flex-shrink: 0; min-height: 44px; padding: 0 6px; font-weight: 800; color: #f6b49c; text-decoration: underline; text-underline-offset: 3px; }
 @keyframes snack-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* Portada al abrir la app: 1,5 s quieta y después gira, se encoge y desaparece (lib/splash.ts) */
+/* Portada al abrir la app: 1 s quieta y después gira, se encoge y desaparece (lib/splash.ts) */
 #splash { position: fixed; inset: 0; display: grid; place-items: center; perspective: 1100px; }
 #splash img { width: min(76vw, 60vh, 460px); aspect-ratio: 1; border: var(--border); border-radius: 6px; box-shadow: 5px 5px 0 var(--ink); }
 #splash.out img { animation: splash-out .9s cubic-bezier(.45, 0, .55, 1) both; }

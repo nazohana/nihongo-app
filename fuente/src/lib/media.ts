@@ -1,10 +1,8 @@
 import type { Activity, Focus, Song, SongFind, SongWord } from './types'
 import { toKana, toPlain } from './furigana'
-import { isShared, pickFresh, shuffle } from './random'
+import { pickFresh, shuffle } from './random'
 import { refsOf, registerGloss, registerWords, tokenFor, tokenize } from './words'
-import { SONGS } from '../data/songs'
 import { SONG_QUIZ } from '../data/songQuiz'
-import { isSongOpen } from './songLock'
 import { romajiPhrase } from './romaji'
 import { MANGA, type MangaPanel } from '../data/manga'
 import { COLOQUIAL } from '../data/coloquial'
@@ -43,16 +41,6 @@ function songAct(song: Song, find: SongFind, listenFirst: boolean): Activity {
     explanation: `«${find.shown}» (${ws[0].es}) aparece ${n === 1 ? 'una vez' : `${n} veces`}${find.by === 'base' ? `: ${[...new Set(ws.map((w) => w.jp))].join('、')}` : ''}.`,
     refs: refsFor(song, ws[0]).filter((r) => find.by === 'text' ? r.src !== 'conj' : true),
   }
-}
-
-/** Karaoke para un test mezclado: si se puede, se busca una palabra del tema. */
-export function songFor(f: Focus): Activity | null {
-  const all = SONGS.filter((s) => (isShared() ? !s.locked : isSongOpen(s))).flatMap((song) => {
-    const words = wordsOf(song)
-    return finds(song).map((find) => ({ song, find, hit: words.some((w) => find.hits.includes(w.id) && f.words.has(w.dic)) }))
-  })
-  const x = pickFresh('song', [all.filter((s) => s.hit), all.filter((s) => s.find.by === 'base' || s.find.hits.length > 1), all], (s) => s.song.id, 3)
-  return x ? songAct(x.song, x.find, true) : null
 }
 
 /** Test de una canción: el karaoke y después preguntas propias de esa letra (data/songQuiz.ts). */

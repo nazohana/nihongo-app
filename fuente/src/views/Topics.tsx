@@ -12,7 +12,7 @@ import { ReviewBanner, ReviewView } from './Review'
 import { ComicSection, KaraokeSection } from './Media'
 import { MissionCard } from '../components/Mission'
 import { hasContent, subTest, topicTest } from '../lib/lesson'
-import { TEST_LENGTH } from '../lib/mix'
+import { testLength } from '../lib/pace'
 import { AccountPromo } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
 import { useStore } from '../lib/store'
@@ -147,7 +147,7 @@ function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtop
       )}
       <div className="sticky-cta">
         <button className="btn primary wide" onClick={() => start(subTest(sub))}>
-          Practicar este subtema ({TEST_LENGTH} actividades) {pct !== undefined && <small>· mejor: {pct}%</small>}
+          Practicar este subtema ({testLength()} actividades) {pct !== undefined && <small>· mejor: {pct}%</small>}
         </button>
       </div>
     </div>
