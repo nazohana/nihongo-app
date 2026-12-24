@@ -104,7 +104,7 @@ export function unitsFromRefs(refs: ItemRef[]): Unit[] {
     } else if (r.src === 'word') {
       if (!r.es) { out.push({ src: 'loose', ref: r }); continue }
       const kind = kindOf(r.jp)
-      const same = kind ? VOCAB.filter((v) => v.cat !== 'expresiones' && kindOf(v.jp) === kind) : VOCAB.filter((v) => !kindOf(v.jp) && v.jp.length < 20)
+      const same = /\(\d+\)$/.test(r.es) ? VOCAB.filter((v) => v.cat === 'numeros') : kind ? VOCAB.filter((v) => v.cat !== 'expresiones' && kindOf(v.jp) === kind) : VOCAB.filter((v) => !kindOf(v.jp) && v.jp.length < 20)
       out.push({ src: 'vocab', item: toVocab(r), pool: same })
     } else {
       const k = KANJI_BY_ID.get(r.id)
