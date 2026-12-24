@@ -83,7 +83,7 @@ function DuelCall({ duel, mine, onClose, start }: { duel: DuelEntry; mine: boole
           <p className="party-text">Tenéis <b>{DUEL_HOURS} horas</b> para hacerlo, y los dos ganáis un omamori por participar.</p>
         </div>
         {mine ? <button className="btn primary wide" autoFocus onClick={() => { onClose(); start(duelTest(duel)) }}>Hacer el test ahora</button>
-          : <button className="btn primary wide" autoFocus onClick={() => { answerChallenge(duel, true); onClose() }}>Aceptar el duelo</button>}
+          : <button className="btn primary wide" autoFocus onClick={() => { answerChallenge(duel, true); onClose(); start(duelTest(duel)) }}>Aceptar el duelo</button>}
         {mine ? <button className="link promo-later" onClick={onClose}>Más tarde, desde Perfil</button>
           : <button className="link promo-later" onClick={() => { answerChallenge(duel, false); onClose() }}>Rechazar</button>}
       </div>
