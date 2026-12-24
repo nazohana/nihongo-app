@@ -856,6 +856,27 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 /* El resultado es la primera de las ventanas de premio: centrado como ellas */
 .quiz-pane .quiz-body.result { min-height: 100%; box-sizing: border-box; }
 .quiz-body.result::before, .quiz-body.result::after { content: ''; margin: auto; }
+/* El gato con el pulgar arriba: aparece, se balancea 40 grados (de -20 a 20) botando, como si moviera la mano, y se va frenando */
+.cat-up { position: relative; flex: none; width: min(190px, 25vh); margin: 14px auto 18px; }
+.cat-up img { display: block; width: 100%; transform-origin: 50% 94%; animation: cat-up 3.6s .25s both; }
+@keyframes cat-up {
+  0% { transform: scale(.3); opacity: 0; animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); }
+  4% { opacity: 1; }
+  14% { transform: none; animation-timing-function: ease-in-out; }
+  25% { transform: translateY(-9%) rotate(-20deg); animation-timing-function: ease-in-out; }
+  32% { transform: rotate(0) scale(1.06, .93); animation-timing-function: ease-in-out; }
+  41% { transform: translateY(-9%) rotate(20deg); animation-timing-function: ease-in-out; }
+  48% { transform: rotate(0) scale(1.06, .93); animation-timing-function: ease-in-out; }
+  57% { transform: translateY(-7%) rotate(-20deg); animation-timing-function: ease-in-out; }
+  64% { transform: rotate(0) scale(1.05, .95); animation-timing-function: ease-in-out; }
+  73% { transform: translateY(-5%) rotate(14deg); animation-timing-function: ease-in-out; }
+  80% { transform: rotate(0) scale(1.03, .97); animation-timing-function: ease-in-out; }
+  88% { transform: translateY(-2%) rotate(-6deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+.cat-up i { position: absolute; aspect-ratio: 1; translate: -50% -50%; opacity: 0; background: #e9a91f; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); animation: cat-spark 1.3s ease-in-out 3 both; }
+@keyframes cat-spark { 0%, 100% { transform: scale(0); opacity: 1; } 45% { transform: scale(1) rotate(45deg); opacity: 1; } 80% { transform: scale(0) rotate(90deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cat-up img, .cat-up i { animation: none; } }
 /* Resumen final: aciertos junto al badge y experiencia a 4px de los aciertos */
 .badge-link { padding: 8px 6px; margin: -8px 0; font-weight: 700; }
 .result h2 { margin: 0; }

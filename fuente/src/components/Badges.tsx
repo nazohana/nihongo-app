@@ -27,7 +27,7 @@ export function Badge({ id, className = '', loop }: { id: string; className?: st
   return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} label={`${b.es}, ${b.label}`} className={className} loop={loop} /> : null
 }
 
-/** Imagen de perfil: el pájaro, un badge o un avatar, con el marco ganado en el ranking del mes pasado. Una leyenda lleva siempre el suyo. */
+/** Imagen de perfil: el gato, un badge o un avatar, con el marco ganado en el ranking del mes pasado. Una leyenda lleva siempre el suyo. */
 export function Avatar() {
   const photo = useStore((s) => s.photo)
   const own = photo?.startsWith('leyenda/') ? badgeInfo(photo) : undefined
@@ -43,7 +43,7 @@ function useFrameText() {
   return `Llevas el ${frameName(tier)}${place && tier !== 'bronce' ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}` : ''}. Al acabar este mes, los tres primeros ganan uno nuevo.`
 }
 
-/** Tu foto con un marco, para enseñarlo al ganarlo. Una leyenda lleva el suyo, así que con ella se ve el pájaro. */
+/** Tu foto con un marco, para enseñarlo al ganarlo. Una leyenda lleva el suyo, así que con ella se ve el gato. */
 export function FramedPhoto({ tier }: { tier: Tier }) {
   const photo = useStore((s) => s.photo)
   return <Medal tier={tier} ring={FRAMES.find((f) => f.tier === tier)!.ring} img={photoImg(photo?.startsWith('leyenda/') ? '' : photo)} label={frameName(tier)} className="" loop />
@@ -55,7 +55,7 @@ export function photoName(id: string) {
   return b ? `${b.es}, ${b.label}` : (id.startsWith('nivel/') ? LEVEL_AVATARS : SHOP_AVATARS).find((a) => id.endsWith(`/${a.id}`))?.es ?? 'Avatar'
 }
 
-/** Elegir la foto: el pájaro o el dibujo de cualquier badge ganado. */
+/** Elegir la foto: el gato o el dibujo de cualquier badge ganado. */
 export function PhotoModal({ onClose }: { onClose: () => void }) {
   const done = useDone()
   const weeks = useWeekBadges()
@@ -85,7 +85,7 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
         <Avatar />
         <p className="muted photo-frame">{text}</p>
         <div className="photo-list">
-          <div className="photo-grid">{option('', 'Pajarito')}</div>
+          <div className="photo-grid">{option('', 'Gato')}</div>
           {groups.map((g) => (
             <section key={g.title}>
               <h3>{g.title}</h3>

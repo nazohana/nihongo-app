@@ -115,6 +115,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
+          {!(spec.exam && !spec.jlpt && pct <= EXAM_PASS) && <ThumbsUp />}
           <h2>{score} / {total} correctas</h2>
           <div className="xp-gain">+{gained.to - gained.from} XP{gained.x2 && <span className="x2-tag">X2</span>}</div>
           <XpBar from={gained.from} to={gained.to} />
@@ -186,6 +187,19 @@ function Feedback({ result, label, onNext }: { result: Result; label: string; on
       </div>}
       <button ref={btn} className="btn primary" onClick={onNext}>{label}</button>
     </footer>
+  )
+}
+
+/** Destellos alrededor del gato: x, y y tamaño, en % de su ancho */
+const CAT_SPARKS = [[4, 4, 20], [97, 12, 15], [-6, 48, 13], [106, 46, 19], [30, -6, 12], [92, 84, 13]]
+
+/** El gato de la app, con el pulgar arriba: se balancea a botes unos segundos y se queda quieto */
+function ThumbsUp() {
+  return (
+    <div className="cat-up" aria-hidden>
+      <img src="./covers/gato-pulgar.webp" alt="" draggable={false} />
+      {CAT_SPARKS.map(([x, y, w], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, animationDelay: `${.7 + i * .22}s` }} />)}
+    </div>
   )
 }
 

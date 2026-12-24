@@ -41,7 +41,7 @@ export type DayLog = [tests: number, correct: number, total: number, seconds: nu
 export interface State {
   /** Nombre del perfil; sin valor o vacío = DEFAULT_NAME */
   name?: string
-  /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el pájaro */
+  /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el gato */
   photo?: string
   /** Toda la XP ganada; el nivel sale solo de la del año (yearXp) */
   xp: number
