@@ -1,0 +1,19 @@
+/* Términos y condiciones legales, con las reglas de los premios (Perfil) */
+.terms-link { margin: 32px 0 0; text-align: center; font-size: max(12px, calc(14px + var(--fs, 0px))); }
+.terms-link .link { padding: 12px; color: var(--muted); font-size: inherit; font-weight: 400; }
+.modal-card.terms { display: flex; flex-direction: column; gap: 16px; width: min(620px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); text-align: left; }
+.terms h2 { margin: 0; }
+.terms-body { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 8px; line-height: 1.5; overflow-wrap: anywhere; }
+.terms-body:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+.terms-body p, .terms-body ul { margin: 0 0 10px; }
+.terms-body ul { padding-left: 1.2em; }
+.terms-body li { margin: 0 0 4px; }
+.terms h3 { margin: 32px 0 16px; }
+.terms h4 { margin: 24px 0 16px; font-size: 1em; }
+.terms-body .terms-date { color: var(--muted); }
+.terms-body .terms-copy { margin: 32px 0 0; text-align: center; color: var(--muted); }
+.modal-card.terms table { width: 100%; border: 0; margin: 0 0 10px; border-collapse: collapse; }
+.modal-card.terms th { font-size: .85em; color: var(--muted); }
+.modal-card.terms :is(th, td) { padding: 7px 0; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; vertical-align: top; }
+.modal-card.terms :is(th, td) + :is(th, td) { width: 45%; padding-left: 12px; text-align: right; font-weight: 700; }
+.terms .btn { flex: none; }

@@ -8,7 +8,7 @@ import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Ba
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
 import { StudyCalendar } from '../components/StudyCalendar'
-import { Rules } from '../components/Rules'
+import { Terms } from '../components/Terms'
 import { ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
 import { ReviewBanner, ReviewView } from './Review'
@@ -32,7 +32,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   const fileRef = useRef<HTMLInputElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [msg, setMsg] = useState('')
-  const [rules, setRules] = useState(false)
+  const [terms, setTerms] = useState(false)
   const set = (k: keyof typeof s.settings, v: any) => update((st) => { (st.settings as any)[k] = v })
 
   const exportData = () => {
@@ -129,8 +129,8 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         }} />
       </section>
 
-      <p className="rules-link"><button className="link" onClick={() => setRules(true)}>Reglas y premios</button></p>
-      {rules && <Rules onClose={() => setRules(false)} />}
+      <p className="terms-link"><button className="link" onClick={() => setTerms(true)}>Términos y condiciones legales</button></p>
+      {terms && <Terms onClose={() => setTerms(false)} />}
     </div>
   )
 }
