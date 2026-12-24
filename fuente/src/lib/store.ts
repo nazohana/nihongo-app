@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { Duel } from './duels'
 import type { ItemRef } from './types'
 
 export interface Settings {
@@ -63,6 +64,8 @@ export interface State {
   gifts: string[]
   /** Perlas ganadas y gastadas; solo se añaden entradas (lib/pearls.ts) */
   pearls: Record<string, number>
+  /** Duelos con rivales del ranking, por id (lib/duels.ts). Los puntos que dan o quitan salen de aquí, no de `xp`. */
+  duels: Record<string, Duel>
   settings: Settings
   unlocked: { N4: boolean }
   exams: { level: string; pct: number; at: number; /** sin valor = actividades de la app */ mode?: 'jlpt' }[]
@@ -82,6 +85,7 @@ const DEFAULT: State = {
   seen: [],
   gifts: [],
   pearls: {},
+  duels: {},
   unlocked: { N4: false },
   exams: [],
   settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, prizeSounds: true, fontLevel: 3 },
@@ -263,21 +267,23 @@ export function importState(json: string) {
 
 /** Mes en que empezó la app */
 export const FIRST_MONTH = '2026-12'
-/** XP de un mes («AAAA-MM») o de un año («AAAA»). La del primero es el total menos lo posterior, porque sus primeros días no tienen resumen. */
-function periodXp(s: Pick<State, 'xp' | 'log'>, period: string) {
-  let own = 0, later = 0
+type XpSource = Pick<State, 'xp' | 'log' | 'duels'>
+/** XP de un mes («AAAA-MM») o de un año («AAAA»). La del primero es el total menos lo posterior, porque sus primeros días no tienen resumen. Con lo ganado y perdido en duelos. */
+function periodXp(s: XpSource, period: string) {
+  let own = 0, later = 0, duels = 0
   for (const [day, v] of Object.entries(s.log)) {
     const p = day.slice(0, period.length)
     if (p === period) own += v[4]
     else if (p > period) later += v[4]
   }
-  return FIRST_MONTH.startsWith(period) ? Math.max(0, s.xp - later) : own
+  for (const { end } of Object.values(s.duels)) if (end && studyDay(new Date(end.at)).startsWith(period)) duels += end.xp
+  return Math.max(0, (FIRST_MONTH.startsWith(period) ? Math.max(0, s.xp - later) : own) + duels)
 }
 export const thisMonth = () => studyDay().slice(0, 7)
 /** XP de un mes: la que cuenta para el ranking (lib/ranking.ts) */
-export const monthXp = (s: Pick<State, 'xp' | 'log'>, month = thisMonth()) => periodXp(s, month)
+export const monthXp = (s: XpSource, month = thisMonth()) => periodXp(s, month)
 /** XP de un año: con ella el nivel vuelve a empezar cada 1 de enero, a las 4:00, sin tocar el total ni lo desbloqueado. */
-export const yearXp = (s: Pick<State, 'xp' | 'log'>, year = studyDay().slice(0, 4)) => periodXp(s, year)
+export const yearXp = (s: XpSource, year = studyDay().slice(0, 4)) => periodXp(s, year)
 
 /** XP del año que hace falta para llegar a un nivel */
 export const levelXp = (lv: number) => 50 * (lv - 1) ** 2

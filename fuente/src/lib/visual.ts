@@ -1,7 +1,7 @@
 // Actividades con ilustraciones: historietas, secuencias y palabras o kanji con viñeta.
 import { CHAINS, KANJI_CONFLICTS, KANJI_PICS, SCENES, STORIES, TEXTS, WORD_CONFLICTS, WORD_PICS, type Phrase, type Scene, type Story } from '../data/scenes'
 import { toKana, toPlain } from './furigana'
-import { pick, pickFresh, shuffle } from './random'
+import { pick, pickFresh, random, shuffle } from './random'
 import { tokenize } from './words'
 import type { Activity, Focus, ItemRef, KanjiChar, VocabWord } from './types'
 
@@ -64,7 +64,7 @@ function orderAct(id: string, jp: string, es: string, steps: string[]): Activity
     explanation: es, refs: [sref(id)],
   }
 }
-function chainAct(c: (typeof CHAINS)[number], form: 'masu' | 'te', from = Math.floor(Math.random() * (c.steps.length - 3))): Activity {
+function chainAct(c: (typeof CHAINS)[number], form: 'masu' | 'te', from = Math.floor(random() * (c.steps.length - 3))): Activity {
   const n = 4
   const steps = c.steps.slice(from, from + n)
   const ph = steps.map((id) => SCENE_BY_ID.get(id)!)
@@ -85,14 +85,14 @@ function forSubs(subs: string[], kind: 'story' | 'order', used: Set<string>): Ac
   const free = <T extends { id: string }>(l: T[]) => l.filter((x) => !used.has(x.id))
   if (kind === 'story') {
     const st = free(STORIES.filter((x) => has(x.subs)))
-    if (st.length) { const x = pick(st); used.add(x.id); return storyAct(x, Math.random() < 0.4) }
+    if (st.length) { const x = pick(st); used.add(x.id); return storyAct(x, random() < 0.4) }
     const masu = subs.includes('t04s2') || subs.includes('t06s2'), te = subs.some((x) => ['t11s1', 't11s2', 't16s2'].includes(x))
     if (!masu && !te) return null
     const x = pick(free(SCENES)); used.add(x.id)
-    return sceneAct(x, te ? 'teiru' : 'masu', Math.random() < 0.4)
+    return sceneAct(x, te ? 'teiru' : 'masu', random() < 0.4)
   }
   const tx = free(TEXTS.filter((x) => has(x.subs)))
-  if (tx.length && (top > 11 || Math.random() < 0.5)) { const x = pick(tx); used.add(x.id); return orderAct(x.id, x.jp, x.es, x.steps) }
+  if (tx.length && (top > 11 || random() < 0.5)) { const x = pick(tx); used.add(x.id); return orderAct(x.id, x.jp, x.es, x.steps) }
   const te = subs.some((x) => ['t11s1', 't11s4'].includes(x))
   if (!te && !subs.some((x) => ['t06s2', 't10s4'].includes(x))) return null
   const x = pick(free(CHAINS)); used.add(x.id)
@@ -108,7 +108,7 @@ const textHits = (jp: string, f: Focus) => tokenize(jp).some((t) => t.entry && f
 export function storyFor(f: Focus): Activity | null {
   const form: Form = f.top >= 11 ? 'teiru' : 'masu'
   const level = STORIES.filter((x) => x.subs.some((s) => topicOf(s) <= f.top))
-  const write = f.top > 3 && Math.random() < 0.3
+  const write = f.top > 3 && random() < 0.3
   type Item = { id: string; make: () => Activity }
   const st = (l: Story[]) => l.map((x): Item => ({ id: x.id, make: () => storyAct(x, write) }))
   const sc = (l: Scene[]) => l.map((x): Item => ({ id: x.id, make: () => sceneAct(x, form, write) }))
@@ -140,11 +140,11 @@ export function addVisuals(acts: Activity[], subs: string[]): Activity[] {
 /** Actividad de repaso a partir de una viñeta, historieta o secuencia fallada. */
 export function sceneById(id: string): Activity | null {
   const s = SCENE_BY_ID.get(id)
-  if (s) return sceneAct(s, 'teiru', Math.random() < 0.4)
+  if (s) return sceneAct(s, 'teiru', random() < 0.4)
   const st = STORIES.find((x) => x.id === id)
-  if (st) return storyAct(st, Math.random() < 0.4)
+  if (st) return storyAct(st, random() < 0.4)
   const c = CHAINS.find((x) => x.id === id)
-  if (c) return chainAct(c, Math.random() < 0.5 ? 'te' : 'masu')
+  if (c) return chainAct(c, random() < 0.5 ? 'te' : 'masu')
   const t = TEXTS.find((x) => x.id === id)
   return t ? orderAct(t.id, t.jp, t.es, t.steps) : null
 }

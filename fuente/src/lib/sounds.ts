@@ -42,6 +42,8 @@ export const SOUNDS = {
   historieta: { notes: [...bell(E5, .3, .5, .2), ...bell(A5, .42, .7, .2)], air: [{ t: 0, d: .14, f: 1800, to: 4200, q: .9, v: .22 }, { t: .16, d: .14, f: 2000, to: 4800, q: .9, v: .2 }] },
   /** Puzzle completo: pequeña fanfarria */
   badge: { notes: [...run([C5, E5, G5], .1, (f, t) => [{ f, t, d: .18, v: .18, type: 'triangle' as const }]), ...[C5, E5, G5, C6].map((f) => ({ f, t: .32, d: 1, v: .13, type: 'triangle' as const })), ...bell(C7, .38, .8, .08), ...bell(E7, .5, .8, .06)] },
+  /** Duelo: los dos gatos llegan, golpe de tambor y choque de espadas al salir el VS */
+  duelo: { notes: [{ f: 150, to: 52, t: .78, d: .5, v: .6 }, { f: 120, to: 46, t: 1, d: .7, v: .55 }, { f: 2350, t: 1, d: .5, v: .05, type: 'triangle' }, { f: 3180, t: 1, d: .4, v: .04, type: 'triangle' }], air: [{ t: 0, d: .8, f: 500, to: 3400, q: 1, v: .2 }, { t: .78, d: .06, f: 1500, v: .4 }, { t: 1, d: .3, f: 6500, to: 3500, q: 1.5, v: .16 }] },
   /** Leyenda: llama que prende y acorde largo */
   leyenda: { notes: [{ f: 98, to: 196, t: 0, d: .7, v: .3 }, ...[G4, D5, G5, D6].map((f, i) => ({ f, t: .4 + i * .06, d: 1.5, v: .13, type: 'triangle' as const })), ...bell(G6, .72, 1.1, .08)], air: [{ t: 0, d: .75, f: 400, to: 3200, q: .8, v: .28 }] },
 } satisfies Record<string, { notes: Note[]; air?: Air[] }>

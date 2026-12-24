@@ -1,6 +1,6 @@
 import type { StartQuiz } from '../App'
 import { PRICES } from '../data/shop'
-import { buildJlpt, JLPT_LENGTH, loadJlpt } from '../lib/jlpt'
+import { buildJlpt, JLPT_LENGTH, loadTest } from '../lib/jlpt'
 import { askBuy, examKey, freeExams, openTry, type ExamLevel } from '../lib/pearls'
 import { useStore } from '../lib/store'
 
@@ -15,7 +15,7 @@ export const examCover = (level: ExamLevel) => (level === 'N4' ? 'exam-n4' : 'ex
 export function useJlptTry(level: ExamLevel, start: StartQuiz) {
   const free = useStore((s) => freeExams(s.pearls))
   const paid = useStore((s) => openTry(s, level))
-  const saved = paid ? loadJlpt(level) : undefined
+  const saved = paid ? loadTest(level) : undefined
   const title = `Test Real JLPT ${level}`
   const begin = () => start({ title, scope: `jlpt-${level}`, activities: saved?.activities ?? buildJlpt(level), completes: [], exam: level, jlpt: true, saved })
   const ask = () => askBuy({

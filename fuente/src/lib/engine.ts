@@ -10,7 +10,7 @@ import { KANA, LOOKALIKES } from '../data/kana'
 import { KANJI } from '../data/kanji'
 import { jlptActivity } from './jlpt'
 import { lookalikes, textsWith, typedForm, type KanaText } from './kanaWords'
-import { pick, shuffle } from './random'
+import { pick, random, shuffle } from './random'
 import { addVisuals, kanjiVisuals, sceneById, wordVisuals } from './visual'
 
 export { shuffle }
@@ -369,7 +369,7 @@ const gVocab: Record<string, Gen> = {
   },
   pairs({ item, pool }: Unit & { src: 'vocab' }) {
     const set = [item, ...vocabDistractors(item, pool, 4)]
-    const flip = Math.random() < 0.5
+    const flip = random() < 0.5
     return {
       kind: 'pairs', label: 'Une las parejas',
       pairs: set.map((w) => flip
@@ -639,7 +639,7 @@ const WEIGHT: Partial<Record<Unit['src'], Record<string, number>>> = {
 }
 /** Los tipos que ya han salido en el test pierden peso, para que haya variedad. */
 function byWeight(names: string[], w: Record<string, number> | undefined, times: Map<string, number>): string[] {
-  return names.map((n) => ({ n, k: Math.random() ** ((1 + (times.get(n) ?? 0)) ** 2 / (w?.[n] ?? 1)) })).sort((a, b) => b.k - a.k).map((x) => x.n)
+  return names.map((n) => ({ n, k: random() ** ((1 + (times.get(n) ?? 0)) ** 2 / (w?.[n] ?? 1)) })).sort((a, b) => b.k - a.k).map((x) => x.n)
 }
 /** Dificultad de una actividad: reconocer, elegir, producir. */
 const tier = (a: Activity) => (a.kind === 'pairs' ? 0 : a.kind === 'choice' ? (a.hint && a.refs[0]?.src === 'grammar' ? 2 : 1) : 3)

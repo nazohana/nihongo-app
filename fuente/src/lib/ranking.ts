@@ -6,6 +6,7 @@
 import { useMemo } from 'react'
 import { addMonths, bestStreak, FRAMES, frameFor } from './badges'
 import { botsNow } from './bots'
+import { rivalXp } from './duels'
 import { addOmamori, doneOf } from './pearls'
 import { DEFAULT_NAME, getState, level, monthXp, notifyTestRecorded, studyDay, thisMonth, update, useStore, yearXp, type State } from './store'
 import { useToday } from './today'
@@ -41,11 +42,14 @@ export const entryOf = (s: State, month = thisMonth()) => toEntry({
   level: level(yearXp(s, month.slice(0, 4))).lv,
 }, month)
 
-/** Clasificación del mes de esa fecha con esas personas, yo y los rivales que hagan falta para ser cinco */
-export function standings(me: Entry, people: Row[] = [], now = new Date()): Placed[] {
+/** Clasificación del mes de esa fecha con esas personas, yo y los rivales que hagan falta para ser seis. duels: los míos, que también cambian la experiencia de los rivales */
+export function standings(me: Entry, duels: State['duels'], people: Row[] = [], now = new Date()): Placed[] {
   const month = studyDay(now).slice(0, 7)
   const all = botsNow(now)
-  const bots: Row[] = all.slice(0, Math.max(0, all.length - people.length)).map((b) => ({ ...toEntry(b, month), id: b.id, bot: true }))
+  const bots: Row[] = all.slice(0, Math.max(0, all.length - people.length)).map((b) => {
+    const won = rivalXp(duels, b.id, month)
+    return { ...toEntry({ ...b, xp: Math.max(0, b.xp + won), level: level(Math.max(0, b.yearXp + won)).lv }, month), id: b.id, bot: true }
+  })
   const rows = [{ ...me, id: ME }, ...people, ...bots].sort((a, b) => b.score - a.score)
   return rows.map((r) => ({ ...r, place: rows.findIndex((x) => x.score === r.score) + 1 }))
 }
@@ -53,20 +57,20 @@ export function standings(me: Entry, people: Row[] = [], now = new Date()): Plac
 /* ---------- cierre del mes ---------- */
 const RESULT = 'puesto/'
 /** Último instante de un mes: acaba a las 4:00 del día 1 del siguiente */
-const endOf = (month: string) => new Date(`${addMonths(month, 1)}-01T03:59:59`)
+export const endOf = (month: string) => new Date(`${addMonths(month, 1)}-01T03:59:59`)
 /** Puesto final de ese mes. Si dos dispositivos lo cerraron con datos distintos, vale el mejor. */
 function resultOf(pearls: State['pearls'], month: string) {
   const places = Object.keys(pearls).filter((k) => k.startsWith(`${RESULT}${month}/`)).map((k) => +k.split('/')[2])
   return places.length ? Math.min(...places) : undefined
 }
 /** Meses terminados en los que se ha estudiado y que aún no tienen puesto, del más antiguo al más reciente */
-export const monthsToClose = (s: Pick<State, 'log' | 'xp' | 'pearls'>, month = thisMonth()) =>
+export const monthsToClose = (s: Pick<State, 'log' | 'xp' | 'pearls' | 'duels'>, month = thisMonth()) =>
   [...new Set(Object.keys(s.log).map((d) => d.slice(0, 7)))].sort().filter((m) => m < month && monthXp(s, m) > 0 && !resultOf(s.pearls, m))
 
 /** Da el puesto final de ese mes, con su omamori si está entre los tres primeros */
 export function closeMonth(month: string) {
   const s = getState()
-  const { place } = standings(entryOf(s, month), [], endOf(month)).find((r) => r.id === ME)!
+  const { place } = standings(entryOf(s, month), s.duels, [], endOf(month)).find((r) => r.id === ME)!
   const frame = frameFor(place)
   const key = `${RESULT}${month}/${place}`
   if (frame.place) addOmamori(key, { pearls: frame.pearls, frame: frame.tier, month, place })
