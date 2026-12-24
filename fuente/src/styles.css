@@ -1003,3 +1003,12 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
   #splash.out img { animation: splash-fade .3s both; }
   @keyframes splash-fade { to { opacity: 0; } }
 }
+
+/* Portada de Alfabetos: introducción y una tarjeta por alfabeto, a todo el ancho */
+.alpha-intro { font-size: max(10px, calc(17px + var(--fs, 0px))); line-height: 1.6; color: var(--muted); margin: 0 0 20px; }
+.alpha-list { grid-template-columns: 1fr; margin-bottom: 26px; }
+.alpha-list .li-title { font-size: max(10px, calc(21px + var(--fs, 0px))); font-weight: 700; }
+.alpha-list .sub-img { position: relative; }
+.alpha-list .sub-img img { position: absolute; inset: 0; }
+.alpha-list .li-title, .alpha-list .sub-desc { padding-right: 0; }
+.alpha-jp { white-space: nowrap; }
