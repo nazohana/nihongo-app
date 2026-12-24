@@ -9,7 +9,8 @@ import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
 import { giveLevelPrizes } from '../lib/levels'
 import { addOmamori, giveOmamori, isX2, piecesOf } from '../lib/pearls'
-import { isMissionDone, MISSION_PEARLS, MISSION_XP, type Mission } from '../lib/mission'
+import { isMissionDone, MISSION_PEARLS, MISSION_XP, missionKey, type Theme } from '../lib/mission'
+import type { Comic } from '../lib/stories'
 import { PearlChip } from './Pearls'
 import { Puzzle } from './Puzzle'
 import { XpBar } from './XpBar'
@@ -34,8 +35,10 @@ export interface QuizSpec {
   exam?: 'N5' | 'N4'
   /** Test Real JLPT: el resultado se da por pruebas, como en el examen */
   jlpt?: boolean
-  /** Misión semanal: primero se lee su historieta (components/Mission.tsx) y su premio es fijo */
-  mission?: Mission
+  /** Misión semanal: primero se presenta su tema (components/Mission.tsx) y su premio es fijo */
+  mission?: { week: string; theme: Theme }
+  /** Historieta que se lee antes del quiz (components/Comic.tsx) */
+  comic?: Comic
 }
 
 /** Actividades que no se pueden responder sin oírlas */
@@ -97,7 +100,7 @@ export function Quiz({ spec, onExit, onBadges, onShop, onSummary }: { spec: Quiz
       const count = piecesOf(getState(), week)
       if (before < PIECES) setPuzzle({ week, count, isNew: count > before })
       giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
-      if (mission) addOmamori(mission.key, { pearls: MISSION_PEARLS })
+      if (mission) addOmamori(missionKey(mission.week), { pearls: MISSION_PEARLS })
       else giveOmamori((score / total) * 100, before === PIECES)
       onSummary(count > before)
       setEnding(true)

@@ -53,9 +53,17 @@ export function Rules({ onClose }: { onClose: () => void }) {
 
           <h3>Misión semanal</h3>
           <ul>
-            <li>Cada lunes a las 4:00 hay una historieta nueva en Temas, con palabras que has fallado o aprendido. Tiene 4 páginas y un quiz de 5 preguntas.</li>
-            <li>Al terminar el quiz recibes {MISSION_PEARLS} perlas y {MISSION_XP} XP, aciertes lo que aciertes, en lugar del premio normal de un test. También cuenta como día de estudio.</li>
+            <li>Cada lunes a las 4:00 hay en Temas un test nuevo sobre una tradición japonesa de esas fechas.</li>
+            <li>Al terminarlo recibes {MISSION_PEARLS} perlas y {MISSION_XP} XP, aciertes lo que aciertes, en lugar del premio normal de un test. También cuenta como día de estudio.</li>
             <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
+          </ul>
+
+          <h3>Karaoke e historietas</h3>
+          <ul>
+            <li>Cada lunes a las 4:00 cambian la canción y la historieta de Temas.</li>
+            <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla.</li>
+            <li>Dan el omamori normal de un test.</li>
+            <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan en Temas para siempre.</li>
           </ul>
 
           <h3>Premio de cada nivel</h3>
@@ -103,7 +111,8 @@ export function Rules({ onClose }: { onClose: () => void }) {
             ['X2 en experiencia durante 24 h', <Price n={PRICES.x2} />],
             ['Primera pieza del puzzle que compras en la semana', <Price n={PRICES.firstPiece} />],
             ['Cada pieza siguiente', <Price n={PRICES.nextPiece} />],
-            ['Canción', <Price n={PRICES.song} />],
+            ['Canción de la semana', <Price n={PRICES.song} />],
+            ['Historieta de la semana', <Price n={PRICES.story} />],
             ['Recuperar la racha', <Price n={PRICES.streak} />],
             ['Avatar', <Price n={PRICES.avatar} />],
           ]} />

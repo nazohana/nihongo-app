@@ -1,10 +1,10 @@
-// Historietas de la misión semanal: una por semana, siempre 4 páginas de 60 caracteres como máximo (sin contar las lecturas).
+// Historietas que salen cada semana en Temas y en la tienda: siempre 4 páginas de 60 caracteres como máximo (sin contar las lecturas).
 // @id|tema a partir del cual sale|título|tipo de palabra de la ranura (comida, bebida, lugar, animal, cosa, vehiculo)|palabras que no valen en la ranura
 // viñeta|japonés|español       cuatro líneas; la viñeta es una de public/scenes y no se repite en la historia
 // *q|qEs|a|aEs                 pregunta por la palabra de la ranura; las respuestas falsas salen solas
 // ?página|q|qEs|a|aEs          pregunta de comprensión; debajo, sus respuestas falsas: -japonés|español
 // ＊ es la ranura: la app pone ahí una palabra que la persona ha fallado o aprendido, y su dibujo en la esquina.
-// No cambies los id ni los reutilices: con ellos se sabe qué historias ya se han leído. Al terminar: node scripts/revisar_misiones.mjs
+// No cambies los id ni los reutilices: con ellos se sabe qué historias ya se han leído. Al terminar: node scripts/revisar_historietas.mjs
 @manana|4|La mañana de Cuco|comida|ご飯
 despertar|朝{あさ}です。クコさんは 起{お}きます。|Es por la mañana. Cuco se levanta.
 dientes|クコさんは 歯{は}を 磨{みが}きます。まだ 眠{ねむ}いです。|Cuco se cepilla los dientes. Todavía tiene sueño.

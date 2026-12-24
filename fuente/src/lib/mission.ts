@@ -1,180 +1,136 @@
 /**
- * Misión semanal: una historieta de 4 páginas y un quiz de 5 preguntas sobre ella.
- * Las historias están en content/misiones.txt y van dentro de la app, así que funciona sin conexión. Cada semana se elige
- * una sin leer del nivel de la persona, la que más palabras falladas y aprendidas tenga, y una de esas palabras rellena su ranura.
- * Lo hecho se guarda en State.pearls con la clave mision/<lunes>/<historia>, con las perlas del premio.
+ * Misión semanal: un test sobre un tema de la cultura japonesa propio de esas fechas.
+ * Los temas están en content/cultura.txt y van dentro de la app, así que funciona sin conexión. El de cada semana sale solo de la fecha: es el mismo para todos.
+ * Lo hecho se guarda en State.pearls con la clave mision/<lunes>/<tema>, con las perlas del premio.
  */
-import raw from '../../content/misiones.txt?raw'
-import { WORD_PICS } from '../data/scenes'
-import { TOPIC_WORDS, VOCAB } from '../data/vocab'
+import raw from '../../content/cultura.txt?raw'
+import { addDays, weekOf } from './badges'
 import { toKana, toPlain } from './furigana'
 import { chunksOf } from './order'
 import { shuffle } from './random'
 import type { State } from './store'
-import type { Activity, ItemRef, VocabWord } from './types'
-import { refsOf, tokenize } from './words'
+import type { Activity, ItemRef } from './types'
+import { refsOf, registerGloss, tokenFor, tokenize } from './words'
 
 export const MISSION_PEARLS = 50, MISSION_XP = 200
-/** Caracteres de cada página como máximo, sin contar las lecturas */
-export const PAGE_MAX = 60
-const SLOT = '＊'
-
-/** Palabras que pueden ir en la ranura, con su traducción dentro de una frase. Todas tienen dibujo (WORD_PICS). */
-const SLOTS: Record<string, Record<string, string>> = {
-  comida: { 魚: 'pescado', 肉: 'carne', 野菜: 'verdura', 果物: 'fruta', 卵: 'huevos', パン: 'pan', すし: 'sushi', ラーメン: 'ramen', カレー: 'curry', りんご: 'manzanas', ご飯: 'arroz' },
-  bebida: { 水: 'agua', お茶: 'té', 牛乳: 'leche', コーヒー: 'café' },
-  lugar: { 駅: 'la estación', 銀行: 'el banco', 郵便局: 'la oficina de correos', 図書館: 'la biblioteca', 公園: 'el parque', 学校: 'la escuela', 病院: 'el hospital', お寺: 'el templo', 映画館: 'el cine', スーパー: 'el supermercado' },
-  animal: { 犬: 'un perro', 猫: 'un gato', 鳥: 'un pájaro', 牛: 'una vaca', 馬: 'un caballo', 豚: 'un cerdo', うさぎ: 'un conejo', ぞう: 'un elefante' },
-  cosa: { 本: 'un libro', かばん: 'un bolso', かぎ: 'una llave', 時計: 'un reloj', かさ: 'un paraguas', 鉛筆: 'un lápiz', 写真: 'una foto', ぼうし: 'un sombrero', めがね: 'unas gafas', くつ: 'unos zapatos', シャツ: 'una camisa' },
-  vehiculo: { 電車: 'tren', バス: 'autobús', 自転車: 'bici', 車: 'coche', タクシー: 'taxi', 飛行機: 'avión' },
-}
 
 interface Line { jp: string; es: string }
-interface Page extends Line { pic: string }
-interface Question { q: Line; a: Line; wrong: Line[]; page: number }
-export interface Story { id: string; level: number; title: string; slot: string; not: string[]; pages: Page[]; ask: Question; quiz: Question }
+export interface Theme { id: string; from: string; to: string; title: string; jp: string; pic: string; text: string; asks: { q: string; a: string; wrong: string[] }[]; words: Line[]; lines: Line[] }
 
-function parse(): Story[] {
-  const out: Story[] = []
+/** Otras palabras de los textos (líneas «=» del archivo) */
+const EXTRA: Line[] = []
+function parse(): Theme[] {
+  const out: Theme[] = []
   for (const line of raw.split('\n')) {
     if (!line.trim() || line.startsWith('//')) continue
-    const f = line.replace(/^[@*?-]/, '').split('|').map((x) => x.trim())
-    const st = out[out.length - 1]
-    if (line[0] === '@') out.push({ id: f[0], level: +f[1], title: f[2], slot: f[3], not: f[4] ? f[4].split(',') : [], pages: [], ask: null!, quiz: null! })
-    else if (line[0] === '*') st.ask = { q: { jp: f[0], es: f[1] }, a: { jp: f[2], es: f[3] }, wrong: [], page: st.pages.findIndex((p) => p.jp.includes(SLOT)) }
-    else if (line[0] === '?') st.quiz = { page: +f[0] - 1, q: { jp: f[1], es: f[2] }, a: { jp: f[3], es: f[4] }, wrong: [] }
-    else if (line[0] === '-') st.quiz.wrong.push({ jp: f[0], es: f[1] })
-    else st.pages.push({ pic: f[0], jp: f[1], es: f[2] })
+    const f = line.slice(1).split('|').map((x) => x.trim())
+    const t = out[out.length - 1]
+    if (line[0] === '=') EXTRA.push({ jp: f[0], es: f[1] })
+    else if (line[0] === '@') out.push({ id: f[0], from: f[1], to: f[2], title: f[3], jp: f[4], pic: f[5], text: '', asks: [], words: [], lines: [] })
+    else if (line[0] === '>') t.text = f[0]
+    else if (line[0] === '?') t.asks.push({ q: f[0], a: f[1], wrong: f.slice(2) })
+    else if (line[0] === '+') t.words.push({ jp: f[0], es: f[1] })
+    else if (line[0] === '*') t.lines.push({ jp: f[0], es: f[1] })
   }
   return out
 }
-let all: Story[] | null = null
-export const stories = () => (all ??= parse())
-
-/* ---------- la ranura ---------- */
-const BY_JP = new Map<string, VocabWord>()
-const wordOf = (plain: string) => {
-  if (!BY_JP.size) for (const w of VOCAB) { const k = toPlain(w.jp); if (!BY_JP.has(k)) BY_JP.set(k, w) }
-  return BY_JP.get(plain)!
-}
-/** Palabras de su tipo que no salen ya en la historia. `fits`: solo las que además quedan bien en la frase. */
-export function slotWords(st: Story, fits: boolean): string[] {
-  const text = st.pages.map((p) => toPlain(p.jp)).join()
-  return Object.keys(SLOTS[st.slot]).filter((k) => !text.includes(k) && !text.includes(toKana(wordOf(k).jp)) && !(fits && st.not.includes(k)))
-}
-const put = (x: Line, slot: string, k: string): Line => ({
-  jp: x.jp.replaceAll(SLOT, wordOf(k).jp),
-  es: x.es.replaceAll(SLOT, SLOTS[slot][k]).replace(/\b([Aa]|[Dd]e) el\b/g, (_, p: string) => p + 'l'),
-})
-
-/* ---------- qué historia toca ---------- */
-const KEY = 'mision/'
-const doneKeys = (p: State['pearls']) => Object.keys(p).filter((k) => k.startsWith(KEY)).map((k) => k.slice(KEY.length).split('/') as [week: string, story: string])
-export const isMissionDone = (p: State['pearls'], week: string) => doneKeys(p).some(([w]) => w === week)
-
-type Progress = Pick<State, 'completed' | 'review' | 'pearls' | 'unlocked'>
-/** Palabras aprendidas (de los temas y categorías con algún test hecho) y falladas o marcadas, y el tema más alto al que se ha llegado. */
-export function knownWords({ completed, review, unlocked }: Progress) {
-  const learned = new Set<string>(), failed = new Set<string>()
-  let top = unlocked.N4 ? 13 : 0
-  for (const id of Object.keys(completed)) {
-    const topic = id.match(/^t\d\d/)?.[0]
-    if (topic) { top = Math.max(top, +topic.slice(1)); for (const w of TOPIC_WORDS[topic] ?? []) learned.add(w.jp) }
-    else if (id.startsWith('voc-')) for (const w of VOCAB) if (w.cat === id.slice(4)) learned.add(w.jp)
-  }
-  for (const { ref } of Object.values(review)) {
-    if (ref.src === 'vocab') { const w = VOCAB.find((v) => v.id === ref.id); if (w) failed.add(w.jp) }
-    else if (ref.src === 'word') failed.add(ref.jp)
-    else if (ref.src === 'conj') failed.add(ref.base)
-  }
-  return { learned, failed, top }
+const bare = (s: string) => s.replace(/[[\]]/g, '')
+export const textsOf = (t: Theme) => [t.jp, t.title, t.text, ...t.asks.flatMap((q) => [q.q, q.a, ...q.wrong]), ...t.words.map((w) => w.jp), ...t.lines.map((l) => bare(l.jp))]
+let all: Theme[] | null = null
+export function themes(): Theme[] {
+  if (all) return all
+  all = parse()
+  // Significado de las palabras que no están en el vocabulario, solo dentro de estos textos: そば aquí son fideos y en otros temas, «cerca»
+  registerGloss(all.flatMap(textsOf), [...all.flatMap((t) => t.words), ...EXTRA])
+  return all
 }
 
-/** Número fijo para cada texto: desempata siempre igual, para que la historia no cambie cada vez que se abre la app. */
-const hash = (s: string) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261)
-const best = <T,>(list: T[], score: (x: T) => number, id: (x: T) => string) =>
-  [...list].sort((a, b) => score(b) - score(a) || hash(id(a)) - hash(id(b)))[0]
-
-/** Sin nada estudiado salen las de los primeros temas */
-const FIRST = 4
-export function choose(s: Progress, week: string): { story: Story; word: string } {
-  const { learned, failed, top } = knownWords(s)
-  const worth = (jp: string) => (failed.has(jp) ? 4 : 0) + (learned.has(jp) ? 1 : 0)
-  const readAt = new Map(doneKeys(s.pearls).map(([w, id]) => [id, w]))
-  const fresh = stories().filter((x) => !readAt.has(x.id))
-  const fit = fresh.filter((x) => x.level <= Math.max(top, FIRST))
-  const score = (x: Story) => {
-    const words = new Set(x.pages.flatMap((p) => tokenize(p.jp.replaceAll(SLOT, ''))).flatMap((t) => (t.entry ? [t.entry.jp] : [])))
-    return [...words].reduce((n, w) => n + worth(w), 0) + Math.max(0, ...slotWords(x, true).map((k) => worth(wordOf(k).jp)))
-  }
-  const story = fit.length ? best(fit, score, (x) => week + x.id)
-    // Ya no queda ninguna de su nivel: la más fácil de las que faltan o, si se han leído todas, la más antigua
-    : fresh.length ? best(fresh, (x) => -x.level, (x) => week + x.id)
-      : [...stories()].sort((a, b) => readAt.get(a.id)!.localeCompare(readAt.get(b.id)!))[0]
-  return { story, word: best(slotWords(story, true), (k) => worth(wordOf(k).jp), (k) => week + k) }
+/* ---------- qué tema toca ---------- */
+const weekday = (day: string) => new Date(day + 'T12:00').getDay()
+function covers(t: Theme, day: string): boolean {
+  const md = day.slice(5)
+  const nth = t.from.match(/^(\d\d)-([LD])(\d)$/) // 10-L2: segundo lunes de octubre
+  if (!nth) return md >= t.from && md <= t.to
+  return md.startsWith(nth[1]) && weekday(day) === (nth[2] === 'L' ? 1 : 0) && Math.ceil(+md.slice(3) / 7) === +nth[3]
 }
+/** Días que dura un tema (en un año bisiesto, para contar el 29 de febrero) */
+const span = (t: Theme) => (t.to ? Math.round((Date.parse(`2028-${t.to}`) - Date.parse(`2028-${t.from}`)) / 864e5) + 1 : 1)
+/** Los de más días son de temporada; los demás, fiestas con fecha */
+const SEASON = 9
 
-/* ---------- historieta y quiz ---------- */
-export interface MissionPage extends Page { /** Dibujo de la palabra de la ranura */ inset?: string }
-export interface Mission { key: string; week: string; title: string; pages: MissionPage[] }
-
-export function buildMission(story: Story, word: string, week: string): Mission {
-  const pages = story.pages.map((p) => ({ pic: p.pic, ...put(p, story.slot, word), ...(p.jp.includes(SLOT) && { inset: WORD_PICS[word][0] }) }))
-  return { key: `${KEY}${week}/${story.id}`, week, title: story.title, pages }
+/** Temas que encajan en una semana: primero las fiestas, de menos a más días, y luego los de temporada, el que antes se acaba. */
+function fitting(week: string): Theme[] {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(week, i))
+  const season = (t: Theme) => span(t) > SEASON
+  return themes().filter((t) => days.filter((d) => covers(t, d)).length >= Math.min(span(t), 7) / 2)
+    .sort((a, b) => Number(season(a)) - Number(season(b)) || (season(a) ? a.to.localeCompare(b.to) : span(a) - span(b)))
 }
-
-const vocabRefs = (jp: string): ItemRef[] => tokenize(jp).flatMap((t) => refsOf(t)).filter((r) => r.src === 'vocab')
-const sentences = (s: string, end: RegExp) => s.split(end).map((x) => x.trim()).filter(Boolean)
-/** Frases de la historia que se pueden ordenar, cada una con su traducción */
-export function orderable(pages: Line[]): Line[] {
-  return pages.filter((p) => !/[「」]/.test(p.jp)).flatMap((p) => {
-    const jp = sentences(p.jp, /(?<=[。！？])/), es = sentences(p.es, /(?<=[.!?])\s+/)
-    return jp.length === es.length ? jp.map((x, i) => ({ jp: x, es: es[i] })) : []
-  }).filter((x) => /。$/.test(x.jp) && chunksOf(x.jp))
-}
-
-function choice(label: string, { q, a, wrong }: Omit<Question, 'page'>, from: Line, refs: ItemRef[], images?: string[]): Activity {
-  return {
-    kind: 'choice', label, prompt: q.jp, promptLang: 'ja', hint: q.es, images,
-    options: shuffle([{ text: a.jp, lang: 'ja' as const, correct: true }, ...wrong.map((w) => ({ text: w.jp, lang: 'ja' as const, correct: false, why: `«${w.jp}» significa «${w.es}».` }))]),
-    explanation: `En la historia: «${from.jp}» («${from.es}»)`, refs,
-  }
-}
-
-/** Las 5 preguntas: ordenar las viñetas, comprensión, escuchar, la palabra de la ranura y ordenar una frase. */
-export function missionQuiz(story: Story, word: string, { pages }: Mission): Activity[] {
-  const { slot, ask, quiz } = story
-  const text: Line = { jp: pages.map((p) => p.jp).join(''), es: pages.map((p) => p.es).join(' ') }
-  const steps = pages.map((p) => p.pic)
-  const order: Activity = { kind: 'sequence', label: 'Lee la historia y pon las viñetas en orden', prompt: text.jp, es: text.es, steps, images: shuffle(steps), explanation: text.es, refs: [] }
-
-  const comprehension = choice('¿Qué pasa en la historia?', quiz, pages[quiz.page], vocabRefs(quiz.a.jp), steps)
-
-  const wrongWords = shuffle(slotWords(story, false).filter((k) => k !== word)).slice(0, 3)
-  const ref: ItemRef[] = [{ src: 'vocab', id: wordOf(word).id }]
-  const slotPage = pages[ask.page]
-  const at = story.pages[ask.page].jp
-  const mine = put({ jp: SLOT, es: SLOT }, slot, word)
-  const gap: Activity = Math.random() < 0.5
-    ? choice('¿Lo recuerdas? Responde sobre la historia', { q: ask.q, a: put(ask.a, slot, word), wrong: wrongWords.map((k) => put(ask.a, slot, k)) }, slotPage, ref)
-    : {
-      kind: 'choice', label: 'Completa la frase de la historia', prompt: put({ jp: at.replace(SLOT, `[${SLOT}]`), es: '' }, slot, word).jp, promptLang: 'ja', muted: true, context: slotPage.es,
-      options: shuffle([word, ...wrongWords].map((k) => ({ text: wordOf(k).jp, lang: 'ja' as const, correct: k === word, why: k === word ? undefined : `«${wordOf(k).jp}» significa «${wordOf(k).es}».` }))),
-      explanation: `«${mine.jp}» significa «${wordOf(word).es}».`, refs: ref,
+const plans = new Map<string, Map<string, Theme>>()
+/** El tema de esa semana (su lunes), sin repetir ninguno en el año. */
+export function themeOf(week: string): Theme {
+  const year = week.slice(0, 4)
+  let plan = plans.get(year)
+  if (!plan) {
+    plans.set(year, plan = new Map())
+    const used = new Set<Theme>()
+    let w = weekOf(`${year}-01-01`)
+    if (w < `${year}-01-01`) w = addDays(w, 7)
+    for (; w.startsWith(year); w = addDays(w, 7)) {
+      const fit = fitting(w)
+      const t = fit.find((x) => !used.has(x)) ?? fit[0] ?? themes()[0]
+      used.add(t)
+      plan.set(w, t)
     }
-
-  // La página que se escucha no es la de la pregunta de comprensión ni la de la ranura
-  const heard = shuffle(pages.filter((_, i) => i !== quiz.page && i !== ask.page))[0]
-  const listenBase = {
-    kind: 'choice' as const, prompt: heard.jp, promptLang: 'ja' as const,
-    options: shuffle(pages.map((p) => ({ text: p.es, lang: 'es' as const, correct: p === heard, why: p === heard ? undefined : `Eso se dice «${p.jp}»` }))),
-    explanation: `«${heard.jp}» significa «${heard.es}»`, refs: vocabRefs(heard.jp),
   }
-  const listen: Activity = { ...listenBase, label: 'Escucha y elige qué parte de la historia es', speak: heard.jp, hidePrompt: true, alt: { ...listenBase, label: '¿Qué parte de la historia es?' } }
+  return plan.get(week)!
+}
 
-  const lines = orderable(pages), other = lines.filter((l) => !heard.jp.includes(l.jp))
-  const line = shuffle(other.length ? other : lines)[0]
-  const chunks: Activity = { kind: 'order', label: 'Ordena esta frase de la historia', prompt: line.es, chunks: chunksOf(line.jp)!, decoys: [], explanation: `La frase es «${line.jp}».`, refs: vocabRefs(line.jp) }
+const KEY = 'mision/'
+export const missionKey = (week: string) => `${KEY}${week}/${themeOf(week).id}`
+export const isMissionDone = (p: State['pearls'], week: string) => Object.keys(p).some((k) => k.startsWith(`${KEY}${week}/`))
 
-  return [comprehension, listen, gap, chunks, order]
+/* ---------- el test ---------- */
+const refsIn = (jp: string): ItemRef[] => tokenize(jp).flatMap((t) => refsOf(t)).filter((r) => r.src === 'vocab')
+const wordRef = (w: Line): ItemRef[] => refsOf(tokenFor(w.jp, w.jp, w.es)).filter((r) => r.src !== 'conj')
+const KANJI = /[\u3400-\u9fff]/
+/** Japonés sin nada de español */
+const langOf = (s: string) => (/[a-záéíóúñ0-9]/i.test(s) ? 'es' as const : 'ja' as const)
+
+/** 8 actividades: 3 preguntas sobre el texto, parejas, completar, escribir la lectura, escuchar y ordenar. */
+export function missionTest(t: Theme): Activity[] {
+  const asks = shuffle(t.asks).map(({ q, a, wrong }): Activity => ({
+    kind: 'choice', label: '¿Lo recuerdas?', prompt: q, promptLang: 'es',
+    options: shuffle([a, ...wrong].map((text) => ({ text, lang: langOf(text), correct: text === a }))),
+    explanation: `La respuesta es «${a}».`, refs: [],
+  }))
+  const note = (w: Line) => `«${w.jp}» significa «${w.es}».`
+  const pairs: Activity = {
+    kind: 'pairs', label: 'Une cada palabra con su significado',
+    pairs: t.words.map((w) => ({ left: w.jp, leftLang: 'ja', right: w.es, rightLang: 'es', ref: wordRef(w)[0], note: note(w) })),
+    explanation: 'Repasa las parejas que has fallado.', refs: t.words.flatMap(wordRef),
+  }
+  const lines = shuffle(t.lines)
+  const toOrder = lines.find((l) => chunksOf(l.jp))!
+  const [gapLine, heard] = lines.filter((l) => l !== toOrder)
+  const wordAt = (l: Line) => l.jp.match(/\[(.+)\]/)![1]
+  const mine = t.words.find((w) => w.jp === wordAt(gapLine))!
+  const gap: Activity = {
+    kind: 'choice', label: 'Completa la frase', prompt: gapLine.jp, promptLang: 'ja', muted: true, context: gapLine.es,
+    options: shuffle([mine, ...shuffle(t.words.filter((w) => w !== mine)).slice(0, 3)].map((w) => ({ text: w.jp, lang: 'ja' as const, correct: w === mine, why: w === mine ? undefined : note(w) }))),
+    explanation: note(mine), refs: wordRef(mine),
+  }
+  const toRead = shuffle(t.words.filter((w) => KANJI.test(w.jp) && w !== mine))[0]
+  const read: Activity = {
+    kind: 'write', label: `Escribe la lectura de «${toPlain(toRead.jp)}» en kana`, prompt: toPlain(toRead.jp), promptLang: 'es', context: toRead.es, answerLang: 'ja',
+    answers: [toKana(toRead.jp)], shown: toKana(toRead.jp), explanation: `«${toPlain(toRead.jp)}» se lee «${toKana(toRead.jp)}».`, refs: wordRef(toRead),
+  }
+  const whole = (l: Line) => bare(l.jp)
+  const base = {
+    kind: 'choice' as const, prompt: whole(heard), promptLang: 'ja' as const,
+    options: shuffle(t.lines.map((l) => ({ text: l.es, lang: 'es' as const, correct: l === heard, why: l === heard ? undefined : `Eso se dice «${whole(l)}»` }))),
+    explanation: `«${whole(heard)}» significa «${heard.es}»`, refs: refsIn(whole(heard)),
+  }
+  const listen: Activity = { ...base, label: 'Escucha y elige la traducción', speak: whole(heard), hidePrompt: true, alt: { ...base, label: '¿Qué significa?' } }
+  const order: Activity = { kind: 'order', label: 'Ordena la frase', prompt: toOrder.es, chunks: chunksOf(toOrder.jp)!, decoys: [], explanation: `La frase es «${whole(toOrder)}».`, refs: refsIn(whole(toOrder)) }
+  return [asks[0], pairs, gap, asks[1], read, listen, asks[2], order]
 }

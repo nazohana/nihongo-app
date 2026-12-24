@@ -3,7 +3,7 @@
  * No se guarda el saldo, sino un registro que solo crece (State.pearls): clave → perlas, en negativo si se gastan.
  * Dos dispositivos se fusionan uniendo sus registros, así que nada se suma ni se cobra dos veces. Claves:
  *   test/<at>                    omamori de ese test
- *   mision/<lunes>/<historia>    misión semanal de esa semana, ya hecha (lib/mission.ts); dice también qué historias se han leído
+ *   mision/<lunes>/<tema>        misión semanal de esa semana, ya hecha (lib/mission.ts)
  *   nivel/<año>/<n>              premio por subir ese año al nivel n (lib/levels.ts): omamori con perlas
  *   nivel/perlas/<año>/<n>       ídem, perlas directas
  *   nivel/pieza/<lunes>/<año>/<n>  ídem, una pieza del puzzle de esa semana, directa o en un omamori; siempre 0 perlas
@@ -16,7 +16,8 @@
  *   compra/x2/<AAAA-MM-DD>       experiencia doble comprada para ese día (de 4:00 a 4:00)
  *   x2/<AAAA-MM-DD>              ídem, regalada en un omamori; siempre 0 perlas
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó
- *   compra/cancion/<id>          canción desbloqueada
+ *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
+ *   compra/historieta/<id>/<lunes>  ídem, historieta
  */
 import { useMemo, useSyncExternalStore } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
@@ -104,7 +105,11 @@ export function pastAvatars(s: Progress, week = weekOf()) {
   return BADGE_WEEKS.filter((w) => w.id < week && !won.has(w.id)).reverse().map((w) => weekBadge(w.id))
 }
 
-export const songKey = (id: string) => `${BUY}cancion/${id}`
+/** Canciones e historietas: cada semana se vende una de cada (lib/weekly.ts) */
+export const itemKey = (kind: 'cancion' | 'historieta', id: string, week: string) => `${BUY}${kind}/${id}/${week}`
+/** Las compradas: id → semana de la compra, en el orden en que se compraron */
+export const boughtItems = (p: Ledger, kind: 'cancion' | 'historieta') =>
+  new Map(bought(p, kind).map((k) => k.split('/')).map(([id, week = '']) => [id, week] as const).sort((a, b) => a[1].localeCompare(b[1])))
 
 /** Compra si no se tiene ya y hay perlas suficientes. */
 export function buy(key: string, price: number): boolean {
@@ -136,7 +141,7 @@ function slot<T>() {
 }
 
 /** Compra que se está confirmando (BuyModal, en components/Shop.tsx) */
-export interface Product { key: string; price: number; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string }
+export interface Product { key: string; price: number; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' } }
 const cart = slot<Product>()
 export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use

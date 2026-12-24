@@ -1,10 +1,10 @@
-// Comprueba content/misiones.txt. Desde fuente/: node scripts/revisar_misiones.mjs
+// Comprueba content/historietas.txt. Desde fuente/: node scripts/revisar_historietas.mjs
 import { existsSync } from 'node:fs'
 import { createServer } from 'vite'
 
 globalThis.window ??= {}
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
-const M = await vite.ssrLoadModule('/src/lib/mission.ts')
+const M = await vite.ssrLoadModule('/src/lib/stories.ts')
 const { toPlain } = await vite.ssrLoadModule('/src/lib/furigana.tsx')
 const { tokenize } = await vite.ssrLoadModule('/src/lib/words.ts')
 const errors = []
@@ -31,7 +31,7 @@ for (const st of M.stories()) {
   const words = M.slotWords(st, true)
   if (words.length < 2 || M.slotWords(st, false).length < 3) bad('pocas palabras para la ranura')
   for (const w of words) {
-    const m = M.buildMission(st, w, '2027-01-04')
+    const m = M.buildComic(st, w)
     for (const p of m.pages) {
       const n = toPlain(p.jp).length
       longest = Math.max(longest, n)
@@ -40,7 +40,7 @@ for (const st of M.stories()) {
     }
     if (!M.orderable(m.pages).length) { bad('ninguna frase se puede ordenar'); break }
     for (let i = 0; i < 4; i++) {
-      const acts = M.missionQuiz(st, w, m)
+      const acts = M.comicQuiz(st, w, m)
       if (acts.length !== 5) bad(`${acts.length} preguntas`)
       for (const a of acts) if (a.kind === 'choice' && new Set(a.options.map((o) => o.text)).size !== a.options.length) bad(`respuestas repetidas: ${a.label}`)
     }
