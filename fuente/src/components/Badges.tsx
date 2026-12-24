@@ -265,7 +265,7 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
   const week = item.id.split('/')[0]
   const n = item.count ?? PIECES
   return (
-    <section className="card-section badge-section">
+    <section className="card-section badge-section puzzle-card">
       <h2>Puzzle de la semana<span className="badge-count">{n}/{PIECES}</span></h2>
       <div className="puzzle-row">
         <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <Badge id={item.id} /> : <Puzzle week={week} count={n} />}</button>

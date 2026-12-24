@@ -716,6 +716,8 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 /* Mientras baja, la pieza puede salirse de la ventana del premio */
 .party-body:has(.piece-new) { overflow: visible; }
 .puzzle-row { display: flex; align-items: center; gap: 28px; margin: 14px 0; }
+/* Va en una tarjeta como las demás, no en una sección abierta */
+.card-section.puzzle-card { margin: 0 0 26px; padding: 16px 18px 18px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
 .puzzle-btn { flex: 0 0 min(300px, 46%); padding: 0; border-radius: 50%; }
 .puzzle-btn:active { transform: scale(.97); }
 .puzzle-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
