@@ -16,15 +16,12 @@ import { WrappedBanner } from '../components/Wrapped'
 import { useToday, useYearXp } from '../lib/today'
 import { isX2, useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
-import { hasJapaneseVoice, speak } from '../lib/speech'
+import { RATES, rateLevel, speak } from '../lib/speech'
 import { useSync, connect, disconnect, syncNow } from '../lib/sync'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
 
 const FONT_LEVELS = 8
-/** Velocidad de la voz en cada nivel. Una guardada de antes que caiga entre dos (0,85) se conserva y se ve en el más cercano */
-const RATES = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
-const rateLevel = (r: number) => RATES.reduce((best, v, i) => (Math.abs(v - r) <= Math.abs(RATES[best] - r) + 1e-9 ? i : best), 0) + 1
 
 export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, openPath, calendar, setCalendar }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean; setShop: (v: boolean) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void }) {
   const { days, saved } = useDone()
@@ -106,9 +103,9 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
           <LevelSlider count={FONT_LEVELS} value={s.settings.fontLevel} onChange={(n) => set('fontLevel', n)} label="Tamaño de letra" markLabel="Tamaño" ends={['A', 'A']} />
         </div>
         <div className="switch-row font-row voice-row">
-          <span className="switch-label">Velocidad de la voz<small>Nivel {rateLevel(s.settings.speechRate)} de {RATES.length} · {s.settings.speechRate.toLocaleString('es')}×{hasJapaneseVoice() ? '' : ' · no se ha encontrado voz japonesa en este dispositivo'}</small></span>
+          <span className="switch-label">Velocidad de la voz</span>
           <button className="btn small" onClick={() => speak('こんにちは。にほんごを べんきょうしましょう。')}>Probar</button>
-          <LevelSlider count={RATES.length} value={rateLevel(s.settings.speechRate)} onChange={(n) => set('speechRate', RATES[n - 1])} label="Velocidad de la voz" markLabel="Velocidad" ends={['−', '+']} />
+          <LevelSlider count={RATES.length} value={rateLevel(s.settings.speechRate)} onChange={(n) => set('speechRate', RATES[n - 1])} label="Velocidad de la voz" markLabel="Velocidad" marks={RATES.map((r) => `${r.toLocaleString('es')}×`)} ends={['−', '+']} />
         </div>
         <NoSound />
       </section>
