@@ -1,4 +1,4 @@
-/* Final del Test Real JLPT */
+/* Final del Test JLPT */
 .jlpt-end h2 { font-size: min(10.5vw, max(26px, calc(42px + var(--fs, 0px)))); }
 .jlpt-msg { max-width: 460px; margin: 4px 0 14px; }
 .jlpt-end .cat-up { width: min(250px, 30vh); }

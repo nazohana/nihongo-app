@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
@@ -6,6 +6,7 @@ import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
 import { getSettings, recordAnswer, recordTest, testXp, recordExam, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, yearXp } from '../lib/store'
 import { shuffle } from '../lib/engine'
+import type { ExamShare } from '../lib/shareCard'
 import { PIECES, weekOf } from '../lib/badges'
 import { duelSave, playDuel } from '../lib/duels'
 import { giveLevelPrizes } from '../lib/levels'
@@ -17,6 +18,7 @@ import { PearlChip } from './Pearls'
 import { XpBar } from './XpBar'
 import { Icon } from './ui'
 import { JlptEnd, JlptParty } from './JlptEnd'
+import { ShareExam } from './ShareExam'
 import { Markdown } from './Markdown'
 import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
 import { OrderAct } from './OrderAct'
@@ -36,9 +38,9 @@ export interface QuizSpec {
   completes: string[]
   review?: boolean
   exam?: 'N5' | 'N4'
-  /** Test Real JLPT: el resultado se da por pruebas, como en el examen */
+  /** Test JLPT: el resultado se da por pruebas, como en el examen */
   jlpt?: boolean
-  /** Test Real JLPT o duelo dejado a medias: sigue por la misma pregunta */
+  /** Test JLPT o duelo dejado a medias: sigue por la misma pregunta */
   saved?: TestSave<Result | null>
   /** Duelo del que es el test (lib/duels.ts): su omamori llega con el resultado de los dos */
   duel?: string
@@ -75,6 +77,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   const total = acts.length
   /** El test ya está guardado y la pantalla de resultado está entrando */
   const [ending, setEnding] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const jlptLevel = spec.jlpt ? spec.exam : undefined
   const saveId = jlptLevel ?? (spec.duel && duelSave(spec.duel))
   useEffect(() => {
@@ -83,6 +86,8 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   const cantHear = () => { setAudioOff(true); stopSpeaking(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
   /** Vuelve a poner con audio las preguntas de este test que quedan por responder. */
   const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...spec.activities.slice(from)]) }
+
+  const closeShare = useCallback(() => setSharing(false), [])
 
   const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => {
     if (results[idx] || view !== idx) return
@@ -135,8 +140,13 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   const last = results[idx] ? idx + 1 : idx
   const pages = [...new Set([view - 1, view, view + 1, idx])].filter((i) => i >= 0 && i <= last).sort((x, y) => x - y)
 
+  const shareOf = (level: 'N5' | 'N4'): ExamShare => {
+    const pct = Math.round((score / total) * 100), pts = jlptLevel && jlptScore(jlptLevel, parts.current)
+    return { title: spec.title, level, ok: score, total, pass: pts ? pts.pass : pct > EXAM_PASS, mark: pts ? `${pts.total}/180` : `${pct}%` }
+  }
+
   const summary = () => {
-    if (jlptLevel) return <JlptEnd level={jlptLevel} parts={parts.current} gained={gained} onExit={onExit} />
+    if (jlptLevel) return <JlptEnd level={jlptLevel} parts={parts.current} gained={gained} onExit={onExit} onShare={() => setSharing(true)} />
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
@@ -147,7 +157,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
           {spec.exam && (pct > EXAM_PASS
             ? <div className="exam-banner pass">¡Aprobado con un {pct}%!{spec.exam === 'N5' && ' Has desbloqueado el nivel N4.'}</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Necesitas más del {EXAM_PASS}% para aprobar. ¡Repasa y vuelve a intentarlo!</div>)}
-          <div className="result-cta"><button className="btn primary" onClick={onExit}>{spec.duel ? 'Continuar' : '¡A por mi premio!'}</button></div>
+          <div className="result-cta">{spec.exam && <button className="btn" onClick={() => setSharing(true)}>Compartir</button>}<button className="btn primary" onClick={onExit}>{spec.duel ? 'Continuar' : '¡A por mi premio!'}</button></div>
         </div>
     )
   }
@@ -189,6 +199,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
         <Pager view={view} pages={pages} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
       {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
+      {sharing && spec.exam && <ShareExam result={shareOf(spec.exam)} onClose={closeShare} />}
     </div>
   )
 }

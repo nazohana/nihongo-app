@@ -45,7 +45,7 @@ function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string;
   )
 }
 
-/** Un intento del Test Real JLPT: al pagarlo empieza */
+/** Un intento del Test JLPT: al pagarlo empieza */
 function ExamProduct({ level, start }: { level: ExamLevel; start: StartQuiz }) {
   const { title, open, label } = useJlptTry(level, start)
   return (

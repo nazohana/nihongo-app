@@ -9,7 +9,7 @@ import { Cover, Icon } from './ui'
 
 type Level = 'N5' | 'N4'
 
-/** Examen de un nivel, al final de sus temas: actividades de la app o Test Real JLPT. */
+/** Examen de un nivel, al final de sus temas: actividades de la app o Test JLPT. */
 export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
   const exams = useStore((s) => s.exams)
   const unlocked = useStore((s) => s.unlocked.N4)
@@ -39,7 +39,7 @@ export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
           {real > 0 && <span className="tag">Mejor: {real}%</span>}
           <button className="btn primary wide" onClick={jlpt.open}>{jlpt.label ?? <>Empezar por <Price n={PRICES.jlpt[level]} /></>}</button>
         </div>
-        <p className="exam-note">Las preguntas del Test Real están creadas para esta app con el formato del JLPT; no son oficiales. <a className="link" href="https://www.jlpt.jp/e/samples/forlearners.html" target="_blank" rel="noreferrer">Ver las oficiales de muestra</a></p>
+        <p className="exam-note">Las preguntas del Test JLPT están creadas para esta app con el formato del JLPT; no son oficiales. <a className="link" href="https://www.jlpt.jp/e/samples/forlearners.html" target="_blank" rel="noreferrer">Ver las oficiales de muestra</a></p>
       </div>
     </section>
   )

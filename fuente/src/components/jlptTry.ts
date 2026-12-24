@@ -9,14 +9,14 @@ const MINUTES: Record<ExamLevel, number> = { N5: 100, N4: 100 }
 export const examCover = (level: ExamLevel) => (level === 'N4' ? 'exam-n4' : 'exam')
 
 /**
- * Intento del Test Real JLPT, en la tarjeta del examen y en la tienda. Cada uno cuesta perlas, o usa uno gratis.
+ * Intento del Test JLPT, en la tarjeta del examen y en la tienda. Cada uno cuesta perlas, o usa uno gratis.
  * El que se dejó a medias se sigue sin pagar, o se empieza de nuevo si fue en otro dispositivo.
  */
 export function useJlptTry(level: ExamLevel, start: StartQuiz) {
   const free = useStore((s) => freeExams(s.pearls))
   const paid = useStore((s) => openTry(s, level))
   const saved = paid ? loadTest(level) : undefined
-  const title = `Test Real JLPT ${level}`
+  const title = `Test JLPT ${level}`
   const begin = () => start({ title, scope: `jlpt-${level}`, activities: saved?.activities ?? buildJlpt(level), completes: [], exam: level, jlpt: true, saved })
   const ask = () => askBuy({
     key: examKey(level), price: free ? 0 : PRICES.jlpt[level], img: `./covers/${examCover(level)}.webp`, title,
