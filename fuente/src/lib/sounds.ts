@@ -33,6 +33,7 @@ export const SOUNDS = {
   /** Mensaje de suerte: campana de templo, tranquila */
   suerte: { notes: [...bell(D5, 0, 1.3, .24), ...bell(A5, .32, 1.1, .12)] },
   /** Experiencia doble: dos subidas, la segunda más alta */
+  x3: { notes: [{ f: C5, to: G5, t: 0, d: .13, v: .1, type: 'square' }, { f: G5, to: E6, t: .15, d: .13, v: .1, type: 'square' }, { f: E6, to: E6 * 1.5, t: .3, d: .26, v: .1, type: 'square' }] },
   x2: { notes: [{ f: C5, to: G5, t: 0, d: .13, v: .1, type: 'square' }, { f: G5, to: E6, t: .15, d: .24, v: .1, type: 'square' }] },
   /** Salvador de racha: dos notas que se unen */
   racha: { notes: [{ f: E5, t: 0, d: .22, v: .2, type: 'triangle' }, { f: A5, t: .17, d: .5, v: .22, type: 'triangle' }, { f: E6, t: .17, d: .4, v: .06 }] },

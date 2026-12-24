@@ -6,7 +6,7 @@ import {
 } from '../lib/badges'
 import { LEGENDS_GIFT, redeem } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
-import { boughtAvatars, levelAvatars, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
+import { boughtAvatars, levelAvatars, useCart, saverKey, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
 import { LEVEL_AVATARS, SHOP_AVATARS } from '../data/shop'
 import { useSync } from '../lib/sync'
 import { useNow, useToday } from '../lib/today'
@@ -420,7 +420,10 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
   )
 }
 
-/** Sincronizando: el resumen del año espera a los días de los otros dispositivos, pero no más de 8 segundos. */
+/** Último día en que se avisó del salvador de racha gratis; es de cada dispositivo */
+const SAVER_SEEN = 'nihongo-aviso-salvador'
+
+/** Sincronizando: se espera a lo que venga de los otros dispositivos, pero no más de 8 segundos. */
 function useSyncing(wait: boolean) {
   const busy = !!useSync().busy
   const [late, setLate] = useState(false)
@@ -435,9 +438,9 @@ function useSyncing(wait: boolean) {
 /**
  * Al empezar un mes cierra el ranking del anterior. Abre los premios de los niveles y los omamoris del ranking, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
  * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta.
- * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado.
+ * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado. Cuando no queda ninguna, si el salvador de racha gratis del mes está sin canjear, llama a onSaver una vez al día; `covered`: hay otra pantalla encima o es la tienda, así que se espera.
  */
-export function BadgeNews({ paused, onStart, onShop, start }: { paused: boolean; onStart: () => void; onShop: () => void; start: StartQuiz }) {
+export function BadgeNews({ paused, covered, onStart, onShop, onSaver, start }: { paused: boolean; covered: boolean; onStart: () => void; onShop: () => void; onSaver: () => void; start: StartQuiz }) {
   const weeks = useWeekBadges()
   const omamori = useOmamori()
   /** Con una compra abierta se espera: la última pieza del puzzle también se puede comprar */
@@ -475,6 +478,15 @@ export function BadgeNews({ paused, onStart, onShop, start }: { paused: boolean;
     ?? (showWrapped ? null : challenge)
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
   useEffect(() => { if (!open && !buying && !paused && next) setOpen(next) }, [open, buying, paused, next])
+  const saver = useStore((s) => !(saverKey(today) in s.pearls))
+  const free = saver && !open && !buying && !paused && !covered && !closing && !next
+  // Mientras sincroniza se espera: puede estar canjeado en otro dispositivo
+  const waiting = useSyncing(free)
+  useEffect(() => {
+    if (!free || waiting || localStorage.getItem(SAVER_SEEN) === today) return
+    const t = setTimeout(() => { localStorage.setItem(SAVER_SEEN, today); onSaver() }, 700)
+    return () => clearTimeout(t)
+  }, [free, waiting, today])
   if (!open) return null
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
   const close = () => { markSeen(open); setOpen(null) }

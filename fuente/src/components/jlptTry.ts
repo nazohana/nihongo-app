@@ -19,7 +19,7 @@ export function useJlptTry(level: ExamLevel, start: StartQuiz) {
   const title = `Test Real JLPT ${level}`
   const begin = () => start({ title, scope: `jlpt-${level}`, activities: saved?.activities ?? buildJlpt(level), completes: [], exam: level, jlpt: true, saved })
   const ask = () => askBuy({
-    key: examKey(level), price: free ? 0 : PRICES.jlpt, img: `./covers/${examCover(level)}.webp`, title,
+    key: examKey(level), price: free ? 0 : PRICES.jlpt[level], img: `./covers/${examCover(level)}.webp`, title,
     text: `Un intento: ${JLPT_LENGTH} preguntas como las del examen, en unos ${MINUTES[level]} minutos. ${free > 1 ? `Usas uno de tus ${free} exámenes gratis. ` : free ? 'Usas tu examen gratis. ' : ''}Puedes salir y seguir más tarde por la misma pregunta.`,
     thanks: '', go: { label: 'Empezar', run: begin },
   })
