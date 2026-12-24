@@ -1,8 +1,9 @@
 import { useEffect, type ReactNode } from 'react'
 import { PRICES } from '../data/shop'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
-import { DIRECT_PEARLS, INSTEAD_PEARLS, SHARE } from '../lib/levels'
-import { COMPLETE_PEARLS, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
+import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
+import { CHEER_PEARLS, GOLD_AVATAR_CHANCE, GOLD_PEARLS, COMPLETE_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
+import { JLPT_LENGTH } from '../lib/jlpt'
 import { MISSION_PEARLS, MISSION_XP, STAGE_TOPICS } from '../lib/mission'
 import { PRIZES } from '../lib/ranking'
 import { EXAM_PASS, levelXp, XP_HIT, XP_PERFECT } from '../lib/store'
@@ -11,6 +12,8 @@ import './rules.css'
 
 const pct = (n: number) => `${Math.round(n * 100)}%`
 const range = ([a, b]: readonly [number, number]) => `${a} a ${b}`
+/** Lo que queda para el premio normal, y cuántos niveles de cada 10 dan omamori */
+const NORMAL = 1 - X2_CHANCE - EXAM_CHANCE, IN_OMAMORI = 10 - SHARE.avatar
 const LEVELS = [2, 3, 5, 10, 15, 20, 30]
 
 const Rows = ({ head, rows }: { head: [string, string]; rows: [ReactNode, ReactNode][] }) => (
@@ -41,7 +44,15 @@ export function Rules({ onClose }: { onClose: () => void }) {
           </ul>
           <Rows head={['Nivel', 'XP del año']} rows={LEVELS.map((n) => [n, levelXp(n).toLocaleString('es-ES', { useGrouping: true })])} />
 
-          <h3>Omamori de cada test</h3>
+          <h3>Qué trae un omamori de test o de nivel</h3>
+          <Rows head={['Premio', 'Probabilidad']} rows={[
+            ['Su premio normal: perlas, pieza o mensaje', pct(NORMAL)],
+            ['X2 en experiencia', pct(X2_CHANCE)],
+            ['Examen JLPT gratis', pct(EXAM_CHANCE)],
+          ]} />
+          <p>Cada omamori trae una sola cosa. Si ya tienes el X2 del día siguiente, en su lugar sale el premio normal.</p>
+
+          <h3>Premio normal de cada test</h3>
           <Rows head={['Resultado', 'Perlas']} rows={[
             [`${PEARL_PCT}% o más, primer rato del día`, range(TEST_PEARLS[0])],
             [`${PEARL_PCT}% o más, segundo rato`, range(TEST_PEARLS[1])],
@@ -70,20 +81,34 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <h3>Premio de cada nivel</h3>
           <p>Cada nivel que subes tiene su premio, además del omamori del test. Los ves todos en el camino de niveles, tocando tu nivel. Se reparten al azar, y de cada 10 niveles:</p>
           <Rows head={['Premio', 'Niveles']} rows={[
-            ['Omamori', pct(SHARE.omamori / 10)],
-            [`De ${range(DIRECT_PEARLS)} perlas`, pct(SHARE.perlas / 10)],
-            ['Pieza del puzzle de la semana', pct(SHARE.pieza / 10)],
+            ['Omamori', pct(1 - SHARE.avatar / 10)],
             ['Avatar exclusivo', pct(SHARE.avatar / 10)],
           ]} />
+          <p>Lo que puede traer el omamori de un nivel:</p>
+          <Rows head={['Premio', 'Probabilidad']} rows={[
+            [`${range(LEVEL_PEARLS)} perlas`, pct(NORMAL * SHARE.omamori * (1 - PIECE_CHANCE) / IN_OMAMORI)],
+            [`${range(RICH_PEARLS)} perlas`, pct(NORMAL * SHARE.perlas / IN_OMAMORI)],
+            ['Pieza del puzzle', pct(NORMAL * (SHARE.pieza + SHARE.omamori * PIECE_CHANCE) / IN_OMAMORI)],
+            ['X2 en experiencia', pct(X2_CHANCE)],
+            ['Examen JLPT gratis', pct(EXAM_CHANCE)],
+          ]} />
           <ul>
-            <li>El omamori de un nivel trae de {range(LEVEL_PEARLS)} perlas o una pieza del puzzle ({pct(PIECE_CHANCE)}, si te falta alguna).</li>
-            <li>Si te toca una pieza con el puzzle ya completo, o un avatar cuando ya los tienes todos, recibes {INSTEAD_PEARLS} perlas.</li>
+            <li>Cuando abres uno, el camino de niveles enseña lo que había dentro.</li>
+            <li>Si te toca una pieza con el puzzle ya completo, el omamori trae {INSTEAD_PEARLS} perlas en su lugar. Si te toca un avatar cuando ya los tienes todos, recibes un omamori con {INSTEAD_PEARLS} perlas.</li>
             <li>Los avatares y las perlas son tuyos para siempre, aunque el camino empiece de nuevo cada año.</li>
           </ul>
 
+          <h3>Omamoris del Test Real JLPT</h3>
+          <p>Al terminar un intento sale el suyo, en lugar del de un test. Si apruebas es dorado:</p>
+          <Rows head={['Premio', 'Probabilidad']} rows={[
+            ['Avatar exclusivo', pct(GOLD_AVATAR_CHANCE)],
+            [`${GOLD_PEARLS} perlas`, pct(1 - GOLD_AVATAR_CHANCE)],
+          ]} />
+          <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los de la tienda. Con todos conseguidos trae {GOLD_PEARLS} perlas. Si no apruebas, recibes un omamori pequeño con {CHEER_PEARLS} perlas.</p>
+
           <h3>X2 en experiencia</h3>
           <ul>
-            <li>Los omamoris de test y de nivel lo traen de regalo el {pct(X2_CHANCE)} de las veces, además de su premio. También se compra.</li>
+            <li>Sale en el {pct(X2_CHANCE)} de los omamoris de test y de nivel. También se compra.</li>
             <li>Se activa al día siguiente, a las 4:00, y dura 24 horas. Solo puedes tener uno para cada día.</li>
             <li>Cuenta para el nivel y para el ranking.</li>
           </ul>
@@ -117,6 +142,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
             ['Historieta de la semana', <Price n={PRICES.story} />],
             ['Recuperar la racha', <Price n={PRICES.streak} />],
             ['Avatar', <Price n={PRICES.avatar} />],
+            ['Cada intento del Test Real JLPT', <Price n={PRICES.jlpt} />],
           ]} />
           <p>Una pieza comprada o regalada no cuenta como día de estudio.</p>
 
@@ -124,6 +150,8 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <ul>
             <li>Un tema queda completado con un 80% o más en su test.</li>
             <li>Con más de un {EXAM_PASS}% en el examen de N5 se desbloquea el N4.</li>
+            <li>El examen con actividades de la app es gratis. Cada intento del Test Real JLPT, de {JLPT_LENGTH} preguntas, cuesta {PRICES.jlpt} perlas o usa un examen gratis, que vale para N5 o N4 y no caduca.</li>
+            <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>
           </ul>
         </div>
         <button className="btn primary wide" autoFocus onClick={onClose}>Cerrar</button>

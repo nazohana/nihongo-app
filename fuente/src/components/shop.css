@@ -35,6 +35,8 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .omamori-stage h2, .omamori-hint { transition: opacity .2s; }
 .omamori-stage:not(.is-idle) h2, .omamori-stage:not(.is-idle) .omamori-hint { opacity: 0; animation: none; }
 .omamori { --w: min(230px, 58vw, 30vh); position: relative; display: block; width: var(--w); height: calc(var(--w) * 2.05); padding: 0; transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); animation: omamori-in .7s cubic-bezier(.3, 1.4, .5, 1) both; -webkit-touch-callout: none; }
+/* El pequeño, por terminar el Test Real JLPT sin aprobar */
+.is-small .omamori { --w: min(140px, 36vw, 19vh); }
 .omamori:focus-visible { outline: 3px solid #fff6e4; outline-offset: 10px; border-radius: 4px; }
 @keyframes omamori-in { from { transform: translateY(60px) scale(.5); opacity: 0; } }
 /* Halo suave por detrás */
@@ -104,20 +106,16 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 @keyframes metal-spin { from { transform: rotateY(0); } to { transform: rotateY(1turn); } }
 .is-metal .is-out .metal-in { animation: none; }
 
-.prize-photo { display: block; width: min(230px, 62%, 30vh); margin: 10px auto 14px; border: var(--border); border-radius: 50%; }
+.prize-photo { display: block; aspect-ratio: 1; object-fit: cover; width: min(230px, 62%, 30vh); margin: 10px auto 14px; border: var(--border); border-radius: 50%; }
 
 /* Experiencia doble */
 .x2-tag { display: inline-block; margin-left: 8px; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 4px; background: #ffd84d; color: var(--ink); font-size: max(12px, calc(15px + var(--fs, 0px))); font-weight: 800; line-height: 1; vertical-align: middle; white-space: nowrap; }
 .x2-now { font-weight: 700; }
 .x2-now .x2-tag { margin: 0 4px 0 0; }
-.x2-gift { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; padding: 10px; border: 2px solid var(--ink); border-radius: 4px; background: #ffe9a8; color: var(--ink); text-align: left; }
-.x2-gift img { flex: none; width: clamp(56px, 20%, 84px); border: 2px solid var(--ink); border-radius: 50%; }
-.x2-gift p { margin: 0; min-width: 0; line-height: 1.4; font-size: min(5.6vw, max(14px, calc(16px + var(--fs, 0px)))); }
 .buy .party-card { min-width: 0; }
 .buy .buy-btn { flex-wrap: wrap; font-size: min(5.6vw, max(14px, calc(17px + var(--fs, 0px)))); }
 .buy .party-body h2 { font-size: min(8vw, max(20px, calc(30px + var(--fs, 0px)))); }
 .buy h2, .shop-info b { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: anywhere; }
-.x2-gift b { display: block; }
 
 /* Perlas que caen en una caja masu */
 .pearl-rain { position: relative; margin: 0 auto 10px; }

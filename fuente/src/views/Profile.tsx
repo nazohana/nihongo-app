@@ -43,7 +43,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
     a.click()
   }
 
-  if (shop) return <ShopView onBack={() => setShop(false)} />
+  if (shop) return <ShopView start={start} onBack={() => setShop(false)} />
   if (path) return <LevelPathView onBack={() => setPath(false)} />
   if (calendar) return <StudyCalendar kind={calendar} onBack={() => setCalendar(null)} />
   if (badges) return <BadgesView onBack={() => setBadges(false)} />

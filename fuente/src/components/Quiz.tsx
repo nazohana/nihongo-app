@@ -3,17 +3,18 @@ import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
-import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
+import { jlptScore, saveJlpt, type JlptSave, type PartScore } from '../lib/jlpt'
 import { getSettings, recordAnswer, recordTest, recordExam, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, yearXp } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
 import { giveLevelPrizes } from '../lib/levels'
-import { addOmamori, giveDayPiece, giveOmamori, isX2, piecesOf } from '../lib/pearls'
+import { addOmamori, giveDayPiece, giveExamOmamori, giveOmamori, isX2, piecesOf } from '../lib/pearls'
 import { isMissionDone, MISSION_PEARLS, MISSION_XP, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { PearlChip } from './Pearls'
 import { XpBar } from './XpBar'
 import { Icon } from './ui'
+import { JlptEnd, JlptParty } from './JlptEnd'
 import { Markdown } from './Markdown'
 import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
 import { OrderAct } from './OrderAct'
@@ -35,6 +36,8 @@ export interface QuizSpec {
   exam?: 'N5' | 'N4'
   /** Test Real JLPT: el resultado se da por pruebas, como en el examen */
   jlpt?: boolean
+  /** Test Real JLPT dejado a medias: sigue por la misma pregunta */
+  saved?: JlptSave<Result | null>
   /** Misión semanal: primero se presenta su tema (components/Mission.tsx) y su premio es fijo */
   mission?: { week: string; theme: Theme; stage: number }
   /** Historieta que se lee antes del quiz (components/Comic.tsx) */
@@ -51,20 +54,25 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
   const audioOff = useAudioOff()
-  const [idx, setIdx] = useState(0)
+  const saved = spec.saved
+  const [idx, setIdx] = useState(saved?.idx ?? 0)
   /** Resultado de cada pregunta ya respondida (para poder volver a verlas con swipe). */
-  const [results, setResults] = useState<(Result | null)[]>([])
-  const [view, setView] = useState(0)
+  const [results, setResults] = useState<(Result | null)[]>(saved?.results ?? [])
+  const [view, setView] = useState(saved?.idx ?? 0)
   const reviewing = view < idx
-  const [score, setScore] = useState(0)
-  const start = useRef(Date.now())
-  const parts = useRef<PartScore>({ lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
+  const [score, setScore] = useState(saved?.score ?? 0)
+  const start = useRef(Date.now() - (saved?.seconds ?? 0) * 1000)
+  const parts = useRef<PartScore>(saved?.parts ?? { lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
   const [gained, setGained] = useState<{ from: number; to: number; x2?: true }>({ from: 0, to: 0 })
   const a = acts[view]
   const total = acts.length
   /** El test ya está guardado y la pantalla de resultado está entrando */
   const [ending, setEnding] = useState(false)
+  const jlptLevel = spec.jlpt ? spec.exam : undefined
+  useEffect(() => {
+    if (jlptLevel && !ending) saveJlpt(jlptLevel, { activities: spec.activities, results, idx, score, parts: parts.current, seconds: Math.round((Date.now() - start.current) / 1000) })
+  }, [jlptLevel, ending, results, idx, score, spec])
   const cantHear = () => { setAudioOff(true); stopSpeaking(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
   /** Vuelve a poner con audio las preguntas de este test que quedan por responder. */
   const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...spec.activities.slice(from)]) }
@@ -92,14 +100,16 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
       const mission = spec.mission && !isMissionDone(getState().pearls, spec.mission.week) ? spec.mission : undefined
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(x2 && { x2 }), ...(mission && { xp: MISSION_XP }) }, spec.completes)
+      if (jlptLevel) saveJlpt(jlptLevel, null)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
       // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
       setGained({ x2, from, to: yearXp(getState()) })
       const count = piecesOf(getState(), week)
       giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
       if (mission) addOmamori(missionKey(mission.week), { pearls: MISSION_PEARLS })
-      else giveOmamori((score / total) * 100, before === PIECES)
+      else if (!jlptLevel) giveOmamori((score / total) * 100, before === PIECES)
       if (count > before) giveDayPiece(count)
+      if (jlptLevel) giveExamOmamori(jlptLevel, jlptScore(jlptLevel, parts.current).pass)
       setEnding(true)
       setView(total)
     } else { setIdx(idx + 1); setView(idx + 1) }
@@ -113,15 +123,15 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   const pages = [...new Set([view - 1, view, view + 1, idx])].filter((i) => i >= 0 && i <= last).sort((x, y) => x - y)
 
   const summary = () => {
+    if (jlptLevel) return <JlptEnd level={jlptLevel} parts={parts.current} gained={gained} onExit={onExit} />
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
-          {!(spec.exam && !spec.jlpt && pct <= EXAM_PASS) && <ThumbsUp />}
+          {!(spec.exam && pct <= EXAM_PASS) && <ThumbsUp />}
           <h2>{score} / {total} correctas</h2>
           <div className="xp-gain">+{gained.to - gained.from} XP{gained.x2 && <span className="x2-tag">X2</span>}</div>
           <XpBar from={gained.from} to={gained.to} />
-          {spec.exam && spec.jlpt && <JlptResult level={spec.exam} parts={parts.current} />}
-          {spec.exam && !spec.jlpt && (pct > EXAM_PASS
+          {spec.exam && (pct > EXAM_PASS
             ? <div className="exam-banner pass">¡Aprobado con un {pct}%!{spec.exam === 'N5' && ' Has desbloqueado el nivel N4.'}</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Necesitas más del {EXAM_PASS}% para aprobar. ¡Repasa y vuelve a intentarlo!</div>)}
           <div className="result-cta"><button className="btn primary" onClick={onExit}>¡A por mi premio!</button></div>
@@ -165,6 +175,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       <ExamHelp value={!!spec.exam}>
         <Pager view={view} pages={pages} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
+      {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
     </div>
   )
 }
@@ -201,25 +212,6 @@ function ThumbsUp() {
       <img src="./covers/gato-pulgar.webp" alt="" draggable={false} />
       {CAT_SPARKS.map(([x, y, w], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, animationDelay: `${.7 + i * .22}s` }} />)}
     </div>
-  )
-}
-
-function JlptResult({ level, parts }: { level: 'N5' | 'N4'; parts: PartScore }) {
-  const r = jlptScore(level, parts)
-  const min = JLPT_PASS[level]
-  return (
-    <>
-      <div className={`exam-banner ${r.pass ? 'pass' : 'fail'}`}>{r.pass ? `Con este resultado aprobarías el ${level}` : `Todavía no llegas al aprobado del ${level}`}</div>
-      <table className="jlpt-table">
-        <thead><tr><th>Prueba</th><th>Aciertos</th><th>Puntos</th><th>Mínimo</th></tr></thead>
-        <tbody>
-          <tr><td>Lengua y lectura</td><td>{parts.lengua.ok}/{parts.lengua.total}</td><td>{r.lengua}/120</td><td>{min.lengua}</td></tr>
-          <tr><td>Escucha</td><td>{parts.escucha.ok}/{parts.escucha.total}</td><td>{r.escucha}/60</td><td>{min.escucha}</td></tr>
-          <tr><th>Total</th><th>{parts.lengua.ok + parts.escucha.ok}/{parts.lengua.total + parts.escucha.total}</th><th>{r.total}/180</th><th>{min.total}</th></tr>
-        </tbody>
-      </table>
-      <p className="muted">Puntuación orientativa: el examen oficial usa su propia escala.</p>
-    </>
   )
 }
 
