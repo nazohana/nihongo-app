@@ -4,7 +4,7 @@ import { Ja } from '../lib/furigana'
 import {
   addDays, badgeInfo, dayName, frameName, FRAMES, giftLegends, LEGEND_MIN, monthWord, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
 } from '../lib/badges'
-import { LEGENDS_GIFT } from '../lib/gifts'
+import { LEGENDS_GIFT, redeem } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
 import { boughtAvatars, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
 import { LEVEL_AVATARS, SHOP_AVATARS } from '../data/shop'
@@ -18,7 +18,7 @@ import { Wrapped } from './Wrapped'
 import { playPrize } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
-import { markSeen, setPhoto, studyDay, useStore } from '../lib/store'
+import { DEFAULT_NAME, markSeen, setName, setPhoto, studyDay, useStore } from '../lib/store'
 import { Header, Icon } from './ui'
 
 /** Dibujo de un badge; la leyenda, con su marco. El id dice qué badge es: ver lib/badges.ts. Con loop, el brillo se repite. */
@@ -55,15 +55,21 @@ export function photoName(id: string) {
   return b ? `${b.es}, ${b.label}` : (id.startsWith('nivel/') ? LEVEL_AVATARS : SHOP_AVATARS).find((a) => id.endsWith(`/${a.id}`))?.es ?? 'Avatar'
 }
 
-/** Elegir la foto: el gato o el dibujo de cualquier badge ganado. */
-export function PhotoModal({ onClose }: { onClose: () => void }) {
+/** Cambiar el nombre y la foto: el gato o el dibujo de cualquier badge ganado. La foto cambia al tocarla y el nombre, al cerrar. */
+export function ProfileModal({ onClose }: { onClose: () => void }) {
   const done = useDone()
   const weeks = useWeekBadges()
   const text = useFrameText()
   const pearls = useStore((s) => s.pearls)
   const photo = useStore((s) => s.photo) || ''
   const gifts = useStore((s) => s.gifts)
-  useEscape(onClose)
+  const name = useStore((s) => s.name) || DEFAULT_NAME
+  const [draft, setDraft] = useState(name)
+  const close = () => {
+    if (draft.trim() !== name) void redeem(draft).then((gift) => gift || setName(draft))
+    onClose()
+  }
+  useEscape(close)
   const option = (id: string, label: string) => (
     <button key={id} className="photo-opt" aria-pressed={photo === id} aria-label={label} onClick={() => setPhoto(id)}>
       {id.startsWith('leyenda/') ? <Badge id={id} /> : <img src={photoImg(id)} alt="" loading="lazy" draggable={false} />}
@@ -80,11 +86,17 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
   const kept = first && !won.some((g) => g.ids.includes(first)) ? [{ title: 'La que llevabas', ids: [first] }] : []
   const groups = [...kept, ...won].filter((g) => g.ids.length)
   return (
-    <div className="modal" onClick={onClose}>
-      <div className="modal-card photo-modal" role="dialog" aria-modal="true" aria-label="Foto de perfil" onClick={(e) => e.stopPropagation()}>
+    <div className="modal" onClick={close}>
+      <div className="modal-card photo-modal" role="dialog" aria-modal="true" aria-label="Tu nombre y tu foto" onClick={(e) => e.stopPropagation()}>
         <Avatar />
-        <p className="muted photo-frame">{text}</p>
+        <form className="name-form" onSubmit={(e) => { e.preventDefault(); close() }}>
+          <label htmlFor="profile-name">Tu nombre</label>
+          <input id="profile-name" value={draft} maxLength={24} placeholder={DEFAULT_NAME} autoComplete="off" enterKeyHint="done"
+            onKeyDown={(e) => e.key === 'Escape' && e.nativeEvent.isComposing && e.stopPropagation()} onChange={(e) => setDraft(e.target.value)} />
+        </form>
         <div className="photo-list">
+          <h3>Tu foto</h3>
+          <p className="muted photo-frame">{text}</p>
           <div className="photo-grid">{option('', 'Gato')}</div>
           {groups.map((g) => (
             <section key={g.title}>
@@ -94,7 +106,7 @@ export function PhotoModal({ onClose }: { onClose: () => void }) {
           ))}
           {!groups.length && <p className="muted">Completa el puzzle de la semana y podrás poner su badge aquí de foto.</p>}
         </div>
-        <button className="btn primary wide" autoFocus onClick={onClose}>Listo</button>
+        <button className="btn primary wide" autoFocus onClick={close}>Listo</button>
       </div>
     </div>
   )

@@ -1,6 +1,6 @@
 {
-  "name": "Nihongo N5",
-  "short_name": "Nihongo",
+  "name": "Nekongo",
+  "short_name": "Nekongo",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#e3d7bf",

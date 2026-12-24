@@ -2,8 +2,8 @@ import { NoSound } from '../components/NoSound'
 import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Switch, Icon, LevelNum } from '../components/ui'
-import { DEFAULT_NAME, getState, importState, level, resetAll, setName, streakDays, update, useStore } from '../lib/store'
-import { Avatar, BadgesModule, BadgesView, PhotoModal } from '../components/Badges'
+import { DEFAULT_NAME, getState, importState, level, resetAll, streakDays, update, useStore } from '../lib/store'
+import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { LevelBar } from '../components/XpBar'
 import { LevelPathView } from '../components/LevelPath'
 import { StudyCalendar, type CalendarKind } from '../components/StudyCalendar'
@@ -17,7 +17,6 @@ import { isX2, useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
 import { askedPhoto, iconImg, iconLink, isInstalled, isIOS } from '../lib/appIcon'
 import { hasJapaneseVoice, speak } from '../lib/speech'
-import { redeem } from '../lib/gifts'
 import { useSync, connect, disconnect, syncNow } from '../lib/sync'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
@@ -144,29 +143,18 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
 
 function ProfileCard() {
   const name = useStore((s) => s.name) || DEFAULT_NAME
-  const [draft, setDraft] = useState<string | null>(null)
   // Al volver de la tienda, los badges, etc., la pantalla empieza por arriba
   useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [])
-  const [photo, setPhoto] = useState(false)
+  const [edit, setEdit] = useState(false)
   return (
     <section className="profile-card">
-      <button className="avatar-btn" onClick={() => setPhoto(true)} aria-label="Cambiar foto de perfil">
+      <button className="avatar-btn" onClick={() => setEdit(true)} aria-label="Cambiar tu nombre y tu foto">
         <Avatar />
         <span className="avatar-edit" aria-hidden><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.4 4.2a1.7 1.7 0 0 1 2.4 0l1 1a1.7 1.7 0 0 1 0 2.4L8.6 18.8 4 20z" /></svg></span>
       </button>
-      {photo && <PhotoModal onClose={() => setPhoto(false)} />}
+      {edit && <ProfileModal onClose={() => setEdit(false)} />}
       <div className="profile-main">
-        <h1 className="profile-hello">Hola{draft === null && ` ${name}`}</h1>
-        {draft !== null && (
-          <form className="name-form" onSubmit={(e) => { e.preventDefault(); void redeem(draft).then((gift) => gift || setName(draft)); setDraft(null) }}
-            onKeyDown={(e) => e.key === 'Escape' && !e.nativeEvent.isComposing && setDraft(null)}>
-            <input autoFocus value={draft} maxLength={24} placeholder={DEFAULT_NAME} aria-label="Tu nombre" autoComplete="off" enterKeyHint="done"
-              onFocus={(e) => e.target.select()} onChange={(e) => setDraft(e.target.value)} />
-            <button type="submit" className="btn primary">Guardar</button>
-            <button type="button" className="btn" onClick={() => setDraft(null)}>Cancelar</button>
-          </form>
-        )}
-        {draft === null && <button className="link" onClick={() => setDraft(name)} aria-label="Editar nombre">Editar</button>}
+        <h1 className="profile-hello">Hola {name}</h1>
       </div>
     </section>
   )

@@ -9,6 +9,7 @@ import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { KANA, LOOKALIKES } from '../data/kana'
 import { KANJI } from '../data/kanji'
 import { jlptActivity } from './jlpt'
+import { lookalikes, textsWith, typedForm, type KanaText } from './kanaWords'
 import { pick, shuffle } from './random'
 import { addVisuals, kanjiVisuals, sceneById, wordVisuals } from './visual'
 
@@ -433,6 +434,54 @@ const gKana: Record<string, Gen> = {
   },
 }
 
+/* Palabras y frases enteras: la que se elige lleva el carácter que toca, y las trampas cambian uno por otro parecido */
+const tnote = (t: KanaText) => `«${t.kana}» se lee «${t.romaji}» y significa «${t.es}».`
+const SCRIPT_NAME = { hira: 'hiragana', kata: 'katakana' }
+const kanaText = (sentence: boolean): Record<'read' | 'find' | 'listen' | 'write' | 'spell', Gen> => {
+  const what = sentence ? 'frase' : 'palabra'
+  const choose = (item: KanaChar, by: 'kana' | 'romaji') => {
+    const t = textsWith(item.k, sentence)[0], wrong = t ? lookalikes(t, item.k) : []
+    if (wrong.length < 3) return null
+    const lang = by === 'kana' ? 'ja' as const : 'romaji' as const
+    const options: ChoiceOption[] = shuffle([{ text: t[by], lang, correct: true }, ...wrong.map((w) => ({ text: w[by], lang, correct: false, why: `«${w.kana}» se lee «${w.romaji}».` }))])
+    return { t, base: { kind: 'choice' as const, options, explanation: tnote(t), refs: [kref(item)] } }
+  }
+  return {
+    read({ item }: Unit & { src: 'kana' }) {
+      const x = choose(item, 'romaji')
+      return x && { ...x.base, label: `¿Cómo se lee esta ${what}?`, prompt: x.t.kana, promptLang: 'ja', muted: true }
+    },
+    find({ item }: Unit & { src: 'kana' }) {
+      const x = choose(item, 'kana')
+      return x && { ...x.base, label: `¿Cómo se escribe esta ${what} en ${SCRIPT_NAME[x.t.script]}?`, prompt: x.t.romaji, promptLang: 'romaji' }
+    },
+    listen({ item }: Unit & { src: 'kana' }) {
+      const x = choose(item, 'kana')
+      if (!x) return null
+      const { t, base } = x
+      return { ...base, label: `Escucha y elige la ${what}`, prompt: t.kana, promptLang: 'ja', speak: t.kana, hidePrompt: true, alt: { ...base, label: `¿Cómo se escribe esta ${what} en ${SCRIPT_NAME[t.script]}?`, prompt: t.romaji, promptLang: 'romaji' } }
+    },
+    write({ item }: Unit & { src: 'kana' }) {
+      const t = textsWith(item.k, sentence)[0]
+      return t && {
+        kind: 'write', label: `Escribe qué pone (en rōmaji)`, prompt: t.kana, promptLang: 'ja', answerLang: 'romaji',
+        answers: [t.romaji], reads: t.kana, shown: t.romaji, explanation: tnote(t), refs: [kref(item)],
+      }
+    },
+    spell({ item }: Unit & { src: 'kana' }) {
+      const t = textsWith(item.k, sentence).find(typedForm)
+      return t ? {
+        kind: 'write', label: `Escríbelo en ${SCRIPT_NAME[t.script]}`, prompt: t.romaji, promptLang: 'es', context: t.kana.includes('ー') ? `${t.es} · la raya ー se escribe con el guion (-)` : t.es,
+        answerLang: 'ja', script: t.script, answers: [t.kana], shown: t.kana, explanation: tnote(t), refs: [kref(item)],
+      } : null
+    },
+  }
+}
+const KW = kanaText(false), KS = kanaText(true)
+/** Los tipos de cada parte de un test de kana */
+const KANA_KINDS = { char: Object.keys(gKana), word: ['wordRead', 'wordFind', 'wordListen', 'wordWrite', 'wordSpell'], sentence: ['textRead', 'textFind', 'textListen', 'textWrite'] }
+Object.assign(gKana, { wordRead: KW.read, wordFind: KW.find, wordListen: KW.listen, wordWrite: KW.write, wordSpell: KW.spell, textRead: KS.read, textFind: KS.find, textListen: KS.listen, textWrite: KS.write })
+
 const jref = (k: KanjiChar): ItemRef => ({ src: 'kanji', id: k.k })
 const jnote = (k: KanjiChar) => `«${k.k}» significa «${k.es}» (on: ${k.on || '—'}; kun: ${k.kun || '—'}).`
 function kanjiDistractors(k: KanjiChar, pool: KanjiChar[], n = 3) {
@@ -627,7 +676,7 @@ export class Asked {
   }
 }
 /** Frases o palabras que se ven en la pregunta */
-const sentencesOf = (a: Activity): string[] => (a.kind === 'order' ? [a.chunks.join('')] : a.kind === 'choice' || a.kind === 'write' ? [a.prompt].filter(Boolean) : [])
+const sentencesOf = (a: Activity): string[] => (a.kind === 'order' ? [a.chunks.join('')] : a.kind === 'choice' || a.kind === 'write' ? [a.prompt, a.refs[0]?.src !== 'kana' ? '' : a.kind === 'write' ? a.shown : a.options.find((o) => o.correct)!.text].filter(Boolean) : [])
 const sentenceKey = (x: string) => toPlain(x).replace(/[\[\]\s。、？！]/g, '')
 /** Una palabra y sus formas cuentan como lo mismo: 食べます y 食べて. */
 function keyOfRef(r: ItemRef): string {
@@ -686,6 +735,12 @@ export function buildTest(units: Unit[], n = 10, only?: string[]): Activity[] {
   if (!subs.length) return out
   // En gramática la dificultad va subiendo
   return addVisuals(out, subs).map((a, i) => ({ a, i })).sort((x, y) => tier(x.a) - tier(y.a) || x.i - y.i).map((x) => x.a)
+}
+
+/** Test de hiragana o katakana: primero caracteres sueltos, después palabras (una de cada tipo) y, al final, dos frases. */
+export function buildKanaTest(chars: KanaChar[]): Activity[] {
+  const units = kanaUnits(chars), asked = new Asked()
+  return [...draw(units, 5, asked, KANA_KINDS.char), ...KANA_KINDS.word.flatMap((k) => draw(units, 1, asked, [k])), ...shuffle(KANA_KINDS.sentence).slice(0, 2).flatMap((k) => draw(units, 1, asked, [k]))]
 }
 
 export const vocabByCats = (cats: string[]) => VOCAB.filter((v) => cats.includes(v.cat))
