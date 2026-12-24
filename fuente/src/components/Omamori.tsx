@@ -126,7 +126,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
                 <h2>¡Marco de {gift.frame}!</h2>
                 <div className="medal-pop frame-prize"><FramedPhoto tier={gift.frame} /></div>
                 <p className="frame-pearls" aria-label={`${n} perlas`}><img src={PEARL} alt="" />+<CountUp to={n} /> perlas</p>
-                <p className="party-text">Has acabado en el puesto {gift.place} del ranking de {monthWord(gift.month!)}. {addMonths(gift.month!, 1) === thisMonth() && `Tu foto lleva este marco todo ${monthWord(thisMonth())}.`}</p>
+                <p className="party-text">Has acabado en el puesto {gift.place} del ranking de {monthWord(gift.month!)}. {addMonths(gift.month!, 1) === thisMonth() && `Llevas este marco en tu foto todo ${monthWord(thisMonth())}.`}</p>
               </>
             ) : gift.piece ? (
               <>

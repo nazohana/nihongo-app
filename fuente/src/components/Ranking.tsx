@@ -67,21 +67,21 @@ function PrizeBanner({ month, onMore }: { month: string; onMore: () => void }) {
   )
 }
 
-const WINNER = ['Quien más experiencia gane en el mes.', 'Para el segundo puesto.', 'Para el tercer puesto.']
+const PLACES = ['primer', 'segundo', 'tercer']
 
 /** Todos los premios, explicados */
 function PrizeSheet({ month, onClose }: { month: string; onClose: () => void }) {
   const next = monthWord(addMonths(month, 1))
   return (
     <Sheet title={`Premios de ${monthWord(month)}`} onClose={onClose}>
-      <p className="prize-intro">El ranking acaba el {dayName(lastDay(month))}. Los tres primeros reciben un omamori especial con su marco y sus perlas.</p>
+      <p className="prize-intro">Tienes hasta el {dayName(lastDay(month))}. Si acabas en uno de los tres primeros puestos, recibes un omamori especial con tu marco y tus perlas.</p>
       <ol className="prize-list">
         {PRIZES.map((f, i) => (
           <li key={f.tier}>
             <FramedPhoto tier={f.tier} />
             <div>
               <b><span>{f.place}.º</span> {frameTitle(f.tier)}</b>
-              <p>{WINNER[i]} Tu foto lo lleva todo {next}.</p>
+              <p>Acaba {monthWord(month)} en el {PLACES[i]} puesto y lo llevarás en tu foto todo {next}.</p>
               <span className="prize-pearls"><img src={PEARL} alt="" />{f.pearls} perlas</span>
             </div>
           </li>
@@ -90,12 +90,12 @@ function PrizeSheet({ month, onClose }: { month: string; onClose: () => void }) 
           <FramedPhoto tier="bronce" />
           <div>
             <b>{frameTitle('bronce')}</b>
-            <p>El que llevan todos los demás. Un marco ganado dura un mes: después vuelve este, si no ganas otro.</p>
+            <p>Es el que llevas si no ganas ninguno de los otros. Los que ganas te duran un mes: después vuelves a este, a no ser que ganes otro.</p>
           </div>
         </li>
       </ol>
       <h3>Cómo se gana</h3>
-      <p>Cada acierto en un test suma experiencia, y en los duelos se ganan o se pierden puntos. Si hay empate, cuenta la mejor racha del mes y después el nivel. El día 1 todos empiezan de cero.</p>
+      <p>Cada acierto en un test te suma experiencia, y en los duelos ganas o pierdes puntos. Si empatas con alguien, cuenta la mejor racha del mes y después el nivel. El día 1 vuelves a empezar de cero.</p>
     </Sheet>
   )
 }
