@@ -17,6 +17,9 @@ def cut(im):
     mask = Image.fromarray(np.pad(np.asarray(mask), 1)).copy()
     ImageDraw.floodfill(mask, (0, 0), 128)
     outside = Image.fromarray(np.where(np.asarray(mask)[1:-1, 1:-1] == 128, 255, 0).astype(np.uint8))
+    # También los huecos cerrados grandes, como el de entre la V y la S; las motas de tinta gastada son más pequeñas
+    holes = Image.fromarray(np.where(alpha < .5, 255, 0).astype(np.uint8)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(13))
+    outside = Image.fromarray(np.maximum(np.asarray(outside), np.asarray(holes)))
     inside = np.asarray(outside.filter(ImageFilter.MaxFilter(5))) == 0
     a[..., 1] = np.minimum(a[..., 1], other + 2)  # quita el reflejo verde del borde
     solid = np.clip(a / np.maximum(alpha, .35)[..., None], 0, 255)
@@ -42,3 +45,7 @@ duel = Image.open(src / 'duelo.png')
 half = duel.width // 2
 save(cut(duel.crop((0, 0, half, duel.height))), 'duelo/blanco', 640, 86)
 save(cut(duel.crop((half, 0, duel.width, duel.height))), 'duelo/anil', 640, 86)
+# El VS y el fondo de rayos del duelo
+save(cut(Image.open(src / 'duelo-vs.png')), 'duelo/vs', 360, 86)
+rays = Image.open(src / 'duelo-rayos.png').convert('RGB')
+rays.resize((1000, round(rays.height * 1000 / rays.width)), Image.LANCZOS).save('public/duelo/rayos.webp', quality=78, method=6)
