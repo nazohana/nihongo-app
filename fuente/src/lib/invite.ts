@@ -96,9 +96,3 @@ export function linkCode() {
   return code && inviterOf(code) ? clean(code) : null
 }
 export const clearLink = () => history.replaceState(history.state, '', location.pathname)
-
-/** iPhone o iPad en el navegador: la app instalada empieza vacía, así que las perlas de aquí no llegarían a ella. */
-export function mustInstall() {
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  return ios && !(navigator as { standalone?: boolean }).standalone && !matchMedia('(display-mode: standalone)').matches
-}
