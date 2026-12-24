@@ -21,12 +21,13 @@ button { font: inherit; color: inherit; cursor: pointer; border: none; backgroun
 ruby rt { font-size: .5em; color: var(--muted); font-weight: 400; }
 .no-furigana rt { display: none; }
 
-.app { display: flex; flex-direction: column; height: 100dvh; }
+/* Fijada a los bordes y no con 100dvh: en Android, con la app instalada, 100dvh puede contar también la barra de estado y la de pestañas se salía por abajo */
+.app { position: fixed; inset: 0; display: flex; flex-direction: column; }
 /* position: relative, para que nada con position: absolute alargue el documento y mueva las barras */
 .content { position: relative; flex: 1; overflow: hidden auto; -webkit-overflow-scrolling: touch; }
 .page { max-width: 1040px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px 40px; }
 
-.tabbar { display: flex; justify-content: space-around; background: var(--card); border-top: 1px solid var(--line); padding: 6px 0 max(6px, env(safe-area-inset-bottom)); }
+.tabbar { flex: none; display: flex; justify-content: space-around; background: var(--card); border-top: 1px solid var(--line); padding: 6px 0 max(6px, env(safe-area-inset-bottom)); }
 .tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: max(10px, calc(12px + var(--fs, 0px))); color: var(--muted); padding: 4px 18px; border-radius: 12px; }
 .tabbar button.active { color: var(--red); }
 .tab-icon { font-size: max(10px, calc(22px + var(--fs, 0px))); line-height: 1.2; font-weight: 700; }
