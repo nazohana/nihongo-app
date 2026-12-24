@@ -2,6 +2,7 @@ import { NoSound } from '../components/NoSound'
 import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Switch, Icon, LevelNum } from '../components/ui'
+import { Slider } from '../components/Slider'
 import { DEFAULT_NAME, getState, importState, level, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { LevelBar } from '../components/XpBar'
@@ -99,7 +100,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
           <span className="switch-label">Tamaño de letra<small>Nivel {s.settings.fontLevel} de {FONT_LEVELS.length} · cambia todos los textos, furigana incluido</small></span>
           <div className="font-scale"><small aria-hidden>A</small>
             <div className="font-track">
-              <input type="range" min={1} max={FONT_LEVELS.length} step={1} value={s.settings.fontLevel} onChange={(e) => set('fontLevel', +e.target.value)} aria-label="Tamaño de letra" />
+              <Slider min={1} max={FONT_LEVELS.length} step={1} value={s.settings.fontLevel} onChange={(v) => set('fontLevel', v)} label="Tamaño de letra" thumb={24} />
               <div className="font-marks" role="group" aria-label="Elegir tamaño de letra">
                 {FONT_LEVELS.map((n, i) => (
                   <button key={n} type="button" className={n === s.settings.fontLevel ? 'on' : ''} aria-pressed={n === s.settings.fontLevel} aria-label={`Tamaño ${n}`}
@@ -109,11 +110,11 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
             </div>
             <b aria-hidden>A</b></div>
         </div>
-        <label className="switch-row">
+        <div className="switch-row voice-row">
           <span className="switch-label">Velocidad de la voz<small>{s.settings.speechRate.toFixed(2)}×{hasJapaneseVoice() ? '' : ' · no se ha encontrado voz japonesa en este dispositivo'}</small></span>
-          <input type="range" min={0.5} max={1.2} step={0.05} value={s.settings.speechRate} onChange={(e) => set('speechRate', +e.target.value)} />
+          <Slider min={0.5} max={1.2} step={0.05} value={s.settings.speechRate} onChange={(v) => set('speechRate', v)} label="Velocidad de la voz" />
           <button className="btn small" onClick={() => speak('こんにちは。にほんごを べんきょうしましょう。')}>Probar</button>
-        </label>
+        </div>
         <NoSound />
       </section>
 
