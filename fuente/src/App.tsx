@@ -70,7 +70,7 @@ export default function App() {
 
   return (
     <div className={`app ${furigana ? '' : 'no-furigana'} ${onPath ? 'on-path' : ''}`}>
-      <header className="topbar">{tab !== 'perfil' && <LevelChip onClick={openPath} />}<StreakChip onClick={openStreak} /><PearlChip onClick={openShop} /></header>
+      <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /></>}<PearlChip onClick={openShop} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>

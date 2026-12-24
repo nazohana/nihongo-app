@@ -229,6 +229,15 @@ input:checked + .switch { background: var(--olive); }
 .tc-meta { font-size: max(10px, calc(13px + var(--fs, 0px))); color: var(--muted); }
 .topic-card.locked { filter: grayscale(.85); opacity: .6; cursor: not-allowed; }
 .topic-card.locked .tc-num { background: var(--muted); }
+/* Adelanto del N4 bloqueado: se desvanece hasta la mitad de la tercera tarjeta. En una o dos columnas va hacia abajo y la tercera es solo su portada. */
+.n4-teaser { margin: 0 -8px 0 0; padding: 0 8px 0 0; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
+.n4-teaser .topic-card { box-shadow: none; }
+@media (max-width: 699px) { .n4-teaser .topic-card:last-child .tc-body { display: none; } }
+/* En pantallas anchas las tres van en fila y se desvanecen hacia la derecha */
+@media (min-width: 700px) {
+  .n4-teaser .topic-grid { grid-template-columns: repeat(3, 1fr); }
+  .n4-teaser { -webkit-mask-image: linear-gradient(to right, #000 25%, transparent 83%); mask-image: linear-gradient(to right, #000 25%, transparent 83%); }
+}
 
 .exam-card { display: grid; grid-template-columns: 1fr 1.2fr; background: var(--pink-soft); border-radius: var(--radius); overflow: hidden; margin: 26px 0; }
 .exam-card .cover { height: 100%; min-height: 200px; border-right: var(--border); }
@@ -866,7 +875,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .avatar { flex: none; width: 188px; }
 .profile-main { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .profile-hello { margin: 0; max-width: 100%; overflow-wrap: anywhere; line-height: 1.2; font-size: max(10px, calc(32px + var(--fs, 0px))); }
-.profile-level { margin: 0; color: #435618; font-weight: 800; font-size: max(10px, calc(20px + var(--fs, 0px))); }
 .profile-main .link { padding: 8px 12px; font-weight: 700; }
 .name-form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: 520px; margin-bottom: 10px; }
 .name-form input { flex: 1 1 180px; min-width: 0; font: inherit; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); padding: 8px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }
@@ -876,6 +884,12 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .level-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .level-card-go { flex: none; font-size: 30px; font-weight: 800; line-height: 1; }
 .level-card .bar { flex: none; }
+/* El número y la barra forman una sola pieza, como en la barra superior */
+.level-join { display: flex; align-items: center; }
+.level-join .lv-num { position: relative; z-index: 1; flex: none; min-width: 44px; padding: 8px 10px; border-radius: 4px; font-size: max(16px, calc(22px + var(--fs, 0px))); line-height: 1; text-align: center; }
+.level-join .level-bar { flex: 1; min-width: 0; margin-left: -2px; }
+.level-join .bar { height: 20px; border-radius: 0 4px 4px 0; }
+.level-join .bar > div { border-radius: 0; }
 @media (max-width: 600px) {
   .avatar { width: 128px; }
   .level-card { gap: 12px; padding: 12px; }

@@ -59,7 +59,7 @@ export function ReviewBanner({ group, onOpen }: { group: Group; onOpen: () => vo
     <button className="review-banner" onClick={onOpen}>
       <Icon name="repaso" size={64} />
       <span className="review-banner-text"><b>{n ? g.banner : 'Repaso al día'}</b><span>{n ? `Tienes ${n} ${g.unit[n === 1 ? 0 : 1]} por repasar` : 'No tienes nada pendiente'}</span></span>
-      {n > 0 && <span className="review-banner-cta">Repasar</span>}
+      <span className="review-banner-go" aria-hidden>›</span>
     </button>
   )
 }

@@ -2,7 +2,6 @@
 .weekly { width: 100vw; margin: 34px calc(50% - 50vw) 30px; border-block: var(--border); overflow: hidden; scroll-margin-top: 60px; }
 .weekly-karaoke { background: #e33d23; color: #fff6e6; }
 .weekly-historietas { background: #e6a126; color: var(--ink); }
-.weekly-karaoke + .weekly-historietas { margin-top: -30px; border-top: 0; }
 .weekly-top { position: relative; height: clamp(250px, 36vw, 440px); }
 .weekly-top img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
 .weekly-text { position: absolute; inset: 0 auto 0 0; width: 42%; padding-left: max(24px, calc(50vw - 500px)); display: flex; flex-direction: column; justify-content: center; }
