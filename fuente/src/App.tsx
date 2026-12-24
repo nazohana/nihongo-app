@@ -43,6 +43,9 @@ export default function App() {
   const furigana = useStore((s) => s.settings.showFurigana)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set(['temas']))
+  /** El camino de niveles tiene su propio fondo, también en la barra de estado del móvil */
+  const onPath = tab === 'perfil' && path && !shop
+  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', onPath && !quiz ? '#24528c' : '#e3d7bf') }, [onPath, quiz])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   /** Abre Perfil en su pantalla principal */
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setPath(false); setCalendar(null); go('perfil') }
@@ -60,7 +63,7 @@ export default function App() {
   useEffect(() => { document.documentElement.style.setProperty('--fs', `${(fontLevel - 3) * 4}px`) }, [fontLevel])
 
   return (
-    <div className={`app ${furigana ? '' : 'no-furigana'}`}>
+    <div className={`app ${furigana ? '' : 'no-furigana'} ${onPath ? 'on-path' : ''}`}>
       <header className="topbar">{tab !== 'perfil' && <LevelChip onClick={openPath} />}<StreakChip onClick={openStreak} /><PearlChip onClick={openShop} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (

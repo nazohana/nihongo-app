@@ -15,7 +15,7 @@ const BADGES = [
   ...BADGE_WEEKS.flatMap((w) => [w + '/8', w + '/omamori']),
   ...Array.from({ length: 7 }, (_, i) => ['2026-12-21/' + (i + 1), '2026-12/0' + (i + 1)]).flat(), // ya no se ganan, pero pueden seguir de foto
 ].map((n) => './badges/' + n + '.webp')
-const SHOP = ['lazo', ...['bronce', 'plata', 'oro', 'diamante', 'platino'].flatMap((m) => ['lazo-' + m, 'omamori-' + m]), 'perla', 'x2', 'racha', 'tienda'].map((n) => './shop/' + n + '.webp')
+const SHOP = ['lazo', ...['bronce', 'plata', 'oro', 'diamante', 'platino'].flatMap((m) => ['lazo-' + m, 'omamori-' + m]), 'perla', 'pieza', 'bambu-verde', 'bambu-seco', 'x2', 'racha', 'tienda'].map((n) => './shop/' + n + '.webp')
 const AVATARS = ['tori', 'onigiri', 'kappa', 'taiyaki', 'tanuki', 'kitsune', 'maneki', 'samurai', 'usagi'].map((n) => './avatar/' + n + '.webp')
 const FILES = ['./', './index.html', './manifest.webmanifest', ...AVATARS, ...SHOP, './fonts/fredoka.woff2', ...COVERS, ...ICONS, ...SUBS, ...CARDS, ...SCENES, ...SONGS, './media/karaoke.webp', ...MANGA, ...OWN_MANGA, ...BADGES]
 self.addEventListener('install', (e) => {

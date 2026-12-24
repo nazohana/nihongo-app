@@ -4,6 +4,8 @@
 .topbar .pearl-chip { grid-column: 3; justify-self: end; }
 .streak-chip { position: relative; grid-column: 2; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
 .streak-chip::after { content: ''; position: absolute; inset: -4px -8px; }
+/* Sobre el fondo azul del camino de niveles */
+.on-path .streak-chip { padding: 0 12px 0 6px; background: var(--card); border: var(--border); border-radius: 20px; }
 .streak-chip .ico { animation: chip-pop .4s ease; }
 .streak-chip:focus-visible, .kpi-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-radius: 4px; }
 
