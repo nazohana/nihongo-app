@@ -19,7 +19,7 @@ export function MissionCard({ start }: { start: StartQuiz }) {
   const theme = themeOf(week)
   return (
     <button className="mission-card" onClick={() => start({ title: `Misión: ${theme.title}`, scope: 'mision', activities: missionTest(theme), completes: [], mission: { week, theme } })}>
-      <span className="mission-pic"><Pic id={theme.pic} /></span>
+      <span className="mission-cover"><Pic id={theme.pic} /></span>
       <span className="mission-text">
         <span className="tag">Misión semanal</span>
         <b>{theme.title}</b>
