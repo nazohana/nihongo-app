@@ -28,7 +28,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
 import { LEVEL_AVATARS, PRAYERS, PRICES, SHOP_AVATARS } from '../data/shop'
-import { addDays, PIECES, weekBadge, weekDays, weekOf, type Tier } from './badges'
+import { addDays, PIECES, piecesIn, weekBadge, weekDays, weekOf, type Tier } from './badges'
 import { getState, notifyTestRecorded, streakDays, studyDay, update, useStore, type State } from './store'
 
 type Ledger = State['pearls']
@@ -61,7 +61,7 @@ const GIFT = 'nivel/pieza/'
 /** Semanas de las piezas que han dado los niveles, una entrada por pieza */
 const giftWeeks = (p: Ledger) => Object.keys(p).filter((k) => k.startsWith(GIFT)).map((k) => k.slice(GIFT.length).split('/')[0])
 /** Piezas que se tienen del puzzle de una semana: una por día cumplido más las compradas y las de los niveles, hasta completarlo */
-export const piecesOf = (s: Progress, week = weekOf()) => Math.min(PIECES, weekDays(doneOf(s).days, week).length + boughtPieces(s.pearls, week) + giftWeeks(s.pearls).filter((w) => w === week).length)
+export const piecesOf = (s: Progress, week = weekOf()) => Math.min(piecesIn(week), weekDays(doneOf(s).days, week).length + boughtPieces(s.pearls, week) + giftWeeks(s.pearls).filter((w) => w === week).length)
 export function usePieces(week = weekOf()) {
   const days = useStore((s) => s.days)
   const pearls = useStore((s) => s.pearls)
@@ -72,8 +72,8 @@ export function usePieces(week = weekOf()) {
 export function weekBadges(s: Progress): { id: string; week: string; day: string }[] {
   const { days } = doneOf(s)
   return [...new Set([...days.map(weekOf), ...bought(s.pearls, 'pieza').map((k) => k.split('/')[0]), ...giftWeeks(s.pearls)])].sort()
-    .filter((w) => piecesOf(s, w) === PIECES)
-    .map((week) => { const d = weekDays(days, week); return { id: weekBadge(week), week, day: d[PIECES - 1] ?? d[d.length - 1] ?? week } })
+    .filter((w) => piecesOf(s, w) === piecesIn(w))
+    .map((week) => { const d = weekDays(days, week); return { id: weekBadge(week), week, day: d[piecesIn(week) - 1] ?? d[d.length - 1] ?? week } })
 }
 export function useWeekBadges() {
   const days = useStore((s) => s.days)
