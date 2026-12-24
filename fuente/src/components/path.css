@@ -38,7 +38,7 @@
 .path-card .prize-perlas { width: 62px; height: 62px; }
 .path-card .prize-pieza { width: 82px; height: 82px; }
 .path-card .prize-perlas { filter: saturate(1.7) contrast(1.05); }
-.path-card .prize-avatar { width: 78px; height: 78px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; }
+.path-card .prize-avatar, .path-card .prize-round { object-fit: cover; width: 78px; height: 78px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; }
 .path-card .prize-omamori { position: relative; width: 42px; height: 80px; }
 .path-card .prize-omamori img { position: absolute; left: 0; bottom: 0; width: 100%; }
 .path-card .prize-omamori .prize-lace { left: 9%; bottom: auto; top: -5px; width: 82%; }

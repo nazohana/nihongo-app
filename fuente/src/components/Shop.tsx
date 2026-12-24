@@ -89,7 +89,7 @@ export function ShopView({ onBack }: { onBack: () => void }) {
     <div className="page shop">
       <Header title="Tienda" jp="おみせ" onBack={onBack} />
       <img className="shop-hero" src="./shop/tienda.webp" alt="" draggable={false} />
-      <p className="shop-how">Consigue perlas en el omamori que sale al acabar cada test. Con un 70% o más de aciertos ganas de 10 a 30, y más si repartes el estudio en varios ratos del día. Con el puzzle de la semana completo, siempre 50.</p>
+      <p className="shop-how">Consigue perlas con las misiones y haciendo actividades cada día.</p>
 
       <section className="card-section">
         <h2>Piezas del puzzle</h2>
@@ -201,7 +201,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
           ) : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} fresh={bought} /> : <img src={p.img} alt="" draggable={false} />}</span>}
           <h2>{bought ? (p.item ? '¡Es tuya!' : '¡Es tuyo!') : <Ja text={p.title} />}</h2>
           <p className="party-text">{bought ? p.thanks : p.text}</p>
-          {!bought && <p className="buy-have">Tienes <img src={PEARL} alt="" /> <b>{have}</b>{left > 0 && <> · te faltan <b>{left}</b></>}</p>}
+          {!bought && p.price > 0 && <p className="buy-have">Tienes <img src={PEARL} alt="" /> <b>{have}</b>{left > 0 && <> · te faltan <b>{left}</b></>}</p>}
         </div>
         {bought ? (
           <>
@@ -217,10 +217,11 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
           <>
             <button className="btn primary wide buy-btn" disabled={left > 0} onClick={() => {
               if (!buy(p.key, p.price)) return
+              if (p.go) { close(); p.go.run(); return }
               setBought(true)
               const sound = BUY_SOUND[p.key.split('/')[1]]
               if (sound) playPrize(sound)
-            }}>Comprar por <Price n={p.price} /></button>
+            }}>{p.price ? <>{p.go?.label ?? 'Comprar'} por <Price n={p.price} /></> : p.go?.label}</button>
             <button className="link promo-later" onClick={close}>Ahora no</button>
           </>
         )}

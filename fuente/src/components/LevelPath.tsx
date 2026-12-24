@@ -10,7 +10,9 @@ import { PEARL } from './Pearls'
 import { Header, LevelNum } from './ui'
 import './path.css'
 
-export const PRIZE_NAME: Record<PrizeKind, string> = { pieza: 'una pieza del puzzle', omamori: 'un omamori', perlas: 'perlas', avatar: 'un avatar exclusivo' }
+/** Dibujo del examen JLPT, para los premios y la compra */
+export const EXAM_ART = './covers/exam.webp'
+export const PRIZE_NAME: Record<PrizeKind, string> = { pieza: 'una pieza del puzzle', omamori: 'un omamori', perlas: 'perlas', avatar: 'un avatar exclusivo', x2: 'X2 en experiencia', examen: 'un examen JLPT gratis' }
 
 /** Premios de los niveles de este año, del 2 a `to` */
 export function useLevelPrizes(to: number) {
@@ -25,6 +27,7 @@ export function PrizeArt({ prize: { kind, avatar }, small }: { prize: LevelPrize
   const cls = `prize-art prize-${kind}`
   if (kind === 'avatar') return <img className={cls} src={photoImg(`nivel/${avatar}`)} alt="" draggable={false} />
   if (kind === 'perlas') return <img className={cls} src={PEARL} alt="" draggable={false} />
+  if (kind === 'x2' || kind === 'examen') return <img className={`${cls} prize-round`} src={kind === 'x2' ? './shop/x2.webp' : EXAM_ART} alt="" draggable={false} />
   if (kind === 'pieza') return <img className={cls} src="./shop/pieza.webp" alt="" draggable={false} />
   if (small) return (
     <svg className={cls} viewBox="0 0 28 40" aria-hidden>
@@ -49,6 +52,8 @@ function prizeText({ kind, pearls, avatar }: LevelPrize) {
   if (kind === 'avatar') return photoName(`nivel/${avatar}`)
   if (kind === 'pieza') return 'Pieza del puzzle'
   if (kind === 'perlas') return `${pearls} perlas`
+  if (kind === 'x2') return 'X2 en experiencia'
+  if (kind === 'examen') return 'Examen JLPT gratis'
   return 'Omamori'
 }
 
@@ -89,7 +94,6 @@ export function LevelPathView({ onBack }: { onBack: () => void }) {
               <div className="path-card">
                 <PrizeArt prize={p} />
                 <b>{prizeText(p)}</b>
-                {p.x2 && <small>y X2 en experiencia</small>}
                 {p.got ? <span className="path-stamp">Recogido</span>
                   : claim ? <button className="btn primary small" onClick={() => claimLevel(p.lv)} aria-label={`Recoger el premio del nivel ${p.lv}`}>Recoger</button>
                   : <small>{(levelXp(p.lv) - xp).toLocaleString('es-ES', { useGrouping: true })} XP más</small>}

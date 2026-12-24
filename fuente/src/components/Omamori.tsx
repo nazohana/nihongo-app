@@ -3,12 +3,13 @@ import { BADGE_WEEKS } from '../data/badges'
 import { Ja } from '../lib/furigana'
 import { photoImg } from '../lib/appIcon'
 import { clearOmamori, useOmamori, x2Start } from '../lib/pearls'
+import { EXAM_ART } from './LevelPath'
 import { FramedPhoto, photoName } from './Badges'
 import { CountUp, PEARL, PearlRain, SHEET_MS } from './Pearls'
 import { addMonths, monthWord, PIECES, type Tier } from '../lib/badges'
 import { setPhoto, thisMonth } from '../lib/store'
 import { playPrize } from '../lib/sounds'
-import { PIECE_MS, Puzzle } from './Puzzle'
+import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
 import './shop.css'
 
@@ -48,7 +49,7 @@ function MetalOmamori({ tier }: { tier: Tier }) {
 
 /**
  * Omamori del final de un test, de cada subida de nivel y, de metal, del puesto final en el ranking del mes. Al tocarlo se rompe el lazo y sale la oración; después sube y se va, y desde abajo llega el premio:
- * perlas, una pieza del puzzle o un mensaje de suerte (lib/pearls.ts). Los avatares de un nivel (lib/levels.ts) se abren ya en ese último paso.
+ * perlas, una pieza del puzzle o un X2, un examen JLPT gratis o un mensaje de suerte (lib/pearls.ts). Los avatares de un nivel (lib/levels.ts) se abren ya en ese último paso.
  */
 export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop: () => void }) {
   const now = useOmamori()
@@ -67,8 +68,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
     if (!gift || phase === 'out') return
     if (phase === 'idle') return playPrize('omamori')
     if (phase === 'open') return playPrize('lazo')
-    if (!gift.piece) playPrize(gift.avatar ? 'avatar' : gift.frame ? 'marco' : gift.pearls > 0 ? 'perlas' : 'suerte', SHEET_MS / 1000)
-    if (gift.x2) playPrize('x2', gift.piece ? PIECE_MS / 1000 + .8 : 1.3)
+    if (!gift.piece) playPrize(gift.avatar ? 'avatar' : gift.frame ? 'marco' : gift.x2 ? 'x2' : gift.exam ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', SHEET_MS / 1000)
   }, [phase])
   const close = () => { clearOmamori(); onClose() }
   const prize = phase === 'prize'
@@ -132,6 +132,18 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
                 <Puzzle week={gift.week} count={gift.piece} fresh className="puzzle-result" />
                 <p className="party-text">{gift.today && gift.level && 'Una por estudiar hoy y otra por subir de nivel. '}{gift.piece === PIECES ? '¡Con ella completas el puzzle de la semana!' : `Ya tienes ${gift.piece} de ${PIECES}.`}</p>
               </>
+            ) : gift.x2 ? (
+              <>
+                <h2>¡X2 en experiencia!</h2>
+                <img className="medal-pop prize-photo" src="./shop/x2.webp" alt="" draggable={false} />
+                <p className="party-text">No empieza ahora: se activa {x2Start()} y dura 24 horas. Todos tus tests darán el doble.</p>
+              </>
+            ) : gift.exam ? (
+              <>
+                <h2>¡Un examen JLPT gratis!</h2>
+                <img className="medal-pop prize-photo" src={EXAM_ART} alt="" draggable={false} />
+                <p className="party-text">Un intento del Test Real JLPT, de N5 o de N4, sin gastar perlas. Está al final de los temas de cada nivel y no caduca.</p>
+              </>
             ) : n > 0 ? (
               <>
                 <PearlRain count={Math.min(6, n)} />
@@ -145,15 +157,9 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
                 <p className="party-text">{es}</p>
               </>
             )}
-            {gift.x2 && (
-              <div className="x2-gift">
-                <img src="./shop/x2.webp" alt="" draggable={false} />
-                <p><b>¡Y un regalo! X2 en experiencia</b> No empieza ahora: se activa {x2Start()} y dura 24 horas.</p>
-              </div>
-            )}
           </div>
           {gift.avatar && <button className="btn wide" onClick={() => { setPhoto(`nivel/${gift.avatar}`); close() }}>Poner de foto de perfil</button>}
-          <button className="btn primary wide" autoFocus onClick={close}>{n > 0 || gift.avatar || gift.piece || gift.x2 ? '¡Genial!' : '¡Gracias!'}</button>
+          <button className="btn primary wide" autoFocus onClick={close}>{n > 0 || gift.avatar || gift.piece || gift.x2 || gift.exam ? '¡Genial!' : '¡Gracias!'}</button>
           {n > 0 && <button className="link promo-later" onClick={() => { clearOmamori(); onShop() }}>Ir a la tienda</button>}
         </div>
       )}

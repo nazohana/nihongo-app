@@ -6,7 +6,9 @@
  *   mision/<lunes>/<tema>        misión semanal de esa semana, ya hecha (lib/mission.ts)
  *   nivel/<año>/<n>              premio por subir ese año al nivel n (lib/levels.ts): omamori con perlas
  *   nivel/perlas/<año>/<n>       ídem, omamori con más perlas
- *   nivel/x2/<año>/<n>           el omamori de ese nivel traía además un X2; siempre 0 perlas
+ *   nivel/x2/<año>/<n>           ídem, un X2 en experiencia; siempre 0 perlas
+ *   nivel/examen/<año>/<n>       ídem, un examen JLPT gratis; siempre 0 perlas
+ *   examen/test/<at>             examen JLPT gratis del omamori de ese test; siempre 0 perlas
  *   nivel/pieza/<lunes>/<año>/<n>  ídem, una pieza del puzzle de esa semana, en un omamori; siempre 0 perlas
  *   nivel/avatar/<id>/<año>/<n>  ídem, un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   puesto/<AAAA-MM>/<n>         omamori por acabar ese mes en el puesto n del ranking; da el marco del mes siguiente
@@ -16,6 +18,7 @@
  *   compra/racha/<desde>~<hasta> salvador de racha: esos días sin estudiar ya no la cortan, pero no suman
  *   compra/x2/<AAAA-MM-DD>       experiencia doble comprada para ese día (de 4:00 a 4:00)
  *   x2/<AAAA-MM-DD>              ídem, regalada en un omamori; siempre 0 perlas
+ *   compra/examen/<nivel>/<at>   intento del Test Real JLPT; 0 perlas si se usó uno gratis. Dura hasta que se termina un examen de ese nivel
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
  *   compra/historieta/<id>/<lunes>  ídem, historieta
@@ -116,9 +119,25 @@ export const boughtItems = (p: Ledger, kind: 'cancion' | 'historieta') =>
 export function buy(key: string, price: number): boolean {
   const { pearls } = getState()
   if (key in pearls || balance(pearls) < price) return false
-  update((s) => { s.pearls[key] = -price })
+  update((s) => { s.pearls[key] = 0 - price })
   queueMicrotask(notifyTestRecorded)
   return true
+}
+
+/* ---------- examen JLPT ---------- */
+export type ExamLevel = 'N5' | 'N4'
+const EXAM = `${BUY}examen/`
+export const examKey = (level: ExamLevel, at = Date.now()) => `${EXAM}${level}/${at}`
+/** Exámenes gratis sin usar; valen para cualquier nivel */
+export function freeExams(p: Ledger) {
+  const keys = Object.keys(p)
+  return Math.max(0, keys.filter((k) => k.startsWith('examen/test/') || k.startsWith('nivel/examen/')).length - keys.filter((k) => k.startsWith(EXAM) && !p[k]).length)
+}
+/** Si hay un intento de ese nivel sin terminar: al salir a medias o cerrar la app no se pierde. */
+export function openTry({ pearls, exams }: Pick<State, 'pearls' | 'exams'>, level: ExamLevel) {
+  const pre = `${EXAM}${level}/`
+  const last = Math.max(0, ...Object.keys(pearls).filter((k) => k.startsWith(pre)).map((k) => +k.slice(pre.length)))
+  return last > Math.max(0, ...exams.filter((e) => e.level === level && e.mode === 'jlpt').map((e) => e.at))
 }
 
 /* ---------- experiencia doble ---------- */
@@ -142,13 +161,13 @@ function slot<T>() {
 }
 
 /** Compra que se está confirmando (BuyModal, en components/Shop.tsx) */
-export interface Product { key: string; price: number; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' } }
+export interface Product { key: string; price: number; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** En lugar de dar las gracias, empieza lo comprado */ go?: { label: string; run: () => void } }
 const cart = slot<Product>()
 export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
 /** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae además experiencia doble para el día siguiente */ x2?: true; /** Avatar exclusivo del camino de niveles */ avatar?: string; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
+export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar exclusivo del camino de niveles */ avatar?: string; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
 const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
@@ -183,21 +202,27 @@ export const prize = (sessions: number, complete: boolean) =>
 
 const randomPrayer = () => PRAYERS[between(0, PRAYERS.length - 1)]
 
-export const X2_CHANCE = 0.2
-/** Regalo añadido de los omamoris normales. Solo hay una experiencia doble por día: si la de mañana ya está, no sale. */
-export function giftOfX2(): { x2?: true } {
+/** De cada omamori de test o de nivel; el resto de las veces trae su premio normal */
+export const X2_CHANCE = 0.2, EXAM_CHANCE = 0.05
+/** Si el omamori trae uno de los premios especiales en lugar del normal. Solo hay una experiencia doble por día: si la de mañana ya está, sale el normal. */
+export function specialPrize(): 'x2' | 'examen' | null {
+  const r = Math.random()
+  if (r < EXAM_CHANCE) return 'examen'
   const day = nextX2()
-  if (isX2(getState().pearls, day) || Math.random() >= X2_CHANCE) return {}
+  if (r >= EXAM_CHANCE + X2_CHANCE || isX2(getState().pearls, day)) return null
   update((s) => { s.pearls[giftX2(day)] = 0 })
-  return { x2: true }
+  return 'x2'
 }
 
 /** Prepara el omamori de un test recién guardado. complete: si el puzzle ya estaba completo antes de hacerlo. */
 export function giveOmamori(pct: number, complete: boolean) {
   const { tests } = getState()
-  const pearls = pct >= PEARL_PCT ? prize(sessionsToday(tests), complete) : Math.random() < FEW_CHANCE ? FEW : 0
-  if (pearls) update((s) => { s.pearls[`test/${tests[tests.length - 1].at}`] = pearls })
-  setQueue([...queue, { week: weekOf(), pearls, prayer: randomPrayer(), ...giftOfX2() }])
+  const at = tests[tests.length - 1].at
+  const special = specialPrize()
+  const pearls = special ? 0 : pct >= PEARL_PCT ? prize(sessionsToday(tests), complete) : Math.random() < FEW_CHANCE ? FEW : 0
+  if (pearls) update((s) => { s.pearls[`test/${at}`] = pearls })
+  if (special === 'examen') update((s) => { s.pearls[`examen/test/${at}`] = 0 })
+  setQueue([...queue, { week: weekOf(), pearls, prayer: randomPrayer(), ...(special && { [special === 'x2' ? 'x2' : 'exam']: true }) }])
 }
 
 /** Enseña la pieza del primer test del día, que ya está guardada, antes que los demás premios. Si un nivel trae otra, salen juntas: solo hay una ventana de pieza por test. */
@@ -209,7 +234,6 @@ export function giveDayPiece(piece: number) {
 /** Lo que da el omamori de un nivel */
 export const LEVEL_PEARLS = [5, 30] as const
 export const PIECE_CHANCE = 0.1
-export const markX2 = (key: string) => update((s) => { s.pearls[key] = 0 })
 /** Guarda su premio y lo pone en la cola */
 export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
   update((s) => { s.pearls[key] = o.pearls })
