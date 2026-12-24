@@ -71,7 +71,12 @@ function start(pieces: Piece[], rate: number, retry: boolean) {
   mine.forEach((u) => synth.speak(u))
 }
 
-function say(pieces: Piece[], rate = getSettings().speechRate) {
+/** Velocidades que se pueden elegir en Perfil */
+export const RATES = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
+/** Nivel, desde 1, de una velocidad. Las guardadas de antes que caen entre dos (0,85) pasan a la más cercana, que es la que suena y la que se ve */
+export const rateLevel = (r: number) => RATES.reduce((best, v, i) => (Math.abs(v - r) <= Math.abs(RATES[best] - r) + 1e-9 ? i : best), 0) + 1
+
+function say(pieces: Piece[], rate = RATES[rateLevel(getSettings().speechRate) - 1]) {
   if (!synth || !pieces.length) return
   const busy = current.length > 0 || synth.speaking || synth.pending
   clearTimeout(timer)
