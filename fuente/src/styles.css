@@ -933,7 +933,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .level-card:active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 @media (hover: hover) { .level-card:hover { background: var(--green-soft); } }
 .level-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-.level-card-go { flex: none; font-size: 30px; font-weight: 800; line-height: 1; }
 .level-card .bar { flex: none; }
 /* El número y la barra forman una sola pieza, como en la barra superior */
 .level-join { display: flex; align-items: center; }
