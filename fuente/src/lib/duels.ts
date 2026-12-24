@@ -15,6 +15,7 @@ import { giveLevelPrizes } from './levels'
 import { buildSubsTest, TEST_LENGTH } from './mix'
 import { giveDuelOmamori } from './pearls'
 import { withSeed } from './random'
+import { entryOf, ME, standings } from './ranking'
 import { getState, level, monthXp, notifyTestRecorded, studyDay, update, yearXp, type State } from './store'
 
 /** Puntos que pierde quien pierde, y los que se lleva quien gana: el triple, aunque el otro tuviera menos que perder */
@@ -80,17 +81,36 @@ export function sendDuel({ id, name, photo }: Rival) {
   queueMicrotask(notifyTestRecorded)
 }
 
-/** El reto de un rival que está por responder. Hay uno por semana, que llega entre el lunes y el jueves y espera hasta el domingo. No se guarda hasta que se responde. */
+/** Retos de los rivales en una semana: uno cada uno y WEEK_CALLS entre todos. El último de la clasificación puede repetir, y el suyo va aparte. */
+export const WEEK_CALLS = 3
+/** Días de la semana (0 es el lunes) en los que puede llegar un reto. Cada uno espera hasta el siguiente, así que no se acumulan. */
+const CALL_DAYS = [0, 2, 4, 6]
+/** Descanso desde que se rechaza un reto o termina un duelo hasta el siguiente reto */
+const REST = 12 * HOUR
+
+/** El reto de un rival que está por responder: solo retan los que voy superando en el ranking del mes. No se guarda hasta que se responde. */
 export function challengeNow(s: State, now = Date.now()): DuelEntry | null {
   if (!s.days.length || liveDuel(s.duels)) return null
-  const monday = week(now), id = `reto-${monday}`
-  if (id in s.duels) return null
-  const at = new Date(`${addDays(monday, Math.floor(chance(`${id}|dia`) * 4))}T09:00`).getTime() + Math.floor(chance(`${id}|hora`) * 11 * 60) * MIN
-  if (now < at) return null
-  const free = botsNow(new Date(now)).filter((b) => !metThisWeek(s.duels, b.id, now))
+  const past = Object.values(s.duels)
+  if (past.some((d) => now < (d.end?.at ?? d.declined ?? 0) + REST)) return null
+  const monday = week(now)
+  const call = CALL_DAYS.map((day, i) => {
+    const id = `reto-${monday}-${i}`
+    return { id, at: new Date(`${addDays(monday, day)}T09:00`).getTime() + Math.floor(chance(`${id}|hora`) * 6 * 60) * MIN }
+  }).filter((c) => c.at <= now).pop()
+  if (!call || call.id in s.duels) return null
+  const calls = past.filter((d) => d.by === 'rival' && week(d.at) === monday).map((d) => d.rival.id)
+  const times = (id: string) => calls.filter((c) => c === id).length
+  const repeated = calls.some((id) => times(id) > 1)
+  const rows = standings(entryOf(s, studyDay(new Date(now)).slice(0, 7)), s.duels, [], new Date(now))
+  const mine = rows.find((r) => r.id === ME)!.place
+  const below = rows.filter((r) => r.place > mine)
+  const last = below[below.length - 1]
+  const fresh = calls.length - (repeated ? 1 : 0) < WEEK_CALLS ? below.filter((r) => !times(r.id)) : []
+  const free = fresh.length ? fresh : last && times(last.id) === 1 && !repeated ? [last] : []
   if (!free.length) return null
-  const { id: rid, name, photo } = free[Math.floor(chance(`${id}|quien`) * free.length)]
-  return { id, rival: { id: rid, name, photo }, by: 'rival', at, topics: studiedTopics(s) }
+  const { id, name, photo } = free[Math.floor(chance(`${call.id}|quien`) * free.length)]
+  return { ...call, rival: { id, name, photo }, by: 'rival', topics: studiedTopics(s) }
 }
 export function answerChallenge({ id, ...duel }: DuelEntry, yes: boolean) {
   update((s) => { s.duels[id] ??= { ...duel, [yes ? 'accepted' : 'declined']: Date.now() } })
@@ -112,7 +132,7 @@ export function playDuel(id: string, correct: number, total: number) {
 const acceptsAt = (id: string, d: Duel) => d.at + chance(`${id}|acepta`) * 20 * MIN
 const playsAt = (id: string, d: Duel) => d.accepted! + (chance(`${id}|pronto`) < .3 ? 10 + chance(`${id}|tarda`) * 40 : 120 + chance(`${id}|tarda`) * 18 * 60) * MIN
 
-/** 1 si gano, -1 si pierdo y 0 si hay empate. Quien no hace el test a tiempo pierde. */
+/** 1 si gano, -1 si pierdo y 0 si hay empate. Si a las 48 horas solo lo ha hecho uno, gana ese; si no lo ha hecho nadie, nadie gana ni pierde. */
 export const outcome = ({ mine, theirs }: Duel) => Math.sign((mine?.correct ?? -1) - (theirs?.correct ?? -1))
 
 /** Pone los duelos al día: lo que ha hecho el rival y, si ya han jugado los dos o se ha acabado el tiempo, los puntos y el omamori por participar. */
