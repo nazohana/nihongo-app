@@ -53,10 +53,13 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   return (
     <div className="page">
       <ProfileCard />
-      <div className="kpis kpis-main">
-        <Kpi v={streakDays(days, saved)} l="Días seguidos" i={days.includes(today) ? 'racha' : 'racha-triste'} onOpen={() => setCalendar(true)} />
-        <Kpi v={s.days.length} l="Días de estudio" i="temas" onOpen={() => setCalendar(true)} />
-      </div>
+      <button className="level-card days-card" onClick={() => setCalendar(true)}>
+        <span className="days-kpis">
+          <DaysKpi v={streakDays(days, saved)} l="Días seguidos" i={days.includes(today) ? 'racha' : 'racha-triste'} />
+          <DaysKpi v={s.days.length} l="Días de estudio" i="temas" />
+        </span>
+        <span className="level-card-go" aria-hidden>›</span>
+      </button>
       <LevelCard onOpen={() => setPath(true)} />
       <WrappedBanner />
 
@@ -175,11 +178,10 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-/** Con onOpen es un botón que abre el calendario. */
-function Kpi({ v, l, i, onOpen }: { v: string | number; l: string; i: string; onOpen?: () => void }) {
-  const inner = <><Icon name={i} size={40} className="kpi-ico" /><b>{v}</b><span>{l}</span></>
-  return onOpen ? <button className="kpi kpi-btn" onClick={onOpen}>{inner}</button> : <div className="kpi">{inner}</div>
-}
+/** La racha y los días de estudio comparten tarjeta: abren el mismo calendario */
+const DaysKpi = ({ v, l, i }: { v: number; l: string; i: string }) => <span className="days-kpi"><Icon name={i} size={52} /><span><b>{v}</b> <small>{l}</small></span></span>
+
+const Kpi = ({ v, l, i }: { v: string | number; l: string; i: string }) => <div className="kpi"><Icon name={i} size={40} className="kpi-ico" /><b>{v}</b><span>{l}</span></div>
 
 function SyncSection() {
   const c = useSync()
