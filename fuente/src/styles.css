@@ -702,6 +702,8 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 /* El hueco del marco va del 80% de su ancho al 64%; el dibujo mide siempre el 84% y asoma por debajo */
 .medal { position: relative; display: block; width: 100%; aspect-ratio: 1; }
 .medal-art { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; border-radius: 50%; object-fit: cover; }
+/* Los avatares de kamis llenan su dibujo: con marco van algo más pequeños, para que se vean enteros */
+.medal:not(.medal-bare) .medal-art[src*="/avatar/"]:not([src*="neko"]) { left: 12%; top: 12%; width: 76%; height: 76%; }
 .medal-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Sin marco: el dibujo se acerca para no enseñar el borde, que es relleno para los marcos */
 .medal-bare .medal-art { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; clip-path: circle(38.6%); transform: scale(1.27); }

@@ -44,7 +44,7 @@ const NAMES = [
   'Temari', 'Choji', 'Konan', 'Neji', 'Iruka', 'Tenten', 'Minato', 'Kankuro', 'Kushina', 'Shino', 'Obito', 'Might Guy',
 ]
 /** Dibujos de la app. Tienen que estar en la caché de public/sw.js, para que se vean sin conexión. */
-const PHOTOS = ['tienda/onigiri', '2026-12-21/5', '2026-12-21/3', 'tienda/kappa', '2026-12-21/6', 'tienda/taiyaki', '2026-12-21/7']
+const PHOTOS = ['tienda/onigiri', 'nivel/tanuki', 'nivel/maneki', 'tienda/kappa', 'nivel/usagi', 'tienda/taiyaki', 'nivel/kitsune']
 
 /** Desde dónde se empieza a repartir cada lista en FIRST_MONTH */
 const FIRST_NAME = 23, FIRST_PHOTO = 4

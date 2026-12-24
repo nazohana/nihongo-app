@@ -3,21 +3,22 @@ export const PRICES = { firstPiece: 300, nextPiece: 500, streak: 500, avatar: 80
 
 /**
  * Avatares exclusivos: public/avatar/<id>.webp. Su id de foto es «tienda/<id>»; no cambiarlo, porque la compra se guarda con él.
+ * Son kamis de objetos (tsukumogami): unos acogedores, otros místicos y otros con la energía desatada. Los ids son de los dibujos anteriores. Se cortan con scripts/cortar_avatares.py.
  * Al añadir uno: ponlo también en AVATARS de public/sw.js.
  */
 export const SHOP_AVATARS: { id: string; jp: string; es: string }[] = [
-  { id: 'onigiri', jp: 'おにぎり 忍者{にんじゃ}', es: 'Onigiri ninja' },
-  { id: 'kappa', jp: '温泉{おんせん}の かっぱ', es: 'Kappa en el onsen' },
-  { id: 'taiyaki', jp: 'たいやき 犬{いぬ}', es: 'Shiba taiyaki' },
+  { id: 'onigiri', jp: 'わらじの 神{かみ}さま', es: 'Kami de la sandalia' },
+  { id: 'kappa', jp: 'かさの 神{かみ}さま', es: 'Kami del paraguas' },
+  { id: 'taiyaki', jp: 'こたつの 神{かみ}さま', es: 'Kami del kotatsu' },
 ]
 
 /** Avatares que solo se consiguen en el camino de niveles, en este orden. Su id de foto es «nivel/<id>». Se añaden igual que los de la tienda, siempre al final. */
 export const LEVEL_AVATARS: { id: string; es: string }[] = [
-  { id: 'tanuki', es: 'Tanuki sumo' },
-  { id: 'kitsune', es: 'Zorro del santuario' },
-  { id: 'maneki', es: 'Gato de la suerte astronauta' },
-  { id: 'samurai', es: 'Shiba samurái' },
-  { id: 'usagi', es: 'Conejo mochi' },
+  { id: 'tanuki', es: 'Kami de la tetera' },
+  { id: 'kitsune', es: 'Kami de la máscara de zorro' },
+  { id: 'maneki', es: 'Kami del farolillo' },
+  { id: 'samurai', es: 'Kami de la armadura' },
+  { id: 'usagi', es: 'Kami del mortero de mochi' },
 ]
 
 /** Oraciones del omamori: japonés con furigana | español */
