@@ -31,6 +31,10 @@
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó; 0 perlas si salió en un omamori dorado
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
  *   compra/historieta/<id>/<lunes>  ídem, historieta
+ *   invitacion/yo/<id>           identificador al azar para invitar a amigos (lib/invite.ts); siempre 0 perlas
+ *   invitacion/bienvenida        perlas por estrenar la app con la invitación de un amigo
+ *   invitacion/de/<id>/<yo>      quién invitó, y el identificador con el que se le devuelve el código; siempre 0 perlas
+ *   invitacion/amigo/<id>        perlas por un amigo que ha estrenado la app
  */
 import { useMemo, useSyncExternalStore } from 'react'
 import { BADGE_WEEKS } from '../data/badges'

@@ -4,6 +4,7 @@ import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DUEL_HOURS, DUEL_LOSS, DUEL_WIN } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
 import { GOLD_PEARLS, GOLD_SHARE, GOLD_SOME, COMPLETE_PEARLS, DUEL_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
+import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
 import { JLPT_LENGTH } from '../lib/jlpt'
 import { STAGE_TOPICS } from '../lib/mission'
 import { WEEKLY_TIMES } from '../lib/weekly'
@@ -137,6 +138,13 @@ export function Rules() {
         <li>El test suma también su experiencia normal y cuenta como día de estudio. En lugar del omamori de un test, recibes el del duelo cuando acabáis los dos, ganes o pierdas. Trae {range(DUEL_PEARLS)} perlas, un X2 o un examen JLPT gratis.</li>
         <li>Solo puedes tener un duelo a la vez, y uno por semana con cada rival.</li>
         <li>Los puntos cuentan para el nivel y para el ranking del mes. Si bajas de nivel conservas sus premios, pero no se repiten al volver a subir.</li>
+      </ul>
+
+      <h4>Invitar a un amigo</h4>
+      <ul>
+        <li>Comparte tu enlace o tu código desde Perfil. Si tu amigo estrena Nekongo con él, recibe {INVITE_PEARLS} perlas y un código para ti. Cuando te lo envíe y lo escribas en Perfil, recibes otras {INVITE_PEARLS}.</li>
+        <li>Las perlas de bienvenida se dan una sola vez y solo a quien estrena la aplicación, como mucho en su primer día de estudio.</li>
+        <li>Cada amigo cuenta una vez, hasta un máximo de {INVITE_MAX}. No vale invitarse a uno mismo.</li>
       </ul>
 
       <h4>Leyenda del año</h4>
