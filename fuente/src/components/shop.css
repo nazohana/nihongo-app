@@ -35,7 +35,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .omamori-stage h2, .omamori-hint { transition: opacity .2s; }
 .omamori-stage:not(.is-idle) h2, .omamori-stage:not(.is-idle) .omamori-hint { opacity: 0; animation: none; }
 .omamori { --w: min(230px, 58vw, 30vh); position: relative; display: block; width: var(--w); height: calc(var(--w) * 2.05); padding: 0; transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); animation: omamori-in .7s cubic-bezier(.3, 1.4, .5, 1) both; -webkit-touch-callout: none; }
-/* El pequeño, por terminar el Test Real JLPT sin aprobar */
+/* El pequeño, por terminar el Test JLPT sin aprobar */
 .is-small .omamori { --w: min(140px, 36vw, 19vh); }
 .omamori:focus-visible { outline: 3px solid #fff6e4; outline-offset: 10px; border-radius: 4px; }
 @keyframes omamori-in { from { transform: translateY(60px) scale(.5); opacity: 0; } }

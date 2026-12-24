@@ -4,7 +4,7 @@
 .invite-body { padding: 16px 16px 20px; }
 .invite-body h2 { margin: 0 0 16px; font-size: max(10px, calc(22px + var(--fs, 0px))); }
 .invite-body p { margin: 0; }
-.invite-body .invite-cta { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0 12px; }
+.invite-body .btn.invite-cta { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0 12px; }
 .invite-cta img { width: 28px; height: 28px; }
 .invite-body .invite-mine { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; margin-top: 12px; }
 .invite-mine b { flex: 1; letter-spacing: .06em; white-space: nowrap; }

@@ -89,7 +89,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
   }
   const [jp, es] = gift.prayer.split('|')
   const n = gift.pearls
-  /** De qué metal es: el del marco, o dorado por aprobar el Test Real JLPT */
+  /** De qué metal es: el del marco, o dorado por aprobar el Test JLPT */
   const metal: Tier | undefined = gift.frame ?? (gift.jlpt?.pass ? 'oro' : undefined)
   const small = gift.jlpt && !gift.jlpt.pass
   const tilt = metal && phase === 'idle' ? { ...tiltEvents, onPointerDown: (e: PointerEvent<HTMLElement>) => { down.current = [e.clientX, e.clientY]; tiltEvents.onPointerDown(e) } } : {}
@@ -150,13 +150,13 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
               <>
                 <h2>¡Un examen JLPT gratis!</h2>
                 <img className="medal-pop prize-photo" src={EXAM_ART} alt="" draggable={false} />
-                <p className="party-text">Un intento del Test Real JLPT, de N5 o de N4, sin gastar perlas. Está al final de los temas de cada nivel y no caduca.</p>
+                <p className="party-text">Un intento del Test JLPT, de N5 o de N4, sin gastar perlas. Está al final de los temas de cada nivel y no caduca.</p>
               </>
             ) : n > 0 ? (
               <>
                 <PearlRain count={Math.min(6, n)} />
                 <h2 aria-label={`${n} perlas`}>+<CountUp to={n} /> perlas</h2>
-                <p className="party-text">{gift.jlpt?.pass ? `Es tu premio por aprobar el Test Real JLPT ${gift.jlpt.level}. Úsalas en la tienda.` : gift.level ? `Es tu premio por llegar al nivel ${gift.level}. Úsalas en la tienda.` : n > 5 ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas del puzzle, avatares y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
+                <p className="party-text">{gift.jlpt?.pass ? `Es tu premio por aprobar el Test JLPT ${gift.jlpt.level}. Úsalas en la tienda.` : gift.level ? `Es tu premio por llegar al nivel ${gift.level}. Úsalas en la tienda.` : n > 5 ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas del puzzle, avatares y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
               </>
             ) : (
               <>

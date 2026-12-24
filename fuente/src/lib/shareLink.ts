@@ -1,12 +1,18 @@
 /** Dirección pública de la app */
 export const APP_URL = 'https://nazohana.github.io/nihongo-app/'
 
-/** Menú de compartir del dispositivo o, si no lo hay, copia al portapapeles. Con url vacía va solo el texto. Debe llamarse justo al tocar el botón. */
+export const canShareLink = () => !!navigator.share
+
+export async function copyLink(what = APP_URL): Promise<'copied' | 'failed'> {
+  try { await navigator.clipboard.writeText(what); return 'copied' } catch { return 'failed' }
+}
+
+/** Menú de compartir del dispositivo o, si no lo hay, copia el enlace. Con url vacía, solo el texto. Debe llamarse justo al tocar el botón. */
 export async function shareLink({ text, url = APP_URL }: { text: string; url?: string }): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
-  if (navigator.share) {
-    try { await navigator.share(url ? { text, url } : { text }); return 'shared' } catch (e) {
+  if (canShareLink()) {
+    try { await navigator.share({ title: 'Nekongo', text, ...(url && { url }) }); return 'shared' } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return 'cancelled'
     }
   }
-  try { await navigator.clipboard.writeText([text, url].filter(Boolean).join(' ')); return 'copied' } catch { return 'failed' }
+  return copyLink(url || text)
 }

@@ -467,7 +467,7 @@ export function BadgeNews({ paused, covered, onStart, onShop, onSaver, start }: 
   const syncing = useSyncing(showWrapped || closing)
   useEffect(() => { if (closing && !syncing) { refreshDuels(); ended.split(',').forEach(closeMonth) } }, [closing, syncing, ended])
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
-  // El omamori del Test Real JLPT, la pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
+  // El omamori del Test JLPT, la pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
   const next = closing || checked !== now ? null : news
     ?? (omamori?.jlpt || omamori?.level || omamori?.frame || omamori?.piece ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id

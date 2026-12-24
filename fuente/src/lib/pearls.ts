@@ -12,7 +12,7 @@
  *   examen/test/<at>             examen JLPT gratis del omamori de ese test; siempre 0 perlas
  *   nivel/pieza/<lunes>/<año>/<n>  ídem, una pieza del puzzle de esa semana, en un omamori; siempre 0 perlas
  *   nivel/avatar/<id>/<año>/<n>  ídem, un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
- *   aprobado/<nivel>/<at>        omamori dorado por aprobar el Test Real JLPT, con perlas
+ *   aprobado/<nivel>/<at>        omamori dorado por aprobar el Test JLPT, con perlas
  *   aprobado/avatar/<id>/<at>    ídem, con un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   aprobado/pieza/<lunes>/<at>  ídem, con una pieza del puzzle de esa semana; siempre 0 perlas
  *   puesto/<AAAA-MM>/<n>         omamori por acabar ese mes en el puesto n del ranking; da el marco del mes siguiente
@@ -27,7 +27,7 @@
  *   compra/x3/<AAAA-MM-DD>       experiencia triple comprada para ese día
  *   x3/<AAAA-MM-DD>              ídem, regalada en un omamori dorado; siempre 0 perlas
  *   salvador/<AAAA-MM>           salvador de racha gratis de ese mes, ya canjeado; siempre 0 perlas. Se gasta con un compra/racha/… de 0 perlas
- *   compra/examen/<nivel>/<at>   intento del Test Real JLPT; 0 perlas si se usó uno gratis. Dura hasta que se termina un examen de ese nivel
+ *   compra/examen/<nivel>/<at>   intento del Test JLPT; 0 perlas si se usó uno gratis. Dura hasta que se termina un examen de ese nivel
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó; 0 perlas si salió en un omamori dorado
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
  *   compra/historieta/<id>/<lunes>  ídem, historieta
@@ -196,7 +196,7 @@ export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
 /** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae experiencia triple para ese día */ x3?: string; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Por terminar el Test Real JLPT: dorado si se aprueba y, si no, pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
+export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae experiencia triple para ese día */ x3?: string; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Por terminar el Test JLPT: dorado si se aprueba y, si no, pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
 const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
@@ -243,7 +243,7 @@ export function specialPrize(): 'x2' | 'examen' | null {
   return 'x2'
 }
 
-/** Prepara el omamori de un test recién guardado. complete: si el puzzle ya estaba completo antes de hacerlo. jlpt: es el del Test Real JLPT sin aprobar, que trae lo mismo pero es pequeño y se abre el primero. */
+/** Prepara el omamori de un test recién guardado. complete: si el puzzle ya estaba completo antes de hacerlo. jlpt: es el del Test JLPT sin aprobar, que trae lo mismo pero es pequeño y se abre el primero. */
 export function giveOmamori(pct: number, complete: boolean, jlpt?: ExamLevel) {
   const { tests } = getState()
   const at = tests[tests.length - 1].at
@@ -283,7 +283,7 @@ export const giveMissionOmamori = (key: string, complete: boolean) => giveSureOm
 export const DUEL_PEARLS = [10, 30] as const
 export const giveDuelOmamori = (id: string) => giveSureOmamori(`duelo/${id}`, `duelo-${id}`, between(...DUEL_PEARLS))
 
-/* ---------- omamori dorado del Test Real JLPT ---------- */
+/* ---------- omamori dorado del Test JLPT ---------- */
 /** Qué trae, de cada 100 veces: [premio, veces]. Sin avatares por ganar o con el puzzle completo, esas veces son de las 100 perlas. */
 export const GOLD_SHARE = { perlas: 40, cien: 20, avatar: 10, x3: 20, pieza: 10 }
 export const GOLD_SOME = [50, 75] as const, GOLD_PEARLS = 100
@@ -291,7 +291,7 @@ const LEVEL_AVATAR = /^(?:nivel|aprobado)\/avatar\/([^/]+)\//
 /** Avatares del camino de niveles que ya se tienen, también los de un omamori dorado */
 export const levelAvatars = (p: Ledger) => Object.keys(p).flatMap((k) => LEVEL_AVATAR.exec(k)?.[1] ?? [])
 
-/** Premio por aprobar el Test Real JLPT, en lugar del omamori de un test; se abre el primero, o tras la pieza del día si trae otra. El avatar es uno que falte: primero los del camino de niveles y después los de la tienda. */
+/** Premio por aprobar el Test JLPT, en lugar del omamori de un test; se abre el primero, o tras la pieza del día si trae otra. El avatar es uno que falte: primero los del camino de niveles y después los de la tienda. */
 export function giveGoldOmamori(level: ExamLevel) {
   const { pearls: p } = getState(), at = Date.now(), week = weekOf()
   let left = Math.random() * 100
