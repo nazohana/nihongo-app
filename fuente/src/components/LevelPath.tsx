@@ -42,14 +42,14 @@ export function PrizeArt({ prize: { kind, avatar }, small }: { prize: LevelPrize
   return <OmamoriArt className={cls} />
 }
 
-/** El omamori ilustrado de esta semana, cerrado */
-export function OmamoriArt({ className }: { className: string }) {
+/** El omamori ilustrado de esta semana, o el dorado, cerrado */
+export function OmamoriArt({ className, gold }: { className: string; gold?: boolean }) {
   const today = useToday()
   const week = (BADGE_WEEKS.filter((w) => w.id <= weekOf(today)).pop() ?? BADGE_WEEKS[0]).id
   return (
     <span className={className}>
-      <img src={`./badges/${week}/omamori.webp`} alt="" draggable={false} />
-      <img className="prize-lace" src="./shop/lazo.webp" alt="" draggable={false} />
+      <img src={gold ? './shop/omamori-oro.webp' : `./badges/${week}/omamori.webp`} alt="" draggable={false} />
+      <img className="prize-lace" src={gold ? './shop/lazo-oro.webp' : './shop/lazo.webp'} alt="" draggable={false} />
     </span>
   )
 }
