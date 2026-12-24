@@ -1,8 +1,8 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import type { StartQuiz } from '../App'
 import { weekOf } from '../lib/badges'
-import { isMissionDone, MISSION_PEARLS, MISSION_XP, missionTest, themeOf, type Theme } from '../lib/mission'
-import { speak } from '../lib/speech'
+import { isMissionDone, MISSION_PEARLS, MISSION_XP, missionTest, stageOf, themeOf, type Theme } from '../lib/mission'
+import { speak, stopSpeaking } from '../lib/speech'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Markdown } from './Markdown'
@@ -25,15 +25,16 @@ const Scene = ({ pic }: { pic: string }) => <img className="mission-scene" src={
 export function MissionCard({ start }: { start: StartQuiz }) {
   const week = weekOf(useToday())
   const done = useStore((s) => isMissionDone(s.pearls, week))
+  const stage = useStore(stageOf)
   if (done) return null
   const theme = themeOf(week)
   return (
-    <button className="mission-card" style={shade(theme.pic)} onClick={() => start({ title: `Misión: ${theme.title}`, scope: 'mision', activities: missionTest(theme), completes: [], mission: { week, theme } })}>
+    <button className="mission-card" style={shade(theme.pic)} onClick={() => start({ title: `Misión: ${theme.title}`, scope: 'mision', activities: missionTest(theme, stage), completes: [], mission: { week, theme, stage } })}>
       <Scene pic={theme.pic} />
       <span className="mission-text">
         <span className="tag">Misión semanal</span>
         <b>{theme.title}</b>
-        <span>Lee una leyenda o tradición japonesa y haz su test.</span>
+        <span>Lee en japonés sencillo una leyenda o tradición y responde a las preguntas.</span>
         <span className="mission-prize">
           <span><img src={PEARL} alt="" draggable={false} />{MISSION_PEARLS} perlas</span>
           <span><Icon name="xp" size={26} />{MISSION_XP} XP</span>
@@ -44,8 +45,11 @@ export function MissionCard({ start }: { start: StartQuiz }) {
   )
 }
 
-/** Lo que hay que saber del tema; al acabar se pasa al test. */
-export function MissionIntro({ theme, onExit, onDone }: { theme: Theme; onExit: () => void; onDone: () => void }) {
+/** El relato en japonés, a la medida de lo estudiado; al acabar se pasa al test. */
+export function MissionIntro({ theme, stage, onExit, onDone }: { theme: Theme; stage: number; onExit: () => void; onDone: () => void }) {
+  const [es, setEs] = useState(false)
+  useEffect(() => stopSpeaking, [])
+  const tale = theme.tales[stage]
   return (
     <div className="quiz">
       <header className="quiz-head">
@@ -61,7 +65,13 @@ export function MissionIntro({ theme, onExit, onDone }: { theme: Theme; onExit: 
             <p className="mission-jp"><Words text={theme.jp} revealed ctx={{ jp: theme.jp, es: theme.title }} /> <button className="mini-play" onClick={() => speak(theme.jp)} aria-label="Escuchar"><Icon name="audio" size={22} /></button></p>
           </div>
         </div>
-        <Markdown text={theme.text} tappable="revealed" />
+        <div className="mission-listen">
+          <button className="play" onClick={() => speak(tale)}><Icon name="audio" size={28} /> Escuchar</button>
+          <button className="play slow" onClick={() => speak(tale, 0.55)}>🐢 Lento</button>
+        </div>
+        <div className="passage mission-tale"><Markdown text={tale} tappable="revealed" /></div>
+        <button className="link" aria-expanded={es} onClick={() => setEs(!es)}>{es ? 'Ocultar el resumen en español' : 'Ver un resumen en español'}</button>
+        {es && <Markdown text={theme.text} tappable="revealed" />}
         <h3>Palabras</h3>
         <ul className="mission-words">
           {theme.words.map((w) => <li key={w.jp}><span><Words text={w.jp} revealed ctx={w} /></span><span>{w.es}</span></li>)}

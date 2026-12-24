@@ -89,7 +89,7 @@ export default function App() {
           </button>
         ))}
       </nav>
-      {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
+      {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onSummary={(piece) => setTimeout(() => setDone(quiz), piece ? PIECE_MS + 1200 : 2800)} onShop={openShop} onBadges={() => { setQuiz(null); openProfile(); setBadges(true) }} />}
       <BadgeNews when={!quiz ? 'todo' : quiz === done ? 'premios' : 'no'} onStart={() => go('temas')} onShop={openShop} />

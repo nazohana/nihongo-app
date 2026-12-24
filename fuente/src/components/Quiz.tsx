@@ -36,7 +36,7 @@ export interface QuizSpec {
   /** Test Real JLPT: el resultado se da por pruebas, como en el examen */
   jlpt?: boolean
   /** Misión semanal: primero se presenta su tema (components/Mission.tsx) y su premio es fijo */
-  mission?: { week: string; theme: Theme }
+  mission?: { week: string; theme: Theme; stage: number }
   /** Historieta que se lee antes del quiz (components/Comic.tsx) */
   comic?: Comic
 }

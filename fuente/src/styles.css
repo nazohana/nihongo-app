@@ -309,6 +309,9 @@ input:checked + .switch { background: var(--olive); }
 }
 body { color: var(--ink); }
 ruby rt { color: var(--muted); }
+/* Número de nivel en kanji; con tres o más signos, más pequeño para no ensanchar su etiqueta */
+.knum { white-space: nowrap; }
+.knum.long { font-size: .72em; }
 .ico { display: inline-block; vertical-align: middle; object-fit: contain; flex-shrink: 0; }
 h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tc-meta .ico, .tag .ico { width: 15px; height: 15px; margin: -2px 2px 0 0; }

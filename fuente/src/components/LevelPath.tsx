@@ -7,7 +7,7 @@ import { level, levelXp, useStore } from '../lib/store'
 import { useToday, useYearXp } from '../lib/today'
 import { photoName } from './Badges'
 import { PEARL } from './Pearls'
-import { Header } from './ui'
+import { Header, LevelNum } from './ui'
 import './path.css'
 
 export const PRIZE_NAME: Record<PrizeKind, string> = { pieza: 'una pieza del puzzle', omamori: 'un omamori', perlas: 'perlas', avatar: 'un avatar exclusivo' }
@@ -70,7 +70,7 @@ export function LevelPathView({ onBack }: { onBack: () => void }) {
     <div className="page level-path">
       <Header title="Camino de niveles" jp="レベルの みち" onBack={onBack} />
       <div className="path-now">
-        <span className="lv-num">{lv}</span>
+        <span className="lv-num"><LevelNum n={lv} /></span>
         <div className="path-now-main">
           <div className="bar"><div style={{ width: `${progress * 100}%` }} /></div>
           <small>{toNext} XP para el nivel {lv + 1}</small>
@@ -85,7 +85,7 @@ export function LevelPathView({ onBack }: { onBack: () => void }) {
             <li key={p.lv} ref={p.lv === lv ? here : undefined} value={p.lv} aria-current={p.lv === lv ? 'step' : undefined}
               className={`${p.lv % 2 ? 'left' : 'right'} ${p.got ? 'got' : claim ? 'claim' : ''} ${reached ? 'reached' : ''} ${p.lv === lv ? 'now' : ''}`}>
               <span className="path-line" aria-hidden><i style={{ height: `${p.lv < lv ? 100 : p.lv === lv ? progress * 100 : 0}%` }} /></span>
-              <span className="path-node"><span className="sr-only">Nivel </span>{p.lv}</span>
+              <span className="path-node"><LevelNum n={p.lv} /></span>
               <div className="path-card">
                 <PrizeArt prize={p} />
                 <b>{prizeText(p)}</b>
@@ -98,7 +98,7 @@ export function LevelPathView({ onBack }: { onBack: () => void }) {
         })}
         <li ref={lv === 1 ? here : undefined} value={1} className={`start reached ${lv === 1 ? 'now' : ''}`}>
           <span className="path-line" aria-hidden><i style={{ height: `${lv > 1 ? 100 : progress * 100}%` }} /></span>
-          <span className="path-node"><span className="sr-only">Nivel </span>1</span>
+          <span className="path-node"><LevelNum n={1} /></span>
           <small>Aquí empezaste {year}. El 1 de enero empieza un camino nuevo y conservas todo lo conseguido.</small>
         </li>
       </ol>

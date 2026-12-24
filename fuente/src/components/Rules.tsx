@@ -3,7 +3,7 @@ import { PRICES } from '../data/shop'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DIRECT_PEARLS, INSTEAD_PEARLS, SHARE } from '../lib/levels'
 import { COMPLETE_PEARLS, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
-import { MISSION_PEARLS, MISSION_XP } from '../lib/mission'
+import { MISSION_PEARLS, MISSION_XP, STAGE_TOPICS } from '../lib/mission'
 import { PRIZES } from '../lib/ranking'
 import { EXAM_PASS, levelXp, XP_HIT, XP_PERFECT } from '../lib/store'
 import { Price } from './Pearls'
@@ -53,7 +53,8 @@ export function Rules({ onClose }: { onClose: () => void }) {
 
           <h3>Misión semanal</h3>
           <ul>
-            <li>Cada lunes a las 4:00 hay en Temas un test nuevo sobre una tradición japonesa de esas fechas.</li>
+            <li>Cada lunes a las 4:00 hay en Temas un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
+            <li>El japonés se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
             <li>Al terminarlo recibes {MISSION_PEARLS} perlas y {MISSION_XP} XP, aciertes lo que aciertes, en lugar del premio normal de un test. También cuenta como día de estudio.</li>
             <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
           </ul>

@@ -64,12 +64,18 @@ export function ReviewBanner({ group, onOpen }: { group: Group; onOpen: () => vo
   )
 }
 
+/** Ya se ha enseñado en este dispositivo que las filas se deslizan */
+const SWIPE_SEEN = 'nihongo-repaso-deslizar'
+const swipeSeen = () => { try { return !!localStorage.getItem(SWIPE_SEEN) } catch { return true } }
+
 /** Con `only`, la lista de una sola sección; sin él (Perfil), todo y con filtros. */
 export function ReviewView({ start, only, onBack }: { start: StartQuiz; only?: Group; onBack: () => void }) {
   const review = useStore((s) => s.review)
   const [group, setGroup] = useState<Group>(only ?? 'todo')
   const [open, setOpen] = useState<{ key: string; side: 'left' | 'right' } | null>(null)
   const setOpenRow = useCallback((key: string, side: 'left' | 'right' | null) => setOpen((o) => (side ? { key, side } : o?.key === key ? null : o)), [])
+  const [demo, setDemo] = useState(() => !swipeSeen())
+  const endDemo = useCallback(() => { setDemo(false); try { localStorage.setItem(SWIPE_SEEN, '1') } catch { /* se verá otra vez */ } }, [])
   // La pantalla de la que se viene no siempre tiene cabecera que la devuelva arriba
   useEffect(() => () => document.querySelector('.content:not([hidden])')?.scrollTo(0, 0), [])
   const learn = (e: ReviewEntry) => {
@@ -104,14 +110,14 @@ export function ReviewView({ start, only, onBack }: { start: StartQuiz; only?: G
             <p className="muted review-none">No tienes nada pendiente de {g.label.toLowerCase()}.</p>
           ) : (
             <>
-              <p className="muted">Cada elemento sale de la lista cuando lo aciertas 2 veces seguidas en Repaso.</p>
+              <p className="muted">Cada elemento sale de la lista cuando lo aciertas 2 veces seguidas en Repaso. Si ya te lo sabes, desliza su fila hacia un lado y márcalo como aprendido.</p>
               <button className="btn primary wide" onClick={begin}>{group === 'todo' ? 'Repasar todo' : `Repasar ${g.label.toLowerCase()}`} (hasta 10 actividades)</button>
               <div className="list review-list">
-                {entries.map((e) => {
+                {entries.map((e, i) => {
                   const d = describe(e.ref)
                   const key = refKey(e.ref)
                   return (
-                    <SwipeRow key={key} open={open?.key === key ? open.side : null} onOpen={(s) => setOpenRow(key, s)} onAction={() => learn(e)} action={<><span aria-hidden>✓</span>Aprendida</>}>
+                    <SwipeRow key={key} open={open?.key === key ? open.side : null} onOpen={(s) => setOpenRow(key, s)} onAction={() => learn(e)} demo={demo && i === 0 ? endDemo : undefined} action={<><span aria-hidden>✓</span>Aprendida</>}>
                     <div className="list-item static">
                       <span className="li-main">
                         <span className="li-title"><Ja text={d.jp} /></span>
