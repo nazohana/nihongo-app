@@ -435,7 +435,12 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 /* KPIs jerarquizados: 2 principales y 3 secundarios por fila, siempre */
 .kpis.kpis-main, .kpis.kpis-sec { grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .kpis.kpis-main { grid-template-columns: repeat(2, 1fr); margin-bottom: 24px; }
-.kpis-main .kpi { padding: 14px 8px 14px 18px; }
+.kpis.kpis-main .kpi { border-left: none; padding-left: 0; }
+.kpis-main .kpi { padding: 14px 8px 14px 0; }
+/* Línea entre la racha y los días de estudio, en medio del hueco. Si con la letra grande pasan a una columna, queda fuera por la izquierda y se recorta. */
+.kpis.kpis-main { --gap: 32px; column-gap: var(--gap); clip-path: inset(-10px -10px -10px 0); }
+.kpis-main .kpi + .kpi::before { content: ''; position: absolute; left: calc(var(--gap) / -2 - 2px); top: 0; bottom: 0; width: 4px; background: var(--ink); }
+.kpis-main .kpi-btn:focus-visible { outline-offset: -3px; }
 .kpis-main .kpi-ico { width: 56px; height: 56px; }
 .kpis-main .kpi b { font-size: max(10px, calc(34px + var(--fs, 0px))); }
 .kpis-sec .kpi { padding: 10px 4px 10px 14px; border-left-color: var(--green) !important; }
@@ -444,7 +449,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 @media (max-width: 600px) {
   .kpis.kpis-main, .kpis.kpis-sec { gap: 8px; }
   /* Con letra grande caben menos columnas: el ancho mínimo crece con ella */
-  .kpis.kpis-main { grid-template-columns: repeat(auto-fit, minmax(calc(150px + var(--fs, 0px) * 3), 1fr)); }
+  .kpis.kpis-main { --gap: 24px; column-gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(calc(140px + var(--fs, 0px) * 3), 1fr)); }
   .kpis.kpis-sec { grid-template-columns: repeat(auto-fit, minmax(calc(90px + var(--fs, 0px) * 5.4), 1fr)); }
   .kpis .kpi { padding: 8px 2px 8px 10px; gap: 4px 8px; }
   /* En tres columnas estrechas la etiqueta va debajo, a todo el ancho */
@@ -984,14 +989,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .snack rt { color: inherit; opacity: .8; }
 .snack button { flex-shrink: 0; min-height: 44px; padding: 0 6px; font-weight: 800; color: #f6b49c; text-decoration: underline; text-underline-offset: 3px; }
 @keyframes snack-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-
-/* Icono de la app, en Perfil */
-.app-icon-row { display: flex; align-items: center; gap: 16px; }
-.app-icon-row p { margin: 0; }
-.app-icon { flex: none; width: 76px; height: 76px; border-radius: 22.5%; object-fit: cover; border: 2.5px solid var(--ink); }
-.icon-steps { margin: 14px 0; padding-left: 1.4em; }
-.icon-steps li { margin: 6px 0; }
-.icon-link { overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 
 /* Portada al abrir la app: 1,5 s quieta y después gira, se encoge y desaparece (lib/splash.ts) */
 #splash { position: fixed; inset: 0; display: grid; place-items: center; perspective: 1100px; }
