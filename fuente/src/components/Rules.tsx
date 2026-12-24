@@ -3,7 +3,7 @@ import { PRICES } from '../data/shop'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DUEL_HOURS, DUEL_LOSS, DUEL_WIN } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
-import { GOLD_AVATAR_CHANCE, GOLD_PEARLS, COMPLETE_PEARLS, DUEL_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
+import { GOLD_PEARLS, GOLD_SHARE, GOLD_SOME, COMPLETE_PEARLS, DUEL_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
 import { JLPT_LENGTH } from '../lib/jlpt'
 import { STAGE_TOPICS } from '../lib/mission'
 import { WEEKLY_TIMES } from '../lib/weekly'
@@ -53,7 +53,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
             ['X2 en experiencia', pct(X2_CHANCE)],
             ['Examen JLPT gratis', pct(EXAM_CHANCE)],
           ]} />
-          <p>Cada omamori trae una sola cosa. Si ya tienes el X2 del día siguiente, en su lugar sale el premio normal.</p>
+          <p>Cada omamori trae una sola cosa. Si ya tienes un X2 o un X3 para el día siguiente, en su lugar sale el premio normal.</p>
 
           <h3>Premio normal de cada test</h3>
           <Rows head={['Resultado', 'Perlas']} rows={[
@@ -104,16 +104,19 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <h3>Omamoris del Test Real JLPT</h3>
           <p>Al terminar un intento sale el suyo, en lugar del de un test. Si apruebas es dorado:</p>
           <Rows head={['Premio', 'Probabilidad']} rows={[
-            ['Avatar exclusivo', pct(GOLD_AVATAR_CHANCE)],
-            [`${GOLD_PEARLS} perlas`, pct(1 - GOLD_AVATAR_CHANCE)],
+            [`${range(GOLD_SOME)} perlas`, `${GOLD_SHARE.perlas}%`],
+            [`${GOLD_PEARLS} perlas`, `${GOLD_SHARE.cien}%`],
+            ['X3 en experiencia', `${GOLD_SHARE.x3}%`],
+            ['Avatar exclusivo', `${GOLD_SHARE.avatar}%`],
+            ['Pieza del puzzle', `${GOLD_SHARE.pieza}%`],
           ]} />
-          <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los de la tienda. Con todos conseguidos trae {GOLD_PEARLS} perlas. Si no apruebas, recibes un omamori pequeño, que trae lo mismo que el de cualquier test.</p>
+          <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los de la tienda. Con todos conseguidos, o si toca una pieza con el puzzle ya completo, trae {GOLD_PEARLS} perlas. Si no apruebas, recibes un omamori pequeño, que trae lo mismo que el de cualquier test.</p>
 
-          <h3>X2 en experiencia</h3>
+          <h3>X2 y X3 en experiencia</h3>
           <ul>
-            <li>Sale en el {pct(X2_CHANCE)} de los omamoris de test y de nivel. También se compra.</li>
-            <li>Se activa al día siguiente, a las 4:00, y dura 24 horas. Solo puedes tener uno para cada día.</li>
-            <li>Cuenta para el nivel y para el ranking, y se suma al x{WEEKLY_TIMES} de las misiones semanales: con los dos, la experiencia va por {WEEKLY_TIMES * 2}.</li>
+            <li>El X2 da el doble y sale en el {pct(X2_CHANCE)} de los omamoris de test y de nivel. El X3 da el triple y sale en el {GOLD_SHARE.x3}% de los omamoris dorados. Los dos se compran en la tienda.</li>
+            <li>Se activan al día siguiente, a las 4:00, y duran 24 horas. No se acumulan: solo puede haber uno, X2 o X3, para cada día. Si el X3 de un omamori dorado coincide con otro, pasa al primer día libre.</li>
+            <li>Cuentan para el nivel y para el ranking, y multiplican también el x{WEEKLY_TIMES} de las misiones semanales: por {WEEKLY_TIMES * 2} con un X2 y por {WEEKLY_TIMES * 3} con un X3.</li>
           </ul>
 
           <h3>Puzzle de la semana</h3>
@@ -126,6 +129,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <ul>
             <li>Suma un día por cada día seguido con al menos un test terminado.</li>
             <li>Si se corta, tienes {SAVE_DAYS} días para recuperarla en la tienda. Los días perdidos no suman.</li>
+            <li>Cada mes hay un salvador gratis en la tienda. Si no lo canjeas antes de que acabe el mes, se pierde. Una vez canjeado se guarda sin caducar, y lo usas en la tienda cuando se corte una racha.</li>
             <li>La llama de arriba está triste hasta que terminas el primer test del día. Al tocarla se abre el calendario: punto naranja en los días de tu racha actual y punto verde en cada día de estudio.</li>
           </ul>
 
@@ -150,13 +154,15 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <h3>Precios de la tienda</h3>
           <Rows head={['Producto', 'Precio']} rows={[
             ['X2 en experiencia durante 24 h', <Price n={PRICES.x2} />],
+            ['X3 en experiencia durante 24 h', <Price n={PRICES.x3} />],
             ['Primera pieza del puzzle que compras en la semana', <Price n={PRICES.firstPiece} />],
             ['Cada pieza siguiente', <Price n={PRICES.nextPiece} />],
             ['Canción de la semana', <Price n={PRICES.song} />],
             ['Historieta de la semana', <Price n={PRICES.story} />],
-            ['Recuperar la racha', <Price n={PRICES.streak} />],
+            ['Recuperar la racha, sin un salvador gratis', <Price n={PRICES.streak} />],
             ['Avatar', <Price n={PRICES.avatar} />],
-            ['Cada intento del Test Real JLPT', <Price n={PRICES.jlpt} />],
+            ['Cada intento del Test Real JLPT N5', <Price n={PRICES.jlpt.N5} />],
+            ['Cada intento del Test Real JLPT N4', <Price n={PRICES.jlpt.N4} />],
           ]} />
           <p>Una pieza comprada o regalada no cuenta como día de estudio.</p>
 
@@ -164,7 +170,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <ul>
             <li>Un tema queda completado con un 80% o más en su test.</li>
             <li>Con más de un {EXAM_PASS}% en el examen de N5 se desbloquea el N4.</li>
-            <li>El examen con actividades de la app es gratis. Cada intento del Test Real JLPT, de {JLPT_LENGTH} preguntas, cuesta {PRICES.jlpt} perlas o usa un examen gratis, que vale para N5 o N4 y no caduca.</li>
+            <li>El examen con actividades de la app es gratis. Cada intento del Test Real JLPT, de {JLPT_LENGTH} preguntas, cuesta {PRICES.jlpt.N5} perlas en N5 y {PRICES.jlpt.N4} en N4, o usa un examen gratis, que vale para N5 o N4 y no caduca.</li>
             <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>
           </ul>
         </div>

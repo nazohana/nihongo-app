@@ -14,15 +14,19 @@
  *   nivel/avatar/<id>/<año>/<n>  ídem, un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   aprobado/<nivel>/<at>        omamori dorado por aprobar el Test Real JLPT, con perlas
  *   aprobado/avatar/<id>/<at>    ídem, con un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
+ *   aprobado/pieza/<lunes>/<at>  ídem, con una pieza del puzzle de esa semana; siempre 0 perlas
  *   puesto/<AAAA-MM>/<n>         omamori por acabar ese mes en el puesto n del ranking; da el marco del mes siguiente
  *   marco/<AAAA-MM>/<metal>      de cuando los marcos se ganaban por nivel; en diciembre de 2026 los niveles eran por mes (nivel/2026-12/…)
  *   duelo/<id>                   omamori por participar en ese duelo (lib/duels.ts); 0 perlas si trajo otra cosa
  *   examen/test/duelo-<id>       examen JLPT gratis del omamori de ese duelo; siempre 0 perlas
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
  *   compra/dia/<AAAA-MM-DD>      de antes de los puzzles: ese día cuenta como cumplido, y da su pieza
- *   compra/racha/<desde>~<hasta> salvador de racha: esos días sin estudiar ya no la cortan, pero no suman
+ *   compra/racha/<desde>~<hasta> salvador de racha: esos días sin estudiar ya no la cortan, pero no suman; 0 perlas si se usó uno gratis
  *   compra/x2/<AAAA-MM-DD>       experiencia doble comprada para ese día (de 4:00 a 4:00)
  *   x2/<AAAA-MM-DD>              ídem, regalada en un omamori; siempre 0 perlas
+ *   compra/x3/<AAAA-MM-DD>       experiencia triple comprada para ese día
+ *   x3/<AAAA-MM-DD>              ídem, regalada en un omamori dorado; siempre 0 perlas
+ *   salvador/<AAAA-MM>           salvador de racha gratis de ese mes, ya canjeado; siempre 0 perlas. Se gasta con un compra/racha/… de 0 perlas
  *   compra/examen/<nivel>/<at>   intento del Test Real JLPT; 0 perlas si se usó uno gratis. Dura hasta que se termina un examen de ese nivel
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó; 0 perlas si salió en un omamori dorado
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
@@ -60,10 +64,10 @@ export function useDone(): Done {
 /* ---------- puzzle de la semana ---------- */
 type Progress = Pick<State, 'days' | 'pearls'>
 const boughtPieces = (p: Ledger, week: string) => bought(p, `pieza/${week}`).length
-const GIFT = 'nivel/pieza/'
-/** Semanas de las piezas que han dado los niveles, una entrada por pieza */
-const giftWeeks = (p: Ledger) => Object.keys(p).filter((k) => k.startsWith(GIFT)).map((k) => k.slice(GIFT.length).split('/')[0])
-/** Piezas que se tienen del puzzle de una semana: una por día cumplido más las compradas y las de los niveles, hasta completarlo */
+const GIFT = /^(?:nivel|aprobado)\/pieza\/([^/]+)\//
+/** Semanas de las piezas que han dado los niveles y los omamoris dorados, una entrada por pieza */
+const giftWeeks = (p: Ledger) => Object.keys(p).flatMap((k) => GIFT.exec(k)?.[1] ?? [])
+/** Piezas que se tienen del puzzle de una semana: una por día cumplido más las compradas y las regaladas, hasta completarlo */
 export const piecesOf = (s: Progress, week = weekOf()) => Math.min(piecesIn(week), weekDays(doneOf(s).days, week).length + boughtPieces(s.pearls, week) + giftWeeks(s.pearls).filter((w) => w === week).length)
 export function usePieces(week = weekOf()) {
   const days = useStore((s) => s.days)
@@ -106,6 +110,16 @@ export function brokenStreak({ days, saved }: Done, today = studyDay()) {
   return { key: `${BUY}racha/${addDays(prev, 1)}~${to}`, lost, total: lost + streakDays(days, saved) }
 }
 
+/* ---------- salvador de racha gratis: uno al mes ---------- */
+const SAVER = 'salvador/'
+/** El de este mes. Si no se canjea antes de que acabe, se pierde. */
+export const saverKey = (day = studyDay()) => `${SAVER}${day.slice(0, 7)}`
+/** Los canjeados que quedan sin usar: no caducan */
+export function freeSavers(p: Ledger) {
+  const keys = Object.keys(p)
+  return Math.max(0, keys.filter((k) => k.startsWith(SAVER)).length - keys.filter((k) => k.startsWith(`${BUY}racha/`) && !p[k]).length)
+}
+
 export const avatarKey = (photo: string) => `${BUY}avatar/${photo}`
 export const boughtAvatars = (p: Ledger) => bought(p, 'avatar')
 /** Dibujos de las semanas pasadas sin completar, de la más nueva a la más antigua */
@@ -145,15 +159,21 @@ export function openTry({ pearls, exams }: Pick<State, 'pearls' | 'exams'>, leve
   return last > Math.max(0, ...exams.filter((e) => e.level === level && e.mode === 'jlpt').map((e) => e.at))
 }
 
-/* ---------- experiencia doble ---------- */
-const giftX2 = (day: string) => `x2/${day}`
-export const x2Key = (day: string) => `${BUY}x2/${day}`
-/** Si ese día de estudio (de 4:00 a 4:00, así que son 24 horas) la experiencia vale el doble */
-export const isX2 = (p: Ledger, day = studyDay()) => giftX2(day) in p || x2Key(day) in p
+/* ---------- experiencia doble y triple ---------- */
+export type Boost = 2 | 3
+const giftBoost = (n: Boost, day: string) => `x${n}/${day}`
+export const boostKey = (n: Boost, day: string) => `${BUY}x${n}/${day}`
+/** Por cuánto se multiplica la experiencia ese día de estudio (de 4:00 a 4:00, así que son 24 horas). No se acumulan: si dos dispositivos sin conexión consiguieron uno cada uno, vale el mayor. */
+export const boostOn = (p: Ledger, day = studyDay()): Boost | undefined =>
+  ([3, 2] as const).find((n) => giftBoost(n, day) in p || boostKey(n, day) in p)
 /** El día para el que se consigue ahora: siempre el siguiente */
-export const nextX2 = () => addDays(studyDay(), 1)
-/** Cuándo empieza la del día siguiente. De madrugada, antes de las 4:00, es ese mismo día. */
-export const x2Start = (now = new Date()) => `${now.getHours() < 4 ? 'hoy' : 'mañana'} a las 4:00`
+export const nextBoost = () => addDays(studyDay(), 1)
+/** Cuándo empieza la de ese día. De madrugada, antes de las 4:00, la del día siguiente es ese mismo día. */
+export function boostStart(day = nextBoost(), now = new Date()) {
+  const at = new Date(day + 'T12:00')
+  const left = Math.round((at.getTime() - new Date(now).setHours(12, 0, 0, 0)) / 864e5)
+  return `${left <= 0 ? 'hoy' : left === 1 ? 'mañana' : `el ${at.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}`} a las 4:00`
+}
 
 /* ---------- estado de las ventanas ---------- */
 function slot<T>() {
@@ -166,13 +186,13 @@ function slot<T>() {
 }
 
 /** Compra que se está confirmando (BuyModal, en components/Shop.tsx) */
-export interface Product { key: string; price: number; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** En lugar de dar las gracias, empieza lo comprado */ go?: { label: string; run: () => void } }
+export interface Product { key: string; price: number; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** En lugar de dar las gracias, empieza lo comprado */ go?: { label: string; run: () => void } }
 const cart = slot<Product>()
 export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
 /** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Por terminar el Test Real JLPT: dorado si se aprueba y, si no, pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
+export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae experiencia triple para ese día */ x3?: string; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Por terminar el Test Real JLPT: dorado si se aprueba y, si no, pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
 const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
@@ -209,13 +229,13 @@ const randomPrayer = () => PRAYERS[between(0, PRAYERS.length - 1)]
 
 /** De cada omamori de test o de nivel; el resto de las veces trae su premio normal */
 export const X2_CHANCE = 0.2, EXAM_CHANCE = 0.05
-/** Si el omamori trae uno de los premios especiales en lugar del normal. Solo hay una experiencia doble por día: si la de mañana ya está, sale el normal. */
+/** Si el omamori trae uno de los premios especiales en lugar del normal. Solo hay un X2 o X3 por día: si el de mañana ya está, sale el normal. */
 export function specialPrize(): 'x2' | 'examen' | null {
   const r = Math.random()
   if (r < EXAM_CHANCE) return 'examen'
-  const day = nextX2()
-  if (r >= EXAM_CHANCE + X2_CHANCE || isX2(getState().pearls, day)) return null
-  update((s) => { s.pearls[giftX2(day)] = 0 })
+  const day = nextBoost()
+  if (r >= EXAM_CHANCE + X2_CHANCE || boostOn(getState().pearls, day)) return null
+  update((s) => { s.pearls[giftBoost(2, day)] = 0 })
   return 'x2'
 }
 
@@ -260,22 +280,37 @@ export const DUEL_PEARLS = [10, 30] as const
 export const giveDuelOmamori = (id: string) => giveSureOmamori(`duelo/${id}`, `duelo-${id}`, between(...DUEL_PEARLS))
 
 /* ---------- omamori dorado del Test Real JLPT ---------- */
-export const GOLD_AVATAR_CHANCE = 0.4, GOLD_PEARLS = 100
+/** Qué trae, de cada 100 veces: [premio, veces]. Sin avatares por ganar o con el puzzle completo, esas veces son de las 100 perlas. */
+export const GOLD_SHARE = { perlas: 40, cien: 20, avatar: 10, x3: 20, pieza: 10 }
+export const GOLD_SOME = [50, 75] as const, GOLD_PEARLS = 100
 const LEVEL_AVATAR = /^(?:nivel|aprobado)\/avatar\/([^/]+)\//
 /** Avatares del camino de niveles que ya se tienen, también los de un omamori dorado */
 export const levelAvatars = (p: Ledger) => Object.keys(p).flatMap((k) => LEVEL_AVATAR.exec(k)?.[1] ?? [])
 
-/** Premio por aprobar el Test Real JLPT, en lugar del omamori de un test; se abre el primero. Trae un avatar del camino de niveles que falte (después, de la tienda) o perlas, y con todos conseguidos, siempre perlas. */
+/** Premio por aprobar el Test Real JLPT, en lugar del omamori de un test; se abre el primero, o tras la pieza del día si trae otra. El avatar es uno que falte: primero los del camino de niveles y después los de la tienda. */
 export function giveGoldOmamori(level: ExamLevel) {
-  const { pearls: p } = getState(), at = Date.now()
-  let key = `aprobado/${level}/${at}`, pearls = GOLD_PEARLS, avatar: string | undefined
-  if (Math.random() < GOLD_AVATAR_CHANCE) {
+  const { pearls: p } = getState(), at = Date.now(), week = weekOf()
+  let left = Math.random() * 100
+  const kind = (Object.keys(GOLD_SHARE) as (keyof typeof GOLD_SHARE)[]).find((k) => (left -= GOLD_SHARE[k]) < 0) ?? 'cien'
+  let key = '', pearls = 0
+  const gift: Pick<Omamori, 'avatar' | 'x3' | 'piece'> = {}
+  if (kind === 'avatar') {
     const mine = levelAvatars(p)
     const own = LEVEL_AVATARS.find((a) => !mine.includes(a.id)), shop = SHOP_AVATARS.find((a) => !(avatarKey(`tienda/${a.id}`) in p))
-    if (own) { avatar = `nivel/${own.id}`; key = `aprobado/avatar/${own.id}/${at}` }
-    else if (shop) { avatar = `tienda/${shop.id}`; key = avatarKey(avatar) }
-    if (avatar) pearls = 0
+    if (own) { gift.avatar = `nivel/${own.id}`; key = `aprobado/avatar/${own.id}/${at}` }
+    else if (shop) { gift.avatar = `tienda/${shop.id}`; key = avatarKey(gift.avatar) }
+  } else if (kind === 'x3') {
+    // Si el día siguiente ya tiene X2 o X3, vale para el primero que esté libre: así no se pierde ninguno
+    let day = nextBoost()
+    while (boostOn(p, day)) day = addDays(day, 1)
+    gift.x3 = day
+    key = giftBoost(3, day)
+  } else if (kind === 'pieza') {
+    const have = piecesOf(getState(), week)
+    if (have < piecesIn(week)) { gift.piece = have + 1; key = `aprobado/pieza/${week}/${at}` }
   }
+  if (!key) { pearls = kind === 'perlas' ? between(...GOLD_SOME) : GOLD_PEARLS; key = `aprobado/${level}/${at}` }
   update((s) => { s.pearls[key] = pearls })
-  setQueue([{ week: weekOf(), prayer: randomPrayer(), pearls, jlpt: { level, pass: true }, ...(avatar && { avatar }) }, ...queue])
+  const first = gift.piece ? queue.reduce((n, o, i) => (o.piece ? i + 1 : n), 0) : 0
+  setQueue([...queue.slice(0, first), { week, prayer: randomPrayer(), pearls, jlpt: { level, pass: true }, ...gift }, ...queue.slice(first)])
 }
