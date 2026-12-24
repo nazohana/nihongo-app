@@ -22,7 +22,7 @@ const Hearts = () => (
 /** Confeti y corazones de haber aprobado: van por encima de toda la pantalla, sin desplazarse con el resultado */
 export const JlptParty = () => <div className="jlpt-party" aria-hidden><Confetti /><Hearts /></div>
 
-/** Pantalla final del Test Real JLPT: aprobado, a lo grande; si no, ánimos. Al seguir sale su omamori (giveExamOmamori, en lib/pearls.ts). */
+/** Pantalla final del Test Real JLPT: aprobado, a lo grande; si no, ánimos. Al seguir sale su omamori (giveGoldOmamori o giveOmamori, en lib/pearls.ts). */
 export function JlptEnd({ level, parts, gained, onExit }: { level: ExamLevel; parts: PartScore; gained: { from: number; to: number; x2?: true }; onExit: () => void }) {
   const r = jlptScore(level, parts)
   const min = JLPT_PASS[level]

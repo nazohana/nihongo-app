@@ -13,7 +13,6 @@
  *   nivel/avatar/<id>/<año>/<n>  ídem, un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   aprobado/<nivel>/<at>        omamori dorado por aprobar el Test Real JLPT, con perlas
  *   aprobado/avatar/<id>/<at>    ídem, con un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
- *   animo/<nivel>/<at>           omamori pequeño por terminarlo sin aprobar
  *   puesto/<AAAA-MM>/<n>         omamori por acabar ese mes en el puesto n del ranking; da el marco del mes siguiente
  *   marco/<AAAA-MM>/<metal>      de cuando los marcos se ganaban por nivel; en diciembre de 2026 los niveles eran por mes (nivel/2026-12/…)
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
@@ -217,15 +216,16 @@ export function specialPrize(): 'x2' | 'examen' | null {
   return 'x2'
 }
 
-/** Prepara el omamori de un test recién guardado. complete: si el puzzle ya estaba completo antes de hacerlo. */
-export function giveOmamori(pct: number, complete: boolean) {
+/** Prepara el omamori de un test recién guardado. complete: si el puzzle ya estaba completo antes de hacerlo. jlpt: es el del Test Real JLPT sin aprobar, que trae lo mismo pero es pequeño y se abre el primero. */
+export function giveOmamori(pct: number, complete: boolean, jlpt?: ExamLevel) {
   const { tests } = getState()
   const at = tests[tests.length - 1].at
   const special = specialPrize()
   const pearls = special ? 0 : pct >= PEARL_PCT ? prize(sessionsToday(tests), complete) : Math.random() < FEW_CHANCE ? FEW : 0
   if (pearls) update((s) => { s.pearls[`test/${at}`] = pearls })
   if (special === 'examen') update((s) => { s.pearls[`examen/test/${at}`] = 0 })
-  setQueue([...queue, { week: weekOf(), pearls, prayer: randomPrayer(), ...(special && { [special === 'x2' ? 'x2' : 'exam']: true }) }])
+  const o: Omamori = { week: weekOf(), pearls, prayer: randomPrayer(), ...(special && { [special === 'x2' ? 'x2' : 'exam']: true }), ...(jlpt && { jlpt: { level: jlpt, pass: false } }) }
+  setQueue(jlpt ? [o, ...queue] : [...queue, o])
 }
 
 /** Enseña la pieza del primer test del día, que ya está guardada, antes que los demás premios. Si un nivel trae otra, salen juntas: solo hay una ventana de pieza por test. */
@@ -243,17 +243,17 @@ export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
   setQueue([...queue, { week: weekOf(), prayer: randomPrayer(), ...o }])
 }
 
-/* ---------- omamoris del Test Real JLPT ---------- */
-export const GOLD_AVATAR_CHANCE = 0.4, GOLD_PEARLS = 100, CHEER_PEARLS = 20
+/* ---------- omamori dorado del Test Real JLPT ---------- */
+export const GOLD_AVATAR_CHANCE = 0.4, GOLD_PEARLS = 100
 const LEVEL_AVATAR = /^(?:nivel|aprobado)\/avatar\/([^/]+)\//
 /** Avatares del camino de niveles que ya se tienen, también los de un omamori dorado */
 export const levelAvatars = (p: Ledger) => Object.keys(p).flatMap((k) => LEVEL_AVATAR.exec(k)?.[1] ?? [])
 
-/** Premio por terminar el Test Real JLPT, en lugar del omamori de un test; se abre el primero. El dorado trae un avatar del camino de niveles que falte (después, de la tienda) o perlas, y con todos conseguidos, siempre perlas. */
-export function giveExamOmamori(level: ExamLevel, pass: boolean) {
+/** Premio por aprobar el Test Real JLPT, en lugar del omamori de un test; se abre el primero. Trae un avatar del camino de niveles que falte (después, de la tienda) o perlas, y con todos conseguidos, siempre perlas. */
+export function giveGoldOmamori(level: ExamLevel) {
   const { pearls: p } = getState(), at = Date.now()
-  let key = `${pass ? 'aprobado' : 'animo'}/${level}/${at}`, pearls = pass ? GOLD_PEARLS : CHEER_PEARLS, avatar: string | undefined
-  if (pass && Math.random() < GOLD_AVATAR_CHANCE) {
+  let key = `aprobado/${level}/${at}`, pearls = GOLD_PEARLS, avatar: string | undefined
+  if (Math.random() < GOLD_AVATAR_CHANCE) {
     const mine = levelAvatars(p)
     const own = LEVEL_AVATARS.find((a) => !mine.includes(a.id)), shop = SHOP_AVATARS.find((a) => !(avatarKey(`tienda/${a.id}`) in p))
     if (own) { avatar = `nivel/${own.id}`; key = `aprobado/avatar/${own.id}/${at}` }
@@ -261,5 +261,5 @@ export function giveExamOmamori(level: ExamLevel, pass: boolean) {
     if (avatar) pearls = 0
   }
   update((s) => { s.pearls[key] = pearls })
-  setQueue([{ week: weekOf(), prayer: randomPrayer(), pearls, jlpt: { level, pass }, ...(avatar && { avatar }) }, ...queue])
+  setQueue([{ week: weekOf(), prayer: randomPrayer(), pearls, jlpt: { level, pass: true }, ...(avatar && { avatar }) }, ...queue])
 }
