@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { PRICES } from '../data/shop'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
-import { CHEER_PEARLS, GOLD_AVATAR_CHANCE, GOLD_PEARLS, COMPLETE_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
+import { GOLD_AVATAR_CHANCE, GOLD_PEARLS, COMPLETE_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
 import { JLPT_LENGTH } from '../lib/jlpt'
 import { MISSION_PEARLS, MISSION_XP, STAGE_TOPICS } from '../lib/mission'
 import { PRIZES } from '../lib/ranking'
@@ -104,7 +104,7 @@ export function Rules({ onClose }: { onClose: () => void }) {
             ['Avatar exclusivo', pct(GOLD_AVATAR_CHANCE)],
             [`${GOLD_PEARLS} perlas`, pct(1 - GOLD_AVATAR_CHANCE)],
           ]} />
-          <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los de la tienda. Con todos conseguidos trae {GOLD_PEARLS} perlas. Si no apruebas, recibes un omamori pequeño con {CHEER_PEARLS} perlas.</p>
+          <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los de la tienda. Con todos conseguidos trae {GOLD_PEARLS} perlas. Si no apruebas, recibes un omamori pequeño, que trae lo mismo que el de cualquier test.</p>
 
           <h3>X2 en experiencia</h3>
           <ul>

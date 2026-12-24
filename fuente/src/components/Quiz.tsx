@@ -8,7 +8,7 @@ import { getSettings, recordAnswer, recordTest, recordExam, getState, level, EXA
 import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
 import { giveLevelPrizes } from '../lib/levels'
-import { addOmamori, giveDayPiece, giveExamOmamori, giveOmamori, isX2, piecesOf } from '../lib/pearls'
+import { addOmamori, giveDayPiece, giveGoldOmamori, giveOmamori, isX2, piecesOf } from '../lib/pearls'
 import { isMissionDone, MISSION_PEARLS, MISSION_XP, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { PearlChip } from './Pearls'
@@ -109,7 +109,10 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       if (mission) addOmamori(missionKey(mission.week), { pearls: MISSION_PEARLS })
       else if (!jlptLevel) giveOmamori((score / total) * 100, before === PIECES)
       if (count > before) giveDayPiece(count)
-      if (jlptLevel) giveExamOmamori(jlptLevel, jlptScore(jlptLevel, parts.current).pass)
+      if (jlptLevel) {
+        if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori(jlptLevel)
+        else giveOmamori((score / total) * 100, before === PIECES, jlptLevel)
+      }
       setEnding(true)
       setView(total)
     } else { setIdx(idx + 1); setView(idx + 1) }
