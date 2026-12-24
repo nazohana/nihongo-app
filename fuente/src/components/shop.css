@@ -156,6 +156,8 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-info b { font-size: max(13px, calc(17px + var(--fs, 0px))); line-height: 1.25; }
 .shop-info small { font-size: max(11px, calc(14px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }
 .shop-info .price, .shop-info .tag { margin-top: auto; }
+#salvador { scroll-margin-top: 12px; }
+.shop-stack { display: grid; gap: 14px; margin-top: 14px; }
 .shop-card.wide { flex-direction: row; width: 100%; }
 .shop-card.wide .shop-art { flex: 0 0 min(34%, 190px); }
 .shop-card.wide .shop-art img { height: 100%; }

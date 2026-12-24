@@ -9,7 +9,7 @@ import { shuffle } from '../lib/engine'
 import { PIECES, weekOf } from '../lib/badges'
 import { duelSave, playDuel } from '../lib/duels'
 import { giveLevelPrizes } from '../lib/levels'
-import { giveDayPiece, giveGoldOmamori, giveMissionOmamori, giveOmamori, isX2, piecesOf } from '../lib/pearls'
+import { giveDayPiece, giveGoldOmamori, giveMissionOmamori, giveOmamori, boostOn, piecesOf } from '../lib/pearls'
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { WEEKLY_TIMES } from '../lib/weekly'
@@ -70,7 +70,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   const start = useRef(Date.now() - (saved?.seconds ?? 0) * 1000)
   const parts = useRef<PartScore>(saved?.parts ?? { lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
-  const [gained, setGained] = useState<{ from: number; to: number; x2?: true; weekly?: true }>({ from: 0, to: 0 })
+  const [gained, setGained] = useState<{ from: number; to: number; boost?: 2 | 3; weekly?: true }>({ from: 0, to: 0 })
   const a = acts[view]
   const total = acts.length
   /** El test ya está guardado y la pantalla de resultado está entrando */
@@ -103,17 +103,17 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       const week = weekOf()
       const before = piecesOf(getState(), week)
       const from = yearXp(getState())
-      const x2 = isX2(getState().pearls) || undefined
+      const boost = boostOn(getState().pearls)
       // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
       const mission = spec.mission && !isMissionDone(getState().pearls, spec.mission.week) ? spec.mission : undefined
       // Misión, canción o historieta de la semana: el triple de XP la primera vez; repetirla para mejorar la nota da la de un test
       const weekly = !!mission || (!!spec.weekly && getState().completed[spec.weekly] === undefined) || undefined
-      recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(x2 && { x2 }), ...(weekly && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
+      recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(weekly && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
       if (saveId) saveTest(saveId, null)
       if (spec.duel) playDuel(spec.duel, score, total)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
       // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
-      setGained({ weekly, x2, from, to: yearXp(getState()) })
+      setGained({ weekly, boost, from, to: yearXp(getState()) })
       const count = piecesOf(getState(), week)
       giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
       if (mission) giveMissionOmamori(missionKey(mission.week), before === PIECES)
@@ -142,7 +142,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
         <div className="quiz-body result">
           {!(spec.exam && pct <= EXAM_PASS) && <ThumbsUp />}
           <h2>{score} / {total} correctas</h2>
-          <div className="xp-gain">+{gained.to - gained.from} XP{gained.weekly && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.x2 && <span className="x2-tag">X2</span>}</div>
+          <div className="xp-gain">+{gained.to - gained.from} XP{gained.weekly && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</div>
           <XpBar from={gained.from} to={gained.to} />
           {spec.exam && (pct > EXAM_PASS
             ? <div className="exam-banner pass">¡Aprobado con un {pct}%!{spec.exam === 'N5' && ' Has desbloqueado el nivel N4.'}</div>

@@ -8,7 +8,8 @@ import { RankingView } from './components/Ranking'
 import { WordTip } from './components/Words'
 import { showSnack, Snackbar } from './components/Snackbar'
 import { isNameRef, knownRefsOf } from './lib/words'
-import { dropReview, getState, replaceReview, useStore, setName } from './lib/store'
+import { dropReview, getState, replaceReview, thisMonth, useStore, setName } from './lib/store'
+import { monthWord } from './lib/badges'
 import { deadline, duelWaits } from './lib/duels'
 import { timeLeft } from './lib/today'
 import { redeem } from './lib/gifts'
@@ -18,7 +19,7 @@ import { PearlChip } from './components/Pearls'
 import { LevelPathView } from './components/LevelPath'
 import { LevelChip } from './components/XpBar'
 import { StreakChip } from './components/StudyCalendar'
-import { BuyModal } from './components/Shop'
+import { BuyModal, SAVER_PLACE } from './components/Shop'
 import { ComicReader } from './components/Comic'
 import { MissionIntro } from './components/Mission'
 
@@ -37,7 +38,8 @@ export default function App() {
   const [tab, setTab] = useState<TabId>('temas')
   const [quiz, setQuiz] = useState<QuizSpec | null>(null)
   const [badges, setBadges] = useState(false)
-  const [shop, setShop] = useState(false)
+  /** Con texto, la sección en la que se abre */
+  const [shop, setShop] = useState<boolean | string>(false)
   const [path, setPath] = useState(false)
   const [review, setReview] = useState(false)
   const [calendar, setCalendar] = useState(false)
@@ -80,7 +82,8 @@ export default function App() {
     setQuiz(null)
     if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
   }
-  const openShop = () => { closePath(); setQuiz(null); openProfile(); setShop(true) }
+  const openShop = (at?: string) => { closePath(); setQuiz(null); openProfile(); setShop(at ?? true) }
+  const showSaver = () => showSnack({ text: <><b>Tienes un salvador de racha gratis.</b> Canjéalo antes de que acabe {monthWord(thisMonth())}.</>, action: 'Canjear', whole: true, ms: 12000, onAction: () => openShop(SAVER_PLACE) })
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
     dropReview(refs.filter(isNameRef))
@@ -93,7 +96,7 @@ export default function App() {
 
   return (
     <div className={`app ${furigana ? '' : 'no-furigana'}`}>
-      <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /></>}<PearlChip onClick={openShop} /></header>
+      <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /></>}<PearlChip onClick={() => openShop()} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
@@ -114,9 +117,9 @@ export default function App() {
       </nav>
       {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
-        : quiz && <Quiz spec={quiz} onExit={closeQuiz} onShop={openShop} />}
+        : quiz && <Quiz spec={quiz} onExit={closeQuiz} onShop={() => openShop()} />}
       {path && <LevelPathView onClose={closePath} />}
-      <BadgeNews start={setQuiz} paused={!!quiz} onStart={() => { closePath(); go('temas') }} onShop={openShop} />
+      <BadgeNews start={setQuiz} paused={!!quiz} covered={path || (tab === 'perfil' && !!shop)} onSaver={showSaver} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} />
       <BuyModal onPlace={openPlace} />
       <WordTip />
       <Snackbar />
