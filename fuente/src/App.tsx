@@ -9,6 +9,7 @@ import { WordTip } from './components/Words'
 import { Snackbar } from './components/Snackbar'
 import { isNameRef, knownRefsOf } from './lib/words'
 import { dropReview, getState, replaceReview, useStore, setName } from './lib/store'
+import { duelWaits } from './lib/duels'
 import { redeem } from './lib/gifts'
 import { Icon } from './components/ui'
 import { BadgeNews } from './components/Badges'
@@ -42,6 +43,8 @@ export default function App() {
   /** Misión o historieta ya leída: toca el quiz */
   const [read, setRead] = useState<QuizSpec | null>(null)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
+  const duel = useStore((s) => duelWaits(s.duels))
+  const pending = reviewCount + (duel ? 1 : 0)
   const furigana = useStore((s) => s.settings.showFurigana)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set(['temas']))
@@ -97,7 +100,7 @@ export default function App() {
       <nav className="tabbar">
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => pressTab(t.id)}>
-            <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'perfil' && reviewCount > 0 && <span className="badge" aria-label={`${reviewCount} por repasar`}>{reviewCount > 99 ? '99+' : reviewCount}</span>}</span>
+            <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'perfil' && pending > 0 && <span className="badge" aria-label={[reviewCount && `${reviewCount} por repasar`, duel && 'un duelo por hacer'].filter(Boolean).join(' y ')}>{pending > 99 ? '99+' : pending}</span>}</span>
             <span>{t.label}</span>
           </button>
         ))}
@@ -106,7 +109,7 @@ export default function App() {
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onShop={openShop} />}
       {path && <LevelPathView onClose={closePath} />}
-      <BadgeNews paused={!!quiz} onStart={() => { closePath(); go('temas') }} onShop={openShop} />
+      <BadgeNews start={setQuiz} paused={!!quiz} onStart={() => { closePath(); go('temas') }} onShop={openShop} />
       <BuyModal onPlace={openPlace} />
       <WordTip />
       <Snackbar />

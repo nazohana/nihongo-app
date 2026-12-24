@@ -1,8 +1,9 @@
 import { useEffect, type ReactNode } from 'react'
 import { PRICES } from '../data/shop'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
+import { DUEL_HOURS, DUEL_XP } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
-import { GOLD_AVATAR_CHANCE, GOLD_PEARLS, COMPLETE_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
+import { GOLD_AVATAR_CHANCE, GOLD_PEARLS, COMPLETE_PEARLS, DUEL_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
 import { JLPT_LENGTH } from '../lib/jlpt'
 import { MISSION_PEARLS, MISSION_XP, STAGE_TOPICS } from '../lib/mission'
 import { PRIZES } from '../lib/ranking'
@@ -129,6 +130,17 @@ export function Rules({ onClose }: { onClose: () => void }) {
           <h3>Ranking del mes y marcos</h3>
           <p>Gana quien consiga más experiencia en el mes. Si hay empate, cuenta la mejor racha y después el nivel. Al empezar el mes siguiente, los tres primeros reciben un omamori especial, y su foto lleva el marco todo ese mes. El resto lleva el marco básico.</p>
           <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier} y {f.pearls} perlas</>])} />
+
+          <h3>Duelos</h3>
+          <ul>
+            <li>Toca a un rival del ranking para retarle. Cada semana, además, uno te retará a ti.</li>
+            <li>Los dos hacéis el mismo test, con lo que ya has estudiado, y tenéis {DUEL_HOURS} horas desde que se acepta el reto. Solo se puede hacer una vez: si sales a medias, sigues por la misma pregunta.</li>
+            <li>Gana quien acierte más: se lleva {DUEL_XP} XP y le quita otros {DUEL_XP} al rival. Quien pierde nunca baja de cero en el mes. Con el mismo resultado hay empate y nadie gana ni pierde puntos.</li>
+            <li>Si no haces el test a tiempo, pierdes el duelo. Rechazar un reto no quita nada.</li>
+            <li>El test suma también su experiencia normal y cuenta como día de estudio. En lugar del omamori de un test, recibes el del duelo cuando acabáis los dos, ganes o pierdas. Trae {range(DUEL_PEARLS)} perlas, un X2 o un examen JLPT gratis.</li>
+            <li>Solo puedes tener un duelo a la vez, y uno por semana con cada rival.</li>
+            <li>Los puntos cuentan para el nivel y para el ranking del mes. Si bajas de nivel conservas sus premios, pero no se repiten al volver a subir.</li>
+          </ul>
 
           <h3>Leyenda del año</h3>
           <p>Se consigue con una racha de {LEGEND_MIN} días o más dentro del mismo año. Llega el 1 de enero, con el resumen del año, y lleva el animal del zodiaco de ese año.</p>

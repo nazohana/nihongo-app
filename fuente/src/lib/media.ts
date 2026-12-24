@@ -1,6 +1,6 @@
 import type { Activity, Focus, Song, SongFind, SongWord } from './types'
 import { toKana, toPlain } from './furigana'
-import { pickFresh, shuffle } from './random'
+import { isShared, pickFresh, shuffle } from './random'
 import { refsOf, registerGloss, registerWords, tokenFor, tokenize } from './words'
 import { SONGS } from '../data/songs'
 import { SONG_QUIZ } from '../data/songQuiz'
@@ -47,7 +47,7 @@ function songAct(song: Song, find: SongFind, listenFirst: boolean): Activity {
 
 /** Karaoke para un test mezclado: si se puede, se busca una palabra del tema. */
 export function songFor(f: Focus): Activity | null {
-  const all = SONGS.filter(isSongOpen).flatMap((song) => {
+  const all = SONGS.filter((s) => (isShared() ? !s.locked : isSongOpen(s))).flatMap((song) => {
     const words = wordsOf(song)
     return finds(song).map((find) => ({ song, find, hit: words.some((w) => find.hits.includes(w.id) && f.words.has(w.dic)) }))
   })

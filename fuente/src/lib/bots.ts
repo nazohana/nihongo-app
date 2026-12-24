@@ -1,15 +1,15 @@
 /**
- * Rivales inventados para que el ranking no esté vacío: lo rellenan hasta que somos cinco.
+ * Rivales inventados para que el ranking no esté vacío: lo rellenan hasta que somos seis.
  * No se guardan: salen de una semilla con el mes y el día, así que son iguales en todos los dispositivos,
  * avanzan día a día y no se pueden adelantar. Nombre, foto y
  * forma de estudiar cambian cada mes. Siguen las mismas reglas de XP que un test.
  */
 import { addDays, bestStreak, weekOf } from './badges'
 import { TEST_LENGTH } from './mix'
-import { FIRST_MONTH, level, studyDay, testXp } from './store'
+import { FIRST_MONTH, studyDay, testXp } from './store'
 
 /** Número de 0 a 1 que siempre es el mismo para ese texto */
-function chance(seed: string) {
+export function chance(seed: string) {
   let h = 2166136261
   for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619)
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b)
@@ -34,23 +34,23 @@ const ROLES: Role[] = [
   },
 ]
 /** Cuántos hay */
-const RIVALS = 4
+const RIVALS = 5
 /** De los días en los que su forma de estudiar le haría entrar, cuántos entra de verdad (pedido por el usuario: un 15% menos) */
 const SHOWS_UP = 0.85
-// Se reparten de cuatro en cuatro por meses, así que los nombres no se repiten de un mes al siguiente. Las dos listas
-// tienen un número impar de elementos, para que los grupos varíen.
+// Se reparten de cinco en cinco por meses, así que los nombres no se repiten de un mes al siguiente. La cantidad de
+// elementos de las dos listas no es múltiplo de cinco, para que los grupos varíen.
 const NAMES = [
-  'Naruto', 'Tsunade', 'Rock Lee', 'Sakura', 'Itachi', 'Shikamaru', 'Hinata', 'Gaara', 'Kakashi', 'Ino', 'Jiraiya', 'Kiba', 'Sasuke',
+  'Naruto', 'Sai', 'Tsunade', 'Rock Lee', 'Sakura', 'Itachi', 'Shikamaru', 'Hinata', 'Gaara', 'Kakashi', 'Ino', 'Jiraiya', 'Kiba', 'Sasuke',
   'Temari', 'Choji', 'Konan', 'Neji', 'Iruka', 'Tenten', 'Minato', 'Kankuro', 'Kushina', 'Shino', 'Obito', 'Might Guy',
 ]
 /** Dibujos de la app. Tienen que estar en la caché de public/sw.js, para que se vean sin conexión. */
 const PHOTOS = ['tienda/onigiri', '2026-12-21/5', '2026-12-21/3', 'tienda/kappa', '2026-12-21/6', 'tienda/taiyaki', '2026-12-21/7']
 
 /** Desde dónde se empieza a repartir cada lista en FIRST_MONTH */
-const FIRST_NAME = 22, FIRST_PHOTO = 4
+const FIRST_NAME = 23, FIRST_PHOTO = 4
 const monthIndex = (month: string) => +month.slice(0, 4) * 12 + +month.slice(5)
 
-export interface BotStats { id: string; name: string; photo: string; /** La del mes */ xp: number; streak: number; /** Por la experiencia de todo el año, como el de cualquiera */ level: number }
+export interface BotStats { id: string; name: string; photo: string; /** La del mes */ xp: number; streak: number; /** La de todo el año, de la que sale su nivel */ yearXp: number }
 let last: { minute: number; bots: BotStats[] } | undefined
 /** Cómo van los rivales en el mes de esa fecha */
 export function botsNow(now = new Date()): BotStats[] {
@@ -82,8 +82,15 @@ export function botsNow(now = new Date()): BotStats[] {
         if (!days.includes(day)) days.push(day)
       }
     }
-    return { id, name: NAMES[(FIRST_NAME + turn + i) % NAMES.length], photo: PHOTOS[(FIRST_PHOTO + turn + i) % PHOTOS.length], xp, streak: bestStreak({ days, saved: new Set() }, month).n, level: level(yearXp).lv }
+    return { id, name: NAMES[(FIRST_NAME + turn + i) % NAMES.length], photo: PHOTOS[(FIRST_PHOTO + turn + i) % PHOTOS.length], xp, streak: bestStreak({ days, saved: new Set() }, month).n, yearXp }
   })
   last = { minute, bots }
   return bots
+}
+
+/** Aciertos de un rival en el test de un duelo: falla tanto como en los suyos de ese día */
+export function botScore(id: string, duel: string, day: string, total: number) {
+  const r = (what: string) => chance(`${id}|${duel}|${what}`)
+  const { fail } = ROLES[Math.floor(chance(`${id}|rol`) * ROLES.length)](day, r, id)
+  return Array.from({ length: total }, (_, q) => r(`duelo/${q}`)).filter((x) => x >= fail).length
 }
