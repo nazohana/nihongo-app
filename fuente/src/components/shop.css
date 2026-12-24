@@ -181,12 +181,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 }
 
 /* ---------- Canciones bloqueadas en Temas ---------- */
-.song-banners { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
-.song-banner { position: relative; display: flex; align-items: center; gap: 16px; width: 100%; min-height: 116px; padding: 0 18px 0 0; text-align: left; overflow: hidden; border: var(--border); border-radius: 4px; background: #dcc59b; color: #57412b; box-shadow: var(--shadow); }
-.song-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-.song-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-.song-banner-art { flex: 0 0 34%; align-self: stretch; min-width: 0; height: auto; max-height: 150px; object-fit: cover; border-right: var(--border); filter: grayscale(1) sepia(.85) brightness(.92); }
-.song-banner-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 10px 0; font-size: max(11px, calc(14px + var(--fs, 0px))); line-height: 1.35; }
-.song-banner-text b { font-size: max(15px, calc(20px + var(--fs, 0px))); line-height: 1.7; }
-.song-banner-lock { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
-@media (max-width: 600px) { .song-banner { gap: 12px; padding-right: 12px; } .song-banner-art { flex-basis: 28%; } }
+
+/* Tarjeta de Temas de lo que se acaba de comprar */
+.buy-card { width: min(100%, 360px); margin: 6px auto 14px; cursor: default; }
+.buy-card .tag { align-self: flex-start; }
