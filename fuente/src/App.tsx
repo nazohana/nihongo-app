@@ -55,6 +55,14 @@ export default function App() {
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setPath(false); setCalendar(null); go('perfil') }
   const openPath = () => { openProfile(); setPath(true) }
   const openStreak = () => { openProfile(); setCalendar('racha') }
+  /** Tocar la pestaña en la que ya se está lleva a su pantalla principal, desde arriba. Desde otra pestaña se vuelve al mismo punto. */
+  const [home, setHome] = useState<Partial<Record<TabId, number>>>({})
+  const pressTab = (id: TabId) => {
+    if (id !== tab) return go(id)
+    if (id === 'perfil') openProfile()
+    else setHome((h) => ({ ...h, [id]: (h[id] ?? 0) + 1 }))
+    document.querySelector('.content:not([hidden])')?.scrollTo(0, 0)
+  }
   /** Lleva a una sección de la portada de Temas (la portada puede no estar a la vista: entonces solo cambia de pestaña) */
   const openPlace = (id: string) => { go('temas'); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })) }
   const openShop = () => { setQuiz(null); openProfile(); setShop(true) }
@@ -74,16 +82,16 @@ export default function App() {
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} onAccount={() => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }} />}
-          {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} />}
-          {t.id === 'vocab' && <VocabTab start={setQuiz} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} onAccount={() => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }} />}
+          {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} />}
+          {t.id === 'vocab' && <VocabTab start={setQuiz} home={home.vocab} />}
           {t.id === 'ranking' && <RankingView />}
           {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} path={path} setPath={setPath} calendar={calendar} setCalendar={setCalendar} />}
         </main>
       ))}
       <nav className="tabbar">
         {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => go(t.id)}>
+          <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => pressTab(t.id)}>
             <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'perfil' && reviewCount > 0 && <span className="badge" aria-label={`${reviewCount} por repasar`}>{reviewCount > 99 ? '99+' : reviewCount}</span>}</span>
             <span>{t.label}</span>
           </button>

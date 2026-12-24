@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
 import type { Topic, Subtopic } from '../lib/types'
@@ -22,10 +22,12 @@ const ready = (t: Topic) => t.subtopics.some(hasContent)
 const imgOf = (s: Subtopic) => (s.words ? `./covers/${s.id.slice(0, 3)}.webp` : `./subs/${s.id}.webp`)
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para el tema.` : SUB_DESC[s.id])
 
-export function TopicsTab({ start, onAccount }: { start: StartQuiz; onAccount: () => void }) {
+export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?: number; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
   const [review, setReview] = useState(false)
+  // Al tocar otra vez su pestaña se cierran las pantallas interiores
+  useEffect(() => { setTopic(null); setSub(null); setReview(false) }, [home])
   const completed = useStore((s) => s.completed)
   const unlocked = useStore((s) => s.unlocked)
 
