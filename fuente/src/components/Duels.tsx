@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { StartQuiz } from '../App'
-import { answerChallenge, challengeNow, deadline, DUEL_HOURS, DUEL_XP, duelSave, duelTest, liveDuel, outcome, sendDuel, whyNot, type DuelEntry, type Rival } from '../lib/duels'
+import { answerChallenge, challengeNow, deadline, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, duelSave, duelTest, liveDuel, outcome, sendDuel, whyNot, type DuelEntry, type Rival } from '../lib/duels'
 import { loadTest } from '../lib/jlpt'
 import { playPrize } from '../lib/sounds'
 import { DEFAULT_NAME, getState, useStore } from '../lib/store'
@@ -45,7 +45,7 @@ export function DuelSheet({ rival, onClose }: { rival: Rival; onClose: () => voi
       {sent ? <p>Falta que {rival.name} lo acepte. Desde entonces tendréis {DUEL_HOURS} horas para hacer el test. Puedes seguir el duelo en Perfil.</p> : (
         <ul className="duel-rules">
           <li>Los dos haréis el mismo test, con lo que ya has estudiado.</li>
-          <li>Quien acierte más gana {DUEL_XP} XP y le quita otros {DUEL_XP} al rival.</li>
+          <li>Quien acierte más gana {DUEL_WIN} XP: el triple de los {DUEL_LOSS} que pierde el otro.</li>
           <li>Tendréis {DUEL_HOURS} horas. Quien no lo haga a tiempo pierde.</li>
           <li>Los dos ganáis un omamori por participar.</li>
         </ul>
@@ -79,7 +79,7 @@ function DuelCall({ duel, mine, onClose, start }: { duel: DuelEntry; mine: boole
         <div className="party-body">
           <Versus left={<bdi>{me}</bdi>} right={<bdi>{name}</bdi>} />
           <h2>{title}</h2>
-          <p className="party-text">{mine ? <><b>{name}</b> ha aceptado. </> : <><b>{name}</b> quiere medirse contigo. </>}Los dos haréis el mismo test. Quien saque mejor puntuación gana <b>{DUEL_XP} puntos de experiencia</b> y le roba otros {DUEL_XP} al rival. Quien saque menos pierde {DUEL_XP}.</p>
+          <p className="party-text">{mine ? <><b>{name}</b> ha aceptado. </> : <><b>{name}</b> quiere medirse contigo. </>}Los dos haréis el mismo test. Quien saque mejor puntuación gana <b>{DUEL_WIN} puntos de experiencia</b>, el triple de los {DUEL_LOSS} que pierde el otro.</p>
           <p className="party-text">Tenéis <b>{DUEL_HOURS} horas</b> para hacerlo, y los dos ganáis un omamori por participar.</p>
         </div>
         {mine ? <button className="btn primary wide" autoFocus onClick={() => { onClose(); start(duelTest(duel)) }}>Hacer el test ahora</button>
@@ -105,8 +105,8 @@ function DuelEnd({ duel, onClose }: { duel: DuelEntry; onClose: () => void }) {
           <Versus won={won} left={<><bdi>{me}</bdi>{score(mine)}</>} right={<><bdi>{name}</bdi>{score(theirs)}</>} />
           <h2>{title}</h2>
           <p className={`duel-xp ${xp < 0 ? 'lost' : ''}`}>{xp > 0 ? '+' : xp < 0 ? '−' : ''}{Math.abs(xp)} XP</p>
-          <p className="party-text">{won > 0 ? <>{!theirs && `${name} no ha hecho el test a tiempo. `}Ganas {DUEL_XP} puntos y le robas otros {DUEL_XP} a {name}.</>
-            : won < 0 ? <>{mine ? 'Has acertado menos' : 'No has hecho el test a tiempo'}{xp ? `: ${name} te quita ${-xp} puntos de experiencia.` : '. No tenías puntos este mes, así que no pierdes nada.'}</>
+          <p className="party-text">{won > 0 ? <>{!theirs && `${name} no ha hecho el test a tiempo. `}Te llevas {xp} puntos de experiencia, y {name} pierde {-duel.end!.rivalXp}.</>
+            : won < 0 ? <>{mine ? 'Has acertado menos' : 'No has hecho el test a tiempo'}{xp ? `: pierdes ${-xp} puntos de experiencia.` : '. No tenías puntos este mes, así que no pierdes nada.'}</>
             : mine ? 'Habéis acertado lo mismo: nadie gana ni pierde puntos.' : 'Ninguno ha hecho el test: nadie gana ni pierde puntos.'}</p>
           {mine && <p className="party-text">Por participar, los dos os lleváis un omamori.</p>}
         </div>

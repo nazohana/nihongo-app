@@ -1,5 +1,5 @@
 /**
- * Duelos del ranking: dos jugadores hacen el mismo test y quien acierte más gana puntos y se los quita al otro.
+ * Duelos del ranking: dos jugadores hacen el mismo test y quien acierte más gana puntos y el otro los pierde.
  * Cada duelo es una entrada de State.duels que solo va ganando datos: reto, aceptado, mi resultado, el del rival y el final (end).
  * Los puntos se cuentan desde `end` (periodXp, en store.ts) y no se suman a State.xp, así que al sincronizar no se repiten.
  * Los rivales inventados aceptan y juegan solos: refreshDuels apunta lo que ya han hecho, con las horas y los aciertos fijados por el id del duelo.
@@ -17,8 +17,8 @@ import { giveDuelOmamori } from './pearls'
 import { withSeed } from './random'
 import { getState, level, monthXp, notifyTestRecorded, studyDay, update, yearXp, type State } from './store'
 
-/** Puntos por ganar; otros tantos se le quitan a quien pierde */
-export const DUEL_XP = 100
+/** Puntos que pierde quien pierde, y los que se lleva quien gana: el triple, aunque el otro tuviera menos que perder */
+export const DUEL_LOSS = 100, DUEL_WIN = 3 * DUEL_LOSS
 /** Horas para hacer el test desde que se acepta */
 export const DUEL_HOURS = 48
 const MIN = 60_000, HOUR = 60 * MIN
@@ -130,12 +130,12 @@ export function refreshDuels(now = Date.now()) {
     if (done) {
       const won = outcome(d), month = studyDay(new Date(done)).slice(0, 7)
       // Nadie baja de cero en el mes: se quita lo que haya. Quien gana recibe siempre lo mismo.
-      const lose = (xp: number) => 0 - Math.min(DUEL_XP, Math.max(0, xp))
+      const lose = (xp: number) => 0 - Math.min(DUEL_LOSS, Math.max(0, xp))
       const bot = botsNow(new Date(done)).find((b) => b.id === d.rival.id)
       d.end = {
         at: done,
-        xp: won > 0 ? 2 * DUEL_XP : won < 0 ? lose(monthXp(before, month)) : 0,
-        rivalXp: won < 0 ? 2 * DUEL_XP : won > 0 ? lose((bot?.xp ?? 0) + rivalXp(before.duels, d.rival.id, month)) : 0,
+        xp: won > 0 ? DUEL_WIN : won < 0 ? lose(monthXp(before, month)) : 0,
+        rivalXp: won < 0 ? DUEL_WIN : won > 0 ? lose((bot?.xp ?? 0) + rivalXp(before.duels, d.rival.id, month)) : 0,
       }
     }
   }
