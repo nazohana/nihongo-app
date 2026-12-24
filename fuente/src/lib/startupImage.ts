@@ -1,4 +1,4 @@
-import { mustInstall } from './invite'
+import { mustInstall } from './install'
 
 const BG = '#e3d7bf', INK = '#463226'
 
