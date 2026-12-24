@@ -63,8 +63,8 @@ export function TopicsTab({ start, home }: { start: StartQuiz; home?: number }) 
     <div className="page">
       <section className="hero">
         <div className="hero-text">
-          <h1>Aprende japonés, <span className="accent">paso a paso</span></h1>
-          <p>Gramática, vocabulario y escritura de los niveles N5 y N4, con ejercicios variados y explicaciones en español.</p>
+          <h1>Aprende japonés, <span className="accent">paso a <span className="hero-end">paso<span className="tag beta">Beta</span></span></span></h1>
+          <p>¡Haz tests, consigue premios y sube de nivel!</p>
         </div>
       </section>
 
