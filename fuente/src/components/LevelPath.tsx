@@ -7,7 +7,6 @@ import { level, levelXp, useStore } from '../lib/store'
 import { useToday, useYearXp } from '../lib/today'
 import { photoName } from './Badges'
 import { PEARL } from './Pearls'
-import { Stamp } from './Quiz'
 import { TapNumber, hideWordTip } from './Words'
 import './path.css'
 
@@ -92,9 +91,9 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
                 <span className="path-line" aria-hidden><i style={{ height: `${p.lv < lv ? 100 : p.lv === lv ? progress * 100 : 0}%` }} /></span>
                 <TapNumber className="path-node" n={p.lv} label={`Nivel ${p.lv}`} />
                 <div className="path-card">
-                  <PrizeArt prize={p} />
+                  <span className="path-art"><PrizeArt prize={p} />{p.got && <span className="stamp stamp-ok"><span>Obtenido</span></span>}</span>
                   <b>{prizeText(p)}</b>
-                  {p.got ? <><span className="sr-only">Recogido</span><Stamp ok /></>
+                  {p.got ? null
                     : claim ? <button className="btn primary small" onClick={() => claimLevel(p.lv)} aria-label={`Recoger el premio del nivel ${p.lv}`}>Recoger</button>
                     : <small>{(levelXp(p.lv) - xp).toLocaleString('es-ES', { useGrouping: true })} XP más</small>}
                 </div>
