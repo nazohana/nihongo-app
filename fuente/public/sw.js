@@ -1,5 +1,5 @@
 // Cache-first: la app entera vive en index.html, así que funciona sin conexión.
-const CACHE = 'nihongo-n5-v77'
+const CACHE = 'nihongo-n5-v78'
 const COVERS = [...Array.from({ length: 23 }, (_, i) => 't' + String(i + 1).padStart(2, '0')), 'home', 'gato-pulgar', 'gato-banzai', 'gato-bandana', 'exam', 'exam-n4'].map((c) => './covers/' + c + '.webp')
 const ICONS = ["ajustes", "alfabetos", "audio", "error", "examen", "lock", "mute", "perfil", "racha", "racha-triste", "repaso", "temas", "teoria", "tiempo", "trofeo", "vocab", "xp"].map((n) => './icons/' + n + '.webp')
 const SUBS = ["t01s1", "t01s2", "t01s3", "t01s4", "t02s1", "t02s2", "t02s3", "t03s1", "t03s2", "t03s3", "t04s1", "t04s2", "t04s3", "t04s4", "t05s1", "t05s2", "t05s3", "t06s1", "t06s2", "t06s3", "t06s4", "t07s1", "t07s2", "t07s3", "t07s4", "t08s1", "t08s2", "t08s3", "t08s4", "t09s1", "t09s2", "t09s3", "t09s4", "t10s1", "t10s2", "t10s3", "t10s4", "t11s1", "t11s2", "t11s3", "t11s4", "t12s1", "t12s2", "t12s3", "t13s1", "t13s2", "t13s3", "t13s4", "t14s1", "t14s2", "t14s3", "t14s4", "t14s5", "t15s1", "t15s2", "t15s3", "t16s1", "t16s2", "t16s3", "t17s1", "t17s2", "t17s3", "t18s1", "t18s2", "t18s3", "t19s1", "t19s2", "t19s3", "t20s1", "t20s2", "t20s3", "t21s1", "t21s2", "t21s3", "t22s1", "t22s2", "t23s1", "t23s2", "t23s3"].map((n) => './subs/' + n + '.webp')
@@ -19,9 +19,32 @@ const SHOP = ['lazo', ...['oro', 'diamante', 'platino'].flatMap((m) => ['lazo-' 
 const AVATARS = ['neko', 'onigiri', 'kappa', 'taiyaki', 'tanuki', 'kitsune', 'maneki', 'samurai', 'usagi'].map((n) => './avatar/' + n + '.webp')
 const MISSION = ['jizo', 'fuji', 'onsen', 'templo', 'pagoda', 'arrozal', 'cedros', 'carpas', 'torii', 'hortensias', 'festival', 'luciernagas', 'luna', 'arces', 'zorros', 'te'].map((n) => './mision/' + n + '.webp')
 const FILES = ['./', './index.html', './manifest.webmanifest', ...AVATARS, ...SHOP, './fonts/fredoka.woff2', ...COVERS, ...ICONS, ...SUBS, ...CARDS, ...SCENES, ...MISSION, ...SONGS, './media/karaoke.webp', './media/historietas.webp', ...MANGA, ...OWN_MANGA, ...BADGES]
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting()))
-})
+/** Huella de cada archivo de esta versión; la escribe vite.config.ts al compilar */
+const HASHES = {}
+const PAGE = ['./', './index.html', './manifest.webmanifest']
+const hash = async (res) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await res.arrayBuffer()))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('')
+/**
+ * Baja lo que falte. Al actualizar (update) aprovecha de las versiones anteriores lo que no ha cambiado, así que solo se descarga lo nuevo.
+ * Si falla una imagen, la versión nueva entra igual: esa se pide por red al usarla, o la próxima vez que se abra la app. Si se corta a medias, lo ya bajado se conserva.
+ */
+async function fill(update) {
+  const mine = await caches.open(CACHE)
+  const have = new Set((await mine.keys()).map((r) => r.url))
+  const same = async (res, f) => !!res && (await hash(res.clone())) === HASHES[f]
+  const olds = update ? await Promise.all((await caches.keys()).filter((k) => k !== CACHE).map((k) => caches.open(k))) : []
+  const get = async (f) => {
+    if (have.has(new URL(f, self.location).href) && (!update || (await same(await mine.match(f), f)))) return
+    for (const c of olds) { const hit = await c.match(f); if (await same(hit, f)) return mine.put(f, hit) }
+    const res = await fetch(new Request(f, { cache: 'no-cache' }))
+    // Una imagen que no coincide es de otra versión, aún en la red de GitHub: no se guarda
+    if (res.ok && (PAGE.includes(f) || (await same(res, f)))) return mine.put(f, res)
+    if (PAGE.includes(f)) throw new Error(`${f}: ${res.status}`)
+  }
+  if (update) await Promise.all(PAGE.map(get))
+  const todo = FILES.filter((f) => !PAGE.includes(f))
+  await Promise.all(Array.from({ length: 8 }, async () => { for (let f; (f = todo.shift()); ) await get(f).catch(() => {}) }))
+}
+self.addEventListener('install', (e) => { e.waitUntil(fill(true).then(() => self.skipWaiting())) })
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
@@ -32,12 +55,13 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url)
   if (url.origin !== self.location.origin) return // GitHub (sincronización) siempre por red
   const put = (res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)) } return res }
-  // La página (index.html) va primero por red para recibir actualizaciones; sin red, desde caché.
+  // La página (index.html) va primero por red para recibir actualizaciones; sin red o si GitHub falla, desde caché.
   if (e.request.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/')) {
+    e.waitUntil(fill(false))
     // no-cache: GitHub Pages deja guardar la página 10 minutos y, sin esto, al reabrir la app podía salir la versión anterior.
-    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(put).catch(() => caches.match(e.request).then((hit) => hit || caches.match('./index.html'))))
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((res) => (res.ok ? put(res) : Promise.reject(res))).catch(() => caches.match(e.request).then((hit) => hit || caches.match('./index.html'))))
     return
   }
   // Imágenes y demás: caché primero.
-  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then(put)))
+  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request, { cache: 'no-cache' }).then(put)))
 })
