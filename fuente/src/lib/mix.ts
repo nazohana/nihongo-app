@@ -1,19 +1,18 @@
 /**
- * Tests de temas, subtemas, vocabulario y exámenes: llevan al menos una actividad de cada tipo
- * (parejas, completar, traducir, escuchar, escribir, ordenar, viñetas, historieta, secuencia,
- * karaoke y manga) y no repiten ninguna pregunta.
+ * Tests de temas, subtemas, vocabulario y exámenes: mezclan todos los tipos de actividad (parejas, completar, traducir,
+ * escuchar, escribir, ordenar, viñetas, historieta, secuencia y manga) y no repiten ninguna pregunta. Con 12 cabe una de
+ * cada; en los más cortos (lib/pace.ts) los tipos se van turnando de un test al siguiente.
  */
 import { TOPICS } from '../data/topics'
 import { TOPIC_WORDS, VOCAB } from '../data/vocab'
 import { Asked, draw, drawOne, grammarUnits, vocabUnits, type Unit } from './engine'
-import { mangaFor, songFor } from './media'
+import { mangaFor } from './media'
+import { testLength } from './pace'
 import { conjTargets } from './practice'
-import { shuffle } from './random'
+import { isShared, random, shuffle } from './random'
+import { getState } from './store'
 import type { Activity, Focus, Subtopic, VocabWord } from './types'
 import { hasPic, sequenceFor, storyFor } from './visual'
-
-/** Actividades de un test: una de cada tipo y una más de lo que se estudia. */
-export const TEST_LENGTH = 12
 
 type Kinds = Partial<Record<Unit['src'], string[]>>
 /** De más fácil a más difícil: reconocer, elegir y producir. */
@@ -26,6 +25,14 @@ const STUDY: Record<string, Kinds> = {
   order: { grammar: ['order'], vocab: ['order'] },
   write: { grammar: ['write'], conj: ['write'], vocab: ['writeJa', 'writeEs'] },
 }
+/** Orden en el que se turnan los tipos: alterna los de reconocer con los de producir */
+const TURNS = ['blank', 'listen', 'write', 'pairs', 'order', 'translate', 'extra']
+/** Orden en el que se preparan: primero los que tienen menos frases donde elegir */
+const PREPARE = ['order', 'blank', 'write', 'translate', 'listen', 'pairs', 'extra']
+/** Cuántos tests se han hecho ya: marca a qué tipos les toca. En un duelo sale del azar compartido, para que sea igual para los dos. */
+const turn = () => (isShared() ? Math.floor(random() * 28) : Object.values(getState().log).reduce((n, d) => n + d[0], 0))
+/** La lista empezando por el tipo al que le toca, si en cada test caben `n` */
+const rotate = <T,>(list: T[], n: number, t: number) => { const at = (t * n) % list.length; return [...list.slice(at), ...list.slice(0, at)] }
 const PICTURE: Kinds = { vocab: ['picToWord', 'wordToPic', 'picMatch'] }
 
 /** `units`: lo que se estudia. `support`: palabras del tema, por si con lo anterior no sale algún tipo. */
@@ -39,26 +46,35 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   }
   const own = (a: Activity | null) => (a && asked.add(a) ? a : null)
 
+  // Un tercio ilustradas y el resto de estudio. Si de un tipo no sale nada, entra el siguiente.
+  const nMedia = Math.min(4, Math.round(n / 3)), nStudy = Math.min(TURNS.length, n - nMedia), t = turn()
+
   // Primero lo que tiene menos donde elegir; así las demás actividades evitan esas palabras
   const pics = (l: Unit[]) => l.filter((u) => u.src === 'vocab' && hasPic(u.item))
-  const picture = from(pics(units), PICTURE) ?? from(pics(support), PICTURE) ?? from(vocabUnits(VOCAB.filter((w) => hasPic(w) && w.src !== 'N4')), PICTURE)
-  const media = shuffle([picture, own(storyFor(focus)), own(sequenceFor(focus)), own(songFor(focus)), own(mangaFor(focus))])
+  const picture = () => from(pics(units), PICTURE) ?? from(pics(support), PICTURE) ?? from(vocabUnits(VOCAB.filter((w) => hasPic(w) && w.src !== 'N4')), PICTURE)
+  const illustrated = [picture, () => own(storyFor(focus)), () => own(sequenceFor(focus)), () => own(mangaFor(focus))]
+  const media: Activity[] = []
+  for (const make of rotate(illustrated, nMedia, t)) { const a = media.length < nMedia && make(); if (a) media.push(a) }
 
   const conj = units.filter((u) => u.src === 'conj')
-  const made = new Map<string, Activity | null>()
-  for (const k of ['order', 'blank', 'write', 'translate', 'listen', 'pairs', 'extra'])
+  const made = new Map<string, Activity>()
+  const kinds = rotate(TURNS, nStudy, t), mine = kinds.slice(0, nStudy)
+  for (const k of [...PREPARE.filter((x) => mine.includes(x)), ...kinds.slice(nStudy)]) {
+    if (made.size === nStudy) break
     // Parejas: de verbo y forma si el subtema tiene formas que practicar y, si no, de palabras del tema
-    made.set(k, first(k === 'pairs' ? [conj, support, units] : k === 'extra' ? [conj, units, support] : [units, support], STUDY[k]))
+    const a = first(k === 'pairs' ? [conj, support, units] : k === 'extra' ? [conj, units, support] : [units, support], STUDY[k])
+    if (a) made.set(k, a)
+  }
   const study = Object.keys(STUDY).map((k) => made.get(k)).filter((a): a is Activity => !!a)
-  study.push(...draw(units, n - study.length - media.filter(Boolean).length, asked))
+  study.push(...draw(units, n - study.length - media.length, asked))
 
-  // Las de viñetas, canciones y manga se reparten entre las de estudio
-  const extras = media.filter((a): a is Activity => !!a)
+  // Las de viñetas y manga se reparten entre las de estudio
+  const extras = shuffle(media)
   const gap = study.length / (extras.length + 1)
   const out: Activity[] = []
   study.forEach((a, i) => {
     out.push(a)
-    while (extras.length && i + 1 >= gap * (media.filter(Boolean).length - extras.length + 1)) out.push(extras.shift()!)
+    while (extras.length && i + 1 >= gap * (media.length - extras.length + 1)) out.push(extras.shift()!)
   })
   return [...out, ...extras]
 }
@@ -76,7 +92,7 @@ function focusOf(subs: Subtopic[]): Focus {
 }
 
 /** Test de uno o varios subtemas. */
-export function buildSubsTest(subs: Subtopic[], n = TEST_LENGTH, asked?: Asked): Activity[] {
+export function buildSubsTest(subs: Subtopic[], n = testLength(), asked?: Asked): Activity[] {
   if (!subs.length) return []
   const focus = focusOf(subs)
   const words = [...new Set(subs.map((s) => s.id.slice(0, 3)))].flatMap((t) => TOPIC_WORDS[t] ?? [])
@@ -84,7 +100,7 @@ export function buildSubsTest(subs: Subtopic[], n = TEST_LENGTH, asked?: Asked):
 }
 
 /** Test de una o varias categorías de vocabulario. */
-export function buildVocabTest(words: VocabWord[], n = TEST_LENGTH): Activity[] {
+export function buildVocabTest(words: VocabWord[], n = testLength()): Activity[] {
   return mix(vocabUnits(words), [], { subs: [], top: 10, words: new Set(words.map((w) => w.jp)), forms: new Set() }, n)
 }
 

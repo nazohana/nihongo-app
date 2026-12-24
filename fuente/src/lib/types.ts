@@ -218,7 +218,7 @@ export type Activity =
 
 /** Palabra cantada: t = [inicio, fin] en segundos; dic = palabra base (verbos en forma ます). */
 export interface SongWord { jp: string; dic: string; es: string; t: number[] }
-export interface Song { id: string; title: string; es: string; credit: string; meaning: string; /** Crédito obligatorio de la voz */ voice: string; dur: number; lines: SongWord[][]; /** Hay que desbloquearla: ver isSongOpen */ locked?: boolean }
+export interface Song { id: string; title: string; es: string; credit: string; meaning: string; /** Crédito obligatorio de la voz */ voice: string; dur: number; lines: SongWord[][]; /** Hay que comprarla en la tienda (lib/weekly.ts) */ locked?: boolean }
 /** Fragmento de una canción que se escucha, en segundos */
 export interface SongClip { song: string; t: [number, number] }
 /** Lo que se busca: la palabra tal como suena, o todas las formas de un verbo. */
