@@ -25,12 +25,7 @@ export function PrizeArt({ prize: { kind, avatar }, small }: { prize: LevelPrize
   const cls = `prize-art prize-${kind}`
   if (kind === 'avatar') return <img className={cls} src={photoImg(`nivel/${avatar}`)} alt="" draggable={false} />
   if (kind === 'perlas') return <img className={cls} src={PEARL} alt="" draggable={false} />
-  if (kind === 'pieza') return (
-    <svg className={cls} viewBox="0 0 48 48" aria-hidden>
-      <path d="M5 15h11.5c1.6 0 2-1.4 1.2-2.7C14.9 7.5 17.5 3 22 3s7.1 4.5 4.3 9.300c-.8 1.3-.4 2.7 1.2 2.700H37v10.500c0 1.6 1.4 2 2.7 1.200C43 24.5 46 26.8 46 30.500s-3 6-6.3 3.800c-1.3-.8-2.7-.4-2.7 1.200V46H5V35.500c0-1.6 1.4-2 2.7-1.2 4 2.4 6.8-.3 6.8-3.800s-2.8-6.2-6.8-3.800C6.4 27.5 5 27.1 5 25.500Z" fill="#f0a93c" stroke="var(--ink)" strokeWidth="2.6" strokeLinejoin="round" />
-      <path d="M9 19h13" stroke="#ffe3a3" strokeWidth="2.6" strokeLinecap="round" />
-    </svg>
-  )
+  if (kind === 'pieza') return <img className={cls} src="./shop/pieza.webp" alt="" draggable={false} />
   if (small) return (
     <svg className={cls} viewBox="0 0 28 40" aria-hidden>
       <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#46325a" strokeWidth="4" />

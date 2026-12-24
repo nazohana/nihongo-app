@@ -1,4 +1,4 @@
-.review-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; width: 100%; margin: 0 0 26px; padding: 14px 18px; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); background: var(--green-soft); text-align: left; }
+.review-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; width: 100%; margin: 0 0 26px; padding: 14px 18px; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); background: var(--card); text-align: left; }
 .review-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .review-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .review-banner .ico { flex: none; }
