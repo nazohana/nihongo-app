@@ -1,0 +1,76 @@
+import { useEffect } from 'react'
+import { Rules } from './Rules'
+import './terms.css'
+
+/** Al cambiar el texto, cambia también la fecha */
+const UPDATED = '24 de diciembre de 2026'
+
+/** Términos y condiciones, desde el enlace del final de Perfil. Lo que dice de los datos tiene que coincidir con lo que hacen store.ts, sync.ts y account.ts, y con el aviso de privacidad (Account.tsx). */
+export function Terms({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [onClose])
+  return (
+    <div className="modal" onClick={onClose}>
+      <div className="modal-card terms" role="dialog" aria-modal="true" aria-labelledby="terms-title" onClick={(e) => e.stopPropagation()}>
+        <h2 id="terms-title">Términos y condiciones legales</h2>
+        <div className="terms-body" tabIndex={0}>
+          <p className="terms-date">Última actualización: {UPDATED}</p>
+          <p>Estos términos y condiciones regulan el uso de Nekongo (en adelante, «la aplicación»). Léelos antes de utilizarla.</p>
+
+          <h3>1. Aceptación de los términos</h3>
+          <p>Al acceder a la aplicación o utilizarla, aceptas estos términos y condiciones. Si no estás de acuerdo con ellos, no la utilices.</p>
+
+          <h3>2. Descripción del servicio</h3>
+          <p>Nekongo es una aplicación gratuita para estudiar japonés, con contenidos orientados a los niveles N5 y N4 del JLPT. Es una herramienta de apoyo al estudio: no expide títulos ni garantiza que apruebes ningún examen.</p>
+          <p>Nekongo no está afiliada a los organizadores del JLPT ni cuenta con su respaldo. Las preguntas de sus tests se han creado para la aplicación y no son oficiales.</p>
+
+          <h3>3. Uso permitido</h3>
+          <p>Puedes utilizar la aplicación para tu estudio personal y sin fines comerciales. Te comprometes a no:</p>
+          <ul>
+            <li>copiar, vender o distribuir sus contenidos sin autorización, salvo lo que permitan sus licencias;</li>
+            <li>utilizarla con fines ilícitos o que perjudiquen a otras personas;</li>
+            <li>interferir en su funcionamiento o alterar los resultados, los premios o el ranking.</li>
+          </ul>
+
+          <h3>4. Propiedad intelectual</h3>
+          <p>El nombre Nekongo, el diseño, los textos y las ilustraciones propias de la aplicación están reservados. Las viñetas, voces y demás materiales de terceros pertenecen a sus autores y se utilizan según sus licencias; las viñetas y las canciones llevan su crédito al lado.</p>
+
+          <h3>5. Tratamiento de datos</h3>
+          <h4>Qué datos se guardan</h4>
+          <p>El nombre y la foto que elijas para tu perfil, tus ajustes y tu progreso: tests, aciertos, días y tiempo de estudio, repaso, duelos, perlas y premios. Todo se guarda en tu dispositivo. Si creas una cuenta, que es opcional, se guardan también en ella, junto con tu correo; sin cuenta, Nekongo no recibe estos datos. La aplicación no lleva publicidad ni herramientas de seguimiento.</p>
+          <h4>Para qué se utilizan</h4>
+          <p>En tu dispositivo sirven para que la aplicación funcione y para mostrarte tus propias estadísticas. Los de tu cuenta se utilizan solo de forma interna: para prestarte el servicio, obtener estadísticas y mejorar la aplicación a partir de ellas.</p>
+          <h4>Con quién se comparten</h4>
+          <p>Con nadie. Los demás usuarios no pueden ver los datos de tu cuenta, y Google los guarda como proveedor del servicio. Nekongo no vende, cede ni comparte tus datos con terceros, ni los utiliza para publicidad. Solo salen de tu dispositivo si tú lo decides, al crear una cuenta, al exportarlos, al compartir un resultado o al activar la sincronización. Los enlaces y códigos para invitar a un amigo llevan solo un identificador creado al azar, sin tu nombre ni ningún otro dato, y los envías tú.</p>
+          <h4>Sincronización y servicios externos</h4>
+          <ul>
+            <li>Las cuentas funcionan con Firebase, un servicio de Google que puede tratar datos fuera de la Unión Europea. Si entras con Google, Nekongo recibe solo tu correo y un identificador; si usas contraseña, Google la guarda cifrada y nadie puede leerla. Tienes el detalle en el aviso de privacidad, en Perfil.</li>
+            <li>La sincronización con GitHub es la forma anterior de usar varios dispositivos y solo sigue donde ya estaba activada. En ese caso, tu nombre, tu foto y tu progreso se guardan en un Gist secreto de tu propia cuenta de GitHub: no aparece en tu perfil público, pero puede verlo quien tenga su enlace. La clave de acceso que pegas se guarda en tu dispositivo y solo se envía a GitHub.</li>
+            <li>La aplicación se descarga desde GitHub Pages. Como cualquier alojamiento web, GitHub puede registrar datos técnicos de la visita, como la dirección IP, según su propia política de privacidad.</li>
+            <li>La voz que lee las frases en japonés es la de tu dispositivo o navegador. Según cuál sea, puede enviar a su proveedor la frase que va a leer.</li>
+          </ul>
+          <h4>Cómo consultarlos o borrarlos</h4>
+          <p>En Perfil puedes descargar tus datos con «Exportar progreso» y eliminarlos del dispositivo con «Borrar progreso», que con cuenta borra también lo guardado en ella. Con «Borrar la cuenta» se eliminan tu correo y todo lo que hay en la nube. Si usas la sincronización con GitHub, desconéctala antes y borra también el Gist en tu cuenta de GitHub. Si borras los datos del navegador, tu progreso se pierde: exporta una copia de vez en cuando.</p>
+
+          <h3>6. Disponibilidad y responsabilidad</h3>
+          <p>La aplicación se ofrece «tal cual». Se procura que los contenidos sean correctos y que funcione sin interrupciones, pero no se puede garantizar que esté libre de errores ni que esté siempre disponible. En la medida en que lo permita la ley, Nekongo no responde de la pérdida del progreso ni de los perjuicios derivados del uso de la aplicación. Nada de esto limita los derechos que la ley te reconozca.</p>
+
+          <h3>7. Cambios en la aplicación y en estos términos</h3>
+          <p>Nekongo puede modificar la aplicación, las reglas de los premios y estos términos. La versión vigente es siempre la que aparece aquí, con la fecha de su última actualización.</p>
+
+          <h3>8. Perlas y premios</h3>
+          <p>Las perlas, los omamoris, los avatares y los demás premios son virtuales. No tienen valor económico, no se compran con dinero real y no se pueden canjear por dinero ni transferir fuera de la aplicación.</p>
+
+          <h3>9. Reglas de los premios</h3>
+          <Rules />
+
+          <p className="terms-copy">© 2026 Nekongo. Todos los derechos reservados sobre los contenidos propios.</p>
+        </div>
+        <button className="btn primary wide" autoFocus onClick={onClose}>Cerrar</button>
+      </div>
+    </div>
+  )
+}

@@ -78,7 +78,7 @@ export type ItemRef =
   | { src: 'vocab'; id: string }
   | { src: 'kana'; id: string }
   | { src: 'kanji'; id: string }
-  /** Pregunta del Test Real JLPT, p. ej. «N5-kanji-3» */
+  /** Pregunta del Test JLPT, p. ej. «N5-kanji-3» */
   | { src: 'jlpt'; id: string }
   | { src: 'scene'; id: string }
   /** Palabra marcada que no está en el vocabulario: lleva sus datos para poder sincronizarse. */

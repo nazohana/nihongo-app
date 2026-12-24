@@ -1,7 +1,7 @@
 /**
- * Badge de cada semana: un dibujo, public/badges/<lunes>/8.webp, que se consigue completando su puzzle de 5 piezas (puzzle.webp, el mismo dibujo más grande).
+ * Badge de cada semana: un dibujo, public/badges/<lunes>/8.webp, que se consigue completando su puzzle de 4 piezas (puzzle.webp, el mismo dibujo más grande).
  * Para añadir una semana: prepara su carpeta y móntala con «scripts/componer_badges.py puzzle», añade aquí su entrada
- * y pon su id en BADGE_WEEKS de public/sw.js. Después, scripts/iconos_app.py crea su icono de la app.
+ * y pon su id en BADGE_WEEKS de public/sw.js.
  * El fuego está reservado para el badge de leyenda: ninguna semana puede usarlo.
  */
 export interface BadgeWeek {

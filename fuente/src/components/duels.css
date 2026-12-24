@@ -1,0 +1,66 @@
+/* Los dos gatos frente a frente. Todo se mide con el ancho de la escena (cqw) */
+.versus { position: relative; container-type: inline-size; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border: var(--border); border-radius: 4px; background: #d8432c; }
+/* Fondo de rayos impreso: late a saltos, como una animación hecha a mano */
+.versus-rays { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: versus-rays 1s infinite; }
+@keyframes versus-rays { 0%, 100% { transform: none; animation-timing-function: step-end; } 33% { transform: scale(1.05) rotate(.8deg); animation-timing-function: step-end; } 66% { transform: scale(1.1) rotate(-.8deg); animation-timing-function: step-end; } }
+.versus-small { aspect-ratio: 2 / 1; margin-bottom: 14px; }
+.versus-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.versus-lines polygon { fill: #f6ead0; animation: versus-rush 1s linear infinite; }
+@keyframes versus-rush { from { transform: translateX(150px); opacity: 0; } 35% { opacity: 1; } to { transform: translateX(-26px); opacity: 0; } }
+.versus-cat { position: absolute; bottom: -1.5%; width: 49%; height: auto; }
+.versus-small .versus-cat { width: 38%; }
+.cat-left { left: -.5%; transform-origin: 30% 100%; animation: versus-left .95s cubic-bezier(.5, 0, .3, 1) both, versus-tense 1.6s 1.1s ease-in-out infinite; }
+.cat-right { right: -.5%; transform-origin: 70% 100%; animation: versus-right .95s cubic-bezier(.5, 0, .3, 1) both, versus-tense 1.6s 1.3s ease-in-out infinite; }
+.versus-small .cat-left { left: 11.5%; } .versus-small .cat-right { right: 11.5%; }
+@keyframes versus-left { from { transform: translateX(-115%); } 70% { transform: translateX(3%) rotate(3deg); } to { transform: none; } }
+@keyframes versus-right { from { transform: translateX(115%); } 70% { transform: translateX(-3%) rotate(-3deg); } to { transform: none; } }
+@keyframes versus-tense { 50% { transform: scale(1.02, .985); } }
+.versus-flash { position: absolute; left: 50%; top: 56%; width: 70cqw; aspect-ratio: 1; translate: -50% -50%; background: #f6ead0; clip-path: polygon(50% 0, 58% 27%, 78% 10%, 72% 34%, 100% 32%, 77% 50%, 98% 68%, 71% 66%, 76% 92%, 57% 73%, 48% 100%, 42% 73%, 22% 90%, 28% 65%, 0 66%, 23% 49%, 3% 30%, 29% 34%, 24% 9%, 43% 27%); opacity: 0; animation: versus-flash .55s .85s ease-out; }
+@keyframes versus-flash { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+.versus-vs { position: absolute; left: 50%; bottom: 5%; width: 27cqw; translate: -50% 0; animation: versus-pop .5s .85s cubic-bezier(.3, 1.6, .5, 1) both; }
+.versus-small .versus-vs { width: 19cqw; }
+@keyframes versus-pop { from { transform: scale(3.2) rotate(-14deg); opacity: 0; } 60% { opacity: 1; } to { transform: rotate(-5deg); } }
+.versus-tag { position: absolute; bottom: 8px; max-width: calc(50% - 14px); display: flex; align-items: center; gap: 8px; padding: 3px 10px; border: 2px solid #3a2a20; border-radius: 4px; background: #fff6e4; color: #3a2a20; font-weight: 800; font-size: max(12px, min(calc(15px + var(--fs, 0px)), 22px)); animation: versus-tag .3s 1s ease-out both; }
+.versus-tag bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.versus-tag b { flex: none; font-size: 1.25em; }
+.tag-left { left: 8px; } .tag-right { right: 8px; }
+@keyframes versus-tag { from { transform: translateY(150%); } }
+/* Al terminar: quien pierde se echa atrás, sin color */
+.left-wins .cat-right, .right-wins .cat-left { filter: grayscale(.85) brightness(.8); }
+.left-wins .cat-right { animation: versus-right .95s cubic-bezier(.5, 0, .3, 1) both, back-right .6s 1.3s ease-out forwards; }
+.right-wins .cat-left { animation: versus-left .95s cubic-bezier(.5, 0, .3, 1) both, back-left .6s 1.3s ease-out forwards; }
+@keyframes back-right { to { transform: translateX(16%) rotate(7deg) scale(.92); } }
+@keyframes back-left { to { transform: translateX(-16%) rotate(-7deg) scale(.92); } }
+.left-wins .tag-left, .right-wins .tag-right { background: #ffcf3f; }
+
+.duel-modal .versus { flex: none; margin-bottom: 20px; }
+@media (max-height: 760px) { .duel-modal .versus { aspect-ratio: 5 / 3; } .duel-modal .versus-cat { width: 45%; } .duel-modal .cat-left { left: 4%; } .duel-modal .cat-right { right: 4%; } }
+.duel-xp { margin: 8px 0 0; font-weight: 800; font-size: max(24px, calc(34px + var(--fs, 0px))); line-height: 1.1; color: var(--green); }
+.duel-xp.lost { color: #b3261e; }
+.duel-rules { margin: 0; padding-left: 20px; }
+.duel-rules li + li { margin-top: 6px; }
+.duel-no { font-weight: 700; }
+
+/* Módulo de Perfil */
+.duel-banner { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 22px; padding: 14px 16px; text-align: left; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
+section.duel-banner { box-shadow: none; }
+button.duel-banner:active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+@media (hover: hover) { button.duel-banner:hover { background: var(--green-soft); } }
+.duel-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.duel-cats { flex: none; align-self: stretch; position: relative; width: 190px; min-height: 124px; margin: -14px 0 -14px -16px; overflow: hidden; border-right: var(--border); background: #d8432c url(./duelo/rayos.webp) center / cover; }
+/* Primer plano de las caras: solo se ve de la oreja al cascabel, con el VS entre los hocicos */
+.duel-cats img { position: absolute; top: 46%; width: 88%; height: auto; translate: 0 -46%; }
+.duel-cats img:nth-child(1) { right: 50.5%; } .duel-cats img:nth-child(2) { left: 50.5%; }
+.duel-cats .duel-vs { top: auto; bottom: 3px; left: 50%; width: 38%; translate: -50% 0; rotate: -5deg; }
+.duel-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.duel-text > b { font-family: var(--round); font-weight: 800; font-size: max(16px, calc(21px + var(--fs, 0px))); line-height: 1.2; }
+.duel-mine b { white-space: nowrap; }
+.duel-time { color: #b3261e; font-weight: 800; font-variant-numeric: tabular-nums; }
+.duel-go { font-weight: 800; }
+@media (max-width: 600px) { .duel-banner { gap: 12px; padding: 12px; } .duel-cats { width: 136px; margin: -12px 0 -12px -12px; } .duel-cats img:not(.duel-vs) { width: 106%; } }
+@media (prefers-reduced-motion: reduce) {
+  .versus *, .versus-lines polygon { animation: none !important; }
+  .versus-lines polygon { opacity: 0; }
+}
+.duel-banner { position: relative; }
+.duel-banner .duel-badge { z-index: 1; top: -11px; right: -9px; min-width: 24px; height: 24px; display: grid; place-items: center; padding: 0 5px; border: 2px solid var(--card); border-radius: 12px; font-size: 13px; font-weight: 800; line-height: 1; }

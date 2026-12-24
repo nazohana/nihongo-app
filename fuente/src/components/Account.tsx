@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { Icon } from './ui'
 import { confirmWithGoogle, deleteAccount, resetPassword, signIn, signInGoogle, signOut, signUp, useAccount } from '../lib/account'
 import './account.css'
 
@@ -12,7 +11,7 @@ export function AccountSection() {
   const when = a.lastSync ? new Date(a.lastSync).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : null
   return (
     <section className="card-section" id="cuenta">
-      <h2><Icon name="perfil" size={28} /> Tu cuenta</h2>
+      <h2>Tu cuenta</h2>
       {a.signedIn && a.uid ? (
         <>
           <p>Has entrado como <b className="account-email">{a.email}</b></p>
@@ -108,11 +107,11 @@ function Privacy({ onClose }: { onClose: () => void }) {
         <h3>Qué se guarda si creas una cuenta</h3>
         <ul>
           <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>
-          <li>Tu progreso: tests, aciertos, días de estudio, repaso, badges, perlas, lo que consigas en la tienda y el nombre que pongas en tu perfil.</li>
+          <li>Tu progreso: tests, aciertos, días de estudio, repaso, duelos, avatares, perlas, lo que consigas en la tienda, y el nombre y la foto que elijas para tu perfil.</li>
           <li>Datos técnicos de acceso, como la fecha y la dirección IP, que Google usa para proteger las cuentas.</li>
         </ul>
         <h3>Para qué y dónde</h3>
-        <p>Solo para que entres en tu cuenta y tengas tu progreso en tus dispositivos. No se vende ni se usa para publicidad ni estadísticas. Se guarda en Firebase, un servicio de Google que puede tratar datos fuera de la Unión Europea.</p>
+        <p>Para que entres en tu cuenta y tengas tu progreso en tus dispositivos y, solo de forma interna, para obtener estadísticas y mejorar la app. No se vende, no se comparte y no se usa para publicidad. Se guarda en Firebase, un servicio de Google que puede tratar datos fuera de la Unión Europea.</p>
         <h3>Quién puede verlo</h3>
         <p>Los demás usuarios no pueden ver tus datos. nazohana, como administrador del servicio, sí puede acceder a ellos si hace falta para mantenerlo.</p>
         <h3>Tus derechos</h3>

@@ -3,13 +3,15 @@ import { Ja, toKana, toPlain } from '../lib/furigana'
 import { romajiOf } from '../lib/romaji'
 import { tokenize, tokenFor, refsOf, type Token } from '../lib/words'
 import { formTitle, kindOf } from '../lib/conjugate'
+import { kanjiNumber } from '../lib/kanjiNumber'
+import { numToEs, numToJa } from '../lib/variants'
 import { refKey, toggleMark, useStore } from '../lib/store'
 import type { ItemRef } from '../lib/types'
 
 export interface WordContext { jp: string; es: string }
 
 /**
- * Texto japonés en el que se puede tocar cualquier palabra: se guarda en Repaso y sale un bocadillo con su lectura y significado.
+ * Texto japonés en el que se puede tocar cualquier palabra: sale un bocadillo con su lectura, su significado y un botón para guardarla en Repaso.
  * Sirve en cualquier actividad: <Words text="私{わたし}は 行{い}きました。" />
  * - blank: igual que en <Ja>, oculta la parte entre corchetes.
  * - revealed: true cuando ya se ha respondido; en los exámenes, el bocadillo solo da la ayuda entonces.
@@ -65,11 +67,7 @@ export const ExamHelp = createContext(false)
 
 function Word({ token, refs, on, revealed, hidden, children }: { token: Token; refs: ItemRef[]; on: boolean; revealed: boolean; hidden: boolean; children: ReactNode }) {
   const exam = useContext(ExamHelp)
-  const tap = (el: HTMLElement) => {
-    if (tip?.el === el) return showTip(null)
-    if (!on && refs.length) toggleMark(refs, true) // los nombres propios no se guardan
-    showTip({ el, token, refs, secret: hidden ? 'answer' : exam && !revealed ? 'exam' : null })
-  }
+  const tap = (el: HTMLElement) => toggleTip({ el, token, refs, secret: hidden ? 'answer' : exam && !revealed ? 'exam' : null })
   return (
     <span role="button" tabIndex={0} aria-haspopup="dialog" className={`word-tap ${on ? 'marked' : ''}`}
       onClick={(e) => { e.stopPropagation(); tap(e.currentTarget) }}
@@ -79,11 +77,30 @@ function Word({ token, refs, on, revealed, hidden, children }: { token: Token; r
   )
 }
 
+/** Número en kanji que se puede tocar para ver cómo se lee y guardarlo: el de cada nivel del camino. */
+export function TapNumber({ n, label, className = '' }: { n: number; label: string; className?: string }) {
+  const review = useStore((s) => s.review)
+  const kanji = kanjiNumber(n)
+  const text = `${kanji}{${numToJa(n)[0]}}`
+  const es = `${numToEs(n)} (${n})`
+  const known = tokenFor(text, text, es)
+  const refs = refsOf(known)
+  const token = { ...known, entry: { ...known.entry, jp: text, es } } // siempre con la cifra, aunque esté en el vocabulario
+  const on = refs.every((r) => review[refKey(r)]?.marked)
+  return (
+    <button className={`${className} tap-number ${on ? 'marked' : ''}`} aria-haspopup="dialog" onClick={(e) => toggleTip({ el: e.currentTarget, token, refs, secret: null })}>
+      <span className="sr-only">{label}</span><span className={`knum ${kanji.length > 2 ? 'long' : ''}`} lang="ja" aria-hidden>{kanji}</span>
+    </button>
+  )
+}
+
 /* ---------- bocadillo de la palabra ---------- */
 interface Tip { el: HTMLElement; token: Token; refs: ItemRef[]; secret: 'answer' | 'exam' | null }
 let tip: Tip | null = null
 const listeners = new Set<() => void>()
 function showTip(t: Tip | null) { tip = t; listeners.forEach((l) => l()) }
+/** Solo enseña la ayuda; guardar la palabra es decisión de quien estudia, con el botón del bocadillo. */
+const toggleTip = (t: Tip) => showTip(tip?.el === t.el ? null : t)
 export const hideWordTip = () => { if (tip) showTip(null) }
 
 const KIND = { verb: 'Verbo', adjI: 'Adjetivo en い', copula: '' }
@@ -99,7 +116,7 @@ function describe({ token, refs }: Tip) {
   }
 }
 
-/** Bocadillo con lectura, significado y el botón para quitar la palabra de Repaso. Se monta una sola vez en App. */
+/** Bocadillo con lectura, significado y el botón para guardar la palabra en Repaso o quitarla. Se monta una sola vez en App. */
 export function WordTip() {
   const t = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => tip)
   const review = useStore((s) => s.review)
@@ -118,7 +135,7 @@ export function WordTip() {
   useEffect(() => {
     if (!t) return
     const out = (e: Event) => { const n = e.target as Node; if (!box.current?.contains(n) && !t.el.contains(n)) showTip(null) }
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') showTip(null) }
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); showTip(null) } } // solo cierra el bocadillo, no lo que hay debajo
     document.addEventListener('pointerdown', out, true)
     document.addEventListener('scroll', out, true)
     document.addEventListener('keydown', esc)
@@ -137,7 +154,7 @@ export function WordTip() {
           <p className="tip-es">{t.token.name ? 'Nombre propio' : d.es || 'No tengo su significado guardado.'}</p>
           {(d.conj || d.kind) && <p className="tip-kind">{d.conj ? <>{d.kind || 'Forma'}: {formTitle(d.conj.form)} de <Ja text={d.conj.base} /> ({romajiOf(d.conj.base)})</> : d.kind}</p>}
         </>}
-      {t.refs.length > 0 && <button className={`btn tip-save ${on ? 'on' : ''}`} aria-pressed={on} title={on ? 'Quitar de Repaso' : 'Guardar en Repaso'} onClick={() => toggleMark(t.refs, !on)}>{on ? 'Guardada' : 'Guardar'}</button>}
+      {t.refs.length > 0 && <button className={`btn tip-save ${on ? 'on' : ''}`} onClick={() => toggleMark(t.refs, !on)}>{on ? 'Quitar de Repaso' : 'Guardar en Repaso'}</button>}
     </div>
   )
 }

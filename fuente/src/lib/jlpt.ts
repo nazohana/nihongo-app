@@ -1,4 +1,4 @@
-/** Test Real JLPT: monta rondas con los mismos tipos de ejercicio (もんだい) y el mismo orden que el examen. */
+/** Test JLPT: monta rondas con los mismos tipos de ejercicio (もんだい) y el mismo orden que el examen. */
 import type { Activity, ChoiceOption, JlptPart, SpokenLine } from './types'
 import type { Dialog, JlptBank, JlptLevel, Mondai, Reading, Simple } from '../data/jlpt/types'
 import { N5 } from '../data/jlpt/n5'
@@ -112,11 +112,11 @@ export function buildJlpt(level: JlptLevel): Activity[] {
   return ids.map(jlptActivity).filter((a): a is Choice => !!a)
 }
 
-/** Examen a medias, guardado en este dispositivo para seguir por la misma pregunta */
-export interface JlptSave<R> { activities: Activity[]; results: R[]; idx: number; score: number; parts: PartScore; seconds: number }
-const saveKey = (level: JlptLevel) => `nihongo-jlpt-${level}`
-export const loadJlpt = (level: JlptLevel): JlptSave<never> | undefined => { try { return JSON.parse(localStorage.getItem(saveKey(level)) ?? 'null') ?? undefined } catch { return undefined } }
-export const saveJlpt = (level: JlptLevel, s: JlptSave<unknown> | null) => { try { if (s) localStorage.setItem(saveKey(level), JSON.stringify(s)); else localStorage.removeItem(saveKey(level)) } catch { /* sin espacio: habría que empezar de nuevo */ } }
+/** Test a medias, guardado en este dispositivo para seguir por la misma pregunta: el Test JLPT (id = nivel) y los duelos (id = duelo-<id>) */
+export interface TestSave<R> { activities: Activity[]; results: R[]; idx: number; score: number; parts: PartScore; seconds: number }
+const saveKey = (id: string) => `nihongo-jlpt-${id}`
+export const loadTest = (id: string): TestSave<never> | undefined => { try { return JSON.parse(localStorage.getItem(saveKey(id)) ?? 'null') ?? undefined } catch { return undefined } }
+export const saveTest = (id: string, s: TestSave<unknown> | null) => { try { if (s) localStorage.setItem(saveKey(id), JSON.stringify(s)); else localStorage.removeItem(saveKey(id)) } catch { /* sin espacio: habría que empezar de nuevo */ } }
 
 export const jlptSkill = (id: string): 'vocab' | 'grammar' | 'reading' | 'listening' => {
   const m = id.split('-')[1] as Mondai
@@ -129,7 +129,7 @@ const SKILL_NAME = { vocab: 'Vocabulario', grammar: 'Gramática', reading: 'Lect
 /** Texto para la lista de Repaso. */
 export function describeJlpt(id: string): { jp: string; es: string; kind: string } {
   const a = jlptActivity(id)
-  return { jp: a?.prompt ?? id, es: a ? `Test Real JLPT ${id.slice(0, 2)}: ${a.label}` : '', kind: SKILL_NAME[jlptSkill(id)] }
+  return { jp: a?.prompt ?? id, es: a ? `Test JLPT ${id.slice(0, 2)}: ${a.label}` : '', kind: SKILL_NAME[jlptSkill(id)] }
 }
 
 /** Mínimos del examen oficial: total sobre 180, lengua y lectura sobre 120, escucha sobre 60. */

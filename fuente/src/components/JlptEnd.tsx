@@ -22,8 +22,8 @@ const Hearts = () => (
 /** Confeti y corazones de haber aprobado: van por encima de toda la pantalla, sin desplazarse con el resultado */
 export const JlptParty = () => <div className="jlpt-party" aria-hidden><Confetti /><Hearts /></div>
 
-/** Pantalla final del Test Real JLPT: aprobado, a lo grande; si no, ánimos. Al seguir sale su omamori (giveGoldOmamori o giveOmamori, en lib/pearls.ts). */
-export function JlptEnd({ level, parts, gained, onExit }: { level: ExamLevel; parts: PartScore; gained: { from: number; to: number; x2?: true }; onExit: () => void }) {
+/** Pantalla final del Test JLPT: aprobado, a lo grande; si no, ánimos. Al seguir sale su omamori (giveGoldOmamori o giveOmamori, en lib/pearls.ts). */
+export function JlptEnd({ level, parts, gained, onExit, onShare }: { level: ExamLevel; parts: PartScore; gained: { from: number; to: number; boost?: 2 | 3 }; onExit: () => void; onShare: () => void }) {
   const r = jlptScore(level, parts)
   const min = JLPT_PASS[level]
   const ok = parts.lengua.ok + parts.escucha.ok, total = parts.lengua.total + parts.escucha.total
@@ -35,9 +35,9 @@ export function JlptEnd({ level, parts, gained, onExit }: { level: ExamLevel; pa
       <p className="party-jp" lang="ja">{r.pass ? 'おめでとう！' : 'がんばって！'}</p>
       <h2>{r.pass ? '¡Felicidades, lo has conseguido!' : '¡Ánimo, tú puedes!'}</h2>
       <p className="jlpt-msg">{r.pass
-        ? <>Has aprobado el <b>Test Real JLPT {level}</b> con {ok} de {total} aciertos.</>
+        ? <>Has aprobado el <b>Test JLPT {level}</b> con {ok} de {total} aciertos.</>
         : <>Esta vez no ha podido ser, pero has llegado hasta el final y eso ya es mucho. Repasa sobre todo <b>{weak}</b>: tus fallos te esperan en Repaso.</>}</p>
-      <div className="xp-gain">+{gained.to - gained.from} XP{gained.x2 && <span className="x2-tag">X2</span>}</div>
+      <div className="xp-gain">+{gained.to - gained.from} XP{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</div>
       <XpBar from={gained.from} to={gained.to} />
       <table className="jlpt-table">
         <thead><tr><th>Prueba</th><th>Aciertos</th><th>Puntos</th><th>Mínimo</th></tr></thead>
@@ -48,7 +48,7 @@ export function JlptEnd({ level, parts, gained, onExit }: { level: ExamLevel; pa
         </tbody>
       </table>
       <p className="muted">Puntuación orientativa: el examen oficial usa su propia escala.</p>
-      <div className="result-cta"><button className="btn primary" onClick={onExit}>Continuar</button></div>
+      <div className="result-cta"><button className="btn" onClick={onShare}>Compartir</button><button className="btn primary" onClick={onExit}>Continuar</button></div>
     </div>
   )
 }

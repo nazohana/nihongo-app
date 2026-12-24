@@ -1,4 +1,5 @@
 /** Fusión a tres bandas del progreso: remoto + (local − base), donde base es lo último que se sincronizó. */
+import { mergeDuels } from './duels'
 import { logTests, mergeLog, type ReviewEntry, type State } from './store'
 
 const num = (r: number, l: number, b: number) => Math.max(0, r + (l - b))
@@ -58,6 +59,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     days: [...new Set([...R.days, ...L.days])].sort(),
     seen: [...new Set([...R.seen, ...L.seen])],
     gifts: [...new Set([...R.gifts, ...L.gifts])],
+    duels: mergeDuels(R.duels, L.duels),
     pearls: { ...R.pearls, ...L.pearls }, // cada entrada es única: ni se duplican ni se pierden
     unlocked: { N4: !!(R.unlocked?.N4 || L.unlocked?.N4) },
     settings: L.settings, // los ajustes son de cada dispositivo

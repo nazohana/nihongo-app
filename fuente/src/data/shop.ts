@@ -1,9 +1,9 @@
 /** Tienda de perlas: precios y avatares que solo se consiguen en ella. */
-export const PRICES = { firstPiece: 200, nextPiece: 400, streak: 500, avatar: 800, x2: 100, song: 200, story: 200, jlpt: 300 }
+export const PRICES = { firstPiece: 300, nextPiece: 500, streak: 500, avatar: 800, x2: 100, x3: 300, song: 200, story: 200, jlpt: { N5: 300, N4: 500 } }
 
 /**
  * Avatares exclusivos: public/avatar/<id>.webp. Su id de foto es «tienda/<id>»; no cambiarlo, porque la compra se guarda con él.
- * Al añadir uno: ponlo también en AVATARS de public/sw.js y ejecuta scripts/iconos_app.py.
+ * Al añadir uno: ponlo también en AVATARS de public/sw.js.
  */
 export const SHOP_AVATARS: { id: string; jp: string; es: string }[] = [
   { id: 'onigiri', jp: 'おにぎり 忍者{にんじゃ}', es: 'Onigiri ninja' },

@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
 
-interface Snack { text: ReactNode; action: string; onAction: () => void }
+interface Snack { text: ReactNode; action: string; onAction: () => void; /** Tocar cualquier parte del aviso hace lo mismo que su botón */ whole?: boolean; ms?: number }
 const MS = 6000
 let snack: Snack | null = null
 const listeners = new Set<() => void>()
@@ -14,12 +14,13 @@ export function Snackbar() {
   const s = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => snack)
   useEffect(() => {
     if (!s) return
-    const id = setTimeout(() => set(null), MS)
+    const id = setTimeout(() => set(null), s.ms ?? MS)
     return () => clearTimeout(id)
   }, [s])
+  const run = () => { s!.onAction(); set(null) }
   return (
     <div className="snack-slot" role="status">
-      {s && <div className="snack"><span>{s.text}</span><button onClick={() => { s.onAction(); set(null) }}>{s.action}</button></div>}
+      {s && <div className={`snack ${s.whole ? 'whole' : ''}`} onClick={s.whole ? run : undefined}><span>{s.text}</span><button onClick={s.whole ? undefined : run}>{s.action}</button></div>}
     </div>
   )
 }

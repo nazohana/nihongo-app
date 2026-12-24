@@ -6,18 +6,24 @@ import { AlphabetsTab } from './views/Alphabets'
 import { VocabTab } from './views/Vocab'
 import { RankingView } from './components/Ranking'
 import { WordTip } from './components/Words'
-import { Snackbar } from './components/Snackbar'
+import { showSnack, Snackbar } from './components/Snackbar'
 import { isNameRef, knownRefsOf } from './lib/words'
-import { dropReview, getState, replaceReview, useStore, setName } from './lib/store'
+import { dropReview, getState, replaceReview, thisMonth, useStore, setName } from './lib/store'
+import { monthWord } from './lib/badges'
+import { deadline, duelWaits } from './lib/duels'
+import { timeLeft } from './lib/today'
 import { redeem } from './lib/gifts'
 import { Icon } from './components/ui'
 import { googleReturn } from './lib/google'
 import { BadgeNews } from './components/Badges'
 import { PearlChip } from './components/Pearls'
+import { LevelPathView } from './components/LevelPath'
 import { LevelChip } from './components/XpBar'
-import { StreakChip, type CalendarKind } from './components/StudyCalendar'
-import { BuyModal } from './components/Shop'
+import { StreakChip } from './components/StudyCalendar'
+import { BuyModal, SAVER_PLACE } from './components/Shop'
 import { ComicReader } from './components/Comic'
+import { InviteModal } from './components/Invite'
+import { linkCode } from './lib/invite'
 import { MissionIntro } from './components/Mission'
 
 const TABS = [
@@ -36,25 +42,37 @@ export type StartQuiz = (spec: QuizSpec) => void
 export default function App() {
   const [tab, setTab] = useState<TabId>(FIRST_TAB)
   const [quiz, setQuiz] = useState<QuizSpec | null>(null)
+  /** Se ha abierto con el enlace de un amigo */
+  const [invited, setInvited] = useState(linkCode)
   const [badges, setBadges] = useState(false)
-  const [shop, setShop] = useState(false)
+  /** Con texto, la sección en la que se abre */
+  const [shop, setShop] = useState<boolean | string>(false)
   const [path, setPath] = useState(false)
   const [review, setReview] = useState(false)
-  const [calendar, setCalendar] = useState<CalendarKind | null>(null)
+  const [calendar, setCalendar] = useState(false)
   /** Misión o historieta ya leída: toca el quiz */
   const [read, setRead] = useState<QuizSpec | null>(null)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
+  const duel = useStore((s) => duelWaits(s.duels))
+  const pending = reviewCount + (duel ? 1 : 0)
   const furigana = useStore((s) => s.settings.showFurigana)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set([FIRST_TAB]))
   /** El camino de niveles tiene su propio fondo, también en la barra de estado del móvil */
-  const onPath = tab === 'perfil' && path && !shop
-  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', onPath && !quiz ? '#163154' : '#e3d7bf') }, [onPath, quiz])
+  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', path ? '#163154' : '#e3d7bf') }, [path])
+  /** Se abre encima de donde se esté y añade un paso al historial: así el botón atrás del móvil hace lo mismo que su X. */
+  const openPath = () => { if (!path) { history.pushState({ path: true }, ''); setPath(true) } }
+  const closePath = () => { setPath(false); if (history.state?.path) history.back() }
+  useEffect(() => {
+    if (history.state?.path) history.replaceState(null, '') // la app se recargó con él abierto
+    const f = () => setPath(!!history.state?.path)
+    window.addEventListener('popstate', f)
+    return () => window.removeEventListener('popstate', f)
+  }, [])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   /** Abre Perfil en su pantalla principal */
-  const openProfile = () => { setShop(false); setBadges(false); setReview(false); setPath(false); setCalendar(null); go('perfil') }
-  const openPath = () => { openProfile(); setPath(true) }
-  const openStreak = () => { openProfile(); setCalendar('racha') }
+  const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); go('perfil') }
+  const openStreak = () => { openProfile(); setCalendar(true) }
   /** Tocar la pestaña en la que ya se está lleva a su pantalla principal, desde arriba. Desde otra pestaña se vuelve al mismo punto. */
   const [home, setHome] = useState<Partial<Record<TabId, number>>>({})
   const pressTab = (id: TabId) => {
@@ -65,7 +83,14 @@ export default function App() {
   }
   /** Lleva a una sección de la portada de Temas (la portada puede no estar a la vista: entonces solo cambia de pestaña) */
   const openPlace = (id: string) => { go('temas'); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })) }
-  const openShop = () => { setQuiz(null); openProfile(); setShop(true) }
+  /** Al salir de un test; si es el de un duelo y queda por hacer, dice dónde encontrarlo y hasta cuándo */
+  const closeQuiz = () => {
+    const duel = quiz?.duel && getState().duels[quiz.duel]
+    setQuiz(null)
+    if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
+  }
+  const openShop = (at?: string) => { closePath(); setQuiz(null); openProfile(); setShop(at ?? true) }
+  const showSaver = () => showSnack({ text: <><b>Tienes un salvador de racha gratis.</b> Canjéalo antes de que acabe {monthWord(thisMonth())}.</>, action: 'Canjear', whole: true, ms: 12000, onAction: () => openShop(SAVER_PLACE) })
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
     dropReview(refs.filter(isNameRef))
@@ -77,8 +102,8 @@ export default function App() {
   useEffect(() => { document.documentElement.style.setProperty('--fs', `${(fontLevel - 3) * 4}px`) }, [fontLevel])
 
   return (
-    <div className={`app ${furigana ? '' : 'no-furigana'} ${onPath ? 'on-path' : ''}`}>
-      <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /></>}<PearlChip onClick={openShop} /></header>
+    <div className={`app ${furigana ? '' : 'no-furigana'}`}>
+      <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /></>}<PearlChip onClick={() => openShop()} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
@@ -86,21 +111,23 @@ export default function App() {
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} home={home.vocab} />}
           {t.id === 'ranking' && <RankingView />}
-          {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} path={path} setPath={setPath} calendar={calendar} setCalendar={setCalendar} />}
+          {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} />}
         </main>
       ))}
       <nav className="tabbar">
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => pressTab(t.id)}>
-            <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'perfil' && reviewCount > 0 && <span className="badge" aria-label={`${reviewCount} por repasar`}>{reviewCount > 99 ? '99+' : reviewCount}</span>}</span>
+            <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'perfil' && pending > 0 && <span className="badge" aria-label={[reviewCount && `${reviewCount} por repasar`, duel && 'un duelo por hacer'].filter(Boolean).join(' y ')}>{pending > 99 ? '99+' : pending}</span>}</span>
             <span>{t.label}</span>
           </button>
         ))}
       </nav>
       {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
-        : quiz && <Quiz spec={quiz} onExit={() => setQuiz(null)} onShop={openShop} />}
-      <BadgeNews paused={!!quiz} onStart={() => go('temas')} onShop={openShop} />
+        : quiz && <Quiz spec={quiz} onExit={closeQuiz} onShop={() => openShop()} />}
+      {path && <LevelPathView onClose={closePath} />}
+      <BadgeNews start={setQuiz} paused={!!quiz || !!invited} covered={path || (tab === 'perfil' && !!shop)} onSaver={showSaver} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} />
+      {invited && <InviteModal code={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />
       <WordTip />
       <Snackbar />

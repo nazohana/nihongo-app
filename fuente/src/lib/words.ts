@@ -5,6 +5,7 @@
  */
 import type { ItemRef, VocabWord } from './types'
 import { conjugate, conjugateTo, kindOf } from './conjugate'
+import { numToEs } from './variants'
 import { VOCAB } from '../data/vocab'
 import { GLOSSARY } from '../data/glosario'
 
@@ -109,7 +110,7 @@ function kanjiNumber(s: string): number {
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 const pl = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 const COUNTERS: Record<string, (n: number) => string> = {
-  '': (n) => String(n), 円: (n) => pl(n, 'yen', 'yenes'), 時: (n) => (n === 1 ? 'la 1' : `las ${n}`) + ' (hora)', 分: (n) => pl(n, 'minuto', 'minutos'),
+  '': (n) => `${numToEs(n)} (${n})`, 円: (n) => pl(n, 'yen', 'yenes'), 時: (n) => (n === 1 ? 'la 1' : `las ${n}`) + ' (hora)', 分: (n) => pl(n, 'minuto', 'minutos'),
   時間: (n) => pl(n, 'hora', 'horas') + ' (duración)', 週間: (n) => pl(n, 'semana', 'semanas'), 日: (n) => `día ${n}; ${pl(n, 'día', 'días')}`,
   月: (n) => MONTHS[n - 1] ?? `mes ${n}`, 年: (n) => `${pl(n, 'año', 'años')}; año ${n}`, 歳: (n) => pl(n, 'año', 'años') + ' (edad)', 才: (n) => pl(n, 'año', 'años') + ' (edad)',
   人: (n) => pl(n, 'persona', 'personas'), 階: (n) => `planta ${n}`, 回: (n) => pl(n, 'vez', 'veces'), 度: (n) => pl(n, 'vez', 'veces') + '; grados',

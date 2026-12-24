@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { Duel } from './duels'
 import type { ItemRef } from './types'
 
 export interface Settings {
@@ -29,9 +30,10 @@ export interface TestRecord {
   correct: number
   total: number
   seconds: number
-  /** Hecho con la experiencia doble activa (lib/pearls.ts) */
+  /** Hecho con la experiencia doble o triple activa (lib/pearls.ts) */
   x2?: true
-  /** XP fija, sin contar los aciertos: la de la misión semanal */
+  x3?: true
+  /** XP propia de este test, antes del X2 o el X3, en lugar de la que darían sus aciertos: la de lo semanal (el triple; hasta la v104, fija) o la que hace falta para llegar a XP_MIN */
   xp?: number
 }
 
@@ -65,6 +67,8 @@ export interface State {
   epoch?: number
   /** Perlas ganadas y gastadas; solo se añaden entradas (lib/pearls.ts) */
   pearls: Record<string, number>
+  /** Duelos con rivales del ranking, por id (lib/duels.ts). Los puntos que dan o quitan salen de aquí, no de `xp`. */
+  duels: Record<string, Duel>
   settings: Settings
   unlocked: { N4: boolean }
   exams: { level: string; pct: number; at: number; /** sin valor = actividades de la app */ mode?: 'jlpt' }[]
@@ -84,6 +88,7 @@ const DEFAULT: State = {
   seen: [],
   gifts: [],
   pearls: {},
+  duels: {},
   unlocked: { N4: false },
   exams: [],
   settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, prizeSounds: true, fontLevel: 3 },
@@ -106,7 +111,10 @@ export const studyDay = (now = new Date()) => dateKey(studyDate(now))
 
 /** XP de cada acierto y extra por no fallar ninguna */
 export const XP_HIT = 10, XP_PERFECT = 30
-export const testXp = (t: Pick<TestRecord, 'correct' | 'total' | 'x2' | 'xp'>) => (t.xp ?? t.correct * XP_HIT + (t.correct === t.total ? XP_PERFECT : 0)) * (t.x2 ? 2 : 1)
+/** Lo mínimo que da terminar un test, ya con todo multiplicado */
+export const XP_MIN = 20
+const boostOf = (t: Pick<TestRecord, 'x2' | 'x3'>) => (t.x3 ? 3 : t.x2 ? 2 : 1)
+export const testXp = (t: Pick<TestRecord, 'correct' | 'total' | 'x2' | 'x3' | 'xp'>) => Math.round((t.xp ?? t.correct * XP_HIT + (t.correct === t.total ? XP_PERFECT : 0)) * boostOf(t))
 
 function load(): State {
   try {
@@ -215,7 +223,9 @@ export function replaceReview(changes: { from: ItemRef; to: ItemRef[] }[]) {
 let syncTimer: ReturnType<typeof setTimeout> | undefined
 function syncSoon(ms = 5000) { clearTimeout(syncTimer); syncTimer = setTimeout(notifyTestRecorded, ms) }
 
-export function recordTest(t: TestRecord, completeIds: string[]) {
+export function recordTest(test: TestRecord, completeIds: string[]) {
+  // El mínimo se guarda en el propio test y no en testXp, para no cambiar la XP de los ya hechos
+  const t = testXp(test) < XP_MIN ? { ...test, xp: XP_MIN / boostOf(test) } : test
   update((s) => {
     s.tests.push(t)
     s.log = logTests(s.log, s.tests)
@@ -266,21 +276,23 @@ export function importState(json: string) {
 
 /** Mes en que empezó la app */
 export const FIRST_MONTH = '2026-12'
-/** XP de un mes («AAAA-MM») o de un año («AAAA»). La del primero es el total menos lo posterior, porque sus primeros días no tienen resumen. */
-function periodXp(s: Pick<State, 'xp' | 'log'>, period: string) {
-  let own = 0, later = 0
+type XpSource = Pick<State, 'xp' | 'log' | 'duels'>
+/** XP de un mes («AAAA-MM») o de un año («AAAA»). La del primero es el total menos lo posterior, porque sus primeros días no tienen resumen. Con lo ganado y perdido en duelos. */
+function periodXp(s: XpSource, period: string) {
+  let own = 0, later = 0, duels = 0
   for (const [day, v] of Object.entries(s.log)) {
     const p = day.slice(0, period.length)
     if (p === period) own += v[4]
     else if (p > period) later += v[4]
   }
-  return FIRST_MONTH.startsWith(period) ? Math.max(0, s.xp - later) : own
+  for (const { end } of Object.values(s.duels)) if (end && studyDay(new Date(end.at)).startsWith(period)) duels += end.xp
+  return Math.max(0, (FIRST_MONTH.startsWith(period) ? Math.max(0, s.xp - later) : own) + duels)
 }
 export const thisMonth = () => studyDay().slice(0, 7)
 /** XP de un mes: la que cuenta para el ranking (lib/ranking.ts) */
-export const monthXp = (s: Pick<State, 'xp' | 'log'>, month = thisMonth()) => periodXp(s, month)
+export const monthXp = (s: XpSource, month = thisMonth()) => periodXp(s, month)
 /** XP de un año: con ella el nivel vuelve a empezar cada 1 de enero, a las 4:00, sin tocar el total ni lo desbloqueado. */
-export const yearXp = (s: Pick<State, 'xp' | 'log'>, year = studyDay().slice(0, 4)) => periodXp(s, year)
+export const yearXp = (s: XpSource, year = studyDay().slice(0, 4)) => periodXp(s, year)
 
 /** XP del año que hace falta para llegar a un nivel */
 export const levelXp = (lv: number) => 50 * (lv - 1) ** 2
@@ -308,17 +320,22 @@ export function logTests(log: State['log'] | undefined, tests: TestRecord[]): St
   return mergeLog(log, days)
 }
 
-/** Días seguidos hasta hoy. Los de `saved` (salvador de racha) no suman, pero tampoco la cortan. */
-export function streakDays(days: string[], saved: ReadonlySet<string> = new Set(), now = new Date()) {
+/** Los días de la racha actual, del último al primero, también los de `saved` (salvador de racha) que la mantienen. */
+export function streakRun(days: string[], saved: ReadonlySet<string> = new Set(), now = new Date()) {
   const set = new Set(days)
-  let n = 0
+  const run: string[] = []
   const d = studyDate(now)
   if (!set.has(dateKey(d))) d.setDate(d.getDate() - 1)
-  while (set.has(dateKey(d)) || saved.has(dateKey(d))) {
-    if (set.has(dateKey(d))) n++
+  for (let k = dateKey(d); set.has(k) || saved.has(k); k = dateKey(d)) {
+    run.push(k)
     d.setDate(d.getDate() - 1)
   }
-  return n
+  return run
+}
+/** Días seguidos hasta hoy. Los de `saved` no suman, pero tampoco la cortan. */
+export function streakDays(days: string[], saved?: ReadonlySet<string>, now?: Date) {
+  const set = new Set(days)
+  return streakRun(days, saved, now).filter((k) => set.has(k)).length
 }
 
 export const EXAM_PASS = 80

@@ -24,7 +24,9 @@ export const frameName = (tier: Tier) => (tier === 'bronce' ? 'marco básico' : 
 export const frameFor = (place?: number) => FRAMES.find((f) => place && f.place === place) ?? FRAMES[0]
 
 /** Piezas del puzzle de cada semana: una por día de estudio */
-export const PIECES = 5
+export const PIECES = 4
+/** Las semanas de antes del 21 de diciembre de 2026 eran de 5: así no cambia lo que ya se ganó o no */
+export const piecesIn = (week: string) => (week < '2026-12-21' ? 5 : PIECES)
 /** Número del dibujo del badge dentro de su semana (los otros siete son de cuando se ganaba uno al día) */
 const ART = 8
 export const weekBadge = (week: string) => `${week}/${ART}`
@@ -57,18 +59,31 @@ export function weekDays(days: string[], week: string) {
   return [...new Set(days)].filter((d) => d >= week && d <= end).sort()
 }
 type Done = { days: string[]; saved: ReadonlySet<string> }
-/** Racha más larga dentro de un año (AAAA) o de un mes (AAAA-MM). Los días del salvador de racha no suman, pero tampoco la cortan. */
-export function bestStreak({ days, saved }: Done, period: string) {
+/** Racha más larga entre dos fechas. Los días del salvador de racha no suman, pero tampoco la cortan. */
+function longest({ days, saved }: Done, first: string, last: string) {
   const set = new Set(days)
   const best = { n: 0, from: '', to: '' }
   let n = 0, from = ''
-  for (let d = period.length === 4 ? `${period}-01-01` : `${period}-01`; d.startsWith(period); d = addDays(d, 1)) {
+  for (let d = first; d <= last; d = addDays(d, 1)) {
     if (set.has(d)) {
       if (!n) from = d
       if (++n > best.n) Object.assign(best, { n, from, to: d })
     } else if (!saved.has(d)) n = 0
   }
   return best
+}
+/** La más larga dentro de un año (AAAA) o de un mes (AAAA-MM) */
+export const bestStreak = (done: Done, period: string) => (period.length === 4 ? longest(done, `${period}-01-01`, `${period}-12-31`) : longest(done, `${period}-01`, `${period}-31`))
+/** La más larga de siempre */
+export const longestStreak = (done: Done) => { const d = [...done.days].sort(); return d.length ? longest(done, d[0], d[d.length - 1]).n : 0 }
+/** Adherencia: qué parte de los últimos `span` días se ha estudiado, o de los que hay desde el primero si son menos. El de hoy solo cuenta cuando ya se ha estudiado. */
+export const ADHERENCE_DAYS = 30
+export function adherence(studied: string[], today: string, span = ADHERENCE_DAYS) {
+  const set = new Set(studied)
+  const first = [...set].sort()[0]
+  let done = 0, total = 0
+  for (let d = set.has(today) ? today : addDays(today, -1); first && d >= first && total < span; d = addDays(d, -1)) { total++; if (set.has(d)) done++ }
+  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 }
 }
 export const yearStreak = (done: Done, year: string) => bestStreak(done, year)
 /** Leyendas de los años ya terminados, de la más antigua a la más reciente */
@@ -106,7 +121,7 @@ export function badgeInfo(id: string): BadgeInfo | undefined {
   }
   const n = +x
   if (group === LEGACY_MONTH && LEGACY_NAMES[n - 1]) {
-    return { id, tier: 'madera', img: `./badges/${group}/0${n}.webp`, ...split(LEGACY_NAMES[n - 1]), label: `badge ${n}` }
+    return { id, tier: 'madera', img: `./badges/${group}/0${n}.webp`, ...split(LEGACY_NAMES[n - 1]), label: `avatar ${n}` }
   }
   if (!/^\d{4}-\d\d-\d\d$/.test(group)) return
   const set = setFor(BADGE_WEEKS, group)

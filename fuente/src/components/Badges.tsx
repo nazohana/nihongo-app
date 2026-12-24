@@ -1,16 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { photoImg } from '../lib/appIcon'
+import { photoImg } from '../lib/photo'
 import { Ja } from '../lib/furigana'
 import {
   addDays, badgeInfo, dayName, frameName, FRAMES, giftLegends, LEGEND_MIN, monthWord, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
 } from '../lib/badges'
 import { LEGENDS_GIFT, redeem } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
-import { boughtAvatars, levelAvatars, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
+import { boughtAvatars, levelAvatars, useCart, saverKey, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
 import { LEVEL_AVATARS, SHOP_AVATARS } from '../data/shop'
 import { useSync } from '../lib/sync'
-import { useToday } from '../lib/today'
+import { useNow, useToday } from '../lib/today'
+import { DuelModal } from './Duels'
 import { hasWrapped, lastYear } from '../lib/year'
+import { challengeNow, duelNews, refreshDuels } from '../lib/duels'
 import { closeMonth, monthsToClose, useMyFrame } from '../lib/ranking'
 import { OmamoriModal } from './Omamori'
 import { Wrapped } from './Wrapped'
@@ -18,6 +20,7 @@ import { playPrize } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
 import { DEFAULT_NAME, markSeen, setName, setPhoto, studyDay, useStore } from '../lib/store'
+import type { StartQuiz } from '../App'
 import { Header, Icon } from './ui'
 
 /** Dibujo de un badge; la leyenda, con su marco. El id dice qué badge es: ver lib/badges.ts. Con loop, el brillo se repite. */
@@ -75,7 +78,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
     </button>
   )
   const won = [
-    { title: 'Badges', ids: weeks.map((b) => b.id).reverse() },
+    { title: 'Avatares semanales', ids: weeks.map((b) => b.id).reverse() },
     { title: 'Leyendas', ids: [...yearLegends(done).reverse(), ...giftLegends(gifts)] },
     { title: 'Del camino de niveles', ids: levelAvatars(pearls).map((id) => `nivel/${id}`) },
     { title: 'De la tienda', ids: boughtAvatars(pearls) },
@@ -103,7 +106,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
               <div className="photo-grid">{g.ids.map((id) => option(id, photoName(id)))}</div>
             </section>
           ))}
-          {!groups.length && <p className="muted">Completa el puzzle de la semana y podrás poner su badge aquí de foto.</p>}
+          {!groups.length && <p className="muted">Completa el puzzle de la semana y podrás poner su avatar aquí de foto.</p>}
         </div>
         <button className="btn primary wide" autoFocus onClick={close}>Listo</button>
       </div>
@@ -212,7 +215,7 @@ function Carousel({ items, start, onClose }: { items: Item[]; start: string; onC
     return () => window.removeEventListener('keydown', k)
   }, [])
   return (
-    <div className="modal carousel" role="dialog" aria-modal="true" aria-label="Detalle del badge">
+    <div className="modal carousel" role="dialog" aria-modal="true" aria-label="Detalle del avatar">
       <div ref={ref} className="carousel-track" onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {items.map((item, i) => (
           <div key={item.id} className="carousel-slide" inert={i !== at} onClick={close}>
@@ -222,9 +225,9 @@ function Carousel({ items, start, onClose }: { items: Item[]; start: string; onC
       </div>
       {items.length > 1 && (
         <div className="carousel-nav">
-          <button onClick={() => go(-1)} disabled={at === 0} aria-label="Badge anterior">‹</button>
+          <button onClick={() => go(-1)} disabled={at === 0} aria-label="Avatar anterior">‹</button>
           <span aria-live="polite">{at + 1} / {items.length}</span>
-          <button onClick={() => go(1)} disabled={at === items.length - 1} aria-label="Badge siguiente">›</button>
+          <button onClick={() => go(1)} disabled={at === items.length - 1} aria-label="Avatar siguiente">›</button>
         </div>
       )}
     </div>
@@ -282,10 +285,10 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
         <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <Badge id={item.id} /> : <Puzzle week={week} count={n} />}</button>
         <div>
           <p className="puzzle-title">{item.count === undefined ? '¡Puzzle completo!' : weekTheme(week).es}</p>
-          <p className="muted">{item.count === undefined ? 'El badge ya es tuyo. El lunes empieza otro puzzle y, mientras tanto, tus omamori traen 50 perlas.' : `${item.note} Al completarlo ganas el badge.`}</p>
+          <p className="muted">{item.count === undefined ? 'El avatar ya es tuyo. El lunes empieza otro puzzle y, mientras tanto, tus omamori traen 50 perlas.' : `${item.note} Al completarlo ganas el avatar.`}</p>
         </div>
       </div>
-      {onMore && <button className="btn badge-more" onClick={onMore}>Ver mis badges</button>}
+      {onMore && <button className="btn badge-more" onClick={onMore}>Ver avatares</button>}
       {open && <Carousel items={[item]} start={item.id} onClose={() => setOpen(false)} />}
     </section>
   )
@@ -327,13 +330,13 @@ export function BadgesView({ onBack }: { onBack: () => void }) {
   ]
   return (
     <div className="page">
-      <Header title="Badges" jp="バッジ" onBack={onBack} />
+      <Header title="Avatares" jp="アバター" onBack={onBack} />
       <WeekPuzzle />
       <section className="card-section badge-section">
-        <h2>Badges de semana{weeks.length > 0 && <span className="badge-count">{weeks.length}</span>}</h2>
+        <h2>Avatares semanales{weeks.length > 0 && <span className="badge-count">{weeks.length}</span>}</h2>
         {weeks.length
           ? <div className="badge-grid">{weeks.map((i) => <Slot key={i.id} item={i} onOpen={setOpen} />)}</div>
-          : <p className="muted">Aquí irán los badges de los puzzles que completes.</p>}
+          : <p className="muted">Aquí irán los avatares de los puzzles que completes.</p>}
       </section>
       <Frames />
       <section className="card-section badge-section">
@@ -366,7 +369,7 @@ function Party({ id, onClose }: { id: string; onClose: () => void }) {
           <h2>¡Puzzle completo!</h2>
           <div className="medal-pop"><BigBadge id={id} /></div>
           <BadgeCaption id={id} />
-          <p className="party-text">¡Has encajado las {PIECES} piezas y el badge de la semana es todo tuyo! Eso no es suerte: es constancia, y se nota. Muévelo con el dedo y mira cómo brilla. También puedes ponerlo de foto de perfil.</p>
+          <p className="party-text">¡Has encajado las {PIECES} piezas y el avatar de la semana es todo tuyo! Eso no es suerte: es constancia, y se nota. Muévelo con el dedo y mira cómo brilla. También puedes ponerlo de foto de perfil.</p>
         </div>
         <button className="btn primary wide" autoFocus onClick={onClose}>¡Qué bien!</button>
       </div>
@@ -386,7 +389,7 @@ function GiftParty({ onClose }: { onClose: () => void }) {
           <p className="party-jp" lang="ja">おめでとう！</p>
           <h2>¡Las 12 leyendas son tuyas!</h2>
           <div className="gift-grid medal-pop">{giftLegends([LEGENDS_GIFT]).map((id) => <Badge key={id} id={id} />)}</div>
-          <p className="party-text">Un regalo solo para ti: la llama legendaria con los 12 animales del zodiaco japonés. Las tienes en «Ver más», dentro de tus badges, y puedes poner cualquiera como foto de perfil.</p>
+          <p className="party-text">Un regalo solo para ti: la llama legendaria con los 12 animales del zodiaco japonés. Las tienes en «Ver avatares», en Perfil, y puedes poner cualquiera como foto de perfil.</p>
           <p className="party-text">La leyenda de este año te la puedes ganar tú estudiando.</p>
         </div>
         <button className="btn primary wide" autoFocus onClick={onClose}>¡Qué pasada!</button>
@@ -408,7 +411,7 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
           <h2><span className="promo-jp"><Ja text={t.jp} /></span>{t.es}</h2>
           <Badge id={weekBadge(week)} className="medal-promo" />
           <p className="party-text">{t.promo}</p>
-          <p className="party-text">Cada día que estudies consigues una pieza de esta ilustración. <b>Con {PIECES} completas el puzzle</b> y te llevas el badge.{n > 0 && n < PIECES && <> ¡Ya tienes {n}!</>}</p>
+          <p className="party-text">Cada día que estudies consigues una pieza de esta ilustración. <b>Con {PIECES} completas el puzzle</b> y te llevas el avatar.{n > 0 && n < PIECES && <> ¡Ya tienes {n}!</>}</p>
         </div>
         <button className="btn primary wide" autoFocus onClick={onStart}>¡Empezar a estudiar!</button>
         <button className="link promo-later" onClick={onClose}>Ahora no</button>
@@ -417,7 +420,10 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
   )
 }
 
-/** Sincronizando: el resumen del año espera a los días de los otros dispositivos, pero no más de 8 segundos. */
+/** Último día en que se avisó del salvador de racha gratis; es de cada dispositivo */
+const SAVER_SEEN = 'nihongo-aviso-salvador'
+
+/** Sincronizando: se espera a lo que venga de los otros dispositivos, pero no más de 8 segundos. */
 function useSyncing(wait: boolean) {
   const busy = !!useSync().busy
   const [late, setLate] = useState(false)
@@ -431,9 +437,10 @@ function useSyncing(wait: boolean) {
 
 /**
  * Al empezar un mes cierra el ranking del anterior. Abre los premios de los niveles y los omamoris del ranking, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
- * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado.
+ * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta.
+ * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado. Cuando no queda ninguna, si el salvador de racha gratis del mes está sin canjear, llama a onSaver una vez al día; `covered`: hay otra pantalla encima o es la tienda, así que se espera.
  */
-export function BadgeNews({ paused, onStart, onShop }: { paused: boolean; onStart: () => void; onShop: () => void }) {
+export function BadgeNews({ paused, covered, onStart, onShop, onSaver, start }: { paused: boolean; covered: boolean; onStart: () => void; onShop: () => void; onSaver: () => void; start: StartQuiz }) {
   const weeks = useWeekBadges()
   const omamori = useOmamori()
   /** Con una compra abierta se espera: la última pieza del puzzle también se puede comprar */
@@ -448,25 +455,43 @@ export function BadgeNews({ paused, onStart, onShop }: { paused: boolean; onStar
   const year = lastYear(today)
   const wrapped = `wrapped/${year}`
   const showWrapped = !paused && !seen.includes(wrapped) && hasWrapped(studied, year)
+  const now = useNow()
+  // Pone los duelos al día antes de cerrar el mes: sus puntos cuentan para el ranking
+  const [checked, setChecked] = useState(0)
+  useEffect(() => { if (!paused) { refreshDuels(now); setChecked(now) } }, [paused, now])
+  const news = useStore(duelNews)
+  const challenge = useStore((s) => (challengeNow(s, now) ? 'duelo/reto' : null))
   const ended = useStore((s) => monthsToClose(s, today.slice(0, 7)).join())
   const closing = !paused && !!ended
   // Con los tests de los otros dispositivos ya contados
   const syncing = useSyncing(showWrapped || closing)
-  useEffect(() => { if (closing && !syncing) ended.split(',').forEach(closeMonth) }, [closing, syncing, ended])
+  useEffect(() => { if (closing && !syncing) { refreshDuels(); ended.split(',').forEach(closeMonth) } }, [closing, syncing, ended])
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
-  // El omamori del Test Real JLPT, la pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
-  const next = closing ? null : (omamori?.jlpt || omamori?.level || omamori?.frame || omamori?.piece ? 'omamori' : null)
+  // El omamori del Test JLPT, la pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
+  const next = closing || checked !== now ? null : news
+    ?? (omamori?.jlpt || omamori?.level || omamori?.frame || omamori?.piece ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
     ?? (omamori ? 'omamori' : null)
     ?? (showWrapped ? (syncing ? null : wrapped) : null)
     ?? (!showWrapped && !seen.includes(promo) ? promo : null)
+    ?? (showWrapped ? null : challenge)
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
   useEffect(() => { if (!open && !buying && !paused && next) setOpen(next) }, [open, buying, paused, next])
+  const saver = useStore((s) => !(saverKey(today) in s.pearls))
+  const free = saver && !open && !buying && !paused && !covered && !closing && !next
+  // Mientras sincroniza se espera: puede estar canjeado en otro dispositivo
+  const waiting = useSyncing(free)
+  useEffect(() => {
+    if (!free || waiting || localStorage.getItem(SAVER_SEEN) === today) return
+    const t = setTimeout(() => { localStorage.setItem(SAVER_SEEN, today); onSaver() }, 700)
+    return () => clearTimeout(t)
+  }, [free, waiting, today])
   if (!open) return null
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
   const close = () => { markSeen(open); setOpen(null) }
   const [kind, week] = open.split('/')
+  if (kind === 'duelo') return <DuelModal key={open} news={open} onClose={() => { if (week !== 'reto') markSeen(open); setOpen(null) }} start={start} />
   if (kind === 'wrapped') return <Wrapped year={week} onClose={close} />
   if (kind === 'regalo') return <GiftParty onClose={close} />
   return kind === 'semana'

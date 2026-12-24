@@ -13,6 +13,25 @@ export function useToday() {
   return today
 }
 
+/** La hora, que avanza cada medio minuto y al volver a la app: para lo que cambia solo con el tiempo (los duelos) */
+export function useNow() {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const f = () => setNow(Date.now())
+    const t = setInterval(f, 30000)
+    document.addEventListener('visibilitychange', f)
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', f) }
+  }, [])
+  return now
+}
+
+/** Lo que queda: en horas y, en la última, en minutos */
+export function timeLeft(ms: number) {
+  if (ms > 3_600_000) return `Quedan ${Math.ceil(ms / 3_600_000)} horas`
+  const m = Math.max(1, Math.ceil(ms / 60_000))
+  return m === 1 ? 'Queda 1 minuto' : `Quedan ${m} minutos`
+}
+
 /** XP del año en curso: la que cuenta para el nivel */
 export function useYearXp() {
   const year = useToday().slice(0, 4)

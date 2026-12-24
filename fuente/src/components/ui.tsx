@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { kanjiNumber } from '../lib/kanjiNumber'
 
-export function Header({ title, jp, onBack, right }: { title: string; jp?: string; onBack?: () => void; right?: ReactNode }) {
+export function Header({ title, jp, onBack, right }: { title: string; jp?: ReactNode; onBack?: () => void; right?: ReactNode }) {
   useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [title])
   return (
     <header className="page-head">

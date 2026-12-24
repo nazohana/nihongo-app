@@ -1,0 +1,11 @@
+.share-card { height: min(520px, 50vh); height: min(520px, 50dvh); text-align: center; }
+.share-card img { height: 100%; border: var(--border); border-radius: 4px; animation: in .35s ease-out; }
+.share-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.share-btns .btn { flex: 1 1 auto; padding: 14px 12px; }
+.share-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin-top: 10px; }
+.share-links .link { padding: 10px 4px; }
+.share-msg { min-height: 1.5em; margin: 6px 0 0; text-align: center; overflow-wrap: anywhere; }
+/* Final de un examen: compartir junto a seguir */
+.result-cta:has(.btn + .btn) { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.result-cta:has(.btn + .btn) .btn { width: auto; flex: 1 1 auto; }
+@media (prefers-reduced-motion: reduce) { .share-card img { animation: none; } }

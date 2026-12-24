@@ -1,17 +1,19 @@
 import { useCallback, useMemo, useState } from 'react'
-import { photoImg } from '../lib/appIcon'
-import { addMonths, badgeInfo, dayName, frameFor, frameName, monthName, monthWord, type Tier } from '../lib/badges'
-import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed } from '../lib/ranking'
+import { photoImg } from '../lib/photo'
+import { addMonths, badgeInfo, dayName, frameFor, frameName, monthWord, type Tier } from '../lib/badges'
+import { endOf, entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed } from '../lib/ranking'
 import { useStore } from '../lib/store'
-import { useToday } from '../lib/today'
+import { timeLeft, useNow, useToday } from '../lib/today'
 import { lastDay } from '../lib/year'
 import { FramedPhoto } from './Badges'
 import { PEARL } from './Pearls'
+import { DuelSheet } from './Duels'
 import { Sheet } from './Sheet'
 import { Header } from './ui'
 import './ranking.css'
 
 const frameTitle = (tier: Tier) => frameName(tier).replace('m', 'M')
+const DAY = 24 * 60 * 60 * 1000
 const days = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
 
 function useMyEntry(): Entry {
@@ -23,20 +25,30 @@ function useMyEntry(): Entry {
 export function RankingView() {
   const month = useToday().slice(0, 7)
   const me = useMyEntry()
+  const duels = useStore((s) => s.duels)
   const [info, setInfo] = useState(false)
+  const [rival, setRival] = useState<Placed | null>(null)
+  const closeRival = useCallback(() => setRival(null), [])
   const close = useCallback(() => setInfo(false), [])
   return (
     <div className="page">
       <Header title="Ranking" jp="ランキング" />
       <PrizeBanner month={month} onMore={() => setInfo(true)} />
       <section className="card-section">
-        <h2 className="ranking-month">{monthName(month)}</h2>
-        <p className="muted">Gana quien consiga más experiencia este mes. Si hay empate, cuenta la mejor racha y después el nivel.</p>
-        <RankList rows={standings(me)} />
+        <h2 className="ranking-title">Sube en el ranking y gana premios</h2>
+        <MonthEnd month={month} />
+        <RankList rows={standings(me, duels)} onPick={setRival} />
       </section>
       {info && <PrizeSheet month={month} onClose={close} />}
+      {rival && <DuelSheet rival={rival} onClose={closeRival} />}
     </div>
   )
+}
+
+/** Cuándo acaba el ranking del mes: en rojo si quedan menos de 3 días y, el último día, con las horas que faltan */
+function MonthEnd({ month }: { month: string }) {
+  const left = endOf(month).getTime() - useNow()
+  return <p className={`muted ranking-end ${left < 3 * DAY ? 'soon' : ''}`}>{left < DAY ? timeLeft(left) : `Hasta el ${dayName(lastDay(month))}`}</p>
 }
 
 /** Los tres marcos que se ganan este mes: el primero asoma un cuarto; el segundo, la mitad, y el tercero se ve entero */
@@ -83,21 +95,18 @@ function PrizeSheet({ month, onClose }: { month: string; onClose: () => void }) 
         </li>
       </ol>
       <h3>Cómo se gana</h3>
-      <p>Cada acierto en un test suma experiencia. Si hay empate, cuenta la mejor racha del mes y después el nivel. El día 1 todos empiezan de cero.</p>
+      <p>Cada acierto en un test suma experiencia, y en los duelos se ganan o se pierden puntos. Si hay empate, cuenta la mejor racha del mes y después el nivel. El día 1 todos empiezan de cero.</p>
     </Sheet>
   )
 }
 
-function RankList({ rows }: { rows: Placed[] }) {
+function RankList({ rows, onPick }: { rows: Placed[]; onPick: (r: Placed) => void }) {
   return (
-    <>
-      <ol className="ranking-list">{rows.map((r) => <RankRow key={r.id} e={r} />)}</ol>
-      {rows.some((r) => r.bot) && <p className="muted">Te acompañan personajes de anime, que cambian cada mes.</p>}
-    </>
+    <ol className="ranking-list">{rows.map((r) => <RankRow key={r.id} e={r} onPick={onPick} />)}</ol>
   )
 }
 
-function RankRow({ e }: { e: Placed }) {
+function RankRow({ e, onPick }: { e: Placed; onPick: (r: Placed) => void }) {
   const me = e.id === ME
   // El mío es el que gané el mes pasado; los rivales son nuevos cada mes, así que llevan el básico. Una leyenda lleva siempre el suyo.
   const mine = useMyFrame()
@@ -110,7 +119,8 @@ function RankRow({ e }: { e: Placed }) {
         <img className="medal-ring" src={ring} alt="" loading="lazy" draggable={false} />
       </span>
       <span className="rank-main"><b><bdi>{e.name}</bdi>{me && <em>Tú</em>}</b><small>Racha: {days(e.streak)} · Nv. {e.level}</small></span>
-      <span className="rank-xp">{e.xp.toLocaleString('es-ES')} XP</span>
+      <span className="rank-xp">{e.xp.toLocaleString('es-ES')} XP{!me && <small aria-hidden>Retar ›</small>}</span>
+      {!me && <button className="rank-hit" onClick={() => onPick(e)} aria-label={`Retar a ${e.name} a un duelo`} />}
     </li>
   )
 }
