@@ -104,10 +104,11 @@ export function Selector<T extends { id: string; title: ReactNode; sub?: ReactNo
 }
 
 /** Portada ilustrada; si no está disponible, muestra un bloque de color. */
-export function Cover({ id, className = '' }: { id: string; className?: string }) {
+export function Cover({ id, className = '', tag }: { id: string; className?: string; tag?: string }) {
   return (
     <span className={`cover ${className}`}>
       <img src={`./covers/${id}.webp`} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
+      {tag && <ImgTag text={tag} />}
     </span>
   )
 }
@@ -121,6 +122,9 @@ export function Check({ on, onChange, label }: { on: boolean; onChange: (v: bool
     </label>
   )
 }
+
+/** Etiqueta de una tarjeta con dibujo: siempre dentro de su imagen, arriba a la izquierda. La letra mengua si la imagen es estrecha, para no cortar el texto. */
+export const ImgTag = ({ text }: { text: string }) => <span className="tag img-tag" style={{ '--n': text.length } as CSSProperties}>{text}</span>
 
 export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img: string; pct?: number; disabled?: boolean }
 
@@ -143,13 +147,13 @@ export function PickGrid({ items, selected, setSelected, onOpen, onTest, onStart
       <div className="sub-grid">
         {items.map((i) => (
           <div key={i.id} className={`sub-card ${i.disabled ? 'disabled' : ''}`} role="button" tabIndex={0} onClick={() => onOpen(i.id)} onKeyDown={(e) => e.key === 'Enter' && onOpen(i.id)}>
-            <span className="sub-img"><img src={i.img} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} /></span>
+            <span className="sub-img"><img src={i.img} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />{(i.disabled || i.pct === undefined) && <ImgTag text={i.disabled ? 'En preparación' : 'Sin empezar'} />}</span>
             <Grade pct={i.pct} />
             <span className="sub-body">
               <span className="li-title">{i.title}</span>
               {i.desc && <span className="sub-desc">{typeof i.desc === 'string' ? <Es text={i.desc} /> : i.desc}</span>}
               <span className="sub-foot">
-                {i.disabled ? <span className="tag">En preparación</span> : i.pct !== undefined ? <Progress pct={i.pct} /> : <span className="tag">Sin empezar</span>}
+                {!i.disabled && i.pct !== undefined && <Progress pct={i.pct} />}
                 <span className="sub-actions">
                   {!i.disabled && <button className="btn small" onClick={(e) => { e.stopPropagation(); onTest(i.id) }}>Practica</button>}
                   {!i.disabled && <Check on={selected.has(i.id)} label="Incluir en la práctica" onChange={(v) => { const s = new Set(selected); v ? s.add(i.id) : s.delete(i.id); setSelected(s) }} />}

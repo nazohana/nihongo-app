@@ -4,7 +4,7 @@ import { Ja } from '../lib/furigana'
 import { WEEKLY_TIMES } from '../lib/weekly'
 import { Deadline } from './Deadline'
 import { OmamoriArt } from './LevelPath'
-import { Grade, Progress } from './ui'
+import { Grade, ImgTag, Progress } from './ui'
 import './weekly.css'
 
 /** Lo que se gana con una misión semanal: la XP multiplicada y un omamori dorado */
@@ -53,14 +53,13 @@ export function WeeklyCard({ img, tag, title, text, pct, week, onOpen }: { img: 
   const done = pct !== undefined
   return (
     <button className={`sub-card weekly-card ${done ? 'done' : ''}`} onClick={onOpen}>
-      <span className="sub-img"><img src={img} alt="" loading="lazy" /></span>
+      <span className="sub-img"><img src={img} alt="" loading="lazy" /><ImgTag text={tag} /></span>
       <Grade pct={pct} />
       <span className="sub-body">
-        <span className="tag">{tag}</span>
         <span className="li-title"><Ja text={title} /></span>
         <span className="sub-desc">{text}</span>
         {!done && week && <Deadline weekly last={addDays(week, 6)} />}
-        <span className="sub-foot">{done ? <Progress pct={pct} /> : <span className="weekly-cta">Empezar</span>}</span>
+        <span className="sub-foot">{done ? <><Progress pct={pct} />{week && <span className="sub-desc">El lunes, otra</span>}</> : <span className="weekly-cta">Empezar</span>}</span>
       </span>
     </button>
   )

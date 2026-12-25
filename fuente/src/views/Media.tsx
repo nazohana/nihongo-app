@@ -23,7 +23,7 @@ function WeeklySection({ place, title, text, week, item, mine }: { place: 'karao
   const card = (x: Item, tag: string, week?: string) => <WeeklyCard key={x.id} img={x.img} tag={tag} title={x.title} text={x.es} pct={score(x)} week={week} onOpen={x.open} />
   return (
     <WeeklyModule place={place} title={title} text={text} prize={[item, ...mine].some((x) => score(x) === undefined)}>
-      {card(item, score(item) === undefined ? 'Misión semanal' : 'Hecha · el lunes, otra', week)}
+      {card(item, score(item) === undefined ? 'Misión semanal' : '✓ Hecha', week)}
       {(all ? mine : mine.slice(0, FEW)).map((x) => card(x, 'Tuya'))}
       {mine.length > FEW && !all && <button className="btn" onClick={() => setAll(true)}>Ver las {mine.length} que has comprado</button>}
     </WeeklyModule>

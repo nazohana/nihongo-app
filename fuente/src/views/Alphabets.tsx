@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { StartQuiz } from '../App'
-import { Header, HeroHeader, Progress, Icon, PickGrid } from '../components/ui'
+import { Header, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { buildKanaTest, buildTest, kanjiUnits } from '../lib/engine'
@@ -55,12 +55,12 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
           const done = s.groups.filter((g) => (completed[g] ?? 0) >= 80).length
           return (
             <button key={s.id} className="sub-card" onClick={() => setMode(s.id)}>
-              <span className="sub-img"><img src={`./cards/${s.img}.webp`} alt="" /></span>
+              <span className="sub-img"><img src={`./cards/${s.img}.webp`} alt="" /><ImgTag text={done === s.groups.length ? '✓ Completado' : `${done}/${s.groups.length} grupos`} /></span>
               <span className="sub-body">
                 <span className="li-title">{s.title} <span className="alpha-jp">(<Ja text={s.jp} />)</span></span>
                 <span className="sub-desc">{s.desc}</span>
-                <span className="sub-foot"><span className="tag">{done === s.groups.length ? '✓ Completado' : `${done}/${s.groups.length} grupos`}</span><span className="chev" aria-hidden>›</span></span>
               </span>
+              <span className="chev" aria-hidden>›</span>
             </button>
           )
         })}

@@ -21,7 +21,7 @@ import { photoName } from './Badges'
 import { PEARL, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
-import { HeroHeader, SectionHero } from './ui'
+import { HeroHeader, ImgTag, SectionHero } from './ui'
 import './shop.css'
 
 /** Entrada a la tienda desde Perfil */
@@ -38,11 +38,11 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
 function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string; wide?: boolean }) {
   return (
     <button className={`shop-card ${wide ? 'wide' : ''}`} disabled={!!off} onClick={() => askBuy(p)}>
-      <span className="shop-art">{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />}</span>
+      <span className="shop-art">{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />}{p.free && <ImgTag text={p.free} />}</span>
       <span className="shop-info">
         <b><Ja text={p.title} /></b>
         {(off ?? note) && <small>{off ?? note}</small>}
-        {p.free ? <span className="tag">{p.free}</span> : <Price n={p.price} />}
+        {!p.free && <Price n={p.price} />}
       </span>
     </button>
   )
@@ -54,7 +54,7 @@ function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolea
     <button id={`exp-${e.id}`} className={`shop-card exp-card ${wide ? 'wide' : ''}`} onClick={onOpen}>
       <span className="shop-art">
         <img src={`./shop/exp-${e.id}.webp`} alt="" loading="lazy" draggable={false} />
-        {(mine || !EXPERIENCES_OPEN) && <span className="tag">{mine ? 'Tuya este mes' : 'Próximamente'}</span>}
+        {(mine || !EXPERIENCES_OPEN) && <ImgTag text={mine ? 'Tuya este mes' : 'Próximamente'} />}
       </span>
       <span className="shop-info">
         <b>{e.title}</b>
@@ -101,8 +101,8 @@ function ExamProduct({ level, start }: { level: ExamLevel; start: StartQuiz }) {
   const { title, open, label, first } = useJlptTry(level, start)
   return (
     <button className="shop-card" onClick={open}>
-      <span className="shop-art"><img src={`./covers/${examCover(level)}.webp`} alt="" draggable={false} /></span>
-      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas</small>{label ? <span className="tag">{first ? 'Primer intento gratis' : label}</span> : <Price n={PRICES.jlpt[level]} />}</span>
+      <span className="shop-art"><img src={`./covers/${examCover(level)}.webp`} alt="" draggable={false} />{label && <ImgTag text={first ? 'Primer intento gratis' : label} />}</span>
+      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas</small>{!label && <Price n={PRICES.jlpt[level]} />}</span>
     </button>
   )
 }
@@ -111,8 +111,8 @@ function OwnedAvatar({ photo }: { photo: string }) {
   const on = useStore((s) => s.photo) === photo
   return (
     <button className="shop-card" aria-pressed={on} onClick={() => setPhoto(photo)}>
-      <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /></span>
-      <span className="shop-info"><b>{photoName(photo)}</b><span className="tag">{on ? '✓ Es tu foto' : 'Poner de foto'}</span></span>
+      <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /><ImgTag text={on ? '✓ Es tu foto' : 'Poner de foto'} /></span>
+      <span className="shop-info"><b>{photoName(photo)}</b></span>
     </button>
   )
 }
@@ -308,8 +308,8 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
           {bought && <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
           {bought && p.item ? (
             <span className="sub-card buy-card medal-pop">
-              <span className="sub-img"><img src={p.img} alt="" draggable={false} /></span>
-              <span className="sub-body"><span className="tag">Tuya</span><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{p.item.es}</span></span>
+              <span className="sub-img"><img src={p.img} alt="" draggable={false} /><ImgTag text="Tuya" /></span>
+              <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{p.item.es}</span></span>
             </span>
           ) : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} fresh={bought} /> : <img src={p.img} alt="" draggable={false} />}</span>}
           <h2>{bought ? (p.item ? '¡Es tuya!' : '¡Es tuyo!') : <Ja text={p.title} />}</h2>
