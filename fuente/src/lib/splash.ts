@@ -21,14 +21,35 @@ const growFromSystem = (img: HTMLImageElement) => {
   img.animate([{ transform: `scale(${SYSTEM_PX / img.offsetWidth})` }, { transform: 'none' }], { duration: 250, easing: 'ease-out' })
 }
 
-/** Enseña la portada y se resuelve cuando ha desaparecido. */
-export async function playSplash() {
+/** Lo que tarda en montarse la app aunque la portada no haya llegado todavía */
+const MOUNT_MS = 300
+
+/** Descodifica ya las imágenes de la primera pantalla, para que estén pintadas al quitar la portada. */
+const decodeVisible = () => {
+  for (const img of document.querySelectorAll<HTMLImageElement>('#root img')) {
+    const r = img.getBoundingClientRect()
+    if (r.height && r.top < innerHeight && r.bottom > 0) img.decode().catch(() => {})
+  }
+}
+
+/** Espera a que lo pendiente esté en pantalla */
+const painted = () => new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)))
+
+/** Enseña la portada y se resuelve cuando ha desaparecido. `mount` monta la app detrás, en cuanto la portada se ve. */
+export async function playSplash(mount: () => void) {
   const el = document.getElementById('splash')
   if (!el) return
   const img = el.querySelector('img')!
   if (!takeSkip()) {
     // El tiempo cuenta desde que la imagen se ve, no desde que se pide
-    const loaded = await Promise.race([img.decode().then(() => true, () => false), wait(LOAD_MS).then(() => false)])
+    const shown = img.decode().then(() => true, () => false)
+    void Promise.race([shown.then(painted), wait(MOUNT_MS)]).then(async () => {
+      if (!el.isConnected) return
+      mount()
+      await painted()
+      decodeVisible()
+    })
+    const loaded = await Promise.race([shown, wait(LOAD_MS).then(() => false)])
     if (loaded) {
       growFromSystem(img)
       await wait(HOLD_MS)

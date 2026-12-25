@@ -1036,6 +1036,9 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 #splash { position: fixed; inset: 0; display: grid; place-items: center; perspective: 1100px; }
 #splash img { width: min(76vw, 60vh, 460px); aspect-ratio: 1; border: var(--border); border-radius: 6px; box-shadow: 5px 5px 0 var(--ink); }
 #splash.out img { animation: splash-out .9s cubic-bezier(.45, 0, .55, 1) both; }
+/* Mientras tanto la app se monta y carga sus imágenes, oculta; al quitar #splash aparece */
+#splash ~ #root { visibility: hidden; }
+#splash ~ #root .app { animation: none; }
 #root .app { animation: app-in .3s ease-out; }
 @keyframes splash-out {
   0% { transform: scale(1) rotateY(0); opacity: 1; }

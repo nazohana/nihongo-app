@@ -5,9 +5,10 @@ import { playSplash, skipNextSplash } from './lib/splash'
 import { addStartupImages } from './lib/startupImage'
 import { startAutoSync } from './lib/sync'
 startAutoSync()
-// La app se monta al acabar la portada, para que las felicitaciones y sus sonidos no salgan debajo
-void playSplash().then(() => {
-  createRoot(document.getElementById('root')!).render(<App />)
+// La app se monta oculta mientras se ve la portada; las felicitaciones y sus sonidos esperan a que acabe
+const root = createRoot(document.getElementById('root')!)
+void playSplash(() => root.render(<App ready={false} />)).then(() => {
+  root.render(<App ready />)
   addStartupImages()
 })
 
