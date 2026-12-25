@@ -188,7 +188,7 @@ input[type=range] { width: 160px; accent-color: var(--red); }
 .ja { font-family: var(--round); }
 h1, h2, h3, .li-title, .btn, .tc-title { font-family: var(--round); font-weight: 800; }
 .content { background: transparent; }
-.card-section, .list-item, .kpi, .prompt, .card, .segmented, .modal-card, .icon-btn, .exam-card, .topic-card { border: var(--border); box-shadow: var(--shadow); }
+.card-section, .list-item, .kpi, .prompt, .card, .segmented, .modal-card, .icon-btn, .topic-card { border: var(--border); box-shadow: var(--shadow); }
 .card-section .list-item { border-width: 2px; box-shadow: none; background: var(--bg); }
 .card-section { border-radius: var(--radius); }
 .btn { border: var(--border); border-radius: 14px; box-shadow: var(--shadow); transition: transform .08s, box-shadow .08s; }
@@ -226,6 +226,8 @@ input:checked + .switch { background: var(--olive); }
 .level-pill.n4 { background: var(--olive); }
 
 .topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+/* Entre módulo y módulo van tres temas, en una fila; el grupo de cuatro, también en una */
+@media (min-width: 740px) { .topic-grid { grid-template-columns: repeat(3, 1fr); } .topic-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
 .topic-card { display: flex; flex-direction: column; background: var(--card); border-radius: 16px; overflow: hidden; text-align: left; padding: 0; transition: transform .08s, box-shadow .08s; }
 .topic-card .cover { aspect-ratio: 3 / 2; border-bottom: var(--border); }
 .tc-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; position: relative; }
@@ -236,13 +238,6 @@ input:checked + .switch { background: var(--olive); }
 .tc-bar span { display: block; height: 100%; background: var(--olive); }
 .tc-meta { font-size: max(10px, calc(13px + var(--fs, 0px))); color: var(--muted); }
 
-.exam-card { display: grid; grid-template-columns: 1fr 1.2fr; background: var(--pink-soft); border-radius: var(--radius); overflow: hidden; margin: 26px 0; }
-.exam-card .cover { height: 100%; min-height: 200px; border-right: var(--border); }
-.exam-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
-.exam-body h3 { margin: 0 0 10px; font-size: max(10px, calc(24px + var(--fs, 0px))); }
-.exam-body p { margin: 0; line-height: 1.5; }
-.exam-body .btn { margin-top: 10px; }
-@media (max-width: 640px) { .exam-card { grid-template-columns: 1fr; } .exam-card .cover { border-right: none; border-bottom: var(--border); aspect-ratio: 3/2; } }
 
 .quiz { background-color: var(--bg); }
 .prompt { background: var(--card); }
@@ -265,7 +260,7 @@ input:checked + .switch { background: var(--olive); }
 /* ===== Ajustes v3: esquinas 4px, fondo claro, acento anaranjado, tarjetas solo si se pulsan ===== */
 :root { --red: #e8623a; --red-soft: #fde4d7; --bad: #e0553a; --bad-soft: #fde4da; --bg: #faf6ee; --card: #fffdf8; --radius: 4px; }
 @media (prefers-color-scheme: dark) { :root { --bg: #2a231d; --card: #352c25; } }
-.card-section, .list-item, .kpi, .prompt, .card, .topic-card, .exam-card, .btn, .modal-card,
+.card-section, .list-item, .kpi, .prompt, .card, .topic-card, .btn, .modal-card,
 .result-img, .exam-banner, .segmented, .segmented button, .kana-cell, .write input, .tc-bar, .example, .icon-btn, .tag, .pct,
 .level-pill, .play, .tabbar button, .table-wrap, .bar { border-radius: 4px; }
 /* El relleno va dentro del borde de 2px: 4 − 2 da la misma curva que el contenedor */
@@ -279,7 +274,6 @@ input:checked + .switch { background: var(--olive); }
 .kpi { background: none; border: none; box-shadow: none; border-left: 4px solid var(--red); border-radius: 0; padding: 4px 14px; }
 /* Norma: los elementos de cualquier lista van siempre en tarjeta, como .list-item (fondo claro, borde y sombra), nunca con una raya a un lado o separados por líneas */
 .example { background: var(--card); border: var(--border); box-shadow: var(--shadow); }
-.exam-card { background: var(--card); }
 .prompt { background: var(--card); }
 
 /* ===== Actividades: pregunta blanca y separada de las respuestas ===== */
@@ -592,13 +586,6 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 
 
 /* Exámenes de nivel y Test JLPT */
-.exam-body { align-items: stretch; min-width: 0; }
-.exam-option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; background: #fff; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); margin-bottom: 6px; }
-.exam-option .li-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.exam-pay { flex-wrap: wrap; }
-.exam-pay .li-main { flex-basis: 60%; }
-.exam-body .exam-pay .btn { margin: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.exam-body .exam-note { font-size: max(10px, calc(13px + var(--fs, 0px))); color: var(--muted); }
 .jlpt-section { margin: 0; font-size: max(10px, calc(14px + var(--fs, 0px))); font-weight: 700; color: var(--muted); }
 .asked { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--red); text-underline-offset: 6px; }
 .passage { background: #fff; border: 2px solid var(--ink); border-radius: 4px; padding: 14px 22px; margin-bottom: 14px; font-size: max(10px, calc(19px + var(--fs, 0px))); line-height: 2; }
@@ -1078,6 +1065,3 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .mini-card .li-title { font-size: max(10px, calc(15.5px + var(--fs, 0px))); line-height: 1.25; }
 .mini-card.done .sub-img { background: var(--bg); }
 .mini-card.done .sub-img img { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
-/* Qué se gana al aprobar el examen N5 */
-.exam-body .exam-unlock { display: flex; align-items: center; gap: 10px; flex-basis: 100%; margin: 0; padding: 10px 14px; border: 2px solid var(--green); border-radius: 4px; background: var(--green-soft); }
-.exam-unlock .ico { flex: none; }
