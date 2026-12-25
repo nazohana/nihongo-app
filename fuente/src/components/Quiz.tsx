@@ -32,6 +32,7 @@ import { Join } from './Join'
 import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTest'
 import { canKeep, dropUnfinished, keepUnfinished } from '../lib/unfinished'
 import { NoSound } from './NoSound'
+import { VoiceTip, countVoiceTip } from './VoiceHelp'
 import { Gambare } from './Gambare'
 import { pausesOf, pickCat, pickCheer, type Cat, type Cheer } from '../lib/pauses'
 import { TRAVEL } from '../data/topics/t00'
@@ -327,6 +328,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
     checking.current = true
     setTimeout(() => {
       checking.current = false
+      if (a.speak) countVoiceTip()
       onAnswer(o.correct, a.refs, a.explanation, o.correct ? undefined : o.why, undefined, { pick: i })
     }, SELECT_MS)
   }
@@ -339,7 +341,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
         </div>
       )}
       {a.clip && <ClipPlayer clip={a.clip} done={!!result} />}
-      {a.speak && !result && <NoSound />}
+      {a.speak && !result && <><NoSound /><VoiceTip /></>}
       {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} />{a.panel.credit && <figcaption className="media-credit">{a.panel.credit}</figcaption>}</figure>}
       {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} tappable={result ? 'revealed' : 'hidden'} /></div>}
       {a.images && <Panels images={a.images} focus={a.focus} />}
