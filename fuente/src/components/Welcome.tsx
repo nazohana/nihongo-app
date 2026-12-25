@@ -7,19 +7,18 @@ import type { StartQuiz } from '../App'
 import { ThumbsUp } from './ThumbsUp'
 import './welcome.css'
 
-/** Al estrenar la app: da la bienvenida y pregunta cuánto japonés se sabe. onClose la da por vista; onLevel dice si se empieza de cero. */
+/** Al estrenar la app: pregunta cuánto japonés se sabe. onClose la da por vista; onLevel dice si se empieza de cero. */
 export function Welcome({ first = 'hola', start, onClose, onLevel, onAccount, onKanji }: { /** Pantalla en la que se abre */ first?: 'hola' | 'prueba'; start: StartQuiz; onClose: () => void; onLevel?: (zero: boolean) => void; onAccount: () => void; onKanji: () => void }) {
   const [step, setStep] = useState<'hola' | 'prueba' | 'n3'>(first)
   const enter = (zero = false) => { onLevel?.(zero); onClose() }
-  const title = { hola: 'Bienvenido a Nekongo', prueba: '¿Vemos qué nivel tienes?', n3: '¡Qué nivelazo!' }[step]
+  const title = { hola: '¿Habías estudiado japonés alguna vez?', prueba: '¿Vemos qué nivel tienes?', n3: '¡Qué nivelazo!' }[step]
   return (
     <div className="modal party">
-      <div className="modal-card party-card welcome" role="dialog" aria-modal="true" aria-label={title} key={step}>
+      <div className={`modal-card party-card welcome welcome-${step}`} role="dialog" aria-modal="true" aria-label={title} key={step}>
         <div className="party-body">
           {step === 'prueba' ? <div className="cat-up cat-still" aria-hidden><img src="./covers/gato-bandana.webp" alt="" draggable={false} /></div> : <ThumbsUp />}
-          <p className="party-jp" lang="ja"><Ja text={{ hola: 'ようこそ！', prueba: 'がんばって！', n3: 'すごい！' }[step]} /></p>
+          {step !== 'hola' && <p className="party-jp" lang="ja"><Ja text={step === 'n3' ? 'すごい！' : 'がんばって！'} /></p>}
           <h2>{title}</h2>
-          {step === 'hola' && <p className="party-text welcome-ask">¿Habías estudiado japonés alguna vez?</p>}
           {step === 'prueba' && <p className="party-text">Haz un test de {PLACEMENT_LENGTH} preguntas del nivel N5. Con el resultado ponemos una nota aproximada a cada tema, para que sepas por dónde seguir.</p>}
           {step === 'n3' && <>
             <p className="party-text">Todavía estamos trabajando en mejorar el contenido para los niveles superiores de japonés.</p>
