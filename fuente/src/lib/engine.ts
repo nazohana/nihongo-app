@@ -5,6 +5,7 @@ import { chunksOf } from './order'
 import { blankOf, fillBlank, toKana, toPlain } from './furigana'
 import type { Activity, ChoiceOption, GrammarItem, ItemRef, KanaChar, KanjiChar, Subtopic, VocabWord } from './types'
 import { TOPICS } from '../data/topics'
+import { TRAVEL } from '../data/topics/t00'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { KANA, LOOKALIKES } from '../data/kana'
 import { KANJI } from '../data/kanji'
@@ -64,6 +65,8 @@ export function grammarUnits(subs: Subtopic[]): Unit[] {
 const conjRef = (t: ConjTarget): ConjRef => ({ src: 'conj', id: t.id, base: t.base, es: t.es, form: t.form })
 /** Ítems del tipo «書きます → [書いて]»: solo sirven para conjugar, no para traducir. */
 const isRule = (it: GrammarItem) => it.jp.includes('→')
+/** Frases que valdrían como respuesta en lugar de otra (solo en las de viajar) */
+const alike = (a: GrammarItem, b: GrammarItem) => !!a.like && !!b.like && a.like.split(' ').some((x) => b.like!.split(' ').includes(x))
 const clueOf = (it: GrammarItem) => (it.clue ? ` ${it.clue}` : '')
 export function vocabUnits(words: VocabWord[], top?: number): Unit[] {
   return words.map((item) => {
@@ -141,7 +144,7 @@ const gGrammar: Record<string, Gen> = {
     let wrong: ChoiceOption[] = traps.map((t) => ({ text: t.jp, lang: 'ja' as const, correct: false, why: t.why }))
     if (wrong.length < 3)
       wrong = wrong.concat(
-        shuffle(pool.filter((p) => p.id !== item.id && !isRule(p) && toPlain(p.jp) !== toPlain(item.jp)))
+        shuffle(pool.filter((p) => p.id !== item.id && !isRule(p) && !alike(p, item) && toPlain(p.jp) !== toPlain(item.jp)))
           .slice(0, 3 - wrong.length)
           .map((p) => ({ text: fillBlank(p.jp, blankOf(p.jp) ?? ''), lang: 'ja' as const, correct: false, why: `Esa frase significa «${p.es}».` })),
       )
@@ -158,7 +161,7 @@ const gGrammar: Record<string, Gen> = {
     let wrong: ChoiceOption[] = (item.esTraps ?? []).map((t) => ({ text: t.es, lang: 'es' as const, correct: false, why: t.why }))
     if (wrong.length < 3)
       wrong = wrong.concat(
-        shuffle(pool.filter((p) => p.id !== item.id && !isRule(p) && p.es !== item.es))
+        shuffle(pool.filter((p) => p.id !== item.id && !isRule(p) && !alike(p, item) && p.es !== item.es))
           .slice(0, 3 - wrong.length)
           .map((p) => ({ text: p.es, lang: 'es' as const, correct: false, why: `Esa es la traducción de «${fillBlank(p.jp, blankOf(p.jp) ?? '')}».` })),
       )
@@ -169,6 +172,13 @@ const gGrammar: Record<string, Gen> = {
       refs: [{ src: 'grammar', id: item.id }],
     }
   },
+  /** Qué se dice en una situación (frases para viajar) */
+  say(u: Unit & { src: 'grammar' }) {
+    const { item } = u
+    const a = item.when ? gGrammar.esToJp(u) : null
+    if (!a || a.kind !== 'choice') return null
+    return { ...a, label: '¿Qué dices?', prompt: item.when!, explanation: `Se dice «${fillBlank(item.jp, blankOf(item.jp) ?? '')}»: «${item.es}»` }
+  },
   listen(u: Unit & { src: 'grammar' }) {
     const a = gGrammar.jpToEs(u)
     if (!a || a.kind !== 'choice') return null
@@ -177,7 +187,8 @@ const gGrammar: Record<string, Gen> = {
   write(u: Unit & { src: 'grammar' }) {
     const { item, sub } = u
     const ans = blankOf(item.jp)
-    if (!ans || toPlain(ans).length > (item.base ? 11 : 8)) return null
+    // Para viajar no hace falta escribir en japonés
+    if (!ans || sub.id.startsWith(TRAVEL) || toPlain(ans).length > (item.base ? 11 : 8)) return null
     return {
       kind: 'write', label: item.base ? 'Escribe la palabra en la forma correcta' : 'Escribe la parte que falta (en kana)', prompt: item.jp, promptLang: 'ja', context: item.es, base: item.base,
       answerLang: 'ja', answers: [toKana(ans), toPlain(ans)], shown: ans,
@@ -280,7 +291,8 @@ let SENTENCES: Sentence[] | null = null
 function sentences(): Sentence[] {
   if (SENTENCES) return SENTENCES
   const list: { jp: string; es: string; topic: number }[] = []
-  for (const t of TOPICS) for (const s of t.subtopics) {
+  // Las de viajar son frases hechas, con gramática que en el N5 aún no se ha visto
+  for (const t of TOPICS) if (t.id !== TRAVEL) for (const s of t.subtopics) {
     const topic = +t.id.slice(1)
     for (const it of s.items) if (!isRule(it)) list.push({ jp: it.jp.replace(/[\[\]]/g, ''), es: it.es, topic })
     for (const line of s.theory.split('\n')) {

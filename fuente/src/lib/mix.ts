@@ -4,6 +4,7 @@
  * cada; en los más cortos (lib/pace.ts) los tipos se van turnando de un test al siguiente.
  */
 import { TOPICS } from '../data/topics'
+import { TRAVEL } from '../data/topics/t00'
 import { TOPIC_WORDS, VOCAB } from '../data/vocab'
 import { Asked, draw, drawOne, grammarUnits, vocabUnits, type Unit } from './engine'
 import { mangaFor } from './media'
@@ -91,9 +92,28 @@ function focusOf(subs: Subtopic[]): Focus {
   }
 }
 
+/** Frases para viajar: solo reconocerlas, elegir la que toca y montarlas, sin escribir en japonés ni viñetas de otros temas. De más fácil a más difícil. */
+const TRAVEL_KINDS = ['pairs', 'listen', 'jpToEs', 'say', 'esToJp', 'blank', 'order']
+/** Orden en el que se turnan: lo que más ayuda a hablar, primero */
+const TRAVEL_TURNS = ['say', 'listen', 'pairs', 'order', 'esToJp', 'blank', 'jpToEs']
+function buildTravelTest(subs: Subtopic[], n: number): Activity[] {
+  const units = grammarUnits(subs), asked = new Asked()
+  const kinds = [...rotate(TRAVEL_TURNS, n, turn()), ...TRAVEL_TURNS]
+  const made: { a: Activity; kind: string }[] = []
+  // Las parejas usan cuatro frases de golpe: se preparan al final para no gastar las de los demás tipos
+  const plan = Array.from({ length: n }, (_, i) => kinds[i % TRAVEL_TURNS.length]).sort((a, b) => +(a === 'pairs') - +(b === 'pairs'))
+  for (const kind of [...plan, ...kinds]) {
+    if (made.length === n) break
+    const a = drawOne(units, asked, () => [kind], [], true) ?? drawOne(units, asked, () => [kind])
+    if (a) made.push({ a, kind })
+  }
+  return made.sort((x, y) => TRAVEL_KINDS.indexOf(x.kind) - TRAVEL_KINDS.indexOf(y.kind)).map((x) => x.a)
+}
+
 /** Test de uno o varios subtemas. */
 export function buildSubsTest(subs: Subtopic[], n = testLength(), asked?: Asked): Activity[] {
   if (!subs.length) return []
+  if (subs.every((s) => s.id.startsWith(TRAVEL))) return buildTravelTest(subs, n)
   const focus = focusOf(subs)
   const words = [...new Set(subs.map((s) => s.id.slice(0, 3)))].flatMap((t) => TOPIC_WORDS[t] ?? [])
   return mix(grammarUnits(subs), vocabUnits(words, focus.top), focus, n, asked)

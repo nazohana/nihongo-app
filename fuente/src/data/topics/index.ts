@@ -1,4 +1,5 @@
 import type { Topic } from '../../lib/types'
+import { t00 } from './t00'
 import { t01 } from './t01'
 import { t02 } from './t02'
 import { t03 } from './t03'
@@ -38,8 +39,9 @@ const complete = (t: Topic): Topic => ({
 })
 
 export const TOPICS: Topic[] = [
+  { ...t00, level: 'viaje' },
   ...N5.map((t) => ({ ...complete(t), level: 'N5' as const })),
   ...N4.map((t) => ({ ...complete(t), level: 'N4' as const, optional: false })),
 ]
-export const topicsOf = (level: 'N5' | 'N4') => TOPICS.filter((t) => t.level === level)
+export const topicsOf = (level: Topic['level']) => TOPICS.filter((t) => t.level === level)
 export const coverOf = (id: string) => `./covers/${id}.webp`

@@ -5,7 +5,7 @@
  * Los rivales inventados aceptan y juegan solos: refreshDuels apunta lo que ya han hecho, con las horas y los aciertos fijados por el id del duelo.
  * Con personas de verdad, esos mismos datos (accepted, theirs) llegarían de sus dispositivos.
  */
-import { TOPICS } from '../data/topics'
+import { TOPICS, topicsOf } from '../data/topics'
 import type { QuizSpec } from '../components/Quiz'
 import { addDays, weekOf } from './badges'
 import { botScore, botsNow, chance } from './bots'
@@ -66,8 +66,9 @@ export const rivalXp = (duels: Duels, id: string, month: string) =>
 /** Los temas de N5 y N4 que se han empezado; si no hay ninguno, el primero */
 function studiedTopics({ completed }: State) {
   const ids = Object.keys(completed)
-  const mine = TOPICS.filter((t) => ids.some((id) => id.startsWith(t.id))).map((t) => t.id)
-  return mine.length ? mine : [TOPICS[0].id]
+  const list = [...topicsOf('N5'), ...topicsOf('N4')]
+  const mine = list.filter((t) => ids.some((id) => id.startsWith(t.id))).map((t) => t.id)
+  return mine.length ? mine : [list[0].id]
 }
 
 /* ---------- retar ---------- */
