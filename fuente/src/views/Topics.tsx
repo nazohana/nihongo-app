@@ -88,8 +88,7 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
     <div className="page">
       <section className="hero">
         <div className="hero-text">
-          <h1>Aprende japonés, <span className="accent">paso a paso</span></h1>
-          <p>¡Haz tests, consigue premios y sube de nivel!</p>
+          <h1>Aprende japonés, <span className="accent">consigue premios y sube de nivel</span></h1>
         </div>
       </section>
 
