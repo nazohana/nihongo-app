@@ -3,10 +3,10 @@
    El dibujo asoma por arriba: el fondo empieza a --pop del borde. --art: ancho del dibujo; --line: a qué altura del dibujo está el borde, en tanto por uno de su ancho (scripts/headers_sobresalen.py) */
 .weekly, .topic-grid { --art: max(100vw, 537px); }
 .weekly { --pop: calc(var(--art) * var(--line)); position: relative; isolation: isolate; width: 100vw; margin: 12px calc(50% - 50vw) 30px; padding-bottom: 2.5px; overflow: hidden; scroll-margin-top: 60px; }
-.weekly::before { content: ""; position: absolute; inset: calc(var(--air, 0px) + var(--pop)) 0 var(--cut, 0px); z-index: -1; border-block: var(--border); background: var(--bg-top); }
+.weekly::before { content: ""; position: absolute; inset: var(--pop) 0 var(--cut, 0px); z-index: -1; border-block: var(--border); background: var(--bg-top); }
 .weekly-karaoke .weekly-top { height: calc(var(--art) * .4732 + 34px); }
 .topic-grid:has(+ .weekly-karaoke) { --line: .0446; }
-.weekly-karaoke { --line: .0446; --bg-top: #e33d23; color: #fff6e6; }
+.weekly-karaoke { --tall: .4732; --line: .0446; --bg-top: #e33d23; color: #fff6e6; }
 .weekly-japon { --line: .0525; --bg-top: #132c4c; color: #fff6e6; }
 .topic-grid:has(+ .weekly-historietas) { --line: .0781; }
 .weekly-historietas { --line: .0781; --bg-top: #e6a126; color: var(--ink); }
@@ -23,11 +23,11 @@
 .weekly-text p { margin: 16px 0 8px; text-wrap: balance; font-weight: 400; font-size: max(12px, calc(14px + var(--fs, 0px))); line-height: 1.4; }
 /* Crema sobre rojo contrasta menos: un punto más de grosor */
 .weekly-karaoke .weekly-text p { font-weight: 500; }
-/* Premio: la estrella con el multiplicador dentro y, en un redondel amarillo más chato, el omamori dorado, girado y sobresaliendo por arriba y por abajo, con el número a 1px */
+/* Premio: dos cápsulas amarillas, la de la estrella con «XP» dentro y la del omamori dorado, girado. Los dibujos sobresalen por arriba y por abajo, con el número al lado */
 .weekly-prize { align-self: flex-start; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: #463226; font-weight: 800; }
-.weekly-star { position: relative; width: 52px; height: 52px; margin-left: -3px; }
+.weekly-star { position: relative; flex: none; width: 48px; height: 48px; margin-left: -9px; }
 .weekly-star img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.weekly-star b { position: absolute; inset: 4px 0 0; display: grid; place-items: center; font-size: 18px; line-height: 1; }
+.weekly-star small { position: absolute; inset: 4px 0 0; display: grid; place-items: center; font-size: 15px; line-height: 1; }
 .weekly-gift { box-sizing: border-box; display: inline-flex; align-items: center; gap: .5px; height: 40px; padding: 0 13px 0 12px; border: 2px solid #463226; border-radius: 999px; background: #ffedb0; font-size: 20px; line-height: 1; }
 .weekly-omamori { position: relative; flex: none; width: 29.2px; height: 54px; transform: translateY(-1.7px) rotate(15deg); }
 .weekly-text .weekly-omamori img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
@@ -55,12 +55,12 @@
   .weekly-text { position: static; width: auto; padding: 14px 20px 18px; }
   .weekly-text h2 { font-size: calc(38px + var(--fs, 0px)); }
   .weekly-cards { margin-top: 0; padding: 0 16px 6px; }
-  /* El premio, en vertical, en el hueco a la izquierda del dibujo, con la estrella centrada en el borde del fondo, mitad fuera y mitad dentro (--air: sitio para que no se corte por arriba); en móviles estrechos el dibujo mengua para dejarle sitio */
+  /* El premio, en vertical, en el hueco a la izquierda del dibujo, a 4px del borde del fondo; en móviles estrechos el dibujo mengua para dejarle sitio y el título baja si no cabe */
   .weekly, .topic-grid { --art: max(100vw, min(537px, (100vw - 74px) / .595)); }
-  .topic-grid:has(+ .weekly .weekly-prize) { --star: 24.75px; }
-  .weekly { --air: 8px; margin-top: 4px; padding-top: var(--air); }
-  .weekly-prize { position: absolute; top: calc(var(--pop) - 24.75px); left: 14px; margin: 0; flex-direction: column; gap: 20px; }
-  .weekly-star { margin-left: 0; }
+  .weekly-prize { position: absolute; top: calc(var(--pop) + 2.5px + 4px); left: 19px; margin: 0; flex-direction: column; gap: 15px; }
+  .weekly-star { margin: -3px -5px 0; }
+  /* 184px: de ahí al borde llega el premio */
+  .weekly-text:has(.weekly-prize) { padding-top: max(14px, 184px + 8px - var(--art) * var(--tall, .4286) + var(--pop)); }
   .weekly-gift { flex-direction: column; gap: 3px; width: 42px; height: auto; padding: 0 0 9px; }
   .weekly-omamori { margin-top: -9px; }
 }
