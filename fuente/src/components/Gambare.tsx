@@ -56,7 +56,6 @@ const TaikoCat = () => (
       <div className="taiko-left"><Piece className="taiko-up" name="taiko-arriba" /></div>
       <div className="taiko-right"><Piece className="taiko-up" name="taiko-arriba" /></div>
       <Piece className="taiko-body" name="taiko-gato" />
-      <Piece className="taiko-blink" name="taiko-parpadea" />
     </div>
     <Piece className="taiko-drum" name="taiko-tambor" />
     <div className="taiko-left"><Piece className="taiko-burst" name="taiko-golpe" /><Piece className="taiko-down" name="taiko-abajo" /></div>
