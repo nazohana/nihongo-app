@@ -75,7 +75,7 @@ export interface State {
   duels: Record<string, Duel>
   settings: Settings
   unlocked: { N4: boolean }
-  exams: { level: string; pct: number; at: number; /** sin valor = actividades de la app */ mode?: 'jlpt' }[]
+  exams: { level: string; pct: number; at: number; /** sin valor = práctica con actividades de la app */ mode?: 'jlpt' }[]
 }
 
 const KEY = 'nihongo-n5-state-v1'
@@ -125,12 +125,17 @@ export const XP_MIN = 20
 const boostOf = (t: Pick<TestRecord, 'x2' | 'x3'>) => (t.x3 ? 3 : t.x2 ? 2 : 1)
 export const testXp = (t: Pick<TestRecord, 'correct' | 'total' | 'x2' | 'x3' | 'xp'>) => Math.round((t.xp ?? t.correct * XP_HIT + (t.correct === t.total ? XP_PERFECT : 0)) * boostOf(t))
 
+/** Aciertos (en %) para aprobar el Test JLPT N5, que es lo que desbloquea el N4 */
+export const EXAM_PASS = 75
+/** Quien ya tenía el N4 abierto lo conserva; los demás lo abren con el Test JLPT N5 */
+const openN4 = (s: Pick<State, 'unlocked' | 'exams'>) => ({ N4: !!s.unlocked?.N4 || (s.exams ?? []).some((e) => e.level === 'N5' && e.mode === 'jlpt' && e.pct >= EXAM_PASS) })
+
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const s = JSON.parse(raw)
-      return { ...DEFAULT, ...s, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
+      return { ...DEFAULT, ...s, unlocked: openN4(s), log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
     }
   } catch {}
   return structuredClone(DEFAULT)
@@ -282,7 +287,7 @@ export function recordTopics(scores: Record<string, number>) {
   update((s) => { for (const [id, pct] of Object.entries(scores)) s.completed[id] = Math.max(s.completed[id] ?? 0, pct) })
   queueMicrotask(notifyTestRecorded)
 }
-/** Quien dice al empezar que ya tiene un N3 no necesita aprobar el examen N5 para ver el N4 */
+/** Quien dice al empezar que ya tiene un N3 no necesita aprobar el Test JLPT N5 para ver el N4 */
 export function unlockN4() {
   update((s) => { s.unlocked.N4 = true })
   queueMicrotask(notifyTestRecorded)
@@ -369,12 +374,10 @@ export function streakDays(days: string[], saved?: ReadonlySet<string>, now?: Da
   return streakRun(days, saved, now).filter((k) => set.has(k)).length
 }
 
-export const EXAM_PASS = 80
-
 export function recordExam(level: 'N5' | 'N4', pct: number, mode?: 'jlpt') {
   update((s) => {
     s.exams.push({ level, pct, at: Date.now(), ...(mode ? { mode } : {}) })
-    if (level === 'N5' && pct > EXAM_PASS) s.unlocked.N4 = true
+    s.unlocked = openN4(s)
   })
 }
 
@@ -389,7 +392,7 @@ export function useAudioOff() {
 
 /** Sustituye el estado entero (lo usa la sincronización). */
 export function replaceState(s: State) {
-  state = { ...DEFAULT, ...s, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
+  state = { ...DEFAULT, ...s, unlocked: openN4(s), log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
   save()
 }
 

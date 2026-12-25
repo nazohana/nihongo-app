@@ -591,15 +591,12 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 
 /* Exámenes de nivel y Test JLPT */
 .exam-body { align-items: stretch; min-width: 0; }
-.exam-option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; background: #fff; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); margin-bottom: 6px; transition: background .12s, transform .08s; }
-.exam-option:active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.exam-option { display: flex; align-items: center; gap: 12px; padding: 14px 16px; text-align: left; background: #fff; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); margin-bottom: 6px; }
 .exam-option .li-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .exam-pay { flex-wrap: wrap; }
 .exam-pay .li-main { flex-basis: 60%; }
-.exam-pay:active { background: #fff; transform: none; box-shadow: var(--shadow); }
 .exam-body .exam-pay .btn { margin: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .exam-body .exam-note { font-size: max(10px, calc(13px + var(--fs, 0px))); color: var(--muted); }
-@media (hover: hover) { .exam-option:not(.exam-pay):hover { background: var(--green-soft); } }
 .jlpt-section { margin: 0; font-size: max(10px, calc(14px + var(--fs, 0px))); font-weight: 700; color: var(--muted); }
 .asked { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--red); text-underline-offset: 6px; }
 .passage { background: #fff; border: 2px solid var(--ink); border-radius: 4px; padding: 14px 22px; margin-bottom: 14px; font-size: max(10px, calc(19px + var(--fs, 0px))); line-height: 2; }
@@ -1077,5 +1074,5 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .mini-card.done .sub-img { background: var(--bg); }
 .mini-card.done .sub-img img { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
 /* Qué se gana al aprobar el examen N5 */
-.exam-body .exam-unlock { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 10px 14px; border: 2px solid var(--green); border-radius: 4px; background: var(--green-soft); }
+.exam-body .exam-unlock { display: flex; align-items: center; gap: 10px; flex-basis: 100%; margin: 0; padding: 10px 14px; border: 2px solid var(--green); border-radius: 4px; background: var(--green-soft); }
 .exam-unlock .ico { flex: none; }

@@ -5,7 +5,7 @@ import { DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
 import { GOLD_PEARLS, GOLD_SHARE, GOLD_SOME, COMPLETE_PEARLS, DUEL_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
 import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
-import { JLPT_LENGTH } from '../lib/jlpt'
+import { JLPT_LENGTH, JLPT_MIN } from '../lib/jlpt'
 import { STEPS } from '../lib/pace'
 import { STAGE_TOPICS } from '../lib/mission'
 import { WEEKLY_TIMES } from '../lib/weekly'
@@ -174,8 +174,8 @@ export function Rules() {
       <ul>
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
         <li>Un tema queda completado con un 80% o más en su test. La prueba de nivel del principio, de {PLACEMENT_LENGTH} preguntas, pone una nota aproximada a cada tema de N5.</li>
-        <li>Con más de un {EXAM_PASS}% en el examen de N5 se desbloquea el N4. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
-        <li>El examen con actividades de la app es gratis. Cada intento del Test JLPT, de {JLPT_LENGTH} preguntas, cuesta {PRICES.jlpt.N5} perlas en N5 y {PRICES.jlpt.N4} en N4, o usa un examen gratis, que vale para N5 o N4 y no caduca.</li>
+        <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
+        <li>«Practicar N5» y «Practicar N4», con actividades de la app, son gratis y no desbloquean nada. Cada intento del Test JLPT, de {JLPT_LENGTH} preguntas, cuesta {PRICES.jlpt.N5} perlas en N5 y {PRICES.jlpt.N4} en N4, o usa un examen gratis, que vale para N5 o N4 y no caduca.</li>
         <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>
       </ul>
     </>

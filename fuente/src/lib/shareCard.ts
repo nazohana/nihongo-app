@@ -118,6 +118,8 @@ export interface ExamShare {
   /** Nombre del examen, con su nivel */
   title: string
   level: 'N5' | 'N4'
+  /** Práctica con actividades de la app: no se aprueba ni se suspende */
+  practice?: boolean
   pass: boolean
   /** La nota, en grande: «93%» o «128/180» */
   mark: string
@@ -148,7 +150,7 @@ export async function examCard(r: ExamShare): Promise<File> {
   g.fillStyle = C.ink; g.fillRect(x, floor, w, 6)
   if (cat) { const h = 660, cw = h * cat.width / cat.height; g.drawImage(cat, cx - cw / 2, floor + 8 - h, cw, h) }
 
-  text(r.pass ? '¡Aprobado!' : '¡A por el próximo!', cx, 1096, r.pass ? 128 : 104, { font: TITLE })
+  text(r.pass ? (r.practice ? '¡Buen trabajo!' : '¡Aprobado!') : '¡A por el próximo!', cx, 1096, r.pass && !r.practice ? 128 : 104, { font: TITLE })
   text(`${r.title} de Nekongo`, cx, 1174, 52)
   text(r.mark, cx, 1370, 200, { font: TITLE, color: C.red })
   text(`${r.mark.includes('/') ? 'puntos, con ' : ''}${r.ok} de ${r.total} aciertos`, cx, 1436, 44)

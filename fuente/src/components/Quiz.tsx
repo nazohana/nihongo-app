@@ -163,7 +163,8 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
 
   const shareOf = (level: 'N5' | 'N4'): ExamShare => {
     const pct = Math.round((score / total) * 100), pts = jlptLevel && jlptScore(jlptLevel, parts.current)
-    return { title: spec.title, level, ok: score, total, pass: pts ? pts.pass : pct > EXAM_PASS, mark: pts ? `${pts.total}/180` : `${pct}%` }
+    // El Test JLPT N5 se aprueba por aciertos; el N4, por puntos
+    return { title: spec.title, level, practice: !pts, ok: score, total, pass: pts ? pts.pass : pct >= EXAM_PASS, mark: pts && level === 'N4' ? `${pts.total}/180` : `${pct}%` }
   }
 
   const summary = () => {
@@ -171,14 +172,14 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
-          {!(spec.exam && pct <= EXAM_PASS) && <ThumbsUp />}
+          {!(spec.exam && pct < EXAM_PASS) && <ThumbsUp />}
           <h2>{score} / {total} correctas</h2>
           <div className="xp-gain">+{gained.to - gained.from} XP{gained.weekly && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</div>
           <XpBar from={gained.from} to={gained.to} />
           {spec.placement && <Placement topics={spec.placement} hits={results.map((r) => !!r?.ok)} />}
-          {spec.exam && (pct > EXAM_PASS
-            ? <div className="exam-banner pass">¡Aprobado con un {pct}%!{spec.exam === 'N5' && ' Has desbloqueado el nivel N4.'}</div>
-            : <div className="exam-banner fail">Has sacado un {pct}%. Necesitas más del {EXAM_PASS}% para aprobar. ¡Repasa y vuelve a intentarlo!</div>)}
+          {spec.exam && (pct >= EXAM_PASS
+            ? <div className="exam-banner pass">¡Un {pct}%, muy bien! Ya puedes ir a por el Test JLPT {spec.exam}{spec.exam === 'N5' && !getState().unlocked.N4 && ', el que desbloquea el N4'}.</div>
+            : <div className="exam-banner fail">Has sacado un {pct}%. Repasa y practica hasta llegar al {EXAM_PASS}% antes de hacer el Test JLPT {spec.exam}.</div>)}
           <div className="result-cta">{spec.exam && <button className="btn" onClick={() => setSharing(true)}>Compartir</button>}<button className="btn primary" onClick={onExit}>{spec.duel ? 'Continuar' : '¡A por mi premio!'}</button></div>
         </div>
     )

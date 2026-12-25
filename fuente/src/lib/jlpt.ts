@@ -4,6 +4,7 @@ import type { Dialog, JlptBank, JlptLevel, Mondai, Reading, Simple } from '../da
 import { N5 } from '../data/jlpt/n5'
 import { N4 } from '../data/jlpt/n4'
 import { shuffle } from './random'
+import { EXAM_PASS } from './store'
 
 type Choice = Extract<Activity, { kind: 'choice' }>
 
@@ -132,11 +133,8 @@ export function describeJlpt(id: string): { jp: string; es: string; kind: string
   return { jp: a?.prompt ?? id, es: a ? `Test JLPT ${id.slice(0, 2)}: ${a.label}` : '', kind: SKILL_NAME[jlptSkill(id)] }
 }
 
-/** Mínimos del examen oficial: total sobre 180, lengua y lectura sobre 120, escucha sobre 60. */
-export const JLPT_PASS: Record<JlptLevel, { total: number; lengua: number; escucha: number }> = {
-  N5: { total: 80, lengua: 38, escucha: 19 },
-  N4: { total: 90, lengua: 38, escucha: 19 },
-}
+/** Mínimos del N4, los del examen oficial: total sobre 180, lengua y lectura sobre 120, escucha sobre 60. El N5 se aprueba con EXAM_PASS % de aciertos, más que en el oficial, porque abre el N4. */
+export const JLPT_MIN = { total: 90, lengua: 38, escucha: 19 }
 
 export type PartScore = Record<JlptPart, { ok: number; total: number }>
 
@@ -144,6 +142,9 @@ export type PartScore = Record<JlptPart, { ok: number; total: number }>
 export function jlptScore(level: JlptLevel, s: PartScore) {
   const pts = (p: JlptPart, max: number) => (s[p].total ? Math.round((s[p].ok / s[p].total) * max) : 0)
   const lengua = pts('lengua', 120), escucha = pts('escucha', 60)
-  const min = JLPT_PASS[level]
-  return { lengua, escucha, total: lengua + escucha, pass: lengua + escucha >= min.total && lengua >= min.lengua && escucha >= min.escucha }
+  const all = s.lengua.total + s.escucha.total, total = lengua + escucha
+  // Redondeado, igual que se enseña y se guarda (recordExam)
+  const pct = all ? Math.round(((s.lengua.ok + s.escucha.ok) / all) * 100) : 0
+  const pass = level === 'N5' ? pct >= EXAM_PASS : total >= JLPT_MIN.total && lengua >= JLPT_MIN.lengua && escucha >= JLPT_MIN.escucha
+  return { lengua, escucha, total, pct, pass }
 }
