@@ -216,7 +216,7 @@ input:checked + .switch { background: var(--olive); }
 .cover { display: block; overflow: hidden; background: linear-gradient(135deg, var(--salmon), var(--pink)); }
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.hero { margin: 8px 0 26px; }
+.hero { margin: 20px 0 26px; }
 .hero h1 { margin: 0; text-wrap: balance; }
 .hero .accent { color: var(--red); }
 
