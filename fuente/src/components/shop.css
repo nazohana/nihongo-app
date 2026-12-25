@@ -164,6 +164,10 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .exp-price.off { border-color: #a8987c; background: #e2d4b4; color: var(--muted); }
 .exp-price.off img { opacity: .6; }
 .shop-card.wide .exp-price { align-self: flex-start; min-width: 150px; }
+/* Con la letra muy grande, que quepan en la mitad estrecha */
+.exp-card.wide .shop-art .tag { font-size: min(max(11px, calc(13px + var(--fs, 0px))), 3.7vw); padding-inline: min(8px, 1.4vw); }
+.exp-card.wide .exp-price .price { font-size: min(max(13px, calc(17px + var(--fs, 0px))), 6vw); }
+.exp-card.wide .exp-price img { width: 1.4em; height: 1.4em; }
 .exp-card.wide b { font-size: min(max(13px, calc(17px + var(--fs, 0px))), 6.4vw); }
 .page.exp { padding-bottom: 0; }
 .exp-intro { max-width: 44em; margin: 0 0 20px; font-size: max(14px, calc(18px + var(--fs, 0px))); line-height: 1.55; }
