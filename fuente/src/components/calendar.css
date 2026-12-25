@@ -1,15 +1,8 @@
-/* Racha y repaso en el centro de la barra superior; el nivel y las perlas ocupan lo mismo a cada lado para que no se mueva */
-/* Si no cabe todo, se acorta la barra de nivel */
-.topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); }
-.topbar .level-chip { grid-column: 1; justify-self: start; max-width: 100%; }
-.topbar .pearl-chip { grid-column: 3; justify-self: end; }
-.topbar-mid { grid-column: 2; display: flex; align-items: center; gap: 18px; }
 .streak-chip { position: relative; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 20px; line-height: 1; font-variant-numeric: tabular-nums; }
 .streak-chip::after { content: ''; position: absolute; inset: -4px -8px; }
 .streak-chip .ico { animation: chip-pop .4s ease; }
 @media (max-width: 370px) {
   .topbar { gap: 8px; padding-left: 10px; padding-right: 10px; }
-  .topbar-mid { gap: 14px; }
   .topbar .pearl-chip { gap: 4px; padding-right: 8px; font-size: 14px; }
 }
 .streak-chip:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-radius: 4px; }
