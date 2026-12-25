@@ -29,10 +29,6 @@ export const t00: Topic = {
   id: TRAVEL,
   title: 'Japonés de guerrilla',
   jp: '旅{たび}の 日本語{にほんご}',
-  intro: `Lo básico para viajar a Japón ¡y no morir en el intento! Aquí no hay gramática ni hace falta saber leer japonés: son frases hechas para pedir, preguntar y quedar bien.
-
-- Toca cualquier frase para oírla y repítela en voz alta.
-- Debajo del japonés siempre verás cómo se pronuncia.
-- Los tests te ponen en situación: qué dirías en la tienda, en el tren o en un apuro.`,
+  intro: 'Lo necesario para ir a Japón y no morir en el intento. Míralo por temas.',
   subtopics,
 }
