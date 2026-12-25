@@ -143,6 +143,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-banner-text b { font-size: max(15px, calc(20px + var(--fs, 0px))); }
 .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
 .shop-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shop-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .shop-card { display: flex; flex-direction: column; align-items: stretch; padding: 0; text-align: left; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
 .shop-card:not(:disabled):active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 @media (hover: hover) { .shop-card:not(:disabled):hover { background: var(--green-soft); } }
@@ -197,7 +198,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .buy-btn .price { font-size: inherit; }
 @media (max-width: 600px) {
   /* De dos en dos; con la letra muy grande, de una en una */
-  .shop-grid, .shop-grid.three { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(50% - 5px, 120px + var(--fs, 0px) * 6)), 1fr)); }
+  .shop-grid, .shop-grid.three, .shop-grid.four { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(50% - 5px, 120px + var(--fs, 0px) * 6)), 1fr)); }
   .shop-grid { gap: 10px; }
   .shop-info { padding: 8px 10px 10px; }
 }

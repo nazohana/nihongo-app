@@ -249,8 +249,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
             <span className="hero-head-sub">Kamis exclusivos de este mes</span>
           </SectionHero>
           <Deadline last={lastDay(today.slice(0, 7))} />
-          <p className="muted">El 1 de {nextMonth} llegan otros tres. Los que compras son tuyos para siempre.</p>
-          <div className="shop-grid three">
+          <p className="muted">El 1 de {nextMonth} llegan otros. Los que compras son tuyos para siempre.</p>
+          <div className={`shop-grid ${kamis.length === 4 ? 'four' : 'three'}`}>
             {kamis.map((photo) => (avatarKey(photo) in pearls ? <OwnedAvatar key={photo} photo={photo} /> : <Card key={photo} p={avatar(photo)} />))}
           </div>
         </section>
