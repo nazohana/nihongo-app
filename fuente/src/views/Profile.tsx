@@ -3,6 +3,7 @@ import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState } from 'react'
 import { Switch, Icon, LevelNum } from '../components/ui'
 import { LevelSlider } from '../components/LevelSlider'
+import { Under } from '../lib/furigana'
 import { DEFAULT_NAME, getState, importState, level, markSeen, NAME_TIP, nameTipWaits, setRanking, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { DuelBanner } from '../components/Duels'
@@ -192,7 +193,7 @@ function ProfileCard() {
       </div>
       {edit && <ProfileModal onClose={() => setEdit(false)} />}
       <div className="profile-main">
-        <h1 className="profile-hello">Hola {name}</h1>
+        <h1 className="profile-hello">Hola {name === DEFAULT_NAME ? <Under romaji="Nekomaru">{name}</Under> : name}</h1>
       </div>
     </section>
   )
