@@ -30,15 +30,13 @@ const LEARNED: Record<string, [string, string]> = {
   Vocabulario: ['La palabra', 'aprendida'], Conjugación: ['La forma', 'aprendida'], Gramática: ['La frase', 'aprendida'], Kana: ['El kana', 'aprendido'], Kanji: ['El kanji', 'aprendido'],
 }
 
-export type Group = 'todo' | 'gramatica' | 'vocabulario' | 'alfabeto'
+type Group = 'vocabulario' | 'gramatica' | 'alfabeto'
 /** Las viñetas y la lectura y escucha del JLPT van con la gramática. */
 const groupOf = (r: ItemRef): Group => (r.src === 'kana' || r.src === 'kanji' ? 'alfabeto' : r.src === 'grammar' || (r.src === 'jlpt' && jlptSkill(r.id) !== 'vocab') || r.src === 'conj' || r.src === 'scene' ? 'gramatica' : 'vocabulario')
-/** `banner` y `unit`: titular del banner y cómo se llama lo que se repasa. */
-const GROUPS: { id: Group; label: string; title: string; banner: string; unit: [string, string] }[] = [
-  { id: 'todo', label: 'Todo', title: 'Repaso', banner: '¡Repasa tus errores!', unit: ['actividad', 'actividades'] },
-  { id: 'gramatica', label: 'Gramática', title: 'Repaso de gramática', banner: '¡Mejora tu gramática!', unit: ['ejercicio', 'ejercicios'] },
-  { id: 'vocabulario', label: 'Vocabulario', title: 'Repaso de vocabulario', banner: '¡Mejora tu vocabulario!', unit: ['palabra', 'palabras'] },
-  { id: 'alfabeto', label: 'Alfabeto', title: 'Repaso de alfabeto', banner: '¡Mejora tu alfabeto!', unit: ['carácter', 'caracteres'] },
+const GROUPS: { id: Group; label: string }[] = [
+  { id: 'vocabulario', label: 'Vocabulario' },
+  { id: 'gramatica', label: 'Gramática' },
+  { id: 'alfabeto', label: 'Alfabeto' },
 ]
 
 /** Mitad lo más fallado y mitad lo más reciente, para que lo recién marcado también salga. */
@@ -48,19 +46,24 @@ function pickForReview(entries: ReviewEntry[], n = 30): ReviewEntry[] {
   return [...worst, ...recent].slice(0, n)
 }
 
-const inGroup = (list: ReviewEntry[], g: Group) => (g === 'todo' ? list : list.filter((e) => groupOf(e.ref) === g))
-
-/** Entrada a Repaso con lo pendiente de su grupo. Sin nada pendiente solo se ve en Perfil («todo»). */
-export function ReviewBanner({ group, onOpen }: { group: Group; onOpen: () => void }) {
-  const review = useStore((s) => s.review)
-  const n = inGroup(Object.values(review), group).length
-  const g = GROUPS.find((x) => x.id === group)!
-  if (!n && group !== 'todo') return null
+/** Entrada a Repaso desde Perfil. */
+export function ReviewBanner({ onOpen }: { onOpen: () => void }) {
+  const n = useStore((s) => Object.keys(s.review).length)
   return (
     <button className="review-banner" onClick={onOpen}>
       <Icon name="repaso" size={64} />
-      <span className="review-banner-text"><b>{n ? g.banner : 'Repaso al día'}</b><span>{n ? `Tienes ${n} ${g.unit[n === 1 ? 0 : 1]} por repasar` : 'No tienes nada pendiente'}</span></span>
+      <span className="review-banner-text"><b>{n ? '¡Repasa tus errores!' : 'Repaso al día'}</b><span>{n ? `Tienes ${n} ${n === 1 ? 'actividad' : 'actividades'} por repasar` : 'No tienes nada pendiente'}</span></span>
       <span className="review-banner-go" aria-hidden>›</span>
+    </button>
+  )
+}
+
+/** Repaso en la barra superior, junto a la llama, con el total pendiente en un globo rojo. */
+export function ReviewChip({ onClick }: { onClick: () => void }) {
+  const n = useStore((s) => Object.keys(s.review).length)
+  return (
+    <button className="review-chip" onClick={onClick} aria-label={`Repaso: ${n ? `${n} por repasar` : 'nada pendiente'}. Abrir`}>
+      <Icon name="repaso" size={34} />{n > 0 && <span className="badge">{n > 99 ? '99+' : n}</span>}
     </button>
   )
 }
@@ -69,10 +72,11 @@ export function ReviewBanner({ group, onOpen }: { group: Group; onOpen: () => vo
 const SWIPE_SEEN = 'nihongo-repaso-deslizar'
 const swipeSeen = () => { try { return !!localStorage.getItem(SWIPE_SEEN) } catch { return true } }
 
-/** Con `only`, la lista de una sola sección; sin él (Perfil), todo y con filtros. */
-export function ReviewView({ start, only, onBack }: { start: StartQuiz; only?: Group; onBack: () => void }) {
+/** Todo lo pendiente, con un filtro por grupo. Al entrar están todos marcados. */
+export function ReviewView({ start, onBack }: { start: StartQuiz; onBack: () => void }) {
   const review = useStore((s) => s.review)
-  const [group, setGroup] = useState<Group>(only ?? 'todo')
+  const [groups, setGroups] = useState<Group[]>(() => GROUPS.map((g) => g.id))
+  const toggle = (id: Group) => { setOpen(null); setGroups((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id])) }
   const [open, setOpen] = useState<{ key: string; side: 'left' | 'right' } | null>(null)
   const setOpenRow = useCallback((key: string, side: 'left' | 'right' | null) => setOpen((o) => (side ? { key, side } : o?.key === key ? null : o)), [])
   const [demo, setDemo] = useState(() => !swipeSeen())
@@ -86,33 +90,36 @@ export function ReviewView({ start, only, onBack }: { start: StartQuiz; only?: G
     showSnack({ text: <>{name} «<Ja text={d.jp} />» ha sido {done}</>, action: 'Deshacer', onAction: undo })
   }
   const all = Object.values(review).sort((a, b) => b.fails - a.fails || b.last - a.last)
-  const entries = inGroup(all, group)
-  const g = GROUPS.find((x) => x.id === group)!
+  const entries = all.filter((e) => groups.includes(groupOf(e.ref)))
+  const on = GROUPS.filter((g) => groups.includes(g.id))
+  const every = on.length === GROUPS.length
+  /** «vocabulario y alfabeto» */
+  const names = on.map((g) => g.label.toLowerCase()).join(' y ')
   const begin = () =>
-    start({ title: g.title, scope: group === 'todo' ? 'repaso' : `repaso-${group}`, activities: buildTest(unitsFromRefs(pickForReview(entries).map((e) => e.ref)), testLength()), completes: [], review: true })
+    start({ title: every ? 'Repaso' : `Repaso de ${names}`, scope: every ? 'repaso' : `repaso-${on.map((g) => g.id).join('-')}`, activities: buildTest(unitsFromRefs(pickForReview(entries).map((e) => e.ref)), testLength()), completes: [], review: true })
   return (
     <div className="page">
-      <Header title={only ? g.title : 'Repaso'} jp="ふくしゅう" onBack={onBack} />
-      {(only ? entries : all).length === 0 ? (
+      <Header title="Repaso" jp="ふくしゅう" onBack={onBack} />
+      {all.length === 0 ? (
         <div className="empty">
           <div className="big-emoji"><Icon name="trofeo" size={96} /></div>
           <p>No tienes nada pendiente. Aquí aparecerán las actividades que falles y las palabras que marques al tocarlas en un enunciado.</p>
         </div>
       ) : (
         <>
-          {!only && <div className="segmented review-groups" role="tablist">
-            {GROUPS.map((x) => (
-              <button key={x.id} role="tab" aria-selected={group === x.id} className={group === x.id ? 'on' : ''} onClick={() => setGroup(x.id)}>
-                {x.label} <small>{inGroup(all, x.id).length}</small>
+          <div className="review-filters" role="group" aria-label="Qué repasar">
+            {GROUPS.map((g) => (
+              <button key={g.id} className="review-filter" aria-pressed={groups.includes(g.id)} onClick={() => toggle(g.id)}>
+                <span className="review-check" aria-hidden>✓</span>{g.label} <small>{all.filter((e) => groupOf(e.ref) === g.id).length}</small>
               </button>
             ))}
-          </div>}
+          </div>
           {entries.length === 0 ? (
-            <p className="muted review-none">No tienes nada pendiente de {g.label.toLowerCase()}.</p>
+            <p className="muted review-none">{on.length ? `No tienes nada pendiente de ${names}.` : 'Elige arriba qué quieres repasar.'}</p>
           ) : (
             <>
               <p className="muted">Cada elemento sale de la lista cuando lo aciertas 2 veces seguidas en Repaso. Si ya te lo sabes, desliza su fila hacia un lado y márcalo como aprendido.</p>
-              <button className="btn primary wide" onClick={begin}>{group === 'todo' ? 'Repasar todo' : `Repasar ${g.label.toLowerCase()}`} (hasta {testLength()} actividades)</button>
+              <button className="btn primary wide" onClick={begin}>{every ? 'Repasar todo' : `Repasar ${names}`} (hasta {testLength()} actividades)</button>
               <div className="list review-list">
                 {entries.map((e, i) => {
                   const d = describe(e.ref)
