@@ -34,7 +34,7 @@ import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTes
 import { canKeep, dropUnfinished, keepUnfinished } from '../lib/unfinished'
 import { NoSound } from './NoSound'
 import { Gambare } from './Gambare'
-import { pausesOf } from '../lib/pauses'
+import { pausesOf, turnBack } from '../lib/pauses'
 import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
@@ -96,7 +96,7 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
   const [waiting, setWaiting] = useState<number | null>(spec === pendingTest ? spec.saved!.seconds : null)
   const [sharing, setSharing] = useState(false)
   /** Pausa con ánimos abierta. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
-  const [pause, setPause] = useState<{ last: boolean; at: number } | null>(null)
+  const [pause, setPause] = useState<{ last: boolean; back: boolean; at: number } | null>(null)
   // Lo semanal es corto y tiene su propia presentación
   const pauses = useMemo(() => (spec.mission || spec.weekly ? [] : pausesOf(total)), [spec, total])
   const resume = () => {
@@ -135,7 +135,7 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
     if (!results[idx] || ending) return
     if (idx + 1 < total) {
       setIdx(idx + 1); setView(idx + 1)
-      if (pauses.includes(idx + 1)) setPause({ last: idx + 1 === pauses[pauses.length - 1], at: Date.now() })
+      if (pauses.includes(idx + 1)) setPause({ last: idx + 1 === pauses[pauses.length - 1], back: turnBack(), at: Date.now() })
       return
     }
     const seconds = Math.round((Date.now() - start.current) / 1000)
@@ -243,7 +243,7 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
       <ExamHelp value={!!spec.exam}>
         <Pager view={view} pages={pages} paused={!!pause} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
-      {pause && <Gambare last={pause.last} onClose={resume} />}
+      {pause && <Gambare last={pause.last} back={pause.back} onClose={resume} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
       {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
       {sharing && spec.exam && <ShareExam result={shareOf(spec.exam)} onClose={closeShare} />}
