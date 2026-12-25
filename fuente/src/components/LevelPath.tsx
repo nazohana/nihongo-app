@@ -7,7 +7,7 @@ import { weekOf, zodiacOf } from '../lib/badges'
 import { claimLevel, levelPrizes, type LevelPrize, type PrizeKind } from '../lib/levels'
 import { level, levelXp, useStore } from '../lib/store'
 import { useToday, useYearXp } from '../lib/today'
-import { Xp } from './ui'
+import { Xp, XpIcon } from './ui'
 import { photoName } from './Badges'
 import { PEARL } from './Pearls'
 import { TapNumber, hideWordTip } from './Words'
@@ -16,6 +16,9 @@ import './path.css'
 /** Dibujo del examen JLPT, para los premios y la compra */
 export const EXAM_ART = './covers/exam.webp'
 export const PRIZE_NAME: Record<PrizeKind, string> = { pieza: 'una pieza del puzzle', omamori: 'un omamori', perlas: 'perlas', avatar: 'un avatar exclusivo', x2: 'X2 en experiencia', examen: 'un examen JLPT gratis' }
+
+/** En el bocadillo de un nivel: la XP del año con la que se desbloquea, debajo de su símbolo */
+const LevelXp = ({ lv }: { lv: number }) => <><XpIcon alt="Puntos de experiencia para desbloquearlo: " /><b>{levelXp(lv).toLocaleString('es-ES', { useGrouping: true })}</b></>
 
 /** Premios de los niveles de este año, del 2 a `to` */
 export function useLevelPrizes(to: number) {
@@ -116,9 +119,7 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
               <li key={p.lv} ref={p.lv === lv ? here : undefined} value={p.lv} aria-current={p.lv === lv ? 'step' : undefined}
                 className={`${p.lv % 2 ? 'left' : 'right'} ${p.got ? 'got' : claim ? 'claim' : ''} ${reached ? 'reached' : ''} ${p.lv === lv ? 'now' : ''}`}>
                 <PathLine now={p.lv === lv} done={p.lv < lv} progress={progress} />
-                <TapNumber className="path-node" n={p.lv} label={`Nivel ${p.lv}`} info={reached
-                  ? <>Necesitaste <Xp n={levelXp(p.lv)} /> para desbloquear este nivel.</>
-                  : <>Necesitas <Xp n={levelXp(p.lv)} /> para desbloquear este nivel. Te {levelXp(p.lv) - xp === 1 ? 'falta' : 'faltan'} <Xp n={levelXp(p.lv) - xp} />.</>} />
+                <TapNumber className="path-node" n={p.lv} label={`Nivel ${p.lv}`} info={<LevelXp lv={p.lv} />} />
                 <div className="path-card">
                   <span className="path-art"><PrizeArt prize={p} />{p.got && <span className="stamp stamp-ok"><span>Obtenido</span></span>}</span>
                   <b>{prizeText(p)}</b>
@@ -131,7 +132,7 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
           })}
           <li ref={lv === 1 ? here : undefined} value={1} className={`start reached ${lv === 1 ? 'now' : ''}`}>
             <PathLine now={lv === 1} done={lv > 1} progress={progress} />
-            <TapNumber className="path-node" n={1} label="Nivel 1" info="Es el nivel con el que empiezas cada año." />
+            <TapNumber className="path-node" n={1} label="Nivel 1" info={<LevelXp lv={1} />} />
           </li>
         </ol>
       </div></div>

@@ -85,7 +85,7 @@ function Word({ token, refs, on, revealed, hidden, children }: { token: Token; r
   )
 }
 
-/** Número en kanji que se puede tocar para ver cómo se lee: el de cada nivel del camino. No se guarda en Repaso; `info` sale debajo del significado. */
+/** Número en kanji que se puede tocar para ver cómo se lee: el de cada nivel del camino. No se guarda en Repaso; `info` sale a la derecha, tras una línea. */
 export function TapNumber({ n, label, info, className = '' }: { n: number; label: string; info?: ReactNode; className?: string }) {
   const kanji = kanjiNumber(n)
   const text = `${kanji}{${numToJa(n)[0]}}`

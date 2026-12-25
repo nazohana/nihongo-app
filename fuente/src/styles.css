@@ -694,7 +694,11 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .word-tip::after { content: ''; position: absolute; left: var(--arrow, 50%); bottom: -9px; width: 14px; height: 14px; margin-left: -8px; background: var(--card); border: solid var(--ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 .word-tip.below::after { bottom: auto; top: -9px; transform: rotate(225deg); }
 .word-tip p { margin: 0; }
-.word-tip .tip-info { margin: 8px 0 4px; font-size: min(5vw, max(12px, calc(16px + var(--fs, 0px)))); line-height: 1.4; }
+/* Con un dato (.tip-info), va a la derecha del significado, separado por una línea */
+.word-tip:has(.tip-info) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; }
+.word-tip .tip-info { grid-area: 1 / 2 / span 2; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-width: 96px; padding-left: 20px; border-left: 2px solid rgb(70 50 38 / .25); }
+.tip-info .xp-ico { position: static; height: 52px; margin: 0; }
+.tip-info b { font-size: max(12px, calc(20px + var(--fs, 0px))); line-height: 1.1; }
 .tip-word { font-size: max(10px, calc(24px + var(--fs, 0px))); line-height: 1.8; }
 .tip-romaji { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); margin-left: 6px; }
 .tip-es { font-size: max(10px, calc(18px + var(--fs, 0px))); font-weight: 700; line-height: 1.4; }
