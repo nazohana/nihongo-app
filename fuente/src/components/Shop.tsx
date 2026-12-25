@@ -28,7 +28,7 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
   return (
     <button className="shop-banner" onClick={onOpen}>
       <img src="./shop/tienda.webp" alt="" draggable={false} />
-      <span className="shop-banner-text"><b>Tienda de perlas</b><span>Piezas del puzzle, avatares, canciones, historietas, exámenes y tu racha</span><span className="shop-banner-cta"><img src="./shop/perla.webp" alt="" draggable={false} /> ¡Ver productos!</span></span>
+      <span className="shop-banner-text"><b>Tienda de perlas</b><span>Piezas del puzzle, avatares, canciones, historietas, exámenes, experiencias y tu racha</span><span className="shop-banner-cta"><img src="./shop/perla.webp" alt="" draggable={false} /> ¡Ver productos!</span></span>
     </button>
   )
 }
@@ -120,44 +120,46 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const song = songOffer(pearls, week)
   const story = useMemo(() => weeklyStories({ pearls, completed, review, unlocked }, week).offer, [pearls, completed, review, unlocked, week])
   const mine = 'Ya es tuya: está en Temas. El lunes llega otra.'
+  const kamis = shopAvatars(today.slice(0, 7)).map(({ id }) => `tienda/${id}`)
   const past = pastAvatars({ days, pearls }).filter((id) => !(avatarKey(id) in pearls))
   return (
     <div className="page shop">
       <HeroHeader title="Tienda" jp="おみせ" img="./shop/tienda.webp" onBack={onBack} />
       <p className="hero-lead">Consigue perlas con las misiones y haciendo actividades cada día.</p>
 
-      <section className="card-section">
-        <h2>Piezas del puzzle</h2>
-        {pieces.length ? (
-          <>
-            <p className="muted">Completa antes el puzzle de esta semana. Una pieza comprada no cuenta como día de estudio ni para tu racha.</p>
-            <div className="shop-grid">
-              {pieces.map(({ week, n, key, price }, i) => (
-                <Card key={key} note={n === PIECES ? 'Completa el puzzle' : `Te quedas con ${n} de ${PIECES}`} off={i ? 'Primero consigue la anterior' : undefined} p={{
-                  key, price, puzzle: { week, n }, title: `Pieza ${n} de ${PIECES}`,
-                  text: n === PIECES ? 'La última pieza del puzzle de esta semana. Con ella te llevas también el avatar.' : 'La siguiente pieza del puzzle de esta semana. No cuenta como día de estudio.',
-                  thanks: n === PIECES ? '¡Puzzle completo! El avatar de la semana ya es tuyo.' : `Ya tienes ${n} de las ${PIECES} piezas.`,
-                }} />
-              ))}
-            </div>
-          </>
-        ) : <p className="muted">Ya has completado el puzzle de esta semana. El lunes empieza otro.</p>}
-      </section>
+      {/* Un apartado sin nada disponible ni «Próximamente» no se enseña */}
+      {pieces.length > 0 && (
+        <section className="card-section">
+          <h2>Piezas del puzzle</h2>
+          <p className="muted">Completa antes el puzzle de esta semana. Una pieza comprada no cuenta como día de estudio ni para tu racha.</p>
+          <div className="shop-grid">
+            {pieces.map(({ week, n, key, price }, i) => (
+              <Card key={key} note={n === PIECES ? 'Completa el puzzle' : `Te quedas con ${n} de ${PIECES}`} off={i ? 'Primero consigue la anterior' : undefined} p={{
+                key, price, puzzle: { week, n }, title: `Pieza ${n} de ${PIECES}`,
+                text: n === PIECES ? 'La última pieza del puzzle de esta semana. Con ella te llevas también el avatar.' : 'La siguiente pieza del puzzle de esta semana. No cuenta como día de estudio.',
+                thanks: n === PIECES ? '¡Puzzle completo! El avatar de la semana ya es tuyo.' : `Ya tienes ${n} de las ${PIECES} piezas.`,
+              }} />
+            ))}
+          </div>
+        </section>
+      )}
 
-      <section className="card-section">
-        <h2>Más experiencia</h2>
-        {active && <p className="x2-now"><span className="x2-tag">X{active}</span> Ahora está activo: cada test da el {TIMES[active]} de experiencia hasta las 24:00.</p>}
-        <p className="muted">Dura 24 horas y se activa {boostStart(tomorrow)}, no al comprarlo. Solo puede haber uno por día.</p>
-        <div className="shop-grid">
-          {([2, 3] as const).map((n) => (
-            <Card key={n} note={`El ${TIMES[n]} en todos los tests`} off={coming && (coming === n ? `Ya lo tienes: se activa ${boostStart(tomorrow)}.` : `Ya tienes un X${coming} para ese día.`)} p={{
-              key: boostKey(n, tomorrow), price: PRICES[`x${n}`], img: `./shop/x${n}.webp`, title: `X${n} en experiencia durante 24 h`,
-              text: `Todos los tests te darán el ${TIMES[n]} de experiencia durante 24 horas. No empieza ahora: se activa ${boostStart(tomorrow)}.`,
-              thanks: `Se activa ${boostStart(tomorrow)} y dura 24 horas.`,
-            }} />
-          ))}
-        </div>
-      </section>
+      {!coming && (
+        <section className="card-section">
+          <h2>Más experiencia</h2>
+          {active && <p className="x2-now"><span className="x2-tag">X{active}</span> Ahora está activo: cada test da el {TIMES[active]} de experiencia hasta las 24:00.</p>}
+          <p className="muted">Dura 24 horas y se activa {boostStart(tomorrow)}, no al comprarlo. Solo puede haber uno por día.</p>
+          <div className="shop-grid">
+            {([2, 3] as const).map((n) => (
+              <Card key={n} note={`El ${TIMES[n]} en todos los tests`} p={{
+                key: boostKey(n, tomorrow), price: PRICES[`x${n}`], img: `./shop/x${n}.webp`, title: `X${n} en experiencia durante 24 h`,
+                text: `Todos los tests te darán el ${TIMES[n]} de experiencia durante 24 horas. No empieza ahora: se activa ${boostStart(tomorrow)}.`,
+                thanks: `Se activa ${boostStart(tomorrow)} y dura 24 horas.`,
+              }} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="card-section">
         <h2>Examen JLPT</h2>
@@ -174,7 +176,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         </div>
       </section>
 
-      {(song || story) && (
+      {((song && !song.bought) || (story && !story.bought)) && (
         <section className="card-section">
           <h2>Canción e historieta de la semana</h2>
           <Deadline weekly last={addDays(week, 6)} />
@@ -186,19 +188,18 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         </section>
       )}
 
-      <section className="card-section">
-        <SectionHero title="Avatares únicos" jp="神{かみ}さまたち" img="./shop/cab-avatares.webp">
-          <span className="hero-head-sub">Kamis exclusivos de este mes</span>
-        </SectionHero>
-        <Deadline last={lastDay(today.slice(0, 7))} />
-        <p className="muted">El 1 de {nextMonth} llegan otros tres. Los que compras son tuyos para siempre.</p>
-        <div className="shop-grid three">
-          {shopAvatars(today.slice(0, 7)).map(({ id }) => {
-            const photo = `tienda/${id}`
-            return avatarKey(photo) in pearls ? <OwnedAvatar key={id} photo={photo} /> : <Card key={id} p={avatar(photo)} />
-          })}
-        </div>
-      </section>
+      {kamis.some((photo) => !(avatarKey(photo) in pearls)) && (
+        <section className="card-section">
+          <SectionHero title="Avatares únicos" jp="神{かみ}さまたち" img="./shop/cab-avatares.webp">
+            <span className="hero-head-sub">Kamis exclusivos de este mes</span>
+          </SectionHero>
+          <Deadline last={lastDay(today.slice(0, 7))} />
+          <p className="muted">El 1 de {nextMonth} llegan otros tres. Los que compras son tuyos para siempre.</p>
+          <div className="shop-grid three">
+            {kamis.map((photo) => (avatarKey(photo) in pearls ? <OwnedAvatar key={photo} photo={photo} /> : <Card key={photo} p={avatar(photo)} />))}
+          </div>
+        </section>
+      )}
 
       {past.length > 0 && (
         <section className="card-section">
@@ -209,7 +210,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         </section>
       )}
 
-      {EXPERIENCES.map((g) => (
+      {EXPERIENCES.filter((g) => !EXPERIENCES_OPEN || g.items.some((e) => !(experienceKey(e.id, today) in pearls))).map((g) => (
         <section key={g.id} className="card-section">
           <SectionHero title={g.title} jp={g.jp} img={`./shop/cab-${g.id}.webp`} />
           <p className="muted">{g.text} {g.items.length > 1 ? 'Cada una se puede conseguir' : 'Se puede conseguir'} una vez al mes y vuelve el día 1.</p>
