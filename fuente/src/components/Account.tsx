@@ -84,7 +84,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
     <div className="modal" onClick={onClose}>
       <form className="modal-card account-modal" role="dialog" aria-modal="true" aria-label="Borrar la cuenta" onClick={(e) => e.stopPropagation()} onSubmit={(e) => void submit(e)}>
         <h2>¿Borrar tu cuenta?</h2>
-        <p>Se borran para siempre <b>{a.email}</b> y el progreso guardado en la nube. El progreso de este dispositivo se queda aquí; para quitarlo también, usa «Borrar progreso».</p>
+        <p>Se borran para siempre <b>{a.email}</b>, el progreso guardado en la nube y tu entrada del ranking. El progreso de este dispositivo se queda aquí; para quitarlo también, usa «Borrar progreso».</p>
         {needsGoogle && <p>Primero tienes que confirmar con Google que eres tú.</p>}
         {!a.google && !a.canDelete && <label>Tu contraseña<input type="password" required autoFocus autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>}
         {a.error && <p className="sync-error" role="alert">{a.error}</p>}
@@ -108,14 +108,16 @@ function Privacy({ onClose }: { onClose: () => void }) {
         <ul>
           <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>
           <li>Tu progreso: tests, aciertos, días de estudio, repaso, duelos, avatares, perlas, lo que consigas en la tienda, y el nombre y la foto que elijas para tu perfil.</li>
+          <li>Solo si eliges aparecer en el ranking, una copia de tu nombre y tu foto del perfil, tu nivel, tu experiencia y tu mejor racha del mes.</li>
+          <li>Si entraste con la invitación de un amigo, un identificador al azar tuyo, otro suyo y la fecha.</li>
           <li>Datos técnicos de acceso, como la fecha y la dirección IP, que Google usa para proteger las cuentas.</li>
         </ul>
         <h3>Para qué y dónde</h3>
-        <p>Para que entres en tu cuenta y tengas tu progreso en tus dispositivos y, solo de forma interna, para obtener estadísticas y mejorar la app. No se vende, no se comparte y no se usa para publicidad. Se guarda en Firebase, un servicio de Google que puede tratar datos fuera de la Unión Europea.</p>
+        <p>Para que entres en tu cuenta, tengas tu progreso en tus dispositivos, aparezcas en el ranking si quieres y se den las perlas de las invitaciones, y también, solo de forma interna, para obtener estadísticas y mejorar la app. No se vende, no se comparte con terceros y no se usa para publicidad. Se guarda en Firebase, un servicio de Google, y la base de datos está en Estados Unidos.</p>
         <h3>Quién puede verlo</h3>
-        <p>Los demás usuarios no pueden ver tus datos. nazohana, como administrador del servicio, sí puede acceder a ellos si hace falta para mantenerlo.</p>
+        <p>Los demás usuarios no pueden ver tus datos, salvo los del ranking si eliges aparecer en él: esos los ve cualquiera que tenga cuenta. Nunca se enseña tu correo. Puedes dejar de aparecer cuando quieras, en Ranking, y tu entrada se borra. nazohana, como administrador del servicio, sí puede acceder a ellos si hace falta para mantenerlo.</p>
         <h3>Tus derechos</h3>
-        <p>En Perfil puedes descargar tu progreso con «Exportar progreso» y eliminarlo todo con «Borrar la cuenta». Los datos se conservan hasta que la borres. Para cualquier otra petición, <a className="link" href={CONTACT} target="_blank" rel="noreferrer">escribe aquí</a> (es una página pública: no pongas datos personales). También puedes reclamar ante la autoridad de protección de datos de tu país.</p>
+        <p>En Perfil puedes descargar tu progreso con «Exportar progreso» y eliminarlo todo, también del ranking, con «Borrar la cuenta». Los datos se conservan hasta que la borres. Para cualquier otra petición, <a className="link" href={CONTACT} target="_blank" rel="noreferrer">escribe aquí</a> (es una página pública: no pongas datos personales). También puedes reclamar ante la autoridad de protección de datos de tu país.</p>
         <p>Para crear una cuenta tienes que tener 14 años o más, o la edad que exija tu país.</p>
         <button className="btn primary wide" onClick={onClose}>Entendido</button>
       </div>

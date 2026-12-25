@@ -72,6 +72,7 @@ export default function App() {
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   /** Abre Perfil en su pantalla principal */
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); go('perfil') }
+  const openAccount = () => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }
   const openStreak = () => { openProfile(); setCalendar(true) }
   /** Tocar la pestaña en la que ya se está lleva a su pantalla principal, desde arriba. Desde otra pestaña se vuelve al mismo punto. */
   const [home, setHome] = useState<Partial<Record<TabId, number>>>({})
@@ -107,10 +108,10 @@ export default function App() {
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} onAccount={() => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} onAccount={openAccount} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} home={home.vocab} />}
-          {t.id === 'ranking' && <RankingView />}
+          {t.id === 'ranking' && <RankingView onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} />}
         </main>
       ))}

@@ -13,7 +13,10 @@ import { useNow, useToday } from '../lib/today'
 import { DuelModal } from './Duels'
 import { hasWrapped, lastYear } from '../lib/year'
 import { challengeNow, duelNews, refreshDuels } from '../lib/duels'
-import { closeMonth, monthsToClose, useMyFrame } from '../lib/ranking'
+import { closeMonths } from '../lib/account'
+import { newFriends } from '../lib/invite'
+import { monthsToClose, useMyFrame } from '../lib/ranking'
+import { FriendModal } from './Invite'
 import { OmamoriModal } from './Omamori'
 import { Wrapped } from './Wrapped'
 import { playPrize } from '../lib/sounds'
@@ -463,16 +466,33 @@ export function BadgeNews({ paused, covered, onStart, onShop, onSaver, onStreak,
   const news = useStore(duelNews)
   const challenge = useStore((s) => (challengeNow(s, now) ? 'duelo/reto' : null))
   const ended = useStore((s) => monthsToClose(s, today.slice(0, 7)).join())
-  const closing = !paused && !!ended
+  const [tried, setTried] = useState('')
+  const closing = !paused && !!ended && tried !== ended
   // Con los tests de los otros dispositivos ya contados
   const syncing = useSyncing(showWrapped || closing)
-  useEffect(() => { if (closing && !syncing) { refreshDuels(); ended.split(',').forEach(closeMonth) } }, [closing, syncing, ended])
+  useEffect(() => {
+    if (!closing || syncing) return
+    refreshDuels()
+    const done = () => setTried(ended)
+    const t = setTimeout(done, 8000)
+    void closeMonths().catch(() => {}).finally(() => { clearTimeout(t); done() })
+    return () => clearTimeout(t)
+  }, [closing, syncing, ended])
+  // Si no se pudo ver a los demás (sin conexión), se vuelve a intentar al recuperar la red o volver a la app
+  useEffect(() => {
+    if (!ended || tried !== ended) return
+    const retry = () => { if (navigator.onLine !== false && document.visibilityState === 'visible') setTried('') }
+    window.addEventListener('online', retry); document.addEventListener('visibilitychange', retry)
+    return () => { window.removeEventListener('online', retry); document.removeEventListener('visibilitychange', retry) }
+  }, [ended, tried])
+  const friend = useStore((s) => newFriends(s).length > 0)
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
   // El omamori del Test JLPT, la pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
   const next = closing || checked !== now ? null : news
     ?? (omamori?.jlpt || omamori?.level || omamori?.frame || omamori?.piece ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
+    ?? (friend ? 'amigo' : null)
     ?? (omamori ? 'omamori' : null)
     ?? (showWrapped ? (syncing ? null : wrapped) : null)
     ?? (!showWrapped && !seen.includes(promo) ? promo : null)
@@ -507,6 +527,7 @@ export function BadgeNews({ paused, covered, onStart, onShop, onSaver, onStreak,
   }, [free, waiting, today, told])
   if (!open) return null
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
+  if (open === 'amigo') return <FriendModal onClose={() => setOpen(null)} />
   const close = () => { markSeen(open); setOpen(null) }
   const [kind, week] = open.split('/')
   if (kind === 'duelo') return <DuelModal key={open} news={open} onClose={() => { if (week !== 'reto') markSeen(open); setOpen(null) }} start={start} />

@@ -13,12 +13,16 @@ import {
   signInWithCredential, reauthenticateWithCredential, GoogleAuthProvider, EmailAuthProvider, deleteUser, signOut as fbSignOut,
   type Auth, type User,
 } from 'firebase/auth'
-import { getFirestore, connectFirestoreEmulator, doc, runTransaction, deleteDoc, serverTimestamp, type Firestore } from 'firebase/firestore/lite'
+import { getFirestore, connectFirestoreEmulator, doc, runTransaction, writeBatch, collection, getDocs, limit, query, setDoc, where, serverTimestamp, type Firestore } from 'firebase/firestore/lite'
+import { addMonths } from './badges'
 import { CLOUD, EMULATOR } from './cloudConfig'
 import { goToGoogle, googleReturn } from './google'
+import { creditFriend, inviteLinks } from './invite'
 import { merge } from './merge'
+import { closeMonth, entryOf, monthsToClose } from './ranking'
+import { loadPeople, publishRanking, rankingRefs } from './rankingCloud'
 import { finishMigration, startMigration } from './sync'
-import { blankState, getState, normalizeState, reloadState, replaceState, resetAll, type State } from './store'
+import { blankState, getState, normalizeState, reloadState, replaceState, resetAll, thisMonth, update, type State } from './store'
 
 const KEY = 'nihongo-cuenta-v1'
 const STASH = 'nihongo-cuenta-guardada-'
@@ -31,8 +35,12 @@ interface Account {
   lastSync?: number
   /** Lo que ya ha pasado del Gist a la cuenta y falta anotar en el Gist */
   fromGist?: { state: State | null }
+  /** Lo que este dispositivo ha publicado en el ranking y sigue ahí */
+  ranking?: string
+  /** Ya consta en la nube quién me invitó */
+  invited?: boolean
 }
-interface Live { signedIn: boolean; google: boolean; busy: boolean; error?: string; notice?: string; /** Google ya ha confirmado quién es y se puede borrar la cuenta */ canDelete?: boolean }
+interface Live { /** Lo del ranking no se ha podido publicar o quitar */ rankingFailed?: boolean; signedIn: boolean; google: boolean; busy: boolean; error?: string; notice?: string; /** Google ya ha confirmado quién es y se puede borrar la cuenta */ canDelete?: boolean }
 
 const loadAccount = (): Account => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } }
 let account = loadAccount()
@@ -46,6 +54,8 @@ function setAccount(a: Account) { account = a; localStorage.setItem(KEY, JSON.st
 export const useAccount = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => view)
 export const accountsEnabled = !!CLOUD
 export const hasAccount = () => !!account.uid
+/** La base de datos, para quien ha entrado en su cuenta */
+export const accountDb = () => (auth?.currentUser ? db : undefined)
 
 let auth: Auth
 let db: Firestore
@@ -54,8 +64,9 @@ let deleting = false
 /* ---------- de quién es el progreso de este dispositivo ---------- */
 function stashCurrent() {
   if (!account.uid) return
-  localStorage.setItem(STASH + account.uid, JSON.stringify({ state: getState(), base: account.base ?? null, fromGist: account.fromGist }))
+  localStorage.setItem(STASH + account.uid, JSON.stringify({ state: getState(), base: account.base ?? null, fromGist: account.fromGist, ranking: account.ranking }))
   replaceState({ ...blankState(), settings: getState().settings })
+  invitesAt = 0
   setAccount({})
 }
 
@@ -67,9 +78,9 @@ function adopt(user: User) {
   if (account.uid === user.uid) return setAccount({ ...account, email })
   stashCurrent()
   const raw = localStorage.getItem(STASH + user.uid)
-  const st: { state: State; base: State | null; fromGist?: Account['fromGist'] } | null = raw ? JSON.parse(raw) : null
+  const st: { state: State; base: State | null; fromGist?: Account['fromGist']; ranking?: string } | null = raw ? JSON.parse(raw) : null
   if (st) replaceState(merge(normalizeState(st.state), getState(), null))
-  setAccount({ uid: user.uid, email, base: st?.base ?? null, fromGist: st?.fromGist })
+  setAccount({ uid: user.uid, email, base: st?.base ?? null, fromGist: st?.fromGist, ranking: st?.ranking })
   localStorage.removeItem(STASH + user.uid)
 }
 
@@ -115,10 +126,62 @@ async function doSync(user: User) {
       await finishMigration(user.uid, account.fromGist.state)
       setAccount({ ...account, fromGist: undefined })
     }
+    await syncRanking(user)
+    await syncInvites(user).catch(() => {}) // se reintenta en la próxima
   } catch (e) {
     if (navigator.onLine !== false) setLive({ error: message(e) })
   } finally {
     setLive({ busy: false })
+  }
+}
+
+/** Pone al día la entrada del ranking. Si falla, el progreso ya está guardado y se reintenta en la próxima. */
+async function syncRanking(user: User) {
+  try {
+    const ranking = await publishRanking(db, user.uid, account.ranking)
+    if (account.uid !== user.uid) return
+    if (ranking !== account.ranking) setAccount({ ...account, ranking })
+    setLive({ rankingFailed: false })
+  } catch {
+    setLive({ rankingFailed: true })
+  }
+}
+
+const INVITES_MS = 5 * 60 * 1000
+let invitesAt = 0
+/** Apunta en la nube quién me invitó (`invitados/{uid}`, solo identificadores al azar) y recoge las perlas de los amigos que he invitado. */
+async function syncInvites(user: User) {
+  const { by, mine, full } = inviteLinks(getState().pearls)
+  if (by && !account.invited) {
+    const ref = doc(db, 'invitados', user.uid)
+    const known = await runTransaction(db, async (tx) => (await tx.get(ref)).exists())
+    if (!known) await setDoc(ref, { ...by, at: serverTimestamp() })
+    if (account.uid !== user.uid) return
+    setAccount({ ...account, invited: true })
+  }
+  if (!mine.length || full || Date.now() - invitesAt < INVITES_MS) return
+  const found = await getDocs(query(collection(db, 'invitados'), where('de', 'in', mine), limit(20)))
+  if (account.uid !== user.uid) return
+  invitesAt = Date.now()
+  found.forEach((d) => { if (!mine.includes(d.data().yo)) creditFriend(d.data().yo) })
+}
+
+/**
+ * Cierra el ranking de los meses acabados. Con cuenta hacen falta los demás: si no se pueden ver, el mes pasado se queda
+ * sin cerrar hasta el próximo intento. De los anteriores ya no hay datos en la nube y se cierran con los rivales.
+ */
+export async function closeMonths() {
+  let people: { month: string; uid: string } | undefined
+  if (account.uid && auth) {
+    await auth.authStateReady()
+    await syncAccount()
+    const uid = auth.currentUser?.uid // sin él, la sesión ha caducado
+    if (uid) people = { month: addMonths(thisMonth(), -1), uid }
+  }
+  for (const month of monthsToClose(getState())) {
+    if (month !== people?.month) { closeMonth(month); continue }
+    const { rows, myPlace } = await loadPeople(db, people.uid, entryOf(getState(), month))
+    if (monthsToClose(getState()).includes(month)) closeMonth(month, rows, myPlace)
   }
 }
 
@@ -182,9 +245,12 @@ export const deleteAccount = (password?: string) => attempt(async () => {
   deleting = true
   try {
     await running
-    await deleteDoc(doc(db, 'users', user.uid))
+    const batch = writeBatch(db)
+    ;[doc(db, 'users', user.uid), doc(db, 'invitados', user.uid), ...rankingRefs(db, user.uid)].forEach((r) => batch.delete(r))
+    await batch.commit()
     await deleteUser(user)
     setAccount({}) // el progreso se queda en este dispositivo, sin dueño
+    update((s) => { delete s.ranking }) // para salir con otra cuenta hay que volver a elegirlo
     setLive({ canDelete: false, notice: 'Tu cuenta y sus datos en la nube se han borrado.' })
   } finally { deleting = false }
 })

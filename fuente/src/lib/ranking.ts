@@ -1,6 +1,6 @@
 /**
  * Ranking del mes: por la experiencia ganada ese mes; si hay empate, por la mejor racha del mes y después por el nivel.
- * Sale todo de lo guardado en el dispositivo, así que funciona sin conexión. Los rivales salen de lib/bots.ts.
+ * Los rivales salen de lib/bots.ts y las demás personas, si hay cuenta, de lib/rankingCloud.ts.
  * Al acabar el mes se cierra (closeMonth): los tres primeros reciben un omamori con perlas y el marco de su foto del mes siguiente.
  */
 import { useMemo } from 'react'
@@ -67,10 +67,10 @@ function resultOf(pearls: State['pearls'], month: string) {
 export const monthsToClose = (s: Pick<State, 'log' | 'xp' | 'pearls' | 'duels'>, month = thisMonth()) =>
   [...new Set(Object.keys(s.log).map((d) => d.slice(0, 7)))].sort().filter((m) => m < month && monthXp(s, m) > 0 && !resultOf(s.pearls, m))
 
-/** Da el puesto final de ese mes, con su omamori si está entre los tres primeros */
-export function closeMonth(month: string) {
+/** Da el puesto final de ese mes, con su omamori si está entre los tres primeros. `myPlace`, si ya se sabe por ir detrás de muchas personas. */
+export function closeMonth(month: string, people: Row[] = [], myPlace?: number) {
   const s = getState()
-  const { place } = standings(entryOf(s, month), s.duels, [], endOf(month)).find((r) => r.id === ME)!
+  const place = myPlace ?? standings(entryOf(s, month), s.duels, people, endOf(month)).find((r) => r.id === ME)!.place
   const frame = frameFor(place)
   const key = `${RESULT}${month}/${place}`
   if (frame.place) addOmamori(key, { pearls: frame.pearls, frame: frame.tier, month, place })

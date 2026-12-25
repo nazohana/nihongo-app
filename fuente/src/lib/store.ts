@@ -45,6 +45,8 @@ export interface State {
   name?: string
   /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el gato */
   photo?: string
+  /** Ha elegido salir en el ranking del mes (lib/rankingCloud.ts); sin valor = no */
+  ranking?: boolean
   /** Toda la XP ganada; el nivel sale solo de la del año (yearXp) */
   xp: number
   /** Los últimos 500 */
@@ -257,6 +259,12 @@ export function setPhoto(photo: string) {
   queueMicrotask(notifyTestRecorded)
 }
 
+/** Salir o no en el ranking, que ven los demás usuarios */
+export function setRanking(on: boolean) {
+  update((s) => { s.ranking = on })
+  queueMicrotask(notifyTestRecorded)
+}
+
 export function markSeen(id: string) {
   update((s) => { if (!s.seen.includes(id)) s.seen.push(id) })
   queueMicrotask(notifyTestRecorded)
@@ -275,7 +283,7 @@ export function resetAll(epoch?: number) {
 
 export function importState(json: string) {
   const s = JSON.parse(json)
-  state = { ...DEFAULT, ...s, epoch: state.epoch, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
+  state = { ...DEFAULT, ...s, epoch: state.epoch, ranking: state.ranking, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
   save()
 }
 
