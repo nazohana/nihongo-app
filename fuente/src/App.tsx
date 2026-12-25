@@ -14,7 +14,9 @@ import { timeLeft } from './lib/today'
 import { redeem } from './lib/gifts'
 import { Icon } from './components/ui'
 import { googleReturn } from './lib/google'
+import { pendingTest } from './lib/pendingTest'
 import { BadgeNews } from './components/Badges'
+import { Welcome } from './components/Welcome'
 import { PearlChip } from './components/Pearls'
 import { LevelPathView } from './components/LevelPath'
 import { LevelChip } from './components/XpBar'
@@ -33,14 +35,16 @@ const TABS = [
   { id: 'perfil', label: 'Perfil', icon: 'perfil' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
-/** Al volver de Google se abre Perfil, donde se ve si se ha entrado. */
-const FIRST_TAB: TabId = googleReturn ? 'perfil' : 'temas'
+/** Al volver de Google se abre Perfil, donde se ve si se ha entrado; si se entró para ver el resultado de un test, sale ese test. */
+const FIRST_TAB: TabId = googleReturn && !pendingTest ? 'perfil' : 'temas'
 
 export type StartQuiz = (spec: QuizSpec) => void
 
 export default function App() {
   const [tab, setTab] = useState<TabId>(FIRST_TAB)
-  const [quiz, setQuiz] = useState<QuizSpec | null>(null)
+  const [quiz, setQuiz] = useState<QuizSpec | null>(pendingTest)
+  /** Prueba de nivel cerrada sin crear la cuenta: vuelve la pantalla que la ofrecía */
+  const [placementAgain, setPlacementAgain] = useState(false)
   /** Se ha abierto con el enlace de un amigo */
   const [invited, setInvited] = useState(arrival)
   const [badges, setBadges] = useState(false)
@@ -52,7 +56,7 @@ export default function App() {
   /** Al subir, Alfabetos se abre en Kanji */
   const [kanji, setKanji] = useState(0)
   /** Misión o historieta ya leída: toca el quiz */
-  const [read, setRead] = useState<QuizSpec | null>(null)
+  const [read, setRead] = useState<QuizSpec | null>(pendingTest)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
   const duel = useStore((s) => duelWaits(s.duels))
   const pending = reviewCount + (duel ? 1 : 0)
@@ -74,6 +78,7 @@ export default function App() {
   /** Abre Perfil en su pantalla principal */
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); go('perfil') }
   const openAccount = () => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }
+  const openKanji = () => { go('alfabetos'); setKanji((n) => n + 1) }
   const openStreak = () => { openProfile(); setCalendar(true) }
   /** Tocar la pestaña en la que ya se está lleva a su pantalla principal, desde arriba. Desde otra pestaña se vuelve al mismo punto. */
   const [home, setHome] = useState<Partial<Record<TabId, number>>>({})
@@ -125,9 +130,10 @@ export default function App() {
       </nav>
       {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
-        : quiz && <Quiz spec={quiz} onExit={closeQuiz} onShop={() => openShop()} />}
+        : quiz && <Quiz spec={quiz} onExit={closeQuiz} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} onShop={() => openShop()} />}
       {path && <LevelPathView onClose={closePath} />}
-      <BadgeNews start={setQuiz} paused={!!quiz || !!invited} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} onAccount={openAccount} onKanji={() => { go('alfabetos'); setKanji((n) => n + 1) }} />
+      <BadgeNews start={setQuiz} paused={!!quiz || !!invited || placementAgain} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} onAccount={openAccount} onKanji={openKanji} />
+      {placementAgain && <Welcome first="prueba" start={setQuiz} onClose={() => setPlacementAgain(false)} onAccount={openAccount} onKanji={openKanji} />}
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />
       <WordTip />

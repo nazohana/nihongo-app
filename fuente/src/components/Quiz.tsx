@@ -29,6 +29,8 @@ import { SongAct } from './SongAct'
 import { ClipPlayer } from './ClipPlayer'
 import { Pager, usePageActive } from './Pager'
 import { ThumbsUp } from './ThumbsUp'
+import { Join } from './Join'
+import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTest'
 import { NoSound } from './NoSound'
 import { sameReading, typeKana } from '../lib/kanaWords'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
@@ -43,7 +45,7 @@ export interface QuizSpec {
   exam?: 'N5' | 'N4'
   /** Test JLPT: el resultado se da por pruebas, como en el examen */
   jlpt?: boolean
-  /** Test JLPT o duelo dejado a medias: sigue por la misma pregunta */
+  /** Test JLPT o duelo dejado a medias: sigue por la misma pregunta. También el que espera a que se cree la cuenta (lib/pendingTest.ts) */
   saved?: TestSave<Result | null>
   /** Duelo del que es el test (lib/duels.ts): su omamori llega con el resultado de los dos */
   duel?: string
@@ -63,7 +65,8 @@ const needsEars = (a: Activity): a is Extract<Activity, { kind: 'choice' | 'orde
 export type Extra = { pick?: number; val?: string; note?: string; order?: string[] }
 export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] } & Extra
 
-export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => void; onShop: () => void }) {
+/** onCancel: se ha cerrado la ventana de crear la cuenta, sin que el test cuente */
+export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExit: () => void; onCancel: () => void; onShop: () => void }) {
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
   const audioOff = useAudioOff()
@@ -82,6 +85,8 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   const total = acts.length
   /** El test ya está guardado y la pantalla de resultado está entrando */
   const [ending, setEnding] = useState(false)
+  /** Terminado, a falta de crear la cuenta para ver el resultado: lo que se ha tardado, en segundos */
+  const [waiting, setWaiting] = useState<number | null>(spec === pendingTest ? spec.saved!.seconds : null)
   const [sharing, setSharing] = useState(false)
   const jlptLevel = spec.jlpt ? spec.exam : undefined
   const saveId = jlptLevel ?? (spec.duel && duelSave(spec.duel))
@@ -108,35 +113,41 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   const next = () => {
     if (reviewing) { setView(view + 1); return }
     if (!results[idx] || ending) return
-    if (idx + 1 >= total) {
-      const seconds = Math.round((Date.now() - start.current) / 1000)
-      const week = weekOf()
-      const before = piecesOf(getState(), week)
-      const from = yearXp(getState())
-      const boost = boostOn(getState().pearls)
-      // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
-      const mission = spec.mission && !isMissionDone(getState().pearls, spec.mission.week) ? spec.mission : undefined
-      // Misión, canción o historieta de la semana: el triple de XP la primera vez; repetirla para mejorar la nota da la de un test
-      const weekly = !!mission || (!!spec.weekly && getState().completed[spec.weekly] === undefined) || undefined
-      recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(weekly && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
-      if (spec.placement) recordTopics(placementScores(spec.placement, results.map((r) => !!r?.ok)))
-      if (saveId) saveTest(saveId, null)
-      if (spec.duel) playDuel(spec.duel, score, total)
-      if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
-      // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
-      setGained({ weekly, boost, from, to: yearXp(getState()) })
-      const count = piecesOf(getState(), week)
-      giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
-      if (!weekly && !jlptLevel && !spec.duel) giveOmamori((score / total) * 100, before === PIECES)
-      if (count > before) giveDayPiece(count)
-      if (weekly) giveGoldOmamori({ weekly: mission ? missionKey(mission.week) : `semanal/${spec.weekly}` })
-      if (jlptLevel) {
-        if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })
-        else giveOmamori((score / total) * 100, before === PIECES, jlptLevel)
-      }
-      setEnding(true)
-      setView(total)
-    } else { setIdx(idx + 1); setView(idx + 1) }
+    if (idx + 1 < total) { setIdx(idx + 1); setView(idx + 1); return }
+    const seconds = Math.round((Date.now() - start.current) / 1000)
+    if (needsAccount()) {
+      keepTest({ ...spec, saved: { activities: spec.activities, results, idx, score, parts: parts.current, seconds } })
+      setWaiting(seconds)
+    } else finish(seconds)
+  }
+  /** Guarda el test con sus premios y pasa al resultado */
+  const finish = (seconds: number) => {
+    const week = weekOf()
+    const before = piecesOf(getState(), week)
+    const from = yearXp(getState())
+    const boost = boostOn(getState().pearls)
+    // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
+    const mission = spec.mission && !isMissionDone(getState().pearls, spec.mission.week) ? spec.mission : undefined
+    // Misión, canción o historieta de la semana: el triple de XP la primera vez; repetirla para mejorar la nota da la de un test
+    const weekly = !!mission || (!!spec.weekly && getState().completed[spec.weekly] === undefined) || undefined
+    recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(weekly && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
+    if (spec.placement) recordTopics(placementScores(spec.placement, results.map((r) => !!r?.ok)))
+    if (saveId) saveTest(saveId, null)
+    if (spec.duel) playDuel(spec.duel, score, total)
+    if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
+    // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
+    setGained({ weekly, boost, from, to: yearXp(getState()) })
+    const count = piecesOf(getState(), week)
+    giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
+    if (!weekly && !jlptLevel && !spec.duel) giveOmamori((score / total) * 100, before === PIECES)
+    if (count > before) giveDayPiece(count)
+    if (weekly) giveGoldOmamori({ weekly: mission ? missionKey(mission.week) : `semanal/${spec.weekly}` })
+    if (jlptLevel) {
+      if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })
+      else giveOmamori((score / total) * 100, before === PIECES, jlptLevel)
+    }
+    setEnding(true)
+    setView(total)
   }
   if (!total) return (
     <div className="quiz"><div className="quiz-body"><p>No hay actividades para esta selección.</p><button className="btn primary" onClick={onExit}>Volver</button></div></div>
@@ -205,6 +216,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       <ExamHelp value={!!spec.exam}>
         <Pager view={view} pages={pages} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
+      {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
       {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
       {sharing && spec.exam && <ShareExam result={shareOf(spec.exam)} onClose={closeShare} />}
     </div>
