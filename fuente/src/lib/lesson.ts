@@ -1,7 +1,7 @@
-/** La lección que toca: el primer subtema sin aprobar, por orden de temas; con los subtemas hechos, el test del tema y, al acabar el N5, la práctica de su examen. */
+/** La lección que toca: el primer subtema sin aprobar, por orden de temas y solo de los que ya se ven (lib/modules.ts); con los subtemas hechos, el test del tema y, al acabar el N5, la práctica de su examen. */
 import type { QuizSpec } from '../components/Quiz'
-import { topicsOf } from '../data/topics'
 import { toPlain } from './furigana'
+import { visibleTopics } from './modules'
 import { buildExam, buildSubsTest } from './mix'
 import type { State } from './store'
 import type { Subtopic, Topic } from './types'
@@ -18,17 +18,18 @@ export const appExam = (level: 'N5' | 'N4'): QuizSpec => ({ title: `Práctica ${
 
 /** Las actividades solo se preparan al empezar (make) */
 export interface Lesson { title: string; make: () => QuizSpec }
-export function nextLesson({ completed, unlocked }: Pick<State, 'completed' | 'unlocked'>): Lesson {
+export function nextLesson(s: State): Lesson {
+  const { completed, unlocked } = s
   const pct = (id: string) => completed[id] ?? 0
   const pending = (list: Topic[]): Lesson | undefined => {
     for (const t of list) {
       const subs = t.subtopics.filter(hasContent)
       if (!subs.length || pct(t.id) >= DONE_PCT) continue
-      const sub = subs.find((s) => pct(s.id) < DONE_PCT)
+      const sub = subs.find((x) => pct(x.id) < DONE_PCT)
       return sub ? { title: `${t.title} · ${sub.title.replace(/^[\d.]+\s*/, '')}`, make: () => subTest(sub) } : { title: `Practica el tema «${t.title}»`, make: () => topicTest(t) }
     }
   }
-  const n5 = topicsOf('N5'), n4 = topicsOf('N4')
+  const n5 = visibleTopics(s, 'N5'), n4 = visibleTopics(s, 'N4')
   const next = pending(n5)
   if (next) return next
   if (!unlocked.N4) return { title: 'Practica para el Test JLPT N5', make: () => appExam('N5') }

@@ -4,7 +4,7 @@ import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
 import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
 import type { Topic, Subtopic } from '../lib/types'
-import { HeroHeader, Progress, Cover, PickGrid, Grade, ImgTag } from '../components/ui'
+import { HeroHeader, Icon, Progress, Cover, PickGrid, Grade, ImgTag } from '../components/ui'
 import { UnfinishedCard } from '../components/Unfinished'
 import { SUB_DESC } from '../data/subinfo'
 import { ExamCard } from '../components/ExamCard'
@@ -18,7 +18,12 @@ import { DONE_PCT, hasContent, subTest, topicTest } from '../lib/lesson'
 import { testLength } from '../lib/pace'
 import { AccountPromo } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
-import { useStore } from '../lib/store'
+import { EVERY, levelsToNext, markN4, PER_GAP, visibleTopics } from '../lib/modules'
+import { level as levelOf, useStore } from '../lib/store'
+import { useToday, useYearXp } from '../lib/today'
+import { claimTopicOmamori } from '../lib/pearls'
+import { OmamoriArt } from '../components/LevelPath'
+import { showSnack } from '../components/Snackbar'
 
 const ready = (t: Topic) => t.subtopics.some(hasContent)
 /** El repaso de vocabulario usa la portada del tema y sus propias primeras palabras. */
@@ -39,6 +44,10 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
   const romaji = useContext(RomajiOn)
   const completed = useStore((s) => s.completed)
   const unlocked = useStore((s) => s.unlocked)
+  const state = useStore((s) => s)
+  const lv = levelOf(useYearXp()).lv
+  useToday()
+  useEffect(markN4, [unlocked.N4])
 
   if (topic) return (
     // Las frases para viajar llevan siempre su pronunciación
@@ -53,14 +62,18 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
     // Aprobar el test del tema lo completa aunque no se hayan hecho los subtemas por separado.
     complete: (completed[t.id] ?? 0) >= DONE_PCT,
   })
-  /** Un grupo de temas, unidos por la línea de puntos que marca el orden */
-  const grid = (list: Topic[], offset: number) => (
-    <ol className="topic-grid" start={offset + 1}>
+  /** Número de cada tema, aunque entre medias haya alguno que aún no se ve */
+  const all = [...n5, ...n4]
+  const numOf = (t: Topic) => all.indexOf(t) + 1
+  const omamoriOf = (t: Topic) => (`tema/${t.id}` in state.pearls ? 'open' : progress(t).complete ? 'ready' : 'locked')
+  /** Un grupo de temas, unidos por la línea de puntos que marca el orden, con un omamori entre uno y otro. `more`: el nivel en el que sale el siguiente tema */
+  const grid = (list: Topic[], more?: number, name?: string) => (
+    <ol className="topic-grid">
       {list.map((t, i) => {
         const { done, complete } = progress(t)
         return (
-          <li key={t.id} className={`topic-step ${complete ? 'done' : ''}`}>
-            <span className="tc-num" aria-hidden>{offset + i + 1}</span>
+          <li key={t.id} value={numOf(t)} className={`topic-step ${complete ? 'done' : ''}`}>
+            <span className="tc-num" aria-hidden>{numOf(t)}</span>
             <button className={`topic-card ${complete ? 'done' : ''}`} onClick={() => ready(t) && setTopic(t)}>
               <Cover id={t.id} tag={complete ? '✓ Tema completado' : undefined} />
               <Grade pct={completed[t.id]} />
@@ -71,14 +84,22 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
                 {!complete && <span className="tc-meta">{done}/{t.subtopics.length} subtemas</span>}
               </span>
             </button>
+            {i < list.length - 1 && <TopicOmamori topic={t} status={omamoriOf(t)} />}
           </li>
         )
       })}
+      {more !== undefined && (
+        <li className="topic-step topic-next">
+          <span className="tc-num" aria-hidden><Icon name="lock" size={20} /></span>
+          <p><b>El siguiente tema sale en el nivel {more}.</b> Sale uno cada {EVERY} niveles, y todos al hacer el Test JLPT {name}.</p>
+        </li>
+      )}
     </ol>
   )
-  /** Los temas de un nivel, con el karaoke, las historietas y guerrilla repartidos entre ellos a partes iguales, y su examen */
-  const level = (list: Topic[], offset: number, name: 'N5' | 'N4') => {
-    const part = (i: number) => { const from = Math.floor((list.length * i) / 4); return grid(list.slice(from, Math.floor((list.length * (i + 1)) / 4)), offset + from) }
+  /** Los temas de un nivel, con el karaoke, las historietas y guerrilla repartidos entre ellos de dos en dos, y su examen. Los que se van desbloqueando salen al final. */
+  const level = (name: 'N5' | 'N4') => {
+    const list = visibleTopics(state, name), next = levelsToNext(state, name)
+    const part = (i: number) => (i < 3 ? grid(list.slice(i * PER_GAP, (i + 1) * PER_GAP)) : grid(list.slice(3 * PER_GAP), next === null ? undefined : lv + next, name))
     return (<>
       {part(0)}
       <KaraokeSection start={start} />
@@ -90,6 +111,9 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
       <ExamCard start={start} level={name} />
     </>)
   }
+
+  /** Con el N5 plegado no hay línea: sus omamoris sin abrir van juntos encima de los temas. El último tema no tiene. */
+  const toOpen = n5.slice(0, -1).filter((t, i) => (i >= 3 * PER_GAP || i % PER_GAP === 0) && omamoriOf(t) === 'ready')
 
   return (
     <div className="page">
@@ -109,12 +133,14 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
             <span className="li-main">
               <span className="li-title">Nivel básico</span>
               <span className="sub-desc">{n5.filter((t) => progress(t).complete).length} de {n5.length} temas completados</span>
+              {toOpen.length > 0 && <span className="sub-desc"><b>{toOpen.length === 1 ? 'Tienes un omamori' : `Tienes ${toOpen.length} omamoris`} por abrir</b></span>}
             </span>
             <span className="level-fold-cta">{openN5 ? 'Ocultar' : 'Ver todos'}</span>
             <span className="chev" aria-hidden>›</span>
           </button>
           {openN5 && (
             <div id="temas-n5">
+              {toOpen.length > 0 && <div className="topic-gifts">{toOpen.map((t) => <TopicOmamori key={t.id} topic={t} status="ready" />)}</div>}
               <div className="mini-grid">
                 {n5.map((t, i) => {
                   const { done, complete } = progress(t)
@@ -134,15 +160,28 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
             </div>
           )}
           <h2 className="level-title"><span className="level-pill n4">N4</span> Nivel intermedio</h2>
-          {level(n4, n5.length, 'N4')}
+          {level('N4')}
         </>
       ) : (
         <>
           <h2 className="level-title"><span className="level-pill n5">N5</span> Nivel básico</h2>
-          {level(n5, 0, 'N5')}
+          {level('N5')}
         </>
       )}
     </div>
+  )
+}
+
+/** El omamori que hay en la línea, tras un tema: cerrado hasta completarlo, se abre una sola vez */
+function TopicOmamori({ topic, status }: { topic: Topic; status: 'locked' | 'ready' | 'open' }) {
+  const label = status === 'open' ? 'Omamori ya abierto' : status === 'ready' ? `Abrir el omamori de «${topic.title}»` : `Omamori cerrado: completa «${topic.title}»`
+  const tap = () => status === 'ready' ? claimTopicOmamori(topic.id)
+    : showSnack({ text: status === 'open' ? 'Ya has abierto este omamori.' : <>Completa el tema <b>«{topic.title}»</b> con un {DONE_PCT}% o más para abrir este omamori.</> })
+  return (
+    <button className={`topic-omamori is-${status}`} aria-label={label} onClick={tap}>
+      <OmamoriArt className="weekly-omamori" />
+      {status !== 'ready' && <span className="topic-omamori-mark" aria-hidden>{status === 'open' ? '✓' : <Icon name="lock" size={14} />}</span>}
+    </button>
   )
 }
 

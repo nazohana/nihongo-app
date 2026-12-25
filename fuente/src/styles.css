@@ -235,15 +235,35 @@ input:checked + .switch { background: var(--olive); }
 .level-title + .topic-grid::before { top: -10px; mask: linear-gradient(#000 calc(100% - var(--fade)), transparent); }
 .topic-step { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; }
 .topic-step.done .tc-num { background: var(--green); }
+/* Omamori entre dos temas: en un círculo sobre la línea, en medio del hueco entre las dos tarjetas. El dibujo mide lo mismo que en los headers y sobresale igual (.weekly-omamori) */
+.topic-omamori { position: absolute; z-index: 1; left: -6px; bottom: -33px; box-sizing: border-box; width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: #ffedb0; }
+.topic-omamori.is-ready { animation: omamori-ready 1.6s ease-in-out infinite; }
+.topic-omamori:not(.is-ready) { background: #e2d6bd; }
+.topic-omamori:not(.is-ready) .weekly-omamori { filter: sepia(1) saturate(.6) opacity(.6); }
+.topic-omamori.is-open { background: var(--green-soft); }
+.topic-omamori-mark { position: absolute; right: -6px; bottom: -4px; width: 20px; height: 20px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); font-size: 12px; font-weight: 800; line-height: 1; }
+.is-open .topic-omamori-mark { background: var(--green); color: #fff; }
+@keyframes omamori-ready { 50% { box-shadow: 0 0 0 5px rgb(255 214 90 / .55); } }
+@media (prefers-reduced-motion: reduce) { .topic-omamori.is-ready { animation: none; } }
+.topic-gifts { display: flex; flex-wrap: wrap; gap: 16px; padding: 16px 6px 18px; }
+.topic-gifts .topic-omamori { position: relative; inset: auto; }
+.topic-next .tc-num { background: var(--card); }
+.topic-next p { margin: 0; padding: 10px 0; line-height: 1.45; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 /* Móvil apaisado y tabletas pequeñas: la tarjeta, tumbada */
 @media (min-width: 560px) and (max-width: 739px) { .topic-card { flex-direction: row !important; } .topic-card .cover { width: 46%; flex: none; border-bottom: none !important; border-right: var(--border); } .tc-body { flex: 1; min-width: 0; justify-content: center; } }
-/* iPad: entre módulo y módulo van tres temas (o cuatro) en una fila; la línea va en horizontal por encima, con cada número centrado sobre su tarjeta */
+/* iPad: dos temas por fila; la línea va en horizontal por encima, con cada número centrado sobre su tarjeta */
 @media (min-width: 740px) {
-  .topic-grid { --fade: 60px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .topic-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  .topic-grid::before, .level-title + .topic-grid::before { top: 16.5px; bottom: auto; left: -32px; right: -32px; width: auto; height: 3px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='3'%3E%3Crect x='4' y='0' width='12' height='3' rx='1.5' fill='%23463226'/%3E%3C/svg%3E") repeat-x; mask: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+  .topic-grid { --fade: 60px; --gap: 44px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px var(--gap); }
+  .topic-grid::before { display: none; }
+  .topic-step::before { content: ""; position: absolute; top: 16.5px; left: calc(var(--gap) / -2); right: calc(var(--gap) / -2); height: 3px; opacity: .5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='3'%3E%3Crect x='4' y='0' width='12' height='3' rx='1.5' fill='%23463226'/%3E%3C/svg%3E") repeat-x; }
+  .topic-step:first-child::before { mask: linear-gradient(to right, transparent, #000 var(--fade)); }
+  .topic-step:last-child::before { mask: linear-gradient(to left, transparent, #000 var(--fade)); }
+  .topic-step:first-child:last-child::before { mask: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
   .topic-step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: stretch; justify-items: center; gap: 10px; }
   .topic-card { width: 100%; }
+  .topic-omamori { left: auto; right: calc(var(--gap) / -2 - 24px); top: -6px; bottom: auto; }
+  .topic-next { align-content: start; }
+  .topic-next p { text-align: center; max-width: 320px; }
 }
 .topic-card { display: flex; flex-direction: column; background: var(--card); border-radius: 16px; overflow: hidden; text-align: left; padding: 0; transition: transform .08s, box-shadow .08s; }
 .topic-card .cover { aspect-ratio: 3 / 2; border-bottom: var(--border); }
