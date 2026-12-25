@@ -22,8 +22,10 @@ import { getState, level, monthXp, notifyTestRecorded, studyDay, update, yearXp,
 /** Puntos que pierde quien pierde, y los que se lleva quien gana: el triple, aunque el otro tuviera menos que perder */
 export const DUEL_LOSS = 100, DUEL_WIN = 3 * DUEL_LOSS
 /** Horas para hacer el test desde que se acepta */
-export const DUEL_HOURS = 48
+export const DUEL_HOURS = 24
 const MIN = 60_000, HOUR = 60 * MIN
+/** Los duelos aceptados antes de este momento conservan el plazo de entonces, 48 horas */
+const OLD_HOURS = 48, OLD_UNTIL = Date.UTC(2026, 11, 25, 0, 30)
 
 export interface Rival { id: string; name: string; photo: string }
 interface Score { correct: number; total: number; at: number }
@@ -49,7 +51,7 @@ type Duels = State['duels']
 export type DuelEntry = Duel & { id: string }
 
 export const duelSave = (id: string) => `duelo-${id}`
-export const deadline = (d: Duel) => d.accepted! + DUEL_HOURS * HOUR
+export const deadline = (d: Duel) => d.accepted! + (d.accepted! < OLD_UNTIL ? OLD_HOURS : DUEL_HOURS) * HOUR
 /** El que está en marcha o a la espera de respuesta: solo hay uno a la vez */
 export function liveDuel(duels: Duels): DuelEntry | undefined {
   const hit = Object.entries(duels).find(([, d]) => !d.end && !d.declined)
@@ -135,7 +137,7 @@ export function playDuel(id: string, correct: number, total: number) {
 const acceptsAt = (id: string, d: Duel) => d.at + chance(`${id}|acepta`) * 20 * MIN
 const playsAt = (id: string, d: Duel) => d.accepted! + (chance(`${id}|pronto`) < .3 ? 10 + chance(`${id}|tarda`) * 40 : 120 + chance(`${id}|tarda`) * 18 * 60) * MIN
 
-/** 1 si gano, -1 si pierdo y 0 si hay empate. Si a las 48 horas solo lo ha hecho uno, gana ese; si no lo ha hecho nadie, nadie gana ni pierde. */
+/** 1 si gano, -1 si pierdo y 0 si hay empate. Si al acabar el plazo solo lo ha hecho uno, gana ese; si no lo ha hecho nadie, nadie gana ni pierde. */
 export const outcome = ({ mine, theirs }: Duel) => Math.sign((mine?.correct ?? -1) - (theirs?.correct ?? -1))
 
 /** Pone los duelos al día: lo que ha hecho el rival y, si ya han jugado los dos o se ha acabado el tiempo, los puntos y el omamori por participar. */
