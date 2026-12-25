@@ -332,7 +332,9 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tag { background: var(--green-soft); border: 1.5px solid var(--green); color: #45561a; font-weight: 700; border-radius: 4px; display: inline-flex; align-items: center; gap: 2px; }
 .pct { color: var(--muted); font-weight: 800; }
 .pct.good { color: #fff; background: var(--green); border: 2px solid var(--ink); border-radius: 4px; padding: 1px 8px; }
-.tc-bar span, .bar > div { background: var(--green) !important; }
+/* Barras de progreso: un verde brillante solo para ellas (sin texto encima; --green sigue oscuro por contraste) sobre un fondo casi blanco */
+.tc-bar span, .bar > div { background: #58a618 !important; }
+.tc-bar, .bar { background: #fffaf0 !important; }
 .level-pill { border: 2px solid var(--ink); }
 
 /* Hover / press: verde */
