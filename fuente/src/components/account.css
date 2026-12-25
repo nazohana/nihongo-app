@@ -28,5 +28,6 @@
 /* El rosa del header de Japonés de guerrilla (weekly.css) */
 .account-promo { background: #eeaaa2; border: 2.5px solid var(--ink); border-radius: 4px; padding: 16px; margin-bottom: 26px; }
 .account-promo p { margin: 0 0 12px; }
-.account-promo .btn-row { align-items: center; gap: 6px 18px; }
+.account-promo .btn-row { align-items: center; gap: 6px 14px; }
+.account-promo .btn { padding: 12px 14px; }
 .account-promo .link { padding: 10px 0; }
