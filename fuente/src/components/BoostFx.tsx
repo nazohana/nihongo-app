@@ -3,10 +3,12 @@ import './boost.css'
 
 /** Lo que sobresalen los rayos de la barra (px) */
 const OUT = 14
-/** Duración de los rayos y de su final, en el que se apagan (ms) */
-const BOLTS_MS = 3000, FADE_MS = 500
-/** Un rayo cambia de forma cada tanto, y el lienzo se repinta como mucho a este ritmo (ms) */
-const SHAPE_MS = 80, FRAME_MS = 32
+/** Tiempo en el que salen rayos (ms) */
+const BOLTS_MS = 3000
+/** Lo que vive cada rayo y lo que tarda en salir el siguiente (ms). Nunca hay más de MAX a la vez. */
+const LIFE = [420, 620] as const, NEXT = [220, 480] as const, MAX = 2
+/** El lienzo se repinta como mucho a este ritmo (ms) */
+const FRAME_MS = 32
 /** Cada cuánto se mira si algo tapa la barra (una ventana, un test o la pantalla de inicio) */
 const LOOK_MS = 300
 const COLORS = {
@@ -33,30 +35,29 @@ function bolt(from: Point, to: Point, sway: number): Point[] {
 }
 
 interface Bar { x: number; y: number; w: number; h: number; /** Ancho lleno */ fill: number }
-interface Stroke { line: Point[]; size: number }
+interface Stroke { line: Point[]; born: number; life: number }
 
-/** Dos rayos a lo largo de lo lleno, con ramas que saltan por los bordes de la barra */
-function makeBolts({ x, y, w, h, fill }: Bar): Stroke[] {
-  // Con la barra casi vacía recorren al menos un trozo, para que se vean
-  const len = Math.max(fill, Math.min(w, 26)), mid = y + h / 2, out: Stroke[] = []
-  for (const size of [1, .7]) {
-    const main = bolt([x, mid + rnd(-h, h) * .3], [x + len, mid + rnd(-h, h) * .4], h * .75)
-    out.push({ line: main, size })
-    const branches = Math.min(5, 1 + Math.round(len / 45))
-    for (let i = 0; i < branches; i++) {
-      const from = main[Math.floor(rnd(1, main.length - 1))], up = Math.random() < .5 ? -1 : 1
-      const to: Point = [from[0] + rnd(5, 18) * (Math.random() < .35 ? -1 : 1), up < 0 ? y - rnd(3, OUT - 4) : y + h + rnd(3, OUT - 4)]
-      out.push({ line: bolt(from, to, 5), size: size * .6 })
-    }
-  }
-  return out
+/** Un rayo de un punto a otro de lo lleno; a veces una de sus puntas asoma por el borde de la barra */
+function makeBolt({ x, y, w, h, fill }: Bar, now: number): Stroke {
+  // Con la barra casi vacía ocupa al menos un trozo, para que se vea
+  const room = Math.max(fill, Math.min(w, 26)), len = Math.min(room, rnd(45, 70), Math.max(18, room * rnd(.6, .95)))
+  const a = x + rnd(0, room - len), edge = () => (Math.random() < .5 ? y - rnd(3, 6) : y + h + rnd(3, 6)), inside = () => y + rnd(.25, .75) * h
+  const out = Math.random()
+  const line = bolt([a, out < .3 ? edge() : inside()], [a + len, out > .7 ? edge() : inside()], h * .4)
+  return { line: Math.random() < .3 ? line.reverse() : line, born: now, life: rnd(...LIFE) }
+}
+
+/** El trozo de una línea entre dos puntos de su recorrido (0 a 1) */
+function slice(line: Point[], from: number, to: number): Point[] {
+  const n = line.length - 1, at = (u: number): Point => { const i = Math.min(n - 1, Math.floor(u * n)), f = u * n - i; return [line[i][0] + (line[i + 1][0] - line[i][0]) * f, line[i][1] + (line[i + 1][1] - line[i][1]) * f] }
+  return [at(from), ...line.filter((_, i) => i / n > from && i / n < to), at(to)]
 }
 
 interface Mote { x: number; y: number; r: number; speed: number; phase: number }
 const makeMotes = (n: number): Mote[] => Array.from({ length: n }, () => ({ x: Math.random(), y: rnd(.12, .88), r: rnd(.5, 1.25), speed: rnd(5, 13), phase: rnd(0, 7) }))
 
 /**
- * La barra de nivel con un X2 o un X3 activo: la primera vez que se ve en cada sección (`place`) la recorren rayos durante 3 segundos y, después, se mueve su degradado con partículas de luz.
+ * La barra de nivel con un X2 o un X3 activo: la primera vez que se ve en cada sección (`place`) la recorren unos pocos rayos finos durante 3 segundos y, después, se mueve su degradado con partículas de luz.
  * Va en el mismo contenedor que la barra (.bar) y se dibuja encima. Se para si la barra no está a la vista; con «reducir movimiento» queda solo el degradado fijo (boost.css).
  */
 export function BoostFx({ boost, place }: { boost: 2 | 3; place: string }) {
@@ -105,16 +106,25 @@ export function BoostFx({ boost, place }: { boost: 2 | 3; place: string }) {
       c.restore()
     }
 
-    const drawBolts = (now: number, alpha: number) => {
-      if (now - shaped > SHAPE_MS) { shaped = now; strokes = makeBolts(size) }
-      const flash = alpha * rnd(.75, 1)
-      c.lineCap = c.lineJoin = 'round'
-      // De fuera a dentro: resplandor ancho, resplandor y el centro casi blanco
-      for (const [width, ink] of [[7, `rgba(${color.glow}, ${.2 * flash})`], [3.6, `rgba(${color.glow}, ${.75 * flash})`], [1.3, `rgba(${color.core}, ${flash})`]] as const) {
-        c.strokeStyle = ink
-        for (const s of strokes) {
-          c.lineWidth = width * s.size
-          c.beginPath(); s.line.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.stroke()
+    /** Cada rayo nace en una punta, avanza hasta la otra y se apaga desde donde empezó; las dos puntas acaban afiladas */
+    const drawBolts = (now: number) => {
+      strokes = strokes.filter((s) => now - s.born < s.life)
+      if (now >= shaped && strokes.length < MAX && now - begun < BOLTS_MS - LIFE[1]) { strokes.push(makeBolt(size, now)); shaped = now + rnd(...NEXT) }
+      for (const s of strokes) {
+        const t = (now - s.born) / s.life, head = Math.min(1, t / .55), tail = Math.max(0, (t - .4) / .6)
+        if (head - tail < .02) continue
+        const line = slice(s.line, tail, head), last = line.length - 1
+        const alpha = Math.min(1, (1 - t) / .3)
+        // De fuera a dentro: resplandor suave, color y el centro claro
+        for (const [width, ink] of [[4.5, `rgba(${color.glow}, ${.13 * alpha})`], [2.1, `rgba(${color.glow}, ${.5 * alpha})`], [1.1, `rgba(${color.core}, ${.95 * alpha})`]] as const) {
+          const up: Point[] = [], down: Point[] = []
+          line.forEach(([px, py], i) => {
+            const a = line[Math.max(0, i - 1)], b = line[Math.min(last, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+            const half = (width / 2) * Math.sin((Math.PI * i) / last) ** .6, nx = (-(b[1] - a[1]) / d) * half, ny = ((b[0] - a[0]) / d) * half
+            up.push([px + nx, py + ny]); down.unshift([px - nx, py - ny])
+          })
+          c.fillStyle = ink
+          c.beginPath(); [...up, ...down].forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath(); c.fill()
         }
       }
     }
@@ -128,9 +138,9 @@ export function BoostFx({ boost, place }: { boost: 2 | 3; place: string }) {
       if (!begun && !shown.has(place)) { shown.add(place); begun = now }
       const t = begun ? now - begun : BOLTS_MS
       c.clearRect(0, 0, canvas.width, canvas.height)
-      const fading = Math.min(1, Math.max(0, (t - BOLTS_MS + FADE_MS) / FADE_MS))
-      drawFlow(now, Math.min(dt, 100), .35 + .65 * fading)
-      if (fading < 1) drawBolts(now, 1 - fading)
+      // Las partículas van apareciendo cuando se acaban los rayos
+      drawFlow(now, Math.min(dt, 100), Math.min(1, .35 + .65 * Math.max(0, (t - BOLTS_MS + 600) / 600)))
+      if (t < BOLTS_MS) drawBolts(now)
     }
     const stop = () => { cancelAnimationFrame(frame); frame = 0 }
     const check = () => { if (covered()) stop(); else if (!frame) { fit(); frame = requestAnimationFrame(draw) } }
