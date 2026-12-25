@@ -7,7 +7,7 @@ import { stopSpeaking } from '../lib/speech'
 import { songUrl } from '../lib/songAudio'
 import { romajiPhrase } from '../lib/romaji'
 import { MarkWord } from './Words'
-import { Icon } from './ui'
+import { HeroHeader, Icon } from './ui'
 import { usePageActive } from './Pager'
 
 type A = Extract<Activity, { kind: 'song' }>
@@ -88,10 +88,13 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
 
   return (
     <>
-      <div className="song-head">
+      {/* Al escuchar va la cabecera ilustrada; con la pregunta, solo el título, para que quepa la letra */}
+      {!asking ? (
+        <HeroHeader over={a.label} title={<Ja text={song.title} />} img={`./heads/${song.id}.webp`}><span className="hero-head-sub">{song.es}</span></HeroHeader>
+      ) : <div className="song-head">
         <h3><RomajiOn value={romaji}><Ja text={picking ? toPlain(song.title) : song.title} /></RomajiOn></h3>
         <span className="muted">{song.es}</span>
-      </div>
+      </div>}
       {canPlay && (
         <div className="song-player">
           <audio ref={audio} src={src} preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}

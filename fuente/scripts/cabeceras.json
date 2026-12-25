@@ -109,5 +109,10 @@
   "voc-expresiones": ["portadas/subtemas/cards-s4.png", 543, 31, 993, 481],
   "hira-basico": ["portadas/subtemas/cards-s4.png", 31, 543, 481, 993],
   "kata-extranjero": ["portadas/subtemas/cards-s6.png", 31, 31, 481, 481],
-  "kanji-lugares": ["portadas/subtemas/cards-s7.png", 35, 35, 477, 477]
+  "kanji-lugares": ["portadas/subtemas/cards-s7.png", 35, 35, 477, 477],
+  "usagi": ["canciones/laminas-nuevas.png", 26, 26, 486, 486],
+  "kagome": ["canciones/laminas-nuevas.png", 538, 26, 998, 486],
+  "toryanse": ["canciones/laminas-nuevas.png", 1050, 26, 1510, 486],
+  "komoriuta": ["canciones/laminas-nuevas.png", 26, 538, 486, 998],
+  "yuki": ["canciones/laminas-nuevas.png", 538, 538, 998, 998]
 }

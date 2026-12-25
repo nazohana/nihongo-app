@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { weekOf } from '../lib/badges'
 import { isMissionDone, missionTest, stageOf, themeOf, type Theme } from '../lib/mission'
@@ -7,19 +7,17 @@ import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Markdown } from './Markdown'
 import { WeeklyCard, WeeklyModule } from './Weekly'
-import { Icon } from './ui'
+import { HeroHeader, Icon } from './ui'
 import { Words } from './Words'
 import './mission.css'
 
-/** Paisajes (public/mision) y el color oscuro al que se funden para que se lea el texto */
+/** Paisajes (public/mision) y el color oscuro («r g b») al que se funden para que se lea el título */
 const SHADE: Record<string, string> = {
-  jizo: '#16294a', fuji: '#3b2f4d', onsen: '#14263f', templo: '#15244a',
-  pagoda: '#4a2336', arrozal: '#1f3a2c', cedros: '#23301f', carpas: '#173a4a',
-  torii: '#143350', hortensias: '#22334a', festival: '#2a1f3d', luciernagas: '#10283a',
-  luna: '#1a2740', arces: '#4d1f1a', zorros: '#33161c', te: '#3d2a1c',
+  jizo: '22 41 74', fuji: '59 47 77', onsen: '20 38 63', templo: '21 36 74',
+  pagoda: '74 35 54', arrozal: '31 58 44', cedros: '35 48 31', carpas: '23 58 74',
+  torii: '20 51 80', hortensias: '34 51 74', festival: '42 31 61', luciernagas: '16 40 58',
+  luna: '26 39 64', arces: '77 31 26', zorros: '51 22 28', te: '61 42 28',
 }
-const shade = (pic: string) => ({ '--shade': SHADE[pic] }) as CSSProperties
-const Scene = ({ pic }: { pic: string }) => <img className="mission-scene" src={`./mision/${pic}.webp`} alt="" draggable={false} />
 
 /** Módulo de la misión de la semana, en Temas: el header es fijo y la tarjeta, la de cada semana. Desaparece al terminarla y vuelve el lunes con otro tema. */
 export function MissionSection({ start }: { start: StartQuiz }) {
@@ -47,15 +45,10 @@ export function MissionIntro({ theme, stage, onExit, onDone }: { theme: Theme; s
         <button className="icon-btn" onClick={onExit} aria-label="Salir">✕</button>
         <div className="bar"><div style={{ width: 0 }} /></div>
       </header>
-      <div className="quiz-body mission-intro">
-        <h2 className="act-label">Lee esto antes de practicar</h2>
-        <div className="mission-head" style={shade(theme.pic)}>
-          <Scene pic={theme.pic} />
-          <div className="mission-title">
-            <h3>{theme.title}</h3>
-            <p className="mission-jp"><Words text={theme.jp} revealed ctx={{ jp: theme.jp, es: theme.title }} /> <button className="mini-play" onClick={() => speak(theme.jp)} aria-label="Escuchar"><Icon name="audio" size={22} /></button></p>
-          </div>
-        </div>
+      <div className="mission-intro">
+        <HeroHeader over="Lee esto antes de practicar" title={theme.title} img={`./mision/${theme.pic}.webp`} shade={SHADE[theme.pic]}>
+          <p className="mission-jp"><Words text={theme.jp} revealed ctx={{ jp: theme.jp, es: theme.title }} /> <button className="mini-play" onClick={() => speak(theme.jp)} aria-label="Escuchar"><Icon name="audio" size={22} /></button></p>
+        </HeroHeader>
         <div className="mission-listen">
           <button className="play" onClick={() => speak(tale)}><Icon name="audio" size={28} /> Escuchar</button>
           <button className="play slow" onClick={() => speak(tale, 0.55)}>🐢 Lento</button>

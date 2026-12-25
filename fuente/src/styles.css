@@ -379,6 +379,15 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
   .hero-head-text { padding-bottom: 28px; }
   .hero-head h1 { max-width: 16em; font-size: max(24px, calc(42px + var(--fs, 0px))); }
 }
+/* La misma cabecera dentro de un test (misión y karaoke): se desliza a todo el ancho y lo demás sigue en la columna de las actividades */
+.mission-intro, .quiz-body:has(> .hero-head) { --side: max(48px, calc(50vw - 380px)); max-width: none; padding: 0 var(--side) 160px; }
+@media (max-width: 600px) { .mission-intro, .quiz-body:has(> .hero-head) { --side: 16px; } }
+.quiz .hero-head { margin: 0 calc(-1 * var(--side)) 22px; }
+.quiz .hero-head-text { padding-left: var(--side); padding-right: var(--side); }
+.quiz:has(.hero-head) .quiz-head { padding-bottom: 14px; }
+/* El enunciado va dentro de la cabecera */
+.quiz-body:has(> .hero-head) > .act-label { display: none; }
+.hero-head-sub { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); }
 /* Botones secundarios de solo texto: gris oscuro, nunca verde */
 .link { color: #4a4642; text-decoration: underline; text-decoration-color: #8f8880; text-underline-offset: 3px; }
 .tabbar button.active { background: transparent; }
