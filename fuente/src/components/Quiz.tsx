@@ -143,8 +143,8 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
     setGained({ weekly, boost, from, to: yearXp(getState()) })
     const count = piecesOf(getState(), week)
     giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
-    if (!weekly && !jlptLevel && !spec.duel) giveOmamori((score / total) * 100, before === PIECES)
     if (count > before) giveDayPiece(count)
+    if (!weekly && !jlptLevel && !spec.duel) giveOmamori((score / total) * 100, before === PIECES)
     if (weekly) giveGoldOmamori({ weekly: mission ? missionKey(mission.week) : `semanal/${spec.weekly}` })
     if (jlptLevel) {
       if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })

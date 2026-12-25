@@ -48,31 +48,63 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .omamori-float { position: absolute; inset: 0; animation: omamori-float 3.2s ease-in-out infinite; transform-origin: 50% 0; }
 @keyframes omamori-float { 0%, 100% { transform: translateY(6px) rotate(-2.5deg); } 50% { transform: translateY(-10px) rotate(2.5deg); } }
 .omamori-body { position: absolute; left: 0; top: calc(var(--w) * .42); width: 100%; }
-/* El lazo son dos copias de la misma imagen, cada una con su mitad: al abrirlo se separan */
 .omamori-lace { position: absolute; left: 9%; top: 0; width: 82%; }
-.omamori-lace.left { clip-path: inset(0 50% 0 0); }
-.omamori-lace.right { clip-path: inset(0 0 0 50%); }
-.omamori-paper { position: absolute; left: 21%; top: calc(var(--w) * .5); width: 58%; height: calc(var(--w) * 1.2); display: grid; place-items: center; background: #fffaf0; border: 2.5px solid var(--ink); border-radius: 3px; color: var(--ink); opacity: 0; }
-.omamori-paper::before { content: ''; position: absolute; inset: 6px; border: 2px solid var(--red); border-radius: 2px; opacity: .7; }
-.omamori-paper span { writing-mode: vertical-rl; font-weight: 800; font-size: calc(var(--w) * .17); letter-spacing: .08em; }
-.is-open .omamori, .is-out .omamori { animation: none; }
-.is-open .omamori { transform: scale(1.2); }
-.is-open .omamori-float, .is-out .omamori-float { animation: none; }
-.is-open .omamori-lace, .is-out .omamori-lace { animation: lace-left .8s cubic-bezier(.4, 0, .8, .6) .15s both; }
-.is-open .omamori-lace.right, .is-out .omamori-lace.right { animation-name: lace-right; }
-@keyframes lace-left { 25% { transform: translate(-7%, -3%) rotate(-9deg); opacity: 1; } 100% { transform: translate(-75%, 85%) rotate(-75deg); opacity: 0; } }
-@keyframes lace-right { 25% { transform: translate(7%, -3%) rotate(9deg); opacity: 1; } 100% { transform: translate(75%, 85%) rotate(75deg); opacity: 0; } }
-.is-open .omamori-paper, .is-out .omamori-paper { animation: paper-up .8s cubic-bezier(.3, 1.2, .5, 1) .55s both; }
-@keyframes paper-up { from { transform: none; opacity: 1; } to { transform: translateY(-86%); opacity: 1; } }
-/* El sobre sube y se va; el premio llega desde abajo */
-.is-out .omamori { animation: omamori-out .48s cubic-bezier(.5, 0, .9, .5) both; }
-@keyframes omamori-out { from { transform: scale(1.2); } to { transform: translateY(-110vh) scale(1.2); } }
-.ripple { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border: 5px solid #ffe9b8; border-radius: 50%; pointer-events: none; animation: ripple .8s ease-out both; }
-@keyframes ripple { from { transform: scale(.1); opacity: 1; } to { transform: scale(4); opacity: 0; } }
+/* Al tocarlo gira en 3D cada vez más deprisa; de frente, a los 780 ms, se vuelve blanco de golpe y se desvanece. El premio llega después. Los tiempos están también en Omamori.tsx. */
+.omamori { perspective: 900px; }
+.omamori-float, .omamori-spin { transform-style: preserve-3d; }
+.omamori-spin { position: absolute; inset: 0; transform-origin: 50% 58%; }
+.is-open .omamori-spin { animation: omamori-open 1.2s both; }
+@keyframes omamori-open { 0% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .85, .75); } 65% { transform: translateZ(60px) rotateY(2turn); animation-timing-function: cubic-bezier(.2, .6, .5, 1); } 100% { transform: translateZ(150px) rotateY(2.4turn); } }
+.is-open .omamori { animation: omamori-fade 1.2s linear both; }
+@keyframes omamori-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+/* El que se vuelve dorado gira igual hasta el destello, y sale de él ya de oro */
+.is-turn .omamori-spin { animation: omamori-turn .78s cubic-bezier(.5, 0, .85, .75) both; }
+@keyframes omamori-turn { from { transform: none; } to { transform: translateZ(60px) rotateY(2turn); } }
+.is-gold .omamori-spin { animation: omamori-gold 1.3s cubic-bezier(.15, .7, .3, 1) both; }
+/* Acaba donde empieza metal-sway */
+@keyframes omamori-gold { from { transform: translateZ(60px) rotateY(0); } to { transform: rotateX(5deg) rotateY(calc(2turn - 30deg)); } }
+.is-turned .omamori { animation: none; }
+.is-turned.is-open .omamori { animation: omamori-fade 1.2s linear both; }
+.omamori-flash { background: currentColor; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; color: #fff; opacity: 0; pointer-events: none; transform: translateZ(.5px); }
+.omamori-flash.omamori-body { aspect-ratio: 560 / 895; }
+.omamori-flash.omamori-lace { aspect-ratio: 460 / 464; }
+.omamori-flash.back { transform: translateZ(-.5px); }
+.omamori-flash.medal { display: none; }
+.is-metal .omamori-flash.front { transform: translateZ(3px); }
+.is-metal .omamori-flash.medal { display: block; clip-path: circle(25.8% at 48.2% 48.8%); transform: translateZ(17px); }
+.is-metal .omamori-flash.back { transform: translateZ(-17px); }
+.is-metal .omamori-flash.omamori-lace { transform: translateZ(27px); }
+/* El canto del metal también se enciende */
+.is-open .metal-edge { animation: flash-edge 1.2s linear both; }
+@keyframes flash-edge { 0%, 62% { filter: brightness(.55) saturate(1.2); } 66%, 100% { filter: brightness(2.4) saturate(1.2); } }
+.is-golden .omamori-flash { color: #ffdc62; }
+.is-open .omamori-flash { animation: flash 1.2s linear both; }
+@keyframes flash { 0%, 62% { opacity: 0; } 66%, 100% { opacity: 1; } }
+.is-turn .omamori-flash { color: #ffdc62; animation: flash-turn .78s linear both; }
+@keyframes flash-turn { 0%, 94% { opacity: 0; } 100% { opacity: 1; } }
+.is-gold .omamori-flash { animation: flash-gold 1.3s ease-out both; }
+@keyframes flash-gold { 0%, 12% { opacity: 1; } 60%, 100% { opacity: 0; } }
+/* El dorado brilla mientras gira, antes de fundirse en dorado */
+.is-golden.is-open .omamori-flash { animation-name: flash-golden; }
+@keyframes flash-golden { 0% { opacity: 0; } 60% { opacity: .35; } 66%, 100% { opacity: 1; } }
 .prayer { margin: 10px 0 14px; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); line-height: 1.9; }
 .prayer p { margin: 0; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 .prayer p + p { margin-top: 4px; }
 .prayer-es { text-wrap: pretty; line-height: 1.5; }
+/* Pergamino del mensaje de suerte: arriba y pie fijos, y el centro se repite, así que se alarga con el texto. Ocupa casi todo el ancho del móvil. Dibujos: scripts/cortar_pergamino.py */
+.party-body > .scroll { position: relative; align-self: center; width: min(100%, 560px); }
+.party > .party-card > .party-body.has-scroll { margin-inline: -12px; }
+.scroll > i { position: absolute; inset: 0; background: url(./shop/pergamino-arriba.webp) top / 100% auto no-repeat; }
+.scroll > .scroll-mid { inset: 18px 0; background: url(./shop/pergamino-centro.webp) top / 100% auto repeat-y; transform-origin: 50% 0; animation: scroll-mid .9s cubic-bezier(.3, .7, .3, 1) .35s both; }
+.scroll > .scroll-foot { background-image: url(./shop/pergamino-pie.webp); background-position: bottom; animation: scroll-foot .9s cubic-bezier(.3, .7, .3, 1) .35s both; }
+@keyframes scroll-mid { from { transform: scaleY(0); } }
+@keyframes scroll-foot { from { transform: translateY(calc(-100% + 90px)); } }
+.scroll-text { position: relative; padding: calc(14.3% + 14px) calc(9.6% + 10px) calc(13.7% + 12px); color: var(--ink); animation: scroll-text .5s ease 1s both; }
+@keyframes scroll-text { from { opacity: 0; } }
+.scroll-text .party-jp { margin-top: 0; }
+.scroll-text .prayer { margin: 6px 0 10px; font-size: min(8.6vw, max(16px, calc(19px + var(--fs, 0px)))); }
+.scroll-text .party-text { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.scroll-seal { display: block; width: 54px; margin: 8px 0 0 auto; transform: rotate(-5deg); mix-blend-mode: multiply; }
 
 /* Omamoris de marco, cada uno de su metal: --glow es el color de sus luces */
 .metal-oro { --glow: 255, 214, 92; }
@@ -86,15 +118,15 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .frame-prize { width: min(230px, 62%, 26vh); margin: 10px auto; }
 .frame-pearls { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px 0; font-weight: 800; white-space: nowrap; font-size: min(8vw, max(20px, calc(26px + var(--fs, 0px)))); }
 .frame-pearls img { width: 1.3em; height: 1.3em; filter: saturate(1.7) contrast(1.05); }
-.is-metal .omamori { touch-action: none; perspective: 900px; -webkit-user-select: none; user-select: none; }
+.is-metal .omamori { touch-action: none; -webkit-user-select: none; user-select: none; }
 .is-metal .omamori::before { background: radial-gradient(closest-side, rgba(var(--glow), .75), rgba(var(--glow), 0)); animation: metal-halo 2.4s ease-in-out infinite; }
 @keyframes metal-halo { 50% { opacity: .6; } }
-.is-metal .omamori-float { transform-style: preserve-3d; animation: metal-float 3.6s ease-in-out infinite; }
+.is-metal .omamori-float { animation: metal-float 3.6s ease-in-out infinite; }
 @keyframes metal-float { 0%, 100% { transform: translateY(9px); } 50% { transform: translateY(-13px); } }
 /* Sin el dedo se mece solo; con él, --tx y --ty (tilt.ts) lo inclinan */
-.metal-in { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 58%; animation: metal-sway 6s ease-in-out infinite; }
+.is-idle .metal-in { animation: metal-sway 6s ease-in-out infinite; }
 @keyframes metal-sway { 0%, 100% { transform: rotateX(5deg) rotateY(-30deg); } 50% { transform: rotateX(-5deg) rotateY(30deg); } }
-.tilting .metal-in { animation: none; transform: rotateX(calc(var(--ty, 0) * -26deg)) rotateY(calc(var(--tx, 0) * 32deg)); }
+.is-idle .tilting .metal-in { animation: none; transform: rotateX(calc(var(--ty, 0) * -26deg)) rotateY(calc(var(--tx, 0) * 32deg)); }
 .metal-edge { transform: translateZ(var(--z)); filter: brightness(.55) saturate(1.2); }
 .metal-medal { clip-path: circle(25.8% at 48.2% 48.8%); transform: translateZ(16px); }
 .metal-lace { position: absolute; inset: 0; transform: translateZ(26px); }
@@ -106,12 +138,11 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 @keyframes metal-sheen { 0% { transform: translateX(-60%); } 60%, 100% { transform: translateX(60%); } }
 .metal-spark { position: absolute; width: 17%; aspect-ratio: 1; margin: -8.5% 0 0 -8.5%; clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%); background: #fffbe0; animation: metal-spark 2.2s ease-in-out infinite backwards; }
 @keyframes metal-spark { 0%, 100% { transform: translateZ(40px) scale(0) rotate(0); } 40% { transform: translateZ(40px) scale(1) rotate(45deg); } 75% { transform: translateZ(40px) scale(0) rotate(90deg); } }
-.is-metal :is(.is-open, .is-out) .omamori::before { animation: none; }
-.is-metal :is(.is-open, .is-out) .omamori-float { animation: none; }
-/* Al abrirse da una vuelta entera mientras sale la oración */
-.is-metal .is-open .metal-in { animation: metal-spin .9s cubic-bezier(.3, .8, .4, 1) both; }
-@keyframes metal-spin { from { transform: rotateY(0); } to { transform: rotateY(1turn); } }
-.is-metal .is-out .metal-in { animation: none; }
+.is-metal :is(.is-open, .is-gold) .omamori-float, :is(.is-open, .is-turn) .omamori-float { animation-play-state: paused; }
+.is-golden:is(.is-open, .is-gold) .omamori::before { animation: gold-burst 1.2s ease-out both; }
+@keyframes gold-burst { 0% { transform: translate(-50%, -50%); } 65% { transform: translate(-50%, -50%) scale(1.5); } 100% { transform: translate(-50%, -50%) scale(1.25); } }
+.is-golden.is-gold .omamori::before { animation-name: gold-settle; }
+@keyframes gold-settle { 0% { transform: translate(-50%, -50%) scale(.4); } 30% { transform: translate(-50%, -50%) scale(1.7); } 100% { transform: translate(-50%, -50%); } }
 
 .prize-photo { display: block; aspect-ratio: 1; object-fit: cover; width: min(230px, 62%, 30vh); margin: 10px auto 14px; border: var(--border); border-radius: 50%; }
 
@@ -131,11 +162,18 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .masu { height: 38px; background: repeating-linear-gradient(2deg, #e0b26f 0 9px, #d9a75f 9px 11px); }
 .masu-back { height: 56px; background: #a97842; }
 
+/* Mientras gira no lleva el marco del foco */
+.omamori-stage:not(.is-idle) .omamori { outline: none; }
+
+/* Con menos movimiento no gira ni destella: solo se desvanece, y el dorado aparece */
 @media (prefers-reduced-motion: reduce) {
-  .omamori, .omamori-float, .omamori-hint, .omamori-stage h2, .pearl-chip span, .is-out .omamori { animation: none; }
-  .is-open .omamori-lace, .is-out .omamori-lace, .is-open .omamori-paper, .is-out .omamori-paper { animation-duration: .01s; animation-delay: 0s; }
-  .ripple, .metal-lights i, .metal-sheen { display: none; }
-  .metal-rays, .is-metal .omamori::before, .is-metal .omamori-float, .is-metal .metal-in, .metal-spark { animation: none; }
+  .omamori, .omamori-float, .omamori-hint, .omamori-stage h2, .pearl-chip span, .is-metal .omamori-float, .is-idle .metal-in, .is-open .omamori-spin, .is-turn .omamori-spin, .omamori-stage .omamori-flash, .is-open .metal-edge { animation: none; }
+  .is-turn .omamori, .is-turn.is-turned .omamori { animation: omamori-fade .78s linear both; }
+  .is-gold.is-turned .omamori { animation: in .6s ease both; }
+  .is-gold .omamori-spin { animation: none; }
+  .metal-lights i, .metal-sheen { display: none; }
+  .scroll > .scroll-mid, .scroll > .scroll-foot, .scroll-text { animation: none; }
+  .metal-rays, .is-metal .omamori-stage .omamori::before, .metal-spark { animation: none; }
 }
 
 /* ---------- Tienda ---------- */
