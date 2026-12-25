@@ -81,9 +81,10 @@ export function InviteModal({ from, onClose }: { from: Arrival; onClose: () => v
     <div className="modal party">
       <div className="modal-card party-card invite-modal" role="dialog" aria-modal="true" aria-label={title}>
         <div className="party-body">
+          {result === 'amigo' && <PearlRain count={6} />}
           {welcome ? <ThumbsUp /> : <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
           <h2>{title}</h2>
-          {!welcome && <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />}
+          {!welcome && result !== 'amigo' && <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />}
           <p className="party-text">{
             welcome ? `Tu web app para aprender japonés fácilmente y ganar premios. ¡Únete ya y gana ${INVITE_PEARLS} perlas gracias a tu amigo!`
             : result === 'amigo' ? 'Tu amigo ha estrenado Nekongo con tu invitación. Tus perlas ya están en el contador.'
@@ -124,9 +125,9 @@ export function FriendModal({ onClose }: { onClose: () => void }) {
     <div className="modal party">
       <div className="modal-card party-card invite-modal" role="dialog" aria-modal="true" aria-label={title}>
         <div className="party-body">
+          <PearlRain count={6} />
           <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>
           <h2>{title}</h2>
-          <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />
           <p className="party-text">{n === 1 ? 'Tu amigo ha estrenado' : `${n} amigos han estrenado`} Nekongo con tu invitación. Tus perlas ya están en el contador.</p>
         </div>
         <button className="btn primary wide" autoFocus onClick={() => { seeFriends(); onClose() }}>Entendido</button>
