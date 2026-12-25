@@ -29,7 +29,7 @@
  *   x2/<AAAA-MM-DD>              ídem, regalada en un omamori; siempre 0 perlas
  *   compra/x3/<AAAA-MM-DD>       experiencia triple comprada para ese día
  *   x3/<AAAA-MM-DD>              ídem, regalada en un omamori dorado; siempre 0 perlas
- *   salvador/<AAAA-MM>           protector de racha gratis de ese mes, ya canjeado; siempre 0 perlas
+ *   salvador/<AAAA-MM>           protector de racha gratis de ese mes, que se suma solo; siempre 0 perlas
  *   compra/examen/<nivel>/<at>   intento del Test JLPT; 0 perlas si se usó uno gratis. Dura hasta que se termina un examen de ese nivel
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó; 0 perlas si salió en un omamori dorado
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
@@ -125,8 +125,15 @@ export function brokenStreak({ days, saved }: Done, today = studyDay()) {
 const SAVER = 'salvador/'
 const PROTECTOR = `${BUY}protector/`
 export const protectorKey = (at = Date.now()) => `${PROTECTOR}${at}`
-/** El gratis de este mes. Si no se canjea antes de que acabe, se pierde. */
-export const saverKey = (day = studyDay()) => `${SAVER}${day.slice(0, 7)}`
+/** El gratis de este mes */
+const saverKey = (day = studyDay()) => `${SAVER}${day.slice(0, 7)}`
+/** Suma el gratis de este mes, sin avisar: lo cuenta el globo rojo. La clave es la del mes, así que con varios dispositivos sigue siendo uno. Quien estrena la app lo recibe con su primer día de estudio. */
+export function giveMonthProtector() {
+  const s = getState(), key = saverKey()
+  if (!s.days.length || key in s.pearls) return
+  update((x) => { x.pearls[key] = 0 })
+  queueMicrotask(notifyTestRecorded)
+}
 const got = (p: Ledger) => Object.keys(p).filter((k) => k.startsWith(SAVER) || k.startsWith(PROTECTOR))
 /** Los que quedan sin gastar: no caducan. Si un día protegido resulta que se estudió en otro dispositivo, su protector vuelve. */
 export function protectors({ days, pearls: p }: Progress) {
