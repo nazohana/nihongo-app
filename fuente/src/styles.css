@@ -224,13 +224,28 @@ input:checked + .switch { background: var(--olive); }
 .level-pill.n5 { background: var(--red); }
 .level-pill.n4 { background: var(--olive); }
 
-.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
-/* Entre módulo y módulo van tres temas, en una fila; el grupo de cuatro, también en una */
-@media (min-width: 740px) { .topic-grid { grid-template-columns: repeat(3, 1fr); } .topic-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, 1fr); gap: 14px; } }
+/* Camino de los temas: una línea discontinua une los números en orden y se desvanece donde la corta un header.
+   En móvil baja por la izquierda, con cada número a media altura de su tarjeta */
+.topic-grid { --fade: 34px; position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.topic-grid::before { content: ""; position: absolute; top: -26px; bottom: -26px; left: 16px; width: 4px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='20'%3E%3Crect x='0' y='4' width='4' height='12' rx='2' fill='%23463226'/%3E%3C/svg%3E") repeat-y; mask: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+/* El primer grupo nace del título del nivel */
+.level-title + .topic-grid::before { top: -10px; mask: linear-gradient(#000 calc(100% - var(--fade)), transparent); }
+.topic-step { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; }
+.topic-step.done .tc-num { background: var(--green); }
+/* Móvil apaisado y tabletas pequeñas: la tarjeta, tumbada */
+@media (min-width: 560px) and (max-width: 739px) { .topic-card { flex-direction: row !important; } .topic-card .cover { width: 46%; flex: none; border-bottom: none !important; border-right: var(--border); } .tc-body { flex: 1; min-width: 0; justify-content: center; } }
+/* iPad: entre módulo y módulo van tres temas (o cuatro) en una fila; la línea va en horizontal por encima, con cada número centrado sobre su tarjeta */
+@media (min-width: 740px) {
+  .topic-grid { --fade: 60px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .topic-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .topic-grid::before, .level-title + .topic-grid::before { top: 16px; bottom: auto; left: -32px; right: -32px; width: auto; height: 4px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='4'%3E%3Crect x='4' y='0' width='12' height='4' rx='2' fill='%23463226'/%3E%3C/svg%3E") repeat-x; mask: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+  .topic-step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: stretch; justify-items: center; gap: 10px; }
+  .topic-card { width: 100%; }
+}
 .topic-card { display: flex; flex-direction: column; background: var(--card); border-radius: 16px; overflow: hidden; text-align: left; padding: 0; transition: transform .08s, box-shadow .08s; }
 .topic-card .cover { aspect-ratio: 3 / 2; border-bottom: var(--border); }
 .tc-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; position: relative; }
-.tc-num { position: absolute; top: -20px; right: 12px; width: 36px; height: 36px; border-radius: 18px; background: var(--red); color: #fff; border: var(--border); display: grid; place-items: center; font-weight: 800; }
+.tc-num { position: relative; width: 36px; height: 36px; border-radius: 18px; background: var(--red); color: #fff; border: var(--border); display: grid; place-items: center; font-weight: 800; }
 .tc-title { font-size: max(10px, calc(18px + var(--fs, 0px))); }
 .tc-jp { color: var(--muted); font-size: max(10px, calc(14px + var(--fs, 0px))); }
 .tc-bar { height: 8px; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; margin-top: 6px; background: var(--bg); }

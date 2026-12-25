@@ -53,25 +53,28 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
     // Aprobar el test del tema lo completa aunque no se hayan hecho los subtemas por separado.
     complete: (completed[t.id] ?? 0) >= DONE_PCT,
   })
+  /** Un grupo de temas, unidos por la línea de puntos que marca el orden */
   const grid = (list: Topic[], offset: number) => (
-    <div className="topic-grid">
+    <ol className="topic-grid" start={offset + 1}>
       {list.map((t, i) => {
         const { done, complete } = progress(t)
         return (
-          <button key={t.id} className={`topic-card ${complete ? 'done' : ''}`} onClick={() => ready(t) && setTopic(t)}>
-            <Cover id={t.id} tag={complete ? '✓ Tema completado' : undefined} />
-            <Grade pct={completed[t.id]} />
-            <span className="tc-body">
-              <span className="tc-num">{offset + i + 1}</span>
-              <span className="tc-title">{t.title}</span>
-              <span className="tc-jp" lang="ja"><Ja text={t.jp} /></span>
-              <span className="tc-bar"><span style={{ width: `${complete ? 100 : (done / t.subtopics.length) * 100}%` }} /></span>
-              {!complete && <span className="tc-meta">{done}/{t.subtopics.length} subtemas</span>}
-            </span>
-          </button>
+          <li key={t.id} className={`topic-step ${complete ? 'done' : ''}`}>
+            <span className="tc-num" aria-hidden>{offset + i + 1}</span>
+            <button className={`topic-card ${complete ? 'done' : ''}`} onClick={() => ready(t) && setTopic(t)}>
+              <Cover id={t.id} tag={complete ? '✓ Tema completado' : undefined} />
+              <Grade pct={completed[t.id]} />
+              <span className="tc-body">
+                <span className="tc-title">{t.title}</span>
+                <span className="tc-jp" lang="ja"><Ja text={t.jp} /></span>
+                <span className="tc-bar"><span style={{ width: `${complete ? 100 : (done / t.subtopics.length) * 100}%` }} /></span>
+                {!complete && <span className="tc-meta">{done}/{t.subtopics.length} subtemas</span>}
+              </span>
+            </button>
+          </li>
         )
       })}
-    </div>
+    </ol>
   )
   /** Los temas de un nivel, con el karaoke, las historietas y guerrilla repartidos entre ellos a partes iguales, y su examen */
   const level = (list: Topic[], offset: number, name: 'N5' | 'N4') => {
