@@ -1,5 +1,0 @@
-.weekly-prize { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 4px; font-weight: 800; font-size: max(12px, calc(16px + var(--fs, 0px))); }
-.weekly-prize > span { display: inline-flex; align-items: center; gap: 6px; }
-.weekly-omamori { position: relative; flex: none; width: 23px; height: 43px; }
-.weekly-omamori img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
-.weekly-omamori .prize-lace { left: 9%; bottom: auto; top: -3px; width: 82%; }

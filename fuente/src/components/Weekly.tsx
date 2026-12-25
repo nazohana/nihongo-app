@@ -1,0 +1,47 @@
+import type { ReactNode } from 'react'
+import { addDays } from '../lib/badges'
+import { Ja } from '../lib/furigana'
+import { WEEKLY_TIMES } from '../lib/weekly'
+import { Deadline } from './Deadline'
+import { OmamoriArt } from './LevelPath'
+import { Grade, Progress } from './ui'
+import './weekly.css'
+
+/** Lo que se gana con una misión semanal: la XP multiplicada y un omamori dorado */
+const WeeklyPrize = () => (
+  <div className="weekly-prize">
+    <span className="weekly-star"><img src="./icons/estrella.webp" alt="" /><b>x{WEEKLY_TIMES}</b><span className="sr-only"> en experiencia</span></span>
+    <span className="weekly-gift"><OmamoriArt className="weekly-omamori" gold /><b>x1</b><span className="sr-only"> omamori dorado</span></span>
+  </div>
+)
+
+/** Módulo de Temas de lo semanal: header a todo el ancho, con su dibujo (public/media/<place>.webp) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. */
+export function WeeklyModule({ place, title, text, prize, children }: { place: 'japon' | 'karaoke' | 'historietas'; title: string; text: string; prize: boolean; children: ReactNode }) {
+  return (
+    <section className={`weekly weekly-${place}`} id={place}>
+      <div className="weekly-top">
+        <img src={`./media/${place}.webp`} alt="" />
+        <div className="weekly-text"><h2>{title}</h2><p>{text}</p>{prize && <WeeklyPrize />}</div>
+      </div>
+      <div className="weekly-cards">{children}</div>
+    </section>
+  )
+}
+
+/** Tarjeta de un ejercicio semanal. `pct`: su nota de esta semana, si está hecho. `week`: la semana en que acaba, para enseñar el tiempo que queda. */
+export function WeeklyCard({ img, tag, title, text, pct, week, onOpen }: { img: string; tag: string; title: string; text: string; pct?: number; week?: string; onOpen: () => void }) {
+  const done = pct !== undefined
+  return (
+    <button className={`sub-card weekly-card ${done ? 'done' : ''}`} onClick={onOpen}>
+      <span className="sub-img"><img src={img} alt="" loading="lazy" /></span>
+      <Grade pct={pct} />
+      <span className="sub-body">
+        <span className="tag">{tag}</span>
+        <span className="li-title"><Ja text={title} /></span>
+        <span className="sub-desc">{text}</span>
+        {!done && week && <Deadline weekly last={addDays(week, 6)} />}
+        <span className="sub-foot">{done ? <Progress pct={pct} /> : <span className="weekly-cta">Empezar</span>}</span>
+      </span>
+    </button>
+  )
+}
