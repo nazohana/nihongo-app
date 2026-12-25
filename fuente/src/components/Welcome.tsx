@@ -39,6 +39,7 @@ export function Welcome({ start, onClose, onAccount, onKanji }: { start: StartQu
         {step === 'n3' && <>
           <button className="btn primary wide" autoFocus onClick={onClose}>Repasar N5 y N4</button>
           <button className="btn wide" onClick={() => { onClose(); onKanji() }}>Practicar kanji</button>
+          <button className="link promo-later" onClick={onClose}>Ahora no</button>
         </>}
       </div>
     </div>

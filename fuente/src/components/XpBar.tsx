@@ -6,7 +6,9 @@ import { PRIZE_NAME, PrizeArt, useLevelPrizes } from './LevelPath'
 
 /** Barra de nivel con el premio del siguiente al final: es lo que se consigue al llenarla. */
 export function LevelBar({ lv, progress }: { lv: number; progress: number }) {
-  const prize = useLevelPrizes(lv + 1)[lv - 1]
+  const next = useLevelPrizes(lv + 1)[lv - 1]
+  // Al acabar un test el nivel ya está dado mientras la barra aún avanza: se sigue viendo el omamori, sin destapar lo que trae
+  const prize = next.got && next.kind !== 'avatar' ? { ...next, kind: 'omamori' as const } : next
   return (
     <div className="level-bar">
       <div className="bar"><div style={{ width: `${progress * 100}%` }} /></div>
