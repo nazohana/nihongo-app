@@ -621,7 +621,11 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .pic-name { display: block; padding: 6px 4px; font-size: max(10px, calc(18px + var(--fs, 0px))); }
 .match-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .match-slot { position: relative; padding: 0; border: var(--border); border-radius: 4px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
-.match-slot.selected { outline: 5px solid var(--red); }
+/* Card con ilustración pulsada o elegida: su borde no cambia; dentro, a 4 px, un segundo marco naranja como el del sello «Obtenido».
+   La franja entre los dos lleva el color de la card para que el naranja se vea sobre cualquier dibujo. */
+.options.pics .card:active { outline: none; background: var(--card); }
+.options.pics .card:not(.correct, .wrong, .dim):active::after, .match-slot.selected::after { content: ''; position: absolute; inset: 4px; border: 2px solid var(--red); border-radius: 2px; box-shadow: 0 0 0 5px var(--card), inset 0 0 0 2px var(--card); pointer-events: none; }
+.match-slot .panel-num { z-index: 1; }
 .match-slot.correct { background: var(--green-soft); border-color: var(--green); }
 .match-slot.wrong { background: var(--bad-soft); border-color: var(--bad); }
 .match-slot .stamp { top: 34px; }
