@@ -98,7 +98,7 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
       {canPlay && (
         <div className="song-player">
           <audio ref={audio} src={src} preload="auto" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-            onEnded={() => { setPlaying(false); setNow(0); if (!asking) ask() }} />
+            onEnded={() => { setPlaying(false); setNow(0) }} />
           <button className="play" onClick={toggle} disabled={!src}><Icon name="audio" size={28} /> {playing ? 'Pausa' : 'Escuchar'}</button>
           <button className={`play slow ${slow ? 'on' : ''}`} aria-pressed={slow} onClick={() => setSlow(!slow)}>🐢 Lento</button>
           <div className="bar"><div style={{ width: `${Math.min(100, (now / song.dur) * 100)}%` }} /></div>

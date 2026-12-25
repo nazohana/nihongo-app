@@ -16,7 +16,6 @@ import { giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, piecesOf } from '.
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { WEEKLY_TIMES } from '../lib/weekly'
-import { PearlChip } from './Pearls'
 import { XpBar } from './XpBar'
 import { Icon } from './ui'
 import { JlptEnd, JlptParty } from './JlptEnd'
@@ -71,7 +70,7 @@ export type Extra = { pick?: number; val?: string; note?: string; order?: string
 export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] } & Extra
 
 /** onCancel: se ha cerrado la ventana de crear la cuenta, sin que el test cuente */
-export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExit: () => void; onCancel: () => void; onShop: () => void }) {
+export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () => void; onCancel: () => void }) {
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? spec.activities.map((x, i) => (spec.saved?.results[i] ? x : noAlt([x])[0])) : spec.activities))
   const audioOff = useAudioOff()
@@ -239,7 +238,6 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
         <button className="icon-btn" onClick={onExit} aria-label="Salir">✕</button>
         <div className="bar"><div style={{ width: `${(idx / total) * 100}%` }} /></div>
         <span className="muted">{view + 1}/{total}</span>
-        <PearlChip onClick={ending ? onShop : undefined} />
       </header>
       <ExamHelp value={!!spec.exam}>
         <Pager view={view} pages={pages} paused={!!pause} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />

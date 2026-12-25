@@ -9,13 +9,10 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export const Price = ({ n }: { n: number }) => <span className="price"><img src={PEARL} alt="" draggable={false} />{fmt(n)}<span className="sr-only"> perlas</span></span>
 
-/** Contador de perlas de la barra superior. Sin onClick (durante un test) solo informa. */
-export function PearlChip({ onClick }: { onClick?: () => void }) {
+/** Contador de perlas de la barra superior. Durante un ejercicio no se enseña. */
+export function PearlChip({ onClick }: { onClick: () => void }) {
   const n = usePearls()
-  const inner = <><img src={PEARL} alt="" draggable={false} /><span key={n}>{fmt(n)}</span></>
-  return onClick
-    ? <button className="pearl-chip" onClick={onClick} aria-label={`${fmt(n)} perlas. Abrir la tienda`}>{inner}</button>
-    : <span className="pearl-chip" role="img" aria-label={`${fmt(n)} perlas`}>{inner}</span>
+  return <button className="pearl-chip" onClick={onClick} aria-label={`${fmt(n)} perlas. Abrir la tienda`}><img src={PEARL} alt="" draggable={false} /><span key={n}>{fmt(n)}</span></button>
 }
 
 /** Globo que enseña el contador a quien estrena la app: '1' mientras espera y '0' cuando ya se ha visto, aunque después borre su progreso */
