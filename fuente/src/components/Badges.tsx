@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { photoImg } from '../lib/photo'
+import { Face } from './Face'
 import { Ja } from '../lib/furigana'
 import {
   addDays, badgeInfo, dayName, frameName, FRAMES, giftLegends, LEGEND_MIN, monthWord, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
@@ -46,7 +46,7 @@ export function Avatar() {
   const own = photo?.startsWith('leyenda/') ? badgeInfo(photo) : undefined
   const mine = useMyFrame()
   const { tier, ring } = own ?? mine
-  return <Medal tier={tier} ring={ring} img={photoImg(photo)} label={`Imagen de perfil, ${frameName(tier)}`} className="avatar" />
+  return <Medal tier={tier} ring={ring} photo={photo ?? ''} label={`Imagen de perfil, ${frameName(tier)}`} className="avatar" />
 }
 
 const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
@@ -59,7 +59,7 @@ function useFrameText() {
 /** Tu foto con un marco, para enseñarlo al ganarlo. Una leyenda lleva el suyo, así que con ella se ve el gato. */
 export function FramedPhoto({ tier }: { tier: Tier }) {
   const photo = useStore((s) => s.photo)
-  return <Medal tier={tier} ring={FRAMES.find((f) => f.tier === tier)!.ring} img={photoImg(photo?.startsWith('leyenda/') ? '' : photo)} label={frameName(tier)} className="" loop />
+  return <Medal tier={tier} ring={FRAMES.find((f) => f.tier === tier)!.ring} photo={photo?.startsWith('leyenda/') ? '' : photo ?? ''} label={frameName(tier)} className="" loop />
 }
 
 /** Nombre de una foto: un badge o un avatar exclusivo */
@@ -83,11 +83,12 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
     onClose()
   }
   useEscape(close)
-  const option = (id: string, label: string) => (
-    <button key={id} className="photo-opt" aria-pressed={photo === id} aria-label={label} onClick={() => setPhoto(id)}>
-      {id.startsWith('leyenda/') ? <Badge id={id} /> : <img src={photoImg(id)} alt="" loading="lazy" draggable={false} />}
+  const option = (id: string, label: string) => {
+    const legend = id.startsWith('leyenda/') && badgeInfo(id)
+    return <button key={id} className="photo-opt" aria-pressed={photo === id} aria-label={label} onClick={() => setPhoto(id)}>
+      {legend ? <Medal tier={legend.tier} ring={legend.ring} photo={id} label="" className="" /> : <Face photo={id} />}
     </button>
-  )
+  }
   const won = [
     { title: 'Avatares semanales', ids: weeks.map((b) => b.id).reverse() },
     { title: 'Leyendas', ids: [...yearLegends(done).reverse(), ...giftLegends(gifts)] },
@@ -130,13 +131,14 @@ const GLOW: Partial<Record<Tier, number>> = { oro: 3, diamante: 6, platino: 5, l
 /** Destellos: x, y y tamaño, en % del badge */
 const SPARKS = [[13, 30, 12], [86, 24, 14], [50, 9, 11], [18, 80, 13], [82, 74, 11], [60, 38, 9]]
 
-function Medal({ tier, ring, img, label, className, loop = false }: { tier: Tier; ring?: string; img: string; label: string; className: string; loop?: boolean }) {
+/** Con photo es la foto de alguien, con la cara centrada; con img, el dibujo entero. */
+function Medal({ tier, ring, img, photo, label, className, loop = false }: { tier: Tier; ring?: string; img?: string; photo?: string; label: string; className: string; loop?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null)
   const glows = !!GLOW[tier]
   useEffect(() => { if (glows) return watchGlow(ref.current!, loop) }, [glows, loop])
   return (
     <span ref={ref} className={`medal medal-${tier} ${ring ? '' : 'medal-bare'} ${className}`} role="img" aria-label={label}>
-      <img className="medal-art" src={img} alt="" draggable={false} />
+      {photo !== undefined ? <Face photo={photo} tier={tier} /> : <img className="medal-art" src={img} alt="" draggable={false} />}
       {ring && <img className="medal-ring" src={ring} alt="" draggable={false} />}
       {GLOW[tier] && <>
         <span className="medal-holo holo-tint" />

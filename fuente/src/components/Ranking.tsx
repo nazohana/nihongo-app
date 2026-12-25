@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { accountDb, accountsEnabled, useAccount } from '../lib/account'
-import { photoImg } from '../lib/photo'
+import { Face } from './Face'
 import { addMonths, badgeInfo, dayName, frameFor, frameName, monthWord, type Tier } from '../lib/badges'
 import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed } from '../lib/ranking'
 import { COUNT_MAX, loadPeople, TOP, type People } from '../lib/rankingCloud'
@@ -187,12 +187,12 @@ function RankRow({ e, onPick }: { e: Placed; onPick: (r: Placed) => void }) {
   const duel = !!e.bot
   // El mío es el que gané el mes pasado; los rivales son nuevos cada mes, así que llevan el básico. Una leyenda lleva siempre el suyo.
   const mine = useMyFrame()
-  const { ring } = (e.photo.startsWith('leyenda/') && badgeInfo(e.photo)) || (me ? mine : frameFor())
+  const { tier, ring } = (e.photo.startsWith('leyenda/') && badgeInfo(e.photo)) || (me ? mine : frameFor())
   return (
     <li className={`rank-row ${e.place <= 3 ? `top-${e.place}` : ''} ${me ? 'me' : ''}`} aria-current={me || undefined}>
       <span className="rank-place"><span className="sr-only">Puesto </span>{e.place > COUNT_MAX ? `+${COUNT_MAX}` : e.place}</span>
       <span className="medal rank-photo" aria-hidden>
-        <img className="medal-art" src={photoImg(e.photo)} alt="" loading="lazy" draggable={false} onError={(ev) => { ev.currentTarget.onerror = null; ev.currentTarget.src = photoImg() }} />
+        <Face photo={e.photo} tier={tier} />
         <img className="medal-ring" src={ring} alt="" loading="lazy" draggable={false} />
       </span>
       <span className="rank-main"><b><Name>{e.name}</Name>{me && <em>Tú</em>}</b><small>Racha: {days(e.streak)} · Nv. {e.level}</small></span>
