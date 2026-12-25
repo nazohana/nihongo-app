@@ -41,7 +41,7 @@ export function WeeklyModule({ place, title, text, prize, action, children }: { 
     <section ref={ref} className={`weekly weekly-${place}`} id={place}>
       <div className="weekly-top">
         <img src={`./media/${place}.webp`} alt="" />
-        <div className="weekly-text"><h2>{title}</h2><p>{text}</p>{prize && <WeeklyPrize />}{action}</div>
+        <div className="weekly-text">{prize && <WeeklyPrize />}<h2>{title}</h2><p>{text}</p>{action}</div>
       </div>
       {children && <div className="weekly-cards">{children}</div>}
     </section>
