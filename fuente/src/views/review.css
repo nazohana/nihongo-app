@@ -12,14 +12,15 @@
 
 /* Filtros de Repaso: se pueden marcar varios a la vez */
 .review-filters { display: flex; flex-wrap: wrap; gap: 10px 8px; margin: 0 0 16px; }
-.review-filter { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border: 2px solid var(--muted); border-radius: 4px; background: none; color: var(--muted); font-weight: 700; font-size: max(13px, calc(16px + var(--fs, 0px))); line-height: 1.1; }
+.review-filter { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border: 2px solid #a09383; border-radius: 4px; background: none; color: #75695d; font-weight: 700; font-size: max(13px, calc(16px + var(--fs, 0px))); line-height: 1.1; }
 .review-filter small { font-size: .85em; }
 /* En el móvil caben los tres en una fila */
 @media (max-width: 600px) {
   .review-filters { gap: 8px 5px; }
   .review-filter { gap: 3px; padding: 6px 8px; font-size: max(12px, calc(14px + var(--fs, 0px) * .7)); }
 }
-.review-filter[aria-pressed="true"] { border-color: var(--ink); background: var(--red); color: #fff; }
+/* Un naranja más oscuro que --red, que como texto no se lee bien sobre el fondo */
+.review-filter[aria-pressed="true"] { border-color: currentColor; box-shadow: inset 0 0 0 .5px currentColor; color: #bd3f0e; }
 .review-filter:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 
 /* Repaso en la barra superior */
