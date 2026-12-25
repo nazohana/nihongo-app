@@ -1,6 +1,6 @@
-"""Cabeceras de las páginas de subtema, categoría y alfabeto: public/heads/<id>.webp, 1200x900.
+"""Cabeceras de las páginas de subtema, categoría y alfabeto, y del karaoke: public/heads/<id>.webp, 1200x900.
 
-Las tarjetas (public/subs y public/cards) miden 360 px y a todo el ancho se verían borrosas. Aquí se
+Las tarjetas (public/subs, public/cards y las canciones de public/media) miden 360 px y a todo el ancho se verían borrosas. Aquí se
 recorta el mismo dibujo de su lámina original (cabeceras.json: lámina y recuadro) y se amplía x4 con
 Real-ESRGAN para dibujos, sin GPU (unos 2 s cada uno). Se mezcla con la ampliación normal para
 conservar el grano de papel.
@@ -29,8 +29,10 @@ PUBLIC = HERE.parent / 'public'
 SHEETS = Path('/mnt/project-files/nihongo-app')
 SIZE = (1200, 900)
 # De dónde sale el recorte 4:3 dentro del cuadrado: 0 arriba, 1 abajo
-FOCUS = {**dict.fromkeys('t01s4 t04s2 t07s3 t12s3 t16s3 t22s1 t22s2 t00s3 t23s3'.split(), 0), **dict.fromkeys('t05s1 t10s3 t01s3'.split(), 1)}
+FOCUS = {**dict.fromkeys('t01s4 t04s2 t07s3 t12s3 t16s3 t22s1 t22s2 t00s3 t23s3 usagi kagome komoriuta momotaro katatsumuri'.split(), 0), **dict.fromkeys('t05s1 t10s3 t01s3'.split(), 1)}
 DEFAULT_FOCUS = .35
+# Sin lámina original: parten de la tarjeta
+NO_SHEET = 'voc-naturaleza musunde chocho momotaro usagikame hato katatsumuri sakura'.split()
 
 
 def load_model(path):
@@ -72,11 +74,11 @@ def load_model(path):
     return ort.InferenceSession(model.SerializeToString())
 
 
-def enlarge(net, im):
+def enlarge(net, im, size=SIZE):
     x = np.asarray(im, np.float32).transpose(2, 0, 1)[None] / 255
     y = net.run(None, {'x': x})[0][0].transpose(1, 2, 0)
-    sharp = Image.fromarray((y.clip(0, 1) * 255 + .5).astype(np.uint8)).resize(SIZE, Image.LANCZOS)
-    return Image.blend(sharp, im.resize(SIZE, Image.LANCZOS), .25)
+    sharp = Image.fromarray((y.clip(0, 1) * 255 + .5).astype(np.uint8)).resize(size, Image.LANCZOS)
+    return Image.blend(sharp, im.resize(size, Image.LANCZOS), .25)
 
 
 def main():
@@ -84,12 +86,12 @@ def main():
     boxes = json.loads((HERE / 'cabeceras.json').read_text())
     out = PUBLIC / 'heads'
     out.mkdir(exist_ok=True)
-    for name in sys.argv[2:] or [*boxes, 'voc-naturaleza']:
+    for name in sys.argv[2:] or [*boxes, *NO_SHEET]:
         if name in boxes:
             sheet, x0, y0, x1, y1 = boxes[name]
             im = Image.open(SHEETS / sheet).convert('RGB').crop((x0, y0, x1, y1))
         else:
-            im = Image.open(next(p for p in (PUBLIC / 'subs' / f'{name}.webp', PUBLIC / 'cards' / f'{name}.webp') if p.exists())).convert('RGB')
+            im = Image.open(next(p for p in (PUBLIC / 'subs' / f'{name}.webp', PUBLIC / 'cards' / f'{name}.webp', PUBLIC / 'media' / f'{name}.webp') if p.exists())).convert('RGB')
         im.thumbnail((640, 640), Image.LANCZOS)
         w, h = im.size
         tall = round(w * SIZE[1] / SIZE[0])
