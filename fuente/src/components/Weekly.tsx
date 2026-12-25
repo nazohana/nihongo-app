@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { addDays } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { WEEKLY_TIMES } from '../lib/weekly'
@@ -15,10 +15,30 @@ const WeeklyPrize = () => (
   </div>
 )
 
+/** El color del header acaba en recto a media altura de la última tarjeta: deja en --cut cuánto falta de ahí al final del módulo. */
+function useCut() {
+  const ref = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current!
+    const measure = () => {
+      const cards = el.querySelector<HTMLElement>('.weekly-cards')
+      const last = cards && [...cards.querySelectorAll<HTMLElement>('.weekly-card')].pop()
+      // Sin altura, la pestaña está oculta: se mide al volver
+      if (last?.offsetHeight) el.style.setProperty('--cut', `${el.offsetHeight - cards!.offsetTop - last.offsetTop - last.offsetHeight / 2}px`)
+    }
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(el)
+    return () => watch.disconnect()
+  })
+  return ref
+}
+
 /** Módulo de Temas de lo semanal y de «Japonés de guerrilla»: header a todo el ancho, con su dibujo (public/media/<place>.webp) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas. */
 export function WeeklyModule({ place, title, text, prize, action, children }: { place: 'japon' | 'karaoke' | 'historietas' | 'guerrilla'; title: string; text: string; prize?: boolean; action?: ReactNode; children?: ReactNode }) {
+  const ref = useCut()
   return (
-    <section className={`weekly weekly-${place}`} id={place}>
+    <section ref={ref} className={`weekly weekly-${place}`} id={place}>
       <div className="weekly-top">
         <img src={`./media/${place}.webp`} alt="" />
         <div className="weekly-text"><h2>{title}</h2><p>{text}</p>{prize && <WeeklyPrize />}{action}</div>
