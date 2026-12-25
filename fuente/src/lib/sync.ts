@@ -1,14 +1,16 @@
 /**
- * Sincronización del progreso entre dispositivos con un Gist privado de GitHub.
- * Funciona sin conexión: solo sincroniza cuando hay red. Fusión a tres bandas:
- * remoto + (local − base), donde base es lo último que se sincronizó.
+ * Sincronización del progreso entre dispositivos. Con cuenta va a Firebase (account.ts). El Gist privado de GitHub es
+ * lo anterior: solo sigue en los dispositivos que ya tenían token, y al entrar en una cuenta su progreso pasa a ella.
  */
 import { useSyncExternalStore } from 'react'
-import { mergeDuels } from './duels'
-import { getState, logTests, mergeLog, replaceState, onTestRecorded, normalizeState, type State, type ReviewEntry } from './store'
+import { getState, reloadOnStorage, replaceState, onTestRecorded, normalizeState, type State } from './store'
+import { merge } from './merge'
+import { hasAccount, startAccount, syncAccount } from './account'
 
 const KEY = 'nihongo-sync-v1'
 const FILE = 'nihongo-progreso.json'
+/** Lo que ya ha pasado del Gist a una cuenta, para que el siguiente dispositivo no lo sume otra vez */
+const MOVED = 'nihongo-pasado-a-cuenta.json'
 const DESC = 'Nihongo: progreso de estudio (sincronización)'
 const API = 'https://api.github.com'
 
@@ -24,78 +26,21 @@ function set(patch: Partial<SyncConf>) {
 }
 export const useSync = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => conf)
 
+/** El token o el Gist ya no sirven */
+class GistDenied extends Error {}
+
 async function gh(path: string, init: RequestInit = {}) {
   const r = await fetch(API + path, { ...init, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${conf.token}`, 'Content-Type': 'application/json', ...(init.headers || {}) } })
-  if (r.status === 401) throw new Error('El token no es válido o ha caducado.')
-  if (r.status === 403 || r.status === 404) throw new Error('El token no tiene permiso de lectura y escritura en Gists.')
+  if (r.status === 401) throw new GistDenied('El token no es válido o ha caducado.')
+  if (r.status === 403 || r.status === 404) throw new GistDenied('El token no tiene permiso de lectura y escritura en Gists.')
   if (!r.ok) throw new Error(`GitHub respondió ${r.status}.`)
   return r.json()
-}
-
-/* ---------- fusión ---------- */
-const num = (r: number, l: number, b: number) => Math.max(0, r + (l - b))
-function mergeReview(R: State['review'], L: State['review'], B: State['review']) {
-  const out: Record<string, ReviewEntry> = {}
-  for (const k of new Set([...Object.keys(R), ...Object.keys(L)])) {
-    const r = R[k], l = L[k], b = B[k]
-    if (r && l) {
-      out[k] = { ...(r.last >= l.last ? r : l) }
-      // Marcada en un dispositivo y fallada en el otro: se conservan las dos cosas.
-      const marked = !!r.marked !== !!b?.marked ? r.marked : l.marked
-      if (marked) out[k].marked = true
-      else delete out[k].marked
-    }
-    else if (l) { if (!(b && !r && b.last >= l.last)) out[k] = l } // borrado en el otro dispositivo
-    else if (r) { if (!(b && r.last <= b.last)) out[k] = r } // borrado aquí
-  }
-  return out
-}
-/** De cada elemento cuenta lo último que se hizo: marcarlo como aprendido (+) o deshacerlo (−). */
-function mergeLearned(R: State['learned'], L: State['learned']) {
-  const out: Record<string, number> = { ...R }
-  for (const [k, t] of Object.entries(L ?? {})) if (Math.abs(t) >= Math.abs(out[k] ?? 0)) out[k] = t
-  return out
-}
-/** Lo aprendido solo sigue en Repaso si se ha fallado o marcado después. */
-const dropLearned = (review: State['review'], learned: Record<string, number>) =>
-  Object.fromEntries(Object.entries(review).filter(([k, e]) => !(learned[k] > 0 && e.last <= learned[k])))
-const uniqBy = <T,>(a: T[], key: (x: T) => string) => { const m = new Map<string, T>(); a.forEach((x) => m.set(key(x), x)); return [...m.values()] }
-
-export function merge(R: State, L: State, B: State | null | undefined): State {
-  // Sin base (primera vez en este dispositivo) se suman los contadores de ambos.
-  const b = B ?? { ...L, xp: 0, errors: 0, answered: 0, studySeconds: 0, review: {} }
-  const completed = { ...R.completed }
-  for (const [k, v] of Object.entries(L.completed)) completed[k] = Math.max(completed[k] ?? 0, v)
-  const learned = mergeLearned(R.learned, L.learned)
-  const tests = uniqBy([...R.tests, ...L.tests], (t) => `${t.at}|${t.scope}`).sort((x, y) => x.at - y.at)
-  return {
-    ...L,
-    // Nombre y foto: si se cambiaron aquí, gana lo de aquí
-    name: L.name !== B?.name ? L.name : (R.name ?? L.name),
-    photo: L.photo !== B?.photo ? L.photo : (R.photo ?? L.photo),
-    xp: num(R.xp, L.xp, b.xp),
-    errors: num(R.errors, L.errors, b.errors),
-    answered: num(R.answered, L.answered, b.answered),
-    studySeconds: num(R.studySeconds, L.studySeconds, b.studySeconds),
-    tests: tests.slice(-500),
-    log: logTests(mergeLog(R.log, L.log), tests),
-    exams: uniqBy([...(R.exams || []), ...(L.exams || [])], (e) => `${e.at}|${e.level}`).sort((x, y) => x.at - y.at),
-    completed,
-    review: dropLearned(mergeReview(R.review, L.review, B?.review ?? {}), learned),
-    learned,
-    days: [...new Set([...R.days, ...L.days])].sort(),
-    seen: [...new Set([...R.seen, ...L.seen])],
-    gifts: [...new Set([...R.gifts, ...L.gifts])],
-    duels: mergeDuels(R.duels, L.duels),
-    pearls: { ...R.pearls, ...L.pearls }, // cada entrada es única: ni se duplican ni se pierden
-    unlocked: { N4: !!(R.unlocked?.N4 || L.unlocked?.N4) },
-    settings: L.settings, // los ajustes son de cada dispositivo
-  }
 }
 
 /* ---------- sincronizar ---------- */
 let running: Promise<void> | null = null
 export function syncNow(): Promise<void> {
+  if (hasAccount()) return syncAccount()
   if (!conf.token) return Promise.resolve()
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve()
   running ??= doSync().finally(() => { running = null })
@@ -111,30 +56,59 @@ async function findGist(): Promise<string | undefined> {
   }
 }
 
+type Files = { files?: Record<string, { content?: string; truncated?: boolean; raw_url?: string } | undefined> }
+async function readFile<T>(gist: Files, name: string): Promise<T | null> {
+  const f = gist.files?.[name]
+  const txt = f?.truncated && f.raw_url ? await (await fetch(f.raw_url)).text() : f?.content
+  return txt ? JSON.parse(txt) : null
+}
+
+/** Fusiona con el Gist y devuelve lo que tenía. */
+async function syncGist(): Promise<Files> {
+  let gistId = conf.gistId || (await findGist())
+  const gist: Files = gistId ? await gh(`/gists/${gistId}`) : {}
+  const saved = await readFile<State>(gist, FILE)
+  const local = getState()
+  const merged = saved ? merge(normalizeState(saved), local, conf.base) : local
+  const files = { [FILE]: { content: JSON.stringify({ ...merged, settings: undefined }) } }
+  if (gistId) await gh(`/gists/${gistId}`, { method: 'PATCH', body: JSON.stringify({ files }) })
+  else gistId = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: DESC, public: false, files }) })).id
+  // Si mientras tanto se respondió algo, no lo pisamos: se fusiona en la próxima.
+  const now = getState()
+  replaceState(now === local ? merged : merge(merged, now, local))
+  set({ gistId, base: merged, lastSync: Date.now() })
+  return gist
+}
+
 async function doSync() {
   set({ busy: true, lastError: undefined })
+  try { await syncGist() } catch (e) { set({ lastError: e instanceof Error ? e.message : String(e) }) } finally { set({ busy: false }) }
+}
+
+/* ---------- paso del Gist a la cuenta ---------- */
+interface Moved { uid: string; state: State }
+/**
+ * Última sincronización con el Gist antes de subir a la cuenta. `base` es lo que ya está en la cuenta porque otro
+ * dispositivo lo pasó desde el mismo Gist: así XP y contadores no se suman dos veces. `moved`, lo que pasa ahora.
+ */
+export async function startMigration(uid: string): Promise<{ base: State | null; moved: State | null } | null> {
+  if (!conf.token) return null
+  await running
   try {
-    let gistId = conf.gistId || (await findGist())
-    let remote: State | null = null
-    if (gistId) {
-      const g = await gh(`/gists/${gistId}`)
-      const f = g.files?.[FILE]
-      let txt: string | undefined = f?.content
-      if (f?.truncated && f.raw_url) txt = await (await fetch(f.raw_url)).text()
-      if (txt) remote = normalizeState(JSON.parse(txt))
-    }
-    const local = getState()
-    const merged = remote ? merge(remote, local, conf.base) : local
-    const body = JSON.stringify({ files: { [FILE]: { content: JSON.stringify({ ...merged, settings: undefined }) } } })
-    if (gistId) await gh(`/gists/${gistId}`, { method: 'PATCH', body })
-    else gistId = (await gh('/gists', { method: 'POST', body: JSON.stringify({ description: DESC, public: false, files: { [FILE]: { content: JSON.stringify({ ...merged, settings: undefined }) } } }) })).id
-    // Si mientras tanto se respondió algo, no lo pisamos: se fusiona en la próxima.
-    const now = getState()
-    replaceState(now === local ? merged : merge(merged, now, local))
-    set({ gistId, base: merged, lastSync: Date.now(), busy: false })
+    const moved = await readFile<Moved>(await syncGist(), MOVED)
+    return { base: moved?.uid === uid ? normalizeState(moved.state) : null, moved: conf.base ?? null }
   } catch (e) {
-    set({ busy: false, lastError: e instanceof Error ? e.message : String(e) })
+    if (!(e instanceof GistDenied)) throw e
+    return { base: conf.base ?? null, moved: null } // token caducado: vale lo que hay en el dispositivo
   }
+}
+/** Anota en el Gist lo que ya está en la cuenta y olvida el token. El Gist se queda como copia. */
+export async function finishMigration(uid: string, state: State | null) {
+  if (conf.token && conf.gistId && state) {
+    const content = JSON.stringify({ uid, state } satisfies Moved)
+    try { await gh(`/gists/${conf.gistId}`, { method: 'PATCH', body: JSON.stringify({ files: { [MOVED]: { content } } }) }) } catch (e) { if (!(e instanceof GistDenied)) throw e }
+  }
+  disconnect()
 }
 
 export function connect(token: string) {
@@ -145,6 +119,8 @@ export function disconnect() { set({ token: undefined, gistId: undefined, base: 
 
 /** Arranque: sincroniza al abrir, al volver a tener red, al volver a la app y tras cada test o al marcar palabras. */
 export function startAutoSync() {
+  reloadOnStorage()
+  startAccount()
   syncNow()
   window.addEventListener('online', () => syncNow())
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow() })

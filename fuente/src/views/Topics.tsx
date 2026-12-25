@@ -13,6 +13,8 @@ import { ComicSection, KaraokeSection } from './Media'
 import { MissionCard } from '../components/Mission'
 import { hasContent, subTest, topicTest } from '../lib/lesson'
 import { testLength } from '../lib/pace'
+import { AccountPromo } from '../components/Account'
+import { accountsEnabled } from '../lib/account'
 import { useStore } from '../lib/store'
 
 const ready = (t: Topic) => t.subtopics.some(hasContent)
@@ -20,7 +22,7 @@ const ready = (t: Topic) => t.subtopics.some(hasContent)
 const imgOf = (s: Subtopic) => (s.words ? `./covers/${s.id.slice(0, 3)}.webp` : `./subs/${s.id}.webp`)
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para el tema.` : SUB_DESC[s.id])
 
-export function TopicsTab({ start, home }: { start: StartQuiz; home?: number }) {
+export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?: number; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
   const [review, setReview] = useState(false)
@@ -68,6 +70,7 @@ export function TopicsTab({ start, home }: { start: StartQuiz; home?: number }) 
         </div>
       </section>
 
+      {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       <MissionCard start={start} />
       <ReviewBanner group="gramatica" onOpen={() => setReview(true)} />
 

@@ -1,0 +1,22 @@
+.account-email { overflow-wrap: anywhere; }
+.account-notice { color: #4f6420; font-weight: 700; }
+.account-privacy { display: inline-block; margin-top: 14px; padding: 6px 0; }
+.account-form { max-width: 440px; }
+.account-form form, .modal-card.account-modal { display: flex; flex-direction: column; gap: 12px; }
+.account-form label, .account-modal label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; text-align: left; }
+.account-form label small { color: var(--muted); font-weight: 400; }
+.account-form input, .account-modal input { font: inherit; font-weight: 400; font-size: max(16px, calc(16px + var(--fs, 0px))); padding: 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }
+.account-form input:focus-visible, .account-modal input:focus-visible { outline: 3px solid var(--green); outline-offset: 1px; }
+.account-form .btn { width: 100%; }
+.google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; }
+.account-or { display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 14px 0; }
+.account-or::before, .account-or::after { content: ''; flex: 1; border-top: 2px solid var(--ink); opacity: .25; }
+.account-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; }
+.account-links .link { padding: 8px 0; }
+.account-links .link:disabled { opacity: .5; }
+.account-legal { font-size: max(10px, calc(14px + var(--fs, 0px))); }
+.modal-card.account-modal { width: min(560px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; text-align: left; border-radius: 4px; }
+.account-modal > * { margin: 0; flex-shrink: 0; }
+.account-modal ul { padding-left: 20px; }
+.account-promo { background: var(--green-soft); border: 2.5px solid var(--ink); border-radius: 4px; padding: 16px; margin-bottom: 26px; }
+.account-promo p { margin: 0 0 12px; }

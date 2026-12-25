@@ -45,6 +45,8 @@ export interface State {
   name?: string
   /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el gato */
   photo?: string
+  /** Ha elegido salir en el ranking del mes (lib/rankingCloud.ts); sin valor = no */
+  ranking?: boolean
   /** Toda la XP ganada; el nivel sale solo de la del año (yearXp) */
   xp: number
   /** Los últimos 500 */
@@ -63,6 +65,8 @@ export interface State {
   seen: string[]
   /** Regalos activados con un código (lib/gifts.ts) */
   gifts: string[]
+  /** Cuándo se borró el progreso de la cuenta (lib/merge.ts) */
+  epoch?: number
   /** Perlas ganadas y gastadas; solo se añaden entradas (lib/pearls.ts) */
   pearls: Record<string, number>
   /** Duelos con rivales del ranking, por id (lib/duels.ts). Los puntos que dan o quitan salen de aquí, no de `xp`. */
@@ -255,6 +259,12 @@ export function setPhoto(photo: string) {
   queueMicrotask(notifyTestRecorded)
 }
 
+/** Salir o no en el ranking, que ven los demás usuarios */
+export function setRanking(on: boolean) {
+  update((s) => { s.ranking = on })
+  queueMicrotask(notifyTestRecorded)
+}
+
 export function markSeen(id: string) {
   update((s) => { if (!s.seen.includes(id)) s.seen.push(id) })
   queueMicrotask(notifyTestRecorded)
@@ -265,14 +275,15 @@ export function addGift(id: string) {
   queueMicrotask(notifyTestRecorded)
 }
 
-export function resetAll() {
-  state = structuredClone(DEFAULT)
+export const blankState = (): State => structuredClone(DEFAULT)
+export function resetAll(epoch?: number) {
+  state = { ...blankState(), ...(epoch ? { epoch } : {}) }
   save()
 }
 
 export function importState(json: string) {
   const s = JSON.parse(json)
-  state = { ...DEFAULT, ...s, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
+  state = { ...DEFAULT, ...s, epoch: state.epoch, ranking: state.ranking, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
   save()
 }
 
@@ -365,6 +376,10 @@ export function replaceState(s: State) {
   state = { ...DEFAULT, ...s, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
   save()
 }
+
+/** Vuelve a leer lo guardado, por si otra ventana de la app lo ha cambiado. */
+export function reloadState() { state = load(); listeners.forEach((l) => l()) }
+export function reloadOnStorage() { window.addEventListener('storage', (e) => { if (e.key === KEY) reloadState() }) }
 
 /** Avisa cuando termina un test, para sincronizar. */
 const testListeners = new Set<() => void>()

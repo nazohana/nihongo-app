@@ -3,7 +3,7 @@ import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState } from 'react'
 import { Switch, Icon, LevelNum } from '../components/ui'
 import { LevelSlider } from '../components/LevelSlider'
-import { DEFAULT_NAME, getState, importState, level, resetAll, streakDays, update, useStore } from '../lib/store'
+import { DEFAULT_NAME, getState, importState, level, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
@@ -19,6 +19,8 @@ import { useToday, useYearXp } from '../lib/today'
 import { boostOn, useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
 import { RATES, rateLevel, speak } from '../lib/speech'
+import { AccountSection } from '../components/Account'
+import { accountsEnabled, resetProgress, useAccount } from '../lib/account'
 import { useSync, connect, disconnect, syncNow } from '../lib/sync'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
@@ -34,6 +36,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   const fileRef = useRef<HTMLInputElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
   const [msg, setMsg] = useState('')
+  const account = useAccount().uid
   const [terms, setTerms] = useState(false)
   const [install, setInstall] = useState(false)
   const set = (k: keyof typeof s.settings, v: any) => update((st) => { (st.settings as any)[k] = v })
@@ -116,16 +119,18 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         <NoSound />
       </section>
 
+      {accountsEnabled && <AccountSection />}
+
       <SyncSection />
 
       <section className="card-section">
         <h2>Datos</h2>
-        <p className="muted">Tu progreso se guarda en este dispositivo. Puedes exportarlo como copia de seguridad.</p>
+        <p className="muted">Tu progreso se guarda en este dispositivo{account ? ' y en tu cuenta. «Borrar progreso» lo borra en los dos sitios' : ''}. Puedes exportarlo como copia de seguridad.</p>
         <div className="btn-row">
           <button className="btn" onClick={exportData}>Exportar progreso</button>
           <button className="btn" onClick={() => fileRef.current?.click()}>Importar</button>
           {confirmReset
-            ? <button className="btn danger" onClick={() => { resetAll(); setConfirmReset(false); setMsg('Progreso borrado.') }}>Pulsa otra vez para borrar todo</button>
+            ? <button className="btn danger" onClick={() => { resetProgress(); setConfirmReset(false); setMsg('Progreso borrado.') }}>Pulsa otra vez para borrar todo</button>
             : <button className="btn danger" onClick={() => setConfirmReset(true)}>Borrar progreso</button>}
         </div>
         {msg && <p className="muted">{msg}</p>}
@@ -187,8 +192,11 @@ const Kpi = ({ v, l, i }: { v: string | number; l: string; i: string }) => <div 
 
 function SyncSection() {
   const c = useSync()
+  const account = useAccount().uid
   const [tok, setTok] = useState('')
   const when = c.lastSync ? new Date(c.lastSync).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : null
+  // Con las cuentas, el token solo se enseña a quien ya lo usaba y aún no ha entrado en la suya.
+  if (accountsEnabled && (account || !c.token)) return null
   return (
     <section className="card-section">
       <h2>Sincronizar dispositivos</h2>

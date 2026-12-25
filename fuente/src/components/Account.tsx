@@ -1,0 +1,152 @@
+import { useState, type FormEvent } from 'react'
+import { confirmWithGoogle, deleteAccount, resetPassword, signIn, signInGoogle, signOut, signUp, useAccount } from '../lib/account'
+import './account.css'
+
+const CONTACT = 'https://github.com/nazohana/nihongo-app/issues'
+
+/** «Tu cuenta», en Perfil */
+export function AccountSection() {
+  const a = useAccount()
+  const [open, setOpen] = useState<'privacidad' | 'borrar' | null>(null)
+  const when = a.lastSync ? new Date(a.lastSync).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : null
+  return (
+    <section className="card-section" id="cuenta">
+      <h2>Tu cuenta</h2>
+      {a.signedIn && a.uid ? (
+        <>
+          <p>Has entrado como <b className="account-email">{a.email}</b></p>
+          <p className="muted">
+            {a.busy ? 'Guardando…' : when ? <>Guardado en tu cuenta: <b>{when}</b>.</> : 'Aún sin guardar en tu cuenta.'}{' '}
+            Entra con la misma cuenta en otro dispositivo y tendrás el mismo progreso. Sin conexión puedes seguir estudiando: se guarda al volver la red.
+          </p>
+        </>
+      ) : (
+        <>
+          <p className="muted">
+            {a.uid
+              ? <>Tu sesión de <b className="account-email">{a.email}</b> ha caducado. Tu progreso sigue aquí; vuelve a entrar para guardarlo en tu cuenta.</>
+              : 'Crea una cuenta gratis para no perder tu progreso y tenerlo igual en todos tus dispositivos. Lo que ya has estudiado aquí pasa a tu cuenta.'}
+          </p>
+          <SignInForm busy={a.busy} />
+        </>
+      )}
+      <div role="status">
+        {a.error && <p className="sync-error">{a.error}</p>}
+        {a.notice && <p className="account-notice">{a.notice}</p>}
+      </div>
+      {a.signedIn && a.uid && (
+        <div className="btn-row">
+          <button className="btn" disabled={a.busy} onClick={() => void signOut()}>Salir de la cuenta</button>
+          <button className="btn danger" disabled={a.busy} onClick={() => setOpen('borrar')}>Borrar la cuenta</button>
+        </div>
+      )}
+      <button className="link account-privacy" onClick={() => setOpen('privacidad')}>Aviso de privacidad</button>
+      {open === 'privacidad' && <Privacy onClose={() => setOpen(null)} />}
+      {(open === 'borrar' || a.canDelete) && a.signedIn && <DeleteAccount onClose={() => setOpen(null)} />}
+    </section>
+  )
+}
+
+function SignInForm({ busy }: { busy: boolean }) {
+  const [mode, setMode] = useState<'crear' | 'entrar'>('crear')
+  const [email, setEmail] = useState('')
+  const [pass, setPass] = useState('')
+  const submit = (e: FormEvent) => { e.preventDefault(); void (mode === 'crear' ? signUp : signIn)(email, pass) }
+  return (
+    <div className="account-form">
+      <button className="btn google-btn" disabled={busy} onClick={signInGoogle}><GoogleLogo /> Entrar con Google</button>
+      <p className="account-or"><span>o con tu correo</span></p>
+      <form onSubmit={submit}>
+        <label>Correo<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
+        <label>Contraseña<input type="password" required minLength={mode === 'crear' ? 6 : undefined} autoComplete={mode === 'crear' ? 'new-password' : 'current-password'} value={pass} onChange={(e) => setPass(e.target.value)} />
+          {mode === 'crear' && <small>6 caracteres como mínimo</small>}</label>
+        <button type="submit" className="btn primary" disabled={busy}>{busy ? 'Un momento…' : mode === 'crear' ? 'Crear cuenta' : 'Entrar'}</button>
+      </form>
+      <div className="account-links">
+        <button className="link" onClick={() => setMode(mode === 'crear' ? 'entrar' : 'crear')}>{mode === 'crear' ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'}</button>
+        {mode === 'entrar' && <button className="link" disabled={busy || !email.trim()} onClick={() => void resetPassword(email)}>He olvidado la contraseña</button>}
+      </div>
+      <p className="muted account-legal">Al crear la cuenta aceptas el aviso de privacidad.</p>
+    </div>
+  )
+}
+
+function DeleteAccount({ onClose }: { onClose: () => void }) {
+  const a = useAccount()
+  const [pass, setPass] = useState('')
+  const needsGoogle = a.google && !a.canDelete
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (needsGoogle) confirmWithGoogle()
+    else if (await deleteAccount(a.canDelete ? undefined : pass)) onClose()
+  }
+  return (
+    <div className="modal" onClick={onClose}>
+      <form className="modal-card account-modal" role="dialog" aria-modal="true" aria-label="Borrar la cuenta" onClick={(e) => e.stopPropagation()} onSubmit={(e) => void submit(e)}>
+        <h2>¿Borrar tu cuenta?</h2>
+        <p>Se borran para siempre <b>{a.email}</b>, el progreso guardado en la nube y tu entrada del ranking. El progreso de este dispositivo se queda aquí; para quitarlo también, usa «Borrar progreso».</p>
+        {needsGoogle && <p>Primero tienes que confirmar con Google que eres tú.</p>}
+        {!a.google && !a.canDelete && <label>Tu contraseña<input type="password" required autoFocus autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>}
+        {a.error && <p className="sync-error" role="alert">{a.error}</p>}
+        <button type="submit" className="btn danger wide" disabled={a.busy}>{needsGoogle ? 'Confirmar con Google' : 'Borrar mi cuenta para siempre'}</button>
+        <button type="button" className="btn wide" onClick={onClose}>Cancelar</button>
+      </form>
+    </div>
+  )
+}
+
+/** Lleva el foco al título para que el aviso se lea desde el principio. */
+const focusOnOpen = (n: HTMLElement | null) => n?.focus()
+
+function Privacy({ onClose }: { onClose: () => void }) {
+  return (
+    <div className="modal" onClick={onClose}>
+      <div className="modal-card account-modal" role="dialog" aria-modal="true" aria-label="Aviso de privacidad" onClick={(e) => e.stopPropagation()}>
+        <h2 tabIndex={-1} ref={focusOnOpen}>Aviso de privacidad</h2>
+        <p>Nekongo es una app personal, gratuita y sin publicidad de <b>nazohana</b>, que es responsable de estos datos. Puedes usarla sin cuenta: entonces tu progreso no sale de tu dispositivo.</p>
+        <h3>Qué se guarda si creas una cuenta</h3>
+        <ul>
+          <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>
+          <li>Tu progreso: tests, aciertos, días de estudio, repaso, duelos, avatares, perlas, lo que consigas en la tienda, y el nombre y la foto que elijas para tu perfil.</li>
+          <li>Solo si eliges aparecer en el ranking, una copia de tu nombre y tu foto del perfil, tu nivel, tu experiencia y tu mejor racha del mes.</li>
+          <li>Si entraste con la invitación de un amigo, un identificador al azar tuyo, otro suyo y la fecha.</li>
+          <li>Datos técnicos de acceso, como la fecha y la dirección IP, que Google usa para proteger las cuentas.</li>
+        </ul>
+        <h3>Para qué y dónde</h3>
+        <p>Para que entres en tu cuenta, tengas tu progreso en tus dispositivos, aparezcas en el ranking si quieres y se den las perlas de las invitaciones, y también, solo de forma interna, para obtener estadísticas y mejorar la app. No se vende, no se comparte con terceros y no se usa para publicidad. Se guarda en Firebase, un servicio de Google, y la base de datos está en Estados Unidos.</p>
+        <h3>Quién puede verlo</h3>
+        <p>Los demás usuarios no pueden ver tus datos, salvo los del ranking si eliges aparecer en él: esos los ve cualquiera que tenga cuenta. Nunca se enseña tu correo. Puedes dejar de aparecer cuando quieras, en Ranking, y tu entrada se borra. nazohana, como administrador del servicio, sí puede acceder a ellos si hace falta para mantenerlo.</p>
+        <h3>Tus derechos</h3>
+        <p>En Perfil puedes descargar tu progreso con «Exportar progreso» y eliminarlo todo, también del ranking, con «Borrar la cuenta». Los datos se conservan hasta que la borres. Para cualquier otra petición, <a className="link" href={CONTACT} target="_blank" rel="noreferrer">escribe aquí</a> (es una página pública: no pongas datos personales). También puedes reclamar ante la autoridad de protección de datos de tu país.</p>
+        <p>Para crear una cuenta tienes que tener 14 años o más, o la edad que exija tu país.</p>
+        <button className="btn primary wide" onClick={onClose}>Entendido</button>
+      </div>
+    </div>
+  )
+}
+
+const PROMO = 'nihongo-cuenta-aviso'
+/** Invitación en Temas para quien aún no tiene cuenta */
+export function AccountPromo({ onOpen }: { onOpen: () => void }) {
+  const a = useAccount()
+  const [hidden, setHidden] = useState(() => localStorage.getItem(PROMO) === 'no')
+  if (hidden || a.uid) return null
+  return (
+    <aside className="account-promo">
+      <p><b>Guarda tu progreso.</b> Crea una cuenta gratis y síguelo en todos tus dispositivos.</p>
+      <div className="btn-row">
+        <button className="btn primary" onClick={onOpen}>Crear cuenta o entrar</button>
+        <button className="btn" onClick={() => { localStorage.setItem(PROMO, 'no'); setHidden(true) }}>Ahora no</button>
+      </div>
+    </aside>
+  )
+}
+
+const GoogleLogo = () => (
+  <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden>
+    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+  </svg>
+)

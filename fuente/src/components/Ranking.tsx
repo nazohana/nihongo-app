@@ -1,8 +1,11 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { accountDb, accountsEnabled, useAccount } from '../lib/account'
 import { photoImg } from '../lib/photo'
 import { addMonths, badgeInfo, dayName, frameFor, frameName, monthWord, type Tier } from '../lib/badges'
 import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed } from '../lib/ranking'
-import { useStore } from '../lib/store'
+import { COUNT_MAX, loadPeople, TOP, type People } from '../lib/rankingCloud'
+import { DEFAULT_NAME, setRanking, useStore } from '../lib/store'
+import { syncNow } from '../lib/sync'
 import { useToday } from '../lib/today'
 import { lastDay } from '../lib/year'
 import { FramedPhoto } from './Badges'
@@ -10,7 +13,7 @@ import { Deadline } from './Deadline'
 import { PEARL } from './Pearls'
 import { DuelSheet } from './Duels'
 import { Sheet } from './Sheet'
-import { Header } from './ui'
+import { Header, Switch } from './ui'
 import './ranking.css'
 
 const frameTitle = (tier: Tier) => frameName(tier).replace('m', 'M')
@@ -22,7 +25,8 @@ function useMyEntry(): Entry {
   return useMemo(() => entryOf(s, month), [s, month])
 }
 
-export function RankingView() {
+export function RankingView({ onAccount }: { onAccount: () => void }) {
+  const a = useAccount()
   const month = useToday().slice(0, 7)
   const me = useMyEntry()
   const duels = useStore((s) => s.duels)
@@ -37,10 +41,86 @@ export function RankingView() {
       <section className="card-section">
         <h2 className="ranking-title">Sube en el ranking y gana premios</h2>
         <Deadline last={lastDay(month)} />
-        <RankList rows={standings(me, duels)} onPick={setRival} />
+        {a.uid && a.signedIn ? <Online uid={a.uid} me={me} onPick={setRival} /> : (
+          <>
+            <RankList rows={standings(me, duels)} onPick={setRival} />
+            {accountsEnabled && (
+              <div className="ranking-join">
+                <h3>{a.uid ? 'Tu sesión ha caducado' : 'Compite con otras personas'}</h3>
+                <p>{a.uid ? 'Vuelve a entrar en tu cuenta para ver a los demás.' : 'Crea una cuenta gratis para verlas en el ranking. Tu progreso de este dispositivo pasa a ella.'}</p>
+                <button className="btn primary" onClick={onAccount}>{a.uid ? 'Volver a entrar' : 'Crear cuenta o entrar'}</button>
+              </div>
+            )}
+          </>
+        )}
       </section>
       {info && <PrizeSheet month={month} onClose={close} />}
       {rival && <DuelSheet rival={rival} onClose={closeRival} />}
+    </div>
+  )
+}
+
+const online = () => navigator.onLine !== false
+const onNetwork = (l: () => void) => {
+  window.addEventListener('online', l); window.addEventListener('offline', l)
+  return () => { window.removeEventListener('online', l); window.removeEventListener('offline', l) }
+}
+
+/** Con cuenta: las demás personas que han elegido salir y, si quiero, yo. */
+function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Placed) => void }) {
+  const { ranking: published, rankingFailed } = useAccount()
+  const joined = !!useStore((s) => s.ranking)
+  const duels = useStore((s) => s.duels)
+  const net = useSyncExternalStore(onNetwork, online)
+  const [people, setPeople] = useState<People | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [tries, setTries] = useState(0)
+
+  useEffect(() => { void syncNow() }, [me.month]) // pone al día mi entrada
+  useEffect(() => {
+    const db = accountDb()
+    if (!net || !db) return
+    let on = true
+    setFailed(false)
+    loadPeople(db, uid, me).then((p) => on && setPeople(p), () => on && setFailed(true))
+    return () => { on = false }
+  }, [net, uid, me.score, tries])
+
+  const rows = people?.rows.filter((r) => r.month === me.month) ?? []
+  const all = standings(me, duels, rows)
+  const retry = () => { setTries((n) => n + 1); void syncNow() }
+  return (
+    <>
+      {!joined && <Join />}
+      {!net && <p className="ranking-note" role="status">{people ? 'Sin conexión: puede que esta lista no esté al día.' : 'Sin conexión: de momento no ves a las demás personas. Lo que estudies ahora contará cuando vuelva.'}</p>}
+      {net && (failed || rankingFailed) && (
+        <div className="ranking-note" role="status">
+          <p>{failed ? 'No se ha podido cargar a los demás.' : 'No se ha podido actualizar tu entrada en el ranking.'} Tu progreso está a salvo.</p>
+          <button className="btn" onClick={retry}>Reintentar</button>
+        </div>
+      )}
+      {net && !people && !failed ? <p className="ranking-note muted" role="status">Cargando…</p>
+        : people?.myPlace ? (
+          <>
+            <RankList rows={all.filter((r) => r.id !== ME)} onPick={onPick} />
+            <p className="muted ranking-gap">Se ven los {TOP} primeros. Tu puesto:</p>
+            <ol className="ranking-list"><RankRow e={{ ...me, id: ME, place: people.myPlace }} onPick={onPick} /></ol>
+          </>
+        ) : <RankList rows={all} onPick={onPick} />}
+      {!joined && <p className="muted" role="status">{published ? 'Tu entrada se borrará en cuanto vuelva la conexión.' : 'Tu puesto solo lo ves tú.'}</p>}
+      {joined && <Switch on onChange={() => setRanking(false)} label="Aparecer en el ranking" sub="Los demás ven tu nombre, tu foto, tu nivel, tu experiencia y tu racha. Si lo quitas, tu entrada se borra." />}
+    </>
+  )
+}
+
+function Join() {
+  const name = useStore((s) => s.name) || DEFAULT_NAME
+  return (
+    <div className="ranking-join">
+      <h3>¿Quieres participar?</h3>
+      <p>Los demás usuarios verán tu nombre (<b><bdi>{name}</bdi></b>), tu foto, tu nivel, tu experiencia y tu mejor racha del mes. Nunca tu correo. Si prefieres no usar tu nombre real, cámbialo antes en Perfil.</p>
+      <button className="btn primary" onClick={() => setRanking(true)}>Aparecer en el ranking</button>
+      <small className="muted">Puedes dejar de aparecer cuando quieras.</small>
     </div>
   )
 }
@@ -102,19 +182,21 @@ function RankList({ rows, onPick }: { rows: Placed[]; onPick: (r: Placed) => voi
 
 function RankRow({ e, onPick }: { e: Placed; onPick: (r: Placed) => void }) {
   const me = e.id === ME
+  /** Los duelos entre personas aún no existen (lib/duels.ts) */
+  const duel = !!e.bot
   // El mío es el que gané el mes pasado; los rivales son nuevos cada mes, así que llevan el básico. Una leyenda lleva siempre el suyo.
   const mine = useMyFrame()
   const { ring } = (e.photo.startsWith('leyenda/') && badgeInfo(e.photo)) || (me ? mine : frameFor())
   return (
     <li className={`rank-row ${e.place <= 3 ? `top-${e.place}` : ''} ${me ? 'me' : ''}`} aria-current={me || undefined}>
-      <span className="rank-place"><span className="sr-only">Puesto </span>{e.place}</span>
+      <span className="rank-place"><span className="sr-only">Puesto </span>{e.place > COUNT_MAX ? `+${COUNT_MAX}` : e.place}</span>
       <span className="medal rank-photo" aria-hidden>
         <img className="medal-art" src={photoImg(e.photo)} alt="" loading="lazy" draggable={false} onError={(ev) => { ev.currentTarget.onerror = null; ev.currentTarget.src = photoImg() }} />
         <img className="medal-ring" src={ring} alt="" loading="lazy" draggable={false} />
       </span>
       <span className="rank-main"><b><bdi>{e.name}</bdi>{me && <em>Tú</em>}</b><small>Racha: {days(e.streak)} · Nv. {e.level}</small></span>
-      <span className="rank-xp">{e.xp.toLocaleString('es-ES')} XP{!me && <small aria-hidden>Retar ›</small>}</span>
-      {!me && <button className="rank-hit" onClick={() => onPick(e)} aria-label={`Retar a ${e.name} a un duelo`} />}
+      <span className="rank-xp">{e.xp.toLocaleString('es-ES')} XP{duel && <small aria-hidden>Retar ›</small>}</span>
+      {duel && <button className="rank-hit" onClick={() => onPick(e)} aria-label={`Retar a ${e.name} a un duelo`} />}
     </li>
   )
 }

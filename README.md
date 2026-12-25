@@ -4,7 +4,15 @@ App web offline para estudiar japonés (JLPT N5 y N4) en español. Se instala en
 
 - La raíz del repositorio es la app compilada que sirve GitHub Pages.
 - `fuente/` tiene el código (React + Vite). Para recompilar: `cd fuente && npm install && npm run build`, y copiar `fuente/dist/` a la raíz.
-- El progreso se guarda en el dispositivo y, si conectas un token en Perfil, se sincroniza en un Gist privado.
+- El progreso se guarda en el dispositivo y, si se entra en una cuenta desde Perfil (Google o correo y contraseña), se sincroniza con Firebase. Lo anterior, un Gist privado con token, solo sigue en los dispositivos que ya lo usaban, y pasa a la cuenta al entrar.
+
+## Cuentas (Firebase)
+
+- `fuente/src/lib/cloudConfig.ts`: configuración web del proyecto. Es pública; aquí nunca va una clave privada. Sin ella (`null`), la app funciona sin cuentas.
+- `fuente/firestore.rules`: reglas que impiden leer o escribir los datos de otra persona. Se publican a mano en la consola de Firebase, en Firestore > Reglas; si cambian aquí, hay que volver a pegarlas allí.
+- `fuente/src/lib/account.ts` (acceso y sincronización), `google.ts` (acceso con Google en la misma ventana) y `merge.ts` (fusión entre dispositivos). La dirección de la app tiene que estar en las URI de redirección del cliente web de Google Cloud.
+- `fuente/src/lib/rankingCloud.ts`: ranking entre personas con cuenta. Solo publica a quien lo elige (`State.ranking`). Los duelos entre personas aún no existen.
+- Para probar sin tocar datos reales: `firebase emulators:start --project demo-nihongo` (auth en 9099 y firestore en 8080) y `VITE_EMULATOR=1 npm run dev`.
 
 ## Contenido que se puede editar sin tocar código
 
@@ -34,7 +42,7 @@ App web offline para estudiar japonés (JLPT N5 y N4) en español. Se instala en
 - Alfabetos (`fuente/src/views/Alphabets.tsx`): portada con introducción, una tarjeta por alfabeto (`SCRIPTS`) y Repaso. Dentro de cada uno, primero sus tests y después todos sus caracteres.
 - Repaso (`fuente/src/views/Review.tsx`): no tiene pestaña. Se abre desde un banner en Temas (gramática), Alfabetos y Vocabulario, cada uno con lo suyo, y desde Perfil con todo. El grupo de cada elemento lo decide `groupOf`.
 - Duelos del ranking: `fuente/src/lib/duels.ts` (reto, plazo, puntos y omamori) y `fuente/src/components/Duels.tsx` (ventanas y módulo de Perfil). Los puntos salen de `State.duels` y no se suman a `State.xp`. El test es el mismo para los dos porque se monta con `withSeed` (`lib/random.ts`): en lo que use `mix.ts`, el azar tiene que venir de `random()`, nunca de `Math.random`. Los gatos, el VS y el fondo de rayos (`public/duelo`) salen de `scripts/recortar_gatos.py`.
-- Invitar a un amigo: `fuente/src/lib/invite.ts` (perlas, tope y cómo funcionan los enlaces de ida y vuelta, sin servidor) y `fuente/src/components/Invite.tsx` (sección de Perfil y ventana al abrir `?amigo=…` o `?gracias=…`).
+- Invitar a un amigo: `fuente/src/lib/invite.ts` (perlas, tope y enlaces; las de quien invita llegan por la nube, en `account.ts`) y `fuente/src/components/Invite.tsx` (sección de Perfil y ventana al abrir `?amigo=…`).
 - Cómo guardar como aplicación (enlace al final de Perfil): `fuente/src/components/Install.tsx`. Si Safari o Chrome cambian sus menús, corrígelos en `InstallSteps`.
 - Racha y calendarios: `fuente/src/components/StudyCalendar.tsx` tiene la llama de la barra superior y los calendarios por mes de racha (naranja, `useDone`) y de días de estudio (verde, `State.days`). La llama triste se crea con `python3 scripts/racha_triste.py`.
 - Resumen del año (wrapped): `fuente/src/lib/year.ts` (cifras y leyenda anual), `fuente/src/components/Wrapped.tsx` (los pasos y el módulo de Perfil, visible del 1 al 7 de enero) y `fuente/src/lib/shareCard.ts` (imagen para compartir). Las cifras salen de `State.log`, un resumen por día, porque `State.tests` solo guarda los últimos 500. El nivel vuelve a empezar cada 1 de enero: sale de la XP del año (`yearXp`, en `store.ts`), no de `State.xp`, que es el total.

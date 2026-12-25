@@ -129,11 +129,12 @@ export function Rules() {
 
       <h4>Ranking del mes y marcos</h4>
       <p>Tu puesto depende de la experiencia que ganas en el mes. Si empatas con alguien, cuenta la mejor racha y después el nivel. Si acabas en uno de los tres primeros puestos, al empezar el mes siguiente recibes un omamori especial y llevas su marco en tu foto todo ese mes. Si no, llevas el marco básico.</p>
+      <p>Con una cuenta puedes ver en el ranking a otras personas y elegir si apareces tú. Aunque no aparezcas, tu puesto se calcula igual y ganas los mismos premios.</p>
       <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier} y {f.pearls} perlas</>])} />
 
       <h4>Duelos</h4>
       <ul>
-        <li>Toca a un rival del ranking para retarle. Los rivales a los que superes también pueden retarte a ti: una vez por semana cada uno y {WEEK_CALLS} entre todos. El último de la clasificación puede hacerlo dos veces y, con esa segunda, son {WEEK_CALLS + 1} como máximo. Si no superas a nadie, nadie te reta.</li>
+        <li>Toca a un rival del ranking para retarle. Solo se puede con los que llevan «Retar» al lado. Los rivales a los que superes también pueden retarte a ti: una vez por semana cada uno y {WEEK_CALLS} entre todos. El último de la clasificación puede hacerlo dos veces y, con esa segunda, son {WEEK_CALLS + 1} como máximo. Si no superas a nadie, nadie te reta.</li>
         <li>Los dos hacéis el mismo test, con lo que ya has estudiado, y tenéis {DUEL_HOURS} horas desde que se acepta el reto. Solo se puede hacer una vez: si sales a medias, sigues por la misma pregunta.</li>
         <li>Gana quien acierte más: se lleva {DUEL_WIN} XP, el triple de los {DUEL_LOSS} que pierde el otro. Quien pierde nunca baja de cero en el mes, y el premio de quien gana no cambia por eso. Con el mismo resultado hay empate y nadie gana ni pierde puntos.</li>
         <li>Si a las {DUEL_HOURS} horas solo uno ha hecho el test, gana ese, sea quien sea. Si no lo ha hecho nadie, nadie gana ni pierde puntos. Rechazar un reto no quita nada.</li>
@@ -144,8 +145,7 @@ export function Rules() {
 
       <h4>Invitar a un amigo</h4>
       <ul>
-        <li>Comparte tu enlace desde Perfil. Si tu amigo estrena Nekongo con él, recibe {INVITE_PEARLS} perlas al entrar y puede enviarte un enlace de agradecimiento. Al abrirlo en el navegador desde el que le invitaste, recibes otras {INVITE_PEARLS}.</li>
-        <li>Quien invita desde la aplicación instalada en un iPhone o iPad no puede recibir las suyas, porque allí los enlaces se abren en Safari.</li>
+        <li>Comparte tu enlace desde Perfil. Si tu amigo estrena Nekongo con él, recibe {INVITE_PEARLS} perlas al entrar. Cuando crea su cuenta, tú recibes otras {INVITE_PEARLS} en la tuya, sin hacer nada.</li>
         <li>Las perlas de bienvenida se dan una sola vez y solo a quien estrena la aplicación, como mucho en su primer día de estudio.</li>
         <li>Cada amigo cuenta una vez, hasta un máximo de {INVITE_MAX}. No vale invitarse a uno mismo.</li>
       </ul>

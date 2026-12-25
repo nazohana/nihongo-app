@@ -14,6 +14,7 @@ import { deadline, duelWaits } from './lib/duels'
 import { timeLeft } from './lib/today'
 import { redeem } from './lib/gifts'
 import { Icon } from './components/ui'
+import { googleReturn } from './lib/google'
 import { BadgeNews } from './components/Badges'
 import { PearlChip } from './components/Pearls'
 import { LevelPathView } from './components/LevelPath'
@@ -33,11 +34,13 @@ const TABS = [
   { id: 'perfil', label: 'Perfil', icon: 'perfil' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
+/** Al volver de Google se abre Perfil, donde se ve si se ha entrado. */
+const FIRST_TAB: TabId = googleReturn ? 'perfil' : 'temas'
 
 export type StartQuiz = (spec: QuizSpec) => void
 
 export default function App() {
-  const [tab, setTab] = useState<TabId>('temas')
+  const [tab, setTab] = useState<TabId>(FIRST_TAB)
   const [quiz, setQuiz] = useState<QuizSpec | null>(null)
   /** Se ha abierto con el enlace de un amigo */
   const [invited, setInvited] = useState(arrival)
@@ -54,7 +57,7 @@ export default function App() {
   const pending = reviewCount + (duel ? 1 : 0)
   const furigana = useStore((s) => s.settings.showFurigana)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
-  const [visited, setVisited] = useState<Set<TabId>>(() => new Set(['temas']))
+  const [visited, setVisited] = useState<Set<TabId>>(() => new Set([FIRST_TAB]))
   /** El camino de niveles tiene su propio fondo, también en la barra de estado del móvil */
   useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', path ? '#163154' : '#e3d7bf') }, [path])
   /** Se abre encima de donde se esté y añade un paso al historial: así el botón atrás del móvil hace lo mismo que su X. */
@@ -69,6 +72,7 @@ export default function App() {
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   /** Abre Perfil en su pantalla principal */
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); go('perfil') }
+  const openAccount = () => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }
   const openStreak = () => { openProfile(); setCalendar(true) }
   /** Tocar la pestaña en la que ya se está lleva a su pantalla principal, desde arriba. Desde otra pestaña se vuelve al mismo punto. */
   const [home, setHome] = useState<Partial<Record<TabId, number>>>({})
@@ -104,10 +108,10 @@ export default function App() {
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} onAccount={openAccount} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} home={home.vocab} />}
-          {t.id === 'ranking' && <RankingView />}
+          {t.id === 'ranking' && <RankingView onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} />}
         </main>
       ))}

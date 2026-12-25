@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { checkCode, clearLink, ensureId, INVITE_MAX, INVITE_PEARLS, inviteInfo, inviteUrl, iosApp, oldCodes, redeemCode, thanksUrl, type Arrival, type Redeemed } from '../lib/invite'
+import { useAccount } from '../lib/account'
+import { checkCode, clearLink, ensureId, INVITE_MAX, INVITE_PEARLS, inviteInfo, inviteUrl, newFriends, oldCodes, redeemCode, seeFriends, type Arrival, type Redeemed } from '../lib/invite'
 import { APP_URL, shareLink } from '../lib/shareLink'
 import { playPrize } from '../lib/sounds'
-import { useStore } from '../lib/store'
+import { getState, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { PEARL } from './Pearls'
 import './invite.css'
@@ -23,12 +24,12 @@ function useShare() {
   const share = (text: string, url: string) => void shareLink({ text, url }).then((r) => setMsg(r === 'copied' ? 'Enlace copiado. Pégalo en un mensaje.' : r === 'failed' ? `No se ha podido compartir. Copia este enlace: ${url}` : ''))
   return { msg: msg && <p className="muted invite-msg" role="status">{msg}</p>, share }
 }
-const thanks = (back: string) => [`¡Gracias por invitarme a Nekongo! Abre este enlace donde usas la app y ganas tus ${INVITE_PEARLS} perlas.`, thanksUrl(APP_URL, back)] as const
 
 /** Sección de Perfil */
 export function InviteSection() {
   const pearls = useStore((s) => s.pearls)
-  const { code, friends, back } = inviteInfo(pearls)
+  const uid = useAccount().uid
+  const { code, friends } = inviteInfo(pearls)
   const { msg, share } = useShare()
   useEffect(() => { if (!code) ensureId() }, [code])
   return (
@@ -36,18 +37,11 @@ export function InviteSection() {
       <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />
       <div className="invite-body">
         <h2>Invita a un amigo</h2>
-        {iosApp()
-          ? <p>Si estrena Nekongo con tu enlace, recibe <b>{INVITE_PEARLS} perlas</b> al entrar. En la app instalada en un iPhone o iPad, de momento, tú no puedes recibir las tuyas.</p>
-          : <p>Si estrena Nekongo con tu enlace, ganáis <b>{INVITE_PEARLS} perlas cada uno</b>. Las suyas llegan al entrar. Las tuyas, al abrir aquí el enlace de agradecimiento que te envíe.</p>}
+        <p>Si estrena Nekongo con tu enlace, ganáis <b>{INVITE_PEARLS} perlas cada uno</b>. Las suyas llegan al entrar. Las tuyas, solas, cuando cree su cuenta.</p>
+        {!uid && <p>Para recibirlas, tú también necesitas una. <button className="link" onClick={() => document.getElementById('cuenta')?.scrollIntoView()}>Crear cuenta o entrar</button></p>}
         <button className="btn primary wide invite-cta" onClick={() => share(`Estoy aprendiendo japonés con Nekongo. Entra con mi enlace y te llevas ${INVITE_PEARLS} perlas.`, inviteUrl(APP_URL, code))}>Compartir la app <img src={PEARL} alt="" draggable={false} /></button>
         {msg}
         {friends > 0 && <p className="muted">{friends} de {INVITE_MAX} amigos</p>}
-        {back && (
-          <div className="invite-back">
-            <p>¿Ya le has dado las gracias a quien te invitó? Con tu enlace gana {INVITE_PEARLS} perlas.</p>
-            <button className="btn wide" onClick={() => share(...thanks(back))}>Enviarle sus perlas</button>
-          </div>
-        )}
         <OldCode />
       </div>
     </section>
@@ -77,9 +71,7 @@ function OldCode() {
 /** Al abrir la app con el enlace de un amigo: las perlas se dan solas. */
 export function InviteModal({ from, onClose }: { from: Arrival; onClose: () => void }) {
   const [result] = useState(() => checkCode(from.code))
-  const back = useStore((s) => inviteInfo(s.pearls).back)
-  const { msg, share } = useShare()
-  useEffect(() => { if (won(redeemCode(from.code, from))) playPrize('perlas') }, [])
+  useEffect(() => { if (won(redeemCode(from.code, from.me))) playPrize('perlas') }, [])
   const close = () => { clearLink(); onClose() }
   const welcome = result === 'bienvenida'
   const title = won(result) ? WON : result === 'mal' ? 'Ábrelo donde usas Nekongo' : 'Ya usas Nekongo'
@@ -95,11 +87,29 @@ export function InviteModal({ from, onClose }: { from: Arrival; onClose: () => v
             : result === 'amigo' ? 'Tu amigo ha estrenado Nekongo con tu invitación. Tus perlas ya están en el contador.'
             : WHY[result] ?? 'Tu amigo te envía tus perlas, pero aquí no está tu progreso. Abre este mismo enlace en el navegador desde el que le invitaste.'
           }</p>
-          {welcome && back && <p className="party-text">Tu amigo también puede ganar {INVITE_PEARLS}: envíale este enlace de agradecimiento.</p>}
-          {msg}
+          {welcome && <p className="party-text">Tu amigo gana otras {INVITE_PEARLS} si te creas una cuenta gratis en Perfil.</p>}
         </div>
-        {welcome && back && <button className="btn wide" onClick={() => share(...thanks(back))}>Enviarle sus perlas</button>}
         <button className="btn primary wide" autoFocus onClick={close}>{welcome ? 'Empezar' : 'Entendido'}</button>
+      </div>
+    </div>
+  )
+}
+
+/** Las perlas de los amigos que han creado su cuenta llegan solas: aquí se celebran */
+export function FriendModal({ onClose }: { onClose: () => void }) {
+  const [n] = useState(() => newFriends(getState()).length)
+  useEffect(() => playPrize('perlas'), [])
+  const title = `¡${n * INVITE_PEARLS} perlas para ti!`
+  return (
+    <div className="modal party">
+      <div className="modal-card party-card invite-modal" role="dialog" aria-modal="true" aria-label={title}>
+        <div className="party-body">
+          <p className="party-jp" lang="ja">ありがとう！</p>
+          <h2>{title}</h2>
+          <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />
+          <p className="party-text">{n === 1 ? 'Tu amigo ha estrenado' : `${n} amigos han estrenado`} Nekongo con tu invitación. Tus perlas ya están en el contador.</p>
+        </div>
+        <button className="btn primary wide" autoFocus onClick={() => { seeFriends(); onClose() }}>Entendido</button>
       </div>
     </div>
   )

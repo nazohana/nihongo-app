@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Progreso: solo lo ve su dueño
+    match /users/{uid} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Ranking: lo ve cualquiera que haya entrado en su cuenta. Cada usuario tiene dos entradas, `<uid>_0` y `<uid>_1`,
+    // para los meses pares e impares: así la del mes pasado sigue ahí mientras se reparten los premios.
+    match /ranking/{id} {
+      function mine() {
+        return request.auth != null && id in [request.auth.uid + '_0', request.auth.uid + '_1'];
+      }
+      function yearMonth(t) {
+        return t.year() * 100 + t.month();
+      }
+      // El mes empieza el día 1 a las 4:00 de cada zona horaria (de UTC-12 a UTC+14).
+      // Al acabar hay tres días más para subir lo que se estudió sin conexión.
+      function openMonth(m) {
+        return m == yearMonth(request.time - duration.value(88, 'h'))
+          || m == yearMonth(request.time - duration.value(16, 'h'))
+          || m == yearMonth(request.time + duration.value(10, 'h'));
+      }
+      function valid(d) {
+        return d.keys().hasAll(['name', 'photo', 'month', 'xp', 'level', 'streak', 'score', 'updatedAt'])
+          && d.keys().hasOnly(['name', 'photo', 'month', 'xp', 'level', 'streak', 'score', 'updatedAt'])
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 24
+          && d.photo is string && d.photo.matches('[a-z0-9/-]{0,40}')
+          && d.month is int && openMonth(d.month)
+          && id == request.auth.uid + '_' + string(d.month % 2)
+          && d.xp is int && d.xp >= 1 && d.xp <= 99999
+          && d.level is int && d.level >= 1 && d.level <= 99
+          && d.streak is int && d.streak >= 0 && d.streak <= 31
+          && d.score == d.month * 1000000000 + d.xp * 10000 + d.streak * 100 + d.level
+          && d.updatedAt == request.time;
+      }
+      allow get, delete: if mine();
+      allow list: if request.auth != null && request.query.limit <= 500;
+      allow create, update: if mine() && valid(request.resource.data)
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    // Invitaciones: el invitado apunta una sola vez quién le invitó. Solo lleva identificadores al azar.
+    match /invitados/{uid} {
+      allow get, delete: if me(uid);
+      allow list: if request.auth != null && request.query.limit <= 20;
+      allow create: if me(uid)
+        && request.resource.data.keys().hasAll(['de', 'yo', 'at'])
+        && request.resource.data.keys().hasOnly(['de', 'yo', 'at'])
+        && request.resource.data.de.matches('[2-9A-HJ-NP-Z]{5}')
+        && request.resource.data.yo.matches('[2-9A-HJ-NP-Z]{5}')
+        && request.resource.data.de != request.resource.data.yo
+        && request.resource.data.at == request.time;
+    }
+  }
+}

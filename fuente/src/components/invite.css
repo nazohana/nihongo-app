@@ -11,7 +11,5 @@
 .invite-form > div { display: flex; gap: 10px; }
 .invite-form input { flex: 1; min-width: 0; padding: 10px 12px; border: 2px solid var(--ink); border-radius: 4px; background: #fff; color: var(--ink); font: inherit; font-size: max(16px, calc(16px + var(--fs, 0px))); letter-spacing: .06em; text-transform: uppercase; }
 .invite-result:not(:empty) { margin-top: 10px; font-weight: 700; }
-.invite-back { margin-top: 20px; padding: 14px 16px 18px; border: 2px dashed var(--ink); border-radius: 4px; text-align: center; }
-.invite-back .btn { margin-top: 12px; }
 .invite-body .invite-old { display: block; margin: 14px auto 0; font-size: max(12px, calc(14px + var(--fs, 0px))); }
 .invite-modal .invite-art { margin-top: 16px; border: var(--border); border-radius: 4px; }
