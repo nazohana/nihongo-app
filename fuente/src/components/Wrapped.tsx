@@ -137,7 +137,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
         <>
           <h2>Has llegado al nivel<span className="wrapped-num"><CountUp to={stats.level.lv} /></span></h2>
           <div className="level wrapped-level"><div className="bar"><div style={{ width: `${stats.level.progress * 100}%` }} /></div></div>
-          <p className="party-text">Has ganado <Xp n={stats.xp} /> en {year}. En {next} el nivel vuelve a empezar desde el 1.</p>
+          <p className="party-text">Has ganado <Xp n={stats.xp} /> en {year}. En {next} sigues desde aquí.</p>
         </>
       ),
     },

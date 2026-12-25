@@ -6,7 +6,7 @@ import { ZODIAC_ART } from '../data/zodiaco'
 import { weekOf, zodiacOf } from '../lib/badges'
 import { claimLevel, levelPrizes, type LevelPrize, type PrizeKind } from '../lib/levels'
 import { level, levelXp, useStore } from '../lib/store'
-import { useToday, useYearXp } from '../lib/today'
+import { useBoost, useNow, useToday, useTotalXp } from '../lib/today'
 import { Xp, XpIcon } from './ui'
 import { photoName } from './Badges'
 import { PEARL } from './Pearls'
@@ -17,14 +17,22 @@ import './path.css'
 export const EXAM_ART = './covers/exam.webp'
 export const PRIZE_NAME: Record<PrizeKind, string> = { pieza: 'una pieza del puzzle', omamori: 'un omamori', perlas: 'perlas', avatar: 'un avatar exclusivo', x2: 'X2 en experiencia', examen: 'un examen JLPT gratis' }
 
-/** En el bocadillo de un nivel: la XP del año con la que se desbloquea, debajo de su símbolo */
+/** En el bocadillo de un nivel: la XP con la que se desbloquea, debajo de su símbolo */
 const LevelXp = ({ lv }: { lv: number }) => <><XpIcon alt="Puntos de experiencia para desbloquearlo: " /><b>{levelXp(lv).toLocaleString('es-ES', { useGrouping: true })}</b></>
 
-/** Premios de los niveles de este año, del 2 a `to` */
+/** Con un X2 o un X3 activo, lo que le queda hasta las 24:00: en horas y, en la última, en minutos */
+function BoostLeft() {
+  const boost = useBoost(), now = new Date(useNow())
+  if (!boost) return null
+  const left = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime()
+  const hours = Math.ceil(left / 3_600_000), minutes = Math.ceil(left / 60_000)
+  return <small className={`boost-left boost-${boost}`}><b>X{boost}</b> de experiencia {hours > 1 ? `las siguientes ${hours} horas` : minutes > 1 ? `los siguientes ${minutes} minutos` : 'el siguiente minuto'}</small>
+}
+
+/** Premios de los niveles, del 2 a `to` */
 export function useLevelPrizes(to: number) {
   const pearls = useStore((s) => s.pearls)
-  const year = useToday().slice(0, 4)
-  return useMemo(() => levelPrizes(pearls, year, to), [pearls, year, to])
+  return useMemo(() => levelPrizes(pearls, to), [pearls, to])
 }
 
 /** Dibujo de un premio; en pequeño, el omamori es más sencillo para que se distinga. */
@@ -90,7 +98,7 @@ const AHEAD = 10
 /** Camino de niveles: de abajo arriba, los premios ya recogidos y los próximos. Se abre en el nivel actual, encima de la pantalla en la que se estaba, que sigue montada debajo. */
 export function LevelPathView({ onClose }: { onClose: () => void }) {
   useBack(true, onClose)
-  const xp = useYearXp()
+  const xp = useTotalXp()
   const today = useToday()
   const animal = useMemo(() => ({ '--animal': zodiacWave(today) }) as CSSProperties, [today])
   const { lv, progress, toNext } = level(xp)
@@ -136,7 +144,7 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
           </li>
         </ol>
       </div></div>
-      <p className="path-left">Te {toNext === 1 ? 'queda' : 'quedan'} <b><Xp n={toNext} /></b> para subir al <b>nivel {lv + 1}</b><small>El nivel se reinicia cada año.</small></p>
+      <p className="path-left">Te {toNext === 1 ? 'queda' : 'quedan'} <b><Xp n={toNext} /></b> para subir al <b>nivel {lv + 1}</b><BoostLeft /></p>
     </div>
   )
 }

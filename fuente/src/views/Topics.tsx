@@ -20,7 +20,7 @@ import { AccountPromo } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
 import { EVERY, levelsToNext, markN4, PER_GAP, visibleTopics } from '../lib/modules'
 import { level as levelOf, useStore } from '../lib/store'
-import { useToday, useYearXp } from '../lib/today'
+import { useTotalXp } from '../lib/today'
 import { claimTopicOmamori } from '../lib/pearls'
 import { OmamoriArt } from '../components/LevelPath'
 import { showSnack } from '../components/Snackbar'
@@ -45,8 +45,7 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
   const completed = useStore((s) => s.completed)
   const unlocked = useStore((s) => s.unlocked)
   const state = useStore((s) => s)
-  const lv = levelOf(useYearXp()).lv
-  useToday()
+  const lv = levelOf(useTotalXp()).lv
   useEffect(markN4, [unlocked.N4])
 
   if (topic) return (

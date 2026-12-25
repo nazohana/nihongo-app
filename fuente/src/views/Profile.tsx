@@ -9,7 +9,7 @@ import { Fit } from '../components/Name'
 import { clipName, DEFAULT_NAME, getState, importState, level, MARU, markSeen, NAME_TIP, nameTipWaits, setRanking, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { DuelBanner } from '../components/Duels'
-import { LevelBar, useBoost } from '../components/XpBar'
+import { LevelBar } from '../components/XpBar'
 import { ProtectorBadge, StudyCalendar } from '../components/StudyCalendar'
 import { InviteSection } from '../components/Invite'
 import { Faq } from '../components/Faq'
@@ -18,7 +18,7 @@ import { SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
 import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
-import { useToday, useYearXp } from '../lib/today'
+import { useBoost, useToday, useTotalXp } from '../lib/today'
 import { useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
 import { RATES, rateLevel, speak } from '../lib/speech'
@@ -209,7 +209,7 @@ function ProfileCard() {
 /** Progreso hacia el siguiente nivel; abre el camino de premios. */
 function LevelCard({ onOpen }: { onOpen: () => void }) {
   const boost = useBoost()
-  const lv = level(useYearXp())
+  const lv = level(useTotalXp())
   return (
     <button className="level-card" onClick={onOpen}>
       <span className="lv-main">

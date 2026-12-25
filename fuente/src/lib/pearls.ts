@@ -6,13 +6,13 @@
  *   mision/<lunes>/<tema>        misión semanal de esa semana, ya hecha (lib/mission.ts), con las perlas de su omamori; 0 si trajo otra cosa
  *   examen/test/mision-…         examen JLPT gratis de ese omamori; siempre 0 perlas
  *   semanal/<id>@<lunes>         omamori dorado de la canción o historieta de esa semana (lib/weekly.ts), con sus perlas; 0 si trajo otra cosa
- *   nivel/<año>/<n>              premio por subir ese año al nivel n (lib/levels.ts): omamori con perlas
- *   nivel/perlas/<año>/<n>       ídem, omamori con más perlas
- *   nivel/x2/<año>/<n>           ídem, un X2 en experiencia; siempre 0 perlas
- *   nivel/examen/<año>/<n>       ídem, un examen JLPT gratis; siempre 0 perlas
+ *   nivel/2026/<n>               premio por subir al nivel n (lib/levels.ts; siempre 2026, el nivel ya no vuelve a empezar cada año): omamori con perlas
+ *   nivel/perlas/2026/<n>       ídem, omamori con más perlas
+ *   nivel/x2/2026/<n>           ídem, un X2 en experiencia; siempre 0 perlas
+ *   nivel/examen/2026/<n>       ídem, un examen JLPT gratis; siempre 0 perlas
  *   examen/test/<at>             examen JLPT gratis del omamori de ese test; siempre 0 perlas
- *   nivel/pieza/<lunes>/<año>/<n>  ídem, una pieza del puzzle de esa semana, en un omamori; siempre 0 perlas
- *   nivel/avatar/<id>/<año>/<n>  ídem, un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
+ *   nivel/pieza/<lunes>/2026/<n>  ídem, una pieza del puzzle de esa semana, en un omamori; siempre 0 perlas
+ *   nivel/avatar/<id>/2026/<n>  ídem, un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   aprobado/<nivel>/<at>        omamori dorado por aprobar el Test JLPT, con perlas (los de lo semanal, con su clave)
  *   aprobado/avatar/<id>/<at>    ídem, con un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   aprobado/pieza/<lunes>/<at>  ídem, con una pieza del puzzle de esa semana; siempre 0 perlas

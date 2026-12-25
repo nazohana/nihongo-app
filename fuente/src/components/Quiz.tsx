@@ -5,7 +5,7 @@ import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Es, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
-import { getSettings, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, yearXp } from '../lib/store'
+import { getSettings, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, totalXp } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import type { ExamShare } from '../lib/shareCard'
 import { PIECES, weekOf } from '../lib/badges'
@@ -152,7 +152,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   const finish = (seconds: number) => {
     const week = weekOf()
     const before = piecesOf(getState(), week)
-    const from = yearXp(getState())
+    const from = totalXp(getState())
     const boost = boostOn(getState().pearls)
     // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
     const mission = spec.mission && !isMissionDone(getState().pearls, spec.mission.week) ? spec.mission : undefined
@@ -165,9 +165,9 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     if (spec.duel) playDuel(spec.duel, score, total)
     if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
     // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
-    setGained({ weekly, boost, from, to: yearXp(getState()) })
+    setGained({ weekly, boost, from, to: totalXp(getState()) })
     const count = piecesOf(getState(), week)
-    giveLevelPrizes(level(from).lv, level(yearXp(getState())).lv)
+    giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
     if (count > before) giveDayPiece(count)
     if (!weekly && !jlptLevel && !spec.duel) giveOmamori((score / total) * 100, before === PIECES)
     if (weekly) giveGoldOmamori({ weekly: mission ? missionKey(mission.week) : `semanal/${spec.weekly}` })

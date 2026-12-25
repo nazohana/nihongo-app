@@ -50,7 +50,7 @@ const PHOTOS = ['tienda/onigiri', 'nivel/tanuki', 'nivel/maneki', 'tienda/kappa'
 const FIRST_NAME = 23, FIRST_PHOTO = 4
 const monthIndex = (month: string) => +month.slice(0, 4) * 12 + +month.slice(5)
 
-export interface BotStats { id: string; name: string; photo: string; /** La del mes */ xp: number; streak: number; /** La de todo el año, de la que sale su nivel */ yearXp: number }
+export interface BotStats { id: string; name: string; photo: string; /** La del mes */ xp: number; streak: number; /** La de los últimos doce meses, de la que sale su nivel */ totalXp: number }
 let last: { minute: number; bots: BotStats[] } | undefined
 /** Cómo van los rivales en el mes de esa fecha */
 export function botsNow(now = new Date()): BotStats[] {
@@ -58,12 +58,13 @@ export function botsNow(now = new Date()): BotStats[] {
   if (last?.minute === minute) return last.bots
   const today = studyDay(now), month = today.slice(0, 7), year = today.slice(0, 4)
   const turn = Math.max(0, monthIndex(month) - monthIndex(FIRST_MONTH)) * RIVALS
-  const start = FIRST_MONTH.startsWith(year) ? `${FIRST_MONTH}-01` : `${year}-01-01`
+  const back = `${+year - 1}${month.slice(4)}`
+  const start = `${back > FIRST_MONTH ? back : FIRST_MONTH}-01`
   const bots = Array.from({ length: RIVALS }, (_, i) => {
     const id = `rival-${month}-${i}`
     const role = ROLES[Math.floor(chance(`${id}|rol`) * ROLES.length)]
     const days: string[] = []
-    let xp = 0, yearXp = 0
+    let xp = 0, totalXp = 0
     for (let day = start; day <= today; day = addDays(day, 1)) {
       const r = (what: string) => chance(`${id}|${day}|${what}`)
       const { tests, fail } = role(day, r, id)
@@ -76,13 +77,13 @@ export function botsNow(now = new Date()): BotStats[] {
         let correct = 0
         for (let q = 0; q < MAX_LENGTH; q++) if (r(`${t}/${q}`) >= fail) correct++
         const won = testXp({ correct, total: MAX_LENGTH })
-        yearXp += won
+        totalXp += won
         if (!day.startsWith(month)) continue
         xp += won
         if (!days.includes(day)) days.push(day)
       }
     }
-    return { id, name: NAMES[(FIRST_NAME + turn + i) % NAMES.length], photo: PHOTOS[(FIRST_PHOTO + turn + i) % PHOTOS.length], xp, streak: bestStreak({ days, saved: new Set() }, month).n, yearXp }
+    return { id, name: NAMES[(FIRST_NAME + turn + i) % NAMES.length], photo: PHOTOS[(FIRST_PHOTO + turn + i) % PHOTOS.length], xp, streak: bestStreak({ days, saved: new Set() }, month).n, totalXp }
   })
   last = { minute, bots }
   return bots

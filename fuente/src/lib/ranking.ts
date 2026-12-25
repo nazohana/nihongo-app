@@ -8,7 +8,7 @@ import { addMonths, bestStreak, FRAMES, frameFor } from './badges'
 import { botsNow } from './bots'
 import { rivalXp } from './duels'
 import { addOmamori, doneOf } from './pearls'
-import { clipName, DEFAULT_NAME, getState, level, monthXp, notifyTestRecorded, studyDay, thisMonth, update, useStore, yearXp, type State } from './store'
+import { clipName, DEFAULT_NAME, getState, level, monthXp, notifyTestRecorded, studyDay, thisMonth, update, totalXp, useStore, type State } from './store'
 import { useToday } from './today'
 
 export interface Entry {
@@ -39,7 +39,7 @@ export const entryOf = (s: State, month = thisMonth()) => toEntry({
   photo: s.photo ?? '',
   xp: monthXp(s, month),
   streak: bestStreak(doneOf(s), month).n,
-  level: level(yearXp(s, month.slice(0, 4))).lv,
+  level: level(totalXp(s, month)).lv,
 }, month)
 
 /** Clasificación del mes de esa fecha con esas personas, yo y los rivales que hagan falta para ser seis. duels: los míos, que también cambian la experiencia de los rivales */
@@ -48,7 +48,7 @@ export function standings(me: Entry, duels: State['duels'], people: Row[] = [], 
   const all = botsNow(now)
   const bots: Row[] = all.slice(0, Math.max(0, all.length - people.length)).map((b) => {
     const won = rivalXp(duels, b.id, month)
-    return { ...toEntry({ ...b, xp: Math.max(0, b.xp + won), level: level(Math.max(0, b.yearXp + won)).lv }, month), id: b.id, bot: true }
+    return { ...toEntry({ ...b, xp: Math.max(0, b.xp + won), level: level(Math.max(0, b.totalXp + won)).lv }, month), id: b.id, bot: true }
   })
   const rows = [{ ...me, id: ME }, ...people, ...bots].sort((a, b) => b.score - a.score)
   return rows.map((r) => ({ ...r, place: rows.findIndex((x) => x.score === r.score) + 1 }))

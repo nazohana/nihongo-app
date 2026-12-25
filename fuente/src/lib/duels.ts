@@ -17,7 +17,7 @@ import { buildSubsTest } from './mix'
 import { MAX_LENGTH, testLength } from './pace'
 import { giveDuelOmamori } from './pearls'
 import { entryOf, ME, standings } from './ranking'
-import { getState, level, monthXp, notifyTestRecorded, studyDay, update, yearXp, type State } from './store'
+import { getState, level, monthXp, notifyTestRecorded, studyDay, update, totalXp, type State } from './store'
 
 /** Puntos que pierde quien pierde, y los que se lleva quien gana: el triple, aunque el otro tuviera menos que perder */
 export const DUEL_LOSS = 100, DUEL_WIN = 3 * DUEL_LOSS
@@ -185,7 +185,7 @@ export function refreshDuels(now = Date.now()) {
   update((s) => { s.duels[id] = d })
   if (d.end) {
     saveTest(duelSave(id), null)
-    giveLevelPrizes(level(yearXp(before)).lv, level(yearXp(getState())).lv)
+    giveLevelPrizes(level(totalXp(before)).lv, level(totalXp(getState())).lv)
     if (d.mine || d.declined) giveDuelOmamori(id)
   }
   queueMicrotask(notifyTestRecorded)

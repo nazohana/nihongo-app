@@ -39,9 +39,9 @@ export function Rules() {
       <ul>
         <li>Cada acierto da <Xp n={XP_HIT} />. Si no fallas ninguna, <Xp n={XP_PERFECT} /> más.</li>
         <li>Terminar un test da siempre al menos <Xp n={XP_MIN} />, aunque falles casi todo.</li>
-        <li>El nivel sale de la experiencia del año y vuelve a 1 cada 1 de enero. Nada de lo desbloqueado se pierde.</li>
+        <li>El nivel sale de toda la experiencia que has ganado y no se reinicia nunca.</li>
       </ul>
-      <Rows head={['Nivel', 'XP del año']} rows={LEVELS.map((n) => [n, <Xp n={levelXp(n)} />])} />
+      <Rows head={['Nivel', 'XP en total']} rows={LEVELS.map((n) => [n, <Xp n={levelXp(n)} />])} />
 
       <h4>Qué trae un test con {PEARL_PCT}% o más, un duelo o un tema completado</h4>
       <Rows head={['Premio', 'Probabilidad']} rows={[
@@ -105,7 +105,7 @@ export function Rules() {
         <li>Los omamoris de nivel no se vuelven dorados.</li>
         <li>Cuando abres uno, el camino de niveles enseña lo que había dentro.</li>
         <li>Si te toca una pieza con el puzzle ya completo, el omamori trae {INSTEAD_PEARLS} perlas en su lugar. Si te toca un avatar cuando ya los tienes todos, recibes un omamori con {INSTEAD_PEARLS} perlas.</li>
-        <li>Los avatares y las perlas son tuyos para siempre, aunque el camino empiece de nuevo cada año.</li>
+        <li>Los avatares y las perlas son tuyos para siempre.</li>
       </ul>
 
       <h4>Omamori dorado</h4>
@@ -192,7 +192,7 @@ export function Rules() {
       <ul>
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
         <li>Un tema queda completado con un 80% o más en su test. La prueba de nivel del principio, de {PLACEMENT_LENGTH} preguntas, pone una nota aproximada a cada tema de N5.</li>
-        <li>De cada nivel ves al principio {FIRST_TOPICS} temas. Cada {EVERY} niveles de experiencia que subes sale uno más, después del último. Al hacer el Test JLPT de un nivel, con cualquier nota, salen todos los suyos. Los que ya salieron no se vuelven a esconder, tampoco al empezar el año.</li>
+        <li>De cada nivel ves al principio {FIRST_TOPICS} temas. Cada {EVERY} niveles de experiencia que subes sale uno más, después del último. Al hacer el Test JLPT de un nivel, con cualquier nota, salen todos los suyos. Los que ya salieron no se vuelven a esconder.</li>
         <li>En la línea que une dos temas hay un omamori. Se abre tocándolo cuando completas el tema anterior, una sola vez, y trae lo mismo que el de un duelo: {range(DUEL_PEARLS)} perlas, un X2 o un examen JLPT gratis, y el {pct(GOLD_CHANCE)} de las veces se vuelve dorado.</li>
         <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
         <li>«Practicar N5» y «Practicar N4», con actividades de la app, son gratis y no desbloquean nada. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
