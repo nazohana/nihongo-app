@@ -233,17 +233,6 @@ input:checked + .switch { background: var(--olive); }
 .tc-bar { height: 8px; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; margin-top: 6px; background: var(--bg); }
 .tc-bar span { display: block; height: 100%; background: var(--olive); }
 .tc-meta { font-size: max(10px, calc(13px + var(--fs, 0px))); color: var(--muted); }
-.topic-card.locked { filter: grayscale(.85); opacity: .6; cursor: not-allowed; }
-.topic-card.locked .tc-num { background: var(--muted); }
-/* Adelanto del N4 bloqueado: se desvanece hasta la mitad de la tercera tarjeta. En una o dos columnas va hacia abajo y la tercera es solo su portada. */
-.n4-teaser { margin: 0 -8px 0 0; padding: 0 8px 0 0; -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent); }
-.n4-teaser .topic-card { box-shadow: none; }
-@media (max-width: 699px) { .n4-teaser .topic-card:last-child .tc-body { display: none; } }
-/* En pantallas anchas las tres van en fila y se desvanecen hacia la derecha */
-@media (min-width: 700px) {
-  .n4-teaser .topic-grid { grid-template-columns: repeat(3, 1fr); }
-  .n4-teaser { -webkit-mask-image: linear-gradient(to right, #000 25%, transparent 83%); mask-image: linear-gradient(to right, #000 25%, transparent 83%); }
-}
 
 .exam-card { display: grid; grid-template-columns: 1fr 1.2fr; background: var(--pink-soft); border-radius: var(--radius); overflow: hidden; margin: 26px 0; }
 .exam-card .cover { height: 100%; min-height: 200px; border-right: var(--border); }
@@ -1061,3 +1050,22 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .alpha-list .li-title, .alpha-list .sub-desc { padding-right: 0; }
 .alpha-jp { white-space: nowrap; }
 .alpha-next { margin-left: auto; }
+
+/* Temas N5 con el N4 ya abierto: plegados en una tarjeta y, al desplegarlos, en tarjetas pequeñas sin barra de progreso */
+.level-fold { width: 100%; margin: 26px 0 0; flex-wrap: wrap; }
+.level-fold .level-pill { font-weight: 800; }
+.level-fold .li-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.level-fold-cta { font-weight: 800; font-size: max(12px, calc(15px + var(--fs, 0px))); }
+.level-fold .chev { transition: transform .15s; transform: rotate(90deg); }
+.level-fold[aria-expanded=true] .chev { transform: rotate(-90deg); }
+.mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; margin-top: 16px; }
+.mini-card { min-height: 88px; }
+.mini-card .sub-img { position: relative; }
+.mini-card .sub-img img { position: absolute; inset: 0; }
+.mini-card .sub-body { justify-content: center; padding: 10px 12px; }
+.mini-card .li-title { font-size: max(10px, calc(15.5px + var(--fs, 0px))); line-height: 1.25; }
+.mini-card.done .sub-img { background: var(--bg); }
+.mini-card.done .sub-img img { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
+/* Qué se gana al aprobar el examen N5 */
+.exam-body .exam-unlock { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 10px 14px; border: 2px solid var(--green); border-radius: 4px; background: var(--green-soft); }
+.exam-unlock .ico { flex: none; }

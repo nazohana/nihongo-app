@@ -23,10 +23,11 @@ export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
       <Cover id={examCover(level)} />
       <div className="exam-body">
         <h3><Icon name="examen" size={30} /> Examen de nivel {level}</h3>
+        {level === 'N5' && !unlocked && <p className="exam-unlock"><Icon name="lock" size={26} /> <span><b>Al superar esta prueba se desbloqueará el N4 de japonés.</b> Necesitas más del {EXAM_PASS}%.</span></p>}
         <button className="exam-option" onClick={() => start(appExam(level))}>
           <span className="li-main">
             <span className="li-title">Actividades de la app</span>
-            <span className="sub-desc">30 actividades de los temas {level} y el vocabulario.{level === 'N5' && !unlocked && ` Con más del ${EXAM_PASS}% desbloqueas los temas N4.`}</span>
+            <span className="sub-desc">30 actividades de los temas {level} y el vocabulario.</span>
           </span>
           {app > 0 && <span className="tag">Mejor: {app}%</span>}
           <span className="chev" aria-hidden>›</span>
