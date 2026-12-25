@@ -224,10 +224,10 @@ input:checked + .switch { background: var(--olive); }
 .level-pill.n5 { background: var(--red); }
 .level-pill.n4 { background: var(--olive); }
 
-/* Camino de los temas: una línea discontinua une los números en orden y se desvanece donde la corta un header.
+/* Camino de los temas: una línea discontinua, del color del N5 (--red), une los números en orden y se desvanece donde la corta un header.
    En móvil baja por la izquierda, con cada número a media altura de su tarjeta, y acaba 4 px antes del color del header (--art y --line, de weekly.css) */
 .topic-grid { --fade: 24px; position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.topic-grid::before { content: ""; position: absolute; top: -26px; bottom: calc(-8px - var(--art) * var(--line)); left: 16px; width: 4px; opacity: .5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='20'%3E%3Crect x='0' y='4' width='4' height='12' rx='2' fill='%23463226'/%3E%3C/svg%3E") repeat-y; mask: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+.topic-grid::before { content: ""; position: absolute; top: -26px; bottom: calc(-8px - var(--art) * var(--line)); left: 17px; width: 2px; opacity: .5; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='20'%3E%3Crect x='0' y='4' width='2' height='12' rx='1' fill='%23e76d4b'/%3E%3C/svg%3E") repeat-y; mask: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
 /* El primer grupo nace del título del nivel */
 .level-title + .topic-grid::before { top: -10px; mask: linear-gradient(#000 calc(100% - var(--fade)), transparent); }
 .topic-step { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; }
@@ -238,7 +238,7 @@ input:checked + .switch { background: var(--olive); }
 @media (min-width: 740px) {
   .topic-grid { --fade: 60px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .topic-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-  .topic-grid::before, .level-title + .topic-grid::before { top: 16px; bottom: auto; left: -32px; right: -32px; width: auto; height: 4px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='4'%3E%3Crect x='4' y='0' width='12' height='4' rx='2' fill='%23463226'/%3E%3C/svg%3E") repeat-x; mask: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
+  .topic-grid::before, .level-title + .topic-grid::before { top: 17px; bottom: auto; left: -32px; right: -32px; width: auto; height: 2px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='2'%3E%3Crect x='4' y='0' width='12' height='2' rx='1' fill='%23e76d4b'/%3E%3C/svg%3E") repeat-x; mask: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
   .topic-step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: stretch; justify-items: center; gap: 10px; }
   .topic-card { width: 100%; }
 }
