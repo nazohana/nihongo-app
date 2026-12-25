@@ -3,7 +3,7 @@ import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
 import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
 import type { Topic, Subtopic } from '../lib/types'
-import { Header, HeroHeader, Progress, Cover, PickGrid, Grade } from '../components/ui'
+import { HeroHeader, Progress, Cover, PickGrid, Grade } from '../components/ui'
 import { SUB_DESC } from '../data/subinfo'
 import { ExamCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
@@ -165,10 +165,10 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
       onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)}
       onTest={(id) => start(subTest(topic.subtopics.find((x) => x.id === id)!))} />
   )
-  // La de guerrilla va al grano: una frase y las tarjetas
+  // La de guerrilla va al grano: bajo la cabecera, una frase y las tarjetas
   if (topic.id === TRAVEL) return (
     <div className="page">
-      <Header title={topic.title} jp={topic.jp} onBack={onBack} />
+      <HeroHeader title={topic.title} jp={topic.jp} img="./heads/t00.webp" onBack={onBack} />
       <p className="hero-lead">{topic.intro}</p>
       {grid}
     </div>
