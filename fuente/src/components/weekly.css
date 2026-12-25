@@ -7,7 +7,7 @@
 .weekly-top > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
 .weekly-text { position: absolute; inset: 0 auto 0 0; width: 42%; padding-left: max(24px, calc(50vw - 500px)); display: flex; flex-direction: column; justify-content: center; }
 .weekly-text h2 { margin: 0; font-family: "Fredoka", var(--round); font-weight: 700; font-size: calc(clamp(32px, 5.4vw, 64px) + var(--fs, 0px)); line-height: 1.02; letter-spacing: -.01em; }
-.weekly-text p { margin: 16px 0 0; font-weight: 600; font-size: max(12px, calc(12px + var(--fs, 0px))); line-height: 1.4; }
+.weekly-text p { margin: 16px 0 0; font-weight: 600; font-size: max(12px, calc(18px + var(--fs, 0px))); line-height: 1.35; }
 /* Premio: la estrella con el multiplicador dentro y, en un redondel amarillo más chato, el omamori dorado, girado y sobresaliendo por arriba y por abajo, con el número a 1px */
 .weekly-prize { align-self: flex-start; display: flex; align-items: center; gap: 10px; margin-top: 14px; color: #463226; font-weight: 800; }
 .weekly-star { position: relative; width: 52px; height: 52px; margin-left: -3px; }
@@ -41,8 +41,9 @@
   .weekly:has(.weekly-card:only-child) .weekly-cards { margin-top: 0; padding-bottom: 34px; }
 }
 @media (min-width: 641px) {
-  .weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 20em; }
+  .weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 14em; }
   /* Fondo liso: el dibujo se ve entero a la derecha, sin crecer hasta pisar el título */
-  .weekly-japon.weekly:has(.weekly-card:only-child) .weekly-top > img { left: auto; right: 0; width: 112%; max-width: none; object-fit: contain; object-position: right 30%; }
-  .weekly-historietas.weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 16em; }
+  .weekly:is(.weekly-japon, .weekly-historietas):has(.weekly-card:only-child) .weekly-top > img { left: auto; right: 0; width: 112%; max-width: none; object-fit: contain; object-position: right 30%; }
+  .weekly-historietas.weekly:has(.weekly-card:only-child) .weekly-top > img { object-position: right bottom; }
+  .weekly-historietas.weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 12em; }
 }
