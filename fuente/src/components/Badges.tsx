@@ -29,7 +29,7 @@ import { Wrapped } from './Wrapped'
 import { playPrize } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
-import { DEFAULT_NAME, markSeen, RANKING_NOTICE, setName, setPhoto, setShowRomaji, studyDay, useStore } from '../lib/store'
+import { DEFAULT_NAME, markSeen, NAME_MAX, RANKING_NOTICE, setName, setPhoto, setShowRomaji, studyDay, useStore } from '../lib/store'
 import type { StartQuiz } from '../App'
 import { showSnack } from './Snackbar'
 import { Header, Icon } from './ui'
@@ -104,7 +104,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
         <Avatar />
         <form className="name-form" onSubmit={(e) => { e.preventDefault(); close() }}>
           <label htmlFor="profile-name">Tu nombre</label>
-          <input id="profile-name" value={draft} maxLength={24} placeholder={DEFAULT_NAME} autoComplete="off" enterKeyHint="done"
+          <input id="profile-name" value={draft} maxLength={NAME_MAX} placeholder={DEFAULT_NAME} autoComplete="off" enterKeyHint="done"
             onKeyDown={(e) => e.key === 'Escape' && e.nativeEvent.isComposing && e.stopPropagation()} onChange={(e) => setDraft(e.target.value)} />
         </form>
         <div className="photo-list">

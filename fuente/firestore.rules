@@ -34,7 +34,7 @@ service cloud.firestore {
       function valid(d) {
         return d.keys().hasAll(['name', 'photo', 'month', 'xp', 'level', 'streak', 'score', 'updatedAt'])
           && d.keys().hasOnly(['name', 'photo', 'month', 'xp', 'level', 'streak', 'score', 'updatedAt'])
-          && d.name is string && d.name.size() >= 1 && d.name.size() <= 24
+          && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
           && d.photo is string && d.photo.matches('[a-z0-9/-]{0,40}')
           && d.month is int && openMonth(d.month)
           && id == request.auth.uid + '_' + string(d.month % 2)
