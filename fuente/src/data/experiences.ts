@@ -48,6 +48,18 @@ export const EXPERIENCE_DETAILS: Record<string, ExperienceDetail> = {
     ],
     notes: ['Te sirve cualquier nivel de japonés.', 'El alcohol no forma parte de la experiencia.'],
   },
+  wagashi: {
+    jp: '和菓子{わがし}づくり',
+    intro: 'Los wagashi son los dulces que acompañan al té, y cada uno cuenta algo de la estación: un cerezo en primavera, una hoja de arce en otoño. En este taller modelas los tuyos con las manos.',
+    photos: ['Manos dando forma de flor a un dulce rosa', 'Wagashi de colores en un plato, junto a un matcha'],
+    steps: [
+      { title: 'Conocer la masa', text: 'Descubres el nerikiri, una pasta suave de judía blanca que se modela como si fuera arcilla.' },
+      { title: 'Dar color y rellenar', text: 'Tiñes la masa y envuelves con ella una bolita de anko, la pasta dulce de judía roja.' },
+      { title: 'Modelar', text: 'Con los dedos y una herramienta de madera, marcas los pétalos y las hojas.' },
+      { title: 'Probar con té', text: 'Terminas comiéndote tu dulce con un matcha, que equilibra el azúcar.' },
+    ],
+    notes: ['No hace falta saber de repostería.', 'Los dulces llevan judías y azúcar. Si tienes alguna alergia, revisa antes los ingredientes.'],
+  },
   profesor: {
     jp: '日本語{にほんご}の 授業{じゅぎょう}',
     intro: 'Una hora de clase solo para ti, para hablar en japonés y resolver lo que no terminas de entender por tu cuenta. Llegas con tus dudas de la app y las trabajas con alguien que enseña el idioma.',
@@ -95,5 +107,17 @@ export const EXPERIENCE_DETAILS: Record<string, ExperienceDetail> = {
       { title: 'El dorado', text: 'Sigues las grietas con un pincel muy fino y las cubres de polvo dorado.' },
     ],
     notes: ['No hace falta experiencia en manualidades.', 'La laca tradicional necesita semanas para secar, así que en un taller se suelen usar materiales más rápidos.'],
+  },
+  te: {
+    jp: '茶道{さどう}',
+    intro: 'En la ceremonia del té, preparar un cuenco de matcha se convierte en un momento de calma para dos. Cada gesto tiene su porqué. En esta experiencia los ves de cerca y después lo preparas tú.',
+    photos: ['Manos batiendo matcha con un batidor de bambú', 'Utensilios del té: cuenco, batidor, cuchara y caja lacada'],
+    steps: [
+      { title: 'Entrar en la sala', text: 'Aprendes a saludar, a sentarte en el tatami y a fijarte en los detalles de la sala.' },
+      { title: 'Ver la ceremonia', text: 'Observas en silencio cómo se limpia cada utensilio y se prepara el té.' },
+      { title: 'Recibir el té', text: 'Pruebas un dulce, giras el cuenco antes de beber y das las gracias.' },
+      { title: 'Prepararlo tú', text: 'Bates tu propio matcha con el batidor de bambú, hasta que sale espuma.' },
+    ],
+    notes: ['No hace falta conocer las reglas.', 'Se pasa un rato de rodillas. Si te molesta, se puede hacer en otra postura.', 'El matcha lleva cafeína.'],
   },
 }

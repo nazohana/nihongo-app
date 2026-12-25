@@ -52,13 +52,15 @@ function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string;
 function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolean; wide: boolean; onOpen: () => void }) {
   return (
     <button id={`exp-${e.id}`} className={`shop-card exp-card ${wide ? 'wide' : ''}`} onClick={onOpen}>
-      <span className="shop-art"><img src={`./shop/exp-${e.id}.webp`} alt="" loading="lazy" draggable={false} /></span>
+      <span className="shop-art">
+        <img src={`./shop/exp-${e.id}.webp`} alt="" loading="lazy" draggable={false} />
+        {(mine || !EXPERIENCES_OPEN) && <span className="tag">{mine ? 'Tuya este mes' : 'Próximamente'}</span>}
+      </span>
       <span className="shop-info">
         <b>{e.title}</b>
         <small>{e.note}</small>
-        <Price n={e.price} />
-        {(mine || !EXPERIENCES_OPEN) && <span className="tag">{mine ? 'Tuya este mes' : 'Próximamente'}</span>}
-        <span className="shop-more">Ver detalle</span>
+        {/* Parece un botón, pero toda la carta es el botón que abre el detalle: ahí se consigue */}
+        <span className={`exp-price ${mine || !EXPERIENCES_OPEN ? 'off' : ''}`}><Price n={e.price} /></span>
       </span>
     </button>
   )
@@ -269,7 +271,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         <section key={g.id} className="card-section">
           <SectionHero title={g.title} jp={g.jp} img={`./shop/cab-${g.id}.webp`} />
           <p className="muted">{g.text} {g.items.length > 1 ? 'Cada una se puede conseguir' : 'Se puede conseguir'} una vez al mes y vuelve el día 1.</p>
-          <div className={g.items.length > 1 ? 'shop-grid three' : 'shop-stack'}>
+          <div className={g.items.length > 1 ? 'shop-grid four' : 'shop-stack'}>
             {g.items.map((e) => <ExperienceCard key={e.id} e={e} mine={experienceKey(e.id, today) in pearls} wide={g.items.length === 1} onOpen={() => setOpen(e.id)} />)}
           </div>
         </section>
