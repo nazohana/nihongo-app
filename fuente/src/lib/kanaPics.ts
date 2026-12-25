@@ -8,6 +8,7 @@ import { kindOf } from './conjugate'
 import { toKana, toPlain } from './furigana'
 import { kanaLevel, make, type KanaText, type Script } from './kanaWords'
 import { pick, shuffle } from './random'
+import { shortEs } from './visual'
 
 export interface KanaPic extends KanaText { /** Con sus kanji, como en Vocabulario */ word: string; cat: string; imgs: string[] }
 const GOODS = ['comida', 'casa', 'compras', 'objetos'], ROOMS = ['いえ', 'へや', 'だいどころ', 'トイレ', 'おふろ', 'まど', 'ドア']
@@ -30,7 +31,7 @@ const has = (t: KanaText, k: string) => t.units.some((u) => !u.fixed && u.k === 
 const readable = (k: string) => kanaPics().filter((t) => t.script === scriptOf(k) && t.level <= kanaLevel(k))
 export const picsWith = (k: string) => shuffle(readable(k).filter((t) => has(t, k)))
 
-const clash = (a: KanaPic, b: KanaPic) => a.kana === b.kana || a.imgs.some((i) => b.imgs.includes(i)) || WORD_CONFLICTS.some((s) => s.includes(a.word) && s.includes(b.word))
+const clash = (a: KanaPic, b: KanaPic) => a.kana === b.kana || shortEs(a.es) === shortEs(b.es) || a.imgs.some((i) => b.imgs.includes(i)) || WORD_CONFLICTS.some((s) => s.includes(a.word) && s.includes(b.word))
 /** Hasta `n` palabras que no se confundan con las dadas ni entre ellas, mejor de su misma categoría */
 export function othersFor(mine: KanaPic[], k: string, n: number, skip: string[] = []): KanaPic[] {
   const out: KanaPic[] = []

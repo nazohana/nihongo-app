@@ -293,6 +293,8 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
   const [showHint, setShowHint] = useState(false)
   const canMark = markable(a.refs, a.prompt, a.promptLang)
   const ctx = contextOf(a)
+  /** Palabra arriba y cuatro cards con ilustración y nombre en español */
+  const named = !!a.options[0].caption
   const whole = !!a.clip || a.refs[0]?.src === 'conj' || a.prompt.includes('[')
   const choose = (o: ChoiceOption, i: number) => {
     if (result) return
@@ -312,7 +314,12 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} />{a.panel.credit && <figcaption className="media-credit">{a.panel.credit}</figcaption>}</figure>}
       {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} tappable={result ? 'revealed' : 'hidden'} /></div>}
       {a.images && <Panels images={a.images} focus={a.focus} />}
-      {a.prompt && (!a.hidePrompt || result) && (
+      {named ? (
+        <div className="word-line">
+          <button className="play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={28} /></button>
+          <span>{canMark ? <Words text={a.prompt} revealed={!!result} ctx={ctx} /> : <Ja text={a.prompt} />}</span>
+        </div>
+      ) : a.prompt && (!a.hidePrompt || result) && (
         <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
           {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={ctx} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}
           {a.promptLang === 'ja' && !a.speak && !a.clip && !a.muted && <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
@@ -320,14 +327,15 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       )}
       {a.context && <p className="context">{a.context}</p>}
       {a.hint && (result || showHint ? <p className="context">{a.hint}</p> : <button className="link hint-btn" onClick={() => setShowHint(true)}>Ver traducción</button>)}
-      <p className="answers-label">Elige la respuesta</p>
-      <div className={`options ${a.hideOptions && !result ? 'grid4 grid3' : a.options[0].img ? 'pics' : a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
+      {!named && <p className="answers-label">Elige la respuesta</p>}
+      <div className={`options ${named ? `named ${result ? 'done ' : ''}` : ''}${a.hideOptions && !result ? 'grid4 grid3' : a.options[0].img ? 'pics' : a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
         {a.options.map((o, i) => {
           const cls = result ? (o.correct ? 'correct' : picked === i ? 'wrong' : 'dim') : ''
           return (
             <button key={i} className={`card ${cls}`} onClick={() => choose(o, i)}>
               {a.hideOptions && !result ? i + 1 : o.img ? <Pic id={o.img} /> : result && markable(a.refs, o.text, o.lang) ? <Words text={o.text} revealed knownOnly={!o.correct} ctx={o.correct ? ctx : undefined} /> : <Txt text={o.text} lang={o.lang} whole={whole} />}
-              {o.img && result && <span className="pic-name"><Txt text={o.text} lang={o.lang} /></span>}
+              {o.caption && <span className="pic-name">{o.caption}</span>}
+              {o.img && result && <span className={`pic-name ${o.caption ? 'pic-ja' : ''}`}><Txt text={o.text} lang={o.lang} /></span>}
               {result && (picked === i || (o.correct && !result.ok)) && <Stamp ok={o.correct} />}
             </button>
           )

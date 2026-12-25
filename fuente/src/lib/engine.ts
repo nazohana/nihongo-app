@@ -14,7 +14,7 @@ import { textActivity } from './comprehension'
 import { lookalikes, textsWith, typedForm, type KanaText } from './kanaWords'
 import { gapsWith, listWith, othersFor, picsWith, recipeWith, type KanaPic } from './kanaPics'
 import { pick, random, shuffle } from './random'
-import { addVisuals, hasPic, isIllustrated, kanjiGap, kanjiVisuals, sceneById, wordVisuals } from './visual'
+import { addVisuals, hasPic, isIllustrated, kanjiGap, kanjiVisuals, PICK_PIC, sceneById, shortEs, wordVisuals } from './visual'
 
 export { shuffle }
 
@@ -560,8 +560,8 @@ const gKanaPic: Record<string, Gen> = {
   picRead({ item }: Unit & { src: 'kana' }) {
     const t = picsWith(item.k)[0], others = t ? othersFor([t], item.k, 3) : []
     return others.length < 3 ? null : {
-      kind: 'choice', label: 'Lee la palabra y elige su ilustración', prompt: t.kana, promptLang: 'ja', muted: true,
-      options: shuffle([t, ...others].map((x) => ({ text: x.kana, lang: 'ja' as const, img: pick(x.imgs), correct: x === t, why: x === t ? undefined : tnote(x) }))),
+      kind: 'choice', label: PICK_PIC, prompt: t.kana, promptLang: 'ja',
+      options: shuffle([t, ...others].map((x) => ({ text: x.kana, lang: 'ja' as const, img: pick(x.imgs), caption: shortEs(x.es), correct: x === t, why: x === t ? undefined : tnote(x) }))),
       explanation: tnote(t), refs: [kref(item)],
     }
   },
@@ -866,16 +866,17 @@ export function buildTest(units: Unit[], n: number, only?: string[], asked?: Ask
 
 /** Ilustraciones que lleva como poco un test de Alfabetos: 2 en los cortos y 3 en los largos */
 const picsIn = (n: number) => Math.ceil(n / 4)
-/** Una secuencia y el resto, imágenes sueltas, sin repetir tipo */
+/** Una secuencia y el resto, imágenes sueltas, sin repetir tipo. El primero de `single` sale más que los otros. */
 const drawPics = (units: Unit[], n: number, asked: Asked, single: string[], series: string[]) => {
-  const kinds = [...shuffle(single).slice(0, picsIn(n) - 1), pick(series)]
+  const [first, ...others] = single, rest = shuffle(others)
+  const kinds = [...(random() < 0.5 ? [first, ...rest] : shuffle(single)).slice(0, picsIn(n) - 1), pick(series)]
   return kinds.flatMap((k) => { const a = drawOne(units, asked, () => [k], [], true) ?? drawOne(units, asked, () => [k]) ?? drawOne(units, asked, () => [...single, ...series]); return a ? [a] : [] })
 }
 
 /** Test de kanji: siempre lleva imágenes y una secuencia, repartidas entre las demás preguntas. */
 export function buildKanjiTest(chars: KanjiChar[], n: number): Activity[] {
   const units = kanjiUnits(chars), asked = new Asked()
-  const pics = drawPics(units, n, asked, ['picToWord', 'wordToPic', 'picGap'], ['picMatch', 'picOrder'])
+  const pics = drawPics(units, n, asked, ['wordToPic', 'picToWord', 'picGap'], ['picMatch', 'picOrder'])
   const rest = draw(units, n - pics.length, asked, Object.keys(gKanji).filter((k) => !/pic/i.test(k)))
   return spread(rest, pics)
 }
@@ -906,7 +907,7 @@ export function buildKanaTest(chars: KanaChar[], n: number): Activity[] {
   const units = kanaUnits(chars), asked = new Asked()
   const sentences = n < 10 ? 1 : 2, pics = picsIn(n), some = Math.floor((n - sentences - pics) / 2)
   const words = shuffle(KANA_KINDS.word).slice(0, some)
-  const drawn = drawPics(units, n, asked, ['picFind', 'picRead', 'picGap', 'picSpell'], ['picRecipe', 'picList', 'picOrder'])
+  const drawn = drawPics(units, n, asked, ['picRead', 'picFind', 'picGap', 'picSpell'], ['picRecipe', 'picList', 'picOrder'])
   return [...draw(units, n - sentences - some - drawn.length, asked, KANA_KINDS.char), ...KANA_KINDS.word.filter((k) => words.includes(k)).flatMap((k) => draw(units, 1, asked, [k])), ...drawn, ...shuffle(KANA_KINDS.sentence).slice(0, sentences).flatMap((k) => draw(units, 1, asked, [k]))]
 }
 
