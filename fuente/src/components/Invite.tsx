@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Ja } from '../lib/furigana'
 import { useAccount } from '../lib/account'
-import { checkCode, clearLink, ensureId, holdWelcome, INVITE_MAX, INVITE_PEARLS, inviteInfo, inviteUrl, newFriends, oldCodes, redeemCode, seeFriends, takeWelcome, type Arrival, type Redeemed } from '../lib/invite'
+import { checkCode, clearLink, ensureId, heldWelcome, holdWelcome, INVITE_MAX, INVITE_PEARLS, inviteInfo, inviteUrl, newFriends, oldCodes, redeemCode, seeFriends, takeWelcome, type Arrival, type Redeemed } from '../lib/invite'
 import { APP_URL, learnIcon, shareLink } from '../lib/shareLink'
 import { playPrize } from '../lib/sounds'
 import { getState, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
-import { PEARL } from './Pearls'
+import { PEARL, PearlRain } from './Pearls'
 import { ThumbsUp } from './ThumbsUp'
 import './invite.css'
 
@@ -98,14 +98,16 @@ export function InviteModal({ from, onClose }: { from: Arrival; onClose: () => v
 
 /** Las perlas de quien llega invitado: al decir que empieza de cero, o tras hacer o saltarse el test que se le ofrece */
 export function WelcomePearls({ onClose }: { onClose: () => void }) {
+  const [zero] = useState(() => heldWelcome()?.zero)
   useEffect(() => { takeWelcome(); playPrize('perlas') }, [])
+  const offer = `¡${zero ? 'Empieza' : 'Continúa'} tu japonés con ${INVITE_PEARLS} perlas de regalo!`
   return (
     <div className="modal party">
-      <div className="modal-card party-card invite-modal" role="dialog" aria-modal="true" aria-label={WON}>
+      <div className="modal-card party-card invite-modal invite-pearls" role="dialog" aria-modal="true" aria-label={`¡Irasshaimase! ${offer}`}>
         <div className="party-body">
-          <h2>{WON}</h2>
-          <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />
-          <p className="party-text">Son el regalo por venir invitado por tu amigo. Ya están en el contador.</p>
+          <PearlRain count={6} />
+          <h2>¡Irasshaimase!<br />{offer}</h2>
+          <p className="party-text">¡Las perlas te ayudarán a obtener regalos, desbloquear exámenes y mejorar tus puntos de experiencia!</p>
         </div>
         <button className="btn primary wide" autoFocus onClick={onClose}>Entendido</button>
       </div>

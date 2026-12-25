@@ -19,7 +19,7 @@ import { RankingNotice } from './Ranking'
 import { hasWrapped, lastYear } from '../lib/year'
 import { challengeNow, duelNews, refreshDuels } from '../lib/duels'
 import { closeMonths } from '../lib/account'
-import { heldWelcome, newFriends } from '../lib/invite'
+import { heldWelcome, levelWelcome, newFriends } from '../lib/invite'
 import { monthsToClose, useMyFrame } from '../lib/ranking'
 import { FriendModal, WelcomePearls } from './Invite'
 import { Welcome } from './Welcome'
@@ -556,7 +556,7 @@ export function BadgeNews({ paused, place, onStart, onShop, onStreak, onAccount,
   if (open === 'invitado') return <WelcomePearls onClose={() => setOpen(null)} />
   if (open === 'amigo') return <FriendModal onClose={() => setOpen(null)} />
   const close = () => { markSeen(open); setOpen(null) }
-  if (open === 'bienvenida') return <Welcome start={start} onClose={close} onLevel={(zero) => { setTip(askPearlTip()); setShowRomaji(zero); setRomajiHint(zero) }} onAccount={onAccount} onKanji={onKanji} />
+  if (open === 'bienvenida') return <Welcome start={start} onClose={close} onLevel={(zero) => { levelWelcome(zero); setTip(askPearlTip()); setShowRomaji(zero); setRomajiHint(zero) }} onAccount={onAccount} onKanji={onKanji} />
   if (open === RANKING_NOTICE) return <RankingNotice onClose={close} />
   const [kind, week] = open.split('/')
   if (kind === 'duelo') return <DuelModal key={open} news={open} onClose={() => { if (week !== 'reto') markSeen(open); setOpen(null) }} start={start} />

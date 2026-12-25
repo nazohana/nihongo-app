@@ -120,7 +120,7 @@ const dropCookie = () => cookie('', 0)
 /** Lo que Safari guarda como mucho una cookie puesta por la página */
 const WEEK = 7 * 24 * 60 * 60
 
-export interface Arrival { code: string; /** Es el enlace de vuelta */ thanks?: boolean; /** Identificador que ya se me dio en Safari: así cuento como un solo amigo */ me?: string }
+export interface Arrival { code: string; /** Es el enlace de vuelta */ thanks?: boolean; /** Identificador que ya se me dio en Safari: así cuento como un solo amigo */ me?: string; /** En la bienvenida ha dicho que empieza de cero */ zero?: boolean }
 /** La invitación con la que se ha abierto la app. Sigue en la dirección hasta que se cierra su ventana, por si la página se recarga. */
 export function arrival(): Arrival | null {
   const q = new URLSearchParams(location.search)
@@ -154,6 +154,11 @@ export function heldWelcome(): Arrival | null {
   if (!raw) return null
   const held: Arrival = JSON.parse(raw), { pearls } = getState(), from = inviterOf(held.code)
   return from && !(WELCOME in pearls) && !(ME + from in pearls) ? held : null
+}
+/** Lo que ha contestado en la bienvenida, para los textos de la ventana de las perlas */
+export function levelWelcome(zero: boolean) {
+  const held = heldWelcome()
+  if (held) try { localStorage.setItem(HELD, JSON.stringify({ ...held, zero })) } catch { /* sale el otro texto */ }
 }
 export function takeWelcome() {
   const held = heldWelcome()
