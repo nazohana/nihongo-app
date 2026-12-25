@@ -4,7 +4,7 @@ import { BADGE_WEEKS } from '../data/badges'
 import { Ja } from '../lib/furigana'
 import { photoImg } from '../lib/photo'
 import { clearOmamori, useOmamori, boostStart } from '../lib/pearls'
-import { EXAM_ART } from './LevelPath'
+import { EXAM_ART, topicIcon, topicTitle } from './LevelPath'
 import { FramedPhoto, photoName } from './Badges'
 import { CountUp, PEARL, PearlRain, SHEET_MS } from './Pearls'
 import { addMonths, monthWord, PIECES, type Tier } from '../lib/badges'
@@ -62,7 +62,7 @@ function MetalOmamori({ tier }: { tier: Tier }) {
  * perlas, una pieza del puzzle o un X2 o X3, un examen JLPT gratis o un mensaje de suerte (lib/pearls.ts). Algunos normales se vuelven dorados al tocarlos (turns), y hay que tocarlos otra vez.
  * Los avatares de un nivel (lib/levels.ts) se abren ya en ese último paso.
  */
-export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop: () => void }) {
+export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void; onShop: () => void; onTopic: (id: string) => void }) {
   const now = useOmamori()
   const gift = useRef(now).current // el que se abre no cambia aunque se vacíe el pendiente
   const [phase, setPhase] = useState<Phase>(gift?.direct ? 'prize' : 'idle')
@@ -82,7 +82,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
     if (phase === 'idle') return gold ? undefined : playPrize('omamori')
     if (phase === 'open' || phase === 'turn') return playPrize('giro')
     if (phase === 'gold') return playPrize('dorado')
-    if (!gift.piece) playPrize(gift.avatar ? 'avatar' : gift.frame ? 'marco' : gift.x3 ? 'x3' : gift.x2 ? 'x2' : gift.exam ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', SHEET_MS / 1000)
+    if (!gift.piece) playPrize(gift.avatar || gift.topic ? 'avatar' : gift.frame ? 'marco' : gift.x3 ? 'x3' : gift.x2 ? 'x2' : gift.exam ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', SHEET_MS / 1000)
   }, [phase])
   const close = () => { clearOmamori(); onClose() }
   useBack(!!gift, close)
@@ -102,7 +102,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
   const [jp, es] = gift.prayer.split('|')
   const n = gift.pearls
   /** Solo trae el mensaje de suerte */
-  const message = !(n > 0 || gift.avatar || gift.frame || gift.piece || gift.x2 || gift.x3 || gift.exam)
+  const message = !(n > 0 || gift.avatar || gift.frame || gift.piece || gift.x2 || gift.x3 || gift.exam || gift.topic)
   /** De qué metal es: el del marco, o dorado por aprobar el Test JLPT, por una misión semanal o porque se ha vuelto así */
   const metal: Tier | undefined = gift.frame ?? (gift.jlpt?.pass || gift.weekly || gold ? 'oro' : undefined)
   const small = gift.jlpt && !gift.jlpt.pass && !gold
@@ -128,7 +128,14 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
         <div className="modal-card party-card omamori-prize">
           <div className={`party-body ${message ? 'has-scroll' : ''}`}>
             {gift.direct && <p className="badge-new">{gift.level ? `¡Nivel ${gift.level}!` : '¡Por estudiar hoy!'}</p>}
-            {gift.avatar ? (
+            {gift.topic ? (
+              <>
+                <h2>¡Un tema nuevo!</h2>
+                <img className="medal-pop prize-topic" src={topicIcon(gift.topic)} alt="" draggable={false} />
+                <p className="badge-es"><b>{topicTitle(gift.topic)}</b></p>
+                <p className="party-text">Es tu premio por llegar al nivel {gift.level}. Ya puedes estudiarlo en Temas.</p>
+              </>
+            ) : gift.avatar ? (
               <>
                 <h2>¡Un avatar exclusivo!</h2>
                 <img className="medal-pop prize-photo" src={photoImg(gift.avatar)} alt="" draggable={false} />
@@ -186,6 +193,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
           </div>
           {gift.avatar && <button className="btn wide" onClick={() => { setPhoto(gift.avatar!); close() }}>Poner de foto de perfil</button>}
           <button className="btn primary wide" autoFocus onClick={close}>{message ? '¡Gracias!' : '¡Genial!'}</button>
+          {gift.topic && <button className="link promo-later" onClick={() => { close(); onTopic(gift.topic!) }}>Ver el tema</button>}
           {n > 0 && <button className="link promo-later" onClick={() => { clearOmamori(); onShop() }}>Ir a la tienda</button>}
         </div>
       )}

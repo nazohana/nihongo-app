@@ -255,3 +255,6 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 
 /* Tarjeta de Temas de lo que se acaba de comprar */
 .buy-card { width: min(100%, 360px); margin: 6px auto 14px; cursor: default; }
+
+/* Icono del tema que se desbloquea al subir de nivel */
+.prize-topic { width: 150px; height: 150px; }

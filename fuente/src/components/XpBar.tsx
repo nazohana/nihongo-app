@@ -10,7 +10,7 @@ export function LevelBar({ lv, progress, place }: { lv: number; progress: number
   const boost = useBoost()
   const next = useLevelPrizes(lv + 1)[lv - 1]
   // Al acabar un test el nivel ya está dado mientras la barra aún avanza: se sigue viendo el omamori, sin destapar lo que trae
-  const prize = next.got && next.kind !== 'avatar' ? { ...next, kind: 'omamori' as const } : next
+  const prize = next.got && next.kind !== 'avatar' && next.kind !== 'tema' ? { ...next, kind: 'omamori' as const } : next
   return (
     <div className={`level-bar ${boost ? `boost-${boost}` : ''}`}>
       <div className="spark-bar"><div className="bar"><div style={{ width: `${progress * 100}%` }} /></div>{boost && <BoostFx boost={boost} place={place} />}</div>

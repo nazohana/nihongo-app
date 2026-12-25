@@ -5,6 +5,14 @@
 .icon-btn.path-close { position: absolute; z-index: 6; top: calc(12px + env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); font-size: 28px; }
 /* Siempre a la vista, abajo */
 .path-left { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; margin: 0; padding: 44px 20px calc(18px + env(safe-area-inset-bottom)); pointer-events: none; text-align: center; text-wrap: balance; color: #fff; font-size: min(5vw, max(14px, calc(17px + var(--fs, 0px)))); line-height: 1.35; background: linear-gradient(transparent, rgba(9, 22, 40, .92) 44px); }
+.path-left p { margin: 0; }
+/* Con muchos premios por recoger: un botón para todos y, al acabar, lo que traían */
+.path-left .path-all { pointer-events: auto; margin: 0 auto 14px; }
+.path-sum .prize-round { width: 34px; height: 34px; object-fit: cover; border: 2px solid var(--ink); border-radius: 50%; }
+.path-sum { pointer-events: auto; max-width: 420px; margin: 0 auto 14px; padding: 14px; border: var(--border); border-radius: 4px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.path-sum ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; max-height: 32vh; overflow-y: auto; margin: 10px 0 12px; padding: 0; list-style: none; }
+.path-sum .level-prize { position: static; width: auto; height: auto; margin: 0; filter: none; }
+.path-sum li { display: flex; align-items: center; gap: 8px; font-size: min(4.2vw, max(13px, calc(15px + var(--fs, 0px)))); }
 .path-left small { display: block; margin-top: 4px; font-size: min(3.9vw, max(12px, calc(13px + var(--fs, 0px)))); }
 /* X2 o X3 activo: pastilla con el color de su barra (boost.css) y lo que le queda */
 .path-left .boost-left { margin-top: 8px; font-size: min(3.9vw, max(12px, calc(15px + var(--fs, 0px)))); }
@@ -12,6 +20,8 @@
 .prize-art { display: block; }
 .level-prize .prize-art { max-width: 34px; max-height: 40px; }
 .level-prize .prize-omamori { height: 39px; width: 27px; overflow: visible; }
+/* Tema que se desbloquea */
+.level-prize .prize-tema { width: 38px; height: 38px; max-width: none; margin-right: -2px; }
 .level-prize .prize-avatar { width: 34px; height: 34px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; }
 
 .path { --row: calc(124px + max(0px, var(--fs, 0px)) * 2.4); max-width: 680px; margin: 0 auto; padding: 50px 0 0; list-style: none; }
@@ -46,21 +56,27 @@
 .path-card small { font-size: min(3.9vw, max(11px, calc(13px + var(--fs, 0px)))); color: var(--muted); }
 .path-card .prize-art { flex: none; }
 .path-card .prize-perlas { width: 62px; height: 62px; }
+.path-card .prize-tema { width: 80px; height: 80px; }
+.path-card .link { padding: 6px 10px; margin: -4px 0 -6px; font-size: min(3.9vw, max(12px, calc(14px + var(--fs, 0px)))); }
 .path-card .prize-pieza { width: 82px; height: 82px; }
 .path-card .prize-perlas { filter: saturate(1.7) contrast(1.05); }
 .path-card .prize-avatar, .path-card .prize-round { object-fit: cover; width: 78px; height: 78px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; }
 .path-card .prize-omamori { position: relative; width: 42px; height: 80px; }
 .path-card .prize-omamori img { position: absolute; left: 0; bottom: 0; width: 100%; }
 .path-card .prize-omamori .prize-lace { left: 9%; bottom: auto; top: -5px; width: 82%; }
+.path-card b { word-break: keep-all; overflow-wrap: anywhere; }
 .got .path-card { background: #e9dec7; }
 .got .path-card .prize-art { filter: grayscale(1) brightness(.82) sepia(1) hue-rotate(-8deg) saturate(1.7); }
 .got .path-card b { color: var(--muted); }
 /* El sello de tinta de los tests, con texto y encima del premio, que queda en sepia. No se anima: al abrir el camino ya estaba puesto. */
 .path-art { position: relative; flex: none; }
 .path-card .stamp { top: 50%; left: 50%; right: auto; width: auto; height: auto; margin: 0; padding: 7px 10px 6px; font-size: min(4.2vw, max(13px, calc(15px + var(--fs, 0px) * .5))); white-space: nowrap; background: color-mix(in srgb, var(--card) 80%, transparent); transform: translate(-50%, -50%) rotate(-10deg); animation: none; }
+.path-card .stamping { animation: path-stamp .35s ease-out both; }
+@keyframes path-stamp { from { scale: 2.4; opacity: 0; } 60% { scale: .92; opacity: 1; } }
 .claim .path-card { background: var(--green-soft); }
 .path > .start { height: auto; grid-template-rows: auto; align-items: start; margin-top: 20px; }
 .start .path-line { bottom: auto; top: calc(var(--row) / -2 - 20px); height: calc(var(--row) / 2 + 40px); }
+@media (prefers-reduced-motion: reduce) { .path-card .stamping { animation: none; } }
 @media (max-width: 600px) {
   .path > li { grid-template-columns: minmax(0, 1fr) 70px minmax(0, 1fr); }
 }

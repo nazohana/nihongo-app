@@ -18,7 +18,7 @@ import { DONE_PCT, hasContent, subTest, topicTest } from '../lib/lesson'
 import { testLength } from '../lib/pace'
 import { AccountPromo } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
-import { EVERY, levelsToNext, markN4, omamoriPair, PER_GAP, visibleTopics } from '../lib/modules'
+import { levelsToNext, markN4, omamoriPair, PER_GAP, visibleTopics } from '../lib/modules'
 import { level as levelOf, useStore } from '../lib/store'
 import { useTotalXp } from '../lib/today'
 import { claimTopicOmamori } from '../lib/pearls'
@@ -32,11 +32,12 @@ const imgOf = (s: Subtopic) => (s.words ? `./covers/${s.id.slice(0, 3)}.webp` : 
 const headOf = (s: Subtopic) => (s.words ? imgOf(s) : `./heads/${s.id}.webp`)
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para el tema.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
 
-export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?: number; onAccount: () => void }) {
+export function TopicsTab({ start, home, open, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
   useEffect(() => { setTopic(null); setSub(null) }, [home])
+  useEffect(() => { if (open) { setTopic([...topicsOf('N5'), ...topicsOf('N4')].find((t) => t.id === open.id) ?? null); setSub(null) } }, [open])
   useBack(!!topic, () => setTopic(null))
   useBack(!!sub, () => setSub(null))
   /** Con el N4 abierto, los temas N5 se pliegan */
@@ -94,7 +95,7 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
       {more !== undefined && (
         <li className="topic-step topic-next">
           <span className="tc-num" aria-hidden><Icon name="lock" size={20} /></span>
-          <p><b>El siguiente tema sale en el nivel {more}.</b> Sale uno cada {EVERY} niveles, y todos al hacer el Test JLPT {name}.</p>
+          <p><b>El siguiente tema sale en el nivel {more}.</b> Al hacer el Test JLPT {name} salen todos.</p>
         </li>
       )}
     </ol>
