@@ -35,6 +35,7 @@
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó; 0 perlas si salió en un omamori dorado
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
  *   compra/historieta/<id>/<lunes>  ídem, historieta
+ *   compra/experiencia/<id>/<AAAA-MM>  experiencia (EXPERIENCES, en data/shop.ts) conseguida ese mes: una vez al mes cada una
  *   invitacion/yo/<id>           identificador al azar para invitar a amigos (lib/invite.ts); siempre 0 perlas
  *   invitacion/bienvenida        perlas por estrenar la app con la invitación de un amigo
  *   invitacion/de/<id>/<yo>      quién invitó, y mi identificador para él; acaba en /app si invitó desde la app instalada en un iPhone o iPad, que no puede recibir las suyas; siempre 0 perlas
@@ -42,7 +43,7 @@
  */
 import { useMemo, useSyncExternalStore } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
-import { LEVEL_AVATARS, PRAYERS, PRICES, releasedAvatars } from '../data/shop'
+import { EXPERIENCES_OPEN, LEVEL_AVATARS, PRAYERS, PRICES, releasedAvatars } from '../data/shop'
 import { addDays, PIECES, piecesIn, weekBadge, weekDays, weekOf, type Tier } from './badges'
 import { CHANGE_DAY, getState, markSeen, notifyTestRecorded, streakDays, studyDay, update, useStore, type State } from './store'
 
@@ -173,9 +174,14 @@ export const itemKey = (kind: 'cancion' | 'historieta', id: string, week: string
 export const boughtItems = (p: Ledger, kind: 'cancion' | 'historieta') =>
   new Map(bought(p, kind).map((k) => k.split('/')).map(([id, week = '']) => [id, week] as const).sort((a, b) => a[1].localeCompare(b[1])))
 
+const EXPERIENCE = `${BUY}experiencia/`
+/** Una experiencia en el mes de ese día: el día 1 es otra clave, así que se puede volver a conseguir */
+export const experienceKey = (id: string, day = studyDay()) => `${EXPERIENCE}${id}/${day.slice(0, 7)}`
+
 /** Compra si no se tiene ya y hay perlas suficientes. */
 export function buy(key: string, price: number): boolean {
   const { pearls } = getState()
+  if (key.startsWith(EXPERIENCE) && !EXPERIENCES_OPEN) return false
   if (key in pearls || balance(pearls) < price) return false
   update((s) => { s.pearls[key] = 0 - price })
   queueMicrotask(notifyTestRecorded)

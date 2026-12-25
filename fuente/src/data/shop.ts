@@ -39,6 +39,29 @@ export function shopAvatars(month: string) {
 /** Los que ya han salido a la venta: primero los de ese mes y después los demás */
 export const releasedAvatars = (month: string) => [...new Set([...shopAvatars(month), ...SHOP_AVATARS.slice(0, (monthNo(month) + 1) * PER_MONTH)])]
 
+export interface Experience { id: string; title: string; /** Qué es, en la tarjeta */ note: string; price: number }
+/**
+ * Experiencias reales: cada una se puede conseguir una vez al mes y vuelve el día 1 (experienceKey, en lib/pearls.ts). No cambiar los ids: la compra se guarda con ellos.
+ * Dibujos: public/shop/exp-<id>.webp y la cabecera, public/shop/cab-<grupo>.webp (scripts/cortar_experiencias.py). Ponlos también en SHOP de public/sw.js.
+ */
+export const EXPERIENCES: { id: string; title: string; jp: string; text: string; items: Experience[] }[] = [
+  { id: 'gastronomia', title: 'Actividades gastronómicas', jp: '食{た}べ物{もの}の 体験{たいけん}', text: 'Aprende a preparar y a disfrutar la cocina japonesa.', items: [
+    { id: 'soba', title: 'Taller de soba', note: 'Amasa y corta tus propios fideos', price: 20000 },
+    { id: 'encurtidos', title: 'Taller de encurtidos', note: 'Prepara tsukemono, las verduras encurtidas de Japón', price: 15000 },
+    { id: 'izakaya', title: 'Experiencia izakaya', note: 'Una noche de taberna japonesa, con sus platos para compartir', price: 25000 },
+  ] },
+  { id: 'clases', title: 'Clases de japonés', jp: '日本語{にほんご}の 授業{じゅぎょう}', text: 'Practica con un profesor lo que aprendes en la app.', items: [
+    { id: 'profesor', title: 'Clase de japonés con profesor', note: '1 hora', price: 15000 },
+  ] },
+  { id: 'cultura', title: 'Actividades culturales', jp: '日本{にほん}の 文化{ぶんか}', text: 'Artes tradicionales para hacer con tus manos.', items: [
+    { id: 'pincel', title: 'Escritura a pincel', note: 'Shodō, la caligrafía japonesa', price: 20000 },
+    { id: 'origami', title: 'Origami', note: 'Papiroflexia tradicional', price: 15000 },
+    { id: 'kintsugi', title: 'Taller de kintsugi', note: 'Repara cerámica con oro', price: 15000 },
+  ] },
+]
+/** Mientras no se sepa quién las da y cómo se reservan, se ven con «Próximamente» y no se pueden pagar. */
+export const EXPERIENCES_OPEN: boolean = false
+
 /** Avatares que solo se consiguen en el camino de niveles, en este orden. Su id de foto es «nivel/<id>». Se añaden igual que los de la tienda, siempre al final. */
 export const LEVEL_AVATARS: { id: string; es: string }[] = [
   { id: 'tanuki', es: 'Kami de la tetera' },
