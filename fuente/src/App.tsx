@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Quiz, type QuizSpec } from './components/Quiz'
 import { TopicsTab } from './views/Topics'
 import { ProfileTab } from './views/Profile'
+import { ReviewChip } from './views/Review'
 import { AlphabetsTab } from './views/Alphabets'
 import { VocabTab } from './views/Vocab'
 import { RankingView } from './components/Ranking'
@@ -83,6 +84,7 @@ export default function App() {
   const openSettings = () => { openProfile(); requestAnimationFrame(() => document.getElementById('ajustes')?.scrollIntoView()) }
   const openKanji = () => { go('alfabetos'); setKanji((n) => n + 1) }
   const openStreak = () => { openProfile(); setCalendar(true) }
+  const openReview = () => { openProfile(); setReview(true) }
   /** Tocar la pestaña en la que ya se está lleva a su pantalla principal, desde arriba. Desde otra pestaña se vuelve al mismo punto. */
   const [home, setHome] = useState<Partial<Record<TabId, number>>>({})
   const pressTab = (id: TabId) => {
@@ -113,7 +115,7 @@ export default function App() {
   return (
     <RomajiOn value={romaji}>
     <div className={`app ${furigana ? '' : 'no-furigana'}`}>
-      <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /></>}<PearlChip onClick={() => openShop()} /></header>
+      <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><span className="topbar-mid"><StreakChip onClick={openStreak} /><ReviewChip onClick={openReview} /></span></>}<PearlChip onClick={() => openShop()} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>

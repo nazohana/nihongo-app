@@ -9,7 +9,6 @@ import { ExamCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
 import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
-import { ReviewBanner, ReviewView } from './Review'
 import { ComicSection, KaraokeSection } from './Media'
 import { MissionSection } from '../components/Mission'
 import { DONE_PCT, hasContent, subTest, topicTest } from '../lib/lesson'
@@ -26,14 +25,12 @@ const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, 
 export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?: number; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
-  const [review, setReview] = useState(false)
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
-  useEffect(() => { setTopic(null); setSub(null); setReview(false) }, [home])
+  useEffect(() => { setTopic(null); setSub(null) }, [home])
   const romaji = useContext(RomajiOn)
   const completed = useStore((s) => s.completed)
   const unlocked = useStore((s) => s.unlocked)
 
-  if (review) return <ReviewView start={start} only="gramatica" onBack={() => setReview(false)} />
   if (topic) return (
     // Las frases para viajar llevan siempre su pronunciación
     <RomajiOn value={romaji || topic.id === TRAVEL}>
@@ -78,7 +75,6 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
 
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       <MissionSection start={start} />
-      <ReviewBanner group="gramatica" onOpen={() => setReview(true)} />
 
       <TravelCard onOpen={setTopic} />
 

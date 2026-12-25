@@ -9,7 +9,6 @@ import { speak } from '../lib/speech'
 import { Ja } from '../lib/furigana'
 import { kanaLine } from '../lib/romaji'
 import { useStore } from '../lib/store'
-import { ReviewBanner, ReviewView } from './Review'
 import type { KanjiChar } from '../lib/types'
 
 type Mode = 'hira' | 'kata' | 'kanji'
@@ -23,12 +22,10 @@ const SCRIPTS: { id: Mode; title: string; jp: string; desc: string; img: string;
 
 export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: number; /** Al cambiar, abre los kanji */ kanji?: number }) {
   const [mode, setMode] = useState<Mode | null>(null)
-  const [review, setReview] = useState(false)
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
-  useEffect(() => { setMode(null); setReview(false) }, [home])
-  useEffect(() => { if (kanji) { setReview(false); setMode('kanji') } }, [kanji])
+  useEffect(() => setMode(null), [home])
+  useEffect(() => { if (kanji) setMode('kanji') }, [kanji])
   const completed = useStore((s) => s.completed)
-  if (review) return <ReviewView start={start} only="alfabeto" onBack={() => setReview(false)} />
   const script = SCRIPTS.find((s) => s.id === mode)
   const next = script && SCRIPTS[SCRIPTS.indexOf(script) + 1]
   if (script) return (
@@ -68,7 +65,6 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
           )
         })}
       </div>
-      <ReviewBanner group="alfabeto" onOpen={() => setReview(true)} />
     </div>
   )
 }
