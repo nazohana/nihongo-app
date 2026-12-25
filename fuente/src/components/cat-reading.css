@@ -1,14 +1,14 @@
-/* El gato que lee en el suelo. Va por piezas (scripts/gato_libro.py), colocadas en % de este marco, de 950 x 960 en la lámina.
+/* El gato que lee sentado en el suelo. Va por piezas (scripts/gato_libro.py), colocadas en % de este marco, de 883 x 1120 en la lámina.
    Sin animación (reducir movimiento) se queda mirando al centro del libro. */
-.reading { position: relative; isolation: isolate; flex: none; width: min(240px, 27vh); aspect-ratio: 950 / 960; margin: 14px auto 18px; }
-.reading::before { content: ''; position: absolute; z-index: -1; top: 50%; left: 50%; height: 84%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #f2a3a5; }
+.reading { position: relative; isolation: isolate; flex: none; width: min(215px, 24vh); aspect-ratio: 883 / 1120; margin: 14px auto 18px; }
+.reading::before { content: ''; position: absolute; z-index: -1; top: 50%; left: 50%; height: 72%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #f2a3a5; }
 .reading img { position: absolute; display: block; left: 0; top: 0; width: 100%; }
-.reading .reading-body { top: 18.75%; }
-.reading-head { position: absolute; left: 20.00%; top: -0.21%; width: 58.95%; aspect-ratio: 560 / 495; transform-origin: 50% 92%; }
-/* Lo blanco del ojo, por debajo del párpado: recorta la pupila */
-.reading-eye { position: absolute; left: 18.40%; top: 48.64%; width: 20.80%; height: 24.66%; border-radius: 50%; overflow: hidden; clip-path: inset(20% 0 0); }
-.reading-eye + .reading-eye { left: 60.40%; }
-.reading-eye i { position: absolute; left: 20%; top: 45%; width: 60%; height: 58%; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff 0 15%, #0000 17%) #4a2312; }
+.reading .reading-body { top: 35.71%; }
+.reading-head { position: absolute; left: 18.01%; top: 0.54%; width: 73.27%; aspect-ratio: 647 / 517; transform-origin: 44% 94%; }
+/* Lo blanco del ojo: recorta la pupila */
+.reading-eye { position: absolute; left: 20.24%; top: 50.85%; width: 14.46%; height: 19.15%; border-radius: 50%; overflow: hidden; }
+.reading-eye + .reading-eye { left: 53.91%; }
+.reading-eye i { position: absolute; left: 19%; top: 44%; width: 62%; height: 59%; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff 0 15%, #0000 17%) #4a2312; }
 .reading .reading-blink { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .reading-head { animation: reading-head 7.2s .3s infinite both; }
