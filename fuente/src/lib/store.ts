@@ -258,7 +258,18 @@ export function recordTest(test: TestRecord, completeIds: string[]) {
   queueMicrotask(notifyTestRecorded)
 }
 
-export const DEFAULT_NAME = 'ねこんごちゃん'
+/** Con lo que acaban el nombre por defecto y el que se saca de Google */
+const MARU = 'maru'
+export const DEFAULT_NAME = `Neko${MARU}`
+/** Nombre inicial de quien entra con Google: su nombre de pila, sin apellidos porque se ve en el ranking, y «maru» */
+export function maruName(given?: string | null) {
+  const first = given?.trim().split(/\s+/)[0]
+  return first ? [...first].slice(0, 20).join('') + MARU : undefined
+}
+/** «Añade tu nombre» ya ha salido en Perfil */
+export const NAME_TIP = 'perfil/nombre'
+/** Aún no ha visto ese aviso ni parece haber puesto un nombre suyo */
+export const nameTipWaits = (s: Pick<State, 'name' | 'seen'>) => !s.seen.includes(NAME_TIP) && (!s.name || s.name.endsWith(MARU))
 export function setName(name: string) {
   const v = name.trim()
   update((s) => { s.name = v === DEFAULT_NAME ? '' : v })
