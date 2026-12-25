@@ -1,9 +1,8 @@
+import { OWNER, OWNER_EMAIL } from '../lib/owner'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { confirmWithGoogle, deleteAccount, resetPassword, signIn, signInGoogle, signOut, signUp, useAccount } from '../lib/account'
 import { showSnack } from './Snackbar'
 import './account.css'
-
-const CONTACT = 'https://github.com/nazohana/nihongo-app/issues'
 
 /** «Tu cuenta», en Perfil: sin haber entrado, una tarjeta debajo del nivel (top); después, tras los ajustes */
 export function AccountSection({ top }: { top?: boolean }) {
@@ -112,7 +111,7 @@ export function Privacy({ onClose }: { onClose: () => void }) {
     <div className="modal" onClick={onClose}>
       <div className="modal-card account-modal" role="dialog" aria-modal="true" aria-label="Aviso de privacidad" onClick={(e) => e.stopPropagation()}>
         <h2 tabIndex={-1} ref={focusOnOpen}>Aviso de privacidad</h2>
-        <p>Nekongo es una app personal, gratuita y sin publicidad de <b>nazohana</b>, que es responsable de estos datos. Para ver el resultado de tu primer test hace falta una cuenta. Mientras no la tengas, tu progreso no sale de tu dispositivo.</p>
+        <p>Nekongo es una app personal, gratuita y sin publicidad de <b>{OWNER}</b>, que es responsable de estos datos. Para ver el resultado de tu primer test hace falta una cuenta. Mientras no la tengas, tu progreso no sale de tu dispositivo.</p>
         <h3>Qué se guarda si creas una cuenta</h3>
         <ul>
           <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>
@@ -124,9 +123,9 @@ export function Privacy({ onClose }: { onClose: () => void }) {
         <h3>Para qué y dónde</h3>
         <p>Para que entres en tu cuenta, tengas tu progreso en tus dispositivos, aparezcas en el ranking si quieres y se den las perlas de las invitaciones, y también, solo de forma interna, para obtener estadísticas y mejorar la app. No se vende, no se comparte con terceros y no se usa para publicidad. Se guarda en Firebase, un servicio de Google, y la base de datos está en Estados Unidos.</p>
         <h3>Quién puede verlo</h3>
-        <p>Los demás usuarios no pueden ver tus datos, salvo los del ranking si eliges aparecer en él: esos los ve cualquiera que tenga cuenta. Nunca se enseña tu correo. Puedes dejar de aparecer cuando quieras, en Ranking, y tu entrada se borra. nazohana, como administrador del servicio, sí puede acceder a ellos si hace falta para mantenerlo.</p>
+        <p>Los demás usuarios no pueden ver tus datos, salvo los del ranking si eliges aparecer en él: esos los ve cualquiera que tenga cuenta. Nunca se enseña tu correo. Puedes dejar de aparecer cuando quieras, en Ranking, y tu entrada se borra. {OWNER}, como responsable del servicio, sí puede acceder a ellos si hace falta para mantenerlo.</p>
         <h3>Tus derechos</h3>
-        <p>En Perfil puedes descargar tu progreso con «Exportar progreso» y eliminarlo todo, también del ranking, con «Borrar la cuenta». Los datos se conservan hasta que la borres. Para cualquier otra petición, <a className="link" href={CONTACT} target="_blank" rel="noreferrer">escribe aquí</a> (es una página pública: no pongas datos personales). También puedes reclamar ante la autoridad de protección de datos de tu país.</p>
+        <p>En Perfil puedes descargar tu progreso con «Exportar progreso» y eliminarlo todo, también del ranking, con «Borrar la cuenta». Los datos se conservan hasta que la borres. Para cualquier otra petición, escribe a <a className="link" href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a>. También puedes reclamar ante la Agencia Española de Protección de Datos o la autoridad de tu país.</p>
         <p>Para crear una cuenta tienes que tener 14 años o más, o la edad que exija tu país.</p>
         <button className="btn primary wide" onClick={onClose}>Entendido</button>
       </div>
