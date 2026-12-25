@@ -98,12 +98,31 @@ const loose = (s: string) => {
     .replace(/sh/g, 'sy').replace(/ch/g, 'ty').replace(/cty/g, 'tty').replace(/j/g, 'zy').replace(/([stz])y+i/g, '$1i').replace(/yy/g, 'y')
     .replace(/tsu/g, 'tu').replace(/fu/g, 'hu').replace(/wo/g, 'o').replace(/m(?=[bp])/g, 'n').replace(/ou/g, 'oo').replace(/ei/g, 'ee')
 }
-/** Si ese rōmaji es la lectura del texto. は, へ y を valen también como ha, he y wo. */
-export function sameReading(typed: string, kana: string): boolean {
+/** Aquí la う es la terminación del verbo o empieza otra parte de la palabra: no alarga la vocal */
+const NOT_LONG = /おもう|ひろう|すう$|みずうみ/
+/** Posición de las vocales que solo alargan la anterior: ー y las de おお, こう, くう, かあ, いい… (no la い de えい, que en rōmaji se escribe siempre) */
+export const longVowels = (t: KanaText) => t.units.flatMap((u, i) => {
+  const prev = t.units[i - 1]
+  if (!prev || MARKS[prev.k]) return []
+  if (u.k === 'ー') return [i]
+  if (u.gap || u.sound || prev.sound || NOT_LONG.test(t.kana)) return []
+  const v = INFO.get(prev.k)?.r.slice(-1), own = /^[あいうえおアイウエオ]$/.test(u.k) ? INFO.get(u.k)!.r : ''
+  return own && (own === v || (own === 'u' && v === 'o')) ? [i] : []
+})
+/**
+ * Si ese rōmaji es la lectura del texto. は, へ y を valen también como ha, he y wo.
+ * También vale sin marcar las vocales largas (sutsu por sūtsu): `short` son las que se han dejado cortas.
+ */
+export function sameReading(typed: string, kana: string): { short: string[] } | null {
   const t = kanaTexts().find((x) => x.kana === kana)
-  if (!t) return false
-  const v = loose(typed)
-  return [t.units, t.units.map((u) => ({ ...u, sound: undefined }))].some((u) => loose(read(u, true)) === v)
+  if (!t) return null
+  const v = loose(typed), long = longVowels(t)
+  const drops = Array.from({ length: 2 ** long.length }, (_, m) => long.filter((_, b) => m & (1 << b))).sort((a, b) => a.length - b.length)
+  for (const drop of drops) {
+    const units = t.units.filter((_, i) => !drop.includes(i))
+    if ([units, units.map((u) => ({ ...u, sound: undefined }))].some((x) => loose(read(x, true)) === v)) return { short: [...new Set(drop.map((i) => read(t.units.slice(0, i), true).slice(-1)))] }
+  }
+  return null
 }
 /** Pasa a kana lo tecleado. live: mientras se escribe, sin convertir aún la n suelta */
 export const typeKana = (s: string, script: Script | undefined, live = false) => {

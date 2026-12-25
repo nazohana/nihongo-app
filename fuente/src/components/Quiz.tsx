@@ -417,7 +417,9 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
       ok = a.answers.some((x) => normEs(x) === v || (normEs(x).length > 4 && v.length > 3 && normEs(x).includes(v)))
       if (!ok && /^\d+$/.test(val.trim())) ok = a.answers.some((x) => normEs(x) === normEs(numToEs(+val.trim())))
     } else if (a.answerLang === 'romaji') {
-      ok = a.reads ? sameReading(val, a.reads) : a.answers.some((x) => x.toLowerCase() === val.trim().toLowerCase())
+      const hit = a.reads ? sameReading(val, a.reads) : null
+      if (hit?.short.length) note = `Se lee «${a.shown}»: la ${hit.short.map((x) => `«${x}»`).join(' y la ')} ${hit.short.length > 1 ? 'son largas' : 'es larga'}. En japonés, alargar una vocal puede cambiar el significado.`
+      ok = a.reads ? !!hit : a.answers.some((x) => x.toLowerCase() === val.trim().toLowerCase())
     } else if (a.script) {
       const bare = (x: string) => x.replace(/[\s。、？]/g, '')
       ok = a.answers.some((x) => bare(x) === bare(convert ? typeKana(val, a.script) : val))
