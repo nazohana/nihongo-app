@@ -112,7 +112,7 @@ export function ReviewView({ start, onBack }: { start: StartQuiz; onBack: () => 
           <div className="review-filters" role="group" aria-label="Qué repasar">
             {GROUPS.map((g) => (
               <button key={g.id} className="review-filter" aria-pressed={groups.includes(g.id)} onClick={() => toggle(g.id)}>
-                <span className="review-check" aria-hidden>✓</span>{g.label} <small>{all.filter((e) => groupOf(e.ref) === g.id).length}</small>
+                {g.label} <small>{all.filter((e) => groupOf(e.ref) === g.id).length}</small>
               </button>
             ))}
           </div>

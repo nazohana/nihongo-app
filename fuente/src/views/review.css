@@ -17,12 +17,10 @@
 /* En el móvil caben los tres en una fila */
 @media (max-width: 600px) {
   .review-filters { gap: 8px 5px; }
-  .review-filter { gap: 3px; padding: 6px 5px; font-size: max(12px, calc(13px + var(--fs, 0px) * .7)); }
+  .review-filter { gap: 3px; padding: 6px 8px; font-size: max(12px, calc(14px + var(--fs, 0px) * .7)); }
 }
-.review-filter[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); color: #45561a; }
+.review-filter[aria-pressed="true"] { border-color: var(--ink); background: var(--red); color: #fff; }
 .review-filter:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-.review-check { display: none; }
-.review-filter[aria-pressed="true"] .review-check { display: inline; }
 
 /* Repaso en la barra superior */
 .review-chip { position: relative; display: flex; align-items: center; min-height: 36px; padding: 0; }
