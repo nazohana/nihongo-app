@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { EXPERIENCE_DETAILS } from '../data/experiences'
 import { EXPERIENCES, EXPERIENCES_OPEN, PRICES, shopAvatars, type Experience } from '../data/shop'
 import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekOf } from '../lib/badges'
@@ -34,17 +35,62 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
 }
 
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
-function Card({ p, note, off, wide, soon }: { p: Product; note?: string; off?: string; wide?: boolean; /** Aún no se vende */ soon?: boolean }) {
+function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string; wide?: boolean }) {
   return (
-    <button className={`shop-card ${wide ? 'wide' : ''} ${soon ? 'soon' : ''}`} disabled={!!off || soon} onClick={() => askBuy(p)}>
+    <button className={`shop-card ${wide ? 'wide' : ''}`} disabled={!!off} onClick={() => askBuy(p)}>
       <span className="shop-art">{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />}</span>
       <span className="shop-info">
         <b><Ja text={p.title} /></b>
         {(off ?? note) && <small>{off ?? note}</small>}
         {p.free ? <span className="tag">{p.free}</span> : <Price n={p.price} />}
-        {soon && <span className="shop-soon">Próximamente</span>}
       </span>
     </button>
+  )
+}
+
+/** Experiencia: abre su detalle, también si aún no se vende o ya se tiene este mes */
+function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolean; wide: boolean; onOpen: () => void }) {
+  return (
+    <button id={`exp-${e.id}`} className={`shop-card exp-card ${wide ? 'wide' : ''}`} onClick={onOpen}>
+      <span className="shop-art"><img src={`./shop/exp-${e.id}.webp`} alt="" loading="lazy" draggable={false} /></span>
+      <span className="shop-info">
+        <b>{e.title}</b>
+        <small>{e.note}</small>
+        <Price n={e.price} />
+        {(mine || !EXPERIENCES_OPEN) && <span className="tag">{mine ? 'Tuya este mes' : 'Próximamente'}</span>}
+        <span className="shop-more">Ver detalle</span>
+      </span>
+    </button>
+  )
+}
+
+/** Página de una experiencia: fotos, qué se hace y el botón, desactivado mientras no se venda */
+function ExperienceView({ e, group, mine, nextMonth, today, onBack }: { e: Experience; group: string; mine: boolean; nextMonth: string; today: string; onBack: () => void }) {
+  const d = EXPERIENCE_DETAILS[e.id]
+  const photo = (n: number) => `./experiencias/${e.id}-${n}.webp`
+  return (
+    <div className="page exp">
+      <HeroHeader over={group} title={e.title} jp={d.jp} img={photo(1)} onBack={onBack} />
+      <p className="exp-intro">{d.intro}</p>
+      <div className="exp-photos">{d.photos.map((alt, i) => <img key={alt} src={photo(i + 2)} alt={alt} draggable={false} />)}</div>
+      <small className="exp-ai">Fotos orientativas, hechas con IA.</small>
+      <section className="card-section">
+        <h2>Qué harás</h2>
+        <ol className="exp-steps">
+          {d.steps.map((s, i) => <li key={s.title}><span className="exp-num" aria-hidden>{i + 1}</span><div><b>{s.title}</b><p>{s.text}</p></div></li>)}
+        </ol>
+      </section>
+      <section className="card-section">
+        <h2>Antes de apuntarte</h2>
+        <ul className="exp-steps">
+          {[...d.notes, `Se puede conseguir una vez al mes y vuelve el día 1.${EXPERIENCES_OPEN ? '' : ' La estamos preparando, así que algún detalle puede cambiar.'}`].map((n) => <li key={n}><p>{n}</p></li>)}
+        </ul>
+      </section>
+      <div className="exp-buy">
+        <Price n={e.price} />
+        <button className="btn primary" disabled={!EXPERIENCES_OPEN || mine} onClick={() => askBuy(experience(e, today))}>{!EXPERIENCES_OPEN ? 'Próximamente' : mine ? `Vuelve el 1 de ${nextMonth}` : 'Obtener'}</button>
+      </div>
+    </div>
   )
 }
 
@@ -103,6 +149,13 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const days = useStore((s) => s.days)
   const pearls = useStore((s) => s.pearls)
   const [all, setAll] = useState(false)
+  /** Experiencia abierta; al volver, la tienda queda en su tarjeta */
+  const [open, setOpen] = useState('')
+  const last = useRef('')
+  useEffect(() => {
+    if (!open && last.current) document.getElementById(`exp-${last.current}`)?.scrollIntoView({ block: 'center' })
+    last.current = open
+  }, [open])
   // Después de que la cabecera ponga la pantalla arriba
   useEffect(() => { if (at) document.getElementById(at)?.scrollIntoView({ block: 'start' }) }, [at])
   const pieces = pieceOffers({ days, pearls })
@@ -122,6 +175,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const mine = 'Ya es tuya: está en Temas. El lunes llega otra.'
   const kamis = shopAvatars(today.slice(0, 7)).map(({ id }) => `tienda/${id}`)
   const past = pastAvatars({ days, pearls }).filter((id) => !(avatarKey(id) in pearls))
+  for (const g of EXPERIENCES) for (const e of g.items)
+    if (e.id === open) return <ExperienceView e={e} group={g.title} mine={experienceKey(e.id, today) in pearls} nextMonth={nextMonth} today={today} onBack={() => setOpen('')} />
   return (
     <div className="page shop">
       <HeroHeader title="Tienda" jp="おみせ" img="./shop/tienda.webp" onBack={onBack} />
@@ -215,10 +270,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           <SectionHero title={g.title} jp={g.jp} img={`./shop/cab-${g.id}.webp`} />
           <p className="muted">{g.text} {g.items.length > 1 ? 'Cada una se puede conseguir' : 'Se puede conseguir'} una vez al mes y vuelve el día 1.</p>
           <div className={g.items.length > 1 ? 'shop-grid three' : 'shop-stack'}>
-            {g.items.map((e) => {
-              const p = experience(e, today)
-              return <Card key={e.id} p={p} wide={g.items.length === 1} note={e.note} soon={!EXPERIENCES_OPEN} off={p.key in pearls ? `Ya la tienes este mes. El 1 de ${nextMonth} vuelve.` : undefined} />
-            })}
+            {g.items.map((e) => <ExperienceCard key={e.id} e={e} mine={experienceKey(e.id, today) in pearls} wide={g.items.length === 1} onOpen={() => setOpen(e.id)} />)}
           </div>
         </section>
       ))}
