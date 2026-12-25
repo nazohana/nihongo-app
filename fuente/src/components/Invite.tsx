@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Ja } from '../lib/furigana'
 import { useAccount } from '../lib/account'
 import { checkCode, clearLink, ensureId, INVITE_MAX, INVITE_PEARLS, inviteInfo, inviteUrl, newFriends, oldCodes, redeemCode, seeFriends, type Arrival, type Redeemed } from '../lib/invite'
-import { APP_URL, shareLink } from '../lib/shareLink'
+import { APP_URL, learnIcon, shareLink } from '../lib/shareLink'
 import { playPrize } from '../lib/sounds'
 import { getState, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
@@ -32,7 +32,7 @@ export function InviteSection() {
   const uid = useAccount().uid
   const { code, friends } = inviteInfo(pearls)
   const { msg, share } = useShare()
-  useEffect(() => { if (!code) ensureId() }, [code])
+  useEffect(() => { if (code) learnIcon(inviteUrl(APP_URL, code)); else ensureId() }, [code])
   return (
     <section className="invite-card">
       <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />
