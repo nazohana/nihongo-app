@@ -29,7 +29,7 @@ export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
             <span className="sub-desc">30 actividades de los temas {level} y el vocabulario. Gratis y sin límite.</span>
           </span>
           {app > 0 && <span className="tag">Mejor: {app}%</span>}
-          <button className="btn wide" onClick={() => start(appExam(level))}>Empezar a practicar</button>
+          <button className="btn wide" onClick={() => start(appExam(level))}>Practicar temario {level}</button>
         </div>
         <div className="exam-option exam-pay">
           <span className="li-main">
