@@ -59,9 +59,7 @@ export default function App() {
   const [kanji, setKanji] = useState(0)
   /** Misión o historieta ya leída: toca el quiz */
   const [read, setRead] = useState<QuizSpec | null>(pendingTest)
-  const reviewCount = useStore((s) => Object.keys(s.review).length)
   const duel = useStore((s) => duelWaits(s.duels))
-  const pending = reviewCount + (duel ? 1 : 0)
   const furigana = useStore((s) => s.settings.showFurigana)
   const romaji = useStore((s) => s.settings.showRomaji)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
@@ -115,7 +113,7 @@ export default function App() {
   return (
     <RomajiOn value={romaji}>
     <div className={`app ${furigana ? '' : 'no-furigana'}`}>
-      <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /><ReviewChip onClick={openReview} /></>}<PearlChip onClick={() => openShop()} /></header>
+      <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /></>}<ReviewChip onClick={openReview} /><PearlChip onClick={() => openShop()} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
@@ -129,7 +127,7 @@ export default function App() {
       <nav className="tabbar">
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => pressTab(t.id)}>
-            <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'perfil' && pending > 0 && <span className="badge" aria-label={[reviewCount && `${reviewCount} por repasar`, duel && 'un duelo por hacer'].filter(Boolean).join(' y ')}>{pending > 99 ? '99+' : pending}</span>}</span>
+            <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'perfil' && duel && <span className="badge" aria-label="un duelo por hacer">1</span>}</span>
             <span>{t.label}</span>
           </button>
         ))}
