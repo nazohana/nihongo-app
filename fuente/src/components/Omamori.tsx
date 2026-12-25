@@ -4,7 +4,7 @@ import { BADGE_WEEKS } from '../data/badges'
 import { Ja } from '../lib/furigana'
 import { photoImg } from '../lib/photo'
 import { clearOmamori, useOmamori, boostStart } from '../lib/pearls'
-import { EXAM_ART, TopicArt, topicTitle } from './LevelPath'
+import { EXAM_ART, topicIcon, topicTitle } from './LevelPath'
 import { FramedPhoto, photoName } from './Badges'
 import { CountUp, PEARL, PearlRain, SHEET_MS } from './Pearls'
 import { addMonths, monthWord, PIECES, type Tier } from '../lib/badges'
@@ -54,6 +54,17 @@ function MetalOmamori({ tier }: { tier: Tier }) {
         {SPARKS.map(([x, y], i) => <b key={i} className="metal-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i * 0.37) % 2.2}s` }} />)}
       </span>
     </span>
+  )
+}
+
+/** El papel de un tema nuevo: se desenrolla hacia los lados, aparece su icono y se estampa el sello */
+function TopicScroll({ id }: { id: string }) {
+  return (
+    <div className="prize-topic" aria-hidden>
+      <i className="topic-paper" /><i className="topic-roll" /><i className="topic-roll is-right" />
+      <img className="topic-icon" src={topicIcon(id)} alt="" draggable={false} />
+      <img className="topic-seal" src="./shop/sello.webp" alt="" draggable={false} />
+    </div>
   )
 }
 
@@ -131,7 +142,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
             {gift.topic ? (
               <>
                 <h2>¡Un tema nuevo!</h2>
-                <TopicArt id={gift.topic} className="medal-pop prize-topic" />
+                <TopicScroll id={gift.topic} />
                 <p className="badge-es"><b>{topicTitle(gift.topic)}</b></p>
                 <p className="party-text">Es tu premio por llegar al nivel {gift.level}. Ya puedes estudiarlo en Temas.</p>
               </>
