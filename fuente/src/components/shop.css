@@ -156,11 +156,30 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-info b { font-size: max(13px, calc(17px + var(--fs, 0px))); line-height: 1.25; }
 .shop-info small { font-size: max(11px, calc(14px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }
 .shop-info .price, .shop-info .tag { margin-top: auto; }
-.shop-soon { align-self: stretch; margin-top: 2px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 4px; background: #e9d9b8; font-weight: 800; font-size: max(11px, calc(14px + var(--fs, 0px))); text-align: center; }
-/* Próximamente: no se puede pagar, pero el dibujo se ve entero, sin apagar */
-.shop-card.soon:disabled { box-shadow: var(--shadow); }
-.shop-card.soon:disabled .shop-art { filter: none; opacity: 1; }
-.shop-card.wide .shop-soon { align-self: flex-start; padding-inline: 18px; font-size: min(max(11px, calc(14px + var(--fs, 0px))), 5vw); }
+/* Experiencias: la tarjeta abre su detalle */
+.shop-more { align-self: stretch; margin-top: 4px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 4px; background: #e9d9b8; font-weight: 800; font-size: min(max(11px, calc(14px + var(--fs, 0px))), 5vw); text-align: center; }
+.shop-card.wide .shop-more { align-self: flex-start; padding-inline: 18px; }
+.shop-info .price + .tag { margin-top: 0; }
+.exp-card.wide b { font-size: min(max(13px, calc(17px + var(--fs, 0px))), 6.4vw); }
+.exp-card .tag { font-size: min(max(11px, calc(13px + var(--fs, 0px))), 5vw); }
+.page.exp { padding-bottom: 0; }
+.exp-intro { max-width: 44em; margin: 0 0 20px; font-size: max(14px, calc(18px + var(--fs, 0px))); line-height: 1.55; }
+.exp-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.exp-photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: var(--border); border-radius: 4px; background: var(--card); }
+.exp-ai { display: block; margin: 8px 0 28px; color: var(--muted); font-size: max(11px, calc(13px + var(--fs, 0px))); }
+.exp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.exp-steps li { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); font-size: max(13px, calc(16px + var(--fs, 0px))); line-height: 1.45; }
+.exp-steps b { font-size: max(13px, calc(17px + var(--fs, 0px))); }
+.exp-steps p { margin: 0; }
+.exp-steps b + p { margin-top: 4px; }
+.exp-num { flex: none; display: grid; place-items: center; min-width: 1.9em; height: 1.9em; border: 2px solid var(--ink); border-radius: 50%; background: #e9d9b8; font-weight: 800; }
+/* Precio y botón, siempre a la vista sobre la barra inferior */
+.exp-buy { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 0 calc(50% - 50vw); padding: 12px max(48px, calc(50vw - 520px)); border-top: var(--border); background: var(--bg); }
+.exp-buy .price { font-size: max(16px, calc(22px + var(--fs, 0px))); font-weight: 800; }
+.exp-buy .btn { flex: 0 1 320px; padding: 14px 18px; }
+.exp-buy .btn.primary:disabled { opacity: 1; background: #d8c8a6; color: var(--muted); box-shadow: none; }
+@media (min-width: 900px) { .exp-photos { max-width: 760px; } .exp-steps { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .exp-photos { gap: 10px; } .exp-buy { padding-inline: 16px; } .exp-buy .btn { flex: 1 1 170px; } }
 #salvador { scroll-margin-top: 12px; }
 .shop-stack { display: grid; gap: 14px; margin-top: 14px; }
 .shop-card.wide { flex-direction: row; width: 100%; }

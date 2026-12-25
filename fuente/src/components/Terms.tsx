@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { OWNER, OWNER_EMAIL } from '../lib/owner'
 import { Rules } from './Rules'
 import './terms.css'
 
@@ -20,14 +21,17 @@ export function Terms({ onClose }: { onClose: () => void }) {
           <p className="terms-date">Última actualización: {UPDATED}</p>
           <p>Estos términos y condiciones regulan el uso de Nekongo (en adelante, «la aplicación»). Léelos antes de utilizarla.</p>
 
-          <h3>1. Aceptación de los términos</h3>
+          <h3>1. Titular y contacto</h3>
+          <p>El titular de la aplicación, y responsable del tratamiento de los datos, es {OWNER}, en España. En estos términos, «Nekongo» se refiere tanto a la aplicación como a su titular. Para cualquier consulta, escribe a <a className="link" href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a>.</p>
+
+          <h3>2. Aceptación de los términos</h3>
           <p>Al acceder a la aplicación o utilizarla, aceptas estos términos y condiciones. Si no estás de acuerdo con ellos, no la utilices.</p>
 
-          <h3>2. Descripción del servicio</h3>
+          <h3>3. Descripción del servicio</h3>
           <p>Nekongo es una aplicación gratuita para estudiar japonés, con contenidos orientados a los niveles N5 y N4 del JLPT. Es una herramienta de apoyo al estudio: no expide títulos ni garantiza que apruebes ningún examen.</p>
           <p>Nekongo no está afiliada a los organizadores del JLPT ni cuenta con su respaldo. Las preguntas de sus tests se han creado para la aplicación y no son oficiales.</p>
 
-          <h3>3. Uso permitido</h3>
+          <h3>4. Uso permitido</h3>
           <p>Puedes utilizar la aplicación para tu estudio personal y sin fines comerciales. Te comprometes a no:</p>
           <ul>
             <li>copiar, vender o distribuir sus contenidos sin autorización, salvo lo que permitan sus licencias;</li>
@@ -35,10 +39,10 @@ export function Terms({ onClose }: { onClose: () => void }) {
             <li>interferir en su funcionamiento o alterar los resultados, los premios o el ranking.</li>
           </ul>
 
-          <h3>4. Propiedad intelectual</h3>
+          <h3>5. Propiedad intelectual</h3>
           <p>El nombre Nekongo, el diseño, los textos y las ilustraciones propias de la aplicación están reservados. Las viñetas, voces y demás materiales de terceros pertenecen a sus autores y se utilizan según sus licencias; las viñetas y las canciones llevan su crédito al lado.</p>
 
-          <h3>5. Tratamiento de datos</h3>
+          <h3>6. Tratamiento de datos</h3>
           <h4>Qué datos se guardan</h4>
           <p>El nombre y la foto que elijas para tu perfil, tus ajustes y tu progreso: tests, aciertos, días y tiempo de estudio, repaso, duelos, perlas y premios. Todo se guarda en tu dispositivo. Para ver el resultado de tu primer test hace falta una cuenta gratuita. Si la creas, se guardan también en ella, junto con tu correo; sin cuenta, Nekongo no recibe estos datos. La aplicación no lleva publicidad ni herramientas de seguimiento.</p>
           <h4>Para qué se utilizan</h4>
@@ -54,17 +58,21 @@ export function Terms({ onClose }: { onClose: () => void }) {
           </ul>
           <h4>Cómo consultarlos o borrarlos</h4>
           <p>En Perfil puedes descargar tus datos con «Exportar progreso» y eliminarlos del dispositivo con «Borrar progreso», que con cuenta borra también lo guardado en ella. Con «Borrar la cuenta» se eliminan tu correo y todo lo que hay en la nube, también tu entrada del ranking. Si usas la sincronización con GitHub, desconéctala antes y borra también el Gist en tu cuenta de GitHub. Si borras los datos del navegador, tu progreso se pierde: exporta una copia de vez en cuando.</p>
+          <p>También puedes pedir acceder a tus datos, corregirlos, borrarlos, llevártelos u oponerte a que se utilicen o limitar su uso, escribiendo al correo de contacto. Si crees que no se han tratado bien, puedes reclamar ante la <a className="link" href="https://www.aepd.es" target="_blank" rel="noreferrer">Agencia Española de Protección de Datos</a>.</p>
 
-          <h3>6. Disponibilidad y responsabilidad</h3>
+          <h3>7. Disponibilidad y responsabilidad</h3>
           <p>La aplicación se ofrece «tal cual». Se procura que los contenidos sean correctos y que funcione sin interrupciones, pero no se puede garantizar que esté libre de errores ni que esté siempre disponible. En la medida en que lo permita la ley, Nekongo no responde de la pérdida del progreso ni de los perjuicios derivados del uso de la aplicación. Nada de esto limita los derechos que la ley te reconozca.</p>
 
-          <h3>7. Cambios en la aplicación y en estos términos</h3>
+          <h3>8. Cambios en la aplicación y en estos términos</h3>
           <p>Nekongo puede modificar la aplicación, las reglas de los premios y estos términos. La versión vigente es siempre la que aparece aquí, con la fecha de su última actualización.</p>
 
-          <h3>8. Perlas y premios</h3>
+          <h3>9. Ley aplicable</h3>
+          <p>Estos términos se rigen por la legislación española. Si eres consumidor, conservas los derechos que te reconozca la ley del país en el que vives, y puedes acudir a los tribunales que esta te permita.</p>
+
+          <h3>10. Perlas y premios</h3>
           <p>Las perlas, los omamoris, los avatares y los demás premios son virtuales. No tienen valor económico, no se compran con dinero real y no se pueden canjear por dinero ni transferir fuera de la aplicación.</p>
 
-          <h3>9. Reglas de los premios</h3>
+          <h3>11. Reglas de los premios</h3>
           <Rules />
 
           <p className="terms-copy">© 2026 Nekongo. Todos los derechos reservados sobre los contenidos propios.</p>
