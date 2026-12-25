@@ -161,8 +161,8 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
             ) : (
               <>
                 <p className="party-jp" lang="ja"><Ja text="おいのり" /></p>
-                <div className="prayer"><Ja text={jp} /></div>
-                <p className="party-text">{es}</p>
+                <div className="prayer">{jp.split(/(?<=。) /).map((t) => <p key={t}><Ja text={t} /></p>)}</div>
+                <p className="party-text prayer-es">{es}</p>
               </>
             )}
           </div>

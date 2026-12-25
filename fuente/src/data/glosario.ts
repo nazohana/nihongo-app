@@ -924,6 +924,19 @@ const SRC = `
 少々{しょうしょう}|un poco; un momento (formal)
 お支払{しはら}い|pago (formal)
 申{もう}し訳{わけ}ございません|lo sentimos mucho (muy formal)
+小{ちい}さな|pequeño (delante del nombre)
+つらい|duro, difícil de llevar
+ずに|sin (hacer algo)
+安{やす}らか|tranquilo, en paz
+知{し}らせ|noticia, aviso
+もと|origen, causa
+過{す}ごせます|poder pasar (el tiempo)
+叶{かな}います|cumplirse (un deseo)
+止{や}みます|parar, cesar (la lluvia)
+伸{の}ばします|alargar, extender
+神{かみ}さま|dios, espíritu protector
+ご縁{えん}|vínculo, encuentro con alguien
+福{ふく}|fortuna, buena suerte
 `
 
 export const GLOSSARY: { jp: string; es: string }[] = SRC.trim().split('\n').map((l) => {

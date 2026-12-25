@@ -69,7 +69,10 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 @keyframes omamori-out { from { transform: scale(1.2); } to { transform: translateY(-110vh) scale(1.2); } }
 .ripple { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border: 5px solid #ffe9b8; border-radius: 50%; pointer-events: none; animation: ripple .8s ease-out both; }
 @keyframes ripple { from { transform: scale(.1); opacity: 1; } to { transform: scale(4); opacity: 0; } }
-.prayer { margin: 14px 0 4px; font-weight: 800; font-size: max(20px, calc(27px + var(--fs, 0px))); line-height: 2; }
+.prayer { margin: 10px 0 14px; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); line-height: 1.9; }
+.prayer p { margin: 0; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
+.prayer p + p { margin-top: 4px; }
+.prayer-es { text-wrap: pretty; line-height: 1.5; }
 
 /* Omamoris de marco, cada uno de su metal: --glow es el color de sus luces */
 .metal-oro { --glow: 255, 214, 92; }
