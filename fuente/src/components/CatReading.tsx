@@ -1,6 +1,6 @@
 import './cat-reading.css'
 
-/** El gato de la app tumbado en el suelo, concentrado en un libro: sigue los renglones con la mirada */
+/** El gato de la app sentado en el suelo con una hachimaki, concentrado en un libro: sigue los renglones con la mirada */
 export function CatReading() {
   return (
     <div className="reading" aria-hidden>
