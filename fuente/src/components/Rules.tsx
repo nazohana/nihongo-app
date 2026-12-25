@@ -3,7 +3,7 @@ import { EXPERIENCES, EXPERIENCES_OPEN, PRICES } from '../data/shop'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
-import { GOLD_PEARLS, GOLD_SHARE, GOLD_SOME, COMPLETE_PEARLS, DUEL_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
+import { FEW_GOLD, GOLD_CHANCE, GOLD_PEARLS, GOLD_SHARE, GOLD_SOME, COMPLETE_PEARLS, DUEL_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
 import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
 import { JLPT_LENGTH, JLPT_MIN } from '../lib/jlpt'
 import { STEPS } from '../lib/pace'
@@ -41,15 +41,16 @@ export function Rules() {
       </ul>
       <Rows head={['Nivel', 'XP del año']} rows={LEVELS.map((n) => [n, levelXp(n).toLocaleString('es-ES', { useGrouping: true })])} />
 
-      <h4>Qué trae un omamori de nivel o de un test con {PEARL_PCT}% o más</h4>
+      <h4>Qué trae un test con {PEARL_PCT}% o más, o un duelo</h4>
       <Rows head={['Premio', 'Probabilidad']} rows={[
-        ['Su premio normal: perlas o pieza', pct(NORMAL)],
+        ['Perlas', pct(NORMAL - GOLD_CHANCE)],
         ['X2 en experiencia', pct(X2_CHANCE)],
         ['Examen JLPT gratis', pct(EXAM_CHANCE)],
+        ['Se vuelve dorado', pct(GOLD_CHANCE)],
       ]} />
-      <p>Cada omamori trae una sola cosa. Si ya tienes un X2 o un X3 para el día siguiente, en su lugar sale el premio normal.</p>
+      <p>Cada omamori trae una sola cosa. Si ya tienes un X2 o un X3 para el día siguiente, en lugar del X2 salen perlas. El que se vuelve dorado se toca otra vez y trae un premio de omamori dorado.</p>
 
-      <h4>Premio normal de cada test</h4>
+      <h4>Perlas de cada test</h4>
       <Rows head={['Resultado', 'Perlas']} rows={[
         [`${PEARL_PCT}% o más, primer rato del día`, range(TEST_PEARLS[0])],
         [`${PEARL_PCT}% o más, segundo rato`, range(TEST_PEARLS[1])],
@@ -62,7 +63,8 @@ export function Rules() {
       <Rows head={['Premio', 'Probabilidad']} rows={[
         [`${range(FEW)} perlas`, pct(FEW_CHANCE)],
         ['X2 en experiencia', pct(X2_CHANCE)],
-        ['Solo un mensaje de suerte', pct(1 - FEW_CHANCE - X2_CHANCE)],
+        ['Solo un mensaje de suerte', pct(1 - FEW_CHANCE - X2_CHANCE - FEW_GOLD)],
+        ['Se vuelve dorado', pct(FEW_GOLD)],
       ]} />
       <p>Si ya tienes un X2 o un X3 para el día siguiente, en lugar del X2 sale el mensaje de suerte.</p>
 
@@ -97,13 +99,15 @@ export function Rules() {
         ['Examen JLPT gratis', pct(EXAM_CHANCE)],
       ]} />
       <ul>
+        <li>Si ya tienes un X2 o un X3 para el día siguiente, en lugar del X2 sale otro de los premios.</li>
+        <li>Los omamoris de nivel no se vuelven dorados.</li>
         <li>Cuando abres uno, el camino de niveles enseña lo que había dentro.</li>
         <li>Si te toca una pieza con el puzzle ya completo, el omamori trae {INSTEAD_PEARLS} perlas en su lugar. Si te toca un avatar cuando ya los tienes todos, recibes un omamori con {INSTEAD_PEARLS} perlas.</li>
         <li>Los avatares y las perlas son tuyos para siempre, aunque el camino empiece de nuevo cada año.</li>
       </ul>
 
       <h4>Omamori dorado</h4>
-      <p>Lo dan la misión, el karaoke y la historieta de la semana, y aprobar el Test JLPT. Sale en lugar del omamori de un test y puede traer:</p>
+      <p>Lo dan la misión, el karaoke y la historieta de la semana, y aprobar el Test JLPT. Sale en lugar del omamori de un test. Además, un omamori de test o de duelo se vuelve dorado al tocarlo el {pct(GOLD_CHANCE)} de las veces, o el {pct(FEW_GOLD)} si el test tuvo menos del {PEARL_PCT}% de aciertos. Puede traer:</p>
       <Rows head={['Premio', 'Probabilidad']} rows={[
         [`${range(GOLD_SOME)} perlas`, `${GOLD_SHARE.perlas}%`],
         [`${GOLD_PEARLS} perlas`, `${GOLD_SHARE.cien}%`],
@@ -146,7 +150,7 @@ export function Rules() {
         <li>Los dos hacéis el mismo test, con lo que ya has estudiado, y el resultado sale en cuanto termináis, sin esperar más. El plazo máximo es de {DUEL_HOURS} horas desde que se acepta el reto. Solo se puede hacer una vez: si sales a medias, sigues por la misma pregunta.</li>
         <li>Gana quien acierte más: se lleva {DUEL_WIN} XP, el triple de los {DUEL_LOSS} que pierde el otro. Quien pierde nunca baja de cero en el mes, y el premio de quien gana no cambia por eso. Con el mismo resultado hay empate y nadie gana ni pierde puntos.</li>
         <li>Si a las {DUEL_HOURS} horas solo uno ha hecho el test, gana ese, sea quien sea. Si no lo ha hecho nadie, nadie gana ni pierde puntos. Rechazar un reto no quita nada.</li>
-        <li>El test suma también su experiencia normal y cuenta como día de estudio. En lugar del omamori de un test, recibes el del duelo al terminar el duelo, ganes o pierdas. Si no haces el test, no hay omamori. Trae {range(DUEL_PEARLS)} perlas, un X2 o un examen JLPT gratis.</li>
+        <li>El test suma también su experiencia normal y cuenta como día de estudio. En lugar del omamori de un test, recibes el del duelo al terminar el duelo, ganes o pierdas. Si no haces el test, no hay omamori. Trae {range(DUEL_PEARLS)} perlas, un X2 o un examen JLPT gratis, y el {pct(GOLD_CHANCE)} de las veces se vuelve dorado.</li>
         <li>Solo puedes tener un duelo a la vez. Puedes retar a cualquier rival con el que no hayas tenido ya un duelo esa semana.</li>
         <li>Los puntos cuentan para el nivel y para el ranking del mes. Si bajas de nivel conservas sus premios, pero no se repiten al volver a subir.</li>
       </ul>
