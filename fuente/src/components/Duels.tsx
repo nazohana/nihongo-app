@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { answerChallenge, challengeNow, deadline, DUEL_DECLINED, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, duelSave, duelTest, liveDuel, outcome, sendDuel, whyNot, type DuelEntry, type Rival } from '../lib/duels'
+import { BackPlace } from '../lib/back'
 import { loadTest } from '../lib/jlpt'
 import { playPrize } from '../lib/sounds'
 import { DEFAULT_NAME, getState, useStore } from '../lib/store'
@@ -144,11 +145,50 @@ function DuelEnd({ duel, onClose }: { duel: DuelEntry; onClose: () => void }) {
   )
 }
 
+/**
+ * Un timbrazo de teléfono antiguo: la tarjeta se levanta, vibra girando a los lados en dos ráfagas y cae con un rebote.
+ * El giro depende del ancho, para que las esquinas se muevan lo mismo en un móvil que en un iPad.
+ */
+const RING_MS = 2000, SWING_PX = 10
+function ringFrames(width: number): Keyframe[] {
+  const max = Math.atan(SWING_PX / (width / 2)) * 180 / Math.PI
+  const at = (ms: number, y: number, scale: number, turn = 0, easing = 'ease-in-out'): Keyframe => ({
+    offset: ms / RING_MS, zIndex: 3, easing, transform: `translateY(${y}px) scale(${scale}) rotate(${turn * max}deg)`,
+    boxShadow: `${3 - y * .5}px ${3 - y * .7}px 0 var(--ink)`,
+  })
+  const burst = (from: number) => Array.from({ length: 9 }, (_, i) => at(from + i * 65, i % 2 ? -12 : -9, 1.03, (i % 2 ? 1 : -1) * Math.min(1, (9 - i) / 4)))
+  return [
+    at(0, 0, 1, 0, 'cubic-bezier(.3, 1.6, .5, 1)'), at(200, -10, 1.03),
+    ...burst(265), at(850, -10, 1.03), at(1000, -10, 1.03),
+    ...burst(1065), at(1650, -10, 1.03, 0, 'ease-in'),
+    at(1770, 0, 1, 0, 'ease-out'), at(1860, -4, 1, 0, 'ease-in'), at(1940, 0, 1, 0, 'ease-out'), at(1970, -1, 1), at(RING_MS, 0, 1),
+  ]
+}
+/** Hace sonar la tarjeta cada vez que se entra en su pestaña, en cuanto se ve en pantalla. on: si hay algo que avisar */
+function useRing(ref: RefObject<HTMLElement | null>, on: boolean) {
+  const hidden = useContext(BackPlace) === 'oculta'
+  useEffect(() => {
+    const el = ref.current
+    if (!on || hidden || !el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let ring: Animation | undefined
+    const seen = new IntersectionObserver(([e]) => {
+      // Con la letra muy grande la tarjeta puede no caber entera: basta con que ocupe media pantalla
+      if (e.intersectionRatio < .6 && e.intersectionRect.height < innerHeight / 2) return
+      seen.disconnect()
+      ring = el.animate(ringFrames(el.offsetWidth), RING_MS)
+    }, { threshold: [.2, .3, .4, .5, .6, .8, 1] })
+    seen.observe(el)
+    return () => { seen.disconnect(); ring?.cancel() }
+  }, [ref, on, hidden])
+}
+
 /** Módulo de Perfil mientras hay un duelo: abre mi test hasta que se hace, y después espera al rival. */
 export function DuelBanner({ start }: { start: StartQuiz }) {
   const now = useNow()
   const duels = useStore((s) => s.duels)
   const duel = liveDuel(duels)
+  const card = useRef<HTMLButtonElement>(null)
+  useRing(card, !!duel && !duel.mine)
   if (!duel) return null
   const { mine, theirs, accepted, rival: { name } } = duel
   const play = !mine
@@ -168,5 +208,5 @@ export function DuelBanner({ start }: { start: StartQuiz }) {
       </span>
     </>
   )
-  return play ? <button className="duel-banner" onClick={() => start(duelTest(duel))}>{text}</button> : <section className="duel-banner" aria-label="Duelo">{text}</section>
+  return play ? <button ref={card} className="duel-banner" onClick={() => start(duelTest(duel))}>{text}</button> : <section className="duel-banner" aria-label="Duelo">{text}</section>
 }
