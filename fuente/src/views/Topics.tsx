@@ -18,7 +18,7 @@ import { DONE_PCT, hasContent, subTest, topicTest } from '../lib/lesson'
 import { testLength } from '../lib/pace'
 import { AccountPromo } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
-import { EVERY, levelsToNext, markN4, PER_GAP, visibleTopics } from '../lib/modules'
+import { EVERY, levelsToNext, markN4, omamoriPair, PER_GAP, visibleTopics } from '../lib/modules'
 import { level as levelOf, useStore } from '../lib/store'
 import { useTotalXp } from '../lib/today'
 import { claimTopicOmamori } from '../lib/pearls'
@@ -64,12 +64,16 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
   /** Número de cada tema, aunque entre medias haya alguno que aún no se ve */
   const all = [...n5, ...n4]
   const numOf = (t: Topic) => all.indexOf(t) + 1
-  const omamoriOf = (t: Topic) => (`tema/${t.id}` in state.pearls ? 'open' : progress(t).complete ? 'ready' : 'locked')
-  /** Un grupo de temas, unidos por la línea de puntos que marca el orden, con un omamori entre uno y otro. `more`: el nivel en el que sale el siguiente tema */
+  /** El omamori que hay tras un tema, si le toca: uno cada dos temas, desde los que se van desbloqueando. Se abre con los dos temas de antes completados. */
+  const omamoriOf = (t: Topic) => {
+    const pair = omamoriPair(t)
+    return pair && { pair, status: `tema/${t.id}` in state.pearls ? 'open' as const : pair.every((x) => progress(x).complete) ? 'ready' as const : 'locked' as const }
+  }
+  /** Un grupo de temas, unidos por la línea de puntos que marca el orden, con un omamori cada dos desde que se desbloquean más. `more`: el nivel en el que sale el siguiente tema */
   const grid = (list: Topic[], more?: number, name?: string) => (
     <ol className="topic-grid">
       {list.map((t, i) => {
-        const { done, complete } = progress(t)
+        const { done, complete } = progress(t), omamori = omamoriOf(t)
         return (
           <li key={t.id} value={numOf(t)} className={`topic-step ${complete ? 'done' : ''}`}>
             <span className="tc-num" aria-hidden>{numOf(t)}</span>
@@ -83,7 +87,7 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
                 {!complete && <span className="tc-meta">{done}/{t.subtopics.length} subtemas</span>}
               </span>
             </button>
-            {i < list.length - 1 && <TopicOmamori topic={t} status={omamoriOf(t)} />}
+            {omamori && i < list.length - 1 && <TopicOmamori {...omamori} />}
           </li>
         )
       })}
@@ -111,8 +115,8 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
     </>)
   }
 
-  /** Con el N5 plegado no hay línea: sus omamoris sin abrir van juntos encima de los temas. El último tema no tiene. */
-  const toOpen = n5.slice(0, -1).filter((t, i) => (i >= 3 * PER_GAP || i % PER_GAP === 0) && omamoriOf(t) === 'ready')
+  /** Con el N5 plegado no hay línea: sus omamoris sin abrir van juntos encima de los temas */
+  const toOpen = n5.flatMap((t) => { const o = omamoriOf(t); return o?.status === 'ready' ? [o] : [] })
 
   return (
     <div className="page">
@@ -139,7 +143,7 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
           </button>
           {openN5 && (
             <div id="temas-n5">
-              {toOpen.length > 0 && <div className="topic-gifts">{toOpen.map((t) => <TopicOmamori key={t.id} topic={t} status="ready" />)}</div>}
+              {toOpen.length > 0 && <div className="topic-gifts">{toOpen.map((o) => <TopicOmamori key={o.pair[1].id} {...o} />)}</div>}
               <div className="mini-grid">
                 {n5.map((t, i) => {
                   const { done, complete } = progress(t)
@@ -171,11 +175,11 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
   )
 }
 
-/** El omamori que hay en la línea, tras un tema: cerrado hasta completarlo, se abre una sola vez */
-function TopicOmamori({ topic, status }: { topic: Topic; status: 'locked' | 'ready' | 'open' }) {
-  const label = status === 'open' ? 'Omamori ya abierto' : status === 'ready' ? `Abrir el omamori de «${topic.title}»` : `Omamori cerrado: completa «${topic.title}»`
-  const tap = () => status === 'ready' ? claimTopicOmamori(topic.id)
-    : showSnack({ text: status === 'open' ? 'Ya has abierto este omamori.' : <>Completa el tema <b>«{topic.title}»</b> con un {DONE_PCT}% o más para abrir este omamori.</> })
+/** El omamori que hay en la línea cada dos temas: cerrado hasta completar los dos (`pair`), se abre una sola vez */
+function TopicOmamori({ pair: [first, last], status }: { pair: [Topic, Topic]; status: 'locked' | 'ready' | 'open' }) {
+  const label = status === 'open' ? 'Omamori ya abierto' : status === 'ready' ? `Abrir el omamori de «${first.title}» y «${last.title}»` : `Omamori cerrado: completa «${first.title}» y «${last.title}»`
+  const tap = () => status === 'ready' ? claimTopicOmamori(last.id)
+    : showSnack({ text: status === 'open' ? 'Ya has abierto este omamori.' : <>Completa <b>«{first.title}»</b> y <b>«{last.title}»</b> con un {DONE_PCT}% o más para abrir este omamori.</> })
   return (
     <button className={`topic-omamori is-${status}`} aria-label={label} onClick={tap}>
       <OmamoriArt className="weekly-omamori" />

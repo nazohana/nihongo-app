@@ -261,7 +261,7 @@ input:checked + .switch { background: var(--olive); }
   .topic-step:first-child:last-child::before { mask: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent); }
   .topic-step { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: stretch; justify-items: center; gap: 10px; }
   .topic-card { width: 100%; }
-  .topic-omamori { left: auto; right: calc(var(--gap) / -2 - 24px); top: -6px; bottom: auto; }
+  .topic-omamori { left: auto; right: -6px; top: -6px; bottom: auto; }
   .topic-next { align-content: start; }
   .topic-next p { text-align: center; max-width: 320px; }
 }

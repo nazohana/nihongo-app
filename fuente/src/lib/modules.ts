@@ -42,3 +42,10 @@ export function levelsToNext(s: State, jlpt: Jlpt): number | null {
   const seen = visibleTopics(s, jlpt), i = topicsOf(jlpt).findIndex((t) => !seen.includes(t))
   return i < 0 ? null : (i + 1 - FIRST_TOPICS) * EVERY - climbed(s, jlpt)
 }
+
+/** Cada dos temas hay un omamori, solo a partir de los que se van desbloqueando: los dos que hay antes del que va tras `t`, o null si ahí no hay */
+export function omamoriPair(t: Topic): [Topic, Topic] | null {
+  if (t.level === 'viaje') return null
+  const list = topicsOf(t.level), n = list.indexOf(t) + 1
+  return n >= FIRST_TOPICS && n % 2 === 0 && n < list.length ? [list[n - 2], t] : null
+}

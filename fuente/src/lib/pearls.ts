@@ -21,7 +21,7 @@
  *   marco/<AAAA-MM>/<metal>      de cuando los marcos se ganaban por nivel; en diciembre de 2026 los niveles eran por mes (nivel/2026-12/…)
  *   duelo/<id>                   omamori por participar en ese duelo (lib/duels.ts); 0 perlas si trajo otra cosa
  *   examen/test/duelo-<id>       examen JLPT gratis del omamori de ese duelo; siempre 0 perlas
- *   tema/<id>                    omamori que hay tras ese tema en la línea de Temas; 0 perlas si trajo otra cosa
+ *   tema/<id>                    omamori que hay tras ese tema en la línea de Temas (hasta la v244 había uno tras cada tema; ahora, cada dos); 0 perlas si trajo otra cosa
  *   examen/test/tema-<id>        examen JLPT gratis de ese omamori; siempre 0 perlas
  *   temas/N4/<n>                 niveles que se habían subido al abrir el N4 (lib/modules.ts); siempre 0 perlas
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
@@ -348,7 +348,7 @@ export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
 export const DUEL_PEARLS = [10, 30] as const
 /** Por participar en un duelo, sea cual sea el resultado: trae lo mismo que el de un test, con esas perlas */
 export const giveDuelOmamori = (id: string) => giveOnce(`duelo/${id}`)
-/** El que hay tras un tema, en la línea que los une: se recoge una vez, con ese tema completado, y trae lo mismo que el de un duelo */
+/** El que hay en la línea de Temas cada dos temas, con el id del segundo: se recoge una vez, con los dos completados, y trae lo mismo que el de un duelo */
 export function claimTopicOmamori(id: string) {
   giveOnce(`tema/${id}`)
   queueMicrotask(notifyTestRecorded)
