@@ -257,7 +257,8 @@ export function usePearls() {
 
 /* ---------- premio ---------- */
 export const PEARL_PCT = 70
-export const FEW = 5, FEW_CHANCE = 0.4
+/** Por debajo de PEARL_PCT: de 5 a 15 perlas el 35% de las veces, un X2 (X2_CHANCE) o solo el mensaje de suerte. Nunca un examen gratis. */
+export const FEW = [5, 15] as const, FEW_CHANCE = 0.35
 /** Perlas de un test aprobado, según los ratos de estudio de ese día (1, 2, 3 o más), y con el puzzle completo */
 export const TEST_PEARLS: (readonly [number, number])[] = [[10, 16], [17, 23], [24, 30]], COMPLETE_PEARLS = 50
 const REST_MS = 60 * 60 * 1000
@@ -281,22 +282,27 @@ const randomPrayer = () => PRAYERS[between(0, PRAYERS.length - 1)]
 
 /** De cada omamori de test o de nivel; el resto de las veces trae su premio normal */
 export const X2_CHANCE = 0.2, EXAM_CHANCE = 0.05
+/** Un X2 para el próximo día, si no hay ya un X2 o X3: solo puede haber uno por día */
+function giftX2() {
+  const day = nextBoost()
+  if (boostOn(getState().pearls, day)) return null
+  update((s) => { s.pearls[giftBoost(2, day)] = 0 })
+  return 'x2' as const
+}
 /** Si el omamori trae uno de los premios especiales en lugar del normal. Solo hay un X2 o X3 por día: si el de mañana ya está, sale el normal. */
 export function specialPrize(): 'x2' | 'examen' | null {
   const r = Math.random()
   if (r < EXAM_CHANCE) return 'examen'
-  const day = nextBoost()
-  if (r >= EXAM_CHANCE + X2_CHANCE || boostOn(getState().pearls, day)) return null
-  update((s) => { s.pearls[giftBoost(2, day)] = 0 })
-  return 'x2'
+  return r < EXAM_CHANCE + X2_CHANCE ? giftX2() : null
 }
 
 /** Prepara el omamori de un test recién guardado. complete: si el puzzle ya estaba completo antes de hacerlo. jlpt: es el del Test JLPT sin aprobar, que trae lo mismo pero es pequeño y se abre el primero. */
 export function giveOmamori(pct: number, complete: boolean, jlpt?: ExamLevel) {
   const { tests } = getState()
   const at = tests[tests.length - 1].at
-  const special = specialPrize()
-  const pearls = special ? 0 : pct >= PEARL_PCT ? prize(sessionsToday(tests), complete) : Math.random() < FEW_CHANCE ? FEW : 0
+  const low = pct < PEARL_PCT, r = Math.random()
+  const special = !low ? specialPrize() : r < X2_CHANCE ? giftX2() : null
+  const pearls = special ? 0 : !low ? prize(sessionsToday(tests), complete) : r >= X2_CHANCE && r < X2_CHANCE + FEW_CHANCE ? between(...FEW) : 0
   if (pearls) update((s) => { s.pearls[`test/${at}`] = pearls })
   if (special === 'examen') update((s) => { s.pearls[`examen/test/${at}`] = 0 })
   const o: Omamori = { week: weekOf(), pearls, prayer: randomPrayer(), ...(special && { [special === 'x2' ? 'x2' : 'exam']: true }), ...(jlpt && { jlpt: { level: jlpt, pass: false } }) }
