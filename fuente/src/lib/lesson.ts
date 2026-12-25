@@ -24,7 +24,7 @@ export function nextLesson({ completed, unlocked }: Pick<State, 'completed' | 'u
       const subs = t.subtopics.filter(hasContent)
       if (!subs.length || pct(t.id) >= DONE_PCT) continue
       const sub = subs.find((s) => pct(s.id) < DONE_PCT)
-      return sub ? { title: `${t.title} · ${sub.title.replace(/^[\d.]+\s*/, '')}`, make: () => subTest(sub) } : { title: `Test del tema «${t.title}»`, make: () => topicTest(t) }
+      return sub ? { title: `${t.title} · ${sub.title.replace(/^[\d.]+\s*/, '')}`, make: () => subTest(sub) } : { title: `Practica el tema «${t.title}»`, make: () => topicTest(t) }
     }
   }
   const n5 = topicsOf('N5'), n4 = topicsOf('N4')
@@ -33,5 +33,5 @@ export function nextLesson({ completed, unlocked }: Pick<State, 'completed' | 'u
   if (!unlocked.N4) return { title: 'Examen de nivel N5', make: () => appExam('N5') }
   // Con todo hecho, el tema con la nota más baja
   const worst = [...n5, ...n4].filter((t) => t.subtopics.some(hasContent)).sort((a, b) => pct(a.id) - pct(b.id))[0]
-  return pending(n4) ?? { title: `Test del tema «${worst.title}»`, make: () => topicTest(worst) }
+  return pending(n4) ?? { title: `Practica el tema «${worst.title}»`, make: () => topicTest(worst) }
 }
