@@ -371,18 +371,19 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-foot .chev { font-size: max(10px, calc(22px + var(--fs, 0px))); color: var(--muted); }
 
 /* Cabecera con ilustración a todo el ancho y el título en blanco encima, sobre un degradado (HeroHeader) */
-.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; height: clamp(250px, 68vw, 440px); margin: -10px calc(50% - 50vw) 22px; border-block: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
+.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; height: min(clamp(250px, 68vw, 440px), 46vh); margin: -10px calc(50% - 50vw) 22px; border-block: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
 .hero-head > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.hero-head::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(var(--shade) / .92), rgb(var(--shade) / .7) 28%, rgb(var(--shade) / 0) 66%); }
-.hero-head .icon-btn { position: absolute; z-index: 1; top: 14px; left: max(16px, calc(50vw - 520px)); color: var(--ink); }
+.hero-head::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(var(--shade) / .88), rgb(var(--shade) / .6) 28%, rgb(var(--shade) / 0) 62%); }
+.hero-head .icon-btn { position: absolute; z-index: 1; top: 14px; left: max(48px, calc(50vw - 520px)); color: var(--ink); }
 .hero-head-text { position: relative; z-index: 1; width: 100%; max-width: 1136px; margin: 0 auto; padding: 0 48px 18px; display: flex; flex-direction: column; gap: 4px; }
-.hero-head h1 { margin: 0; font-size: max(20px, calc(32px + var(--fs, 0px))); line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+.hero-head h1 { margin: 0; font-size: max(20px, calc(32px + var(--fs, 0px))); line-height: 1.2; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 .hero-head h1:has(ruby) { line-height: 1.5; }
 .hero-head-over { font-weight: 700; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .hero-head-jp { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); }
 .hero-head rt { color: inherit; }
+.hero-head + .btn.wide { margin: 0 0 18px; }
 .hero-lead { margin: 0 0 24px; font-size: max(12px, calc(17px + var(--fs, 0px))); font-weight: 600; line-height: 1.5; color: var(--muted); }
-@media (max-width: 600px) { .hero-head-text { padding: 0 16px 14px; } }
+@media (max-width: 600px) { .hero-head-text { padding: 0 16px 14px; } .hero-head .icon-btn { left: 16px; } }
 /* En pantallas anchas el dibujo va a la derecha y se funde con el color, para no recortarlo tanto */
 @media (min-width: 900px) {
   .hero-head > img { left: auto; right: 0; width: 68%; mask: linear-gradient(to right, transparent, #000 34%); }

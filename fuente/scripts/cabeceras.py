@@ -29,7 +29,7 @@ PUBLIC = HERE.parent / 'public'
 SHEETS = Path('/mnt/project-files/nihongo-app')
 SIZE = (1200, 900)
 # De dónde sale el recorte 4:3 dentro del cuadrado: 0 arriba, 1 abajo
-FOCUS = {}
+FOCUS = {**dict.fromkeys('t01s4 t04s2 t07s3 t12s3 t16s3 t22s1 t22s2 t00s3 t23s3'.split(), 0), **dict.fromkeys('t05s1 t10s3 t01s3'.split(), 1)}
 DEFAULT_FOCUS = .35
 
 
