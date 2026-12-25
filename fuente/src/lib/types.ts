@@ -106,7 +106,7 @@ export interface Focus {
   forms: Set<string>
 }
 
-export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string; /** viñeta en lugar de texto */ img?: string }
+export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string; /** viñeta en lugar de texto */ img?: string; /** Nombre en español que va debajo de la viñeta */ caption?: string }
 
 export type JlptPart = 'lengua' | 'escucha'
 export interface SpokenLine { v: 'n' | 'f' | 'm'; t: string }

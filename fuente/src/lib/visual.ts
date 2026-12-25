@@ -160,7 +160,9 @@ export function describeScene(id: string): { jp: string; es: string } {
 }
 
 // ---------- Palabras y kanji ----------
-type Pic = { key: string; text: string; img: string; ref: ItemRef; note: string; group: string }
+type Pic = { key: string; text: string; img: string; ref: ItemRef; note: string; group: string; es: string }
+/** Significado corto, para ponerlo debajo de una viñeta: «(mi) padre» → padre */
+export const shortEs = (es: string) => es.replace(/\([^)]*\)/g, '').split(/[,;]/)[0].trim()
 const clash = (sets: string[][], a: string, b: string) => sets.some((s) => s.includes(a) && s.includes(b))
 
 /** Elige `n` compañeros con ilustración que no se puedan confundir ni con la palabra ni entre ellos. */
@@ -169,11 +171,13 @@ function mates(me: Pic, all: Pic[], sets: string[][], n: number): Pic[] {
   const rest = all.filter((x) => x.key !== me.key)
   for (const x of [...shuffle(rest.filter((r) => r.group === me.group)), ...shuffle(rest.filter((r) => r.group !== me.group))]) {
     if (out.length === n) break
-    if ([me, ...out].every((o) => o.key !== x.key && o.img !== x.img && !clash(sets, o.key, x.key))) out.push(x)
+    if ([me, ...out].every((o) => o.key !== x.key && o.img !== x.img && shortEs(o.es) !== shortEs(x.es) && !clash(sets, o.key, x.key))) out.push(x)
   }
   return out
 }
 
+/** Palabra o kanji arriba, y debajo cuatro cards con su ilustración y su nombre en español */
+export const PICK_PIC = 'Selecciona la imagen correcta'
 function picActs(me: Pic, all: Pic[], sets: string[][], cardLang: 'ja' | 'romaji', what: string): Record<string, () => Activity | null> {
   return {
     picToWord() {
@@ -187,8 +191,8 @@ function picActs(me: Pic, all: Pic[], sets: string[][], cardLang: 'ja' | 'romaji
     wordToPic() {
       const m = mates(me, all, sets, 3)
       return m.length < 3 ? null : {
-        kind: 'choice', label: 'Elige la ilustración', prompt: me.text, promptLang: cardLang,
-        options: shuffle([me, ...m].map((x) => ({ text: x.text, lang: cardLang, img: x.img, correct: x === me, why: x === me ? undefined : x.note }))),
+        kind: 'choice', label: PICK_PIC, prompt: me.text, promptLang: cardLang,
+        options: shuffle([me, ...m].map((x) => ({ text: x.text, lang: cardLang, img: x.img, caption: shortEs(x.es), correct: x === me, why: x === me ? undefined : x.note }))),
         explanation: me.note, refs: [me.ref],
       }
     },
@@ -218,7 +222,7 @@ function picActs(me: Pic, all: Pic[], sets: string[][], cardLang: 'ja' | 'romaji
 export function wordVisuals(word: VocabWord, all: VocabWord[], ref: (w: VocabWord) => ItemRef, note: (w: VocabWord) => string) {
   const toPic = (w: VocabWord): Pic | null => {
     const key = toPlain(w.jp), imgs = WORD_PICS[key]
-    return imgs ? { key, text: w.jp, img: pick(imgs), ref: ref(w), note: note(w), group: w.cat } : null
+    return imgs ? { key, text: w.jp, img: pick(imgs), ref: ref(w), note: note(w), group: w.cat, es: w.es } : null
   }
   const me = toPic(word)
   if (!me) return null
@@ -227,7 +231,7 @@ export function wordVisuals(word: VocabWord, all: VocabWord[], ref: (w: VocabWor
 export function kanjiVisuals(k: KanjiChar, all: KanjiChar[], ref: (k: KanjiChar) => ItemRef, note: (k: KanjiChar) => string) {
   const toPic = (x: KanjiChar): Pic | null => {
     const imgs = KANJI_PICS[x.k]
-    return imgs ? { key: x.k, text: x.k, img: pick(imgs), ref: ref(x), note: note(x), group: x.group } : null
+    return imgs ? { key: x.k, text: x.k, img: pick(imgs), ref: ref(x), note: note(x), group: x.group, es: x.es } : null
   }
   const me = toPic(k)
   return me ? picActs(me, all.map(toPic).filter((x): x is Pic => !!x), KANJI_CONFLICTS, 'romaji', 'kanji') : null
