@@ -62,6 +62,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     seen: [...new Set([...R.seen, ...L.seen])],
     gifts: [...new Set([...R.gifts, ...L.gifts])],
     duels: mergeDuels(R.duels, L.duels),
+    opinions: uniqBy([...R.opinions, ...L.opinions], (o) => `${o.at}`).sort((x, y) => x.at - y.at),
     pearls: { ...R.pearls, ...L.pearls }, // cada entrada es única: ni se duplican ni se pierden
     unlocked: { N4: !!(R.unlocked?.N4 || L.unlocked?.N4) },
     settings: L.settings, // los ajustes son de cada dispositivo

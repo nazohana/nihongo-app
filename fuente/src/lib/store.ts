@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Duel } from './duels'
+import type { Opinion } from './opinion'
 import type { ItemRef } from './types'
 
 export interface Settings {
@@ -73,6 +74,8 @@ export interface State {
   pearls: Record<string, number>
   /** Duelos con rivales del ranking, por id (lib/duels.ts). Los puntos que dan o quitan salen de aquí, no de `xp`. */
   duels: Record<string, Duel>
+  /** Qué tal ve la dificultad de la app, cuando se le ha preguntado (lib/opinion.ts) */
+  opinions: Opinion[]
   settings: Settings
   unlocked: { N4: boolean }
   exams: { level: string; pct: number; at: number; /** sin valor = práctica con actividades de la app */ mode?: 'jlpt' }[]
@@ -93,6 +96,7 @@ const DEFAULT: State = {
   gifts: [],
   pearls: {},
   duels: {},
+  opinions: [],
   unlocked: { N4: false },
   exams: [],
   settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, showRomaji: false, autoSpeak: true, prizeSounds: true, fontLevel: 3 },

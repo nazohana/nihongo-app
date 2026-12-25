@@ -110,7 +110,8 @@ async function doSync(user: User) {
       if (!snap.exists() && !create) throw new Missing()
       const remote = snap.exists() ? normalizeState(JSON.parse(snap.data().data)) : null
       const out = remote ? merge(remote, local, base) : told && !local.seen.includes(RANKING_NOTICE) ? { ...local, seen: [...local.seen, RANKING_NOTICE] } : local
-      const data = JSON.stringify({ ...out, settings: undefined })
+      // Las opiniones van las primeras para poder leerlas en la consola de Firebase, en `data`
+      const data = JSON.stringify({ ...(out.opinions.length && { opinions: out.opinions }), ...out, settings: undefined })
       if (!remote || data !== snap.data()!.data) tx.set(snap.ref, { data, updatedAt: serverTimestamp() })
       return out
     })
