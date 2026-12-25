@@ -50,17 +50,32 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
-    // Invitaciones: el invitado apunta una sola vez quién le invitó. Solo lleva identificadores al azar.
+    // Invitaciones: el invitado apunta una sola vez quién le invitó y ocupa una de sus 10 plazas. Solo lleva identificadores al azar.
     match /invitados/{uid} {
       allow get, delete: if me(uid);
       allow list: if request.auth != null && request.query.limit <= 20;
       allow create: if me(uid)
-        && request.resource.data.keys().hasAll(['de', 'yo', 'at'])
-        && request.resource.data.keys().hasOnly(['de', 'yo', 'at'])
+        && request.resource.data.keys().hasAll(['de', 'yo', 'n', 'at'])
+        && request.resource.data.keys().hasOnly(['de', 'yo', 'n', 'at'])
         && request.resource.data.de.matches('[2-9A-HJ-NP-Z]{5}')
         && request.resource.data.yo.matches('[2-9A-HJ-NP-Z]{5}')
         && request.resource.data.de != request.resource.data.yo
+        && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 9
+        && !exists(/databases/$(database)/documents/plazas/$(request.resource.data.de + '_' + string(request.resource.data.n)))
+        && existsAfter(/databases/$(database)/documents/plazas/$(request.resource.data.de + '_' + string(request.resource.data.n)))
         && request.resource.data.at == request.time;
+    }
+
+    // Las 10 plazas de cada persona que invita: `<su identificador>_0` a `_9`. Se ocupan a la vez que se crea `invitados/{uid}` y no se liberan.
+    // Cualquiera puede preguntar por una, también sin cuenta: así se sabe si un enlace todavía da perlas. Solo guarda la fecha.
+    match /plazas/{id} {
+      allow get: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time
+        && !exists(/databases/$(database)/documents/invitados/$(request.auth.uid))
+        && id == getAfter(/databases/$(database)/documents/invitados/$(request.auth.uid)).data.de
+          + '_' + string(getAfter(/databases/$(database)/documents/invitados/$(request.auth.uid)).data.n);
     }
   }
 }

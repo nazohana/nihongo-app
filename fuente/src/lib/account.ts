@@ -13,11 +13,11 @@ import {
   signInWithCredential, reauthenticateWithCredential, GoogleAuthProvider, EmailAuthProvider, deleteUser, signOut as fbSignOut,
   type Auth, type User,
 } from 'firebase/auth'
-import { getFirestore, connectFirestoreEmulator, doc, runTransaction, writeBatch, collection, getDocs, limit, query, setDoc, where, serverTimestamp, type Firestore } from 'firebase/firestore/lite'
+import { getFirestore, connectFirestoreEmulator, doc, runTransaction, writeBatch, collection, getDoc, getDocs, limit, query, setDoc, where, serverTimestamp, type Firestore } from 'firebase/firestore/lite'
 import { addMonths } from './badges'
 import { CLOUD, EMULATOR } from './cloudConfig'
 import { goToGoogle, googleReturn } from './google'
-import { creditFriend, inviteLinks } from './invite'
+import { creditFriend, INVITE_MAX, inviteLinks } from './invite'
 import { merge } from './merge'
 import { closeMonth, entryOf, monthsToClose } from './ranking'
 import { loadPeople, publishRanking, rankingRefs } from './rankingCloud'
@@ -157,6 +157,15 @@ async function syncRanking(user: User) {
   }
 }
 
+/** Plazas de quien invita: cada amigo que crea su cuenta ocupa la primera libre */
+const placeRef = (de: string, n: number) => doc(db, 'plazas', `${de}_${n}`)
+/** Si esa invitación ya ha llegado al máximo de amigos. Si no se puede saber (sin conexión o si tarda), vale. */
+export function inviteFull(de: string): Promise<boolean> {
+  if (!CLOUD || navigator.onLine === false) return Promise.resolve(false)
+  const late = new Promise<boolean>((r) => setTimeout(r, 2500, false))
+  return Promise.race([getDoc(placeRef(de, INVITE_MAX - 1)).then((d) => d.exists(), () => false), late])
+}
+
 const INVITES_MS = 5 * 60 * 1000
 let invitesAt = 0
 /** Apunta en la nube quién me invitó (`invitados/{uid}`, solo identificadores al azar) y recoge las perlas de los amigos que he invitado. */
@@ -164,8 +173,22 @@ async function syncInvites(user: User) {
   const { by, mine, full } = inviteLinks(getState().pearls)
   if (by && !account.invited) {
     const ref = doc(db, 'invitados', user.uid)
-    const known = await runTransaction(db, async (tx) => (await tx.get(ref)).exists())
-    if (!known) await setDoc(ref, { ...by, at: serverTimestamp() })
+    await runTransaction(db, async (tx) => {
+      if ((await tx.get(ref)).exists()) return
+      for (let n = 0; n < INVITE_MAX; n++) {
+        const place = placeRef(by.de, n)
+        if ((await tx.get(place)).exists()) continue
+        tx.set(ref, { ...by, n, at: serverTimestamp() })
+        tx.set(place, { at: serverTimestamp() })
+        return
+      }
+      // Quien le invitó ya tiene sus 10 amigos: este no cuenta
+    }).catch(async (e) => {
+      if (e?.code !== 'permission-denied') throw e
+      // Reglas de la base de datos anteriores a las plazas (hasta que se publiquen las nuevas en la consola)
+      const known = await runTransaction(db, async (tx) => (await tx.get(ref)).exists())
+      if (!known) await setDoc(ref, { ...by, at: serverTimestamp() })
+    })
     if (account.uid !== user.uid) return
     setAccount({ ...account, invited: true })
   }

@@ -30,6 +30,13 @@ const dropLearned = (review: State['review'], learned: Record<string, number>) =
   Object.fromEntries(Object.entries(review).filter(([k, e]) => !(learned[k] > 0 && e.last <= learned[k])))
 const uniqBy = <T,>(a: T[], key: (x: T) => string) => { const m = new Map<string, T>(); a.forEach((x) => m.set(key(x), x)); return [...m.values()] }
 
+/** Cada entrada es única: ni se duplican ni se pierden. Los regalos de invitación bajaron de 50 a 25: si no coinciden, vale el mayor. */
+function mergePearls(R: State['pearls'], L: State['pearls']) {
+  const out = { ...R, ...L }
+  for (const k in out) if (k.startsWith('invitacion/')) out[k] = Math.max(R[k] ?? 0, L[k] ?? 0)
+  return out
+}
+
 export function merge(R: State, L: State, B: State | null | undefined): State {
   // Borrar el progreso cambia `epoch`: gana entero el borrado más reciente. Sin base, lo de aquí aún no es de la cuenta.
   const re = R.epoch ?? 0, le = L.epoch ?? 0
@@ -63,7 +70,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     gifts: [...new Set([...R.gifts, ...L.gifts])],
     duels: mergeDuels(R.duels, L.duels),
     opinions: uniqBy([...R.opinions, ...L.opinions], (o) => `${o.at}`).sort((x, y) => x.at - y.at),
-    pearls: { ...R.pearls, ...L.pearls }, // cada entrada es única: ni se duplican ni se pierden
+    pearls: mergePearls(R.pearls, L.pearls),
     unlocked: { N4: !!(R.unlocked?.N4 || L.unlocked?.N4) },
     settings: L.settings, // los ajustes son de cada dispositivo
   }

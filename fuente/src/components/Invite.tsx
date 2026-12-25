@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Ja } from '../lib/furigana'
-import { useAccount } from '../lib/account'
-import { checkCode, clearLink, ensureId, heldWelcome, holdWelcome, INVITE_MAX, INVITE_PEARLS, inviteInfo, inviteUrl, newFriends, oldCodes, redeemCode, seeFriends, takeWelcome, type Arrival, type Redeemed } from '../lib/invite'
+import { inviteFull, useAccount } from '../lib/account'
+import { checkCode, clearLink, ensureId, heldWelcome, holdWelcome, INVITE_MAX, INVITE_PEARLS, inviteInfo, inviterOf, inviteUrl, newFriendPearls, newFriends, oldCodes, redeemCode, seeFriends, takeWelcome, type Arrival, type Redeemed } from '../lib/invite'
 import { APP_URL, learnIcon, shareLink } from '../lib/shareLink'
 import { playPrize } from '../lib/sounds'
 import { getState, useStore } from '../lib/store'
@@ -32,6 +32,7 @@ export function InviteSection() {
   const pearls = useStore((s) => s.pearls)
   const uid = useAccount().uid
   const { code, friends } = inviteInfo(pearls)
+  const full = friends >= INVITE_MAX
   const { msg, share } = useShare()
   useEffect(() => { if (code) learnIcon(inviteUrl(APP_URL, code)); else ensureId() }, [code])
   return (
@@ -39,11 +40,13 @@ export function InviteSection() {
       <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />
       <div className="invite-body">
         <h2>Invita a un amigo</h2>
-        <p>Si estrena Nekongo con tu enlace, ganáis <b>{INVITE_PEARLS} perlas cada uno</b>. Las suyas llegan al empezar. Las tuyas, solas, cuando cree su cuenta.</p>
-        {!uid && <p>Para recibirlas, tú también necesitas una. <button className="link" onClick={() => document.getElementById('cuenta')?.scrollIntoView()}>Crear cuenta o entrar</button></p>}
-        <button className="btn primary wide invite-cta" onClick={() => share(`Estoy aprendiendo japonés con Nekongo. Entra con mi enlace y te llevas ${INVITE_PEARLS} perlas.`, inviteUrl(APP_URL, code))}>Compartir la app <img src={PEARL} alt="" draggable={false} /></button>
+        {full
+          ? <p>Ya has ganado las perlas de <b>{INVITE_MAX} amigos</b>, que es el máximo. Puedes seguir compartiendo la app, pero ya no da perlas.</p>
+          : <p>Si estrena Nekongo con tu enlace, ganáis <b>{INVITE_PEARLS} perlas cada uno</b>. Las suyas llegan al empezar. Las tuyas, solas, cuando cree su cuenta.</p>}
+        {!uid && !full && <p>Para recibirlas, tú también necesitas una. <button className="link" onClick={() => document.getElementById('cuenta')?.scrollIntoView()}>Crear cuenta o entrar</button></p>}
+        <p className="invite-count"><b>{friends} de {INVITE_MAX}</b> amigos</p>
+        <button className="btn primary wide invite-cta" onClick={() => full ? share('Estoy aprendiendo japonés con Nekongo. Pruébala.', APP_URL) : share(`Estoy aprendiendo japonés con Nekongo. Entra con mi enlace y te llevas ${INVITE_PEARLS} perlas.`, inviteUrl(APP_URL, code))}>Compartir la app {!full && <img src={PEARL} alt="" draggable={false} />}</button>
         {msg}
-        {friends > 0 && <p className="muted">{friends} de {INVITE_MAX} amigos</p>}
         <OldCode />
       </div>
     </section>
@@ -75,8 +78,12 @@ export function InviteModal({ from, onClose }: { from: Arrival; onClose: () => v
   const [result] = useState(() => checkCode(from.code))
   const welcome = result === 'bienvenida'
   useEffect(() => { if (!welcome && redeemCode(from.code, from.me) === 'amigo') playPrize('perlas') }, [])
-  const close = () => { if (welcome) holdWelcome(from); clearLink(); onClose() }
+  /** Quien le invita ya ha llegado al máximo: entra sin perlas. Hasta saberlo no se enseña nada, para no prometerlas. */
+  const [full, setFull] = useState<boolean | undefined>(welcome ? undefined : false)
+  useEffect(() => { if (welcome) void inviteFull(inviterOf(from.code)!).then(setFull) }, [])
+  const close = () => { if (welcome && !full) holdWelcome(from); clearLink(); onClose() }
   const title = welcome ? '¡Bienvenido a Nekongo!' : result === 'amigo' ? WON : result === 'mal' ? 'Ábrelo donde usas Nekongo' : 'Ya usas Nekongo'
+  if (full === undefined) return null
   return (
     <div className="modal party">
       <div className="modal-card party-card invite-modal" role="dialog" aria-modal="true" aria-label={title}>
@@ -86,7 +93,7 @@ export function InviteModal({ from, onClose }: { from: Arrival; onClose: () => v
           <h2>{title}</h2>
           {!welcome && result !== 'amigo' && <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />}
           <p className="party-text">{
-            welcome ? `Tu web app para aprender japonés fácilmente y ganar premios. ¡Únete ya y gana ${INVITE_PEARLS} perlas gracias a tu amigo!`
+            welcome ? `Tu web app para aprender japonés fácilmente y ganar premios. ¡Únete ya${full ? '' : ` y gana ${INVITE_PEARLS} perlas gracias a tu amigo`}!`
             : result === 'amigo' ? 'Tu amigo ha estrenado Nekongo con tu invitación. Tus perlas ya están en el contador.'
             : WHY[result] ?? 'Tu amigo te envía tus perlas, pero aquí no está tu progreso. Abre este mismo enlace en el navegador desde el que le invitaste.'
           }</p>
@@ -119,8 +126,9 @@ export function WelcomePearls({ onClose }: { onClose: () => void }) {
 /** Las perlas de los amigos que han creado su cuenta llegan solas: aquí se celebran */
 export function FriendModal({ onClose }: { onClose: () => void }) {
   const [n] = useState(() => newFriends(getState()).length)
+  const [pearls] = useState(() => newFriendPearls(getState()))
   useEffect(() => playPrize('perlas'), [])
-  const title = `¡${n * INVITE_PEARLS} perlas para ti!`
+  const title = `¡${pearls} perlas para ti!`
   return (
     <div className="modal party">
       <div className="modal-card party-card invite-modal" role="dialog" aria-modal="true" aria-label={title}>
