@@ -67,6 +67,6 @@
 @media (max-width: 600px) {
   .cal-month { padding: 14px 10px 10px; }
   .cal-head .jp-sub { display: none; }
-  .cal-head h1 { font-size: max(20px, calc(28px + var(--fs, 0px) / 2)); }
+  .cal-head .page-head { --h1: max(20px, calc(28px + var(--fs, 0px) / 2)); }
 }
 @media (prefers-reduced-motion: reduce) { .streak-chip .ico { animation: none; } }
