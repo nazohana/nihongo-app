@@ -34,8 +34,8 @@ function useCut() {
   return ref
 }
 
-/** Módulo de Temas de lo semanal y de «Japonés de guerrilla»: header a todo el ancho, con su dibujo (public/media/<place>.webp) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas. */
-export function WeeklyModule({ place, title, text, prize, action, children }: { place: 'japon' | 'karaoke' | 'historietas' | 'guerrilla'; title: string; text: string; prize?: boolean; action?: ReactNode; children?: ReactNode }) {
+/** Módulo de Temas de lo semanal, de «Japonés de guerrilla» y de los exámenes: header a todo el ancho, con su dibujo (public/media/<place>.webp) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas. */
+export function WeeklyModule({ place, title, text, prize, action, children }: { place: 'japon' | 'karaoke' | 'historietas' | 'guerrilla' | 'examen-n5' | 'examen-n4'; title: string; text: string; prize?: boolean; action?: ReactNode; children?: ReactNode }) {
   const ref = useCut()
   return (
     <section ref={ref} className={`weekly weekly-${place}`} id={place}>

@@ -18,9 +18,6 @@ import { AccountPromo } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
 import { useStore } from '../lib/store'
 
-/** Cada cuántos temas va un módulo semanal */
-const GROUP = 4
-
 const ready = (t: Topic) => t.subtopics.some(hasContent)
 /** El repaso de vocabulario usa la portada del tema y sus propias primeras palabras. */
 const imgOf = (s: Subtopic) => (s.words ? `./covers/${s.id.slice(0, 3)}.webp` : `./subs/${s.id}.webp`)
@@ -72,17 +69,20 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
       })}
     </div>
   )
-  /** Los temas de un nivel, con el karaoke y las historietas repartidos entre ellos, y su examen */
-  const level = (list: Topic[], offset: number, name: 'N5' | 'N4') => (
-    <>
-      {grid(list.slice(0, GROUP), offset)}
+  /** Los temas de un nivel, con el karaoke, las historietas y guerrilla repartidos entre ellos a partes iguales, y su examen */
+  const level = (list: Topic[], offset: number, name: 'N5' | 'N4') => {
+    const part = (i: number) => { const from = Math.floor((list.length * i) / 4); return grid(list.slice(from, Math.floor((list.length * (i + 1)) / 4)), offset + from) }
+    return (<>
+      {part(0)}
       <KaraokeSection start={start} />
-      {grid(list.slice(GROUP, GROUP * 2), offset + GROUP)}
+      {part(1)}
       <ComicSection start={start} />
-      {grid(list.slice(GROUP * 2), offset + GROUP * 2)}
+      {part(2)}
+      <TravelCard onOpen={setTopic} />
+      {part(3)}
       <ExamCard start={start} level={name} />
-    </>
-  )
+    </>)
+  }
 
   return (
     <div className="page">
@@ -135,12 +135,11 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
           {level(n5, 0, 'N5')}
         </>
       )}
-      <TravelCard onOpen={setTopic} />
     </div>
   )
 }
 
-/** Japonés de guerrilla: las frases para viajar, al final de la portada, con el mismo header que lo semanal */
+/** Japonés de guerrilla: las frases para viajar, entre los temas, con el mismo header que lo semanal */
 function TravelCard({ onOpen }: { onOpen: (t: Topic) => void }) {
   const [topic] = topicsOf('viaje')
   const completed = useStore((s) => s.completed)

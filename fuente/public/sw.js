@@ -21,7 +21,7 @@ const SHOP = ['lazo', ...['oro', 'diamante', 'platino'].flatMap((m) => ['lazo-' 
 const AVATARS = ['neko', 'onigiri', 'kappa', 'taiyaki', 'tanuki', 'kitsune', 'maneki', 'samurai', 'usagi', 'peonza', 'kokeshi', 'espejo', 'pincel', 'cojin', 'pergamino', 'abaco', 'bento', 'temari', 'campanilla', 'kendama', 'furoshiki'].map((n) => './avatar/' + n + '.webp')
 const DUEL = ['blanco', 'anil', 'vs', 'rayos'].map((n) => './duelo/' + n + '.webp')
 const MISSION = ['jizo', 'fuji', 'onsen', 'templo', 'pagoda', 'arrozal', 'cedros', 'carpas', 'torii', 'hortensias', 'festival', 'luciernagas', 'luna', 'arces', 'zorros', 'te'].map((n) => './mision/' + n + '.webp')
-const FILES = ['./', './index.html', './manifest.webmanifest', './perfil/estudio.webp', './perfil/invitar.webp', ...AVATARS, ...SHOP, './fonts/fredoka.woff2', ...COVERS, ...ICONS, ...SUBS, ...CARDS, ...HEADS, ...SCENES, ...MISSION, ...DUEL, ...SONGS, './media/japon.webp', './media/karaoke.webp', './media/historietas.webp', './media/guerrilla.webp', ...MANGA, ...OWN_MANGA, ...BADGES]
+const FILES = ['./', './index.html', './manifest.webmanifest', './perfil/estudio.webp', './perfil/invitar.webp', ...AVATARS, ...SHOP, './fonts/fredoka.woff2', ...COVERS, ...ICONS, ...SUBS, ...CARDS, ...HEADS, ...SCENES, ...MISSION, ...DUEL, ...SONGS, './media/japon.webp', './media/examen-n5.webp', './media/examen-n4.webp', './media/karaoke.webp', './media/historietas.webp', './media/guerrilla.webp', ...MANGA, ...OWN_MANGA, ...BADGES]
 /** Huella de cada archivo de esta versión; la escribe vite.config.ts al compilar */
 const HASHES = {}
 const PAGE = ['./', './index.html', './manifest.webmanifest']

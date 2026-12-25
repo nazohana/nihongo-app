@@ -48,6 +48,22 @@ save(cut(load('misiones/cabecera-japon.png'), 94, 25, 70, biggest((1000, 65), (8
 # Historietas: asoma la página (y la punta del estallido); las estrellas y los rayos de esa franja se quitan
 save(cut(load('historietas/banner.png'), 140, 30, 80, biggest((1300, 120), (928, 138))), 'historietas')
 
+# Examen N5: asoma la copa. Los dos brillos blancos junto a su asa son un fallo del original
+a = load('examenes/header-n5.png')
+bg = np.median(a[:300, :600], axis=(0, 1))
+for box in (a[18:41, 1044:1072], a[52:114, 984:1014]):
+    box[nd.binary_dilation(box.min(2) > 105, iterations=6) & (box[..., 2] > 45)] = bg
+out = cut(a, 130, 25, 60, biggest((1160, 90)))
+hole = (slice(60, 122), slice(1036, 1080))  # el hueco del asa, también sin fondo
+out[hole][..., 3] = np.clip((np.linalg.norm(a[hole] - bg, axis=2) - 25) / 35, 0, 1) * 255
+save(out, 'examen-n5')
+# Examen N4: asoman la bandera y el pelo del niño. La estrella que cortaría la línea se quita
+a = load('examenes/header-n4.png')
+y, x = np.ogrid[-40:40, -40:40]
+soft = np.clip((40 - np.hypot(x, y)) / 10, 0, 1)[..., None]
+a[98:178, 978:1058] += (a[98:178, 890:970] - a[98:178, 978:1058]) * soft
+save(cut(a, 120, 18, 36, biggest((1420, 80), (1210, 110))), 'examen-n4')
+
 # Japonés de guerrilla: asoman la libreta y la cabeza del niño; las estrellas y los rayos de esa franja se quitan
 # El original es verde. El marrón es tan oscuro como ese fondo: lo que los separa es que tira a rojo
 a = load('guerrilla/header.png')
