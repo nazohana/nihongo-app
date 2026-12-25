@@ -215,7 +215,7 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
       <span className="lv-main">
         <b className="level-card-title">Sube de nivel</b>
         {boost && <span>Hoy tienes {boost === 3 ? 'el triple' : 'el doble'} de experiencia.</span>}
-        <span className="level-join"><span className="lv-num"><LevelNum n={lv.lv} /></span><LevelBar lv={lv.lv} progress={lv.progress} /></span>
+        <span className="level-join"><span className="lv-num"><LevelNum n={lv.lv} /></span><LevelBar lv={lv.lv} progress={lv.progress} place="nivel" /></span>
         <small className="muted"><Xp n={lv.toNext} /> para el nivel {lv.lv + 1} · Ver premios</small>
       </span>
     </button>
