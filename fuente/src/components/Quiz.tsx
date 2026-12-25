@@ -301,6 +301,8 @@ function contextOf(a: Extract<Activity, { kind: 'choice' | 'write' }>) {
 /** Sello que «cae» sobre la opción validada. */
 export const Stamp = ({ ok }: { ok: boolean }) => <span className={`stamp ${ok ? 'stamp-ok' : 'stamp-bad'}`} aria-hidden><span>{ok ? '✓' : '✗'}</span></span>
 
+/** Lo que se ve la card seleccionada antes de comprobar la respuesta */
+const SELECT_MS = 300
 function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'choice' }>>) {
   const active = usePageActive()
   const auto = active && !result
@@ -319,10 +321,15 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
   /** Palabra arriba y cuatro cards con ilustración y nombre en español */
   const named = !!a.options[0].caption
   const whole = !!a.clip || a.refs[0]?.src === 'conj' || a.prompt.includes('[')
+  const checking = useRef(false)
   const choose = (o: ChoiceOption, i: number) => {
-    if (result) return
+    if (result || checking.current) return
     setPicked(i)
-    onAnswer(o.correct, a.refs, a.explanation, o.correct ? undefined : o.why, undefined, { pick: i })
+    checking.current = true
+    setTimeout(() => {
+      checking.current = false
+      onAnswer(o.correct, a.refs, a.explanation, o.correct ? undefined : o.why, undefined, { pick: i })
+    }, SELECT_MS)
   }
   return (
     <>
@@ -353,7 +360,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       {!named && <p className="answers-label">Elige la respuesta</p>}
       <div className={`options ${named ? `named ${result ? 'done ' : ''}` : ''}${a.hideOptions && !result ? 'grid4 grid3' : a.options[0].img ? 'pics' : a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
         {a.options.map((o, i) => {
-          const cls = result ? (o.correct ? 'correct' : picked === i ? 'wrong' : 'dim') : ''
+          const cls = result ? (o.correct ? 'correct' : picked === i ? 'wrong' : 'dim') : picked === i ? 'selected' : ''
           return (
             <button key={i} className={`card ${cls}`} onClick={() => choose(o, i)}>
               {a.hideOptions && !result ? i + 1 : o.img ? <Pic id={o.img} /> : result && markable(a.refs, o.text, o.lang) ? <Words text={o.text} revealed knownOnly={!o.correct} ctx={o.correct ? ctx : undefined} /> : <Txt text={o.text} lang={o.lang} whole={whole} />}

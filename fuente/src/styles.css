@@ -158,7 +158,6 @@ input[type=range] { width: 160px; accent-color: var(--red); }
 .card.correct { border-color: var(--green); background: var(--green-soft); }
 .card.wrong { border-color: var(--bad); background: var(--bad-soft); }
 .card.dim { opacity: .5; }
-.card.selected { border-color: var(--blue); background: rgba(60,111,216,.1); }
 .card.matched { border-color: var(--green); background: var(--green-soft); opacity: .6; }
 .shake { animation: shake .3s; }
 @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
@@ -245,7 +244,6 @@ input:checked + .switch { background: var(--olive); }
 .card.correct { background: var(--green-soft); border-color: var(--green); }
 .card.wrong { background: var(--bad-soft); border-color: var(--bad); }
 /* El px de más del borde va en la sombra para que la tarjeta no cambie de tamaño al tocarla */
-.card.selected { background: #dfe8f6; border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), var(--shadow); }
 .play { border: var(--border); box-shadow: var(--shadow); }
 .write input { border: var(--border); background: var(--card); }
 .feedback { border-top: var(--border); }
@@ -328,7 +326,6 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
   .btn.primary:not(:disabled):hover { filter: brightness(1.05); }
 }
 .card:active, .list-item:not(.static):active, .sub-card:active, .btn:not(.primary):active { background: var(--green-soft); }
-.options .card:active { outline: 3px solid var(--green); }
 
 /* KPIs con icono */
 .kpi { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; gap: 2px 14px; }
@@ -621,10 +618,10 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .pic-name { display: block; padding: 6px 4px; font-size: max(10px, calc(18px + var(--fs, 0px))); }
 .match-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .match-slot { position: relative; padding: 0; border: var(--border); border-radius: 4px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
-/* Card con ilustración pulsada o elegida: su borde no cambia; dentro, a 4 px, un segundo marco naranja como el del sello «Obtenido».
-   La franja entre los dos lleva el color de la card para que el naranja se vea sobre cualquier dibujo. */
-.options.pics .card:active { outline: none; background: var(--card); }
-.options.pics .card:not(.correct, .wrong, .dim):active::after, .match-slot.selected::after { content: ''; position: absolute; inset: 4px; border: 2px solid var(--red); border-radius: 2px; box-shadow: 0 0 0 5px var(--card), inset 0 0 0 2px var(--card); pointer-events: none; }
+/* Card seleccionada, antes de comprobar la respuesta: su borde y su fondo no cambian; dentro, a 4 px, un segundo marco naranja como el del sello «Obtenido».
+   A los lados del marco va el color de la card para que el naranja se vea sobre cualquier dibujo. */
+:is(.options, .pairs) .card:is(:active, .selected):not(.correct, .wrong, .matched) { background: var(--card); }
+:is(.options, .pairs) .card:is(:active, .selected):not(.correct, .wrong, .dim, .matched, .used)::after, .match-slot.selected::after { content: ''; position: absolute; inset: 4px; border: 2px solid var(--red); border-radius: 2px; box-shadow: 0 0 0 5px var(--card), inset 0 0 0 2px var(--card); pointer-events: none; }
 .match-slot .panel-num { z-index: 1; }
 .match-slot.correct { background: var(--green-soft); border-color: var(--green); }
 .match-slot.wrong { background: var(--bad-soft); border-color: var(--bad); }
