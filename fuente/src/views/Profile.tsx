@@ -10,7 +10,7 @@ import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
 import { ProtectorBadge, StudyCalendar } from '../components/StudyCalendar'
 import { InviteSection } from '../components/Invite'
-import { InstallGuide } from '../components/Install'
+import { Faq } from '../components/Faq'
 import { Terms } from '../components/Terms'
 import { SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
@@ -39,7 +39,6 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   const [msg, setMsg] = useState('')
   const account = useAccount().uid
   const [terms, setTerms] = useState(false)
-  const [install, setInstall] = useState(false)
   const set = (k: keyof typeof s.settings, v: any) => update((st) => { (st.settings as any)[k] = v })
 
   const exportData = () => {
@@ -144,11 +143,11 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         }} />
       </section>
 
+      <Faq />
+
       <div className="terms-link">
-        <button className="link" onClick={() => setInstall(true)}>Cómo guardar como aplicación</button>
         <button className="link" onClick={() => setTerms(true)}>Términos y condiciones legales</button>
       </div>
-      {install && <InstallGuide onClose={() => setInstall(false)} />}
       {terms && <Terms onClose={() => setTerms(false)} />}
     </div>
   )
