@@ -34,7 +34,7 @@ import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTes
 import { canKeep, dropUnfinished, keepUnfinished } from '../lib/unfinished'
 import { NoSound } from './NoSound'
 import { Gambare } from './Gambare'
-import { pausesOf, pickCat, type Cat } from '../lib/pauses'
+import { pausesOf, pickCat, pickCheer, type Cat, type Cheer } from '../lib/pauses'
 import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
@@ -96,7 +96,7 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
   const [waiting, setWaiting] = useState<number | null>(spec === pendingTest ? spec.saved!.seconds : null)
   const [sharing, setSharing] = useState(false)
   /** Pausa con ánimos abierta. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
-  const [pause, setPause] = useState<{ last: boolean; cat: Cat; at: number } | null>(null)
+  const [pause, setPause] = useState<{ cheer: Cheer; cat: Cat; at: number } | null>(null)
   // Lo semanal es corto y tiene su propia presentación
   const pauses = useMemo(() => (spec.mission || spec.weekly ? [] : pausesOf(total)), [spec, total])
   const resume = () => {
@@ -135,7 +135,8 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
     if (!results[idx] || ending) return
     if (idx + 1 < total) {
       setIdx(idx + 1); setView(idx + 1)
-      if (pauses.includes(idx + 1)) setPause({ last: idx + 1 === pauses[pauses.length - 1], cat: pickCat(pauses.indexOf(idx + 1)), at: Date.now() })
+      const done = pauses.indexOf(idx + 1)
+      if (done >= 0) setPause({ cheer: pickCheer(results.slice(0, idx + 1).map((r) => !!r?.ok), done, done === pauses.length - 1), cat: pickCat(done), at: Date.now() })
       return
     }
     const seconds = Math.round((Date.now() - start.current) / 1000)
@@ -243,7 +244,7 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
       <ExamHelp value={!!spec.exam}>
         <Pager view={view} pages={pages} paused={!!pause} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
-      {pause && <Gambare last={pause.last} cat={pause.cat} onClose={resume} />}
+      {pause && <Gambare cheer={pause.cheer} cat={pause.cat} onClose={resume} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
       {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
       {sharing && spec.exam && <ShareExam result={shareOf(spec.exam)} onClose={closeShare} />}

@@ -1,6 +1,8 @@
 /* Pausa «¡¡Gambareow!!» a mitad de los tests */
 .gambare .party-body { text-align: center; }
-.gambare .party-text { font-size: max(12px, calc(19px + var(--fs, 0px))); }
+.gambare .party-text { text-wrap: balance; font-size: max(12px, calc(19px + var(--fs, 0px))); }
+/* El viento del samurái sale del recuadro de la ventana: no debe cortarse en el borde */
+.gambare .party-body:has(.samurai) { overflow: visible; }
 /* El gato va por piezas, colocadas en % de este marco (960 x 840 en la lámina de scripts/gato_aseo.py). Está encorvado, con una
    pata en alto y la cola en el suelo, hacia fuera. La cabeza se mueve entera y dentro cambia de cara. Sin animación (reducir movimiento) se queda mirando. */
 .aseo { position: relative; isolation: isolate; width: max(150px, min(340px, 84vw, 46vh)); aspect-ratio: 960 / 840; margin: 0 auto 22px; }
@@ -69,137 +71,53 @@
 @keyframes aseo-back-look { 0% { opacity: 0; } 55% { opacity: 1; } 65% { opacity: 0; } 67.5% { opacity: 1; } 88% { opacity: 0; } }
 @keyframes aseo-back-blink { 0% { opacity: 0; } 53% { opacity: 1; } 55% { opacity: 0; } 65% { opacity: 1; } 67.5% { opacity: 0; } 88% { opacity: 1; } 90% { opacity: 0; } }
 
-/* Taiko (marco de 1000 x 1080): dos golpes sueltos, uno con cada pata, y dos seguidos; ríe en cada golpe y menea la cabeza */
-.taiko { width: max(150px, min(320px, 76vw, 46vh)); aspect-ratio: 1000 / 1080; }
+/* Taiko (marco de 1000 x 1080): un golpe cada 0,7 s, una pata y luego la otra. Cabeza y cuerpo son una sola pieza; solo parpadea */
+.taiko { --beat: .7s; width: max(150px, min(320px, 76vw, 46vh)); aspect-ratio: 1000 / 1080; }
 .taiko::before { width: 86%; }
 .taiko-cat, .taiko-left, .taiko-right { position: absolute; inset: 0; }
 .taiko-left { transform: scaleX(-1); }
-.taiko .taiko-body { left: 23.0%; top: 34.0%; width: 53.5%; }
-.taiko .taiko-happy, .taiko .taiko-laugh { left: 27.0%; top: 0.1%; width: 48.0%; transform-origin: 48% 92%; }
+.taiko .taiko-body, .taiko .taiko-blink { left: 25.0%; top: 0.5%; width: 51.2%; }
 .taiko .taiko-drum { left: 26.6%; top: 55.0%; width: 46.7%; transform-origin: 50% 100%; }
 .taiko .taiko-up { left: 59.7%; top: 5.4%; width: 28.2%; transform-origin: 24% 85%; }
 .taiko .taiko-down { left: 49.1%; top: 36.9%; width: 32.6%; transform-origin: 53% 18%; }
 .taiko .taiko-burst { left: 33.0%; top: 48.1%; width: 25.0%; transform-origin: 50% 100%; }
-.taiko .taiko-laugh, .taiko .taiko-down, .taiko .taiko-burst { opacity: 0; }
+.taiko .taiko-blink, .taiko .taiko-down, .taiko .taiko-burst { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .taiko-cat { animation: taiko-cat 4.2s .3s infinite both; }
-  .taiko-drum { animation: taiko-drum 4.2s .3s infinite both; }
-  .taiko-happy { animation: taiko-sway 4.2s .3s ease-in-out infinite both, taiko-happy 4.2s .3s step-end infinite both; }
-  .taiko-laugh { animation: taiko-sway 4.2s .3s ease-in-out infinite both, taiko-laugh 4.2s .3s step-end infinite both; }
-  .taiko-left .taiko-up { animation: taiko-up-left 4.2s .3s infinite both, taiko-hide-left 4.2s .3s step-end infinite both; }
-  .taiko-left .taiko-down { animation: taiko-hit-left 4.2s .3s infinite both, taiko-show-left 4.2s .3s step-end infinite both; }
-  .taiko-left .taiko-burst { animation: taiko-burst-left 4.2s .3s infinite both; }
-  .taiko-right .taiko-up { animation: taiko-up-right 4.2s .3s infinite both, taiko-hide-right 4.2s .3s step-end infinite both; }
-  .taiko-right .taiko-down { animation: taiko-hit-right 4.2s .3s infinite both, taiko-show-right 4.2s .3s step-end infinite both; }
-  .taiko-right .taiko-burst { animation: taiko-burst-right 4.2s .3s infinite both; }
+  .taiko-cat { animation: taiko-cat var(--beat) .3s infinite both; }
+  .taiko-drum { animation: taiko-drum var(--beat) .3s infinite both; }
+  .taiko-blink { animation: taiko-blink 5.6s .3s step-end infinite both; }
+  .taiko-up { animation: taiko-up calc(var(--beat) * 2) infinite both, taiko-hide calc(var(--beat) * 2) step-end infinite both; }
+  .taiko-down { animation: taiko-hit calc(var(--beat) * 2) infinite both, taiko-show calc(var(--beat) * 2) step-end infinite both; }
+  .taiko-burst { animation: taiko-burst calc(var(--beat) * 2) infinite both; }
+  .taiko-left img { animation-delay: .3s; }
+  /* La otra pata va un golpe por detrás */
+  .taiko-right img { animation-delay: calc(.3s - var(--beat)); }
 }
-@keyframes taiko-cat {
-  0%, 100% { transform: none; }
-  13% { transform: translateY(-.6%); }
-  15.8% { transform: translateY(1.6%); }
-  18.5% { transform: none; }
-  35% { transform: translateY(-.6%); }
-  37.8% { transform: translateY(1.6%); }
-  40.5% { transform: none; }
-  55% { transform: translateY(-.6%); }
-  57.8% { transform: translateY(1.6%); }
-  60.5% { transform: none; }
-  65% { transform: translateY(-.6%); }
-  67.8% { transform: translateY(1.6%); }
-  70.5% { transform: none; }
+@keyframes taiko-cat { 0% { transform: translateY(-.6%); } 16% { transform: translateY(1.5%); } 45%, 70% { transform: none; } 100% { transform: translateY(-.6%); } }
+@keyframes taiko-drum { 0%, 10% { transform: none; } 17% { transform: scale(1.03, .955); } 32% { transform: scale(.993, 1.01); } 45%, 100% { transform: none; } }
+@keyframes taiko-blink { 0% { opacity: 0; } 60% { opacity: 1; } 63% { opacity: 0; } }
+@keyframes taiko-up {
+  0% { transform: rotate(16deg); animation-timing-function: ease-in; }
+  4%, 32% { transform: rotate(28deg); animation-timing-function: ease-out; }
+  52% { transform: rotate(4deg); }
+  80% { transform: rotate(-2deg); animation-timing-function: ease-in; }
+  100% { transform: rotate(16deg); }
 }
-@keyframes taiko-drum {
-  0%, 100% { transform: none; }
-  13% { transform: none; }
-  15.8% { transform: scale(1.03, .955); }
-  18.5% { transform: none; }
-  35% { transform: none; }
-  37.8% { transform: scale(1.03, .955); }
-  40.5% { transform: none; }
-  55% { transform: none; }
-  57.8% { transform: scale(1.03, .955); }
-  60.5% { transform: none; }
-  65% { transform: none; }
-  67.8% { transform: scale(1.03, .955); }
-  70.5% { transform: none; }
+@keyframes taiko-hit {
+  0%, 4% { transform: rotate(48deg); animation-timing-function: ease-in; }
+  8% { transform: rotate(10deg); animation-timing-function: ease-out; }
+  12% { transform: rotate(17deg); }
+  18%, 26% { transform: rotate(12deg); animation-timing-function: ease-in; }
+  32%, 100% { transform: rotate(40deg); }
 }
-@keyframes taiko-happy { 0% { opacity: 1; } 15.3% { opacity: 0; } 23% { opacity: 1; } 37.3% { opacity: 0; } 45% { opacity: 1; } 57.3% { opacity: 0; } 82% { opacity: 1; } }
-@keyframes taiko-laugh { 0% { opacity: 0; } 15.3% { opacity: 1; } 23% { opacity: 0; } 37.3% { opacity: 1; } 45% { opacity: 0; } 57.3% { opacity: 1; } 82% { opacity: 0; } }
-@keyframes taiko-sway { 0%, 100% { transform: none; } 10% { transform: rotate(4deg); } 17%, 22% { transform: rotate(-6deg); } 32% { transform: rotate(-3deg); } 39%, 44% { transform: rotate(6deg); } 53% { transform: rotate(3deg); } 59% { transform: rotate(-6deg); } 69% { transform: rotate(6deg); } 76% { transform: rotate(-3deg); } 84% { transform: none; } }
-@keyframes taiko-up-left {
-  0%, 100% { transform: none; }
-  11% { transform: rotate(14deg); animation-timing-function: ease-in; }
-  14% { transform: rotate(26deg); }
-  23% { transform: rotate(20deg); }
-  26% { transform: none; }
-  53% { transform: rotate(14deg); animation-timing-function: ease-in; }
-  56% { transform: rotate(26deg); }
-  62% { transform: rotate(20deg); }
-  65% { transform: none; }
+@keyframes taiko-hide { 0% { opacity: 1; } 4% { opacity: 0; } 32% { opacity: 1; } }
+@keyframes taiko-show { 0% { opacity: 0; } 4% { opacity: 1; } 32% { opacity: 0; } }
+@keyframes taiko-burst {
+  0%, 7% { opacity: 0; transform: scale(.4); }
+  10% { opacity: 1; transform: scale(1.05); }
+  20% { opacity: 1; transform: scale(1.15); }
+  26%, 100% { opacity: 0; transform: scale(1.2); }
 }
-@keyframes taiko-hit-left {
-  14% { transform: rotate(48deg); animation-timing-function: ease-in; }
-  15.5% { transform: rotate(10deg); animation-timing-function: ease-out; }
-  17% { transform: rotate(17deg); animation-timing-function: ease-in; }
-  19%, 22% { transform: rotate(12deg); }
-  23% { transform: rotate(34deg); }
-  56% { transform: rotate(48deg); animation-timing-function: ease-in; }
-  57.5% { transform: rotate(10deg); animation-timing-function: ease-out; }
-  59% { transform: rotate(17deg); animation-timing-function: ease-in; }
-  61%, 61% { transform: rotate(12deg); }
-  62% { transform: rotate(34deg); }
-}
-@keyframes taiko-burst-left {
-  0% { opacity: 0; transform: scale(.4); }
-  15.4% { opacity: 0; transform: scale(.4); }
-  16.4% { opacity: 1; transform: scale(1.05); }
-  18.5% { opacity: 1; transform: scale(1.15); }
-  19.5% { opacity: 0; transform: scale(1.2); }
-  57.4% { opacity: 0; transform: scale(.4); }
-  58.4% { opacity: 1; transform: scale(1.05); }
-  60.5% { opacity: 1; transform: scale(1.15); }
-  61.5% { opacity: 0; transform: scale(1.2); }
-  100% { opacity: 0; transform: scale(.4); }
-}
-@keyframes taiko-hide-left { 0% { opacity: 1; } 14% { opacity: 0; } 23% { opacity: 1; } 56% { opacity: 0; } 62% { opacity: 1; } }
-@keyframes taiko-show-left { 0% { opacity: 0; } 14% { opacity: 1; } 23% { opacity: 0; } 56% { opacity: 1; } 62% { opacity: 0; } }
-@keyframes taiko-up-right {
-  0%, 100% { transform: none; }
-  33% { transform: rotate(14deg); animation-timing-function: ease-in; }
-  36% { transform: rotate(26deg); }
-  45% { transform: rotate(20deg); }
-  48% { transform: none; }
-  63% { transform: rotate(14deg); animation-timing-function: ease-in; }
-  66% { transform: rotate(26deg); }
-  82% { transform: rotate(20deg); }
-  85% { transform: none; }
-}
-@keyframes taiko-hit-right {
-  36% { transform: rotate(48deg); animation-timing-function: ease-in; }
-  37.5% { transform: rotate(10deg); animation-timing-function: ease-out; }
-  39% { transform: rotate(17deg); animation-timing-function: ease-in; }
-  41%, 44% { transform: rotate(12deg); }
-  45% { transform: rotate(34deg); }
-  66% { transform: rotate(48deg); animation-timing-function: ease-in; }
-  67.5% { transform: rotate(10deg); animation-timing-function: ease-out; }
-  69% { transform: rotate(17deg); animation-timing-function: ease-in; }
-  71%, 81% { transform: rotate(12deg); }
-  82% { transform: rotate(34deg); }
-}
-@keyframes taiko-burst-right {
-  0% { opacity: 0; transform: scale(.4); }
-  37.4% { opacity: 0; transform: scale(.4); }
-  38.4% { opacity: 1; transform: scale(1.05); }
-  40.5% { opacity: 1; transform: scale(1.15); }
-  41.5% { opacity: 0; transform: scale(1.2); }
-  67.4% { opacity: 0; transform: scale(.4); }
-  68.4% { opacity: 1; transform: scale(1.05); }
-  70.5% { opacity: 1; transform: scale(1.15); }
-  71.5% { opacity: 0; transform: scale(1.2); }
-  100% { opacity: 0; transform: scale(.4); }
-}
-@keyframes taiko-hide-right { 0% { opacity: 1; } 36% { opacity: 0; } 45% { opacity: 1; } 66% { opacity: 0; } 82% { opacity: 1; } }
-@keyframes taiko-show-right { 0% { opacity: 0; } 36% { opacity: 1; } 45% { opacity: 0; } 66% { opacity: 1; } 82% { opacity: 0; } }
 
 /* Caja (marco de 800 x 605): asoman las patas y los ojos, nunca la boca; mira a un lado y al otro, entorna los ojos y se esconde de golpe */
 .caja { width: max(150px, min(340px, 84vw, 46vh)); aspect-ratio: 800 / 605; }
@@ -239,3 +157,94 @@
 @keyframes caja-right { 0% { opacity: 1; } 37.5% { opacity: 0; } 86% { opacity: 1; } }
 @keyframes caja-left { 0% { opacity: 0; } 37.5% { opacity: 1; } 58% { opacity: 0; } }
 @keyframes caja-stare { 0% { opacity: 0; } 58% { opacity: 1; } 86% { opacity: 0; } }
+
+/* Samurái (marco de 960 x 1060): mira al vacío, cierra los ojos y respira hondo mientras pasa el viento */
+.samurai { width: max(150px, min(310px, 74vw, 46vh)); aspect-ratio: 960 / 1060; }
+.samurai::before { width: 96%; top: 50%; }
+.samurai .samurai-body { left: 13.0%; top: 34.6%; width: 82.3%; transform-origin: 50% 100%; }
+.samurai-head { position: absolute; inset: 0; }
+.samurai .samurai-gaze { left: 27.2%; top: -0.5%; width: 46.7%; }
+.samurai .samurai-breathe { left: 27.2%; top: -0.5%; width: 46.7%; opacity: 0; }
+.samurai .samurai-wind.w1 { left: -15.6%; top: 14.2%; width: 71.9%; }
+.samurai .samurai-wind.w2 { left: 43.8%; top: 75.5%; width: 46.9%; }
+.samurai-fly { position: absolute; width: 13%; left: 84%; top: 40%; }
+.samurai-fly img { position: static; width: 100%; }
+.samurai-fly.f2 { width: 8%; left: 4%; top: 52%; }
+.samurai-fly.f3 { width: 6%; left: 88%; top: 66%; }
+@media (prefers-reduced-motion: no-preference) {
+  .samurai-body { animation: samurai-chest 9s .3s ease-in-out infinite both; }
+  .samurai-head { animation: samurai-head 9s .3s ease-in-out infinite both; }
+  .samurai-gaze { animation: samurai-gaze 9s .3s step-end infinite both; }
+  .samurai-breathe { animation: samurai-breathe 9s .3s step-end infinite both; }
+  .samurai .samurai-wind { left: 0; animation: samurai-wind 4.5s .3s linear infinite both; }
+  .samurai .samurai-wind.w2 { animation-duration: 3s; animation-delay: 1.4s; }
+  .samurai-fly { left: 0; animation: samurai-fly 4.5s .3s linear infinite both; }
+  .samurai-fly.f2 { left: 0; animation-duration: 3.6s; animation-delay: 1.1s; }
+  .samurai-fly.f3 { left: 0; animation-duration: 3s; animation-delay: 2s; }
+  .samurai-fly img { animation: samurai-spin 2.25s linear infinite; }
+}
+@keyframes samurai-chest { 0%, 34%, 58%, 82%, 100% { transform: none; } 46%, 70% { transform: scale(1.012, 1.025); } }
+@keyframes samurai-head { 0%, 34%, 58%, 82%, 100% { transform: none; } 46%, 70% { transform: translateY(-1.7%); } }
+@keyframes samurai-gaze { 0% { opacity: 1; } 33% { opacity: 0; } 84% { opacity: 1; } }
+@keyframes samurai-breathe { 0% { opacity: 0; } 33% { opacity: 1; } 84% { opacity: 0; } }
+/* En % del ancho de cada pieza: entra por la izquierda, cruza y se deshace por la derecha */
+@keyframes samurai-wind {
+  0% { transform: translateX(-60%); opacity: 0; }
+  20%, 65% { opacity: 1; }
+  50% { transform: translate(20%, -8%); }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+@keyframes samurai-fly {
+  0% { transform: translate(-80%, 0); opacity: 0; }
+  12%, 85% { opacity: 1; }
+  30% { transform: translate(calc(var(--span) * .3), 90%); }
+  60% { transform: translate(calc(var(--span) * .6), -30%); }
+  100% { transform: translate(var(--span), 80%); opacity: 0; }
+}
+.samurai-fly { --span: 700%; } .samurai-fly.f2 { --span: 1200%; } .samurai-fly.f3 { --span: 1600%; }
+@keyframes samurai-spin { to { rotate: 360deg; } }
+
+/* Sushi (marco de 1000 x 720): espera relamiéndose, abre la boca, la cinta avanza un nigiri y lo mastica. Cada bocado, 2,6 s */
+.sushi { width: max(170px, min(360px, 88vw, 52vh)); aspect-ratio: 1000 / 720; }
+.sushi::before { width: 70%; top: 50%; }
+.sushi .sushi-body { left: 37.4%; top: 44.9%; width: 63.9%; transform-origin: 50% 100%; }
+.sushi-head { position: absolute; inset: 0; transform-origin: 63% 50%; }
+.sushi .sushi-open { left: 46.0%; top: 8.5%; width: 32.8%; opacity: 0; }
+.sushi .sushi-chew { left: 44.7%; top: 8.5%; width: 34.1%; opacity: 0; }
+.sushi .sushi-wait { left: 45.2%; top: 8.5%; width: 33.6%; }
+.sushi .sushi-belt { left: -1.0%; top: 42.8%; width: 48.0%; }
+/* Los nigiris se pierden de vista dentro de la boca, donde acaba este carril */
+.sushi-lane { position: absolute; left: 0; top: 0; width: 57.5%; height: 100%; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%); mask-image: linear-gradient(90deg, transparent, #000 14%); }
+.sushi-track { position: absolute; inset: 0; }
+.sushi .sushi-track img { width: 26.7%; left: calc(49.8% - var(--i) * 49.57%); top: 31.3%; }
+@media (prefers-reduced-motion: no-preference) {
+  .sushi-track { animation: sushi-track 10.4s .3s infinite both; }
+  .sushi-head { animation: sushi-head 2.6s .3s infinite both; }
+  .sushi-body { animation: sushi-body 2.6s .3s infinite both; }
+  .sushi-wait { animation: sushi-wait 2.6s .3s step-end infinite both; }
+  .sushi-open { animation: sushi-open 2.6s .3s step-end infinite both; }
+  .sushi-chew { animation: sushi-chew 2.6s .3s step-end infinite both; }
+}
+@keyframes sushi-track {
+  0%, 6% { transform: translateX(0.00%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  13% { transform: translateX(49.57%); }
+  31% { transform: translateX(49.57%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  38% { transform: translateX(99.13%); }
+  56% { transform: translateX(99.13%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  63% { transform: translateX(148.70%); }
+  81% { transform: translateX(148.70%); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  88%, 100% { transform: translateX(198.26%); }
+}
+@keyframes sushi-wait { 0% { opacity: 1; } 18% { opacity: 0; } 92% { opacity: 1; } }
+@keyframes sushi-open { 0% { opacity: 0; } 18% { opacity: 1; } 51% { opacity: 0; } }
+@keyframes sushi-chew { 0% { opacity: 0; } 51% { opacity: 1; } 92% { opacity: 0; } }
+@keyframes sushi-head {
+  0%, 12% { transform: none; }
+  18% { transform: translateX(1.5%) rotate(4deg); }
+  30%, 46% { transform: translateX(-1%) rotate(-2deg); }
+  52% { transform: scale(1.05, .94); }
+  58%, 70%, 82% { transform: scale(.98, 1.03); }
+  64%, 76%, 88% { transform: scale(1.03, .97); }
+  94%, 100% { transform: none; }
+}
+@keyframes sushi-body { 0%, 50%, 94%, 100% { transform: none; } 56%, 72% { transform: scale(1.015, .985); } 64%, 82% { transform: scale(.995, 1.01); } }
