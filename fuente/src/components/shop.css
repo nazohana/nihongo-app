@@ -156,6 +156,11 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-info b { font-size: max(13px, calc(17px + var(--fs, 0px))); line-height: 1.25; }
 .shop-info small { font-size: max(11px, calc(14px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }
 .shop-info .price, .shop-info .tag { margin-top: auto; }
+.shop-soon { align-self: stretch; margin-top: 2px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 4px; background: #e9d9b8; font-weight: 800; font-size: max(11px, calc(14px + var(--fs, 0px))); text-align: center; }
+/* Próximamente: no se puede pagar, pero el dibujo se ve entero, sin apagar */
+.shop-card.soon:disabled { box-shadow: var(--shadow); }
+.shop-card.soon:disabled .shop-art { filter: none; opacity: 1; }
+.shop-card.wide .shop-soon { align-self: flex-start; padding-inline: 18px; font-size: min(max(11px, calc(14px + var(--fs, 0px))), 5vw); }
 #salvador { scroll-margin-top: 12px; }
 .shop-stack { display: grid; gap: 14px; margin-top: 14px; }
 .shop-card.wide { flex-direction: row; width: 100%; }
@@ -172,7 +177,8 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .buy-btn { display: flex; justify-content: center; align-items: center; gap: 8px; }
 .buy-btn .price { font-size: inherit; }
 @media (max-width: 600px) {
-  .shop-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* De dos en dos; con la letra muy grande, de una en una */
+  .shop-grid, .shop-grid.three { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(50% - 5px, 120px + var(--fs, 0px) * 6)), 1fr)); }
   .shop-grid { gap: 10px; }
   .shop-info { padding: 8px 10px 10px; }
 }

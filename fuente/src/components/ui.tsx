@@ -37,6 +37,18 @@ export function HeroHeader({ title, over, jp, img, shade, onBack, children }: { 
   )
 }
 
+/** La misma cabecera para un apartado dentro de una página, como los de la tienda */
+export const SectionHero = ({ title, jp, img, children }: { title: string; jp?: string; img: string; children?: ReactNode }) => (
+  <header className="hero-head hero-sec">
+    <img src={img} alt="" loading="lazy" draggable={false} />
+    <div className="hero-head-text">
+      <h2>{title}</h2>
+      {jp && <span className="hero-head-jp" lang="ja"><Ja text={jp} /></span>}
+      {children}
+    </div>
+  </header>
+)
+
 export function Switch({ on, onChange, label, sub }: { on: boolean; onChange: (v: boolean) => void; label: ReactNode; sub?: ReactNode }) {
   return (
     <label className="switch-row">

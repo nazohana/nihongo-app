@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { PRICES, shopAvatars } from '../data/shop'
+import { EXPERIENCES, EXPERIENCES_OPEN, PRICES, shopAvatars, type Experience } from '../data/shop'
 import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {
-  askBuy, avatarKey, balance, brokenStreak, boostKey, boostOn, boostStart, buy, itemKey, pastAvatars, pieceOffers, protectorKey, protectors, useCart, useDone, usePearls, type Boost, type ExamLevel, type Product,
+  askBuy, avatarKey, balance, brokenStreak, boostKey, boostOn, boostStart, buy, experienceKey, itemKey, pastAvatars, pieceOffers, protectorKey, protectors, useCart, useDone, usePearls, type Boost, type ExamLevel, type Product,
 } from '../lib/pearls'
 import type { StartQuiz } from '../App'
 import { JLPT_LENGTH } from '../lib/jlpt'
@@ -20,7 +20,7 @@ import { photoName } from './Badges'
 import { PEARL, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
-import { HeroHeader } from './ui'
+import { HeroHeader, SectionHero } from './ui'
 import './shop.css'
 
 /** Entrada a la tienda desde Perfil */
@@ -34,14 +34,15 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
 }
 
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
-function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string; wide?: boolean }) {
+function Card({ p, note, off, wide, soon }: { p: Product; note?: string; off?: string; wide?: boolean; /** Aún no se vende */ soon?: boolean }) {
   return (
-    <button className={`shop-card ${wide ? 'wide' : ''}`} disabled={!!off} onClick={() => askBuy(p)}>
+    <button className={`shop-card ${wide ? 'wide' : ''} ${soon ? 'soon' : ''}`} disabled={!!off || soon} onClick={() => askBuy(p)}>
       <span className="shop-art">{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />}</span>
       <span className="shop-info">
         <b><Ja text={p.title} /></b>
         {(off ?? note) && <small>{off ?? note}</small>}
         {p.free ? <span className="tag">{p.free}</span> : <Price n={p.price} />}
+        {soon && <span className="shop-soon">Próximamente</span>}
       </span>
     </button>
   )
@@ -80,6 +81,11 @@ const songProduct = (s: Song, week: string): Product => ({
 const storyProduct = (s: Story, week: string): Product => ({
   key: itemKey('historieta', s.id, week), price: PRICES.story, title: s.title, img: `./scenes/${s.pages[0].pic}.webp`, item: { es: 'Historieta con su quiz', place: 'historietas' },
   text: `Una historieta de ${s.pages.length} páginas con su quiz de 5 preguntas, para siempre.`, thanks: 'Ábrela cuando quieras en Temas: tiene su propia tarjeta dentro del header de las historietas.',
+})
+
+const experience = (e: Experience, today: string): Product => ({
+  key: experienceKey(e.id, today), price: e.price, title: e.title, img: `./shop/exp-${e.id}.webp`,
+  text: `${e.note}. Puedes conseguirla una vez al mes.`, thanks: 'Ya es tuya este mes.',
 })
 
 const FEW = 6
@@ -181,7 +187,9 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
       )}
 
       <section className="card-section">
-        <h2>Kamis exclusivos</h2>
+        <SectionHero title="Avatares únicos" jp="神{かみ}さまたち" img="./shop/cab-avatares.webp">
+          <span className="hero-head-sub">Kamis exclusivos de este mes</span>
+        </SectionHero>
         <Deadline last={lastDay(today.slice(0, 7))} />
         <p className="muted">El 1 de {nextMonth} llegan otros tres. Los que compras son tuyos para siempre.</p>
         <div className="shop-grid three">
@@ -200,6 +208,19 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           {past.length > FEW && !all && <button className="btn badge-more" onClick={() => setAll(true)}>Ver los {past.length}</button>}
         </section>
       )}
+
+      {EXPERIENCES.map((g) => (
+        <section key={g.id} className="card-section">
+          <SectionHero title={g.title} jp={g.jp} img={`./shop/cab-${g.id}.webp`} />
+          <p className="muted">{g.text} {g.items.length > 1 ? 'Cada una se puede conseguir' : 'Se puede conseguir'} una vez al mes y vuelve el día 1.</p>
+          <div className={g.items.length > 1 ? 'shop-grid three' : 'shop-stack'}>
+            {g.items.map((e) => {
+              const p = experience(e, today)
+              return <Card key={e.id} p={p} wide={g.items.length === 1} note={e.note} soon={!EXPERIENCES_OPEN} off={p.key in pearls ? `Ya la tienes este mes. El 1 de ${nextMonth} vuelve.` : undefined} />
+            })}
+          </div>
+        </section>
+      ))}
     </div>
   )
 }
