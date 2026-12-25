@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react'
-import { level } from '../lib/store'
-import { useYearXp } from '../lib/today'
+import { level, useStore } from '../lib/store'
+import { boostOn } from '../lib/pearls'
+import { useToday, useYearXp } from '../lib/today'
 import { LevelNum, Xp } from './ui'
+import { Sparks } from './Sparks'
 import { PRIZE_NAME, PrizeArt, useLevelPrizes } from './LevelPath'
+
+/** X2 o X3 activo hoy, si lo hay */
+export function useBoost() {
+  const today = useToday()
+  return useStore((s) => boostOn(s.pearls, today))
+}
 
 /** Barra de nivel con el premio del siguiente al final: es lo que se consigue al llenarla. */
 export function LevelBar({ lv, progress }: { lv: number; progress: number }) {
+  const boost = useBoost()
   const next = useLevelPrizes(lv + 1)[lv - 1]
   // Al acabar un test el nivel ya está dado mientras la barra aún avanza: se sigue viendo el omamori, sin destapar lo que trae
   const prize = next.got && next.kind !== 'avatar' ? { ...next, kind: 'omamori' as const } : next
   return (
-    <div className="level-bar">
-      <div className="bar"><div style={{ width: `${progress * 100}%` }} /></div>
+    <div className={`level-bar ${boost ? `boost-${boost}` : ''}`}>
+      <div className="spark-bar"><div className="bar"><div style={{ width: `${progress * 100}%` }} /></div>{boost && <Sparks />}</div>
       <span className="level-prize" role="img" aria-label={`Premio del nivel ${lv + 1}: ${PRIZE_NAME[prize.kind]}`}><PrizeArt prize={prize} small /></span>
     </div>
   )
@@ -20,9 +29,10 @@ export function LevelBar({ lv, progress }: { lv: number; progress: number }) {
 /** Nivel en pequeño, a la izquierda de la barra superior. */
 export function LevelChip({ onClick }: { onClick: () => void }) {
   const lv = level(useYearXp())
+  const boost = useBoost()
   return (
-    <button className="level-chip" onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} puntos de experiencia para el siguiente. Ver los premios de cada nivel`}>
-      <span className="lv-num"><LevelNum n={lv.lv} /></span><div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div>
+    <button className={`level-chip ${boost ? `boost-${boost}` : ''}`} onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} puntos de experiencia para el siguiente.${boost ? ` Hoy tienes ${boost === 3 ? 'triple' : 'doble'} experiencia.` : ''} Ver los premios de cada nivel`}>
+      <span className="lv-num"><LevelNum n={lv.lv} /></span><div className="spark-bar"><div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div>{boost && <Sparks few />}</div>
     </button>
   )
 }
