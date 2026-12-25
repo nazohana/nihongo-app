@@ -145,7 +145,7 @@ export function AccountPromo({ onOpen }: { onOpen: () => void }) {
       <p><b>Guarda tu progreso.</b> Crea una cuenta gratis y síguelo en todos tus dispositivos.</p>
       <div className="btn-row">
         <button className="btn primary" onClick={onOpen}>Crear cuenta o entrar</button>
-        <button className="btn" onClick={() => { localStorage.setItem(PROMO, 'no'); setHidden(true) }}>Ahora no</button>
+        <button className="link" onClick={() => { localStorage.setItem(PROMO, 'no'); setHidden(true) }}>Ahora no</button>
       </div>
     </aside>
   )

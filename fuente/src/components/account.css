@@ -25,5 +25,8 @@
 .modal-card.account-modal { width: min(560px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; text-align: left; border-radius: 4px; }
 .account-modal > * { margin: 0; flex-shrink: 0; }
 .account-modal ul { padding-left: 20px; }
-.account-promo { background: var(--green-soft); border: 2.5px solid var(--ink); border-radius: 4px; padding: 16px; margin-bottom: 26px; }
+/* El rosa del header de Japonés de guerrilla (weekly.css) */
+.account-promo { background: #eeaaa2; border: 2.5px solid var(--ink); border-radius: 4px; padding: 16px; margin-bottom: 26px; }
 .account-promo p { margin: 0 0 12px; }
+.account-promo .btn-row { align-items: center; gap: 6px 18px; }
+.account-promo .link { padding: 10px 0; }
