@@ -3,7 +3,7 @@ import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
 import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
 import type { Topic, Subtopic } from '../lib/types'
-import { Header, Progress, Cover, Icon, PickGrid, Grade } from '../components/ui'
+import { HeroHeader, Progress, Cover, Icon, PickGrid, Grade } from '../components/ui'
 import { SUB_DESC } from '../data/subinfo'
 import { ExamCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
@@ -21,6 +21,8 @@ import { useStore } from '../lib/store'
 const ready = (t: Topic) => t.subtopics.some(hasContent)
 /** El repaso de vocabulario usa la portada del tema y sus propias primeras palabras. */
 const imgOf = (s: Subtopic) => (s.words ? `./covers/${s.id.slice(0, 3)}.webp` : `./subs/${s.id}.webp`)
+/** La misma imagen, en grande, para la cabecera de su página */
+const headOf = (s: Subtopic) => (s.words ? imgOf(s) : `./heads/${s.id}.webp`)
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para el tema.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
 
 export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?: number; onAccount: () => void }) {
@@ -130,10 +132,9 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
   const begin = () => start(topicTest(topic, avail.filter((s) => sel.has(s.id))))
   return (
     <div className="page">
-      <Header title={topic.title} jp={topic.jp} onBack={onBack} />
-      <Cover id={topic.id} className="topic-cover" />
+      <HeroHeader title={topic.title} jp={topic.jp} img={coverOf(topic.id)} onBack={onBack} />
       <section className="card-section">
-        <h2><Icon name="teoria" size={28} /> Introducción</h2>
+        <h2>Introducción</h2>
         <Markdown text={topic.intro} />
       </section>
       <section className="card-section">
@@ -152,17 +153,11 @@ function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtop
   const pct = useStore((s) => s.completed[sub.id])
   return (
     <div className="page">
-      <Header title={topic.title} onBack={onBack} />
-      <div className="sub-hero">
-        <img src={imgOf(sub)} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
-        <div>
-          <h2><Ja text={sub.title} /></h2>
-          {descOf(sub) && <p className="sub-desc"><Es text={descOf(sub)} /></p>}
-        </div>
-      </div>
+      <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} onBack={onBack} />
+      {descOf(sub) && <p className="hero-lead"><Es text={descOf(sub)} /></p>}
       {sub.words ? <WordList words={sub.words} /> : (
       <section className="card-section">
-        <h2><Icon name="teoria" size={28} /> Teoría</h2>
+        <h2>Teoría</h2>
         <Markdown text={sub.theory} />
       </section>
       )}

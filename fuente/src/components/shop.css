@@ -139,8 +139,6 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-banner-cta { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; padding: 11px 20px; border: 2px solid var(--ink); border-radius: 4px; background: var(--red); color: #fff; font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); }
 .shop-banner-cta img { width: 28px; height: 28px; filter: saturate(1.7) contrast(1.05); }
 .shop-banner-text b { font-size: max(15px, calc(20px + var(--fs, 0px))); }
-.shop-hero { display: block; width: 100%; max-height: 300px; aspect-ratio: 7 / 3; object-fit: cover; object-position: 50% 25%; border: var(--border); border-radius: 4px; }
-.shop-how { margin: 14px 0 28px; }
 .shop-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
 .shop-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shop-card { display: flex; flex-direction: column; align-items: stretch; padding: 0; text-align: left; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }

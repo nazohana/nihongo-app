@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { StartQuiz } from '../App'
-import { Header, PickGrid } from '../components/ui'
+import { Header, HeroHeader, PickGrid } from '../components/ui'
 import { WordList } from '../components/WordList'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
+import { Ja } from '../lib/furigana'
 import { buildVocabTest } from '../lib/mix'
 import { testLength } from '../lib/pace'
 import { useStore } from '../lib/store'
@@ -19,7 +20,7 @@ export function VocabTab({ start, home }: { start: StartQuiz; home?: number }) {
     const words = VOCAB.filter((w) => w.cat === cat)
     return (
       <div className="page">
-        <Header title={c.title} onBack={() => setCat(null)} />
+        <HeroHeader over="Vocabulario" title={<Ja text={c.title} />} img={`./heads/${c.img?.match(/\w+(?=\.webp)/)![0] ?? 'voc-' + c.id}.webp`} onBack={() => setCat(null)} />
         <button className="btn primary wide" onClick={() => start({ title: c.title, scope: 'voc-' + c.id, activities: buildVocabTest(words), completes: ['voc-' + c.id] })}>
           Practica esta categoría ({testLength()} actividades)
         </button>
