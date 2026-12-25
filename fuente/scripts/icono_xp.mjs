@@ -15,11 +15,11 @@ const wave = (x, y) => [19, 12.5, 6].map((r) => `<circle cx="${x}" cy="${y}" r="
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
 <defs>
   <pattern id="olas" width="38" height="19" patternUnits="userSpaceOnUse" x="109">
-    <g fill="#e5461f" stroke="#f47a45" stroke-width="1.6">${wave(0, 9.5)}${wave(38, 9.5)}${wave(19, 19)}${wave(0, 28.5)}${wave(38, 28.5)}</g>
+    <g fill="#458a1c" stroke="#6fae3f" stroke-width="1.6">${wave(0, 9.5)}${wave(38, 9.5)}${wave(19, 19)}${wave(0, 28.5)}${wave(38, 28.5)}</g>
   </pattern>
   <filter id="grano" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .3  0 0 0 0 .12  0 0 0 0 .05  0 0 0 .9 -.38"/><feComposite in2="SourceGraphic" operator="in"/></filter>
 </defs>
-${hex(126, 26, '#432818')}${hex(111, 20, '#f6bd2f')}${hex(99, 15, '#e5461f')}
+${hex(126, 26, '#432818')}${hex(111, 20, '#f6bd2f')}${hex(99, 15, '#458a1c')}
 <g opacity=".75">${hex(99, 15, 'url(#olas)')}</g>
 <g filter="url(#grano)" opacity=".5">${hex(99, 15, '#000')}</g>
 <g font-family="F" font-weight="600" font-size="112" text-anchor="middle" stroke-linejoin="round" letter-spacing="1">
