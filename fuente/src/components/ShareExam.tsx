@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { canShareFiles, examCard, saveFile, shareFile, type ExamShare } from '../lib/shareCard'
-import { APP_URL, canShareLink, copyLink, shareLink } from '../lib/shareLink'
+import { APP_URL, canShareLink, copyLink, learnIcon, shareLink } from '../lib/shareLink'
 import { Sheet } from './Sheet'
 import './share-exam.css'
 
@@ -10,6 +10,7 @@ export function ShareExam({ result, onClose }: { result: ExamShare; onClose: () 
   const [img, setImg] = useState<{ file: File; url: string } | null>(null)
   const [msg, setMsg] = useState('')
   const [first] = useState(result)
+  useEffect(() => learnIcon(), [])
   useEffect(() => {
     let url = '', off = false
     examCard(first).then((file) => {
