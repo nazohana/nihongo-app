@@ -10,7 +10,7 @@ import { Asked, draw, drawOne, grammarUnits, vocabUnits, type Unit } from './eng
 import { mangaFor } from './media'
 import { testLength } from './pace'
 import { conjTargets } from './practice'
-import { isShared, random, shuffle } from './random'
+import { shuffle } from './random'
 import { getState } from './store'
 import type { Activity, Focus, Subtopic, VocabWord } from './types'
 import { hasPic, sequenceFor, storyFor } from './visual'
@@ -30,8 +30,8 @@ const STUDY: Record<string, Kinds> = {
 const TURNS = ['blank', 'listen', 'write', 'pairs', 'order', 'translate', 'extra']
 /** Orden en el que se preparan: primero los que tienen menos frases donde elegir */
 const PREPARE = ['order', 'blank', 'write', 'translate', 'listen', 'pairs', 'extra']
-/** Cuántos tests se han hecho ya: marca a qué tipos les toca. En un duelo sale del azar compartido, para que sea igual para los dos. */
-const turn = () => (isShared() ? Math.floor(random() * 28) : Object.values(getState().log).reduce((n, d) => n + d[0], 0))
+/** Cuántos tests se han hecho ya: marca a qué tipos les toca. */
+const turn = () => Object.values(getState().log).reduce((n, d) => n + d[0], 0)
 /** La lista empezando por el tipo al que le toca, si en cada test caben `n` */
 const rotate = <T,>(list: T[], n: number, t: number) => { const at = (t * n) % list.length; return [...list.slice(at), ...list.slice(0, at)] }
 const PICTURE: Kinds = { vocab: ['picToWord', 'wordToPic', 'picMatch'] }
