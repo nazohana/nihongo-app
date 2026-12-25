@@ -43,11 +43,12 @@ export function DuelSheet({ rival, onClose }: { rival: Rival; onClose: () => voi
   return (
     <Sheet title={sent ? '¡Reto enviado!' : `Reta a ${rival.name}`} onClose={onClose}>
       <Versus small left={<bdi>{me}</bdi>} right={<bdi>{rival.name}</bdi>} />
-      {sent ? <p>Falta que {rival.name} lo acepte. Desde entonces tendréis {DUEL_HOURS} horas para hacer el test. Puedes seguir el duelo en Perfil.</p> : (
+      {sent ? <p>Falta que {rival.name} lo acepte. Desde entonces tendréis {DUEL_HOURS} horas como máximo para hacer el test, y el resultado sale en cuanto terminéis los dos. Puedes seguir el duelo en Perfil.</p> : (
         <ul className="duel-rules">
           <li>Los dos haréis el mismo test, con lo que ya has estudiado.</li>
           <li>Quien acierte más gana {DUEL_WIN} XP: el triple de los {DUEL_LOSS} que pierde el otro.</li>
-          <li>Tendréis {DUEL_HOURS} horas. Si solo uno hace el test, gana. Si no lo hace nadie, nadie gana ni pierde.</li>
+          <li>El resultado sale en cuanto terminéis los dos. Tendréis {DUEL_HOURS} horas como máximo.</li>
+          <li>Si se acaba el tiempo y solo uno ha hecho el test, gana. Si no lo ha hecho nadie, nadie gana ni pierde.</li>
           <li>Quien haga el test gana un omamori por participar.</li>
         </ul>
       )}
@@ -81,7 +82,7 @@ function DuelCall({ duel, mine, onClose, start }: { duel: DuelEntry; mine: boole
           <Versus left={<bdi>{me}</bdi>} right={<bdi>{name}</bdi>} />
           <h2>{title}</h2>
           <p className="party-text">{mine ? <><b>{name}</b> ha aceptado. </> : <><b>{name}</b> quiere medirse contigo. </>}Los dos haréis el mismo test. Quien saque mejor puntuación gana <b>{DUEL_WIN} puntos de experiencia</b>, el triple de los {DUEL_LOSS} que pierde el otro.</p>
-          <p className="party-text">Tenéis <b>{DUEL_HOURS} horas</b> para hacerlo. Si solo uno lo hace, gana; si no lo hace nadie, nadie gana ni pierde. Por hacer el test te llevas un omamori.</p>
+          <p className="party-text">El resultado sale en cuanto terminéis los dos, con <b>{DUEL_HOURS} horas</b> como máximo. Si solo uno lo hace, gana; si no lo hace nadie, nadie gana ni pierde. Por hacer el test te llevas un omamori.</p>
         </div>
         {mine ? <button className="btn primary wide" autoFocus onClick={() => { onClose(); start(duelTest(duel)) }}>Practica ahora</button>
           : <button className="btn primary wide" autoFocus onClick={() => { answerChallenge(duel, true); onClose(); start(duelTest(duel)) }}>Aceptar el duelo</button>}
@@ -133,10 +134,10 @@ export function DuelBanner({ start }: { start: StartQuiz }) {
       <span className="duel-text">
         <b>{!accepted ? 'Reto enviado' : mine ? 'Duelo en marcha' : 'Duelo aceptado'}</b>
         <span>{!accepted ? `A la espera de que ${name} acepte tu duelo.`
-          : mine ? `A la espera de que ${name} realice el test.`
+          : mine ? `A la espera de que ${name} realice el test. El resultado saldrá en cuanto termine.`
           : theirs ? `${name} ya ha hecho su test. ¡Te toca!` : `${name} y tú tenéis el mismo test. Gana quien acierte más.`}</span>
         {mine && <span className="duel-mine">Tu resultado actual es <b>{mine.correct} de {mine.total}</b></span>}
-        {accepted && <span className="duel-time" role="timer">{timeLeft(deadline(duel) - now)}</span>}
+        {accepted && <span className="duel-time" role="timer">{timeLeft(deadline(duel) - now)}{mine && ' como máximo'}</span>}
         {play && <span className="duel-go">{half ? 'Sigue practicando' : 'Practica ahora'} ›</span>}
       </span>
     </>

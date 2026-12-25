@@ -136,7 +136,7 @@ export function Rules() {
       <h4>Duelos</h4>
       <ul>
         <li>Toca a un rival del ranking para retarle. Solo se puede con los que llevan «Retar» al lado. Los rivales a los que superes también pueden retarte a ti: una vez por semana cada uno y {WEEK_CALLS} entre todos. El último de la clasificación puede hacerlo dos veces y, con esa segunda, son {WEEK_CALLS + 1} como máximo. Si no superas a nadie, nadie te reta.</li>
-        <li>Los dos hacéis el mismo test, con lo que ya has estudiado, y tenéis {DUEL_HOURS} horas desde que se acepta el reto. Solo se puede hacer una vez: si sales a medias, sigues por la misma pregunta.</li>
+        <li>Los dos hacéis el mismo test, con lo que ya has estudiado, y el resultado sale en cuanto termináis, sin esperar más. El plazo máximo es de {DUEL_HOURS} horas desde que se acepta el reto. Solo se puede hacer una vez: si sales a medias, sigues por la misma pregunta.</li>
         <li>Gana quien acierte más: se lleva {DUEL_WIN} XP, el triple de los {DUEL_LOSS} que pierde el otro. Quien pierde nunca baja de cero en el mes, y el premio de quien gana no cambia por eso. Con el mismo resultado hay empate y nadie gana ni pierde puntos.</li>
         <li>Si a las {DUEL_HOURS} horas solo uno ha hecho el test, gana ese, sea quien sea. Si no lo ha hecho nadie, nadie gana ni pierde puntos. Rechazar un reto no quita nada.</li>
         <li>El test suma también su experiencia normal y cuenta como día de estudio. En lugar del omamori de un test, recibes el del duelo al terminar el duelo, ganes o pierdas. Si no haces el test, no hay omamori. Trae {range(DUEL_PEARLS)} perlas, un X2 o un examen JLPT gratis.</li>
