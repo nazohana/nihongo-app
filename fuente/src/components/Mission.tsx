@@ -37,7 +37,7 @@ export function MissionCard({ start }: { start: StartQuiz }) {
         <b>{theme.title}</b>
         <span>Lee en japonés sencillo una leyenda o tradición y responde a las preguntas.</span>
         <WeeklyPrize />
-        <Deadline last={addDays(week, 6)} />
+        <Deadline weekly last={addDays(week, 6)} />
       </span>
       <span className="mission-cta">Empezar</span>
     </button>
