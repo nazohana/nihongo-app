@@ -18,6 +18,9 @@
 .path-left .boost-left { margin-top: 8px; font-size: min(3.9vw, max(12px, calc(15px + var(--fs, 0px)))); }
 .boost-left b { display: inline-block; margin-right: 3px; padding: 1px 9px; border-radius: 999px; background: var(--boost); font-weight: 800; }
 .prize-art { display: block; }
+/* Icono de un tema sobre papel antiguo roto (scripts/papel_roto.py) */
+.topic-art { position: relative; aspect-ratio: 4 / 3; background: url(./shop/papel-roto.webp) center / 100% 100% no-repeat; }
+.topic-art img { position: absolute; left: 12%; top: 12%; width: 76%; height: 76%; object-fit: contain; }
 .level-prize .prize-art { max-width: 34px; max-height: 40px; }
 .level-prize .prize-omamori { height: 39px; width: 27px; overflow: visible; }
 /* Tema que se desbloquea */
@@ -56,7 +59,7 @@
 .path-card small { font-size: min(3.9vw, max(11px, calc(13px + var(--fs, 0px)))); color: var(--muted); }
 .path-card .prize-art { flex: none; }
 .path-card .prize-perlas { width: 62px; height: 62px; }
-.path-card .prize-tema { width: 80px; height: 80px; }
+.path-card .prize-tema { width: 118px; max-width: 100%; }
 .path-card .link { padding: 6px 10px; margin: -4px 0 -6px; font-size: min(3.9vw, max(12px, calc(14px + var(--fs, 0px)))); }
 .path-card .prize-pieza { width: 82px; height: 82px; }
 .path-card .prize-perlas { filter: saturate(1.7) contrast(1.05); }

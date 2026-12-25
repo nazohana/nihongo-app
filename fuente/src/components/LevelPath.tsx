@@ -40,7 +40,7 @@ export function useLevelPrizes(to: number) {
 /** Dibujo de un premio; en pequeño, el omamori es más sencillo para que se distinga. */
 export function PrizeArt({ prize: { kind, avatar, topic }, small }: { prize: LevelPrize; small?: boolean }) {
   const cls = `prize-art prize-${kind}`
-  if (kind === 'tema') return <img className={cls} src={topicIcon(topic!)} alt="" draggable={false} />
+  if (kind === 'tema') return small ? <img className={cls} src={topicIcon(topic!)} alt="" draggable={false} /> : <TopicArt id={topic!} className={cls} />
   if (kind === 'avatar') return <img className={cls} src={photoImg(`nivel/${avatar}`)} alt="" draggable={false} />
   if (kind === 'perlas') return <img className={cls} src={PEARL} alt="" draggable={false} />
   if (kind === 'x2' || kind === 'examen') return <img className={`${cls} prize-round`} src={kind === 'x2' ? './shop/x2.webp' : EXAM_ART} alt="" draggable={false} />
@@ -72,6 +72,8 @@ export function OmamoriArt({ className, gold }: { className: string; gold?: bool
 
 /** Icono de los temas que se desbloquean subiendo de nivel (scripts/iconos_temas.py) */
 export const topicIcon = (id: string) => `./icons/${id}.webp`
+/** El icono de un tema sobre un papel antiguo roto */
+export const TopicArt = ({ id, className }: { id: string; className: string }) => <span className={`topic-art ${className}`}><img src={topicIcon(id)} alt="" draggable={false} /></span>
 export const topicTitle = (id: string) => TOPICS.find((t) => t.id === id)!.title
 
 function prizeText({ kind, pearls, avatar, topic }: LevelPrize) {
