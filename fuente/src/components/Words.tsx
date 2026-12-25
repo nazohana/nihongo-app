@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+import { useBack } from '../lib/back'
 import { closers, Ja, RomajiOn, Stuck, toKana, toPlain, unbroken } from '../lib/furigana'
 import { romajiOf, romajiPhrase } from '../lib/romaji'
 import { tokenize, tokenFor, refsOf, type Token } from '../lib/words'
@@ -126,6 +127,7 @@ function describe({ token, refs }: Tip) {
 /** Bocadillo con lectura, significado y el botón para guardar la palabra en Repaso o quitarla. Se monta una sola vez en App. */
 export function WordTip() {
   const t = useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l) }, () => tip)
+  useBack(!!t, () => showTip(null))
   const review = useStore((s) => s.review)
   const box = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number; arrow: number; below: boolean } | null>(null)

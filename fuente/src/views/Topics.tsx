@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
+import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
 import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
@@ -31,6 +32,8 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
   const [sub, setSub] = useState<Subtopic | null>(null)
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
   useEffect(() => { setTopic(null); setSub(null) }, [home])
+  useBack(!!topic, () => setTopic(null))
+  useBack(!!sub, () => setSub(null))
   /** Con el N4 abierto, los temas N5 se pliegan */
   const [openN5, setOpenN5] = useState(false)
   const romaji = useContext(RomajiOn)

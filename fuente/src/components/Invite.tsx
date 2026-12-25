@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBack } from '../lib/back'
 import { Ja } from '../lib/furigana'
 import { inviteFull, useAccount } from '../lib/account'
 import { checkCode, clearLink, ensureId, heldWelcome, holdWelcome, INVITE_MAX, INVITE_PEARLS, inviteInfo, inviterOf, inviteUrl, newFriendPearls, newFriends, oldCodes, redeemCode, seeFriends, takeWelcome, type Arrival, type Redeemed } from '../lib/invite'
@@ -82,6 +83,7 @@ export function InviteModal({ from, onClose }: { from: Arrival; onClose: () => v
   const [full, setFull] = useState<boolean | undefined>(welcome ? undefined : false)
   useEffect(() => { if (welcome) void inviteFull(inviterOf(from.code)!).then(setFull) }, [])
   const close = () => { if (welcome && !full) holdWelcome(from); clearLink(); onClose() }
+  useBack(full !== undefined, close)
   const title = welcome ? '¡Bienvenido a Nekongo!' : result === 'amigo' ? WON : result === 'mal' ? 'Ábrelo donde usas Nekongo' : 'Ya usas Nekongo'
   if (full === undefined) return null
   return (
@@ -108,6 +110,7 @@ export function InviteModal({ from, onClose }: { from: Arrival; onClose: () => v
 export function WelcomePearls({ onClose }: { onClose: () => void }) {
   const [zero] = useState(() => heldWelcome()?.zero)
   useEffect(() => { takeWelcome(); playPrize('perlas') }, [])
+  useBack(true, onClose)
   const offer = `¡${zero ? 'Empieza' : 'Continúa'} tu japonés con ${INVITE_PEARLS} perlas de regalo!`
   return (
     <div className="modal party">
@@ -128,6 +131,8 @@ export function FriendModal({ onClose }: { onClose: () => void }) {
   const [n] = useState(() => newFriends(getState()).length)
   const [pearls] = useState(() => newFriendPearls(getState()))
   useEffect(() => playPrize('perlas'), [])
+  const close = () => { seeFriends(); onClose() }
+  useBack(true, close)
   const title = `¡${pearls} perlas para ti!`
   return (
     <div className="modal party">
@@ -138,7 +143,7 @@ export function FriendModal({ onClose }: { onClose: () => void }) {
           <h2>{title}</h2>
           <p className="party-text">{n === 1 ? 'Tu amigo ha estrenado' : `${n} amigos han estrenado`} Nekongo con tu invitación. Tus perlas ya están en el contador.</p>
         </div>
-        <button className="btn primary wide" autoFocus onClick={() => { seeFriends(); onClose() }}>Entendido</button>
+        <button className="btn primary wide" autoFocus onClick={close}>Entendido</button>
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { answerChallenge, challengeNow, deadline, DUEL_DECLINED, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, duelSave, duelTest, liveDuel, outcome, sendDuel, whyNot, type DuelEntry, type Rival } from '../lib/duels'
 import { loadTest } from '../lib/jlpt'
@@ -88,6 +89,8 @@ export function DuelModal({ news, onClose, start }: { news: string; onClose: () 
 function DuelCall({ duel, mine, onClose, start }: { duel: DuelEntry; mine: boolean; onClose: () => void; start: StartQuiz }) {
   const me = useMyName(), { name } = duel.rival
   useEffect(() => playPrize('duelo'), [])
+  // A un reto hay que responder: atrás no elige por nadie
+  useBack(true, () => { if (mine) onClose() })
   const title = mine ? '¡Han aceptado tu duelo!' : '¡Te han retado a un duelo!'
   return (
     <div className="modal party duel-modal" role="dialog" aria-modal="true" aria-label={title}>
@@ -116,6 +119,7 @@ function DuelCall({ duel, mine, onClose, start }: { duel: DuelEntry; mine: boole
 function DuelEnd({ duel, onClose }: { duel: DuelEntry; onClose: () => void }) {
   const me = useMyName(), { mine, theirs, declined, rival: { name } } = duel
   const won = outcome(duel), xp = duel.end!.xp
+  useBack(true, onClose)
   useEffect(() => playPrize(won > 0 ? 'badge' : 'suerte', .6), [won])
   const title = declined ? 'Han rechazado tu duelo' : won > 0 ? '¡Has ganado el duelo!' : won < 0 ? 'Has perdido el duelo' : mine ? '¡Empate!' : 'Se ha acabado el tiempo'
   const score = (s: typeof mine) => !declined && <b>{s ? `${s.correct}/${s.total}` : 'Sin hacer'}</b>

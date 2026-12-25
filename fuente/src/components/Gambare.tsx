@@ -1,4 +1,5 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useBack } from '../lib/back'
 import type { Cat, Cheer } from '../lib/pauses'
 import './gambare.css'
 
@@ -10,6 +11,7 @@ export function Gambare({ cheer: [title, text], cat, onClose }: { cheer: Cheer; 
   useEffect(() => { opened.current = Date.now(); btn.current?.focus({ preventScroll: true }) }, [])
   // Un doble toque en «Siguiente» no debe cerrarla antes de verla
   const close = () => { if (Date.now() - opened.current > 500) onClose() }
+  useBack(true, close)
   return (
     <div className="modal party">
       <div className="modal-card party-card gambare" role="dialog" aria-modal="true" aria-labelledby="gambare-title">
