@@ -4,7 +4,7 @@
 .party > .welcome-hola { overflow-y: auto; }
 .party > .welcome-hola::before, .party > .welcome-hola::after { content: ''; margin: auto; }
 .party > .party-card.welcome-hola > .party-body { flex: none; overflow: visible; padding-bottom: 24px; }
-.welcome-hola .cat-up { width: max(76px, min(210px, 25vh, 100vh - 465px)); margin-top: 0; }
+.welcome-hola .reading { width: max(90px, min(250px, 28vh, 100vh - 455px)); margin-top: 0; }
 .welcome-hola h2 { text-wrap: balance; }
 .welcome-options { flex: none; display: flex; flex-direction: column; gap: 10px; }
 .welcome-options .card { width: 100%; padding: 14px 16px; text-align: center; font-weight: 700; }

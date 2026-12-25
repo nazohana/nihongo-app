@@ -7,6 +7,7 @@ import { playPrize } from '../lib/sounds'
 import { getState, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { PEARL } from './Pearls'
+import { ThumbsUp } from './ThumbsUp'
 import './invite.css'
 
 const WON = `¡${INVITE_PEARLS} perlas para ti!`
@@ -80,9 +81,9 @@ export function InviteModal({ from, onClose }: { from: Arrival; onClose: () => v
     <div className="modal party">
       <div className="modal-card party-card invite-modal" role="dialog" aria-modal="true" aria-label={title}>
         <div className="party-body">
-          {!welcome && <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
+          {welcome ? <ThumbsUp /> : <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
           <h2>{title}</h2>
-          <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />
+          {!welcome && <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />}
           <p className="party-text">{
             welcome ? `Tu web app para aprender japonés fácilmente y ganar premios. ¡Únete ya y gana ${INVITE_PEARLS} perlas gracias a tu amigo!`
             : result === 'amigo' ? 'Tu amigo ha estrenado Nekongo con tu invitación. Tus perlas ya están en el contador.'
