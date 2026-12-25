@@ -1,0 +1,77 @@
+"""Dibujos de los headers semanales con la parte de arriba sin fondo, para que asomen por encima del módulo.
+Uso: python3 scripts/headers_sobresalen.py <carpeta de los originales>  (necesita opencv-python-headless y scipy)
+Por encima de la línea solo queda el dibujo; la línea de cada uno, en tanto por uno del ancho, es --line en components/weekly.css."""
+import sys
+from pathlib import Path
+import cv2
+import numpy as np
+from PIL import Image
+from scipy import ndimage as nd
+
+src = Path(sys.argv[1])
+GAP = 5  # por debajo de la línea también va sin fondo, para que se vea el borde del módulo
+
+
+def load(f):
+    return np.asarray(Image.open(src / f).convert('RGB')).astype(np.float32)
+
+
+def cut(a, line, low, high, keep=lambda lab: lab > 0):
+    """Quita el fondo liso de encima de la línea: transparente si se parece al color de alrededor (`low`), opaco desde `high`."""
+    n = line + GAP
+    bg = np.median(a[:n, :600], axis=(0, 1))
+    dist = np.linalg.norm(a[:n] - bg, axis=2)
+    solid = nd.binary_opening(dist > (low + high) / 2, iterations=2)
+    solid = nd.binary_fill_holes(np.vstack([solid, np.ones((1, solid.shape[1]), bool)]))[:-1]
+    lab, _ = nd.label(solid)
+    shape = keep(lab) & solid
+    near = nd.binary_dilation(shape, iterations=2)
+    alpha = np.where(nd.binary_erosion(shape, iterations=2, border_value=1), 1, np.clip((dist - low) / (high - low), 0, 1)) * near
+    rgb = np.clip((a[:n] - bg * (1 - alpha[..., None])) / np.maximum(alpha, .3)[..., None], 0, 255)
+    out = np.dstack([a, np.full(a.shape[:2], 255)])
+    out[:n] = np.dstack([np.where(alpha[..., None] > 0, rgb, a[:n]), alpha * 255])
+    return out
+
+
+def save(out, name):
+    Image.fromarray(out.astype(np.uint8), 'RGBA').save(f'public/media/{name}.webp', quality=86, method=6)
+    print(name, out.shape)
+
+
+def biggest(*spots):
+    """Solo las piezas que pasan por esos puntos (x, y)."""
+    return lambda lab: np.isin(lab, [lab[y, x] for x, y in spots if lab[y, x]])
+
+
+# Japón: asoman el travesaño del torii, el farolillo y la punta de la nube
+save(cut(load('misiones/cabecera-japon.png'), 94, 25, 70, biggest((1000, 65), (830, 90))), 'japon')
+# Historietas: asoma la página (y la punta del estallido); las estrellas y los rayos de esa franja se quitan
+save(cut(load('historietas/banner.png'), 140, 30, 80, biggest((1300, 120), (928, 138))), 'historietas')
+
+# Karaoke: el niño, un 22% más grande desde los pies, asoma con el pelo y el puño; lo demás empieza en la línea
+a = load('canciones/banner.png').astype(np.uint8)
+X, Y, S, FEET, TOP = 1060, 30, 1.22, (1240, 722), 80
+m = np.zeros(a.shape[:2], np.float32)
+raw = np.asarray(Image.open(src / 'canciones/banner-mascara-nino.png').convert('L')).astype(np.float32) / 255
+m[Y:Y + raw.shape[0], X:X + raw.shape[1]] = raw
+lab, _ = nd.label(m > .6)
+boy = nd.binary_dilation(lab == lab[500, 1240], iterations=1)
+m = np.clip((m - .55) / .35, 0, 1) * boy
+hole = nd.binary_dilation(boy, iterations=5)
+small = cv2.resize(a, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA)
+fill = cv2.inpaint(small, cv2.resize(hole.astype(np.uint8), small.shape[1::-1], interpolation=cv2.INTER_NEAREST), 5, cv2.INPAINT_TELEA)
+fill = cv2.resize(fill, a.shape[1::-1], interpolation=cv2.INTER_CUBIC).astype(np.float32)
+grain = a[600:700, 1210:1260].astype(np.float32)  # grano del papel, del foco claro
+grain -= grain.mean((0, 1))
+fill += np.random.default_rng(1).normal(0, max(2, grain.std() * .5), a.shape[:2])[..., None]
+soft = nd.gaussian_filter(hole.astype(np.float32), 1.5)[..., None]
+back = a * (1 - soft) + fill * soft
+M = np.float32([[S, 0, FEET[0] * (1 - S)], [0, S, FEET[1] * (1 - S) + TOP]])
+size = (a.shape[1], a.shape[0] + TOP)
+pre = cv2.warpAffine(a.astype(np.float32) * m[..., None], M, size, flags=cv2.INTER_CUBIC)
+al = np.clip(cv2.warpAffine(m, M, size, flags=cv2.INTER_CUBIC), 0, 1)[..., None]
+base = np.zeros((size[1], size[0], 4), np.float32)
+base[TOP + GAP:] = np.dstack([back[GAP:], np.ones(a.shape[:2])[GAP:]])
+alpha = al[..., 0] + base[..., 3] * (1 - al[..., 0])
+rgb = np.clip((pre + base[..., :3] * base[..., 3:] * (1 - al)) / np.maximum(alpha, .01)[..., None], 0, 255)
+save(np.dstack([rgb, alpha * 255]), 'karaoke')
