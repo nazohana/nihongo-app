@@ -336,7 +336,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .pct { color: var(--muted); font-weight: 800; }
 .pct.good { color: #fff; background: var(--green); border: 2px solid var(--ink); border-radius: 4px; padding: 1px 8px; }
 /* Barras de progreso: un verde brillante solo para ellas (sin texto encima; --green sigue oscuro por contraste) sobre un fondo casi blanco */
-.tc-bar span, .bar > div { background: #58a618 !important; }
+.tc-bar span, .bar > div { background: var(--xp-bar, #58a618) !important; }
 .tc-bar, .bar { background: #fffaf0 !important; }
 .level-pill { border: 2px solid var(--ink); }
 
@@ -1024,6 +1024,8 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 @media (hover: hover) { .level-card:hover { background: var(--green-soft); } }
 .level-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .level-card .bar { flex: none; }
+/* Título y texto, como los del duelo */
+.level-card-title { font-family: var(--round); font-weight: 800; font-size: max(16px, calc(21px + var(--fs, 0px))); line-height: 1.2; }
 /* El número y la barra forman una sola pieza, como en la barra superior */
 .level-join { display: flex; align-items: center; }
 .level-join .lv-num { position: relative; z-index: 1; flex: none; min-width: 44px; padding: 8px 10px; border-radius: 4px; font-size: max(16px, calc(22px + var(--fs, 0px))); line-height: 1; text-align: center; }

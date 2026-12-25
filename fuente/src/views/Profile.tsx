@@ -9,7 +9,7 @@ import { Fit } from '../components/Name'
 import { clipName, DEFAULT_NAME, getState, importState, level, MARU, markSeen, NAME_TIP, nameTipWaits, setRanking, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { DuelBanner } from '../components/Duels'
-import { LevelBar } from '../components/XpBar'
+import { LevelBar, useBoost } from '../components/XpBar'
 import { ProtectorBadge, StudyCalendar } from '../components/StudyCalendar'
 import { InviteSection } from '../components/Invite'
 import { Faq } from '../components/Faq'
@@ -19,7 +19,7 @@ import type { StartQuiz } from '../App'
 import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
 import { useToday, useYearXp } from '../lib/today'
-import { boostOn, useDone } from '../lib/pearls'
+import { useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
 import { RATES, rateLevel, speak } from '../lib/speech'
 import { AccountSection } from '../components/Account'
@@ -208,13 +208,13 @@ function ProfileCard() {
 
 /** Progreso hacia el siguiente nivel; abre el camino de premios. */
 function LevelCard({ onOpen }: { onOpen: () => void }) {
-  const today = useToday()
-  const boost = useStore((s) => boostOn(s.pearls, today))
+  const boost = useBoost()
   const lv = level(useYearXp())
   return (
     <button className="level-card" onClick={onOpen}>
       <span className="lv-main">
-        <b>Sube de nivel{boost && <span className="x2-tag" title={`Experiencia ${boost === 3 ? 'triple' : 'doble'} hasta las 24:00`}>X{boost}</span>}</b>
+        <b className="level-card-title">Sube de nivel</b>
+        {boost && <span>Hoy tienes {boost === 3 ? 'el triple' : 'el doble'} de experiencia.</span>}
         <span className="level-join"><span className="lv-num"><LevelNum n={lv.lv} /></span><LevelBar lv={lv.lv} progress={lv.progress} /></span>
         <small className="muted"><Xp n={lv.toNext} /> para el nivel {lv.lv + 1} · Ver premios</small>
       </span>
