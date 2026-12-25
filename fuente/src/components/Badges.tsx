@@ -7,7 +7,7 @@ import {
 import { LEGENDS_GIFT, redeem } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
 import { boughtAvatars, giveMonthProtector, levelAvatars, protectStreak, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
-import { LEVEL_AVATARS, SHOP_AVATARS } from '../data/shop'
+import { ALL_SHOP_AVATARS, LEVEL_AVATARS } from '../data/shop'
 import { useAccount } from '../lib/account'
 import { useSync } from '../lib/sync'
 import { useNow, useToday } from '../lib/today'
@@ -61,7 +61,7 @@ export function FramedPhoto({ tier }: { tier: Tier }) {
 /** Nombre de una foto: un badge o un avatar exclusivo */
 export function photoName(id: string) {
   const b = badgeInfo(id)
-  return b ? `${b.es}, ${b.label}` : (id.startsWith('nivel/') ? LEVEL_AVATARS : SHOP_AVATARS).find((a) => id.endsWith(`/${a.id}`))?.es ?? 'Avatar'
+  return b ? `${b.es}, ${b.label}` : (id.startsWith('nivel/') ? LEVEL_AVATARS : ALL_SHOP_AVATARS).find((a) => id.endsWith(`/${a.id}`))?.es ?? 'Avatar'
 }
 
 /** Cambiar el nombre y la foto: el gato o el dibujo de cualquier badge ganado. La foto cambia al tocarla y el nombre, al cerrar. */
