@@ -40,7 +40,7 @@ export function Terms({ onClose }: { onClose: () => void }) {
 
           <h3>5. Tratamiento de datos</h3>
           <h4>Qué datos se guardan</h4>
-          <p>El nombre y la foto que elijas para tu perfil, tus ajustes y tu progreso: tests, aciertos, días y tiempo de estudio, repaso, duelos, perlas y premios. Todo se guarda en tu dispositivo. Si creas una cuenta, que es opcional, se guardan también en ella, junto con tu correo; sin cuenta, Nekongo no recibe estos datos. La aplicación no lleva publicidad ni herramientas de seguimiento.</p>
+          <p>El nombre y la foto que elijas para tu perfil, tus ajustes y tu progreso: tests, aciertos, días y tiempo de estudio, repaso, duelos, perlas y premios. Todo se guarda en tu dispositivo. Para ver el resultado de tu primer test hace falta una cuenta gratuita. Si la creas, se guardan también en ella, junto con tu correo; sin cuenta, Nekongo no recibe estos datos. La aplicación no lleva publicidad ni herramientas de seguimiento.</p>
           <h4>Para qué se utilizan</h4>
           <p>En tu dispositivo sirven para que la aplicación funcione y para mostrarte tus propias estadísticas. La aplicación también analiza en él tus días de estudio para adaptar el número de preguntas de los tests a tu ritmo: ese cálculo se hace en tu dispositivo y no se envía a Nekongo ni a nadie. Los datos de tu cuenta se utilizan solo de forma interna: para prestarte el servicio, obtener estadísticas y mejorar la aplicación a partir de ellas.</p>
           <h4>Con quién se comparten</h4>

@@ -47,7 +47,8 @@ export function AccountSection() {
   )
 }
 
-function SignInForm({ busy }: { busy: boolean }) {
+/** onPrivacy: donde el aviso de privacidad no está ya a la vista, enlaza a él */
+export function SignInForm({ busy, onPrivacy }: { busy: boolean; onPrivacy?: () => void }) {
   const [mode, setMode] = useState<'crear' | 'entrar'>('crear')
   const [email, setEmail] = useState('')
   const [pass, setPass] = useState('')
@@ -66,7 +67,7 @@ function SignInForm({ busy }: { busy: boolean }) {
         <button className="link" onClick={() => setMode(mode === 'crear' ? 'entrar' : 'crear')}>{mode === 'crear' ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'}</button>
         {mode === 'entrar' && <button className="link" disabled={busy || !email.trim()} onClick={() => void resetPassword(email)}>He olvidado la contraseña</button>}
       </div>
-      <p className="muted account-legal">Al crear la cuenta aceptas el aviso de privacidad.</p>
+      <p className="muted account-legal">Al crear la cuenta aceptas el {onPrivacy ? <button type="button" className="link" onClick={onPrivacy}>aviso de privacidad</button> : 'aviso de privacidad'}.</p>
     </div>
   )
 }
@@ -98,12 +99,12 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
 /** Lleva el foco al título para que el aviso se lea desde el principio. */
 const focusOnOpen = (n: HTMLElement | null) => n?.focus()
 
-function Privacy({ onClose }: { onClose: () => void }) {
+export function Privacy({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal" onClick={onClose}>
       <div className="modal-card account-modal" role="dialog" aria-modal="true" aria-label="Aviso de privacidad" onClick={(e) => e.stopPropagation()}>
         <h2 tabIndex={-1} ref={focusOnOpen}>Aviso de privacidad</h2>
-        <p>Nekongo es una app personal, gratuita y sin publicidad de <b>nazohana</b>, que es responsable de estos datos. Puedes usarla sin cuenta: entonces tu progreso no sale de tu dispositivo.</p>
+        <p>Nekongo es una app personal, gratuita y sin publicidad de <b>nazohana</b>, que es responsable de estos datos. Para ver el resultado de tu primer test hace falta una cuenta. Mientras no la tengas, tu progreso no sale de tu dispositivo.</p>
         <h3>Qué se guarda si creas una cuenta</h3>
         <ul>
           <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>
