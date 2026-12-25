@@ -49,15 +49,15 @@ const BackCat = () => (
   </div>
 )
 
-/** Toca el taiko: un golpe con cada pata. El brazo cambia de dibujo entre arriba y abajo; el izquierdo es el derecho en espejo. */
+/** Toca el taiko y se lo pasa en grande: un golpe con cada pata, y en cada uno se ríe. El brazo cambia de dibujo entre arriba y abajo; el izquierdo es el derecho en espejo. */
 const TaikoCat = () => (
   <div className="aseo taiko" aria-hidden>
     <div className="taiko-cat">
       <Piece className="taiko-body" name="taiko-cuerpo" />
       <div className="taiko-left"><Piece className="taiko-up" name="taiko-arriba" /></div>
       <div className="taiko-right"><Piece className="taiko-up" name="taiko-arriba" /></div>
-      <Piece className="taiko-calm" name="taiko-atento" />
-      <Piece className="taiko-shout" name="taiko-grito" />
+      <Piece className="taiko-happy" name="taiko-feliz" />
+      <Piece className="taiko-laugh" name="taiko-risa" />
     </div>
     <Piece className="taiko-drum" name="taiko-tambor" />
     <div className="taiko-left"><Piece className="taiko-burst" name="taiko-golpe" /><Piece className="taiko-down" name="taiko-abajo" /></div>
@@ -65,7 +65,7 @@ const TaikoCat = () => (
   </div>
 )
 
-/** Se asoma por detrás de la caja, mira a los lados con mala idea y se vuelve a esconder */
+/** Se asoma por detrás de la caja, solo hasta los ojos, mira a los lados con mala idea y se vuelve a esconder */
 const BoxCat = () => (
   <div className="aseo caja" aria-hidden>
     <div className="caja-head">
