@@ -20,6 +20,7 @@ export function ComicReader({ comic, onExit, onDone }: { comic: Comic; onExit: (
     <div className="quiz">
       <header className="quiz-head">
         <button className="icon-btn" onClick={leave(onExit)} aria-label="Salir">✕</button>
+        <h2 className="story-title">{title}</h2>
         <div className="bar"><div style={{ width: `${((view + 1) / pages.length) * 100}%` }} /></div>
         <span className="muted">{view + 1}/{pages.length}</span>
       </header>
@@ -27,7 +28,6 @@ export function ComicReader({ comic, onExit, onDone }: { comic: Comic; onExit: (
         const p = pages[i]
         return (
           <div className="quiz-body story">
-            <h2 className="act-label">{title}</h2>
             <div className="story-pic">
               <Pic id={p.pic} />
               {p.inset && <span className="story-inset"><Pic id={p.inset} /></span>}
