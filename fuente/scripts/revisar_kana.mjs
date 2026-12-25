@@ -26,10 +26,10 @@ for (const g of KANA_GROUPS) {
   const none = chars.filter((c) => !K.textsWith(c.k, false).length).map((c) => c.k)
   console.log(g.id, mine.filter((t) => !t.sentence).length, 'palabras,', mine.filter((t) => t.sentence).length, 'frases; sin palabra:', none.join(' ') || '-')
   for (let i = 0; i < 60; i++) {
-    const acts = E.buildKanaTest(chars)
+    const acts = E.buildKanaTest(chars, 12)
     if (acts.length !== 12) err(g.id, 'actividades:', acts.length)
     for (const a of acts) if (a.kind === 'choice' && (new Set(a.options.map((o) => o.text)).size !== a.options.length || a.options.length < 4)) err('opciones', a.prompt, a.options.map((o) => o.text))
-    if (!i) for (const a of acts.slice(5)) console.log('   ', a.label, '|', a.prompt, '|', a.kind === 'choice' ? a.options.map((o) => (o.correct ? '*' : '') + o.text).join(' / ') : a.shown)
+    if (!i) for (const a of acts.slice(5)) console.log('   ', a.label, '|', a.prompt, '|', a.kind === 'choice' ? a.options.map((o) => (o.correct ? '*' : '') + o.text).join(' / ') : a.shown ?? (a.cards ?? a.list).join(' / '))
   }
 }
 console.log(bad ? `${bad} errores` : `Todo bien: ${all.length} textos`)
