@@ -6,11 +6,13 @@ from pathlib import Path
 from PIL import Image
 
 SRC, OUT = Path(sys.argv[1]), Path('public/shop')
-# En orden: arriba izquierda, arriba derecha, abajo izquierda, abajo derecha; «-» se salta (una ceremonia del té, sin usar)
-SHEETS = {'lamina-1': ['soba', 'encurtidos', 'izakaya', 'profesor'], 'lamina-2': ['pincel', 'origami', 'kintsugi', '-']}
+# En orden: arriba izquierda, arriba derecha, abajo izquierda, abajo derecha
+SHEETS = {'lamina-1': ['soba', 'encurtidos', 'izakaya', 'profesor'], 'lamina-2': ['pincel', 'origami', 'kintsugi', 'te']}
 for sheet, names in SHEETS.items():
     im = Image.open(SRC / f'{sheet}.png').convert('RGB')
     for name, (x, y) in zip(names, [(40, 40), (540, 40), (40, 540), (540, 540)]):
-        if name != '-': im.crop((x, y, x + 444, y + 444)).resize((480, 480), Image.LANCZOS).save(OUT / f'exp-{name}.webp', quality=84, method=6)
+        im.crop((x, y, x + 444, y + 444)).resize((480, 480), Image.LANCZOS).save(OUT / f'exp-{name}.webp', quality=84, method=6)
+for f in SRC.glob('exp-*.png'):  # Dibujos sueltos
+    Image.open(f).convert('RGB').resize((480, 480), Image.LANCZOS).save(OUT / f'{f.stem}.webp', quality=84, method=6)
 for f in SRC.glob('cab-*.png'):
     Image.open(f).convert('RGB').resize((1200, 800), Image.LANCZOS).save(OUT / f'{f.stem}.webp', quality=78, method=6)

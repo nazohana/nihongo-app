@@ -158,11 +158,13 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-info small { font-size: max(11px, calc(14px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }
 .shop-info .price, .shop-info .tag { margin-top: auto; }
 /* Experiencias: la tarjeta abre su detalle */
-.shop-more { align-self: stretch; margin-top: 4px; padding: 8px 10px; border: 2px solid var(--ink); border-radius: 4px; background: #e9d9b8; font-weight: 800; font-size: min(max(11px, calc(14px + var(--fs, 0px))), 5vw); text-align: center; }
-.shop-card.wide .shop-more { align-self: flex-start; padding-inline: 18px; }
-.shop-info .price + .tag { margin-top: 0; }
+.exp-card .shop-art { position: relative; }
+.exp-card .shop-art .tag { position: absolute; top: 4px; right: 4px; max-width: calc(100% - 8px); margin: 0; font-size: min(max(11px, calc(13px + var(--fs, 0px))), 5vw); }
+.exp-price { align-self: stretch; display: flex; justify-content: center; margin-top: auto; padding: 7px 8px; border: 2px solid var(--ink); border-radius: 4px; background: var(--red); color: #fff; font-weight: 800; }
+.exp-price.off { border-color: #a8987c; background: #e2d4b4; color: var(--muted); }
+.exp-price.off img { opacity: .6; }
+.shop-card.wide .exp-price { align-self: flex-start; min-width: 150px; }
 .exp-card.wide b { font-size: min(max(13px, calc(17px + var(--fs, 0px))), 6.4vw); }
-.exp-card .tag { font-size: min(max(11px, calc(13px + var(--fs, 0px))), 5vw); }
 .page.exp { padding-bottom: 0; }
 .exp-intro { max-width: 44em; margin: 0 0 20px; font-size: max(14px, calc(18px + var(--fs, 0px))); line-height: 1.55; }
 .exp-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }

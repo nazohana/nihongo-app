@@ -56,6 +56,7 @@ export const EXPERIENCES: { id: string; title: string; jp: string; text: string;
     { id: 'soba', title: 'Taller de soba', note: 'Amasa y corta tus propios fideos', price: 20000 },
     { id: 'encurtidos', title: 'Taller de encurtidos', note: 'Prepara tsukemono, las verduras encurtidas de Japón', price: 15000 },
     { id: 'izakaya', title: 'Experiencia izakaya', note: 'Una noche de taberna japonesa, con sus platos para compartir', price: 25000 },
+    { id: 'wagashi', title: 'Taller de wagashi', note: 'Dulces japoneses con forma de flores y hojas', price: 15000 },
   ] },
   { id: 'clases', title: 'Clases de japonés', jp: '日本語{にほんご}の 授業{じゅぎょう}', text: 'Practica con un profesor lo que aprendes en la app.', items: [
     { id: 'profesor', title: 'Clase de japonés con profesor', note: '1 hora', price: 15000 },
@@ -64,6 +65,7 @@ export const EXPERIENCES: { id: string; title: string; jp: string; text: string;
     { id: 'pincel', title: 'Escritura a pincel', note: 'Shodō, la caligrafía japonesa', price: 20000 },
     { id: 'origami', title: 'Origami', note: 'Papiroflexia tradicional', price: 15000 },
     { id: 'kintsugi', title: 'Taller de kintsugi', note: 'Repara cerámica con oro', price: 15000 },
+    { id: 'te', title: 'Ceremonia del té', note: 'Prepara y sirve matcha en un tatami', price: 20000 },
   ] },
 ]
 /** Mientras no se sepa quién las da y cómo se reservan, se ven con «Próximamente» y no se pueden pagar. */
