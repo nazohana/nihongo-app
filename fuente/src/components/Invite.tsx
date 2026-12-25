@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Ja } from '../lib/furigana'
 import { useAccount } from '../lib/account'
 import { checkCode, clearLink, ensureId, INVITE_MAX, INVITE_PEARLS, inviteInfo, inviteUrl, newFriends, oldCodes, redeemCode, seeFriends, type Arrival, type Redeemed } from '../lib/invite'
 import { APP_URL, shareLink } from '../lib/shareLink'
@@ -79,7 +80,7 @@ export function InviteModal({ from, onClose }: { from: Arrival; onClose: () => v
     <div className="modal party">
       <div className="modal-card party-card invite-modal" role="dialog" aria-modal="true" aria-label={title}>
         <div className="party-body">
-          <p className="party-jp" lang="ja">{welcome ? 'ようこそ！' : 'ありがとう！'}</p>
+          <p className="party-jp" lang="ja"><Ja text={welcome ? 'ようこそ！' : 'ありがとう！'} /></p>
           <h2>{title}</h2>
           <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />
           <p className="party-text">{
@@ -104,7 +105,7 @@ export function FriendModal({ onClose }: { onClose: () => void }) {
     <div className="modal party">
       <div className="modal-card party-card invite-modal" role="dialog" aria-modal="true" aria-label={title}>
         <div className="party-body">
-          <p className="party-jp" lang="ja">ありがとう！</p>
+          <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>
           <h2>{title}</h2>
           <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />
           <p className="party-text">{n === 1 ? 'Tu amigo ha estrenado' : `${n} amigos han estrenado`} Nekongo con tu invitación. Tus perlas ya están en el contador.</p>

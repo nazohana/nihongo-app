@@ -5,7 +5,7 @@
 import raw from '../../content/vocab_temas.txt?raw'
 import type { VocabWord } from '../lib/types'
 import { BASE_VOCAB } from './vocabBase'
-import { toKana, toPlain } from '../lib/furigana'
+import { toKana, toPlain } from '../lib/reading'
 
 const key = (jp: string) => toPlain(jp).replace(/\s/g, '')
 

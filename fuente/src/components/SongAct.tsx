@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { Activity, ItemRef } from '../lib/types'
-import { Ja, toPlain } from '../lib/furigana'
+import { Ja, RomajiOn, toPlain } from '../lib/furigana'
 import { lineText, wordsOf } from '../lib/media'
 import { useAudioOff } from '../lib/store'
 import { stopSpeaking } from '../lib/speech'
@@ -81,14 +81,15 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
     onAnswer(ok, a.refs, a.explanation, ok ? undefined : why, undefined, { val: [...sel].join(',') })
   }
   const canPlay = !audioOff && !failed
-  // Mientras se responde, la palabra va en rōmaji y la letra sin furigana: hay que saber leerla, no buscar los mismos caracteres.
+  // Mientras se responde, la palabra va en rōmaji y la letra sin furigana ni rōmaji: hay que saber leerla, no buscar los mismos caracteres.
   const picking = asking && !result
+  const romaji = useContext(RomajiOn) && !picking
   const target = romajiPhrase(find.shown, words.find((w) => find.hits.includes(w.id))!.dic)
 
   return (
     <>
       <div className="song-head">
-        <h3><Ja text={picking ? toPlain(song.title) : song.title} /></h3>
+        <h3><RomajiOn value={romaji}><Ja text={picking ? toPlain(song.title) : song.title} /></RomajiOn></h3>
         <span className="muted">{song.es}</span>
       </div>
       {canPlay && (
@@ -112,6 +113,7 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
           <p className="answers-label">{find.by === 'text' ? 'Toca todos los fragmentos donde se dice' : 'Toca todas las formas de ese verbo'}</p>
         </div>
       )}
+      <RomajiOn value={romaji}>
       <div className={`lyrics ${picking ? 'picking' : ''}`} lang="ja">
         {song.lines.map((line, i) => {
           const active = playing && now >= line[0].t[0] && now < line[line.length - 1].t[1]
@@ -135,6 +137,7 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
           )
         })}
       </div>
+      </RomajiOn>
       {result && <p className="context">{song.meaning}</p>}
       <p className="media-credit">{song.credit} Grabación propia. Voz: {song.voice}.</p>
       {!asking && <div className="quiz-action"><button className="btn primary" onClick={ask}>Ir a la pregunta</button></div>}

@@ -5,6 +5,7 @@ import { ProfileTab } from './views/Profile'
 import { AlphabetsTab } from './views/Alphabets'
 import { VocabTab } from './views/Vocab'
 import { RankingView } from './components/Ranking'
+import { RomajiOn } from './lib/furigana'
 import { WordTip } from './components/Words'
 import { showSnack, Snackbar } from './components/Snackbar'
 import { isNameRef, knownRefsOf } from './lib/words'
@@ -57,6 +58,7 @@ export default function App() {
   const duel = useStore((s) => duelWaits(s.duels))
   const pending = reviewCount + (duel ? 1 : 0)
   const furigana = useStore((s) => s.settings.showFurigana)
+  const romaji = useStore((s) => s.settings.showRomaji)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set([FIRST_TAB]))
   /** El camino de niveles tiene su propio fondo, también en la barra de estado del móvil */
@@ -74,6 +76,7 @@ export default function App() {
   /** Abre Perfil en su pantalla principal */
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); go('perfil') }
   const openAccount = () => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }
+  const openSettings = () => { openProfile(); requestAnimationFrame(() => document.getElementById('ajustes')?.scrollIntoView()) }
   const openStreak = () => { openProfile(); setCalendar(true) }
   /** Tocar la pestaña en la que ya se está lleva a su pantalla principal, desde arriba. Desde otra pestaña se vuelve al mismo punto. */
   const [home, setHome] = useState<Partial<Record<TabId, number>>>({})
@@ -103,6 +106,7 @@ export default function App() {
   useEffect(() => { document.documentElement.style.setProperty('--fs', `${(fontLevel - 3) * 4}px`) }, [fontLevel])
 
   return (
+    <RomajiOn value={romaji}>
     <div className={`app ${furigana ? '' : 'no-furigana'}`}>
       <header className="topbar">{tab !== 'perfil' && <><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /></>}<PearlChip onClick={() => openShop()} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
@@ -127,11 +131,12 @@ export default function App() {
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onShop={() => openShop()} />}
       {path && <LevelPathView onClose={closePath} />}
-      <BadgeNews start={setQuiz} paused={!!quiz || !!invited} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} onAccount={openAccount} onKanji={() => { go('alfabetos'); setKanji((n) => n + 1) }} />
+      <BadgeNews start={setQuiz} paused={!!quiz || !!invited} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={() => { go('alfabetos'); setKanji((n) => n + 1) }} />
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />
       <WordTip />
       <Snackbar />
     </div>
+    </RomajiOn>
   )
 }

@@ -20,6 +20,10 @@ button { font: inherit; color: inherit; cursor: pointer; border: none; backgroun
 .ja { font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
 ruby rt { font-size: .5em; color: var(--muted); font-weight: 400; }
 .no-furigana rt { display: none; }
+/* Rōmaji debajo de cada palabra. En flex, la línea base sigue siendo la del japonés. */
+.ro { display: inline-flex; flex-direction: column; align-items: center; max-width: 100%; margin: 0 .12em; line-height: 1.45; vertical-align: baseline; text-indent: 0; white-space: normal; }
+.stuck { white-space: nowrap; }
+.ro::after { content: attr(data-ro); content: attr(data-ro) / ''; font-family: var(--round); font-size: max(11px, .5em); font-weight: 600; line-height: 1.15; margin-top: -.15em; padding-bottom: .25em; opacity: .8; letter-spacing: 0; text-align: center; }
 
 /* Fijada a los bordes y no con 100dvh: en Android, con la app instalada, 100dvh puede contar también la barra de estado y la de pestañas se salía por abajo */
 .app { position: fixed; inset: 0; display: flex; flex-direction: column; }
@@ -649,6 +653,9 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 
 /* Palabras que se pueden marcar para Repaso */
 .word-tap { cursor: pointer; margin: 0 1px; border-radius: 4px; text-decoration: underline dotted var(--green-mid) 2px; text-underline-offset: 6px; transition: background .12s; }
+/* El subrayado no entra solo en los bloques con rōmaji */
+.word-tap .ro > span { text-decoration: underline dotted var(--green-mid) 2px; text-underline-offset: 4px; }
+.word-tap.marked .ro > span { text-decoration: underline solid var(--green) 3px; }
 .word-tap.marked { background: var(--green-soft); text-decoration: underline solid var(--green) 3px; }
 .word-tap:focus-visible { outline: 2px solid var(--green); }
 @media (hover: hover) { .word-tap:hover { background: var(--green-soft); } }

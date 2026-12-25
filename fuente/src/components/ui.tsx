@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import { Es, Ja } from '../lib/furigana'
 import { kanjiNumber } from '../lib/kanjiNumber'
 
 export function Header({ title, jp, onBack, right }: { title: string; jp?: ReactNode; onBack?: () => void; right?: ReactNode }) {
@@ -8,7 +9,7 @@ export function Header({ title, jp, onBack, right }: { title: string; jp?: React
       {onBack && <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>}
       <div className="titles">
         <h1>{title}</h1>
-        {jp && <span className="jp-sub" lang="ja">{jp}</span>}
+        {jp && <span className="jp-sub" lang="ja">{typeof jp === 'string' ? <Ja text={jp} /> : jp}</span>}
       </div>
       {right}
     </header>
@@ -113,7 +114,7 @@ export function PickGrid({ items, selected, setSelected, onOpen, onTest, onStart
             <Grade pct={i.pct} />
             <span className="sub-body">
               <span className="li-title">{i.title}</span>
-              {i.desc && <span className="sub-desc">{i.desc}</span>}
+              {i.desc && <span className="sub-desc">{typeof i.desc === 'string' ? <Es text={i.desc} /> : i.desc}</span>}
               <span className="sub-foot">
                 {i.disabled ? <span className="tag">En preparación</span> : i.pct !== undefined ? <Progress pct={i.pct} /> : <span className="tag">Sin empezar</span>}
                 <span className="sub-actions">

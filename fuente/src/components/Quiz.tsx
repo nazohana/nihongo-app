@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
-import { Ja, Txt, toKana } from '../lib/furigana'
+import { Es, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
 import { getSettings, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, yearXp } from '../lib/store'
@@ -30,6 +30,7 @@ import { ClipPlayer } from './ClipPlayer'
 import { Pager, usePageActive } from './Pager'
 import { ThumbsUp } from './ThumbsUp'
 import { NoSound } from './NoSound'
+import { romajiGivesAway } from '../lib/romaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
 
@@ -67,6 +68,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
   const audioOff = useAudioOff()
+  const romaji = useContext(RomajiOn)
   const saved = spec.saved
   const [idx, setIdx] = useState(saved?.idx ?? 0)
   /** Resultado de cada pregunta ya respondida (para poder volver a verlas con swipe). */
@@ -172,13 +174,13 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   const page = (i: number) => {
     // Después de la última pregunta va el resultado; mientras solo asoma, aún no hay nada guardado que enseñar.
     if (i >= total) return ending ? summary() : <div className="quiz-body result"><h2>Resultado</h2></div>
-    const a = acts[i], result = results[i] ?? null, past = i < idx
+    const a = acts[i], result = results[i] ?? null, past = i < idx, away = romajiGivesAway(a, !!spec.exam)
     return (
-      <>
+      <RomajiOn value={romaji && !(away === 'always' || (away && !result))}>
         {past && <p className="reviewing">Revisando la pregunta {i + 1} · desliza o pulsa «Seguir» para volver</p>}
         <div className={`quiz-body ${past ? 'is-reviewing' : ''}`}>
           {a.kind === 'choice' && a.section && <p className="jlpt-section"><Ja text={a.section.title} /></p>}
-          <h2 className="act-label">{a.label}</h2>
+          <h2 className="act-label"><Es text={a.label} /></h2>
           {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} result={result} onAnswer={answer} />}
           {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={hearAgain}>Reactivar</button></p>}
           {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
@@ -190,7 +192,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
           {needsEars(a) && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
         </div>
         {result && <Feedback result={result} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total ? 'Ver resultado' : 'Siguiente'} onNext={next} />}
-      </>
+      </RomajiOn>
     )
   }
 
@@ -276,6 +278,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
   const [showHint, setShowHint] = useState(false)
   const canMark = markable(a.refs, a.prompt, a.promptLang)
   const ctx = contextOf(a)
+  const whole = !!a.clip || a.refs[0]?.src === 'conj' || a.prompt.includes('[')
   const choose = (o: ChoiceOption, i: number) => {
     if (result) return
     setPicked(i)
@@ -308,7 +311,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
           const cls = result ? (o.correct ? 'correct' : picked === i ? 'wrong' : 'dim') : ''
           return (
             <button key={i} className={`card ${cls}`} onClick={() => choose(o, i)}>
-              {a.hideOptions && !result ? i + 1 : o.img ? <Pic id={o.img} /> : result && markable(a.refs, o.text, o.lang) ? <Words text={o.text} revealed knownOnly={!o.correct} ctx={o.correct ? ctx : undefined} /> : <Txt text={o.text} lang={o.lang} />}
+              {a.hideOptions && !result ? i + 1 : o.img ? <Pic id={o.img} /> : result && markable(a.refs, o.text, o.lang) ? <Words text={o.text} revealed knownOnly={!o.correct} ctx={o.correct ? ctx : undefined} /> : <Txt text={o.text} lang={o.lang} whole={whole} />}
               {o.img && result && <span className="pic-name"><Txt text={o.text} lang={o.lang} /></span>}
               {result && (picked === i || (o.correct && !result.ok)) && <Stamp ok={o.correct} />}
             </button>

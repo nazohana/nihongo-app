@@ -121,7 +121,7 @@ export function ReviewView({ start, only, onBack }: { start: StartQuiz; only?: G
                     <SwipeRow key={key} open={open?.key === key ? open.side : null} onOpen={(s) => setOpenRow(key, s)} onAction={() => learn(e)} demo={demo && i === 0 ? endDemo : undefined} action={<><span aria-hidden>✓</span>Aprendida</>}>
                     <div className="list-item static">
                       <span className="li-main">
-                        <span className="li-title"><Ja text={d.jp} /></span>
+                        <span className="li-title"><Ja text={d.jp} reading={e.ref.src === 'kana' ? null : undefined} /></span>
                         <span className="li-sub">{d.es}</span>
                         <span className="review-tags">
                           <span className="tag">{d.kind}</span>

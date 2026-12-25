@@ -7,7 +7,7 @@ import { SUB_DESC } from '../data/subinfo'
 import { ExamCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
 import { WordList } from '../components/WordList'
-import { Ja } from '../lib/furigana'
+import { Es, Ja } from '../lib/furigana'
 import { ReviewBanner, ReviewView } from './Review'
 import { ComicSection, KaraokeSection } from './Media'
 import { MissionSection } from '../components/Mission'
@@ -48,7 +48,7 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
             <span className="tc-body">
               <span className="tc-num">{offset + i + 1}</span>
               <span className="tc-title">{t.title}</span>
-              <span className="tc-jp" lang="ja">{t.jp}</span>
+              <span className="tc-jp" lang="ja"><Ja text={t.jp} /></span>
               <span className="tc-bar"><span style={{ width: `${complete ? 100 : (done / t.subtopics.length) * 100}%` }} /></span>
               <span className="tc-meta">{locked ? <><Icon name="lock" size={16} /> Bloqueado</> : complete ? <span className="tag">✓ Tema completado</span> : `${done}/${t.subtopics.length} subtemas`}</span>
             </span>
@@ -136,7 +136,7 @@ function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtop
         <img src={imgOf(sub)} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
         <div>
           <h2><Ja text={sub.title} /></h2>
-          {descOf(sub) && <p className="sub-desc">{descOf(sub)}</p>}
+          {descOf(sub) && <p className="sub-desc"><Es text={descOf(sub)} /></p>}
         </div>
       </div>
       {sub.words ? <WordList words={sub.words} /> : (

@@ -7,6 +7,7 @@ import { buildKanaTest, buildTest, kanjiUnits } from '../lib/engine'
 import { testLength } from '../lib/pace'
 import { speak } from '../lib/speech'
 import { Ja } from '../lib/furigana'
+import { kanaLine } from '../lib/romaji'
 import { useStore } from '../lib/store'
 import { ReviewBanner, ReviewView } from './Review'
 import type { KanjiChar } from '../lib/types'
@@ -140,7 +141,7 @@ function KanjiSection({ start }: { start: StartQuiz }) {
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="kanji-big" lang="ja">{open.k}</div>
             <p className="kanji-es">{open.es}</p>
-            <p><b>On:</b> <span lang="ja">{open.on || '—'}</span> · <b>Kun:</b> <span lang="ja">{open.kun || '—'}</span></p>
+            <p><b>On:</b> <Ja text={open.on || '—'} reading={kanaLine(open.on)} /> · <b>Kun:</b> <Ja text={open.kun || '—'} reading={kanaLine(open.kun)} /></p>
             <div className="examples">
               {open.ex.map((e, i) => (
                 <button key={i} className="example" onClick={() => speak(e.jp)}>
