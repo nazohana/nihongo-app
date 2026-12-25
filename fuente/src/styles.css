@@ -748,6 +748,9 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .card-section.puzzle-card { margin: 0 0 26px; padding: 16px 18px 18px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
 .puzzle-btn { flex: 0 0 min(240px, 36.8%); padding: 0; border-radius: 10%; }
 .puzzle-btn:has(.medal) { border-radius: 50%; }
+/* Puzzle completo: el sello «Obtenido» del camino de niveles (path.css), más grande y por debajo de la cara del personaje */
+.puzzle-btn { position: relative; }
+.puzzle-btn .stamp { z-index: 2; top: 73%; left: 50%; right: auto; width: auto; height: auto; margin: 0; padding: 9px 13px 8px; font-size: 25px; white-space: nowrap; background: color-mix(in srgb, var(--card) 80%, transparent); transform: translate(-50%, -50%) rotate(-10deg); animation: none; }
 .puzzle-btn:active { transform: scale(.97); }
 .puzzle-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 .puzzle-title { margin: 0 0 6px; font-weight: 800; font-size: max(16px, calc(22px + var(--fs, 0px))); }
