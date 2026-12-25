@@ -1,6 +1,7 @@
 import { NoSound } from '../components/NoSound'
 import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState } from 'react'
+import { Under } from '../lib/furigana'
 import { Switch, Icon, LevelNum } from '../components/ui'
 import { LevelSlider } from '../components/LevelSlider'
 import { DEFAULT_NAME, getState, importState, level, streakDays, update, useStore } from '../lib/store'
@@ -102,9 +103,10 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
 
       <InviteSection />
 
-      <section className="card-section">
+      <section className="card-section" id="ajustes">
         <h2>Ajustes</h2>
         <Switch on={s.settings.showFurigana} onChange={(v) => set('showFurigana', v)} label="Mostrar furigana" sub="Lectura en hiragana encima de los kanji" />
+        <Switch on={s.settings.showRomaji} onChange={(v) => set('showRomaji', v)} label="Mostrar rōmaji" sub="Lectura con letras latinas debajo del japonés, menos donde daría la respuesta" />
         <Switch on={s.settings.romajiInput} onChange={(v) => set('romajiInput', v)} label="Escribir en rōmaji" sub="Convierte lo que escribes a kana (ka → か)" />
         <Switch on={s.settings.autoSpeak} onChange={(v) => set('autoSpeak', v)} label="Reproducir audio automáticamente" sub="En las actividades de listening" />
         <Switch on={s.settings.prizeSounds} onChange={(v) => { set('prizeSounds', v); if (v) playPrize('perlas') }} label="Sonidos de los premios" sub="Al conseguir perlas, omamoris, piezas del puzzle y demás" />
@@ -164,7 +166,7 @@ function ProfileCard() {
       </button>
       {edit && <ProfileModal onClose={() => setEdit(false)} />}
       <div className="profile-main">
-        <h1 className="profile-hello">Hola {name}</h1>
+        <h1 className="profile-hello">Hola {name === DEFAULT_NAME ? <Under romaji="Nekongo-chan">{name}</Under> : name}</h1>
       </div>
     </section>
   )

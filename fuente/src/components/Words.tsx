@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
-import { Ja, toKana, toPlain } from '../lib/furigana'
-import { romajiOf } from '../lib/romaji'
+import { closers, Ja, RomajiOn, Stuck, toKana, toPlain, unbroken } from '../lib/furigana'
+import { romajiOf, romajiPhrase } from '../lib/romaji'
 import { tokenize, tokenFor, refsOf, type Token } from '../lib/words'
 import { formTitle, kindOf } from '../lib/conjugate'
 import { kanjiNumber } from '../lib/kanjiNumber'
@@ -20,6 +20,7 @@ export interface WordContext { jp: string; es: string }
  */
 export function Words({ text, blank, revealed = false, knownOnly = false, ctx }: { text: string; blank?: string; revealed?: boolean; knownOnly?: boolean; ctx?: WordContext }): ReactNode {
   const review = useStore((s) => s.review)
+  const romaji = useContext(RomajiOn)
   // << >> subraya lo que se pregunta en el examen
   const asked = text.match(/^([^<]*)<<([^>]*)>>([\s\S]*)$/)
   if (asked) return <span lang="ja" className="ja words"><Words text={asked[1]} revealed={revealed} ctx={ctx} /><u className="asked"><Words text={asked[2]} revealed={revealed} ctx={ctx} /></u><Words text={asked[3]} revealed={revealed} ctx={ctx} /></span>
@@ -33,19 +34,25 @@ export function Words({ text, blank, revealed = false, knownOnly = false, ctx }:
   let blankDone = false
   const tokens = tokenize(src)
   const fake = knownOnly && tokens.some((t) => t.word && !t.entry && !t.name)
+  if (fake && romaji && !hasBlank) return <Ja text={src} reading={unbroken(src)} />
+  const inBlank = (t: Token) => hasBlank && t.start < h1 && t.end > h0
+  /** Con rōmaji, la puntuación que va pegada tras esa palabra se pinta con ella */
+  const tailOf = (i: number) => (romaji && tokens[i]?.word && tokens[i + 1] && !inBlank(tokens[i]) && !inBlank(tokens[i + 1]) ? closers(tokens[i + 1]) : '')
   return (
     <span lang="ja" className="ja words">
-      {tokens.map((t) => {
-        const hidden = hasBlank && t.start < h1 && t.end > h0
-        const before = hidden ? src.slice(t.start, Math.max(t.start, h0)) : t.text
+      {tokens.map((t, i) => {
+        const hidden = inBlank(t)
+        const before = hidden ? src.slice(t.start, Math.max(t.start, h0)) : t.text.slice(t.word ? 0 : tailOf(i - 1).length)
         const after = hidden ? src.slice(Math.min(t.end, h1), t.end) : ''
         const gap = hidden && !blankDone ? <span className="blank">{blank || '\u3000\u3000'}</span> : null
         if (hidden) blankDone = true
-        if (!t.word || fake) return <span key={t.start}><Ja text={before} />{gap}<Ja text={after} /></span>
+        /** Rōmaji de un trozo de la palabra; el final, con lo que sigue */
+        const read = (s: string) => (t.word ? romajiOf(s, t.text.endsWith(s) ? tokens[i + 1]?.text : '') : null)
+        if (!t.word || fake) return <Stuck key={t.start} tail={tailOf(i)}><span><Ja text={before} reading={read(before)} />{gap}{after && <Ja text={after} reading={read(after)} />}</span></Stuck>
         // Si parte de la palabra está en el hueco, solo se guarda el vocabulario: la forma sería la solución.
         const refs = refsOf(t, ctx).filter((r) => !(hidden && r.src === 'conj'))
-        const part = (s: string) => s && <Word token={t} refs={refs} on={refs.length > 0 && refs.every((r) => review[refKey(r)]?.marked)} revealed={revealed} hidden={hidden}><Ja text={s} /></Word>
-        return <span key={t.start}>{part(before)}{gap}{part(after)}</span>
+        const part = (s: string) => s && <Word token={t} refs={refs} on={refs.length > 0 && refs.every((r) => review[refKey(r)]?.marked)} revealed={revealed} hidden={hidden}><Ja text={s} reading={read(s)} /></Word>
+        return <Stuck key={t.start} tail={tailOf(i)}><span>{part(before)}{gap}{part(after)}</span></Stuck>
       })}
     </span>
   )
@@ -59,7 +66,7 @@ export function MarkWord({ text, base, es, revealed = false, ctx }: { text: stri
   const review = useStore((s) => s.review)
   const token = tokenFor(text, base, es)
   const refs = refsOf(token, ctx)
-  return <Word token={token} refs={refs} on={refs.length > 0 && refs.every((r) => review[refKey(r)]?.marked)} revealed={revealed} hidden={false}><Ja text={text} /></Word>
+  return <Word token={token} refs={refs} on={refs.length > 0 && refs.every((r) => review[refKey(r)]?.marked)} revealed={revealed} hidden={false}><Ja text={text} reading={romajiPhrase(text, base ?? text)} /></Word>
 }
 
 /** true durante los exámenes: hasta responder, el bocadillo no da lectura ni significado. */
@@ -145,6 +152,7 @@ export function WordTip() {
   const on = t.refs.every((r) => review[refKey(r)]?.marked)
   const d = describe(t)
   return (
+    <RomajiOn value={false}>
     <div ref={box} className={`word-tip ${pos?.below ? 'below' : ''}`} role="dialog" aria-label="Ayuda de la palabra"
       style={pos ? { left: pos.left, top: pos.top, '--arrow': `${pos.arrow}px` } as CSSProperties : { visibility: 'hidden' }}>
       {t.secret
@@ -156,6 +164,7 @@ export function WordTip() {
         </>}
       {t.refs.length > 0 && <button className={`btn tip-save ${on ? 'on' : ''}`} onClick={() => toggleMark(t.refs, !on)}>{on ? 'Quitar de Repaso' : 'Guardar en Repaso'}</button>}
     </div>
+    </RomajiOn>
   )
 }
 

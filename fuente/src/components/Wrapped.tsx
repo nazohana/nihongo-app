@@ -106,7 +106,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
       id: 'leyenda', label: '¡Eres leyenda!', cta: '¡Que siga ardiendo!',
       body: (
         <>
-          <p className="party-jp" lang="ja">おめでとう！</p>
+          <p className="party-jp" lang="ja"><Ja text="おめでとう！" /></p>
           <h2>¡Eres leyenda!</h2>
           <div className="medal-pop"><BigBadge id={legend} /></div>
           <BadgeCaption id={legend} />

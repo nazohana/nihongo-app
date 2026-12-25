@@ -230,7 +230,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
     <div className={`modal buy ${bought ? 'party' : ''}`} onClick={close}>
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={toKana(p.title)} onClick={(e) => e.stopPropagation()}>
         <div className="party-body">
-          {bought && <p className="party-jp" lang="ja">ありがとう！</p>}
+          {bought && <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
           {bought && p.item ? (
             <span className="sub-card buy-card medal-pop">
               <span className="sub-img"><img src={p.img} alt="" draggable={false} /></span>

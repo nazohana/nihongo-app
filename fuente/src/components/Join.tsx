@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Ja } from '../lib/furigana'
 import { useAccount } from '../lib/account'
 import { googleReturn } from '../lib/google'
 import { Privacy, SignInForm } from './Account'
@@ -33,7 +34,7 @@ export function Join({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
         {ready ? <>
           <div className="party-body">
             <ThumbsUp />
-            <p className="party-jp" lang="ja">ようこそ！</p>
+            <p className="party-jp" lang="ja"><Ja text="ようこそ！" /></p>
             <h2>{title}</h2>
             <p className="party-text">¡Ya puedes continuar disfrutando y aprendiendo en Nekongo!</p>
             {a.notice && <p className="party-text muted">{a.notice}</p>}

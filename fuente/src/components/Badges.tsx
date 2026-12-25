@@ -25,7 +25,7 @@ import { Wrapped } from './Wrapped'
 import { playPrize } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
-import { DEFAULT_NAME, markSeen, setName, setPhoto, studyDay, useStore } from '../lib/store'
+import { DEFAULT_NAME, markSeen, setName, setPhoto, setShowRomaji, studyDay, useStore } from '../lib/store'
 import type { StartQuiz } from '../App'
 import { showSnack } from './Snackbar'
 import { Header, Icon } from './ui'
@@ -372,7 +372,7 @@ function Party({ id, onClose }: { id: string; onClose: () => void }) {
       <Confetti />
       <div className="modal-card party-card badge-modal-diamante" role="dialog" aria-modal="true" aria-label="¡Puzzle completo!">
         <div className="party-body">
-          <p className="party-jp" lang="ja">おめでとう！</p>
+          <p className="party-jp" lang="ja"><Ja text="おめでとう！" /></p>
           <h2>¡Puzzle completo!</h2>
           <div className="medal-pop"><BigBadge id={id} /></div>
           <BadgeCaption id={id} />
@@ -393,7 +393,7 @@ function GiftParty({ onClose }: { onClose: () => void }) {
       <Confetti />
       <div className="modal-card party-card badge-modal-leyenda" role="dialog" aria-modal="true" aria-label="¡Las 12 leyendas son tuyas!">
         <div className="party-body">
-          <p className="party-jp" lang="ja">おめでとう！</p>
+          <p className="party-jp" lang="ja"><Ja text="おめでとう！" /></p>
           <h2>¡Las 12 leyendas son tuyas!</h2>
           <div className="gift-grid medal-pop">{giftLegends([LEGENDS_GIFT]).map((id) => <Badge key={id} id={id} />)}</div>
           <p className="party-text">Un regalo solo para ti: la llama legendaria con los 12 animales del zodiaco japonés. Las tienes en «Ver avatares», en Perfil, y puedes poner cualquiera como foto de perfil.</p>
@@ -441,12 +441,15 @@ function useSyncing(wait: boolean) {
   return busy && !late
 }
 
+/** Aviso del rōmaji pendiente: guardado, porque entrar con Google al acabar la prueba de nivel recarga la página */
+const ROMAJI_HINT = 'nihongo-aviso-romaji'
+
 /**
  * Al empezar un mes cierra el ranking del anterior. Abre los premios de los niveles y los omamoris del ranking, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
  * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta.
  * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado. Suma el protector de racha gratis de cada mes y gasta los que hagan falta.
  */
-export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onKanji, start }: { paused: boolean; onStart: () => void; onShop: () => void; onStreak: () => void; onAccount: () => void; onKanji: () => void; start: StartQuiz }) {
+export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onSettings, onKanji, start }: { paused: boolean; onStart: () => void; onShop: () => void; onStreak: () => void; onAccount: () => void; onSettings: () => void; onKanji: () => void; start: StartQuiz }) {
   const weeks = useWeekBadges()
   const omamori = useOmamori()
   /** Con una compra abierta se espera: la última pieza del puzzle también se puede comprar */
@@ -511,6 +514,18 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onKanj
   const [shield, setShield] = useState<ReturnType<typeof protectStreak>>(null)
   const loading = useSyncing(!paused)
   useEffect(() => { if (!paused && !loading && !buying) { giveMonthProtector(); const r = protectStreak(); if (r) setShield(r) } }, [paused, loading, buying, today, days, pearls])
+  /** Al acabar la bienvenida: si el rōmaji se ha quedado activado, para decir dónde se cambia cuando no quede ninguna ventana */
+  const [romajiHint, setHint] = useState<boolean | null>(() => { const v = localStorage.getItem(ROMAJI_HINT); return v ? v === '1' : null })
+  const setRomajiHint = (v: boolean | null) => { setHint(v); try { if (v === null) localStorage.removeItem(ROMAJI_HINT); else localStorage.setItem(ROMAJI_HINT, v ? '1' : '0') } catch { /* solo se pierde si se recarga */ } }
+  const hinting = romajiHint !== null && !open && !buying && !paused && !next
+  useEffect(() => {
+    if (!hinting) return
+    const t = setTimeout(() => {
+      showSnack({ text: romajiHint ? <><b>Verás el japonés también en rōmaji.</b> Puedes quitarlo en los ajustes de Perfil.</> : <><b>¿Quieres ver el japonés también en rōmaji?</b> Actívalo en los ajustes de Perfil.</>, action: 'Ir a ajustes', whole: true, ms: 12000, onAction: onSettings })
+      setRomajiHint(null)
+    }, 700)
+    return () => clearTimeout(t)
+  }, [hinting])
   const quiet = !!shield && !open && !buying && !paused && !next
   useEffect(() => {
     if (!quiet || !shield) return
@@ -525,7 +540,7 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onKanj
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
   if (open === 'amigo') return <FriendModal onClose={() => setOpen(null)} />
   const close = () => { markSeen(open); setOpen(null) }
-  if (open === 'bienvenida') return <Welcome start={start} onClose={close} onAccount={onAccount} onKanji={onKanji} />
+  if (open === 'bienvenida') return <Welcome start={start} onClose={close} onLevel={(zero) => { setShowRomaji(zero); setRomajiHint(zero) }} onAccount={onAccount} onKanji={onKanji} />
   const [kind, week] = open.split('/')
   if (kind === 'duelo') return <DuelModal key={open} news={open} onClose={() => { if (week !== 'reto') markSeen(open); setOpen(null) }} start={start} />
   if (kind === 'wrapped') return <Wrapped year={week} onClose={close} />

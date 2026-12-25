@@ -1,4 +1,5 @@
 import { useEffect, type CSSProperties } from 'react'
+import { Ja } from '../lib/furigana'
 import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
 import { playPrize } from '../lib/sounds'
 import type { ExamLevel } from '../lib/pearls'
@@ -32,7 +33,7 @@ export function JlptEnd({ level, parts, gained, onExit, onShare }: { level: Exam
   return (
     <div className={`quiz-body result jlpt-end ${r.pass ? 'is-pass' : 'is-fail'}`}>
       <div className="cat-up" aria-hidden><img src={`./covers/${r.pass ? 'gato-banzai' : 'gato-bandana'}.webp`} alt="" draggable={false} /></div>
-      <p className="party-jp" lang="ja">{r.pass ? 'おめでとう！' : 'がんばって！'}</p>
+      <p className="party-jp" lang="ja"><Ja text={r.pass ? 'おめでとう！' : 'がんばって！'} /></p>
       <h2>{r.pass ? '¡Felicidades, lo has conseguido!' : '¡Ánimo, tú puedes!'}</h2>
       <p className="jlpt-msg">{r.pass
         ? <>Has aprobado el <b>Test JLPT {level}</b> con {ok} de {total} aciertos.</>

@@ -6,6 +6,8 @@ export interface Settings {
   speechRate: number
   showFurigana: boolean
   romajiInput: boolean
+  /** Rōmaji debajo de todo el japonés (Ja, en lib/furigana.tsx). Lo activa quien empieza de cero en la bienvenida. */
+  showRomaji: boolean
   autoSpeak: boolean
   /** Sonidos al recibir un premio (lib/sounds.ts) */
   prizeSounds: boolean
@@ -93,7 +95,7 @@ const DEFAULT: State = {
   duels: {},
   unlocked: { N4: false },
   exams: [],
-  settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, autoSpeak: true, prizeSounds: true, fontLevel: 3 },
+  settings: { speechRate: 0.85, showFurigana: true, romajiInput: true, showRomaji: false, autoSpeak: true, prizeSounds: true, fontLevel: 3 },
 }
 
 // Lo que usa load() va antes que ella: se ejecuta al cargar el módulo.
@@ -285,6 +287,9 @@ export function unlockN4() {
   update((s) => { s.unlocked.N4 = true })
   queueMicrotask(notifyTestRecorded)
 }
+
+/** Rōmaji en toda la app: activado para quien empieza de cero */
+export const setShowRomaji = (on: boolean) => update((s) => { s.settings.showRomaji = on })
 
 export const blankState = (): State => structuredClone(DEFAULT)
 export function resetAll(epoch?: number) {

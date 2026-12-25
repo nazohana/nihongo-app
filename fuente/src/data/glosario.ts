@@ -855,6 +855,34 @@ const SRC = `
 見渡{みわた}します|contemplar a lo lejos
 祝{いわ}います|celebrar
 離{はな}します|soltar
+ひらがな|hiragana
+カタカナ|katakana
+文字{もじ}|letra; carácter
+復習{ふくしゅう}|repaso
+お祈{いの}り|oración, plegaria
+ようこそ|bienvenido/a
+いってらっしゃい|que te vaya bien (a quien sale de casa)
+おめでとう|felicidades
+て形{けい}|forma て
+ない形{けい}|forma ない
+辞書形{じしょけい}|forma de diccionario
+た形{けい}|forma た
+命令形{めいれいけい}|forma imperativa
+受身{うけみ}|voz pasiva
+使役{しえき}|causativo
+敬語{けいご}|lenguaje honorífico
+大勢{おおぜい}|mucha gente
+なまはげ|Namahage (ogros de Año Nuevo)
+あじさい|hortensia
+あんこ|pasta dulce de judías
+だんご|dango (bolitas de arroz)
+きつね|zorro
+ちょうちん|farolillo de papel
+ほとんど|casi todo; casi
+ゆず|yuzu (cítrico)
+かぶと|casco de samurái
+大{おお}みそか|Nochevieja
+ながら|mientras
 `
 
 export const GLOSSARY: { jp: string; es: string }[] = SRC.trim().split('\n').map((l) => {
