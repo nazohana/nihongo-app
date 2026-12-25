@@ -34,7 +34,7 @@ function WeeklySection({ place, title, text, week, item, mine }: { place: 'karao
           <span className="li-title"><Ja text={x.title} /></span>
           <span className="sub-desc">{x.es}</span>
           {!done && <WeeklyPrize />}
-          {!done && x === item && <Deadline last={addDays(week, 6)} />}
+          {!done && x === item && <Deadline weekly last={addDays(week, 6)} />}
           <span className="sub-foot">{done ? <Progress pct={pct} /> : <span className="weekly-cta">Empezar</span>}{!done && <span className="muted">{x.tag}</span>}</span>
         </span>
       </button>

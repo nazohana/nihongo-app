@@ -176,7 +176,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
       {(song || story) && (
         <section className="card-section">
           <h2>Canción e historieta de la semana</h2>
-          <Deadline last={addDays(week, 6)} />
+          <Deadline weekly last={addDays(week, 6)} />
           <p className="muted">El lunes llegan otras. Lo que compras se queda en Temas para siempre.</p>
           <div className="shop-grid">
             {song && <Card p={songProduct(song.item, week)} note={song.item.es} off={song.bought ? mine : undefined} />}
