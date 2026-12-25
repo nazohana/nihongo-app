@@ -1,0 +1,46 @@
+/* El gato que lee en el suelo. Va por piezas (scripts/gato_libro.py), colocadas en % de este marco, de 950 x 960 en la lámina.
+   Sin animación (reducir movimiento) se queda mirando al centro del libro. */
+.reading { position: relative; isolation: isolate; flex: none; width: min(240px, 27vh); aspect-ratio: 950 / 960; margin: 14px auto 18px; }
+.reading::before { content: ''; position: absolute; z-index: -1; top: 50%; left: 50%; height: 84%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #f2a3a5; }
+.reading img { position: absolute; display: block; left: 0; top: 0; width: 100%; }
+.reading .reading-body { top: 18.75%; }
+.reading-head { position: absolute; left: 20.00%; top: -0.21%; width: 58.95%; aspect-ratio: 560 / 495; transform-origin: 50% 92%; }
+/* Lo blanco del ojo, por debajo del párpado: recorta la pupila */
+.reading-eye { position: absolute; left: 18.40%; top: 48.64%; width: 20.80%; height: 24.66%; border-radius: 50%; overflow: hidden; clip-path: inset(20% 0 0); }
+.reading-eye + .reading-eye { left: 60.40%; }
+.reading-eye i { position: absolute; left: 20%; top: 45%; width: 60%; height: 58%; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff 0 15%, #0000 17%) #4a2312; }
+.reading .reading-blink { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .reading-head { animation: reading-head 7.2s .3s infinite both; }
+  .reading-eye i { animation: reading-eye 7.2s .3s infinite both; }
+  .reading-blink { animation: reading-blink 7.2s .3s step-end infinite both; }
+}
+/* Tres renglones, de izquierda a derecha a saltitos y con vuelta rápida al siguiente. Parpadea al volver arriba */
+@keyframes reading-eye {
+  0.0%, 4.3% { transform: translate(-32%, -4%); }
+  7.0%, 11.3% { transform: translate(-11%, -4%); }
+  14.0%, 18.3% { transform: translate(11%, -4%); }
+  21.0%, 25.3% { transform: translate(32%, -4%); }
+  28.0% { transform: translate(32%, -4%); }
+  31.0%, 35.3% { transform: translate(-32%, 0%); }
+  38.0%, 42.3% { transform: translate(-11%, 0%); }
+  45.0%, 49.3% { transform: translate(11%, 0%); }
+  52.0%, 56.3% { transform: translate(32%, 0%); }
+  59.0% { transform: translate(32%, 0%); }
+  62.0%, 66.3% { transform: translate(-32%, 4%); }
+  69.0%, 73.3% { transform: translate(-11%, 4%); }
+  76.0%, 80.3% { transform: translate(11%, 4%); }
+  83.0%, 87.3% { transform: translate(32%, 4%); }
+  90.0% { transform: translate(32%, 4%); }
+  96%, 100% { transform: translate(-32%, -4%); }
+}
+@keyframes reading-head {
+  0% { transform: translate(-2.6%, 0.0%) rotate(3deg); animation-timing-function: linear; }
+  28% { transform: translate(2.6%, 0.0%) rotate(-3deg); animation-timing-function: ease-in-out; }
+  31% { transform: translate(-2.6%, 0.5%) rotate(3deg); animation-timing-function: linear; }
+  59% { transform: translate(2.6%, 0.5%) rotate(-3deg); animation-timing-function: ease-in-out; }
+  62% { transform: translate(-2.6%, 1.0%) rotate(3deg); animation-timing-function: linear; }
+  90% { transform: translate(2.6%, 1.0%) rotate(-3deg); animation-timing-function: ease-in-out; }
+  97%, 100% { transform: translate(-2.6%, 0) rotate(3deg); }
+}
+@keyframes reading-blink { 0% { opacity: 0; } 91% { opacity: 1; } 94.5% { opacity: 0; } }
