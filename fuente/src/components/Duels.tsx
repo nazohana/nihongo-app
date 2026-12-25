@@ -149,19 +149,19 @@ function DuelEnd({ duel, onClose }: { duel: DuelEntry; onClose: () => void }) {
  * Un timbrazo de teléfono antiguo: la tarjeta se levanta, vibra girando a los lados en dos ráfagas y cae con un rebote.
  * El giro depende del ancho, para que las esquinas se muevan lo mismo en un móvil que en un iPad.
  */
-const RING_MS = 2000, SWING_PX = 10
+const RING_MS = 2500, SWING_MS = 105, SWING_PX = 10
 function ringFrames(width: number): Keyframe[] {
   const max = Math.atan(SWING_PX / (width / 2)) * 180 / Math.PI
   const at = (ms: number, y: number, scale: number, turn = 0, easing = 'ease-in-out'): Keyframe => ({
     offset: ms / RING_MS, zIndex: 3, easing, transform: `translateY(${y}px) scale(${scale}) rotate(${turn * max}deg)`,
     boxShadow: `${3 - y * .5}px ${3 - y * .7}px 0 var(--ink)`,
   })
-  const burst = (from: number) => Array.from({ length: 9 }, (_, i) => at(from + i * 65, i % 2 ? -12 : -9, 1.03, (i % 2 ? 1 : -1) * Math.min(1, (9 - i) / 4)))
+  const burst = (from: number) => Array.from({ length: 7 }, (_, i) => at(from + i * SWING_MS, i % 2 ? -12 : -9, 1.03, (i % 2 ? 1 : -1) * Math.min(1, (7 - i) / 3)))
   return [
-    at(0, 0, 1, 0, 'cubic-bezier(.3, 1.6, .5, 1)'), at(200, -10, 1.03),
-    ...burst(265), at(850, -10, 1.03), at(1000, -10, 1.03),
-    ...burst(1065), at(1650, -10, 1.03, 0, 'ease-in'),
-    at(1770, 0, 1, 0, 'ease-out'), at(1860, -4, 1, 0, 'ease-in'), at(1940, 0, 1, 0, 'ease-out'), at(1970, -1, 1), at(RING_MS, 0, 1),
+    at(0, 0, 1, 0, 'cubic-bezier(.3, 1.6, .5, 1)'), at(250, -10, 1.03),
+    ...burst(355), at(1090, -10, 1.03), at(1290, -10, 1.03),
+    ...burst(1395), at(2130, -10, 1.03, 0, 'ease-in'),
+    at(2260, 0, 1, 0, 'ease-out'), at(2350, -4, 1, 0, 'ease-in'), at(2430, 0, 1, 0, 'ease-out'), at(2465, -1, 1), at(RING_MS, 0, 1),
   ]
 }
 /** Hace sonar la tarjeta cada vez que se entra en su pestaña, en cuanto se ve en pantalla. on: si hay algo que avisar */
