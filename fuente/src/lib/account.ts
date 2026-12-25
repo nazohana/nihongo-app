@@ -23,6 +23,7 @@ import { closeMonth, entryOf, monthsToClose } from './ranking'
 import { loadPeople, publishRanking, rankingRefs } from './rankingCloud'
 import { finishMigration, startMigration } from './sync'
 import { blankState, getState, normalizeState, reloadState, RANKING_NOTICE, replaceState, resetAll, thisMonth, type State } from './store'
+import { dropAllUnfinished } from './unfinished'
 
 const KEY = 'nihongo-cuenta-v1'
 const STASH = 'nihongo-cuenta-guardada-'
@@ -66,6 +67,7 @@ function stashCurrent() {
   if (!account.uid) return
   localStorage.setItem(STASH + account.uid, JSON.stringify({ state: getState(), base: account.base ?? null, fromGist: account.fromGist, ranking: account.ranking }))
   replaceState({ ...blankState(), settings: getState().settings })
+  dropAllUnfinished()
   invitesAt = 0
   setAccount({})
 }
@@ -191,6 +193,7 @@ export async function closeMonths() {
 /** Borra el progreso; con cuenta, también el de la nube y el de los demás dispositivos. */
 export function resetProgress() {
   resetAll(account.uid ? Date.now() : undefined)
+  dropAllUnfinished()
   if (account.uid) { setAccount({ ...account, base: getState() }); void syncAccount() }
 }
 

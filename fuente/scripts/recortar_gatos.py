@@ -1,4 +1,4 @@
-"""Recorta los gatos dibujados sobre verde liso (resultado, Test JLPT y duelo) y los deja en public/covers y public/duelo. Uso: python3 scripts/recortar_gatos.py <carpeta de los originales>
+"""Recorta los gatos dibujados sobre verde liso (resultado, Test JLPT, test a medias y duelo) y los deja en public/covers y public/duelo. Uso: python3 scripts/recortar_gatos.py <carpeta de los originales>
 En los dibujos con tinta gastada el verde asoma por las motas de dentro del gato: ahí se rellena con el color de alrededor y solo se hace transparente lo que rodea la figura."""
 import sys
 from pathlib import Path
@@ -31,6 +31,13 @@ def cut(im):
     return im.crop(im.getchannel('A').point(lambda v: 255 * (v > 40)).getbbox())
 
 
+def trim(im):
+    """Para un original que ya viene con fondo transparente: quita el halo tenue de alrededor"""
+    im = im.copy()
+    im.putalpha(im.getchannel('A').point(lambda v: max(0, min(255, round((v - 150) * 255 / 95)))))
+    return im.crop(im.getchannel('A').getbbox())
+
+
 def save(im, out, height, quality):
     im = im.resize((round(im.width * height / im.height), height), Image.LANCZOS)
     im.save(f'public/{out}.webp', quality=quality, method=6)
@@ -40,6 +47,8 @@ def save(im, out, height, quality):
 src = Path(sys.argv[1])
 for name in ('pulgar', 'banzai', 'bandana'):
     save(cut(Image.open(src / f'neko-{name}.png')), f'covers/gato-{name}', 720, 88)
+# Tarjeta para continuar un test a medias
+save(trim(Image.open(src / 'neko-libreta.png')), 'covers/gato-libreta', 400, 88)
 # Duelo: el blanco mira a la derecha y el añil a la izquierda, los dos apoyados en el borde de abajo
 duel = Image.open(src / 'duelo.png')
 half = duel.width // 2

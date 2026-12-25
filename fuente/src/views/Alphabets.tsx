@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { Header, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
+import { UnfinishedCard } from '../components/Unfinished'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { buildKanaTest, buildKanjiTest } from '../lib/engine'
@@ -31,6 +32,7 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
   if (script) return (
     <div className="page" key={script.id}>
       <HeroHeader title={script.title} jp={script.jp} img={`./heads/${script.img}.webp`} onBack={() => setMode(null)} />
+      <UnfinishedCard start={start} named has={(scope) => scope.startsWith(script.id)} />
       {script.id === 'kanji' ? <KanjiSection start={start} /> : <KanaSection script={script.id} start={start} />}
       {next && (
         <div className="sub-grid alpha-list">

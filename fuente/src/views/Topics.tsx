@@ -4,6 +4,7 @@ import { topicsOf, coverOf } from '../data/topics'
 import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
 import type { Topic, Subtopic } from '../lib/types'
 import { HeroHeader, Progress, Cover, PickGrid, Grade, ImgTag } from '../components/ui'
+import { UnfinishedCard } from '../components/Unfinished'
 import { SUB_DESC } from '../data/subinfo'
 import { ExamCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
@@ -165,10 +166,12 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
       onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)}
       onTest={(id) => start(subTest(topic.subtopics.find((x) => x.id === id)!))} />
   )
+  const unfinished = <UnfinishedCard start={start} named has={(scope) => scope === topic.id || topic.subtopics.some((s) => s.id === scope)} />
   // La de guerrilla va al grano: bajo la cabecera, una frase y las tarjetas
   if (topic.id === TRAVEL) return (
     <div className="page">
       <HeroHeader title={topic.title} jp={topic.jp} img="./heads/t00.webp" onBack={onBack} />
+      {unfinished}
       <p className="hero-lead">{topic.intro}</p>
       {grid}
     </div>
@@ -176,6 +179,7 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
   return (
     <div className="page">
       <HeroHeader title={topic.title} jp={topic.jp} img={coverOf(topic.id)} onBack={onBack} />
+      {unfinished}
       <section className="card-section">
         <h2>Introducción</h2>
         <Markdown text={topic.intro} />
@@ -194,6 +198,7 @@ function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtop
   return (
     <div className="page">
       <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} onBack={onBack} />
+      <UnfinishedCard start={start} has={(scope) => scope === sub.id} />
       {descOf(sub) && <p className="hero-lead"><Es text={descOf(sub)} /></p>}
       {sub.words ? <WordList words={sub.words} /> : (
       <section className="card-section">
