@@ -10,8 +10,8 @@ import './weekly.css'
 /** Lo que se gana con una misión semanal: la XP multiplicada y un omamori dorado */
 const WeeklyPrize = () => (
   <div className="weekly-prize">
-    <span className="weekly-gift"><span className="weekly-star"><img src="./icons/estrella.webp" alt="" /><small>XP</small></span><b>x{WEEKLY_TIMES}</b></span>
     <span className="weekly-gift"><OmamoriArt className="weekly-omamori" gold /><b>x1</b><span className="sr-only"> omamori dorado</span></span>
+    <span className="weekly-gift weekly-xp"><b>XP</b><b>x{WEEKLY_TIMES}</b></span>
   </div>
 )
 
