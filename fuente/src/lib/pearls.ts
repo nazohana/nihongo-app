@@ -22,12 +22,14 @@
  *   examen/test/duelo-<id>       examen JLPT gratis del omamori de ese duelo; siempre 0 perlas
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
  *   compra/dia/<AAAA-MM-DD>      de antes de los puzzles: ese día cuenta como cumplido, y da su pieza
- *   compra/racha/<desde>~<hasta> salvador de racha: esos días sin estudiar ya no la cortan, pero no suman; 0 perlas si se usó uno gratis
- *   compra/x2/<AAAA-MM-DD>       experiencia doble comprada para ese día (de 4:00 a 4:00)
+ *   compra/racha/<desde>~<hasta> de cuando la racha se recuperaba a mano: esos días sin estudiar ya no la cortan, pero no suman; con 0 perlas se gastó un protector gratis
+ *   protegido/<AAAA-MM-DD>       día sin estudiar en el que se gastó solo un protector: no corta la racha, pero no suma; siempre 0 perlas
+ *   compra/protector/<at>        protector de racha comprado
+ *   compra/x2/<AAAA-MM-DD>       experiencia doble comprada para ese día
  *   x2/<AAAA-MM-DD>              ídem, regalada en un omamori; siempre 0 perlas
  *   compra/x3/<AAAA-MM-DD>       experiencia triple comprada para ese día
  *   x3/<AAAA-MM-DD>              ídem, regalada en un omamori dorado; siempre 0 perlas
- *   salvador/<AAAA-MM>           salvador de racha gratis de ese mes, ya canjeado; siempre 0 perlas. Se gasta con un compra/racha/… de 0 perlas
+ *   salvador/<AAAA-MM>           protector de racha gratis de ese mes, ya canjeado; siempre 0 perlas
  *   compra/examen/<nivel>/<at>   intento del Test JLPT; 0 perlas si se usó uno gratis. Dura hasta que se termina un examen de ese nivel
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó; 0 perlas si salió en un omamori dorado
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
@@ -39,9 +41,9 @@
  */
 import { useMemo, useSyncExternalStore } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
-import { LEVEL_AVATARS, PRAYERS, PRICES, SHOP_AVATARS } from '../data/shop'
+import { LEVEL_AVATARS, PRAYERS, PRICES, releasedAvatars } from '../data/shop'
 import { addDays, PIECES, piecesIn, weekBadge, weekDays, weekOf, type Tier } from './badges'
-import { getState, notifyTestRecorded, streakDays, studyDay, update, useStore, type State } from './store'
+import { CHANGE_DAY, getState, markSeen, notifyTestRecorded, streakDays, studyDay, update, useStore, type State } from './store'
 
 type Ledger = State['pearls']
 const BUY = 'compra/'
@@ -50,9 +52,11 @@ const bought = (p: Ledger, kind: string) => { const pre = `${BUY}${kind}/`; retu
 export const balance = (p: Ledger) => Math.max(0, Object.values(p).reduce((a, b) => a + b, 0))
 
 /* ---------- días cumplidos ---------- */
+const SHIELD = 'protegido/'
 export interface Done { /** Días estudiados y comprados, en orden */ days: string[]; /** Días sin estudiar que ya no cortan la racha */ saved: Set<string> }
 export function doneOf({ days, pearls }: Pick<State, 'days' | 'pearls'>): Done {
-  const saved = new Set<string>()
+  // El día en que cambió la hora nadie pierde la racha: quien estudia de madrugada pasó del 24 al 26
+  const saved = new Set([CHANGE_DAY, ...Object.keys(pearls).filter((k) => k.startsWith(SHIELD)).map((k) => k.slice(SHIELD.length))])
   for (const gap of bought(pearls, 'racha')) {
     const [from, to] = gap.split('~')
     for (let d = from; d <= to; d = addDays(d, 1)) saved.add(d)
@@ -103,7 +107,7 @@ export function pieceOffers(s: Progress, week = weekOf()) {
 
 /** Días que hay para salvar una racha desde el último sin estudiar */
 export const SAVE_DAYS = 7
-/** La última racha, si se ha cortado hace poco: cuántos días tenía y con cuántos se queda al salvarla. */
+/** La última racha, de dos días o más, si se ha cortado hace poco: cuántos días tenía, con cuántos se queda al salvarla y qué días faltan. */
 export function brokenStreak({ days, saved }: Done, today = studyDay()) {
   const ok = (d: string) => days.includes(d) || saved.has(d)
   let to = ok(today) ? today : addDays(today, -1)
@@ -112,17 +116,39 @@ export function brokenStreak({ days, saved }: Done, today = studyDay()) {
   if (!prev || to < addDays(today, -SAVE_DAYS)) return null
   const lost = streakDays(days, saved, new Date(prev + 'T12:00'))
   if (lost < 2) return null
-  return { key: `${BUY}racha/${addDays(prev, 1)}~${to}`, lost, total: lost + streakDays(days, saved) }
+  const gap: string[] = []
+  for (let d = addDays(prev, 1); d <= to; d = addDays(d, 1)) if (!saved.has(d)) gap.push(d)
+  return { gap, lost, total: lost + streakDays(days, saved) }
 }
 
-/* ---------- salvador de racha gratis: uno al mes ---------- */
+/* ---------- protectores de racha: se gastan solos, uno por día sin estudiar ---------- */
 const SAVER = 'salvador/'
-/** El de este mes. Si no se canjea antes de que acabe, se pierde. */
+const PROTECTOR = `${BUY}protector/`
+export const protectorKey = (at = Date.now()) => `${PROTECTOR}${at}`
+/** El gratis de este mes. Si no se canjea antes de que acabe, se pierde. */
 export const saverKey = (day = studyDay()) => `${SAVER}${day.slice(0, 7)}`
-/** Los canjeados que quedan sin usar: no caducan */
-export function freeSavers(p: Ledger) {
-  const keys = Object.keys(p)
-  return Math.max(0, keys.filter((k) => k.startsWith(SAVER)).length - keys.filter((k) => k.startsWith(`${BUY}racha/`) && !p[k]).length)
+const got = (p: Ledger) => Object.keys(p).filter((k) => k.startsWith(SAVER) || k.startsWith(PROTECTOR))
+/** Los que quedan sin gastar: no caducan. Si un día protegido resulta que se estudió en otro dispositivo, su protector vuelve. */
+export function protectors({ days, pearls: p }: Progress) {
+  const used = Object.keys(p).filter((k) => (k.startsWith(SHIELD) ? !days.includes(k.slice(SHIELD.length)) : k.startsWith(`${BUY}racha/`) && !p[k]))
+  return Math.max(0, got(p).length - used.length)
+}
+/** Los conseguidos desde la última vez que se abrió la sección de la racha y que siguen sin gastar: los avisa un globo rojo */
+export const newProtectors = (s: Progress & Pick<State, 'seen'>) => Math.min(protectors(s), got(s.pearls).filter((k) => !s.seen.includes(k)).length)
+export const seeProtectors = () => { const s = getState(); got(s.pearls).filter((k) => !s.seen.includes(k)).forEach(markSeen) }
+
+/** Si la racha se ha cortado y hay protectores para todos los días que faltan, los gasta y dice cuántos y con qué racha se queda. Si no llegan, no gasta ninguno. */
+export function protectStreak(): { used: number; streak: number } | null {
+  let used = 0, streak = 0
+  for (;;) {
+    const s = getState(), b = brokenStreak(doneOf(s))
+    if (!b || b.gap.length > protectors(s)) break
+    used += b.gap.length
+    streak = b.total
+    update((x) => { for (const d of b.gap) x.pearls[`${SHIELD}${d}`] = 0 })
+  }
+  if (used) queueMicrotask(notifyTestRecorded)
+  return used ? { used, streak } : null
 }
 
 export const avatarKey = (photo: string) => `${BUY}avatar/${photo}`
@@ -168,16 +194,18 @@ export function openTry({ pearls, exams }: Pick<State, 'pearls' | 'exams'>, leve
 export type Boost = 2 | 3
 const giftBoost = (n: Boost, day: string) => `x${n}/${day}`
 export const boostKey = (n: Boost, day: string) => `${BUY}x${n}/${day}`
-/** Por cuánto se multiplica la experiencia ese día de estudio (de 4:00 a 4:00, así que son 24 horas). No se acumulan: si dos dispositivos sin conexión consiguieron uno cada uno, vale el mayor. */
+/** Por cuánto se multiplica la experiencia ese día. No se acumulan: si dos dispositivos sin conexión consiguieron uno cada uno, vale el mayor. */
 export const boostOn = (p: Ledger, day = studyDay()): Boost | undefined =>
   ([3, 2] as const).find((n) => giftBoost(n, day) in p || boostKey(n, day) in p)
+  // Los del día del cambio de hora se dieron hasta las 4:00
+  ?? (day === addDays(CHANGE_DAY, 1) && new Date().getHours() < 4 ? boostOn(p, CHANGE_DAY) : undefined)
 /** El día para el que se consigue ahora: siempre el siguiente */
 export const nextBoost = () => addDays(studyDay(), 1)
-/** Cuándo empieza la de ese día. De madrugada, antes de las 4:00, la del día siguiente es ese mismo día. */
+/** Cuándo empieza la de ese día */
 export function boostStart(day = nextBoost(), now = new Date()) {
   const at = new Date(day + 'T12:00')
   const left = Math.round((at.getTime() - new Date(now).setHours(12, 0, 0, 0)) / 864e5)
-  return `${left <= 0 ? 'hoy' : left === 1 ? 'mañana' : `el ${at.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}`} a las 4:00`
+  return `${left <= 1 ? 'mañana' : `el ${at.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}`} a las 0:00`
 }
 
 /* ---------- estado de las ventanas ---------- */
@@ -298,7 +326,7 @@ export function giveGoldOmamori({ level, weekly }: { level: ExamLevel; weekly?: 
   const gift: Pick<Omamori, 'avatar' | 'x3' | 'piece'> = {}
   if (kind === 'avatar') {
     const mine = levelAvatars(p)
-    const own = LEVEL_AVATARS.find((a) => !mine.includes(a.id)), shop = SHOP_AVATARS.find((a) => !(avatarKey(`tienda/${a.id}`) in p))
+    const own = LEVEL_AVATARS.find((a) => !mine.includes(a.id)), shop = releasedAvatars(studyDay().slice(0, 7)).find((a) => !(avatarKey(`tienda/${a.id}`) in p))
     if (own) { gift.avatar = `nivel/${own.id}`; key = `aprobado/avatar/${own.id}/${at}` }
     else if (shop) { gift.avatar = `tienda/${shop.id}`; key = avatarKey(gift.avatar) }
   } else if (kind === 'x3') {

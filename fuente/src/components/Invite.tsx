@@ -67,7 +67,7 @@ function OldCode() {
       <label htmlFor="invite-code">Código de una invitación anterior</label>
       <div>
         <input id="invite-code" value={text} maxLength={12} autoFocus autoComplete="off" autoCapitalize="characters" spellCheck={false} enterKeyHint="done" onChange={(e) => { setText(e.target.value); setResult(null) }} />
-        <button className="btn" disabled={!text.trim()}>Canjear</button>
+        <button className="btn" disabled={!text.trim()}>Obtener</button>
       </div>
       <p className="invite-result" role="status">{result && (won(result) ? WON : WHY[result] ?? 'Ese código no es válido. Revisa que esté completo.')}</p>
     </form>

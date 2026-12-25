@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState } from 'react'
 import { photoImg } from '../lib/photo'
 import { addMonths, badgeInfo, dayName, frameFor, frameName, monthWord, type Tier } from '../lib/badges'
-import { endOf, entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed } from '../lib/ranking'
+import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed } from '../lib/ranking'
 import { useStore } from '../lib/store'
-import { timeLeft, useNow, useToday } from '../lib/today'
+import { useToday } from '../lib/today'
 import { lastDay } from '../lib/year'
 import { FramedPhoto } from './Badges'
+import { Deadline } from './Deadline'
 import { PEARL } from './Pearls'
 import { DuelSheet } from './Duels'
 import { Sheet } from './Sheet'
@@ -13,7 +14,6 @@ import { Header } from './ui'
 import './ranking.css'
 
 const frameTitle = (tier: Tier) => frameName(tier).replace('m', 'M')
-const DAY = 24 * 60 * 60 * 1000
 const days = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
 
 function useMyEntry(): Entry {
@@ -36,19 +36,13 @@ export function RankingView() {
       <PrizeBanner month={month} onMore={() => setInfo(true)} />
       <section className="card-section">
         <h2 className="ranking-title">Sube en el ranking y gana premios</h2>
-        <MonthEnd month={month} />
+        <Deadline last={lastDay(month)} />
         <RankList rows={standings(me, duels)} onPick={setRival} />
       </section>
       {info && <PrizeSheet month={month} onClose={close} />}
       {rival && <DuelSheet rival={rival} onClose={closeRival} />}
     </div>
   )
-}
-
-/** Cuándo acaba el ranking del mes: en rojo si quedan menos de 3 días y, el último día, con las horas que faltan */
-function MonthEnd({ month }: { month: string }) {
-  const left = endOf(month).getTime() - useNow()
-  return <p className={`muted ranking-end ${left < 3 * DAY ? 'soon' : ''}`}>{left < DAY ? timeLeft(left) : `Hasta el ${dayName(lastDay(month))}`}</p>
 }
 
 /** Los tres marcos que se ganan este mes: el primero asoma un cuarto; el segundo, la mitad, y el tercero se ve entero */

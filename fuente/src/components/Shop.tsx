@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { PRICES, SHOP_AVATARS } from '../data/shop'
+import { PRICES, shopAvatars } from '../data/shop'
 import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {
-  askBuy, avatarKey, balance, brokenStreak, boostKey, boostOn, boostStart, buy, freeSavers, itemKey, pastAvatars, pieceOffers, SAVE_DAYS, saverKey, useCart, useDone, usePearls, type Boost, type ExamLevel, type Product,
+  askBuy, avatarKey, balance, brokenStreak, boostKey, boostOn, boostStart, buy, itemKey, pastAvatars, pieceOffers, protectorKey, protectors, saverKey, useCart, useDone, usePearls, type Boost, type ExamLevel, type Product,
 } from '../lib/pearls'
 import type { StartQuiz } from '../App'
 import { JLPT_LENGTH } from '../lib/jlpt'
@@ -12,8 +12,10 @@ import { examCover, useJlptTry } from './jlptTry'
 import type { Story } from '../lib/stories'
 import type { Song } from '../lib/types'
 import { songOffer, weeklyStories } from '../lib/weekly'
-import { setPhoto, streakDays, useStore } from '../lib/store'
+import { lastDay } from '../lib/year'
+import { setPhoto, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
+import { Deadline } from './Deadline'
 import { photoName } from './Badges'
 import { PEARL, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
@@ -86,6 +88,8 @@ const TIMES: Record<Boost, string> = { 2: 'doble', 3: 'triple' }
 /** Secciones a las que se puede llegar directamente: su id en la página */
 export const SAVER_PLACE = 'salvador'
 
+const protector = { text: 'Mantiene tu racha un día que no estudies. Se gasta solo y no caduca.', thanks: 'Se usará solo el día que no estudies. Lo verás en tu calendario de racha.' }
+
 /** `at`: sección en la que se abre, en lugar de arriba */
 export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string; onBack: () => void }) {
   const today = useToday()
@@ -97,8 +101,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   useEffect(() => { if (at) document.getElementById(at)?.scrollIntoView({ block: 'start' }) }, [at])
   const pieces = pieceOffers({ days, pearls })
   const broken = brokenStreak(done)
-  const streak = streakDays(done.days, done.saved)
-  const savers = freeSavers(pearls)
+  const shields = protectors({ days, pearls })
+  const need = (broken?.gap.length ?? 0) - shields
   const saver = saverKey(today)
   const month = monthWord(today.slice(0, 7))
   const nextMonth = monthWord(addMonths(today.slice(0, 7), 1))
@@ -138,7 +142,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
 
       <section className="card-section">
         <h2>Más experiencia</h2>
-        {active && <p className="x2-now"><span className="x2-tag">X{active}</span> Ahora está activo: cada test da el {TIMES[active]} de experiencia hasta las 4:00.</p>}
+        {active && <p className="x2-now"><span className="x2-tag">X{active}</span> Ahora está activo: cada test da el {TIMES[active]} de experiencia hasta las 24:00.</p>}
         <p className="muted">Dura 24 horas y se activa {boostStart(tomorrow)}, no al comprarlo. Solo puede haber uno por día.</p>
         <div className="shop-grid">
           {([2, 3] as const).map((n) => (
@@ -158,31 +162,22 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
       </section>
 
       <section className="card-section" id={SAVER_PLACE}>
-        <h2>Salvador de racha</h2>
-        <p className="muted">Recupera una racha cortada hasta {SAVE_DAYS} días después. Cada mes tienes uno gratis: canjéalo antes de que acabe y guárdalo hasta que lo necesites.</p>
+        <h2>Protector de racha</h2>
+        <p className="muted">Mantiene tu racha un día que no estudies. Se gasta solo y no caduca. {shields ? <b>Tienes {shields}.</b> : 'Ahora no tienes ninguno.'}</p>
+        {broken && <p className="muted">Tu racha de {broken.lost} días se ha cortado. Con {need} {need === 1 ? 'protector' : 'protectores'} más la recuperas y se queda en {broken.total}.</p>}
         <div className="shop-stack">
-          <Card wide off={saver in pearls ? `Ya lo has canjeado. El 1 de ${nextMonth} tendrás otro.` : undefined} note={`Hasta que acabe ${month}`} p={{
-            key: saver, price: 0, img: './shop/racha.webp', title: `Salvador gratis de ${month}`, free: saver in pearls ? 'Canjeado' : 'Canjear gratis',
-            text: 'Guárdalo y úsalo aquí cuando se corte una racha. Una vez canjeado, no caduca.',
-            thanks: 'Lo tienes guardado. Si se corta tu racha, úsalo aquí mismo.',
+          <Card wide off={saver in pearls ? `Ya lo tienes. El 1 de ${nextMonth} tendrás otro.` : undefined} note={`Hasta que acabe ${month}`} p={{
+            key: saver, price: 0, img: './shop/protector.webp', title: `Protector gratis de ${month}`, free: saver in pearls ? 'Obtenido' : 'Obtener gratis', ...protector,
           }} />
-          {broken ? (
-            <Card wide note={`Tenías ${broken.lost} días seguidos. Vuelves a ${broken.total}.${savers || saver in pearls ? '' : ' Canjea antes el gratis.'}`} p={{
-              key: broken.key, price: savers ? 0 : PRICES.streak, free: savers ? 'Usar salvador gratis' : undefined, img: './shop/racha.webp', title: 'Recupera tu última racha',
-              text: `Une tu racha de ${broken.lost} días con la de ahora: te quedas con ${broken.total} días seguidos. Los días sin estudiar no suman ni dan piezas.${savers ? ` Usas ${savers > 1 ? `uno de tus ${savers} salvadores` : 'tu salvador'} gratis.` : ''}`,
-              thanks: `Tu racha vuelve a ser de ${broken.total} días.`,
-            }} />
-          ) : (
-            <Card wide off={streak ? `Tu racha de ${streak} ${streak === 1 ? 'día' : 'días'} está a salvo.` : 'Ahora no hay ninguna racha que recuperar.'}
-              p={{ key: '', price: PRICES.streak, free: savers ? `${savers} ${savers === 1 ? 'guardado' : 'guardados'}` : undefined, img: './shop/racha.webp', title: 'Recupera tu última racha', text: '', thanks: '' }} />
-          )}
+          <Card wide note="Puedes guardar varios" p={{ key: protectorKey(), price: PRICES.streak, img: './shop/protector.webp', title: 'Protector de racha', ...protector }} />
         </div>
       </section>
 
       {(song || story) && (
         <section className="card-section">
           <h2>Canción e historieta de la semana</h2>
-          <p className="muted">Solo hasta el lunes, que llegan otras. Lo que compras se queda en Temas para siempre.</p>
+          <Deadline last={addDays(week, 6)} />
+          <p className="muted">El lunes llegan otras. Lo que compras se queda en Temas para siempre.</p>
           <div className="shop-grid">
             {song && <Card p={songProduct(song.item, week)} note={song.item.es} off={song.bought ? mine : undefined} />}
             {story && <Card p={storyProduct(story.item, week)} note="Historieta con su quiz" off={story.bought ? mine : undefined} />}
@@ -191,10 +186,11 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
       )}
 
       <section className="card-section">
-        <h2>Avatares exclusivos</h2>
-        <p className="muted">Solo se consiguen aquí.</p>
+        <h2>Kamis exclusivos</h2>
+        <Deadline last={lastDay(today.slice(0, 7))} />
+        <p className="muted">El 1 de {nextMonth} llegan otros tres. Los que compras son tuyos para siempre.</p>
         <div className="shop-grid three">
-          {SHOP_AVATARS.map(({ id }) => {
+          {shopAvatars(today.slice(0, 7)).map(({ id }) => {
             const photo = `tienda/${id}`
             return avatarKey(photo) in pearls ? <OwnedAvatar key={id} photo={photo} /> : <Card key={id} p={avatar(photo)} />
           })}
@@ -220,7 +216,7 @@ export function BuyModal({ onPlace }: { onPlace: (id: string) => void }) {
 }
 
 /** Sonido de cada clase de compra, por su clave (lib/pearls.ts). La pieza del puzzle pone el suyo. */
-const BUY_SOUND: Record<string, PrizeSound | undefined> = { avatar: 'avatar', cancion: 'cancion', historieta: 'historieta', racha: 'racha', x2: 'x2', x3: 'x3' }
+const BUY_SOUND: Record<string, PrizeSound | undefined> = { avatar: 'avatar', cancion: 'cancion', historieta: 'historieta', protector: 'racha', x2: 'x2', x3: 'x3' }
 
 function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
   const [bought, setBought] = useState(false)

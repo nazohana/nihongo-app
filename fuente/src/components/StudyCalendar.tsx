@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { adherence, longestStreak } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { nextLesson } from '../lib/lesson'
-import { useDone } from '../lib/pearls'
+import { newProtectors, protectors, seeProtectors, useDone } from '../lib/pearls'
 import { streakDays, streakRun, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { monthCells, monthLabel } from '../lib/year'
+import { Sheet } from './Sheet'
 import { Header, Icon } from './ui'
 import './calendar.css'
 
@@ -24,36 +25,46 @@ function monthsBetween(from: string, to: string) {
   return out
 }
 
+/** Globo rojo con los protectores de racha nuevos, hasta que se abre esta sección */
+export function ProtectorBadge() {
+  const n = useStore(newProtectors)
+  return n ? <span className="badge new-shields" role="img" aria-label={`${n} ${n === 1 ? 'protector de racha nuevo' : 'protectores de racha nuevos'}`}>{n}</span> : null
+}
+
 /** Racha en el centro de la barra superior: la llama está triste hasta que se termina el primer test del día. */
 export function StreakChip({ onClick }: { onClick: () => void }) {
   const { days, saved } = useDone()
   const done = days.includes(useToday())
   const n = streakDays(days, saved)
+  const fresh = useStore(newProtectors)
   return (
-    <button className="streak-chip" onClick={onClick} aria-label={`Racha de ${plural(n)}. ${done ? 'Hoy ya has estudiado' : 'Hoy aún no has estudiado'}. Ver el calendario`}>
-      <Icon key={String(done)} name={done ? 'racha' : 'racha-triste'} size={34} /><span>{n}</span>
+    <button className="streak-chip" onClick={onClick} aria-label={`Racha de ${plural(n)}. ${fresh ? 'Tienes un protector de racha nuevo. ' : ''}${done ? 'Hoy ya has estudiado' : 'Hoy aún no has estudiado'}. Ver el calendario`}>
+      <Icon key={String(done)} name={done ? 'racha' : 'racha-triste'} size={34} /><span>{n}</span><ProtectorBadge />
     </button>
   )
 }
 
 /**
  * Un calendario por mes, del primero en que se estudió al actual. Se abre en el actual.
- * Punto naranja: día de la racha actual, hueco si se recuperó en la tienda. Punto verde: día con un test terminado. Hay tantos de cada color como dice la leyenda.
+ * Punto naranja: día de la racha actual, hueco si la mantuvo un protector. Punto verde: día con un test terminado. Hay tantos de cada color como dice la leyenda.
  */
-export function StudyCalendar({ start, onBack }: { start: StartQuiz; onBack: () => void }) {
+export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onShop: () => void; onBack: () => void }) {
   const studied = useStore((s) => s.days)
   const { days: done, saved } = useDone()
   const today = useToday()
   const study = useMemo(() => new Set(studied), [studied])
   const { counted, streak } = useMemo(() => ({ counted: new Set(done), streak: new Set(streakRun(done, saved)) }), [done, saved, today])
   const total = streakDays(done, saved)
-  const recovered = [...streak].some((d) => !counted.has(d))
+  const protectedDays = [...streak].some((d) => !counted.has(d))
   const first = [...studied, ...done].reduce((a, b) => (b < a ? b : a), today)
   const months = monthsBetween(first, today)
   const adh = useMemo(() => adherence(studied, today), [studied, today])
   const longest = useMemo(() => longestStreak({ days: done, saved }), [done, saved])
   const completed = useStore((s) => s.completed), unlocked = useStore((s) => s.unlocked)
   const lesson = useMemo(() => nextLesson({ completed, unlocked }), [completed, unlocked])
+  const shields = useStore(protectors), fresh = useStore(newProtectors)
+  useEffect(() => { if (fresh) seeProtectors() }, [fresh])
+  const [info, setInfo] = useState(false)
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [])
 
@@ -64,10 +75,9 @@ export function StudyCalendar({ start, onBack }: { start: StartQuiz; onBack: () 
         <ul className="cal-legend">
           <li><i className="cal-dot streak" aria-hidden />Racha <b>{plural(total)}</b></li>
           <li><i className="cal-dot" aria-hidden />Día de estudio <b>{plural(study.size)}</b></li>
-          {recovered && <li><i className="cal-dot saved" aria-hidden />Recuperado</li>}
+          {protectedDays && <li><i className="cal-dot saved" aria-hidden />Protegido</li>}
         </ul>
       </div>
-      <p className="muted cal-note">El día cambia a las 4:00.</p>
       {months.map((month) => {
         const cells = monthCells(month.slice(0, 4), +month.slice(5) - 1)
         const label = `${monthLabel(+month.slice(5) - 1)} ${month.slice(0, 4)}`
@@ -81,7 +91,7 @@ export function StudyCalendar({ start, onBack }: { start: StartQuiz; onBack: () 
                   <li key={d} className={`${d === today ? 'today' : ''} ${d > today || d < first ? 'out' : ''}`} aria-current={d === today ? 'date' : undefined}>
                     {+d.slice(8)}
                     <span className="cal-dots">
-                      {streak.has(d) && <i className={`cal-dot ${counted.has(d) ? 'streak' : 'saved'}`}><span className="sr-only">{counted.has(d) ? ', racha' : ', recuperado'}</span></i>}
+                      {streak.has(d) && <i className={`cal-dot ${counted.has(d) ? 'streak' : 'saved'}`}><span className="sr-only">{counted.has(d) ? ', racha' : ', protegido'}</span></i>}
                       {study.has(d) && <i className="cal-dot"><span className="sr-only">, estudiado</span></i>}
                     </span>
                   </li>
@@ -98,6 +108,11 @@ export function StudyCalendar({ start, onBack }: { start: StartQuiz; onBack: () 
             <p><b>{plural(longest)}</b>Racha más larga<small>{total === longest ? 'Es la que llevas ahora' : 'Tu récord'}</small></p>
           </div>
         )}
+        <button className="cal-shield" onClick={() => setInfo(true)} aria-haspopup="dialog">
+          <Icon name="protector" size={64} className={shields ? '' : 'spent'} />
+          <span><b>{shields}</b>{shields === 1 ? 'Protector de racha' : 'Protectores de racha'}<small>{shields ? (shields === 1 ? 'Listo para usarse solo' : 'Listos para usarse solos') : 'Ahora no tienes ninguno'}</small></span>
+          <span className="cal-more" aria-hidden>›</span>
+        </button>
         {!study.has(today) && (
           <section className="cal-cta">
             <Icon name="racha-triste" size={56} />
@@ -109,6 +124,18 @@ export function StudyCalendar({ start, onBack }: { start: StartQuiz; onBack: () 
           </section>
         )}
       </div>
+      {info && (
+        <Sheet title="Protector de racha" onClose={() => setInfo(false)}>
+          <div className="shield-info">
+            <Icon name="protector" size={132} />
+            <p><b>Protege tu racha un día, automáticamente.</b></p>
+            <p>Si un día no estudias, se gasta uno solo y tu racha sigue. Ese día sale en el calendario con un círculo naranja y no suma.</p>
+            <p>Se gasta uno por cada día que faltes, y vale para rachas de 2 días o más. No caducan.</p>
+            <p className="shield-have">{shields ? <>Tienes <b>{shields}</b>.</> : 'Ahora no tienes ninguno.'} Cada mes hay uno gratis en la tienda.</p>
+            <button className="btn primary wide" onClick={() => { setInfo(false); onShop() }}>Ir a la tienda</button>
+          </div>
+        </Sheet>
+      )}
     </div>
   )
 }

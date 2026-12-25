@@ -90,7 +90,7 @@ export default function App() {
     if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
   }
   const openShop = (at?: string) => { closePath(); setQuiz(null); openProfile(); setShop(at ?? true) }
-  const showSaver = () => showSnack({ text: <><b>Tienes un salvador de racha gratis.</b> Canjéalo antes de que acabe {monthWord(thisMonth())}.</>, action: 'Canjear', whole: true, ms: 12000, onAction: () => openShop(SAVER_PLACE) })
+  const showSaver = () => showSnack({ text: <><b>Tienes un protector de racha gratis.</b> Consíguelo antes de que acabe {monthWord(thisMonth())}.</>, action: 'Obtener', whole: true, ms: 12000, onAction: () => openShop(SAVER_PLACE) })
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
     dropReview(refs.filter(isNameRef))
@@ -126,7 +126,7 @@ export default function App() {
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onShop={() => openShop()} />}
       {path && <LevelPathView onClose={closePath} />}
-      <BadgeNews start={setQuiz} paused={!!quiz || !!invited} covered={path || (tab === 'perfil' && !!shop)} onSaver={showSaver} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} />
+      <BadgeNews start={setQuiz} paused={!!quiz || !!invited} covered={path || (tab === 'perfil' && !!shop)} onSaver={showSaver} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} />
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />
       <WordTip />
