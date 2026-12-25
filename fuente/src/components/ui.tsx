@@ -65,7 +65,7 @@ export function Selector<T extends { id: string; title: ReactNode; sub?: ReactNo
           }} />
         </label>
       ))}
-      <button className="btn primary wide" disabled={!n} onClick={onStart}>Test {n} {n === 1 ? unit[0] : unit[1]}</button>
+      <button className="btn primary wide" disabled={!n} onClick={onStart}>Practica {n} {n === 1 ? unit[0] : unit[1]}</button>
     </div>
   )
 }
@@ -92,7 +92,7 @@ export function Check({ on, onChange, label }: { on: boolean; onChange: (v: bool
 export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img: string; pct?: number; disabled?: boolean }
 
 /**
- * Rejilla de tarjetas ilustradas: tocar la tarjeta abre su contenido, «Test» practica solo esa,
+ * Rejilla de tarjetas ilustradas: tocar la tarjeta abre su contenido, «Practica» lanza solo esa,
  * y las casillas marcadas forman el test mixto del botón de abajo.
  */
 export function PickGrid({ items, selected, setSelected, onOpen, onTest, onStart, unit }: {
@@ -118,8 +118,8 @@ export function PickGrid({ items, selected, setSelected, onOpen, onTest, onStart
               <span className="sub-foot">
                 {i.disabled ? <span className="tag">En preparación</span> : i.pct !== undefined ? <Progress pct={i.pct} /> : <span className="tag">Sin empezar</span>}
                 <span className="sub-actions">
-                  {!i.disabled && <button className="btn small" onClick={(e) => { e.stopPropagation(); onTest(i.id) }}>Test</button>}
-                  {!i.disabled && <Check on={selected.has(i.id)} label="Incluir en el test" onChange={(v) => { const s = new Set(selected); v ? s.add(i.id) : s.delete(i.id); setSelected(s) }} />}
+                  {!i.disabled && <button className="btn small" onClick={(e) => { e.stopPropagation(); onTest(i.id) }}>Practica</button>}
+                  {!i.disabled && <Check on={selected.has(i.id)} label="Incluir en la práctica" onChange={(v) => { const s = new Set(selected); v ? s.add(i.id) : s.delete(i.id); setSelected(s) }} />}
                 </span>
               </span>
             </span>
@@ -127,7 +127,7 @@ export function PickGrid({ items, selected, setSelected, onOpen, onTest, onStart
         ))}
       </div>
       <div className="sticky-cta">
-        <button className="btn primary wide" disabled={!n} onClick={onStart}>Test {n} {n === 1 ? unit[0] : unit[1]}</button>
+        <button className="btn primary wide" disabled={!n} onClick={onStart}>Practica {n} {n === 1 ? unit[0] : unit[1]}</button>
       </div>
     </>
   )
