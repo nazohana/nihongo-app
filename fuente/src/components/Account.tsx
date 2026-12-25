@@ -1,18 +1,28 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { confirmWithGoogle, deleteAccount, resetPassword, signIn, signInGoogle, signOut, signUp, useAccount } from '../lib/account'
+import { showSnack } from './Snackbar'
 import './account.css'
 
 const CONTACT = 'https://github.com/nazohana/nihongo-app/issues'
 
-/** «Tu cuenta», en Perfil */
-export function AccountSection() {
+/** «Tu cuenta», en Perfil: sin haber entrado, una tarjeta debajo del nivel (top); después, tras los ajustes */
+export function AccountSection({ top }: { top?: boolean }) {
   const a = useAccount()
+  // Al abrir la app, hasta que se sabe si la sesión sigue abierta, se da por buena
+  const out = !a.uid || (!!a.checked && !a.signedIn)
+  const was = useRef(out)
+  useEffect(() => {
+    // La tarjeta desaparece al entrar: se dice que ha ido bien (la ventana del final del test ya lo dice ella)
+    if (top && was.current && !out && !document.querySelector('.quiz')) showSnack({ text: <b>Ya has entrado en tu cuenta.</b>, action: 'Ver', onAction: () => document.getElementById('cuenta')?.scrollIntoView() })
+    was.current = out
+  }, [top, out])
   const [open, setOpen] = useState<'privacidad' | 'borrar' | null>(null)
   const when = a.lastSync ? new Date(a.lastSync).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : null
+  if (out !== !!top) return null
   return (
-    <section className="card-section" id="cuenta">
+    <section className={`card-section ${out ? 'account-card' : ''}`} id="cuenta">
       <h2>Tu cuenta</h2>
-      {a.signedIn && a.uid ? (
+      {!out ? (
         <>
           <p>Has entrado como <b className="account-email">{a.email}</b></p>
           <p className="muted">
@@ -27,7 +37,7 @@ export function AccountSection() {
               ? <>Tu sesión de <b className="account-email">{a.email}</b> ha caducado. Tu progreso sigue aquí; vuelve a entrar para guardarlo en tu cuenta.</>
               : 'Crea una cuenta gratis para no perder tu progreso y tenerlo igual en todos tus dispositivos. Lo que ya has estudiado aquí pasa a tu cuenta.'}
           </p>
-          <SignInForm busy={a.busy} />
+          <SignInForm busy={a.busy} onPrivacy={() => setOpen('privacidad')} />
         </>
       )}
       <div role="status">
@@ -40,15 +50,14 @@ export function AccountSection() {
           <button className="btn danger" disabled={a.busy} onClick={() => setOpen('borrar')}>Borrar la cuenta</button>
         </div>
       )}
-      <button className="link account-privacy" onClick={() => setOpen('privacidad')}>Aviso de privacidad</button>
+      {!out && <button className="link account-privacy" onClick={() => setOpen('privacidad')}>Aviso de privacidad</button>}
       {open === 'privacidad' && <Privacy onClose={() => setOpen(null)} />}
       {(open === 'borrar' || a.canDelete) && a.signedIn && <DeleteAccount onClose={() => setOpen(null)} />}
     </section>
   )
 }
 
-/** onPrivacy: donde el aviso de privacidad no está ya a la vista, enlaza a él */
-export function SignInForm({ busy, onPrivacy }: { busy: boolean; onPrivacy?: () => void }) {
+export function SignInForm({ busy, onPrivacy }: { busy: boolean; onPrivacy: () => void }) {
   const [mode, setMode] = useState<'crear' | 'entrar'>('crear')
   const [email, setEmail] = useState('')
   const [pass, setPass] = useState('')
@@ -61,13 +70,12 @@ export function SignInForm({ busy, onPrivacy }: { busy: boolean; onPrivacy?: () 
         <label>Correo<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Contraseña<input type="password" required minLength={mode === 'crear' ? 6 : undefined} autoComplete={mode === 'crear' ? 'new-password' : 'current-password'} value={pass} onChange={(e) => setPass(e.target.value)} />
           {mode === 'crear' && <small>6 caracteres como mínimo</small>}</label>
+        {/* Un enlace y no un botón, para que siga la línea del texto */}
+        {mode === 'crear' && <p className="muted account-legal">Al crear la cuenta aceptas el <a className="link" href="#privacidad" onClick={(e) => { e.preventDefault(); onPrivacy() }}>aviso de privacidad</a>.</p>}
         <button type="submit" className="btn primary" disabled={busy}>{busy ? 'Un momento…' : mode === 'crear' ? 'Crear cuenta' : 'Entrar'}</button>
       </form>
-      <div className="account-links">
-        <button className="link" onClick={() => setMode(mode === 'crear' ? 'entrar' : 'crear')}>{mode === 'crear' ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'}</button>
-        {mode === 'entrar' && <button className="link" disabled={busy || !email.trim()} onClick={() => void resetPassword(email)}>He olvidado la contraseña</button>}
-      </div>
-      <p className="muted account-legal">Al crear la cuenta aceptas el {onPrivacy ? <button type="button" className="link" onClick={onPrivacy}>aviso de privacidad</button> : 'aviso de privacidad'}.</p>
+      <button className="btn outline" onClick={() => setMode(mode === 'crear' ? 'entrar' : 'crear')}>{mode === 'crear' ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'}</button>
+      {mode === 'entrar' && <button className="link account-forgot" disabled={busy || !email.trim()} onClick={() => void resetPassword(email)}>He olvidado la contraseña</button>}
     </div>
   )
 }

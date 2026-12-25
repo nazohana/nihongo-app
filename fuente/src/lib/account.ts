@@ -40,7 +40,7 @@ interface Account {
   /** Ya consta en la nube quién me invitó */
   invited?: boolean
 }
-interface Live { /** Lo del ranking no se ha podido publicar o quitar */ rankingFailed?: boolean; signedIn: boolean; google: boolean; busy: boolean; error?: string; notice?: string; /** Google ya ha confirmado quién es y se puede borrar la cuenta */ canDelete?: boolean }
+interface Live { /** Ya se sabe si la sesión sigue abierta */ checked?: boolean; /** Lo del ranking no se ha podido publicar o quitar */ rankingFailed?: boolean; signedIn: boolean; google: boolean; busy: boolean; error?: string; notice?: string; /** Google ya ha confirmado quién es y se puede borrar la cuenta */ canDelete?: boolean }
 
 const loadAccount = (): Account => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch { return {} } }
 let account = loadAccount()
@@ -269,7 +269,7 @@ export function startAccount() {
   window.addEventListener('storage', (e) => { if (e.key === KEY) { account = loadAccount(); emit() } })
   onAuthStateChanged(auth, (user) => {
     if (user) adopt(user)
-    setLive({ signedIn: !!user, google: !!user && !user.providerData.some((p) => p.providerId === 'password') })
+    setLive({ checked: true, signedIn: !!user, google: !!user && !user.providerData.some((p) => p.providerId === 'password') })
     void syncAccount()
   })
   const g = googleReturn
