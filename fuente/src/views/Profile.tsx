@@ -2,7 +2,7 @@ import { NoSound } from '../components/NoSound'
 import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
-import { Switch, Icon, LevelNum } from '../components/ui'
+import { Switch, Icon, LevelNum, Xp } from '../components/ui'
 import { LevelSlider } from '../components/LevelSlider'
 import { Under } from '../lib/furigana'
 import { Fit } from '../components/Name'
@@ -216,7 +216,7 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
       <span className="lv-main">
         <b>Sube de nivel{boost && <span className="x2-tag" title={`Experiencia ${boost === 3 ? 'triple' : 'doble'} hasta las 24:00`}>X{boost}</span>}</b>
         <span className="level-join"><span className="lv-num"><LevelNum n={lv.lv} /></span><LevelBar lv={lv.lv} progress={lv.progress} /></span>
-        <small className="muted">{lv.toNext} XP para el nivel {lv.lv + 1} · Ver premios</small>
+        <small className="muted"><Xp n={lv.toNext} /> para el nivel {lv.lv + 1} · Ver premios</small>
       </span>
     </button>
   )

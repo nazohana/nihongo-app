@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { level } from '../lib/store'
 import { useYearXp } from '../lib/today'
-import { LevelNum } from './ui'
+import { LevelNum, Xp } from './ui'
 import { PRIZE_NAME, PrizeArt, useLevelPrizes } from './LevelPath'
 
 /** Barra de nivel con el premio del siguiente al final: es lo que se consigue al llenarla. */
@@ -21,7 +21,7 @@ export function LevelBar({ lv, progress }: { lv: number; progress: number }) {
 export function LevelChip({ onClick }: { onClick: () => void }) {
   const lv = level(useYearXp())
   return (
-    <button className="level-chip" onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} XP para el siguiente. Ver los premios de cada nivel`}>
+    <button className="level-chip" onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} puntos de experiencia para el siguiente. Ver los premios de cada nivel`}>
       <span className="lv-num"><LevelNum n={lv.lv} /></span><div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div>
     </button>
   )
@@ -55,7 +55,7 @@ export function XpBar({ from, to }: { from: number; to: number }) {
         {up && <span aria-hidden>★</span>}{up ? `¡Subes al nivel ${lv.lv}!` : `Nivel ${lv.lv}`}{up && <span aria-hidden>★</span>}
       </div>
       <LevelBar lv={lv.lv} progress={lv.progress} />
-      <small>{Math.ceil(lv.toNext)} XP para el siguiente nivel</small>
+      <small><Xp n={Math.ceil(lv.toNext)} /> para el siguiente nivel</small>
     </div>
   )
 }

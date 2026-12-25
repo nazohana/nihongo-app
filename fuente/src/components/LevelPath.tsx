@@ -7,6 +7,7 @@ import { weekOf, zodiacOf } from '../lib/badges'
 import { claimLevel, levelPrizes, type LevelPrize, type PrizeKind } from '../lib/levels'
 import { level, levelXp, useStore } from '../lib/store'
 import { useToday, useYearXp } from '../lib/today'
+import { Xp } from './ui'
 import { photoName } from './Badges'
 import { PEARL } from './Pearls'
 import { TapNumber, hideWordTip } from './Words'
@@ -121,7 +122,7 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
                   <b>{prizeText(p)}</b>
                   {p.got ? null
                     : claim ? <button className="btn primary small" onClick={() => claimLevel(p.lv)} aria-label={`Recoger el premio del nivel ${p.lv}`}>Recoger</button>
-                    : <small>{(levelXp(p.lv) - xp).toLocaleString('es-ES', { useGrouping: true })} XP más</small>}
+                    : <small><Xp n={levelXp(p.lv) - xp} /> más</small>}
                 </div>
               </li>
             )
@@ -132,7 +133,7 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
           </li>
         </ol>
       </div></div>
-      <p className="path-left">Te {toNext === 1 ? 'queda' : 'quedan'} <b>{toNext.toLocaleString('es-ES', { useGrouping: true })}</b> {toNext === 1 ? 'punto' : 'puntos'} de experiencia para subir al <b>nivel {lv + 1}</b><small>El nivel se reinicia cada año.</small></p>
+      <p className="path-left">Te {toNext === 1 ? 'queda' : 'quedan'} <b><Xp n={toNext} /></b> para subir al <b>nivel {lv + 1}</b><small>El nivel se reinicia cada año.</small></p>
     </div>
   )
 }

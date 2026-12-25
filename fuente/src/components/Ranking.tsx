@@ -15,7 +15,7 @@ import { PEARL } from './Pearls'
 import type { StartQuiz } from '../App'
 import { DuelSheet } from './Duels'
 import { Sheet } from './Sheet'
-import { Header } from './ui'
+import { Header, Xp } from './ui'
 import './ranking.css'
 
 const frameTitle = (tier: Tier) => frameName(tier).replace('m', 'M')
@@ -196,7 +196,7 @@ function RankRow({ e, onPick }: { e: Placed; onPick: (r: Placed) => void }) {
         <img className="medal-ring" src={ring} alt="" loading="lazy" draggable={false} />
       </span>
       <span className="rank-main"><b><Name>{e.name}</Name>{me && <em>Tú</em>}</b><small>Racha: {days(e.streak)} · Nv. {e.level}</small></span>
-      <span className="rank-xp">{e.xp.toLocaleString('es-ES')} XP{duel && <small aria-hidden>Retar ›</small>}</span>
+      <span className="rank-xp"><Xp n={e.xp} />{duel && <small aria-hidden>Retar ›</small>}</span>
       {duel && <button className="rank-hit" onClick={() => onPick(e)} aria-label={`Retar a ${e.name} a un duelo`} />}
     </li>
   )

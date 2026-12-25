@@ -18,7 +18,7 @@ import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { WEEKLY_TIMES } from '../lib/weekly'
 import { XpBar } from './XpBar'
-import { Icon } from './ui'
+import { Icon, Xp } from './ui'
 import { JlptEnd, JlptParty } from './JlptEnd'
 import { ShareExam } from './ShareExam'
 import { Markdown } from './Markdown'
@@ -199,7 +199,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
         <div className="quiz-body result">
           {!(spec.exam && pct < EXAM_PASS) && <ThumbsUp />}
           <h2>{score} / {total} correctas</h2>
-          <div className="xp-gain">+{gained.to - gained.from} XP{gained.weekly && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</div>
+          <div className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.weekly && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</div>
           <XpBar from={gained.from} to={gained.to} />
           {spec.placement && <Placement topics={spec.placement} hits={results.map((r) => !!r?.ok)} />}
           {spec.exam && (pct >= EXAM_PASS

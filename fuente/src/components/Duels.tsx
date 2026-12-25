@@ -6,6 +6,7 @@ import { loadTest } from '../lib/jlpt'
 import { playPrize } from '../lib/sounds'
 import { DEFAULT_NAME, getState, useStore } from '../lib/store'
 import { timeLeft, useNow } from '../lib/today'
+import { Xp } from './ui'
 import { Confetti } from './Badges'
 import { Name } from './Name'
 import { Sheet } from './Sheet'
@@ -40,7 +41,7 @@ const useMyName = () => useStore((s) => s.name) || DEFAULT_NAME
 /** Lo que está en juego */
 const Stakes = () => (
   <>
-    <p className="duel-stakes">Gana <b>{DUEL_WIN} puntos de experiencia</b> o pierde <b>{DUEL_LOSS}</b></p>
+    <p className="duel-stakes">Gana <b><Xp n={DUEL_WIN} /></b> o pierde <b><Xp n={DUEL_LOSS} /></b></p>
     <p>Quien salga victorioso se llevará la gloria, pero quien pierda bajará un poco su puntuación. ¡Ten cuidado!</p>
   </>
 )
@@ -60,7 +61,7 @@ export function DuelSheet({ rival, onClose, start }: { rival: Rival; onClose: ()
           <ul className="duel-rules">
             <li>Cada uno hace un test de su nivel. Gana quien acierte más.</li>
             <li>Haz el tuyo ahora o en las próximas {DUEL_HOURS} horas.</li>
-            <li>Si {rival.name} rechaza el duelo, te llevas {DUEL_DECLINED} XP y un omamori.</li>
+            <li>Si {rival.name} rechaza el duelo, te llevas <Xp n={DUEL_DECLINED} /> y un omamori.</li>
           </ul>
         </>
       )}
@@ -101,7 +102,7 @@ function DuelCall({ duel, mine, onClose, start }: { duel: DuelEntry; mine: boole
           <div className="party-text">
             <Stakes />
             {mine ? <p><b>{name}</b> va a hacer un test de su nivel. Haz el tuyo antes de que se acabe el tiempo: {timeLeft(deadline(duel) - Date.now()).toLowerCase()}.</p>
-              : <p><b>{name}</b> ya ha hecho su test. El tuyo será de tu nivel, y tienes {DUEL_HOURS} horas. Si rechazas no pierdes nada, pero {name} gana {DUEL_DECLINED} XP.</p>}
+              : <p><b>{name}</b> ya ha hecho su test. El tuyo será de tu nivel, y tienes {DUEL_HOURS} horas. Si rechazas no pierdes nada, pero {name} gana <Xp n={DUEL_DECLINED} />.</p>}
           </div>
         </div>
         {mine ? <button className="btn primary wide" autoFocus onClick={() => { onClose(); start(duelTest(duel)) }}>Practica ahora</button>
@@ -130,10 +131,10 @@ function DuelEnd({ duel, onClose }: { duel: DuelEntry; onClose: () => void }) {
         <div className="party-body">
           <Versus won={won} left={<><Name>{me}</Name>{score(mine)}</>} right={<><Name>{name}</Name>{score(theirs)}</>} />
           <h2>{title}</h2>
-          <p className={`duel-xp ${xp < 0 ? 'lost' : ''}`}>{xp > 0 ? '+' : xp < 0 ? '−' : ''}{Math.abs(xp)} XP</p>
-          <p className="party-text">{declined ? <>{name} no se ha atrevido. Por retarle te llevas {xp} puntos de experiencia y un omamori.</>
-            : won > 0 ? <>{!theirs && `${name} no ha hecho el test a tiempo. `}Te llevas {xp} puntos de experiencia, y {name} pierde {-duel.end!.rivalXp}.</>
-            : won < 0 ? <>{mine ? 'Has acertado menos' : `No has hecho el test a tiempo y ${name} sí`}{xp ? `: pierdes ${-xp} puntos de experiencia.` : '. No tenías puntos este mes, así que no pierdes nada.'}</>
+          <p className={`duel-xp ${xp < 0 ? 'lost' : ''}`}><Xp n={Math.abs(xp)} sign={xp > 0 ? '+' : xp < 0 ? '−' : ''} /></p>
+          <p className="party-text">{declined ? <>{name} no se ha atrevido. Por retarle te llevas <Xp n={xp} /> y un omamori.</>
+            : won > 0 ? <>{!theirs && `${name} no ha hecho el test a tiempo. `}Te llevas <Xp n={xp} />, y {name} pierde <Xp n={-duel.end!.rivalXp} />.</>
+            : won < 0 ? <>{mine ? 'Has acertado menos' : `No has hecho el test a tiempo y ${name} sí`}{xp ? <>: pierdes <Xp n={-xp} />.</> : '. No tenías puntos este mes, así que no pierdes nada.'}</>
             : mine ? 'Habéis acertado lo mismo: nadie gana ni pierde puntos.' : 'Ninguno ha hecho el test: nadie gana ni pierde puntos.'}</p>
           {mine && !declined && <p className="party-text">Por participar, te llevas un omamori.</p>}
         </div>
