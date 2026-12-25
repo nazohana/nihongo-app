@@ -4,14 +4,14 @@ import { Ja } from '../lib/furigana'
 import { WEEKLY_TIMES } from '../lib/weekly'
 import { Deadline } from './Deadline'
 import { OmamoriArt } from './LevelPath'
-import { Grade, ImgTag, Progress } from './ui'
+import { Grade, ImgTag, Progress, XpIcon } from './ui'
 import './weekly.css'
 
 /** Lo que se gana con una misión semanal: la XP multiplicada y un omamori dorado */
 const WeeklyPrize = () => (
   <div className="weekly-prize">
     <span className="weekly-gift"><OmamoriArt className="weekly-omamori" gold /><b>x1</b><span className="sr-only"> omamori dorado</span></span>
-    <span className="weekly-gift weekly-xp"><b>XP</b><b>x{WEEKLY_TIMES}</b></span>
+    <span className="weekly-gift weekly-xp"><XpIcon /><b>x{WEEKLY_TIMES}</b><span className="sr-only"> puntos de experiencia</span></span>
   </div>
 )
 

@@ -4,6 +4,7 @@ import { jlptScore, JLPT_MIN, type PartScore } from '../lib/jlpt'
 import { EXAM_PASS, useStore } from '../lib/store'
 import { playPrize } from '../lib/sounds'
 import type { ExamLevel } from '../lib/pearls'
+import { Xp } from './ui'
 import { Confetti } from './Badges'
 import { XpBar } from './XpBar'
 import './jlpt-end.css'
@@ -42,7 +43,7 @@ export function JlptEnd({ level, parts, gained, onExit, onShare }: { level: Exam
         ? <>Has aprobado el <b>Test JLPT {level}</b> con {ok} de {total} aciertos{min ? '' : ` (${r.pct}%)`}.{level === 'N5' && <> <b>El N4 ya está desbloqueado</b>: lo tienes en Temas.</>}</>
         : <>Esta vez no ha podido ser, pero has llegado hasta el final y eso ya es mucho. Repasa sobre todo <b>{weak}</b>: tus fallos te esperan en Repaso.</>}</p>
       {!r.pass && level === 'N5' && <p className="jlpt-msg">Has acertado un {r.pct}%. Necesitas al menos un <b>{EXAM_PASS}%</b> para aprobar{!n4 && ' y desbloquear el N4'}.</p>}
-      <div className="xp-gain">+{gained.to - gained.from} XP{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</div>
+      <div className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</div>
       <XpBar from={gained.from} to={gained.to} />
       <table className="jlpt-table">
         <thead><tr><th>Prueba</th><th>Aciertos</th><th>Puntos</th>{min && <th>Mínimo</th>}</tr></thead>

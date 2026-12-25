@@ -12,6 +12,7 @@ import { WEEKLY_TIMES } from '../lib/weekly'
 import { PLACEMENT_LENGTH } from '../lib/placement'
 import { PRIZES } from '../lib/ranking'
 import { EXAM_PASS, levelXp, XP_HIT, XP_MIN, XP_PERFECT } from '../lib/store'
+import { Xp } from './ui'
 import { Price } from './Pearls'
 
 const pct = (n: number) => `${Math.round(n * 100)}%`
@@ -35,11 +36,11 @@ export function Rules() {
 
       <h4>Experiencia y nivel</h4>
       <ul>
-        <li>Cada acierto da {XP_HIT} XP. Si no fallas ninguna, {XP_PERFECT} XP más.</li>
-        <li>Terminar un test da siempre al menos {XP_MIN} XP, aunque falles casi todo.</li>
+        <li>Cada acierto da <Xp n={XP_HIT} />. Si no fallas ninguna, <Xp n={XP_PERFECT} /> más.</li>
+        <li>Terminar un test da siempre al menos <Xp n={XP_MIN} />, aunque falles casi todo.</li>
         <li>El nivel sale de la experiencia del año y vuelve a 1 cada 1 de enero. Nada de lo desbloqueado se pierde.</li>
       </ul>
-      <Rows head={['Nivel', 'XP del año']} rows={LEVELS.map((n) => [n, levelXp(n).toLocaleString('es-ES', { useGrouping: true })])} />
+      <Rows head={['Nivel', 'XP del año']} rows={LEVELS.map((n) => [n, <Xp n={levelXp(n)} />])} />
 
       <h4>Qué trae un test con {PEARL_PCT}% o más, o un duelo</h4>
       <Rows head={['Premio', 'Probabilidad']} rows={[
@@ -148,9 +149,9 @@ export function Rules() {
       <ul>
         <li>Toca a un rival del ranking para retarle. Solo se puede con los que llevan «Retar» al lado. Los rivales a los que superes también pueden retarte a ti: una vez por semana cada uno y {WEEK_CALLS} entre todos. El último de la clasificación puede hacerlo dos veces y, con esa segunda, son {WEEK_CALLS + 1} como máximo. Si no superas a nadie, nadie te reta.</li>
         <li>Cada uno hace un test de su nivel, con los temas que ya ha empezado y el mismo número de preguntas. Quien reta puede hacerlo al momento, sin esperar respuesta, y el otro al aceptar. También podéis dejarlo para más tarde: el plazo es de {DUEL_HOURS} horas desde que envías el reto o lo aceptas. El resultado sale en cuanto termináis los dos. Solo se puede hacer una vez: si sales a medias, sigues por la misma pregunta.</li>
-        <li>Gana quien acierte más: se lleva {DUEL_WIN} XP, el triple de los {DUEL_LOSS} que pierde el otro. Quien pierde nunca baja de cero en el mes, y el premio de quien gana no cambia por eso. Con el mismo resultado hay empate y nadie gana ni pierde puntos.</li>
+        <li>Gana quien acierte más: se lleva <Xp n={DUEL_WIN} />, el triple de los <Xp n={DUEL_LOSS} /> que pierde el otro. Quien pierde nunca baja de cero en el mes, y el premio de quien gana no cambia por eso. Con el mismo resultado hay empate y nadie gana ni pierde puntos.</li>
         <li>Si a las {DUEL_HOURS} horas solo uno ha hecho el test, gana ese, sea quien sea. Si no lo ha hecho nadie, nadie gana ni pierde puntos.</li>
-        <li>Quien rechaza un reto no pierde nada, pero quien lo envió gana {DUEL_DECLINED} XP y un omamori, haya hecho ya su test o no.</li>
+        <li>Quien rechaza un reto no pierde nada, pero quien lo envió gana <Xp n={DUEL_DECLINED} /> y un omamori, haya hecho ya su test o no.</li>
         <li>El test suma también su experiencia normal y cuenta como día de estudio. En lugar del omamori de un test, recibes el del duelo al terminar el duelo, ganes o pierdas. Si no haces el test, no hay omamori, salvo que rechacen tu reto. Trae {range(DUEL_PEARLS)} perlas, un X2 o un examen JLPT gratis, y el {pct(GOLD_CHANCE)} de las veces se vuelve dorado.</li>
         <li>Solo puedes tener un duelo a la vez. Puedes retar a cualquier rival con el que no hayas tenido ya un duelo esa semana, y un reto tuyo rechazado también cuenta.</li>
         <li>Los puntos cuentan para el nivel y para el ranking del mes. Si bajas de nivel conservas sus premios, pero no se repiten al volver a subir.</li>
