@@ -1,7 +1,8 @@
 /**
  * Invitar a un amigo: los dos ganan INVITE_PEARLS perlas.
  *   1. Quien invita comparte ?amigo=<código>, de 6 letras: su identificador y una de control.
- *   2. El amigo, si estrena la app, recibe sus perlas al abrirlo.
+ *   2. El amigo, si estrena la app, recibe sus perlas al contestar a la bienvenida, tras hacer o saltarse el test si se le ofrece
+ *      (holdWelcome y takeWelcome). No necesita cuenta: si la crea después, pasan a ella con el resto de su progreso.
  *   3. Cuando el amigo entra en su cuenta, apunta en la nube quién le invitó, y quien invitó recibe las suyas al sincronizar
  *      (syncInvites, en account.ts): una vez por amigo y hasta INVITE_MAX amigos. Los dos necesitan cuenta.
  * iPhone y iPad: los enlaces se abren en Safari, que no comparte datos con la app instalada. La invitación pasa a la app en una
@@ -96,14 +97,14 @@ export function creditFriend(id: string): Redeemed {
   save({ [FRIEND + id]: INVITE_PEARLS })
   return 'amigo'
 }
+function giveWelcome(text: string, me = ensureId()) {
+  save({ [ME + me]: 0, [`${BY}${inviterOf(text)}/${me}`]: 0, [WELCOME]: INVITE_PEARLS })
+  if (iosApp()) dropCookie()
+}
 /** Canjea un código, sea el de quien me invita o el que me devuelve un amigo. */
 export function redeemCode(text: string, me?: string): Redeemed {
   const result = checkCode(text)
-  if (result === 'bienvenida') {
-    const id = me ?? ensureId()
-    save({ [ME + id]: 0, [`${BY}${inviterOf(text)}/${id}`]: 0, [WELCOME]: INVITE_PEARLS })
-    if (iosApp()) dropCookie()
-  }
+  if (result === 'bienvenida') giveWelcome(text, me)
   if (result !== 'amigo') return result
   const friend = clean(text).slice(0, ID)
   markSeen(SEEN + friend) // se celebra donde se ha canjeado
@@ -136,6 +137,28 @@ export function arrival(): Arrival | null {
   if (me && checkCode(from) === 'bienvenida') return { code: from, me }
   dropCookie()
   return null
+}
+
+/** Invitación aceptada en este dispositivo cuyas perlas aún no se han dado */
+const HELD = 'nihongo-invitacion-pendiente'
+/** Quien estrena la app recibe sus perlas al terminar la bienvenida, aunque entretanto se recargue la página o entre en una cuenta. */
+export function holdWelcome({ code, me }: Arrival) {
+  try {
+    localStorage.setItem(HELD, JSON.stringify({ code, me }))
+    if (iosApp()) dropCookie()
+  } catch { giveWelcome(code, me) }
+}
+/** La que espera. Ya se comprobó al llegar que estrenaba la app; si desde entonces ha entrado en una cuenta, no vale repetir ni invitarse a uno mismo. */
+export function heldWelcome(): Arrival | null {
+  const raw = localStorage.getItem(HELD)
+  if (!raw) return null
+  const held: Arrival = JSON.parse(raw), { pearls } = getState(), from = inviterOf(held.code)
+  return from && !(WELCOME in pearls) && !(ME + from in pearls) ? held : null
+}
+export function takeWelcome() {
+  const held = heldWelcome()
+  if (held) giveWelcome(held.code, held.me)
+  localStorage.removeItem(HELD)
 }
 export const clearLink = () => history.replaceState(history.state, '', location.pathname)
 

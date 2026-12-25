@@ -12,13 +12,14 @@ import { useAccount } from '../lib/account'
 import { useSync } from '../lib/sync'
 import { useNow, useToday } from '../lib/today'
 import { DuelModal } from './Duels'
+import { askPearlTip, PearlTip, pearlTipWaits } from './Pearls'
 import { RankingNotice } from './Ranking'
 import { hasWrapped, lastYear } from '../lib/year'
 import { challengeNow, duelNews, refreshDuels } from '../lib/duels'
 import { closeMonths } from '../lib/account'
-import { newFriends } from '../lib/invite'
+import { heldWelcome, newFriends } from '../lib/invite'
 import { monthsToClose, useMyFrame } from '../lib/ranking'
-import { FriendModal } from './Invite'
+import { FriendModal, WelcomePearls } from './Invite'
 import { Welcome } from './Welcome'
 import { isNewcomer } from '../lib/placement'
 import { OmamoriModal } from './Omamori'
@@ -450,7 +451,7 @@ const ROMAJI_HINT = 'nihongo-aviso-romaji'
  * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta.
  * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado. Suma el protector de racha gratis de cada mes y gasta los que hagan falta.
  */
-export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onSettings, onKanji, start }: { paused: boolean; onStart: () => void; onShop: () => void; onStreak: () => void; onAccount: () => void; onSettings: () => void; onKanji: () => void; start: StartQuiz }) {
+export function BadgeNews({ paused, place, onStart, onShop, onStreak, onAccount, onSettings, onKanji, start }: { paused: boolean; /** Sección a la vista: al cambiar se cierra el globo de las perlas */ place: string; onStart: () => void; onShop: () => void; onStreak: () => void; onAccount: () => void; onSettings: () => void; onKanji: () => void; start: StartQuiz }) {
   const weeks = useWeekBadges()
   const omamori = useOmamori()
   /** Con una compra abierta se espera: la última pieza del puzzle también se puede comprar */
@@ -502,7 +503,7 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onSett
   const entering = useSyncing(unaware)
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
   // El omamori del Test JLPT, la pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
-  const next = closing || checked !== now || (newcomer && arriving) ? null : (newcomer ? 'bienvenida' : null)
+  const next = closing || checked !== now || (newcomer && arriving) ? null : (newcomer ? 'bienvenida' : heldWelcome() ? 'invitado' : null)
     ?? news
     ?? (omamori?.jlpt || omamori?.level || omamori?.frame || omamori?.piece ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
@@ -523,7 +524,10 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onSett
   /** Al acabar la bienvenida: si el rōmaji se ha quedado activado, para decir dónde se cambia cuando no quede ninguna ventana */
   const [romajiHint, setHint] = useState<boolean | null>(() => { const v = localStorage.getItem(ROMAJI_HINT); return v ? v === '1' : null })
   const setRomajiHint = (v: boolean | null) => { setHint(v); try { if (v === null) localStorage.removeItem(ROMAJI_HINT); else localStorage.setItem(ROMAJI_HINT, v ? '1' : '0') } catch { /* solo se pierde si se recarga */ } }
-  const hinting = romajiHint !== null && !open && !buying && !paused && !next
+  /** Al acabar la bienvenida, un globo dice dónde están las perlas cuando no quede ninguna ventana. Los avisos esperan a que se cierre. */
+  const [tip, setTip] = useState(pearlTipWaits)
+  const calm = !open && !buying && !paused && !next
+  const hinting = romajiHint !== null && calm && !tip
   useEffect(() => {
     if (!hinting) return
     const t = setTimeout(() => {
@@ -532,7 +536,7 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onSett
     }, 700)
     return () => clearTimeout(t)
   }, [hinting])
-  const quiet = !!shield && !open && !buying && !paused && !next
+  const quiet = !!shield && calm && !tip
   useEffect(() => {
     if (!quiet || !shield) return
     const one = shield.used === 1
@@ -542,11 +546,12 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onSett
     }, 700)
     return () => clearTimeout(t)
   }, [quiet, shield])
-  if (!open) return null
+  if (!open) return tip ? <PearlTip calm={calm} loading={loading} place={place} onDone={() => setTip(false)} /> : null
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
+  if (open === 'invitado') return <WelcomePearls onClose={() => setOpen(null)} />
   if (open === 'amigo') return <FriendModal onClose={() => setOpen(null)} />
   const close = () => { markSeen(open); setOpen(null) }
-  if (open === 'bienvenida') return <Welcome start={start} onClose={close} onLevel={(zero) => { setShowRomaji(zero); setRomajiHint(zero) }} onAccount={onAccount} onKanji={onKanji} />
+  if (open === 'bienvenida') return <Welcome start={start} onClose={close} onLevel={(zero) => { setTip(askPearlTip()); setShowRomaji(zero); setRomajiHint(zero) }} onAccount={onAccount} onKanji={onKanji} />
   if (open === RANKING_NOTICE) return <RankingNotice onClose={close} />
   const [kind, week] = open.split('/')
   if (kind === 'duelo') return <DuelModal key={open} news={open} onClose={() => { if (week !== 'reto') markSeen(open); setOpen(null) }} start={start} />

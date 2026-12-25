@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { usePearls } from '../lib/pearls'
+import { useStore } from '../lib/store'
 import './shop.css'
 
 export const PEARL = './shop/perla.webp'
@@ -15,6 +16,49 @@ export function PearlChip({ onClick }: { onClick?: () => void }) {
   return onClick
     ? <button className="pearl-chip" onClick={onClick} aria-label={`${fmt(n)} perlas. Abrir la tienda`}>{inner}</button>
     : <span className="pearl-chip" role="img" aria-label={`${fmt(n)} perlas`}>{inner}</span>
+}
+
+/** Globo que enseña el contador a quien estrena la app: '1' mientras espera y '0' cuando ya se ha visto, aunque después borre su progreso */
+const TIP = 'nihongo-globo-perlas', TIP_MS = 3000
+export const pearlTipWaits = () => localStorage.getItem(TIP) === '1'
+export function askPearlTip() {
+  if (localStorage.getItem(TIP) === '0') return false
+  try { localStorage.setItem(TIP, '1') } catch { /* solo se pierde si se recarga */ }
+  return true
+}
+/** Sale debajo del contador cuando no queda ninguna ventana (`calm`). Los toques pasan a lo que hay debajo, y tocarlo también lo cierra. */
+export function PearlTip({ calm, loading, place, onDone }: { calm: boolean; loading: boolean; place: string; onDone: () => void }) {
+  const [at, setAt] = useState<{ top: number; right: number; arrow: number; place: string } | null>(null)
+  const box = useRef<HTMLParagraphElement>(null)
+  // Quien ha entrado en una cuenta con días de estudio ya conoce la app
+  const known = useStore((s) => s.days.length > 1)
+  const ready = calm && !loading
+  useEffect(() => {
+    if (at || !ready) return
+    const t = setTimeout(() => {
+      try { localStorage.setItem(TIP, '0') } catch { /* solo se pierde si se recarga */ }
+      const chip = document.querySelector('.topbar .pearl-chip')?.getBoundingClientRect()
+      if (known || !chip) return onDone()
+      const width = document.documentElement.clientWidth, right = Math.max(12, width - chip.right)
+      setAt({ top: chip.bottom + 12, right, arrow: width - right - (chip.left + chip.width / 2), place })
+    }, 500)
+    return () => clearTimeout(t)
+  }, [at, ready, known, place])
+  const over = !!at && (!calm || place !== at.place)
+  useEffect(() => { if (over) onDone() }, [over])
+  useEffect(() => {
+    if (!at) return
+    const t = setTimeout(onDone, TIP_MS)
+    const tap = (e: PointerEvent) => { const r = box.current?.getBoundingClientRect(); if (r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) onDone() }
+    document.addEventListener('pointerdown', tap)
+    window.addEventListener('resize', onDone)
+    return () => { clearTimeout(t); document.removeEventListener('pointerdown', tap); window.removeEventListener('resize', onDone) }
+  }, [at])
+  return (
+    <div role="status">
+      {at && !over && <p className="pearl-tip" ref={box} style={{ top: at.top, right: at.right, '--arrow': `${at.arrow}px` } as CSSProperties}>Aquí están tus perlas</p>}
+    </div>
+  )
 }
 
 /** Lo que tarda en subir la ventana de un premio (sheet-up, en styles.css): lo de dentro empieza a moverse después */
