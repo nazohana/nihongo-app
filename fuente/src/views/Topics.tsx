@@ -10,7 +10,7 @@ import { WordList } from '../components/WordList'
 import { Ja } from '../lib/furigana'
 import { ReviewBanner, ReviewView } from './Review'
 import { ComicSection, KaraokeSection } from './Media'
-import { MissionCard } from '../components/Mission'
+import { MissionSection } from '../components/Mission'
 import { hasContent, subTest, topicTest } from '../lib/lesson'
 import { testLength } from '../lib/pace'
 import { AccountPromo } from '../components/Account'
@@ -71,7 +71,7 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
       </section>
 
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
-      <MissionCard start={start} />
+      <MissionSection start={start} />
       <ReviewBanner group="gramatica" onOpen={() => setReview(true)} />
 
       <h2 className="level-title"><span className="level-pill n5">N5</span> Nivel básico</h2>

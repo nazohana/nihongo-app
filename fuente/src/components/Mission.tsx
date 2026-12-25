@@ -1,13 +1,12 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import type { StartQuiz } from '../App'
-import { addDays, weekOf } from '../lib/badges'
+import { weekOf } from '../lib/badges'
 import { isMissionDone, missionTest, stageOf, themeOf, type Theme } from '../lib/mission'
 import { speak, stopSpeaking } from '../lib/speech'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
-import { Deadline } from './Deadline'
 import { Markdown } from './Markdown'
-import { WeeklyPrize } from './WeeklyPrize'
+import { WeeklyCard, WeeklyModule } from './Weekly'
 import { Icon } from './ui'
 import { Words } from './Words'
 import './mission.css'
@@ -22,25 +21,18 @@ const SHADE: Record<string, string> = {
 const shade = (pic: string) => ({ '--shade': SHADE[pic] }) as CSSProperties
 const Scene = ({ pic }: { pic: string }) => <img className="mission-scene" src={`./mision/${pic}.webp`} alt="" draggable={false} />
 
-/** Misión de la semana, en Temas. Desaparece al terminarla y vuelve el lunes con otro tema. */
-export function MissionCard({ start }: { start: StartQuiz }) {
+/** Módulo de la misión de la semana, en Temas: el header es fijo y la tarjeta, la de cada semana. Desaparece al terminarla y vuelve el lunes con otro tema. */
+export function MissionSection({ start }: { start: StartQuiz }) {
   const week = weekOf(useToday())
   const done = useStore((s) => isMissionDone(s.pearls, week))
   const stage = useStore(stageOf)
   if (done) return null
   const theme = themeOf(week)
   return (
-    <button className="mission-card" style={shade(theme.pic)} onClick={() => start({ title: `Misión: ${theme.title}`, scope: 'mision', activities: missionTest(theme, stage), completes: [], mission: { week, theme, stage } })}>
-      <Scene pic={theme.pic} />
-      <span className="mission-text">
-        <span className="tag">Misión semanal</span>
-        <b>{theme.title}</b>
-        <span>Lee en japonés sencillo una leyenda o tradición y responde a las preguntas.</span>
-        <WeeklyPrize />
-        <Deadline weekly last={addDays(week, 6)} />
-      </span>
-      <span className="mission-cta">Empezar</span>
-    </button>
+    <WeeklyModule place="japon" title="Conoce más sobre Japón" text="¡Sumérgete en su cultura, sus historias y sus leyendas con estas apasionantes actividades!" prize>
+      <WeeklyCard img={`./mision/${theme.pic}.webp`} tag="Misión semanal" title={theme.title} text="Lee en japonés sencillo una leyenda o tradición y responde a las preguntas." week={week}
+        onOpen={() => start({ title: `Misión: ${theme.title}`, scope: 'mision', activities: missionTest(theme, stage), completes: [], mission: { week, theme, stage } })} />
+    </WeeklyModule>
   )
 }
 

@@ -3,5 +3,3 @@
 .card-section > .deadline { margin: 0 0 16px; }
 .card-section > .deadline + .muted { margin-top: -8px; }
 .weekly-card .deadline { font-size: max(11px, calc(14px + var(--fs, 0px))); }
-/* Sobre el fondo oscuro de la misión */
-.mission-card .deadline.soon { color: #ff8570; }
