@@ -71,6 +71,16 @@ function zodiacWave(day: string) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
 
+/** Tramo de bambú hasta el nivel siguiente. En el actual, una marca brillante señala el punto exacto (path.css). */
+function PathLine({ now, done, progress }: { now: boolean; done: boolean; progress: number }) {
+  return (
+    <span className="path-line" style={now ? { '--p': progress } as CSSProperties : undefined} aria-hidden>
+      {(now || done) && <i />}
+      {now && <b className="path-mark" />}
+    </span>
+  )
+}
+
 /** Niveles que se enseñan por delante, como mínimo */
 const AHEAD = 10
 
@@ -105,7 +115,7 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
             return (
               <li key={p.lv} ref={p.lv === lv ? here : undefined} value={p.lv} aria-current={p.lv === lv ? 'step' : undefined}
                 className={`${p.lv % 2 ? 'left' : 'right'} ${p.got ? 'got' : claim ? 'claim' : ''} ${reached ? 'reached' : ''} ${p.lv === lv ? 'now' : ''}`}>
-                <span className="path-line" aria-hidden><i style={{ height: `${p.lv < lv ? 100 : p.lv === lv ? progress * 100 : 0}%` }} /></span>
+                <PathLine now={p.lv === lv} done={p.lv < lv} progress={progress} />
                 <TapNumber className="path-node" n={p.lv} label={`Nivel ${p.lv}`} />
                 <div className="path-card">
                   <span className="path-art"><PrizeArt prize={p} />{p.got && <span className="stamp stamp-ok"><span>Obtenido</span></span>}</span>
@@ -118,7 +128,7 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
             )
           })}
           <li ref={lv === 1 ? here : undefined} value={1} className={`start reached ${lv === 1 ? 'now' : ''}`}>
-            <span className="path-line" aria-hidden><i style={{ height: `${lv > 1 ? 100 : progress * 100}%` }} /></span>
+            <PathLine now={lv === 1} done={lv > 1} progress={progress} />
             <TapNumber className="path-node" n={1} label="Nivel 1" />
           </li>
         </ol>
