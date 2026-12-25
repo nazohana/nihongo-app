@@ -156,16 +156,13 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 10px 14px 12px; }
 .shop-info b { font-size: max(13px, calc(17px + var(--fs, 0px))); line-height: 1.25; }
 .shop-info small { font-size: max(11px, calc(14px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }
-.shop-info .price, .shop-info .tag { margin-top: auto; }
+.shop-info .price { margin-top: auto; }
 /* Experiencias: la tarjeta abre su detalle */
-.exp-card .shop-art { position: relative; }
-.exp-card .shop-art .tag { position: absolute; top: 4px; right: 4px; max-width: calc(100% - 8px); margin: 0; font-size: min(max(11px, calc(13px + var(--fs, 0px))), 5vw); }
 .exp-price { align-self: stretch; display: flex; justify-content: center; margin-top: auto; padding: 7px 8px; border: 2px solid var(--ink); border-radius: 4px; background: var(--red); color: #fff; font-weight: 800; }
 .exp-price.off { border-color: #a8987c; background: #e2d4b4; color: var(--muted); }
 .exp-price.off img { opacity: .6; }
 .shop-card.wide .exp-price { align-self: flex-start; min-width: 150px; }
 /* Con la letra muy grande, que quepan en la mitad estrecha */
-.exp-card.wide .shop-art .tag { font-size: min(max(11px, calc(13px + var(--fs, 0px))), 3.7vw); padding-inline: min(8px, 1.4vw); }
 .exp-card.wide .exp-price .price { font-size: min(max(13px, calc(17px + var(--fs, 0px))), 6vw); }
 .exp-card.wide .exp-price img { width: 1.4em; height: 1.4em; }
 .exp-card.wide b { font-size: min(max(13px, calc(17px + var(--fs, 0px))), 6.4vw); }
@@ -213,4 +210,3 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 
 /* Tarjeta de Temas de lo que se acaba de comprar */
 .buy-card { width: min(100%, 360px); margin: 6px auto 14px; cursor: default; }
-.buy-card .tag { align-self: flex-start; }

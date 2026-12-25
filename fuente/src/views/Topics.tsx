@@ -3,7 +3,7 @@ import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
 import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
 import type { Topic, Subtopic } from '../lib/types'
-import { HeroHeader, Progress, Cover, PickGrid, Grade } from '../components/ui'
+import { HeroHeader, Progress, Cover, PickGrid, Grade, ImgTag } from '../components/ui'
 import { SUB_DESC } from '../data/subinfo'
 import { ExamCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
@@ -55,14 +55,14 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
         const { done, complete } = progress(t)
         return (
           <button key={t.id} className={`topic-card ${complete ? 'done' : ''}`} onClick={() => ready(t) && setTopic(t)}>
-            <Cover id={t.id} />
+            <Cover id={t.id} tag={complete ? '✓ Tema completado' : undefined} />
             <Grade pct={completed[t.id]} />
             <span className="tc-body">
               <span className="tc-num">{offset + i + 1}</span>
               <span className="tc-title">{t.title}</span>
               <span className="tc-jp" lang="ja"><Ja text={t.jp} /></span>
               <span className="tc-bar"><span style={{ width: `${complete ? 100 : (done / t.subtopics.length) * 100}%` }} /></span>
-              <span className="tc-meta">{complete ? <span className="tag">✓ Tema completado</span> : `${done}/${t.subtopics.length} subtemas`}</span>
+              {!complete && <span className="tc-meta">{done}/{t.subtopics.length} subtemas</span>}
             </span>
           </button>
         )
@@ -113,11 +113,11 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
                   const { done, complete } = progress(t)
                   return (
                     <button key={t.id} className={`sub-card mini-card ${complete ? 'done' : ''}`} onClick={() => ready(t) && setTopic(t)}>
-                      <span className="sub-img"><img src={coverOf(t.id)} alt="" loading="lazy" /></span>
+                      <span className="sub-img"><img src={coverOf(t.id)} alt="" loading="lazy" />{complete && <ImgTag text="✓ Completado" />}</span>
                       <Grade pct={completed[t.id]} />
                       <span className="sub-body">
                         <span className="li-title">{i + 1}. {t.title}</span>
-                        <span className="tc-meta">{complete ? <span className="tag">✓ Completado</span> : `${done}/${t.subtopics.length} subtemas`}</span>
+                        {!complete && <span className="tc-meta">{done}/{t.subtopics.length} subtemas</span>}
                       </span>
                     </button>
                   )
