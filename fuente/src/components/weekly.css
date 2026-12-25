@@ -6,7 +6,7 @@
 .weekly-karaoke { --line: .0446; --bg-top: #e33d23; color: #fff6e6; }
 .weekly-japon { --line: .0525; --bg-top: #132c4c; color: #fff6e6; }
 .weekly-historietas { --line: .0781; --bg-top: #e6a126; color: var(--ink); }
-.weekly-guerrilla { --line: .1116; --bg-top: #526127; color: #fff6e6; }
+.weekly-guerrilla { --line: .1116; --bg-top: #eeaaa2; color: var(--ink); }
 .weekly-top { position: relative; height: calc(var(--art) * .4286 + 34px); }
 .weekly-top > img { position: absolute; top: 0; right: 0; width: var(--art); max-width: none; height: auto; }
 .weekly-text { position: absolute; inset: var(--pop) auto 0 0; width: 42%; padding-left: max(24px, calc(50vw - 500px)); display: flex; flex-direction: column; justify-content: center; }
@@ -32,7 +32,6 @@
 /* Japonés de guerrilla: sin tarjetas, el progreso y el botón van bajo el texto, sobre el color */
 .travel-go { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .travel-go .tc-bar { margin: 0; }
-.travel-go .tc-bar span { background: #e6a126; }
 .travel-meta { font-weight: 600; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .travel-go .btn { margin-top: 4px; }
 @media (max-width: 640px) {
