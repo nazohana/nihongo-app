@@ -1,7 +1,9 @@
 """Recorta las láminas de actividades (rejillas 3x3 o 4x4) en viñetas sueltas para public/scenes/.
 Uso: python3 cut_scenes.py <carpeta de láminas> <carpeta de salida>"""
 import sys, os
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
 SHEETS = {
  'e0-parque': 'correr recoger lanzar caminar cruzar dar dormir despertar dientes',
@@ -18,6 +20,14 @@ SHEETS = {
  'v5-kanji': 'v-sol v-luna v-fuego v-arbol v-rio v-ojo v-oreja v-boca v-mano v-pie v-padre v-madre v-profesora v-medico v-estudiante v-oro',
  'v7-naturaleza': 'v-perro v-gato v-pajaro v-vaca v-caballo v-cerdo v-conejo v-insecto v-flor v-mar v-cielo v-estrella v-bosque v-isla v-piedra v-elefante',
  'v6-adj': 'v-grande v-pequeno v-nuevo v-viejo v-caro v-barato v-calor v-frio v-ocupado v-libre v-tranquilo v-animado v-rico v-dificil v-divertido v-mono',
+ 'k1-comida': 'v-chocolate v-pudin v-tarta v-helado v-zumo v-repollo v-hamburguesa v-pizza v-platano v-tomate v-limon v-melon v-galleta v-mermelada v-caramelo v-queso',
+ 'k2-cosas': 'v-camara v-piano v-sofa v-tenedor v-cuchillo v-corbata v-abrigo v-jersey v-sandwich v-mesa v-radio v-ordenador v-tenis v-jamon v-mantequilla v-vino',
+ 'k3-hiragana': 'v-azucar v-sal v-soja v-patata v-mandarina v-tofu v-carta v-mapa v-kimono v-billete v-pez-colores v-muneca v-telefono v-barco v-palillos v-bento',
+ 'k4-kanji': 'v-hombre v-mujer v-nino v-amigos estudiar v-bebe v-empresa v-camino v-tierra v-luz entrar de-pie v-largo v-muchos v-globo v-cometa',
+ 'k5-escenas': 'comprar-pudin comer-chocolate comer-helado piano beber-zumo comer-hamburguesa sofa fiesta tenis',
+ 'g1-viaje': 'g-noche g-desayuno g-cartera g-cafe g-brindis g-comer g-museo g-paloma g-presentarse',
+ 'g2-viaje': 'g-precio g-probar g-tarjeta g-picante g-cuenta g-agua g-taxi g-billetes g-revisor',
+ 'g3-viaje': 'g-foto g-asiento g-equipaje g-perdido g-barriga g-pasaporte g-bienvenida g-calentar g-bolsa',
 }
 
 def panel(gray, box):
@@ -39,10 +49,41 @@ def panel(gray, box):
     (x0, x1), (y0, y1) = edges(cols, w), edges(rows, h)
     return box[0] + x0, box[1] + y0, box[0] + x1, box[1] + y1
 
+CREAM, PINK, BROWN = (244, 230, 200), (242, 168, 160), (70, 42, 30)
+def numbers(out):
+    """Viñetas de los kanji de números: de 1 a 10 manzanas (n-1…n-10) y etiquetas de precio (n-100, n-1000, n-10000)."""
+    apple = Image.open(f'{out}/v-manzana.webp').convert('RGB')
+    mask, (w, h) = apple.copy(), apple.size
+    for xy in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)): ImageDraw.floodfill(mask, xy, (0, 0, 255), thresh=70)
+    alpha = mask.convert('RGB').split()[2].point(lambda v: 0 if v > 250 else 255).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8))
+    box = alpha.getbbox()
+    apple, alpha = apple.crop(box), alpha.crop(box)
+    rows = {1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [3, 2], 6: [3, 3], 7: [4, 3], 8: [4, 4], 9: [3, 3, 3], 10: [4, 3, 3]}
+    paper = Image.effect_noise((300, 300), 14).point(lambda v: v - 128 + 120)
+    def save(im, name): Image.blend(im, Image.merge('RGB', [paper] * 3), .05).save(f'{out}/{name}.webp', quality=78, method=6)
+    for n, lines in rows.items():
+        im = Image.new('RGB', (300, 300), CREAM)
+        size = min(200, int(270 / max(max(lines), len(lines))) - 6)
+        a, m = apple.resize((size, size), Image.LANCZOS), alpha.resize((size, size), Image.LANCZOS)
+        for r, k in enumerate(lines):
+            y = 150 + int((r - (len(lines) - 1) / 2) * (size + 8)) - size // 2
+            for c in range(k): im.paste(a, (150 + int((c - (k - 1) / 2) * (size + 6)) - size // 2, y), m)
+        save(im, f'n-{n}')
+    for n in (100, 1000, 10000):
+        im = Image.new('RGB', (900, 900), PINK); d = ImageDraw.Draw(im)
+        tag = [(60, 450), (230, 230), (840, 230), (840, 670), (230, 670)]
+        d.line([(170, 450), (60, 330), (0, 250)], fill=BROWN, width=16)
+        d.polygon(tag, fill=CREAM); d.line(tag + tag[:2], fill=BROWN, width=26, joint='curve')
+        d.ellipse((150, 415, 220, 485), fill=PINK, outline=BROWN, width=14)
+        f = ImageFont.truetype(FONT, {100: 220, 1000: 175, 10000: 145}[n])
+        d.text((535, 450), str(n), font=f, fill=BROWN, anchor='mm')
+        save(im.resize((300, 300), Image.LANCZOS), f'n-{n}')
+
 if __name__ == '__main__':
     src, out = sys.argv[1:3]
     os.makedirs(out, exist_ok=True)
     for sheet, ids in SHEETS.items():
+        if not os.path.exists(f'{src}/{sheet}.png'): continue
         ids = ids.split()
         n = 3 if len(ids) == 9 else 4
         im = Image.open(f'{src}/{sheet}.png').convert('RGB')
@@ -60,3 +101,4 @@ if __name__ == '__main__':
         for sid, cx, cy in (('v-montana', .8286, .250), ('v-pez', .8286, .735)):
             s = .285 * W
             im.crop((int(cx * W - s / 2), int(cy * H - s / 2), int(cx * W + s / 2), int(cy * H + s / 2))).resize((300, 300), Image.LANCZOS).save(f'{out}/{sid}.webp', quality=72, method=6)
+    numbers(out)

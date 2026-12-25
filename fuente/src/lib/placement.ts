@@ -5,7 +5,7 @@
 import type { QuizSpec } from '../components/Quiz'
 import { topicsOf } from '../data/topics'
 import { TOPIC_WORDS } from '../data/vocab'
-import { Asked, draw, grammarUnits, vocabUnits } from './engine'
+import { Asked, draw, drawOne, grammarUnits, vocabUnits } from './engine'
 import { hasContent } from './lesson'
 import type { State } from './store'
 
@@ -20,11 +20,13 @@ export function placementTest(): QuizSpec {
   const topics = topicsOf('N5'), asked = new Asked()
   // Las que sobran de repartir por igual van a los temas con más subtemas
   const extra = new Set([...topics].sort((a, b) => b.subtopics.length - a.subtopics.length).slice(0, PLACEMENT_LENGTH % topics.length))
-  const list = topics.flatMap((t) => {
+  const list = topics.flatMap((t, i) => {
     const n = Math.floor(PLACEMENT_LENGTH / topics.length) + (extra.has(t) ? 1 : 0)
     const words = vocabUnits(TOPIC_WORDS[t.id] ?? [], +t.id.slice(1))
     const grammar = draw(grammarUnits(t.subtopics.filter(hasContent)), n - (words.length ? 1 : 0), asked, KINDS)
-    return [...grammar, ...draw(words, n - grammar.length, asked, KINDS)].map((a) => ({ a, topic: t.id }))
+    // En uno de cada dos temas, la palabra se pregunta con su ilustración
+    const pic = i % 2 ? null : drawOne(words, asked, () => ['picToWord', 'wordToPic'])
+    return [...grammar, ...(pic ? [pic] : []), ...draw(words, n - grammar.length - (pic ? 1 : 0), asked, KINDS)].map((a) => ({ a, topic: t.id }))
   })
   return { title: 'Prueba de nivel N5', scope: 'nivel-N5', activities: list.map((x) => x.a), completes: [], placement: list.map((x) => x.topic) }
 }

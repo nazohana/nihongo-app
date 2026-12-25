@@ -621,3 +621,26 @@ profesiones|秘書{ひしょ}|secretario/a|N4
 personas|お嬢{じょう}さん|hija (de otra persona)|N4
 estudio|塾{じゅく}|academia de refuerzo|N4
 estudio|自由{じゆう}に|libremente|N4
+// Palabras del N5 sin tema: salen en su categoría de Vocabulario y en las ilustraciones de Alfabetos
+@sin-tema
+comida|チョコレート|chocolate|N5
+comida|ケーキ|tarta|N5
+comida|プリン|pudin, flan|N5
+comida|キャベツ|repollo|N5
+comida|ハンバーガー|hamburguesa|N5
+comida|ピザ|pizza|N5
+comida|バナナ|plátano|N5
+comida|トマト|tomate|N5
+comida|レモン|limón|N5
+comida|メロン|melón|N5
+comida|クッキー|galleta|N5
+comida|ジャム|mermelada|N5
+comida|キャンディー|caramelo|N5
+comida|チーズ|queso|N5
+comida|ハム|jamón cocido|N5
+comida|バター|mantequilla|N5
+comida|しょうゆ|salsa de soja|N5
+comida|じゃがいも|patata|N5
+comida|豆腐{とうふ}|tofu|N5
+comida|お弁当{べんとう}|comida para llevar|N5
+casa|ソファー|sofá|N5

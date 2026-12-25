@@ -5,7 +5,7 @@ import { SwipeRow } from '../components/SwipeRow'
 import { showSnack } from '../components/Snackbar'
 import { markLearned, refKey, toggleMark, useStore, type ReviewEntry } from '../lib/store'
 import { testLength } from '../lib/pace'
-import { buildTest, unitsFromRefs, ITEM_BY_ID, VOCAB_BY_ID, KANA_BY_ID, KANJI_BY_ID } from '../lib/engine'
+import { buildReviewTest, ITEM_BY_ID, VOCAB_BY_ID, KANA_BY_ID, KANJI_BY_ID } from '../lib/engine'
 import { describeJlpt, jlptSkill } from '../lib/jlpt'
 import { Ja, fillBlank, blankOf, toPlain } from '../lib/furigana'
 import { formTitle } from '../lib/conjugate'
@@ -98,7 +98,7 @@ export function ReviewView({ start, onBack }: { start: StartQuiz; onBack: () => 
   /** «vocabulario y alfabeto» */
   const names = on.map((g) => g.label.toLowerCase()).join(' y ')
   const begin = () =>
-    start({ title: every ? 'Repaso' : `Repaso de ${names}`, scope: every ? 'repaso' : `repaso-${on.map((g) => g.id).join('-')}`, activities: buildTest(unitsFromRefs(pickForReview(entries).map((e) => e.ref)), testLength()), completes: [], review: true })
+    start({ title: every ? 'Repaso' : `Repaso de ${names}`, scope: every ? 'repaso' : `repaso-${on.map((g) => g.id).join('-')}`, activities: buildReviewTest(pickForReview(entries).map((e) => e.ref), testLength()), completes: [], review: true })
   return (
     <div className="page">
       <Header title="Repaso" jp="ふくしゅう" onBack={onBack} />

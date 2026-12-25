@@ -4,6 +4,7 @@
 // = japonés | español | situación | familia
 //     situación: cuándo se dice; con ella se pregunta «¿Qué dices?». Sin ella, la frase solo se escucha y se traduce.
 //     familia: las frases de la misma familia no salen juntas como opciones, porque valdrían las dos. Una frase puede ser de varias, separadas por espacios.
+// i ilustración de la situación, de public/scenes (sin extensión)
 // b opción incorrecta | por qué      (hacen falta 3 y un hueco [ ] en la frase)
 // Repaso recuerda las frases por su posición: añade las nuevas siempre al final de su subtema, y los subtemas al final.
 @sub Saludar y despedirse | Hola, buenos días, un placer y adiós.
@@ -13,9 +14,12 @@ Con estas frases ya puedes entrar en cualquier sitio. Una pequeña inclinación 
 - さようなら suena a despedida larga. Si vas a volver a ver a esa persona, mejor じゃあ、また.
 = こんにちは。 | Hola. | Son las dos de la tarde y te cruzas con la dueña de tu alojamiento. | hola
 = おはようございます。 | Buenos días. | Son las ocho de la mañana y bajas a desayunar al hotel. | hola
+i g-desayuno
 = こんばんは。 | Buenas noches (al llegar). | Son las nueve de la noche y entras en un bar pequeño. | hola
 = おやすみなさい。 | Buenas noches (al irte a dormir). | Te vas a la cama y te despides de los demás huéspedes. | adios
+i g-noche
 = はじめまして。 | Encantado/a. | Te acaban de presentar a alguien. Es lo primero que le dices. | placer
+i g-presentarse
 = お会{あ}いできて うれしいです。 | Es un placer conocerte. | Llevabas tiempo queriendo conocer a esa persona y por fin la tienes delante. | placer
 = さようなら。 | Adiós. | Dejas el pueblo y seguramente no volverás a ver a tus anfitriones. | adios
 = じゃあ、また。 | ¡Hasta luego! | Te despides de un amigo con el que has quedado otra vez mañana. | adios
@@ -32,10 +36,12 @@ La cortesía abre todas las puertas en Japón. Si solo te aprendes una palabra, 
 = ありがとうございます。 | ¡Muchas gracias! | La recepcionista te entrega la llave de tu habitación. | gracias
 = どうも。 | Gracias (informal). | Un amigo te pasa la sal y quieres agradecérselo sin ceremonias. | gracias
 = 助{たす}かりました。 | ¡Te lo agradezco, me has salvado! | Una señora te devuelve la cartera que habías perdido. | gracias
+i g-cartera
 = どういたしまして。 | De nada. | Alguien te da las gracias por sujetarle la puerta. | nada
 = よかったです。 | ¡Me alegro! | Te cuentan que al final todo ha salido bien. | alegro
 = すみません。 | Perdone, disculpe. | Quieres llamar la atención de alguien por la calle para preguntarle algo. | perdon
 = ごめんなさい。 | Lo siento. | Le has tirado el café encima a tu compañero de viaje. | perdon
+i g-cafe
 = お願{ねが}いします。 | Por favor (al pedir algo). | Te ofrecen ayuda con la maleta y dices que sí. | favor
 = 大丈夫{だいじょうぶ}です。 | No, gracias, estoy bien. | Te ofrecen más arroz y ya no puedes más. | no
 = はい、そうです。 | Sí, así es. | Te preguntan si eres el huésped de la habitación 12, y lo eres. | si
@@ -45,11 +51,15 @@ Son fórmulas fijas: se dicen siempre igual y siempre en el mismo momento. Tradu
 - Antes de comer, いただきます; al terminar, ごちそうさまでした. Díselo también al cocinero al salir del restaurante.
 - 行{い}ってきます y ただいま van en pareja: la primera al salir de casa o del alojamiento y la segunda al volver.
 = いただきます。 | ¡A comer! (gracias por la comida) | Tienes el plato delante y vas a empezar a comer. | comer
+i g-comer
 = ごちそうさまでした。 | Gracias, estaba todo muy rico (al terminar). | Has terminado de comer y das las gracias por la comida. | acabar
 = 乾杯{かんぱい}！ | ¡Salud! (al brindar) | Todos levantan el vaso para brindar. | brindis
+i g-brindis
 = お邪魔{じゃま}します。 | Con permiso (al entrar en una casa). | Te invitan a una casa y vas a cruzar la puerta. | entrar
 = 行{い}ってきます。 | ¡Me voy, luego vuelvo! | Sales del alojamiento a pasear y volverás por la noche. | salir
+i salir
 = ただいま。 | ¡Ya estoy aquí! (al volver) | Vuelves al alojamiento después de todo el día fuera. | volver
+i volver
 = お疲{つか}れさまでした。 | ¡Buen trabajo! (al acabar algo juntos) | Tu grupo termina una excursión larguísima y os despedís cansados. | trabajo
 = 気{き}をつけて！ | ¡Ve con cuidado! | Un amigo sale de viaje y te despides deseándole que no le pase nada. | animo
 = がんばって！ | ¡Ánimo! | Un amigo está a punto de presentarse a un examen. | animo
@@ -60,9 +70,13 @@ Con una palabra y la cara adecuada ya estás conversando. En japonés se reaccio
 - Entre amigos se alargan: すごーい, かわいー.
 - やばい y まじで son muy coloquiales. Con gente mayor o en un hotel, mejor すごいですね y 本当{ほんとう}ですか.
 = すごい！ | ¡Qué pasada! | Ves el monte Fuji por primera vez. | rico mono bonito divertido bien
+i fuji
 = おいしい！ | ¡Qué rico! | Acabas de probar el primer bocado y te encanta. | rico
+i v-rico
 = かわいい！ | ¡Qué mono! | Ves un gatito dormido en la puerta de un templo. | mono
+i v-mono
 = きれい！ | ¡Qué bonito! | Llegas a un jardín lleno de cerezos en flor. | bonito
+i v-primavera
 = 楽{たの}しい！ | ¡Qué divertido! | Estás bailando en una fiesta de verano y te lo pasas en grande. | divertido
 = やばい！ | ¡Qué fuerte! (coloquial) | | rico mono bonito divertido bien susto
 = 最高{さいこう}！ | ¡Lo mejor! | | rico mono bonito divertido bien
@@ -72,7 +86,9 @@ Con una palabra y la cara adecuada ya estás conversando. En japonés se reaccio
 = なるほど。 | Ah, ya entiendo. | Te explican cómo funciona la lavadora del hotel y por fin lo pillas. | entiendo
 = もちろん！ | ¡Claro que sí! | Te preguntan si te apuntas a cenar y estás deseándolo. | claro
 = 残念{ざんねん}！ | ¡Qué pena! | Llegas al museo y hoy está cerrado. | pena
+i g-museo
 = びっくりした！ | ¡Qué susto! | Una paloma sale volando justo delante de tu cara. | susto
+i g-paloma
 @sub Comprar | ¿Cuánto vale?, quiero esto y ¿puedo pagar con tarjeta?
 Señalar funciona de maravilla. Con これ («esto») y el dedo puedes comprar casi cualquier cosa.
 
@@ -80,17 +96,21 @@ Señalar funciona de maravilla. Con これ («esto») y el dedo puedes comprar c
 - **〜は ありますか**: «¿tienen…?».
 - Lleva algo de efectivo: hay sitios pequeños que no aceptan tarjeta.
 = いくらですか。 | ¿Cuánto vale? | Un llavero te gusta, pero no lleva el precio. | precio
+i g-precio
 = [これ]を ください。 | Quiero esto, por favor. | Ya te has decidido: señalas lo que quieres comprar. | quiero
 b どこ | どこ es «dónde».
 b いくら | いくら es «cuánto»; para preguntar el precio, いくらですか.
 b だれ | だれ es «quién».
 = [カード]で 払{はら}えますか。 | ¿Puedo pagar con tarjeta? | No llevas efectivo y vas a pagar. | pagar
+i g-tarjeta
 b 袋{ふくろ} | 袋{ふくろ} es «bolsa».
 b トイレ | トイレ es «baño».
 b 電車{でんしゃ} | 電車{でんしゃ} es «tren».
 = 袋{ふくろ}は いりません。 | No necesito bolsa. | El dependiente saca una bolsa, pero tú ya llevas mochila. | bolsa
+i g-bolsa
 = 見{み}ているだけです。 | Solo estoy mirando. | Un dependiente se acerca a ayudarte, pero no vas a comprar nada. | mirar
 = 試着{しちゃく}しても いいですか。 | ¿Me lo puedo probar? | Has encontrado una chaqueta y no sabes si te queda bien. | probar
+i g-probar
 = ほかの [色{いろ}]は ありますか。 | ¿Lo tienen en otro color? | La camiseta te gusta, pero no en verde. | color
 b 駅{えき} | 駅{えき} es «estación».
 b 水{みず} | 水{みず} es «agua».
@@ -106,6 +126,7 @@ Para llamar al camarero no hace falta esperar a que te mire: levanta la mano y d
 = 英語{えいご}の メニューは ありますか。 | ¿Tienen la carta en inglés? | La carta está entera en japonés y no entiendes nada. | carta
 = おすすめは 何{なん}ですか。 | ¿Qué me recomienda? | No sabes qué pedir y te fías del camarero. | recomendar
 = お[水{みず}]を ください。 | Agua, por favor. | Tienes sed. | agua
+i g-agua
 b 金{かね} | お金{かね} es «dinero».
 b 寺{てら} | お寺{てら} es «templo».
 b 茶{ちゃ} | お茶{ちゃ} es «té».
@@ -114,12 +135,14 @@ b 一{ひと}つ | 一{ひと}つ es «uno».
 b 三{みっ}つ | 三{みっ}つ es «tres».
 b 四{よっ}つ | 四{よっ}つ es «cuatro».
 = 辛{から}いですか。 | ¿Pica? | El ramen tiene un color rojo sospechoso. | pica
+i g-picante
 = 肉{にく}は 食{た}べられません。 | No puedo comer carne. | No comes carne y quieres avisar antes de pedir. | carne
 = [卵{たまご}]アレルギーが あります。 | Tengo alergia al huevo. | El huevo te sienta fatal y tienes que decirlo. | alergia
 b 肉{にく} | 肉{にく} es «carne».
 b 魚{さかな} | 魚{さかな} es «pescado».
 b えび | えび es «gamba».
 = お会計{かいけい}を お願{ねが}いします。 | La cuenta, por favor. | Habéis terminado y queréis pagar. | cuenta
+i g-cuenta
 = とても おいしかったです。 | Estaba buenísimo. | Al salir, el cocinero te pregunta qué te ha parecido la cena. | rico
 @sub Trenes y calles | ¿Este es mi tren?, ¿dónde está…? y ¿cuánto falta?
 Enseña el billete o el móvil mientras preguntas: aunque no entiendas la respuesta, te señalarán el camino.
@@ -128,6 +151,7 @@ Enseña el billete o el móvil mientras preguntas: aunque no entiendas la respue
 - **〜に 行{い}きますか**: «¿va a…?». Para saber si un tren para donde quieres.
 - «¿Este es mi tren?» se pregunta diciendo «¿voy bien con este tren?»: この 電車{でんしゃ}で 合{あ}っていますか.
 = この 電車{でんしゃ}で 合{あ}っていますか。 | ¿Este es mi tren? | Enseñas tu billete al revisor, con un pie ya en el vagón. | mitren
+i g-revisor
 = この 電車{でんしゃ}は [京都{きょうと}]に 行{い}きますか。 | ¿Este tren va a Kioto? | Quieres ir a Kioto y no sabes si el tren que llega para allí. | mitren
 b 東京{とうきょう} | 東京{とうきょう} es Tokio.
 b 大阪{おおさか} | 大阪{おおさか} es Osaka.
@@ -137,15 +161,19 @@ b ホテル | ホテル es «hotel».
 b 出口{でぐち} | 出口{でぐち} es «salida».
 b コンビニ | コンビニ es una tienda abierta 24 horas.
 = [トイレ]は どこですか。 | ¿Dónde está el baño? | No aguantas más. | bano
+i v-aseo
 b 駅{えき} | 駅{えき} es «estación».
 b 出口{でぐち} | 出口{でぐち} es «salida».
 b バス停{てい} | バス停{てい} es «parada de autobús».
 = 何番線{なんばんせん}ですか。 | ¿Qué andén es? | Sabes qué tren es, pero no por qué vía sale. | anden
 = 次{つぎ}の 電車{でんしゃ}は 何時{なんじ}ですか。 | ¿A qué hora es el próximo tren? | Se te acaba de escapar el tren. | hora
+i tren-perdido
 = ここに 行{い}きたいです。 | Quiero ir aquí. | Le enseñas a alguien en el mapa el sitio que buscas. | ir
 = ここまで お願{ねが}いします。 | Lléveme hasta aquí, por favor. | Subes a un taxi y le enseñas la dirección al conductor. | ir
+i g-taxi
 = 歩{ある}いて 行{い}けますか。 | ¿Se puede ir andando? | No sabes si el templo está cerca o si hace falta un autobús. | andando
 = 切符{きっぷ}を [二枚{にまい}] ください。 | Dos billetes, por favor. | Estás en la taquilla y viajáis dos personas. | billetes
+i g-billetes
 b 一枚{いちまい} | 一枚{いちまい} es «uno» (para cosas planas, como los billetes).
 b 三枚{さんまい} | 三枚{さんまい} es «tres».
 b 四枚{よんまい} | 四枚{よんまい} es «cuatro».
@@ -159,14 +187,17 @@ b 食{た}べても | 食{た}べても es «comer»: «¿puedo comerme esto?».
 b 見{み}ても | 見{み}ても es «mirar»: «¿puedo mirar esto?».
 b 捨{す}てても | 捨{す}てても es «tirar a la basura».
 = 写真{しゃしん}を 撮{と}っても いいですか。 | ¿Puedo hacer una foto? | Estás en un templo y no ves si se pueden usar cámaras. | foto
+i g-foto
 = 写真{しゃしん}を 撮{と}って もらえますか。 | ¿Me haces una foto? | Quieres salir tú en la foto y le das el móvil a otra persona. | foto
 = ここに [座{すわ}っても] いいですか。 | ¿Me puedo sentar aquí? | Hay un sitio libre junto a alguien. | sentar
+i g-asiento
 b 泊{と}まっても | 泊{と}まっても es «alojarse, pasar la noche».
 b 書{か}いても | 書{か}いても es «escribir».
 b 置{お}いても | 置{お}いても es «dejar algo».
 = 入{はい}っても いいですか。 | ¿Puedo entrar? | La puerta está entreabierta y no sabes si está abierto al público. | entrar
 = ここで 食{た}べても いいですか。 | ¿Puedo comer aquí? | Has comprado un bocadillo y ves un banco en el patio de un templo. | comer
 = 荷物{にもつ}を 預{あず}けても いいですか。 | ¿Puedo dejar aquí el equipaje? | Llegas al hotel a las diez y la habitación no está hasta las tres. | equipaje
+i g-equipaje
 = トイレを 借{か}りても いいですか。 | ¿Puedo usar el baño? | Estás en una tienda y necesitas ir al servicio. | bano
 = ワイファイは ありますか。 | ¿Hay wifi? | Te has quedado sin datos en una cafetería. | wifi
 @sub Salir de un apuro | No entiendo, me he perdido, me duele… y ¡ayuda!
@@ -180,11 +211,14 @@ Ojalá no las necesites, pero son las que más conviene llevar aprendidas.
 = ゆっくり 話{はな}して ください。 | Habla despacio, por favor. | Te hablan a toda velocidad. | entender
 = 英語{えいご}が 話{はな}せますか。 | ¿Hablas inglés? | Tu japonés no da para más y quieres probar con otro idioma. | entender
 = 道{みち}に 迷{まよ}いました。 | Me he perdido. | Llevas media hora dando vueltas a la misma manzana y entras en una comisaría. | perdido
+i g-perdido
 = [パスポート]を なくしました。 | He perdido el pasaporte. | Vas a pasar el control y no encuentras tu documentación. | pasaporte
+i g-pasaporte
 b 財布{さいふ} | 財布{さいふ} es «cartera».
 b 携帯{けいたい} | 携帯{けいたい} es «móvil».
 b かぎ | かぎ es «llave».
 = [お腹{なか}]が 痛{いた}いです。 | Me duele la barriga. | Aquella ostra no estaba buena, y se lo cuentas al farmacéutico. | dolor
+i g-barriga
 b 頭{あたま} | 頭{あたま} es «cabeza».
 b 歯{は} | 歯{は} es «diente».
 b 足{あし} | 足{あし} es «pie» o «pierna».
@@ -196,11 +230,14 @@ De nada sirve preguntar si no entiendes la respuesta. Estas frases no tienes que
 - いらっしゃいませ no espera respuesta: con una sonrisa basta.
 - A una pregunta que termina en ですか o ますか, contesta はい、お願{ねが}いします («sí, por favor») o 大丈夫{だいじょうぶ}です («no, gracias»).
 = いらっしゃいませ。 | ¡Bienvenido/a! (al entrar en una tienda)
+i g-bienvenida
 = 何名様{なんめいさま}ですか。 | ¿Cuántos son?
 = こちらへ どうぞ。 | Por aquí, por favor.
 = ご注文{ちゅうもん}は お決{き}まりですか。 | ¿Ya saben qué van a pedir?
 = 袋{ふくろ}は ご利用{りよう}ですか。 | ¿Quiere bolsa?
+i g-bolsa
 = 温{あたた}めますか。 | ¿Se lo caliento?
+i g-calentar
 = 店内{てんない}で お召{め}し上{あ}がりですか。 | ¿Es para tomar aquí?
 = 少々{しょうしょう} お待{ま}ちください。 | Espere un momento, por favor.
 = お支払{しはら}いは 現金{げんきん}ですか。 | ¿Va a pagar en efectivo?

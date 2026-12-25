@@ -16,6 +16,8 @@ for (const line of raw.split('\n')) {
   } else if (line.startsWith('= ')) {
     const [jp, es, when, like] = cells(line.slice(2))
     items.push({ id: `g00${String(subtopics.length).padStart(2, '0')}${String(items.length + 1).padStart(2, '0')}`, jp, es, when, like })
+  } else if (line.startsWith('i ')) {
+    items[items.length - 1].pic = line.slice(2).trim()
   } else if (line.startsWith('b ')) {
     const item: GrammarItem = items[items.length - 1], [t, why] = cells(line.slice(2))
     ;(item.blank ??= []).push({ t, why })

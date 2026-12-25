@@ -67,7 +67,7 @@ function read(units: Unit[], typed = false): string {
 }
 const join = (units: Unit[]) => units.map((u) => u.k).join('')
 
-function make(text: string, es: string, script: Script): KanaText {
+export function make(text: string, es: string, script: Script): KanaText {
   const units = split(text, script), sentence = / |_/.test(text)
   return { script, kana: join(units), es, sentence, romaji: read(units), level: Math.max(...units.map((u) => (u.fixed ? 0 : kanaLevel(u.k)))), units }
 }

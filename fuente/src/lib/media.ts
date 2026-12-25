@@ -47,7 +47,7 @@ function songAct(song: Song, find: SongFind, listenFirst: boolean): Activity {
 export function aboutSong(song: Song, lyrics = false): Activity {
   const { about } = SONG_QUIZ[song.id]
   return {
-    kind: 'choice', label: '¿De qué trata la canción?', prompt: song.title, promptLang: 'ja', muted: true, ...(lyrics && { passage: song.lines.map(lineText).join('\n\n') }),
+    kind: 'choice', label: '¿De qué trata la canción?', prompt: song.title, promptLang: 'ja', muted: true, panel: { src: `./media/${song.id}.webp`, alt: '', credit: '' }, ...(lyrics && { passage: song.lines.map(lineText).join('\n\n') }),
     options: shuffle([{ text: about.es, lang: 'es' as const, correct: true }, ...about.wrong.map((w) => ({ text: w.es, lang: 'es' as const, correct: false, why: w.why }))]),
     explanation: song.meaning, refs: [{ src: 'text', id: `cancion:${song.id}` }],
   }

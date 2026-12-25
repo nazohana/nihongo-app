@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { Activity } from '../lib/types'
-import { Txt } from '../lib/furigana'
+import { Ja, toPlain, Txt } from '../lib/furigana'
 import { speak } from '../lib/speech'
 import { Icon } from './ui'
 import { Words } from './Words'
@@ -28,6 +28,9 @@ export function Panels({ images, focus }: { images: string[]; focus?: number }) 
   )
 }
 
+/** En los tests de kana hay que leer: ni audio ni ayudas antes de responder */
+const isKana = (a: Activity) => a.refs[0]?.src === 'kana'
+
 /** A cada viñeta le toca una de las cards de abajo. */
 export function MatchAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'match' }>>) {
   const [put, setPut] = useState<(string | null)[]>(() => result?.order ?? a.items.map(() => null))
@@ -42,7 +45,7 @@ export function MatchAct({ a, result, onAnswer }: ActProps<Extract<Activity, { k
     if (put[at] === card) { setPut(next); return }
     next[at] = card
     setPut(next)
-    if (a.cardLang === 'ja') speak(card)
+    if (a.cardLang === 'ja' && !isKana(a)) speak(card)
     const empty = next.findIndex((x) => x === null)
     if (empty >= 0) setCur(empty)
   }
@@ -52,12 +55,14 @@ export function MatchAct({ a, result, onAnswer }: ActProps<Extract<Activity, { k
   }
   return (
     <>
+      {a.dish && <div className="dish">{a.dish.img && <Pic id={a.dish.img} />}<Ja text={a.dish.text} /></div>}
       <div className="match-pics">
         {a.items.map((it, i) => {
           const ok = put[i] === it.answer
           return (
             <button key={it.img} className={`match-slot ${result ? (ok ? 'correct' : 'wrong') : cur === i ? 'selected' : ''}`} aria-pressed={!result && cur === i} onClick={() => !result && setCur(cur === i ? null : i)} aria-label={`Viñeta ${i + 1}`}>
               <Pic id={it.img} />
+              {a.numbered && <span className="panel-num">{i + 1}</span>}
               <span className="slot-word">{put[i] ? <Txt text={put[i]!} lang={a.cardLang} /> : '?'}</span>
               {result && !ok && <span className="slot-fix"><Txt text={it.answer} lang={a.cardLang} /></span>}
               {result && <Stamp ok={ok} />}
@@ -66,7 +71,7 @@ export function MatchAct({ a, result, onAnswer }: ActProps<Extract<Activity, { k
         })}
       </div>
       <p className="answers-label">Toca una viñeta y elige su card</p>
-      <div className="options match-cards">
+      <div className={`options match-cards ${a.cards.some((c) => toPlain(c).length > 4) ? 'wide' : ''}`}>
         {a.cards.map((c) => (
           <button key={c} className={`card ${put.includes(c) ? 'used' : ''} ${result ? 'dim' : ''}`} onClick={() => choose(c)}><Txt text={c} lang={a.cardLang} /></button>
         ))}
@@ -180,10 +185,16 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
   }
   return (
     <>
-      <div className="prompt prompt-ja order-text">
-        <Words text={a.prompt} revealed={!!result} ctx={{ jp: a.prompt, es: a.es }} />
-        <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>
-      </div>
+      {a.list ? (
+        <ol className={`word-list ${a.refs[0].src === 'grammar' || a.list.some((x) => x.length > 6) ? 'long' : ''}`}>
+          {a.list.map((x, i) => <li key={x}><b>{i + 1}</b><Txt text={x} lang={a.refs[0].src === 'kanji' ? 'romaji' : 'ja'} /></li>)}
+        </ol>
+      ) : (
+        <div className="prompt prompt-ja order-text">
+          <Words text={a.prompt} revealed={!!result} ctx={{ jp: a.prompt, es: a.es }} />
+          <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>
+        </div>
+      )}
       <p className="answers-label">Tu secuencia</p>
       <ol ref={slots} className={`order-slots ${result ? '' : 'live'}`}>
         {a.steps.map((step, i) => {
@@ -205,7 +216,7 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
           </ol>
         </>
       )}
-      {result?.ok && <p className="context">{a.es}</p>}
+      {result?.ok && a.es && <p className="context">{a.es}</p>}
       {!result && (
         <>
           <p className="answers-label">Arrastra cada viñeta a su hueco o tócalas en orden</p>

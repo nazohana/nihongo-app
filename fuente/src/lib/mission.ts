@@ -116,7 +116,8 @@ export function missionAsk(t: Theme, stage: number, i: number): Activity {
 
 /** 8 actividades: 3 preguntas de comprensión con el texto delante, parejas, completar, escribir la lectura, escuchar y ordenar. */
 export function missionTest(t: Theme, stage: number): Activity[] {
-  const asks = shuffle(t.asks.map((_, i) => missionAsk(t, stage, i)))
+  // La primera pregunta lleva delante el paisaje de la semana
+  const asks = shuffle(t.asks.map((_, i) => missionAsk(t, stage, i))).map((a, i) => (i || a.kind !== 'choice' ? a : { ...a, panel: { src: `./mision/${t.pic}.webp`, alt: '', credit: '' } }))
   const note = (w: Line) => `«${w.jp}» significa «${w.es}».`
   const pairs: Activity = {
     kind: 'pairs', label: 'Une cada palabra con su significado',

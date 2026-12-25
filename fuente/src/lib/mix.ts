@@ -92,18 +92,23 @@ function focusOf(subs: Subtopic[]): Focus {
   }
 }
 
-/** Frases para viajar: solo reconocerlas, elegir la que toca y montarlas, sin escribir en japonés ni viñetas de otros temas. De más fácil a más difícil. */
-const TRAVEL_KINDS = ['pairs', 'listen', 'jpToEs', 'say', 'esToJp', 'blank', 'order']
+/** Frases para viajar: solo reconocerlas, elegir la que toca y montarlas, sin escribir en japonés, con las ilustraciones de cada situación. De más fácil a más difícil. */
+const TRAVEL_KINDS = ['toPic', 'pairs', 'listen', 'jpToEs', 'picSay', 'say', 'esToJp', 'blank', 'picOrder', 'order']
+/** Con ilustración: una de cada cuatro preguntas, como poco */
+const TRAVEL_PICS = ['picSay', 'toPic', 'picOrder']
 /** Orden en el que se turnan: lo que más ayuda a hablar, primero */
 const TRAVEL_TURNS = ['say', 'listen', 'pairs', 'order', 'esToJp', 'blank', 'jpToEs']
 function buildTravelTest(subs: Subtopic[], n: number): Activity[] {
   const units = grammarUnits(subs), asked = new Asked()
-  const kinds = [...rotate(TRAVEL_TURNS, n, turn()), ...TRAVEL_TURNS]
+  const t = turn(), pics = Array.from({ length: Math.ceil(n / 4) }, (_, i) => TRAVEL_PICS[(i + t) % TRAVEL_PICS.length])
+  const kinds = [...rotate(TRAVEL_TURNS, n, t), ...TRAVEL_TURNS]
   const made: { a: Activity; kind: string }[] = []
   // Las parejas usan cuatro frases de golpe: se preparan al final para no gastar las de los demás tipos
   const plan = Array.from({ length: n }, (_, i) => kinds[i % TRAVEL_TURNS.length]).sort((a, b) => +(a === 'pairs') - +(b === 'pairs'))
-  for (const kind of [...plan, ...kinds]) {
+  for (const kind of [...pics, 'picSay', 'toPic', ...plan, ...kinds]) {
     if (made.length === n) break
+    // Las ilustradas de reserva, solo si alguna de las suyas no ha podido salir
+    if (TRAVEL_PICS.includes(kind) && made.length >= pics.length) continue
     const a = drawOne(units, asked, () => [kind], [], true) ?? drawOne(units, asked, () => [kind])
     if (a) made.push({ a, kind })
   }

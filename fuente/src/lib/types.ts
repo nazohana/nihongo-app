@@ -25,6 +25,8 @@ export interface GrammarItem {
   base?: string
   /** Situación en la que se dice (frases para viajar) */
   when?: string
+  /** Ilustración de esa situación (public/scenes) */
+  pic?: string
   /** Las frases que comparten alguna de estas etiquetas (separadas por espacios) no salen juntas como opciones: valdrían las dos */
   like?: string
 }
@@ -180,6 +182,9 @@ export type Activity =
       items: { img: string; answer: string; ref: ItemRef; note: string }[]
       cards: string[]
       cardLang: 'ja' | 'romaji'
+      /** Receta: el plato que sale con las viñetas, que van numeradas */
+      dish?: { text: string; img?: string }
+      numbered?: boolean
       explanation: string
       refs: ItemRef[]
     }
@@ -187,6 +192,8 @@ export type Activity =
       /** Texto con varias acciones y viñetas desordenadas */
       kind: 'sequence'
       label: string
+      /** Lista de palabras o frases, una por viñeta: se enseña numerada en vez de `prompt` */
+      list?: string[]
       prompt: string
       es: string
       steps: string[]

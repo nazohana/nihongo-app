@@ -3,7 +3,7 @@ import type { StartQuiz } from '../App'
 import { Header, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
-import { buildKanaTest, buildTest, kanjiUnits } from '../lib/engine'
+import { buildKanaTest, buildKanjiTest } from '../lib/engine'
 import { testLength } from '../lib/pace'
 import { speak } from '../lib/speech'
 import { Ja } from '../lib/furigana'
@@ -108,7 +108,7 @@ function KanjiSection({ start }: { start: StartQuiz }) {
   const [sel, setSel] = useState(new Set([KANJI_GROUPS[0].id]))
   const [open, setOpen] = useState<KanjiChar | null>(null)
   const completed = useStore((s) => s.completed)
-  const begin = () => start({ title: 'Kanji', scope: 'kanji', activities: buildTest(kanjiUnits(KANJI.filter((k) => sel.has(k.group))), testLength()), completes: [...sel].map((g) => 'kanji-' + g) })
+  const begin = () => start({ title: 'Kanji', scope: 'kanji', activities: buildKanjiTest(KANJI.filter((k) => sel.has(k.group)), testLength()), completes: [...sel].map((g) => 'kanji-' + g) })
   return (
     <>
       <section className="card-section">
@@ -117,7 +117,7 @@ function KanjiSection({ start }: { start: StartQuiz }) {
         <PickGrid unit={['grupo', 'grupos']} selected={sel} setSelected={setSel} onStart={begin}
           items={KANJI_GROUPS.map((g) => ({ id: g.id, title: g.title, desc: `${KANJI.filter((k) => k.group === g.id).length} kanji`, img: `./cards/kanji-${g.id}.webp`, pct: completed['kanji-' + g.id] }))}
           onOpen={(id) => document.getElementById('k-' + id)?.scrollIntoView({ behavior: 'smooth' })}
-          onTest={(id) => start({ title: 'Kanji: ' + KANJI_GROUPS.find((g) => g.id === id)!.title, scope: 'kanji-' + id, activities: buildTest(kanjiUnits(KANJI.filter((k) => k.group === id)), testLength()), completes: ['kanji-' + id] })} />
+          onTest={(id) => start({ title: 'Kanji: ' + KANJI_GROUPS.find((g) => g.id === id)!.title, scope: 'kanji-' + id, activities: buildKanjiTest(KANJI.filter((k) => k.group === id), testLength()), completes: ['kanji-' + id] })} />
       </section>
       {KANJI_GROUPS.map((g) => (
         <section className="card-section" key={g.id} id={'k-' + g.id}>

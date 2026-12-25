@@ -309,7 +309,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       )}
       {a.clip && <ClipPlayer clip={a.clip} done={!!result} />}
       {a.speak && !result && <NoSound />}
-      {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} /><figcaption className="media-credit">{a.panel.credit}</figcaption></figure>}
+      {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} />{a.panel.credit && <figcaption className="media-credit">{a.panel.credit}</figcaption>}</figure>}
       {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} tappable={result ? 'revealed' : 'hidden'} /></div>}
       {a.images && <Panels images={a.images} focus={a.focus} />}
       {a.prompt && (!a.hidePrompt || result) && (
@@ -436,9 +436,9 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
   return (
     <>
       {a.images && <Panels images={a.images} focus={a.focus} />}
-      <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
+      {a.prompt && <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
         {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={contextOf(a)} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank="" /> : a.prompt}
-      </div>
+      </div>}
       {a.base && <p className="context base-word"><Ja text={a.base} /> → ?</p>}
       {a.context && <p className="context">{a.context.includes('{') ? <Ja text={a.context} /> : a.context}</p>}
       <p className="answers-label">Tu respuesta</p>

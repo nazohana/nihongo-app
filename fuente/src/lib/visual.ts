@@ -1,5 +1,5 @@
 // Actividades con ilustraciones: historietas, secuencias y palabras o kanji con viñeta.
-import { CHAINS, KANJI_CONFLICTS, KANJI_PICS, SCENES, STORIES, TEXTS, WORD_CONFLICTS, WORD_PICS, type Phrase, type Scene, type Story } from '../data/scenes'
+import { CHAINS, KANJI_CONFLICTS, KANJI_GAPS, KANJI_PICS, SCENES, STORIES, TEXTS, WORD_CONFLICTS, WORD_PICS, type Phrase, type Scene, type Story } from '../data/scenes'
 import { toKana, toPlain } from './furigana'
 import { pick, pickFresh, random, shuffle } from './random'
 import { tokenize } from './words'
@@ -202,6 +202,15 @@ function picActs(me: Pic, all: Pic[], sets: string[][], cardLang: 'ja' | 'romaji
         cards: shuffle([me, ...m].map((x) => x.text)), cardLang, explanation: '', refs: items.map((x) => x.ref),
       }
     },
+    picOrder() {
+      const m = mates(me, all, sets, 3)
+      if (m.length < 3) return null
+      const list = shuffle([me, ...m])
+      return {
+        kind: 'sequence', label: `Lee ${what === 'kanji' ? 'los kanji' : 'las palabras'} y pon las ilustraciones en orden`, list: list.map((x) => x.text), prompt: list.map((x) => x.text).join('、'), es: '',
+        steps: list.map((x) => x.img), images: shuffle(list.map((x) => x.img)), explanation: list.map((x) => x.note).join(' '), refs: list.map((x) => x.ref),
+      }
+    },
   }
 }
 
@@ -223,4 +232,19 @@ export function kanjiVisuals(k: KanjiChar, all: KanjiChar[], ref: (k: KanjiChar)
   const me = toPic(k)
   return me ? picActs(me, all.map(toPic).filter((x): x is Pic => !!x), KANJI_CONFLICTS, 'romaji', 'kanji') : null
 }
+/** Ilustración con una frase a la que le falta su kanji */
+export function kanjiGap(k: KanjiChar, all: KanjiChar[], ref: (k: KanjiChar) => ItemRef, note: (k: KanjiChar) => string): Activity | null {
+  const g = shuffle(KANJI_GAPS.filter((x) => x.k === k.k))[0]
+  if (!g) return null
+  const free = shuffle(all.filter((x) => x.k !== k.k && !g.jp.includes(x.k) && KANJI_PICS[x.k] && !clash(KANJI_CONFLICTS, x.k, k.k)))
+  const wrong = [...free.filter((x) => x.group === k.group), ...free.filter((x) => x.group !== k.group)].slice(0, 3)
+  return {
+    kind: 'choice', label: 'Mira la ilustración y elige el kanji que falta', images: [g.pic], prompt: g.jp, promptLang: 'ja', muted: true, hint: g.es,
+    options: shuffle([k, ...wrong].map((x) => ({ text: x.k, lang: 'romaji' as const, correct: x === k, why: x === k ? undefined : note(x) }))),
+    explanation: `«${g.jp.replace(/[\[\]]/g, '')}» = «${g.es}» ${note(k)}`, refs: [ref(k)],
+  }
+}
+/** ¿Lleva alguna ilustración o viñeta? */
+export const isIllustrated = (a: Activity) =>
+  a.kind === 'match' || a.kind === 'sequence' || (a.kind === 'write' && !!a.images) || (a.kind === 'choice' && !!(a.images || a.panel || a.options.some((o) => o.img)))
 export const hasPic = (w: VocabWord) => !!WORD_PICS[toPlain(w.jp)]
