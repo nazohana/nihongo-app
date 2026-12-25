@@ -1,16 +1,9 @@
 import { useEffect, useState } from 'react'
-import { level, useStore } from '../lib/store'
-import { boostOn } from '../lib/pearls'
-import { useToday, useYearXp } from '../lib/today'
+import { level } from '../lib/store'
+import { useBoost, useTotalXp } from '../lib/today'
 import { LevelNum, Xp } from './ui'
 import { BoostFx } from './BoostFx'
 import { PRIZE_NAME, PrizeArt, useLevelPrizes } from './LevelPath'
-
-/** X2 o X3 activo hoy, si lo hay */
-export function useBoost() {
-  const today = useToday()
-  return useStore((s) => boostOn(s.pearls, today))
-}
 
 /** Barra de nivel con el premio del siguiente al final: es lo que se consigue al llenarla. `place`: en qué sección está, para los rayos del X2 y el X3. */
 export function LevelBar({ lv, progress, place }: { lv: number; progress: number; place: string }) {
@@ -28,7 +21,7 @@ export function LevelBar({ lv, progress, place }: { lv: number; progress: number
 
 /** Nivel en pequeño, a la izquierda de la barra superior. `place`: la sección abierta. */
 export function LevelChip({ onClick, place }: { onClick: () => void; place: string }) {
-  const lv = level(useYearXp())
+  const lv = level(useTotalXp())
   const boost = useBoost()
   return (
     <span className="level-chip-box">

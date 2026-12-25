@@ -6,13 +6,13 @@
  *   mision/<lunes>/<tema>        misión semanal de esa semana, ya hecha (lib/mission.ts), con las perlas de su omamori; 0 si trajo otra cosa
  *   examen/test/mision-…         examen JLPT gratis de ese omamori; siempre 0 perlas
  *   semanal/<id>@<lunes>         omamori dorado de la canción o historieta de esa semana (lib/weekly.ts), con sus perlas; 0 si trajo otra cosa
- *   nivel/<año>/<n>              premio por subir ese año al nivel n (lib/levels.ts): omamori con perlas
- *   nivel/perlas/<año>/<n>       ídem, omamori con más perlas
- *   nivel/x2/<año>/<n>           ídem, un X2 en experiencia; siempre 0 perlas
- *   nivel/examen/<año>/<n>       ídem, un examen JLPT gratis; siempre 0 perlas
+ *   nivel/2026/<n>               premio por subir al nivel n (lib/levels.ts; siempre 2026, el nivel ya no vuelve a empezar cada año): omamori con perlas
+ *   nivel/perlas/2026/<n>       ídem, omamori con más perlas
+ *   nivel/x2/2026/<n>           ídem, un X2 en experiencia; siempre 0 perlas
+ *   nivel/examen/2026/<n>       ídem, un examen JLPT gratis; siempre 0 perlas
  *   examen/test/<at>             examen JLPT gratis del omamori de ese test; siempre 0 perlas
- *   nivel/pieza/<lunes>/<año>/<n>  ídem, una pieza del puzzle de esa semana, en un omamori; siempre 0 perlas
- *   nivel/avatar/<id>/<año>/<n>  ídem, un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
+ *   nivel/pieza/<lunes>/2026/<n>  ídem, una pieza del puzzle de esa semana, en un omamori; siempre 0 perlas
+ *   nivel/avatar/<id>/2026/<n>  ídem, un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   aprobado/<nivel>/<at>        omamori dorado por aprobar el Test JLPT, con perlas (los de lo semanal, con su clave)
  *   aprobado/avatar/<id>/<at>    ídem, con un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   aprobado/pieza/<lunes>/<at>  ídem, con una pieza del puzzle de esa semana; siempre 0 perlas
@@ -21,7 +21,7 @@
  *   marco/<AAAA-MM>/<metal>      de cuando los marcos se ganaban por nivel; en diciembre de 2026 los niveles eran por mes (nivel/2026-12/…)
  *   duelo/<id>                   omamori por participar en ese duelo (lib/duels.ts); 0 perlas si trajo otra cosa
  *   examen/test/duelo-<id>       examen JLPT gratis del omamori de ese duelo; siempre 0 perlas
- *   tema/<id>                    omamori que hay tras ese tema en la línea de Temas; 0 perlas si trajo otra cosa
+ *   tema/<id>                    omamori que hay tras ese tema en la línea de Temas (hasta la v244 había uno tras cada tema; ahora, cada dos); 0 perlas si trajo otra cosa
  *   examen/test/tema-<id>        examen JLPT gratis de ese omamori; siempre 0 perlas
  *   temas/N4/<n>                 niveles que se habían subido al abrir el N4 (lib/modules.ts); siempre 0 perlas
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
@@ -348,7 +348,7 @@ export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
 export const DUEL_PEARLS = [10, 30] as const
 /** Por participar en un duelo, sea cual sea el resultado: trae lo mismo que el de un test, con esas perlas */
 export const giveDuelOmamori = (id: string) => giveOnce(`duelo/${id}`)
-/** El que hay tras un tema, en la línea que los une: se recoge una vez, con ese tema completado, y trae lo mismo que el de un duelo */
+/** El que hay en la línea de Temas cada dos temas, con el id del segundo: se recoge una vez, con los dos completados, y trae lo mismo que el de un duelo */
 export function claimTopicOmamori(id: string) {
   giveOnce(`tema/${id}`)
   queueMicrotask(notifyTestRecorded)

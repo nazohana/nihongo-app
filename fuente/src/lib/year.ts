@@ -4,7 +4,7 @@
  */
 import { yearLegends, yearStreak } from './badges'
 import { weekBadges, type Done } from './pearls'
-import { level, logTests, studyDay, yearXp, type State } from './store'
+import { level, logTests, studyDay, totalXp, yearXp, type State } from './store'
 
 const inYear = (days: string[], year: string) => [...new Set(days)].filter((d) => d.startsWith(year + '-')).sort()
 export const lastYear = (today = studyDay()) => String(+today.slice(0, 4) - 1)
@@ -18,7 +18,7 @@ export interface YearStats {
   days: string[]
   /** Racha más larga y sus fechas */
   streak: { n: number; from: string; to: string }
-  /** Nivel alcanzado en el año y su XP */
+  /** Nivel al terminar el año, y la XP de ese año */
   level: ReturnType<typeof level>; xp: number
   tests: number; correct: number; total: number; seconds: number
   /** Mes con más días (0 = enero) */
@@ -36,7 +36,7 @@ export function yearStats(s: State, done: Done, year: string): YearStats {
   const [tests, correct, total, seconds] = sum
   const xp = yearXp(s, year)
   return {
-    days, xp, level: level(xp), tests, correct, total, seconds,
+    days, xp, level: level(totalXp(s, year)), tests, correct, total, seconds,
     streak: yearStreak(done, year),
     topMonth: perMonth.indexOf(Math.max(...perMonth)),
     badges: weekBadges(s).filter((b) => b.day.startsWith(year + '-')).map((b) => b.id),
