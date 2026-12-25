@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useBack } from '../lib/back'
 import { photoImg } from '../lib/photo'
+import { TOPICS } from '../data/topics'
 import { BADGE_WEEKS } from '../data/badges'
 import { ZODIAC_ART } from '../data/zodiaco'
 import { weekOf, zodiacOf } from '../lib/badges'
-import { claimLevel, levelPrizes, type LevelPrize, type PrizeKind } from '../lib/levels'
-import { level, levelXp, useStore } from '../lib/store'
+import { claimLevel, claimLevels, levelPrizes, type LevelPrize, type PrizeKind } from '../lib/levels'
+import { level, levelXp, notifyTestRecorded, useStore } from '../lib/store'
 import { useBoost, useNow, useToday, useTotalXp } from '../lib/today'
+import { playPrize } from '../lib/sounds'
 import { Xp, XpIcon } from './ui'
 import { photoName } from './Badges'
 import { PEARL } from './Pearls'
@@ -15,7 +17,7 @@ import './path.css'
 
 /** Dibujo del examen JLPT, para los premios y la compra */
 export const EXAM_ART = './covers/exam.webp'
-export const PRIZE_NAME: Record<PrizeKind, string> = { pieza: 'una pieza del puzzle', omamori: 'un omamori', perlas: 'perlas', avatar: 'un avatar exclusivo', x2: 'X2 en experiencia', examen: 'un examen JLPT gratis' }
+export const PRIZE_NAME: Record<PrizeKind, string> = { tema: 'un tema nuevo', pieza: 'una pieza del puzzle', omamori: 'un omamori', perlas: 'perlas', avatar: 'un avatar exclusivo', x2: 'X2 en experiencia', examen: 'un examen JLPT gratis' }
 
 /** En el bocadillo de un nivel: la XP con la que se desbloquea, debajo de su símbolo */
 const LevelXp = ({ lv }: { lv: number }) => <><XpIcon alt="Puntos de experiencia para desbloquearlo: " /><b>{levelXp(lv).toLocaleString('es-ES', { useGrouping: true })}</b></>
@@ -31,13 +33,14 @@ function BoostLeft() {
 
 /** Premios de los niveles, del 2 a `to` */
 export function useLevelPrizes(to: number) {
-  const pearls = useStore((s) => s.pearls)
-  return useMemo(() => levelPrizes(pearls, to), [pearls, to])
+  const state = useStore((s) => s)
+  return useMemo(() => levelPrizes(state, to), [state, to])
 }
 
 /** Dibujo de un premio; en pequeño, el omamori es más sencillo para que se distinga. */
-export function PrizeArt({ prize: { kind, avatar }, small }: { prize: LevelPrize; small?: boolean }) {
+export function PrizeArt({ prize: { kind, avatar, topic }, small }: { prize: LevelPrize; small?: boolean }) {
   const cls = `prize-art prize-${kind}`
+  if (kind === 'tema') return <img className={cls} src={topicIcon(topic!)} alt="" draggable={false} />
   if (kind === 'avatar') return <img className={cls} src={photoImg(`nivel/${avatar}`)} alt="" draggable={false} />
   if (kind === 'perlas') return <img className={cls} src={PEARL} alt="" draggable={false} />
   if (kind === 'x2' || kind === 'examen') return <img className={`${cls} prize-round`} src={kind === 'x2' ? './shop/x2.webp' : EXAM_ART} alt="" draggable={false} />
@@ -67,7 +70,12 @@ export function OmamoriArt({ className, gold }: { className: string; gold?: bool
   )
 }
 
-function prizeText({ kind, pearls, avatar }: LevelPrize) {
+/** Icono de los temas que se desbloquean subiendo de nivel (scripts/iconos_temas.py) */
+export const topicIcon = (id: string) => `./icons/${id}.webp`
+export const topicTitle = (id: string) => TOPICS.find((t) => t.id === id)!.title
+
+function prizeText({ kind, pearls, avatar, topic }: LevelPrize) {
+  if (kind === 'tema') return `Tema: ${topicTitle(topic!)}`
   if (kind === 'avatar') return photoName(`nivel/${avatar}`)
   if (kind === 'pieza') return 'Pieza del puzzle'
   if (kind === 'perlas') return `${pearls} perlas`
@@ -92,11 +100,33 @@ function PathLine({ now, done, progress }: { now: boolean; done: boolean; progre
   )
 }
 
+/** Con más premios por recoger que estos, sale el botón para recogerlos todos */
+const MANY = 3
+/** Lo que se tarda en pasar por cada premio al recogerlos todos, y como mucho en total */
+const STAMP_MS = 550, ALL_MS = 7000
+
+/** Lo que se ha recogido, sumado por clases */
+function summary(prizes: LevelPrize[]) {
+  const pearls = prizes.reduce((n, p) => n + p.pearls, 0)
+  const rows: { prize: LevelPrize; text: string }[] = []
+  const first = (kind: PrizeKind) => prizes.find((p) => p.kind === kind)
+  const count = (kind: PrizeKind, one: string, many: string) => {
+    const n = prizes.filter((p) => p.kind === kind).length
+    if (n) rows.push({ prize: first(kind)!, text: n > 1 ? `${n} ${many}` : one })
+  }
+  if (pearls) rows.push({ prize: { lv: 0, kind: 'perlas', pearls, got: true }, text: `${pearls} perlas` })
+  count('pieza', '1 pieza del puzzle', 'piezas del puzzle')
+  count('x2', 'X2 en experiencia', 'X2 en experiencia')
+  count('examen', '1 examen JLPT', 'exámenes JLPT')
+  for (const p of prizes) if (p.kind === 'avatar') rows.push({ prize: p, text: prizeText(p) })
+  return rows
+}
+
 /** Niveles que se enseñan por delante, como mínimo */
 const AHEAD = 10
 
 /** Camino de niveles: de abajo arriba, los premios ya recogidos y los próximos. Se abre en el nivel actual, encima de la pantalla en la que se estaba, que sigue montada debajo. */
-export function LevelPathView({ onClose }: { onClose: () => void }) {
+export function LevelPathView({ onClose, onTopic }: { onClose: () => void; /** Abre un tema ya desbloqueado */ onTopic: (id: string) => void }) {
   useBack(true, onClose)
   const xp = useTotalXp()
   const today = useToday()
@@ -107,6 +137,45 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
   const next = all.find((p) => p.lv > lv && p.kind === 'avatar')
   const prizes = all.slice(0, Math.max(lv + AHEAD, next?.lv ?? 0) - 1).reverse()
   const here = useRef<HTMLLIElement>(null)
+  const scroll = useRef<HTMLDivElement>(null)
+  const waiting = all.filter((p) => p.lv <= lv && !p.got)
+  /** Recogiendo todos: cómo se veía cada premio por recoger, lo que traía y cuántos llevan ya su sello */
+  const [run, setRun] = useState<{ closed: LevelPrize[]; got: LevelPrize[]; done: number } | null>(null)
+  const running = !!run && run.done < run.closed.length
+  const claimAll = () => {
+    const closed = waiting, got = claimLevels(closed.map((p) => p.lv))
+    setRun({ closed, got, done: matchMedia('(prefers-reduced-motion: reduce)').matches ? closed.length : 0 })
+  }
+  const finish = () => setRun((r) => r && { ...r, done: r.closed.length })
+  // El recorrido: baja al primero por recoger y sube hasta el nivel actual, poniendo cada sello al pasar
+  useEffect(() => {
+    const box = scroll.current!
+    if (!running) return
+    const lvs = [...run!.closed.map((p) => p.lv), lv]
+    const each = Math.min(STAMP_MS, ALL_MS / run!.closed.length)
+    const middle = (n: number) => { const el = box.querySelector<HTMLElement>(`.path > [value="${n}"]`)!; return el.offsetTop + el.offsetHeight / 2 - box.clientHeight / 2 }
+    const from = box.scrollTop, down = Math.abs(from - middle(lvs[0])) > 4 ? 700 : 0
+    let frame = 0, start: number | undefined, done = 0
+    const step = (now: number) => {
+      const t = now - (start ??= now) - down
+      if (t < 0) { const k = 1 + t / down; box.scrollTop = from + (middle(lvs[0]) - from) * k * k * (3 - 2 * k) }
+      else {
+        const at = Math.min(t / each, lvs.length - 1), i = Math.min(Math.floor(at), lvs.length - 2)
+        box.scrollTop = middle(lvs[i]) + (middle(lvs[i + 1]) - middle(lvs[i])) * (at - i)
+        const n = Math.min(Math.floor(at + .5), lvs.length - 1)
+        if (n > done) { done = n; setRun((r) => r && { ...r, done: Math.max(r.done, n) }) }
+      }
+      frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [running])
+  useEffect(() => {
+    if (!run || running) return
+    here.current?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    playPrize(run.got.some((p) => p.kind === 'avatar') ? 'avatar' : 'perlas')
+    notifyTestRecorded() // por si alguna pieza ha completado el puzzle
+  }, [!!run && !running])
   useEffect(() => hideWordTip, []) // al cerrar el camino, también el bocadillo
   useEffect(() => { here.current?.scrollIntoView({ block: 'center' }) }, [lv])
   useEffect(() => {
@@ -118,9 +187,12 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
   return (
     <div className="level-path" style={animal} role="dialog" aria-modal="true" aria-label="Camino de niveles">
       <button className="icon-btn path-close" onClick={onClose} aria-label="Cerrar">✕</button>
-      <div className="path-scroll"><div className="path-waves">
+      <div className="path-scroll" ref={scroll} onPointerDown={running ? finish : undefined} onWheel={running ? finish : undefined}><div className="path-waves">
         <ol className="path" reversed>
-          {prizes.map((p) => {
+          {prizes.map((real) => {
+            const at = run ? run.closed.findIndex((x) => x.lv === real.lv) : -1
+            // Aún sin su sello, aunque ya esté guardado
+            const p = running && at >= run!.done ? run!.closed[at] : real
             const reached = p.lv <= lv
             const claim = reached && !p.got
             return (
@@ -129,10 +201,10 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
                 <PathLine now={p.lv === lv} done={p.lv < lv} progress={progress} />
                 <TapNumber className="path-node" n={p.lv} label={`Nivel ${p.lv}`} info={<LevelXp lv={p.lv} />} />
                 <div className="path-card">
-                  <span className="path-art"><PrizeArt prize={p} />{p.got && <span className="stamp stamp-ok"><span>Obtenido</span></span>}</span>
+                  <span className="path-art"><PrizeArt prize={p} />{p.got && <span className={`stamp stamp-ok ${at >= 0 ? 'stamping' : ''}`}><span>Obtenido</span></span>}</span>
                   <b>{prizeText(p)}</b>
-                  {p.got ? null
-                    : claim ? <button className="btn primary small" onClick={() => claimLevel(p.lv)} aria-label={`Recoger el premio del nivel ${p.lv}`}>Recoger</button>
+                  {p.got ? p.topic && <button className="link" onClick={() => onTopic(p.topic!)}>Ver tema</button>
+                    : claim ? <button className="btn primary small" disabled={running} onClick={() => claimLevel(p.lv)} aria-label={`Recoger el premio del nivel ${p.lv}`}>Recoger</button>
                     : <small><Xp n={levelXp(p.lv) - xp} /> más</small>}
                 </div>
               </li>
@@ -144,7 +216,16 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
           </li>
         </ol>
       </div></div>
-      <p className="path-left">Te {toNext === 1 ? 'queda' : 'quedan'} <b><Xp n={toNext} /></b> para subir al <b>nivel {lv + 1}</b><BoostLeft /></p>
+      <div className="path-left">
+        {run && !running ? (
+          <div className="path-sum" role="status">
+            <b>Has recogido {run.got.length} premios</b>
+            <ul>{summary(run.got).map(({ prize, text }) => <li key={text} className="level-prize"><PrizeArt prize={prize} small />{text}</li>)}</ul>
+            <button className="btn small" onClick={() => setRun(null)}>Cerrar</button>
+          </div>
+        ) : !running && waiting.length > MANY && <button className="btn primary path-all" onClick={claimAll}>Obtener todas las recompensas</button>}
+        <p>Te {toNext === 1 ? 'queda' : 'quedan'} <b><Xp n={toNext} /></b> para subir al <b>nivel {lv + 1}</b><BoostLeft /></p>
+      </div>
     </div>
   )
 }

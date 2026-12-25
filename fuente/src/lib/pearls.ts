@@ -13,6 +13,7 @@
  *   examen/test/<at>             examen JLPT gratis del omamori de ese test; siempre 0 perlas
  *   nivel/pieza/<lunes>/2026/<n>  ídem, una pieza del puzzle de esa semana, en un omamori; siempre 0 perlas
  *   nivel/avatar/<id>/2026/<n>  ídem, un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
+ *   nivel/tema/<id>/2026/<n>     ídem, el tema que se desbloquea en ese nivel (lib/modules.ts); siempre 0 perlas
  *   aprobado/<nivel>/<at>        omamori dorado por aprobar el Test JLPT, con perlas (los de lo semanal, con su clave)
  *   aprobado/avatar/<id>/<at>    ídem, con un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   aprobado/pieza/<lunes>/<at>  ídem, con una pieza del puzzle de esa semana; siempre 0 perlas
@@ -248,7 +249,7 @@ export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
 /** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae experiencia triple para ese día */ x3?: string; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Por terminar el Test JLPT: dorado si se aprueba y, si no, pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Por una misión semanal: es dorado */ weekly?: true; /** Parece normal, pero al tocarlo se vuelve dorado: trae un premio de GOLD_SHARE */ turns?: true; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
+export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae experiencia triple para ese día */ x3?: string; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Tema que desbloquea */ topic?: string; /** Por terminar el Test JLPT: dorado si se aprueba y, si no, pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Por una misión semanal: es dorado */ weekly?: true; /** Parece normal, pero al tocarlo se vuelve dorado: trae un premio de GOLD_SHARE */ turns?: true; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
 const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
@@ -339,6 +340,13 @@ export function giveDayPiece(piece: number) {
 /** Lo que da el omamori de un nivel */
 export const LEVEL_PEARLS = [5, 30] as const
 export const PIECE_CHANCE = 0.1
+/** Da premios sin abrir su ventana: `give` los guarda y no queda ninguno en la cola */
+export function quietly(give: () => void) {
+  const before = queue
+  give()
+  setQueue(before)
+}
+
 /** Guarda su premio y lo pone en la cola */
 export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
   update((s) => { s.pearls[key] = o.pearls })

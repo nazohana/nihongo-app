@@ -97,6 +97,9 @@ export default function App({ ready }: { ready: boolean }) {
     setQuiz(null)
     if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
   }
+  /** Tema abierto desde el camino de niveles; `n` cambia cada vez */
+  const [topic, setTopic] = useState<{ id: string; n: number }>()
+  const openTopic = (id: string) => { closePath(); go('temas'); setTopic((t) => ({ id, n: (t?.n ?? 0) + 1 })) }
   const openShop = () => { closePath(); setQuiz(null); openProfile(); setShop(true) }
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
@@ -116,7 +119,7 @@ export default function App({ ready }: { ready: boolean }) {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} onAccount={openAccount} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topic} onAccount={openAccount} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} home={home.vocab} />}
           {t.id === 'ranking' && <RankingView start={setQuiz} onAccount={openAccount} />}
@@ -136,8 +139,8 @@ export default function App({ ready }: { ready: boolean }) {
       {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
-      {path && <LevelPathView onClose={closePath} />}
-      <BadgeNews start={setQuiz} paused={!!quiz || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
+      {path && <LevelPathView onClose={closePath} onTopic={openTopic} />}
+      <BadgeNews start={setQuiz} onTopic={openTopic} paused={!!quiz || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
       {placementAgain && <Welcome first="prueba" start={setQuiz} onClose={() => setPlacementAgain(false)} onAccount={openAccount} onKanji={openKanji} />}
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />

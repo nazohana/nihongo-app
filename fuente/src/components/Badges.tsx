@@ -458,7 +458,7 @@ const ROMAJI_HINT = 'nihongo-aviso-romaji'
  * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta y, tras varios tests flojos, ánimos y qué tal la dificultad (Daijobu).
  * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado. Suma el protector de racha gratis de cada mes y gasta los que hagan falta.
  */
-export function BadgeNews({ paused, place, onStart, onShop, onStreak, onAccount, onSettings, onKanji, start }: { paused: boolean; /** Sección a la vista: al cambiar se cierra el globo de las perlas */ place: string; onStart: () => void; onShop: () => void; onStreak: () => void; onAccount: () => void; onSettings: () => void; onKanji: () => void; start: StartQuiz }) {
+export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, onAccount, onSettings, onKanji, start }: { paused: boolean; /** Sección a la vista: al cambiar se cierra el globo de las perlas */ place: string; onStart: () => void; /** Abre un tema */ onTopic: (id: string) => void; onShop: () => void; onStreak: () => void; onAccount: () => void; onSettings: () => void; onKanji: () => void; start: StartQuiz }) {
   const weeks = useWeekBadges()
   const omamori = useOmamori()
   /** Con una compra abierta se espera: la última pieza del puzzle también se puede comprar */
@@ -556,7 +556,7 @@ export function BadgeNews({ paused, place, onStart, onShop, onStreak, onAccount,
     return () => clearTimeout(t)
   }, [quiet, shield])
   if (!open) return tip ? <PearlTip calm={calm} loading={loading} place={place} onDone={() => setTip(false)} /> : null
-  if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
+  if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} onTopic={onTopic} />
   if (open === 'daijobu') return <Daijobu onClose={() => setOpen(null)} />
   if (open === 'invitado') return <WelcomePearls onClose={() => setOpen(null)} />
   if (open === 'amigo') return <FriendModal onClose={() => setOpen(null)} />
