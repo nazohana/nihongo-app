@@ -131,7 +131,7 @@ export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onS
             <p><b>Protege tu racha un día, automáticamente.</b></p>
             <p>Si un día no estudias, se gasta uno solo y tu racha sigue. Ese día sale en el calendario con un círculo naranja y no suma.</p>
             <p>Se gasta uno por cada día que faltes, y vale para rachas de 2 días o más. No caducan.</p>
-            <p className="shield-have">{shields ? <>Tienes <b>{shields}</b>.</> : 'Ahora no tienes ninguno.'} Cada mes hay uno gratis en la tienda.</p>
+            <p className="shield-have">{shields ? <>Tienes <b>{shields}</b>.</> : 'Ahora no tienes ninguno.'} Cada mes recibes uno gratis y en la tienda puedes conseguir más.</p>
             <button className="btn primary wide" onClick={() => { setInfo(false); onShop() }}>Ir a la tienda</button>
           </div>
         </Sheet>

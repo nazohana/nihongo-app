@@ -4,7 +4,7 @@ import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {
-  askBuy, avatarKey, balance, brokenStreak, boostKey, boostOn, boostStart, buy, itemKey, pastAvatars, pieceOffers, protectorKey, protectors, saverKey, useCart, useDone, usePearls, type Boost, type ExamLevel, type Product,
+  askBuy, avatarKey, balance, brokenStreak, boostKey, boostOn, boostStart, buy, itemKey, pastAvatars, pieceOffers, protectorKey, protectors, useCart, useDone, usePearls, type Boost, type ExamLevel, type Product,
 } from '../lib/pearls'
 import type { StartQuiz } from '../App'
 import { JLPT_LENGTH } from '../lib/jlpt'
@@ -103,7 +103,6 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const broken = brokenStreak(done)
   const shields = protectors({ days, pearls })
   const need = (broken?.gap.length ?? 0) - shields
-  const saver = saverKey(today)
   const month = monthWord(today.slice(0, 7))
   const nextMonth = monthWord(addMonths(today.slice(0, 7), 1))
   const tomorrow = addDays(today, 1)
@@ -163,12 +162,9 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
 
       <section className="card-section" id={SAVER_PLACE}>
         <h2>Protector de racha</h2>
-        <p className="muted">Mantiene tu racha un día que no estudies. Se gasta solo y no caduca. {shields ? <b>Tienes {shields}.</b> : 'Ahora no tienes ninguno.'}</p>
+        <p className="muted">Mantiene tu racha un día que no estudies. Se gasta solo y no caduca. Cada mes recibes uno gratis. {shields ? <b>Tienes {shields}.</b> : 'Ahora no tienes ninguno.'}</p>
         {broken && <p className="muted">Tu racha de {broken.lost} días se ha cortado. Con {need} {need === 1 ? 'protector' : 'protectores'} más la recuperas y se queda en {broken.total}.</p>}
         <div className="shop-stack">
-          <Card wide off={saver in pearls ? `Ya lo tienes. El 1 de ${nextMonth} tendrás otro.` : undefined} note={`Hasta que acabe ${month}`} p={{
-            key: saver, price: 0, img: './shop/protector.webp', title: `Protector gratis de ${month}`, free: saver in pearls ? 'Obtenido' : 'Obtener gratis', ...protector,
-          }} />
           <Card wide note="Puedes guardar varios" p={{ key: protectorKey(), price: PRICES.streak, img: './shop/protector.webp', title: 'Protector de racha', ...protector }} />
         </div>
       </section>
@@ -261,7 +257,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
               if (!buy(p.key, p.price)) return
               if (p.go) { close(); p.go.run(); return }
               setBought(true)
-              const sound = p.key.startsWith('salvador/') ? 'racha' : BUY_SOUND[p.key.split('/')[1]]
+              const sound = BUY_SOUND[p.key.split('/')[1]]
               if (sound) playPrize(sound)
             }}>{p.price ? <>{p.go?.label ?? 'Comprar'} por <Price n={p.price} /></> : p.go?.label ?? p.free}</button>
             <button className="link promo-later" onClick={close}>Ahora no</button>

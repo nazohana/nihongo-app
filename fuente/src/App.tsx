@@ -8,8 +8,7 @@ import { RankingView } from './components/Ranking'
 import { WordTip } from './components/Words'
 import { showSnack, Snackbar } from './components/Snackbar'
 import { isNameRef, knownRefsOf } from './lib/words'
-import { dropReview, getState, replaceReview, thisMonth, useStore, setName } from './lib/store'
-import { monthWord } from './lib/badges'
+import { dropReview, getState, replaceReview, useStore, setName } from './lib/store'
 import { deadline, duelWaits } from './lib/duels'
 import { timeLeft } from './lib/today'
 import { redeem } from './lib/gifts'
@@ -20,7 +19,7 @@ import { PearlChip } from './components/Pearls'
 import { LevelPathView } from './components/LevelPath'
 import { LevelChip } from './components/XpBar'
 import { StreakChip } from './components/StudyCalendar'
-import { BuyModal, SAVER_PLACE } from './components/Shop'
+import { BuyModal } from './components/Shop'
 import { ComicReader } from './components/Comic'
 import { InviteModal } from './components/Invite'
 import { arrival } from './lib/invite'
@@ -90,8 +89,7 @@ export default function App() {
     setQuiz(null)
     if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
   }
-  const openShop = (at?: string) => { closePath(); setQuiz(null); openProfile(); setShop(at ?? true) }
-  const showSaver = () => showSnack({ text: <><b>Tienes un protector de racha gratis.</b> Consíguelo antes de que acabe {monthWord(thisMonth())}.</>, action: 'Obtener', whole: true, ms: 12000, onAction: () => openShop(SAVER_PLACE) })
+  const openShop = () => { closePath(); setQuiz(null); openProfile(); setShop(true) }
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
     dropReview(refs.filter(isNameRef))
@@ -127,7 +125,7 @@ export default function App() {
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onShop={() => openShop()} />}
       {path && <LevelPathView onClose={closePath} />}
-      <BadgeNews start={setQuiz} paused={!!quiz || !!invited} covered={path || (tab === 'perfil' && !!shop)} onSaver={showSaver} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} />
+      <BadgeNews start={setQuiz} paused={!!quiz || !!invited} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} />
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />
       <WordTip />
