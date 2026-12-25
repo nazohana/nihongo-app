@@ -80,8 +80,8 @@ function KanaSection({ script, start }: { script: Exclude<Mode, 'kanji'>; start:
   return (
     <>
       <section className="card-section">
-        <h2>Tests</h2>
-        <p className="muted">Toca un grupo para ver sus caracteres, pulsa «Test» para practicar solo ese, o marca varios y haz un test mezclado.</p>
+        <h2>Practica</h2>
+        <p className="muted">Toca un grupo para ver sus caracteres, pulsa «Practica» para hacer solo ese, o marca varios y practica todo mezclado.</p>
         <PickGrid unit={['grupo', 'grupos']} selected={sel} setSelected={setSel} onStart={begin}
           items={groups.map((g) => ({ id: g.id, title: g.title, desc: `${KANA.filter((k) => k.group === g.id).length} caracteres`, img: `./cards/${g.id}.webp`, pct: completed[g.id] }))}
           onOpen={(id) => document.getElementById('g-' + id)?.scrollIntoView({ behavior: 'smooth' })}
@@ -112,8 +112,8 @@ function KanjiSection({ start }: { start: StartQuiz }) {
   return (
     <>
       <section className="card-section">
-        <h2>Tests</h2>
-        <p className="muted">Toca un grupo para ver sus caracteres, pulsa «Test» para practicar solo ese, o marca varios y haz un test mezclado.</p>
+        <h2>Practica</h2>
+        <p className="muted">Toca un grupo para ver sus caracteres, pulsa «Practica» para hacer solo ese, o marca varios y practica todo mezclado.</p>
         <PickGrid unit={['grupo', 'grupos']} selected={sel} setSelected={setSel} onStart={begin}
           items={KANJI_GROUPS.map((g) => ({ id: g.id, title: g.title, desc: `${KANJI.filter((k) => k.group === g.id).length} kanji`, img: `./cards/kanji-${g.id}.webp`, pct: completed['kanji-' + g.id] }))}
           onOpen={(id) => document.getElementById('k-' + id)?.scrollIntoView({ behavior: 'smooth' })}

@@ -437,7 +437,10 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 /* Tarjetas con Test + casilla */
 .sub-card[role=button] { cursor: pointer; }
 .sub-card.disabled { opacity: .6; }
-.sub-actions { display: flex; align-items: center; gap: 14px; }
+.sub-actions { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+/* En móviles estrechos o con letra grande, los botones bajan a otra línea en vez de cortarse */
+.sub-foot:has(.sub-actions) { flex-wrap: wrap; }
+@media (max-width: 520px) { .sub-actions { gap: 8px; } }
 .sub-foot { min-height: 34px; }
 /* Parejas con algún fallo: tono amable de recordatorio */
 .feedback.remind { background: #f6ecc9; color: var(--ink); border-top: 3px solid #d9a92e; }

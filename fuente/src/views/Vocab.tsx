@@ -22,7 +22,7 @@ export function VocabTab({ start, home }: { start: StartQuiz; home?: number }) {
       <div className="page">
         <HeroHeader over="Vocabulario" title={<Ja text={c.title} />} img={`./heads/${c.img?.match(/\w+(?=\.webp)/)![0] ?? 'voc-' + c.id}.webp`} onBack={() => setCat(null)} />
         <button className="btn primary wide" onClick={() => start({ title: c.title, scope: 'voc-' + c.id, activities: buildVocabTest(words), completes: ['voc-' + c.id] })}>
-          Practicar esta categoría ({testLength()} actividades)
+          Practica esta categoría ({testLength()} actividades)
         </button>
         <WordList words={words} />
       </div>
@@ -36,7 +36,7 @@ export function VocabTab({ start, home }: { start: StartQuiz; home?: number }) {
       <Header title="Vocabulario" jp="ことば" />
       <section className="card-section">
         <h2>Categorías</h2>
-        <p className="muted">Entra en una categoría para ver sus palabras, pulsa «Test» para practicar solo esa, o marca varias y haz un test mezclado.</p>
+        <p className="muted">Entra en una categoría para ver sus palabras, pulsa «Practica» para hacer solo esa, o marca varias y practica todo mezclado.</p>
         <PickGrid unit={['categoría', 'categorías']} selected={sel} setSelected={setSel}
           items={VOCAB_CATS.map((c) => ({ id: c.id, title: c.title, desc: `${VOCAB.filter((w) => w.cat === c.id).length} palabras`, img: c.img ?? `./cards/voc-${c.id}.webp`, pct: completed['voc-' + c.id] }))}
           onOpen={setCat}
