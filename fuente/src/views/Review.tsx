@@ -11,6 +11,7 @@ import { Ja, fillBlank, blankOf, toPlain } from '../lib/furigana'
 import { formTitle } from '../lib/conjugate'
 import { modelOf } from '../lib/words'
 import { describeScene } from '../lib/visual'
+import { describeText } from '../lib/comprehension'
 import type { ItemRef } from '../lib/types'
 import './review.css'
 
@@ -21,6 +22,7 @@ function describe(r: ItemRef): { jp: string; es: string; kind: string } {
   if (r.src === 'word') return { jp: r.jp, es: r.es || (r.ctx ? `En: ${toPlain(r.ctx.jp)}` : ''), kind: 'Vocabulario' }
   if (r.src === 'kana') { const k = KANA_BY_ID.get(r.id); return { jp: r.id, es: k?.r.split('/')[0] ?? '', kind: 'Kana' } }
   if (r.src === 'jlpt') return describeJlpt(r.id)
+  if (r.src === 'text') return describeText(r.id)
   if (r.src === 'scene') return { ...describeScene(r.id), kind: 'Ilustración' }
   const k = KANJI_BY_ID.get(r.id); return { jp: r.id, es: k?.es ?? '', kind: 'Kanji' }
 }
@@ -31,8 +33,8 @@ const LEARNED: Record<string, [string, string]> = {
 }
 
 type Group = 'vocabulario' | 'gramatica' | 'alfabeto'
-/** Las viñetas y la lectura y escucha del JLPT van con la gramática. */
-const groupOf = (r: ItemRef): Group => (r.src === 'kana' || r.src === 'kanji' ? 'alfabeto' : r.src === 'grammar' || (r.src === 'jlpt' && jlptSkill(r.id) !== 'vocab') || r.src === 'conj' || r.src === 'scene' ? 'gramatica' : 'vocabulario')
+/** Las viñetas, las preguntas sobre un texto y la lectura y escucha del JLPT van con la gramática. */
+const groupOf = (r: ItemRef): Group => (r.src === 'kana' || r.src === 'kanji' ? 'alfabeto' : r.src === 'grammar' || (r.src === 'jlpt' && jlptSkill(r.id) !== 'vocab') || r.src === 'conj' || r.src === 'scene' || r.src === 'text' ? 'gramatica' : 'vocabulario')
 const GROUPS: { id: Group; label: string }[] = [
   { id: 'vocabulario', label: 'Vocabulario' },
   { id: 'gramatica', label: 'Gramática' },

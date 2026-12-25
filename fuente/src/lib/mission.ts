@@ -12,7 +12,7 @@ import { chunksOf } from './order'
 import { shuffle } from './random'
 import type { State } from './store'
 import type { Activity, ItemRef } from './types'
-import { refsOf, registerGloss, tokenFor, tokenize } from './words'
+import { phraseRefs, refsOf, registerGloss, tokenFor, tokenize } from './words'
 
 interface Line { jp: string; es: string }
 export interface Theme { id: string; from: string; to: string; title: string; jp: string; pic: string; /** Resumen en español */ text: string; /** El mismo relato en japonés, de más fácil a más difícil */ tales: string[]; asks: { es: string; esA: string; q: string; a: string; wrong: string[] }[]; words: Line[]; lines: Line[] }
@@ -92,7 +92,7 @@ export const missionKey = (week: string) => `${KEY}${week}/${themeOf(week).id}`
 export const isMissionDone = (p: State['pearls'], week: string) => Object.keys(p).some((k) => k.startsWith(`${KEY}${week}/`))
 
 /* ---------- el test ---------- */
-const refsIn = (jp: string): ItemRef[] => tokenize(jp).flatMap((t) => refsOf(t)).filter((r) => r.src === 'vocab')
+const refsIn = (jp: string): ItemRef[] => phraseRefs(tokenize(jp))
 const wordRef = (w: Line): ItemRef[] => refsOf(tokenFor(w.jp, w.jp, w.es)).filter((r) => r.src !== 'conj')
 const KANJI = /[\u3400-\u9fff]/
 
@@ -104,13 +104,19 @@ export function stageOf({ unlocked, completed }: Pick<State, 'unlocked' | 'compl
   return topicsOf('N5').filter((t) => (completed[t.id] ?? 0) >= 80).length >= STAGE_TOPICS ? 1 : 0
 }
 
-/** 8 actividades: 3 preguntas de comprensión con el texto delante, parejas, completar, escribir la lectura, escuchar y ordenar. */
-export function missionTest(t: Theme, stage: number): Activity[] {
-  const asks = shuffle(t.asks).map(({ es, esA, q, a, wrong }): Activity => ({
+/** Pregunta de comprensión número `i` de un tema, con el relato de esa dificultad delante */
+export function missionAsk(t: Theme, stage: number, i: number): Activity {
+  const { es, esA, q, a, wrong } = t.asks[i]
+  return {
     kind: 'choice', label: 'Lee y responde', passage: t.tales[stage], prompt: q, promptLang: 'ja',
     options: shuffle([a, ...wrong].map((text) => ({ text, lang: 'ja' as const, correct: text === a }))),
-    explanation: `${es} ${esA}.`, refs: [],
-  }))
+    explanation: `${es} ${esA}.`, refs: [{ src: 'text', id: `mision:${t.id}:${stage}:${i}` }],
+  }
+}
+
+/** 8 actividades: 3 preguntas de comprensión con el texto delante, parejas, completar, escribir la lectura, escuchar y ordenar. */
+export function missionTest(t: Theme, stage: number): Activity[] {
+  const asks = shuffle(t.asks.map((_, i) => missionAsk(t, stage, i)))
   const note = (w: Line) => `«${w.jp}» significa «${w.es}».`
   const pairs: Activity = {
     kind: 'pairs', label: 'Une cada palabra con su significado',

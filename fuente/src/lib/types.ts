@@ -86,6 +86,8 @@ export type ItemRef =
   /** Pregunta del Test JLPT, p. ej. «N5-kanji-3» */
   | { src: 'jlpt'; id: string }
   | { src: 'scene'; id: string }
+  /** Pregunta sobre un texto entero: misión, canción o historieta (lib/comprehension.ts) */
+  | { src: 'text'; id: string }
   /** Palabra marcada que no está en el vocabulario: lleva sus datos para poder sincronizarse. */
   | { src: 'word'; id: string; jp: string; es: string; ctx?: { jp: string; es: string } }
   /** Forma conjugada marcada: base en forma ます (o adjetivo い) y la forma (ver conjugate.ts). */

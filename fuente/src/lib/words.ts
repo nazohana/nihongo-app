@@ -214,6 +214,11 @@ export function refsOf(t: Token, ctx?: { jp: string; es: string }): ItemRef[] {
   return refs
 }
 
+/** Lo que va a Repaso al fallar una frase: sus palabras del vocabulario o, si no tiene ninguna, las demás con significado. */
+export function phraseRefs(tokens: Parameters<typeof refsOf>[0][]): ItemRef[] {
+  const refs = tokens.flatMap((t) => refsOf(t)), vocab = refs.filter((r) => r.src === 'vocab')
+  return vocab.length ? vocab : refs.filter((r) => r.src === 'word' && r.es && !isNameRef(r))
+}
 /** Nombres que se guardaron en Repaso antes de reconocerlos como tales. */
 export const isNameRef = (r: ItemRef) => r.src === 'word' && (NAME_ES.test(r.es) || (!r.es && !!r.ctx && tokenize(r.ctx.jp.replace(/[[\]]/g, '')).some((t) => t.name && t.text === r.jp)))
 
