@@ -13,7 +13,7 @@ import { Deadline } from './Deadline'
 import { PEARL } from './Pearls'
 import { DuelSheet } from './Duels'
 import { Sheet } from './Sheet'
-import { Header, Switch } from './ui'
+import { Header } from './ui'
 import './ranking.css'
 
 const frameTitle = (tier: Tier) => frameName(tier).replace('m', 'M')
@@ -66,10 +66,10 @@ const onNetwork = (l: () => void) => {
   return () => { window.removeEventListener('online', l); window.removeEventListener('offline', l) }
 }
 
-/** Con cuenta: las demás personas que han elegido salir y, si quiero, yo. */
+/** Con cuenta: las demás personas y yo. */
 function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Placed) => void }) {
   const { ranking: published, rankingFailed } = useAccount()
-  const joined = !!useStore((s) => s.ranking)
+  const out = useStore((s) => s.ranking === false)
   const duels = useStore((s) => s.duels)
   const net = useSyncExternalStore(onNetwork, online)
   const [people, setPeople] = useState<People | null>(null)
@@ -91,7 +91,6 @@ function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Place
   const retry = () => { setTries((n) => n + 1); void syncNow() }
   return (
     <>
-      {!joined && <Join />}
       {!net && <p className="ranking-note" role="status">{people ? 'Sin conexión: puede que esta lista no esté al día.' : 'Sin conexión: de momento no ves a las demás personas. Lo que estudies ahora contará cuando vuelva.'}</p>}
       {net && (failed || rankingFailed) && (
         <div className="ranking-note" role="status">
@@ -107,21 +106,21 @@ function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Place
             <ol className="ranking-list"><RankRow e={{ ...me, id: ME, place: people.myPlace }} onPick={onPick} /></ol>
           </>
         ) : <RankList rows={all} onPick={onPick} />}
-      {!joined && <p className="muted" role="status">{published ? 'Tu entrada se borrará en cuanto vuelva la conexión.' : 'Tu puesto solo lo ves tú.'}</p>}
-      {joined && <Switch on onChange={() => setRanking(false)} label="Aparecer en el ranking" sub="Los demás ven tu nombre, tu foto, tu nivel, tu experiencia y tu racha. Si lo quitas, tu entrada se borra." />}
+      {out && <p className="muted" role="status">{published ? 'Tu entrada se borrará en cuanto vuelva la conexión.' : 'Has elegido no aparecer: tu puesto solo lo ves tú. Puedes cambiarlo en los ajustes de Perfil.'}</p>}
     </>
   )
 }
 
-function Join() {
+/** Aviso, una sola vez, a quien ya tenía cuenta. Hasta que lo ve no se publica nada suyo. */
+export function RankingNotice({ onClose }: { onClose: () => void }) {
   const name = useStore((s) => s.name) || DEFAULT_NAME
   return (
-    <div className="ranking-join">
-      <h3>¿Quieres participar?</h3>
-      <p>Los demás usuarios verán tu nombre (<b><bdi>{name}</bdi></b>), tu foto, tu nivel, tu experiencia y tu mejor racha del mes. Nunca tu correo. Si prefieres no usar tu nombre real, cámbialo antes en Perfil.</p>
-      <button className="btn primary" onClick={() => setRanking(true)}>Aparecer en el ranking</button>
-      <small className="muted">Puedes dejar de aparecer cuando quieras.</small>
-    </div>
+    <Sheet title="Ahora sales en el ranking" onClose={onClose}>
+      <p className="notice-text">Las demás personas con cuenta verán tu nombre (<b><bdi>{name}</bdi></b>), tu foto, tu nivel, tu experiencia y tu mejor racha del mes. Nunca tu correo.</p>
+      <p className="notice-text">Puedes cambiarlo cuando quieras en los ajustes de Perfil.</p>
+      <button className="btn primary wide" onClick={onClose}>Entendido</button>
+      <button className="link notice-out" onClick={() => { setRanking(false); onClose() }}>No quiero aparecer</button>
+    </Sheet>
   )
 }
 

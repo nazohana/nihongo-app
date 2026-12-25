@@ -8,7 +8,7 @@ import { skipNextSplash } from './splash'
 
 const KEY = 'nihongo-google-v1'
 const MAX_AGE = 15 * 60000
-export type GooglePurpose = 'entrar' | 'borrar'
+export type GooglePurpose = /** Desde el formulario de crear la cuenta */ 'crear' | 'entrar' | 'borrar'
 interface Pending { state: string; nonce: string; purpose: GooglePurpose; at: number }
 export interface GoogleReturn { purpose: GooglePurpose; idToken?: string; error?: string }
 

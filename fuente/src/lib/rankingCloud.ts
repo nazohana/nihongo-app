@@ -1,5 +1,5 @@
 /**
- * Ranking entre personas con cuenta. Solo sale quien lo elige (State.ranking). Cada usuario tiene como mucho dos entradas
+ * Ranking entre personas con cuenta. Sale todo el mundo, menos quien pide lo contrario (inRanking). Cada usuario tiene como mucho dos entradas
  * con lo que ven los demás: `ranking/<uid>_0`, de los meses pares, y `ranking/<uid>_1`, de los impares. Así la del mes
  * pasado sigue ahí cuando los demás abren la app y reciben su premio. La experiencia la calcula el dispositivo: las
  * reglas (fuente/firestore.rules) ponen topes, pero no pueden saber si es verdad.
@@ -8,7 +8,7 @@ import { collection, doc, getCount, getDocs, limit, orderBy, query, serverTimest
 import { addMonths } from './badges'
 import { giftOf } from './gifts'
 import { entryOf, type Entry, type Row } from './ranking'
-import { getState, studyDay } from './store'
+import { getState, inRanking, studyDay } from './store'
 
 export const rankingRefs = (db: Firestore, uid: string) => [0, 1].map((n) => doc(db, 'ranking', `${uid}_${n}`))
 
@@ -19,7 +19,7 @@ function opened(month: string) { return new Date(Date.now() + 10 * 60 * 60 * 100
 /** Publica o quita mis entradas, solo si han cambiado desde `last` (lo último publicado). Devuelve lo que queda publicado. */
 export async function publishRanking(db: Firestore, uid: string, last?: string): Promise<string | undefined> {
   const s = getState(), refs = rankingRefs(db, uid), batch = writeBatch(db)
-  if (!s.ranking) {
+  if (!inRanking(s)) {
     if (!last) return undefined
     refs.forEach((r) => batch.delete(r))
     await batch.commit()
@@ -37,7 +37,10 @@ export async function publishRanking(db: Firestore, uid: string, last?: string):
   const shown = entries.filter((e) => e.xp > 0) // sin estudiar no se sale
   const changed = shown.filter((e) => !before.some((b) => JSON.stringify(b) === JSON.stringify(e)))
   changed.forEach((e) => batch.set(refs[e.month % 2], { ...e, updatedAt: serverTimestamp() }))
-  if (changed.length) await batch.commit()
+  // Con el progreso borrado, la de este mes sobra
+  const gone = before.filter((b) => entries.some((e) => e.month === b.month && e.xp <= 0))
+  gone.forEach((e) => batch.delete(refs[e.month % 2]))
+  if (changed.length || gone.length) await batch.commit()
   return JSON.stringify(shown)
 }
 
