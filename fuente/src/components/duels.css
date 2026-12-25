@@ -37,6 +37,12 @@
 @media (max-height: 760px) { .duel-modal .versus { aspect-ratio: 5 / 3; } .duel-modal .versus-cat { width: 45%; } .duel-modal .cat-left { left: 4%; } .duel-modal .cat-right { right: 4%; } }
 .duel-xp { margin: 8px 0 0; font-weight: 800; font-size: max(24px, calc(34px + var(--fs, 0px))); line-height: 1.1; color: var(--green); }
 .duel-xp.lost { color: #b3261e; }
+.duel-stakes { margin: 0 0 8px; font-family: var(--round); font-size: max(17px, calc(22px + var(--fs, 0px))); line-height: 1.25; }
+.duel-stakes b { color: var(--green); }
+.duel-stakes + p { margin-top: 0; }
+.duel-stakes b:last-child { color: #b3261e; }
+.duel-answers { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; }
+.duel-later { display: block; margin-inline: auto; }
 .duel-rules { margin: 0; padding-left: 20px; }
 .duel-rules li + li { margin-top: 6px; }
 .duel-no { font-weight: 700; }

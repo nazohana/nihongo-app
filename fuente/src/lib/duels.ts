@@ -1,9 +1,10 @@
 /**
- * Duelos del ranking: dos jugadores hacen el mismo test y quien acierte más gana puntos y el otro los pierde.
- * Cada duelo es una entrada de State.duels que solo va ganando datos: reto, aceptado, mi resultado, el del rival y el final (end).
+ * Duelos del ranking: dos jugadores hacen un test, cada uno de lo que ha estudiado y con las mismas preguntas, y quien acierte más gana puntos y el otro los pierde.
+ * Quien reta puede hacer su test al momento, sin esperar respuesta; el otro, al aceptar. Los dos pueden dejarlo para más tarde, dentro del plazo. Si el retado rechaza, quien reta gana DUEL_DECLINED y el omamori.
+ * Cada duelo es una entrada de State.duels que solo va ganando datos: reto, aceptado o rechazado, mi resultado, el del rival y el final (end).
  * Los puntos se cuentan desde `end` (periodXp, en store.ts) y no se suman a State.xp, así que al sincronizar no se repiten.
- * Los rivales inventados aceptan y juegan solos: refreshDuels apunta lo que ya han hecho, con las horas y los aciertos fijados por el id del duelo.
- * Con personas de verdad, esos mismos datos (accepted, theirs) llegarían de sus dispositivos.
+ * Los rivales inventados responden y juegan solos: refreshDuels apunta lo que ya han hecho, con las horas y los aciertos fijados por el id del duelo.
+ * Con personas de verdad, esos mismos datos (accepted, declined, theirs) llegarían de sus dispositivos.
  */
 import { TOPICS, topicsOf } from '../data/topics'
 import type { QuizSpec } from '../components/Quiz'
@@ -15,16 +16,17 @@ import { giveLevelPrizes } from './levels'
 import { buildSubsTest } from './mix'
 import { MAX_LENGTH, testLength } from './pace'
 import { giveDuelOmamori } from './pearls'
-import { withSeed } from './random'
 import { entryOf, ME, standings } from './ranking'
 import { getState, level, monthXp, notifyTestRecorded, studyDay, update, yearXp, type State } from './store'
 
 /** Puntos que pierde quien pierde, y los que se lleva quien gana: el triple, aunque el otro tuviera menos que perder */
 export const DUEL_LOSS = 100, DUEL_WIN = 3 * DUEL_LOSS
-/** Horas para hacer el test desde que se acepta */
+/** Puntos de quien reta si el otro rechaza el duelo */
+export const DUEL_DECLINED = 100
+/** Horas para hacer el test: quien reta, desde que envía el reto; el retado, desde que acepta */
 export const DUEL_HOURS = 24
 const MIN = 60_000, HOUR = 60 * MIN
-/** Los duelos aceptados antes de este momento conservan el plazo de entonces, 48 horas */
+/** Los duelos empezados antes de este momento conservan el plazo de entonces, 48 horas */
 const OLD_HOURS = 48, OLD_UNTIL = Date.UTC(2026, 11, 25, 0, 30)
 
 export interface Rival { id: string; name: string; photo: string }
@@ -35,9 +37,9 @@ export interface Duel {
   by: 'yo' | 'rival'
   /** Cuándo se envió el reto */
   at: number
-  /** Temas de los que sale el test. Con ellos y el id del duelo, los dos reciben el mismo. */
+  /** Temas de los que sale mi test: los que había empezado al crear el duelo */
   topics: string[]
-  /** Preguntas del test: las que tocaban al jugador al crear el duelo. Sin valor, MAX_LENGTH */
+  /** Preguntas de los dos tests: las que me tocaban al crear el duelo. Sin valor, MAX_LENGTH */
   n?: number
   accepted?: number
   declined?: number
@@ -51,14 +53,15 @@ type Duels = State['duels']
 export type DuelEntry = Duel & { id: string }
 
 export const duelSave = (id: string) => `duelo-${id}`
-export const deadline = (d: Duel) => d.accepted! + (d.accepted! < OLD_UNTIL ? OLD_HOURS : DUEL_HOURS) * HOUR
+const startOf = (d: Duel) => (d.by === 'yo' ? d.at : d.accepted!)
+export const deadline = (d: Duel) => startOf(d) + (startOf(d) < OLD_UNTIL ? OLD_HOURS : DUEL_HOURS) * HOUR
 /** El que está en marcha o a la espera de respuesta: solo hay uno a la vez */
 export function liveDuel(duels: Duels): DuelEntry | undefined {
   const hit = Object.entries(duels).find(([, d]) => !d.end && !d.declined)
   return hit && { ...hit[1], id: hit[0] }
 }
-/** Si hay un duelo aceptado con el test por hacer: se avisa en la pestaña Perfil */
-export const duelWaits = (duels: Duels) => { const d = liveDuel(duels); return !!d?.accepted && !d.mine }
+/** Si hay un duelo con mi test por hacer: se avisa en la pestaña Perfil */
+export const duelWaits = (duels: Duels) => { const d = liveDuel(duels); return !!d && !d.mine }
 /** Lo que un rival ha ganado o perdido conmigo ese mes */
 export const rivalXp = (duels: Duels, id: string, month: string) =>
   Object.values(duels).reduce((n, d) => n + (d.rival.id === id && d.end && studyDay(new Date(d.end.at)).startsWith(month) ? d.end.rivalXp : 0), 0)
@@ -73,18 +76,22 @@ function studiedTopics({ completed }: State) {
 
 /* ---------- retar ---------- */
 const week = (t: number) => weekOf(studyDay(new Date(t)))
-const metThisWeek = (duels: Duels, id: string, now: number) => Object.values(duels).some((d) => d.rival.id === id && !d.declined && week(d.at) === week(now))
+/** Un reto mío rechazado también cuenta: si no, se podría repetir por los puntos */
+const metThisWeek = (duels: Duels, id: string, now: number) => Object.values(duels).some((d) => d.rival.id === id && (d.by === 'yo' || !d.declined) && week(d.at) === week(now))
 /** Por qué no se puede retar ahora a ese rival */
 export function whyNot(duels: Duels, rival: Rival, now = Date.now()): string | null {
   const live = liveDuel(duels)
   if (live) return `Ya tienes un duelo con ${live.rival.name}. Cuando termine podrás retar a otro rival.`
   return metThisWeek(duels, rival.id, now) ? `Ya has tenido un duelo con ${rival.name} esta semana. Podrás volver a retarle el lunes.` : null
 }
-export function sendDuel({ id, name, photo }: Rival) {
+/** Envía el reto y lo devuelve, para poder hacer el test al momento */
+export function sendDuel({ id, name, photo }: Rival): DuelEntry | null {
   const s = getState(), at = Date.now()
-  if (whyNot(s.duels, { id, name, photo }, at)) return
-  update((x) => { x.duels[`yo-${at}`] = { rival: { id, name, photo }, by: 'yo', at, topics: studiedTopics(s), n: testLength(s) } })
+  if (whyNot(s.duels, { id, name, photo }, at)) return null
+  const key = `yo-${at}`, duel: Duel = { rival: { id, name, photo }, by: 'yo', at, topics: studiedTopics(s), n: testLength(s) }
+  update((x) => { x.duels[key] = duel })
   queueMicrotask(notifyTestRecorded)
+  return { ...duel, id: key }
 }
 
 /** Retos de los rivales en una semana: uno cada uno y WEEK_CALLS entre todos. El último de la clasificación puede repetir, y el suyo va aparte. */
@@ -94,7 +101,7 @@ const CALL_DAYS = [0, 2, 4, 6]
 /** Descanso desde que se rechaza un reto o termina un duelo hasta el siguiente reto */
 const REST = 12 * HOUR
 
-/** El reto de un rival que está por responder: solo retan los que voy superando en el ranking del mes. No se guarda hasta que se responde. */
+/** El reto de un rival que está por responder: solo retan los que voy superando en el ranking del mes, y ya han hecho su test. No se guarda hasta que se responde. */
 export function challengeNow(s: State, now = Date.now()): DuelEntry | null {
   if (!s.days.length || liveDuel(s.duels)) return null
   const past = Object.values(s.duels)
@@ -116,30 +123,35 @@ export function challengeNow(s: State, now = Date.now()): DuelEntry | null {
   const free = fresh.length ? fresh : last && times(last.id) === 1 && !repeated ? [last] : []
   if (!free.length) return null
   const { id, name, photo } = free[Math.floor(chance(`${call.id}|quien`) * free.length)]
-  return { ...call, rival: { id, name, photo }, by: 'rival', topics: studiedTopics(s), n: testLength(s, studyDay(new Date(now))) }
+  const n = testLength(s, studyDay(new Date(now)))
+  return { ...call, rival: { id, name, photo }, by: 'rival', topics: studiedTopics(s), n, theirs: botPlays(id, call.id, call.at, n) }
 }
 export function answerChallenge({ id, ...duel }: DuelEntry, yes: boolean) {
-  update((s) => { s.duels[id] ??= { ...duel, [yes ? 'accepted' : 'declined']: Date.now() } })
+  const at = Date.now()
+  update((s) => { s.duels[id] ??= yes ? { ...duel, accepted: at } : { ...duel, declined: at, end: { at, xp: 0, rivalXp: DUEL_DECLINED } } })
   queueMicrotask(notifyTestRecorded)
 }
 
 /* ---------- jugar ---------- */
-/** El test de un duelo, el mismo para los dos; si se dejó a medias, sigue por la misma pregunta */
+/** Mi test de un duelo; si se dejó a medias, sigue por la misma pregunta */
 export function duelTest({ id, rival, topics, n = MAX_LENGTH }: DuelEntry): QuizSpec {
   const saved = loadTest(duelSave(id))
   const subs = TOPICS.filter((t) => topics.includes(t.id)).flatMap((t) => t.subtopics.filter(hasContent))
-  return { title: `Duelo con ${rival.name}`, scope: 'duelo', activities: saved?.activities ?? withSeed(id, () => buildSubsTest(subs, n)), completes: [], duel: id, saved }
+  return { title: `Duelo con ${rival.name}`, scope: 'duelo', activities: saved?.activities ?? buildSubsTest(subs, n), completes: [], duel: id, saved }
 }
 export function playDuel(id: string, correct: number, total: number) {
   update((s) => { const d = s.duels[id]; if (d && !d.end) d.mine ??= { correct, total, at: Date.now() } })
 }
 
-/** Cuándo acepta un rival inventado y cuándo hace su test: a veces enseguida y, casi siempre, unas horas después */
-const acceptsAt = (id: string, d: Duel) => d.at + chance(`${id}|acepta`) * 20 * MIN
-const playsAt = (id: string, d: Duel) => d.accepted! + (chance(`${id}|pronto`) < .3 ? 10 + chance(`${id}|tarda`) * 40 : 120 + chance(`${id}|tarda`) * 18 * 60) * MIN
+/** Un rival inventado rechaza uno de cada siete retos */
+const declines = (id: string) => chance(`${id}|rechaza`) < 1 / 7
+/** Cuándo responde y cuándo hace su test: casi siempre al aceptar y, si lo deja para más tarde, antes de que acabe el plazo */
+const answersAt = (id: string, d: Duel) => d.at + chance(`${id}|acepta`) * 20 * MIN
+const playsAt = (id: string, d: Duel) => d.accepted! + (chance(`${id}|pronto`) < .7 ? 4 + chance(`${id}|tarda`) * 8 : 120 + chance(`${id}|tarda`) * 18 * 60) * MIN
+const botPlays = (rival: string, id: string, at: number, total: number): Score => ({ correct: botScore(rival, id, studyDay(new Date(at)), total), total, at })
 
-/** 1 si gano, -1 si pierdo y 0 si hay empate. Si al acabar el plazo solo lo ha hecho uno, gana ese; si no lo ha hecho nadie, nadie gana ni pierde. */
-export const outcome = ({ mine, theirs }: Duel) => Math.sign((mine?.correct ?? -1) - (theirs?.correct ?? -1))
+/** 1 si gano, -1 si pierdo y 0 si hay empate. Si al acabar el plazo solo lo ha hecho uno, gana ese; si no lo ha hecho nadie, nadie gana ni pierde. Si el retado rechaza, gana quien reta. */
+export const outcome = ({ by, declined, mine, theirs }: Duel) => declined ? (by === 'yo' ? 1 : -1) : Math.sign((mine?.correct ?? -1) - (theirs?.correct ?? -1))
 
 /** Pone los duelos al día: lo que ha hecho el rival y, si ya han jugado los dos o se ha acabado el tiempo, los puntos y el omamori por participar. */
 export function refreshDuels(now = Date.now()) {
@@ -148,11 +160,14 @@ export function refreshDuels(now = Date.now()) {
   if (!live) return
   const { id, ...old } = live
   const d: Duel = { ...old }
-  if (!d.accepted && now >= acceptsAt(id, d)) d.accepted = Math.round(acceptsAt(id, d))
+  const answered = Math.round(answersAt(id, d))
+  if (!d.accepted && now >= answered) {
+    if (declines(id)) Object.assign(d, { declined: answered, end: { at: answered, xp: DUEL_DECLINED, rivalXp: 0 } })
+    else d.accepted = answered
+  }
   if (d.accepted) {
     const at = Math.round(playsAt(id, d))
-    const total = d.n ?? MAX_LENGTH
-    if (!d.theirs && now >= at) d.theirs = { correct: botScore(d.rival.id, id, studyDay(new Date(at)), total), total, at }
+    if (!d.theirs && now >= at) d.theirs = botPlays(d.rival.id, id, at, d.n ?? MAX_LENGTH)
     const done = d.mine && d.theirs ? Math.max(d.mine.at, d.theirs.at) : now >= deadline(d) ? deadline(d) : null
     if (done) {
       const won = outcome(d), month = studyDay(new Date(done)).slice(0, 7)
@@ -171,15 +186,16 @@ export function refreshDuels(now = Date.now()) {
   if (d.end) {
     saveTest(duelSave(id), null)
     giveLevelPrizes(level(yearXp(before)).lv, level(yearXp(getState())).lv)
-    if (d.mine) giveDuelOmamori(id)
+    if (d.mine || d.declined) giveDuelOmamori(id)
   }
   queueMicrotask(notifyTestRecorded)
 }
 
 /* ---------- avisos ---------- */
-/** Aviso sin ver: que ha terminado un duelo o que han aceptado mi reto. «duelo/final/<id>» o «duelo/aceptado/<id>», que se apunta en State.seen. */
+/** Aviso sin ver: que ha terminado un duelo, que han rechazado mi reto o que lo han aceptado y me falta el test. «duelo/final/<id>» o «duelo/aceptado/<id>», que se apunta en State.seen. */
 export function duelNews({ duels, seen }: State): string | null {
   for (const [id, d] of Object.entries(duels)) {
+    if (d.by === 'rival' && d.declined) continue
     const key = `duelo/${d.end ? 'final' : 'aceptado'}/${id}`
     if ((d.end || (d.by === 'yo' && d.accepted && !d.mine)) && !seen.includes(key)) return key
   }
@@ -196,7 +212,9 @@ export function mergeDuels(R: Duels = {}, L: Duels = {}): Duels {
     if (!r) { out[id] = l; continue }
     const accepted = r.accepted && l.accepted ? Math.min(r.accepted, l.accepted) : r.accepted ?? l.accepted
     const mine = first(r.mine, l.mine), theirs = first(r.theirs, l.theirs)
-    let end = first(r.end, l.end)
+    // Si en uno se rechazó y en el otro se aceptó, vale lo aceptado
+    const endOf = (d: Duel) => (accepted && d.declined ? undefined : d.end)
+    let end = first(endOf(r), endOf(l))
     // Uno lo dio por perdido sin saber que en el otro sí se había jugado: se vuelve a calcular
     if (end && mine && theirs && end.at !== Math.max(mine.at, theirs.at)) end = undefined
     out[id] = {

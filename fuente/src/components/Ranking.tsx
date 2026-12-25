@@ -11,6 +11,7 @@ import { lastDay } from '../lib/year'
 import { FramedPhoto } from './Badges'
 import { Deadline } from './Deadline'
 import { PEARL } from './Pearls'
+import type { StartQuiz } from '../App'
 import { DuelSheet } from './Duels'
 import { Sheet } from './Sheet'
 import { Header } from './ui'
@@ -25,7 +26,7 @@ function useMyEntry(): Entry {
   return useMemo(() => entryOf(s, month), [s, month])
 }
 
-export function RankingView({ onAccount }: { onAccount: () => void }) {
+export function RankingView({ onAccount, start }: { onAccount: () => void; start: StartQuiz }) {
   const a = useAccount()
   const month = useToday().slice(0, 7)
   const me = useMyEntry()
@@ -55,7 +56,7 @@ export function RankingView({ onAccount }: { onAccount: () => void }) {
         )}
       </section>
       {info && <PrizeSheet month={month} onClose={close} />}
-      {rival && <DuelSheet rival={rival} onClose={closeRival} />}
+      {rival && <DuelSheet rival={rival} onClose={closeRival} start={start} />}
     </div>
   )
 }

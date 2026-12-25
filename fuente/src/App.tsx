@@ -121,7 +121,7 @@ export default function App({ ready }: { ready: boolean }) {
           {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} onAccount={openAccount} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} home={home.vocab} />}
-          {t.id === 'ranking' && <RankingView onAccount={openAccount} />}
+          {t.id === 'ranking' && <RankingView start={setQuiz} onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} />}
         </main>
       ))}
