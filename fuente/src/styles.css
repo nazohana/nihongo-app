@@ -352,7 +352,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-img, .shop-art, .topic-card .cover { position: relative; container-type: inline-size; }
 /* Que ni la etiqueta ni la nota asomen sobre el botón fijo de abajo */
 .sub-card, .topic-card, .shop-card { isolation: isolate; }
-.img-tag { position: absolute; top: 4px; left: 4px; z-index: 1; padding: 2px 5px; line-height: 1.35; font-size: min(max(11px, calc(13px + var(--fs, 0px))), (100cqi - 21px) / (var(--n) * .57)); }
+.img-tag { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 2px 5px; line-height: 1.35; font-size: min(max(11px, calc(13px + var(--fs, 0px))), (100cqi - 25px) / (var(--n) * .57)); }
 .sub-body { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; min-width: 0; }
 .sub-body .li-title { font-size: max(10px, calc(17px + var(--fs, 0px))); line-height: 1.35; }
 .sub-desc { font-size: max(10px, calc(13.5px + var(--fs, 0px))); line-height: 1.4; color: var(--muted); font-weight: 500; }
