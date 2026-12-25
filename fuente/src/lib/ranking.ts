@@ -8,7 +8,7 @@ import { addMonths, bestStreak, FRAMES, frameFor } from './badges'
 import { botsNow } from './bots'
 import { rivalXp } from './duels'
 import { addOmamori, doneOf } from './pearls'
-import { DEFAULT_NAME, getState, level, monthXp, notifyTestRecorded, studyDay, thisMonth, update, useStore, yearXp, type State } from './store'
+import { clipName, DEFAULT_NAME, getState, level, monthXp, notifyTestRecorded, studyDay, thisMonth, update, useStore, yearXp, type State } from './store'
 import { useToday } from './today'
 
 export interface Entry {
@@ -26,7 +26,7 @@ export interface Entry {
 export interface Row extends Entry { id: string; bot?: boolean }
 export interface Placed extends Row { /** Los empatados en todo comparten puesto */ place: number }
 
-const MAX_XP = 99999, MAX_LEVEL = 99, MAX_STREAK = 31, MAX_NAME = 24
+const MAX_XP = 99999, MAX_LEVEL = 99, MAX_STREAK = 31
 export const ME = 'yo'
 
 const toEntry = (e: Omit<Entry, 'month' | 'score'>, month: string): Entry => {
@@ -35,7 +35,7 @@ const toEntry = (e: Omit<Entry, 'month' | 'score'>, month: string): Entry => {
 }
 
 export const entryOf = (s: State, month = thisMonth()) => toEntry({
-  name: [...(s.name?.trim() || DEFAULT_NAME)].slice(0, MAX_NAME).join(''),
+  name: clipName(s.name?.trim() || DEFAULT_NAME),
   photo: s.photo ?? '',
   xp: monthXp(s, month),
   streak: bestStreak(doneOf(s), month).n,
