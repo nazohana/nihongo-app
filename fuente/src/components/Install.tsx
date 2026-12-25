@@ -1,6 +1,4 @@
-import { useEffect } from 'react'
 import { browserNow, isInstalled, type Browser } from '../lib/install'
-import './terms.css'
 import './install.css'
 
 const ShareIcon = () => (
@@ -35,37 +33,26 @@ const GUIDES: { id: Browser; title: string; name: string }[] = [
   { id: 'chrome-ios', title: 'Chrome, en iPhone y iPad', name: 'Chrome' },
 ]
 
-/** Cómo guardar la app en la pantalla de inicio, desde el enlace del final de Perfil. Primero, los pasos del navegador que se está usando. */
-export function InstallGuide({ onClose }: { onClose: () => void }) {
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
-  }, [onClose])
+/** Cómo guardar la app en la pantalla de inicio (preguntas frecuentes de Perfil). Primero, los pasos del navegador que se está usando. */
+export function InstallGuide() {
   const now = browserNow()
   const guides = [...GUIDES].sort((a, b) => Number(b.id === now) - Number(a.id === now))
   return (
-    <div className="modal" onClick={onClose}>
-      <div className="modal-card terms install" role="dialog" aria-modal="true" aria-labelledby="install-title" onClick={(e) => e.stopPropagation()}>
-        <h2 id="install-title">Cómo guardar como aplicación</h2>
-        <div className="terms-body" tabIndex={0}>
-          <p>{isInstalled() ? 'Ya estás usando Nekongo como aplicación. Para guardarla en otro móvil o tableta, sigue los pasos de su navegador.' : 'Guarda Nekongo en tu pantalla de inicio para abrirla desde su icono, a pantalla completa y también sin conexión.'}</p>
-          {guides.map(({ id, title, name }) => (
-            <section key={id}>
-              <h3>{title}</h3>
-              <ol>
-                <li>Abre Nekongo en {name}.</li>
-                <InstallSteps browser={id} />
-                <li>Abre Nekongo desde su icono, en la pantalla de inicio.</li>
-              </ol>
-            </section>
-          ))}
-          <h3>Tu progreso</h3>
-          <p>En <b>iPhone y iPad</b>, la aplicación empieza de cero: lo que hayas hecho en el navegador no pasa a ella. Para llevártelo, toca «Exportar progreso» en Perfil desde el navegador y después «Importar» en la aplicación.</p>
-          <p>En <b>Android</b>, si la instalas desde Chrome, conserva el progreso que tengas en Chrome.</p>
-        </div>
-        <button className="btn primary wide" autoFocus onClick={onClose}>Cerrar</button>
-      </div>
-    </div>
+    <>
+      <p>{isInstalled() ? 'Ya estás usando Nekongo como aplicación. Para guardarla en otro móvil o tableta, sigue los pasos de su navegador.' : 'Guarda Nekongo en tu pantalla de inicio para abrirla desde su icono, a pantalla completa y también sin conexión.'}</p>
+      {guides.map(({ id, title, name }) => (
+        <section key={id}>
+          <h3>{title}</h3>
+          <ol>
+            <li>Abre Nekongo en {name}.</li>
+            <InstallSteps browser={id} />
+            <li>Abre Nekongo desde su icono, en la pantalla de inicio.</li>
+          </ol>
+        </section>
+      ))}
+      <h3>Tu progreso</h3>
+      <p>En <b>iPhone y iPad</b>, la aplicación empieza de cero: lo que hayas hecho en el navegador no pasa a ella. Para llevártelo, toca «Exportar progreso» en Perfil desde el navegador y después «Importar» en la aplicación.</p>
+      <p>En <b>Android</b>, si la instalas desde Chrome, conserva el progreso que tengas en Chrome.</p>
+    </>
   )
 }

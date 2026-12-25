@@ -1,14 +1,26 @@
 import { useSyncExternalStore } from 'react'
 import { toKana } from './furigana'
+import { isIos } from './install'
 import { getSettings } from './store'
 import type { SpokenLine } from './types'
 
 const synth: SpeechSynthesis | undefined = 'speechSynthesis' in window ? window.speechSynthesis : undefined
 
+/** Voces sintéticas antiguas de Apple (Eloquence): son las que suenan a robot, y a veces las únicas japonesas que Safari enseña (WebKit 250665) */
+const isRobotic = (v: SpeechSynthesisVoice) => /eloquence/i.test(v.voiceURI) || /^(Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/.test(v.name)
+const isBetter = (v: SpeechSynthesisVoice) => /enhanced|premium/i.test(v.voiceURI + v.name)
+
+let hasJapanese = false
+/** La voz que se pide. Con null la elige el sistema según el idioma. */
 let voice: SpeechSynthesisVoice | null = null
 function pickVoice() {
-  const vs = synth?.getVoices().filter((v) => v.lang.replace('_', '-').startsWith('ja')) ?? []
-  voice = vs.find((v) => v.localService) || vs[0] || null
+  const all = synth?.getVoices().filter((v) => v.lang.replace('_', '-').startsWith('ja')) ?? []
+  hasJapanese = all.length > 0
+  const vs = all.filter((v) => !isRobotic(v))
+  voice = vs.find(isBetter) || null
+  // Safari no enseña a las webs las voces descargadas (WebKit 290497), pero sin pedirle ninguna usa la que el sistema tenga para el japonés, que es la de Ajustes.
+  const safari = isIos() || all.some((v) => v.voiceURI.startsWith('com.apple.'))
+  if (!voice && !safari) voice = vs.find((v) => v.localService) || vs[0] || null
 }
 if (synth) {
   pickVoice()
@@ -16,7 +28,7 @@ if (synth) {
 }
 
 export function hasJapaneseVoice() {
-  return !!voice
+  return hasJapanese
 }
 
 /** La voz no ha llegado a arrancar ni al reintentarlo. (El modo silencio no se puede detectar: ahí sí «arranca».) */
@@ -49,7 +61,7 @@ function reset() {
 
 function start(pieces: Piece[], rate: number, retry: boolean) {
   if (!synth) return
-  if (!voice) pickVoice()
+  if (!hasJapanese) pickVoice()
   if (synth.paused) synth.resume()
   const mine = pieces.map(({ text, pitch }) => {
     const u = new SpeechSynthesisUtterance(text)

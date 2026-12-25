@@ -1,0 +1,6 @@
+/* Aviso de las primeras actividades con audio */
+.voice-tip { display: flex; gap: 12px; margin: 0 0 18px; padding: 14px 16px; border: 2px solid var(--blue); border-radius: 4px; background: #e8f0f8; text-align: left; font-size: max(12px, calc(15px + var(--fs, 0px))); line-height: 1.45; }
+.voice-tip-i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); color: #fff; font-weight: 800; font-size: 15px; line-height: 1; }
+.voice-tip p { margin: 0 0 6px; }
+.voice-tip .link { min-height: 32px; }
+@media (prefers-color-scheme: dark) { .voice-tip { background: #2c3540; } .voice-tip .link { color: var(--ink); } }

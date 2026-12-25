@@ -1,0 +1,13 @@
+.faq details { background: var(--card); border: var(--border); border-radius: 4px; box-shadow: var(--shadow); }
+.faq details + details { margin-top: 12px; }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 14px 16px; font-weight: 700; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ''; flex: none; width: 9px; height: 9px; margin: -5px 4px 0 0; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.faq [open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
+.faq summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.faq-body { padding: 2px 16px 18px; line-height: 1.5; overflow-wrap: anywhere; }
+.faq-body p { margin: 0 0 10px; }
+.faq-body h3 { margin: 24px 0 16px; font-size: 1em; }
+.faq-body ol { margin: 0 0 10px; padding-left: 1.5em; }
+.faq-body li { margin: 0 0 8px; }
+.faq-body .voice-try { margin-top: 10px; }
