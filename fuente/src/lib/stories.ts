@@ -11,7 +11,7 @@ import { chunksOf } from './order'
 import { shuffle } from './random'
 import type { State } from './store'
 import type { Activity, ItemRef, VocabWord } from './types'
-import { refsOf, tokenize } from './words'
+import { phraseRefs, tokenize } from './words'
 
 /** Caracteres de cada página como máximo, sin contar las lecturas */
 export const PAGE_MAX = 60
@@ -119,7 +119,7 @@ export function buildComic(story: Story, word: string): Comic {
   return { title: story.title, pages }
 }
 
-const vocabRefs = (jp: string): ItemRef[] => tokenize(jp).flatMap((t) => refsOf(t)).filter((r) => r.src === 'vocab')
+const refsIn = (jp: string): ItemRef[] => phraseRefs(tokenize(jp))
 const sentences = (s: string, end: RegExp) => s.split(end).map((x) => x.trim()).filter(Boolean)
 /** Frases de la historia que se pueden ordenar, cada una con su traducción */
 export function orderable(pages: Line[]): Line[] {
@@ -137,14 +137,23 @@ function choice(label: string, { q, a, wrong }: Omit<Question, 'page'>, from: Li
   }
 }
 
-/** Las 5 preguntas: ordenar las viñetas, comprensión, escuchar, la palabra de la ranura y ordenar una frase. */
-export function comicQuiz(story: Story, word: string, { pages }: Comic): Activity[] {
-  const { slot, ask, quiz } = story
-  const text: Line = { jp: pages.map((p) => p.jp).join(''), es: pages.map((p) => p.es).join(' ') }
-  const steps = pages.map((p) => p.pic)
-  const order: Activity = { kind: 'sequence', label: 'Lee la historia y pon las viñetas en orden', prompt: text.jp, es: text.es, steps, images: shuffle(steps), explanation: text.es, refs: [] }
+const textRef = (story: Story, word: string, what: 'orden' | 'quiz'): ItemRef => ({ src: 'text', id: `historieta:${story.id}:${word}:${what}` })
+const wholeText = (pages: Line[]): Line => ({ jp: pages.map((p) => p.jp).join(''), es: pages.map((p) => p.es).join(' ') })
+/** Poner las viñetas en orden */
+export function comicOrder(story: Story, word: string, { pages }: Comic): Activity {
+  const text = wholeText(pages), steps = pages.map((p) => p.pic)
+  return { kind: 'sequence', label: 'Lee la historia y pon las viñetas en orden', prompt: text.jp, es: text.es, steps, images: shuffle(steps), explanation: text.es, refs: [textRef(story, word, 'orden')] }
+}
+/** Qué pasa en la historia. En Repaso no se acaba de leer: va con el texto. */
+export function comicAsk(story: Story, word: string, { pages }: Comic, reread = false): Activity {
+  const { quiz } = story
+  return { ...choice('¿Qué pasa en la historia?', quiz, pages[quiz.page], [textRef(story, word, 'quiz'), ...refsIn(quiz.a.jp)], pages.map((p) => p.pic)), ...(reread && { passage: wholeText(pages).jp }) }
+}
 
-  const comprehension = choice('¿Qué pasa en la historia?', quiz, pages[quiz.page], vocabRefs(quiz.a.jp), steps)
+/** Las 5 preguntas: ordenar las viñetas, comprensión, escuchar, la palabra de la ranura y ordenar una frase. */
+export function comicQuiz(story: Story, word: string, comic: Comic): Activity[] {
+  const { slot, ask, quiz } = story, { pages } = comic
+  const order = comicOrder(story, word, comic), comprehension = comicAsk(story, word, comic)
 
   const wrongWords = shuffle(slotWords(story, false).filter((k) => k !== word)).slice(0, 3)
   const ref: ItemRef[] = [{ src: 'vocab', id: wordOf(word).id }]
@@ -164,13 +173,13 @@ export function comicQuiz(story: Story, word: string, { pages }: Comic): Activit
   const listenBase = {
     kind: 'choice' as const, prompt: heard.jp, promptLang: 'ja' as const,
     options: shuffle(pages.map((p) => ({ text: p.es, lang: 'es' as const, correct: p === heard, why: p === heard ? undefined : `Eso se dice «${p.jp}»` }))),
-    explanation: `«${heard.jp}» significa «${heard.es}»`, refs: vocabRefs(heard.jp),
+    explanation: `«${heard.jp}» significa «${heard.es}»`, refs: refsIn(heard.jp),
   }
   const listen: Activity = { ...listenBase, label: 'Escucha y elige qué parte de la historia es', speak: heard.jp, hidePrompt: true, alt: { ...listenBase, label: '¿Qué parte de la historia es?' } }
 
   const lines = orderable(pages), other = lines.filter((l) => !heard.jp.includes(l.jp))
   const line = shuffle(other.length ? other : lines)[0]
-  const chunks: Activity = { kind: 'order', label: 'Ordena esta frase de la historia', prompt: line.es, chunks: chunksOf(line.jp)!, decoys: [], explanation: `La frase es «${line.jp}».`, refs: vocabRefs(line.jp) }
+  const chunks: Activity = { kind: 'order', label: 'Ordena esta frase de la historia', prompt: line.es, chunks: chunksOf(line.jp)!, decoys: [], explanation: `La frase es «${line.jp}».`, refs: refsIn(line.jp) }
 
   return [comprehension, listen, gap, chunks, order]
 }

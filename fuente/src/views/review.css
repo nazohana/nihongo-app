@@ -16,8 +16,8 @@
 .review-filter small { font-size: .85em; }
 /* En el móvil caben los tres en una fila */
 @media (max-width: 600px) {
-  .review-filters { gap: 8px 6px; }
-  .review-filter { gap: 4px; padding: 6px 7px; font-size: max(12px, calc(14px + var(--fs, 0px) * .7)); }
+  .review-filters { gap: 8px 5px; }
+  .review-filter { gap: 3px; padding: 6px 5px; font-size: max(12px, calc(13px + var(--fs, 0px) * .7)); }
 }
 .review-filter[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); color: #45561a; }
 .review-filter:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
