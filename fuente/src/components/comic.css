@@ -2,6 +2,8 @@
 .story-pic > .pic { border: var(--border); border-radius: 4px; }
 /* La palabra de la ranura, en una esquina, como un detalle ampliado de la viñeta */
 .story-inset { position: absolute; right: -14px; bottom: -14px; width: 36%; border: var(--border); border-radius: 50%; overflow: hidden; box-shadow: var(--shadow); background: var(--card); }
+/* El título va en la barra de arriba, junto a la X; si no cabe, puntos suspensivos */
+.story-title { flex: none; max-width: 120px; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: max(14px, calc(17px + var(--fs, 0px))); line-height: 1.3; }
 .story-text { text-align: left; }
 .story-nav { display: flex; gap: 12px; }
 .story-nav .btn { flex: 1; }
