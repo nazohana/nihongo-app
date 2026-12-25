@@ -4,11 +4,13 @@ import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Ja, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
-import { getSettings, recordAnswer, recordTest, testXp, recordExam, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, yearXp } from '../lib/store'
+import { getSettings, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, yearXp } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import type { ExamShare } from '../lib/shareCard'
 import { PIECES, weekOf } from '../lib/badges'
 import { duelSave, playDuel } from '../lib/duels'
+import { placementScores } from '../lib/placement'
+import { DONE_PCT, nextLesson } from '../lib/lesson'
 import { giveLevelPrizes } from '../lib/levels'
 import { giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, piecesOf } from '../lib/pearls'
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
@@ -26,6 +28,7 @@ import { Words, ExamHelp, hasJa } from './Words'
 import { SongAct } from './SongAct'
 import { ClipPlayer } from './ClipPlayer'
 import { Pager, usePageActive } from './Pager'
+import { ThumbsUp } from './ThumbsUp'
 import { NoSound } from './NoSound'
 import { sameReading, typeKana } from '../lib/kanaWords'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
@@ -48,6 +51,8 @@ export interface QuizSpec {
   mission?: { week: string; theme: Theme; stage: number }
   /** Canción o historieta: su clave de esta semana en State.completed (weekScore, en lib/weekly.ts) */
   weekly?: string
+  /** Prueba de nivel (lib/placement.ts): el tema de cada pregunta. Al terminar pone nota a los temas. */
+  placement?: string[]
   /** Historieta que se lee antes del quiz (components/Comic.tsx) */
   comic?: Comic
 }
@@ -114,6 +119,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
       // Misión, canción o historieta de la semana: el triple de XP la primera vez; repetirla para mejorar la nota da la de un test
       const weekly = !!mission || (!!spec.weekly && getState().completed[spec.weekly] === undefined) || undefined
       recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(weekly && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
+      if (spec.placement) recordTopics(placementScores(spec.placement, results.map((r) => !!r?.ok)))
       if (saveId) saveTest(saveId, null)
       if (spec.duel) playDuel(spec.duel, score, total)
       if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
@@ -154,6 +160,7 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
           <h2>{score} / {total} correctas</h2>
           <div className="xp-gain">+{gained.to - gained.from} XP{gained.weekly && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</div>
           <XpBar from={gained.from} to={gained.to} />
+          {spec.placement && <Placement topics={spec.placement} hits={results.map((r) => !!r?.ok)} />}
           {spec.exam && (pct > EXAM_PASS
             ? <div className="exam-banner pass">¡Aprobado con un {pct}%!{spec.exam === 'N5' && ' Has desbloqueado el nivel N4.'}</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Necesitas más del {EXAM_PASS}% para aprobar. ¡Repasa y vuelve a intentarlo!</div>)}
@@ -204,6 +211,18 @@ export function Quiz({ spec, onExit, onShop }: { spec: QuizSpec; onExit: () => v
   )
 }
 
+/** Lo que dice la prueba de nivel: temas ya sabidos y por dónde seguir */
+function Placement({ topics, hits }: { topics: string[]; hits: boolean[] }) {
+  const total = new Set(topics).size
+  const done = Object.values(placementScores(topics, hits)).filter((n) => n >= DONE_PCT).length
+  return (
+    <div className="placement">
+      <p>{done ? <>Parece que ya dominas <b>{done} de los {total} temas</b> del N5.</> : <>Ya sabemos por dónde vas en los <b>{total} temas</b> del N5.</>} En Temas verás la nota aproximada de los que ya te suenan.</p>
+      <p>Te recomendamos seguir por <b>{nextLesson(getState()).title}</b>.</p>
+    </div>
+  )
+}
+
 function Feedback({ result, label, onNext }: { result: Result; label: string; onNext: () => void }) {
   const active = usePageActive()
   const btn = useRef<HTMLButtonElement>(null)
@@ -223,19 +242,6 @@ function Feedback({ result, label, onNext }: { result: Result; label: string; on
       </div>}
       <button ref={btn} className="btn primary" onClick={onNext}>{label}</button>
     </footer>
-  )
-}
-
-/** Destellos alrededor del gato: x, y y tamaño, en % de su ancho */
-const CAT_SPARKS = [[4, 4, 20], [97, 12, 15], [-6, 48, 13], [106, 46, 19], [30, -6, 12], [92, 84, 13]]
-
-/** El gato de la app, con el pulgar arriba: se balancea a botes unos segundos y se queda quieto */
-function ThumbsUp() {
-  return (
-    <div className="cat-up" aria-hidden>
-      <img src="./covers/gato-pulgar.webp" alt="" draggable={false} />
-      {CAT_SPARKS.map(([x, y, w], i) => <i key={i} style={{ left: `${x}%`, top: `${y}%`, width: `${w}%`, animationDelay: `${.7 + i * .22}s` }} />)}
-    </div>
   )
 }
 

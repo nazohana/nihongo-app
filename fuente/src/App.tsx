@@ -49,6 +49,8 @@ export default function App() {
   const [path, setPath] = useState(false)
   const [review, setReview] = useState(false)
   const [calendar, setCalendar] = useState(false)
+  /** Al subir, Alfabetos se abre en Kanji */
+  const [kanji, setKanji] = useState(0)
   /** Misión o historieta ya leída: toca el quiz */
   const [read, setRead] = useState<QuizSpec | null>(null)
   const reviewCount = useStore((s) => Object.keys(s.review).length)
@@ -107,7 +109,7 @@ export default function App() {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <main key={t.id} className="content" hidden={tab !== t.id}>
           {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} onAccount={openAccount} />}
-          {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} />}
+          {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} home={home.vocab} />}
           {t.id === 'ranking' && <RankingView onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} />}
@@ -125,7 +127,7 @@ export default function App() {
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onShop={() => openShop()} />}
       {path && <LevelPathView onClose={closePath} />}
-      <BadgeNews start={setQuiz} paused={!!quiz || !!invited} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} />
+      <BadgeNews start={setQuiz} paused={!!quiz || !!invited} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} onAccount={openAccount} onKanji={() => { go('alfabetos'); setKanji((n) => n + 1) }} />
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />
       <WordTip />

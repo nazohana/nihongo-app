@@ -275,6 +275,17 @@ export function addGift(id: string) {
   queueMicrotask(notifyTestRecorded)
 }
 
+/** Notas aproximadas de los temas, de la prueba de nivel; nunca bajan la que ya hubiera */
+export function recordTopics(scores: Record<string, number>) {
+  update((s) => { for (const [id, pct] of Object.entries(scores)) s.completed[id] = Math.max(s.completed[id] ?? 0, pct) })
+  queueMicrotask(notifyTestRecorded)
+}
+/** Quien dice al empezar que ya tiene un N3 no necesita aprobar el examen N5 para ver el N4 */
+export function unlockN4() {
+  update((s) => { s.unlocked.N4 = true })
+  queueMicrotask(notifyTestRecorded)
+}
+
 export const blankState = (): State => structuredClone(DEFAULT)
 export function resetAll(epoch?: number) {
   state = { ...blankState(), ...(epoch ? { epoch } : {}) }

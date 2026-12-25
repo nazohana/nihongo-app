@@ -20,11 +20,12 @@ const SCRIPTS: { id: Mode; title: string; jp: string; desc: string; img: string;
   { id: 'kanji', title: 'Kanji', jp: '漢字{かんじ}', desc: 'Caracteres de origen chino. Cada uno tiene un significado y puede leerse de varias formas.', img: 'kanji-lugares', groups: KANJI_GROUPS.map((g) => 'kanji-' + g.id) },
 ]
 
-export function AlphabetsTab({ start, home }: { start: StartQuiz; home?: number }) {
+export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: number; /** Al cambiar, abre los kanji */ kanji?: number }) {
   const [mode, setMode] = useState<Mode | null>(null)
   const [review, setReview] = useState(false)
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
   useEffect(() => { setMode(null); setReview(false) }, [home])
+  useEffect(() => { if (kanji) { setReview(false); setMode('kanji') } }, [kanji])
   const completed = useStore((s) => s.completed)
   if (review) return <ReviewView start={start} only="alfabeto" onBack={() => setReview(false)} />
   const script = SCRIPTS.find((s) => s.id === mode)

@@ -9,6 +9,7 @@ import { JLPT_LENGTH } from '../lib/jlpt'
 import { STEPS } from '../lib/pace'
 import { STAGE_TOPICS } from '../lib/mission'
 import { WEEKLY_TIMES } from '../lib/weekly'
+import { PLACEMENT_LENGTH } from '../lib/placement'
 import { PRIZES } from '../lib/ranking'
 import { EXAM_PASS, levelXp, XP_HIT, XP_MIN, XP_PERFECT } from '../lib/store'
 import { Price } from './Pearls'
@@ -172,8 +173,8 @@ export function Rules() {
       <h4>Temas y exámenes</h4>
       <ul>
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
-        <li>Un tema queda completado con un 80% o más en su test.</li>
-        <li>Con más de un {EXAM_PASS}% en el examen de N5 se desbloquea el N4.</li>
+        <li>Un tema queda completado con un 80% o más en su test. La prueba de nivel del principio, de {PLACEMENT_LENGTH} preguntas, pone una nota aproximada a cada tema de N5.</li>
+        <li>Con más de un {EXAM_PASS}% en el examen de N5 se desbloquea el N4. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
         <li>El examen con actividades de la app es gratis. Cada intento del Test JLPT, de {JLPT_LENGTH} preguntas, cuesta {PRICES.jlpt.N5} perlas en N5 y {PRICES.jlpt.N4} en N4, o usa un examen gratis, que vale para N5 o N4 y no caduca.</li>
         <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>
       </ul>

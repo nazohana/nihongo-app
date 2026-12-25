@@ -1,0 +1,43 @@
+/**
+ * Prueba de nivel de la bienvenida (components/Welcome.tsx): 30 preguntas de los 13 temas de N5, en su orden, dos o tres de cada uno.
+ * Con ella se pone una nota aproximada a cada tema.
+ */
+import type { QuizSpec } from '../components/Quiz'
+import { topicsOf } from '../data/topics'
+import { TOPIC_WORDS } from '../data/vocab'
+import { Asked, draw, grammarUnits, vocabUnits } from './engine'
+import { hasContent } from './lesson'
+import type { State } from './store'
+
+export const PLACEMENT_LENGTH = 30
+/** Solo leer, escuchar y elegir: se responde rápido y no depende de saber escribir en japonés */
+const KINDS = ['blank', 'gap', 'jpToEs', 'esToJp', 'listen']
+
+/** Estrena la app: aún no ha hecho nada */
+export const isNewcomer = (s: Pick<State, 'days' | 'answered' | 'xp'>) => !s.days.length && !s.answered && !s.xp
+
+export function placementTest(): QuizSpec {
+  const topics = topicsOf('N5'), asked = new Asked()
+  // Las que sobran de repartir por igual van a los temas con más subtemas
+  const extra = new Set([...topics].sort((a, b) => b.subtopics.length - a.subtopics.length).slice(0, PLACEMENT_LENGTH % topics.length))
+  const list = topics.flatMap((t) => {
+    const n = Math.floor(PLACEMENT_LENGTH / topics.length) + (extra.has(t) ? 1 : 0)
+    const words = vocabUnits(TOPIC_WORDS[t.id] ?? [], +t.id.slice(1))
+    const grammar = draw(grammarUnits(t.subtopics.filter(hasContent)), n - (words.length ? 1 : 0), asked, KINDS)
+    return [...grammar, ...draw(words, n - grammar.length, asked, KINDS)].map((a) => ({ a, topic: t.id }))
+  })
+  return { title: 'Prueba de nivel N5', scope: 'nivel-N5', activities: list.map((x) => x.a), completes: [], placement: list.map((x) => x.topic) }
+}
+
+/** Peso del resultado general en la nota de un tema, en preguntas: con solo dos o tres por tema, una acertada por suerte no lo da por sabido */
+const PRIOR = 2
+/** Nota aproximada de cada tema, de 0 a 100. Sin ningún acierto no se pone nota: el tema queda sin empezar. */
+export function placementScores(topics: string[], hits: boolean[]): Record<string, number> {
+  const share = hits.filter(Boolean).length / topics.length
+  const out: Record<string, number> = {}
+  for (const id of new Set(topics)) {
+    const mine = hits.filter((_, i) => topics[i] === id), ok = mine.filter(Boolean).length
+    if (ok) out[id] = Math.round(((ok + PRIOR * share) / (mine.length + PRIOR)) * 100)
+  }
+  return out
+}

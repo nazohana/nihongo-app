@@ -18,6 +18,8 @@ import { closeMonths } from '../lib/account'
 import { newFriends } from '../lib/invite'
 import { monthsToClose, useMyFrame } from '../lib/ranking'
 import { FriendModal } from './Invite'
+import { Welcome } from './Welcome'
+import { isNewcomer } from '../lib/placement'
 import { OmamoriModal } from './Omamori'
 import { Wrapped } from './Wrapped'
 import { playPrize } from '../lib/sounds'
@@ -444,7 +446,7 @@ function useSyncing(wait: boolean) {
  * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta.
  * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado. Suma el protector de racha gratis de cada mes y gasta los que hagan falta.
  */
-export function BadgeNews({ paused, onStart, onShop, onStreak, start }: { paused: boolean; onStart: () => void; onShop: () => void; onStreak: () => void; start: StartQuiz }) {
+export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onKanji, start }: { paused: boolean; onStart: () => void; onShop: () => void; onStreak: () => void; onAccount: () => void; onKanji: () => void; start: StartQuiz }) {
   const weeks = useWeekBadges()
   const omamori = useOmamori()
   /** Con una compra abierta se espera: la última pieza del puzzle también se puede comprar */
@@ -459,6 +461,10 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, start }: { paused
   const year = lastYear(today)
   const wrapped = `wrapped/${year}`
   const showWrapped = !paused && !seen.includes(wrapped) && hasWrapped(studied, year)
+  // A quien estrena la app se le da la bienvenida; el puzzle de la semana se le presenta desde el segundo día
+  const newcomer = useStore((s) => isNewcomer(s) && !s.seen.includes('bienvenida'))
+  const arriving = useSyncing(newcomer && !paused)
+  const settled = studied.some((d) => d < today)
   const now = useNow()
   // Pone los duelos al día antes de cerrar el mes: sus puntos cuentan para el ranking
   const [checked, setChecked] = useState(0)
@@ -488,14 +494,15 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, start }: { paused
   const friend = useStore((s) => newFriends(s).length > 0)
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
   // El omamori del Test JLPT, la pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
-  const next = closing || checked !== now ? null : news
+  const next = closing || checked !== now || (newcomer && arriving) ? null : (newcomer ? 'bienvenida' : null)
+    ?? news
     ?? (omamori?.jlpt || omamori?.level || omamori?.frame || omamori?.piece ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
     ?? (friend ? 'amigo' : null)
     ?? (omamori ? 'omamori' : null)
     ?? (showWrapped ? (syncing ? null : wrapped) : null)
-    ?? (!showWrapped && !seen.includes(promo) ? promo : null)
+    ?? (!showWrapped && settled && !seen.includes(promo) ? promo : null)
     ?? (showWrapped ? null : challenge)
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
   useEffect(() => { if (!open && !buying && !paused && next) setOpen(next) }, [open, buying, paused, next])
@@ -518,6 +525,7 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, start }: { paused
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
   if (open === 'amigo') return <FriendModal onClose={() => setOpen(null)} />
   const close = () => { markSeen(open); setOpen(null) }
+  if (open === 'bienvenida') return <Welcome start={start} onClose={close} onAccount={onAccount} onKanji={onKanji} />
   const [kind, week] = open.split('/')
   if (kind === 'duelo') return <DuelModal key={open} news={open} onClose={() => { if (week !== 'reto') markSeen(open); setOpen(null) }} start={start} />
   if (kind === 'wrapped') return <Wrapped year={week} onClose={close} />
