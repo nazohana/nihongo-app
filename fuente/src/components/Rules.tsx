@@ -160,7 +160,8 @@ export function Rules() {
       <ul>
         <li>Comparte tu enlace desde Perfil. Si tu amigo estrena Nekongo con él, recibe {INVITE_PEARLS} perlas al empezar: después de decir que empieza de cero, o de hacer o saltarse el test de nivel. No necesita una cuenta y, si la crea más tarde, las conserva. Cuando la crea, tú recibes otras {INVITE_PEARLS} en la tuya, sin hacer nada.</li>
         <li>Las perlas de bienvenida se dan una sola vez y solo a quien estrena la aplicación, como mucho en su primer día de estudio.</li>
-        <li>Cada amigo cuenta una vez, hasta un máximo de {INVITE_MAX}. No vale invitarse a uno mismo.</li>
+        <li>Cada amigo cuenta una vez, cuando crea su cuenta, hasta un máximo de {INVITE_MAX} en total. A partir de ahí tu enlace sigue abriendo la aplicación, pero ya no da perlas a ninguno de los dos.</li>
+        <li>No vale invitarse a uno mismo.</li>
       </ul>
 
       <h4>Leyenda del año</h4>

@@ -8,13 +8,15 @@
  * iPhone y iPad: los enlaces se abren en Safari, que no comparte datos con la app instalada. La invitación pasa a la app en una
  * cookie: iOS copia las de Safari al añadirla a la pantalla de inicio (desde iOS 17.2).
  * Hasta la v127 el amigo devolvía otro enlace, ?gracias=<código>, de 8 letras: los ya enviados se siguen admitiendo.
+ * Tope: los INVITE_MAX primeros amigos que crean su cuenta. Después, el enlace abre la app sin dar perlas a ninguno de los dos.
  * Se puede hacer trampa (por ejemplo, con otra cuenta): el tope limita cuánto.
  * Todo va en State.pearls (ver sus claves en pearls.ts), así que se une solo al sincronizar.
  */
 import { isInstalled, isIos, mustInstall } from './install'
 import { getState, markSeen, notifyTestRecorded, update, type State } from './store'
 
-export const INVITE_PEARLS = 50, INVITE_MAX = 10
+/** Eran 50 hasta el 2026-12-25: quien ya las tenía las conserva (merge.ts) */
+export const INVITE_PEARLS = 25, INVITE_MAX = 10
 
 type Ledger = State['pearls']
 const ME = 'invitacion/yo/', BY = 'invitacion/de/', FRIEND = 'invitacion/amigo/', WELCOME = 'invitacion/bienvenida'
@@ -34,7 +36,7 @@ function check(text: string, n: number) {
 const clean = (text: string) => text.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '')
 const codeOf = (id: string) => id + check(id, 1)
 /** Identificador de un código de invitación, si está bien escrito */
-function inviterOf(text: string) {
+export function inviterOf(text: string) {
   const code = clean(text), id = code.slice(0, ID)
   return code.length === ID + 1 && code === codeOf(id) ? id : null
 }
@@ -72,6 +74,8 @@ export function inviteLinks(p: Ledger) {
 const SEEN = 'amigo/'
 /** Amigos cuyas perlas han llegado solas y aún no se han celebrado */
 export const newFriends = ({ pearls, seen }: Pick<State, 'pearls' | 'seen'>) => after(pearls, FRIEND).filter((id) => !seen.includes(SEEN + id))
+/** Las que han traído: con invitaciones de antes pueden ser 50 por amigo */
+export const newFriendPearls = (s: Pick<State, 'pearls' | 'seen'>) => newFriends(s).reduce((n, id) => n + s.pearls[FRIEND + id], 0)
 export const seeFriends = () => newFriends(getState()).forEach((id) => markSeen(SEEN + id))
 
 export type Redeemed = 'bienvenida' | 'amigo' | 'propio' | 'repetido' | 'tarde' | 'tope' | 'mal'
