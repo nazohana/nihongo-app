@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import './gambare.css'
 
-/** Pausa con ánimos entre preguntas: el gato se asea y levanta la cabeza para mirar. last: es la última del test. */
-export function Gambare({ last, onClose }: { last: boolean; onClose: () => void }) {
+/** Pausa con ánimos entre preguntas: el gato se asea y levanta la cabeza para mirar. last: es la última del test; back: de espaldas. */
+export function Gambare({ last, back, onClose }: { last: boolean; back: boolean; onClose: () => void }) {
   const btn = useRef<HTMLButtonElement>(null)
   const opened = useRef(0)
   useEffect(() => { opened.current = Date.now(); btn.current?.focus({ preventScroll: true }) }, [])
@@ -12,17 +12,7 @@ export function Gambare({ last, onClose }: { last: boolean; onClose: () => void 
     <div className="modal party">
       <div className="modal-card party-card gambare" role="dialog" aria-modal="true" aria-labelledby="gambare-title">
         <div className="party-body">
-          <div className="aseo" aria-hidden>
-            <img className="aseo-body" src="./aseo/cuerpo.webp" alt="" draggable={false} />
-            <div className="aseo-head">
-              <div className="aseo-lick">
-                <img src="./aseo/lame.webp" alt="" draggable={false} />
-                <img className="aseo-tongue" src="./aseo/lame.webp" alt="" draggable={false} />
-              </div>
-              <img className="aseo-look" src="./aseo/mira.webp" alt="" draggable={false} />
-              <img className="aseo-blink" src="./aseo/parpadea.webp" alt="" draggable={false} />
-            </div>
-          </div>
+          {back ? <BackCat /> : <FrontCat />}
           <h2 id="gambare-title">¡¡Gambareow!!</h2>
           <p className="party-text">{last ? 'Ya queda poco, ¡tú puedes!' : 'Vas muy bien, ¡tú puedes!'}</p>
         </div>
@@ -31,3 +21,28 @@ export function Gambare({ last, onClose }: { last: boolean; onClose: () => void 
     </div>
   )
 }
+
+const Piece = ({ name, className }: { name: string; className?: string }) => <img className={className} src={`./aseo/${name}.webp`} alt="" draggable={false} />
+
+const FrontCat = () => (
+  <div className="aseo" aria-hidden>
+    <Piece className="aseo-body" name="cuerpo" />
+    <div className="aseo-head">
+      <div className="aseo-lick"><Piece name="lame" /><Piece className="aseo-tongue" name="lame" /></div>
+      <Piece className="aseo-look" name="mira" />
+      <Piece className="aseo-blink" name="parpadea" />
+    </div>
+  </div>
+)
+
+/** De espaldas: agachado, la cabeza asoma por detrás del cuerpo; al volverse para mirar, queda por delante */
+const BackCat = () => (
+  <div className="aseo aseo-back" aria-hidden>
+    <div className="aseo-head"><Piece className="aseo-nape" name="espalda-nuca" /></div>
+    <Piece className="aseo-body" name="espalda" />
+    <div className="aseo-head">
+      <Piece className="aseo-look" name="espalda-mira" />
+      <Piece className="aseo-blink" name="espalda-parpadea" />
+    </div>
+  </div>
+)
