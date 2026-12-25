@@ -254,8 +254,6 @@ input:checked + .switch { background: var(--olive); }
 .exam-body .btn { margin-top: 10px; }
 @media (max-width: 640px) { .exam-card { grid-template-columns: 1fr; } .exam-card .cover { border-right: none; border-bottom: var(--border); aspect-ratio: 3/2; } }
 
-.topic-cover { aspect-ratio: 3 / 2; max-height: 340px; width: 100%; border: var(--border); box-shadow: 5px 5px 0 var(--ink); border-radius: 14px; margin-bottom: 20px; }
-
 .quiz { background-color: var(--bg); }
 .prompt { background: var(--card); }
 .card { border-width: 2.5px; box-shadow: var(--shadow); }
@@ -278,7 +276,7 @@ input:checked + .switch { background: var(--olive); }
 /* ===== Ajustes v3: esquinas 4px, fondo claro, acento anaranjado, tarjetas solo si se pulsan ===== */
 :root { --red: #e8623a; --red-soft: #fde4d7; --bad: #e0553a; --bad-soft: #fde4da; --bg: #faf6ee; --card: #fffdf8; --radius: 4px; }
 @media (prefers-color-scheme: dark) { :root { --bg: #2a231d; --card: #352c25; } }
-.card-section, .list-item, .kpi, .prompt, .card, .topic-card, .exam-card, .btn, .modal-card, .topic-cover,
+.card-section, .list-item, .kpi, .prompt, .card, .topic-card, .exam-card, .btn, .modal-card,
 .result-img, .exam-banner, .segmented, .segmented button, .kana-cell, .write input, .tc-bar, .example, .icon-btn, .tag, .pct,
 .level-pill, .play, .tabbar button, .table-wrap, .bar { border-radius: 4px; }
 /* El relleno va dentro del borde de 2px: 4 − 2 da la misma curva que el contenedor */
@@ -372,11 +370,26 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sub-foot .chev { font-size: max(10px, calc(22px + var(--fs, 0px))); color: var(--muted); }
 
-/* Cabecera de la página de subtema */
-.sub-hero { display: flex; gap: 18px; align-items: center; margin-bottom: 18px; }
-.sub-hero img { width: 30%; max-width: 260px; aspect-ratio: 1; object-fit: cover; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); }
-.sub-hero h2 { margin: 0 0 16px; font-size: max(10px, calc(24px + var(--fs, 0px))); }
-.sub-hero .sub-desc { font-size: max(10px, calc(15px + var(--fs, 0px))); margin: 0; }
+/* Cabecera con ilustración a todo el ancho y el título en blanco encima, sobre un degradado (HeroHeader) */
+.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; height: clamp(250px, 68vw, 440px); margin: -10px calc(50% - 50vw) 22px; border-block: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
+.hero-head > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.hero-head::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(var(--shade) / .92), rgb(var(--shade) / .7) 28%, rgb(var(--shade) / 0) 66%); }
+.hero-head .icon-btn { position: absolute; z-index: 1; top: 14px; left: max(16px, calc(50vw - 520px)); color: var(--ink); }
+.hero-head-text { position: relative; z-index: 1; width: 100%; max-width: 1136px; margin: 0 auto; padding: 0 48px 18px; display: flex; flex-direction: column; gap: 4px; }
+.hero-head h1 { margin: 0; font-size: max(20px, calc(32px + var(--fs, 0px))); line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere; }
+.hero-head h1:has(ruby) { line-height: 1.5; }
+.hero-head-over { font-weight: 700; font-size: max(12px, calc(15px + var(--fs, 0px))); }
+.hero-head-jp { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); }
+.hero-head rt { color: inherit; }
+.hero-lead { margin: 0 0 24px; font-size: max(12px, calc(17px + var(--fs, 0px))); font-weight: 600; line-height: 1.5; color: var(--muted); }
+@media (max-width: 600px) { .hero-head-text { padding: 0 16px 14px; } }
+/* En pantallas anchas el dibujo va a la derecha y se funde con el color, para no recortarlo tanto */
+@media (min-width: 900px) {
+  .hero-head > img { left: auto; right: 0; width: 68%; mask: linear-gradient(to right, transparent, #000 34%); }
+  .hero-head::after { background: linear-gradient(to top, rgb(var(--shade) / .75), rgb(var(--shade) / 0) 50%); }
+  .hero-head-text { padding-bottom: 28px; }
+  .hero-head h1 { max-width: 16em; font-size: max(24px, calc(42px + var(--fs, 0px))); }
+}
 /* Botones secundarios de solo texto: gris oscuro, nunca verde */
 .link { color: #4a4642; text-decoration: underline; text-decoration-color: #8f8880; text-underline-offset: 3px; }
 .tabbar button.active { background: transparent; }

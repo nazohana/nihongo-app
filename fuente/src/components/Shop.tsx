@@ -20,7 +20,7 @@ import { photoName } from './Badges'
 import { PEARL, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
-import { Header } from './ui'
+import { HeroHeader } from './ui'
 import './shop.css'
 
 /** Entrada a la tienda desde Perfil */
@@ -117,9 +117,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const past = pastAvatars({ days, pearls }).filter((id) => !(avatarKey(id) in pearls))
   return (
     <div className="page shop">
-      <Header title="Tienda" jp="おみせ" onBack={onBack} />
-      <img className="shop-hero" src="./shop/tienda.webp" alt="" draggable={false} />
-      <p className="shop-how">Consigue perlas con las misiones y haciendo actividades cada día.</p>
+      <HeroHeader title="Tienda" jp="おみせ" img="./shop/tienda.webp" onBack={onBack} />
+      <p className="hero-lead">Consigue perlas con las misiones y haciendo actividades cada día.</p>
 
       <section className="card-section">
         <h2>Piezas del puzzle</h2>

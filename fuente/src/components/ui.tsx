@@ -16,6 +16,25 @@ export function Header({ title, jp, onBack, right }: { title: string; jp?: React
   )
 }
 
+/**
+ * Cabecera de las páginas con ilustración: el dibujo a todo el ancho y el título en blanco encima. Lo demás va debajo.
+ * `img` tiene que verse nítida a ese tamaño: public/heads (scripts/cabeceras.py) o public/covers, nunca las tarjetas de 360 px.
+ */
+export function HeroHeader({ title, over, jp, img, onBack }: { title: ReactNode; /** Sección a la que pertenece, en pequeño sobre el título */ over?: string; jp?: string; img: string; onBack: () => void }) {
+  useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [img])
+  return (
+    <header className="hero-head">
+      <img src={img} alt="" draggable={false} onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
+      <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>
+      <div className="hero-head-text">
+        {over && <span className="hero-head-over">{over}</span>}
+        <h1>{title}</h1>
+        {jp && <span className="hero-head-jp" lang="ja"><Ja text={jp} /></span>}
+      </div>
+    </header>
+  )
+}
+
 export function Switch({ on, onChange, label, sub }: { on: boolean; onChange: (v: boolean) => void; label: ReactNode; sub?: ReactNode }) {
   return (
     <label className="switch-row">
