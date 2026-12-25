@@ -25,9 +25,9 @@
 .weekly-karaoke .weekly-text p { font-weight: 500; }
 /* Premio: dos cápsulas amarillas, la del omamori dorado, que va girado y sobresale, y la de la XP */
 .weekly-prize { align-self: flex-start; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: #463226; font-weight: 800; }
-.weekly-gift { box-sizing: border-box; display: inline-flex; align-items: center; gap: .5px; height: 40px; padding: 0 13px 0 12px; border: 2px solid #463226; border-radius: 999px; background: #ffedb0; font-size: 20px; line-height: 1; }
-.weekly-xp { gap: 6px; }
-.weekly-xp b:first-child { font-size: 23px; }
+.weekly-gift { box-sizing: border-box; display: inline-flex; align-items: center; gap: .5px; height: 40px; padding: 0 13px 0 12px; border: 2px solid #463226; border-radius: 999px; background: #ffedb0; font-size: 16px; line-height: 1; }
+.weekly-xp { gap: 5px; padding: 0 12px 0 9px; }
+.weekly-xp .xp-ico { position: static; height: 32px; margin: 0; }
 .weekly-omamori { position: relative; flex: none; width: 29.2px; height: 54px; transform: translateY(-1.7px) rotate(15deg); }
 .weekly-text .weekly-omamori img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
 .weekly-text .weekly-omamori .prize-lace { left: 9%; bottom: auto; top: -3px; width: 82%; }
@@ -57,10 +57,11 @@
   /* El premio, en vertical, en el hueco a la izquierda del dibujo, con el lazo del omamori a 4px del borde del fondo; en móviles estrechos el dibujo mengua para dejarle sitio y el título baja si no cabe */
   .weekly, .topic-grid { --art: max(100vw, min(537px, (100vw - 74px) / .595)); }
   .weekly-prize { position: absolute; top: calc(var(--pop) + 2.5px + 4px + 12px); left: 19px; margin: 0; flex-direction: column; gap: 6px; }
-  /* 174px: de ahí al borde llega el premio */
-  .weekly-text:has(.weekly-prize) { padding-top: max(14px, 174px + 8px - var(--art) * var(--tall, .4286) + var(--pop)); }
+  /* 173px: de ahí al borde llega el premio */
+  .weekly-text:has(.weekly-prize) { padding-top: max(14px, 173px + 8px - var(--art) * var(--tall, .4286) + var(--pop)); }
   .weekly-gift { flex-direction: column; gap: 3px; width: 42px; height: auto; padding: 0 0 9px; }
-  .weekly-xp { gap: 4px; padding: 10px 0; }
+  .weekly-xp { gap: 4px; padding: 7px 0 9px; }
+  .weekly-xp .xp-ico { height: 34px; }
   .weekly-omamori { margin-top: -9px; }
 }
 /* Con una sola tarjeta, el dibujo ocupa el fondo, entero y a la derecha, y la tarjeta va encima, a la izquierda */

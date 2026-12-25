@@ -10,7 +10,7 @@ import { useToday } from '../lib/today'
 import { fmtHours, hasWrapped, lastYear, monthCells, monthLabel, wrappedWeek, yearStats, type YearStats } from '../lib/year'
 import { Badge, BadgeCaption, BigBadge, Confetti } from './Badges'
 import { CountUp } from './Pearls'
-import { Icon } from './ui'
+import { Icon, Xp } from './ui'
 import './wrapped.css'
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
@@ -137,7 +137,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
         <>
           <h2>Has llegado al nivel<span className="wrapped-num"><CountUp to={stats.level.lv} /></span></h2>
           <div className="level wrapped-level"><div className="bar"><div style={{ width: `${stats.level.progress * 100}%` }} /></div></div>
-          <p className="party-text">Has ganado {stats.xp.toLocaleString('es-ES')} XP en {year}. En {next} el nivel vuelve a empezar desde el 1.</p>
+          <p className="party-text">Has ganado <Xp n={stats.xp} /> en {year}. En {next} el nivel vuelve a empezar desde el 1.</p>
         </>
       ),
     },

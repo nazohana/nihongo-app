@@ -179,6 +179,9 @@ input[type=range] { width: 160px; accent-color: var(--red); }
 @keyframes up { from { transform: translateY(100%); } to { transform: none; } }
 .result { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 60px; }
 .result-emoji { font-size: max(10px, calc(72px + var(--fs, 0px))); }
+/* La línea no crece con el símbolo: sus márgenes lo compensan */
+.xp-n { white-space: nowrap; }
+.xp-ico { display: inline-block; width: auto; height: max(20px, 1.4em); margin: -.4em .06em -.4em .22em; vertical-align: middle; position: relative; top: -.09em; }
 .xp-gain { font-size: max(10px, calc(28px + var(--fs, 0px))); font-weight: 800; color: var(--green); }
 .level { width: min(360px, 100%); display: flex; flex-direction: column; gap: 6px; margin: 10px 0 20px; }
 .level .bar { flex: none; }

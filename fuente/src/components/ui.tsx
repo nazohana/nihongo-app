@@ -70,6 +70,11 @@ export function Icon({ name, size = 24, className = '' }: { name: string; size?:
   return <img className={`ico ${className}`} src={`./icons/${name}.webp`} width={size} height={size} alt="" draggable={false} />
 }
 
+/** Símbolo de la XP */
+export const XpIcon = ({ alt = '' }: { alt?: string }) => <img className="xp-ico" src="./icons/experiencia.webp" width={224} height={256} alt={alt} draggable={false} />
+/** Cantidad de XP: siempre el número y detrás su símbolo, sin separarse al cambiar de línea */
+export const Xp = ({ n, sign = '' }: { n: number; sign?: string }) => <span className="xp-n">{sign}{n.toLocaleString('es-ES', { useGrouping: true })}<XpIcon alt=" puntos de experiencia" /></span>
+
 export function Progress({ pct }: { pct?: number }) {
   if (pct === undefined) return null
   return <span className={`pct ${pct >= 80 ? 'good' : ''}`}>{pct}%</span>
