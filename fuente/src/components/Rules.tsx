@@ -41,9 +41,9 @@ export function Rules() {
       </ul>
       <Rows head={['Nivel', 'XP del año']} rows={LEVELS.map((n) => [n, levelXp(n).toLocaleString('es-ES', { useGrouping: true })])} />
 
-      <h4>Qué trae un omamori de test o de nivel</h4>
+      <h4>Qué trae un omamori de nivel o de un test con {PEARL_PCT}% o más</h4>
       <Rows head={['Premio', 'Probabilidad']} rows={[
-        ['Su premio normal: perlas, pieza o mensaje', pct(NORMAL)],
+        ['Su premio normal: perlas o pieza', pct(NORMAL)],
         ['X2 en experiencia', pct(X2_CHANCE)],
         ['Examen JLPT gratis', pct(EXAM_CHANCE)],
       ]} />
@@ -55,9 +55,16 @@ export function Rules() {
         [`${PEARL_PCT}% o más, segundo rato`, range(TEST_PEARLS[1])],
         [`${PEARL_PCT}% o más, tercer rato o siguientes`, range(TEST_PEARLS[2])],
         [`${PEARL_PCT}% o más, con el puzzle ya completo`, COMPLETE_PEARLS],
-        [`Menos del ${PEARL_PCT}%`, `${FEW} (${pct(FEW_CHANCE)} de las veces) o un mensaje de suerte`],
       ]} />
       <p>Un rato nuevo empieza tras una hora sin hacer tests.</p>
+
+      <h4>Qué trae un test con menos del {PEARL_PCT}%</h4>
+      <Rows head={['Premio', 'Probabilidad']} rows={[
+        [`${range(FEW)} perlas`, pct(FEW_CHANCE)],
+        ['X2 en experiencia', pct(X2_CHANCE)],
+        ['Solo un mensaje de suerte', pct(1 - FEW_CHANCE - X2_CHANCE)],
+      ]} />
+      <p>Si ya tienes un X2 o un X3 para el día siguiente, en lugar del X2 sale el mensaje de suerte.</p>
 
       <h4>Misión semanal</h4>
       <ul>
@@ -104,7 +111,7 @@ export function Rules() {
         ['Avatar exclusivo', `${GOLD_SHARE.avatar}%`],
         ['Pieza del puzzle', `${GOLD_SHARE.pieza}%`],
       ]} />
-      <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los que ya hayan salido en la tienda. Con todos conseguidos, o si toca una pieza con el puzzle ya completo, trae {GOLD_PEARLS} perlas. Si no apruebas el Test JLPT, recibes un omamori pequeño, que trae lo mismo que el de cualquier test.</p>
+      <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los que ya hayan salido en la tienda. Con todos conseguidos, o si toca una pieza con el puzzle ya completo, trae {GOLD_PEARLS} perlas. Si no apruebas el Test JLPT, recibes un omamori pequeño, que trae lo mismo que el de cualquier test con esa nota.</p>
 
       <h4>X2 y X3 en experiencia</h4>
       <ul>
