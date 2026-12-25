@@ -138,7 +138,7 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
       </section>
       <section className="card-section">
         <h2>Subtemas</h2>
-        <p className="muted">Toca un subtema para ver la teoría, pulsa «Test» para practicar solo ese, o marca varios y haz un test mezclado.</p>
+        <p className="muted">Toca un subtema para ver la teoría, pulsa «Practica» para hacer solo ese, o marca varios y practica todo mezclado.</p>
         <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
           items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), pct: completed[s.id], disabled: !hasContent(s) }))}
           onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)}
@@ -168,7 +168,7 @@ function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtop
       )}
       <div className="sticky-cta">
         <button className="btn primary wide" onClick={() => start(subTest(sub))}>
-          Practicar este subtema ({testLength()} actividades) {pct !== undefined && <small>· mejor: {pct}%</small>}
+          Practica este subtema ({testLength()} actividades) {pct !== undefined && <small>· mejor: {pct}%</small>}
         </button>
       </div>
     </div>

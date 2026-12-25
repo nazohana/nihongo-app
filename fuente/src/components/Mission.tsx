@@ -48,7 +48,7 @@ export function MissionIntro({ theme, stage, onExit, onDone }: { theme: Theme; s
         <div className="bar"><div style={{ width: 0 }} /></div>
       </header>
       <div className="quiz-body mission-intro">
-        <h2 className="act-label">Lee esto antes del test</h2>
+        <h2 className="act-label">Lee esto antes de practicar</h2>
         <div className="mission-head" style={shade(theme.pic)}>
           <Scene pic={theme.pic} />
           <div className="mission-title">
@@ -68,7 +68,7 @@ export function MissionIntro({ theme, stage, onExit, onDone }: { theme: Theme; s
           {theme.words.map((w) => <li key={w.jp}><span><Words text={w.jp} revealed ctx={w} /></span><span>{w.es}</span></li>)}
         </ul>
       </div>
-      <div className="quiz-action"><button className="btn primary wide" onClick={onDone}>Empezar el test</button></div>
+      <div className="quiz-action"><button className="btn primary wide" onClick={onDone}>Practica lo que has leído</button></div>
     </div>
   )
 }
