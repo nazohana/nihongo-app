@@ -32,6 +32,8 @@ import { ThumbsUp } from './ThumbsUp'
 import { Join } from './Join'
 import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTest'
 import { NoSound } from './NoSound'
+import { Gambare } from './Gambare'
+import { pausesOf } from '../lib/pauses'
 import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
@@ -92,6 +94,14 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
   /** Terminado, a falta de crear la cuenta para ver el resultado: lo que se ha tardado, en segundos */
   const [waiting, setWaiting] = useState<number | null>(spec === pendingTest ? spec.saved!.seconds : null)
   const [sharing, setSharing] = useState(false)
+  /** Pausa con ánimos abierta. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
+  const [pause, setPause] = useState<{ last: boolean; at: number } | null>(null)
+  // Lo semanal es corto y tiene su propia presentación
+  const pauses = useMemo(() => (spec.mission || spec.weekly ? [] : pausesOf(total)), [spec, total])
+  const resume = () => {
+    start.current += Date.now() - pause!.at // la pausa no cuenta en el tiempo del test
+    setPause(null)
+  }
   const jlptLevel = spec.jlpt ? spec.exam : undefined
   const saveId = jlptLevel ?? (spec.duel && duelSave(spec.duel))
   useEffect(() => {
@@ -117,7 +127,11 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
   const next = () => {
     if (reviewing) { setView(view + 1); return }
     if (!results[idx] || ending) return
-    if (idx + 1 < total) { setIdx(idx + 1); setView(idx + 1); return }
+    if (idx + 1 < total) {
+      setIdx(idx + 1); setView(idx + 1)
+      if (pauses.includes(idx + 1)) setPause({ last: idx + 1 === pauses[pauses.length - 1], at: Date.now() })
+      return
+    }
     const seconds = Math.round((Date.now() - start.current) / 1000)
     if (needsAccount()) {
       keepTest({ ...spec, saved: { activities: spec.activities, results, idx, score, parts: parts.current, seconds } })
@@ -219,8 +233,9 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
         <PearlChip onClick={ending ? onShop : undefined} />
       </header>
       <ExamHelp value={!!spec.exam}>
-        <Pager view={view} pages={pages} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
+        <Pager view={view} pages={pages} paused={!!pause} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
+      {pause && <Gambare last={pause.last} onClose={resume} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
       {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
       {sharing && spec.exam && <ShareExam result={shareOf(spec.exam)} onClose={closeShare} />}
