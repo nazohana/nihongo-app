@@ -1,14 +1,20 @@
 /* Misión, karaoke e historietas: header de punta a punta (sale del ancho de la página) con las tarjetas dentro.
    El color acaba en recto a media altura de la última tarjeta (--cut, en Weekly.tsx).
    El dibujo asoma por arriba: el fondo empieza a --pop del borde. --art: ancho del dibujo; --line: a qué altura del dibujo está el borde, en tanto por uno de su ancho (scripts/headers_sobresalen.py) */
-.weekly { --art: max(100vw, 537px); --pop: calc(var(--art) * var(--line)); position: relative; isolation: isolate; width: 100vw; margin: 12px calc(50% - 50vw) 30px; padding-bottom: 2.5px; overflow: hidden; scroll-margin-top: 60px; }
+.weekly, .topic-grid { --art: max(100vw, 537px); }
+.weekly { --pop: calc(var(--art) * var(--line)); position: relative; isolation: isolate; width: 100vw; margin: 12px calc(50% - 50vw) 30px; padding-bottom: 2.5px; overflow: hidden; scroll-margin-top: 60px; }
 .weekly::before { content: ""; position: absolute; inset: calc(var(--air, 0px) + var(--pop)) 0 var(--cut, 0px); z-index: -1; border-block: var(--border); background: var(--bg-top); }
 .weekly-karaoke .weekly-top { height: calc(var(--art) * .4732 + 34px); }
+.topic-grid:has(+ .weekly-karaoke) { --line: .0446; }
 .weekly-karaoke { --line: .0446; --bg-top: #e33d23; color: #fff6e6; }
 .weekly-japon { --line: .0525; --bg-top: #132c4c; color: #fff6e6; }
+.topic-grid:has(+ .weekly-historietas) { --line: .0781; }
 .weekly-historietas { --line: .0781; --bg-top: #e6a126; color: var(--ink); }
+.topic-grid:has(+ .weekly-guerrilla) { --line: .1116; }
 .weekly-guerrilla { --line: .1116; --bg-top: #eeaaa2; color: var(--ink); }
+.topic-grid:has(+ .weekly-examen-n5) { --line: .0725; }
 .weekly-examen-n5 { --line: .0725; --bg-top: #185751; color: #fff6e6; }
+.topic-grid:has(+ .weekly-examen-n4) { --line: .067; }
 .weekly-examen-n4 { --line: .067; --bg-top: #572341; color: #fff6e6; }
 .weekly-top { position: relative; height: calc(var(--art) * .4286 + 34px); }
 .weekly-top > img { position: absolute; top: 0; right: 0; width: var(--art); max-width: none; height: auto; }
@@ -50,7 +56,9 @@
   .weekly-text h2 { font-size: calc(38px + var(--fs, 0px)); }
   .weekly-cards { margin-top: 0; padding: 0 16px 6px; }
   /* El premio, en vertical, en el hueco a la izquierda del dibujo, con la estrella centrada en el borde del fondo, mitad fuera y mitad dentro (--air: sitio para que no se corte por arriba); en móviles estrechos el dibujo mengua para dejarle sitio */
-  .weekly { --art: max(100vw, min(537px, (100vw - 74px) / .595)); --air: 8px; margin-top: 4px; padding-top: var(--air); }
+  .weekly, .topic-grid { --art: max(100vw, min(537px, (100vw - 74px) / .595)); }
+  .topic-grid:has(+ .weekly .weekly-prize) { --star: 24.75px; }
+  .weekly { --air: 8px; margin-top: 4px; padding-top: var(--air); }
   .weekly-prize { position: absolute; top: calc(var(--pop) - 24.75px); left: 14px; margin: 0; flex-direction: column; gap: 20px; }
   .weekly-star { margin-left: 0; }
   .weekly-gift { flex-direction: column; gap: 3px; width: 42px; height: auto; padding: 0 0 9px; }
@@ -58,7 +66,7 @@
 }
 /* Con una sola tarjeta, el dibujo ocupa el fondo, entero y a la derecha, y la tarjeta va encima, a la izquierda */
 @media (min-width: 641px) {
-  .weekly { --art: clamp(700px, 88vw, 1180px); }
+  .weekly, .topic-grid { --art: clamp(700px, 88vw, 1180px); }
   /* La lámina se funde con el fondo por la izquierda y por abajo */
   .weekly-top > img { mask: linear-gradient(to right, transparent 10%, #000 22%), linear-gradient(to top, transparent, #000 6%); mask-composite: intersect; }
   .weekly:has(.weekly-card:only-child) .weekly-top { position: static; height: auto; }
