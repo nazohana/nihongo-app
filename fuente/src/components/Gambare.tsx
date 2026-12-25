@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+import type { Cat } from '../lib/pauses'
 import './gambare.css'
 
-/** Pausa con ánimos entre preguntas: el gato se asea y levanta la cabeza para mirar. last: es la última del test; back: de espaldas. */
-export function Gambare({ last, back, onClose }: { last: boolean; back: boolean; onClose: () => void }) {
+/** Pausa con ánimos entre preguntas: una de las animaciones del gato (cat). last: es la última del test. */
+export function Gambare({ last, cat, onClose }: { last: boolean; cat: Cat; onClose: () => void }) {
+  const Drawing = DRAWINGS[cat]
   const btn = useRef<HTMLButtonElement>(null)
   const opened = useRef(0)
   useEffect(() => { opened.current = Date.now(); btn.current?.focus({ preventScroll: true }) }, [])
@@ -12,7 +14,7 @@ export function Gambare({ last, back, onClose }: { last: boolean; back: boolean;
     <div className="modal party">
       <div className="modal-card party-card gambare" role="dialog" aria-modal="true" aria-labelledby="gambare-title">
         <div className="party-body">
-          {back ? <BackCat /> : <FrontCat />}
+          <Drawing />
           <h2 id="gambare-title">¡¡Gambareow!!</h2>
           <p className="party-text">{last ? 'Ya queda poco, ¡tú puedes!' : 'Vas muy bien, ¡tú puedes!'}</p>
         </div>
@@ -46,3 +48,35 @@ const BackCat = () => (
     </div>
   </div>
 )
+
+/** Toca el taiko: un golpe con cada pata. El brazo cambia de dibujo entre arriba y abajo; el izquierdo es el derecho en espejo. */
+const TaikoCat = () => (
+  <div className="aseo taiko" aria-hidden>
+    <div className="taiko-cat">
+      <Piece className="taiko-body" name="taiko-cuerpo" />
+      <div className="taiko-left"><Piece className="taiko-up" name="taiko-arriba" /></div>
+      <div className="taiko-right"><Piece className="taiko-up" name="taiko-arriba" /></div>
+      <Piece className="taiko-calm" name="taiko-atento" />
+      <Piece className="taiko-shout" name="taiko-grito" />
+    </div>
+    <Piece className="taiko-drum" name="taiko-tambor" />
+    <div className="taiko-left"><Piece className="taiko-burst" name="taiko-golpe" /><Piece className="taiko-down" name="taiko-abajo" /></div>
+    <div className="taiko-right"><Piece className="taiko-burst" name="taiko-golpe" /><Piece className="taiko-down" name="taiko-abajo" /></div>
+  </div>
+)
+
+/** Se asoma por detrás de la caja, mira a los lados con mala idea y se vuelve a esconder */
+const BoxCat = () => (
+  <div className="aseo caja" aria-hidden>
+    <div className="caja-head">
+      <Piece className="caja-right" name="caja-derecha" />
+      <Piece className="caja-left" name="caja-izquierda" />
+      <Piece className="caja-stare" name="caja-fijo" />
+    </div>
+    <Piece className="caja-box" name="caja" />
+    <Piece className="caja-paw" name="caja-zarpa" />
+    <Piece className="caja-paw two" name="caja-zarpa" />
+  </div>
+)
+
+const DRAWINGS: Record<Cat, () => ReactNode> = { frente: FrontCat, espaldas: BackCat, taiko: TaikoCat, caja: BoxCat }

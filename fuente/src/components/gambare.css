@@ -68,3 +68,174 @@
 @keyframes aseo-back-nape { 0% { opacity: 1; } 53% { opacity: 0; } 90% { opacity: 1; } }
 @keyframes aseo-back-look { 0% { opacity: 0; } 55% { opacity: 1; } 65% { opacity: 0; } 67.5% { opacity: 1; } 88% { opacity: 0; } }
 @keyframes aseo-back-blink { 0% { opacity: 0; } 53% { opacity: 1; } 55% { opacity: 0; } 65% { opacity: 1; } 67.5% { opacity: 0; } 88% { opacity: 1; } 90% { opacity: 0; } }
+
+/* Taiko (marco de 1000 x 1080): dos golpes sueltos, uno con cada pata, y dos seguidos con grito */
+.taiko { width: max(150px, min(320px, 76vw, 46vh)); aspect-ratio: 1000 / 1080; }
+.taiko::before { width: 86%; }
+.taiko-cat, .taiko-left, .taiko-right { position: absolute; inset: 0; }
+.taiko-left { transform: scaleX(-1); }
+.taiko .taiko-body { left: 23.0%; top: 34.0%; width: 53.5%; }
+.taiko .taiko-calm, .taiko .taiko-shout { left: 26.7%; top: 0.3%; width: 49.0%; }
+.taiko .taiko-drum { left: 26.6%; top: 55.0%; width: 46.7%; transform-origin: 50% 100%; }
+.taiko .taiko-up { left: 59.7%; top: 5.4%; width: 28.2%; transform-origin: 24% 85%; }
+.taiko .taiko-down { left: 49.1%; top: 36.9%; width: 32.6%; transform-origin: 53% 18%; }
+.taiko .taiko-burst { left: 33.0%; top: 48.1%; width: 25.0%; transform-origin: 50% 100%; }
+.taiko .taiko-shout, .taiko .taiko-down, .taiko .taiko-burst { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .taiko-cat { animation: taiko-cat 4.2s .3s infinite both; }
+  .taiko-drum { animation: taiko-drum 4.2s .3s infinite both; }
+  .taiko-calm { animation: taiko-calm 4.2s .3s step-end infinite both; }
+  .taiko-shout { animation: taiko-shout 4.2s .3s step-end infinite both; }
+  .taiko-left .taiko-up { animation: taiko-up-left 4.2s .3s infinite both, taiko-hide-left 4.2s .3s step-end infinite both; }
+  .taiko-left .taiko-down { animation: taiko-hit-left 4.2s .3s infinite both, taiko-show-left 4.2s .3s step-end infinite both; }
+  .taiko-left .taiko-burst { animation: taiko-burst-left 4.2s .3s infinite both; }
+  .taiko-right .taiko-up { animation: taiko-up-right 4.2s .3s infinite both, taiko-hide-right 4.2s .3s step-end infinite both; }
+  .taiko-right .taiko-down { animation: taiko-hit-right 4.2s .3s infinite both, taiko-show-right 4.2s .3s step-end infinite both; }
+  .taiko-right .taiko-burst { animation: taiko-burst-right 4.2s .3s infinite both; }
+}
+@keyframes taiko-cat {
+  0%, 100% { transform: none; }
+  13% { transform: translateY(-.6%); }
+  15.8% { transform: translateY(1.6%); }
+  18.5% { transform: none; }
+  35% { transform: translateY(-.6%); }
+  37.8% { transform: translateY(1.6%); }
+  40.5% { transform: none; }
+  55% { transform: translateY(-.6%); }
+  57.8% { transform: translateY(1.6%); }
+  60.5% { transform: none; }
+  65% { transform: translateY(-.6%); }
+  67.8% { transform: translateY(1.6%); }
+  70.5% { transform: none; }
+}
+@keyframes taiko-drum {
+  0%, 100% { transform: none; }
+  13% { transform: none; }
+  15.8% { transform: scale(1.03, .955); }
+  18.5% { transform: none; }
+  35% { transform: none; }
+  37.8% { transform: scale(1.03, .955); }
+  40.5% { transform: none; }
+  55% { transform: none; }
+  57.8% { transform: scale(1.03, .955); }
+  60.5% { transform: none; }
+  65% { transform: none; }
+  67.8% { transform: scale(1.03, .955); }
+  70.5% { transform: none; }
+}
+@keyframes taiko-calm { 0% { opacity: 1; } 66% { opacity: 0; } 82% { opacity: 1; } }
+@keyframes taiko-shout { 0% { opacity: 0; } 66% { opacity: 1; } 82% { opacity: 0; } }
+@keyframes taiko-up-left {
+  0%, 100% { transform: none; }
+  11% { transform: rotate(14deg); animation-timing-function: ease-in; }
+  14% { transform: rotate(26deg); }
+  23% { transform: rotate(20deg); }
+  26% { transform: none; }
+  53% { transform: rotate(14deg); animation-timing-function: ease-in; }
+  56% { transform: rotate(26deg); }
+  62% { transform: rotate(20deg); }
+  65% { transform: none; }
+}
+@keyframes taiko-hit-left {
+  14% { transform: rotate(48deg); animation-timing-function: ease-in; }
+  15.5% { transform: rotate(10deg); animation-timing-function: ease-out; }
+  17% { transform: rotate(17deg); animation-timing-function: ease-in; }
+  19%, 22% { transform: rotate(12deg); }
+  23% { transform: rotate(34deg); }
+  56% { transform: rotate(48deg); animation-timing-function: ease-in; }
+  57.5% { transform: rotate(10deg); animation-timing-function: ease-out; }
+  59% { transform: rotate(17deg); animation-timing-function: ease-in; }
+  61%, 61% { transform: rotate(12deg); }
+  62% { transform: rotate(34deg); }
+}
+@keyframes taiko-burst-left {
+  0% { opacity: 0; transform: scale(.4); }
+  15.4% { opacity: 0; transform: scale(.4); }
+  16.4% { opacity: 1; transform: scale(1.05); }
+  18.5% { opacity: 1; transform: scale(1.15); }
+  19.5% { opacity: 0; transform: scale(1.2); }
+  57.4% { opacity: 0; transform: scale(.4); }
+  58.4% { opacity: 1; transform: scale(1.05); }
+  60.5% { opacity: 1; transform: scale(1.15); }
+  61.5% { opacity: 0; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(.4); }
+}
+@keyframes taiko-hide-left { 0% { opacity: 1; } 14% { opacity: 0; } 23% { opacity: 1; } 56% { opacity: 0; } 62% { opacity: 1; } }
+@keyframes taiko-show-left { 0% { opacity: 0; } 14% { opacity: 1; } 23% { opacity: 0; } 56% { opacity: 1; } 62% { opacity: 0; } }
+@keyframes taiko-up-right {
+  0%, 100% { transform: none; }
+  33% { transform: rotate(14deg); animation-timing-function: ease-in; }
+  36% { transform: rotate(26deg); }
+  45% { transform: rotate(20deg); }
+  48% { transform: none; }
+  63% { transform: rotate(14deg); animation-timing-function: ease-in; }
+  66% { transform: rotate(26deg); }
+  82% { transform: rotate(20deg); }
+  85% { transform: none; }
+}
+@keyframes taiko-hit-right {
+  36% { transform: rotate(48deg); animation-timing-function: ease-in; }
+  37.5% { transform: rotate(10deg); animation-timing-function: ease-out; }
+  39% { transform: rotate(17deg); animation-timing-function: ease-in; }
+  41%, 44% { transform: rotate(12deg); }
+  45% { transform: rotate(34deg); }
+  66% { transform: rotate(48deg); animation-timing-function: ease-in; }
+  67.5% { transform: rotate(10deg); animation-timing-function: ease-out; }
+  69% { transform: rotate(17deg); animation-timing-function: ease-in; }
+  71%, 81% { transform: rotate(12deg); }
+  82% { transform: rotate(34deg); }
+}
+@keyframes taiko-burst-right {
+  0% { opacity: 0; transform: scale(.4); }
+  37.4% { opacity: 0; transform: scale(.4); }
+  38.4% { opacity: 1; transform: scale(1.05); }
+  40.5% { opacity: 1; transform: scale(1.15); }
+  41.5% { opacity: 0; transform: scale(1.2); }
+  67.4% { opacity: 0; transform: scale(.4); }
+  68.4% { opacity: 1; transform: scale(1.05); }
+  70.5% { opacity: 1; transform: scale(1.15); }
+  71.5% { opacity: 0; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(.4); }
+}
+@keyframes taiko-hide-right { 0% { opacity: 1; } 36% { opacity: 0; } 45% { opacity: 1; } 66% { opacity: 0; } 82% { opacity: 1; } }
+@keyframes taiko-show-right { 0% { opacity: 0; } 36% { opacity: 1; } 45% { opacity: 0; } 66% { opacity: 1; } 82% { opacity: 0; } }
+
+/* Caja (marco de 800 x 665): asoman las patas y los ojos, mira a un lado y al otro, sube, mira fijo y se esconde de golpe */
+.caja { width: max(150px, min(340px, 84vw, 46vh)); aspect-ratio: 800 / 665; }
+.caja::before { width: 74%; top: 50%; }
+.caja .caja-box { left: 1.5%; top: 42.3%; width: 96.9%; transform-origin: 50% 100%; }
+.caja-head { position: absolute; inset: 0; }
+.caja .caja-right, .caja .caja-left, .caja .caja-stare { left: 26.6%; top: 1.8%; width: 46.9%; }
+.caja .caja-right, .caja .caja-left { opacity: 0; }
+.caja .caja-paw { left: 14.0%; top: 36.1%; width: 15.8%; transform-origin: 50% 52%; }
+.caja .caja-paw.two { left: 70.2%; }
+@media (prefers-reduced-motion: no-preference) {
+  .caja-head { animation: caja-head 7.5s .3s infinite both; }
+  .caja-box { animation: caja-box 7.5s .3s infinite both; }
+  .caja-paw { animation: caja-paw 7.5s .3s infinite both; }
+  .caja-paw.two { animation-name: caja-paw-two; }
+  .caja-right { animation: caja-right 7.5s .3s step-end infinite both; }
+  .caja-left { animation: caja-left 7.5s .3s step-end infinite both; }
+  .caja-stare { animation: caja-stare 7.5s .3s step-end infinite both; }
+}
+@keyframes caja-box {
+  0%, 2%, 8%, 85%, 93%, 100% { transform: none; }
+  3.5%, 86.5% { transform: rotate(-1.6deg); }
+  5%, 88% { transform: rotate(1.6deg); }
+  6.5%, 89.5% { transform: rotate(-.8deg); }
+}
+@keyframes caja-paw { 0%, 9% { transform: scaleY(0); } 11% { transform: scaleY(1.15); } 12%, 85% { transform: none; } 86.5%, 100% { transform: scaleY(0); } }
+@keyframes caja-paw-two { 0%, 12% { transform: scaleY(0); } 14% { transform: scaleY(1.15); } 15%, 85% { transform: none; } 86.5%, 100% { transform: scaleY(0); } }
+/* En reposo se le ve la cara entera; primero solo hasta los ojos */
+@keyframes caja-head {
+  0%, 17% { transform: translateY(43%); animation-timing-function: cubic-bezier(.3, 0, .3, 1); }
+  28%, 36% { transform: translateY(9.5%); animation-timing-function: ease-in-out; }
+  39%, 50% { transform: translateY(9.5%) translateX(-2.5%); animation-timing-function: ease-in-out; }
+  58%, 66% { transform: none; animation-timing-function: ease-in-out; }
+  70%, 80% { transform: translateY(1%) rotate(-3deg); }
+  82% { transform: translateY(-2%); animation-timing-function: ease-in; }
+  85.5%, 100% { transform: translateY(43%); }
+}
+@keyframes caja-right { 0% { opacity: 1; } 37.5% { opacity: 0; } 86% { opacity: 1; } }
+@keyframes caja-left { 0% { opacity: 0; } 37.5% { opacity: 1; } 60% { opacity: 0; } }
+@keyframes caja-stare { 0% { opacity: 0; } 60% { opacity: 1; } 86% { opacity: 0; } }
