@@ -31,6 +31,7 @@ import { Pager, usePageActive } from './Pager'
 import { ThumbsUp } from './ThumbsUp'
 import { Join } from './Join'
 import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTest'
+import { canKeep, dropUnfinished, keepUnfinished } from '../lib/unfinished'
 import { NoSound } from './NoSound'
 import { Gambare } from './Gambare'
 import { pausesOf } from '../lib/pauses'
@@ -49,7 +50,7 @@ export interface QuizSpec {
   exam?: 'N5' | 'N4'
   /** Test JLPT: el resultado se da por pruebas, como en el examen */
   jlpt?: boolean
-  /** Test JLPT o duelo dejado a medias: sigue por la misma pregunta. También el que espera a que se cree la cuenta (lib/pendingTest.ts) */
+  /** Test dejado a medias (lib/unfinished.ts; el Test JLPT y los duelos, en lib/jlpt.ts): sigue por la misma pregunta. También el que espera a que se cree la cuenta (lib/pendingTest.ts) */
   saved?: TestSave<Result | null>
   /** Duelo del que es el test (lib/duels.ts): su omamori llega con el resultado de los dos */
   duel?: string
@@ -72,7 +73,7 @@ export type Result = { ok: boolean; explanation?: string; picked?: string; remin
 /** onCancel: se ha cerrado la ventana de crear la cuenta, sin que el test cuente */
 export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExit: () => void; onCancel: () => void; onShop: () => void }) {
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
-  const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
+  const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? spec.activities.map((x, i) => (spec.saved?.results[i] ? x : noAlt([x])[0])) : spec.activities))
   const audioOff = useAudioOff()
   // Las frases para viajar llevan siempre su pronunciación: son para quien no sabe leer japonés
   const romaji = useContext(RomajiOn) || spec.scope.startsWith(TRAVEL)
@@ -105,8 +106,13 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
   const jlptLevel = spec.jlpt ? spec.exam : undefined
   const saveId = jlptLevel ?? (spec.duel && duelSave(spec.duel))
   useEffect(() => {
-    if (saveId && !ending) saveTest(saveId, { activities: spec.activities, results, idx, score, parts: parts.current, seconds: Math.round((Date.now() - start.current) / 1000) })
-  }, [saveId, ending, results, idx, score, spec])
+    const keep = !saveId && canKeep(spec) && results.some(Boolean)
+    if (ending || waiting !== null || !(saveId || keep)) return
+    // Lo ya respondido se guarda como se preguntó, con audio o sin él
+    const save = { activities: spec.activities.map((x, i) => (results[i] ? acts[i] : x)), results, idx, score, parts: parts.current, seconds: Math.round((Date.now() - start.current) / 1000) }
+    if (saveId) saveTest(saveId, save)
+    else keepUnfinished({ ...spec, saved: save })
+  }, [saveId, ending, waiting, results, idx, score, spec])
   const cantHear = () => { setAudioOff(true); stopSpeaking(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
   /** Vuelve a poner con audio las preguntas de este test que quedan por responder. */
   const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...spec.activities.slice(from)]) }
@@ -135,6 +141,7 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
     const seconds = Math.round((Date.now() - start.current) / 1000)
     if (needsAccount()) {
       keepTest({ ...spec, saved: { activities: spec.activities, results, idx, score, parts: parts.current, seconds } })
+      dropUnfinished(spec.scope)
       setWaiting(seconds)
     } else finish(seconds)
   }
@@ -151,6 +158,7 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
     recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(weekly && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
     if (spec.placement) recordTopics(placementScores(spec.placement, results.map((r) => !!r?.ok)))
     if (saveId) saveTest(saveId, null)
+    else if (canKeep(spec)) dropUnfinished(spec.scope)
     if (spec.duel) playDuel(spec.duel, score, total)
     if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), spec.jlpt ? 'jlpt' : undefined)
     // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).

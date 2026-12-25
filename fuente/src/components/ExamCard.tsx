@@ -6,6 +6,7 @@ import { useJlptTry } from './jlptTry'
 import { EXAM_PASS, useStore } from '../lib/store'
 import { Price } from './Pearls'
 import { Icon } from './ui'
+import { UnfinishedCard } from './Unfinished'
 import { WeeklyModule } from './Weekly'
 
 type Level = 'N5' | 'N4'
@@ -23,6 +24,7 @@ export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
 
   return (
     <WeeklyModule place={`examen-${level.toLowerCase() as Lowercase<Level>}`} title={`¡Supera el examen ${level}!`} text={locked ? 'Practica el temario y aprueba el Test JLPT N5 para desbloquear el N4' : `Practica el temario y ponte a prueba con el Test JLPT ${level}`}>
+      <UnfinishedCard start={start} named has={(scope) => scope === `exam-${level}`} />
       <div className="weekly-card exam-option">
         <span className="li-main">
           <span className="li-title">Practicar {level}</span>

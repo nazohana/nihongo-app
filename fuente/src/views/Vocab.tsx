@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { Header, HeroHeader, PickGrid } from '../components/ui'
 import { WordList } from '../components/WordList'
+import { UnfinishedCard } from '../components/Unfinished'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { Ja } from '../lib/furigana'
 import { buildVocabTest } from '../lib/mix'
@@ -21,6 +22,7 @@ export function VocabTab({ start, home }: { start: StartQuiz; home?: number }) {
     return (
       <div className="page">
         <HeroHeader over="Vocabulario" title={<Ja text={c.title} />} img={`./heads/${c.img?.match(/\w+(?=\.webp)/)![0] ?? 'voc-' + c.id}.webp`} onBack={() => setCat(null)} />
+        <UnfinishedCard start={start} has={(scope) => scope === 'voc-' + c.id} />
         <button className="btn primary wide" onClick={() => start({ title: c.title, scope: 'voc-' + c.id, activities: buildVocabTest(words), completes: ['voc-' + c.id] })}>
           Practica esta categoría ({testLength()} actividades)
         </button>
@@ -34,6 +36,7 @@ export function VocabTab({ start, home }: { start: StartQuiz; home?: number }) {
   return (
     <div className="page">
       <Header title="Vocabulario" jp="ことば" />
+      <UnfinishedCard start={start} named has={(scope) => scope === 'vocab' || scope.startsWith('voc-')} />
       <section className="card-section">
         <h2>Categorías</h2>
         <p className="muted">Entra en una categoría para ver sus palabras, pulsa «Practica» para hacer solo esa, o marca varias y practica todo mezclado.</p>
