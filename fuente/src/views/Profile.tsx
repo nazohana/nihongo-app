@@ -1,10 +1,9 @@
 import { NoSound } from '../components/NoSound'
 import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState } from 'react'
-import { Under } from '../lib/furigana'
 import { Switch, Icon, LevelNum } from '../components/ui'
 import { LevelSlider } from '../components/LevelSlider'
-import { DEFAULT_NAME, getState, importState, level, setRanking, streakDays, update, useStore } from '../lib/store'
+import { DEFAULT_NAME, getState, importState, level, markSeen, NAME_TIP, nameTipWaits, setRanking, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
@@ -154,6 +153,30 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   )
 }
 
+const NAME_TIP_MS = 3000
+/** La primera vez que se entra en Perfil señala dónde se pone el nombre. Espera a que el botón esté a la vista, sin ventanas encima. */
+function NameTip() {
+  const waits = useStore(nameTipWaits)
+  const [on, setOn] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!waits || on) return
+    const t = setInterval(() => {
+      const r = ref.current!.parentElement!.getBoundingClientRect()
+      if (!r.height || r.top < 0 || r.bottom > innerHeight || document.querySelector('.modal, .quiz, .level-path')) return
+      setOn(true)
+      markSeen(NAME_TIP)
+    }, 500)
+    return () => clearInterval(t)
+  }, [waits, on])
+  useEffect(() => {
+    if (!on) return
+    const t = setTimeout(() => setOn(false), NAME_TIP_MS)
+    return () => clearTimeout(t)
+  }, [on])
+  return <div ref={ref} role="status">{on && <p className="name-tip">Añade tu nombre</p>}</div>
+}
+
 function ProfileCard() {
   const name = useStore((s) => s.name) || DEFAULT_NAME
   // Al volver de la tienda, los badges, etc., la pantalla empieza por arriba
@@ -161,13 +184,16 @@ function ProfileCard() {
   const [edit, setEdit] = useState(false)
   return (
     <section className="profile-card">
-      <button className="avatar-btn" onClick={() => setEdit(true)} aria-label="Cambiar tu nombre y tu foto">
-        <Avatar />
-        <span className="avatar-edit" aria-hidden><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.4 4.2a1.7 1.7 0 0 1 2.4 0l1 1a1.7 1.7 0 0 1 0 2.4L8.6 18.8 4 20z" /></svg></span>
-      </button>
+      <div className="avatar-wrap">
+        <button className="avatar-btn" onClick={() => setEdit(true)} aria-label="Cambiar tu nombre y tu foto">
+          <Avatar />
+          <span className="avatar-edit" aria-hidden><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.4 4.2a1.7 1.7 0 0 1 2.4 0l1 1a1.7 1.7 0 0 1 0 2.4L8.6 18.8 4 20z" /></svg></span>
+        </button>
+        <NameTip />
+      </div>
       {edit && <ProfileModal onClose={() => setEdit(false)} />}
       <div className="profile-main">
-        <h1 className="profile-hello">Hola {name === DEFAULT_NAME ? <Under romaji="Nekongo-chan">{name}</Under> : name}</h1>
+        <h1 className="profile-hello">Hola {name}</h1>
       </div>
     </section>
   )
