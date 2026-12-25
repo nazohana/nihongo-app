@@ -6,3 +6,13 @@ export function pausesOf(total: number): number[] {
   for (let n = 10; total - n >= 5; n += 10) list.push(n)
   return list
 }
+
+const KEY = 'nihongo-gambare'
+/** Las dos animaciones del gato se turnan, también de un test al siguiente. Dice si ahora toca de espaldas y lo apunta. */
+export function turnBack(): boolean {
+  try {
+    const back = localStorage.getItem(KEY) === 'frente'
+    localStorage.setItem(KEY, back ? 'espaldas' : 'frente')
+    return back
+  } catch { return Math.random() < .5 }
+}
