@@ -8,9 +8,9 @@ import { ThumbsUp } from './ThumbsUp'
 import './welcome.css'
 
 /** Al estrenar la app: da la bienvenida y pregunta cuánto japonés se sabe. onClose la da por vista; onLevel dice si se empieza de cero. */
-export function Welcome({ start, onClose, onLevel, onAccount, onKanji }: { start: StartQuiz; onClose: () => void; onLevel: (zero: boolean) => void; onAccount: () => void; onKanji: () => void }) {
-  const [step, setStep] = useState<'hola' | 'prueba' | 'n3'>('hola')
-  const enter = (zero = false) => { onLevel(zero); onClose() }
+export function Welcome({ first = 'hola', start, onClose, onLevel, onAccount, onKanji }: { /** Pantalla en la que se abre */ first?: 'hola' | 'prueba'; start: StartQuiz; onClose: () => void; onLevel?: (zero: boolean) => void; onAccount: () => void; onKanji: () => void }) {
+  const [step, setStep] = useState<'hola' | 'prueba' | 'n3'>(first)
+  const enter = (zero = false) => { onLevel?.(zero); onClose() }
   const title = { hola: 'Bienvenido a Nekongo', prueba: '¿Vemos qué nivel tienes?', n3: '¡Qué nivelazo!' }[step]
   return (
     <div className="modal party">

@@ -441,6 +441,9 @@ function useSyncing(wait: boolean) {
   return busy && !late
 }
 
+/** Aviso del rōmaji pendiente: guardado, porque entrar con Google al acabar la prueba de nivel recarga la página */
+const ROMAJI_HINT = 'nihongo-aviso-romaji'
+
 /**
  * Al empezar un mes cierra el ranking del anterior. Abre los premios de los niveles y los omamoris del ranking, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
  * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta.
@@ -512,7 +515,8 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onSett
   const loading = useSyncing(!paused)
   useEffect(() => { if (!paused && !loading && !buying) { giveMonthProtector(); const r = protectStreak(); if (r) setShield(r) } }, [paused, loading, buying, today, days, pearls])
   /** Al acabar la bienvenida: si el rōmaji se ha quedado activado, para decir dónde se cambia cuando no quede ninguna ventana */
-  const [romajiHint, setRomajiHint] = useState<boolean | null>(null)
+  const [romajiHint, setHint] = useState<boolean | null>(() => { const v = localStorage.getItem(ROMAJI_HINT); return v ? v === '1' : null })
+  const setRomajiHint = (v: boolean | null) => { setHint(v); try { if (v === null) localStorage.removeItem(ROMAJI_HINT); else localStorage.setItem(ROMAJI_HINT, v ? '1' : '0') } catch { /* solo se pierde si se recarga */ } }
   const hinting = romajiHint !== null && !open && !buying && !paused && !next
   useEffect(() => {
     if (!hinting) return
