@@ -12,7 +12,9 @@
 .weekly-top > img { position: absolute; top: 0; right: 0; width: var(--art); max-width: none; height: auto; }
 .weekly-text { position: absolute; inset: var(--pop) auto 0 0; width: 42%; padding-left: max(24px, calc(50vw - 500px)); display: flex; flex-direction: column; justify-content: center; }
 .weekly-text h2 { margin: 0; font-family: "Fredoka", var(--round); font-weight: 700; font-size: calc(clamp(32px, 5.4vw, 64px) + var(--fs, 0px)); line-height: 1.02; letter-spacing: -.01em; }
-.weekly-text p { margin: 16px 0 0; font-weight: 600; font-size: max(12px, calc(18px + var(--fs, 0px))); line-height: 1.35; }
+.weekly-text p { margin: 16px 0 8px; text-wrap: balance; font-weight: 400; font-size: max(12px, calc(14px + var(--fs, 0px))); line-height: 1.4; }
+/* Crema sobre rojo contrasta menos: un punto más de grosor */
+.weekly-karaoke .weekly-text p { font-weight: 500; }
 /* Premio: la estrella con el multiplicador dentro y, en un redondel amarillo más chato, el omamori dorado, girado y sobresaliendo por arriba y por abajo, con el número a 1px */
 .weekly-prize { align-self: flex-start; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: #463226; font-weight: 800; }
 .weekly-star { position: relative; width: 52px; height: 52px; margin-left: -3px; }
@@ -50,8 +52,8 @@
   /* Su lámina es la más alta: que no pase del corte */
   .weekly-karaoke:has(.weekly-card:only-child) .weekly-text { min-height: calc(var(--art) * .4732 - 68px); }
   .weekly:has(.weekly-card:only-child) .weekly-cards { margin-top: 0; }
-  .weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 14em; }
-  .weekly-historietas:has(.weekly-card:only-child) .weekly-text p { max-width: 12em; }
+  .weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 18em; }
+  .weekly-historietas:has(.weekly-card:only-child) .weekly-text p { max-width: 16em; }
   .weekly-guerrilla .weekly-top { height: auto; min-height: calc(var(--art) * .4286); display: flex; }
   .weekly-guerrilla .weekly-text { position: relative; inset: auto; padding-block: calc(var(--pop) + 24px) 28px; }
 }
