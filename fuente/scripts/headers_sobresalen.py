@@ -1,4 +1,4 @@
-"""Dibujos de los headers semanales con la parte de arriba sin fondo, para que asomen por encima del módulo.
+"""Dibujos de los headers de Temas con la parte de arriba sin fondo, para que asomen por encima del módulo.
 Uso: python3 scripts/headers_sobresalen.py <carpeta de los originales>  (necesita opencv-python-headless y scipy)
 Por encima de la línea solo queda el dibujo; la línea de cada uno, en tanto por uno del ancho, es --line en components/weekly.css."""
 import sys
@@ -16,11 +16,11 @@ def load(f):
     return np.asarray(Image.open(src / f).convert('RGB')).astype(np.float32)
 
 
-def cut(a, line, low, high, keep=lambda lab: lab > 0):
-    """Quita el fondo liso de encima de la línea: transparente si se parece al color de alrededor (`low`), opaco desde `high`."""
+def cut(a, line, low, high, keep=lambda lab: lab > 0, apart=lambda d: np.linalg.norm(d, axis=2)):
+    """Quita el fondo liso de encima de la línea: transparente si se parece al color de alrededor (`low`), opaco desde `high`. `apart`: cuánto se aleja un color del fondo."""
     n = line + GAP
     bg = np.median(a[:n, :600], axis=(0, 1))
-    dist = np.linalg.norm(a[:n] - bg, axis=2)
+    dist = apart(a[:n] - bg)
     solid = nd.binary_opening(dist > (low + high) / 2, iterations=2)
     solid = nd.binary_fill_holes(np.vstack([solid, np.ones((1, solid.shape[1]), bool)]))[:-1]
     lab, _ = nd.label(solid)
@@ -47,6 +47,10 @@ def biggest(*spots):
 save(cut(load('misiones/cabecera-japon.png'), 94, 25, 70, biggest((1000, 65), (830, 90))), 'japon')
 # Historietas: asoma la página (y la punta del estallido); las estrellas y los rayos de esa franja se quitan
 save(cut(load('historietas/banner.png'), 140, 30, 80, biggest((1300, 120), (928, 138))), 'historietas')
+
+# Japonés de guerrilla: asoman la libreta y la cabeza del niño; las estrellas y los rayos de esa franja se quitan
+# El marrón es tan oscuro como el verde del fondo: lo que los separa es que tira a rojo
+save(cut(load('guerrilla/header.png'), 200, 14, 34, biggest((1030, 80), (1210, 180)), lambda d: d[..., 0] - d[..., 1]), 'guerrilla')
 
 # Karaoke: el niño, un 22% más grande desde los pies, asoma con el pelo y el puño; lo demás empieza en la línea
 a = load('canciones/banner.png').astype(np.uint8)

@@ -11,6 +11,7 @@ import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
 import { ReviewBanner, ReviewView } from './Review'
 import { ComicSection, KaraokeSection } from './Media'
+import { WeeklyModule } from '../components/Weekly'
 import { MissionSection } from '../components/Mission'
 import { DONE_PCT, hasContent, subTest, topicTest } from '../lib/lesson'
 import { testLength } from '../lib/pace'
@@ -77,10 +78,8 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
       </section>
 
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
-      <MissionSection start={start} />
-      <ReviewBanner group="gramatica" onOpen={() => setReview(true)} />
-
       <TravelCard onOpen={setTopic} />
+      <ReviewBanner group="gramatica" onOpen={() => setReview(true)} />
 
       <h2 className="level-title"><span className="level-pill n5">N5</span> Nivel básico</h2>
       {grid(n5.slice(0, half5), false, 0)}
@@ -106,28 +105,25 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
           <div className="n4-teaser">{grid(n4.slice(0, 3), true, n5.length)}</div>
         </>
       )}
+      <MissionSection start={start} />
     </div>
   )
 }
 
-/** Japonés de guerrilla: las frases para viajar, antes del N5 */
+/** Japonés de guerrilla: las frases para viajar, arriba del todo, con el mismo header que lo semanal */
 function TravelCard({ onOpen }: { onOpen: (t: Topic) => void }) {
   const [topic] = topicsOf('viaje')
   const completed = useStore((s) => s.completed)
   const done = topic.subtopics.filter((s) => (completed[s.id] ?? 0) >= DONE_PCT).length
   const complete = (completed[topic.id] ?? 0) >= DONE_PCT
   return (
-    <button className="topic-card travel-card" onClick={() => onOpen(topic)}>
-      <Cover id={topic.id} />
-      <Grade pct={completed[topic.id]} />
-      <span className="travel-body">
-        <span className="travel-title">{topic.title}</span>
-        <span className="travel-text">Lo básico para viajar a Japón ¡y no morir en el intento!</span>
+    <WeeklyModule place="guerrilla" title={topic.title} text="Lo básico para viajar a Japón ¡y no morir en el intento!" action={
+      <div className="travel-go">
         <span className="tc-bar"><span style={{ width: `${complete ? 100 : (done / topic.subtopics.length) * 100}%` }} /></span>
-        <span className="tc-meta">{complete ? <span className="tag">✓ Tema completado</span> : `${done}/${topic.subtopics.length} subtemas`}</span>
-        <span className="btn primary travel-cta">¡Vamos a Japón!</span>
-      </span>
-    </button>
+        <span className="travel-meta">{complete ? <span className="tag">✓ Tema completado · {completed[topic.id]}%</span> : `${done}/${topic.subtopics.length} subtemas`}</span>
+        <button className="btn primary" onClick={() => onOpen(topic)}>¡Vamos a Japón!</button>
+      </div>
+    } />
   )
 }
 

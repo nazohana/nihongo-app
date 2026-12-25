@@ -15,15 +15,15 @@ const WeeklyPrize = () => (
   </div>
 )
 
-/** Módulo de Temas de lo semanal: header a todo el ancho, con su dibujo (public/media/<place>.webp) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. */
-export function WeeklyModule({ place, title, text, prize, children }: { place: 'japon' | 'karaoke' | 'historietas'; title: string; text: string; prize: boolean; children: ReactNode }) {
+/** Módulo de Temas de lo semanal y de «Japonés de guerrilla»: header a todo el ancho, con su dibujo (public/media/<place>.webp) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas. */
+export function WeeklyModule({ place, title, text, prize, action, children }: { place: 'japon' | 'karaoke' | 'historietas' | 'guerrilla'; title: string; text: string; prize?: boolean; action?: ReactNode; children?: ReactNode }) {
   return (
     <section className={`weekly weekly-${place}`} id={place}>
       <div className="weekly-top">
         <img src={`./media/${place}.webp`} alt="" />
-        <div className="weekly-text"><h2>{title}</h2><p>{text}</p>{prize && <WeeklyPrize />}</div>
+        <div className="weekly-text"><h2>{title}</h2><p>{text}</p>{prize && <WeeklyPrize />}{action}</div>
       </div>
-      <div className="weekly-cards">{children}</div>
+      {children && <div className="weekly-cards">{children}</div>}
     </section>
   )
 }
