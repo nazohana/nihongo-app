@@ -22,9 +22,9 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" vi
 ${hex(126, 26, '#432818')}${hex(111, 20, '#f6bd2f')}${hex(99, 15, '#e5461f')}
 <g opacity=".75">${hex(99, 15, 'url(#olas)')}</g>
 <g filter="url(#grano)" opacity=".5">${hex(99, 15, '#000')}</g>
-<g font-family="F" font-weight="700" font-size="112" text-anchor="middle" stroke-linejoin="round" letter-spacing="1">
-  <text x="128.5" y="167" fill="#432818" stroke="#432818" stroke-width="20">XP</text>
-  <text x="128.5" y="167" fill="#fff3d6" stroke="#fff3d6" stroke-width="5">XP</text>
+<g font-family="F" font-weight="600" font-size="112" text-anchor="middle" stroke-linejoin="round" letter-spacing="1">
+  <text x="128.5" y="167" fill="#432818" stroke="#432818" stroke-width="14">XP</text>
+  <text x="128.5" y="167" fill="#fff3d6">XP</text>
 </g></svg>`
 
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 256, height: 256 }, deviceScaleFactor: 4 })
