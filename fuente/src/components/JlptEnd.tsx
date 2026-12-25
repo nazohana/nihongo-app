@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties } from 'react'
 import { Ja } from '../lib/furigana'
-import { jlptScore, JLPT_PASS, type PartScore } from '../lib/jlpt'
+import { jlptScore, JLPT_MIN, type PartScore } from '../lib/jlpt'
+import { EXAM_PASS, useStore } from '../lib/store'
 import { playPrize } from '../lib/sounds'
 import type { ExamLevel } from '../lib/pearls'
 import { Confetti } from './Badges'
@@ -26,7 +27,9 @@ export const JlptParty = () => <div className="jlpt-party" aria-hidden><Confetti
 /** Pantalla final del Test JLPT: aprobado, a lo grande; si no, ánimos. Al seguir sale su omamori (giveGoldOmamori o giveOmamori, en lib/pearls.ts). */
 export function JlptEnd({ level, parts, gained, onExit, onShare }: { level: ExamLevel; parts: PartScore; gained: { from: number; to: number; boost?: 2 | 3 }; onExit: () => void; onShare: () => void }) {
   const r = jlptScore(level, parts)
-  const min = JLPT_PASS[level]
+  // El N5 se aprueba por aciertos y no por puntos: sin columna de mínimos
+  const min = level === 'N4' ? JLPT_MIN : null
+  const n4 = useStore((s) => s.unlocked.N4)
   const ok = parts.lengua.ok + parts.escucha.ok, total = parts.lengua.total + parts.escucha.total
   useEffect(() => playPrize(r.pass ? 'badge' : 'suerte', .3), [])
   const weak = r.escucha / 60 < r.lengua / 120 ? 'la escucha' : 'la lengua y la lectura'
@@ -36,16 +39,17 @@ export function JlptEnd({ level, parts, gained, onExit, onShare }: { level: Exam
       <p className="party-jp" lang="ja"><Ja text={r.pass ? 'おめでとう！' : 'がんばって！'} /></p>
       <h2>{r.pass ? '¡Felicidades, lo has conseguido!' : '¡Ánimo, tú puedes!'}</h2>
       <p className="jlpt-msg">{r.pass
-        ? <>Has aprobado el <b>Test JLPT {level}</b> con {ok} de {total} aciertos.</>
+        ? <>Has aprobado el <b>Test JLPT {level}</b> con {ok} de {total} aciertos{min ? '' : ` (${r.pct}%)`}.{level === 'N5' && <> <b>El N4 ya está desbloqueado</b>: lo tienes en Temas.</>}</>
         : <>Esta vez no ha podido ser, pero has llegado hasta el final y eso ya es mucho. Repasa sobre todo <b>{weak}</b>: tus fallos te esperan en Repaso.</>}</p>
+      {!r.pass && level === 'N5' && <p className="jlpt-msg">Has acertado un {r.pct}%. Necesitas al menos un <b>{EXAM_PASS}%</b> para aprobar{!n4 && ' y desbloquear el N4'}.</p>}
       <div className="xp-gain">+{gained.to - gained.from} XP{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</div>
       <XpBar from={gained.from} to={gained.to} />
       <table className="jlpt-table">
-        <thead><tr><th>Prueba</th><th>Aciertos</th><th>Puntos</th><th>Mínimo</th></tr></thead>
+        <thead><tr><th>Prueba</th><th>Aciertos</th><th>Puntos</th>{min && <th>Mínimo</th>}</tr></thead>
         <tbody>
-          <tr><td>Lengua y lectura</td><td>{parts.lengua.ok}/{parts.lengua.total}</td><td>{r.lengua}/120</td><td>{min.lengua}</td></tr>
-          <tr><td>Escucha</td><td>{parts.escucha.ok}/{parts.escucha.total}</td><td>{r.escucha}/60</td><td>{min.escucha}</td></tr>
-          <tr><th>Total</th><th>{ok}/{total}</th><th>{r.total}/180</th><th>{min.total}</th></tr>
+          <tr><td>Lengua y lectura</td><td>{parts.lengua.ok}/{parts.lengua.total}</td><td>{r.lengua}/120</td>{min && <td>{min.lengua}</td>}</tr>
+          <tr><td>Escucha</td><td>{parts.escucha.ok}/{parts.escucha.total}</td><td>{r.escucha}/60</td>{min && <td>{min.escucha}</td>}</tr>
+          <tr><th>Total</th><th>{ok}/{total}</th><th>{r.total}/180</th>{min && <th>{min.total}</th>}</tr>
         </tbody>
       </table>
       <p className="muted">Puntuación orientativa: el examen oficial usa su propia escala.</p>

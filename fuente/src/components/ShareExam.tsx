@@ -24,7 +24,7 @@ export function ShareExam({ result, onClose }: { result: ExamShare; onClose: () 
   const linkMsg = { copied: 'Enlace copiado.', failed: `No se ha podido copiar. El enlace es ${APP_URL}`, shared: '', cancelled: '' }
   const save = () => { if (img) { saveFile(img.file); setMsg(saved) } }
   const copy = () => void copyLink().then((r) => setMsg(linkMsg[r]))
-  const text = result.pass ? `¡He aprobado el ${result.title.replace('Examen', 'examen')} de Nekongo!` : `Estoy preparando el JLPT ${result.level} con Nekongo. ¿Te apuntas?`
+  const text = result.pass ? (result.practice ? `¡He sacado un ${result.mark} en la práctica del ${result.level} de Nekongo!` : `¡He aprobado el ${result.title} de Nekongo!`) : `Estoy preparando el JLPT ${result.level} con Nekongo. ¿Te apuntas?`
   const files = !!img && canShareFiles(img.file), link = canShareLink()
   return (
     <Sheet title="Comparte tu resultado" onClose={onClose}>

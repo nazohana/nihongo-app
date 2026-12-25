@@ -9,7 +9,7 @@ import { Cover, Icon } from './ui'
 
 type Level = 'N5' | 'N4'
 
-/** Examen de un nivel, al final de sus temas: actividades de la app o Test JLPT. */
+/** Examen de un nivel, al final de sus temas: práctica gratis con actividades de la app y Test JLPT. El del N5 desbloquea el N4. */
 export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
   const exams = useStore((s) => s.exams)
   const unlocked = useStore((s) => s.unlocked.N4)
@@ -23,21 +23,21 @@ export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
       <Cover id={examCover(level)} />
       <div className="exam-body">
         <h3><Icon name="examen" size={30} /> Examen de nivel {level}</h3>
-        {level === 'N5' && !unlocked && <p className="exam-unlock"><Icon name="lock" size={26} /> <span><b>Al superar esta prueba se desbloqueará el N4 de japonés.</b> Necesitas más del {EXAM_PASS}%.</span></p>}
-        <button className="exam-option" onClick={() => start(appExam(level))}>
+        <div className="exam-option exam-pay">
           <span className="li-main">
-            <span className="li-title">Actividades de la app</span>
-            <span className="sub-desc">30 actividades de los temas {level} y el vocabulario.</span>
+            <span className="li-title">Practicar {level}</span>
+            <span className="sub-desc">30 actividades de los temas {level} y el vocabulario. Gratis y sin límite.</span>
           </span>
           {app > 0 && <span className="tag">Mejor: {app}%</span>}
-          <span className="chev" aria-hidden>›</span>
-        </button>
+          <button className="btn wide" onClick={() => start(appExam(level))}>Empezar a practicar</button>
+        </div>
         <div className="exam-option exam-pay">
           <span className="li-main">
             <span className="li-title">{jlpt.title}</span>
             <span className="sub-desc">{JLPT_LENGTH} preguntas con los ejercicios y las proporciones del examen: vocabulario, gramática, lectura y escucha.</span>
           </span>
           {real > 0 && <span className="tag">Mejor: {real}%</span>}
+          {level === 'N5' && !unlocked && <p className="exam-unlock"><Icon name="lock" size={26} /> <span><b>Al superar esta prueba se desbloqueará el N4 de japonés.</b> Necesitas al menos un {EXAM_PASS}% de aciertos.</span></p>}
           <button className="btn primary wide" onClick={jlpt.open}>{jlpt.label ?? <>Empezar por <Price n={PRICES.jlpt[level]} /></>}</button>
         </div>
         <p className="exam-note">Las preguntas del Test JLPT están creadas para esta app con el formato del JLPT; no son oficiales. <a className="link" href="https://www.jlpt.jp/e/samples/forlearners.html" target="_blank" rel="noreferrer">Ver las oficiales de muestra</a></p>

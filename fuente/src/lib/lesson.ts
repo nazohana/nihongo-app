@@ -1,4 +1,4 @@
-/** La lección que toca: el primer subtema sin aprobar, por orden de temas; con los subtemas hechos, el test del tema y, al acabar el N5, su examen. */
+/** La lección que toca: el primer subtema sin aprobar, por orden de temas; con los subtemas hechos, el test del tema y, al acabar el N5, la práctica de su examen. */
 import type { QuizSpec } from '../components/Quiz'
 import { topicsOf } from '../data/topics'
 import { toPlain } from './furigana'
@@ -13,7 +13,8 @@ export const hasContent = (s: Subtopic) => s.items.length > 0 || !!s.words?.leng
 export const subTest = (sub: Subtopic): QuizSpec => ({ title: toPlain(sub.title), scope: sub.id, activities: buildSubsTest([sub]), completes: [sub.id] })
 export const topicTest = (topic: Topic, subs = topic.subtopics.filter(hasContent)): QuizSpec =>
   ({ title: topic.title, scope: topic.id, activities: buildSubsTest(subs), completes: subs.length === topic.subtopics.filter(hasContent).length ? [topic.id] : [] })
-export const appExam = (level: 'N5' | 'N4'): QuizSpec => ({ title: `Examen ${level}`, scope: `exam-${level}`, activities: buildExam(level), completes: [], exam: level })
+/** Práctica gratis de un nivel entero. No desbloquea nada: eso es del Test JLPT. */
+export const appExam = (level: 'N5' | 'N4'): QuizSpec => ({ title: `Práctica ${level}`, scope: `exam-${level}`, activities: buildExam(level), completes: [], exam: level })
 
 /** Las actividades solo se preparan al empezar (make) */
 export interface Lesson { title: string; make: () => QuizSpec }
@@ -30,7 +31,7 @@ export function nextLesson({ completed, unlocked }: Pick<State, 'completed' | 'u
   const n5 = topicsOf('N5'), n4 = topicsOf('N4')
   const next = pending(n5)
   if (next) return next
-  if (!unlocked.N4) return { title: 'Examen de nivel N5', make: () => appExam('N5') }
+  if (!unlocked.N4) return { title: 'Practica para el Test JLPT N5', make: () => appExam('N5') }
   // Con todo hecho, el tema con la nota más baja
   const worst = [...n5, ...n4].filter((t) => t.subtopics.some(hasContent)).sort((a, b) => pct(a.id) - pct(b.id))[0]
   return pending(n4) ?? { title: `Practica el tema «${worst.title}»`, make: () => topicTest(worst) }
