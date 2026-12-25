@@ -8,6 +8,8 @@
 .weekly-japon { --line: .0525; --bg-top: #132c4c; color: #fff6e6; }
 .weekly-historietas { --line: .0781; --bg-top: #e6a126; color: var(--ink); }
 .weekly-guerrilla { --line: .1116; --bg-top: #eeaaa2; color: var(--ink); }
+.weekly-examen-n5 { --line: .0725; --bg-top: #185751; color: #fff6e6; }
+.weekly-examen-n4 { --line: .067; --bg-top: #572341; color: #fff6e6; }
 .weekly-top { position: relative; height: calc(var(--art) * .4286 + 34px); }
 .weekly-top > img { position: absolute; top: 0; right: 0; width: var(--art); max-width: none; height: auto; }
 .weekly-text { position: absolute; inset: var(--pop) auto 0 0; width: 42%; padding-left: max(24px, calc(50vw - 500px)); display: flex; flex-direction: column; justify-content: center; }
@@ -35,6 +37,13 @@
 /* Japonés de guerrilla: sin tarjetas, el botón va bajo el texto, sobre el color */
 .travel-go { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 .travel-go .tag { align-self: flex-start; }
+/* Exámenes: dos tarjetas con su botón y, debajo del color, la nota */
+.weekly .exam-option { display: flex; flex-wrap: wrap; align-items: center; align-content: space-between; gap: 12px; padding: 14px 16px; background: var(--card); border: var(--border); border-radius: 4px; box-shadow: var(--shadow); }
+.exam-option .li-main { flex: 1 1 60%; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.exam-option .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.exam-unlock { display: flex; align-items: center; gap: 10px; flex-basis: 100%; margin: 0; line-height: 1.5; padding: 10px 14px; border: 2px solid var(--green); border-radius: 4px; background: var(--green-soft); }
+.exam-unlock .ico { flex: none; }
+.exam-note { grid-column: 1 / -1; margin: 4px 0 0; line-height: 1.5; font-size: max(10px, calc(13px + var(--fs, 0px))); color: var(--muted); }
 @media (max-width: 640px) {
   .weekly .weekly-top { height: auto; }
   .weekly-top > img { position: static; display: block; margin-left: calc(100vw - var(--art)); }
