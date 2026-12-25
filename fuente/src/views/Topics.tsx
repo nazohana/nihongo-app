@@ -3,7 +3,7 @@ import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
 import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
 import type { Topic, Subtopic } from '../lib/types'
-import { HeroHeader, Progress, Cover, Icon, PickGrid, Grade } from '../components/ui'
+import { Header, HeroHeader, Progress, Cover, Icon, PickGrid, Grade } from '../components/ui'
 import { SUB_DESC } from '../data/subinfo'
 import { ExamCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
@@ -112,13 +112,11 @@ export function TopicsTab({ start, home, onAccount }: { start: StartQuiz; home?:
 function TravelCard({ onOpen }: { onOpen: (t: Topic) => void }) {
   const [topic] = topicsOf('viaje')
   const completed = useStore((s) => s.completed)
-  const done = topic.subtopics.filter((s) => (completed[s.id] ?? 0) >= DONE_PCT).length
   const complete = (completed[topic.id] ?? 0) >= DONE_PCT
   return (
     <WeeklyModule place="guerrilla" title={topic.title} text="Lo básico para viajar a Japón ¡y no morir en el intento!" action={
       <div className="travel-go">
-        <span className="tc-bar"><span style={{ width: `${complete ? 100 : (done / topic.subtopics.length) * 100}%` }} /></span>
-        <span className="travel-meta">{complete ? <span className="tag">✓ Tema completado · {completed[topic.id]}%</span> : `${done}/${topic.subtopics.length} subtemas`}</span>
+        {complete && <span className="tag">✓ Tema completado · {completed[topic.id]}%</span>}
         <button className="btn primary" onClick={() => onOpen(topic)}>¡Vamos a Japón!</button>
       </div>
     } />
@@ -130,6 +128,20 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
   const [sel, setSel] = useState(new Set(avail.map((s) => s.id)))
   const completed = useStore((s) => s.completed)
   const begin = () => start(topicTest(topic, avail.filter((s) => sel.has(s.id))))
+  const grid = (
+    <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
+      items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), pct: completed[s.id], disabled: !hasContent(s) }))}
+      onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)}
+      onTest={(id) => start(subTest(topic.subtopics.find((x) => x.id === id)!))} />
+  )
+  // La de guerrilla va al grano: una frase y las tarjetas
+  if (topic.id === TRAVEL) return (
+    <div className="page">
+      <Header title={topic.title} jp={topic.jp} onBack={onBack} />
+      <p className="hero-lead">{topic.intro}</p>
+      {grid}
+    </div>
+  )
   return (
     <div className="page">
       <HeroHeader title={topic.title} jp={topic.jp} img={coverOf(topic.id)} onBack={onBack} />
@@ -140,10 +152,7 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
       <section className="card-section">
         <h2>Subtemas</h2>
         <p className="muted">Toca un subtema para ver la teoría, pulsa «Practica» para hacer solo ese, o marca varios y practica todo mezclado.</p>
-        <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
-          items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), pct: completed[s.id], disabled: !hasContent(s) }))}
-          onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)}
-          onTest={(id) => start(subTest(topic.subtopics.find((x) => x.id === id)!))} />
+        {grid}
       </section>
     </div>
   )

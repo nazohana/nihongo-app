@@ -29,11 +29,9 @@
 /* Hecha: sepia, como los temas completados, para que destaque la nota */
 .weekly-card.done { background: #e9d9b8; }
 .weekly-card.done .sub-img img { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
-/* Japonés de guerrilla: sin tarjetas, el progreso y el botón van bajo el texto, sobre el color */
-.travel-go { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
-.travel-go .tc-bar { margin: 0; }
-.travel-meta { font-weight: 600; font-size: max(12px, calc(15px + var(--fs, 0px))); }
-.travel-go .btn { margin-top: 4px; }
+/* Japonés de guerrilla: sin tarjetas, el botón va bajo el texto, sobre el color */
+.travel-go { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.travel-go .tag { align-self: flex-start; }
 @media (max-width: 640px) {
   .weekly .weekly-top { height: auto; }
   .weekly-top > img { position: static; display: block; margin-left: calc(100vw - var(--art)); }
