@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useBack } from '../lib/back'
 import { Ja, RomajiOn } from '../lib/furigana'
 import { DIFFICULTY, saveOpinion, weakTests, type Difficulty } from '../lib/opinion'
 import { getState } from '../lib/store'
@@ -13,6 +14,7 @@ export function Daijobu({ onClose }: { onClose: () => void }) {
     onClose()
     if (answer && answer !== 'bien') showSnack({ text: <><b>Seguimos trabajando en mejorar la app.</b> ¡Tus respuestas nos ayudan! ¡Muchas gracias!</>, ms: 8000 })
   }
+  useBack(true, () => done())
   return (
     <div className="modal party">
       <div className="modal-card party-card welcome welcome-hola daijobu" role="dialog" aria-modal="true" aria-labelledby="daijobu-title">

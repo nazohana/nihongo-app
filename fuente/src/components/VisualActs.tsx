@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useBack } from '../lib/back'
 import type { Activity } from '../lib/types'
 import { Ja, toPlain, Txt } from '../lib/furigana'
 import { speak } from '../lib/speech'
@@ -13,6 +14,7 @@ export const Pic = ({ id, alt = '' }: { id: string; alt?: string }) => <img clas
 /** Tira de 1 a 3 viñetas; al tocar una se amplía. */
 export function Panels({ images, focus }: { images: string[]; focus?: number }) {
   const [zoom, setZoom] = useState<string | null>(null)
+  useBack(!!zoom, () => setZoom(null))
   return (
     <>
       <div className={`panels panels-${images.length}`}>

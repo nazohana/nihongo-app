@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { weekOf } from '../lib/badges'
 import { isMissionDone, missionTest, stageOf, themeOf, type Theme } from '../lib/mission'
@@ -38,6 +39,7 @@ export function MissionSection({ start }: { start: StartQuiz }) {
 export function MissionIntro({ theme, stage, onExit, onDone }: { theme: Theme; stage: number; onExit: () => void; onDone: () => void }) {
   const [es, setEs] = useState(false)
   useEffect(() => stopSpeaking, [])
+  useBack(true, onExit)
   const tale = theme.tales[stage]
   return (
     <div className="quiz">

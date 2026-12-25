@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useBack } from '../lib/back'
 import { EXPERIENCE_DETAILS } from '../data/experiences'
 import { EXPERIENCES, EXPERIENCES_OPEN, PRICES, shopAvatars, type Experience } from '../data/shop'
 import { photoImg } from '../lib/photo'
@@ -154,6 +155,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   /** Experiencia abierta; al volver, la tienda queda en su tarjeta */
   const [open, setOpen] = useState('')
   const last = useRef('')
+  useBack(!!open, () => setOpen(''))
   useEffect(() => {
     if (!open && last.current) document.getElementById(`exp-${last.current}`)?.scrollIntoView({ block: 'center' })
     last.current = open
@@ -295,6 +297,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
   const total = useStore((s) => balance(s.pearls))
   const photo = useStore((s) => s.photo)
   const close = () => askBuy(null)
+  useBack(true, close)
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('keydown', k)

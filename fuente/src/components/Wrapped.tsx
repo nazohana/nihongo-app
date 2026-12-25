@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useBack } from '../lib/back'
 import { dayName, LEGEND_MIN, zodiacOf } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { doneOf } from '../lib/pearls'
@@ -66,6 +67,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
   const stats = useMemo(() => yearStats(state, doneOf(state), year), [state, year])
   const [at, setAt] = useState(0)
   const body = useRef<HTMLDivElement>(null)
+  useBack(at + 1, () => (at ? setAt(at - 1) : onClose()))
   const { days, legend, badges, streak } = stats
   const next = +year + 1
   const z = zodiacOf(year)

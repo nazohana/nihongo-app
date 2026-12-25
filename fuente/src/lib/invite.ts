@@ -169,7 +169,11 @@ export function takeWelcome() {
   if (held) giveWelcome(held.code, held.me)
   localStorage.removeItem(HELD)
 }
-export const clearLink = () => history.replaceState(history.state, '', location.pathname)
+export function clearLink() {
+  const clear = () => { if (location.search) history.replaceState(history.state, '', location.pathname) }
+  clear()
+  addEventListener('popstate', clear) // también en los pasos de antes de abrir su ventana (lib/back.ts)
+}
 
 /** Hasta la v116 las invitaciones iban con códigos escritos a mano: los ya enviados se admiten hasta este día. */
 const OLD_CODES_UNTIL = '2027-01-31'

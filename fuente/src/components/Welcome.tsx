@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useBack } from '../lib/back'
 import { Ja } from '../lib/furigana'
 import { accountsEnabled } from '../lib/account'
 import { PLACEMENT_LENGTH, placementTest } from '../lib/placement'
@@ -12,6 +13,8 @@ import './welcome.css'
 export function Welcome({ first = 'hola', start, onClose, onLevel, onAccount, onKanji }: { /** Pantalla en la que se abre */ first?: 'hola' | 'prueba'; start: StartQuiz; onClose: () => void; onLevel?: (zero: boolean) => void; onAccount: () => void; onKanji: () => void }) {
   const [step, setStep] = useState<'hola' | 'prueba' | 'n3'>(first)
   const enter = (zero = false) => { onLevel?.(zero); onClose() }
+  // En la primera pregunta no hay a dónde volver
+  useBack(step !== 'hola' || first !== 'hola', () => (step === 'prueba' && first === 'hola' ? setStep('hola') : enter()))
   const title = { hola: '¿Habías estudiado japonés alguna vez?', prueba: '¿Vemos qué nivel tienes?', n3: '¡Qué nivelazo!' }[step]
   return (
     <div className="modal party">

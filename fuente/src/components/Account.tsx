@@ -1,5 +1,6 @@
 import { OWNER, OWNER_EMAIL } from '../lib/owner'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useBack } from '../lib/back'
 import { confirmWithGoogle, deleteAccount, resetPassword, signIn, signInGoogle, signOut, signUp, useAccount } from '../lib/account'
 import { showSnack } from './Snackbar'
 import './account.css'
@@ -82,6 +83,7 @@ export function SignInForm({ busy, onPrivacy }: { busy: boolean; onPrivacy: () =
 function DeleteAccount({ onClose }: { onClose: () => void }) {
   const a = useAccount()
   const [pass, setPass] = useState('')
+  useBack(true, onClose)
   const needsGoogle = a.google && !a.canDelete
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -107,6 +109,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
 const focusOnOpen = (n: HTMLElement | null) => n?.focus()
 
 export function Privacy({ onClose }: { onClose: () => void }) {
+  useBack(true, onClose)
   return (
     <div className="modal" onClick={onClose}>
       <div className="modal-card account-modal" role="dialog" aria-modal="true" aria-label="Aviso de privacidad" onClick={(e) => e.stopPropagation()}>

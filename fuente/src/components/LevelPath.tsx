@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react'
+import { useBack } from '../lib/back'
 import { photoImg } from '../lib/photo'
 import { BADGE_WEEKS } from '../data/badges'
 import { ZODIAC_ART } from '../data/zodiaco'
@@ -74,6 +75,7 @@ const AHEAD = 10
 
 /** Camino de niveles: de abajo arriba, los premios ya recogidos y los próximos. Se abre en el nivel actual, encima de la pantalla en la que se estaba, que sigue montada debajo. */
 export function LevelPathView({ onClose }: { onClose: () => void }) {
+  useBack(true, onClose)
   const xp = useYearXp()
   const today = useToday()
   const animal = useMemo(() => ({ '--animal': zodiacWave(today) }) as CSSProperties, [today])

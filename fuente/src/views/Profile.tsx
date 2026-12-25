@@ -1,6 +1,7 @@
 import { NoSound } from '../components/NoSound'
 import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState } from 'react'
+import { useBack } from '../lib/back'
 import { Switch, Icon, LevelNum } from '../components/ui'
 import { LevelSlider } from '../components/LevelSlider'
 import { Under } from '../lib/furigana'
@@ -41,6 +42,11 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   const account = useAccount().uid
   const [terms, setTerms] = useState(false)
   const set = (k: keyof typeof s.settings, v: any) => update((st) => { (st.settings as any)[k] = v })
+
+  useBack(review, () => setReview(false))
+  useBack(badges, () => setBadges(false))
+  useBack(calendar, () => setCalendar(false))
+  useBack(!!shop, () => setShop(false))
 
   const exportData = () => {
     const blob = new Blob([JSON.stringify(getState())], { type: 'application/json' })

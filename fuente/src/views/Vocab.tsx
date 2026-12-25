@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { Header, HeroHeader, PickGrid } from '../components/ui'
 import { WordList } from '../components/WordList'
@@ -14,6 +15,7 @@ export function VocabTab({ start, home }: { start: StartQuiz; home?: number }) {
   const [sel, setSel] = useState(new Set(VOCAB_CATS.slice(0, 3).map((c) => c.id)))
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
   useEffect(() => setCat(null), [home])
+  useBack(!!cat, () => setCat(null))
   const completed = useStore((s) => s.completed)
 
   if (cat) {

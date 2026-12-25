@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { useBack } from '../lib/back'
 import { OWNER, OWNER_EMAIL } from '../lib/owner'
 import { Rules } from './Rules'
 import './terms.css'
@@ -8,6 +9,7 @@ const UPDATED = '25 de diciembre de 2026'
 
 /** Términos y condiciones, desde el enlace del final de Perfil. Lo que dice de los datos tiene que coincidir con lo que hacen store.ts, sync.ts y account.ts, y con el aviso de privacidad (Account.tsx). */
 export function Terms({ onClose }: { onClose: () => void }) {
+  useBack(true, onClose)
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)

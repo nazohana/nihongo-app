@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { Header, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
 import { UnfinishedCard } from '../components/Unfinished'
@@ -26,6 +27,7 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
   useEffect(() => setMode(null), [home])
   useEffect(() => { if (kanji) setMode('kanji') }, [kanji])
+  useBack(!!mode, () => setMode(null))
   const completed = useStore((s) => s.completed)
   const script = SCRIPTS.find((s) => s.id === mode)
   const next = script && SCRIPTS[SCRIPTS.indexOf(script) + 1]
@@ -109,6 +111,7 @@ function KanaSection({ script, start }: { script: Exclude<Mode, 'kanji'>; start:
 function KanjiSection({ start }: { start: StartQuiz }) {
   const [sel, setSel] = useState(new Set([KANJI_GROUPS[0].id]))
   const [open, setOpen] = useState<KanjiChar | null>(null)
+  useBack(!!open, () => setOpen(null))
   const completed = useStore((s) => s.completed)
   const begin = () => start({ title: 'Kanji', scope: 'kanji', activities: buildKanjiTest(KANJI.filter((k) => sel.has(k.group)), testLength()), completes: [...sel].map((g) => 'kanji-' + g) })
   return (

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useBack } from '../lib/back'
 import { Ja } from '../lib/furigana'
 import { useAccount } from '../lib/account'
 import { googleReturn } from '../lib/google'
@@ -21,6 +22,8 @@ export function Join({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
   const ready = inside && (!!a.lastSync || !!a.error || late)
   const entering = !ready && (inside || (a.busy && !!googleReturn?.idToken))
   const close = ready ? onDone : entering || a.busy ? undefined : onCancel
+  // Cerrarla sin cuenta pierde el test: para eso está su ✕, no un gesto que se puede escapar
+  useBack(true, () => { if (ready) onDone() })
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !privacy) close?.() }
     window.addEventListener('keydown', k)
