@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useBack } from '../lib/back'
 import { speak, stopSpeaking } from '../lib/speech'
 import type { Comic } from '../lib/stories'
 import { NoSound } from './NoSound'
@@ -16,6 +17,7 @@ export function ComicReader({ comic, onExit, onDone }: { comic: Comic; onExit: (
   const last = view === pages.length - 1
   const go = (dir: 1 | -1) => { stopSpeaking(); setEs(false); setView(view + dir) }
   const leave = (f: () => void) => () => { stopSpeaking(); f() }
+  useBack(true, leave(onExit))
   return (
     <div className="quiz">
       <header className="quiz-head">

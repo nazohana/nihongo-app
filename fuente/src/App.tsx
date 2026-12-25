@@ -15,6 +15,7 @@ import { deadline, duelWaits } from './lib/duels'
 import { timeLeft } from './lib/today'
 import { redeem } from './lib/gifts'
 import { Icon } from './components/ui'
+import { BackPlace, startBack, useBack } from './lib/back'
 import { googleReturn } from './lib/google'
 import { pendingTest } from './lib/pendingTest'
 import { BadgeNews } from './components/Badges'
@@ -67,16 +68,12 @@ export default function App({ ready }: { ready: boolean }) {
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set([FIRST_TAB]))
   /** El camino de niveles tiene su propio fondo, también en la barra de estado del móvil */
   useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', path ? '#163154' : '#e3d7bf') }, [path])
-  /** Se abre encima de donde se esté y añade un paso al historial: así el botón atrás del móvil hace lo mismo que su X. */
-  const openPath = () => { if (!path) { history.pushState({ path: true }, ''); setPath(true) } }
-  const closePath = () => { setPath(false); if (history.state?.path) history.back() }
-  useEffect(() => {
-    if (history.state?.path) history.replaceState(null, '') // la app se recargó con él abierto
-    const f = () => setPath(!!history.state?.path)
-    window.addEventListener('popstate', f)
-    return () => window.removeEventListener('popstate', f)
-  }, [])
+  const openPath = () => setPath(true)
+  const closePath = () => setPath(false)
+  useEffect(startBack, [])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
+  // Desde la portada de otra pestaña, atrás lleva a Temas
+  useBack(tab !== 'temas', () => go('temas'), 'pestaña')
   /** Abre Perfil en su pantalla principal */
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); go('perfil') }
   const openAccount = () => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }
@@ -117,13 +114,15 @@ export default function App({ ready }: { ready: boolean }) {
       <header className="topbar"><LevelChip onClick={openPath} /><StreakChip onClick={openStreak} /><ReviewChip onClick={openReview} /><PearlChip onClick={() => openShop()} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
-        <main key={t.id} className="content" hidden={tab !== t.id}>
+        <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
+        <main className="content" hidden={tab !== t.id}>
           {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} onAccount={openAccount} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} home={home.vocab} />}
           {t.id === 'ranking' && <RankingView start={setQuiz} onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} />}
         </main>
+        </BackPlace>
       ))}
       <nav className="tabbar">
         {TABS.map((t) => (

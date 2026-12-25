@@ -1,4 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useBack } from '../lib/back'
 import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Es, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
@@ -72,6 +73,7 @@ export type Result = { ok: boolean; explanation?: string; picked?: string; remin
 
 /** onCancel: se ha cerrado la ventana de crear la cuenta, sin que el test cuente */
 export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () => void; onCancel: () => void }) {
+  useBack(true, onExit)
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? spec.activities.map((x, i) => (spec.saved?.results[i] ? x : noAlt([x])[0])) : spec.activities))
   const audioOff = useAudioOff()

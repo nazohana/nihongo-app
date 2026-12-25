@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Face } from './Face'
+import { useBack } from '../lib/back'
 import { Ja } from '../lib/furigana'
 import {
   addDays, badgeInfo, dayName, frameName, FRAMES, giftLegends, LEGEND_MIN, monthWord, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
@@ -187,7 +188,9 @@ export function BadgeCaption({ id }: { id: string }) {
   ) : null
 }
 
+/** Ventana que se cierra con Escape y al ir atrás */
 function useEscape(onClose: () => void) {
+  useBack(true, onClose)
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
+import { useBack } from '../lib/back'
 import { BADGE_WEEKS } from '../data/badges'
 import { Ja } from '../lib/furigana'
 import { photoImg } from '../lib/photo'
@@ -84,6 +85,7 @@ export function OmamoriModal({ onClose, onShop }: { onClose: () => void; onShop:
     if (!gift.piece) playPrize(gift.avatar ? 'avatar' : gift.frame ? 'marco' : gift.x3 ? 'x3' : gift.x2 ? 'x2' : gift.exam ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', SHEET_MS / 1000)
   }, [phase])
   const close = () => { clearOmamori(); onClose() }
+  useBack(!!gift, close)
   const prize = phase === 'prize'
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && close()

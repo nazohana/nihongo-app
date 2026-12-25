@@ -1,10 +1,12 @@
 import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react'
+import { useBack } from '../lib/back'
 import './sheet.css'
 
 /** Ventana que sube desde abajo. Se cierra con la ✕, tocando fuera, con Escape o arrastrando su cabecera hacia abajo. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const card = useRef<HTMLDivElement>(null)
   const from = useRef<number | null>(null)
+  useBack(true, onClose)
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
     card.current?.focus({ preventScroll: true })
