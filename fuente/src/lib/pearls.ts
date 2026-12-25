@@ -41,7 +41,7 @@
  */
 import { useMemo, useSyncExternalStore } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
-import { LEVEL_AVATARS, PRAYERS, PRICES, SHOP_AVATARS } from '../data/shop'
+import { LEVEL_AVATARS, PRAYERS, PRICES, releasedAvatars } from '../data/shop'
 import { addDays, PIECES, piecesIn, weekBadge, weekDays, weekOf, type Tier } from './badges'
 import { CHANGE_DAY, getState, markSeen, notifyTestRecorded, streakDays, studyDay, update, useStore, type State } from './store'
 
@@ -326,7 +326,7 @@ export function giveGoldOmamori({ level, weekly }: { level: ExamLevel; weekly?: 
   const gift: Pick<Omamori, 'avatar' | 'x3' | 'piece'> = {}
   if (kind === 'avatar') {
     const mine = levelAvatars(p)
-    const own = LEVEL_AVATARS.find((a) => !mine.includes(a.id)), shop = SHOP_AVATARS.find((a) => !(avatarKey(`tienda/${a.id}`) in p))
+    const own = LEVEL_AVATARS.find((a) => !mine.includes(a.id)), shop = releasedAvatars(studyDay().slice(0, 7)).find((a) => !(avatarKey(`tienda/${a.id}`) in p))
     if (own) { gift.avatar = `nivel/${own.id}`; key = `aprobado/avatar/${own.id}/${at}` }
     else if (shop) { gift.avatar = `tienda/${shop.id}`; key = avatarKey(gift.avatar) }
   } else if (kind === 'x3') {

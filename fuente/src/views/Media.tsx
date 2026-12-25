@@ -1,8 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import type { StartQuiz } from '../App'
+import { Deadline } from '../components/Deadline'
 import { Grade, Progress } from '../components/ui'
 import { WeeklyPrize } from '../components/WeeklyPrize'
-import { weekOf } from '../lib/badges'
+import { addDays, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import { buildSong } from '../lib/media'
 import { getState, useStore } from '../lib/store'
@@ -33,6 +34,7 @@ function WeeklySection({ place, title, text, week, item, mine }: { place: 'karao
           <span className="li-title"><Ja text={x.title} /></span>
           <span className="sub-desc">{x.es}</span>
           {!done && <WeeklyPrize />}
+          {!done && x === item && <Deadline last={addDays(week, 6)} />}
           <span className="sub-foot">{done ? <Progress pct={pct} /> : <span className="weekly-cta">Empezar</span>}{!done && <span className="muted">{x.tag}</span>}</span>
         </span>
       </button>

@@ -103,7 +103,7 @@ export function Rules() {
         ['Avatar exclusivo', `${GOLD_SHARE.avatar}%`],
         ['Pieza del puzzle', `${GOLD_SHARE.pieza}%`],
       ]} />
-      <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los de la tienda. Con todos conseguidos, o si toca una pieza con el puzzle ya completo, trae {GOLD_PEARLS} perlas. Si no apruebas el Test JLPT, recibes un omamori pequeño, que trae lo mismo que el de cualquier test.</p>
+      <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los que ya hayan salido en la tienda. Con todos conseguidos, o si toca una pieza con el puzzle ya completo, trae {GOLD_PEARLS} perlas. Si no apruebas el Test JLPT, recibes un omamori pequeño, que trae lo mismo que el de cualquier test.</p>
 
       <h4>X2 y X3 en experiencia</h4>
       <ul>
@@ -123,7 +123,7 @@ export function Rules() {
         <li>Suma un día por cada día seguido con al menos un test terminado.</li>
         <li>Un protector de racha la mantiene un día que no estudies. Se gasta solo, uno por cada día, y vale para rachas de 2 días o más. Los días protegidos no la cortan, pero tampoco suman.</li>
         <li>Si faltas más días que protectores tienes, la racha se corta y no se gasta ninguno. Tienes {SAVE_DAYS} días para conseguir los que faltan: en cuanto los tengas, se recupera sola.</li>
-        <li>Cada mes hay un protector gratis en la tienda. Si no lo canjeas antes de que acabe el mes, se pierde. Los que canjeas o compras se guardan sin caducar.</li>
+        <li>Cada mes hay un protector gratis en la tienda. Si no lo obtienes antes de que acabe el mes, se pierde. Los que obtienes o compras se guardan sin caducar.</li>
         <li>La llama de arriba está triste hasta que terminas el primer test del día. Al tocarla se abre el calendario: punto naranja en los días de tu racha actual y punto verde en cada día de estudio.</li>
       </ul>
 
@@ -162,10 +162,11 @@ export function Rules() {
         ['Canción de la semana', <Price n={PRICES.song} />],
         ['Historieta de la semana', <Price n={PRICES.story} />],
         ['Protector de racha', <Price n={PRICES.streak} />],
-        ['Avatar', <Price n={PRICES.avatar} />],
+        ['Kami exclusivo del mes o avatar de otra semana', <Price n={PRICES.avatar} />],
         ['Cada intento del Test JLPT N5', <Price n={PRICES.jlpt.N5} />],
         ['Cada intento del Test JLPT N4', <Price n={PRICES.jlpt.N4} />],
       ]} />
+      <p>Cada mes, el día 1, llegan a la tienda tres kamis exclusivos nuevos y se van los del mes anterior. Los que compras son tuyos para siempre.</p>
       <p>Una pieza comprada o regalada no cuenta como día de estudio.</p>
 
       <h4>Temas y exámenes</h4>

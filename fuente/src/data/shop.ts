@@ -2,15 +2,42 @@
 export const PRICES = { firstPiece: 300, nextPiece: 500, streak: 500, avatar: 800, x2: 100, x3: 300, song: 200, story: 200, jlpt: { N5: 300, N4: 500 } }
 
 /**
- * Avatares exclusivos: public/avatar/<id>.webp. Su id de foto es «tienda/<id>»; no cambiarlo, porque la compra se guarda con él.
+ * Kamis exclusivos: cada mes se venden tres, en este orden desde diciembre de 2026, y al acabar la lista vuelve a empezar.
+ * Dibujo: public/avatar/<id>.webp. Su id de foto es «tienda/<id>»; no cambiarlo, porque la compra se guarda con él.
  * Son kamis de objetos (tsukumogami): unos acogedores, otros místicos y otros con la energía desatada. Los ids son de los dibujos anteriores. Se cortan con scripts/cortar_avatares.py.
- * Al añadir uno: ponlo también en AVATARS de public/sw.js.
+ * Añádelos de tres en tres, siempre al final y antes de que la lista dé la vuelta (si no, cambiarían los del mes en curso). Ponlos también en AVATARS de public/sw.js.
  */
 export const SHOP_AVATARS: { id: string; jp: string; es: string }[] = [
   { id: 'onigiri', jp: 'わらじの 神{かみ}さま', es: 'Kami de la sandalia' },
   { id: 'kappa', jp: 'かさの 神{かみ}さま', es: 'Kami del paraguas' },
   { id: 'taiyaki', jp: 'こたつの 神{かみ}さま', es: 'Kami del kotatsu' },
+  // Enero de 2027
+  { id: 'peonza', jp: 'こまの 神{かみ}さま', es: 'Kami de la peonza' },
+  { id: 'kokeshi', jp: 'こけしの 神{かみ}さま', es: 'Kami de la kokeshi' },
+  { id: 'espejo', jp: '鏡{かがみ}の 神{かみ}さま', es: 'Kami del espejo' },
+  // Febrero
+  { id: 'pincel', jp: '筆{ふで}の 神{かみ}さま', es: 'Kami del pincel' },
+  { id: 'cojin', jp: 'ざぶとんの 神{かみ}さま', es: 'Kami del cojín' },
+  { id: 'pergamino', jp: '巻物{まきもの}の 神{かみ}さま', es: 'Kami del pergamino' },
+  // Marzo
+  { id: 'abaco', jp: 'そろばんの 神{かみ}さま', es: 'Kami del ábaco' },
+  { id: 'bento', jp: 'お弁当{べんとう}の 神{かみ}さま', es: 'Kami del bento' },
+  { id: 'temari', jp: 'てまりの 神{かみ}さま', es: 'Kami de la temari' },
+  // Abril
+  { id: 'campanilla', jp: '風鈴{ふうりん}の 神{かみ}さま', es: 'Kami de la campanilla' },
+  { id: 'kendama', jp: 'けん玉{だま}の 神{かみ}さま', es: 'Kami del kendama' },
+  { id: 'furoshiki', jp: 'ふろしきの 神{かみ}さま', es: 'Kami del furoshiki' },
 ]
+const PER_MONTH = 3
+/** Meses desde diciembre de 2026 */
+const monthNo = (month: string) => Math.max(0, (+month.slice(0, 4) - 2026) * 12 + +month.slice(5) - 12)
+/** Los que se venden ese mes (AAAA-MM) */
+export function shopAvatars(month: string) {
+  const i = (monthNo(month) * PER_MONTH) % SHOP_AVATARS.length
+  return SHOP_AVATARS.slice(i, i + PER_MONTH)
+}
+/** Los que ya han salido a la venta: primero los de ese mes y después los demás */
+export const releasedAvatars = (month: string) => [...new Set([...shopAvatars(month), ...SHOP_AVATARS.slice(0, (monthNo(month) + 1) * PER_MONTH)])]
 
 /** Avatares que solo se consiguen en el camino de niveles, en este orden. Su id de foto es «nivel/<id>». Se añaden igual que los de la tienda, siempre al final. */
 export const LEVEL_AVATARS: { id: string; es: string }[] = [
