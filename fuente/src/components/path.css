@@ -7,6 +7,7 @@
 .path-left { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; margin: 0; padding: 44px 20px calc(18px + env(safe-area-inset-bottom)); pointer-events: none; text-align: center; text-wrap: balance; color: #fff; font-size: min(5vw, max(14px, calc(17px + var(--fs, 0px)))); line-height: 1.35; background: linear-gradient(transparent, rgba(9, 22, 40, .92) 44px); }
 .path-left small { display: block; margin-top: 4px; font-size: min(3.9vw, max(12px, calc(13px + var(--fs, 0px)))); }
 .prize-art { display: block; }
+.level-prize .prize-art { max-width: 34px; max-height: 40px; }
 .level-prize .prize-omamori { height: 39px; width: 27px; overflow: visible; }
 .level-prize .prize-avatar { width: 34px; height: 34px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; }
 
