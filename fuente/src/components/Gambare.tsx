@@ -1,9 +1,9 @@
-import { useEffect, useRef, type ReactNode } from 'react'
-import type { Cat } from '../lib/pauses'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import type { Cat, Cheer } from '../lib/pauses'
 import './gambare.css'
 
-/** Pausa con ánimos entre preguntas: una de las animaciones del gato (cat). last: es la última del test. */
-export function Gambare({ last, cat, onClose }: { last: boolean; cat: Cat; onClose: () => void }) {
+/** Pausa con ánimos entre preguntas: una de las animaciones del gato (cat) con un mensaje (cheer). */
+export function Gambare({ cheer: [title, text], cat, onClose }: { cheer: Cheer; cat: Cat; onClose: () => void }) {
   const Drawing = DRAWINGS[cat]
   const btn = useRef<HTMLButtonElement>(null)
   const opened = useRef(0)
@@ -15,8 +15,8 @@ export function Gambare({ last, cat, onClose }: { last: boolean; cat: Cat; onClo
       <div className="modal-card party-card gambare" role="dialog" aria-modal="true" aria-labelledby="gambare-title">
         <div className="party-body">
           <Drawing />
-          <h2 id="gambare-title">¡¡Gambareow!!</h2>
-          <p className="party-text">{last ? 'Ya queda poco, ¡tú puedes!' : 'Vas muy bien, ¡tú puedes!'}</p>
+          <h2 id="gambare-title">{title}</h2>
+          <p className="party-text">{text}</p>
         </div>
         <button ref={btn} className="btn primary wide" onClick={close}>Continuar</button>
       </div>
@@ -49,15 +49,14 @@ const BackCat = () => (
   </div>
 )
 
-/** Toca el taiko y se lo pasa en grande: un golpe con cada pata, y en cada uno se ríe. El brazo cambia de dibujo entre arriba y abajo; el izquierdo es el derecho en espejo. */
+/** Toca el taiko sin parar, un golpe con cada pata. El brazo cambia de dibujo entre arriba y abajo; el izquierdo es el derecho en espejo. */
 const TaikoCat = () => (
   <div className="aseo taiko" aria-hidden>
     <div className="taiko-cat">
-      <Piece className="taiko-body" name="taiko-cuerpo" />
       <div className="taiko-left"><Piece className="taiko-up" name="taiko-arriba" /></div>
       <div className="taiko-right"><Piece className="taiko-up" name="taiko-arriba" /></div>
-      <Piece className="taiko-happy" name="taiko-feliz" />
-      <Piece className="taiko-laugh" name="taiko-risa" />
+      <Piece className="taiko-body" name="taiko-gato" />
+      <Piece className="taiko-blink" name="taiko-parpadea" />
     </div>
     <Piece className="taiko-drum" name="taiko-tambor" />
     <div className="taiko-left"><Piece className="taiko-burst" name="taiko-golpe" /><Piece className="taiko-down" name="taiko-abajo" /></div>
@@ -79,4 +78,37 @@ const BoxCat = () => (
   </div>
 )
 
-const DRAWINGS: Record<Cat, () => ReactNode> = { frente: FrontCat, espaldas: BackCat, taiko: TaikoCat, caja: BoxCat }
+/** Samurái que respira tranquilo, con la mirada perdida, mientras pasan el viento y las hojas */
+const SamuraiCat = () => (
+  <div className="aseo samurai" aria-hidden>
+    <Piece className="samurai-wind w1" name="samurai-viento" />
+    <Piece className="samurai-body" name="samurai-cuerpo" />
+    <div className="samurai-head">
+      <Piece className="samurai-gaze" name="samurai-mira" />
+      <Piece className="samurai-breathe" name="samurai-respira" />
+    </div>
+    <Piece className="samurai-wind w2" name="samurai-viento2" />
+    <div className="samurai-fly f1"><Piece name="samurai-hoja" /></div>
+    <div className="samurai-fly f2"><Piece name="samurai-petalo" /></div>
+    <div className="samurai-fly f3"><Piece name="samurai-petalo" /></div>
+  </div>
+)
+
+/** Los nigiris avanzan por la cinta a tirones, uno por bocado. Los dos últimos repiten a los primeros, para que el bucle no se note */
+const NIGIRI = ['salmon', 'atun', 'tortilla', 'gamba', 'salmon', 'atun']
+const SushiCat = () => (
+  <div className="aseo sushi" aria-hidden>
+    <Piece className="sushi-body" name="sushi-cuerpo" />
+    <div className="sushi-head">
+      <Piece className="sushi-wait" name="sushi-espera" />
+      <Piece className="sushi-open" name="sushi-abre" />
+      <Piece className="sushi-chew" name="sushi-mastica" />
+    </div>
+    <Piece className="sushi-belt" name="sushi-cinta" />
+    <div className="sushi-lane"><div className="sushi-track">
+      {NIGIRI.map((n, i) => <img key={i} style={{ '--i': i } as CSSProperties} src={`./aseo/sushi-${n}.webp`} alt="" draggable={false} />)}
+    </div></div>
+  </div>
+)
+
+const DRAWINGS: Record<Cat, () => ReactNode> = { frente: FrontCat, espaldas: BackCat, taiko: TaikoCat, caja: BoxCat, samurai: SamuraiCat, sushi: SushiCat }

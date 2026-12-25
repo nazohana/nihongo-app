@@ -12,12 +12,31 @@ from PIL import Image, ImageDraw, ImageFilter
 SHEETS = {
     'neko-pata-piezas.png': (.66, {'cuerpo': (20, 90, 880, 940), 'mira': (705, 125, 1115, 480), 'parpadea': (1115, 126, 1525, 481), 'lame': (1020, 525, 1440, 935)}),
     'neko-espaldas-piezas.png': (.66, {'espalda': (15, 80, 755, 925), 'espalda-mira': (740, 150, 1140, 505), 'espalda-parpadea': (1130, 151, 1530, 506), 'espalda-nuca': (910, 530, 1380, 895)}),
-    # El cuerpo del taiko, sin las piernas: las tapa el tambor
-    'neko-taiko-piezas.png': (.6, {'taiko-cuerpo': (20, 470, 555, 830), 'taiko-tambor': (905, 355, 1520, 995)}),
-    'neko-taiko-caras.png': (.39, {'taiko-feliz': (13, 181, 752, 842), 'taiko-risa': (807, 181, 1546, 842)}),
+    'neko-taiko-piezas.png': (.6, {'taiko-tambor': (905, 355, 1520, 995)}),
+    'neko-taiko-entero.png': (.48, {'taiko-gato': (72, 79, 712, 945), 'taiko-parpadea': (839, 79, 1479, 945)}),
     'neko-taiko-brazos.png': (.38, {'taiko-arriba': (50, 80, 505, 860, (200, 740)), 'taiko-abajo': (460, 290, 985, 890, (740, 400)), 'taiko-golpe': (1015, 500, 1527, 795, None)}),
     'neko-caja-piezas.png': (.8, {'caja': (15, 410, 790, 790), 'caja-derecha': (765, 165, 1140, 490), 'caja-izquierda': (1148, 165, 1523, 490), 'caja-fijo': (767, 532, 1142, 857), 'caja-zarpa': (1200, 655, 1326, 765)}),
+    'neko-samurai-piezas.png': (.6, {'samurai-cuerpo': (10, 320, 800, 1015), 'samurai-mira': (613, 9, 1061, 446), 'samurai-respira': (1082, 9, 1530, 446), 'samurai-viento': (805, 450, 1495, 640, (1100, 560)), 'samurai-viento2': (885, 612, 1335, 785, (1000, 705)), 'samurai-hoja': (952, 772, 1212, 1008, (1075, 870)), 'samurai-petalo': (1297, 830, 1435, 968)}),
+    # Las tres cabezas comparten la altura y el borde de la nuca, para que no salten al cambiar
+    'neko-sushi-gato-piezas.png': (.45, {'sushi-cuerpo': (90, 465, 978, 1003), 'sushi-abre': (11, 6, 467, 445), 'sushi-mastica': (513, 6, 987, 445), 'sushi-espera': (1033, 6, 1500, 445)}),
+    'neko-sushi-cinta-piezas.png': (.28, {'sushi-cinta': (12, 217, 1154, 1151, (600, 410)), 'sushi-salmon': (22, 635, 388, 860), 'sushi-atun': (395, 635, 750, 860), 'sushi-tortilla': (764, 635, 1118, 860), 'sushi-gamba': (1132, 635, 1524, 860)}),
 }
+
+
+def belt(sheet):
+    """La cinta, más corta (se le quita un tramo a cada lado de la rueda del centro) y con las patas más largas"""
+    out = Image.new('RGBA', (1154, 1151))
+    x = 0
+    for a, b in ((0, 300), (485, 900), (1085, 1524)):
+        out.paste(sheet.crop((a, 217, b, 523)), (x, 217))
+        x += b - a
+    for a, at in ((44, 44), (1428, 1058)):
+        leg = sheet.crop((a, 440, a + 66, 505))
+        for y in range(505, 1110, 65):
+            out.paste(leg, (at, y))
+            leg = leg.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+        out.paste(sheet.crop((a, 505, a + 66, 555)), (at, 1091))
+    return out
 
 
 def cut(im, seed):
@@ -42,7 +61,7 @@ for file, (scale, boxes) in SHEETS.items():
         ImageDraw.Draw(sheet).polygon([(637, 894), (658, 882), (686, 864), (707, 894)], fill=(0, 0, 0, 0))
     for name, (x0, y0, x1, y1, *seed) in boxes.items():
         x, y = (seed[0] or (0, 0)) if seed else ((x0 + x1) // 2, (y0 + y1) // 2)
-        im = cut(sheet.crop((x0, y0, x1, y1)), None if seed == [None] else (x - x0, y - y0))
+        im = cut((belt(sheet) if name == 'sushi-cinta' else sheet).crop((x0, y0, x1, y1)), None if seed == [None] else (x - x0, y - y0))
         im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
         im.save(out / f'{name}.webp', quality=88, method=6)
         print(name, im.size, (out / f'{name}.webp').stat().st_size)
