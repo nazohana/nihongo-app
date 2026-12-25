@@ -21,7 +21,6 @@
 .versus-small .versus-vs { width: 19cqw; }
 @keyframes versus-pop { from { transform: scale(3.2) rotate(-14deg); opacity: 0; } 60% { opacity: 1; } to { transform: rotate(-5deg); } }
 .versus-tag { position: absolute; bottom: 8px; max-width: calc(50% - 14px); display: flex; align-items: center; gap: 8px; padding: 3px 10px; border: 2px solid #3a2a20; border-radius: 4px; background: #fff6e4; color: #3a2a20; font-weight: 800; font-size: max(12px, min(calc(15px + var(--fs, 0px)), 22px)); animation: versus-tag .3s 1s ease-out both; }
-.versus-tag bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .versus-tag b { flex: none; font-size: 1.25em; }
 .tag-left { left: 8px; } .tag-right { right: 8px; }
 @keyframes versus-tag { from { transform: translateY(150%); } }

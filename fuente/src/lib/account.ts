@@ -22,7 +22,7 @@ import { merge } from './merge'
 import { closeMonth, entryOf, monthsToClose } from './ranking'
 import { loadPeople, publishRanking, rankingRefs } from './rankingCloud'
 import { finishMigration, startMigration } from './sync'
-import { blankState, getState, maruName, normalizeState, reloadState, RANKING_NOTICE, replaceState, resetAll, thisMonth, type State } from './store'
+import { blankState, getState, maruName, oldMaruName, normalizeState, reloadState, RANKING_NOTICE, replaceState, resetAll, thisMonth, type State } from './store'
 import { dropAllUnfinished } from './unfinished'
 
 const KEY = 'nihongo-cuenta-v1'
@@ -97,7 +97,7 @@ export function syncAccount(): Promise<void> {
 
 /** Se ha pasado por el formulario de crear la cuenta, que avisa de que se sale en el ranking */
 let told = false
-const googleName = (user: User) => maruName(googleReturn?.given ?? user.providerData.find((p) => p.providerId === 'google.com')?.displayName)
+const givenName = (user: User) => googleReturn?.given ?? user.providerData.find((p) => p.providerId === 'google.com')?.displayName
 
 /** Había datos en la nube y ya no están */
 class Missing extends Error {}
@@ -115,7 +115,8 @@ async function doSync(user: User) {
       const remote = snap.exists() ? normalizeState(JSON.parse(snap.data().data)) : null
       const all = remote ? merge(remote, local, base) : told && !local.seen.includes(RANKING_NOTICE) ? { ...local, seen: [...local.seen, RANKING_NOTICE] } : local
       // Quien no ha elegido nombre lleva el de Google, solo después de ver que tampoco lo eligió en otro dispositivo
-      const out = { ...all, name: all.name ?? googleName(user) }
+      const given = givenName(user)
+      const out = { ...all, name: all.name === undefined || all.name === oldMaruName(given) ? maruName(given) : all.name }
       // Las opiniones van las primeras para poder leerlas en la consola de Firebase, en `data`
       const data = JSON.stringify({ ...(out.opinions.length && { opinions: out.opinions }), ...out, settings: undefined })
       if (!remote || data !== snap.data()!.data) tx.set(snap.ref, { data, updatedAt: serverTimestamp() })

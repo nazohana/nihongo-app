@@ -6,6 +6,7 @@ import { playPrize } from '../lib/sounds'
 import { DEFAULT_NAME, getState, useStore } from '../lib/store'
 import { timeLeft, useNow } from '../lib/today'
 import { Confetti } from './Badges'
+import { Name } from './Name'
 import { Sheet } from './Sheet'
 import { showSnack } from './Snackbar'
 import './duels.css'
@@ -51,7 +52,7 @@ export function DuelSheet({ rival, onClose, start }: { rival: Rival; onClose: ()
   const no = sent ? null : whyNot(duels, rival)
   return (
     <Sheet title={sent ? '¡Reto enviado!' : `Reta a ${rival.name}`} onClose={onClose}>
-      <Versus small left={<bdi>{me}</bdi>} right={<bdi>{rival.name}</bdi>} />
+      <Versus small left={<Name>{me}</Name>} right={<Name>{rival.name}</Name>} />
       {sent ? <p>Tu test te espera en Perfil. Tienes {DUEL_HOURS} horas para hacerlo, aunque {rival.name} aún no haya respondido.</p> : (
         <>
           <Stakes />
@@ -92,7 +93,7 @@ function DuelCall({ duel, mine, onClose, start }: { duel: DuelEntry; mine: boole
     <div className="modal party duel-modal" role="dialog" aria-modal="true" aria-label={title}>
       <div className="modal-card party-card">
         <div className="party-body">
-          <Versus left={<bdi>{me}</bdi>} right={<bdi>{name}</bdi>} />
+          <Versus left={<Name>{me}</Name>} right={<Name>{name}</Name>} />
           <h2>{title}</h2>
           <div className="party-text">
             <Stakes />
@@ -123,7 +124,7 @@ function DuelEnd({ duel, onClose }: { duel: DuelEntry; onClose: () => void }) {
       {won > 0 && <Confetti />}
       <div className="modal-card party-card">
         <div className="party-body">
-          <Versus won={won} left={<><bdi>{me}</bdi>{score(mine)}</>} right={<><bdi>{name}</bdi>{score(theirs)}</>} />
+          <Versus won={won} left={<><Name>{me}</Name>{score(mine)}</>} right={<><Name>{name}</Name>{score(theirs)}</>} />
           <h2>{title}</h2>
           <p className={`duel-xp ${xp < 0 ? 'lost' : ''}`}>{xp > 0 ? '+' : xp < 0 ? '−' : ''}{Math.abs(xp)} XP</p>
           <p className="party-text">{declined ? <>{name} no se ha atrevido. Por retarle te llevas {xp} puntos de experiencia y un omamori.</>

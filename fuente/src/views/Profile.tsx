@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Switch, Icon, LevelNum } from '../components/ui'
 import { LevelSlider } from '../components/LevelSlider'
 import { Under } from '../lib/furigana'
-import { DEFAULT_NAME, getState, importState, level, markSeen, NAME_TIP, nameTipWaits, setRanking, streakDays, update, useStore } from '../lib/store'
+import { Fit } from '../components/Name'
+import { clipName, DEFAULT_NAME, getState, importState, level, MARU, markSeen, NAME_TIP, nameTipWaits, setRanking, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
@@ -178,7 +179,7 @@ function NameTip() {
 }
 
 function ProfileCard() {
-  const name = useStore((s) => s.name) || DEFAULT_NAME
+  const name = clipName(useStore((s) => s.name) || DEFAULT_NAME)
   // Al volver de la tienda, los badges, etc., la pantalla empieza por arriba
   useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [])
   const [edit, setEdit] = useState(false)
@@ -193,7 +194,7 @@ function ProfileCard() {
       </div>
       {edit && <ProfileModal onClose={() => setEdit(false)} />}
       <div className="profile-main">
-        <h1 className="profile-hello">Hola {name === DEFAULT_NAME ? <Under romaji="Nekomaru">{name}</Under> : name}</h1>
+        <Fit as="h1" className="profile-hello">Hola {name === DEFAULT_NAME ? <Under romaji="Nekomaru">{name}</Under> : name.endsWith(MARU) ? <>{name.slice(0, -MARU.length)} <Under romaji="maru">{MARU.trim()}</Under></> : name}</Fit>
       </div>
     </section>
   )

@@ -8,7 +8,7 @@ import { collection, doc, getCount, getDocs, limit, orderBy, query, serverTimest
 import { addMonths } from './badges'
 import { giftOf } from './gifts'
 import { entryOf, type Entry, type Row } from './ranking'
-import { getState, inRanking, studyDay } from './store'
+import { clipName, getState, inRanking, studyDay } from './store'
 
 export const rankingRefs = (db: Firestore, uid: string) => [0, 1].map((n) => doc(db, 'ranking', `${uid}_${n}`))
 
@@ -16,11 +16,13 @@ export const rankingRefs = (db: Firestore, uid: string) => [0, 1].map((n) => doc
 const GRACE_DAYS = 3
 /** Las reglas dan el mes por empezado 10 horas antes que en la hora universal: en Oceanía hay que esperar un poco más allá de las 0:00 */
 function opened(month: string) { return new Date(Date.now() + 10 * 60 * 60 * 1000).toISOString().slice(0, 7) >= month }
+const OLD_NAME_MAX = 24
 /** Publica o quita mis entradas, solo si han cambiado desde `last` (lo último publicado). Devuelve lo que queda publicado. */
 export async function publishRanking(db: Firestore, uid: string, last?: string): Promise<string | undefined> {
-  const s = getState(), refs = rankingRefs(db, uid), batch = writeBatch(db)
+  const s = getState(), refs = rankingRefs(db, uid)
   if (!inRanking(s)) {
     if (!last) return undefined
+    const batch = writeBatch(db)
     refs.forEach((r) => batch.delete(r))
     await batch.commit()
     return undefined
@@ -36,11 +38,16 @@ export async function publishRanking(db: Firestore, uid: string, last?: string):
   }
   const shown = entries.filter((e) => e.xp > 0) // sin estudiar no se sale
   const changed = shown.filter((e) => !before.some((b) => JSON.stringify(b) === JSON.stringify(e)))
-  changed.forEach((e) => batch.set(refs[e.month % 2], { ...e, updatedAt: serverTimestamp() }))
   // Con el progreso borrado, la de este mes sobra
   const gone = before.filter((b) => entries.some((e) => e.month === b.month && e.xp <= 0))
-  gone.forEach((e) => batch.delete(refs[e.month % 2]))
-  if (changed.length || gone.length) await batch.commit()
+  const commit = (max?: number) => {
+    const batch = writeBatch(db)
+    changed.forEach((e) => batch.set(refs[e.month % 2], { ...e, name: clipName(e.name, max), updatedAt: serverTimestamp() }))
+    gone.forEach((e) => batch.delete(refs[e.month % 2]))
+    return batch.commit()
+  }
+  // Las reglas publicadas pueden ser aún las que solo admiten nombres de OLD_NAME_MAX
+  if (changed.length || gone.length) await commit().catch((e) => { if (e?.code === 'permission-denied' && changed.some((c) => c.name.length > OLD_NAME_MAX)) return commit(OLD_NAME_MAX); throw e })
   return JSON.stringify(shown)
 }
 

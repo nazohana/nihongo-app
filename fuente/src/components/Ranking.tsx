@@ -4,7 +4,8 @@ import { photoImg } from '../lib/photo'
 import { addMonths, badgeInfo, dayName, frameFor, frameName, monthWord, type Tier } from '../lib/badges'
 import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed } from '../lib/ranking'
 import { COUNT_MAX, loadPeople, TOP, type People } from '../lib/rankingCloud'
-import { DEFAULT_NAME, setRanking, useStore } from '../lib/store'
+import { Name } from './Name'
+import { clipName, DEFAULT_NAME, setRanking, useStore } from '../lib/store'
 import { syncNow } from '../lib/sync'
 import { useToday } from '../lib/today'
 import { lastDay } from '../lib/year'
@@ -117,7 +118,7 @@ export function RankingNotice({ onClose }: { onClose: () => void }) {
   const name = useStore((s) => s.name) || DEFAULT_NAME
   return (
     <Sheet title="Ahora sales en el ranking" onClose={onClose}>
-      <p className="notice-text">Las demás personas con cuenta verán tu nombre (<b><bdi>{name}</bdi></b>), tu foto, tu nivel, tu experiencia y tu mejor racha del mes. Nunca tu correo.</p>
+      <p className="notice-text">Las demás personas con cuenta verán tu nombre (<b><bdi>{clipName(name)}</bdi></b>), tu foto, tu nivel, tu experiencia y tu mejor racha del mes. Nunca tu correo.</p>
       <p className="notice-text">Puedes cambiarlo cuando quieras en los ajustes de Perfil.</p>
       <button className="btn primary wide" onClick={onClose}>Entendido</button>
       <button className="link notice-out" onClick={() => { setRanking(false); onClose() }}>No quiero aparecer</button>
@@ -194,7 +195,7 @@ function RankRow({ e, onPick }: { e: Placed; onPick: (r: Placed) => void }) {
         <img className="medal-art" src={photoImg(e.photo)} alt="" loading="lazy" draggable={false} onError={(ev) => { ev.currentTarget.onerror = null; ev.currentTarget.src = photoImg() }} />
         <img className="medal-ring" src={ring} alt="" loading="lazy" draggable={false} />
       </span>
-      <span className="rank-main"><b><bdi>{e.name}</bdi>{me && <em>Tú</em>}</b><small>Racha: {days(e.streak)} · Nv. {e.level}</small></span>
+      <span className="rank-main"><b><Name>{e.name}</Name>{me && <em>Tú</em>}</b><small>Racha: {days(e.streak)} · Nv. {e.level}</small></span>
       <span className="rank-xp">{e.xp.toLocaleString('es-ES')} XP{duel && <small aria-hidden>Retar ›</small>}</span>
       {duel && <button className="rank-hit" onClick={() => onPick(e)} aria-label={`Retar a ${e.name} a un duelo`} />}
     </li>

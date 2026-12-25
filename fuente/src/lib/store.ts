@@ -259,12 +259,24 @@ export function recordTest(test: TestRecord, completeIds: string[]) {
 }
 
 export const DEFAULT_NAME = 'ねこまる'
+/** Lo que mide un nombre como mucho; de ahí en adelante se corta con puntos suspensivos */
+export const NAME_MAX = 40
+export function clipName(name: string, max = NAME_MAX) {
+  const all = [...name]
+  return all.length > max ? all.slice(0, max - 1).join('').trimEnd() + '…' : name
+}
 /** Con lo que acaba el nombre que se saca de Google */
-const MARU = 'maru'
-/** Nombre inicial de quien entra con Google: su nombre de pila, sin apellidos porque se ve en el ranking, y «maru» */
+export const MARU = ' まる'
+const firstName = (given?: string | null) => given?.trim().split(/\s+/)[0]
+/** Nombre inicial de quien entra con Google: su nombre de pila, sin apellidos porque se ve en el ranking, y «まる» */
 export function maruName(given?: string | null) {
-  const first = given?.trim().split(/\s+/)[0]
-  return first ? [...first].slice(0, 20).join('') + MARU : undefined
+  const first = firstName(given)
+  return first ? clipName(first, NAME_MAX - MARU.length) + MARU : undefined
+}
+/** El mismo nombre como se ponía hasta la v216: «Anamaru» */
+export function oldMaruName(given?: string | null) {
+  const first = firstName(given)
+  return first ? [...first].slice(0, 20).join('') + 'maru' : undefined
 }
 /** «Añade tu nombre» ya ha salido en Perfil */
 export const NAME_TIP = 'perfil/nombre'
