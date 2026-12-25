@@ -13,7 +13,7 @@ SHEETS = {
     'neko-pata-piezas.png': (.66, {'cuerpo': (20, 90, 880, 940), 'mira': (705, 125, 1115, 480), 'parpadea': (1115, 126, 1525, 481), 'lame': (1020, 525, 1440, 935)}),
     'neko-espaldas-piezas.png': (.66, {'espalda': (15, 80, 755, 925), 'espalda-mira': (740, 150, 1140, 505), 'espalda-parpadea': (1130, 151, 1530, 506), 'espalda-nuca': (910, 530, 1380, 895)}),
     'neko-taiko-piezas.png': (.6, {'taiko-tambor': (905, 355, 1520, 995)}),
-    'neko-taiko-entero.png': (.48, {'taiko-gato': (72, 79, 712, 945), 'taiko-parpadea': (839, 79, 1479, 945)}),
+    'neko-taiko-entero.png': (.48, {'taiko-gato': (72, 79, 712, 945)}),
     'neko-taiko-brazos.png': (.38, {'taiko-arriba': (50, 80, 505, 860, (200, 740)), 'taiko-abajo': (460, 290, 985, 890, (740, 400)), 'taiko-golpe': (1015, 500, 1527, 795, None)}),
     'neko-caja-piezas.png': (.8, {'caja': (15, 410, 790, 790), 'caja-derecha': (765, 165, 1140, 490), 'caja-izquierda': (1148, 165, 1523, 490), 'caja-fijo': (767, 532, 1142, 857), 'caja-zarpa': (1200, 655, 1326, 765)}),
     'neko-samurai-piezas.png': (.6, {'samurai-cuerpo': (10, 320, 800, 1015), 'samurai-mira': (613, 9, 1061, 446), 'samurai-respira': (1082, 9, 1530, 446), 'samurai-viento': (805, 450, 1495, 640, (1100, 560)), 'samurai-viento2': (885, 612, 1335, 785, (1000, 705)), 'samurai-hoja': (952, 772, 1212, 1008, (1075, 870)), 'samurai-petalo': (1297, 830, 1435, 968)}),
@@ -39,6 +39,26 @@ def belt(sheet):
     return out
 
 
+def squint(sheet):
+    """El gato del taiko con los ojos apretados de alegría, > <, en lugar de los redondos de la lámina"""
+    out = sheet.copy()
+    paper = sheet.crop((351, 288, 419, 352))  # papel liso, de entre los ojos
+    soft = Image.new('L', paper.size, 0)
+    ImageDraw.Draw(soft).ellipse((3, 1, 64, 62), fill=255)
+    soft = soft.filter(ImageFilter.GaussianBlur(1.5))
+    ink = sheet.crop((250, 337, 280, 367)).resize((90, 90), Image.LANCZOS)  # la tinta, del propio ojo
+    for x, way in ((265, 1), (505, -1)):
+        out.paste(paper, (x - 34, 352 - 32), soft)
+        mask = Image.new('L', (360, 360), 0)  # a 4x, para que el borde salga suave
+        d = ImageDraw.Draw(mask)
+        pts = [(180 + way * a * 4, 180 + b * 4) for a, b in ((-24, -21), (22, 0), (-24, 21))]
+        d.line(pts, fill=255, width=60)
+        for a, b in pts:
+            d.ellipse((a - 30, b - 30, a + 30, b + 30), fill=255)
+        out.paste(ink, (x - 45, 352 - 45), mask.resize((90, 90), Image.LANCZOS))
+    return out
+
+
 def cut(im, seed):
     a = np.asarray(im).copy()
     # El dibujo es lo opaco; el halo no pasa de medio transparente
@@ -59,6 +79,8 @@ for file, (scale, boxes) in SHEETS.items():
     sheet = Image.open(Path(sys.argv[1]) / file).convert('RGBA')
     if 'cuerpo' in boxes:  # raya suelta en el suelo, entre la barriga y la pata de delante
         ImageDraw.Draw(sheet).polygon([(637, 894), (658, 882), (686, 864), (707, 894)], fill=(0, 0, 0, 0))
+    if 'taiko-gato' in boxes:
+        sheet = squint(sheet)
     for name, (x0, y0, x1, y1, *seed) in boxes.items():
         x, y = (seed[0] or (0, 0)) if seed else ((x0 + x1) // 2, (y0 + y1) // 2)
         im = cut((belt(sheet) if name == 'sushi-cinta' else sheet).crop((x0, y0, x1, y1)), None if seed == [None] else (x - x0, y - y0))
