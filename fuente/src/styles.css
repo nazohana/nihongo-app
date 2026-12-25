@@ -357,6 +357,8 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 /* Cabecera con ilustración a todo el ancho y el título en blanco encima, sobre un degradado que crece con él (HeroHeader) */
 .hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: min(clamp(250px, 68vw, 440px), 46vh); margin: -10px calc(50% - 50vw) 22px; border-block: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
 .hero-head > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+/* Los tres viajeros llegan arriba del dibujo: se recorta solo por abajo */
+.hero-head > img[src$="heads/t00.webp"] { object-position: 50% 0; }
 .hero-head .icon-btn { position: absolute; z-index: 2; top: 14px; left: max(48px, calc(50vw - 520px)); color: var(--ink); }
 .hero-head-text { position: relative; z-index: 1; width: 100%; padding: 76px max(48px, calc(50vw - 520px)) 18px; background: linear-gradient(to top, rgb(var(--shade) / .88), rgb(var(--shade) / .6) calc(100% - 100px), rgb(var(--shade) / 0)); display: flex; flex-direction: column; gap: 4px; }
 .hero-head :is(h1, h2) { margin: 0; font-size: max(20px, calc(32px + var(--fs, 0px))); line-height: 1.2; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
