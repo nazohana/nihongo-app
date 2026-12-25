@@ -41,6 +41,12 @@
   .weekly-text { position: static; width: auto; padding: 14px 20px 18px; }
   .weekly-text h2 { font-size: calc(38px + var(--fs, 0px)); }
   .weekly-cards { margin-top: 0; padding: 0 16px 6px; }
+  /* El premio, en vertical, en el hueco a la izquierda del dibujo; en móviles estrechos el dibujo mengua para dejarle sitio */
+  .weekly { --art: max(100vw, min(537px, (100vw - 74px) / .595)); }
+  .weekly-prize { position: absolute; top: var(--pop); left: 14px; height: calc(var(--art) * .4286 - var(--pop)); margin: 0; flex-direction: column; justify-content: center; gap: 20px; }
+  .weekly-star { margin-left: 0; }
+  .weekly-gift { flex-direction: column; gap: 3px; width: 42px; height: auto; padding: 0 0 9px; }
+  .weekly-omamori { margin-top: -9px; }
 }
 /* Con una sola tarjeta, el dibujo ocupa el fondo, entero y a la derecha, y la tarjeta va encima, a la izquierda */
 @media (min-width: 641px) {
