@@ -69,28 +69,27 @@ function OldCode() {
   )
 }
 
-/** Al abrir la app con el enlace de un amigo: las perlas se dan solas. */
+/** Al abrir la app con el enlace de un amigo: las perlas se dan solas. La bienvenida es sobria a propósito: solo dibujo, texto y botón. */
 export function InviteModal({ from, onClose }: { from: Arrival; onClose: () => void }) {
   const [result] = useState(() => checkCode(from.code))
-  useEffect(() => { if (won(redeemCode(from.code, from.me))) playPrize('perlas') }, [])
+  useEffect(() => { if (redeemCode(from.code, from.me) === 'amigo') playPrize('perlas') }, [])
   const close = () => { clearLink(); onClose() }
   const welcome = result === 'bienvenida'
-  const title = won(result) ? WON : result === 'mal' ? 'Ábrelo donde usas Nekongo' : 'Ya usas Nekongo'
+  const title = welcome ? '¡Bienvenido a Nekongo!' : result === 'amigo' ? WON : result === 'mal' ? 'Ábrelo donde usas Nekongo' : 'Ya usas Nekongo'
   return (
     <div className="modal party">
       <div className="modal-card party-card invite-modal" role="dialog" aria-modal="true" aria-label={title}>
         <div className="party-body">
-          <p className="party-jp" lang="ja"><Ja text={welcome ? 'ようこそ！' : 'ありがとう！'} /></p>
+          {!welcome && <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
           <h2>{title}</h2>
           <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />
           <p className="party-text">{
-            welcome ? <>Un amigo te invita a <b>Nekongo</b>, para aprender japonés desde cero con tests, historietas y canciones. Tus perlas ya están en el contador: gástalas en la tienda.</>
+            welcome ? `Tu web app para aprender japonés fácilmente y ganar premios. ¡Únete ya y gana ${INVITE_PEARLS} perlas gracias a tu amigo!`
             : result === 'amigo' ? 'Tu amigo ha estrenado Nekongo con tu invitación. Tus perlas ya están en el contador.'
             : WHY[result] ?? 'Tu amigo te envía tus perlas, pero aquí no está tu progreso. Abre este mismo enlace en el navegador desde el que le invitaste.'
           }</p>
-          {welcome && <p className="party-text">Tu amigo gana otras {INVITE_PEARLS} si te creas una cuenta gratis en Perfil.</p>}
         </div>
-        <button className="btn primary wide" autoFocus onClick={close}>{welcome ? 'Empezar' : 'Entendido'}</button>
+        <button className="btn primary wide" autoFocus onClick={close}>{welcome ? '¡Comenzar en Nekongo!' : 'Entendido'}</button>
       </div>
     </div>
   )
