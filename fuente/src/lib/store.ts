@@ -47,7 +47,7 @@ export interface State {
   name?: string
   /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el gato */
   photo?: string
-  /** Ha elegido salir en el ranking del mes (lib/rankingCloud.ts); sin valor = no */
+  /** Salir en el ranking del mes que ven las demás personas con cuenta: false = ha pedido no salir. Ver inRanking */
   ranking?: boolean
   /** Toda la XP ganada; el nivel sale solo de la del año (yearXp) */
   xp: number
@@ -266,6 +266,10 @@ export function setPhoto(photo: string) {
   queueMicrotask(notifyTestRecorded)
 }
 
+/** Aviso de que se sale en el ranking (State.seen). Se da al crear la cuenta o, a quien ya la tenía, en una ventana */
+export const RANKING_NOTICE = 'ranking/aviso'
+/** Con cuenta se sale en el ranking por defecto, pero no antes de haberlo avisado */
+export const inRanking = (s: Pick<State, 'ranking' | 'seen'>) => s.ranking ?? s.seen.includes(RANKING_NOTICE)
 /** Salir o no en el ranking, que ven los demás usuarios */
 export function setRanking(on: boolean) {
   update((s) => { s.ranking = on })
@@ -298,7 +302,8 @@ export const setShowRomaji = (on: boolean) => update((s) => { s.settings.showRom
 
 export const blankState = (): State => structuredClone(DEFAULT)
 export function resetAll(epoch?: number) {
-  state = { ...blankState(), ...(epoch ? { epoch } : {}) }
+  // Salir o no en el ranking no es progreso: se queda como estaba, y no se vuelve a avisar
+  state = { ...blankState(), ...(epoch ? { epoch } : {}), ranking: state.ranking, seen: state.seen.filter((id) => id === RANKING_NOTICE) }
   save()
 }
 

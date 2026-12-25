@@ -22,7 +22,7 @@ import { merge } from './merge'
 import { closeMonth, entryOf, monthsToClose } from './ranking'
 import { loadPeople, publishRanking, rankingRefs } from './rankingCloud'
 import { finishMigration, startMigration } from './sync'
-import { blankState, getState, normalizeState, reloadState, replaceState, resetAll, thisMonth, update, type State } from './store'
+import { blankState, getState, normalizeState, reloadState, RANKING_NOTICE, replaceState, resetAll, thisMonth, type State } from './store'
 
 const KEY = 'nihongo-cuenta-v1'
 const STASH = 'nihongo-cuenta-guardada-'
@@ -93,6 +93,8 @@ export function syncAccount(): Promise<void> {
   return running
 }
 
+/** Se ha pasado por el formulario de crear la cuenta, que avisa de que se sale en el ranking */
+let told = false
 /** Había datos en la nube y ya no están */
 class Missing extends Error {}
 
@@ -107,7 +109,7 @@ async function doSync(user: User) {
       const snap = await tx.get(doc(db, 'users', user.uid))
       if (!snap.exists() && !create) throw new Missing()
       const remote = snap.exists() ? normalizeState(JSON.parse(snap.data().data)) : null
-      const out = remote ? merge(remote, local, base) : local
+      const out = remote ? merge(remote, local, base) : told && !local.seen.includes(RANKING_NOTICE) ? { ...local, seen: [...local.seen, RANKING_NOTICE] } : local
       const data = JSON.stringify({ ...out, settings: undefined })
       if (!remote || data !== snap.data()!.data) tx.set(snap.ref, { data, updatedAt: serverTimestamp() })
       return out
@@ -218,9 +220,10 @@ async function attempt(fn: () => Promise<unknown>): Promise<boolean> {
   try { await fn(); return true } catch (e) { setLive({ error: message(e) }); return false } finally { setLive({ busy: false }) }
 }
 
-export const signInGoogle = () => goToGoogle('entrar')
+export const signInGoogle = (create: boolean) => goToGoogle(create ? 'crear' : 'entrar')
 export const signIn = (email: string, password: string) => attempt(() => signInWithEmailAndPassword(auth, email.trim(), password))
 export const signUp = (email: string, password: string) => attempt(async () => {
+  told = true
   const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password)
   // Sin confirmar el correo, Firebase quita la contraseña si después se entra con Google.
   await sendEmailVerification(user).then(() => setLive({ notice: 'Te hemos enviado un correo para confirmar tu dirección.' }), () => {})
@@ -250,7 +253,6 @@ export const deleteAccount = (password?: string) => attempt(async () => {
     await batch.commit()
     await deleteUser(user)
     setAccount({}) // el progreso se queda en este dispositivo, sin dueño
-    update((s) => { delete s.ranking }) // para salir con otra cuenta hay que volver a elegirlo
     setLive({ canDelete: false, notice: 'Tu cuenta y sus datos en la nube se han borrado.' })
   } finally { deleting = false }
 })
@@ -276,6 +278,7 @@ export function startAccount() {
   if (g?.error) setLive({ error: g.error })
   else if (g?.idToken) {
     const cred = GoogleAuthProvider.credential(g.idToken)
+    if (g.purpose === 'crear') told = true
     void attempt(async () => {
       await auth.authStateReady()
       if (g.purpose === 'borrar' && auth.currentUser) {

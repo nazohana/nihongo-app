@@ -12,6 +12,7 @@ import { useAccount } from '../lib/account'
 import { useSync } from '../lib/sync'
 import { useNow, useToday } from '../lib/today'
 import { DuelModal } from './Duels'
+import { RankingNotice } from './Ranking'
 import { hasWrapped, lastYear } from '../lib/year'
 import { challengeNow, duelNews, refreshDuels } from '../lib/duels'
 import { closeMonths } from '../lib/account'
@@ -25,7 +26,7 @@ import { Wrapped } from './Wrapped'
 import { playPrize } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
-import { DEFAULT_NAME, markSeen, setName, setPhoto, setShowRomaji, studyDay, useStore } from '../lib/store'
+import { DEFAULT_NAME, markSeen, RANKING_NOTICE, setName, setPhoto, setShowRomaji, studyDay, useStore } from '../lib/store'
 import type { StartQuiz } from '../App'
 import { showSnack } from './Snackbar'
 import { Header, Icon } from './ui'
@@ -495,6 +496,10 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onSett
     return () => { window.removeEventListener('online', retry); document.removeEventListener('visibilitychange', retry) }
   }, [ended, tried])
   const friend = useStore((s) => newFriends(s).length > 0)
+  // A quien ya tenía cuenta se le avisa de que sale en el ranking, con lo de sus otros dispositivos ya cargado
+  const account = useAccount()
+  const unaware = useStore((s) => s.ranking === undefined && !s.seen.includes(RANKING_NOTICE)) && !!account.lastSync && account.signedIn && !paused
+  const entering = useSyncing(unaware)
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
   // El omamori del Test JLPT, la pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
   const next = closing || checked !== now || (newcomer && arriving) ? null : (newcomer ? 'bienvenida' : null)
@@ -505,6 +510,7 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onSett
     ?? (friend ? 'amigo' : null)
     ?? (omamori ? 'omamori' : null)
     ?? (showWrapped ? (syncing ? null : wrapped) : null)
+    ?? (!showWrapped && unaware && !entering ? RANKING_NOTICE : null)
     ?? (!showWrapped && settled && !seen.includes(promo) ? promo : null)
     ?? (showWrapped ? null : challenge)
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
@@ -541,6 +547,7 @@ export function BadgeNews({ paused, onStart, onShop, onStreak, onAccount, onSett
   if (open === 'amigo') return <FriendModal onClose={() => setOpen(null)} />
   const close = () => { markSeen(open); setOpen(null) }
   if (open === 'bienvenida') return <Welcome start={start} onClose={close} onLevel={(zero) => { setShowRomaji(zero); setRomajiHint(zero) }} onAccount={onAccount} onKanji={onKanji} />
+  if (open === RANKING_NOTICE) return <RankingNotice onClose={close} />
   const [kind, week] = open.split('/')
   if (kind === 'duelo') return <DuelModal key={open} news={open} onClose={() => { if (week !== 'reto') markSeen(open); setOpen(null) }} start={start} />
   if (kind === 'wrapped') return <Wrapped year={week} onClose={close} />

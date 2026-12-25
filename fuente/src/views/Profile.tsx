@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Under } from '../lib/furigana'
 import { Switch, Icon, LevelNum } from '../components/ui'
 import { LevelSlider } from '../components/LevelSlider'
-import { DEFAULT_NAME, getState, importState, level, streakDays, update, useStore } from '../lib/store'
+import { DEFAULT_NAME, getState, importState, level, setRanking, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
@@ -110,6 +110,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         <Switch on={s.settings.romajiInput} onChange={(v) => set('romajiInput', v)} label="Escribir en rōmaji" sub="Convierte lo que escribes a kana (ka → か)" />
         <Switch on={s.settings.autoSpeak} onChange={(v) => set('autoSpeak', v)} label="Reproducir audio automáticamente" sub="En las actividades de listening" />
         <Switch on={s.settings.prizeSounds} onChange={(v) => { set('prizeSounds', v); if (v) playPrize('perlas') }} label="Sonidos de los premios" sub="Al conseguir perlas, omamoris, piezas del puzzle y demás" />
+        {account && <Switch on={s.ranking !== false} onChange={setRanking} label="Aparecer en el ranking" sub="Las demás personas con cuenta ven tu nombre, tu foto, tu nivel, tu experiencia y tu racha. Si lo quitas, tu entrada se borra." />}
         <div className="switch-row font-row">
           <span className="switch-label">Tamaño de letra<small>Nivel {s.settings.fontLevel} de {FONT_LEVELS} · cambia todos los textos, furigana incluido</small></span>
           <LevelSlider count={FONT_LEVELS} value={s.settings.fontLevel} onChange={(n) => set('fontLevel', n)} label="Tamaño de letra" markLabel="Tamaño" ends={['A', 'A']} />

@@ -63,14 +63,14 @@ export function SignInForm({ busy, onPrivacy }: { busy: boolean; onPrivacy: () =
   const submit = (e: FormEvent) => { e.preventDefault(); void (mode === 'crear' ? signUp : signIn)(email, pass) }
   return (
     <div className="account-form">
-      <button className="btn google-btn" disabled={busy} onClick={signInGoogle}><GoogleLogo /> Entrar con Google</button>
+      <button className="btn google-btn" disabled={busy} onClick={() => signInGoogle(mode === 'crear')}><GoogleLogo /> Entrar con Google</button>
       <p className="account-or"><span>o con tu correo</span></p>
       <form onSubmit={submit}>
         <label>Correo<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Contraseña<input type="password" required minLength={mode === 'crear' ? 6 : undefined} autoComplete={mode === 'crear' ? 'new-password' : 'current-password'} value={pass} onChange={(e) => setPass(e.target.value)} />
           {mode === 'crear' && <small>6 caracteres como mínimo</small>}</label>
         {/* Un enlace y no un botón, para que siga la línea del texto */}
-        {mode === 'crear' && <p className="muted account-legal">Al crear la cuenta aceptas el <a className="link" href="#privacidad" onClick={(e) => { e.preventDefault(); onPrivacy() }}>aviso de privacidad</a>.</p>}
+        {mode === 'crear' && <p className="muted account-legal">Al crear la cuenta aceptas el <a className="link" href="#privacidad" onClick={(e) => { e.preventDefault(); onPrivacy() }}>aviso de privacidad</a> y sales en el ranking con tu nombre, tu foto y tus resultados del mes. Puedes quitarlo en los ajustes de Perfil.</p>}
         <button type="submit" className="btn primary" disabled={busy}>{busy ? 'Un momento…' : mode === 'crear' ? 'Crear cuenta' : 'Entrar'}</button>
       </form>
       <button className="btn outline" onClick={() => setMode(mode === 'crear' ? 'entrar' : 'crear')}>{mode === 'crear' ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'}</button>
@@ -116,14 +116,14 @@ export function Privacy({ onClose }: { onClose: () => void }) {
         <ul>
           <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>
           <li>Tu progreso: tests, aciertos, días de estudio, repaso, duelos, avatares, perlas, lo que consigas en la tienda, y el nombre y la foto que elijas para tu perfil.</li>
-          <li>Solo si eliges aparecer en el ranking, una copia de tu nombre y tu foto del perfil, tu nivel, tu experiencia y tu mejor racha del mes.</li>
+          <li>Para el ranking, una copia de tu nombre y tu foto del perfil, tu nivel, tu experiencia y tu mejor racha del mes, a no ser que pidas no aparecer.</li>
           <li>Si entraste con la invitación de un amigo, un identificador al azar tuyo, otro suyo y la fecha.</li>
           <li>Datos técnicos de acceso, como la fecha y la dirección IP, que Google usa para proteger las cuentas.</li>
         </ul>
         <h3>Para qué y dónde</h3>
-        <p>Para que entres en tu cuenta, tengas tu progreso en tus dispositivos, aparezcas en el ranking si quieres y se den las perlas de las invitaciones, y también, solo de forma interna, para obtener estadísticas y mejorar la app. No se vende, no se comparte con terceros y no se usa para publicidad. Se guarda en Firebase, un servicio de Google, y la base de datos está en Estados Unidos.</p>
+        <p>Para que entres en tu cuenta, tengas tu progreso en tus dispositivos, aparezcas en el ranking y se den las perlas de las invitaciones, y también, solo de forma interna, para obtener estadísticas y mejorar la app. No se vende, no se comparte con terceros y no se usa para publicidad. Se guarda en Firebase, un servicio de Google, y la base de datos está en Estados Unidos.</p>
         <h3>Quién puede verlo</h3>
-        <p>Los demás usuarios no pueden ver tus datos, salvo los del ranking si eliges aparecer en él: esos los ve cualquiera que tenga cuenta. Nunca se enseña tu correo. Puedes dejar de aparecer cuando quieras, en Ranking, y tu entrada se borra. {OWNER}, como responsable del servicio, sí puede acceder a ellos si hace falta para mantenerlo.</p>
+        <p>Los demás usuarios no pueden ver tus datos, salvo los del ranking: con una cuenta apareces en él por defecto, y esos los ve cualquiera que tenga cuenta. Nunca se enseña tu correo. Puedes dejar de aparecer cuando quieras, en los ajustes de Perfil, y tu entrada se borra. {OWNER}, como responsable del servicio, sí puede acceder a ellos si hace falta para mantenerlo.</p>
         <h3>Tus derechos</h3>
         <p>En Perfil puedes descargar tu progreso con «Exportar progreso» y eliminarlo todo, también del ranking, con «Borrar la cuenta». Los datos se conservan hasta que la borres. Para cualquier otra petición, escribe a <a className="link" href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a>. También puedes reclamar ante la Agencia Española de Protección de Datos o la autoridad de tu país.</p>
         <p>Para crear una cuenta tienes que tener 14 años o más, o la edad que exija tu país.</p>
