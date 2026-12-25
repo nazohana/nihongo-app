@@ -1,5 +1,5 @@
 /** Tienda de perlas: precios y avatares que solo se consiguen en ella. */
-export const PRICES = { firstPiece: 300, nextPiece: 500, streak: 500, avatar: 800, x2: 100, x3: 300, song: 200, story: 200, jlpt: { N5: 300, N4: 500 } }
+export const PRICES = { firstPiece: 300, nextPiece: 500, streak: 500, avatar: 800, x2: 100, x3: 300, song: 200, story: 200, /** El primer intento del N5 es gratis (firstTryFree, en lib/pearls.ts) */ jlpt: { N5: 200, N4: 500 } }
 
 /**
  * Kamis exclusivos: cada mes se venden tres, en este orden desde diciembre de 2026, y al acabar la lista vuelve a empezar.

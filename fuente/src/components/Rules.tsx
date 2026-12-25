@@ -164,7 +164,8 @@ export function Rules() {
         ['Historieta de la semana', <Price n={PRICES.story} />],
         ['Protector de racha', <Price n={PRICES.streak} />],
         ['Kami exclusivo del mes o avatar de otra semana', <Price n={PRICES.avatar} />],
-        ['Cada intento del Test JLPT N5', <Price n={PRICES.jlpt.N5} />],
+        ['Test JLPT N5: primer intento', 'Gratis'],
+        ['Test JLPT N5: cada intento siguiente', <Price n={PRICES.jlpt.N5} />],
         ['Cada intento del Test JLPT N4', <Price n={PRICES.jlpt.N4} />],
       ]} />
       <p>Cada mes, el día 1, llegan a la tienda tres kamis exclusivos nuevos y se van los del mes anterior. Los que compras son tuyos para siempre.</p>
@@ -175,7 +176,7 @@ export function Rules() {
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
         <li>Un tema queda completado con un 80% o más en su test. La prueba de nivel del principio, de {PLACEMENT_LENGTH} preguntas, pone una nota aproximada a cada tema de N5.</li>
         <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
-        <li>«Practicar N5» y «Practicar N4», con actividades de la app, son gratis y no desbloquean nada. Cada intento del Test JLPT, de {JLPT_LENGTH} preguntas, cuesta {PRICES.jlpt.N5} perlas en N5 y {PRICES.jlpt.N4} en N4, o usa un examen gratis, que vale para N5 o N4 y no caduca.</li>
+        <li>«Practicar N5» y «Practicar N4», con actividades de la app, son gratis y no desbloquean nada. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
         <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>
       </ul>
     </>
