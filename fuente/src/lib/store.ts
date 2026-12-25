@@ -258,9 +258,9 @@ export function recordTest(test: TestRecord, completeIds: string[]) {
   queueMicrotask(notifyTestRecorded)
 }
 
-/** Con lo que acaban el nombre por defecto y el que se saca de Google */
+export const DEFAULT_NAME = 'ねこまる'
+/** Con lo que acaba el nombre que se saca de Google */
 const MARU = 'maru'
-export const DEFAULT_NAME = `Neko${MARU}`
 /** Nombre inicial de quien entra con Google: su nombre de pila, sin apellidos porque se ve en el ranking, y «maru» */
 export function maruName(given?: string | null) {
   const first = given?.trim().split(/\s+/)[0]
