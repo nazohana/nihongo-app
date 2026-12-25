@@ -1,7 +1,7 @@
 /* Misión, karaoke e historietas: header de punta a punta (sale del ancho de la página) con las tarjetas dentro */
 .weekly { width: 100vw; margin: 34px calc(50% - 50vw) 30px; border-block: var(--border); overflow: hidden; scroll-margin-top: 60px; }
 .weekly-karaoke { background: #e33d23; color: #fff6e6; }
-.weekly-japon { background: #1a334f; color: #fff6e6; }
+.weekly-japon { background: #132c4c; color: #fff6e6; }
 .weekly-historietas { background: #e6a126; color: var(--ink); }
 .weekly-top { position: relative; height: clamp(250px, 36vw, 440px); }
 .weekly-top > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
@@ -42,8 +42,7 @@
 }
 @media (min-width: 641px) {
   .weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 20em; }
+  /* Fondo liso: el dibujo se ve entero a la derecha, sin crecer hasta pisar el título */
+  .weekly-japon.weekly:has(.weekly-card:only-child) .weekly-top > img { left: auto; right: 0; width: 112%; max-width: none; object-fit: contain; object-position: right 30%; }
   .weekly-historietas.weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 16em; }
-  /* El paisaje llega hasta el título: a la izquierda se funde con el color del header */
-  .weekly-japon .weekly-top::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #1a334f 28%, transparent 62%); }
-  .weekly-japon .weekly-text { z-index: 1; }
 }
