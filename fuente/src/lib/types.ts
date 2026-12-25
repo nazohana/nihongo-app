@@ -23,6 +23,10 @@ export interface GrammarItem {
   hide?: boolean
   /** Verbo o adjetivo que hay que conjugar en el hueco, sin conjugar */
   base?: string
+  /** Situación en la que se dice (frases para viajar) */
+  when?: string
+  /** Las frases que comparten alguna de estas etiquetas (separadas por espacios) no salen juntas como opciones: valdrían las dos */
+  like?: string
 }
 
 export interface Subtopic {
@@ -44,7 +48,8 @@ export interface Topic {
   intro: string
   subtopics: Subtopic[]
   optional?: boolean
-  level?: 'N5' | 'N4'
+  /** viaje: «Japonés de guerrilla» (t00), frases para viajar que no cuentan para ningún nivel */
+  level?: 'viaje' | 'N5' | 'N4'
 }
 
 export interface VocabWord {

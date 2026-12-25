@@ -32,6 +32,7 @@ import { ThumbsUp } from './ThumbsUp'
 import { Join } from './Join'
 import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTest'
 import { NoSound } from './NoSound'
+import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
@@ -71,7 +72,8 @@ export function Quiz({ spec, onExit, onCancel, onShop }: { spec: QuizSpec; onExi
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? noAlt(spec.activities) : spec.activities))
   const audioOff = useAudioOff()
-  const romaji = useContext(RomajiOn)
+  // Las frases para viajar llevan siempre su pronunciación: son para quien no sabe leer japonés
+  const romaji = useContext(RomajiOn) || spec.scope.startsWith(TRAVEL)
   const saved = spec.saved
   const [idx, setIdx] = useState(saved?.idx ?? 0)
   /** Resultado de cada pregunta ya respondida (para poder volver a verlas con swipe). */

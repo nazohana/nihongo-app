@@ -883,6 +883,47 @@ const SRC = `
 かぶと|casco de samurái
 大{おお}みそか|Nochevieja
 ながら|mientras
+よろしく|cuento contigo; encantado/a
+どうも|gracias (informal)
+やばい|qué fuerte; tremendo (coloquial)
+まじで|en serio (coloquial)
+なるほど|ya entiendo; claro
+どういたしまして|de nada
+いらっしゃいませ|bienvenido/a (a una tienda)
+ごちそうさまでした|gracias por la comida (al terminar)
+お疲{つか}れさまでした|buen trabajo (al acabar algo juntos)
+お邪魔{じゃま}します|con permiso (al entrar en una casa)
+行{い}ってきます|me voy, luego vuelvo
+乾杯{かんぱい}|¡salud! (al brindar)
+じゃあ|bueno; entonces
+助{たす}かります|salvarse; venirle bien a uno
+助{たす}けます|ayudar; salvar
+迷{まよ}います|perderse; dudar
+預{あず}けます|dejar en depósito; confiar
+合{あ}います|coincidir; ser correcto
+呼{よ}びます|llamar
+温{あたた}めます|calentar
+袋{ふくろ}|bolsa
+色{いろ}|color
+ほかの|otro/a
+試着{しちゃく}します|probarse (ropa)
+レシート|tique de compra
+免税{めんぜい}|libre de impuestos
+おすすめ|recomendación
+アレルギー|alergia
+お会計{かいけい}|cuenta (al pagar)
+何番線{なんばんせん}|qué vía; qué andén
+ワイファイ|wifi
+警察{けいさつ}|policía
+何名様{なんめいさま}|cuántas personas (formal)
+ご注文{ちゅうもん}|pedido (formal)
+お決{き}まり|decidido (formal)
+ご利用{りよう}|uso (formal)
+店内{てんない}|dentro del local
+お召{め}し上{あ}がり|comer (muy formal)
+少々{しょうしょう}|un poco; un momento (formal)
+お支払{しはら}い|pago (formal)
+申{もう}し訳{わけ}ございません|lo sentimos mucho (muy formal)
 `
 
 export const GLOSSARY: { jp: string; es: string }[] = SRC.trim().split('\n').map((l) => {
