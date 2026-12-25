@@ -7,6 +7,7 @@ import { FEW_GOLD, GOLD_CHANCE, GOLD_PEARLS, GOLD_SHARE, GOLD_SOME, COMPLETE_PEA
 import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
 import { JLPT_LENGTH, JLPT_MIN } from '../lib/jlpt'
 import { STEPS } from '../lib/pace'
+import { EVERY, FIRST_TOPICS } from '../lib/modules'
 import { STAGE_TOPICS } from '../lib/mission'
 import { WEEKLY_TIMES } from '../lib/weekly'
 import { PLACEMENT_LENGTH } from '../lib/placement'
@@ -42,7 +43,7 @@ export function Rules() {
       </ul>
       <Rows head={['Nivel', 'XP del año']} rows={LEVELS.map((n) => [n, <Xp n={levelXp(n)} />])} />
 
-      <h4>Qué trae un test con {PEARL_PCT}% o más, o un duelo</h4>
+      <h4>Qué trae un test con {PEARL_PCT}% o más, un duelo o un tema completado</h4>
       <Rows head={['Premio', 'Probabilidad']} rows={[
         ['Perlas', pct(NORMAL - GOLD_CHANCE)],
         ['X2 en experiencia', pct(X2_CHANCE)],
@@ -191,6 +192,8 @@ export function Rules() {
       <ul>
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
         <li>Un tema queda completado con un 80% o más en su test. La prueba de nivel del principio, de {PLACEMENT_LENGTH} preguntas, pone una nota aproximada a cada tema de N5.</li>
+        <li>De cada nivel ves al principio {FIRST_TOPICS} temas. Cada {EVERY} niveles de experiencia que subes sale uno más, después del último. Al hacer el Test JLPT de un nivel, con cualquier nota, salen todos los suyos. Los que ya salieron no se vuelven a esconder, tampoco al empezar el año.</li>
+        <li>En la línea que une dos temas hay un omamori. Se abre tocándolo cuando completas el tema anterior, una sola vez, y trae lo mismo que el de un duelo: {range(DUEL_PEARLS)} perlas, un X2 o un examen JLPT gratis, y el {pct(GOLD_CHANCE)} de las veces se vuelve dorado.</li>
         <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
         <li>«Practicar N5» y «Practicar N4», con actividades de la app, son gratis y no desbloquean nada. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
         <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>

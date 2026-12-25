@@ -35,6 +35,15 @@ export interface LevelPrize { lv: number; kind: PrizeKind; /** Las que dio o, si
 /** nivel/2026/5, nivel/perlas/2026/5 (también x2 y examen), nivel/pieza/<lunes>/2026/5, nivel/avatar/<id>/2026/5 y, de cuando los niveles eran por mes, nivel/2026-12/5 */
 const KEY = /^nivel\/(?:(perlas|x2|examen)\/|(pieza)\/[^/]+\/|(avatar)\/([^/]+)\/)?(\d{4})(?:-\d\d)?\/(\d+)$/
 
+/** Niveles subidos en total, sumando los de todos los años: el nivel vuelve a 1 cada enero, pero esto no baja (ni al perder puntos en un duelo, si ya se dio su premio). */
+export function levelsClimbed(s: Pick<State, 'xp' | 'log' | 'duels' | 'pearls'>) {
+  const best: Record<string, number> = {}
+  const add = (year: string, lv: number) => { best[year] = Math.max(best[year] ?? 1, lv) }
+  for (const key in s.pearls) { const m = KEY.exec(key); if (m) add(m[5], +m[6]) }
+  for (const year of new Set([studyDay(), ...Object.keys(s.log)].map((d) => d.slice(0, 4)))) add(year, level(yearXp(s, year)).lv)
+  return Object.values(best).reduce((sum, lv) => sum + lv - 1, 0)
+}
+
 /**
  * Premios del nivel 2 a `to`: de los recibidos, lo que había dentro; los demás, como están fijados y sin abrir.
  */

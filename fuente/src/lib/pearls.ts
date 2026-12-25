@@ -21,6 +21,9 @@
  *   marco/<AAAA-MM>/<metal>      de cuando los marcos se ganaban por nivel; en diciembre de 2026 los niveles eran por mes (nivel/2026-12/…)
  *   duelo/<id>                   omamori por participar en ese duelo (lib/duels.ts); 0 perlas si trajo otra cosa
  *   examen/test/duelo-<id>       examen JLPT gratis del omamori de ese duelo; siempre 0 perlas
+ *   tema/<id>                    omamori que hay tras ese tema en la línea de Temas; 0 perlas si trajo otra cosa
+ *   examen/test/tema-<id>        examen JLPT gratis de ese omamori; siempre 0 perlas
+ *   temas/N4/<n>                 niveles que se habían subido al abrir el N4 (lib/modules.ts); siempre 0 perlas
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
  *   compra/dia/<AAAA-MM-DD>      de antes de los puzzles: ese día cuenta como cumplido, y da su pieza
  *   compra/racha/<desde>~<hasta> de cuando la racha se recuperaba a mano: esos días sin estudiar ya no la cortan, pero no suman; con 0 perlas se gastó un protector gratis
@@ -344,15 +347,22 @@ export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
 
 export const DUEL_PEARLS = [10, 30] as const
 /** Por participar en un duelo, sea cual sea el resultado: trae lo mismo que el de un test, con esas perlas */
-export function giveDuelOmamori(id: string) {
-  const key = `duelo/${id}`
+export const giveDuelOmamori = (id: string) => giveOnce(`duelo/${id}`)
+/** El que hay tras un tema, en la línea que los une: se recoge una vez, con ese tema completado, y trae lo mismo que el de un duelo */
+export function claimTopicOmamori(id: string) {
+  giveOnce(`tema/${id}`)
+  queueMicrotask(notifyTestRecorded)
+}
+
+/** Un omamori como los de los tests, una sola vez por clave (<tipo>/<id>) */
+function giveOnce(key: string) {
   if (key in getState().pearls) return
   const special = testPrize()
   if (special === 'dorado') {
     update((s) => { s.pearls[key] = 0 })
     return setQueue([...queue, { prayer: randomPrayer(), turns: true, ...goldGift(key) }])
   }
-  if (special === 'examen') update((s) => { s.pearls[`examen/test/duelo-${id}`] = 0 })
+  if (special === 'examen') update((s) => { s.pearls[`examen/test/${key.replace('/', '-')}`] = 0 })
   addOmamori(key, { pearls: special ? 0 : between(...DUEL_PEARLS), ...(special && specialGift(special)) })
 }
 
