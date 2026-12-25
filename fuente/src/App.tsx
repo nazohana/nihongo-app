@@ -87,7 +87,7 @@ export default function App() {
     if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
   }
   const openShop = (at?: string) => { closePath(); setQuiz(null); openProfile(); setShop(at ?? true) }
-  const showSaver = () => showSnack({ text: <><b>Tienes un protector de racha gratis.</b> Canjéalo antes de que acabe {monthWord(thisMonth())}.</>, action: 'Canjear', whole: true, ms: 12000, onAction: () => openShop(SAVER_PLACE) })
+  const showSaver = () => showSnack({ text: <><b>Tienes un protector de racha gratis.</b> Consíguelo antes de que acabe {monthWord(thisMonth())}.</>, action: 'Obtener', whole: true, ms: 12000, onAction: () => openShop(SAVER_PLACE) })
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
     dropReview(refs.filter(isNameRef))

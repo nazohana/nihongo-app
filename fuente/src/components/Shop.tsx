@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { PRICES, SHOP_AVATARS } from '../data/shop'
+import { PRICES, shopAvatars } from '../data/shop'
 import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
@@ -12,8 +12,10 @@ import { examCover, useJlptTry } from './jlptTry'
 import type { Story } from '../lib/stories'
 import type { Song } from '../lib/types'
 import { songOffer, weeklyStories } from '../lib/weekly'
+import { lastDay } from '../lib/year'
 import { setPhoto, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
+import { Deadline } from './Deadline'
 import { photoName } from './Badges'
 import { PEARL, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
@@ -164,8 +166,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         <p className="muted">Mantiene tu racha un día que no estudies. Se gasta solo y no caduca. {shields ? <b>Tienes {shields}.</b> : 'Ahora no tienes ninguno.'}</p>
         {broken && <p className="muted">Tu racha de {broken.lost} días se ha cortado. Con {need} {need === 1 ? 'protector' : 'protectores'} más la recuperas y se queda en {broken.total}.</p>}
         <div className="shop-stack">
-          <Card wide off={saver in pearls ? `Ya lo has canjeado. El 1 de ${nextMonth} tendrás otro.` : undefined} note={`Hasta que acabe ${month}`} p={{
-            key: saver, price: 0, img: './shop/protector.webp', title: `Protector gratis de ${month}`, free: saver in pearls ? 'Canjeado' : 'Canjear gratis', ...protector,
+          <Card wide off={saver in pearls ? `Ya lo tienes. El 1 de ${nextMonth} tendrás otro.` : undefined} note={`Hasta que acabe ${month}`} p={{
+            key: saver, price: 0, img: './shop/protector.webp', title: `Protector gratis de ${month}`, free: saver in pearls ? 'Obtenido' : 'Obtener gratis', ...protector,
           }} />
           <Card wide note="Puedes guardar varios" p={{ key: protectorKey(), price: PRICES.streak, img: './shop/protector.webp', title: 'Protector de racha', ...protector }} />
         </div>
@@ -174,7 +176,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
       {(song || story) && (
         <section className="card-section">
           <h2>Canción e historieta de la semana</h2>
-          <p className="muted">Solo hasta el lunes, que llegan otras. Lo que compras se queda en Temas para siempre.</p>
+          <Deadline last={addDays(week, 6)} />
+          <p className="muted">El lunes llegan otras. Lo que compras se queda en Temas para siempre.</p>
           <div className="shop-grid">
             {song && <Card p={songProduct(song.item, week)} note={song.item.es} off={song.bought ? mine : undefined} />}
             {story && <Card p={storyProduct(story.item, week)} note="Historieta con su quiz" off={story.bought ? mine : undefined} />}
@@ -183,10 +186,11 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
       )}
 
       <section className="card-section">
-        <h2>Avatares exclusivos</h2>
-        <p className="muted">Solo se consiguen aquí.</p>
+        <h2>Kamis exclusivos</h2>
+        <Deadline last={lastDay(today.slice(0, 7))} />
+        <p className="muted">El 1 de {nextMonth} llegan otros tres. Los que compras son tuyos para siempre.</p>
         <div className="shop-grid three">
-          {SHOP_AVATARS.map(({ id }) => {
+          {shopAvatars(today.slice(0, 7)).map(({ id }) => {
             const photo = `tienda/${id}`
             return avatarKey(photo) in pearls ? <OwnedAvatar key={id} photo={photo} /> : <Card key={id} p={avatar(photo)} />
           })}
