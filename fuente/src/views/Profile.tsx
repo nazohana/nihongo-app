@@ -67,6 +67,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         <ProtectorBadge />
       </button>
       <LevelCard onOpen={openPath} />
+      {accountsEnabled && <AccountSection top />}
       <DuelBanner start={start} />
       <ReviewBanner group="todo" onOpen={() => setReview(true)} />
       <WrappedBanner />

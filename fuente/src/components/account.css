@@ -11,10 +11,17 @@
 .google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; }
 .account-or { display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 14px 0; }
 .account-or::before, .account-or::after { content: ''; flex: 1; border-top: 2px solid var(--ink); opacity: .25; }
-.account-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; }
-.account-links .link { padding: 8px 0; }
-.account-links .link:disabled { opacity: .5; }
-.account-legal { font-size: max(10px, calc(14px + var(--fs, 0px))); }
+.account-legal { margin: 0; text-align: center; font-size: max(12px, calc(13px + var(--fs, 0px))); }
+.account-legal .link { padding: 0; }
+.account-form form + .btn { margin-top: 12px; }
+.account-forgot { display: block; margin: 12px auto 0; padding: 8px 0; }
+.account-forgot:disabled { opacity: .5; }
+/* Mismo tamaño que el principal, solo con borde y texto */
+.btn.outline { background: none; box-shadow: none; }
+.btn.outline:active { transform: none; background: rgba(70, 50, 38, .08); }
+/* En Perfil, sin haber entrado */
+.card-section.account-card { margin: 0 0 22px; padding: 16px 18px 20px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
+.account-card .account-form { margin: 0 auto; }
 .modal-card.account-modal { width: min(560px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; text-align: left; border-radius: 4px; }
 .account-modal > * { margin: 0; flex-shrink: 0; }
 .account-modal ul { padding-left: 20px; }
