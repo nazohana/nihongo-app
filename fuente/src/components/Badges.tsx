@@ -12,6 +12,8 @@ import { useAccount } from '../lib/account'
 import { useSync } from '../lib/sync'
 import { useNow, useToday } from '../lib/today'
 import { DuelModal } from './Duels'
+import { Daijobu } from './Daijobu'
+import { weakTests } from '../lib/opinion'
 import { askPearlTip, PearlTip, pearlTipWaits } from './Pearls'
 import { RankingNotice } from './Ranking'
 import { hasWrapped, lastYear } from '../lib/year'
@@ -448,7 +450,7 @@ const ROMAJI_HINT = 'nihongo-aviso-romaji'
 
 /**
  * Al empezar un mes cierra el ranking del anterior. Abre los premios de los niveles y los omamoris del ranking, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
- * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta.
+ * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta y, tras varios tests flojos, ánimos y qué tal la dificultad (Daijobu).
  * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado. Suma el protector de racha gratis de cada mes y gasta los que hagan falta.
  */
 export function BadgeNews({ paused, place, onStart, onShop, onStreak, onAccount, onSettings, onKanji, start }: { paused: boolean; /** Sección a la vista: al cambiar se cierra el globo de las perlas */ place: string; onStart: () => void; onShop: () => void; onStreak: () => void; onAccount: () => void; onSettings: () => void; onKanji: () => void; start: StartQuiz }) {
@@ -476,6 +478,7 @@ export function BadgeNews({ paused, place, onStart, onShop, onStreak, onAccount,
   useEffect(() => { if (!paused) { refreshDuels(now); setChecked(now) } }, [paused, now])
   const news = useStore(duelNews)
   const challenge = useStore((s) => (challengeNow(s, now) ? 'duelo/reto' : null))
+  const weak = useStore((s) => (weakTests(s, now) ? 'daijobu' : null))
   const ended = useStore((s) => monthsToClose(s, today.slice(0, 7)).join())
   const [tried, setTried] = useState('')
   const closing = !paused && !!ended && tried !== ended
@@ -514,6 +517,7 @@ export function BadgeNews({ paused, place, onStart, onShop, onStreak, onAccount,
     ?? (!showWrapped && unaware && !entering ? RANKING_NOTICE : null)
     ?? (!showWrapped && settled && !seen.includes(promo) ? promo : null)
     ?? (showWrapped ? null : challenge)
+    ?? (showWrapped ? null : weak) // la última: su aviso de gracias no puede quedar tapado por otra ventana
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
   useEffect(() => { if (!open && !buying && !paused && next) setOpen(next) }, [open, buying, paused, next])
   // Los protectores se gastan solos, con los días de los otros dispositivos ya contados. El aviso espera a que no quede ninguna ventana.
@@ -548,6 +552,7 @@ export function BadgeNews({ paused, place, onStart, onShop, onStreak, onAccount,
   }, [quiet, shield])
   if (!open) return tip ? <PearlTip calm={calm} loading={loading} place={place} onDone={() => setTip(false)} /> : null
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} />
+  if (open === 'daijobu') return <Daijobu onClose={() => setOpen(null)} />
   if (open === 'invitado') return <WelcomePearls onClose={() => setOpen(null)} />
   if (open === 'amigo') return <FriendModal onClose={() => setOpen(null)} />
   const close = () => { markSeen(open); setOpen(null) }

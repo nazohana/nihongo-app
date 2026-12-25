@@ -116,6 +116,7 @@ export function Privacy({ onClose }: { onClose: () => void }) {
         <ul>
           <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>
           <li>Tu progreso: tests, aciertos, días de estudio, repaso, duelos, avatares, perlas, lo que consigas en la tienda, y el nombre y la foto que elijas para tu perfil.</li>
+          <li>Lo que respondas si la app te pregunta por su dificultad, con la fecha y la nota de esos tests, para mejorarla.</li>
           <li>Para el ranking, una copia de tu nombre y tu foto del perfil, tu nivel, tu experiencia y tu mejor racha del mes, a no ser que pidas no aparecer.</li>
           <li>Si entraste con la invitación de un amigo, un identificador al azar tuyo, otro suyo y la fecha.</li>
           <li>Datos técnicos de acceso, como la fecha y la dirección IP, que Google usa para proteger las cuentas.</li>
