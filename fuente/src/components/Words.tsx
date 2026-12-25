@@ -85,25 +85,22 @@ function Word({ token, refs, on, revealed, hidden, children }: { token: Token; r
   )
 }
 
-/** Número en kanji que se puede tocar para ver cómo se lee y guardarlo: el de cada nivel del camino. */
-export function TapNumber({ n, label, className = '' }: { n: number; label: string; className?: string }) {
-  const review = useStore((s) => s.review)
+/** Número en kanji que se puede tocar para ver cómo se lee: el de cada nivel del camino. No se guarda en Repaso; `info` sale debajo del significado. */
+export function TapNumber({ n, label, info, className = '' }: { n: number; label: string; info?: ReactNode; className?: string }) {
   const kanji = kanjiNumber(n)
   const text = `${kanji}{${numToJa(n)[0]}}`
   const es = `${numToEs(n)} (${n})`
   const known = tokenFor(text, text, es)
-  const refs = refsOf(known)
   const token = { ...known, entry: { ...known.entry, jp: text, es } } // siempre con la cifra, aunque esté en el vocabulario
-  const on = refs.every((r) => review[refKey(r)]?.marked)
   return (
-    <button className={`${className} tap-number ${on ? 'marked' : ''}`} aria-haspopup="dialog" onClick={(e) => toggleTip({ el: e.currentTarget, token, refs, secret: null })}>
+    <button className={`${className} tap-number`} aria-haspopup="dialog" onClick={(e) => toggleTip({ el: e.currentTarget, token, refs: [], secret: null, info })}>
       <span className="sr-only">{label}</span><span className={`knum ${kanji.length > 2 ? 'long' : ''}`} lang="ja" aria-hidden>{kanji}</span>
     </button>
   )
 }
 
 /* ---------- bocadillo de la palabra ---------- */
-interface Tip { el: HTMLElement; token: Token; refs: ItemRef[]; secret: 'answer' | 'exam' | null }
+interface Tip { el: HTMLElement; token: Token; refs: ItemRef[]; secret: 'answer' | 'exam' | null; info?: ReactNode }
 let tip: Tip | null = null
 const listeners = new Set<() => void>()
 function showTip(t: Tip | null) { tip = t; listeners.forEach((l) => l()) }
@@ -163,6 +160,7 @@ export function WordTip() {
           <p className="tip-word"><Ja text={t.token.text} /> <span className="tip-romaji">{romajiOf(t.token.text)}</span></p>
           <p className="tip-es">{t.token.name ? 'Nombre propio' : d.es || 'No tengo su significado guardado.'}</p>
           {(d.conj || d.kind) && <p className="tip-kind">{d.conj ? <>{d.kind || 'Forma'}: {formTitle(d.conj.form)} de <Ja text={d.conj.base} /> ({romajiOf(d.conj.base)})</> : d.kind}</p>}
+          {t.info && <p className="tip-info">{t.info}</p>}
         </>}
       {t.refs.length > 0 && <button className={`btn tip-save ${on ? 'on' : ''}`} onClick={() => toggleMark(t.refs, !on)}>{on ? 'Quitar de Repaso' : 'Guardar en Repaso'}</button>}
     </div>

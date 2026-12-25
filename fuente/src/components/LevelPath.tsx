@@ -116,7 +116,9 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
               <li key={p.lv} ref={p.lv === lv ? here : undefined} value={p.lv} aria-current={p.lv === lv ? 'step' : undefined}
                 className={`${p.lv % 2 ? 'left' : 'right'} ${p.got ? 'got' : claim ? 'claim' : ''} ${reached ? 'reached' : ''} ${p.lv === lv ? 'now' : ''}`}>
                 <PathLine now={p.lv === lv} done={p.lv < lv} progress={progress} />
-                <TapNumber className="path-node" n={p.lv} label={`Nivel ${p.lv}`} />
+                <TapNumber className="path-node" n={p.lv} label={`Nivel ${p.lv}`} info={reached
+                  ? <>Necesitaste <Xp n={levelXp(p.lv)} /> para desbloquear este nivel.</>
+                  : <>Necesitas <Xp n={levelXp(p.lv)} /> para desbloquear este nivel. Te {levelXp(p.lv) - xp === 1 ? 'falta' : 'faltan'} <Xp n={levelXp(p.lv) - xp} />.</>} />
                 <div className="path-card">
                   <span className="path-art"><PrizeArt prize={p} />{p.got && <span className="stamp stamp-ok"><span>Obtenido</span></span>}</span>
                   <b>{prizeText(p)}</b>
@@ -129,7 +131,7 @@ export function LevelPathView({ onClose }: { onClose: () => void }) {
           })}
           <li ref={lv === 1 ? here : undefined} value={1} className={`start reached ${lv === 1 ? 'now' : ''}`}>
             <PathLine now={lv === 1} done={lv > 1} progress={progress} />
-            <TapNumber className="path-node" n={1} label="Nivel 1" />
+            <TapNumber className="path-node" n={1} label="Nivel 1" info="Es el nivel con el que empiezas cada año." />
           </li>
         </ol>
       </div></div>
