@@ -1,5 +1,5 @@
-"""Papel antiguo con los bordes rotos y quemados, detrás del icono de los temas en el camino de niveles.
-Usa la textura del pergamino de los omamoris. Escribe public/shop/papel-roto.webp.
+"""Papel antiguo con los bordes rotos y quemados, con un sello rojo de firma a la derecha. Va detrás del icono de los temas en el camino de niveles.
+Usa la textura y el sello del pergamino de los omamoris. Escribe public/shop/papel-roto.webp.
 Uso: python3 scripts/papel_roto.py"""
 from pathlib import Path
 
@@ -9,6 +9,7 @@ from PIL import Image, ImageFilter
 SHOP = Path(__file__).resolve().parent.parent / 'public/shop'
 W, H, S = 480, 360, 2  # tamaño final, y a qué escala se dibuja
 w, h = W * S, H * S
+SEAL, SEAL_AT = 86, (404, 258)  # tamaño y centro del sello
 rng = np.random.default_rng(12)
 
 
@@ -55,4 +56,15 @@ for _ in range(400):
         break
     grown = g
 out.putalpha(Image.fromarray(np.where(np.asarray(grown.filter(ImageFilter.MaxFilter(3))) > 0, a, 0).astype('uint8')))
+# El sello, como tinta: se multiplica con el papel. A un lado, donde no llega el icono
+seal = Image.open(SHOP / 'sello.webp').convert('RGBA')
+seal = seal.crop(seal.getbbox())
+seal.thumbnail((SEAL, SEAL), Image.LANCZOS)
+seal = seal.rotate(6, Image.BICUBIC, expand=True)
+ink = Image.new('RGBA', (W, H), (255, 255, 255, 0))
+ink.paste(seal, (SEAL_AT[0] - seal.width // 2, SEAL_AT[1] - seal.height // 2))
+ink_px, px = np.asarray(ink, 'float32'), np.asarray(out, 'float32').copy()
+k = ink_px[..., 3:] / 255
+px[..., :3] *= 1 - k + k * ink_px[..., :3] / 255
+out = Image.fromarray(px.clip(0, 255).astype('uint8'), 'RGBA')
 out.save(SHOP / 'papel-roto.webp', quality=82, method=6)
