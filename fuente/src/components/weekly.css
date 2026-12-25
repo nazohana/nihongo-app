@@ -32,6 +32,7 @@
 /* Japonés de guerrilla: sin tarjetas, el progreso y el botón van bajo el texto, sobre el color */
 .travel-go { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
 .travel-go .tc-bar { margin: 0; }
+.travel-go .tc-bar span { background: #e6a126; }
 .travel-meta { font-weight: 600; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .travel-go .btn { margin-top: 4px; }
 @media (max-width: 640px) {
