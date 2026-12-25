@@ -49,8 +49,25 @@ save(cut(load('misiones/cabecera-japon.png'), 94, 25, 70, biggest((1000, 65), (8
 save(cut(load('historietas/banner.png'), 140, 30, 80, biggest((1300, 120), (928, 138))), 'historietas')
 
 # Japonés de guerrilla: asoman la libreta y la cabeza del niño; las estrellas y los rayos de esa franja se quitan
-# El marrón es tan oscuro como el verde del fondo: lo que los separa es que tira a rojo
-save(cut(load('guerrilla/header.png'), 200, 14, 34, biggest((1030, 80), (1210, 180)), lambda d: d[..., 0] - d[..., 1]), 'guerrilla')
+# El original es verde. El marrón es tan oscuro como ese fondo: lo que los separa es que tira a rojo
+a = load('guerrilla/header.png')
+out = cut(a, 200, 14, 34, biggest((1030, 80), (1210, 180)), lambda d: d[..., 0] - d[..., 1])
+# El fondo pasa a rosa (--bg-top de weekly.css), con su grano. El suelo se queda en verde y la estrella rosa, que no se vería, pasa a rojo
+PINK = np.float32([238, 170, 162])
+bg = np.median(a[:200, :600], axis=(0, 1))
+d = a - bg
+far = np.maximum(d[..., 0] - d[..., 1], (np.linalg.norm(d, axis=2) - 14) * .7)
+ink = np.clip((far - 8) / 24, 0, 1)
+y, x = np.ogrid[:a.shape[0], :a.shape[1]]
+ink[((x - 1227) / 466) ** 2 + ((y - 692) / 38) ** 2 < 1] = 1
+ink = ink[..., None]
+own = np.clip((a - bg * (1 - ink)) / np.maximum(ink, .3), 0, 255)
+star = (slice(230, 292), slice(888, 946))
+own[star] = np.float32([205, 58, 36]) + (own[star].mean(2, keepdims=True) - own[star].mean()) * .3
+low = 200 + GAP
+grain = d.mean(2, keepdims=True) * .8
+out[low:, :, :3] = np.clip(own * ink + (PINK + grain) * (1 - ink), 0, 255)[low:]
+save(out, 'guerrilla')
 
 # Karaoke: el niño, un 22% más grande desde los pies, asoma con el pelo y el puño; lo demás empieza en la línea
 a = load('canciones/banner.png').astype(np.uint8)
