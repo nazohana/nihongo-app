@@ -11,11 +11,12 @@ const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matc
 /**
  * Páginas en horizontal: la actual sigue al dedo, la vecina asoma por el lado y, al soltar, encaja en una de las dos.
  * - pages: índices montados. Solo se ven `view` y sus vecinas; las demás se conservan ocultas.
+ * - paused: hay una ventana encima; la actual tampoco debe sonar ni coger el foco hasta que se cierre.
  * - canPrev / canNext: hacia dónde se puede ir; hacia el otro lado, el arrastre solo cede un poco.
  * - onMove: cambia de página. Debe cambiar `view`; el deslizamiento sale de ese cambio, también si viene de un botón.
  */
-export function Pager({ view, pages, canPrev, canNext, onMove, render }: {
-  view: number; pages: number[]; canPrev: boolean; canNext: boolean
+export function Pager({ view, pages, paused, canPrev, canNext, onMove, render }: {
+  view: number; pages: number[]; paused?: boolean; canPrev: boolean; canNext: boolean
   onMove: (dir: 1 | -1) => void; render: (i: number) => ReactNode
 }) {
   const stage = useRef<HTMLDivElement>(null)
@@ -114,7 +115,7 @@ export function Pager({ view, pages, canPrev, canNext, onMove, render }: {
         {pages.map((i) => (
           <div key={i} className="quiz-pane" inert={i !== view} hidden={Math.abs(i - view) > 1}
             style={i === view ? undefined : { transform: `translateX(${(i - view) * 100}%)` }}>
-            <PageActive value={i === view}>{render(i)}</PageActive>
+            <PageActive value={i === view && !paused}>{render(i)}</PageActive>
           </div>
         ))}
       </div>

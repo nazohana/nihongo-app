@@ -1,0 +1,41 @@
+/* Pausa «¡¡Gambareow!!» a mitad de los tests */
+.gambare .party-body { text-align: center; }
+.gambare .party-text { font-size: max(12px, calc(19px + var(--fs, 0px))); }
+/* El gato va por piezas, colocadas en % de este marco (612 x 708, la escala de public/aseo). La cabeza se mueve entera
+   y dentro cambia de cara. Sin animación (reducir movimiento) se queda mirando. */
+.aseo { position: relative; isolation: isolate; width: max(130px, min(300px, 70vw, 40vh)); aspect-ratio: 612 / 708; margin: 0 auto 22px; }
+.aseo::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 56%; width: 92%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #f2a3a5; }
+.aseo img { position: absolute; display: block; }
+.aseo .aseo-body { left: 0; bottom: 0; width: 100%; }
+.aseo-head { position: absolute; inset: 0; transform-origin: 48% 45%; transform: translateY(7%); }
+.aseo .aseo-look { left: 20.4%; top: 1.8%; width: 54.2%; }
+.aseo .aseo-blink { left: 20.6%; top: 1.8%; width: 52.8%; opacity: 0; }
+.aseo-lick { position: absolute; left: 18.1%; top: 1.1%; width: 61.4%; aspect-ratio: 348 / 312; opacity: 0; }
+.aseo-lick img { inset: 0; width: 100%; }
+/* Solo la lengua, encima, para que se alargue en cada lametón */
+.aseo .aseo-tongue { clip-path: inset(82% 42.4% 0 42.2%); transform-origin: 50% 82%; }
+@media (prefers-reduced-motion: no-preference) {
+  .aseo-head { animation: aseo-head 6.4s .3s infinite both; }
+  .aseo-tongue { animation: aseo-tongue 6.4s .3s infinite both; }
+  .aseo-lick { animation: aseo-lick 6.4s .3s step-end infinite both; }
+  .aseo-look { animation: aseo-look 6.4s .3s step-end infinite both; }
+  .aseo-blink { animation: aseo-blink 6.4s .3s step-end infinite both; }
+}
+/* Cuatro lametones, levanta la cabeza lo justo para mirar, parpadea, la ladea y vuelve a lo suyo */
+@keyframes aseo-head {
+  0%, 11%, 22%, 33%, 44% { transform: translateY(23.3%); animation-timing-function: ease-in-out; }
+  4%, 15%, 26%, 37% { transform: translateY(24.6%) rotate(-1deg); animation-timing-function: ease-out; }
+  8%, 19%, 30%, 41% { transform: translateY(20.6%) rotate(1.5deg); animation-timing-function: ease-in-out; }
+  47% { transform: translateY(24%); animation-timing-function: cubic-bezier(.3, .1, .3, 1); }
+  52% { transform: translateY(5.8%); }
+  54%, 72% { transform: translateY(7%); animation-timing-function: ease-in-out; }
+  76%, 90% { transform: translateY(7%) rotate(-5deg); animation-timing-function: ease-in-out; }
+  96%, 100% { transform: translateY(23.3%); }
+}
+@keyframes aseo-tongue {
+  0%, 8%, 11%, 19%, 22%, 30%, 33%, 41%, 100% { transform: none; }
+  4%, 15%, 26%, 37% { transform: scaleY(1.35); }
+}
+@keyframes aseo-lick { 0% { opacity: 1; } 49% { opacity: 0; } 93% { opacity: 1; } }
+@keyframes aseo-look { 0% { opacity: 0; } 51.5% { opacity: 1; } 65% { opacity: 0; } 67.5% { opacity: 1; } 91.5% { opacity: 0; } }
+@keyframes aseo-blink { 0% { opacity: 0; } 49% { opacity: 1; } 51.5% { opacity: 0; } 65% { opacity: 1; } 67.5% { opacity: 0; } 91.5% { opacity: 1; } 93% { opacity: 0; } }
