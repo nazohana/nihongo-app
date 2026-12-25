@@ -1,17 +1,19 @@
 """Corta las piezas del gato que se asea (pausa «¡¡Gambareow!!», components/Gambare.tsx) y las deja en public/aseo.
-Uso: python3 scripts/gato_aseo.py <carpeta con neko-aseo-piezas.png>
+Uso: python3 scripts/gato_aseo.py <carpeta con neko-pata-piezas.png>
 La lámina ya es transparente, con un halo suave alrededor que aquí se quita. Todas las piezas salen a la misma escala:
-su sitio sobre el cuerpo se ajusta en gambare.css, en % del ancho del cuerpo."""
+su sitio sobre el cuerpo se ajusta en gambare.css, en % del marco."""
 import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-SCALE = .8
+SCALE = .66
 # Caja de cada pieza en la lámina. mira y parpadea van con las orejas a la misma altura, para que al parpadear no salte la cabeza
-BOXES = {'cuerpo': (10, 200, 775, 910), 'mira': (710, 65, 1125, 445), 'parpadea': (1132, 67, 1536, 447), 'lame': (925, 505, 1360, 895)}
+BOXES = {'cuerpo': (20, 90, 880, 940), 'mira': (705, 125, 1115, 480), 'parpadea': (1115, 126, 1525, 481), 'lame': (1020, 525, 1440, 935)}
 
-sheet = Image.open(Path(sys.argv[1]) / 'neko-aseo-piezas.png').convert('RGBA')
+sheet = Image.open(Path(sys.argv[1]) / 'neko-pata-piezas.png').convert('RGBA')
+# Raya suelta en el suelo, entre la barriga y la pata de delante
+ImageDraw.Draw(sheet).polygon([(637, 894), (658, 882), (686, 864), (707, 894)], fill=(0, 0, 0, 0))
 out = Path('public/aseo')
 out.mkdir(exist_ok=True)
 for name, box in BOXES.items():
