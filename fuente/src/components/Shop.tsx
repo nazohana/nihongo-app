@@ -49,11 +49,11 @@ function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string;
 
 /** Un intento del Test JLPT: al pagarlo empieza */
 function ExamProduct({ level, start }: { level: ExamLevel; start: StartQuiz }) {
-  const { title, open, label } = useJlptTry(level, start)
+  const { title, open, label, first } = useJlptTry(level, start)
   return (
     <button className="shop-card" onClick={open}>
       <span className="shop-art"><img src={`./covers/${examCover(level)}.webp`} alt="" draggable={false} /></span>
-      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas</small>{label ? <span className="tag">{label}</span> : <Price n={PRICES.jlpt[level]} />}</span>
+      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas</small>{label ? <span className="tag">{first ? 'Primer intento gratis' : label}</span> : <Price n={PRICES.jlpt[level]} />}</span>
     </button>
   )
 }

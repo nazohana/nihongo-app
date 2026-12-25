@@ -34,7 +34,7 @@ export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
         <div className="exam-option exam-pay">
           <span className="li-main">
             <span className="li-title">{jlpt.title}</span>
-            <span className="sub-desc">{JLPT_LENGTH} preguntas con los ejercicios y las proporciones del examen: vocabulario, gramática, lectura y escucha.</span>
+            <span className="sub-desc">{JLPT_LENGTH} preguntas con los ejercicios y las proporciones del examen: vocabulario, gramática, lectura y escucha.{jlpt.first && <> <b>El primer intento es gratis</b>; los siguientes cuestan {PRICES.jlpt[level]} perlas.</>}</span>
           </span>
           {real > 0 && <span className="tag">Mejor: {real}%</span>}
           {level === 'N5' && !unlocked && <p className="exam-unlock"><Icon name="lock" size={26} /> <span><b>Al superar esta prueba se desbloqueará el N4 de japonés.</b> Necesitas al menos un {EXAM_PASS}% de aciertos.</span></p>}

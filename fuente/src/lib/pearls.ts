@@ -31,6 +31,7 @@
  *   x3/<AAAA-MM-DD>              ídem, regalada en un omamori dorado; siempre 0 perlas
  *   salvador/<AAAA-MM>           protector de racha gratis de ese mes, que se suma solo; siempre 0 perlas
  *   compra/examen/<nivel>/<at>   intento del Test JLPT; 0 perlas si se usó uno gratis. Dura hasta que se termina un examen de ese nivel
+ *   intento/N5/<at>              primer intento del Test JLPT N5, gratis; siempre 0 perlas. No gasta un examen gratis ganado
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó; 0 perlas si salió en un omamori dorado
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
  *   compra/historieta/<id>/<lunes>  ídem, historieta
@@ -185,6 +186,11 @@ export function buy(key: string, price: number): boolean {
 export type ExamLevel = 'N5' | 'N4'
 const EXAM = `${BUY}examen/`
 export const examKey = (level: ExamLevel, at = Date.now()) => `${EXAM}${level}/${at}`
+const FIRST_TRY = 'intento/N5/'
+export const firstTryKey = (at = Date.now()) => `${FIRST_TRY}${at}`
+/** El primer intento del Test JLPT N5 es gratis, porque es lo que abre el N4 */
+export const firstTryFree = ({ pearls, exams }: Pick<State, 'pearls' | 'exams'>) =>
+  !Object.keys(pearls).some((k) => k.startsWith(`${EXAM}N5/`) || k.startsWith(FIRST_TRY)) && !exams.some((e) => e.level === 'N5' && e.mode === 'jlpt')
 /** Exámenes gratis sin usar; valen para cualquier nivel */
 export function freeExams(p: Ledger) {
   const keys = Object.keys(p)
@@ -192,8 +198,8 @@ export function freeExams(p: Ledger) {
 }
 /** Si hay un intento de ese nivel sin terminar: al salir a medias o cerrar la app no se pierde. */
 export function openTry({ pearls, exams }: Pick<State, 'pearls' | 'exams'>, level: ExamLevel) {
-  const pre = `${EXAM}${level}/`
-  const last = Math.max(0, ...Object.keys(pearls).filter((k) => k.startsWith(pre)).map((k) => +k.slice(pre.length)))
+  const pre = [`${EXAM}${level}/`, `intento/${level}/`]
+  const last = Math.max(0, ...Object.keys(pearls).filter((k) => pre.some((x) => k.startsWith(x))).map((k) => +k.slice(k.lastIndexOf('/') + 1)))
   return last > Math.max(0, ...exams.filter((e) => e.level === level && e.mode === 'jlpt').map((e) => e.at))
 }
 
