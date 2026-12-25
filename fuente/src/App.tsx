@@ -42,7 +42,8 @@ const FIRST_TAB: TabId = googleReturn && !pendingTest ? 'perfil' : 'temas'
 
 export type StartQuiz = (spec: QuizSpec) => void
 
-export default function App() {
+/** `ready`: la portada ya ha desaparecido. Antes, la pantalla se monta oculta detrás de ella, sin ventanas ni avisos. */
+export default function App({ ready }: { ready: boolean }) {
   const [tab, setTab] = useState<TabId>(FIRST_TAB)
   const [quiz, setQuiz] = useState<QuizSpec | null>(pendingTest)
   /** Prueba de nivel cerrada sin crear la cuenta: vuelve la pantalla que la ofrecía */
@@ -132,6 +133,7 @@ export default function App() {
           </button>
         ))}
       </nav>
+      {ready && <>
       {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} onShop={() => openShop()} />}
@@ -142,6 +144,7 @@ export default function App() {
       <BuyModal onPlace={openPlace} />
       <WordTip />
       <Snackbar />
+      </>}
     </div>
     </RomajiOn>
   )
