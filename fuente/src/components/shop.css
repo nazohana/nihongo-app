@@ -256,5 +256,17 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 /* Tarjeta de Temas de lo que se acaba de comprar */
 .buy-card { width: min(100%, 360px); margin: 6px auto 14px; cursor: default; }
 
-/* Icono del tema que se desbloquea al subir de nivel */
-.prize-topic { width: min(100%, 256px); margin-inline: auto; }
+/* Tema nuevo: el papel se desenrolla desde el centro cuando la ventana ha subido, sale el icono y se estampa el sello */
+.prize-topic { --open: 1s cubic-bezier(.45, .05, .25, 1) .5s both; position: relative; width: min(100%, 280px); margin: 14px auto 6px; aspect-ratio: 4 / 3; }
+.topic-paper { position: absolute; inset: 0; background: url(./shop/papel-liso.webp) center / 100% 100% no-repeat; animation: topic-paper var(--open); }
+@keyframes topic-paper { from { clip-path: inset(0 47%); } to { clip-path: inset(0 0); } }
+/* Los dos rollos se separan, adelgazan y se aplanan al llegar al borde */
+.topic-roll { position: absolute; z-index: 1; left: 0; top: 1%; width: 30px; height: 98%; margin-left: -15px; border: 3px solid var(--ink); border-radius: 9px / 6px; background: linear-gradient(90deg, #a87c48, #ecd6a6 38%, #d9bb82 62%, #966a3a); opacity: 0; animation: topic-roll var(--open); }
+.topic-roll.is-right { left: 100%; animation-name: topic-roll-right; }
+@keyframes topic-roll { from { left: 47%; opacity: 1; } 82% { opacity: 1; } to { left: 2%; transform: scaleX(.3); opacity: 0; } }
+@keyframes topic-roll-right { from { left: 53%; opacity: 1; } 82% { opacity: 1; } to { left: 98%; transform: scaleX(.3); opacity: 0; } }
+.topic-icon { position: absolute; left: 12%; top: 12%; width: 76%; height: 76%; object-fit: contain; animation: topic-icon .5s cubic-bezier(.2, 1.5, .4, 1) 1.25s both; }
+@keyframes topic-icon { from { transform: scale(.4); opacity: 0; } }
+.topic-seal { position: absolute; left: 84.2%; top: 71.7%; width: 18%; transform: translate(-50%, -50%) rotate(-6deg); mix-blend-mode: multiply; animation: topic-seal .35s ease-in 1.85s both; }
+@keyframes topic-seal { from { transform: translate(-50%, -50%) rotate(-16deg) scale(2.6); opacity: 0; } 70% { transform: translate(-50%, -50%) rotate(-6deg) scale(.9); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .topic-paper, .topic-roll, .topic-icon, .topic-seal { animation: none; } }

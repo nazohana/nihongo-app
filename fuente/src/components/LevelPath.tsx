@@ -73,7 +73,7 @@ export function OmamoriArt({ className, gold }: { className: string; gold?: bool
 /** Icono de los temas que se desbloquean subiendo de nivel (scripts/iconos_temas.py) */
 export const topicIcon = (id: string) => `./icons/${id}.webp`
 /** El icono de un tema sobre un papel antiguo roto */
-export const TopicArt = ({ id, className }: { id: string; className: string }) => <span className={`topic-art ${className}`}><img src={topicIcon(id)} alt="" draggable={false} /></span>
+const TopicArt = ({ id, className }: { id: string; className: string }) => <span className={`topic-art ${className}`}><img src={topicIcon(id)} alt="" draggable={false} /></span>
 export const topicTitle = (id: string) => TOPICS.find((t) => t.id === id)!.title
 
 function prizeText({ kind, pearls, avatar, topic }: LevelPrize) {

@@ -1,5 +1,5 @@
 """Papel antiguo con los bordes rotos y quemados, con un sello rojo de firma a la derecha. Va detrás del icono de los temas en el camino de niveles.
-Usa la textura y el sello del pergamino de los omamoris. Escribe public/shop/papel-roto.webp.
+Usa la textura y el sello del pergamino de los omamoris. Escribe public/shop/papel-roto.webp y papel-liso.webp (sin el sello).
 Uso: python3 scripts/papel_roto.py"""
 from pathlib import Path
 
@@ -56,6 +56,7 @@ for _ in range(400):
         break
     grown = g
 out.putalpha(Image.fromarray(np.where(np.asarray(grown.filter(ImageFilter.MaxFilter(3))) > 0, a, 0).astype('uint8')))
+out.save(SHOP / 'papel-liso.webp', quality=82, method=6)  # sin sello: en la ventana del premio se estampa aparte
 # El sello, como tinta: se multiplica con el papel. A un lado, donde no llega el icono
 seal = Image.open(SHOP / 'sello.webp').convert('RGBA')
 seal = seal.crop(seal.getbbox())
