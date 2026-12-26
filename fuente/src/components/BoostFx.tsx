@@ -7,13 +7,15 @@ const OUT = 14
 const BOLTS_MS = 3000
 /** Lo que vive cada rayo y lo que tarda en salir el siguiente (ms). Nunca hay más de MAX a la vez. */
 const LIFE = [420, 620] as const, NEXT = [220, 480] as const, MAX = 2
+/** Ancho de cada franja (px) y cada cuánto avanzan todas un puesto (ms): a saltos, como una animación impresa */
+const STRIPE = 4, STEP_MS = 110
 /** El lienzo se repinta como mucho a este ritmo (ms) */
 const FRAME_MS = 32
 /** Cada cuánto se mira si algo tapa la barra (una ventana, un test o la pantalla de inicio) */
 const LOOK_MS = 300
 const COLORS = {
-  2: { glow: '38, 132, 255', core: '214, 246, 255', light: '150, 236, 255' },
-  3: { glow: '150, 62, 255', core: '246, 228, 255', light: '240, 190, 255' },
+  2: { glow: '38, 132, 255', core: '214, 246, 255', from: [140, 226, 240], to: [22, 84, 184] },
+  3: { glow: '150, 62, 255', core: '246, 228, 255', from: [226, 178, 247], to: [92, 42, 176] },
 }
 /** Secciones en las que ya han salido los rayos desde que se abrió la app */
 const shown = new Set<string>()
@@ -53,20 +55,26 @@ function slice(line: Point[], from: number, to: number): Point[] {
   return [at(from), ...line.filter((_, i) => i / n > from && i / n < to), at(to)]
 }
 
-interface Mote { x: number; y: number; r: number; speed: number; phase: number }
-const makeMotes = (n: number): Mote[] => Array.from({ length: n }, () => ({ x: Math.random(), y: rnd(.12, .88), r: rnd(.5, 1.25), speed: rnd(5, 13), phase: rnd(0, 7) }))
+/** Tinta plana de cada franja de una onda: se oscurece poco a poco hacia la derecha y vuelve al claro en unas pocas */
+function makeInks({ from, to }: { from: number[]; to: number[] }, n: number): string[] {
+  const back = Math.round(n / 5), top = n - 1 - back
+  return Array.from({ length: n }, (_, i) => {
+    const t = i <= top ? i / top : 1 - (i - top) / (back + 1)
+    return `rgb(${from.map((v, k) => Math.round(v + (to[k] - v) * t)).join(', ')})`
+  })
+}
 
 /**
- * La barra de nivel con un X2 o un X3 activo: la primera vez que se ve en cada sección (`place`) la recorren unos pocos rayos finos durante 3 segundos y, después, se mueve su degradado con partículas de luz.
- * Va en el mismo contenedor que la barra (.bar) y se dibuja encima. Se para si la barra no está a la vista; con «reducir movimiento» queda solo el degradado fijo (boost.css).
+ * La barra de nivel con un X2 o un X3 activo: la primera vez que se ve en cada sección (`place`) la recorren unos pocos rayos finos durante 3 segundos y, después, avanzan hacia la derecha unas franjas verticales de color plano, de claro a oscuro.
+ * Va en el mismo contenedor que la barra (.bar) y se dibuja encima. Se para si la barra no está a la vista; con «reducir movimiento» las franjas se quedan quietas y no hay rayos.
  */
 export function BoostFx({ boost, place }: { boost: 2 | 3; place: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const canvas = ref.current!, box = canvas.parentElement!, bar = box.querySelector<HTMLElement>('.bar')!, level = bar.firstElementChild as HTMLElement
     const c = canvas.getContext('2d')!, color = COLORS[boost]
-    let frame = 0, look = 0, last = 0, begun = 0, shaped = 0, strokes: Stroke[] = [], size: Bar, motes: Mote[] = []
+    let frame = 0, look = 0, last = 0, begun = 0, shaped = 0, strokes: Stroke[] = [], size: Bar, inks: string[] = [], painted = ''
 
     /** Coloca el lienzo sobre la barra, con sitio alrededor para los rayos */
     const fit = () => {
@@ -76,34 +84,22 @@ export function BoostFx({ boost, place }: { boost: 2 | 3; place: string }) {
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr)
       c.scale(dpr, dpr)
       size = { x: OUT + bar.clientLeft, y: OUT + bar.clientTop, w: bar.clientWidth, h: bar.clientHeight, fill: 0 }
-      motes = makeMotes(Math.round(Math.min(26, 5 + bar.clientWidth / 9)))
+      // Una onda ocupa la barra pequeña entera; en las largas se repite, para que cada franja se distinga de la de al lado
+      inks = makeInks(color, Math.round(Math.min(14, Math.max(10, bar.clientWidth / STRIPE))))
+      painted = ''
     }
     const covered = () => {
       const r = bar.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
       return !!document.getElementById('splash') || !top || !box.contains(top)
     }
 
-    /** El degradado que avanza y las partículas, dentro de lo lleno */
-    const drawFlow = (now: number, dt: number, alpha: number) => {
-      const { x, y, h, fill } = size
-      if (fill < 1) return
-      c.save()
-      c.beginPath(); c.rect(x, y, fill, h); c.clip()
-      // Dos ondas de luz que se cruzan a distinto paso
-      for (const [wide, time, light] of [[.9, 3600, .5], [.5, 2300, .28]]) {
-        const w = Math.max(30, fill * wide), at = x - w + ((now / time) % 1) * (fill + w)
-        const g = c.createLinearGradient(at, 0, at + w, 0)
-        g.addColorStop(0, `rgba(${color.light}, 0)`); g.addColorStop(.5, `rgba(${color.light}, ${light * alpha})`); g.addColorStop(1, `rgba(${color.light}, 0)`)
-        c.fillStyle = g; c.fillRect(x, y, fill, h)
+    /** Las franjas, dentro de lo lleno */
+    const drawStripes = (step: number) => {
+      const { x, y, h, fill } = size, n = inks.length
+      for (let i = 0; i * STRIPE < fill; i++) {
+        c.fillStyle = inks[(((i - step) % n) + n) % n]
+        c.fillRect(x + i * STRIPE, y, Math.min(STRIPE, fill - i * STRIPE), h)
       }
-      for (const m of motes) {
-        m.x += (m.speed * dt) / 1000 / size.w
-        if (m.x > fill / size.w) { m.x = 0; m.y = rnd(.12, .88) }
-        const px = x + m.x * size.w, py = y + (m.y + Math.sin(now / 900 + m.phase) * .1) * h, on = (.55 + .45 * Math.sin(now / 420 + m.phase * 3)) * alpha
-        c.fillStyle = `rgba(${color.light}, ${on * .4})`; c.beginPath(); c.arc(px, py, m.r * 2.3, 0, 7); c.fill()
-        c.fillStyle = `rgba(255, 255, 255, ${on})`; c.beginPath(); c.arc(px, py, m.r, 0, 7); c.fill()
-      }
-      c.restore()
     }
 
     /** Cada rayo nace en una punta, avanza hasta la otra y se apaga desde donde empezó; las dos puntas acaban afiladas */
@@ -131,16 +127,18 @@ export function BoostFx({ boost, place }: { boost: 2 | 3; place: string }) {
 
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw)
-      const dt = now - last
-      if (dt < FRAME_MS - 4) return
+      if (now - last < FRAME_MS - 4) return
       last = now
       size.fill = Math.min(size.w, level.getBoundingClientRect().width)
-      if (!begun && !shown.has(place)) { shown.add(place); begun = now }
-      const t = begun ? now - begun : BOLTS_MS
+      if (!still && !begun && !shown.has(place)) { shown.add(place); begun = now }
+      const bolts = begun > 0 && now - begun < BOLTS_MS, step = still ? 0 : Math.floor(now / STEP_MS)
+      // Sin rayos, solo se repinta cuando avanzan las franjas o cambia lo lleno
+      const next = `${step}/${size.fill}/${bolts}`
+      if (!bolts && next === painted) return
+      painted = next
       c.clearRect(0, 0, canvas.width, canvas.height)
-      // Las partículas van apareciendo cuando se acaban los rayos
-      drawFlow(now, Math.min(dt, 100), Math.min(1, .35 + .65 * Math.max(0, (t - BOLTS_MS + 600) / 600)))
-      if (t < BOLTS_MS) drawBolts(now)
+      drawStripes(step)
+      if (bolts) drawBolts(now)
     }
     const stop = () => { cancelAnimationFrame(frame); frame = 0 }
     const check = () => { if (covered()) stop(); else if (!frame) { fit(); frame = requestAnimationFrame(draw) } }
