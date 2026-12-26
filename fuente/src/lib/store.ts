@@ -50,7 +50,7 @@ export interface State {
   photo?: string
   /** Mes del ranking (AAAA-MM) cuyo marco se ha cambiado por el básico; el que se gane otro mes se vuelve a poner solo */
   plainFrame?: string
-  /** Salir en el ranking del mes que ven las demás personas con cuenta: false = ha pedido no salir. Ver inRanking */
+  /** Ranking del mes, donde sale toda persona con cuenta: false = pidió no salir cuando se podía y aún no ha visto que ahora sale. Ver inRanking */
   ranking?: boolean
   /** Toda la XP ganada en tests; el nivel sale de ella y de los duelos (totalXp) */
   xp: number
@@ -299,11 +299,11 @@ export function setPhoto(photo: string) {
 
 /** Aviso de que se sale en el ranking (State.seen). Se da al crear la cuenta o, a quien ya la tenía, en una ventana */
 export const RANKING_NOTICE = 'ranking/aviso'
-/** Con cuenta se sale en el ranking por defecto, pero no antes de haberlo avisado */
+/** Con cuenta se sale siempre en el ranking, pero no antes de haberlo avisado */
 export const inRanking = (s: Pick<State, 'ranking' | 'seen'>) => s.ranking ?? s.seen.includes(RANKING_NOTICE)
-/** Salir o no en el ranking, que ven los demás usuarios */
-export function setRanking(on: boolean) {
-  update((s) => { s.ranking = on })
+/** Ya sabe que sale en el ranking, que ven los demás usuarios */
+export function joinRanking() {
+  update((s) => { s.ranking = true })
   queueMicrotask(notifyTestRecorded)
 }
 

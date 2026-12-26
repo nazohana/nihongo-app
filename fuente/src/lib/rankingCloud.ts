@@ -1,10 +1,10 @@
 /**
- * Ranking entre personas con cuenta. Sale todo el mundo, menos quien pide lo contrario (inRanking). Cada usuario tiene como mucho dos entradas
+ * Ranking entre personas con cuenta. Sale todo el mundo, en cuanto se le ha avisado (inRanking). Cada usuario tiene como mucho dos entradas
  * con lo que ven los demás: `ranking/<uid>_0`, de los meses pares, y `ranking/<uid>_1`, de los impares. Así la del mes
  * pasado sigue ahí cuando los demás abren la app y reciben su premio. La experiencia la calcula el dispositivo: las
  * reglas (fuente/firestore.rules) ponen topes, pero no pueden saber si es verdad.
  */
-import { collection, doc, documentId, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch, type Firestore, type QueryConstraint } from 'firebase/firestore/lite'
+import { collection, doc, documentId, getDocs, limit, orderBy, query, serverTimestamp, setDoc, where, type Firestore, type QueryConstraint } from 'firebase/firestore/lite'
 import { addMonths } from './badges'
 import { giftOf } from './gifts'
 import { inviteLinks } from './invite'
@@ -19,16 +19,10 @@ const GRACE_DAYS = 3
 function opened(month: string) { return new Date(Date.now() + 10 * 60 * 60 * 1000).toISOString().slice(0, 7) >= month }
 /** Lo que se publica. `ids`: mis identificadores de invitación, para que mis amigos me reconozcan */
 type Published = Entry & { ids?: string[] }
-/** Publica o quita mis entradas, solo si han cambiado desde `last` (lo último publicado). Devuelve lo que queda publicado. */
+/** Publica mis entradas, solo si han cambiado desde `last` (lo último publicado). Devuelve lo que queda publicado. */
 export async function publishRanking(db: Firestore, uid: string, last?: string): Promise<string | undefined> {
   const s = getState(), refs = rankingRefs(db, uid)
-  if (!inRanking(s)) {
-    if (!last) return undefined
-    const batch = writeBatch(db)
-    refs.forEach((r) => batch.delete(r))
-    await batch.commit()
-    return undefined
-  }
+  if (!inRanking(s)) return last
   // Un código de regalo escrito como nombre es secreto y puede estar aún sin canjear
   const me = s.name && (await giftOf(s.name)) ? { ...s, name: '' } : s
   const today = studyDay(), month = today.slice(0, 7)
@@ -38,18 +32,13 @@ export async function publishRanking(db: Firestore, uid: string, last?: string):
     const past = entryOf(me, addMonths(month, -1))
     if (before.some((e) => e.month === past.month)) entries.push(past)
   }
-  // Sin estudiar ese mes no se sale, menos quien llega invitado: sale desde que crea su cuenta
-  const { by, mine } = inviteLinks(s.pearls)
-  const shown: Published[] = entries.filter((e) => e.xp > 0 || (by && e.month === +month.replace('-', ''))).map((e) => (mine.length ? { ...e, ids: mine } : e))
+  const { mine } = inviteLinks(s.pearls)
+  const shown: Published[] = entries.map((e) => (mine.length ? { ...e, ids: mine } : e))
   const changed = shown.filter((e) => !before.some((b) => JSON.stringify(b) === JSON.stringify(e)))
-  // Con el progreso borrado, la de este mes sobra
-  const gone = before.filter((b) => entries.some((e) => e.month === b.month) && !shown.some((e) => e.month === b.month))
-  if (!changed.length && !gone.length) return JSON.stringify(shown)
-  const commit = (list: Published[]) => {
-    const batch = writeBatch(db)
-    list.forEach((e) => batch.set(refs[e.month % 2], { ...e, updatedAt: serverTimestamp() }))
-    gone.forEach((e) => batch.delete(refs[e.month % 2]))
-    return batch.commit()
+  if (!changed.length) return JSON.stringify(shown)
+  // De una en una y antes la del mes que se cierra: si el servidor aún no admite la del nuevo, la otra queda puesta
+  const commit = async (list: Published[]) => {
+    for (const e of [...list].sort((a, b) => a.month - b.month)) await setDoc(refs[e.month % 2], { ...e, updatedAt: serverTimestamp() })
   }
   try { await commit(changed) } catch (e) {
     if ((e as { code?: string })?.code !== 'permission-denied' || !mine.length) throw e

@@ -31,7 +31,7 @@ import { Wrapped } from './Wrapped'
 import { playPrize } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
-import { DEFAULT_NAME, markSeen, NAME_MAX, RANKING_NOTICE, setName, setPhoto, setPlainFrame, setShowRomaji, studyDay, useStore } from '../lib/store'
+import { DEFAULT_NAME, markSeen, NAME_MAX, inRanking, RANKING_NOTICE, setName, setPhoto, setPlainFrame, setShowRomaji, studyDay, useStore } from '../lib/store'
 import type { StartQuiz } from '../App'
 import { showSnack } from './Snackbar'
 import { Header, Icon } from './ui'
@@ -517,9 +517,9 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   }, [ended, tried])
   const friend = useStore((s) => newFriends(s).length > 0)
   const result = useStore((s) => pendingResult(s, today.slice(0, 7)))
-  // A quien ya tenía cuenta se le avisa de que sale en el ranking, con lo de sus otros dispositivos ya cargado
+  // A quien ya tenía cuenta, o había pedido no salir, se le avisa de que sale en el ranking, con lo de sus otros dispositivos ya cargado
   const account = useAccount()
-  const unaware = useStore((s) => s.ranking === undefined && !s.seen.includes(RANKING_NOTICE)) && !!account.lastSync && account.signedIn && !paused
+  const unaware = useStore((s) => !inRanking(s)) && !!account.lastSync && account.signedIn && !paused
   const entering = useSyncing(unaware)
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
   // El omamori del Test JLPT, la pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
