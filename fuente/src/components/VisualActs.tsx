@@ -12,12 +12,12 @@ import { Stamp, type ActProps } from './Quiz'
 export const Pic = ({ id, alt = '' }: { id: string; alt?: string }) => <img className="pic" src={`./scenes/${id}.webp`} alt={alt} draggable={false} />
 
 /** Tira de 1 a 3 viñetas; al tocar una se amplía. */
-export function Panels({ images, focus }: { images: string[]; focus?: number }) {
+export function Panels({ images, focus, small }: { images: string[]; focus?: number; small?: boolean }) {
   const [zoom, setZoom] = useState<string | null>(null)
   useBack(!!zoom, () => setZoom(null))
   return (
     <>
-      <div className={`panels panels-${images.length}`}>
+      <div className={`panels panels-${images.length} ${small ? 'panels-small' : ''}`}>
         {images.map((id, i) => (
           <button key={id} type="button" className={`panel-pic ${focus === i ? 'focus' : ''}`} onClick={() => setZoom(id)} aria-label={`Ampliar viñeta ${i + 1}`}>
             <Pic id={id} />
@@ -218,7 +218,6 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
           </ol>
         </>
       )}
-      {result?.ok && a.es && <p className="context">{a.es}</p>}
       {!result && (
         <>
           <p className="answers-label">Arrastra cada viñeta a su hueco o tócalas en orden</p>
