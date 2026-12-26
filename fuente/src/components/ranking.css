@@ -70,6 +70,5 @@
 .ranking-note { margin: 16px 0; }
 .ranking-join { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 16px 0 22px; padding: 16px; border: var(--border); border-radius: 4px; background: var(--green-soft); }
 .ranking-join > * { margin: 0; }
-.ranking-gap { margin: 20px 0 0; }
 .notice-text { margin: 0 0 16px; }
 .notice-out { display: block; margin: 12px auto 0; }

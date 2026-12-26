@@ -42,9 +42,9 @@ export const entryOf = (s: State, month = thisMonth()) => toEntry({
   level: level(totalXp(s, month)).lv,
 }, month)
 
-/** Con los rivales, la clasificación llega como mucho a esta cantidad. Las personas salen siempre, aunque sean más. */
-const FULL = 10
-/** Clasificación del mes de esa fecha con esas personas, yo y los rivales. A partir de FULL, cada persona quita al rival que va último, menos al de un duelo en marcha, que se queda mientras haya sitio. duels: los míos, que también cambian la experiencia de los rivales */
+/** Participantes como mucho, conmigo: primero mis amigos, después otras personas (loadPeople, en rankingCloud.ts) y, si quedan puestos, los rivales */
+export const FULL = 10
+/** Clasificación del mes de esa fecha con esas personas, yo y los rivales que quepan: cada persona de más quita al rival que va último, menos al de un duelo en marcha, que se queda mientras haya sitio. duels: los míos, que también cambian la experiencia de los rivales */
 export function standings(me: Entry, duels: State['duels'], people: Row[] = [], now = new Date()): Placed[] {
   const month = studyDay(now).slice(0, 7)
   const busy = liveDuel(duels)?.rival.id
@@ -70,10 +70,10 @@ function resultOf(pearls: State['pearls'], month: string) {
 export const monthsToClose = (s: Pick<State, 'log' | 'xp' | 'pearls' | 'duels'>, month = thisMonth()) =>
   [...new Set(Object.keys(s.log).map((d) => d.slice(0, 7)))].sort().filter((m) => m < month && monthXp(s, m) > 0 && !resultOf(s.pearls, m))
 
-/** Guarda el puesto final de ese mes. `myPlace`, si ya se sabe por ir detrás de muchas personas. */
-export function closeMonth(month: string, people: Row[] = [], myPlace?: number) {
+/** Guarda el puesto final de ese mes */
+export function closeMonth(month: string, people: Row[] = []) {
   const s = getState()
-  const place = myPlace ?? standings(entryOf(s, month), s.duels, people, endOf(month)).find((r) => r.id === ME)!.place
+  const place = standings(entryOf(s, month), s.duels, people, endOf(month)).find((r) => r.id === ME)!.place
   update((x) => { x.pearls[`${RESULT}${month}/${place}`] = 0 })
   queueMicrotask(notifyTestRecorded)
 }

@@ -33,7 +33,9 @@ service cloud.firestore {
       }
       function valid(d) {
         return d.keys().hasAll(['name', 'photo', 'month', 'xp', 'level', 'streak', 'score', 'updatedAt'])
-          && d.keys().hasOnly(['name', 'photo', 'month', 'xp', 'level', 'streak', 'score', 'updatedAt'])
+          && d.keys().hasOnly(['name', 'photo', 'month', 'xp', 'level', 'streak', 'score', 'updatedAt', 'ids'])
+          // Identificadores de sus enlaces de invitación, al azar: así le reconocen sus amigos
+          && (!('ids' in d) || (d.ids is list && d.ids.size() <= 10 && d.ids.join('').matches('([2-9A-HJ-NP-Z]{5}){1,10}')))
           && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
           && d.photo is string && d.photo.matches('[a-z0-9/-]{0,40}')
           && d.month is int && openMonth(d.month)

@@ -138,7 +138,7 @@ export function Rules() {
 
       <h4>Ranking del mes y marcos</h4>
       <p>Tu puesto depende de la experiencia que ganas en el mes. Si empatas con alguien, cuenta la mejor racha y después el nivel. Si acabas en uno de los tres primeros puestos, al empezar el mes siguiente recibes un marco para tu foto y un omamori. El marco se pone solo y dura ese mes. Mientras tanto, puedes cambiarlo por el básico tocando tu foto en Perfil. Si no ganas ninguno, llevas el básico.</p>
-      <p>Con una cuenta ves en el ranking a otras personas y ellas te ven a ti. Si un amigo estrena Nekongo con tu enlace, entra en el ranking al crear su cuenta. Puedes dejar de aparecer en los ajustes de Perfil. Aunque no aparezcas, tu puesto se calcula igual y ganas los mismos premios.</p>
+      <p>Con una cuenta ves en el ranking a otras personas y ellas te ven a ti. Tu ranking tiene diez puestos como mucho: primero van tus amigos, los que invitaste y quien te invitó, y después otros participantes. Si un amigo estrena Nekongo con tu enlace, entra en el ranking al crear su cuenta. Puedes dejar de aparecer en los ajustes de Perfil. Aunque no aparezcas, tu puesto se calcula igual y ganas los mismos premios.</p>
       <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier} y omamori {COLOR[f.omamori]}</>])} />
 
       <h4>Duelos</h4>

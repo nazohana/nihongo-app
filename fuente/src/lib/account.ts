@@ -230,8 +230,8 @@ export async function closeMonths() {
   }
   for (const month of monthsToClose(getState())) {
     if (month !== people?.month) { closeMonth(month); continue }
-    const { rows, myPlace } = await loadPeople(db, people.uid, entryOf(getState(), month))
-    if (monthsToClose(getState()).includes(month)) closeMonth(month, rows, myPlace)
+    const rows = await loadPeople(db, people.uid, entryOf(getState(), month))
+    if (monthsToClose(getState()).includes(month)) closeMonth(month, rows)
   }
 }
 
