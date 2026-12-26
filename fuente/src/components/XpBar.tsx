@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { level } from '../lib/store'
 import { useBoost, useTotalXp } from '../lib/today'
-import { LevelNum, Xp } from './ui'
+import { LevelNum } from './ui'
 import { BoostFx } from './BoostFx'
 import { PRIZE_NAME, PrizeArt, useLevelPrizes } from './LevelPath'
 
@@ -33,32 +33,36 @@ export function LevelChip({ onClick, place }: { onClick: () => void; place: stri
   )
 }
 
-/** Barra de nivel que avanza desde la experiencia anterior hasta la nueva. Si cruza un nivel se queda llena: lo celebra la pantalla siguiente (AfterTest.tsx). */
-export function XpBar({ from, to }: { from: number; to: number }) {
+/** Barra de nivel que avanza desde la experiencia anterior hasta la nueva, como mucho hasta llenarse. Al parar llama a `onDone`; `children` es lo que va debajo. */
+export function XpBar({ from, to, onDone, children }: { from: number; to: number; onDone: () => void; children?: ReactNode }) {
   const [xp, setXp] = useState(from)
+  const done = useRef(onDone)
+  useEffect(() => { done.current = onDone })
+  const { lv, toNext } = level(from)
+  const end = Math.min(to, from + toNext)
   useEffect(() => {
-    if (to <= from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setXp(to); return }
+    if (end <= from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setXp(end); done.current(); return }
     setXp(from)
-    const DELAY = 700, TIME = 1600
+    const DELAY = 450, TIME = 1500
     let frame = 0
     let start: number | undefined
     const step = (now: number) => {
       start ??= now
       const t = Math.min(1, Math.max(0, (now - start - DELAY) / TIME))
       const ease = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2
-      setXp(from + (to - from) * ease)
+      setXp(t < 1 ? from + (end - from) * ease : end)
       if (t < 1) frame = requestAnimationFrame(step)
+      else done.current()
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
-  }, [from, to])
-  const first = level(from), lv = level(xp)
-  const up = lv.lv > first.lv
+  }, [from, end])
+  const full = xp >= from + toNext
   return (
-    <div className={`level xp-bar ${up ? 'leveled' : ''}`}>
-      <div className="xp-level">Nivel {first.lv}</div>
-      <LevelBar lv={first.lv} progress={up ? 1 : lv.progress} place="resultado" />
-      <small role="status">{up ? <b>¡Has llenado la barra!</b> : <><Xp n={Math.ceil(lv.toNext)} /> para el siguiente nivel</>}</small>
+    <div className={`level xp-bar ${full ? 'leveled' : ''}`}>
+      <div className="xp-level">Nivel {lv}</div>
+      <LevelBar lv={lv} progress={full ? 1 : level(xp).progress} place="resultado" />
+      {children}
     </div>
   )
 }

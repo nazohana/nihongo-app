@@ -20,8 +20,8 @@ const back = (t: number) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2
 /** Azar fijo, de 0 a 1, para repartir los puntos de fuego */
 const chance = (i: number) => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5; return v - Math.floor(v) }
 const COLORS = ['#e9a91f', '#ee7a2b', '#d8371f']
-/** Lo que tarda en abrirse, en segundos, y la espera hasta que la ventana ha subido */
-const WAIT = .45, BLOOM = 1.5
+/** Lo que tarda en abrirse, en segundos, y el respiro de antes */
+const WAIT = .15, BLOOM = 1.5
 
 /** Llama de la racha: brota de una chispa, se abre y se despierta sonriendo. Con más días, más grande, más viva y más contenta. */
 export function Flame({ days }: { days: number }) {

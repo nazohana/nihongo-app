@@ -7,7 +7,7 @@
 .after .party-text { text-wrap: balance; font-size: max(12px, calc(19px + var(--fs, 0px))); }
 
 /* Gato ninja: piezas en % de un marco de 900 x 880 de su lámina, desde (-45, -75). Entra por la izquierda hecho una bola, da dos volteretas y cae en su postura */
-.aseo.ninja { --fly: .95s; --in: .4s; --land: calc(var(--in) + var(--fly)); width: max(150px, min(360px, 88vw, 44vh)); aspect-ratio: 900 / 880; margin-bottom: 18px; }
+.aseo.ninja { --fly: .95s; --in: .1s; --land: calc(var(--in) + var(--fly)); width: max(150px, min(360px, 88vw, 44vh)); aspect-ratio: 900 / 880; margin-bottom: 18px; }
 .ninja::before { width: 80%; top: 56%; }
 .ninja-shadow { position: absolute; left: 10%; top: 93%; width: 76%; height: 6%; border-radius: 50%; background: rgba(70, 50, 38, .22); }
 .ninja-pose, .ninja-cat { position: absolute; inset: 0; transform-origin: 48% 97%; }
@@ -45,8 +45,8 @@
   .ninja .ninja-puff { animation: ninja-puff 1.3s var(--land) cubic-bezier(.1, .7, .3, 1) both; }
   .ninja .ninja-puff.small { animation-duration: 1.7s; animation-delay: calc(var(--land) + .08s); }
   .ninja .ninja-wind { animation: ninja-wind .9s calc(var(--land) + .05s) ease-out both; }
-  .level-new > * { animation: level-new .5s 1.65s cubic-bezier(.3, 1.6, .5, 1) both; }
-  .level-new > :nth-child(2) { animation-delay: 1.85s; } .level-new > :nth-child(n + 3) { animation-delay: 2.15s; }
+  .level-new > * { animation: level-new .5s 1.35s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .level-new > :nth-child(2) { animation-delay: 1.55s; } .level-new > :nth-child(n + 3) { animation-delay: 1.85s; }
 }
 .ninja .l { --way: -1; } .ninja .r { --way: 1; }
 @keyframes ninja-x { from { transform: translateX(-130%); } to { transform: none; } }
@@ -85,7 +85,14 @@
   25%, 60% { opacity: 1; }
   100% { opacity: 0; transform: translateX(calc(var(--way) * 45%)) scaleX(var(--way)); }
 }
-/* Nivel conseguido, en grande: el kanji en su etiqueta verde y la cifra debajo */
+/* Progreso del nivel: la barra y, si no se llena, lo que falta */
+.after .xp-bar { width: min(460px, 100%); margin: 10px 0; text-align: center; }
+.after .xp-level { margin-bottom: 8px; font-size: max(16px, calc(26px + var(--fs, 0px))); font-weight: 800; }
+.after .xp-bar .bar { height: 20px; }
+.xp-left { margin-top: 18px; visibility: hidden; }
+.xp-left.on { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) { .xp-left.on { animation: level-new .5s cubic-bezier(.3, 1.6, .5, 1) both; } }
+/* Nivel completado, en grande: el kanji en su etiqueta verde y la cifra debajo */
 .level-new { display: flex; flex-direction: column; align-items: center; }
 .level-big { margin: 12px 0 4px; min-width: 104px; box-sizing: border-box; padding: 14px 20px; border: var(--border); border-radius: 4px; box-shadow: 5px 5px 0 var(--ink); background: var(--olive); color: #fff; font-size: max(40px, calc(68px + var(--fs, 0px))); font-weight: 800; line-height: 1; }
 .level-digit { margin: 8px 0 0; font-weight: 800; color: var(--green); font-size: max(16px, calc(26px + var(--fs, 0px))); }
@@ -99,8 +106,8 @@
 .streak-num small { margin-left: 10px; font-size: max(18px, calc(32px + var(--fs, 0px))); }
 .streak-num .old { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  .streak-num .old { visibility: visible; animation: streak-old .3s 1.9s ease-in both; }
-  .streak-num .new { animation: streak-new .6s 2.1s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .streak-num .old { visibility: visible; animation: streak-old .3s 1.6s ease-in both; }
+  .streak-num .new { animation: streak-new .6s 1.8s cubic-bezier(.3, 1.6, .5, 1) both; }
 }
 @keyframes streak-old { to { transform: translateY(-60%); opacity: 0; } }
 @keyframes streak-new { from { transform: translateY(60%) scale(.5); opacity: 0; } }

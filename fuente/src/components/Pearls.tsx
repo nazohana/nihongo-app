@@ -58,8 +58,8 @@ export function PearlTip({ calm, loading, place, onDone }: { calm: boolean; load
   )
 }
 
-/** Lo que tarda en subir la ventana de un premio (sheet-up, en styles.css): lo de dentro empieza a moverse después */
-export const SHEET_MS = 450
+/** Respiro entre que aparece un premio y empieza a moverse lo de dentro */
+export const START_MS = 150
 
 /** Número que sube desde cero. */
 export function CountUp({ to, ms = 1300 }: { to: number; ms?: number }) {
@@ -67,7 +67,7 @@ export function CountUp({ to, ms = 1300 }: { to: number; ms?: number }) {
   useEffect(() => {
     if (calm()) return
     let raf = 0
-    const t0 = performance.now() + SHEET_MS
+    const t0 = performance.now() + START_MS
     const step = (t: number) => {
       const k = Math.min(1, Math.max(0, (t - t0) / ms))
       setN(Math.round(to * (1 - (1 - k) ** 3)))
@@ -132,7 +132,7 @@ export function PearlRain({ count = 6 }: { count?: number }) {
       const top = Math.max(0, box.current?.getBoundingClientRect().top ?? 0)
       balls.forEach((b) => { b.y -= top })
       raf = requestAnimationFrame(frame)
-    }, SHEET_MS)
+    }, START_MS)
     return () => { clearTimeout(wait); cancelAnimationFrame(raf) }
   }, [count])
   return (

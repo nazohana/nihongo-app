@@ -766,11 +766,11 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .puzzle-cut, .puzzle-cut-shadow { fill: none; stroke: #fff; stroke-width: 1.1; stroke-linejoin: round; }
 .puzzle-cut-shadow { stroke: rgba(70, 50, 38, .6); }
 .puzzle.is-flying { z-index: 3; }
-/* Pieza nueva: cuando la ventana ya ha subido (0,45 s) entra girando en 1 s, la cruza un brillo (hasta 2,05 s), espera 1 s y baja a su hueco en 0,7 s. El total está en PIECE_MS.
+/* Pieza nueva: a los 0,15 s entra girando en 1 s, la cruza un brillo (hasta 1,75 s), espera 1 s y baja a su hueco en 0,7 s. El total está en PIECE_MS.
    Mide el doble que el puzzle, así que scale(.5) es la de su sitio; de .2 a .6 son .4 y 1,2 veces ese tamaño. */
-.puzzle svg.piece-new { inset: auto; left: -50%; top: -50%; width: 200%; height: 200%; pointer-events: none; animation: piece-pop 1s cubic-bezier(.68, -.6, .32, 1.6) .45s both, piece-place .7s cubic-bezier(.68, -.6, .32, 1.6) 3.05s forwards; }
+.puzzle svg.piece-new { inset: auto; left: -50%; top: -50%; width: 200%; height: 200%; pointer-events: none; animation: piece-pop 1s cubic-bezier(.68, -.6, .32, 1.6) .15s both, piece-place .7s cubic-bezier(.68, -.6, .32, 1.6) 2.75s forwards; }
 .piece-shadow { fill: rgba(40, 22, 14, .45); }
-.piece-shine { transform-box: fill-box; transform-origin: center; animation: piece-shine .6s ease-in-out 1.45s both; }
+.piece-shine { transform-box: fill-box; transform-origin: center; animation: piece-shine .6s ease-in-out 1.15s both; }
 @keyframes piece-pop {
   from { transform: perspective(1200px) translate3d(calc(var(--x) + 14%), calc(var(--y) + 26%), -300px) rotate3d(.35, 1, .15, -360deg) scale(.2); opacity: 0; }
   25% { opacity: 1; }
@@ -897,17 +897,19 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 @keyframes float-shadow { 50% { transform: scale(.75); opacity: .55; } }
 .ember { position: absolute; bottom: 4%; width: 7px; height: 7px; border-radius: 50%; background: #ffb02e; box-shadow: 0 0 8px 2px #ff6a1e; pointer-events: none; opacity: 0; animation: ember 4s linear infinite; }
 @keyframes ember { 10% { opacity: 1; } 70% { opacity: .9; } 100% { transform: translate(var(--dx), -420px) scale(.3); opacity: 0; } }
-/* Ventanas de premio: cada una sube y ocupa toda la pantalla, y al aceptarla sale la siguiente. El texto se desplaza si no cabe y el botón queda siempre a la vista */
+/* Ventanas de premio: cada una ocupa toda la pantalla y al aceptarla sale la siguiente. El texto se desplaza si no cabe y el botón queda siempre a la vista */
 .party { grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch; padding: 0; background: #1b3a66; z-index: 60; }
 .party-card { display: flex; flex-direction: column; border-radius: 4px; width: min(520px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); padding: 20px; }
-.party > .party-card { width: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: max(20px, env(safe-area-inset-top)) max(16px, calc((100% - 560px) / 2)) max(20px, env(safe-area-inset-bottom)); animation: sheet-up .45s cubic-bezier(.2, .7, .2, 1) both; }
+.party > .party-card { width: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: max(20px, env(safe-area-inset-top)) max(16px, calc((100% - 560px) / 2)) max(20px, env(safe-area-inset-bottom)); }
+/* Lo que sale al acabar un test son vistas seguidas: cada una aparece en su sitio, sin animación. Solo suben desde abajo las ventanas sueltas */
+.party > :is(.gambare, .join, .welcome:not(.daijobu)) { animation: sheet-up .45s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 .party-body { min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 4px 14px; }
 /* Centrado en lo alto, sin cortarse por arriba cuando no cabe */
 .party > .party-card > .party-body { flex: 1; display: flex; flex-direction: column; }
 .party > .party-card > .party-body > * { flex: none; }
 .party > .party-card > .party-body::before, .party > .party-card > .party-body::after { content: ''; margin: auto; }
-@media (prefers-reduced-motion: reduce) { .party > .party-card { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .party > .party-card.party-card { animation: none; } }
 .party-body h2 { margin: 0; font-family: "Fredoka", var(--round); font-stretch: 87.5%; font-variation-settings: "wdth" 87.5; font-size: max(24px, calc(36px + var(--fs, 0px))); line-height: 1.15; }
 .party-jp { margin: 0; font-weight: 800; font-size: max(16px, calc(22px + var(--fs, 0px))); color: var(--red); }
 .party-text { margin: 12px 0 0; }
