@@ -3,6 +3,7 @@ import { useBack } from '../lib/back'
 import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Es, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
+import { playPrize } from '../lib/sounds'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
 import { getSettings, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, totalXp, streakDays, type State } from '../lib/store'
@@ -133,7 +134,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => {
     if (results[idx] || view !== idx) return
     recordAnswer(refs, ok, !!spec.review)
-    if (ok) setScore((s) => s + 1)
+    if (ok) { setScore((s) => s + 1); playPrize('acierto') }
     if (a.kind === 'choice' && a.section) {
       const p = parts.current[a.section.part]
       p.total++

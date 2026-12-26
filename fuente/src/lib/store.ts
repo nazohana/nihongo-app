@@ -10,7 +10,7 @@ export interface Settings {
   /** Rōmaji debajo de todo el japonés (Ja, en lib/furigana.tsx). Lo activa quien empieza de cero en la bienvenida. */
   showRomaji: boolean
   autoSpeak: boolean
-  /** Sonidos al recibir un premio (lib/sounds.ts) */
+  /** Sonidos al acertar, subir de nivel y recibir premios (lib/sounds.ts) */
   prizeSounds: boolean
   /** Tamaño de letra: 1–8 (3 por defecto); cada paso son 4px */
   fontLevel: number
