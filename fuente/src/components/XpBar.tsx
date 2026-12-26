@@ -5,8 +5,8 @@ import { LevelNum } from './ui'
 import { BoostFx } from './BoostFx'
 import { PRIZE_NAME, PrizeArt, useLevelPrizes } from './LevelPath'
 
-/** Barra de nivel con el premio del siguiente al final: es lo que se consigue al llenarla. `place`: en qué sección está, para los rayos del X2 y el X3. */
-export function LevelBar({ lv, progress, place }: { lv: number; progress: number; place: string }) {
+/** Barra de nivel con el premio del siguiente al final: es lo que se consigue al llenarla. `goal`: lo que se ve ahí en vez del premio. `place`: en qué sección está, para los rayos del X2 y el X3. */
+export function LevelBar({ lv, progress, place, goal }: { lv: number; progress: number; place: string; goal?: ReactNode }) {
   const boost = useBoost()
   const next = useLevelPrizes(lv + 1)[lv - 1]
   // Al acabar un test el nivel ya está dado mientras la barra aún avanza: se sigue viendo el omamori, sin destapar lo que trae
@@ -14,7 +14,7 @@ export function LevelBar({ lv, progress, place }: { lv: number; progress: number
   return (
     <div className={`level-bar ${boost ? `boost-${boost}` : ''}`}>
       <div className="spark-bar"><div className="bar"><div style={{ width: `${progress * 100}%` }} /></div>{boost && <BoostFx boost={boost} place={place} />}</div>
-      <span className="level-prize" role="img" aria-label={`Premio del nivel ${lv + 1}: ${PRIZE_NAME[prize.kind]}`}><PrizeArt prize={prize} small /></span>
+      {goal ?? <span className="level-prize" role="img" aria-label={`Premio del nivel ${lv + 1}: ${PRIZE_NAME[prize.kind]}`}><PrizeArt prize={prize} small /></span>}
     </div>
   )
 }
@@ -33,7 +33,7 @@ export function LevelChip({ onClick, place }: { onClick: () => void; place: stri
   )
 }
 
-/** Barra de nivel que avanza desde la experiencia anterior hasta la nueva, como mucho hasta llenarse. Al parar llama a `onDone`; `children` es lo que va debajo. */
+/** Barra de nivel que avanza nada más salir desde la experiencia anterior hasta la nueva, como mucho hasta llenarse. Al final lleva la pastilla del nivel siguiente, apagada hasta que se llega. Al parar llama a `onDone`; `children` es lo que va debajo. */
 export function XpBar({ from, to, onDone, children }: { from: number; to: number; onDone: () => void; children?: ReactNode }) {
   const [xp, setXp] = useState(from)
   const done = useRef(onDone)
@@ -43,12 +43,12 @@ export function XpBar({ from, to, onDone, children }: { from: number; to: number
   useEffect(() => {
     if (end <= from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setXp(end); done.current(); return }
     setXp(from)
-    const DELAY = 450, TIME = 1500
+    const TIME = 1500
     let frame = 0
     let start: number | undefined
     const step = (now: number) => {
       start ??= now
-      const t = Math.min(1, Math.max(0, (now - start - DELAY) / TIME))
+      const t = Math.min(1, Math.max(0, (now - start) / TIME))
       const ease = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2
       setXp(t < 1 ? from + (end - from) * ease : end)
       if (t < 1) frame = requestAnimationFrame(step)
@@ -61,7 +61,7 @@ export function XpBar({ from, to, onDone, children }: { from: number; to: number
   return (
     <div className={`level xp-bar ${full ? 'leveled' : ''}`}>
       <div className="xp-level">Nivel {lv}</div>
-      <LevelBar lv={lv} progress={full ? 1 : level(xp).progress} place="resultado" />
+      <LevelBar lv={lv} progress={full ? 1 : level(xp).progress} place="resultado" goal={<span className="xp-goal"><LevelNum n={Math.max(lv + 1, level(to).lv)} /></span>} />
       {children}
     </div>
   )

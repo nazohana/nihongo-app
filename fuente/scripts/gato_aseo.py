@@ -23,6 +23,9 @@ SHEETS = {
     # La cola sale del cuerpo (split_tail) y los párpados se pintan encima de los ojos (lids)
     'neko-ninja-piezas.png': (.62, {'ninja-cuerpo': (25, 25, 785, 795), 'ninja-cola': (500, 325, 710, 580, (640, 480)), 'ninja-parpadea': (200, 248, 480, 350, None), 'ninja-brazo': (975, 25, 1200, 530), 'ninja-bola': (762, 500, 1190, 975), 'ninja-humo': (1190, 735, 1522, 982)}),
     'neko-samurai-tronco-piezas.png': (.66, {'corte-listo': (20, 158, 460, 832), 'corte-tajo': (482, 158, 1445, 832), 'corte-tronco1': (1050, 538, 1214, 692), 'corte-tronco2': (1218, 538, 1363, 692), 'corte-tronco3': (1364, 538, 1514, 696), 'corte-astilla1': (1100, 745, 1205, 830, (1146, 780)), 'corte-astilla2': (1275, 720, 1360, 812, (1325, 763))}),
+    # Los dos pasos comparten el sitio del cuerpo, para que no tiemble al andar
+    'neko-samurai-camina.png': (.6, {'corte-paso1': (4, 150, 480, 872), 'corte-paso2': (518, 150, 994, 872)}),
+    'neko-geisha-camina.png': (.6, {'geisha-paso1': (26, 95, 441, 905), 'geisha-paso2': (574, 95, 989, 905)}),
     # Las dos caras tienen la misma forma y van a la misma altura
     'neko-geisha-piezas.png': (.6, {'geisha-cuerpo': (25, 100, 995, 975, (470, 720)), 'geisha-canta': (1020, 0, 1472, 361), 'geisha-mira': (1020, 353, 1472, 714), 'geisha-brazo': (1042, 702, 1510, 1024, (1180, 860))}),
 }

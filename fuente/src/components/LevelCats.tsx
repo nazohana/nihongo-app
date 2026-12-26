@@ -40,10 +40,11 @@ const CUTS = ['M1236 175Q1150 390 1160 560', 'M1338 165Q1262 380 1252 565']
 /** Astillas: cuál, hacia dónde salen, en % de su ancho, y giro */
 const CHIPS: [number, number, number, number][] = [[1, -190, -150, -300], [2, -90, -260, 240], [1, 60, -290, 420], [2, 150, -200, -260], [1, 195, -90, 360], [2, -30, -160, -420], [1, 130, -120, 200], [2, 175, -250, 300]]
 
-/** El samurái espera, desenvaina y corta en tres un tronco que llega volando; los trozos y las astillas caen al suelo */
+/** El samurái entra andando, se planta, desenvaina y corta en tres un tronco que llega volando; los trozos y las astillas caen al suelo */
 const SamuraiCut = () => (
   <div className="aseo corte" aria-hidden>
     <span className="corte-shadow" />
+    <Walk name="corte" />
     <Piece className="corte-ready" name="corte-listo" />
     <div className="corte-lunge"><Piece className="corte-slash" name="corte-tajo" /><i className="corte-glint" /></div>
     <div className="corte-fly">{[1, 2, 3].map((n) => <div key={n} className={`corte-log l${n}`}><Piece name={`corte-tronco${n}`} /></div>)}</div>
@@ -57,7 +58,7 @@ const SamuraiCut = () => (
 /** Rayos alrededor de la geisha: sitio, tamaño y giro */
 const BOLTS: [number, number, number, number][] = [[60, 250, 1.1, -24], [180, 60, .8, 8], [930, 420, 1, 24], [760, 40, .7, 14], [30, 560, .8, -40], [985, 640, .75, 48]]
 
-/** La geisha toca el shamisen como una guitarra eléctrica: rasguea sin parar, sacude la cabeza y suelta rayos con cada golpe fuerte */
+/** La geisha toca el shamisen como una guitarra eléctrica: entra a pasitos, se arrodilla, rasguea a toda prisa sacudiendo la cabeza, con rayos en cada golpe fuerte, y al terminar se queda sonriendo */
 const GeishaRock = () => (
   <div className="aseo geisha" aria-hidden>
     <svg className="geisha-fx" viewBox="10 10 990 970">
@@ -65,6 +66,7 @@ const GeishaRock = () => (
       <circle className="geisha-ring two" cx="470" cy="520" r="420" pathLength={36} />
       {BOLTS.map(([x, y, s, r], i) => <g key={i} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}><path className={`geisha-bolt b${i % 2}`} d="M14-92-34 10H-4L-20 92 40-22H8L34-92Z" /></g>)}
     </svg>
+    <Walk name="geisha" />
     <div className="geisha-all">
       <Piece className="geisha-body" name="geisha-cuerpo" />
       <div className="geisha-arm"><Piece name="geisha-brazo" /></div>
@@ -73,8 +75,12 @@ const GeishaRock = () => (
   </div>
 )
 
+/** Entra andando desde fuera de la pantalla, por la izquierda */
+const Walk = ({ name }: { name: string }) => <div className="walk"><div className="walk-bob"><Piece name={`${name}-paso1`} /><Piece className="walk-pass" name={`${name}-paso2`} /></div></div>
+
 const HEROES: Record<Hero, () => ReactNode> = { ninja: NinjaCat, samurai: SamuraiCut, geisha: GeishaRock }
-export const HERO_SOUND: Record<Hero, PrizeSound> = { ninja: 'ninja', samurai: 'tajo', geisha: 'shamisen' }
+/** Sonido de cada uno y cuándo empieza, en segundos: a la vez que lo que se ve en level-cats.css */
+export const HERO_SOUND: Record<Hero, [PrizeSound, number]> = { ninja: ['ninja', .2], samurai: ['tajo', 1.35], geisha: ['shamisen', 1.95] }
 
 export function HeroCat({ hero }: { hero: Hero }) {
   const Drawing = HEROES[hero]
@@ -83,8 +89,8 @@ export function HeroCat({ hero }: { hero: Hero }) {
 
 const PIECES: Record<Hero, string[]> = {
   ninja: ['cuerpo', 'cola', 'parpadea', 'brazo', 'bola', 'humo'].map((n) => `ninja-${n}`),
-  samurai: ['listo', 'tajo', 'tronco1', 'tronco2', 'tronco3', 'astilla1', 'astilla2'].map((n) => `corte-${n}`),
-  geisha: ['cuerpo', 'mira', 'canta', 'brazo'].map((n) => `geisha-${n}`),
+  samurai: ['paso1', 'paso2', 'listo', 'tajo', 'tronco1', 'tronco2', 'tronco3', 'astilla1', 'astilla2'].map((n) => `corte-${n}`),
+  geisha: ['paso1', 'paso2', 'cuerpo', 'mira', 'canta', 'brazo'].map((n) => `geisha-${n}`),
 }
 let loaded: HTMLImageElement[] = []
 /** Deja listos los dibujos mientras se ve el resultado, para que el gato salga desde el primer instante */
