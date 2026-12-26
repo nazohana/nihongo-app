@@ -43,7 +43,8 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .omamori { --w: min(230px, 58vw, 30vh); position: relative; display: block; width: var(--w); height: calc(var(--w) * 2.05); padding: 0; transition: transform .35s cubic-bezier(.3, 1.8, .5, 1); animation: omamori-in .7s cubic-bezier(.3, 1.4, .5, 1) both; -webkit-touch-callout: none; }
 /* El pequeño, por terminar el Test JLPT sin aprobar */
 .is-small .omamori { --w: min(140px, 36vw, 19vh); }
-.omamori:focus-visible { outline: 3px solid #fff6e4; outline-offset: 10px; border-radius: 4px; }
+/* Recibe el foco solo al abrirse la ventana: sin marco, que es lo único que se puede tocar */
+.omamori:focus-visible { outline: none; }
 @keyframes omamori-in { from { transform: translateY(60px) scale(.5); opacity: 0; } }
 /* Halo suave por detrás */
 .omamori::before { content: ''; position: absolute; left: 50%; top: 55%; width: 230%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 226, 150, .42), rgba(255, 226, 150, 0)); pointer-events: none; }
@@ -164,9 +165,6 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .masu, .masu-back { position: absolute; left: 0; right: 0; bottom: 0; border: 3px solid var(--ink); border-radius: 4px; }
 .masu { height: 38px; background: repeating-linear-gradient(2deg, #e0b26f 0 9px, #d9a75f 9px 11px); }
 .masu-back { height: 56px; background: #a97842; }
-
-/* Mientras gira no lleva el marco del foco */
-.omamori-stage:not(.is-idle) .omamori { outline: none; }
 
 /* Con menos movimiento no gira ni destella: solo se desvanece, y aparece el del color nuevo */
 @media (prefers-reduced-motion: reduce) {

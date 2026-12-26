@@ -900,6 +900,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 /* Ventanas de premio: cada una ocupa toda la pantalla y al aceptarla sale la siguiente. El texto se desplaza si no cabe y el botón queda siempre a la vista */
 .party { grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch; padding: 0; background: #1b3a66; z-index: 60; }
 .party-card { display: flex; flex-direction: column; border-radius: 4px; width: min(520px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); padding: 20px; }
+html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .party > .party-card { width: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: max(20px, env(safe-area-inset-top)) max(16px, calc((100% - 560px) / 2)) max(20px, env(safe-area-inset-bottom)); }
 /* Lo que sale al acabar un test son vistas seguidas: cada una aparece en su sitio, sin animación. Solo suben desde abajo las ventanas sueltas */
 .party > :is(.gambare, .join, .welcome:not(.daijobu)) { animation: sheet-up .45s cubic-bezier(.2, .7, .2, 1) both; }

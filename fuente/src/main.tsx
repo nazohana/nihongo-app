@@ -6,6 +6,9 @@ import { addStartupImages } from './lib/startupImage'
 import { startAutoSync } from './lib/sync'
 import { startUpdates } from './lib/updates'
 startAutoSync()
+// El marco del foco de los botones de las ventanas, que lo reciben solos al abrirse, solo se ve si se usa el tabulador (html.keys, en styles.css)
+addEventListener('keydown', (e) => { if (e.key === 'Tab') document.documentElement.classList.add('keys') })
+addEventListener('pointerdown', () => document.documentElement.classList.remove('keys'))
 // La app se monta oculta mientras se ve la portada; las felicitaciones y sus sonidos esperan a que acabe
 const root = createRoot(document.getElementById('root')!)
 void playSplash(() => root.render(<App ready={false} />)).then(() => {
