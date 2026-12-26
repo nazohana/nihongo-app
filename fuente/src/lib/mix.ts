@@ -129,8 +129,10 @@ export function buildVocabTest(words: VocabWord[], n = testLength()): Activity[]
   return mix(vocabUnits(words), [], { subs: [], top: 10, words: new Set(words.map((w) => w.jp)), forms: new Set() }, n)
 }
 
-/** Examen de nivel: 30 actividades mezclando gramática de todos los temas y vocabulario. */
-export function buildExam(level: 'N5' | 'N4', n = 30): Activity[] {
+/** Actividades de «Practicar N5» y «Practicar N4» */
+export const PRACTICE_LENGTH = { N5: 20, N4: 30 } as const
+/** Práctica de un nivel entero: mezcla gramática de todos los temas y vocabulario. */
+export function buildExam(level: 'N5' | 'N4', n: number = PRACTICE_LENGTH[level]): Activity[] {
   const subs = TOPICS.filter((t) => t.level === level).flatMap((t) => t.subtopics).filter((s) => s.items.length)
   const asked = new Asked()
   const g = buildSubsTest(subs, Math.round(n * 0.7), asked)
