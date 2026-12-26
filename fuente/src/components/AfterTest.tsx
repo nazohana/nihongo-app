@@ -1,21 +1,25 @@
-import { useCallback, useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
+import type { Ending } from '../lib/pauses'
 import { playPrize, type PrizeSound } from '../lib/sounds'
+import { level } from '../lib/store'
 import { Flame } from './Flame'
-import { LevelNum } from './ui'
-import './gambare.css'
+import { EndingCat } from './Gambare'
+import { LevelNum, Xp } from './ui'
+import { XpBar } from './XpBar'
 import './after-test.css'
 
-/** Lo que sale después del resultado, a pantalla completa y antes de los premios */
-export type AfterStep = { kind: 'nivel'; level: number } | { kind: 'racha'; from: number; to: number }
+/** Lo que sale después del resultado, a pantalla completa y antes de los premios. `from` y `to`, en «nivel»: la experiencia de antes y la de ahora. */
+export type AfterStep = { kind: 'nivel'; from: number; to: number; cat: Ending } | { kind: 'racha'; from: number; to: number }
 
 export const AfterTest = ({ step, onClose }: { step: AfterStep; onClose: () => void }) =>
-  step.kind === 'nivel' ? <LevelUp level={step.level} onClose={onClose} /> : <StreakUp from={step.from} to={step.to} onClose={onClose} />
+  step.kind === 'nivel' ? <Progress from={step.from} to={step.to} cat={step.cat} onClose={onClose} /> : <StreakUp from={step.from} to={step.to} onClose={onClose} />
 
-function Screen({ label, sound, onClose, children }: { label: string; sound: PrizeSound; onClose: () => void; children: ReactNode }) {
+/** Suena al abrirse y, si cambia `sound`, otra vez */
+function Screen({ label, sound, onClose, children }: { label: string; sound?: PrizeSound; onClose: () => void; children: ReactNode }) {
   const btn = useRef<HTMLButtonElement>(null)
   const opened = useRef(0)
-  useEffect(() => { opened.current = Date.now(); btn.current?.focus({ preventScroll: true }); playPrize(sound, .4) }, [sound])
+  useEffect(() => { opened.current = Date.now(); btn.current?.focus({ preventScroll: true }); if (sound) playPrize(sound, .1) }, [sound])
   // Un doble toque en la pantalla anterior no debe cerrarla antes de verla
   const close = useCallback(() => { if (Date.now() - opened.current > 500) onClose() }, [onClose])
   useBack(true, close)
@@ -29,16 +33,35 @@ function Screen({ label, sound, onClose, children }: { label: string; sound: Pri
   )
 }
 
-function LevelUp({ level, onClose }: { level: number; onClose: () => void }) {
+/** Lo que se ve la barra llena antes de dar paso al ninja */
+const FULL_MS = 700
+
+/** La barra de nivel avanza. Si se llena, desaparece y llega el ninja con el nivel nuevo; si no, se queda con un gato y lo que falta. */
+function Progress({ from, to, cat, onClose }: { from: number; to: number; cat: Ending; onClose: () => void }) {
+  const now = level(to), up = now.lv > level(from).lv
+  const [phase, setPhase] = useState<'bar' | 'full' | 'won'>('bar')
+  useEffect(() => {
+    if (phase !== 'full' || !up) return
+    const t = setTimeout(() => setPhase('won'), FULL_MS)
+    return () => clearTimeout(t)
+  }, [phase, up])
+  const won = phase === 'won'
   return (
-    <Screen label={`¡Nivel ${level} conseguido!`} sound="nivel" onClose={onClose}>
-      <NinjaCat />
-      <div className="level-new">
-        <h2>¡Nivel conseguido!</h2>
-        <div className="level-big"><LevelNum n={level} /></div>
-        <p className="level-digit" aria-hidden>Nivel {level}</p>
-        <p className="party-text">Entra en tu progreso para ver tu nuevo premio.</p>
-      </div>
+    <Screen label={won ? `¡Nivel ${now.lv} completado!` : 'Tu progreso'} sound={won ? 'nivel' : undefined} onClose={up && !won ? () => setPhase('won') : onClose}>
+      {won ? <>
+        <NinjaCat />
+        <div className="level-new">
+          <h2>¡Nivel completado!</h2>
+          <div className="level-big"><LevelNum n={now.lv} /></div>
+          <p className="level-digit" aria-hidden>Nivel {now.lv}</p>
+          <p className="party-text">Entra en tu progreso para ver tu nuevo premio.</p>
+        </div>
+      </> : <>
+        {!up && <EndingCat cat={cat} />}
+        <XpBar from={from} to={to} onDone={() => setPhase('full')}>
+          {!up && <div className={`xp-left ${phase === 'full' ? 'on' : ''}`}><h2>¡Ya queda menos!</h2><p className="party-text"><Xp n={Math.ceil(now.toNext)} /> para el nivel {now.lv + 1}</p></div>}
+        </XpBar>
+      </>}
     </Screen>
   )
 }

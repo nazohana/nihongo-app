@@ -6,7 +6,7 @@ import { photoImg } from '../lib/photo'
 import { clearOmamori, useOmamori, boostStart } from '../lib/pearls'
 import { EXAM_ART, omamoriImg, topicIcon, topicTitle } from './LevelPath'
 import { FramedPhoto, photoName } from './Badges'
-import { CountUp, PEARL, PearlRain, SHEET_MS } from './Pearls'
+import { CountUp, PEARL, PearlRain, START_MS } from './Pearls'
 import { addMonths, monthWord, PIECES, type Tier } from '../lib/badges'
 import { setPhoto, thisMonth } from '../lib/store'
 import { playPrize } from '../lib/sounds'
@@ -95,7 +95,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
     if (phase === 'idle') return step ? undefined : playPrize('omamori')
     if (phase === 'open' || phase === 'turn') return playPrize('giro')
     if (phase === 'born') return playPrize('dorado')
-    if (!gift.piece) playPrize(gift.avatar || gift.topic ? 'avatar' : gift.frame ? 'marco' : gift.x3 ? 'x3' : gift.x2 ? 'x2' : gift.protector ? 'racha' : gift.exam ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', SHEET_MS / 1000)
+    if (!gift.piece) playPrize(gift.avatar || gift.topic ? 'avatar' : gift.frame ? 'marco' : gift.x3 ? 'x3' : gift.x2 ? 'x2' : gift.protector ? 'racha' : gift.exam ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', START_MS / 1000)
   }, [phase])
   const close = () => { clearOmamori(); onClose() }
   useBack(!!gift, close)

@@ -34,7 +34,7 @@ const SEAMS = cuts.map((c) => `M50 50${go(c)}`).join('')
 /** Centro de cada pieza, en el mismo orden */
 const CENTERS = cuts.map((_, i) => turn([26, 26], i))
 /** Lo que dura la llegada de una pieza nueva; los pasos están en styles.css (piece-pop, piece-shine y piece-place) */
-export const PIECE_MS = 3750
+export const PIECE_MS = 3450
 
 /** Pieza que acaba de llegar: entra girando en 3D hasta quedar algo más grande que su hueco, la cruza un brillo y se coloca. Se dibuja ya en grande y se reduce, para que no se vea borrosa. */
 function NewPiece({ img, i, onDone }: { img: string; i: number; onDone: () => void }) {

@@ -18,7 +18,6 @@ import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { WEEKLY_TIMES } from '../lib/weekly'
 import { AfterTest, type AfterStep } from './AfterTest'
-import { XpBar } from './XpBar'
 import { Icon, Xp } from './ui'
 import { JlptEnd, JlptParty } from './JlptEnd'
 import { ShareExam } from './ShareExam'
@@ -77,7 +76,7 @@ export type Result = { ok: boolean; explanation?: string; picked?: string; remin
 
 /** onCancel: se ha cerrado la ventana de crear la cuenta, sin que el test cuente */
 export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () => void; onCancel: () => void }) {
-  /** Pantallas que salen tras el resultado (subida de nivel y racha) y cuál se ve; -1, aún el resultado */
+  /** Pantallas que salen tras el resultado (progreso del nivel y racha) y cuál se ve; -1, aún el resultado */
   const [after, setAfter] = useState<{ steps: AfterStep[]; at: number }>({ steps: [], at: -1 })
   /** Del resultado a esas pantallas y, tras la última, fuera del test: entonces salen los premios */
   const leave = () => { if (after.at + 1 < after.steps.length) setAfter({ ...after, at: after.at + 1 }); else onExit() }
@@ -176,9 +175,11 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), jlptLevel && jlptScore(jlptLevel, parts.current))
     // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
     setGained({ weekly, boost, from, to: totalXp(getState()), seconds })
-    const lv = level(totalXp(getState())).lv, days = streakOf(getState())
+    const to = totalXp(getState()), days = streakOf(getState())
+    setCat(pickEnding(pauses.length))
     setAfter({ at: -1, steps: [
-      ...(lv > level(from).lv ? [{ kind: 'nivel' as const, level: lv }] : []),
+      // Con otro gato, que no sea el del resultado
+      ...(to > from ? [{ kind: 'nivel' as const, from, to, cat: pickEnding(pauses.length + 1) }] : []),
       ...(days > streak ? [{ kind: 'racha' as const, from: streak, to: days }] : []),
     ] })
     const count = piecesOf(getState(), week)
@@ -190,7 +191,6 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
       if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })
       else giveOmamori((score / total) * 100, jlptLevel)
     }
-    setCat(pickEnding(pauses.length))
     setEnding(true)
     setView(total)
   }
@@ -219,7 +219,6 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
             <div><b>{testTime(gained.seconds)}</b><small>Tiempo de estudio</small></div>
             <div><b className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.weekly && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</b><small>Experiencia ganada</small></div>
           </div>
-          <XpBar from={gained.from} to={gained.to} />
           {spec.placement && <Placement topics={spec.placement} hits={results.map((r) => !!r?.ok)} />}
           {spec.exam && (pct >= EXAM_PASS
             ? <div className="exam-banner pass">¡Un {pct}%, muy bien! Ya puedes ir a por el Test JLPT {spec.exam}{spec.exam === 'N5' && !getState().unlocked.N4 && ', el que desbloquea el N4'}.</div>

@@ -479,7 +479,8 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   const now = useNow()
   // Pone los duelos al día antes de cerrar el mes: sus puntos cuentan para el ranking
   const [checked, setChecked] = useState(0)
-  useEffect(() => { if (!paused) { refreshDuels(now); setChecked(now) } }, [paused, now])
+  // Antes de pintar, como al abrir la siguiente: entre una vista y otra no se debe ver la app de detrás
+  useLayoutEffect(() => { if (!paused) { refreshDuels(now); setChecked(now) } }, [paused, now])
   const news = useStore(duelNews)
   const challenge = useStore((s) => (challengeNow(s, now) ? 'duelo/reto' : null))
   const weak = useStore((s) => (weakTests(s, now) ? 'daijobu' : null))
@@ -523,7 +524,7 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
     ?? (showWrapped ? null : challenge)
     ?? (showWrapped ? null : weak) // la última: su aviso de gracias no puede quedar tapado por otra ventana
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
-  useEffect(() => { if (!open && !buying && !paused && next) setOpen(next) }, [open, buying, paused, next])
+  useLayoutEffect(() => { if (!open && !buying && !paused && next) setOpen(next) }, [open, buying, paused, next])
   // Los protectores se gastan solos, con los días de los otros dispositivos ya contados. El aviso espera a que no quede ninguna ventana.
   const days = useStore((s) => s.days), pearls = useStore((s) => s.pearls)
   const [shield, setShield] = useState<ReturnType<typeof protectStreak>>(null)
