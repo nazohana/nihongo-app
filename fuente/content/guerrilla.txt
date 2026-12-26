@@ -24,6 +24,7 @@ i g-presentarse
 = さようなら。 | Adiós. | Dejas el pueblo y seguramente no volverás a ver a tus anfitriones. | adios
 = じゃあ、また。 | ¡Hasta luego! | Te despides de un amigo con el que has quedado otra vez mañana. | adios
 = お元気{げんき}ですか。 | ¿Qué tal estás? | Te reencuentras con alguien después de meses y quieres saber cómo le va. | hola
+i v-amigos
 = [スペイン]から 来{き}ました。 | Vengo de España. | Te preguntan de qué país eres. | origen
 b 日本{にほん} | 日本{にほん} es Japón.
 b 駅{えき} | 駅{えき} es «estación».
@@ -43,7 +44,8 @@ i g-cartera
 = すみません。 | Perdone, disculpe. | Quieres llamar la atención de alguien por la calle para preguntarle algo. | perdon
 = ごめんなさい。 | Lo siento. | Le has tirado el café encima a tu compañero de viaje. | perdon
 i g-cafe
-= お願{ねが}いします。 | Por favor (al pedir algo). | Te ofrecen ayuda con la maleta y dices que sí. | favor
+= お願{ねが}いします。 | Por favor (al pedir algo). | Vas cargado de bolsas, te ofrecen ayuda y dices que sí. | favor
+i ayudar
 = 大丈夫{だいじょうぶ}です。 | No, gracias, estoy bien. | Te ofrecen más arroz y ya no puedes más. | no
 = はい、そうです。 | Sí, así es. | Te preguntan si eres el huésped de la habitación 12, y lo eres. | si
 @sub Frases típicas | Itadakimasu, gochisōsama deshita, kanpai y otras que oirás a todas horas.
@@ -138,7 +140,9 @@ b 四{よっ}つ | 四{よっ}つ es «cuatro».
 = 辛{から}いですか。 | ¿Pica? | El ramen tiene un color rojo sospechoso. | pica
 i g-picante
 = 肉{にく}は 食{た}べられません。 | No puedo comer carne. | No comes carne y quieres avisar antes de pedir. | carne
+i v-carne
 = [卵{たまご}]アレルギーが あります。 | Tengo alergia al huevo. | El huevo te sienta fatal y tienes que decirlo. | alergia
+i v-huevo
 b 肉{にく} | 肉{にく} es «carne».
 b 魚{さかな} | 魚{さかな} es «pescado».
 b えび | えび es «gamba».
@@ -196,6 +200,7 @@ b 泊{と}まっても | 泊{と}まっても es «alojarse, pasar la noche».
 b 書{か}いても | 書{か}いても es «escribir».
 b 置{お}いても | 置{お}いても es «dejar algo».
 = 入{はい}っても いいですか。 | ¿Puedo entrar? | La puerta está entreabierta y no sabes si está abierto al público. | entrar
+i v-puerta
 = ここで 食{た}べても いいですか。 | ¿Puedo comer aquí? | Has comprado un bocadillo y ves un banco en el patio de un templo. | comer
 = 荷物{にもつ}を 預{あず}けても いいですか。 | ¿Puedo dejar aquí el equipaje? | Llegas al hotel a las diez y la habitación no está hasta las tres. | equipaje
 i g-equipaje
@@ -224,6 +229,7 @@ b 頭{あたま} | 頭{あたま} es «cabeza».
 b 歯{は} | 歯{は} es «diente».
 b 足{あし} | 足{あし} es «pie» o «pierna».
 = 病院{びょういん}に 行{い}きたいです。 | Quiero ir al hospital. | Te encuentras muy mal y necesitas un médico. | dolor
+i v-hospital
 = 警察{けいさつ}を 呼{よ}んで ください。 | Llame a la policía, por favor. | Te han robado y pides en la tienda que avisen a los agentes. | ayuda
 @sub Lo que te dirán a ti | Bolsa, calentar, para llevar: las preguntas de tiendas y restaurantes.
 De nada sirve preguntar si no entiendes la respuesta. Estas frases no tienes que decirlas, solo reconocerlas al oírlas.
@@ -242,4 +248,5 @@ i g-calentar
 = 店内{てんない}で お召{め}し上{あ}がりですか。 | ¿Es para tomar aquí?
 = 少々{しょうしょう} お待{ま}ちください。 | Espere un momento, por favor.
 = お支払{しはら}いは 現金{げんきん}ですか。 | ¿Va a pagar en efectivo?
+i v-oro
 = 申{もう}し訳{わけ}ございません。 | Lo sentimos mucho.

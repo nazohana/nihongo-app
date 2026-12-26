@@ -7,12 +7,13 @@
 import raw from '../../content/cultura.txt?raw'
 import { topicsOf } from '../data/topics'
 import { VOCAB } from '../data/vocab'
+import { WORD_PICS } from '../data/scenes'
 import { addDays, weekOf } from './badges'
 import { toKana, toPlain } from './furigana'
 import { chunksOf } from './order'
 import { shuffle } from './random'
 import type { State } from './store'
-import { hasPic, pickPicture } from './visual'
+import { hasPic, picturesOf, pickPicture } from './visual'
 import type { Activity, ItemRef } from './types'
 import { phraseRefs, refsOf, registerGloss, tokenFor, tokenize } from './words'
 
@@ -137,10 +138,19 @@ export function missionTest(t: Theme, stage: number): Activity[] {
     options: shuffle([mine, ...shuffle(t.words.filter((w) => w !== mine)).slice(0, 3)].map((w) => ({ text: w.jp, lang: 'ja' as const, correct: w === mine, why: w === mine ? undefined : note(w) }))),
     explanation: note(mine), refs: wordRef(mine),
   }
-  // Mejor una palabra propia del tema; si ninguna tiene ilustración, una del relato que se acaba de leer o de sus otras dificultades
-  const inTale = (tale: string) => tokenize(tale).flatMap((x) => (x.entry && inVocab(toPlain(x.entry.jp)) ? [toPlain(x.entry.jp)] : []))
-  const withPic = [t.words.map((w) => toPlain(w.jp)).filter((jp) => jp !== toPlain(mine.jp) && inVocab(jp)), inTale(t.tales[stage]), t.tales.flatMap(inTale)].find((l) => l.length)!
-  const picture = pickPicture(shuffle(withPic)[0])
+  // Mejor palabras propias del tema; si no hay con ilustración, del relato que se acaba de leer o de sus otras dificultades, y antes cosas que verbos o adjetivos
+  const inTale = (tale: string) => tokenize(tale).flatMap((x) => (x.entry ? [toPlain(x.entry.jp)] : []))
+  const thing = (jp: string) => +/ます$/.test(jp) + 2 * +/い$/.test(jp)
+  const words = [t.words.map((w) => toPlain(w.jp)).filter((jp) => jp !== toPlain(mine.jp)), inTale(t.tales[stage]), t.tales.flatMap(inTale)]
+    .flatMap((l) => shuffle(l.filter(inVocab)).sort((a, b) => thing(a) - thing(b)))
+  const picture = pickPicture(words[0])
+  // Otra pregunta de comprensión se ilustra con algo más del relato, que no salga en sus opciones ni en la actividad anterior
+  const used = picturesOf(picture), asked = asks[1]
+  if (asked.kind === 'choice') {
+    const said = toPlain(asked.options.map((o) => o.text).join())
+    const pic = words.slice(1).filter((jp) => !said.includes(jp.replace(/ます$/, ''))).flatMap((jp) => WORD_PICS[jp]).find((p) => !used.includes(p))
+    if (pic) asks[1] = { ...asked, images: [pic] }
+  }
   const whole = (l: Line) => bare(l.jp)
   const base = {
     kind: 'choice' as const, prompt: whole(heard), promptLang: 'ja' as const,

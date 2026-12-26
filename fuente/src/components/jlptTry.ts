@@ -3,6 +3,7 @@ import { PRICES } from '../data/shop'
 import { buildJlpt, JLPT_LENGTH, loadTest } from '../lib/jlpt'
 import { askBuy, examKey, firstTryFree, firstTryKey, freeExams, openTry, type ExamLevel } from '../lib/pearls'
 import { useStore } from '../lib/store'
+import { pendingOf, resumeAt } from '../lib/unfinished'
 
 /** Lo que duran 75 preguntas al ritmo del examen real: 90 minutos para 67 (N5) y 115 para 85 (N4) */
 const MINUTES: Record<ExamLevel, number> = { N5: 100, N4: 100 }
@@ -16,7 +17,8 @@ export function useJlptTry(level: ExamLevel, start: StartQuiz) {
   const free = useStore((s) => freeExams(s.pearls))
   const first = useStore((s) => level === 'N5' && firstTryFree(s))
   const paid = useStore((s) => openTry(s, level))
-  const saved = paid ? loadTest(level) : undefined
+  const kept = paid ? loadTest(level) : undefined
+  const saved = kept && { ...kept, idx: resumeAt(kept) }
   const title = `Test JLPT ${level}`
   const begin = () => start({ title, scope: `jlpt-${level}`, activities: saved?.activities ?? buildJlpt(level), completes: [], exam: level, jlpt: true, saved })
   const ask = () => askBuy({
@@ -26,7 +28,9 @@ export function useJlptTry(level: ExamLevel, start: StartQuiz) {
   })
   return {
     title, first, open: paid ? begin : ask,
+    /** Preguntas que quedan del intento a medias, si ya se ha respondido alguna en este dispositivo */
+    left: saved?.results.some(Boolean) ? pendingOf({ saved }) : undefined,
     /** Sin perlas de por medio: hay un intento a medias, es el primero del N5 o se tiene un examen gratis */
-    label: paid ? (saved ? `Seguir por la pregunta ${saved.idx + 1}` : 'Seguir con tu intento') : first ? 'Empezar gratis' : free ? `Usar examen gratis${free > 1 ? ` (${free})` : ''}` : undefined,
+    label: paid ? (saved ? `Continuar por la pregunta ${saved.idx + 1}` : 'Seguir con tu intento') : first ? 'Empezar gratis' : free ? `Usar examen gratis${free > 1 ? ` (${free})` : ''}` : undefined,
   }
 }

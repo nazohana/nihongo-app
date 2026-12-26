@@ -48,7 +48,7 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   const own = (a: Activity | null) => (a && asked.add(a) ? a : null)
 
   // Un tercio ilustradas y el resto de estudio. Si de un tipo no sale nada, entra el siguiente.
-  const nMedia = Math.max(minPics(n), Math.min(4, Math.round(n / 3))), nStudy = Math.min(TURNS.length, n - nMedia), t = turn()
+  const nMedia = minPics(n), nStudy = Math.min(TURNS.length, n - nMedia), t = turn()
 
   // Primero lo que tiene menos donde elegir; así las demás actividades evitan esas palabras
   const pics = (l: Unit[]) => l.filter((u) => u.src === 'vocab' && hasPic(u.item))
@@ -96,7 +96,7 @@ function focusOf(subs: Subtopic[]): Focus {
 
 /** Frases para viajar: solo reconocerlas, elegir la que toca y montarlas, sin escribir en japonés, con las ilustraciones de cada situación. De más fácil a más difícil. */
 const TRAVEL_KINDS = ['toPic', 'pairs', 'listen', 'jpToEs', 'picSay', 'say', 'esToJp', 'blank', 'picOrder', 'order']
-/** Con ilustración: una de cada cuatro preguntas, como poco */
+/** Con ilustración: una de cada tres preguntas, como poco */
 const TRAVEL_PICS = ['picSay', 'toPic', 'picOrder']
 /** Orden en el que se turnan: lo que más ayuda a hablar, primero */
 const TRAVEL_TURNS = ['say', 'listen', 'pairs', 'order', 'esToJp', 'blank', 'jpToEs']

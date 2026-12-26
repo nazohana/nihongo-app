@@ -3,6 +3,7 @@ import type { Activity, ChoiceOption, JlptPart, SpokenLine } from './types'
 import type { Dialog, JlptBank, JlptLevel, Mondai, Reading, Simple } from '../data/jlpt/types'
 import { N5 } from '../data/jlpt/n5'
 import { N4 } from '../data/jlpt/n4'
+import { JLPT_PICS, PIC_PLAN } from '../data/jlpt/pics'
 import { shuffle } from './random'
 import { EXAM_PASS } from './store'
 
@@ -37,7 +38,7 @@ const PLAN: Record<JlptLevel, [Mondai, number][]> = {
 }
 
 const isReading = (m: Mondai) => m === 'bunsho' || m === 'tanbun' || m === 'chubun' || m === 'joho'
-const options = (list: string[]): ChoiceOption[] => shuffle(list.map((text, i) => ({ text, lang: 'ja' as const, correct: i === 0 })))
+const options = (list: string[], pics?: string[]): ChoiceOption[] => shuffle(list.map((text, i) => ({ text, lang: 'ja' as const, correct: i === 0, ...(pics && { img: pics[i] }) })))
 const toLine = (l: string): SpokenLine => ({ v: l[0] as 'f' | 'm', t: l.slice(2) })
 const WHO = { n: '', f: '女{おんな}：', m: '男{おとこ}：' }
 
@@ -47,7 +48,8 @@ export function jlptActivity(id: string): Choice | null {
   const info = INFO[mondai]
   const entry = BANKS[lv]?.[mondai]?.[+i]
   if (!info || !entry) return null
-  const base = { kind: 'choice' as const, label: info.label, promptLang: 'ja' as const, section: { part: info.part, title: info.title }, refs: [{ src: 'jlpt' as const, id }] }
+  const art = JLPT_PICS[lv][`${mondai}-${i}`]
+  const base = { kind: 'choice' as const, label: info.label, ...(typeof art === 'string' && { images: [art] }), promptLang: 'ja' as const, section: { part: info.part, title: info.title }, refs: [{ src: 'jlpt' as const, id }] }
 
   if (mondai === 'narabe') {
     const [before, parts, after, es] = entry as JlptBank['narabe'][number]
@@ -65,7 +67,7 @@ export function jlptActivity(id: string): Choice | null {
   if (mondai === 'kadai' || mondai === 'pointo') {
     const d = entry as Dialog
     const said = d.lines.map(toLine)
-    const written = { ...base, passage: `${d.scene}\n\n${said.map((l) => WHO[l.v] + l.t).join('\n\n')}`, prompt: d.q, options: options(d.options), explanation: d.explain }
+    const written = { ...base, passage: `${d.scene}\n\n${said.map((l) => WHO[l.v] + l.t).join('\n\n')}`, prompt: d.q, options: options(d.options, Array.isArray(art) ? art : undefined), explanation: d.explain }
     return {
       ...written, hidePrompt: true, speak: d.q,
       lines: [{ v: 'n', t: d.scene }, ...said, { v: 'n', t: d.q }],
@@ -90,14 +92,20 @@ export function jlptActivity(id: string): Choice | null {
 const SEEN = 'nihongo-jlpt-vistas'
 const readSeen = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '{}') } catch { return {} } }
 
-/** Examen de JLPT_LENGTH preguntas. Las de un mismo texto van seguidas y en orden. */
+/** Examen de JLPT_LENGTH preguntas. Las de un mismo texto van seguidas y en orden, con su ilustración solo en la primera. Como poco un tercio lleva ilustración (PIC_PLAN). */
 export function buildJlpt(level: JlptLevel): Activity[] {
   const ids: string[] = []
   const seen = readSeen(), now = Date.now()
   for (const [m, n] of PLAN[level]) {
     const bank = BANKS[level][m]
     const key = (i: number) => `${level}-${m}-${i}`
-    const order = shuffle(bank.map((_, i) => i)).sort((a, b) => (seen[key(a)] ?? 0) - (seen[key(b)] ?? 0))
+    const age = (i: number) => seen[key(i)] ?? 0
+    const all = shuffle(bank.map((_, i) => i)).sort((a, b) => age(a) - age(b))
+    // Primero las ilustradas que tocan; el resto, mejor sin ilustración, para que queden para el intento siguiente
+    const pic = (i: number) => `${m}-${i}` in JLPT_PICS[level]
+    const lead = isReading(m) ? [] : all.filter(pic).slice(0, PIC_PLAN[level][m] ?? 0)
+    const rest = all.filter((i) => !lead.includes(i)).sort((a, b) => age(a) - age(b) || (isReading(m) ? 0 : +pic(a) - +pic(b)))
+    const order = isReading(m) ? all : shuffle([...lead, ...rest.slice(0, n - lead.length)])
     let left = n
     for (const i of order) {
       if (left <= 0) break
@@ -110,7 +118,13 @@ export function buildJlpt(level: JlptLevel): Activity[] {
     }
   }
   try { localStorage.setItem(SEEN, JSON.stringify(seen)) } catch { /* sin espacio: solo se pierde el orden */ }
-  return ids.map(jlptActivity).filter((a): a is Choice => !!a)
+  const texts = new Set<string>()
+  return ids.map(jlptActivity).filter((a): a is Choice => !!a).map((a) => {
+    if (!a.passage || a.speak) return a
+    const again = texts.has(a.passage)
+    texts.add(a.passage)
+    return again ? { ...a, images: undefined } : a
+  })
 }
 
 /** Test a medias, guardado en este dispositivo para seguir por la misma pregunta: el Test JLPT (id = nivel) y los duelos (id = duelo-<id>) */

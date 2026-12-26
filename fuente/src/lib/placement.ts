@@ -26,7 +26,7 @@ export function placementTest(): QuizSpec {
     const n = Math.floor(PLACEMENT_LENGTH / topics.length) + (extra.has(t) ? 1 : 0)
     const words = vocabUnits(TOPIC_WORDS[t.id] ?? [], +t.id.slice(1))
     const grammar = draw(grammarUnits(t.subtopics.filter(hasContent)), n - (words.length ? 1 : 0), asked, KINDS)
-    // En algo más de la mitad de los temas, repartidos, la palabra se pregunta con su ilustración: una de cada cuatro preguntas
+    // En la mayoría de los temas, repartidos, la palabra se pregunta con su ilustración: una de cada tres preguntas
     const pic = pics < Math.ceil(((i + 1) * minPics(PLACEMENT_LENGTH)) / topics.length) ? drawOne(words, asked, () => ['picToWord', 'wordToPic']) : null
     if (pic) pics++
     return [...grammar, ...(pic ? [pic] : []), ...draw(words, n - grammar.length - (pic ? 1 : 0), asked, KINDS)].map((a) => ({ a, topic: t.id }))
