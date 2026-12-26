@@ -1,5 +1,5 @@
-"""Corta las piezas de los gatos animados (pausa «¡¡Gambareow!!», components/Gambare.tsx) y las deja en public/aseo.
-Uso: python3 scripts/gato_aseo.py <carpeta con las láminas de SHEETS>
+"""Corta las piezas de los gatos animados (pausa «¡¡Gambareow!!», components/Gambare.tsx, y el ninja de AfterTest.tsx) y las deja en public/aseo.
+Uso: python3 scripts/gato_aseo.py <carpeta con las láminas de SHEETS> [solo esta lámina]
 Las láminas ya son transparentes, con un halo suave alrededor que aquí se quita. Todas las piezas salen a la misma escala:
 su sitio sobre el cuerpo se ajusta en gambare.css, en % del marco."""
 import sys
@@ -20,6 +20,8 @@ SHEETS = {
     # Las tres cabezas comparten la altura y el borde de la nuca, para que no salten al cambiar
     'neko-sushi-gato-piezas.png': (.45, {'sushi-cuerpo': (90, 465, 978, 1003), 'sushi-abre': (11, 6, 467, 445), 'sushi-mastica': (513, 6, 987, 445), 'sushi-espera': (1033, 6, 1500, 445)}),
     'neko-sushi-cinta-piezas.png': (.28, {'sushi-cinta': (12, 217, 1154, 1151, (600, 410)), 'sushi-salmon': (22, 635, 388, 860), 'sushi-atun': (395, 635, 750, 860), 'sushi-tortilla': (764, 635, 1118, 860), 'sushi-gamba': (1132, 635, 1524, 860)}),
+    # La cola sale del cuerpo (split_tail) y los párpados se pintan encima de los ojos (lids)
+    'neko-ninja-piezas.png': (.62, {'ninja-cuerpo': (25, 25, 785, 795), 'ninja-cola': (500, 325, 710, 580, (640, 480)), 'ninja-parpadea': (200, 248, 480, 350, None), 'ninja-brazo': (975, 25, 1200, 530), 'ninja-bola': (762, 500, 1190, 975), 'ninja-humo': (1190, 735, 1522, 982)}),
 }
 
 
@@ -59,6 +61,38 @@ def squint(sheet):
     return out
 
 
+def split_tail(sheet, tail):
+    """El ninja sin la cola o, con tail, solo la cola, que se alarga un poco para quedar metida debajo del pantalón"""
+    edge = [(490, 512), (507, 517), (539, 527), (557, 533), (609, 558), (620, 565)]
+    over = Image.new('L', sheet.size, 0)
+    ImageDraw.Draw(over).polygon([(x, y + 14 if tail else y) for x, y in edge] + [(720, 565), (720, 320), (560, 320), (560, 440)], fill=255)
+    out = sheet.copy()
+    a = sheet.getchannel('A')
+    out.putalpha(Image.composite(a, Image.new('L', a.size, 0), over if tail else over.point(lambda v: 255 - v)))
+    return out
+
+
+def lids(sheet):
+    """Los ojos del ninja cerrados, sobre papel de su propia cara"""
+    out = Image.new('RGBA', sheet.size)
+    paper = sheet.crop((306, 262, 376, 338)).resize((92, 88), Image.LANCZOS)
+    ink = sheet.crop((235, 306, 275, 334)).resize((92, 88), Image.LANCZOS)
+    for x, way in ((256, 1), (424, -1)):
+        at = (x - 46, 258)
+        soft = Image.new('L', paper.size, 0)
+        ImageDraw.Draw(soft).rounded_rectangle((3, 3, 88, 84), 26, fill=255)
+        out.paste(paper, at, soft.filter(ImageFilter.GaussianBlur(.8)))
+        mask = Image.new('L', (368, 352), 0)
+        d = ImageDraw.Draw(mask)
+        for pts in ([(-30, 38), (-16, 50), (0, 54), (16, 50), (30, 38)], [(-32, 4), (32, 34)]):
+            line = [(184 + way * a * 4, (b + 6) * 4) for a, b in pts]
+            d.line(line, fill=255, width=26, joint='curve')
+            for a, b in line:
+                d.ellipse((a - 13, b - 13, a + 13, b + 13), fill=255)
+        out.paste(ink, at, mask.resize((92, 88), Image.LANCZOS))
+    return out
+
+
 def cut(im, seed):
     a = np.asarray(im).copy()
     # El dibujo es lo opaco; el halo no pasa de medio transparente
@@ -76,6 +110,8 @@ def cut(im, seed):
 out = Path('public/aseo')
 out.mkdir(exist_ok=True)
 for file, (scale, boxes) in SHEETS.items():
+    if sys.argv[2:] and file not in sys.argv[2:]:
+        continue
     sheet = Image.open(Path(sys.argv[1]) / file).convert('RGBA')
     if 'cuerpo' in boxes:  # raya suelta en el suelo, entre la barriga y la pata de delante
         ImageDraw.Draw(sheet).polygon([(637, 894), (658, 882), (686, 864), (707, 894)], fill=(0, 0, 0, 0))
@@ -83,7 +119,8 @@ for file, (scale, boxes) in SHEETS.items():
         sheet = squint(sheet)
     for name, (x0, y0, x1, y1, *seed) in boxes.items():
         x, y = (seed[0] or (0, 0)) if seed else ((x0 + x1) // 2, (y0 + y1) // 2)
-        im = cut((belt(sheet) if name == 'sushi-cinta' else sheet).crop((x0, y0, x1, y1)), None if seed == [None] else (x - x0, y - y0))
+        whole = belt(sheet) if name == 'sushi-cinta' else split_tail(sheet, name == 'ninja-cola') if name in ('ninja-cuerpo', 'ninja-cola') else lids(sheet) if name == 'ninja-parpadea' else sheet
+        im = cut(whole.crop((x0, y0, x1, y1)), None if seed == [None] else (x - x0, y - y0))
         im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
         im.save(out / f'{name}.webp', quality=88, method=6)
         print(name, im.size, (out / f'{name}.webp').stat().st_size)

@@ -33,7 +33,7 @@ export function LevelChip({ onClick, place }: { onClick: () => void; place: stri
   )
 }
 
-/** Barra de nivel que avanza desde la experiencia anterior hasta la nueva; si cruza un nivel, lo celebra. */
+/** Barra de nivel que avanza desde la experiencia anterior hasta la nueva. Si cruza un nivel se queda llena: lo celebra la pantalla siguiente (AfterTest.tsx). */
 export function XpBar({ from, to }: { from: number; to: number }) {
   const [xp, setXp] = useState(from)
   useEffect(() => {
@@ -52,16 +52,13 @@ export function XpBar({ from, to }: { from: number; to: number }) {
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
   }, [from, to])
-  const lv = level(xp)
-  const up = lv.lv > level(from).lv
+  const first = level(from), lv = level(xp)
+  const up = lv.lv > first.lv
   return (
     <div className={`level xp-bar ${up ? 'leveled' : ''}`}>
-      {/* La clave cambia con el nivel, para repetir la animación en cada subida */}
-      <div key={lv.lv} className={`xp-level ${up ? 'level-up' : ''}`} role="status">
-        {up && <span aria-hidden>★</span>}{up ? `¡Subes al nivel ${lv.lv}!` : `Nivel ${lv.lv}`}{up && <span aria-hidden>★</span>}
-      </div>
-      <LevelBar lv={lv.lv} progress={lv.progress} place="resultado" />
-      <small><Xp n={Math.ceil(lv.toNext)} /> para el siguiente nivel</small>
+      <div className="xp-level">Nivel {first.lv}</div>
+      <LevelBar lv={first.lv} progress={up ? 1 : lv.progress} place="resultado" />
+      <small role="status">{up ? <b>¡Has llenado la barra!</b> : <><Xp n={Math.ceil(lv.toNext)} /> para el siguiente nivel</>}</small>
     </div>
   )
 }
