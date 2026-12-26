@@ -7,14 +7,18 @@ import './unfinished.css'
 export function UnfinishedCard({ start, has, named }: { start: StartQuiz; has: (scope: string) => boolean; named?: boolean }) {
   const spec = useUnfinished(has)
   if (!spec) return null
-  const n = pendingOf(spec)
+  return <LeftBox n={pendingOf(spec)} name={named ? toPlain(spec.title) : undefined} onContinue={() => start(resume(spec))} />
+}
+
+/** La tarjeta en sí: quedan `n` preguntas del último test. También la usa el Test JLPT, que guarda el suyo aparte. */
+export function LeftBox({ n, name, onContinue }: { n: number; name?: string; onContinue: () => void }) {
   return (
     <section className="unfinished" aria-label="Test a medias">
       <img src="./covers/gato-libreta.webp" alt="" draggable={false} />
       <div className="unfinished-body">
         <p>{n > 1 ? `Te quedaron ${n} preguntas del último test` : n ? 'Te quedó 1 pregunta del último test' : 'Te quedó por ver el resultado del último test'}</p>
-        {named && <span>{toPlain(spec.title)}</span>}
-        <button className="btn primary small" onClick={() => start(resume(spec))}>Continuar</button>
+        {name && <span>{name}</span>}
+        <button className="btn primary small" onClick={onContinue}>Continuar</button>
       </div>
     </section>
   )

@@ -48,11 +48,8 @@ export function useUnfinished(has: (scope: string) => boolean): UnfinishedSpec |
   return useSyncExternalStore(subscribe, () => entries.find((e) => has(e.spec.scope) && valid(e))?.spec)
 }
 
-export const pendingOf = ({ saved }: UnfinishedSpec) => saved.activities.length - saved.results.filter(Boolean).length
+export const pendingOf = ({ saved }: Pick<UnfinishedSpec, 'saved'>) => saved.activities.length - saved.results.filter(Boolean).length
 
-/** El mismo test, por la primera pregunta sin responder. Con todas respondidas, por la última, desde la que se ve el resultado. */
-export function resume(spec: UnfinishedSpec): QuizSpec {
-  const { saved } = spec
-  const idx = saved.results[saved.idx] ? Math.min(saved.idx + 1, saved.activities.length - 1) : saved.idx
-  return { ...spec, activities: saved.activities, saved: { ...saved, idx } }
-}
+/** Por dónde se sigue: la primera pregunta sin responder. Con todas respondidas, la última, desde la que se ve el resultado. */
+export const resumeAt = ({ idx, results, activities }: Pick<UnfinishedSpec['saved'], 'idx' | 'results' | 'activities'>) => (results[idx] ? Math.min(idx + 1, activities.length - 1) : idx)
+export const resume = (spec: UnfinishedSpec): QuizSpec => ({ ...spec, activities: spec.saved.activities, saved: { ...spec.saved, idx: resumeAt(spec.saved) } })
