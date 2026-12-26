@@ -9,7 +9,7 @@ interface Note { /** Frecuencia, en Hz */ f: number; /** Cuándo empieza y cuán
 interface Air { t: number; d: number; f: number; to?: number; q?: number; v?: number }
 
 // Todos usan la misma escala pentatónica, para que suenen bien aunque coincidan dos
-const C4 = 261.63, G4 = 392, C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99, A5 = 880, C6 = 1046.5, D6 = 1174.66, E6 = 1318.51, G6 = 1567.98, A6 = 1760, C7 = 2093, E7 = 2637.02
+const C4 = 261.63, G4 = 392, A4 = 440, C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99, A5 = 880, C6 = 1046.5, D6 = 1174.66, E6 = 1318.51, G6 = 1567.98, A6 = 1760, C7 = 2093, E7 = 2637.02
 
 /** Campanilla: la nota con un armónico que se apaga antes */
 const bell = (f: number, t: number, d = .7, v = .22): Note[] => [{ f, t, d, v }, { f: f * 2.76, t, d: d * .4, v: v * .3 }]
@@ -55,10 +55,10 @@ export const SOUNDS = {
   ninja: { notes: [{ f: 150, to: 48, t: .95, d: .45, v: .6 }, { f: 2960, t: 1.5, d: .5, v: .05, type: 'triangle' }], air: [{ t: 0, d: .42, f: 500, to: 2600, q: 1.1, v: .2 }, { t: .45, d: .5, f: 2600, to: 600, q: 1.1, v: .22 }, { t: .95, d: .5, f: 900, to: 260, q: .7, v: .4 }, { t: 1.2, d: .2, f: 3000, to: 7000, q: 1.6, v: .14 }] },
   /** El samurái: llega el tronco, dos tajos y los trozos golpean el suelo */
   tajo: { notes: [{ f: 3300, to: 2500, t: .86, d: .3, v: .05, type: 'triangle' }, { f: 3900, to: 2900, t: .96, d: .4, v: .05, type: 'triangle' }, ...[1.6, 1.66, 1.73].flatMap((t, i): Note[] => [{ f: [210, 260, 180][i], to: 95, t, d: .12, v: .4, type: 'triangle' }])], air: [{ t: 0, d: .7, f: 400, to: 1500, q: 1.1, v: .16 }, { t: .82, d: .13, f: 2500, to: 8000, q: 1.2, v: .3 }, { t: .93, d: .16, f: 3000, to: 9000, q: 1.2, v: .3 }, ...[1.6, 1.66, 1.73].map((t) => ({ t, d: .05, f: 1100, v: .3 }))] },
-  /** La geisha: golpe con todas las cuerdas y punteo a toda prisa, con el timbre seco del shamisen */
-  shamisen: { notes: [...[196, 293.7, G4].flatMap((f): Note[] => [{ f, t: .14, d: .7, v: .09, type: 'sawtooth' }, { f: f * 1.006, t: .14, d: .5, v: .05, type: 'square' }]), ...run([G4, 466.2, C5, D5, C5, 466.2, G4, C5, D5, 622.3, D5, G5], .098, (f, t) => [{ f: f * 1.02, to: f, t: t + .46, d: .2, v: .1, type: 'sawtooth' }, { f: f * 2, t: t + .46, d: .07, v: .04, type: 'square' }])], air: [{ t: .13, d: .06, f: 2600, v: .35 }, ...Array.from({ length: 12 }, (_, i) => ({ t: .455 + i * .098, d: .025, f: 3000, v: .16 }))] },
+  /** La geisha: golpe con todas las cuerdas, punteo a toda prisa y golpe final, con el timbre seco del shamisen. Va al compás de geisha-strum (level-cats.css) */
+  shamisen: { notes: [...[0, 2.11].flatMap((t) => [196, 293.7, G4].flatMap((f): Note[] => [{ f, t, d: .7, v: .09, type: 'sawtooth' }, { f: f * 1.006, t, d: .5, v: .05, type: 'square' }])), ...run([G4, A4, C5, D5, C5, A4, G4, C5, D5, E5, D5, G5, E5, D5, C5, D5, E5, G5, A5], .084, (f, t) => [{ f: f * 1.02, to: f, t: t + .19, d: .2, v: .09, type: 'sawtooth' }, { f: f * 2, t: t + .19, d: .07, v: .03, type: 'square' }])], air: [0, 2.11].map((t) => ({ t, d: .06, f: 2600, v: .3 })) },
   /** Nivel superado: «¡chachán!», dos golpes de metales, platillo y campanillas; unos 2 segundos */
-  nivel: { notes: [...brass([G4, C5, E5], 0, .16, .07, .13), ...brass([C4, G4, C5, E5, G5], .2, 2.3, 1.05, .085), { f: 131, to: 98, t: .2, d: .5, v: .3 }, ...run([C6, E6, G6, C7], .08, (f, t) => bell(f, t + .34, .9, .07))], air: [{ t: 0, d: .1, f: 5000, v: .1 }, { t: .2, d: 1.1, f: 7000, to: 4500, q: .6, v: .16 }] },
+  nivel: { notes: [...brass([G4, C5, E5], 0, .16, .07, .17), ...brass([C4, G4, C5, E5, G5], .2, 2.3, 1.05, .11), { f: 131, to: 98, t: .2, d: .5, v: .3 }, ...run([C6, E6, G6, C7], .08, (f, t) => bell(f, t + .34, .9, .1))], air: [{ t: 0, d: .1, f: 5000, v: .1 }, { t: .2, d: 1.1, f: 7000, to: 4500, q: .6, v: .16 }] },
   /** Racha: la llama prende, crece y sube el número */
   llama: { notes: [{ f: 110, to: 240, t: .1, d: 1.2, v: .24, a: .2 }, ...run([E5, A5, C6, E6], .08, (f, t) => bell(f, t + 1.65, .8, .16))], air: [{ t: 0, d: .3, f: 1800, to: 3600, q: 1.4, v: .14 }, { t: .2, d: 1.4, f: 350, to: 2400, q: .8, v: .26 }] },
   /** Leyenda: llama que prende y acorde largo */
@@ -67,12 +67,15 @@ export const SOUNDS = {
 export type PrizeSound = keyof typeof SOUNDS
 
 const LEAD = .02
+/** Lo que está sonando o a punto, para poder cortarlo */
+let outs: GainNode[] = []
 /** Programa un sonido en un contexto de audio y devuelve cuándo acaba */
 export function schedule(ctx: BaseAudioContext, name: PrizeSound, at = ctx.currentTime + LEAD) {
   const { notes, air = [] }: { notes: Note[]; air?: Air[] } = SOUNDS[name]
   const out = ctx.createGain()
   out.gain.value = 1.2
   out.connect(ctx.destination)
+  outs.push(out)
   let end = at
   /** Volumen: entra casi de golpe y se apaga poco a poco */
   const envelope = (t: number, d: number, v: number, a: number, hold = 0) => {
@@ -119,6 +122,8 @@ export function schedule(ctx: BaseAudioContext, name: PrizeSound, at = ctx.curre
 
 let ctx: AudioContext | null = null
 let idle = 0
+/** Cuándo acaba lo último que se ha pedido, en el reloj del contexto */
+let busy = 0
 /** Safari solo deja sonar si el audio se ha activado dentro de un toque: se hace con el primero, y luego se deja en pausa. */
 function unlock() {
   if (!('AudioContext' in window)) return
@@ -134,14 +139,23 @@ function rest(after: number) {
   idle = window.setTimeout(() => { ctx?.suspend().catch(() => {}) }, (after + 1) * 1000)
 }
 
-/** Hace sonar un premio o un acierto. wait: segundos de espera, para que siga a otro. */
-export function playPrize(name: PrizeSound, wait = 0) {
+/** Corta lo que suena, sin chasquido */
+export function stopPrizes() {
+  if (ctx) for (const { gain } of outs) gain.setTargetAtTime(0, ctx.currentTime, .06)
+  outs = []
+}
+
+/** Hace sonar un premio o un acierto. wait: segundos de espera, para que siga a otro. late: segundos que puede retrasarse; en algunos Android el audio tarda en despertar. */
+export function playPrize(name: PrizeSound, wait = 0, late = .5) {
   if (!ctx || !getSettings().prizeSounds || isAudioOff() || document.hidden) return
   const c = ctx, asked = performance.now()
   const go = () => {
     // Si el navegador ha tardado en dejar sonar, ya no viene a cuento
-    if (performance.now() - asked > 500) return rest(0)
-    rest(schedule(c, name, c.currentTime + LEAD + wait) - c.currentTime)
+    const lag = (performance.now() - asked) / 1000
+    if (lag > late + wait) return rest(0)
+    if (busy < c.currentTime) outs = []
+    busy = Math.max(busy, schedule(c, name, c.currentTime + LEAD + Math.max(0, wait - lag)))
+    rest(busy - c.currentTime)
   }
   clearTimeout(idle)
   if (c.state === 'running') go()
