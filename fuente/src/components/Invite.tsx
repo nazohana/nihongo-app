@@ -41,10 +41,8 @@ export function InviteSection() {
           ? <p>Ya has ganado las perlas de <b>{INVITE_MAX} amigos</b>, que es el máximo. Puedes seguir compartiendo la app, pero ya no da perlas.</p>
           : <p>Si estrena Nekongo con tu enlace, ganáis <b>{INVITE_PEARLS} perlas cada uno</b>. Las suyas llegan al empezar. Las tuyas, solas, cuando cree su cuenta.</p>}
         {!uid && !full && <p>Para recibirlas, tú también necesitas una. <button className="link" onClick={() => document.getElementById('cuenta')?.scrollIntoView()}>Crear cuenta o entrar</button></p>}
-        {unlimited
-          ? friends > 0 && <p className="invite-count"><b>{friends}</b> {friends === 1 ? 'amigo' : 'amigos'}</p>
-          : <p className="invite-count"><b>{friends} de {INVITE_MAX}</b> amigos</p>}
         <button className="btn primary wide invite-cta" onClick={() => full ? share('Aprende japonés con Nekongo. ¡Únete ahora!', APP_URL) : share(`Aprende japonés con Nekongo. ¡Únete ahora y gana ${INVITE_PEARLS} perlas!`, inviteUrl(APP_URL, code))}>Compartir la app</button>
+        {(!unlimited || friends > 0) && <p className="invite-count">{unlimited ? friends : `${friends} de ${INVITE_MAX}`} {unlimited && friends === 1 ? 'amigo' : 'amigos'}</p>}
         {msg}
       </div>
     </section>
