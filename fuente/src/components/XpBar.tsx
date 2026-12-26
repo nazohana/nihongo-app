@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { level } from '../lib/store'
 import { useBoost, useTotalXp } from '../lib/today'
 import { LevelNum } from './ui'
@@ -49,8 +49,8 @@ export function XpBar({ from, to, onDone, children }: { from: number; to: number
     const step = (now: number) => {
       start ??= now
       const t = Math.min(1, Math.max(0, (now - start) / TIME))
-      const ease = t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2
-      setXp(t < 1 ? from + (end - from) * ease : end)
+      // Acelera hasta el final: si frenara, parecería que se para antes de los textos
+      setXp(t < 1 ? from + (end - from) * t ** 1.5 : end)
       if (t < 1) frame = requestAnimationFrame(step)
       else done.current()
     }
@@ -58,10 +58,12 @@ export function XpBar({ from, to, onDone, children }: { from: number; to: number
     return () => cancelAnimationFrame(frame)
   }, [from, end])
   const full = xp >= from + toNext
+  // La pastilla se va encendiendo en la segunda mitad del avance, solo si se llega al nivel
+  const lit = full ? 1 : to >= from + toNext ? Math.max(0, (xp - from) / toNext * 2 - 1) : 0
   return (
     <div className={`level xp-bar ${full ? 'leveled' : ''}`}>
       <div className="xp-level">Nivel {lv}</div>
-      <LevelBar lv={lv} progress={full ? 1 : level(xp).progress} place="resultado" goal={<span className="xp-goal"><LevelNum n={Math.max(lv + 1, level(to).lv)} /></span>} />
+      <LevelBar lv={lv} progress={full ? 1 : level(xp).progress} place="resultado" goal={<span className="xp-goal" style={{ '--lit': lit } as CSSProperties}><LevelNum n={Math.max(lv + 1, level(to).lv)} /></span>} />
       {children}
     </div>
   )

@@ -3,7 +3,7 @@ import { useBack } from '../lib/back'
 import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Es, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
-import { playPrize } from '../lib/sounds'
+import { loadPrize, playPrize } from '../lib/sounds'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
 import { getSettings, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, totalXp, streakDays, type State } from '../lib/store'
@@ -180,7 +180,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const to = totalXp(getState()), days = streakOf(getState())
     setCat(pickEnding(pauses.length))
     const up = level(to).lv > level(from).lv, hero = up ? pickHero() : 'ninja'
-    if (up) loadHero(hero)
+    if (up) { loadHero(hero); loadPrize('nivel') }
     setAfter({ at: -1, steps: [
       // Con otro gato, que no sea el del resultado
       ...(to > from ? [{ kind: 'nivel' as const, from, to, cat: pickEnding(pauses.length + 1), hero }] : []),
