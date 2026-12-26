@@ -78,7 +78,7 @@ export interface State {
   opinions: Opinion[]
   settings: Settings
   unlocked: { N4: boolean }
-  exams: { level: string; pct: number; at: number; /** sin valor = práctica con actividades de la app */ mode?: 'jlpt' }[]
+  exams: { level: string; pct: number; at: number; /** sin valor = práctica con actividades de la app */ mode?: 'jlpt'; /** Test JLPT aprobado (desde la v257) */ pass?: true }[]
 }
 
 const KEY = 'nihongo-n5-state-v1'
@@ -409,9 +409,10 @@ export function streakDays(days: string[], saved?: ReadonlySet<string>, now?: Da
   return streakRun(days, saved, now).filter((k) => set.has(k)).length
 }
 
-export function recordExam(level: 'N5' | 'N4', pct: number, mode?: 'jlpt') {
+/** `jlpt`: solo en el Test JLPT, si se ha aprobado */
+export function recordExam(level: 'N5' | 'N4', pct: number, jlpt?: { pass: boolean }) {
   update((s) => {
-    s.exams.push({ level, pct, at: Date.now(), ...(mode ? { mode } : {}) })
+    s.exams.push({ level, pct, at: Date.now(), ...(jlpt && { mode: 'jlpt' as const }), ...(jlpt?.pass && { pass: true as const }) })
     s.unlocked = openN4(s)
   })
 }

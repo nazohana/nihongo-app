@@ -95,7 +95,7 @@ export function TopicsTab({ start, home, open, onAccount }: { start: StartQuiz; 
       {more !== undefined && (
         <li className="topic-step topic-next">
           <span className="tc-num" aria-hidden><Icon name="lock" size={20} /></span>
-          <p><b>El siguiente tema sale en el nivel {more}.</b> Al hacer el Test JLPT {name} salen todos.</p>
+          <p>Los siguientes módulos aparecerán cuando alcances el <b>nivel {more} de experiencia</b> en la barra de progreso. Aunque, si te examinas del Test JLPT {name} y lo apruebas, se desbloquearán todos automáticamente.</p>
         </li>
       )}
     </ol>

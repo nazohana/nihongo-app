@@ -1,7 +1,7 @@
 /**
  * Qué temas (módulos) de cada nivel del JLPT se ven en Temas: los primeros, repartidos de dos en dos entre los headers,
  * y los demás de uno en uno al subir de nivel: cada tema es el premio de su nivel en el camino (lib/levels.ts).
- * Hacer el Test JLPT de un nivel, con cualquier nota, los enseña todos. Los ya empezados se ven siempre.
+ * Aprobar el Test JLPT de un nivel los enseña todos. Los ya empezados se ven siempre.
  */
 import { topicsOf } from '../data/topics'
 import { getState, level, totalXp, update, type State } from './store'
@@ -36,7 +36,9 @@ export function markN4() {
   if (s.unlocked.N4 && !n4From(s).length) update((d) => { d.pearls[N4_FROM + levelsClimbed(s)] = 0 })
 }
 
-const allOpen = (s: State, jlpt: Jlpt) => (jlpt === 'N5' && s.unlocked.N4) || s.exams.some((e) => e.level === jlpt && e.mode === 'jlpt')
+/** Hasta este momento bastaba con hacer el Test JLPT, con cualquier nota: a quien ya lo hizo no se le esconde nada */
+const ANY_MARK = Date.UTC(2026, 11, 26, 3)
+const allOpen = (s: State, jlpt: Jlpt) => (jlpt === 'N5' && s.unlocked.N4) || s.exams.some((e) => e.level === jlpt && e.mode === 'jlpt' && (e.pass || e.at < ANY_MARK))
 /** Niveles subidos cuando empiezan a contar los módulos de ese nivel del JLPT */
 const fromOf = (s: State, jlpt: Jlpt) => (jlpt === 'N5' ? 0 : Math.min(levelsClimbed(s), ...n4From(s)))
 /** Hasta este día salía uno cada 2 niveles: los que salieron así se conservan */
