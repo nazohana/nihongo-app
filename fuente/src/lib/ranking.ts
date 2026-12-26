@@ -42,7 +42,9 @@ export const entryOf = (s: State, month = thisMonth()) => toEntry({
   level: level(totalXp(s, month)).lv,
 }, month)
 
-/** Clasificación del mes de esa fecha con esas personas, yo y los rivales que hagan falta para ser seis: cada persona quita al rival que va último, menos al de un duelo en marcha, que se queda mientras haya sitio. duels: los míos, que también cambian la experiencia de los rivales */
+/** Con los rivales, la clasificación llega como mucho a esta cantidad. Las personas salen siempre, aunque sean más. */
+const FULL = 10
+/** Clasificación del mes de esa fecha con esas personas, yo y los rivales. A partir de FULL, cada persona quita al rival que va último, menos al de un duelo en marcha, que se queda mientras haya sitio. duels: los míos, que también cambian la experiencia de los rivales */
 export function standings(me: Entry, duels: State['duels'], people: Row[] = [], now = new Date()): Placed[] {
   const month = studyDay(now).slice(0, 7)
   const busy = liveDuel(duels)?.rival.id
@@ -50,7 +52,7 @@ export function standings(me: Entry, duels: State['duels'], people: Row[] = [], 
     const won = rivalXp(duels, b.id, month)
     return { ...toEntry({ ...b, xp: Math.max(0, b.xp + won), level: level(Math.max(0, b.totalXp + won)).lv }, month), id: b.id, bot: true }
   }).sort((a, b) => +(b.id === busy) - +(a.id === busy) || b.score - a.score)
-  const bots = all.slice(0, Math.max(0, all.length - people.length))
+  const bots = all.slice(0, Math.max(0, FULL - 1 - people.length))
   const rows = [{ ...me, id: ME }, ...people, ...bots].sort((a, b) => b.score - a.score)
   return rows.map((r) => ({ ...r, place: rows.findIndex((x) => x.score === r.score) + 1 }))
 }
