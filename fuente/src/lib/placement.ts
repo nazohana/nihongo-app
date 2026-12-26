@@ -8,6 +8,7 @@ import { TOPIC_WORDS } from '../data/vocab'
 import { Asked, draw, drawOne, grammarUnits, vocabUnits } from './engine'
 import { hasContent } from './lesson'
 import type { State } from './store'
+import { minPics } from './visual'
 
 export const PLACEMENT_LENGTH = 30
 /** Solo leer, escuchar y elegir: se responde rápido y no depende de saber escribir en japonés */
@@ -20,12 +21,14 @@ export function placementTest(): QuizSpec {
   const topics = topicsOf('N5'), asked = new Asked()
   // Las que sobran de repartir por igual van a los temas con más subtemas
   const extra = new Set([...topics].sort((a, b) => b.subtopics.length - a.subtopics.length).slice(0, PLACEMENT_LENGTH % topics.length))
+  let pics = 0
   const list = topics.flatMap((t, i) => {
     const n = Math.floor(PLACEMENT_LENGTH / topics.length) + (extra.has(t) ? 1 : 0)
     const words = vocabUnits(TOPIC_WORDS[t.id] ?? [], +t.id.slice(1))
     const grammar = draw(grammarUnits(t.subtopics.filter(hasContent)), n - (words.length ? 1 : 0), asked, KINDS)
-    // En uno de cada dos temas, la palabra se pregunta con su ilustración
-    const pic = i % 2 ? null : drawOne(words, asked, () => ['picToWord', 'wordToPic'])
+    // En algo más de la mitad de los temas, repartidos, la palabra se pregunta con su ilustración: una de cada cuatro preguntas
+    const pic = pics < Math.ceil(((i + 1) * minPics(PLACEMENT_LENGTH)) / topics.length) ? drawOne(words, asked, () => ['picToWord', 'wordToPic']) : null
+    if (pic) pics++
     return [...grammar, ...(pic ? [pic] : []), ...draw(words, n - grammar.length - (pic ? 1 : 0), asked, KINDS)].map((a) => ({ a, topic: t.id }))
   })
   return { title: 'Prueba de nivel N5', scope: 'nivel-N5', activities: list.map((x) => x.a), completes: [], placement: list.map((x) => x.topic) }

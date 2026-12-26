@@ -1,5 +1,6 @@
 // Actividades con ilustraciones: historietas, secuencias y palabras o kanji con viñeta.
 import { CHAINS, KANJI_CONFLICTS, KANJI_GAPS, KANJI_PICS, SCENES, STORIES, TEXTS, WORD_CONFLICTS, WORD_PICS, type Phrase, type Scene, type Story } from '../data/scenes'
+import { VOCAB } from '../data/vocab'
 import { toKana, toPlain } from './furigana'
 import { pick, pickFresh, random, shuffle } from './random'
 import { tokenize } from './words'
@@ -128,12 +129,12 @@ export function sequenceFor(f: Focus): Activity | null {
 }
 
 /** Cambia hasta dos actividades de un test de gramática por otras ilustradas del mismo tema. */
-export function addVisuals(acts: Activity[], subs: string[]): Activity[] {
+export function addVisuals(acts: Activity[], subs: string[], isNew: (a: Activity) => boolean): Activity[] {
   if (acts.length < 5 || !subs.length) return acts
   const out = [...acts]
   const used = new Set<string>()
   const slots = shuffle(out.map((_, i) => i).slice(1)).slice(0, 2)
-  ;(['story', 'order'] as const).forEach((k, i) => { const a = forSubs(subs, k, used); if (a) out[slots[i]] = a })
+  ;(['story', 'order'] as const).forEach((k, i) => { const a = forSubs(subs, k, used); if (a && isNew(a)) out[slots[i]] = a })
   return out
 }
 
@@ -251,4 +252,17 @@ export function kanjiGap(k: KanjiChar, all: KanjiChar[], ref: (k: KanjiChar) => 
 /** ¿Lleva alguna ilustración o viñeta? */
 export const isIllustrated = (a: Activity) =>
   a.kind === 'match' || a.kind === 'sequence' || (a.kind === 'write' && !!a.images) || (a.kind === 'choice' && !!(a.images || a.panel || a.options.some((o) => o.img)))
+/** Ilustradas que lleva como poco todo test, menos el Test JLPT: una de cada cuatro */
+export const minPics = (n: number) => Math.ceil(n / 4)
+/** Viñetas que se ven en una actividad, con las de las opciones */
+export const picturesOf = (a: Activity): string[] => [...new Set([
+  ...('images' in a && a.images ? a.images : []), ...(a.kind === 'match' ? a.items.map((x) => x.img) : []), ...(a.kind === 'choice' ? [a.panel?.src, ...a.options.map((o) => o.img)] : []),
+].filter((x): x is string => !!x))]
+/** «Selecciona la imagen correcta» de una palabra del vocabulario, escrita sin lecturas: para la misión y el karaoke */
+export function pickPicture(plain: string): Activity {
+  const w = VOCAB.find((x) => toPlain(x.jp) === plain)
+  const a = w && wordVisuals(w, VOCAB, (x) => ({ src: 'vocab', id: x.id }), (x) => `«${x.jp}» significa «${x.es}».`)?.acts.wordToPic()
+  if (!a) throw new Error(`Sin ilustración: ${plain}`)
+  return a
+}
 export const hasPic = (w: VocabWord) => !!WORD_PICS[toPlain(w.jp)]

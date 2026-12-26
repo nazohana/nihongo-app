@@ -2,8 +2,9 @@ import type { Activity, Focus, Song, SongFind, SongWord } from './types'
 import { toKana, toPlain } from './furigana'
 import { pickFresh, shuffle } from './random'
 import { phraseRefs, refsOf, registerGloss, registerWords, tokenFor, tokenize } from './words'
-import { SONG_QUIZ } from '../data/songQuiz'
+import { SONG_PIC, SONG_QUIZ } from '../data/songQuiz'
 import { romajiPhrase } from './romaji'
+import { pickPicture } from './visual'
 import { MANGA, type MangaPanel } from '../data/manga'
 import { COLOQUIAL } from '../data/coloquial'
 import { MANGA2 } from '../data/manga2'
@@ -53,7 +54,7 @@ export function aboutSong(song: Song, lyrics = false): Activity {
   }
 }
 
-/** Test de una canción: el karaoke y después preguntas propias de esa letra (data/songQuiz.ts). */
+/** Test de una canción: el karaoke y después preguntas propias de esa letra (data/songQuiz.ts). Con ilustración, de qué trata y una de sus palabras. */
 export function buildSong(song: Song): Activity[] {
   const all = wordsOf(song), quiz = SONG_QUIZ[song.id]
   // La palabra que se busca no es ninguna de las que se preguntan después
@@ -91,7 +92,7 @@ export function buildSong(song: Song): Activity[] {
     }
     return { ...base, label: 'Escucha la frase y ordena las tarjetas', clip: { song: song.id, t: [ws[0].t[0], ws[ws.length - 1].t[1]] }, alt: { ...base, label: 'Ordena esta frase de la canción' } }
   })
-  return [songAct(song, find, true), about, defs[0], ears[0], orders[0], defs[1], ears[1], orders[1]]
+  return [songAct(song, find, true), about, defs[0], ears[0], orders[0], pickPicture(SONG_PIC[song.id]), ears[1], orders[1]]
 }
 
 function mangaAct(m: MangaPanel): Activity {

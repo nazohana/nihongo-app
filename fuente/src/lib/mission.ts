@@ -6,11 +6,13 @@
  */
 import raw from '../../content/cultura.txt?raw'
 import { topicsOf } from '../data/topics'
+import { VOCAB } from '../data/vocab'
 import { addDays, weekOf } from './badges'
 import { toKana, toPlain } from './furigana'
 import { chunksOf } from './order'
 import { shuffle } from './random'
 import type { State } from './store'
+import { hasPic, pickPicture } from './visual'
 import type { Activity, ItemRef } from './types'
 import { phraseRefs, refsOf, registerGloss, tokenFor, tokenize } from './words'
 
@@ -94,7 +96,6 @@ export const isMissionDone = (p: State['pearls'], week: string) => Object.keys(p
 /* ---------- el test ---------- */
 const refsIn = (jp: string): ItemRef[] => phraseRefs(tokenize(jp))
 const wordRef = (w: Line): ItemRef[] => refsOf(tokenFor(w.jp, w.jp, w.es)).filter((r) => r.src !== 'conj')
-const KANJI = /[\u3400-\u9fff]/
 
 /** Temas del N5 terminados (80% o más en su test) para pasar de las frases más cortas a las normales de ese nivel */
 export const STAGE_TOPICS = 6
@@ -114,7 +115,9 @@ export function missionAsk(t: Theme, stage: number, i: number): Activity {
   }
 }
 
-/** 8 actividades: 3 preguntas de comprensión con el texto delante, parejas, completar, escribir la lectura, escuchar y ordenar. */
+/** ¿Es una palabra del vocabulario con ilustración? */
+const inVocab = (plain: string) => VOCAB.some((w) => toPlain(w.jp) === plain && hasPic(w))
+/** 8 actividades: 3 preguntas de comprensión con el texto delante, parejas, completar, una palabra con su ilustración, escuchar y ordenar. */
 export function missionTest(t: Theme, stage: number): Activity[] {
   // La primera pregunta lleva delante el paisaje de la semana
   const asks = shuffle(t.asks.map((_, i) => missionAsk(t, stage, i))).map((a, i) => (i || a.kind !== 'choice' ? a : { ...a, panel: { src: `./mision/${t.pic}.webp`, alt: '', credit: '' } }))
@@ -134,11 +137,10 @@ export function missionTest(t: Theme, stage: number): Activity[] {
     options: shuffle([mine, ...shuffle(t.words.filter((w) => w !== mine)).slice(0, 3)].map((w) => ({ text: w.jp, lang: 'ja' as const, correct: w === mine, why: w === mine ? undefined : note(w) }))),
     explanation: note(mine), refs: wordRef(mine),
   }
-  const toRead = shuffle(t.words.filter((w) => KANJI.test(w.jp) && w !== mine))[0]
-  const read: Activity = {
-    kind: 'write', label: `Escribe la lectura de «${toPlain(toRead.jp)}» en kana`, prompt: toPlain(toRead.jp), promptLang: 'es', context: toRead.es, answerLang: 'ja',
-    answers: [toKana(toRead.jp)], shown: toKana(toRead.jp), explanation: `«${toPlain(toRead.jp)}» se lee «${toKana(toRead.jp)}».`, refs: wordRef(toRead),
-  }
+  // Mejor una palabra propia del tema; si ninguna tiene ilustración, una del relato que se acaba de leer o de sus otras dificultades
+  const inTale = (tale: string) => tokenize(tale).flatMap((x) => (x.entry && inVocab(toPlain(x.entry.jp)) ? [toPlain(x.entry.jp)] : []))
+  const withPic = [t.words.map((w) => toPlain(w.jp)).filter((jp) => jp !== toPlain(mine.jp) && inVocab(jp)), inTale(t.tales[stage]), t.tales.flatMap(inTale)].find((l) => l.length)!
+  const picture = pickPicture(shuffle(withPic)[0])
   const whole = (l: Line) => bare(l.jp)
   const base = {
     kind: 'choice' as const, prompt: whole(heard), promptLang: 'ja' as const,
@@ -147,5 +149,5 @@ export function missionTest(t: Theme, stage: number): Activity[] {
   }
   const listen: Activity = { ...base, label: 'Escucha y elige la traducción', speak: whole(heard), hidePrompt: true, alt: { ...base, label: '¿Qué significa?' } }
   const order: Activity = { kind: 'order', label: 'Ordena la frase', prompt: toOrder.es, chunks: chunksOf(toOrder.jp)!, decoys: [], explanation: `La frase es «${whole(toOrder)}».`, refs: refsIn(whole(toOrder)) }
-  return [...asks, pairs, gap, read, listen, order]
+  return [...asks, pairs, gap, picture, listen, order]
 }

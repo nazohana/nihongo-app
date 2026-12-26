@@ -13,7 +13,7 @@ import { conjTargets } from './practice'
 import { shuffle } from './random'
 import { getState } from './store'
 import type { Activity, Focus, Subtopic, VocabWord } from './types'
-import { hasPic, sequenceFor, storyFor } from './visual'
+import { hasPic, isIllustrated, minPics, sequenceFor, storyFor } from './visual'
 
 type Kinds = Partial<Record<Unit['src'], string[]>>
 /** De más fácil a más difícil: reconocer, elegir y producir. */
@@ -48,7 +48,7 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   const own = (a: Activity | null) => (a && asked.add(a) ? a : null)
 
   // Un tercio ilustradas y el resto de estudio. Si de un tipo no sale nada, entra el siguiente.
-  const nMedia = Math.min(4, Math.round(n / 3)), nStudy = Math.min(TURNS.length, n - nMedia), t = turn()
+  const nMedia = Math.max(minPics(n), Math.min(4, Math.round(n / 3))), nStudy = Math.min(TURNS.length, n - nMedia), t = turn()
 
   // Primero lo que tiene menos donde elegir; así las demás actividades evitan esas palabras
   const pics = (l: Unit[]) => l.filter((u) => u.src === 'vocab' && hasPic(u.item))
@@ -56,6 +56,8 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   const illustrated = [picture, () => own(storyFor(focus)), () => own(sequenceFor(focus)), () => own(mangaFor(focus))]
   const media: Activity[] = []
   for (const make of rotate(illustrated, nMedia, t)) { const a = media.length < nMedia && make(); if (a) media.push(a) }
+  // Si alguna no ha podido salir, otra palabra con su ilustración
+  while (media.length < nMedia) { const a = picture(); if (!a) break; media.push(a) }
 
   const conj = units.filter((u) => u.src === 'conj')
   const made = new Map<string, Activity>()
@@ -99,19 +101,25 @@ const TRAVEL_PICS = ['picSay', 'toPic', 'picOrder']
 /** Orden en el que se turnan: lo que más ayuda a hablar, primero */
 const TRAVEL_TURNS = ['say', 'listen', 'pairs', 'order', 'esToJp', 'blank', 'jpToEs']
 function buildTravelTest(subs: Subtopic[], n: number): Activity[] {
-  const units = grammarUnits(subs), asked = new Asked()
-  const t = turn(), pics = Array.from({ length: Math.ceil(n / 4) }, (_, i) => TRAVEL_PICS[(i + t) % TRAVEL_PICS.length])
+  const units = grammarUnits(subs), t = turn()
+  let asked = new Asked()
+  const pics = Array.from({ length: minPics(n) }, (_, i) => TRAVEL_PICS[(i + t) % TRAVEL_PICS.length])
   const kinds = [...rotate(TRAVEL_TURNS, n, t), ...TRAVEL_TURNS]
-  const made: { a: Activity; kind: string }[] = []
-  // Las parejas usan cuatro frases de golpe: se preparan al final para no gastar las de los demás tipos
-  const plan = Array.from({ length: n }, (_, i) => kinds[i % TRAVEL_TURNS.length]).sort((a, b) => +(a === 'pairs') - +(b === 'pairs'))
-  for (const kind of [...pics, 'picSay', 'toPic', ...plan, ...kinds]) {
-    if (made.length === n) break
-    // Las ilustradas de reserva, solo si alguna de las suyas no ha podido salir
-    if (TRAVEL_PICS.includes(kind) && made.length >= pics.length) continue
+  let made: { a: Activity; kind: string }[] = []
+  const add = (kind: string) => {
     const a = drawOne(units, asked, () => [kind], [], true) ?? drawOne(units, asked, () => [kind])
     if (a) made.push({ a, kind })
   }
+  // Un subtema tiene pocas ilustraciones y no se repiten: si con las de cuatro viñetas no hay para todas, van de una en una
+  for (const list of [pics, []]) {
+    asked = new Asked()
+    made = []
+    for (const kind of [...list, ...pics.map(() => 'picSay'), 'toPic']) if (made.length < pics.length) add(kind)
+    if (made.length === pics.length) break
+  }
+  // Las parejas usan cuatro frases de golpe: se preparan al final para no gastar las de los demás tipos
+  const plan = Array.from({ length: n }, (_, i) => kinds[i % TRAVEL_TURNS.length]).sort((a, b) => +(a === 'pairs') - +(b === 'pairs'))
+  for (const kind of [...plan, ...kinds]) if (made.length < n) add(kind)
   return made.sort((x, y) => TRAVEL_KINDS.indexOf(x.kind) - TRAVEL_KINDS.indexOf(y.kind)).map((x) => x.a)
 }
 
@@ -130,11 +138,18 @@ export function buildVocabTest(words: VocabWord[], n = testLength()): Activity[]
 }
 
 /** Actividades de «Practicar N5» y «Practicar N4» */
-export const PRACTICE_LENGTH = { N5: 20, N4: 30 } as const
+export const PRACTICE_LENGTH = 20
 /** Práctica de un nivel entero: mezcla gramática de todos los temas y vocabulario. */
-export function buildExam(level: 'N5' | 'N4', n: number = PRACTICE_LENGTH[level]): Activity[] {
+export function buildExam(level: 'N5' | 'N4', n = PRACTICE_LENGTH): Activity[] {
   const subs = TOPICS.filter((t) => t.level === level).flatMap((t) => t.subtopics).filter((s) => s.items.length)
   const asked = new Asked()
   const g = buildSubsTest(subs, Math.round(n * 0.7), asked)
-  return shuffle([...g, ...draw(vocabUnits(level === 'N4' ? VOCAB : VOCAB.filter((w) => w.src !== 'N4')), n - g.length, asked)])
+  const words = vocabUnits(level === 'N4' ? VOCAB : VOCAB.filter((w) => w.src !== 'N4')), withPic = words.filter((u) => u.src === 'vocab' && hasPic(u.item))
+  // De las de vocabulario, primero las ilustradas que falten para llegar al mínimo
+  while (g.length < n && g.filter(isIllustrated).length < minPics(n)) {
+    const a = drawOne(withPic, asked, (src) => PICTURE[src], [], true) ?? drawOne(withPic, asked, (src) => PICTURE[src])
+    if (!a) break
+    g.push(a)
+  }
+  return shuffle([...g, ...draw(words, n - g.length, asked)])
 }
