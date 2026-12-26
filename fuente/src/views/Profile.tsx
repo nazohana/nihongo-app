@@ -23,7 +23,9 @@ import { useDone } from '../lib/pearls'
 import { TOPICS } from '../data/topics'
 import { RATES, rateLevel, speak } from '../lib/speech'
 import { AccountSection } from '../components/Account'
-import { accountsEnabled, resetProgress, useAccount } from '../lib/account'
+import { accountsEnabled, resetProgress, syncReminder, useAccount } from '../lib/account'
+import { REMINDERS_ON, remindersBlocked, remindersSupported, turnReminders, useReminders } from '../lib/reminders'
+import { mustInstall } from '../lib/install'
 import { useSync, connect, disconnect, syncNow } from '../lib/sync'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
@@ -41,6 +43,17 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   const [msg, setMsg] = useState('')
   const account = useAccount().uid
   const [terms, setTerms] = useState(false)
+  const reminders = useReminders()
+  const [refused, setRefused] = useState(false)
+  const reminderHelp = mustInstall() ? 'Para recibir notificaciones, guarda antes Nekongo como aplicación: tienes los pasos en las preguntas frecuentes'
+    : refused || remindersBlocked() ? 'Este dispositivo no da permiso a Nekongo. Cámbialo en sus ajustes de notificaciones y vuelve a probar'
+      : 'Una notificación en este dispositivo si pasan 24 horas sin terminarlo'
+  const remind = async (v: boolean) => {
+    if (!remindersSupported()) return
+    const ok = await turnReminders(v)
+    setRefused(v && !ok)
+    syncReminder()
+  }
   const set = (k: keyof typeof s.settings, v: any) => update((st) => { (st.settings as any)[k] = v })
 
   useBack(review, () => setReview(false))
@@ -117,6 +130,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         <Switch on={s.settings.autoSpeak} onChange={(v) => set('autoSpeak', v)} label="Reproducir audio automáticamente" sub="En las actividades de listening" />
         <Switch on={s.settings.prizeSounds} onChange={(v) => { set('prizeSounds', v); if (v) playPrize('acierto') }} label="Sonidos de la app" sub="Al acertar una actividad, subir de nivel y conseguir premios" />
         {account && <Switch on={s.ranking !== false} onChange={setRanking} label="Aparecer en el ranking" sub="Las demás personas con cuenta ven tu nombre, tu foto, tu nivel, tu experiencia y tu racha. Si lo quitas, tu entrada se borra." />}
+        {account && REMINDERS_ON && (remindersSupported() || mustInstall()) && <Switch on={reminders} onChange={remind} label="Avisarme de un Test JLPT a medias" sub={reminderHelp} />}
         <div className="switch-row font-row">
           <span className="switch-label">Tamaño de letra<small>Nivel {s.settings.fontLevel} de {FONT_LEVELS} · cambia todos los textos, furigana incluido</small></span>
           <LevelSlider count={FONT_LEVELS} value={s.settings.fontLevel} onChange={(n) => set('fontLevel', n)} label="Tamaño de letra" markLabel="Tamaño" ends={['A', 'A']} />

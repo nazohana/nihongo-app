@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useBack } from '../lib/back'
 import { OWNER, OWNER_EMAIL } from '../lib/owner'
+import { REMINDERS_ON } from '../lib/reminders'
 import { Rules } from './Rules'
 import './terms.css'
 
@@ -54,6 +55,7 @@ export function Terms({ onClose }: { onClose: () => void }) {
           <h4>Sincronización y servicios externos</h4>
           <ul>
             <li>Las cuentas funcionan con Firebase, un servicio de Google, y la base de datos está en Estados Unidos. Si entras con Google, Nekongo recibe tu correo, un identificador y el nombre y la foto de tu cuenta de Google, y usa tu nombre de pila para crear tu nombre del perfil, que puedes cambiar; si usas contraseña, Google la guarda cifrada y nadie puede leerla. Tienes el detalle en el aviso de privacidad, en Perfil.</li>
+            {REMINDERS_ON && <li>Si activas el aviso del Test JLPT a medias, se guardan en la nube un identificador de tu dispositivo, la hora a la que toca avisarte y la pregunta por la que vas. Una tarea automática de Nekongo en GitHub envía la notificación con Firebase, a través del servicio de notificaciones de tu dispositivo o navegador (Apple, Google o Mozilla, por ejemplo). Se borra al enviarla, al terminar el test o al desactivar el aviso, en los ajustes de Perfil.</li>}
             <li>La sincronización con GitHub es la forma anterior de usar varios dispositivos y solo sigue donde ya estaba activada. En ese caso, tu nombre, tu foto y tu progreso se guardan en un Gist secreto de tu propia cuenta de GitHub: no aparece en tu perfil público, pero puede verlo quien tenga su enlace. La clave de acceso que pegas se guarda en tu dispositivo y solo se envía a GitHub.</li>
             <li>La aplicación se descarga desde GitHub Pages. Como cualquier alojamiento web, GitHub puede registrar datos técnicos de la visita, como la dirección IP, según su propia política de privacidad.</li>
             <li>La voz que lee las frases en japonés es la de tu dispositivo o navegador. Según cuál sea, puede enviar a su proveedor la frase que va a leer.</li>

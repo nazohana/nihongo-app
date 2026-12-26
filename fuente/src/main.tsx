@@ -3,9 +3,11 @@ import App from './App'
 import './styles.css'
 import { playSplash } from './lib/splash'
 import { addStartupImages } from './lib/startupImage'
+import { listenReminders } from './lib/reminders'
 import { startAutoSync } from './lib/sync'
 import { startUpdates } from './lib/updates'
 startAutoSync()
+listenReminders()
 // El marco del foco de los botones de las ventanas, que lo reciben solos al abrirse, solo se ve si se usa el tabulador (html.keys, en styles.css)
 addEventListener('keydown', (e) => { if (e.key === 'Tab') document.documentElement.classList.add('keys') })
 addEventListener('pointerdown', () => document.documentElement.classList.remove('keys'))
