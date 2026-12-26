@@ -990,7 +990,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .study-card > img { position: absolute; left: 0; top: 0; width: 100%; height: var(--pic); object-fit: cover; }
 .study-card::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: calc(var(--pic) + 1px); background: linear-gradient(transparent 40%, color-mix(in srgb, var(--shade) 82%, transparent) 78%, var(--shade)); }
 .study-body { position: relative; z-index: 2; padding: calc(var(--pic) - 76px) 26px 26px; }
-.study-body h2 { font-size: max(20px, calc(36px + var(--fs, 0px))); line-height: 1.1; }
+.study-body h2 { font-size: max(20px, calc(36px + var(--fs, 0px))); line-height: 1.1; display: block; text-align: center; }
 .study-body h3 { margin: 0 0 16px; font-size: max(10px, calc(18px + var(--fs, 0px))); }
 /* Icono, cifra y texto en vertical, con los tamaños de la racha (.days-kpi). Alineados arriba, por si un texto ocupa dos líneas; con letra muy grande caben menos por fila */
 .study-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(86px + var(--fs, 0px) * 5.4), 1fr)); gap: 16px 12px; text-align: center; }
