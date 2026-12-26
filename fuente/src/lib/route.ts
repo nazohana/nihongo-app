@@ -1,0 +1,66 @@
+/** La ruta del N5 (views/Route.tsx): los puntos de cada zona, cuál toca y por dónde pasa el camino. Qué zonas están abiertas lo decide lib/modules.ts. */
+import type { QuizSpec } from '../components/Quiz'
+import type { Point, Zone } from '../data/route'
+import { appExam, DONE_PCT, hasContent, subTest, topicTest } from './lesson'
+import { levelTopics, visibleTopics } from './modules'
+import type { State } from './store'
+import type { Subtopic, Topic } from './types'
+import { resume, unfinishedOf } from './unfinished'
+
+export interface Step { /** Con lo que se guarda su nota */ id: string; kind: 'vocab' | 'grammar' | 'test'; name: string; topic: Topic; sub?: Subtopic }
+
+export function stepsOf(topic: Topic, zone: Zone): Step[] {
+  let n = 0
+  return [
+    ...topic.subtopics.filter(hasContent).map((sub): Step => (sub.words
+      ? { id: sub.id, kind: 'vocab', name: 'Vocabulario', topic, sub }
+      : { id: sub.id, kind: 'grammar', name: zone.steps[n++] ?? sub.title, topic, sub })),
+    { id: topic.id, kind: 'test', name: 'Test final', topic },
+  ]
+}
+
+type Marks = State['completed']
+export const isDone = (completed: Marks, id: string) => (completed[id] ?? 0) >= DONE_PCT
+/** El punto que toca en una zona: el primero sin aprobar. Con el test aprobado, la zona está superada aunque quede alguno. */
+export const nextIn = (steps: Step[], completed: Marks) => (isDone(completed, steps[steps.length - 1].id) ? undefined : steps.find((s) => !isDone(completed, s.id)))
+/** Hasta dónde llega el camino recorrido: el número de puntos seguidos */
+export const reached = (steps: Step[], completed: Marks) => { const next = nextIn(steps, completed); return next ? steps.indexOf(next) : steps.length }
+
+/** La primera zona abierta sin superar */
+export const currentTopic = (s: State) => visibleTopics(s, 'N5').find((t) => !isDone(s.completed, t.id))
+/** Nivel de experiencia con el que se abre una zona cerrada */
+export const opensAt = (s: State, topic: string) => [...levelTopics(s)].find(([, t]) => t.id === topic)?.[0]
+
+/** El test de un punto; si se dejó a medias, sigue por donde iba */
+const fresh = ({ sub, topic }: Step) => (sub ? subTest(sub) : topicTest(topic))
+export const testOf = (step: Step): QuizSpec => { const left = unfinishedOf(step.id); return left ? resume(left) : fresh(step) }
+/** Sin nada pendiente: práctica del N5 */
+export const practice = (): QuizSpec => { const left = unfinishedOf('exam-N5'); return left ? resume(left) : appExam('N5') }
+
+/** Tramos cortos entre punto y punto */
+export const PER = 14
+/** Curva suave que pasa por todos los puntos */
+export function curve(road: Point[]): Point[] {
+  const at = (i: number) => road[Math.max(0, Math.min(road.length - 1, i))]
+  const out: Point[] = []
+  for (let i = 0; i < road.length - 1; i++) {
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)]
+    for (let k = 0; k < PER; k++) {
+      const t = k / PER
+      out.push([0, 1].map((j) => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3)) as Point)
+    }
+  }
+  return [...out, road[road.length - 1]]
+}
+
+/** `n` puntos a la misma distancia por el camino, el primero al principio y el último al final */
+export function spread(line: Point[], n: number): Point[] {
+  const len = [0]
+  for (let i = 1; i < line.length; i++) len.push(len[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]))
+  const total = len[len.length - 1]
+  return Array.from({ length: n }, (_, k) => {
+    const want = (total * k) / (n - 1), i = Math.max(1, len.findIndex((l) => l >= want - .001)), t = (want - len[i - 1]) / (len[i] - len[i - 1] || 1)
+    return [0, 1].map((j) => line[i - 1][j] + (line[i][j] - line[i - 1][j]) * t) as Point
+  })
+}
+export const toPath = (line: Point[]) => `M${line.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}`

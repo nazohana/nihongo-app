@@ -32,16 +32,14 @@ const imgOf = (s: Subtopic) => (s.words ? `./covers/${s.id.slice(0, 3)}.webp` : 
 const headOf = (s: Subtopic) => (s.words ? imgOf(s) : `./heads/${s.id}.webp`)
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para el tema.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
 
-export function TopicsTab({ start, home, open, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; onAccount: () => void }) {
+export function TopicsTab({ start, home, open, onRoute, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
   useEffect(() => { setTopic(null); setSub(null) }, [home])
-  useEffect(() => { if (open) { setTopic([...topicsOf('N5'), ...topicsOf('N4')].find((t) => t.id === open.id) ?? null); setSub(null) } }, [open])
+  useEffect(() => { if (open) { setTopic(topicsOf('N4').find((t) => t.id === open.id) ?? null); setSub(null) } }, [open])
   useBack(!!topic, () => setTopic(null))
   useBack(!!sub, () => setSub(null))
-  /** Con el N4 abierto, los temas N5 se pliegan */
-  const [openN5, setOpenN5] = useState(false)
   const romaji = useContext(RomajiOn)
   const completed = useStore((s) => s.completed)
   const unlocked = useStore((s) => s.unlocked)
@@ -100,9 +98,9 @@ export function TopicsTab({ start, home, open, onAccount }: { start: StartQuiz; 
       )}
     </ol>
   )
-  /** Los temas de un nivel, con el karaoke, las historietas y guerrilla repartidos entre ellos de dos en dos, y su examen. Los que se van desbloqueando salen al final. */
-  const level = (name: 'N5' | 'N4') => {
-    const list = visibleTopics(state, name), next = levelsToNext(state, name)
+  /** Los temas del N4, con el karaoke, las historietas y guerrilla repartidos entre ellos de dos en dos, y su examen. Los que se van desbloqueando salen al final. */
+  const level = () => {
+    const name = 'N4', list = visibleTopics(state, name), next = levelsToNext(state, name)
     const part = (i: number) => (i < 3 ? grid(list.slice(i * PER_GAP, (i + 1) * PER_GAP)) : grid(list.slice(3 * PER_GAP), next === null ? undefined : lv + next, name))
     return (<>
       {part(0)}
@@ -116,9 +114,6 @@ export function TopicsTab({ start, home, open, onAccount }: { start: StartQuiz; 
     </>)
   }
 
-  /** Con el N5 plegado no hay línea: sus omamoris sin abrir van juntos encima de los temas */
-  const toOpen = n5.flatMap((t) => { const o = omamoriOf(t); return o?.status === 'ready' ? [o] : [] })
-
   return (
     <div className="page">
       <section className="hero">
@@ -130,49 +125,35 @@ export function TopicsTab({ start, home, open, onAccount }: { start: StartQuiz; 
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       <MissionSection start={start} />
 
+      <RouteCard onOpen={onRoute} />
+
       {unlocked.N4 ? (
         <>
-          <button className="list-item level-fold" aria-expanded={openN5} aria-controls="temas-n5" onClick={() => setOpenN5(!openN5)}>
-            <span className="level-pill n5">N5</span>
-            <span className="li-main">
-              <span className="li-title">Nivel básico</span>
-              <span className="sub-desc">{n5.filter((t) => progress(t).complete).length} de {n5.length} temas completados</span>
-              {toOpen.length > 0 && <span className="sub-desc"><b>{toOpen.length === 1 ? 'Tienes un omamori' : `Tienes ${toOpen.length} omamoris`} por abrir</b></span>}
-            </span>
-            <span className="level-fold-cta">{openN5 ? 'Ocultar' : 'Ver todos'}</span>
-            <span className="chev" aria-hidden>›</span>
-          </button>
-          {openN5 && (
-            <div id="temas-n5">
-              {toOpen.length > 0 && <div className="topic-gifts">{toOpen.map((o) => <TopicOmamori key={o.pair[1].id} {...o} />)}</div>}
-              <div className="mini-grid">
-                {n5.map((t, i) => {
-                  const { done, complete } = progress(t)
-                  return (
-                    <button key={t.id} className={`sub-card mini-card ${complete ? 'done' : ''}`} onClick={() => ready(t) && setTopic(t)}>
-                      <span className="sub-img"><img src={coverOf(t.id)} alt="" loading="lazy" />{complete && <ImgTag text="✓ Completado" />}</span>
-                      <Grade pct={completed[t.id]} />
-                      <span className="sub-body">
-                        <span className="li-title">{i + 1}. {t.title}</span>
-                        {!complete && <span className="tc-meta">{done}/{t.subtopics.length} subtemas</span>}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-              <ExamCard start={start} level="N5" />
-            </div>
-          )}
+          <ExamCard start={start} level="N5" />
           <h2 className="level-title"><span className="level-pill n4">N4</span> Nivel intermedio</h2>
-          {level('N4')}
+          {level()}
         </>
       ) : (
+        // Los temas del N5 están en Ruta
         <>
-          <h2 className="level-title"><span className="level-pill n5">N5</span> Nivel básico</h2>
-          {level('N5')}
+          <KaraokeSection start={start} />
+          <ComicSection start={start} />
+          <TravelCard onOpen={setTopic} />
+          <ExamCard start={start} level="N5" />
         </>
       )}
     </div>
+  )
+}
+
+/** Entrada a la pestaña Ruta, con los temas del N5 */
+function RouteCard({ onOpen }: { onOpen: () => void }) {
+  const completed = useStore((s) => s.completed)
+  const n5 = topicsOf('N5'), done = n5.filter((t) => (completed[t.id] ?? 0) >= DONE_PCT).length
+  return (
+    <WeeklyModule place="ruta" title="Sigue tu ruta" text={`Aprende el N5 viajando por el Japón feudal, de Edo a Okinawa. ${done ? `Llevas ${done} de ${n5.length} módulos.` : `Son ${n5.length} módulos.`}`} action={
+      <div className="travel-go"><button className="btn primary" onClick={onOpen}>{done ? 'Seguir la ruta' : 'Empezar la ruta'}</button></div>
+    } />
   )
 }
 
@@ -204,7 +185,7 @@ function TravelCard({ onOpen }: { onOpen: (t: Topic) => void }) {
   )
 }
 
-function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: StartQuiz; onBack: () => void; onSub: (s: Subtopic) => void }) {
+export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: StartQuiz; onBack: () => void; onSub: (s: Subtopic) => void }) {
   const avail = topic.subtopics.filter(hasContent)
   const [sel, setSel] = useState(new Set(avail.map((s) => s.id)))
   const completed = useStore((s) => s.completed)
@@ -242,7 +223,7 @@ function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: Start
   )
 }
 
-function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtopic; start: StartQuiz; onBack: () => void }) {
+export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtopic; start: StartQuiz; onBack: () => void }) {
   const pct = useStore((s) => s.completed[sub.id])
   return (
     <div className="page">
@@ -264,4 +245,3 @@ function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtop
   )
 }
 
-export { coverOf }

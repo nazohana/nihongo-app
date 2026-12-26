@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Quiz, type QuizSpec } from './components/Quiz'
 import { TopicsTab } from './views/Topics'
+import { RouteTab } from './views/Route'
+import { topicsOf } from './data/topics'
 import { ProfileTab } from './views/Profile'
 import { ReviewChip } from './views/Review'
 import { AlphabetsTab } from './views/Alphabets'
@@ -35,6 +37,7 @@ import { MissionIntro } from './components/Mission'
 
 const TABS = [
   { id: 'temas', label: 'Temas', icon: 'temas' },
+  { id: 'ruta', label: 'Ruta', icon: 'ruta' },
   { id: 'alfabetos', label: 'Alfabetos', icon: 'alfabetos' },
   { id: 'vocab', label: 'Vocabulario', icon: 'vocab' },
   { id: 'ranking', label: 'Ranking', icon: 'trofeo' },
@@ -108,9 +111,13 @@ export default function App({ ready }: { ready: boolean }) {
     }
     if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
   }
-  /** Tema abierto desde el camino de niveles; `n` cambia cada vez */
-  const [topic, setTopic] = useState<{ id: string; n: number }>()
-  const openTopic = (id: string) => { closePath(); go('temas'); setTopic((t) => ({ id, n: (t?.n ?? 0) + 1 })) }
+  /** Tema abierto desde el camino de niveles, en su pestaña: los del N5 están en Ruta. `n` cambia cada vez */
+  const [topic, setTopic] = useState<{ tab: TabId; id: string; n: number }>()
+  const openTopic = (id: string) => {
+    const tab = topicsOf('N5').some((t) => t.id === id) ? 'ruta' : 'temas'
+    closePath(); go(tab); setTopic((t) => ({ tab, id, n: (t?.n ?? 0) + 1 }))
+  }
+  const topicFor = (id: TabId) => (topic?.tab === id ? topic : undefined)
   const openShop = () => { closePath(); setQuiz(null); openProfile(); setShop(true) }
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
@@ -130,7 +137,8 @@ export default function App({ ready }: { ready: boolean }) {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topic} onAccount={openAccount} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topicFor('temas')} onRoute={() => go('ruta')} onAccount={openAccount} />}
+          {t.id === 'ruta' && <RouteTab start={setQuiz} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
           {t.id === 'vocab' && <VocabTab start={setQuiz} home={home.vocab} />}
           {t.id === 'ranking' && <RankingView start={setQuiz} onAccount={openAccount} />}
@@ -151,7 +159,7 @@ export default function App({ ready }: { ready: boolean }) {
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
       {path && <LevelPathView onClose={closePath} onTopic={openTopic} />}
-      <BadgeNews start={setQuiz} onTopic={openTopic} paused={!!quiz || !!remind || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
+      <BadgeNews start={setQuiz} onTopic={openTopic} paused={!!quiz || !!remind || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go(getState().unlocked.N4 ? 'temas' : 'ruta') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
       {remind && <ReminderAsk title={remind} onClose={() => setRemind(null)} />}
       {placementAgain && <Welcome first="prueba" start={setQuiz} onClose={() => setPlacementAgain(false)} onAccount={openAccount} onKanji={openKanji} />}
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}

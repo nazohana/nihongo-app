@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import { useBack } from '../lib/back'
 import { BADGE_WEEKS } from '../data/badges'
+import { topicsOf } from '../data/topics'
 import { Ja } from '../lib/furigana'
 import { photoImg } from '../lib/photo'
 import { clearOmamori, useOmamori, boostStart } from '../lib/pearls'
@@ -147,7 +148,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
                 <h2>¡Un tema nuevo!</h2>
                 <TopicScroll id={gift.topic} />
                 <p className="badge-es"><b>{topicTitle(gift.topic)}</b></p>
-                <p className="party-text">Es tu premio por llegar al nivel {gift.level}. Ya puedes estudiarlo en Temas.</p>
+                <p className="party-text">Es tu premio por llegar al nivel {gift.level}. Ya puedes estudiarlo en {topicsOf('N5').some((t) => t.id === gift.topic) ? 'Ruta' : 'Temas'}.</p>
               </>
             ) : gift.avatar ? (
               <>

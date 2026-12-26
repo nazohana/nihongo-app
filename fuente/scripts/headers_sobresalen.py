@@ -64,7 +64,7 @@ soft = np.clip((40 - np.hypot(x, y)) / 10, 0, 1)[..., None]
 a[98:178, 978:1058] += (a[98:178, 890:970] - a[98:178, 978:1058]) * soft
 save(cut(a, 120, 18, 36, biggest((1420, 80), (1210, 110))), 'examen-n4')
 
-# Japonés de guerrilla: asoman la libreta y la cabeza del niño; las estrellas y los rayos de esa franja se quitan
+# Sigue tu ruta (hasta la v283, el de japonés de guerrilla): asoman la libreta y la cabeza del niño; las estrellas y los rayos de esa franja se quitan
 # El original es verde. El marrón es tan oscuro como ese fondo: lo que los separa es que tira a rojo
 a = load('guerrilla/header.png')
 out = cut(a, 200, 14, 34, biggest((1030, 80), (1210, 180)), lambda d: d[..., 0] - d[..., 1])
@@ -83,7 +83,10 @@ own[star] = np.float32([205, 58, 36]) + (own[star].mean(2, keepdims=True) - own[
 low = 200 + GAP
 grain = d.mean(2, keepdims=True) * .8
 out[low:, :, :3] = np.clip(own * ink + (PINK + grain) * (1 - ink), 0, 255)[low:]
-save(out, 'guerrilla')
+save(out, 'ruta')
+
+# Japonés de guerrilla: asoman el pelo y el puño del niño y la cabeza de la niña, que van en avión
+save(cut(load('ruta/cabecera-avion.png'), 185, 25, 70, biggest((1130, 150), (1290, 175))), 'guerrilla')
 
 # Karaoke: el niño, un 22% más grande desde los pies, asoma con el pelo y el puño; lo demás empieza en la línea
 a = load('canciones/banner.png').astype(np.uint8)

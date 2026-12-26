@@ -89,6 +89,39 @@ export interface Story {
 }
 
 export const STORIES: Story[] = [
+  // La rana de Nagano (t05, zona de la Ruta)
+  {
+    id: 'st-rana-puente', title: 'La rana en el puente', panels: ['rana-puente'], subs: ['t05s1', 't05s2'],
+    questions: [
+      { q: 'カエルくんは どこに いますか。', qEs: '¿Dónde está la rana?', a: '橋{はし}の 上{うえ}に います。', aEs: 'Está encima del puente.',
+        wrong: [{ jp: '橋{はし}の 下{した}に います。', why: '下{した} es debajo; la rana está encima: 上{うえ}.' }, { jp: '川{かわ}の 中{なか}に います。', why: 'Eso significa «está dentro del río».' }, { jp: '橋{はし}の 上{うえ}に あります。', why: 'あります es para cosas; con personas y animales se dice います.' }] },
+      { q: '橋{はし}の 下{した}に 何{なに}が ありますか。', qEs: '¿Qué hay debajo del puente?', a: '川{かわ}が あります。', aEs: 'Hay un río.',
+        wrong: [{ jp: '川{かわ}が います。', why: 'います es para personas y animales; un río あります.' }, { jp: '車{くるま}が あります。', why: '車{くるま} es coche; debajo del puente hay un río: 川{かわ}.' }, { jp: '何{なに}も ありません。', why: 'Eso significa «no hay nada».' }] },
+    ],
+  },
+  {
+    id: 'st-rana-castillo', title: 'La rana y el castillo', panels: ['rana-castillo'], subs: ['t05s2', 't05s3'],
+    questions: [
+      { q: 'どんな お城{しろ}ですか。', qEs: '¿Cómo es el castillo?', a: '大{おお}きい お城{しろ}です。', aEs: 'Es un castillo grande.',
+        wrong: [{ jp: '小{ちい}さい お城{しろ}です。', why: '小{ちい}さい es pequeño; el castillo es grande: 大{おお}きい.' }, { jp: '大{おお}きいな お城{しろ}です。', why: '大{おお}きい es un adjetivo い: va delante del nombre sin な.' }, { jp: '赤{あか}い お城{しろ}です。', why: '赤{あか}い es rojo; el castillo de Matsumoto es blanco y negro.' }] },
+      { q: 'カエルくんは どこに いますか。', qEs: '¿Dónde está la rana?', a: 'お城{しろ}の 前{まえ}に います。', aEs: 'Está delante del castillo.',
+        wrong: [{ jp: 'お城{しろ}の 中{なか}に います。', why: '中{なか} es dentro; la rana está delante: 前{まえ}.' }, { jp: 'お城{しろ}の 上{うえ}に います。', why: '上{うえ} es encima; la rana está delante: 前{まえ}.' }, { jp: 'お城{しろ}の 前{まえ}に あります。', why: 'あります es para cosas; con personas y animales se dice います.' }] },
+    ],
+  },
+  {
+    id: 'st-rana-onsen', title: 'La rana en el onsen', panels: ['rana-onsen'], subs: ['t05s1', 't05s2'],
+    questions: [
+      { q: 'カエルくんは どこに いますか。', qEs: '¿Dónde está la rana?', a: '温泉{おんせん}の 中{なか}に います。', aEs: 'Está dentro del onsen, el baño termal.',
+        wrong: [{ jp: '家{いえ}の 中{なか}に います。', why: '家{いえ} es casa; está en un baño termal al aire libre: 温泉{おんせん}.' }, { jp: '木{き}の 上{うえ}に います。', why: 'Eso significa «está encima del árbol».' }, { jp: '温泉{おんせん}の 中{なか}に あります。', why: 'あります es para cosas; con personas y animales se dice います.' }] },
+    ],
+  },
+  {
+    id: 'st-rana-tienda', title: 'La rana en la frutería', panels: ['rana-manzana'], subs: ['t05s1', 't05s3'],
+    questions: [
+      { q: '店{みせ}に 何{なに}が ありますか。', qEs: '¿Qué hay en la tienda?', a: '赤{あか}い りんごが あります。', aEs: 'Hay manzanas rojas.',
+        wrong: [{ jp: '赤{あか}い りんごが います。', why: 'います es para personas y animales; las manzanas あります.' }, { jp: '青{あお}い りんごが あります。', why: '青{あお}い es azul o verde; estas manzanas son rojas: 赤{あか}い.' }, { jp: '魚{さかな}が あります。', why: '魚{さかな} es pescado; en la tienda hay manzanas: りんご.' }] },
+    ],
+  },
   {
     id: 'st-lluvia', title: 'Un día de lluvia', panels: ['nubes', 'mojarse', 'paraguas'], subs: ['t05s1', 't08s4', 't10s4', 't11s2'],
     questions: [
@@ -247,6 +280,22 @@ export const CHAINS: { id: string; when: string; whenEs: string; steps: string[]
 
 /** Textos escritos a mano: el orden de las frases no siempre es el orden de las acciones. Siempre 4 viñetas, el máximo por ejercicio. */
 export const TEXTS: { id: string; subs: string[]; jp: string; es: string; steps: string[] }[] = [
+  // La rana de Nagano (t05, zona de la Ruta)
+  {
+    id: 'sx-rana-manana', subs: ['t05s1', 't05s2', 't05s3'], steps: ['rana-despertar', 'rana-soba', 'rana-puente', 'rana-castillo'],
+    jp: '朝{あさ}、カエルくんは 起{お}きました。そして、そばを 食{た}べました。それから、橋{はし}を 渡{わた}りました。お城{しろ}の 前{まえ}に います。',
+    es: 'Por la mañana, la rana se levantó. Y comió soba. Luego cruzó el puente. Está delante del castillo.',
+  },
+  {
+    id: 'sx-rana-paseo', subs: ['t05s1', 't05s2', 't05s3'], steps: ['rana-calle', 'rana-manzana', 'rana-montana', 'rana-onsen'],
+    jp: 'カエルくんは 古{ふる}い 町{まち}を 歩{ある}きました。赤{あか}い りんごを 買{か}いました。それから、高{たか}い 山{やま}に 登{のぼ}りました。山{やま}に 温泉{おんせん}が ありました。',
+    es: 'La rana paseó por la ciudad antigua. Compró una manzana roja. Luego subió a una montaña alta. En la montaña había un onsen.',
+  },
+  {
+    id: 'sx-rana-casa', subs: ['t05s1', 't05s2', 't05s3'], steps: ['rana-castillo', 'rana-puente', 'rana-soba', 'rana-casa'],
+    jp: 'カエルくんは 大{おお}きい お城{しろ}を 見{み}ました。それから、橋{はし}を 渡{わた}りました。店{みせ}で そばを 食{た}べました。そして、夜{よる} 家{いえ}へ 帰{かえ}りました。',
+    es: 'La rana vio el gran castillo. Cruzó el puente y comió soba en un local. Y por la noche volvió a casa.',
+  },
   {
     id: 'sx-pelota', subs: ['t10s4', 't11s4'], steps: ['correr', 'recoger', 'lanzar', 'caminar'],
     jp: 'クコさんは 走{はし}って、ボールを 拾{ひろ}って、投{な}げました。それから、公園{こうえん}を 歩{ある}きました。',

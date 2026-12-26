@@ -577,6 +577,10 @@ const SRC = `
 外{そと}|fuera
 中{なか}|dentro
 道{みち}|camino; calle
+お城{しろ}|castillo
+温泉{おんせん}|onsen, baño termal
+そば|soba, fideos de trigo sarraceno
+カエルくん|la rana (con cariño)
 町{まち}|ciudad; barrio
 村{むら}|pueblo
 国{くに}|país

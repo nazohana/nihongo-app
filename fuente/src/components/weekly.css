@@ -10,8 +10,9 @@
 .weekly-japon { --line: .0525; --bg-top: #132c4c; color: #fff6e6; }
 .topic-grid:has(+ .weekly-historietas) { --line: .0781; }
 .weekly-historietas { --line: .0781; --bg-top: #e6a126; color: var(--ink); }
-.topic-grid:has(+ .weekly-guerrilla) { --line: .1116; }
-.weekly-guerrilla { --line: .1116; --bg-top: #eeaaa2; color: var(--ink); }
+.topic-grid:has(+ .weekly-guerrilla) { --line: .1032; }
+.weekly-guerrilla { --line: .1032; --bg-top: #2a7881; color: #fff6e6; }
+.weekly-ruta { --line: .1116; --bg-top: #eeaaa2; color: var(--ink); }
 .topic-grid:has(+ .weekly-examen-n5) { --line: .0725; }
 .weekly-examen-n5 { --line: .0725; --bg-top: #185751; color: #fff6e6; }
 .topic-grid:has(+ .weekly-examen-n4) { --line: .067; }
@@ -38,7 +39,7 @@
 /* Hecha: sepia, como los temas completados, para que destaque la nota */
 .weekly-card.done { background: #e9d9b8; }
 .weekly-card.done .sub-img img { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
-/* Japonés de guerrilla: sin tarjetas, el botón va bajo el texto, sobre el color */
+/* Sigue tu ruta y japonés de guerrilla: sin tarjetas, el botón va bajo el texto, sobre el color */
 .travel-go { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 .travel-go .tag { align-self: flex-start; }
 /* Exámenes: dos tarjetas con su botón y, debajo del color, la nota */
@@ -76,6 +77,6 @@
   .weekly:has(.weekly-card:only-child) .weekly-cards { margin-top: 0; }
   .weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 18em; }
   .weekly-historietas:has(.weekly-card:only-child) .weekly-text p { max-width: 16em; }
-  .weekly-guerrilla .weekly-top { height: auto; min-height: calc(var(--art) * .4286); display: flex; }
-  .weekly-guerrilla .weekly-text { position: relative; inset: auto; padding-block: calc(var(--pop) + 24px) 28px; }
+  :is(.weekly-guerrilla, .weekly-ruta) .weekly-top { height: auto; min-height: calc(var(--art) * .4286); display: flex; }
+  :is(.weekly-guerrilla, .weekly-ruta) .weekly-text { position: relative; inset: auto; padding-block: calc(var(--pop) + 24px) 28px; }
 }
