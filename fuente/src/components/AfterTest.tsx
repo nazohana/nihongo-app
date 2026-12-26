@@ -48,7 +48,7 @@ function Progress({ from, to, cat, onClose }: { from: number; to: number; cat: E
   }, [phase, up])
   const won = phase === 'won'
   return (
-    <Screen label={won ? `¡Nivel ${now.lv} completado!` : 'Tu progreso'} sound={up ? 'nivel' : undefined} onClose={up && !won ? () => setPhase('won') : onClose}>
+    <Screen label={won ? `¡Nivel ${now.lv} completado!` : 'Tu progreso'} sound={!up ? undefined : won ? 'nivel' : 'ninja'} onClose={up && !won ? () => setPhase('won') : onClose}>
       {up ? <NinjaCat /> : <EndingCat cat={cat} />}
       {/* El texto ocupa su sitio desde el principio, para que el ninja no se mueva al llegar */}
       <div className={up ? `level-swap ${won ? 'won' : ''}` : 'level-stay'}>

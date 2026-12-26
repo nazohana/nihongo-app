@@ -1,18 +1,20 @@
 /**
- * Sonidos cortos de los premios, uno por categoría. Se crean al momento con Web Audio, así que no hay archivos que descargar y suenan sin conexión.
+ * Sonidos cortos: el de acertar una actividad y los de los premios, uno por categoría. Se crean al momento con Web Audio, así que no hay archivos que descargar y suenan sin conexión.
  * No suenan con el ajuste apagado (Perfil), con «No puedo escuchar» ni con el iPad en modo silencio.
  */
 import { getSettings, isAudioOff } from './store'
 
-interface Note { /** Frecuencia, en Hz */ f: number; /** Cuándo empieza y cuánto dura, en segundos */ t: number; d: number; v?: number; type?: OscillatorType; /** Frecuencia a la que llega */ to?: number; /** Entrada, en segundos */ a?: number }
+interface Note { /** Frecuencia, en Hz */ f: number; /** Cuándo empieza y cuánto dura, en segundos */ t: number; d: number; v?: number; type?: OscillatorType; /** Frecuencia a la que llega */ to?: number; /** Entrada, en segundos */ a?: number; /** Cuánto se mantiene antes de apagarse, en segundos */ hold?: number; /** Quita brillo por encima de esta frecuencia, en Hz */ soft?: number }
 /** Soplo de ruido filtrado: roces, golpes y brillos */
 interface Air { t: number; d: number; f: number; to?: number; q?: number; v?: number }
 
 // Todos usan la misma escala pentatónica, para que suenen bien aunque coincidan dos
-const G4 = 392, C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99, A5 = 880, C6 = 1046.5, D6 = 1174.66, E6 = 1318.51, G6 = 1567.98, C7 = 2093, E7 = 2637.02
+const C4 = 261.63, G4 = 392, C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99, A5 = 880, C6 = 1046.5, D6 = 1174.66, E6 = 1318.51, G6 = 1567.98, A6 = 1760, C7 = 2093, E7 = 2637.02
 
 /** Campanilla: la nota con un armónico que se apaga antes */
 const bell = (f: number, t: number, d = .7, v = .22): Note[] => [{ f, t, d, v }, { f: f * 2.76, t, d: d * .4, v: v * .3 }]
+/** Acorde de metales: se mantiene `hold` segundos y luego se apaga */
+const brass = (fs: number[], t: number, d: number, hold: number, v: number): Note[] => fs.map((f) => ({ f, t, d, v, hold, type: 'sawtooth', a: .02, soft: 2600 }))
 const run = (fs: number[], gap: number, each: (f: number, t: number) => Note[]) => fs.flatMap((f, i) => each(f, i * gap))
 
 export const SOUNDS = {
@@ -47,8 +49,12 @@ export const SOUNDS = {
   badge: { notes: [...run([C5, E5, G5], .1, (f, t) => [{ f, t, d: .18, v: .18, type: 'triangle' as const }]), ...[C5, E5, G5, C6].map((f) => ({ f, t: .32, d: 1, v: .13, type: 'triangle' as const })), ...bell(C7, .38, .8, .08), ...bell(E7, .5, .8, .06)] },
   /** Duelo: los dos gatos llegan, golpe de tambor y choque de espadas al salir el VS */
   duelo: { notes: [{ f: 150, to: 52, t: .78, d: .5, v: .6 }, { f: 120, to: 46, t: 1, d: .7, v: .55 }, { f: 2350, t: 1, d: .5, v: .05, type: 'triangle' }, { f: 3180, t: 1, d: .4, v: .04, type: 'triangle' }], air: [{ t: 0, d: .8, f: 500, to: 3400, q: 1, v: .2 }, { t: .78, d: .06, f: 1500, v: .4 }, { t: 1, d: .3, f: 6500, to: 3500, q: 1.5, v: .16 }] },
-  /** Subida de nivel: el ninja llega volando, cae al suelo y brilla el shuriken */
-  nivel: { notes: [{ f: 150, to: 48, t: .95, d: .45, v: .6 }, { f: 2960, t: 1.5, d: .5, v: .05, type: 'triangle' }, ...run([G5, C6, E6, G6], .09, (f, t) => bell(f, t + 1.55, .8, .16))], air: [{ t: 0, d: .42, f: 500, to: 2600, q: 1.1, v: .2 }, { t: .45, d: .5, f: 2600, to: 600, q: 1.1, v: .22 }, { t: .95, d: .5, f: 900, to: 260, q: .7, v: .4 }, { t: 1.2, d: .2, f: 3000, to: 7000, q: 1.6, v: .14 }] },
+  /** Actividad bien hecha: «titín», corto y flojo porque sale muchas veces y a la vez que la voz */
+  acierto: { notes: [...bell(E6, 0, .22, .15), ...bell(A6, .1, .5, .18)] },
+  /** El ninja llega volando, cae al suelo y brilla el shuriken */
+  ninja: { notes: [{ f: 150, to: 48, t: .95, d: .45, v: .6 }, { f: 2960, t: 1.5, d: .5, v: .05, type: 'triangle' }], air: [{ t: 0, d: .42, f: 500, to: 2600, q: 1.1, v: .2 }, { t: .45, d: .5, f: 2600, to: 600, q: 1.1, v: .22 }, { t: .95, d: .5, f: 900, to: 260, q: .7, v: .4 }, { t: 1.2, d: .2, f: 3000, to: 7000, q: 1.6, v: .14 }] },
+  /** Nivel superado: «¡chachán!», dos golpes de metales, platillo y campanillas; unos 2 segundos */
+  nivel: { notes: [...brass([G4, C5, E5], 0, .16, .07, .13), ...brass([C4, G4, C5, E5, G5], .2, 2.3, 1.05, .085), { f: 131, to: 98, t: .2, d: .5, v: .3 }, ...run([C6, E6, G6, C7], .08, (f, t) => bell(f, t + .34, .9, .07))], air: [{ t: 0, d: .1, f: 5000, v: .1 }, { t: .2, d: 1.1, f: 7000, to: 4500, q: .6, v: .16 }] },
   /** Racha: la llama prende, crece y sube el número */
   llama: { notes: [{ f: 110, to: 240, t: .1, d: 1.2, v: .24, a: .2 }, ...run([E5, A5, C6, E6], .08, (f, t) => bell(f, t + 1.65, .8, .16))], air: [{ t: 0, d: .3, f: 1800, to: 3600, q: 1.4, v: .14 }, { t: .2, d: 1.4, f: 350, to: 2400, q: .8, v: .26 }] },
   /** Leyenda: llama que prende y acorde largo */
@@ -65,21 +71,28 @@ export function schedule(ctx: BaseAudioContext, name: PrizeSound, at = ctx.curre
   out.connect(ctx.destination)
   let end = at
   /** Volumen: entra casi de golpe y se apaga poco a poco */
-  const envelope = (t: number, d: number, v: number, a: number) => {
+  const envelope = (t: number, d: number, v: number, a: number, hold = 0) => {
     const g = ctx.createGain()
     g.gain.setValueAtTime(0, t)
     g.gain.linearRampToValueAtTime(v, t + a)
+    if (hold) g.gain.setValueAtTime(v, t + a + hold)
     g.gain.exponentialRampToValueAtTime(.0001, t + d)
     g.connect(out)
     end = Math.max(end, t + d)
     return g
   }
-  for (const { f, to, t, d, v = .2, type = 'sine', a = .006 } of notes) {
+  for (const { f, to, t, d, v = .2, type = 'sine', a = .006, hold, soft } of notes) {
     const o = ctx.createOscillator(), t0 = at + t
     o.type = type
     o.frequency.setValueAtTime(f, t0)
     if (to) o.frequency.exponentialRampToValueAtTime(to, t0 + d * .7)
-    o.connect(envelope(t0, d, v, a))
+    const shape = envelope(t0, d, v, a, hold)
+    if (soft) {
+      const low = ctx.createBiquadFilter()
+      low.type = 'lowpass'
+      low.frequency.value = soft
+      o.connect(low).connect(shape)
+    } else o.connect(shape)
     o.start(t0)
     o.stop(t0 + d)
   }
@@ -117,7 +130,7 @@ function rest(after: number) {
   idle = window.setTimeout(() => { ctx?.suspend().catch(() => {}) }, (after + 1) * 1000)
 }
 
-/** Hace sonar un premio. wait: segundos de espera, para que siga a otro. */
+/** Hace sonar un premio o un acierto. wait: segundos de espera, para que siga a otro. */
 export function playPrize(name: PrizeSound, wait = 0) {
   if (!ctx || !getSettings().prizeSounds || isAudioOff() || document.hidden) return
   const c = ctx, asked = performance.now()
