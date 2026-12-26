@@ -34,7 +34,8 @@ La cortesía abre todas las puertas en Japón. Si solo te aprendes una palabra, 
 - Para pedir algo, señala y di お願{ねが}いします.
 - Para decir que no con educación, 大丈夫{だいじょうぶ}です con la mano levantada: «no, gracias, estoy bien».
 = ありがとうございます。 | ¡Muchas gracias! | La recepcionista te entrega la llave de tu habitación. | gracias
-= どうも。 | Gracias (informal). | Un amigo te pasa la sal y quieres agradecérselo sin ceremonias. | gracias
+= どうも。 | Gracias (informal). | Una amiga te presta un lápiz y quieres agradecérselo sin ceremonias. | gracias
+i prestar
 = 助{たす}かりました。 | ¡Te lo agradezco, me has salvado! | Una señora te devuelve la cartera que habías perdido. | gracias
 i g-cartera
 = どういたしまして。 | De nada. | Alguien te da las gracias por sujetarle la puerta. | nada

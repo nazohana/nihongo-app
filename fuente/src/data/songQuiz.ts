@@ -11,6 +11,11 @@ export interface SongQuiz {
   lines: { from: number; to: number; es: string }[]
 }
 
+/** Palabra con ilustración (WORD_PICS) de cada canción: sale en la letra o es de lo que trata */
+export const SONG_PIC: Record<string, string> = {
+  musunde: '手', chocho: '花', momotaro: '犬', usagikame: 'うさぎ', hato: '鳥', katatsumuri: '虫', sakura: '空', usagi: '月', kagome: '鳥', toryanse: '道', komoriuta: '寝ます', yuki: '雪',
+}
+
 export const SONG_QUIZ: Record<string, SongQuiz> = {
   musunde: {
     about: {

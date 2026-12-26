@@ -14,7 +14,7 @@ import { textActivity } from './comprehension'
 import { lookalikes, textsWith, typedForm, type KanaText } from './kanaWords'
 import { gapsWith, listWith, othersFor, picsWith, recipeWith, type KanaPic } from './kanaPics'
 import { pick, random, shuffle } from './random'
-import { addVisuals, hasPic, isIllustrated, kanjiGap, kanjiVisuals, PICK_PIC, sceneById, shortEs, wordVisuals } from './visual'
+import { addVisuals, hasPic, isIllustrated, kanjiGap, kanjiVisuals, minPics, PICK_PIC, picturesOf, sceneById, shortEs, wordVisuals } from './visual'
 
 export { shuffle }
 
@@ -779,6 +779,8 @@ export class Asked {
   /** Veces que ha salido cada palabra o frase */
   private seen = new Map<string, number>()
   private questions = new Set<string>()
+  /** Viñetas que ya se han visto */
+  private pictures = new Set<string>()
   /** Veces que ha salido cada tipo de actividad */
   readonly times = new Map<string, number>()
 
@@ -789,14 +791,17 @@ export class Asked {
   isNew(u: Unit): boolean {
     return !this.seen.has(keyOfUnit(u))
   }
-  /** Añade la actividad y devuelve true, salvo que sea una pregunta que ya ha salido. Con `fresh`, tampoco vale otra pregunta sobre la misma frase. */
+  /** Añade la actividad y devuelve true, salvo que sea una pregunta que ya ha salido o repita una viñeta. Con `fresh`, tampoco vale otra pregunta sobre la misma frase. */
   add(a: Activity, u?: Unit, gen?: string, fresh = false): boolean {
     const own = questionOf(a)
     const sig = u && gen ? `${u.src}:${gen}:${keyOfUnit(u)}` : own
     if (this.questions.has(own) || this.questions.has(sig)) return false
+    const pictures = picturesOf(a)
+    if (pictures.some((p) => this.pictures.has(p))) return false
     const keys = new Set([...(u ? [keyOfUnit(u)] : []), ...a.refs.map(keyOfRef), ...sentencesOf(a).map(sentenceKey)])
     if (fresh && [...keys].some((k) => this.seen.has(k))) return false
     this.questions.add(own).add(sig)
+    for (const p of pictures) this.pictures.add(p)
     if (gen) this.times.set(gen, (this.times.get(gen) ?? 0) + 1)
     for (const k of keys) this.seen.set(k, (this.seen.get(k) ?? 0) + 1)
     return true
@@ -856,20 +861,18 @@ export function draw(units: Unit[], n: number, asked = new Asked(), only?: strin
 }
 
 /** Crea un test de `n` actividades variadas a partir de las unidades; `only` limita los tipos de actividad. */
-export function buildTest(units: Unit[], n: number, only?: string[], asked?: Asked): Activity[] {
+export function buildTest(units: Unit[], n: number, only?: string[], asked = new Asked()): Activity[] {
   const out = draw(units, n, asked, only)
   const subs = [...new Set(units.flatMap((u) => (u.src === 'grammar' ? [u.sub.id] : [])))]
   if (!subs.length) return out
   // En gramática la dificultad va subiendo
-  return addVisuals(out, subs).map((a, i) => ({ a, i })).sort((x, y) => tier(x.a) - tier(y.a) || x.i - y.i).map((x) => x.a)
+  return addVisuals(out, subs, (a) => asked.add(a)).map((a, i) => ({ a, i })).sort((x, y) => tier(x.a) - tier(y.a) || x.i - y.i).map((x) => x.a)
 }
 
-/** Ilustraciones que lleva como poco un test de Alfabetos: 2 en los cortos y 3 en los largos */
-const picsIn = (n: number) => Math.ceil(n / 4)
 /** Una secuencia y el resto, imágenes sueltas, sin repetir tipo. El primero de `single` sale más que los otros. */
 const drawPics = (units: Unit[], n: number, asked: Asked, single: string[], series: string[]) => {
   const [first, ...others] = single, rest = shuffle(others)
-  const kinds = [...(random() < 0.5 ? [first, ...rest] : shuffle(single)).slice(0, picsIn(n) - 1), pick(series)]
+  const kinds = [...(random() < 0.5 ? [first, ...rest] : shuffle(single)).slice(0, minPics(n) - 1), pick(series)]
   return kinds.flatMap((k) => { const a = drawOne(units, asked, () => [k], [], true) ?? drawOne(units, asked, () => [k]) ?? drawOne(units, asked, () => [...single, ...series]); return a ? [a] : [] })
 }
 
@@ -887,25 +890,36 @@ function spread(rest: Activity[], pics: Activity[]): Activity[] {
   return out
 }
 
-/** Test de lo pendiente en Repaso. Si no ha salido ninguna ilustración, la última pregunta lleva una: de lo pendiente si la tiene y, si no, de algo parecido de su nivel. */
+/** Test de lo pendiente en Repaso. Si no llega al mínimo de ilustradas, se completa: con lo pendiente que tenga ilustración y, si no hay, con algo parecido de su nivel. */
 export function buildReviewTest(refs: ItemRef[], n: number): Activity[] {
   const units = unitsFromRefs(refs), asked = new Asked(), acts = buildTest(units, n, undefined, asked)
-  if (!acts.length || acts.some(isIllustrated)) return acts
+  const kinds = [...Object.keys(gKanaPic), 'picToWord', 'wordToPic', 'picMatch', 'picWrite', 'picSay', 'toPic']
+  const from = (list: Unit[]) => drawOne(list, asked, () => kinds, [], true) ?? drawOne(list, asked, () => kinds)
+  const words = () => vocabUnits(VOCAB.filter((w) => w.src !== 'N4' && hasPic(w)))
   const near = (): Unit[] => {
     const u = shuffle(units.filter((x) => x.src === 'kana' || x.src === 'kanji'))[0]
     if (u?.src === 'kana') return kanaUnits(KANA.filter((k) => k.group === u.item.group))
     if (u?.src === 'kanji') return kanjiUnits(KANJI.filter((k) => k.group === u.item.group))
-    return vocabUnits(VOCAB.filter((w) => w.src !== 'N4' && hasPic(w)))
+    return words()
   }
-  const kinds = [...Object.keys(gKanaPic), 'picToWord', 'wordToPic', 'picMatch', 'picWrite', 'picSay', 'toPic']
-  const a = drawOne(units, asked, () => kinds) ?? drawOne(near(), asked, () => kinds)
-  return a ? [...(acts.length < n ? acts : acts.slice(0, -1)), a] : acts
+  const added: Activity[] = []
+  const missing = () => minPics(acts.length + added.length) - [...acts, ...added].filter(isIllustrated).length
+  while (acts.length && missing() > 0) {
+    const a = from(units) ?? from(near()) ?? from(words())
+    if (!a) break
+    if (acts.length + added.length < n) { added.push(a); continue }
+    // Con el test lleno, ocupa el sitio de otra pregunta: de lo mismo, si la hay
+    const plain = acts.map((x, i) => ({ x, i })).filter(({ x }) => !isIllustrated(x))
+    const same = plain.find(({ x }) => x.refs.some((r) => a.refs.some((q) => q.src === r.src && q.id === r.id)))
+    acts[(same ?? pick(plain)).i] = a
+  }
+  return added.length ? spread(acts, added) : acts
 }
 
 /** Test de hiragana o katakana: primero caracteres sueltos, después palabras (una de cada tipo), las que llevan ilustración (una, una secuencia) y, al final, dos frases. En los tests cortos, menos de cada y una sola frase. */
 export function buildKanaTest(chars: KanaChar[], n: number): Activity[] {
   const units = kanaUnits(chars), asked = new Asked()
-  const sentences = n < 10 ? 1 : 2, pics = picsIn(n), some = Math.floor((n - sentences - pics) / 2)
+  const sentences = n < 10 ? 1 : 2, pics = minPics(n), some = Math.floor((n - sentences - pics) / 2)
   const words = shuffle(KANA_KINDS.word).slice(0, some)
   const drawn = drawPics(units, n, asked, ['picRead', 'picFind', 'picGap', 'picSpell'], ['picRecipe', 'picList', 'picOrder'])
   return [...draw(units, n - sentences - some - drawn.length, asked, KANA_KINDS.char), ...KANA_KINDS.word.filter((k) => words.includes(k)).flatMap((k) => draw(units, 1, asked, [k])), ...drawn, ...shuffle(KANA_KINDS.sentence).slice(0, sentences).flatMap((k) => draw(units, 1, asked, [k]))]
