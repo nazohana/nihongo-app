@@ -370,7 +370,7 @@ function special(kind: Kind, color: OmamoriColor, from: string): { key: string; 
   return null
 }
 
-/** Sortea lo que trae un omamori de ese color y lo guarda ya, aunque no se haya abierto. `key`: la clave de sus perlas; lo demás tiene la suya. Si toca algo que no se puede dar, trae perlas de su color; en lugar de un avatar, las más altas. */
+/** Sortea lo que trae un omamori de ese color y lo guarda ya, aunque no se haya abierto. `key`: la clave de sus perlas; lo demás tiene la suya. Si toca algo que no se puede dar, trae perlas de su color; en lugar de un avatar o de una pieza, el máximo. */
 function draw(color: OmamoriColor, key: string): Omamori {
   const { share, pearls: range, next } = OMAMORI[color]
   let left = Math.random() * 100
@@ -380,7 +380,7 @@ function draw(color: OmamoriColor, key: string): Omamori {
   if (kind === 'mensaje') return o
   const prize = special(kind, color, key)
   if (prize) { update((s) => { s.pearls[prize.key] = 0 }); return { ...o, ...prize.gift } }
-  const pearls = kind === 'avatar' ? range[1] : between(...range)
+  const pearls = kind === 'avatar' || kind === 'pieza' ? range[1] : between(...range)
   update((s) => { s.pearls[key] = pearls })
   return { ...o, pearls }
 }

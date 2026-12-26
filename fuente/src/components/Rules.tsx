@@ -68,7 +68,7 @@ export function Rules() {
       <h4>Si no puedes recibir un premio</h4>
       <ul>
         <li>Si toca un X2 o un X3 y ya tienes uno para el día siguiente, el omamori trae perlas de su color. El X3 de uno dorado no se cambia: vale para el primer día libre.</li>
-        <li>Si toca una pieza y el puzzle ya está completo, trae perlas de su color.</li>
+        <li>Si toca una pieza y el puzzle ya está completo, trae el máximo de perlas de su color: {OMAMORI.verde.pearls[1]} en el verde.</li>
         <li>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los que ya hayan salido en la tienda. Si los tienes todos, trae {OMAMORI.oro.pearls[1]} perlas.</li>
       </ul>
       <p>Si no apruebas el Test JLPT, recibes un omamori pequeño, azul o verde según tus aciertos.</p>
