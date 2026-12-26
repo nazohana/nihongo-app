@@ -4,12 +4,12 @@
  * pasado sigue ahí cuando los demás abren la app y reciben su premio. La experiencia la calcula el dispositivo: las
  * reglas (fuente/firestore.rules) ponen topes, pero no pueden saber si es verdad.
  */
-import { collection, doc, getCount, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch, type Firestore } from 'firebase/firestore/lite'
+import { collection, doc, documentId, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch, type Firestore, type QueryConstraint } from 'firebase/firestore/lite'
 import { addMonths } from './badges'
 import { giftOf } from './gifts'
 import { inviteLinks } from './invite'
-import { entryOf, type Entry, type Row } from './ranking'
-import { clipName, getState, inRanking, studyDay } from './store'
+import { entryOf, FULL, type Entry, type Row } from './ranking'
+import { getState, inRanking, studyDay } from './store'
 
 export const rankingRefs = (db: Firestore, uid: string) => [0, 1].map((n) => doc(db, 'ranking', `${uid}_${n}`))
 
@@ -17,7 +17,8 @@ export const rankingRefs = (db: Firestore, uid: string) => [0, 1].map((n) => doc
 const GRACE_DAYS = 3
 /** Las reglas dan el mes por empezado 10 horas antes que en la hora universal: en Oceanía hay que esperar un poco más allá de las 0:00 */
 function opened(month: string) { return new Date(Date.now() + 10 * 60 * 60 * 1000).toISOString().slice(0, 7) >= month }
-const OLD_NAME_MAX = 24
+/** Lo que se publica. `ids`: mis identificadores de invitación, para que mis amigos me reconozcan */
+type Published = Entry & { ids?: string[] }
 /** Publica o quita mis entradas, solo si han cambiado desde `last` (lo último publicado). Devuelve lo que queda publicado. */
 export async function publishRanking(db: Firestore, uid: string, last?: string): Promise<string | undefined> {
   const s = getState(), refs = rankingRefs(db, uid)
@@ -31,55 +32,80 @@ export async function publishRanking(db: Firestore, uid: string, last?: string):
   // Un código de regalo escrito como nombre es secreto y puede estar aún sin canjear
   const me = s.name && (await giftOf(s.name)) ? { ...s, name: '' } : s
   const today = studyDay(), month = today.slice(0, 7)
-  const before: Entry[] = last ? JSON.parse(last) : []
+  const before: Published[] = last ? JSON.parse(last) : []
   const entries = opened(month) ? [entryOf(me, month)] : []
   if (+today.slice(8) <= GRACE_DAYS) {
     const past = entryOf(me, addMonths(month, -1))
     if (before.some((e) => e.month === past.month)) entries.push(past)
   }
   // Sin estudiar ese mes no se sale, menos quien llega invitado: sale desde que crea su cuenta
-  const guest = !!inviteLinks(s.pearls).by
-  const shown = entries.filter((e) => e.xp > 0 || (guest && e.month === +month.replace('-', '')))
+  const { by, mine } = inviteLinks(s.pearls)
+  const shown: Published[] = entries.filter((e) => e.xp > 0 || (by && e.month === +month.replace('-', ''))).map((e) => (mine.length ? { ...e, ids: mine } : e))
   const changed = shown.filter((e) => !before.some((b) => JSON.stringify(b) === JSON.stringify(e)))
   // Con el progreso borrado, la de este mes sobra
-  const gone = before.filter((b) => entries.some((e) => e.month === b.month && !shown.includes(e)))
-  const commit = (list: Entry[], max?: number) => {
+  const gone = before.filter((b) => entries.some((e) => e.month === b.month) && !shown.some((e) => e.month === b.month))
+  if (!changed.length && !gone.length) return JSON.stringify(shown)
+  const commit = (list: Published[]) => {
     const batch = writeBatch(db)
-    list.forEach((e) => batch.set(refs[e.month % 2], { ...e, name: clipName(e.name, max), updatedAt: serverTimestamp() }))
+    list.forEach((e) => batch.set(refs[e.month % 2], { ...e, updatedAt: serverTimestamp() }))
     gone.forEach((e) => batch.delete(refs[e.month % 2]))
     return batch.commit()
   }
-  if (!changed.length && !gone.length) return JSON.stringify(shown)
   try { await commit(changed) } catch (e) {
-    // Las reglas publicadas pueden ser aún las que piden experiencia y solo admiten nombres de OLD_NAME_MAX
-    const old = changed.filter((c) => c.xp > 0)
-    if ((e as { code?: string })?.code !== 'permission-denied' || !changed.some((c) => c.xp <= 0 || c.name.length > OLD_NAME_MAX)) throw e
-    if (old.length || gone.length) await commit(old, OLD_NAME_MAX)
-    return JSON.stringify(shown.filter((e) => e.xp > 0))
+    if ((e as { code?: string })?.code !== 'permission-denied' || !mine.length) throw e
+    // Las reglas publicadas pueden ser aún las que no admiten `ids`: se reintenta en la próxima
+    const plain = (l: Published[]) => l.map(({ ids: _, ...e }) => e)
+    await commit(plain(changed))
+    return JSON.stringify(plain(shown))
   }
   return JSON.stringify(shown)
 }
 
-/** Cuántas personas se enseñan */
-export const TOP = 50
-/** Hasta dónde se cuenta el puesto; las reglas no dejan pasar de aquí */
-export const COUNT_MAX = 500
-export interface People { rows: Row[]; /** Mi puesto, si quedo por debajo de todos los que se enseñan */ myPlace?: number }
+/* ---------- con quién compito ---------- */
+/** Mi grupo de cada mes, en este dispositivo: así no cambia sin motivo. Los identificadores son los de sus entradas. */
+const GROUP = 'nihongo-ranking-grupo'
+interface Group { uid: string; months: Record<string, string[]> }
+const loadGroup = (uid: string): Group => {
+  try { const g: Group = JSON.parse(localStorage.getItem(GROUP)!); if (g.uid === uid) return g } catch { /* no hay */ }
+  return { uid, months: {} }
+}
+const byScore = (a: Row, b: Row) => b.score - a.score
+/** Valores que admite Firestore en una consulta */
+const IN_MAX = 30
 
 const FRESH_MS = 5 * 60 * 1000
-let cache: { key: string; at: number; data: People } | undefined
-/** Los demás en el mes de `me`, de mayor a menor. Gasta como mucho TOP + 1 lecturas de Firebase, y se guarda unos minutos. */
-export async function loadPeople(db: Firestore, uid: string, me: Entry): Promise<People> {
-  const key = `${uid}|${me.score}`
-  if (cache?.key === key && Date.now() - cache.at < FRESH_MS) return cache.data
-  const all = collection(db, 'ranking')
-  const inMonth = where('score', '<', (me.month + 1) * 1e9)
-  const { docs } = await getDocs(query(all, where('score', '>=', me.month * 1e9), inMonth, orderBy('score', 'desc'), limit(TOP)))
-  const rows = docs.filter((d) => !d.id.startsWith(`${uid}_`)).map((d) => ({ ...(d.data() as Entry), id: d.id }))
-  const data: People = { rows }
-  if (docs.length === TOP && me.score < docs[TOP - 1].data().score) {
-    data.myPlace = (await getCount(query(all, where('score', '>', me.score), inMonth, limit(COUNT_MAX)))).data().count + 1
+let cache: { key: string; at: number; rows: Row[] } | undefined
+/**
+ * Los demás en mi ranking del mes de `me`, FULL - 1 como mucho: primero mis amigos y después otras personas.
+ * Quien ya estaba en el grupo sigue; si llega un amigo y no cabe, sale la persona desconocida que va última.
+ * Las desconocidas son las siguientes a mí por identificador, que es al azar: así cada quien tiene su grupo y no todos el de los primeros.
+ */
+export async function loadPeople(db: Firestore, uid: string, me: Entry): Promise<Row[]> {
+  const { known } = inviteLinks(getState().pearls), key = `${uid}|${me.month}|${known}`
+  if (cache?.key === key && Date.now() - cache.at < FRESH_MS) return cache.rows
+  const find = async (...q: QueryConstraint[]): Promise<Row[]> =>
+    (await getDocs(query(collection(db, 'ranking'), ...q))).docs.map((d) => ({ ...(d.data() as Entry), id: d.id })).filter((r) => r.month === me.month && !r.id.startsWith(`${uid}_`))
+  const group = loadGroup(uid), before = group.months[me.month] ?? []
+  const stays = (r: Row) => +before.includes(r.id)
+
+  const chunks = Array.from({ length: Math.ceil(known.length / IN_MAX) }, (_, i) => known.slice(i * IN_MAX, (i + 1) * IN_MAX))
+  const found = await Promise.all(chunks.map((ids) => find(where('ids', 'array-contains-any', ids), limit(100))))
+  const friends = [...new Map(found.flat().map((r) => [r.id, r])).values()].sort((a, b) => stays(b) - stays(a) || byScore(a, b))
+  const isFriend = new Set(friends.map((r) => r.id))
+  const rows = friends.slice(0, FULL - 1)
+
+  const old = before.filter((id) => !isFriend.has(id))
+  if (rows.length < FULL - 1 && old.length) rows.push(...(await find(where(documentId(), 'in', old), limit(IN_MAX))).sort(byScore).slice(0, FULL - 1 - rows.length))
+  for (const side of ['>', '<'] as const) {
+    if (rows.length >= FULL - 1) break
+    const used = new Set([...isFriend, ...rows.map((r) => r.id)])
+    const next = await find(where('month', '==', me.month), where(documentId(), side, `${uid}_`), orderBy(documentId()), limit(FULL + used.size))
+    rows.push(...next.filter((r) => !used.has(r.id)).slice(0, FULL - 1 - rows.length))
   }
-  cache = { key, at: Date.now(), data }
-  return data
+
+  // Solo hacen falta este mes y el pasado, hasta que se cierra
+  const months = Object.fromEntries(Object.entries({ ...group.months, [me.month]: rows.map((r) => r.id) }).sort().slice(-2))
+  try { localStorage.setItem(GROUP, JSON.stringify({ uid, months })) } catch { /* se elige otra vez en la próxima */ }
+  cache = { key, at: Date.now(), rows }
+  return rows
 }

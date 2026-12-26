@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { accountDb, accountsEnabled, useAccount } from '../lib/account'
 import { Face } from './Face'
 import { addMonths, badgeInfo, dayName, frameFor, frameName, monthWord, type Tier } from '../lib/badges'
-import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed } from '../lib/ranking'
-import { COUNT_MAX, loadPeople, TOP, type People } from '../lib/rankingCloud'
+import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed, type Row } from '../lib/ranking'
+import { loadPeople } from '../lib/rankingCloud'
 import { Name } from './Name'
 import { clipName, DEFAULT_NAME, setRanking, useStore } from '../lib/store'
 import { syncNow } from '../lib/sync'
@@ -75,7 +75,7 @@ function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Place
   const out = useStore((s) => s.ranking === false)
   const duels = useStore((s) => s.duels)
   const net = useSyncExternalStore(onNetwork, online)
-  const [people, setPeople] = useState<People | null>(null)
+  const [people, setPeople] = useState<Row[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [tries, setTries] = useState(0)
 
@@ -87,9 +87,9 @@ function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Place
     setFailed(false)
     loadPeople(db, uid, me).then((p) => on && setPeople(p), () => on && setFailed(true))
     return () => { on = false }
-  }, [net, uid, me.score, tries])
+  }, [net, uid, me.month, me.score, tries])
 
-  const rows = people?.rows.filter((r) => r.month === me.month) ?? []
+  const rows = people?.filter((r) => r.month === me.month) ?? []
   const all = standings(me, duels, rows)
   const retry = () => { setTries((n) => n + 1); void syncNow() }
   return (
@@ -102,13 +102,7 @@ function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Place
         </div>
       )}
       {net && !people && !failed ? <p className="ranking-note muted" role="status">Cargando…</p>
-        : people?.myPlace ? (
-          <>
-            <RankList rows={all.filter((r) => r.id !== ME)} onPick={onPick} />
-            <p className="muted ranking-gap">Se ven los {TOP} primeros. Tu puesto:</p>
-            <ol className="ranking-list"><RankRow e={{ ...me, id: ME, place: people.myPlace }} onPick={onPick} /></ol>
-          </>
-        ) : <RankList rows={all} onPick={onPick} />}
+        : <RankList rows={all} onPick={onPick} />}
       {out && <p className="muted" role="status">{published ? 'Tu entrada se borrará en cuanto vuelva la conexión.' : 'Has elegido no aparecer: tu puesto solo lo ves tú. Puedes cambiarlo en los ajustes de Perfil.'}</p>}
     </>
   )
@@ -191,7 +185,7 @@ function RankRow({ e, onPick }: { e: Placed; onPick: (r: Placed) => void }) {
   const { tier, ring } = (e.photo.startsWith('leyenda/') && badgeInfo(e.photo)) || (me ? mine : frameFor())
   return (
     <li className={`rank-row ${e.place <= 3 ? `top-${e.place}` : ''} ${me ? 'me' : ''}`} aria-current={me || undefined}>
-      <span className="rank-place"><span className="sr-only">Puesto </span>{e.place > COUNT_MAX ? `+${COUNT_MAX}` : e.place}</span>
+      <span className="rank-place"><span className="sr-only">Puesto </span>{e.place}</span>
       <span className="medal rank-photo" aria-hidden>
         <Face photo={e.photo} tier={tier} />
         <img className="medal-ring" src={ring} alt="" loading="lazy" draggable={false} />
