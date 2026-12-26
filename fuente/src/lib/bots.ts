@@ -1,5 +1,5 @@
 /**
- * Rivales inventados para que el ranking no esté vacío: lo rellenan hasta que somos seis.
+ * Rivales inventados para que el ranking no esté vacío: están los cinco mientras quepan con las personas (FULL en ranking.ts).
  * No se guardan: salen de una semilla con el mes y el día, así que son iguales en todos los dispositivos,
  * avanzan día a día y no se pueden adelantar. Nombre, foto y
  * forma de estudiar cambian cada mes. Siguen las mismas reglas de XP que un test.
