@@ -26,10 +26,10 @@ export function ReminderAsk({ level, onClose }: { level: ExamLevel; onClose: () 
           <div className="cat-up cat-still" aria-hidden><img src="./covers/gato-libreta.webp" alt="" draggable={false} /></div>
           <h2 id="reminder-title">¡Puedes volver siempre que quieras!</h2>
           <p className="party-text"><b>Te lo iremos recordando.</b></p>
-          <p className="party-text">Si no lo guardas, perderás tus respuestas y empezarás de cero, sin gastar otro intento.</p>
+          <p className="party-text">Si no lo guardas, perderás tus respuestas y empezarás de cero.</p>
         </div>
         <button className="btn primary wide" autoFocus onClick={() => void keep()}>Aceptar y guardar</button>
-        <button className="link promo-later" onClick={drop}>No guardar</button>
+        <button className="link promo-later" onClick={drop}>Salir sin guardar</button>
       </div>
     </div>
   )
