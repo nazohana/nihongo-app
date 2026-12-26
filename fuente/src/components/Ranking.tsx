@@ -5,7 +5,7 @@ import { addMonths, badgeInfo, dayName, frameFor, frameName, monthWord, type Tie
 import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed, type Row } from '../lib/ranking'
 import { loadPeople } from '../lib/rankingCloud'
 import { Name } from './Name'
-import { clipName, DEFAULT_NAME, setRanking, useStore } from '../lib/store'
+import { clipName, DEFAULT_NAME, joinRanking, useStore } from '../lib/store'
 import { syncNow } from '../lib/sync'
 import { useToday } from '../lib/today'
 import { lastDay } from '../lib/year'
@@ -71,8 +71,7 @@ const onNetwork = (l: () => void) => {
 
 /** Con cuenta: las demás personas y yo. */
 function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Placed) => void }) {
-  const { ranking: published, rankingFailed } = useAccount()
-  const out = useStore((s) => s.ranking === false)
+  const { rankingFailed } = useAccount()
   const duels = useStore((s) => s.duels)
   const net = useSyncExternalStore(onNetwork, online)
   const [people, setPeople] = useState<Row[] | null>(null)
@@ -103,20 +102,19 @@ function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Place
       )}
       {net && !people && !failed ? <p className="ranking-note muted" role="status">Cargando…</p>
         : <RankList rows={all} onPick={onPick} />}
-      {out && <p className="muted" role="status">{published ? 'Tu entrada se borrará en cuanto vuelva la conexión.' : 'Has elegido no aparecer: tu puesto solo lo ves tú. Puedes cambiarlo en los ajustes de Perfil.'}</p>}
     </>
   )
 }
 
-/** Aviso, una sola vez, a quien ya tenía cuenta. Hasta que lo ve no se publica nada suyo. */
+/** Aviso, una sola vez, a quien ya tenía cuenta o había pedido no salir. Hasta que lo ve no se publica nada suyo. */
 export function RankingNotice({ onClose }: { onClose: () => void }) {
   const name = useStore((s) => s.name) || DEFAULT_NAME
+  const close = () => { joinRanking(); onClose() }
   return (
-    <Sheet title="Ahora sales en el ranking" onClose={onClose}>
-      <p className="notice-text">Las demás personas con cuenta verán tu nombre (<b><bdi>{clipName(name)}</bdi></b>), tu foto, tu nivel, tu experiencia y tu mejor racha del mes. Nunca tu correo.</p>
-      <p className="notice-text">Puedes cambiarlo cuando quieras en los ajustes de Perfil.</p>
-      <button className="btn primary wide" onClick={onClose}>Entendido</button>
-      <button className="link notice-out" onClick={() => { setRanking(false); onClose() }}>No quiero aparecer</button>
+    <Sheet title="Ahora sales en el ranking" onClose={close}>
+      <p className="notice-text">En el ranking salen todas las personas con cuenta. Las demás verán tu nombre (<b><bdi>{clipName(name)}</bdi></b>), tu foto, tu nivel, tu experiencia y tu mejor racha del mes. Nunca tu correo.</p>
+      <p className="notice-text">Puedes cambiar tu nombre y tu foto cuando quieras en Perfil.</p>
+      <button className="btn primary wide" onClick={close}>Entendido</button>
     </Sheet>
   )
 }
