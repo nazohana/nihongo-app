@@ -12,7 +12,8 @@ interface Entry { at: number; spec: UnfinishedSpec }
 
 /** Al cambiar la forma de las actividades de modo que las guardadas dejen de funcionar, sube el número: las anteriores se olvidan */
 const KEY = 'nihongo-a-medias-1'
-const MAX_AGE = 7 * 24 * 3600 * 1000
+export const KEEP_DAYS = 7
+const MAX_AGE = KEEP_DAYS * 24 * 3600 * 1000
 /** Para no llenar el espacio del dispositivo */
 const MAX = 12
 const KINDS: Record<Activity['kind'], true> = { choice: true, pairs: true, write: true, order: true, match: true, sequence: true, song: true }
