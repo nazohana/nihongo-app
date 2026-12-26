@@ -42,7 +42,7 @@ export function Terms({ onClose }: { onClose: () => void }) {
           </ul>
 
           <h3>5. Propiedad intelectual</h3>
-          <p>El nombre Nekongo, el diseño, los textos y las ilustraciones propias de la aplicación están reservados. Las viñetas, voces y demás materiales de terceros pertenecen a sus autores y se utilizan según sus licencias; las viñetas y las canciones llevan su crédito al lado.</p>
+          <p>El nombre Nekongo, el diseño, los textos y las ilustraciones propias de la aplicación están reservados. Las viñetas, voces y demás materiales de terceros pertenecen a sus autores y se utilizan según sus licencias; las viñetas y las canciones llevan su crédito al lado. Voces del sonido de subir de nivel: VOICEVOX:玄野武宏, VOICEVOX:剣崎雌雄, VOICEVOX:雀松朱司 y VOICEVOX:波音リツ.</p>
 
           <h3>6. Tratamiento de datos</h3>
           <h4>Qué datos se guardan</h4>

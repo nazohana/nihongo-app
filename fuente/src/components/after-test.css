@@ -10,10 +10,9 @@
 .after .xp-bar { width: min(460px, 100%); margin: 10px 0; text-align: center; }
 .after .xp-level { margin-bottom: 8px; font-size: max(16px, calc(26px + var(--fs, 0px))); font-weight: 800; }
 .after .xp-bar .bar { height: 20px; }
-/* El nivel al que se llega, al final de la barra: apagado hasta llenarla */
+/* El nivel al que se llega, al final de la barra: apagado, y se enciende en verde según se llena (--lit, de 0 a 1) */
 .after .xp-bar .level-bar { padding-right: 30px; }
-.xp-goal { --off: #cbc0aa; position: absolute; right: 0; top: 50%; transform: translateY(-50%); min-width: 46px; box-sizing: border-box; padding: 8px; border: var(--border); border-radius: 4px; background: var(--off); color: #75614f; font-size: max(16px, calc(24px + var(--fs, 0px))); font-weight: 800; line-height: 1; text-align: center; }
-.leveled .xp-goal { background: var(--olive); color: #fff; }
+.xp-goal { position: absolute; right: 0; top: 50%; transform: translateY(-50%) scale(calc(1 + .15 * var(--lit))); min-width: 46px; box-sizing: border-box; padding: 8px; border: var(--border); border-radius: 4px; background: color-mix(in srgb, var(--olive) calc(var(--lit) * 100%), #cbc0aa); color: color-mix(in srgb, #fff calc(var(--lit) * 100%), #75614f); font-size: max(16px, calc(24px + var(--fs, 0px))); font-weight: 800; line-height: 1; text-align: center; }
 .level-swap.won :is(.xp-goal, .xp-level) { visibility: hidden; }
 .xp-left { margin-top: 18px; visibility: hidden; }
 .xp-left.on { visibility: visible; }
@@ -32,8 +31,8 @@
 .level-new { display: flex; flex-direction: column; align-items: center; }
 .level-big { margin: 12px 0 4px; min-width: 104px; box-sizing: border-box; padding: 14px 20px; border: var(--border); border-radius: 4px; box-shadow: 5px 5px 0 var(--ink); background: var(--olive); color: #fff; font-size: max(40px, calc(68px + var(--fs, 0px))); font-weight: 800; line-height: 1; }
 .level-digit { margin: 8px 0 0; font-weight: 800; color: var(--green); font-size: max(16px, calc(26px + var(--fs, 0px))); }
-/* Sale de la pastilla del final de la barra (--from, en AfterTest.tsx) y se pone verde por el camino */
-@keyframes level-big { 0% { transform: var(--from, scale(.4)); background: #cbc0aa; color: #75614f; } 45%, 100% { background: var(--olive); color: #fff; } }
+/* Sale de la pastilla del final de la barra (--from, en AfterTest.tsx) */
+@keyframes level-big { from { transform: var(--from, scale(.4)); } }
 @keyframes level-new { from { transform: scale(.4); opacity: 0; } }
 
 /* La llama de la racha se dibuja en cada fotograma (Flame.tsx) */

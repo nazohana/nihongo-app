@@ -1,5 +1,5 @@
 /**
- * Sonidos cortos: el de acertar una actividad y los de los premios, uno por categoría. Se crean al momento con Web Audio, así que no hay archivos que descargar y suenan sin conexión.
+ * Sonidos cortos: el de acertar una actividad y los de los premios, uno por categoría. Se crean al momento con Web Audio, sin archivos que descargar; solo el de subir de nivel es una grabación (FILES).
  * No suenan con el ajuste apagado (Perfil), con «No puedo escuchar» ni con el iPad en modo silencio.
  */
 import { getSettings, isAudioOff } from './store'
@@ -57,7 +57,7 @@ export const SOUNDS = {
   tajo: { notes: [{ f: 3300, to: 2500, t: .86, d: .3, v: .05, type: 'triangle' }, { f: 3900, to: 2900, t: .96, d: .4, v: .05, type: 'triangle' }, ...[1.6, 1.66, 1.73].flatMap((t, i): Note[] => [{ f: [210, 260, 180][i], to: 95, t, d: .12, v: .4, type: 'triangle' }])], air: [{ t: 0, d: .7, f: 400, to: 1500, q: 1.1, v: .16 }, { t: .82, d: .13, f: 2500, to: 8000, q: 1.2, v: .3 }, { t: .93, d: .16, f: 3000, to: 9000, q: 1.2, v: .3 }, ...[1.6, 1.66, 1.73].map((t) => ({ t, d: .05, f: 1100, v: .3 }))] },
   /** La geisha: golpe con todas las cuerdas, punteo a toda prisa y golpe final, con el timbre seco del shamisen. Va al compás de geisha-strum (level-cats.css) */
   shamisen: { notes: [...[0, 2.11].flatMap((t) => [196, 293.7, G4].flatMap((f): Note[] => [{ f, t, d: .7, v: .09, type: 'sawtooth' }, { f: f * 1.006, t, d: .5, v: .05, type: 'square' }])), ...run([G4, A4, C5, D5, C5, A4, G4, C5, D5, E5, D5, G5, E5, D5, C5, D5, E5, G5, A5], .084, (f, t) => [{ f: f * 1.02, to: f, t: t + .19, d: .2, v: .09, type: 'sawtooth' }, { f: f * 2, t: t + .19, d: .07, v: .03, type: 'square' }])], air: [0, 2.11].map((t) => ({ t, d: .06, f: 2600, v: .3 })) },
-  /** Nivel superado: «¡chachán!», dos golpes de metales, platillo y campanillas; unos 2 segundos */
+  /** Nivel superado, solo si la grabación de FILES no está lista: «¡chachán!», dos golpes de metales, platillo y campanillas; unos 2 segundos */
   nivel: { notes: [...brass([G4, C5, E5], 0, .16, .07, .17), ...brass([C4, G4, C5, E5, G5], .2, 2.3, 1.05, .11), { f: 131, to: 98, t: .2, d: .5, v: .3 }, ...run([C6, E6, G6, C7], .08, (f, t) => bell(f, t + .34, .9, .1))], air: [{ t: 0, d: .1, f: 5000, v: .1 }, { t: .2, d: 1.1, f: 7000, to: 4500, q: .6, v: .16 }] },
   /** Racha: la llama prende, crece y sube el número */
   llama: { notes: [{ f: 110, to: 240, t: .1, d: 1.2, v: .24, a: .2 }, ...run([E5, A5, C6, E6], .08, (f, t) => bell(f, t + 1.65, .8, .16))], air: [{ t: 0, d: .3, f: 1800, to: 3600, q: 1.4, v: .14 }, { t: .2, d: 1.4, f: 350, to: 2400, q: .8, v: .26 }] },
@@ -65,6 +65,16 @@ export const SOUNDS = {
   leyenda: { notes: [{ f: 98, to: 196, t: 0, d: .7, v: .3 }, ...[G4, D5, G5, D6].map((f, i) => ({ f, t: .4 + i * .06, d: 1.5, v: .13, type: 'triangle' as const })), ...bell(G6, .72, 1.1, .08)], air: [{ t: 0, d: .75, f: 400, to: 3200, q: .8, v: .28 }] },
 } satisfies Record<string, { notes: Note[]; air?: Air[] }>
 export type PrizeSound = keyof typeof SOUNDS
+
+/** Sonidos grabados. Nivel superado: flauta, taikos y un coro que grita «so, so, so, sooo»; lo crea scripts/victoria.py */
+const FILES: Partial<Record<PrizeSound, string>> = { nivel: './sounds/victoria.m4a' }
+const recorded: Partial<Record<PrizeSound, AudioBuffer>> = {}
+/** Deja lista una grabación un poco antes de que haga falta */
+export async function loadPrize(name: PrizeSound) {
+  const file = FILES[name]
+  if (!ctx || !file || recorded[name]) return
+  try { recorded[name] = await ctx.decodeAudioData(await (await fetch(file)).arrayBuffer()) } catch { /* sin conexión: suena el creado al momento */ }
+}
 
 const LEAD = .02
 /** Lo que está sonando o a punto, para poder cortarlo */
@@ -76,6 +86,15 @@ export function schedule(ctx: BaseAudioContext, name: PrizeSound, at = ctx.curre
   out.gain.value = 1.2
   out.connect(ctx.destination)
   outs.push(out)
+  const take = recorded[name]
+  if (take) {
+    const src = ctx.createBufferSource()
+    src.buffer = take
+    out.gain.value = .9
+    src.connect(out)
+    src.start(at)
+    return at + take.duration
+  }
   let end = at
   /** Volumen: entra casi de golpe y se apaga poco a poco */
   const envelope = (t: number, d: number, v: number, a: number, hold = 0) => {
