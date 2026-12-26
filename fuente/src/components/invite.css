@@ -4,8 +4,7 @@
 .invite-body { padding: 16px 16px 20px; }
 .invite-body h2 { margin: 0 0 16px; font-size: max(10px, calc(22px + var(--fs, 0px))); }
 .invite-body p { margin: 0; }
-.invite-body .btn.invite-cta { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0 12px; }
-.invite-cta img { width: 28px; height: 28px; }
+.invite-body .btn.invite-cta { margin: 16px 0 12px; }
 .invite-modal .invite-art { margin-top: 16px; border: var(--border); border-radius: 4px; }
 .party .invite-pearls h2 { text-wrap: balance; }
 /* En pantallas bajas el título encoge para que se lea el texto entero */
