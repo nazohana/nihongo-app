@@ -13,7 +13,7 @@ import {
   signInWithCredential, reauthenticateWithCredential, GoogleAuthProvider, EmailAuthProvider, deleteUser, signOut as fbSignOut,
   type Auth, type User,
 } from 'firebase/auth'
-import { getFirestore, connectFirestoreEmulator, doc, runTransaction, writeBatch, collection, getDoc, getDocs, limit, query, setDoc, where, serverTimestamp, type Firestore } from 'firebase/firestore/lite'
+import { getFirestore, connectFirestoreEmulator, doc, runTransaction, writeBatch, collection, getDoc, getDocs, limit, query, startAfter, setDoc, where, serverTimestamp, type Firestore } from 'firebase/firestore/lite'
 import { addMonths } from './badges'
 import { CLOUD, EMULATOR } from './cloudConfig'
 import { goToGoogle, googleReturn } from './google'
@@ -40,6 +40,8 @@ interface Account {
   ranking?: string
   /** Ya consta en la nube quién me invitó */
   invited?: boolean
+  /** Puede invitar sin límite de amigos: está apuntado a mano en la consola de Firebase (`sinlimite`) */
+  unlimited?: boolean
 }
 interface Live { /** Ya se sabe si la sesión sigue abierta */ checked?: boolean; /** Lo del ranking no se ha podido publicar o quitar */ rankingFailed?: boolean; signedIn: boolean; google: boolean; busy: boolean; error?: string; notice?: string; /** Google ya ha confirmado quién es y se puede borrar la cuenta */ canDelete?: boolean }
 
@@ -159,22 +161,27 @@ async function syncRanking(user: User) {
 
 /** Plazas de quien invita: cada amigo que crea su cuenta ocupa la primera libre */
 const placeRef = (de: string, n: number) => doc(db, 'plazas', `${de}_${n}`)
+/** Quien está apuntado en la consola de Firebase puede invitar sin límite. Falla si no se puede leer. */
+const isUnlimited = async (de: string) => (await getDoc(doc(db, 'sinlimite', de))).exists()
 /** Si esa invitación ya ha llegado al máximo de amigos. Si no se puede saber (sin conexión o si tarda), vale. */
 export function inviteFull(de: string): Promise<boolean> {
   if (!CLOUD || navigator.onLine === false) return Promise.resolve(false)
   const late = new Promise<boolean>((r) => setTimeout(r, 2500, false))
-  return Promise.race([getDoc(placeRef(de, INVITE_MAX - 1)).then((d) => d.exists(), () => false), late])
+  const full = async () => (await getDoc(placeRef(de, INVITE_MAX - 1))).exists() && !(await isUnlimited(de).catch(() => false))
+  return Promise.race([full().catch(() => false), late])
 }
 
 const INVITES_MS = 5 * 60 * 1000
 let invitesAt = 0
 /** Apunta en la nube quién me invitó (`invitados/{uid}`, solo identificadores al azar) y recoge las perlas de los amigos que he invitado. */
 async function syncInvites(user: User) {
-  const { by, mine, full } = inviteLinks(getState().pearls)
+  const { by, mine, friends } = inviteLinks(getState().pearls)
   if (by && !account.invited) {
     const ref = doc(db, 'invitados', user.uid)
+    const free = await isUnlimited(by.de).catch(() => false)
     await runTransaction(db, async (tx) => {
       if ((await tx.get(ref)).exists()) return
+      if (free) { tx.set(ref, { ...by, n: -1, at: serverTimestamp() }); return } // sin límite, no ocupa plaza
       for (let n = 0; n < INVITE_MAX; n++) {
         const place = placeRef(by.de, n)
         if ((await tx.get(place)).exists()) continue
@@ -192,11 +199,21 @@ async function syncInvites(user: User) {
     if (account.uid !== user.uid) return
     setAccount({ ...account, invited: true })
   }
-  if (!mine.length || full || Date.now() - invitesAt < INVITES_MS) return
-  const found = await getDocs(query(collection(db, 'invitados'), where('de', 'in', mine), limit(20)))
+  if (!mine.length || Date.now() - invitesAt < INVITES_MS) return
+  const unlimited = await Promise.all(mine.map(isUnlimited)).then((l) => l.includes(true), () => !!account.unlimited)
   if (account.uid !== user.uid) return
+  if (unlimited !== !!account.unlimited) setAccount({ ...account, unlimited })
+  const max = unlimited ? Infinity : INVITE_MAX
+  if (friends < max) {
+    const PAGE = 20 // lo máximo que admiten las reglas
+    const found = query(collection(db, 'invitados'), where('de', 'in', mine), limit(PAGE))
+    for (let page = await getDocs(found); ; page = await getDocs(query(found, startAfter(page.docs[PAGE - 1])))) {
+      if (account.uid !== user.uid) return
+      page.forEach((d) => { if (!mine.includes(d.data().yo)) creditFriend(d.data().yo, max) })
+      if (page.size < PAGE || !unlimited) break
+    }
+  }
   invitesAt = Date.now()
-  found.forEach((d) => { if (!mine.includes(d.data().yo)) creditFriend(d.data().yo) })
 }
 
 /**

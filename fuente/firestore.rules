@@ -60,10 +60,18 @@ service cloud.firestore {
         && request.resource.data.de.matches('[2-9A-HJ-NP-Z]{5}')
         && request.resource.data.yo.matches('[2-9A-HJ-NP-Z]{5}')
         && request.resource.data.de != request.resource.data.yo
-        && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n <= 9
-        && !exists(/databases/$(database)/documents/plazas/$(request.resource.data.de + '_' + string(request.resource.data.n)))
-        && existsAfter(/databases/$(database)/documents/plazas/$(request.resource.data.de + '_' + string(request.resource.data.n)))
+        && request.resource.data.n is int
+        && ((request.resource.data.n >= 0 && request.resource.data.n <= 9
+            && !exists(/databases/$(database)/documents/plazas/$(request.resource.data.de + '_' + string(request.resource.data.n)))
+            && existsAfter(/databases/$(database)/documents/plazas/$(request.resource.data.de + '_' + string(request.resource.data.n))))
+          || (request.resource.data.n == -1
+            && exists(/databases/$(database)/documents/sinlimite/$(request.resource.data.de))))
         && request.resource.data.at == request.time;
+    }
+
+    // Quien puede invitar sin límite de amigos, por su identificador. Se crea solo a mano en la consola: desde la app nadie puede escribir aquí.
+    match /sinlimite/{id} {
+      allow get: if true;
     }
 
     // Las 10 plazas de cada persona que invita: `<su identificador>_0` a `_9`. Se ocupan a la vez que se crea `invitados/{uid}` y no se liberan.
