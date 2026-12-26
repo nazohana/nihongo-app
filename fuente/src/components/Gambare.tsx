@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
-import type { Cat, Cheer } from '../lib/pauses'
+import type { Cat, Cheer, Ending } from '../lib/pauses'
+import { ThumbsUp } from './ThumbsUp'
 import './gambare.css'
 
 /** Pausa con ánimos entre preguntas: una de las animaciones del gato (cat) con un mensaje (cheer). */
@@ -113,3 +114,9 @@ const SushiCat = () => (
 )
 
 const DRAWINGS: Record<Cat, () => ReactNode> = { frente: FrontCat, espaldas: BackCat, taiko: TaikoCat, caja: BoxCat, samurai: SamuraiCat, sushi: SushiCat }
+
+/** El gato del resultado de un test */
+export function EndingCat({ cat }: { cat: Ending }) {
+  const Drawing = cat === 'pulgar' ? ThumbsUp : DRAWINGS[cat]
+  return <Drawing />
+}

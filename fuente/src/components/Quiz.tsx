@@ -28,14 +28,13 @@ import { Words, ExamHelp, hasJa } from './Words'
 import { SongAct } from './SongAct'
 import { ClipPlayer } from './ClipPlayer'
 import { Pager, usePageActive } from './Pager'
-import { ThumbsUp } from './ThumbsUp'
 import { Join } from './Join'
 import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTest'
 import { canKeep, dropUnfinished, keepUnfinished } from '../lib/unfinished'
 import { NoSound } from './NoSound'
 import { VoiceTip, countVoiceTip } from './VoiceHelp'
-import { Gambare } from './Gambare'
-import { pausesOf, pickCat, pickCheer, type Cat, type Cheer } from '../lib/pauses'
+import { EndingCat, Gambare } from './Gambare'
+import { pausesOf, pickCat, pickCheer, pickEnding, type Cat, type Cheer, type Ending } from '../lib/pauses'
 import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
@@ -94,6 +93,8 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   const total = acts.length
   /** El test ya está guardado y la pantalla de resultado está entrando */
   const [ending, setEnding] = useState(false)
+  /** Gato del resultado, al azar */
+  const [cat, setCat] = useState<Ending>('pulgar')
   /** Terminado, a falta de crear la cuenta para ver el resultado: lo que se ha tardado, en segundos */
   const [waiting, setWaiting] = useState<number | null>(spec === pendingTest ? spec.saved!.seconds : null)
   const [sharing, setSharing] = useState(false)
@@ -175,6 +176,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
       if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })
       else giveOmamori((score / total) * 100, jlptLevel)
     }
+    setCat(pickEnding(pauses.length))
     setEnding(true)
     setView(total)
   }
@@ -197,7 +199,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
-          {!(spec.exam && pct < EXAM_PASS) && <ThumbsUp />}
+          {!(spec.exam && pct < EXAM_PASS) && <EndingCat cat={cat} />}
           <h2>{score} / {total} correctas</h2>
           <div className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.weekly && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</div>
           <XpBar from={gained.from} to={gained.to} />
