@@ -19,8 +19,9 @@ export const AfterTest = ({ step, onClose }: { step: AfterStep; onClose: () => v
 function Screen({ label, sound, onClose, children }: { label: string; sound?: PrizeSound; onClose: () => void; children: ReactNode }) {
   const btn = useRef<HTMLButtonElement>(null)
   const opened = useRef(0)
-  useEffect(() => { opened.current = Date.now(); btn.current?.focus({ preventScroll: true }); if (sound) playPrize(sound, .1) }, [sound])
-  // Un doble toque en la pantalla anterior no debe cerrarla antes de verla
+  useEffect(() => { if (sound) playPrize(sound, .1) }, [sound])
+  // Un doble toque en la pantalla anterior no debe cerrarla antes de verla, ni tampoco al cambiar lo que enseña
+  useEffect(() => { opened.current = Date.now(); btn.current?.focus({ preventScroll: true }) }, [label])
   const close = useCallback(() => { if (Date.now() - opened.current > 500) onClose() }, [onClose])
   useBack(true, close)
   return (
@@ -33,10 +34,10 @@ function Screen({ label, sound, onClose, children }: { label: string; sound?: Pr
   )
 }
 
-/** Lo que se ve la barra llena antes de dar paso al ninja */
-const FULL_MS = 700
+/** Lo que se ve la barra llena antes de dar paso al nivel nuevo */
+const FULL_MS = 500
 
-/** La barra de nivel avanza. Si se llena, desaparece y llega el ninja con el nivel nuevo; si no, se queda con un gato y lo que falta. */
+/** Un gato y, debajo, la barra de nivel, que avanza. Si se llena, el gato es el ninja y la barra se convierte en el nivel nuevo; si no, se queda con lo que falta. */
 function Progress({ from, to, cat, onClose }: { from: number; to: number; cat: Ending; onClose: () => void }) {
   const now = level(to), up = now.lv > level(from).lv
   const [phase, setPhase] = useState<'bar' | 'full' | 'won'>('bar')
@@ -47,21 +48,20 @@ function Progress({ from, to, cat, onClose }: { from: number; to: number; cat: E
   }, [phase, up])
   const won = phase === 'won'
   return (
-    <Screen label={won ? `¡Nivel ${now.lv} completado!` : 'Tu progreso'} sound={won ? 'nivel' : undefined} onClose={up && !won ? () => setPhase('won') : onClose}>
-      {won ? <>
-        <NinjaCat />
-        <div className="level-new">
+    <Screen label={won ? `¡Nivel ${now.lv} completado!` : 'Tu progreso'} sound={up ? 'nivel' : undefined} onClose={up && !won ? () => setPhase('won') : onClose}>
+      {up ? <NinjaCat /> : <EndingCat cat={cat} />}
+      {/* El texto ocupa su sitio desde el principio, para que el ninja no se mueva al llegar */}
+      <div className={up ? `level-swap ${won ? 'won' : ''}` : 'level-stay'}>
+        <XpBar from={from} to={to} onDone={() => setPhase((p) => (p === 'bar' ? 'full' : p))}>
+          {!up && <div className={`xp-left ${phase === 'full' ? 'on' : ''}`}><h2>¡Ya queda menos!</h2><p className="party-text"><Xp n={Math.ceil(now.toNext)} /> para el nivel {now.lv + 1}</p></div>}
+        </XpBar>
+        {up && <div className="level-new">
           <h2>¡Nivel completado!</h2>
           <div className="level-big"><LevelNum n={now.lv} /></div>
           <p className="level-digit" aria-hidden>Nivel {now.lv}</p>
           <p className="party-text">Entra en tu progreso para ver tu nuevo premio.</p>
-        </div>
-      </> : <>
-        {!up && <EndingCat cat={cat} />}
-        <XpBar from={from} to={to} onDone={() => setPhase('full')}>
-          {!up && <div className={`xp-left ${phase === 'full' ? 'on' : ''}`}><h2>¡Ya queda menos!</h2><p className="party-text"><Xp n={Math.ceil(now.toNext)} /> para el nivel {now.lv + 1}</p></div>}
-        </XpBar>
-      </>}
+        </div>}
+      </div>
     </Screen>
   )
 }
