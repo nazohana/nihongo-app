@@ -78,15 +78,11 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
       <ReviewBanner onOpen={() => setReview(true)} />
       <WrappedBanner />
 
-      <BadgesModule onMore={() => setBadges(true)} />
-
-      <ShopBanner onOpen={() => setShop(true)} />
-
       <section className="card-section study-card">
         <img src="./perfil/estudio.webp" alt="" draggable={false} />
         <div className="study-body">
           <h2>Sigue con tu estudio</h2>
-          <div className="kpis kpis-sec">
+          <div className="study-kpis">
             <Kpi v={`${topicsDone}/${TOPICS.length}`} l="Temas completados" i="trofeo" />
             <Kpi v={s.tests.length} l="Tests hechos" i="examen" />
             <Kpi v={`${acc}%`} l="Aciertos" i="xp" />
@@ -106,6 +102,10 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
           )}
         </div>
       </section>
+
+      <BadgesModule onMore={() => setBadges(true)} />
+
+      <ShopBanner onOpen={() => setShop(true)} />
 
       <InviteSection />
 
@@ -225,7 +225,7 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
 /** La racha y los días de estudio comparten tarjeta: abren el mismo calendario */
 const DaysKpi = ({ v, l, i }: { v: number; l: string; i: string }) => <span className="days-kpi"><Icon name={i} size={52} /><span><b>{v}</b> <small>{l}</small></span></span>
 
-const Kpi = ({ v, l, i }: { v: string | number; l: string; i: string }) => <div className="kpi"><Icon name={i} size={40} className="kpi-ico" /><b>{v}</b><span>{l}</span></div>
+const Kpi = ({ v, l, i }: { v: string | number; l: string; i: string }) => <div><Icon name={i} size={52} /><b>{v}</b><small>{l}</small></div>
 
 function SyncSection() {
   const c = useSync()

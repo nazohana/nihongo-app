@@ -122,10 +122,6 @@ input[type=range] { width: 160px; accent-color: var(--red); }
 .kanji-big { font-size: max(10px, calc(110px + var(--fs, 0px))); line-height: 1.1; }
 .kanji-es { font-size: max(10px, calc(20px + var(--fs, 0px))); font-weight: 600; }
 
-.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
-.kpi { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 4px; }
-.kpi b { font-size: max(10px, calc(26px + var(--fs, 0px))); color: var(--red); }
-.kpi span { color: var(--muted); font-size: max(10px, calc(13px + var(--fs, 0px))); }
 .lv-num { font-size: max(10px, calc(26px + var(--fs, 0px))); font-weight: 800; color: #fff; background: var(--red); border-radius: 16px; padding: 14px 16px; }
 .lv-main { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; flex: 1; }
@@ -190,7 +186,7 @@ input[type=range] { width: 160px; accent-color: var(--red); }
 .ja { font-family: var(--round); }
 h1, h2, h3, .li-title, .btn, .tc-title { font-family: var(--round); font-weight: 800; }
 .content { background: transparent; }
-.card-section, .list-item, .kpi, .prompt, .card, .segmented, .modal-card, .icon-btn, .topic-card { border: var(--border); box-shadow: var(--shadow); }
+.card-section, .list-item, .prompt, .card, .segmented, .modal-card, .icon-btn, .topic-card { border: var(--border); box-shadow: var(--shadow); }
 .card-section .list-item { border-width: 2px; box-shadow: none; background: var(--bg); }
 .card-section { border-radius: var(--radius); }
 .btn { border: var(--border); border-radius: 14px; box-shadow: var(--shadow); transition: transform .08s, box-shadow .08s; }
@@ -207,7 +203,6 @@ h1, h2, h3, .li-title, .btn, .tc-title { font-family: var(--round); font-weight:
 input:checked + .switch { background: var(--olive); }
 .switch::after { top: 2px; left: 2px; border: 2px solid var(--ink); box-shadow: none; width: 22px; height: 22px; }
 .segmented button.on { background: var(--olive); color: #fff; }
-.kpi b { color: var(--red); font-family: var(--round); }
 .lv-num { background: var(--olive); border: var(--border); }
 .bar { border: 2px solid var(--ink); height: 12px; background: var(--card); }
 .bar > div { background: var(--olive); border-radius: 0; }
@@ -296,7 +291,7 @@ input:checked + .switch { background: var(--olive); }
 /* ===== Ajustes v3: esquinas 4px, fondo claro, acento anaranjado, tarjetas solo si se pulsan ===== */
 :root { --red: #e8623a; --red-soft: #fde4d7; --bad: #e0553a; --bad-soft: #fde4da; --bg: #faf6ee; --card: #fffdf8; --radius: 4px; }
 @media (prefers-color-scheme: dark) { :root { --bg: #2a231d; --card: #352c25; } }
-.card-section, .list-item, .kpi, .prompt, .card, .topic-card, .btn, .modal-card,
+.card-section, .list-item, .prompt, .card, .topic-card, .btn, .modal-card,
 .result-img, .exam-banner, .segmented, .segmented button, .kana-cell, .write input, .tc-bar, .example, .icon-btn, .tag, .pct,
 .level-pill, .play, .tabbar button, .table-wrap, .bar { border-radius: 4px; }
 /* El relleno va dentro del borde de 2px: 4 − 2 da la misma curva que el contenedor */
@@ -307,7 +302,6 @@ input:checked + .switch { background: var(--olive); }
 /* Títulos sin línea debajo en toda la app */
 .card-section > h2 { font-size: max(10px, calc(22px + var(--fs, 0px))); margin-bottom: 16px; }
 .card-section .list-item { background: var(--card); border: 2.5px solid var(--ink); box-shadow: var(--shadow); }
-.kpi { background: none; border: none; box-shadow: none; border-left: 4px solid var(--red); border-radius: 0; padding: 4px 14px; }
 /* Norma: los elementos de cualquier lista van siempre en tarjeta, como .list-item (fondo claro, borde y sombra), nunca con una raya a un lado o separados por líneas */
 .example { background: var(--card); border: var(--border); box-shadow: var(--shadow); }
 .prompt { background: var(--card); }
@@ -366,11 +360,6 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
   .btn.primary:not(:disabled):hover { filter: brightness(1.05); }
 }
 .card:active, .list-item:not(.static):active, .sub-card:active, .btn:not(.primary):active { background: var(--green-soft); }
-
-/* KPIs con icono */
-.kpi { display: grid; grid-template-columns: auto 1fr; align-content: center; align-items: center; gap: 2px 14px; }
-.kpi b { color: var(--ink); }
-.kpi-ico { grid-row: span 2; }
 
 /* Botones de audio */
 .play { display: inline-flex; align-items: center; gap: 8px; }
@@ -495,31 +484,9 @@ input:checked + .check-box { background: var(--green); color: #fff; }
   .tabbar button { padding: 4px 2px 2px; flex: 1; min-width: 0; font-size: max(10px, calc(11px + var(--fs, 0px))); }
 }
 
-/* KPIs secundarios de Perfil: tres por fila. La racha y los días de estudio van en su tarjeta (.days-card) */
-.kpis.kpis-sec { grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.kpis .kpi { position: relative; border-left: none; }
-/* Línea entre un KPI y el siguiente, en medio del hueco. Si con la letra grande uno baja a otra fila, la suya queda fuera por la izquierda y se recorta. */
-.kpis.kpis-sec { --gap: 32px; column-gap: var(--gap); clip-path: inset(-10px -10px -10px 0); }
-.kpis .kpi + .kpi::before { content: ''; position: absolute; left: calc(var(--gap) / -2); top: 0; bottom: 0; width: 1px; background: var(--ink); }
-.kpis-sec .kpi { padding: 10px 0; }
-.kpis-sec .kpi b { font-size: max(10px, calc(22px + var(--fs, 0px))); }
-.kpis-sec .kpi-ico { width: 44px; height: 44px; }
-@media (max-width: 600px) {
-  .kpis.kpis-sec { gap: 8px; }
-  /* Con letra grande caben menos columnas: el ancho mínimo crece con ella */
-  .kpis.kpis-sec { --gap: 16px; column-gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(calc(86px + var(--fs, 0px) * 5.4), 1fr)); }
-  .kpis .kpi { padding: 8px 2px 8px 0; gap: 4px 8px; }
-  /* En tres columnas estrechas la etiqueta va debajo, a todo el ancho */
-  .kpis-sec .kpi-ico { width: 30px; height: 30px; grid-row: auto; }
-  .kpis-sec .kpi span { grid-column: 1 / -1; }
-  .kpis-sec .kpi b { font-size: max(10px, calc(18px + var(--fs, 0px))); }
-  .kpis .kpi span { font-size: max(10px, calc(11px + var(--fs, 0px))); line-height: 1.25; }
-}
-
 /* Badge de Repaso arriba a la derecha del icono */
 .tab-icon { position: relative; }
 .tabbar .badge { position: absolute; top: -6px; right: -8px; left: auto; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; display: grid; place-items: center; font-size: 11px; font-weight: 800; line-height: 1; background: var(--red); color: #fff; border: 2px solid var(--card); }
-.kpis.kpis-sec { margin-bottom: 28px; }
 
 /* Nota estilo sello en la esquina superior derecha */
 .topic-card, .sub-card { position: relative; }
@@ -1025,18 +992,20 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .study-body { position: relative; z-index: 2; padding: calc(var(--pic) - 76px) 26px 26px; }
 .study-body h2 { font-size: max(20px, calc(36px + var(--fs, 0px))); line-height: 1.1; }
 .study-body h3 { margin: 0 0 16px; font-size: max(10px, calc(18px + var(--fs, 0px))); }
-.study-body .kpis.kpis-sec { margin-bottom: 0; }
-.study-body .kpis-sec + h3 { margin-top: 24px; }
-/* Alineados arriba: en el móvil una etiqueta puede ocupar dos líneas y las cifras siguen a la misma altura */
-.study-body .kpi { align-content: start; }
-.study-body .kpi b, .study-body .kpi span { color: inherit; }
-.study-body .kpis .kpi + .kpi::before { background: currentColor; }
+/* Icono, cifra y texto en vertical, con los tamaños de la racha (.days-kpi). Alineados arriba, por si un texto ocupa dos líneas; con letra muy grande caben menos por fila */
+.study-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(86px + var(--fs, 0px) * 5.4), 1fr)); gap: 16px 12px; text-align: center; }
+.study-kpis .ico { display: block; margin: 0 auto 6px; }
+.study-kpis b { display: block; font-family: var(--round); font-size: max(16px, calc(30px + var(--fs, 0px))); line-height: 1.05; }
+.study-kpis small { display: block; margin-top: 4px; font-size: max(10px, calc(13px + var(--fs, 0px))); line-height: 1.25; }
+.study-kpis + h3 { margin-top: 24px; }
 .study-body .list-item { color: var(--ink); }
 @media (max-width: 600px) {
   .study-body { padding: calc(var(--pic) - 64px) 16px 20px; }
   .study-body h2 { font-size: max(18px, calc(30px + var(--fs, 0px))); }
+  .study-kpis .ico { width: 42px; height: 42px; }
+  .study-kpis b { font-size: max(16px, calc(24px + var(--fs, 0px))); }
+  .study-kpis small { font-size: max(10px, calc(11px + var(--fs, 0px))); }
 }
-.study-body .kpis-sec + h3 { margin-top: 24px; }
 .profile-card { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 24px; text-align: center; }
 .avatar { flex: none; width: 188px; }
 .profile-main { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
