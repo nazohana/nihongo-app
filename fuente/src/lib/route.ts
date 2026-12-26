@@ -63,4 +63,14 @@ export function spread(line: Point[], n: number): Point[] {
     return [0, 1].map((j) => line[i - 1][j] + (line[i][j] - line[i - 1][j]) * t) as Point
   })
 }
+/** Qué parte de una línea se ha recorrido al llegar a un punto suyo (de 0 a 1) */
+export function partOf(line: Point[], to: Point): number {
+  let near = 0, at = 0, total = 0, best = Infinity
+  line.forEach((p, i) => {
+    if (i) total += Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1])
+    const d = Math.hypot(p[0] - to[0], p[1] - to[1])
+    if (d < best) { best = d; near = i; at = total }
+  })
+  return near ? at / total : 0
+}
 export const toPath = (line: Point[]) => `M${line.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}`

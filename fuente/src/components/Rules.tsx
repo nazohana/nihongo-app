@@ -84,6 +84,13 @@ export function Rules() {
         <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
       </ul>
 
+      <h4>Conoce más de cada zona</h4>
+      <ul>
+        <li>Cada zona de la Ruta tiene, junto al camino, una actividad propia: un relato, una canción o una historieta. No hace falta para avanzar.</li>
+        <li>Si es la que hay esa semana en Temas, cuenta en los dos sitios y te llevas el premio de Temas, una sola vez. Si no, recibes el de cualquier test.</li>
+        <li>Lo que haces en la Ruta ya no vuelve a salir en Temas mientras quede algo nuevo.</li>
+      </ul>
+
       <h4>Karaoke e historietas</h4>
       <ul>
         <li>Cada lunes cambian la canción y la historieta de Temas.</li>

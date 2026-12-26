@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useBack } from '../lib/back'
+import { missionSpec } from '../lib/extras'
 import type { StartQuiz } from '../App'
 import { weekOf } from '../lib/badges'
-import { isMissionDone, missionTest, stageOf, themeOf, type Theme } from '../lib/mission'
+import { isMissionDone, stageOf, weekTheme, type Theme } from '../lib/mission'
 import { speak, stopSpeaking } from '../lib/speech'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
@@ -24,13 +25,13 @@ const SHADE: Record<string, string> = {
 export function MissionSection({ start }: { start: StartQuiz }) {
   const week = weekOf(useToday())
   const done = useStore((s) => isMissionDone(s.pearls, week))
-  const stage = useStore(stageOf)
+  const stage = useStore(stageOf), completed = useStore((s) => s.completed)
   if (done) return null
-  const theme = themeOf(week)
+  const theme = weekTheme(completed, week)
   return (
     <WeeklyModule place="japon" title="Conoce más sobre Japón" text="¡Sumérgete en su cultura, sus historias y sus leyendas con estas apasionantes actividades!" prize>
       <WeeklyCard img={`./mision/${theme.pic}.webp`} tag="Misión semanal" title={theme.title} text="Lee en japonés sencillo una leyenda o tradición y responde a las preguntas." week={week}
-        onOpen={() => start({ title: `Misión: ${theme.title}`, scope: 'mision', activities: missionTest(theme, stage), completes: [], mission: { week, theme, stage } })} />
+        onOpen={() => start(missionSpec(theme, stage, week))} />
     </WeeklyModule>
   )
 }

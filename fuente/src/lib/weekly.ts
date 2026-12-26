@@ -52,12 +52,12 @@ export function weeklyStories(s: Progress, week: string): { story: Story; offer:
   /** Historieta → última semana en que se leyó */
   const readAt = new Map<string, string>()
   for (const k of Object.keys(s.completed)) {
-    const m = k.match(/^story-(.+)@(.+)$/)
+    const m = k.match(/^story-(.+)@(.+)$/) // la semana, o «ruta» (lib/extras.ts)
     if (m && m[2] > (readAt.get(m[1]) ?? '')) readAt.set(m[1], m[2])
   }
   const p = pinned(week), list = stories()
   const free = list.filter((x) => !got.has(x.id)), fresh = free.filter((x) => !readAt.has(x.id))
-  const story = free.find((x) => readAt.get(x.id) === week) ?? byId(free, p.story) ?? choose(fresh, s, week)
+  const story = free.find((x) => weekScore(storyId(x), week) in s.completed) ?? byId(free, p.story) ?? choose(fresh, s, week)
     // Leídas todas, vuelve la más antigua
     ?? [...(free.length ? free : list)].sort((a, b) => (readAt.get(a.id) ?? '').localeCompare(readAt.get(b.id) ?? ''))[0]
 

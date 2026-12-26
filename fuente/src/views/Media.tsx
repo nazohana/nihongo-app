@@ -2,10 +2,9 @@ import { useMemo, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { WeeklyCard, WeeklyModule } from '../components/Weekly'
 import { weekOf } from '../lib/badges'
-import { toKana } from '../lib/furigana'
-import { buildSong } from '../lib/media'
-import { getState, useStore } from '../lib/store'
-import { buildComic, chooseWord, comicQuiz, type Story } from '../lib/stories'
+import { songSpec, storySpec } from '../lib/extras'
+import { useStore } from '../lib/store'
+import type { Story } from '../lib/stories'
 import { useToday } from '../lib/today'
 import type { Song } from '../lib/types'
 import { mySongs, myStories, songId, storyId, weeklySong, weeklyStories, weekScore } from '../lib/weekly'
@@ -37,7 +36,7 @@ export function KaraokeSection({ start }: { start: StartQuiz }) {
     const id = songId(s)
     return {
       id, title: s.title, es: s.es, img: `./media/${s.id}.webp`,
-      open: () => start({ title: toKana(s.title), scope: id, activities: buildSong(s), completes: [id, weekScore(id, week)], weekly: weekScore(id, week) }),
+      open: () => start(songSpec(s, week)),
     }
   }
   return <WeeklySection place="karaoke" title="¡Empieza el karaoke!" text="Una canción japonesa cada semana para cantar y aprender" week={week} item={item(weeklySong(week))} mine={mySongs(pearls).map(item)} />
@@ -54,11 +53,7 @@ export function ComicSection({ start }: { start: StartQuiz }) {
     const id = storyId(s)
     return {
       id, title: s.title, es: 'Lee la historieta y responde 5 preguntas.', img: `./scenes/${s.pages[0].pic}.webp`,
-      open: () => {
-        const word = chooseWord(s, getState(), week)
-        const comic = buildComic(s, word)
-        start({ title: `Historieta: ${s.title}`, scope: id, activities: comicQuiz(s, word, comic), completes: [weekScore(id, week)], weekly: weekScore(id, week), comic })
-      },
+      open: () => start(storySpec(s, week)),
     }
   }
   return <WeeklySection place="historietas" title="¡Lee una historieta!" text="Una historia corta cada semana con palabras que ya conoces" week={week} item={item(story)} mine={myStories(pearls).map(item)} />

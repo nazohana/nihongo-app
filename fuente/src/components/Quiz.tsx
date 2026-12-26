@@ -58,7 +58,7 @@ export interface QuizSpec {
   /** Duelo del que es el test (lib/duels.ts): su omamori llega con el resultado de los dos */
   duel?: string
   /** Misión semanal: primero se presenta su tema (components/Mission.tsx) y su premio es fijo */
-  mission?: { week: string; theme: Theme; stage: number }
+  mission?: { /** Falta si se hace desde la Ruta sin ser la de esta semana: premio de un test normal */ week?: string; theme: Theme; stage: number }
   /** Canción o historieta: su clave de esta semana en State.completed (weekScore, en lib/weekly.ts) */
   weekly?: string
   /** Prueba de nivel (lib/placement.ts): el tema de cada pregunta. Al terminar pone nota a los temas. */
@@ -167,7 +167,8 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const from = totalXp(getState()), streak = streakOf(getState())
     const boost = boostOn(getState().pearls)
     // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
-    const mission = spec.mission && !isMissionDone(getState().pearls, spec.mission.week) ? spec.mission : undefined
+    const { week: mWeek, theme } = spec.mission ?? {}
+    const mission = mWeek && theme && !isMissionDone(getState().pearls, mWeek) ? missionKey(mWeek, theme) : undefined
     // Misión, canción o historieta de la semana: el triple de XP la primera vez; repetirla para mejorar la nota da la de un test
     const weekly = !!mission || (!!spec.weekly && getState().completed[spec.weekly] === undefined) || undefined
     recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(weekly && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
@@ -191,7 +192,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
     if (count > before) giveDayPiece(count)
     if (!weekly && !jlptLevel && !spec.duel) giveOmamori((score / total) * 100)
-    if (weekly) giveGoldOmamori({ weekly: mission ? missionKey(mission.week) : `semanal/${spec.weekly}` })
+    if (weekly) giveGoldOmamori({ weekly: mission ?? `semanal/${spec.weekly}` })
     if (jlptLevel) {
       if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })
       else giveOmamori((score / total) * 100, jlptLevel)

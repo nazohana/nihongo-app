@@ -91,7 +91,19 @@ export function themeOf(week: string): Theme {
 }
 
 const KEY = 'mision/'
-export const missionKey = (week: string) => `${KEY}${week}/${themeOf(week).id}`
+export const missionKey = (week: string, theme: Theme) => `${KEY}${week}/${theme.id}`
+/** Su clave en State.completed al hacerla desde la Ruta («Conoce más de…») */
+export const missionOnRoute = (id: string) => `mision-${id}@ruta`
+/** ¿Se ha hecho alguna vez, en Temas o en la Ruta? */
+export const isThemeDone = ({ pearls, completed }: Pick<State, 'pearls' | 'completed'>, id: string) => missionOnRoute(id) in completed || Object.keys(pearls).some((k) => k.startsWith(KEY) && k.endsWith(`/${id}`))
+/** El tema que enseña Temas: el de la semana o, si ya se hizo en la Ruta, otro pendiente; mejor uno de esas fechas y que no vaya a salir otra semana del año. Hechos todos, el de la semana. */
+export function weekTheme(completed: State['completed'], week: string): Theme {
+  const own = themeOf(week), done = (t: Theme) => missionOnRoute(t.id) in completed
+  if (!done(own)) return own
+  const planned = new Set(plans.get(week.slice(0, 4))!.values())
+  const left = [...fitting(week), ...themes()].filter((t) => !done(t))
+  return left.find((t) => !planned.has(t)) ?? left[0] ?? own
+}
 export const isMissionDone = (p: State['pearls'], week: string) => Object.keys(p).some((k) => k.startsWith(`${KEY}${week}/`))
 
 /* ---------- el test ---------- */
