@@ -9,6 +9,8 @@ import { JLPT_LENGTH, JLPT_MIN } from '../lib/jlpt'
 import { STEPS } from '../lib/pace'
 import { climbsFor, FIRST_TOPICS } from '../lib/modules'
 import { STAGE_TOPICS } from '../lib/mission'
+import { PRACTICE_LENGTH } from '../lib/mix'
+import { KEEP_DAYS } from '../lib/unfinished'
 import { WEEKLY_TIMES } from '../lib/weekly'
 import { PLACEMENT_LENGTH } from '../lib/placement'
 import { PRIZES } from '../lib/ranking'
@@ -138,7 +140,7 @@ export function Rules() {
 
       <h4>Ranking del mes y marcos</h4>
       <p>Tu puesto depende de la experiencia que ganas en el mes. Si empatas con alguien, cuenta la mejor racha y después el nivel. Si acabas en uno de los tres primeros puestos, al empezar el mes siguiente recibes un marco para tu foto y un omamori. El marco se pone solo y dura ese mes. Mientras tanto, puedes cambiarlo por el básico tocando tu foto en Perfil. Si no ganas ninguno, llevas el básico.</p>
-      <p>Con una cuenta ves en el ranking a otras personas y ellas te ven a ti. Tu ranking tiene diez puestos como mucho: primero van tus amigos, los que invitaste y quien te invitó, y después otros participantes. Si un amigo estrena Nekongo con tu enlace, entra en el ranking al crear su cuenta. Puedes dejar de aparecer en los ajustes de Perfil. Aunque no aparezcas, tu puesto se calcula igual y ganas los mismos premios.</p>
+      <p>En el ranking salen todas las personas con cuenta: tú ves a otras y ellas te ven a ti. Tu ranking tiene diez puestos como mucho: primero van tus amigos, los que invitaste y quien te invitó, y después otros participantes. Tu puesto y los premios del mes salen de ese grupo. Se entra al crear la cuenta y, después, cada mes al abrir la aplicación, aunque aún no hayas estudiado.</p>
       <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier} y omamori {COLOR[f.omamori]}</>])} />
 
       <h4>Duelos</h4>
@@ -190,7 +192,7 @@ export function Rules() {
         <li>De cada nivel ves al principio {FIRST_TOPICS} temas. Los demás salen de uno en uno, después del último, al subir de nivel: en los niveles {[1, 2, 3, 4, 5].map((k) => climbsFor(k) + 1).join(', ')}, cada vez más separados. Los del N4 cuentan igual desde que lo abres. Al aprobar el Test JLPT de un nivel, salen todos los suyos. Los que ya salieron no se vuelven a esconder.</li>
         <li>Cuando se desbloquean temas nuevos, en la línea hay un omamori cada dos temas. Se abre tocándolo cuando completas los dos temas anteriores, una sola vez, y es azul.</li>
         <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
-        <li>«Practicar N5» y «Practicar N4», con actividades de la app, son gratis y no desbloquean nada. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
+        <li>«Practicar N5» y «Practicar N4», con {PRACTICE_LENGTH} actividades de la app, son gratis y no desbloquean nada. Si dejas una práctica a medias, puedes seguirla durante {KEEP_DAYS} días y, mientras tanto, no se empieza otra. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
         <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>
       </ul>
     </>

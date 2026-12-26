@@ -12,7 +12,8 @@ interface Entry { at: number; spec: UnfinishedSpec }
 
 /** Al cambiar la forma de las actividades de modo que las guardadas dejen de funcionar, sube el número: las anteriores se olvidan */
 const KEY = 'nihongo-a-medias-1'
-const MAX_AGE = 7 * 24 * 3600 * 1000
+export const KEEP_DAYS = 7
+const MAX_AGE = KEEP_DAYS * 24 * 3600 * 1000
 /** Para no llenar el espacio del dispositivo */
 const MAX = 12
 const KINDS: Record<Activity['kind'], true> = { choice: true, pairs: true, write: true, order: true, match: true, sequence: true, song: true }
@@ -54,4 +55,6 @@ export const pendingOf = ({ saved }: Pick<UnfinishedSpec, 'saved'>) => saved.act
 
 /** Por dónde se sigue: la primera pregunta sin responder. Con todas respondidas, la última, desde la que se ve el resultado. */
 export const resumeAt = ({ idx, results, activities }: Pick<UnfinishedSpec['saved'], 'idx' | 'results' | 'activities'>) => (results[idx] ? Math.min(idx + 1, activities.length - 1) : idx)
+/** Botón de una práctica o un Test JLPT a medias */
+export const continueLabel = (s: UnfinishedSpec['saved']) => (pendingOf({ saved: s }) ? `Continuar por la pregunta ${resumeAt(s) + 1}` : 'Ver el resultado')
 export const resume = (spec: UnfinishedSpec): QuizSpec => ({ ...spec, activities: spec.saved.activities, saved: { ...spec.saved, idx: resumeAt(spec.saved) } })

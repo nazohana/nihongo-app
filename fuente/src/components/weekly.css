@@ -48,6 +48,7 @@
 .exam-option .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .exam-unlock { display: flex; align-items: center; gap: 10px; flex-basis: 100%; margin: 0; line-height: 1.5; padding: 10px 14px; border: 2px solid var(--green); border-radius: 4px; background: var(--green-soft); }
 .exam-unlock .ico { flex: none; }
+.exam-short { flex-basis: 100%; margin: 0 0 -10px; line-height: 1.4; font-weight: 600; color: var(--muted); }
 .exam-note { grid-column: 1 / -1; margin: 4px 0 0; line-height: 1.5; font-size: max(10px, calc(13px + var(--fs, 0px))); color: var(--muted); }
 @media (max-width: 640px) {
   .weekly .weekly-top { height: auto; }
