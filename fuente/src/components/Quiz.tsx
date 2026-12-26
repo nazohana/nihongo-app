@@ -5,7 +5,7 @@ import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
 import { Es, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
-import { getSettings, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, totalXp } from '../lib/store'
+import { getSettings, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, totalXp, streakDays, type State } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import type { ExamShare } from '../lib/shareCard'
 import { PIECES, weekOf } from '../lib/badges'
@@ -13,10 +13,11 @@ import { duelSave, playDuel } from '../lib/duels'
 import { placementScores } from '../lib/placement'
 import { DONE_PCT, nextLesson } from '../lib/lesson'
 import { giveLevelPrizes } from '../lib/levels'
-import { giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, piecesOf } from '../lib/pearls'
+import { giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, doneOf, piecesOf } from '../lib/pearls'
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { WEEKLY_TIMES } from '../lib/weekly'
+import { AfterTest, type AfterStep } from './AfterTest'
 import { XpBar } from './XpBar'
 import { Icon, Xp } from './ui'
 import { JlptEnd, JlptParty } from './JlptEnd'
@@ -64,6 +65,10 @@ export interface QuizSpec {
   comic?: Comic
 }
 
+const streakOf = (s: Pick<State, 'days' | 'pearls'>) => { const { days, saved } = doneOf(s); return streakDays(days, saved) }
+/** Lo que se ha tardado en el test: «45 s», «3 min 20 s», «1 h 5 min» */
+const testTime = (s: number) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}` : `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`)
+
 /** Actividades que no se pueden responder sin oírlas */
 const needsEars = (a: Activity): a is Extract<Activity, { kind: 'choice' | 'order' }> => (a.kind === 'choice' && !!(a.speak || a.clip)) || (a.kind === 'order' && !!a.clip)
 
@@ -72,7 +77,11 @@ export type Result = { ok: boolean; explanation?: string; picked?: string; remin
 
 /** onCancel: se ha cerrado la ventana de crear la cuenta, sin que el test cuente */
 export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () => void; onCancel: () => void }) {
-  useBack(true, onExit)
+  /** Pantallas que salen tras el resultado (subida de nivel y racha) y cuál se ve; -1, aún el resultado */
+  const [after, setAfter] = useState<{ steps: AfterStep[]; at: number }>({ steps: [], at: -1 })
+  /** Del resultado a esas pantallas y, tras la última, fuera del test: entonces salen los premios */
+  const leave = () => { if (after.at + 1 < after.steps.length) setAfter({ ...after, at: after.at + 1 }); else onExit() }
+  useBack(true, leave)
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? spec.activities.map((x, i) => (spec.saved?.results[i] ? x : noAlt([x])[0])) : spec.activities))
   const audioOff = useAudioOff()
@@ -88,7 +97,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   const start = useRef(Date.now() - (saved?.seconds ?? 0) * 1000)
   const parts = useRef<PartScore>(saved?.parts ?? { lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
-  const [gained, setGained] = useState<{ from: number; to: number; boost?: 2 | 3; weekly?: true }>({ from: 0, to: 0 })
+  const [gained, setGained] = useState<{ from: number; to: number; boost?: 2 | 3; weekly?: true; seconds: number }>({ from: 0, to: 0, seconds: 0 })
   const a = acts[view]
   const total = acts.length
   /** El test ya está guardado y la pantalla de resultado está entrando */
@@ -153,7 +162,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   const finish = (seconds: number) => {
     const week = weekOf()
     const before = piecesOf(getState(), week)
-    const from = totalXp(getState())
+    const from = totalXp(getState()), streak = streakOf(getState())
     const boost = boostOn(getState().pearls)
     // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
     const mission = spec.mission && !isMissionDone(getState().pearls, spec.mission.week) ? spec.mission : undefined
@@ -166,7 +175,12 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     if (spec.duel) playDuel(spec.duel, score, total)
     if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), jlptLevel && jlptScore(jlptLevel, parts.current))
     // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
-    setGained({ weekly, boost, from, to: totalXp(getState()) })
+    setGained({ weekly, boost, from, to: totalXp(getState()), seconds })
+    const lv = level(totalXp(getState())).lv, days = streakOf(getState())
+    setAfter({ at: -1, steps: [
+      ...(lv > level(from).lv ? [{ kind: 'nivel' as const, level: lv }] : []),
+      ...(days > streak ? [{ kind: 'racha' as const, from: streak, to: days }] : []),
+    ] })
     const count = piecesOf(getState(), week)
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
     if (count > before) giveDayPiece(count)
@@ -195,19 +209,22 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   }
 
   const summary = () => {
-    if (jlptLevel) return <JlptEnd level={jlptLevel} parts={parts.current} gained={gained} onExit={onExit} onShare={() => setSharing(true)} />
+    if (jlptLevel) return <JlptEnd level={jlptLevel} parts={parts.current} gained={gained} onExit={leave} onShare={() => setSharing(true)} />
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
           {!(spec.exam && pct < EXAM_PASS) && <EndingCat cat={cat} />}
           <h2>{score} / {total} correctas</h2>
-          <div className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.weekly && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</div>
+          <div className="result-kpis">
+            <div><b>{testTime(gained.seconds)}</b><small>Tiempo de estudio</small></div>
+            <div><b className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.weekly && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</b><small>Experiencia ganada</small></div>
+          </div>
           <XpBar from={gained.from} to={gained.to} />
           {spec.placement && <Placement topics={spec.placement} hits={results.map((r) => !!r?.ok)} />}
           {spec.exam && (pct >= EXAM_PASS
             ? <div className="exam-banner pass">¡Un {pct}%, muy bien! Ya puedes ir a por el Test JLPT {spec.exam}{spec.exam === 'N5' && !getState().unlocked.N4 && ', el que desbloquea el N4'}.</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Repasa y practica hasta llegar al {EXAM_PASS}% antes de hacer el Test JLPT {spec.exam}.</div>)}
-          <div className="result-cta">{spec.exam && <button className="btn" onClick={() => setSharing(true)}>Compartir</button>}<button className="btn primary" onClick={onExit}>{spec.duel ? 'Continuar' : '¡A por mi premio!'}</button></div>
+          <div className="result-cta">{spec.exam && <button className="btn" onClick={() => setSharing(true)}>Compartir</button>}<button className="btn primary" onClick={leave}>{spec.duel || after.steps.length ? 'Continuar' : '¡A por mi premio!'}</button></div>
         </div>
     )
   }
@@ -248,6 +265,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
         <Pager view={view} pages={pages} paused={!!pause} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
       {pause && <Gambare cheer={pause.cheer} cat={pause.cat} onClose={resume} />}
+      {after.at >= 0 && <AfterTest key={after.at} step={after.steps[after.at]} onClose={leave} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
       {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
       {sharing && spec.exam && <ShareExam result={shareOf(spec.exam)} onClose={closeShare} />}
