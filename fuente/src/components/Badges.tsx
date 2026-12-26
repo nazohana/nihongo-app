@@ -3,7 +3,7 @@ import { Face } from './Face'
 import { useBack } from '../lib/back'
 import { Ja } from '../lib/furigana'
 import {
-  addDays, badgeInfo, dayName, frameName, FRAMES, giftLegends, LEGEND_MIN, monthWord, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
+  addDays, addMonths, badgeInfo, dayName, frameName, FRAMES, giftLegends, LEGEND_MIN, monthWord, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
 } from '../lib/badges'
 import { LEGENDS_GIFT, redeem } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
@@ -21,7 +21,8 @@ import { hasWrapped, lastYear } from '../lib/year'
 import { challengeNow, duelNews, refreshDuels } from '../lib/duels'
 import { closeMonths } from '../lib/account'
 import { heldWelcome, levelWelcome, newFriends } from '../lib/invite'
-import { monthsToClose, useMyFrame } from '../lib/ranking'
+import { giveMonthOmamori, monthsToClose, pendingResult, useMyFrame } from '../lib/ranking'
+import { FrameWon, MonthResult } from './MonthResult'
 import { FriendModal, WelcomePearls } from './Invite'
 import { Welcome } from './Welcome'
 import { isNewcomer } from '../lib/placement'
@@ -30,7 +31,7 @@ import { Wrapped } from './Wrapped'
 import { playPrize } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
 import { tiltEvents } from './tilt'
-import { DEFAULT_NAME, markSeen, NAME_MAX, RANKING_NOTICE, setName, setPhoto, setShowRomaji, studyDay, useStore } from '../lib/store'
+import { DEFAULT_NAME, markSeen, NAME_MAX, RANKING_NOTICE, setName, setPhoto, setPlainFrame, setShowRomaji, studyDay, useStore } from '../lib/store'
 import type { StartQuiz } from '../App'
 import { showSnack } from './Snackbar'
 import { Header, Icon } from './ui'
@@ -53,8 +54,9 @@ export function Avatar() {
 const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
 /** Qué marco se lleva y por qué */
 function useFrameText() {
-  const { tier, place, month } = useMyFrame()
-  return `Llevas el ${frameName(tier)}${place && tier !== 'bronce' ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}` : ''}. Si acabas este mes en uno de los tres primeros puestos, ganas uno nuevo.`
+  const { tier, won, place, month } = useMyFrame()
+  const why = won !== 'bronce' ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}` : ''
+  return `${tier === won ? `Llevas el ${frameName(tier)}${why}` : `Tienes el ${frameName(won)}${why}, pero ahora llevas el básico`}.${won !== 'bronce' ? ` Solo puedes usarlo en ${monthWord(addMonths(month, 1))}.` : ''} Si acabas este mes en uno de los tres primeros puestos, ganas uno nuevo.`
 }
 
 /** Tu foto con un marco, para enseñarlo al ganarlo. Una leyenda lleva el suyo, así que con ella se ve el gato. */
@@ -74,6 +76,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
   const done = useDone()
   const weeks = useWeekBadges()
   const text = useFrameText()
+  const frame = useMyFrame()
   const pearls = useStore((s) => s.pearls)
   const photo = useStore((s) => s.photo) || ''
   const gifts = useStore((s) => s.gifts)
@@ -110,8 +113,16 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
             onKeyDown={(e) => e.key === 'Escape' && e.nativeEvent.isComposing && e.stopPropagation()} onChange={(e) => setDraft(e.target.value)} />
         </form>
         <div className="photo-list">
+          <h3>Tu marco</h3>
+          <p className="muted photo-frame">{text}{photo.startsWith('leyenda/') && ' Ahora no lo ves porque tu foto es una leyenda, que lleva su propio marco.'}</p>
+          {frame.won !== 'bronce' && !photo.startsWith('leyenda/') && (
+            <div className="photo-grid frame-opts">
+              {[frame.won, 'bronce' as const].map((t) => (
+                <button key={t} className="photo-opt" aria-pressed={frame.tier === t} aria-label={frameName(t)} onClick={() => setPlainFrame(frame.month, t === 'bronce')}><FramedPhoto tier={t} /></button>
+              ))}
+            </div>
+          )}
           <h3>Tu foto</h3>
-          <p className="muted photo-frame">{text}</p>
           <div className="photo-grid">{option('', 'Gato')}</div>
           {groups.map((g) => (
             <section key={g.title}>
@@ -453,7 +464,7 @@ function useSyncing(wait: boolean) {
 const ROMAJI_HINT = 'nihongo-aviso-romaji'
 
 /**
- * Al empezar un mes cierra el ranking del anterior. Abre los premios de los niveles y los omamoris del ranking, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
+ * Al empezar un mes cierra el ranking del anterior. Enseña el puesto y, a los tres primeros, su marco y su omamori (pendingResult); después los premios de los niveles, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
  * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta y, tras varios tests flojos, ánimos y qué tal la dificultad (Daijobu).
  * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado. Suma el protector de racha gratis de cada mes y gasta los que hagan falta.
  */
@@ -505,6 +516,7 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
     return () => { window.removeEventListener('online', retry); document.removeEventListener('visibilitychange', retry) }
   }, [ended, tried])
   const friend = useStore((s) => newFriends(s).length > 0)
+  const result = useStore((s) => pendingResult(s, today.slice(0, 7)))
   // A quien ya tenía cuenta se le avisa de que sale en el ranking, con lo de sus otros dispositivos ya cargado
   const account = useAccount()
   const unaware = useStore((s) => s.ranking === undefined && !s.seen.includes(RANKING_NOTICE)) && !!account.lastSync && account.signedIn && !paused
@@ -513,7 +525,9 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   // El omamori del Test JLPT, la pieza del día y los premios de nivel van los primeros: la pieza puede completar el puzzle.
   const next = closing || checked !== now || (newcomer && arriving) ? null : (newcomer ? 'bienvenida' : heldWelcome() ? 'invitado' : null)
     ?? news
-    ?? (omamori?.jlpt || omamori?.level || omamori?.frame || omamori?.piece ? 'omamori' : null)
+    ?? (omamori?.month ? 'omamori' : null)
+    ?? result
+    ?? (omamori?.jlpt || omamori?.level || omamori?.piece ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
     ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
     ?? (friend ? 'amigo' : null)
@@ -524,7 +538,12 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
     ?? (showWrapped ? null : challenge)
     ?? (showWrapped ? null : weak) // la última: su aviso de gracias no puede quedar tapado por otra ventana
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
-  useLayoutEffect(() => { if (!open && !buying && !paused && next) setOpen(next) }, [open, buying, paused, next])
+  useLayoutEffect(() => {
+    if (open || buying || paused || !next) return
+    // El del ranking se sortea ahora: al darse, la ventana del omamori pasa a ser la siguiente
+    if (next.startsWith('omamori/')) giveMonthOmamori(next.split('/')[1])
+    else setOpen(next)
+  }, [open, buying, paused, next])
   // Los protectores se gastan solos, con los días de los otros dispositivos ya contados. El aviso espera a que no quede ninguna ventana.
   const days = useStore((s) => s.days), pearls = useStore((s) => s.pearls)
   const [shield, setShield] = useState<ReturnType<typeof protectStreak>>(null)
@@ -564,6 +583,8 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   if (open === 'bienvenida') return <Welcome start={start} onClose={close} onLevel={(zero) => { levelWelcome(zero); setTip(askPearlTip()); setShowRomaji(zero); setRomajiHint(zero) }} onAccount={onAccount} onKanji={onKanji} />
   if (open === RANKING_NOTICE) return <RankingNotice onClose={close} />
   const [kind, week] = open.split('/')
+  if (kind === 'puesto') return <MonthResult key={open} month={week} onClose={close} />
+  if (kind === 'marco') return <FrameWon key={open} month={week} onClose={close} />
   if (kind === 'duelo') return <DuelModal key={open} news={open} onClose={() => { if (week !== 'reto') markSeen(open); setOpen(null) }} start={start} />
   if (kind === 'wrapped') return <Wrapped year={week} onClose={close} />
   if (kind === 'regalo') return <GiftParty onClose={close} />

@@ -115,17 +115,12 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 
 /* Omamoris de marco, cada uno de su metal: --glow es el color de sus luces */
 .color-verde { --glow: 150, 224, 110; }
-.metal-oro { --glow: 255, 214, 92; }
-.metal-diamante { --glow: 130, 232, 255; }
-.metal-platino { --glow: 222, 206, 255; }
+.is-metal { --glow: 255, 214, 92; }
 .metal-rays { position: absolute; left: 50%; top: 50%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax; pointer-events: none; background: repeating-conic-gradient(rgba(var(--glow), .3) 0 9deg, transparent 9deg 24deg); -webkit-mask-image: radial-gradient(closest-side, #000 10%, transparent 62%); mask-image: radial-gradient(closest-side, #000 10%, transparent 62%); animation: metal-rays 40s linear infinite; }
 @keyframes metal-rays { to { transform: rotate(1turn); } }
 .omamori-stage, .is-metal .omamori-prize { position: relative; }
 .omamori-stage h2 small { display: block; font-size: 1.25em; color: #ffd84d; }
 .is-metal .omamori-stage h2 small, .is-turned h2 small { color: rgb(var(--glow)); }
-.frame-prize { width: min(230px, 62%, 26vh); margin: 10px auto; }
-.frame-pearls { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px 0; font-weight: 800; white-space: nowrap; font-size: min(8vw, max(20px, calc(26px + var(--fs, 0px)))); }
-.frame-pearls img { width: 1.3em; height: 1.3em; filter: saturate(1.7) contrast(1.05); }
 .is-metal .omamori { touch-action: none; -webkit-user-select: none; user-select: none; }
 .is-metal .omamori::before { background: radial-gradient(closest-side, rgba(var(--glow), .75), rgba(var(--glow), 0)); animation: metal-halo 2.4s ease-in-out infinite; }
 @keyframes metal-halo { 50% { opacity: .6; } }

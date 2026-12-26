@@ -16,8 +16,8 @@ export type AfterStep = { kind: 'nivel'; from: number; to: number; cat: Ending; 
 export const AfterTest = ({ step, onClose }: { step: AfterStep; onClose: () => void }) =>
   step.kind === 'nivel' ? <Progress from={step.from} to={step.to} cat={step.cat} hero={step.hero} onClose={onClose} /> : <StreakUp from={step.from} to={step.to} onClose={onClose} />
 
-/** `sound`: el que suena al abrirse */
-function Screen({ label, sound, onClose, children }: { label: string; sound?: PrizeSound; onClose: () => void; children: ReactNode }) {
+/** `sound`: el que suena al abrirse; `ok`, el texto del botón */
+export function Screen({ label, sound, ok = 'Continuar', onClose, children }: { label: string; ok?: string; sound?: PrizeSound; onClose: () => void; children: ReactNode }) {
   const btn = useRef<HTMLButtonElement>(null)
   const opened = useRef(0)
   useEffect(() => { if (sound) playPrize(sound, .1) }, [sound])
@@ -31,7 +31,7 @@ function Screen({ label, sound, onClose, children }: { label: string; sound?: Pr
     <div className="modal party">
       <div className="modal-card party-card after" role="dialog" aria-modal="true" aria-label={label}>
         <div className="party-body">{children}</div>
-        <button ref={btn} className="btn primary wide" onClick={close}>Continuar</button>
+        <button ref={btn} className="btn primary wide" onClick={close}>{ok}</button>
       </div>
     </div>
   )
