@@ -9,9 +9,6 @@
   color: var(--ink); background: var(--bg);
   -webkit-tap-highlight-color: transparent;
 }
-@media (prefers-color-scheme: dark) {
-  :root { --ink: #f1e6d6; --muted: #bba995; --bg: #2a211b; --card: #362b23; --line: #f1e6d6; --red-soft: #4a2a25; --green-soft: #333a20; --bad-soft: #4a2a25; --olive-soft: #39391f; --pink-soft: #45293a; }
-}
 body { background-color: var(--bg); --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .12 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-image: var(--paper); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
@@ -290,7 +287,6 @@ input:checked + .switch { background: var(--olive); }
 
 /* ===== Ajustes v3: esquinas 4px, fondo claro, acento anaranjado, tarjetas solo si se pulsan ===== */
 :root { --red: #e8623a; --red-soft: #fde4d7; --bad: #e0553a; --bad-soft: #fde4da; --bg: #faf6ee; --card: #fffdf8; --radius: 4px; }
-@media (prefers-color-scheme: dark) { :root { --bg: #2a231d; --card: #352c25; } }
 .card-section, .list-item, .prompt, .card, .topic-card, .btn, .modal-card,
 .result-img, .exam-banner, .segmented, .segmented button, .kana-cell, .write input, .tc-bar, .example, .icon-btn, .tag, .pct,
 .level-pill, .play, .tabbar button, .table-wrap, .bar { border-radius: 4px; }
@@ -308,7 +304,6 @@ input:checked + .switch { background: var(--olive); }
 
 /* ===== Actividades: pregunta blanca y separada de las respuestas ===== */
 .prompt { background: #fff; border: 2px solid var(--ink); box-shadow: none; padding: 28px 24px; margin-bottom: 8px; }
-@media (prefers-color-scheme: dark) { .prompt { background: #3d332b; } }
 .context { margin: 8px 0 0; }
 .answers-label { margin: 40px 0 12px; font-size: max(10px, calc(13px + var(--fs, 0px))); font-weight: 700; color: var(--muted); text-transform: none; display: flex; align-items: center; gap: 10px; }
 .answers-label::after { content: ''; flex: 1; border-top: 2px dashed var(--muted); opacity: .5; }
@@ -318,14 +313,11 @@ input:checked + .switch { background: var(--olive); }
 
 /* ---------- v4: papel kraft, tinta marrón, acentos verdes, iconos y tarjetas de subtema ---------- */
 :root {
+  /* La app es siempre clara: no usar prefers-color-scheme en ningún estilo, o quedarán textos ilegibles con el móvil en modo oscuro */
   color-scheme: light;
   --bg: #dac79b; --card: #fbf3e1; --ink: #563925; --line: #563925; --muted: #7f6047;
   --green: #50691c; --olive: #50691c; --green-mid: #a3b55c; --green-soft: #e3e8c2; --olive-soft: #e3e8c2;
   --red-soft: #fbe0cf; --bad-soft: #fbe0d6; --pink-soft: #f6dde4;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #dac79b; --card: #fbf3e1; --ink: #563925; --line: #563925; --muted: #7f6047; --red-soft: #fbe0cf; --green-soft: #e3e8c2; --bad-soft: #fbe0d6; --olive-soft: #e3e8c2; --pink-soft: #f6dde4; }
-  .prompt { background: #fff; }
 }
 body { color: var(--ink); }
 ruby rt { color: var(--muted); }
@@ -430,9 +422,6 @@ input:focus, textarea:focus { outline: none; border-color: var(--green) !importa
 :root, :root:root {
   --bg: #e3d7bf; --card: #f3ebdb; --ink: #463226; --line: #463226; --muted: #684331;
   --red: #e76d4b; --bad: #e76d4b; --red-soft: #f8dccf; --bad-soft: #f8dccf;
-}
-@media (prefers-color-scheme: dark) {
-  :root, :root:root { --bg: #e3d7bf; --card: #f3ebdb; --ink: #463226; --line: #463226; --muted: #684331; --red: #e76d4b; --bad: #e76d4b; }
 }
 
 /* Margen lateral mínimo de 48px */
