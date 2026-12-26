@@ -1,7 +1,7 @@
 /**
  * Aviso a las 24 horas de dejar a medias un Test JLPT. Con la app cerrada solo puede avisar un servidor: aquí se deja apuntado
  * en `avisos/{uid}_{nivel}` (a qué dispositivo, cuándo y por qué pregunta iba) y `fuente/scripts/avisos.mjs`, que GitHub Actions
- * ejecuta de vez en cuando (puede tardar horas), manda los que ya tocan y los borra. sw.js enseña el aviso y, al tocarlo, abre la app en ese test.
+ * ejecuta de vez en cuando (puede tardar horas), manda los que ya tocan: a las 24 horas y, si sigue a medias, 3 y 7 días después de cada uno. sw.js enseña el aviso y, al tocarlo, abre la app en ese test.
  *
  * Hace falta una cuenta, y que la persona lo active en ese dispositivo.
  */
@@ -28,8 +28,9 @@ const KEY = 'nihongo-avisos-1'
 export const PARAM = 'continuar'
 
 interface Saved {
-  /** Sin valor, todavía no se ha preguntado en este dispositivo */
   on?: boolean
+  /** Ya ha aceptado guardar sus tests, o ha tocado el ajuste: no se vuelve a preguntar */
+  asked?: boolean
   /** Lo que este dispositivo tiene apuntado en la nube */
   sent: Partial<Record<ExamLevel, { uid: string; at: number }>>
   /** Último Test JLPT terminado del que ya se ha quitado el aviso, también si lo dejó otro dispositivo */
@@ -56,11 +57,12 @@ const half = (level: ExamLevel) => {
   const test = openTry(getState(), level) ? loadTest(level) : undefined
   return test?.results.some(Boolean) ? test : undefined
 }
-/** Al salir de un test a medias: si se puede ofrecer el aviso y aún no se ha preguntado */
-export const canAskReminder = (level: ExamLevel) => REMINDERS_ON && saved.on === undefined && remindersSupported() && !remindersBlocked() && !!half(level)
+/** Al salir de un test a medias: si toca preguntar si se guarda. Donde no se puede avisar no se pregunta, y queda guardado. */
+export const canAskReminder = (level: ExamLevel) => REMINDERS_ON && !saved.on && !saved.asked && remindersSupported() && !remindersBlocked() && !!half(level)
 
 /** Se llama al tocar un botón: el dispositivo solo deja pedir permiso así. Devuelve si han quedado activados. */
 export async function turnReminders(on: boolean): Promise<boolean> {
+  save({ asked: true })
   if (on && (await Notification.requestPermission()) !== 'granted') { save({ on: false }); return false }
   save({ on })
   return on

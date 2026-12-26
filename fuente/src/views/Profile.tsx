@@ -47,7 +47,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   const [refused, setRefused] = useState(false)
   const reminderHelp = mustInstall() ? 'Para recibir notificaciones, guarda antes Nekongo como aplicación: tienes los pasos en las preguntas frecuentes'
     : refused || remindersBlocked() ? 'Este dispositivo no da permiso a Nekongo. Cámbialo en sus ajustes de notificaciones y vuelve a probar'
-      : 'Una notificación en este dispositivo si pasan 24 horas sin terminarlo'
+      : 'Notificaciones en este dispositivo: a las 24 horas y, si sigue sin terminar, dos más otros días'
   const remind = async (v: boolean) => {
     if (!remindersSupported()) return
     const ok = await turnReminders(v)
