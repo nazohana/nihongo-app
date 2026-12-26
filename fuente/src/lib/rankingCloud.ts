@@ -7,6 +7,7 @@
 import { collection, doc, getCount, getDocs, limit, orderBy, query, serverTimestamp, where, writeBatch, type Firestore } from 'firebase/firestore/lite'
 import { addMonths } from './badges'
 import { giftOf } from './gifts'
+import { inviteLinks } from './invite'
 import { entryOf, type Entry, type Row } from './ranking'
 import { clipName, getState, inRanking, studyDay } from './store'
 
@@ -36,18 +37,26 @@ export async function publishRanking(db: Firestore, uid: string, last?: string):
     const past = entryOf(me, addMonths(month, -1))
     if (before.some((e) => e.month === past.month)) entries.push(past)
   }
-  const shown = entries.filter((e) => e.xp > 0) // sin estudiar no se sale
+  // Sin estudiar ese mes no se sale, menos quien llega invitado: sale desde que crea su cuenta
+  const guest = !!inviteLinks(s.pearls).by
+  const shown = entries.filter((e) => e.xp > 0 || (guest && e.month === +month.replace('-', '')))
   const changed = shown.filter((e) => !before.some((b) => JSON.stringify(b) === JSON.stringify(e)))
   // Con el progreso borrado, la de este mes sobra
-  const gone = before.filter((b) => entries.some((e) => e.month === b.month && e.xp <= 0))
-  const commit = (max?: number) => {
+  const gone = before.filter((b) => entries.some((e) => e.month === b.month && !shown.includes(e)))
+  const commit = (list: Entry[], max?: number) => {
     const batch = writeBatch(db)
-    changed.forEach((e) => batch.set(refs[e.month % 2], { ...e, name: clipName(e.name, max), updatedAt: serverTimestamp() }))
+    list.forEach((e) => batch.set(refs[e.month % 2], { ...e, name: clipName(e.name, max), updatedAt: serverTimestamp() }))
     gone.forEach((e) => batch.delete(refs[e.month % 2]))
     return batch.commit()
   }
-  // Las reglas publicadas pueden ser aún las que solo admiten nombres de OLD_NAME_MAX
-  if (changed.length || gone.length) await commit().catch((e) => { if (e?.code === 'permission-denied' && changed.some((c) => c.name.length > OLD_NAME_MAX)) return commit(OLD_NAME_MAX); throw e })
+  if (!changed.length && !gone.length) return JSON.stringify(shown)
+  try { await commit(changed) } catch (e) {
+    // Las reglas publicadas pueden ser aún las que piden experiencia y solo admiten nombres de OLD_NAME_MAX
+    const old = changed.filter((c) => c.xp > 0)
+    if ((e as { code?: string })?.code !== 'permission-denied' || !changed.some((c) => c.xp <= 0 || c.name.length > OLD_NAME_MAX)) throw e
+    if (old.length || gone.length) await commit(old, OLD_NAME_MAX)
+    return JSON.stringify(shown.filter((e) => e.xp > 0))
+  }
   return JSON.stringify(shown)
 }
 
