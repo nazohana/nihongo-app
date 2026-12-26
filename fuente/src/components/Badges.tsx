@@ -293,12 +293,11 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
   const item = useThisWeek()
   const [open, setOpen] = useState(false)
   const week = item.id.split('/')[0]
-  const n = item.count ?? PIECES
   return (
     <section className="card-section badge-section puzzle-card">
-      <h2>Puzzle de la semana<span className="badge-count">{n}/{PIECES}</span></h2>
+      <h2>Puzzle de la semana</h2>
       <div className="puzzle-row">
-        <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Puzzle week={week} count={n} />}</button>
+        <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Puzzle week={week} count={item.count} />}</button>
         <div>
           <p className="puzzle-title">{item.count === undefined ? '¡Puzzle completo!' : weekTheme(week).es}</p>
           <p className="muted">{item.count === undefined ? 'El avatar ya es tuyo. El lunes empieza otro puzzle y, mientras tanto, tus omamori traen 50 perlas.' : `${item.note} Al completarlo ganas el avatar.`}</p>
