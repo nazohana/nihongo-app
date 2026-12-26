@@ -18,7 +18,7 @@ import { getState } from './store'
 import { resumeAt } from './unfinished'
 
 /** Se ofrecen en la app. Solo con las reglas de `avisos` publicadas y el secreto de la cuenta de servicio puesto en GitHub: si no, no llegarían. */
-export const REMINDERS_ON = EMULATOR || false
+export const REMINDERS_ON = true
 
 export const REMIND_AFTER = 24 * 3600 * 1000
 /** Mientras se hace el test, cada cuánto se retrasa la hora apuntada */
