@@ -1,11 +1,14 @@
-/** Preguntas ya hechas al llegar a cada pausa con ánimos: una a la mitad en los tests cortos, 3 en los de 30 y 6 en los de 75, repartidas por igual. */
+/** Preguntas ya hechas al llegar a cada pausa con ánimos: ninguna en los tests de menos de 20, 3 en los de 30 y 6 en los de 75, repartidas por igual. */
 export function pausesOf(total: number): number[] {
-  const count = total < 8 ? 0 : total < 20 ? 1 : Math.min(6, Math.round(total / 10))
+  const count = total < 20 ? 0 : Math.min(6, Math.round(total / 10))
   return Array.from({ length: count }, (_, i) => Math.floor((total * (i + 1)) / (count + 1)))
 }
 
 const CATS = ['frente', 'espaldas', 'taiko', 'caja', 'samurai', 'sushi'] as const
 export type Cat = (typeof CATS)[number]
+/** En el resultado de un test puede salir también el gato con el pulgar arriba (ThumbsUp) */
+const ENDINGS = [...CATS, 'pulgar'] as const
+export type Ending = (typeof ENDINGS)[number]
 /** Título y texto de la ventana */
 export type Cheer = readonly [title: string, text: string]
 
@@ -49,6 +52,8 @@ function draw<T>(key: string, list: readonly T[], name: (x: T) => string, done: 
 }
 
 export const pickCat = (done: number): Cat => draw('nihongo-gambare', CATS, (c) => c, done)
+/** pauses: las que ha tenido el test; sus gatos no se repiten en el resultado */
+export const pickEnding = (pauses: number): Ending => draw('nihongo-gambare', ENDINGS, (c) => c, pauses)
 
 /** hits: si se acertó cada pregunta hecha hasta la pausa */
 export function pickCheer(hits: boolean[], done: number, last: boolean): Cheer {
