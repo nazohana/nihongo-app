@@ -5,6 +5,7 @@ import { visibleTopics } from './modules'
 import { buildExam, buildSubsTest } from './mix'
 import type { State } from './store'
 import type { Subtopic, Topic } from './types'
+import { resume, unfinishedOf } from './unfinished'
 
 /** Con esta nota o más, un tema o un subtema está completado */
 export const DONE_PCT = 80
@@ -32,7 +33,7 @@ export function nextLesson(s: State): Lesson {
   const n5 = visibleTopics(s, 'N5'), n4 = visibleTopics(s, 'N4')
   const next = pending(n5)
   if (next) return next
-  if (!unlocked.N4) return { title: 'Practica para el Test JLPT N5', make: () => appExam('N5') }
+  if (!unlocked.N4) return { title: 'Practica para el Test JLPT N5', make: () => { const left = unfinishedOf('exam-N5'); return left ? resume(left) : appExam('N5') } }
   // Con todo hecho, el tema con la nota más baja
   const worst = [...n5, ...n4].filter((t) => t.subtopics.some(hasContent)).sort((a, b) => pct(a.id) - pct(b.id))[0]
   return pending(n4) ?? { title: `Practica el tema «${worst.title}»`, make: () => topicTest(worst) }

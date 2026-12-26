@@ -26,15 +26,17 @@ export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
   return (
     <WeeklyModule place={`examen-${level.toLowerCase() as Lowercase<Level>}`} title={`¡Supera el examen ${level}!`} text={locked ? 'Practica el temario y aprueba el Test JLPT N5 para desbloquear el N4' : `Practica el temario y ponte a prueba con el Test JLPT ${level}`}>
       {jlpt.left !== undefined && <LeftBox n={jlpt.left} name={jlpt.title} onContinue={jlpt.open} />}
-      <UnfinishedCard start={start} named has={(scope) => scope === `exam-${level}`} />
-      <div className="weekly-card exam-option">
-        <span className="li-main">
-          <span className="li-title">Practicar {level}</span>
-          <span className="sub-desc">{PRACTICE_LENGTH} actividades de los temas {level} y el vocabulario. Gratis y sin límite.</span>
-        </span>
-        {app > 0 && <span className="tag">Mejor: {app}%</span>}
-        <button className="btn wide" onClick={() => start(appExam(level))}>Practicar temario {level}</button>
-      </div>
+      {/* Hasta que no se acaba la práctica empezada no se puede empezar otra */}
+      <UnfinishedCard start={start} named has={(scope) => scope === `exam-${level}`}>
+        <div className="weekly-card exam-option">
+          <span className="li-main">
+            <span className="li-title">Practicar {level}</span>
+            <span className="sub-desc">{PRACTICE_LENGTH} actividades de los temas {level} y el vocabulario. Gratis y sin límite.</span>
+          </span>
+          {app > 0 && <span className="tag">Mejor: {app}%</span>}
+          <button className="btn wide" onClick={() => start(appExam(level))}>Practicar temario {level}</button>
+        </div>
+      </UnfinishedCard>
       <div className="weekly-card exam-option">
         <span className="li-main">
           <span className="li-title">{jlpt.title}</span>

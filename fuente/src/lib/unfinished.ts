@@ -43,6 +43,8 @@ export const dropUnfinished = (scope: string) => { if (entries.some((e) => e.spe
 export const dropAllUnfinished = () => set([])
 
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f) } }
+/** El test a medias con ese `scope`, fuera de los componentes */
+export const unfinishedOf = (scope: string) => entries.find((e) => e.spec.scope === scope && valid(e))?.spec
 /** El último test a medias de un apartado */
 export function useUnfinished(has: (scope: string) => boolean): UnfinishedSpec | undefined {
   return useSyncExternalStore(subscribe, () => entries.find((e) => has(e.spec.scope) && valid(e))?.spec)

@@ -1,12 +1,13 @@
+import type { ReactNode } from 'react'
 import type { StartQuiz } from '../App'
 import { toPlain } from '../lib/furigana'
 import { pendingOf, resume, useUnfinished } from '../lib/unfinished'
 import './unfinished.css'
 
-/** Tarjeta para continuar el último test dejado a medias en un apartado. `has`: qué tests son suyos. `named`: en el apartado hay varios, así que dice cuál es. */
-export function UnfinishedCard({ start, has, named }: { start: StartQuiz; has: (scope: string) => boolean; named?: boolean }) {
+/** Tarjeta para continuar el último test dejado a medias en un apartado. `has`: qué tests son suyos. `named`: en el apartado hay varios, así que dice cuál es. `children`: lo que ocupa su sitio si no hay ninguno a medias. */
+export function UnfinishedCard({ start, has, named, children }: { start: StartQuiz; has: (scope: string) => boolean; named?: boolean; children?: ReactNode }) {
   const spec = useUnfinished(has)
-  if (!spec) return null
+  if (!spec) return children
   return <LeftBox n={pendingOf(spec)} name={named ? toPlain(spec.title) : undefined} onContinue={() => start(resume(spec))} />
 }
 
