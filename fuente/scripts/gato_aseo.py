@@ -1,4 +1,4 @@
-"""Corta las piezas de los gatos animados (pausa «¡¡Gambareow!!», components/Gambare.tsx, y el ninja de AfterTest.tsx) y las deja en public/aseo.
+"""Corta las piezas de los gatos animados (pausa «¡¡Gambareow!!», components/Gambare.tsx, y los de subir de nivel, components/LevelCats.tsx) y las deja en public/aseo.
 Uso: python3 scripts/gato_aseo.py <carpeta con las láminas de SHEETS> [solo esta lámina]
 Las láminas ya son transparentes, con un halo suave alrededor que aquí se quita. Todas las piezas salen a la misma escala:
 su sitio sobre el cuerpo se ajusta en gambare.css, en % del marco."""
@@ -22,6 +22,9 @@ SHEETS = {
     'neko-sushi-cinta-piezas.png': (.28, {'sushi-cinta': (12, 217, 1154, 1151, (600, 410)), 'sushi-salmon': (22, 635, 388, 860), 'sushi-atun': (395, 635, 750, 860), 'sushi-tortilla': (764, 635, 1118, 860), 'sushi-gamba': (1132, 635, 1524, 860)}),
     # La cola sale del cuerpo (split_tail) y los párpados se pintan encima de los ojos (lids)
     'neko-ninja-piezas.png': (.62, {'ninja-cuerpo': (25, 25, 785, 795), 'ninja-cola': (500, 325, 710, 580, (640, 480)), 'ninja-parpadea': (200, 248, 480, 350, None), 'ninja-brazo': (975, 25, 1200, 530), 'ninja-bola': (762, 500, 1190, 975), 'ninja-humo': (1190, 735, 1522, 982)}),
+    'neko-samurai-tronco-piezas.png': (.66, {'corte-listo': (20, 158, 460, 832), 'corte-tajo': (482, 158, 1445, 832), 'corte-tronco1': (1050, 538, 1214, 692), 'corte-tronco2': (1218, 538, 1363, 692), 'corte-tronco3': (1364, 538, 1514, 696), 'corte-astilla1': (1100, 745, 1205, 830, (1146, 780)), 'corte-astilla2': (1275, 720, 1360, 812, (1325, 763))}),
+    # Las dos caras tienen la misma forma y van a la misma altura
+    'neko-geisha-piezas.png': (.6, {'geisha-cuerpo': (25, 100, 995, 975, (470, 720)), 'geisha-canta': (1020, 0, 1472, 361), 'geisha-mira': (1020, 353, 1472, 714), 'geisha-brazo': (1042, 702, 1510, 1024, (1180, 860))}),
 }
 
 

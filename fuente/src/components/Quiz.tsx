@@ -19,6 +19,7 @@ import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { WEEKLY_TIMES } from '../lib/weekly'
 import { AfterTest, type AfterStep } from './AfterTest'
+import { loadHero } from './LevelCats'
 import { Icon, Xp } from './ui'
 import { JlptEnd, JlptParty } from './JlptEnd'
 import { ShareExam } from './ShareExam'
@@ -35,7 +36,7 @@ import { canKeep, dropUnfinished, keepUnfinished } from '../lib/unfinished'
 import { NoSound } from './NoSound'
 import { VoiceTip, countVoiceTip } from './VoiceHelp'
 import { EndingCat, Gambare } from './Gambare'
-import { pausesOf, pickCat, pickCheer, pickEnding, type Cat, type Cheer, type Ending } from '../lib/pauses'
+import { pausesOf, pickCat, pickCheer, pickEnding, pickHero, type Cat, type Cheer, type Ending } from '../lib/pauses'
 import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
@@ -178,9 +179,11 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     setGained({ weekly, boost, from, to: totalXp(getState()), seconds })
     const to = totalXp(getState()), days = streakOf(getState())
     setCat(pickEnding(pauses.length))
+    const up = level(to).lv > level(from).lv, hero = up ? pickHero() : 'ninja'
+    if (up) loadHero(hero)
     setAfter({ at: -1, steps: [
       // Con otro gato, que no sea el del resultado
-      ...(to > from ? [{ kind: 'nivel' as const, from, to, cat: pickEnding(pauses.length + 1) }] : []),
+      ...(to > from ? [{ kind: 'nivel' as const, from, to, cat: pickEnding(pauses.length + 1), hero }] : []),
       ...(days > streak ? [{ kind: 'racha' as const, from: streak, to: days }] : []),
     ] })
     const count = piecesOf(getState(), week)
