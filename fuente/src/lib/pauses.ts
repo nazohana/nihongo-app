@@ -55,6 +55,12 @@ export const pickCat = (done: number): Cat => draw('nihongo-gambare', CATS, (c) 
 /** pauses: las que ha tenido el test; sus gatos no se repiten en el resultado */
 export const pickEnding = (pauses: number): Ending => draw('nihongo-gambare', ENDINGS, (c) => c, pauses)
 
+const HEROES = ['ninja', 'samurai', 'geisha'] as const
+/** El gato de la subida de nivel (components/LevelCats.tsx) */
+export type Hero = (typeof HEROES)[number]
+/** Uno al azar, que no sea el de la última subida */
+export const pickHero = (): Hero => draw('nihongo-nivel', HEROES, (c) => c, 1)
+
 /** hits: si se acertó cada pregunta hecha hasta la pausa */
 export function pickCheer(hits: boolean[], done: number, last: boolean): Cheer {
   const streak = hits.length >= STREAK_MIN && hits.slice(-STREAK_MIN).every(Boolean)
