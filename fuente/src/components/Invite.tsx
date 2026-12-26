@@ -6,7 +6,7 @@ import { checkInvite, clearLink, ensureId, heldWelcome, holdWelcome, INVITE_MAX,
 import { APP_URL, learnIcon, shareLink } from '../lib/shareLink'
 import { playPrize } from '../lib/sounds'
 import { getState, useStore } from '../lib/store'
-import { PEARL, PearlRain } from './Pearls'
+import { PearlRain } from './Pearls'
 import { ThumbsUp } from './ThumbsUp'
 import './invite.css'
 
@@ -44,7 +44,7 @@ export function InviteSection() {
         {unlimited
           ? friends > 0 && <p className="invite-count"><b>{friends}</b> {friends === 1 ? 'amigo' : 'amigos'}</p>
           : <p className="invite-count"><b>{friends} de {INVITE_MAX}</b> amigos</p>}
-        <button className="btn primary wide invite-cta" onClick={() => full ? share('Aprende japonés con Nekongo. ¡Únete ahora!', APP_URL) : share(`Aprende japonés con Nekongo. ¡Únete ahora y gana ${INVITE_PEARLS} perlas!`, inviteUrl(APP_URL, code))}>Compartir la app {!full && <img src={PEARL} alt="" draggable={false} />}</button>
+        <button className="btn primary wide invite-cta" onClick={() => full ? share('Aprende japonés con Nekongo. ¡Únete ahora!', APP_URL) : share(`Aprende japonés con Nekongo. ¡Únete ahora y gana ${INVITE_PEARLS} perlas!`, inviteUrl(APP_URL, code))}>Compartir la app</button>
         {msg}
       </div>
     </section>
