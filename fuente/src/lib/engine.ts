@@ -188,7 +188,7 @@ const gGrammar: Record<string, Gen> = {
     const { item } = u
     const a = item.when ? gGrammar.esToJp(u) : null
     if (!a || a.kind !== 'choice') return null
-    return { ...a, label: '¿Qué dices?', prompt: item.when!, explanation: `Se dice «${fillBlank(item.jp, blankOf(item.jp) ?? '')}»: «${item.es}»` }
+    return { ...a, label: '¿Qué dices?', prompt: item.when!, explanation: `Se dice «${fillBlank(item.jp, blankOf(item.jp) ?? '')}»: «${item.es}»`, means: [{ jp: fillBlank(item.jp, blankOf(item.jp) ?? ''), es: item.es }] }
   },
   /** Lo mismo con la situación dibujada; si no la hay, es lo que te dicen a ti */
   picSay(u: Unit & { src: 'grammar' }) {
@@ -205,7 +205,7 @@ const gGrammar: Record<string, Gen> = {
     return {
       kind: 'choice', label: '¿Cuándo se dice?', prompt: jp(item), promptLang: 'ja',
       options: shuffle([item, ...others].map((x) => ({ text: jp(x), lang: 'ja' as const, img: x.pic, correct: x === item, why: x === item ? undefined : `Ahí se dice «${jp(x)}»: «${x.es}»` }))),
-      explanation: `«${jp(item)}» = «${item.es}»`, refs: [{ src: 'grammar', id: item.id }],
+      explanation: `«${jp(item)}» = «${item.es}»`, means: [{ jp: jp(item), es: item.es }], refs: [{ src: 'grammar', id: item.id }],
     }
   },
   /** Varias frases → sus ilustraciones en orden */
@@ -215,7 +215,7 @@ const gGrammar: Record<string, Gen> = {
     const list = shuffle([item, ...others]), text = list.map((x) => fillBlank(x.jp, blankOf(x.jp) ?? ''))
     return {
       kind: 'sequence', label: 'Lee las frases y pon las ilustraciones en orden', list: text, prompt: text.join(' '), es: list.map((x) => x.es).join(' · '),
-      steps: list.map((x) => x.pic!), images: shuffle(list.map((x) => x.pic!)), explanation: list.map((x, i) => `«${text[i]}» = «${x.es}»`).join('. ') + '.', refs: list.map((x) => ({ src: 'grammar' as const, id: x.id })),
+      steps: list.map((x) => x.pic!), images: shuffle(list.map((x) => x.pic!)), explanation: list.map((x, i) => `«${text[i]}» = «${x.es}»`).join('. ') + '.', means: list.map((x, i) => ({ jp: text[i], es: x.es })), refs: list.map((x) => ({ src: 'grammar' as const, id: x.id })),
     }
   },
   listen(u: Unit & { src: 'grammar' }) {
@@ -487,6 +487,7 @@ const gKana: Record<string, Gen> = {
 
 /* Palabras y frases enteras: la que se elige lleva el carácter que toca, y las trampas cambian uno por otro parecido */
 const tnote = (t: KanaText) => `«${t.kana}» se lee «${t.romaji}» y significa «${t.es}».`
+const tmeans = (t: KanaText) => ({ jp: t.kana, es: t.es })
 const SCRIPT_NAME = { hira: 'hiragana', kata: 'katakana' }
 const kanaText = (sentence: boolean): Record<'read' | 'find' | 'listen' | 'write' | 'spell', Gen> => {
   const what = sentence ? 'frase' : 'palabra'
@@ -495,7 +496,7 @@ const kanaText = (sentence: boolean): Record<'read' | 'find' | 'listen' | 'write
     if (wrong.length < 3) return null
     const lang = by === 'kana' ? 'ja' as const : 'romaji' as const
     const options: ChoiceOption[] = shuffle([{ text: t[by], lang, correct: true }, ...wrong.map((w) => ({ text: w[by], lang, correct: false, why: `«${w.kana}» se lee «${w.romaji}».` }))])
-    return { t, base: { kind: 'choice' as const, options, explanation: tnote(t), refs: [kref(item)] } }
+    return { t, base: { kind: 'choice' as const, options, explanation: tnote(t), means: [tmeans(t)], images: t.pics, refs: [kref(item)] } }
   }
   return {
     read({ item }: Unit & { src: 'kana' }) {
@@ -516,13 +517,13 @@ const kanaText = (sentence: boolean): Record<'read' | 'find' | 'listen' | 'write
       const t = textsWith(item.k, sentence)[0]
       return t && {
         kind: 'write', label: `Escribe qué pone (en rōmaji)`, prompt: t.kana, promptLang: 'ja', answerLang: 'romaji',
-        answers: [t.romaji], reads: t.kana, shown: t.romaji, explanation: tnote(t), refs: [kref(item)],
+        answers: [t.romaji], reads: t.kana, shown: t.romaji, images: t.pics, explanation: tnote(t), means: [tmeans(t)], refs: [kref(item)],
       }
     },
     spell({ item }: Unit & { src: 'kana' }) {
       const t = textsWith(item.k, sentence).find(typedForm)
       return t ? {
-        kind: 'write', label: `Escríbelo en ${SCRIPT_NAME[t.script]}`, prompt: t.romaji, promptLang: 'es', context: t.kana.includes('ー') ? `${t.es} · ${DASH}` : t.es,
+        kind: 'write', label: `Escríbelo en ${SCRIPT_NAME[t.script]}`, images: t.pics, prompt: t.romaji, promptLang: 'es', context: t.kana.includes('ー') ? `${t.es} · ${DASH}` : t.es,
         answerLang: 'ja', script: t.script, answers: [t.kana], shown: t.kana, explanation: tnote(t), refs: [kref(item)],
       } : null
     },
@@ -543,7 +544,7 @@ function kanaMatch(item: KanaChar, items: KanaPic[], label: string, dish?: { tex
   return extra.length < 2 ? null : {
     kind: 'match', numbered: true, label, ...(dish && { dish }),
     items: items.map((t) => ({ img: t.imgs[0], answer: t.kana, ref: ref(t), note: tnote(t) })),
-    cards: shuffle([...items, ...extra].map((t) => t.kana)), cardLang: 'ja', explanation: '', refs: [kref(item)],
+    cards: shuffle([...items, ...extra].map((t) => t.kana)), cardLang: 'ja', explanation: '', means: items.map(tmeans), refs: [kref(item)],
   }
 }
 const gKanaPic: Record<string, Gen> = {
@@ -573,7 +574,7 @@ const gKanaPic: Record<string, Gen> = {
     return others.length < 3 ? null : {
       kind: 'choice', label: 'Mira la escena y completa la frase', images: [g.pic], prompt: `[${g.word}]${g.rest}`, promptLang: 'ja', muted: true,
       options: shuffle([g.t, ...others].map((x) => ({ text: x.kana, lang: 'ja' as const, correct: x === g.t, why: x === g.t ? undefined : tnote(x) }))),
-      explanation: tnote(g.line), refs: [kref(item)],
+      explanation: tnote(g.line), means: [tmeans(g.line)], refs: [kref(item)],
     }
   },
   /** Receta: a cada ilustración, en orden, su ingrediente */
@@ -593,7 +594,7 @@ const gKanaPic: Record<string, Gen> = {
     const list = shuffle([t, ...others])
     return {
       kind: 'sequence', label: 'Lee la lista y pon las ilustraciones en orden', list: list.map((x) => x.kana), prompt: list.map((x) => x.kana).join('、'), es: list.map((x) => x.es).join(' · '),
-      steps: list.map((x) => x.imgs[0]), images: shuffle(list.map((x) => x.imgs[0])), explanation: list.map(tnote).join(' '), refs: [kref(item)],
+      steps: list.map((x) => x.imgs[0]), images: shuffle(list.map((x) => x.imgs[0])), explanation: list.map(tnote).join(' '), means: list.map(tmeans), refs: [kref(item)],
     }
   },
   picSpell({ item }: Unit & { src: 'kana' }) {
@@ -644,7 +645,7 @@ const gKanji: Record<string, Gen> = {
     return {
       kind: 'choice', label: 'Escucha y elige la palabra', prompt: ex.jp, promptLang: 'ja', speak: ex.jp, hidePrompt: true,
       options: shuffle([{ text: toPlain(ex.jp), lang: 'es', correct: true }, ...others.slice(0, 3).map((o) => ({ text: toPlain(o.e.jp), lang: 'es' as const, correct: false, why: `«${toPlain(o.e.jp)}» se lee «${toKana(o.e.jp)}» (${o.e.es}).` }))]),
-      explanation: `Se oía «${toKana(ex.jp)}», que se escribe «${toPlain(ex.jp)}» (${ex.es}).`, refs: [jref(item)],
+      explanation: `Se oía «${toKana(ex.jp)}», que se escribe «${toPlain(ex.jp)}» (${ex.es}).`, means: [{ jp: ex.jp, es: ex.es }], refs: [jref(item)],
     }
   },
   pairs({ item, pool }: Unit & { src: 'kanji' }) {
@@ -698,7 +699,7 @@ const gConj: Record<string, Gen> = {
     return {
       kind: 'pairs', label: `Une cada palabra con su ${formTitle(r.form)}`,
       pairs: set.map((t) => ({ left: t.base, leftLang: 'ja' as const, right: model(t)!, rightLang: 'ja' as const, ref: conjRef(t), note: `«${t.base}» (${t.es}) → «${model(t)}». ${ruleOf(t.base, r.form)}` })),
-      explanation: 'Fíjate en la última sílaba antes de ます.', refs: set.map(conjRef),
+      explanation: 'Fíjate en la última sílaba antes de ます.', means: set.map((t) => ({ jp: t.base, es: t.es })), refs: set.map(conjRef),
     }
   },
   form({ ref: r }: Unit & { src: 'conj' }) {
@@ -724,7 +725,7 @@ const gConj: Record<string, Gen> = {
     return {
       kind: 'choice', label: '¿De qué palabra viene?', prompt: model, promptLang: 'ja',
       options: shuffle([{ text: r.base, lang: 'ja', correct: true }, ...wrong.map((v) => ({ text: v.jp, lang: 'ja' as const, correct: false, why: vnote(v) }))]),
-      explanation: cnote(r, model), refs: [r],
+      explanation: cnote(r, model), means: [{ jp: r.base, es: r.es }], refs: [r],
     }
   },
   write({ ref: r }: Unit & { src: 'conj' }) {
@@ -922,7 +923,13 @@ export function buildKanaTest(chars: KanaChar[], n: number): Activity[] {
   const sentences = n < 10 ? 1 : 2, pics = minPics(n), some = Math.floor((n - sentences - pics) / 2)
   const words = shuffle(KANA_KINDS.word).slice(0, some)
   const drawn = drawPics(units, n, asked, ['picRead', 'picFind', 'picGap', 'picSpell'], ['picRecipe', 'picList', 'picOrder'])
-  return [...draw(units, n - sentences - some - drawn.length, asked, KANA_KINDS.char), ...KANA_KINDS.word.filter((k) => words.includes(k)).flatMap((k) => draw(units, 1, asked, [k])), ...drawn, ...shuffle(KANA_KINDS.sentence).slice(0, sentences).flatMap((k) => draw(units, 1, asked, [k]))]
+  // Cada palabra sale al azar: si su ilustración ya se ha visto en el test, se prueba con otra
+  const one = (kinds: string[]) => { for (let i = 0; i < 8; i++) { const a = drawOne(units, asked, () => kinds); if (a) return [a] } return [] }
+  const chosen = KANA_KINDS.word.filter((k) => words.includes(k)).flatMap((k) => one([k]))
+  const texts = shuffle(KANA_KINDS.sentence).slice(0, sentences).flatMap((k) => one([k]))
+  const singles = draw(units, n - sentences - some - drawn.length, asked, KANA_KINDS.char)
+  const missing = n - singles.length - chosen.length - drawn.length - texts.length
+  return [...singles, ...Array.from({ length: missing }, () => one([...KANA_KINDS.word, ...KANA_KINDS.sentence])).flat(), ...chosen, ...drawn, ...texts]
 }
 
 export const vocabByCats = (cats: string[]) => VOCAB.filter((v) => cats.includes(v.cat))

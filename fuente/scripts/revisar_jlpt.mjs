@@ -5,6 +5,7 @@ globalThis.localStorage = { getItem: (k) => mem[k] ?? null, setItem: (k, v) => {
 const vite = await createServer({ server: { middlewareMode: true }, logLevel: 'error' })
 const { buildJlpt, JLPT_LENGTH } = await vite.ssrLoadModule('/src/lib/jlpt.ts')
 const { JLPT_PICS } = await vite.ssrLoadModule('/src/data/jlpt/pics.ts')
+const { JLPT_ES } = await vite.ssrLoadModule('/src/data/jlpt/es.ts')
 const { isIllustrated, minPics, picturesOf } = await vite.ssrLoadModule('/src/lib/visual.ts')
 const { existsSync } = await import('node:fs')
 let bad = 0
@@ -14,7 +15,8 @@ const bare = (s) => /[一-龯々](?![一-龯々]*\{)/.test(s.replace(/<<.*?>>/g,
 for (const [lv, file] of [['N5', 'n5'], ['N4', 'n4']]) {
   const bank = (await vite.ssrLoadModule(`/src/data/jlpt/${file}.ts`))[lv]
   for (const [m, list] of Object.entries(bank)) {
-    const seen = new Set()
+    const seen = new Set(), es = JLPT_ES[lv][m] ?? []
+    if (m !== 'narabe' && (es.length !== list.length || list.some((e, i) => [es[i]].flat().length !== (e.qs?.length ?? 1)))) err(lv, m, 'faltan o sobran traducciones (es.ts)')
     for (const [i, e] of list.entries()) {
       const id = `${lv}-${m}-${i}`
       const qs = m === 'narabe' ? [] : e.qs ?? (e.lines ? [[e.q, e.options, e.explain]] : [e])
