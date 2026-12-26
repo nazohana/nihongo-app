@@ -128,10 +128,10 @@ export function buildJlpt(level: JlptLevel): Activity[] {
 }
 
 /** Test a medias, guardado en este dispositivo para seguir por la misma pregunta: el Test JLPT (id = nivel) y los duelos (id = duelo-<id>) */
-export interface TestSave<R> { activities: Activity[]; results: R[]; idx: number; score: number; parts: PartScore; seconds: number }
+export interface TestSave<R> { activities: Activity[]; results: R[]; idx: number; score: number; parts: PartScore; seconds: number; /** Cuándo se guardó (lib/reminders.ts) */ at?: number }
 const saveKey = (id: string) => `nihongo-jlpt-${id}`
 export const loadTest = (id: string): TestSave<never> | undefined => { try { return JSON.parse(localStorage.getItem(saveKey(id)) ?? 'null') ?? undefined } catch { return undefined } }
-export const saveTest = (id: string, s: TestSave<unknown> | null) => { try { if (s) localStorage.setItem(saveKey(id), JSON.stringify(s)); else localStorage.removeItem(saveKey(id)) } catch { /* sin espacio: habría que empezar de nuevo */ } }
+export const saveTest = (id: string, s: TestSave<unknown> | null) => { try { if (s) localStorage.setItem(saveKey(id), JSON.stringify({ ...s, at: Date.now() })); else localStorage.removeItem(saveKey(id)) } catch { /* sin espacio: habría que empezar de nuevo */ } }
 
 export const jlptSkill = (id: string): 'vocab' | 'grammar' | 'reading' | 'listening' => {
   const m = id.split('-')[1] as Mondai

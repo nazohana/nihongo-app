@@ -19,6 +19,9 @@ import { BackPlace, startBack, useBack } from './lib/back'
 import { googleReturn } from './lib/google'
 import { pendingTest } from './lib/pendingTest'
 import { BadgeNews } from './components/Badges'
+import { ReminderAsk } from './components/Reminder'
+import { hasAccount, syncReminder } from './lib/account'
+import { canAskReminder, reminderTest } from './lib/reminders'
 import { Welcome } from './components/Welcome'
 import { PearlChip } from './components/Pearls'
 import { LevelPathView } from './components/LevelPath'
@@ -38,6 +41,8 @@ const TABS = [
   { id: 'perfil', label: 'Perfil', icon: 'perfil' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
+/** La app se ha abierto tocando el aviso de un test a medias */
+const REMINDED = pendingTest ? null : reminderTest()
 /** Al volver de Google se abre Perfil, donde se ve si se ha entrado; si se entró para ver el resultado de un test, sale ese test. */
 const FIRST_TAB: TabId = googleReturn && !pendingTest ? 'perfil' : 'temas'
 
@@ -46,7 +51,9 @@ export type StartQuiz = (spec: QuizSpec) => void
 /** `ready`: la portada ya ha desaparecido. Antes, la pantalla se monta oculta detrás de ella, sin ventanas ni avisos. */
 export default function App({ ready }: { ready: boolean }) {
   const [tab, setTab] = useState<TabId>(FIRST_TAB)
-  const [quiz, setQuiz] = useState<QuizSpec | null>(pendingTest)
+  const [quiz, setQuiz] = useState<QuizSpec | null>(pendingTest ?? REMINDED)
+  /** Test JLPT a medias del que se acaba de salir: se ofrece avisar */
+  const [remind, setRemind] = useState<string | null>(null)
   /** Prueba de nivel cerrada sin crear la cuenta: vuelve la pantalla que la ofrecía */
   const [placementAgain, setPlacementAgain] = useState(false)
   /** Se ha abierto con el enlace de un amigo */
@@ -95,6 +102,10 @@ export default function App({ ready }: { ready: boolean }) {
   const closeQuiz = () => {
     const duel = quiz?.duel && getState().duels[quiz.duel]
     setQuiz(null)
+    if (quiz?.jlpt && quiz.exam) {
+      syncReminder()
+      if (hasAccount() && canAskReminder(quiz.exam)) setRemind(quiz.title)
+    }
     if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
   }
   /** Tema abierto desde el camino de niveles; `n` cambia cada vez */
@@ -140,7 +151,8 @@ export default function App({ ready }: { ready: boolean }) {
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
       {path && <LevelPathView onClose={closePath} onTopic={openTopic} />}
-      <BadgeNews start={setQuiz} onTopic={openTopic} paused={!!quiz || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
+      <BadgeNews start={setQuiz} onTopic={openTopic} paused={!!quiz || !!remind || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
+      {remind && <ReminderAsk title={remind} onClose={() => setRemind(null)} />}
       {placementAgain && <Welcome first="prueba" start={setQuiz} onClose={() => setPlacementAgain(false)} onAccount={openAccount} onKanji={openKanji} />}
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />

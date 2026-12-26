@@ -6,7 +6,7 @@
  * cuenta, el del dueño anterior se aparta en `STASH` y no se mezcla.
  */
 import { useSyncExternalStore } from 'react'
-import { initializeApp } from 'firebase/app'
+import { initializeApp, type FirebaseApp } from 'firebase/app'
 import {
   initializeAuth, connectAuthEmulator, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged,
   createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification,
@@ -21,6 +21,7 @@ import { creditFriend, INVITE_MAX, inviteLinks } from './invite'
 import { merge } from './merge'
 import { closeMonth, entryOf, monthsToClose } from './ranking'
 import { loadPeople, publishRanking, rankingRefs } from './rankingCloud'
+import { clearReminders, reminderIsOld, syncReminders } from './reminders'
 import { finishMigration, startMigration } from './sync'
 import { blankState, getState, maruName, oldMaruName, normalizeState, reloadState, RANKING_NOTICE, replaceState, resetAll, thisMonth, type State } from './store'
 import { dropAllUnfinished } from './unfinished'
@@ -60,6 +61,7 @@ export const hasAccount = () => !!account.uid
 /** La base de datos, para quien ha entrado en su cuenta */
 export const accountDb = () => (auth?.currentUser ? db : undefined)
 
+let app: FirebaseApp
 let auth: Auth
 let db: Firestore
 let deleting = false
@@ -139,12 +141,19 @@ async function doSync(user: User) {
       setAccount({ ...account, fromGist: undefined })
     }
     await syncRanking(user)
+    void syncReminders(app, db, user.uid)
     await syncInvites(user).catch(() => {}) // se reintenta en la próxima
   } catch (e) {
     if (navigator.onLine !== false) setLive({ error: message(e) })
   } finally {
     setLive({ busy: false })
   }
+}
+
+/** Pone al día el aviso de los tests a medias. Con `level`, durante ese test: solo de vez en cuando. */
+export function syncReminder(level?: 'N5' | 'N4') {
+  const user = auth?.currentUser
+  if (user && !deleting && account.uid === user.uid && (!level || reminderIsOld(level))) void syncReminders(app, db, user.uid)
 }
 
 /** Pone al día la entrada del ranking. Si falla, el progreso ya está guardado y se reintenta en la próxima. */
@@ -285,6 +294,7 @@ export const resetPassword = (email: string) => attempt(async () => {
 /** Sale de la cuenta. Lo que no se haya podido subir se guarda aquí para cuando vuelva a entrar. */
 export async function signOut() {
   await Promise.race([syncAccount(), new Promise((r) => setTimeout(r, 5000))])
+  if (auth.currentUser) await Promise.race([clearReminders(db, auth.currentUser.uid).catch(() => {}), new Promise((r) => setTimeout(r, 3000))])
   stashCurrent()
   await attempt(() => fbSignOut(auth))
 }
@@ -297,6 +307,7 @@ export const deleteAccount = (password?: string) => attempt(async () => {
   deleting = true
   try {
     await running
+    await clearReminders(db, user.uid, true)
     const batch = writeBatch(db)
     ;[doc(db, 'users', user.uid), doc(db, 'invitados', user.uid), ...rankingRefs(db, user.uid)].forEach((r) => batch.delete(r))
     await batch.commit()
@@ -309,7 +320,7 @@ export const deleteAccount = (password?: string) => attempt(async () => {
 /* ---------- arranque ---------- */
 export function startAccount() {
   if (!CLOUD) return
-  const app = initializeApp(CLOUD)
+  app = initializeApp(CLOUD)
   auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] })
   auth.languageCode = 'es'
   db = getFirestore(app)

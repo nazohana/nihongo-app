@@ -1,0 +1,21 @@
+# Notificación a quien lleva 24 horas con un Test JLPT a medias (fuente/scripts/avisos.mjs)
+name: Avisos de tests a medias
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: avisos
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: fuente/scripts/avisos.mjs
+          sparse-checkout-cone-mode: false
+      - run: node fuente/scripts/avisos.mjs
+        env:
+          CUENTA_SERVICIO: ${{ secrets.CUENTA_SERVICIO }}

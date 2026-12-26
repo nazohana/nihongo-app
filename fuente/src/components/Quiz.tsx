@@ -10,6 +10,7 @@ import { getSettings, recordAnswer, recordTest, testXp, recordExam, recordTopics
 import { shuffle } from '../lib/engine'
 import type { ExamShare } from '../lib/shareCard'
 import { PIECES, weekOf } from '../lib/badges'
+import { syncReminder } from '../lib/account'
 import { duelSave, playDuel } from '../lib/duels'
 import { placementScores } from '../lib/placement'
 import { DONE_PCT, nextLesson } from '../lib/lesson'
@@ -123,7 +124,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     if (ending || waiting !== null || !(saveId || keep)) return
     // Lo ya respondido se guarda como se preguntó, con audio o sin él
     const save = { activities: spec.activities.map((x, i) => (results[i] ? acts[i] : x)), results, idx, score, parts: parts.current, seconds: Math.round((Date.now() - start.current) / 1000) }
-    if (saveId) saveTest(saveId, save)
+    if (saveId) { saveTest(saveId, save); if (jlptLevel) syncReminder(jlptLevel) }
     else keepUnfinished({ ...spec, saved: save })
   }, [saveId, ending, waiting, results, idx, score, spec])
   const cantHear = () => { setAudioOff(true); stopSpeaking(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }

@@ -52,6 +52,22 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
+    // Aviso de un Test JLPT a medias: a qué dispositivo, cuándo (24 horas después) y por qué pregunta iba. Solo lo toca su dueño;
+    // lo manda y lo borra fuente/scripts/avisos.mjs con una cuenta de servicio, que no pasa por estas reglas.
+    match /avisos/{id} {
+      function own() {
+        return request.auth != null && id in [request.auth.uid + '_N5', request.auth.uid + '_N4'];
+      }
+      allow delete: if own();
+      allow create, update: if own()
+        && request.resource.data.keys().hasAll(['token', 'at', 'q'])
+        && request.resource.data.keys().hasOnly(['token', 'at', 'q'])
+        && request.resource.data.token is string && request.resource.data.token.size() <= 1000
+        && request.resource.data.at is timestamp
+        && request.resource.data.at > request.time && request.resource.data.at < request.time + duration.value(25, 'h')
+        && request.resource.data.q is int && request.resource.data.q >= 1 && request.resource.data.q <= 200;
+    }
+
     // Invitaciones: el invitado apunta una sola vez quién le invitó y ocupa una de sus 10 plazas. Solo lleva identificadores al azar.
     match /invitados/{uid} {
       allow get, delete: if me(uid);
