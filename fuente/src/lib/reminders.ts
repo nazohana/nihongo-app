@@ -1,7 +1,7 @@
 /**
  * Aviso a las 24 horas de dejar a medias un Test JLPT. Con la app cerrada solo puede avisar un servidor: aquí se deja apuntado
  * en `avisos/{uid}_{nivel}` (a qué dispositivo, cuándo y por qué pregunta iba) y `fuente/scripts/avisos.mjs`, que GitHub Actions
- * ejecuta cada media hora, manda los que ya tocan y los borra. sw.js enseña el aviso y, al tocarlo, abre la app en ese test.
+ * ejecuta de vez en cuando (puede tardar horas), manda los que ya tocan y los borra. sw.js enseña el aviso y, al tocarlo, abre la app en ese test.
  *
  * Hace falta una cuenta, y que la persona lo active en ese dispositivo.
  */
@@ -18,7 +18,7 @@ import { getState } from './store'
 import { resumeAt } from './unfinished'
 
 /** Se ofrecen en la app. Solo con las reglas de `avisos` publicadas y el secreto de la cuenta de servicio puesto en GitHub: si no, no llegarían. */
-export const REMINDERS_ON = EMULATOR || false
+export const REMINDERS_ON = true
 
 export const REMIND_AFTER = 24 * 3600 * 1000
 /** Mientras se hace el test, cada cuánto se retrasa la hora apuntada */
