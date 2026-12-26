@@ -271,7 +271,7 @@ type Kind = 'perlas' | 'mensaje' | 'x2' | 'x3' | 'protector' | 'pieza' | 'avatar
 export const OMAMORI: Record<OmamoriColor, { share: Partial<Record<Kind, number>>; pearls: readonly [number, number]; next?: OmamoriColor }> = {
   azul: { share: { perlas: 50, mensaje: 20, x2: 20, sube: 10 }, pearls: [5, 15], next: 'verde' },
   verde: { share: { perlas: 60, x2: 15, x3: 10, protector: 5, pieza: 5, sube: 5 }, pearls: [15, 50], next: 'oro' },
-  oro: { share: { perlas: 70, avatar: 5, examen: 5, protector: 10, x3: 10 }, pearls: [50, 100] },
+  oro: { share: { perlas: 65, avatar: 5, examen: 5, pieza: 5, protector: 10, x3: 10 }, pearls: [50, 100] },
 }
 
 const randomPrayer = () => PRAYERS[between(0, PRAYERS.length - 1)]
