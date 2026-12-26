@@ -604,7 +604,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .panels-2 { grid-template-columns: 1fr 1fr; max-width: 560px; }
 .panels-3 { grid-template-columns: repeat(3, 1fr); }
 .panel-pic { position: relative; padding: 0; border: var(--border); border-radius: 4px; overflow: hidden; }
-.panel-pic.focus { outline: 4px solid var(--red); outline-offset: 0; }
+.panel-pic.focus { outline: 4px solid var(--ink); outline-offset: 0; }
 .panel-num { position: absolute; left: 0; top: 0; min-width: 26px; padding: 2px 6px; background: var(--ink); color: var(--card); font-size: 14px; font-weight: 800; text-align: center; border-radius: 0 0 4px 0; }
 .pic-zoom .pic { width: min(86vw, 70vh); border: var(--border); border-radius: 4px; }
 .options.pics { grid-template-columns: repeat(4, 1fr); }
@@ -614,10 +614,10 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .pic-name { display: block; padding: 6px 4px; font-size: max(10px, calc(18px + var(--fs, 0px))); }
 .match-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .match-slot { position: relative; padding: 0; border: var(--border); border-radius: 4px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
-/* Card seleccionada, antes de comprobar la respuesta: su borde y su fondo no cambian; dentro, a 4 px, un segundo marco naranja como el del sello «Obtenido».
-   A los lados del marco va el color de la card para que el naranja se vea sobre cualquier dibujo. */
+/* Card seleccionada, antes de comprobar la respuesta: su borde y su fondo no cambian; dentro, a 4 px, un segundo marco marrón. Nunca rojo ni naranja, que parecen un error.
+   A los lados del marco va el color de la card para que se vea sobre cualquier dibujo. */
 :is(.options, .pairs) .card:is(:active, .selected):not(.correct, .wrong, .matched) { background: var(--card); }
-:is(.options, .pairs) .card:is(:active, .selected):not(.correct, .wrong, .dim, .matched, .used)::after, .match-slot.selected::after { content: ''; position: absolute; inset: 4px; border: 2px solid var(--red); border-radius: 2px; box-shadow: 0 0 0 5px var(--card), inset 0 0 0 2px var(--card); pointer-events: none; }
+:is(.options, .pairs) .card:is(:active, .selected):not(.correct, .wrong, .dim, .matched, .used)::after, .match-slot.selected::after { content: ''; position: absolute; inset: 4px; border: 2px solid var(--ink); border-radius: 2px; box-shadow: 0 0 0 5px var(--card), inset 0 0 0 2px var(--card); pointer-events: none; }
 .match-slot .panel-num { z-index: 1; }
 .match-slot.correct { background: var(--green-soft); border-color: var(--green); }
 .match-slot.wrong { background: var(--bad-soft); border-color: var(--bad); }
@@ -641,7 +641,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .order-pool .used .pic { opacity: .3; }
 .order-pool button, .order-slots.live button { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .order-pool .pic, .order-slots .pic, .drag-ghost .pic { pointer-events: none; }
-.order-slots li.over { border: 2.5px solid var(--red); background: var(--green-soft); box-shadow: 0 0 0 3px var(--red); }
+.order-slots li.over { border: 2.5px solid var(--ink); background: var(--green-soft); box-shadow: 0 0 0 3px var(--ink); }
 .order-slots.live { position: sticky; top: 0; z-index: 5; background: var(--bg); box-shadow: 0 0 0 6px var(--bg); }
 .order-slots .lifted { opacity: .25; }
 .drag-ghost { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; border: var(--border); border-radius: 4px; overflow: hidden; box-shadow: 6px 8px 0 rgba(70, 50, 38, .45); will-change: transform; }
