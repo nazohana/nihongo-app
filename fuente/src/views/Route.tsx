@@ -216,8 +216,8 @@ const Sign = ({ zone, num, joined }: { zone: Zone; num: number; joined: boolean 
 
 /** «Conoce más de…», fuera del camino: el animal de la zona. No hace falta para avanzar. */
 const More = ({ zone, done, gold, onClick }: { zone: Zone; done: boolean; gold: boolean; onClick: () => void }) => (
-  <button className={`more ${done ? 'done' : ''}`} onClick={onClick} aria-label={`Conoce más de ${zone.name}${done ? ', hecha' : gold ? ', con omamori dorado' : ''}`}>
-    <img className="more-animal" src={animal(zone)} alt="" draggable={false} />
+  <button className={`step more ${done ? 'done' : ''}`} onClick={onClick} aria-label={`Conoce más de ${zone.name}${done ? ', hecha' : gold ? ', con omamori dorado' : ''}`}>
+    <span className="step-tile"><img className="more-animal" src={animal(zone)} alt="" draggable={false} /></span>
     {done ? <span className="more-mark" aria-hidden>✓</span> : gold && <OmamoriArt className="weekly-omamori more-prize" color="oro" />}
     <span className="step-name">Conoce más de {zone.name}</span>
   </button>

@@ -70,14 +70,13 @@
 .step .grade { top: -8px; right: -14px; left: auto; scale: .62; }
 @keyframes step-ring { 50% { opacity: .35; scale: 1.06; } }
 
-/* «Conoce más de…»: el animal, suelto en el claro */
-.more { position: absolute; left: 0; top: 0; translate: -50% -55%; display: flex; flex-direction: column; align-items: center; }
-.more-animal { width: calc(var(--coin) * 1.35); height: calc(var(--coin) * 1.35); object-fit: contain; filter: drop-shadow(0 5px 0 rgb(60 40 20 / .3)); transform-origin: 50% 100%; animation: more-hop 3.2s ease-in-out infinite; }
-.more .step-name { margin-top: 2px; max-width: 108px; background: #ffedb0; }
+/* «Conoce más de…», fuera del camino: la misma ficha, con el animal de pie en medio y sobresaliendo por arriba */
+.more .step-tile { background: #ffd977; }
+.more .step-tile .more-animal { position: absolute; left: 50%; bottom: 4px; width: 122%; height: 122%; margin-left: -61%; border-radius: 0; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; animation: more-hop 3.2s ease-in-out infinite; }
+.more .step-name { max-width: 108px; background: #ffedb0; }
 .more.done .step-name { background: var(--green-soft); }
-.more-mark { position: absolute; top: 0; right: 0; width: 24px; height: 24px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; background: var(--green); color: #fff; font-size: 13px; font-weight: 800; }
-.more-prize { position: absolute; top: -14px; right: -2px; scale: .8; }
-.more:active .more-animal { transform: scale(.94); }
+.more-mark { position: absolute; top: -8px; right: -12px; width: 24px; height: 24px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; background: var(--green); color: #fff; font-size: 13px; font-weight: 800; }
+.more-prize { position: absolute; top: -22px; right: -20px; scale: .8; }
 @keyframes more-hop { 0%, 78%, 100% { transform: none; } 84% { transform: scale(1.06, .92); } 90% { transform: translateY(-9px) scale(.97, 1.04); } 96% { transform: scale(1.03, .97); } }
 @media (prefers-reduced-motion: reduce) { .step.now .step-tile::before, .more-animal { animation: none; } .trip .line-done { transition: none; } }
 .topic-omamori.zone-omamori { left: 0; right: auto; top: 0; bottom: auto; translate: -50% -50%; }

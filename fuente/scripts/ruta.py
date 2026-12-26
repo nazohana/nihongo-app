@@ -7,6 +7,7 @@ Uso: python3 scripts/ruta.py <carpeta de los originales>  (nihongo-app/ruta)
 Una zona nueva necesita su camino medido sobre el dibujo: `road`, en src/data/route.ts."""
 import sys
 from pathlib import Path
+import numpy as np
 from PIL import Image, ImageFilter, ImageOps
 
 src, out = Path(sys.argv[1]), Path('public/ruta')
@@ -17,10 +18,41 @@ sea = Image.new('L', (270, 96), 0)
 sea.paste(255, (12, 12, 258, 84))
 japan.paste(japan.crop((100, 500, 370, 596)), (100, 372), sea.filter(ImageFilter.GaussianBlur(5)))
 japan.save(out / 'japon.webp', quality=80, method=6)
+def road_of(im):
+    """Centro del camino en cada fila: lo que se parece más al color del camino, arriba en el centro, que al del suelo"""
+    a = np.asarray(im.filter(ImageFilter.GaussianBlur(3))).astype(int)
+    h, w = a.shape[:2]
+    road, ground = np.median(a[4:40, w // 2 - 8:w // 2 + 8], (0, 1)), np.median(a, (0, 1))
+    mask = np.abs(a - road).sum(2) < .5 * np.abs(ground - road).sum()
+    x, seen = w / 2, []
+    for y in range(4, h - 4):
+        runs = np.flatnonzero(np.diff(np.r_[0, mask[y], 0])).reshape(-1, 2)
+        near = [(p + q) / 2 for p, q in runs if 44 < q - p < 100 and abs((p + q) / 2 - x) < 26]
+        if near:
+            x = min(near, key=lambda v: abs(v - x))
+            seen.append((y, x))
+    xs = np.interp(range(h), *zip(*seen))  # el puente, en línea recta
+    return np.convolve(np.pad(xs, 12, 'edge'), np.ones(25) / 25, 'valid'), len(seen) / h
+
+def centred(im):
+    """Lleva el camino al centro justo en los dos bordes, para que case con el de las zonas vecinas"""
+    xs, _ = road_of(im)
+    a, h, REACH = np.asarray(im), im.height, 260
+    out = np.empty_like(a)
+    for y in range(h):
+        end, d = (xs[:30].mean(), y) if y < h / 2 else (xs[-30:].mean(), h - 1 - y)
+        t = max(0, 1 - max(0, d - 40) / REACH)
+        move = round((im.width / 2 - end) * t * t * (3 - 2 * t))
+        out[y] = a[y, np.clip(np.arange(im.width) - move, 0, im.width - 1)]
+    return Image.fromarray(out)
+
 PAD, EDGE = 130, 65  # en los bordes solo hay suelo y camino recto: se repiten sus últimos EDGE px, en espejo
 for f in src.glob('zona-*.png'):
-    im = Image.open(f).convert('RGB')
+    im = centred(Image.open(f).convert('RGB'))
     w, h = im.size
+    xs, seen = road_of(im)
+    # Para `road`, en data/route.ts. Con poco camino reconocido, mejor medirlo a mano
+    print(f.stem, f'{seen:.0%}', [[w // 2, 0], *([round(xs[y]), y + PAD] for y in range(20, h, 60)), [w // 2, h + 2 * PAD]])
     tall = Image.new('RGB', (w, h + 2 * PAD))
     tall.paste(im, (0, PAD))
     top, bottom = im.crop((0, 0, w, EDGE)), im.crop((0, h - EDGE, w, h))
