@@ -1,4 +1,4 @@
-/** Preguntas ya hechas al llegar a cada pausa con ánimos: ninguna en los tests de menos de 20, 3 en los de 30 y 6 en los de 75, repartidas por igual. */
+/** Preguntas ya hechas al llegar a cada pausa con ánimos: ninguna en los tests de menos de 20, 2 en los de 20, 3 en los de 30 y 6 en los de 75, repartidas por igual. */
 export function pausesOf(total: number): number[] {
   const count = total < 20 ? 0 : Math.min(6, Math.round(total / 10))
   return Array.from({ length: count }, (_, i) => Math.floor((total * (i + 1)) / (count + 1)))
