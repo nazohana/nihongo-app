@@ -52,8 +52,8 @@ export type StartQuiz = (spec: QuizSpec) => void
 export default function App({ ready }: { ready: boolean }) {
   const [tab, setTab] = useState<TabId>(FIRST_TAB)
   const [quiz, setQuiz] = useState<QuizSpec | null>(pendingTest ?? REMINDED)
-  /** Test JLPT a medias del que se acaba de salir: se ofrece avisar */
-  const [remind, setRemind] = useState<string | null>(null)
+  /** Test JLPT a medias del que se acaba de salir: se pregunta si guardarlo */
+  const [remind, setRemind] = useState<'N5' | 'N4' | null>(null)
   /** Prueba de nivel cerrada sin crear la cuenta: vuelve la pantalla que la ofrecía */
   const [placementAgain, setPlacementAgain] = useState(false)
   /** Se ha abierto con el enlace de un amigo */
@@ -104,7 +104,7 @@ export default function App({ ready }: { ready: boolean }) {
     setQuiz(null)
     if (quiz?.jlpt && quiz.exam) {
       syncReminder()
-      if (hasAccount() && canAskReminder(quiz.exam)) setRemind(quiz.title)
+      if (hasAccount() && canAskReminder(quiz.exam)) setRemind(quiz.exam)
     }
     if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
   }
@@ -152,7 +152,7 @@ export default function App({ ready }: { ready: boolean }) {
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
       {path && <LevelPathView onClose={closePath} onTopic={openTopic} />}
       <BadgeNews start={setQuiz} onTopic={openTopic} paused={!!quiz || !!remind || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
-      {remind && <ReminderAsk title={remind} onClose={() => setRemind(null)} />}
+      {remind && <ReminderAsk level={remind} onClose={() => setRemind(null)} />}
       {placementAgain && <Welcome first="prueba" start={setQuiz} onClose={() => setPlacementAgain(false)} onAccount={openAccount} onKanji={openKanji} />}
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />
