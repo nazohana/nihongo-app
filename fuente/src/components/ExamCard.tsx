@@ -2,6 +2,7 @@ import type { StartQuiz } from '../App'
 import { appExam } from '../lib/lesson'
 import { PRICES } from '../data/shop'
 import { JLPT_LENGTH } from '../lib/jlpt'
+import { PRACTICE_LENGTH } from '../lib/mix'
 import { useJlptTry } from './jlptTry'
 import { EXAM_PASS, useStore } from '../lib/store'
 import { Price } from './Pearls'
@@ -28,7 +29,7 @@ export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
       <div className="weekly-card exam-option">
         <span className="li-main">
           <span className="li-title">Practicar {level}</span>
-          <span className="sub-desc">30 actividades de los temas {level} y el vocabulario. Gratis y sin límite.</span>
+          <span className="sub-desc">{PRACTICE_LENGTH[level]} actividades de los temas {level} y el vocabulario. Gratis y sin límite.</span>
         </span>
         {app > 0 && <span className="tag">Mejor: {app}%</span>}
         <button className="btn wide" onClick={() => start(appExam(level))}>Practicar temario {level}</button>
