@@ -300,7 +300,7 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
         <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Puzzle week={week} count={item.count} />}</button>
         <div>
           <p className="puzzle-title">{item.count === undefined ? '¡Puzzle completo!' : weekTheme(week).es}</p>
-          <p className="muted">{item.count === undefined ? 'El avatar ya es tuyo. El lunes empieza otro puzzle y, mientras tanto, tus omamori traen 50 perlas.' : `${item.note} Al completarlo ganas el avatar.`}</p>
+          <p className="muted">{item.count === undefined ? 'El avatar ya es tuyo. El lunes empieza otro puzzle.' : `${item.note} Al completarlo ganas el avatar.`}</p>
         </div>
       </div>
       {onMore && <button className="btn badge-more" onClick={onMore}>Ver avatares</button>}

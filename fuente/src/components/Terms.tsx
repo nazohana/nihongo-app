@@ -5,7 +5,7 @@ import { Rules } from './Rules'
 import './terms.css'
 
 /** Al cambiar el texto, cambia también la fecha */
-const UPDATED = '25 de diciembre de 2026'
+const UPDATED = '26 de diciembre de 2026'
 
 /** Términos y condiciones, desde el enlace del final de Perfil. Lo que dice de los datos tiene que coincidir con lo que hacen store.ts, sync.ts y account.ts, y con el aviso de privacidad (Account.tsx). */
 export function Terms({ onClose }: { onClose: () => void }) {

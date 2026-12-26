@@ -20,7 +20,7 @@ export const SOUNDS = {
   omamori: { notes: [0, .13, .3].flatMap((t, i) => bell([E6, G6, E6][i], t, .5, .16)), air: [{ t: 0, d: .08, f: 7000, v: .08 }, { t: .13, d: .08, f: 7500, v: .08 }, { t: .3, d: .16, f: 7000, v: .06 }] },
   /** El omamori gira cada vez más deprisa: dos soplos */
   giro: { notes: [{ f: G4, to: C6, t: .1, d: .6, v: .06, a: .2 }], air: [{ t: 0, d: .45, f: 500, to: 2200, q: 1.2, v: .2 }, { t: .38, d: .36, f: 900, to: 5200, q: 1.2, v: .24 }] },
-  /** Un omamori normal se vuelve dorado: destello que sube */
+  /** Un omamori cambia al color siguiente: destello que sube */
   dorado: { notes: [...run([C6, E6, G6, C7, E7], .07, (f, t) => bell(f, t, .8, .12)), ...[C5, G5].map((f) => ({ f, t: .05, d: 1.3, v: .1, type: 'triangle' as const, a: .04 }))], air: [{ t: 0, d: .7, f: 3000, to: 9500, q: 2, v: .1 }] },
   /** Gotas, una por perla */
   perlas: { notes: [C6, E6, D6, G6, E6, C7].map((f, i) => ({ f: f * .72, to: f, t: i * .085, d: .16, v: .26 })) },

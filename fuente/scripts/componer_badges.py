@@ -1,7 +1,7 @@
 """Monta los badges de estudio. En una semana hay UN solo personaje, siempre con la misma forma.
 
-  python3 componer_badges.py kami    <dibujo.png> <public/badges/AAAA-MM-DD> <tela> <ribete>   el de cada semana: 8.webp, puzzle.webp y omamori.webp.
-                                     El dibujo es cuadrado y ya lleva el fondo, con el kami centrado en el 65 % del medio. Tela y ribete: colores del omamori (#rrggbb).
+  python3 componer_badges.py kami    <dibujo.png> <public/badges/AAAA-MM-DD>   el de cada semana: 8.webp, puzzle.webp, omamori-azul.webp y omamori-verde.webp.
+                                     El dibujo es cuadrado y ya lleva el fondo, con el kami centrado en el 65 % del medio.
 
 Ya no se usan; quedan por si hay que rehacer algo antiguo:
   python3 componer_badges.py puzzle  <carpeta> <public/badges/AAAA-MM-DD> <lámina> <n> <casilla>   el badge de la semana (8.webp), las piezas (puzzle.webp) y omamori.webp.
@@ -178,8 +178,10 @@ def puzzle(src, out, sheet, n, cell):
     scene(char, zones, pal, back, big).crop((e, e, big - e, big - e)).save(f'{out}/puzzle.webp', quality=80, method=6)
     if not os.path.exists(f'{out}/omamori.webp'): omamori(char, zones, pal, out)
 
-def kami(src, out, cloth, trim):
-    """Un solo dibujo con su fondo: el badge, el puzzle y el omamori, que lo lleva dentro del medallón."""
+# Tela de cada omamori: el azul y el verde son iguales todas las semanas, porque el color dice qué puede traer (lib/pearls.ts)
+CLOTHS = {'azul': '#2f62ab', 'verde': '#5da03f'}
+def kami(src, out):
+    """Un solo dibujo con su fondo: el badge, el puzzle y los omamoris, que lo llevan dentro del medallón."""
     os.makedirs(out, exist_ok=True)
     pic = Image.open(src).convert('RGB')
     side = round(800 * CENTER); pad = (801 - side) // 2
@@ -187,11 +189,13 @@ def kami(src, out, cloth, trim):
     Image.fromarray(np.pad(small, ((pad, pad), (pad, pad), (0, 0)), mode='reflect')[:800, :800]).save(f'{out}/8.webp', quality=86, method=6)
     pic.resize((1292, 1292), Image.LANCZOS).save(f'{out}/puzzle.webp', quality=82, method=6)
     base = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'omamori.png')).convert('RGBA')).astype(np.float32)
-    im = painted(base, hue_zones(base, {'cuerpo': '#7CC49A', 'aletas': '#F2BE45'}), {'cuerpo': cloth, 'aletas': trim, 'detalle': 1}, base.shape[0])
-    d = round(im.width * .635)
-    m = Image.new('L', (d * 4, d * 4)); ImageDraw.Draw(m).ellipse((0, 0, d * 4 - 1, d * 4 - 1), fill=255)
-    im.paste(pic.resize((d, d), Image.LANCZOS), (round(im.width / 2 - d / 2), round(im.height * .496 - d / 2)), m.resize((d, d), Image.LANCZOS))
-    im.save(f'{out}/omamori.webp', quality=86, method=6)
+    zones = hue_zones(base, {'cuerpo': '#7CC49A', 'aletas': '#F2BE45'})
+    for name, cloth in CLOTHS.items():
+        im = painted(base, zones, {'cuerpo': cloth, 'aletas': '#e3ab3b', 'detalle': 1}, base.shape[0])
+        d = round(im.width * .635)
+        m = Image.new('L', (d * 4, d * 4)); ImageDraw.Draw(m).ellipse((0, 0, d * 4 - 1, d * 4 - 1), fill=255)
+        im.paste(pic.resize((d, d), Image.LANCZOS), (round(im.width / 2 - d / 2), round(im.height * .496 - d / 2)), m.resize((d, d), Image.LANCZOS))
+        im.save(f'{out}/omamori-{name}.webp', quality=86, method=6)
 
 # Sitio (x, y desde el centro) y tamaño de cada personaje en el platino, según cuántas semanas tenga el mes
 SPOTS = {
