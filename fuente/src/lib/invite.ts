@@ -1,6 +1,6 @@
 /**
  * Invitar a un amigo: los dos ganan INVITE_PEARLS perlas.
- *   1. Quien invita comparte ?amigo=<código>, de 6 letras: su identificador y una de control.
+ *   1. Quien invita comparte invita.html?amigo=<código>, de 6 letras: su identificador y una de control.
  *   2. El amigo, si estrena la app, recibe sus perlas al contestar a la bienvenida, tras hacer o saltarse el test si se le ofrece
  *      (holdWelcome y takeWelcome). No necesita cuenta: si la crea después, pasan a ella con el resto de su progreso.
  *   3. Cuando el amigo entra en su cuenta, apunta en la nube quién le invitó, y quien invitó recibe las suyas al sincronizar
@@ -16,6 +16,7 @@ import { isInstalled, isIos, mustInstall } from './install'
 import { getState, markSeen, notifyTestRecorded, update, type State } from './store'
 
 /** Eran 50 hasta el 2026-12-25: quien ya las tenía las conserva (merge.ts) */
+// La vista previa del enlace también lo dice: public/invita.html
 export const INVITE_PEARLS = 25, INVITE_MAX = 10
 
 type Ledger = State['pearls']
@@ -64,7 +65,8 @@ export function inviteInfo(p: Ledger) {
     friends: after(p, FRIEND).length,
   }
 }
-export const inviteUrl = (home: string, code: string) => `${home}?${PARAM}=${code}`
+/** Pasa por invita.html, que da la vista previa en WhatsApp y abre la app con ?amigo=. Los enlaces directos de antes siguen valiendo. */
+export const inviteUrl = (home: string, code: string) => `${home}invita.html?${PARAM}=${code}`
 
 /** Lo que hace falta para las perlas de quien invita: quién me invitó y mis identificadores */
 export function inviteLinks(p: Ledger) {
