@@ -183,7 +183,7 @@ function TopicOmamori({ pair: [first, last], status }: { pair: [Topic, Topic]; s
     : showSnack({ text: status === 'open' ? 'Ya has abierto este omamori.' : <>Completa <b>«{first.title}»</b> y <b>«{last.title}»</b> con un {DONE_PCT}% o más para abrir este omamori.</> })
   return (
     <button className={`topic-omamori is-${status}`} aria-label={label} onClick={tap}>
-      <OmamoriArt className="weekly-omamori" />
+      <OmamoriArt className="weekly-omamori" color="azul" />
       {status !== 'ready' && <span className="topic-omamori-mark" aria-hidden>{status === 'open' ? '✓' : <Icon name="lock" size={14} />}</span>}
     </button>
   )

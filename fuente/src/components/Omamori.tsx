@@ -4,7 +4,7 @@ import { BADGE_WEEKS } from '../data/badges'
 import { Ja } from '../lib/furigana'
 import { photoImg } from '../lib/photo'
 import { clearOmamori, useOmamori, boostStart } from '../lib/pearls'
-import { EXAM_ART, topicIcon, topicTitle } from './LevelPath'
+import { EXAM_ART, omamoriImg, topicIcon, topicTitle } from './LevelPath'
 import { FramedPhoto, photoName } from './Badges'
 import { CountUp, PEARL, PearlRain, SHEET_MS } from './Pearls'
 import { addMonths, monthWord, PIECES, type Tier } from '../lib/badges'
@@ -15,11 +15,13 @@ import { tiltEvents } from './tilt'
 import './shop.css'
 
 /**
- * Pasos: quieto; `open`, gira, destella y se desvanece; `turn`, gira igual pero va a volverse dorado; `gold`, sale del destello ya dorado y vuelve a quedarse quieto.
+ * Pasos: quieto; `open`, gira, destella y se desvanece; `turn`, gira igual pero va a cambiar de color; `born`, sale del destello ya del color nuevo y vuelve a quedarse quieto.
  * Cuánto dura cada uno; los mismos tiempos están en shop.css. `turn` acaba justo en el destello de `open`: hasta ahí no se distinguen.
  */
-type Phase = 'idle' | 'open' | 'turn' | 'gold' | 'prize'
-const NEXT = { open: ['prize', 1200], turn: ['gold', 780], gold: ['idle', 1300] } as const satisfies Partial<Record<Phase, [Phase, number]>>
+type Phase = 'idle' | 'open' | 'turn' | 'born' | 'prize'
+const NEXT = { open: ['prize', 1200], turn: ['born', 780], born: ['idle', 1300] } as const satisfies Partial<Record<Phase, [Phase, number]>>
+
+const COLOR = { azul: 'azul', verde: 'verde', oro: 'dorado' }
 
 /** El destello: la silueta del omamori de un solo color, pieza a pieza para que tenga el mismo relieve */
 const Flash = ({ body, lace }: { body: string; lace: string }) => {
@@ -70,7 +72,7 @@ function TopicScroll({ id }: { id: string }) {
 
 /**
  * Omamori del final de un test, de cada subida de nivel y, de metal, del puesto final en el ranking del mes. Al tocarlo gira, se vuelve blanco de repente y se desvanece, y llega el premio (los dorados, en dorado):
- * perlas, una pieza del puzzle o un X2 o X3, un examen JLPT gratis o un mensaje de suerte (lib/pearls.ts). Algunos normales se vuelven dorados al tocarlos (turns), y hay que tocarlos otra vez.
+ * perlas, una pieza del puzzle o un X2 o X3, un protector de racha, un examen JLPT gratis o un mensaje de suerte (lib/pearls.ts). Los hay azules, verdes y dorados; algunos cambian al color siguiente al tocarlos (colors), y hay que tocarlos otra vez.
  * Los avatares de un nivel (lib/levels.ts) se abren ya en ese último paso.
  */
 export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void; onShop: () => void; onTopic: (id: string) => void }) {
@@ -79,21 +81,21 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
   const [phase, setPhase] = useState<Phase>(gift?.direct ? 'prize' : 'idle')
   /** Dónde empezó el toque: si se arrastra para inclinar el de metal, no se abre */
   const down = useRef([0, 0])
-  /** Ya se ha vuelto dorado */
-  const [gold, setGold] = useState(false)
+  /** Cuántas veces ha cambiado ya de color */
+  const [step, setStep] = useState(0)
   useEffect(() => {
     if (phase === 'idle' || phase === 'prize') return
     const [next, ms] = NEXT[phase]
-    const t = setTimeout(() => { if (next === 'gold') setGold(true); setPhase(next) }, ms)
+    const t = setTimeout(() => { if (next === 'born') setStep((n) => n + 1); setPhase(next) }, ms)
     return () => clearTimeout(t)
   }, [phase])
-  // Suena al aparecer, al girar, al volverse dorado y, según lo que traiga, al salir el premio. La pieza del puzzle pone su propio sonido.
+  // Suena al aparecer, al girar, al cambiar de color y, según lo que traiga, al salir el premio. La pieza del puzzle pone su propio sonido.
   useEffect(() => {
     if (!gift) return
-    if (phase === 'idle') return gold ? undefined : playPrize('omamori')
+    if (phase === 'idle') return step ? undefined : playPrize('omamori')
     if (phase === 'open' || phase === 'turn') return playPrize('giro')
-    if (phase === 'gold') return playPrize('dorado')
-    if (!gift.piece) playPrize(gift.avatar || gift.topic ? 'avatar' : gift.frame ? 'marco' : gift.x3 ? 'x3' : gift.x2 ? 'x2' : gift.exam ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', SHEET_MS / 1000)
+    if (phase === 'born') return playPrize('dorado')
+    if (!gift.piece) playPrize(gift.avatar || gift.topic ? 'avatar' : gift.frame ? 'marco' : gift.x3 ? 'x3' : gift.x2 ? 'x2' : gift.protector ? 'racha' : gift.exam ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', SHEET_MS / 1000)
   }, [phase])
   const close = () => { clearOmamori(); onClose() }
   useBack(!!gift, close)
@@ -108,28 +110,29 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
   const open = (e: MouseEvent<HTMLButtonElement>) => {
     if (phase !== 'idle') return
     if (metal && e.detail && Math.hypot(e.clientX - down.current[0], e.clientY - down.current[1]) > 12) return
-    setPhase(gift.turns && !gold ? 'turn' : 'open')
+    setPhase(step < colors.length - 1 ? 'turn' : 'open')
   }
   const [jp, es] = gift.prayer.split('|')
   const n = gift.pearls
+  const colors = gift.colors ?? ['verde'], color = colors[step], next = colors[step + 1] ?? color
   /** Solo trae el mensaje de suerte */
-  const message = !(n > 0 || gift.avatar || gift.frame || gift.piece || gift.x2 || gift.x3 || gift.exam || gift.topic)
-  /** De qué metal es: el del marco, o dorado por aprobar el Test JLPT, por una misión semanal o porque se ha vuelto así */
-  const metal: Tier | undefined = gift.frame ?? (gift.jlpt?.pass || gift.weekly || gold ? 'oro' : undefined)
-  const small = gift.jlpt && !gift.jlpt.pass && !gold
+  const message = !(n > 0 || gift.avatar || gift.frame || gift.piece || gift.x2 || gift.x3 || gift.protector || gift.exam || gift.topic)
+  /** De qué metal es, si no es de tela: el del marco, o dorado */
+  const metal: Tier | undefined = gift.frame ?? (color === 'oro' ? 'oro' : undefined)
+  const small = gift.jlpt && !gift.jlpt.pass && !step
   const tilt = metal && phase === 'idle' ? { ...tiltEvents, onPointerDown: (e: PointerEvent<HTMLElement>) => { down.current = [e.clientX, e.clientY]; tiltEvents.onPointerDown(e) } } : {}
   return (
-    <div className={`modal party omamori-modal ${metal ? `is-metal metal-${metal}` : ''}`} role="dialog" aria-modal="true" aria-label={prize ? 'Tu premio' : metal ? `Un omamori de ${metal} para ti` : 'Un omamori para ti'}>
-      {metal && !prize && <div className="metal-rays" aria-hidden />}
+    <div className={`modal party omamori-modal ${metal ? `is-metal metal-${metal}` : ''} color-${gift.frame ? 'marco' : color} next-${phase === 'turn' ? next : color}`} role="dialog" aria-modal="true" aria-label={prize ? 'Tu premio' : metal ? `Un omamori de ${metal} para ti` : `Un omamori ${color} para ti`}>
+      {(metal || step > 0) && !prize && <div className="metal-rays" aria-hidden />}
       {!prize ? (
-        <div className={`omamori-stage is-${phase} ${small ? 'is-small' : ''} ${metal && !gift.frame ? 'is-golden' : ''} ${gold ? 'is-turned' : ''}`}>
-          {gold ? <h2><small>¡Qué suerte!</small> Se ha vuelto dorado</h2> : gift.weekly ? <h2><small>¡Misión semanal hecha!</small> Un omamori dorado</h2> : gift.jlpt ? <h2>{gift.jlpt.pass ? <><small>¡Aprobado el {gift.jlpt.level}!</small> Un omamori dorado</> : <><small>¡No te rindas!</small> Un omamori pequeño</>}</h2> : metal ? <h2><small>¡{gift.place}.º en {monthWord(gift.month!)}!</small> Un omamori especial</h2> : <h2>{gift.level && <small>¡Nivel {gift.level}!</small>} ¡Un omamori para ti!</h2>}
+        <div className={`omamori-stage is-${phase} ${small ? 'is-small' : ''} ${metal && !gift.frame ? 'is-golden' : ''} ${step ? 'is-turned' : ''}`}>
+          {step ? <h2 key={step}><small>{step > 1 ? '¡Otra vez!' : '¡Qué suerte!'}</small> Se ha vuelto {COLOR[color]}</h2> : gift.weekly ? <h2><small>¡Misión semanal hecha!</small> Un omamori dorado</h2> : gift.jlpt ? <h2>{gift.jlpt.pass ? <><small>¡Aprobado el {gift.jlpt.level}!</small> Un omamori dorado</> : <><small>¡No te rindas!</small> Un omamori pequeño</>}</h2> : metal ? <h2><small>¡{gift.place}.º en {monthWord(gift.month!)}!</small> Un omamori especial</h2> : <h2>{gift.level && <small>¡Nivel {gift.level}!</small>} ¡Un omamori {COLOR[color]} para ti!</h2>}
           <button className="omamori" onClick={open} autoFocus aria-label="Toca para ver tu suerte" {...tilt}>
             {metal ? <MetalOmamori tier={metal} /> : <span className="omamori-float">
               <span className="omamori-spin">
-                <img className="omamori-body" src={`./badges/${week}/omamori.webp`} alt="" draggable={false} />
+                <img className="omamori-body" src={omamoriImg(color, week)} alt="" draggable={false} />
                 <img className="omamori-lace" src="./shop/lazo.webp" alt="" draggable={false} />
-                <Flash body={`./badges/${week}/omamori.webp`} lace="./shop/lazo.webp" />
+                <Flash body={omamoriImg(color, week)} lace="./shop/lazo.webp" />
               </span>
             </span>}
           </button>
@@ -151,7 +154,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
                 <h2>¡Un avatar exclusivo!</h2>
                 <img className="medal-pop prize-photo" src={photoImg(gift.avatar)} alt="" draggable={false} />
                 <p className="badge-es"><b>{photoName(gift.avatar)}</b></p>
-                <p className="party-text">{!gift.avatar.startsWith('nivel/') ? 'De la tienda, sin gastar perlas.' : gift.jlpt || gift.weekly || gift.turns ? 'Es de los del camino de niveles, que no se venden.' : 'Solo se consigue subiendo de nivel.'} Lo tienes para siempre entre tus fotos de perfil.</p>
+                <p className="party-text">{!gift.avatar.startsWith('nivel/') ? 'De la tienda, sin gastar perlas.' : !gift.level ? 'Es de los del camino de niveles, que no se venden.' : 'Solo se consigue subiendo de nivel.'} Lo tienes para siempre entre tus fotos de perfil.</p>
               </>
             ) : gift.frame ? (
               <>
@@ -178,6 +181,12 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
                 <img className="medal-pop prize-photo" src="./shop/x2.webp" alt="" draggable={false} />
                 <p className="party-text">No empieza ahora: se activa {boostStart()} y dura 24 horas. Todos tus tests darán el doble.</p>
               </>
+            ) : gift.protector ? (
+              <>
+                <h2>¡Un protector de racha!</h2>
+                <img className="medal-pop prize-photo" src="./shop/protector.webp" alt="" draggable={false} />
+                <p className="party-text">Si un día no estudias, se gasta solo y tu racha sigue. No caduca.</p>
+              </>
             ) : gift.exam ? (
               <>
                 <h2>¡Un examen JLPT gratis!</h2>
@@ -188,7 +197,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
               <>
                 <PearlRain count={Math.min(6, n)} />
                 <h2 aria-label={`${n} perlas`}>+<CountUp to={n} /> perlas</h2>
-                <p className="party-text">{gift.jlpt?.pass ? `Es tu premio por aprobar el Test JLPT ${gift.jlpt.level}. Úsalas en la tienda.` : gift.weekly ? 'Es tu premio por la misión semanal. Úsalas en la tienda.' : gift.level ? `Es tu premio por llegar al nivel ${gift.level}. Úsalas en la tienda.` : gift.turns ? 'Tu omamori se ha vuelto dorado. Úsalas en la tienda.' : n > 5 ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas del puzzle, avatares y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
+                <p className="party-text">{gift.jlpt?.pass ? `Es tu premio por aprobar el Test JLPT ${gift.jlpt.level}. Úsalas en la tienda.` : gift.weekly ? 'Es tu premio por la misión semanal. Úsalas en la tienda.' : gift.level ? `Es tu premio por llegar al nivel ${gift.level}. Úsalas en la tienda.` : step ? `Tu omamori se ha vuelto ${COLOR[color]}. Úsalas en la tienda.` : gift.pair ? 'Es tu premio por completar dos temas. Úsalas en la tienda.' : color === 'verde' ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas del puzzle, avatares y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
               </>
             ) : (
               <div className="scroll">

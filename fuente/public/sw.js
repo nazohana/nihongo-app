@@ -14,7 +14,7 @@ const BADGE_WEEKS = ['2026-12-21', '2026-12-28']
 const BADGES = [
   ...['bronce-6', 'oro-6', 'diamante-6', 'platino', 'platino-cuarto', 'leyenda'],
   ...['rata', 'buey', 'tigre', 'conejo', 'dragon', 'serpiente', 'caballo', 'oveja', 'mono', 'gallo', 'perro', 'jabali'].map((a) => 'leyenda/' + a),
-  ...BADGE_WEEKS.flatMap((w) => [w + '/8', w + '/puzzle', w + '/omamori']),
+  ...BADGE_WEEKS.flatMap((w) => [w + '/8', w + '/puzzle', w + '/omamori-azul', w + '/omamori-verde']),
   ...Array.from({ length: 7 }, (_, i) => ['2026-12-21/' + (i + 1), '2026-12/0' + (i + 1)]).flat(), // ya no se ganan, pero pueden seguir de foto
 ].map((n) => './badges/' + n + '.webp')
 const SHOP = ['lazo', ...['oro', 'diamante', 'platino'].flatMap((m) => ['lazo-' + m, 'omamori-' + m]), 'perla', 'pergamino-arriba', 'pergamino-centro', 'pergamino-pie', 'papel-roto', 'papel-liso', 'sello', 'pieza', 'bambu-verde', 'bambu-seco', 'x2', 'x3', 'protector', 'tienda', ...['soba', 'encurtidos', 'izakaya', 'wagashi', 'profesor', 'pincel', 'origami', 'kintsugi', 'te'].map((e) => 'exp-' + e), ...['gastronomia', 'clases', 'cultura', 'avatares'].map((c) => 'cab-' + c)].map((n) => './shop/' + n + '.webp')

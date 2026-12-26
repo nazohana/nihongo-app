@@ -3,7 +3,7 @@ import { EXPERIENCES, EXPERIENCES_OPEN, PRICES } from '../data/shop'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DUEL_DECLINED, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
-import { FEW_GOLD, GOLD_CHANCE, GOLD_PEARLS, GOLD_SHARE, GOLD_SOME, COMPLETE_PEARLS, DUEL_PEARLS, EXAM_CHANCE, FEW, FEW_CHANCE, LEVEL_PEARLS, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, TEST_PEARLS, X2_CHANCE } from '../lib/pearls'
+import { EXAM_CHANCE, LEVEL_PEARLS, OMAMORI, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, X2_CHANCE, type OmamoriColor } from '../lib/pearls'
 import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
 import { JLPT_LENGTH, JLPT_MIN } from '../lib/jlpt'
 import { STEPS } from '../lib/pace'
@@ -29,6 +29,13 @@ const Rows = ({ head, rows }: { head: [string, string]; rows: [ReactNode, ReactN
   </table>
 )
 
+const GIFT = { mensaje: 'Solo un mensaje de suerte', x2: 'X2 en experiencia', x3: 'X3 en experiencia', protector: 'Protector de racha', pieza: 'Pieza del puzzle', avatar: 'Avatar exclusivo', examen: 'Examen JLPT gratis' }
+/** Lo que trae un omamori de ese color */
+const Omamoris = ({ color }: { color: OmamoriColor }) => {
+  const { share, pearls, next } = OMAMORI[color]
+  return <Rows head={['Premio', 'Probabilidad']} rows={(Object.keys(share) as (keyof typeof share)[]).map((k) => [k === 'perlas' ? `${range(pearls)} perlas` : k === 'sube' ? `Se vuelve ${next === 'oro' ? 'dorado' : next}` : GIFT[k], `${share[k]}%`])} />
+}
+
 /** Todas las reglas de premios: un apartado de los términos (Terms.tsx). Las cifras salen del código, así que no hay que copiarlas al cambiarlas. */
 export function Rules() {
   return (
@@ -43,32 +50,28 @@ export function Rules() {
       </ul>
       <Rows head={['Nivel', 'XP en total']} rows={LEVELS.map((n) => [n, <Xp n={levelXp(n)} />])} />
 
-      <h4>Qué trae un test con {PEARL_PCT}% o más, un duelo o un tema completado</h4>
-      <Rows head={['Premio', 'Probabilidad']} rows={[
-        ['Perlas', pct(NORMAL - GOLD_CHANCE)],
-        ['X2 en experiencia', pct(X2_CHANCE)],
-        ['Examen JLPT gratis', pct(EXAM_CHANCE)],
-        ['Se vuelve dorado', pct(GOLD_CHANCE)],
-      ]} />
-      <p>Cada omamori trae una sola cosa. Si ya tienes un X2 o un X3 para el día siguiente, en lugar del X2 salen perlas. El que se vuelve dorado se toca otra vez y trae un premio de omamori dorado.</p>
+      <h4>Omamoris</h4>
+      <p>Hay tres tipos, y cada uno trae una sola cosa. Algunos cambian de color al tocarlos: se tocan otra vez y traen un premio del color nuevo.</p>
 
-      <h4>Perlas de cada test</h4>
-      <Rows head={['Resultado', 'Perlas']} rows={[
-        [`${PEARL_PCT}% o más, primer rato del día`, range(TEST_PEARLS[0])],
-        [`${PEARL_PCT}% o más, segundo rato`, range(TEST_PEARLS[1])],
-        [`${PEARL_PCT}% o más, tercer rato o siguientes`, range(TEST_PEARLS[2])],
-        [`${PEARL_PCT}% o más, con el puzzle ya completo`, COMPLETE_PEARLS],
-      ]} />
-      <p>Un rato nuevo empieza tras una hora sin hacer tests.</p>
+      <h4>Omamori azul</h4>
+      <p>Lo dan los tests con menos del {PEARL_PCT}% de aciertos y la línea de Temas, cada dos temas completados.</p>
+      <Omamoris color="azul" />
 
-      <h4>Qué trae un test con menos del {PEARL_PCT}%</h4>
-      <Rows head={['Premio', 'Probabilidad']} rows={[
-        [`${range(FEW)} perlas`, pct(FEW_CHANCE)],
-        ['X2 en experiencia', pct(X2_CHANCE)],
-        ['Solo un mensaje de suerte', pct(1 - FEW_CHANCE - X2_CHANCE - FEW_GOLD)],
-        ['Se vuelve dorado', pct(FEW_GOLD)],
-      ]} />
-      <p>Si ya tienes un X2 o un X3 para el día siguiente, en lugar del X2 sale el mensaje de suerte.</p>
+      <h4>Omamori verde</h4>
+      <p>Lo dan los tests con {PEARL_PCT}% o más y los duelos.</p>
+      <Omamoris color="verde" />
+
+      <h4>Omamori dorado</h4>
+      <p>Lo dan la misión, el karaoke y la historieta de la semana, y aprobar el Test JLPT, en lugar del omamori del test.</p>
+      <Omamoris color="oro" />
+
+      <h4>Si no puedes recibir un premio</h4>
+      <ul>
+        <li>Si toca un X2 o un X3 y ya tienes uno para el día siguiente, el omamori trae perlas de su color. El X3 de uno dorado no se cambia: vale para el primer día libre.</li>
+        <li>Si toca una pieza y el puzzle ya está completo, trae perlas de su color.</li>
+        <li>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los que ya hayan salido en la tienda. Si los tienes todos, trae {OMAMORI.oro.pearls[1]} perlas.</li>
+      </ul>
+      <p>Si no apruebas el Test JLPT, recibes un omamori pequeño, azul o verde según tus aciertos.</p>
 
       <h4>Misión semanal</h4>
       <ul>
@@ -82,7 +85,7 @@ export function Rules() {
       <ul>
         <li>Cada lunes cambian la canción y la historieta de Temas.</li>
         <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla.</li>
-        <li>Cada una da por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. Es solo la primera vez de cada semana: si la repites, recibes la experiencia y el omamori normales de un test.</li>
+        <li>Cada una da por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. Es solo la primera vez de cada semana: si la repites, recibes la experiencia y el omamori de cualquier test.</li>
         <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan en Temas para siempre.</li>
       </ul>
 
@@ -94,7 +97,7 @@ export function Rules() {
       ]} />
       <p>En los niveles que desbloquean un tema, el premio es ese tema. Si ya lo tenías, por ejemplo por hacer el Test JLPT, sale como obtenido y no hay otro premio. El avatar que tocara en uno de esos niveles pasa al siguiente.</p>
       <p>Si tienes más de tres premios por recoger en el camino, abajo sale un botón para obtenerlos todos a la vez.</p>
-      <p>Lo que puede traer el omamori de un nivel:</p>
+      <p>El omamori de un nivel es verde, pero tiene sus propios premios:</p>
       <Rows head={['Premio', 'Probabilidad']} rows={[
         [`${range(LEVEL_PEARLS)} perlas`, pct(NORMAL * SHARE.omamori * (1 - PIECE_CHANCE) / IN_OMAMORI)],
         [`${range(RICH_PEARLS)} perlas`, pct(NORMAL * SHARE.perlas / IN_OMAMORI)],
@@ -104,26 +107,15 @@ export function Rules() {
       ]} />
       <ul>
         <li>Si ya tienes un X2 o un X3 para el día siguiente, en lugar del X2 sale otro de los premios.</li>
-        <li>Los omamoris de nivel no se vuelven dorados.</li>
+        <li>Los omamoris de nivel no cambian de color.</li>
         <li>Cuando abres uno, el camino de niveles enseña lo que había dentro.</li>
         <li>Si te toca una pieza con el puzzle ya completo, el omamori trae {INSTEAD_PEARLS} perlas en su lugar. Si te toca un avatar cuando ya los tienes todos, recibes un omamori con {INSTEAD_PEARLS} perlas.</li>
         <li>Los avatares y las perlas son tuyos para siempre.</li>
       </ul>
 
-      <h4>Omamori dorado</h4>
-      <p>Lo dan la misión, el karaoke y la historieta de la semana, y aprobar el Test JLPT. Sale en lugar del omamori de un test. Además, un omamori de test o de duelo se vuelve dorado al tocarlo el {pct(GOLD_CHANCE)} de las veces, o el {pct(FEW_GOLD)} si el test tuvo menos del {PEARL_PCT}% de aciertos. Puede traer:</p>
-      <Rows head={['Premio', 'Probabilidad']} rows={[
-        [`${range(GOLD_SOME)} perlas`, `${GOLD_SHARE.perlas}%`],
-        [`${GOLD_PEARLS} perlas`, `${GOLD_SHARE.cien}%`],
-        ['X3 en experiencia', `${GOLD_SHARE.x3}%`],
-        ['Avatar exclusivo', `${GOLD_SHARE.avatar}%`],
-        ['Pieza del puzzle', `${GOLD_SHARE.pieza}%`],
-      ]} />
-      <p>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los que ya hayan salido en la tienda. Con todos conseguidos, o si toca una pieza con el puzzle ya completo, trae {GOLD_PEARLS} perlas. Si no apruebas el Test JLPT, recibes un omamori pequeño, que trae lo mismo que el de cualquier test con esa nota.</p>
-
       <h4>X2 y X3 en experiencia</h4>
       <ul>
-        <li>El X2 da el doble y sale en el {pct(X2_CHANCE)} de los omamoris de test y de nivel. El X3 da el triple y sale en el {GOLD_SHARE.x3}% de los omamoris dorados. Los dos se compran en la tienda.</li>
+        <li>El X2 da el doble y sale en los omamoris azules y verdes. El X3 da el triple y sale en los verdes y dorados. Los dos se compran en la tienda.</li>
         <li>Se activan al día siguiente, a las 0:00, y duran 24 horas. No se acumulan: solo puede haber uno, X2 o X3, para cada día. Si el X3 de un omamori dorado coincide con otro, pasa al primer día libre.</li>
         <li>Cuentan para el nivel y para el ranking, y multiplican también el x{WEEKLY_TIMES} de las misiones semanales: por {WEEKLY_TIMES * 2} con un X2 y por {WEEKLY_TIMES * 3} con un X3.</li>
       </ul>
@@ -139,7 +131,7 @@ export function Rules() {
         <li>Suma un día por cada día seguido con al menos un test terminado.</li>
         <li>Un protector de racha la mantiene un día que no estudies. Se gasta solo, uno por cada día, y vale para rachas de 2 días o más. Los días protegidos no la cortan, pero tampoco suman.</li>
         <li>Si faltas más días que protectores tienes, la racha se corta y no se gasta ninguno. Tienes {SAVE_DAYS} días para conseguir los que faltan: en cuanto los tengas, se recupera sola.</li>
-        <li>Cada mes que abres la app recibes un protector gratis, desde tu primer día de estudio. En la tienda puedes comprar más. Todos se guardan sin caducar.</li>
+        <li>Cada mes que abres la app recibes un protector gratis, desde tu primer día de estudio. En la tienda puedes comprar más, y también salen en los omamoris verdes y dorados. Todos se guardan sin caducar.</li>
         <li>La llama de arriba está triste hasta que terminas el primer test del día. Al tocarla se abre el calendario: punto naranja en los días de tu racha actual y punto verde en cada día de estudio.</li>
       </ul>
 
@@ -155,7 +147,7 @@ export function Rules() {
         <li>Gana quien acierte más: se lleva <Xp n={DUEL_WIN} />, el triple de los <Xp n={DUEL_LOSS} /> que pierde el otro. Quien pierde nunca baja de cero en el mes, y el premio de quien gana no cambia por eso. Con el mismo resultado hay empate y nadie gana ni pierde puntos.</li>
         <li>Si a las {DUEL_HOURS} horas solo uno ha hecho el test, gana ese, sea quien sea. Si no lo ha hecho nadie, nadie gana ni pierde puntos.</li>
         <li>Quien rechaza un reto no pierde nada, pero quien lo envió gana <Xp n={DUEL_DECLINED} /> y un omamori, haya hecho ya su test o no.</li>
-        <li>El test suma también su experiencia normal y cuenta como día de estudio. En lugar del omamori de un test, recibes el del duelo al terminar el duelo, ganes o pierdas. Si no haces el test, no hay omamori, salvo que rechacen tu reto. Trae {range(DUEL_PEARLS)} perlas, un X2 o un examen JLPT gratis, y el {pct(GOLD_CHANCE)} de las veces se vuelve dorado.</li>
+        <li>El test suma también su experiencia normal y cuenta como día de estudio. En lugar del omamori de un test, recibes el del duelo al terminar el duelo, ganes o pierdas. Si no haces el test, no hay omamori, salvo que rechacen tu reto. Es verde.</li>
         <li>Solo puedes tener un duelo a la vez. Puedes retar a cualquier rival con el que no hayas tenido ya un duelo esa semana, y un reto tuyo rechazado también cuenta.</li>
         <li>Los puntos cuentan para el nivel y para el ranking del mes. Si bajas de nivel conservas sus premios, pero no se repiten al volver a subir.</li>
       </ul>
@@ -195,7 +187,7 @@ export function Rules() {
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
         <li>Un tema queda completado con un 80% o más en su test. La prueba de nivel del principio, de {PLACEMENT_LENGTH} preguntas, pone una nota aproximada a cada tema de N5.</li>
         <li>De cada nivel ves al principio {FIRST_TOPICS} temas. Los demás salen de uno en uno, después del último, al subir de nivel: en los niveles {[1, 2, 3, 4, 5].map((k) => climbsFor(k) + 1).join(', ')}, cada vez más separados. Los del N4 cuentan igual desde que lo abres. Al aprobar el Test JLPT de un nivel, salen todos los suyos. Los que ya salieron no se vuelven a esconder.</li>
-        <li>Cuando se desbloquean temas nuevos, en la línea hay un omamori cada dos temas. Se abre tocándolo cuando completas los dos temas anteriores, una sola vez, y trae lo mismo que el de un duelo: {range(DUEL_PEARLS)} perlas, un X2 o un examen JLPT gratis, y el {pct(GOLD_CHANCE)} de las veces se vuelve dorado.</li>
+        <li>Cuando se desbloquean temas nuevos, en la línea hay un omamori cada dos temas. Se abre tocándolo cuando completas los dos temas anteriores, una sola vez, y es azul.</li>
         <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
         <li>«Practicar N5» y «Practicar N4», con actividades de la app, son gratis y no desbloquean nada. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
         <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>

@@ -8,6 +8,7 @@ import { weekOf, zodiacOf } from '../lib/badges'
 import { claimLevel, claimLevels, levelPrizes, type LevelPrize, type PrizeKind } from '../lib/levels'
 import { level, levelXp, notifyTestRecorded, useStore } from '../lib/store'
 import { useBoost, useNow, useToday, useTotalXp } from '../lib/today'
+import type { OmamoriColor } from '../lib/pearls'
 import { playPrize } from '../lib/sounds'
 import { Xp, XpIcon } from './ui'
 import { photoName } from './Badges'
@@ -47,25 +48,28 @@ export function PrizeArt({ prize: { kind, avatar, topic }, small }: { prize: Lev
   if (kind === 'pieza') return <img className={cls} src="./shop/pieza.webp" alt="" draggable={false} />
   if (small) return (
     <svg className={cls} viewBox="0 0 28 40" aria-hidden>
-      <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#46325a" strokeWidth="4" />
-      <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#a877e0" strokeWidth="1.6" />
-      <path d="M8 9.5h12l6 6.5v20.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V16Z" fill="#ffd04a" stroke="#4a3226" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M5 17.5 9.3 12.6" stroke="#fff6cf" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="14" cy="25.5" r="6.6" fill="#5b2f94" stroke="#4a3226" strokeWidth="1.8" />
-      <path d="m14 20.8 1.4 3.3 3.3 1.4-3.3 1.4-1.4 3.3-1.4-3.3-3.3-1.4 3.3-1.4Z" fill="#ffe27a" />
+      <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#4a3226" strokeWidth="4" />
+      <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#e4573d" strokeWidth="1.6" />
+      <path d="M8 9.5h12l6 6.5v20.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V16Z" fill="#58a03f" stroke="#4a3226" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M5 17.5 9.3 12.6" stroke="#b9e08c" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="14" cy="25.5" r="6.6" fill="#fff3d6" stroke="#4a3226" strokeWidth="1.8" />
+      <path d="m14 20.8 1.4 3.3 3.3 1.4-3.3 1.4-1.4 3.3-1.4-3.3-3.3-1.4 3.3-1.4Z" fill="#e4573d" />
     </svg>
   )
-  return <OmamoriArt className={cls} />
+  return <OmamoriArt className={cls} color="verde" />
 }
 
-/** El omamori ilustrado de esta semana, o el dorado, cerrado */
-export function OmamoriArt({ className, gold }: { className: string; gold?: boolean }) {
+/** Los omamoris azul y verde llevan el kami de la semana; el dorado, su grulla */
+export const omamoriImg = (color: OmamoriColor, week: string) => (color === 'oro' ? './shop/omamori-oro.webp' : `./badges/${week}/omamori-${color}.webp`)
+
+/** Un omamori ilustrado, cerrado */
+export function OmamoriArt({ className, color }: { className: string; color: OmamoriColor }) {
   const today = useToday()
   const week = (BADGE_WEEKS.filter((w) => w.id <= weekOf(today)).pop() ?? BADGE_WEEKS[0]).id
   return (
     <span className={className}>
-      <img src={gold ? './shop/omamori-oro.webp' : `./badges/${week}/omamori.webp`} alt="" draggable={false} />
-      <img className="prize-lace" src={gold ? './shop/lazo-oro.webp' : './shop/lazo.webp'} alt="" draggable={false} />
+      <img src={omamoriImg(color, week)} alt="" draggable={false} />
+      <img className="prize-lace" src={color === 'oro' ? './shop/lazo-oro.webp' : './shop/lazo.webp'} alt="" draggable={false} />
     </span>
   )
 }

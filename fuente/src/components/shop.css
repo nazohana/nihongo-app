@@ -35,7 +35,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 /* ---------- Omamori ---------- */
 .omamori-modal { overflow: hidden; }
 .omamori-stage { place-self: center; display: flex; flex-direction: column; align-items: center; gap: 18px; color: #fff6e4; text-align: center; }
-.omamori-stage h2 { margin: 0; font-family: "Fredoka", var(--round); font-stretch: 87.5%; font-size: min(9vw, max(24px, calc(34px + var(--fs, 0px)))); line-height: 1.15; animation: in .4s ease both; }
+.omamori-stage h2 { margin: 0; padding-inline: 16px; text-wrap: balance; font-family: "Fredoka", var(--round); font-stretch: 87.5%; font-size: min(9vw, max(24px, calc(34px + var(--fs, 0px)))); line-height: 1.15; animation: in .4s ease both; }
 .omamori-hint { margin: 0; font-weight: 700; animation: hint 1.6s ease-in-out infinite; }
 @keyframes hint { 50% { opacity: .55; } }
 .omamori-stage h2, .omamori-hint { transition: opacity .2s; }
@@ -59,10 +59,14 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 @keyframes omamori-open { 0% { transform: none; animation-timing-function: cubic-bezier(.5, 0, .85, .75); } 65% { transform: translateZ(60px) rotateY(2turn); animation-timing-function: cubic-bezier(.2, .6, .5, 1); } 100% { transform: translateZ(150px) rotateY(2.4turn); } }
 .is-open .omamori { animation: omamori-fade 1.2s linear both; }
 @keyframes omamori-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
-/* El que se vuelve dorado gira igual hasta el destello, y sale de él ya de oro */
+/* El que cambia de color gira igual hasta el destello, que ya es del color nuevo, y sale de él cambiado */
+.next-verde { --next: #8fdc6a; }
+.next-oro { --next: #ffdc62; }
 .is-turn .omamori-spin { animation: omamori-turn .78s cubic-bezier(.5, 0, .85, .75) both; }
 @keyframes omamori-turn { from { transform: none; } to { transform: translateZ(60px) rotateY(2turn); } }
-.is-gold .omamori-spin { animation: omamori-gold 1.3s cubic-bezier(.15, .7, .3, 1) both; }
+.is-born .omamori-spin { animation: omamori-born 1.3s cubic-bezier(.15, .7, .3, 1) both; }
+.is-golden.is-born .omamori-spin { animation-name: omamori-gold; }
+@keyframes omamori-born { from { transform: translateZ(60px) rotateY(0); } to { transform: rotateY(2turn); } }
 /* Acaba donde empieza metal-sway */
 @keyframes omamori-gold { from { transform: translateZ(60px) rotateY(0); } to { transform: rotateX(5deg) rotateY(calc(2turn - 30deg)); } }
 .is-turned .omamori { animation: none; }
@@ -82,9 +86,10 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .is-golden .omamori-flash { color: #ffdc62; }
 .is-open .omamori-flash { animation: flash 1.2s linear both; }
 @keyframes flash { 0%, 62% { opacity: 0; } 66%, 100% { opacity: 1; } }
-.is-turn .omamori-flash { color: #ffdc62; animation: flash-turn .78s linear both; }
+.is-turn .omamori-flash, .is-born .omamori-flash { color: var(--next); }
+.is-turn .omamori-flash { animation: flash-turn .78s linear both; }
 @keyframes flash-turn { 0%, 94% { opacity: 0; } 100% { opacity: 1; } }
-.is-gold .omamori-flash { animation: flash-gold 1.3s ease-out both; }
+.is-born .omamori-flash { animation: flash-gold 1.3s ease-out both; }
 @keyframes flash-gold { 0%, 12% { opacity: 1; } 60%, 100% { opacity: 0; } }
 /* El dorado brilla mientras gira, antes de fundirse en dorado */
 .is-golden.is-open .omamori-flash { animation-name: flash-golden; }
@@ -109,14 +114,15 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .scroll-seal { display: block; width: 54px; margin: 8px 0 0 auto; transform: rotate(-5deg); mix-blend-mode: multiply; }
 
 /* Omamoris de marco, cada uno de su metal: --glow es el color de sus luces */
+.color-verde { --glow: 150, 224, 110; }
 .metal-oro { --glow: 255, 214, 92; }
 .metal-diamante { --glow: 130, 232, 255; }
 .metal-platino { --glow: 222, 206, 255; }
 .metal-rays { position: absolute; left: 50%; top: 50%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax; pointer-events: none; background: repeating-conic-gradient(rgba(var(--glow), .3) 0 9deg, transparent 9deg 24deg); -webkit-mask-image: radial-gradient(closest-side, #000 10%, transparent 62%); mask-image: radial-gradient(closest-side, #000 10%, transparent 62%); animation: metal-rays 40s linear infinite; }
 @keyframes metal-rays { to { transform: rotate(1turn); } }
-.is-metal .omamori-stage, .is-metal .omamori-prize { position: relative; }
+.omamori-stage, .is-metal .omamori-prize { position: relative; }
 .omamori-stage h2 small { display: block; font-size: 1.25em; color: #ffd84d; }
-.is-metal .omamori-stage h2 small { color: rgb(var(--glow)); }
+.is-metal .omamori-stage h2 small, .is-turned h2 small { color: rgb(var(--glow)); }
 .frame-prize { width: min(230px, 62%, 26vh); margin: 10px auto; }
 .frame-pearls { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px 0; font-weight: 800; white-space: nowrap; font-size: min(8vw, max(20px, calc(26px + var(--fs, 0px)))); }
 .frame-pearls img { width: 1.3em; height: 1.3em; filter: saturate(1.7) contrast(1.05); }
@@ -140,10 +146,10 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 @keyframes metal-sheen { 0% { transform: translateX(-60%); } 60%, 100% { transform: translateX(60%); } }
 .metal-spark { position: absolute; width: 17%; aspect-ratio: 1; margin: -8.5% 0 0 -8.5%; clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%); background: #fffbe0; animation: metal-spark 2.2s ease-in-out infinite backwards; }
 @keyframes metal-spark { 0%, 100% { transform: translateZ(40px) scale(0) rotate(0); } 40% { transform: translateZ(40px) scale(1) rotate(45deg); } 75% { transform: translateZ(40px) scale(0) rotate(90deg); } }
-.is-metal :is(.is-open, .is-gold) .omamori-float, :is(.is-open, .is-turn) .omamori-float { animation-play-state: paused; }
-.is-golden:is(.is-open, .is-gold) .omamori::before { animation: gold-burst 1.2s ease-out both; }
+.is-metal :is(.is-open, .is-born) .omamori-float, :is(.is-open, .is-turn) .omamori-float { animation-play-state: paused; }
+.is-golden.is-open .omamori::before, .is-born .omamori::before { animation: gold-burst 1.2s ease-out both; }
 @keyframes gold-burst { 0% { transform: translate(-50%, -50%); } 65% { transform: translate(-50%, -50%) scale(1.5); } 100% { transform: translate(-50%, -50%) scale(1.25); } }
-.is-golden.is-gold .omamori::before { animation-name: gold-settle; }
+.omamori-stage.is-born .omamori::before { animation-name: gold-settle; }
 @keyframes gold-settle { 0% { transform: translate(-50%, -50%) scale(.4); } 30% { transform: translate(-50%, -50%) scale(1.7); } 100% { transform: translate(-50%, -50%); } }
 
 .prize-photo { display: block; aspect-ratio: 1; object-fit: cover; width: min(230px, 62%, 30vh); margin: 10px auto 14px; border: var(--border); border-radius: 50%; }
@@ -167,15 +173,15 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 /* Mientras gira no lleva el marco del foco */
 .omamori-stage:not(.is-idle) .omamori { outline: none; }
 
-/* Con menos movimiento no gira ni destella: solo se desvanece, y el dorado aparece */
+/* Con menos movimiento no gira ni destella: solo se desvanece, y aparece el del color nuevo */
 @media (prefers-reduced-motion: reduce) {
   .omamori, .omamori-float, .omamori-hint, .omamori-stage h2, .pearl-chip span, .is-metal .omamori-float, .is-idle .metal-in, .is-open .omamori-spin, .is-turn .omamori-spin, .omamori-stage .omamori-flash, .is-open .metal-edge { animation: none; }
   .is-turn .omamori, .is-turn.is-turned .omamori { animation: omamori-fade .78s linear both; }
-  .is-gold.is-turned .omamori { animation: in .6s ease both; }
-  .is-gold .omamori-spin { animation: none; }
+  .is-born.is-turned .omamori { animation: in .6s ease both; }
+  .omamori-stage.is-born .omamori-spin { animation: none; }
   .metal-lights i, .metal-sheen { display: none; }
   .scroll > .scroll-mid, .scroll > .scroll-foot, .scroll-text { animation: none; }
-  .metal-rays, .is-metal .omamori-stage .omamori::before, .metal-spark { animation: none; }
+  .metal-rays, .omamori-stage .omamori::before, .metal-spark { animation: none; }
 }
 
 /* ---------- Tienda ---------- */
