@@ -1,6 +1,6 @@
-/* Con X2 o X3, las barras de nivel toman el color de su bebida (shop/x2.webp y x3.webp): azul o lila, en degradado. Encima va su animación (BoostFx.tsx) */
-.boost-2 { --boost: #1f6fd6; --xp-bar: linear-gradient(90deg, #1f6fd6, #35c4e4); }
-.boost-3 { --boost: #7c44cc; --xp-bar: linear-gradient(90deg, #6d3bd1, #c884ee); }
+/* Con X2 o X3, las barras de nivel toman el color de su bebida (shop/x2.webp y x3.webp): azul o lila. Encima van sus franjas en movimiento (BoostFx.tsx) */
+.boost-2 { --boost: #1f6fd6; --xp-bar: #3f8fd6; }
+.boost-3 { --boost: #7c44cc; --xp-bar: #9a62d6; }
 .spark-bar { position: relative; }
 .level-card .level-join { margin-top: 6px; }
 /* El lienzo sobresale de la barra lo que BoostFx le diga; fuera del botón del nivel para no llevar su sombra */
