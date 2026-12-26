@@ -1038,6 +1038,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
 .photo-opt { padding: 0; aspect-ratio: 1; border-radius: 50%; border: 2.5px solid var(--ink); overflow: hidden; }
 .photo-opt:has(.medal) { border: 0; }
+.frame-opts { grid-template-columns: repeat(2, 84px); gap: 14px; }
 .photo-opt[aria-pressed=true] { box-shadow: 0 0 0 4px var(--green); }
 .photo-opt:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 

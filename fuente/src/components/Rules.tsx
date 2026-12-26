@@ -12,6 +12,7 @@ import { STAGE_TOPICS } from '../lib/mission'
 import { WEEKLY_TIMES } from '../lib/weekly'
 import { PLACEMENT_LENGTH } from '../lib/placement'
 import { PRIZES } from '../lib/ranking'
+import { COLOR } from './Omamori'
 import { EXAM_PASS, levelXp, XP_HIT, XP_MIN, XP_PERFECT } from '../lib/store'
 import { Xp } from './ui'
 import { Price } from './Pearls'
@@ -54,15 +55,15 @@ export function Rules() {
       <p>Hay tres tipos, y cada uno trae una sola cosa. Algunos cambian de color al tocarlos: se tocan otra vez y traen un premio del color nuevo.</p>
 
       <h4>Omamori azul</h4>
-      <p>Lo dan los tests con menos del {PEARL_PCT}% de aciertos y la línea de Temas, cada dos temas completados.</p>
+      <p>Lo dan los tests con menos del {PEARL_PCT}% de aciertos, la línea de Temas, cada dos temas completados, y el tercer puesto del ranking del mes.</p>
       <Omamoris color="azul" />
 
       <h4>Omamori verde</h4>
-      <p>Lo dan los tests con {PEARL_PCT}% o más y los duelos.</p>
+      <p>Lo dan los tests con {PEARL_PCT}% o más, los duelos y el segundo puesto del ranking del mes.</p>
       <Omamoris color="verde" />
 
       <h4>Omamori dorado</h4>
-      <p>Lo dan la misión, el karaoke y la historieta de la semana, y aprobar el Test JLPT, en lugar del omamori del test.</p>
+      <p>Lo dan la misión, el karaoke y la historieta de la semana, y aprobar el Test JLPT, en lugar del omamori del test. También lo da el primer puesto del ranking del mes.</p>
       <Omamoris color="oro" />
 
       <h4>Si no puedes recibir un premio</h4>
@@ -136,9 +137,9 @@ export function Rules() {
       </ul>
 
       <h4>Ranking del mes y marcos</h4>
-      <p>Tu puesto depende de la experiencia que ganas en el mes. Si empatas con alguien, cuenta la mejor racha y después el nivel. Si acabas en uno de los tres primeros puestos, al empezar el mes siguiente recibes un omamori especial y llevas su marco en tu foto todo ese mes. Si no, llevas el marco básico.</p>
+      <p>Tu puesto depende de la experiencia que ganas en el mes. Si empatas con alguien, cuenta la mejor racha y después el nivel. Si acabas en uno de los tres primeros puestos, al empezar el mes siguiente recibes un marco para tu foto y un omamori. El marco se pone solo y dura ese mes. Mientras tanto, puedes cambiarlo por el básico tocando tu foto en Perfil. Si no ganas ninguno, llevas el básico.</p>
       <p>Con una cuenta ves en el ranking a otras personas y ellas te ven a ti. Si un amigo estrena Nekongo con tu enlace, entra en el ranking al crear su cuenta. Puedes dejar de aparecer en los ajustes de Perfil. Aunque no aparezcas, tu puesto se calcula igual y ganas los mismos premios.</p>
-      <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier} y {f.pearls} perlas</>])} />
+      <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier} y omamori {COLOR[f.omamori]}</>])} />
 
       <h4>Duelos</h4>
       <ul>

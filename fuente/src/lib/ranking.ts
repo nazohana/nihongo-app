@@ -1,13 +1,13 @@
 /**
  * Ranking del mes: por la experiencia ganada ese mes; si hay empate, por la mejor racha del mes y después por el nivel.
  * Los rivales salen de lib/bots.ts y las demás personas, si hay cuenta, de lib/rankingCloud.ts.
- * Al acabar el mes se cierra (closeMonth): los tres primeros reciben un omamori con perlas y el marco de su foto del mes siguiente.
+ * Al acabar el mes se cierra (closeMonth): los tres primeros llevan un marco en su foto el mes siguiente y reciben un omamori (pendingResult dice qué falta por enseñar).
  */
 import { useMemo } from 'react'
 import { addMonths, bestStreak, FRAMES, frameFor } from './badges'
 import { botsNow } from './bots'
 import { liveDuel, rivalXp } from './duels'
-import { addOmamori, doneOf } from './pearls'
+import { doneOf, giveRankingOmamori, rankingKey, type OmamoriColor } from './pearls'
 import { clipName, DEFAULT_NAME, getState, level, monthXp, notifyTestRecorded, studyDay, thisMonth, update, totalXp, useStore, type State } from './store'
 import { useToday } from './today'
 
@@ -70,25 +70,41 @@ function resultOf(pearls: State['pearls'], month: string) {
 export const monthsToClose = (s: Pick<State, 'log' | 'xp' | 'pearls' | 'duels'>, month = thisMonth()) =>
   [...new Set(Object.keys(s.log).map((d) => d.slice(0, 7)))].sort().filter((m) => m < month && monthXp(s, m) > 0 && !resultOf(s.pearls, m))
 
-/** Da el puesto final de ese mes, con su omamori si está entre los tres primeros. `myPlace`, si ya se sabe por ir detrás de muchas personas. */
+/** Guarda el puesto final de ese mes. `myPlace`, si ya se sabe por ir detrás de muchas personas. */
 export function closeMonth(month: string, people: Row[] = [], myPlace?: number) {
   const s = getState()
   const place = myPlace ?? standings(entryOf(s, month), s.duels, people, endOf(month)).find((r) => r.id === ME)!.place
-  const frame = frameFor(place)
-  const key = `${RESULT}${month}/${place}`
-  if (frame.place) addOmamori(key, { pearls: frame.pearls, frame: frame.tier, month, place })
-  else update((x) => { x.pearls[key] = 0 })
+  update((x) => { x.pearls[`${RESULT}${month}/${place}`] = 0 })
   queueMicrotask(notifyTestRecorded)
 }
 
-/** Marco que llevo este mes y el puesto del mes pasado que me lo dio */
+export type MonthStep = 'puesto' | 'marco' | 'omamori'
+/** Lo que queda por enseñar de los meses cerrados, del más antiguo al más reciente: `<paso>/<AAAA-MM>`. Primero el puesto (State.seen, puesto/…) y, a los tres primeros, el marco si aún lo pueden llevar (marco/…) y su omamori, que se sortea justo antes de abrirse. */
+export function pendingResult({ pearls, seen }: Pick<State, 'pearls' | 'seen'>, now = thisMonth()): `${MonthStep}/${string}` | null {
+  const months = [...new Set(Object.keys(pearls).filter((k) => k.startsWith(RESULT)).map((k) => k.split('/')[1]))].sort()
+  for (const m of months) {
+    if (!seen.includes(`puesto/${m}`)) return `puesto/${m}`
+    if (!frameFor(resultOf(pearls, m)).place) continue
+    if (m === addMonths(now, -1) && !seen.includes(`marco/${m}`)) return `marco/${m}`
+    if (!(rankingKey(m) in pearls)) return `omamori/${m}`
+  }
+  return null
+}
+export const useResult = (month: string) => useStore((s) => resultOf(s.pearls, month)) ?? 0
+/** Da el omamori de ese mes, según el puesto */
+export function giveMonthOmamori(month: string) {
+  const { place, omamori } = frameFor(resultOf(getState().pearls, month))
+  if (place && omamori) giveRankingOmamori(month, place, omamori)
+}
+
+/** Marco que llevo este mes, el que gané (won) y el puesto del mes pasado que me lo dio. El ganado se pone solo; en la ventana de la foto se puede cambiar por el básico hasta que acabe el mes. */
 export function useMyFrame() {
   const last = addMonths(useToday().slice(0, 7), -1)
-  const pearls = useStore((s) => s.pearls)
+  const pearls = useStore((s) => s.pearls), plain = useStore((s) => s.plainFrame) === last
   return useMemo(() => {
-    const place = resultOf(pearls, last)
-    return { ...frameFor(place), place, month: last }
-  }, [pearls, last])
+    const place = resultOf(pearls, last), won = frameFor(place)
+    return { ...(plain ? frameFor() : won), won: won.tier, place, month: last }
+  }, [pearls, last, plain])
 }
 /** Premios, del primer puesto al último */
-export const PRIZES = FRAMES.filter((f) => f.place).reverse() as (typeof FRAMES[number] & { place: number })[]
+export const PRIZES = FRAMES.filter((f) => f.place).reverse() as (typeof FRAMES[number] & { place: number; omamori: OmamoriColor })[]

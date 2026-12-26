@@ -1,0 +1,60 @@
+import { frameFor, addMonths, monthWord } from '../lib/badges'
+import { useResult } from '../lib/ranking'
+import { useStore } from '../lib/store'
+import { Screen } from './AfterTest'
+import { Confetti, FramedPhoto } from './Badges'
+import { Face } from './Face'
+import { EndingCat } from './Gambare'
+import './month-result.css'
+
+/* Al empezar el mes, a pantalla completa y una tras otra: el puesto del mes anterior y, a los tres primeros, su marco y su omamori (pendingResult, en lib/ranking.ts). */
+
+/** El podio, con tu foto en tu escalón */
+function Podium({ place }: { place: number }) {
+  const photo = useStore((s) => s.photo) ?? ''
+  return (
+    <div className="podium" aria-hidden>
+      {[2, 1, 3].map((n) => (
+        <div key={n} className={`podium-${n} ${n === place ? 'mine' : ''}`}>
+          {n === place && <span className="podium-photo"><Face photo={photo} /></span>}
+          <b>{n}</b>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function MonthResult({ month, onClose }: { month: string; onClose: () => void }) {
+  const place = useResult(month)
+  const won = !!frameFor(place).place
+  const title = `Quedaste ${place}.º en el ranking de ${monthWord(month)}`
+  return (
+    <>
+      <Screen label={title} sound={won ? 'badge' : 'suerte'} ok={won ? '¡Soy lo más!' : '¡A por ello!'} onClose={onClose}>
+        {won ? <Podium place={place} /> : <EndingCat cat="taiko" />}
+        <h2>{title}</h2>
+        {won
+          ? <p className="party-text"><b>¡Eres toda una leyenda!</b> Recoge tus premios ya mismo.</p>
+          : <p className="party-text">¡Más suerte la próxima vez! Sigue esforzándote y llegarás lejos. <b>¡¡Ganbareee!!</b></p>}
+      </Screen>
+      {won && <div className="result-confetti"><Confetti /></div>}
+    </>
+  )
+}
+
+/** El marco ganado, que ya está puesto. month: el del ranking; se lleva todo el mes siguiente. */
+export function FrameWon({ month, onClose }: { month: string; onClose: () => void }) {
+  const { tier } = frameFor(useResult(month))
+  const legend = useStore((s) => s.photo?.startsWith('leyenda/'))
+  const now = monthWord(addMonths(month, 1))
+  return (
+    <Screen label={`¡Marco de ${tier}!`} sound="marco" ok="¡Me encanta!" onClose={onClose}>
+      <h2>¡Marco de {tier}!</h2>
+      <div className="medal-pop frame-prize"><FramedPhoto tier={tier} /></div>
+      <p className="party-text">{legend
+        ? <>Lo verás en cuanto cambies de foto: la que llevas es una leyenda y tiene su propio marco. Se cambia tocando tu avatar en Perfil.</>
+        : <><b>Ya lo llevas puesto:</b> tu marco se ha cambiado solo. Si prefieres otro, tócalo en tu avatar, en Perfil.</>}</p>
+      <p className="party-text">Solo puedes usarlo en {now}. ¡Sigue mejorando cada mes para ganar otro!</p>
+    </Screen>
+  )
+}

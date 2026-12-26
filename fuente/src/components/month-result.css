@@ -1,0 +1,18 @@
+/* Pantallas del principio del mes: puesto en el ranking y marco (MonthResult.tsx) */
+.podium { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; width: min(330px, 100%); margin: 0 auto 26px; }
+.podium > div { display: flex; flex-direction: column; align-items: center; }
+.podium b { width: 100%; box-sizing: border-box; padding-top: 12px; border: var(--border); border-radius: 4px 4px 0 0; color: #3a2a20; font-size: 34px; font-weight: 800; line-height: 1; text-align: center; }
+.podium > :not(.mine) b { opacity: .45; }
+.podium-1 b { height: min(150px, 19vh); background: #ffd04a; }
+.podium-2 b { height: min(110px, 14vh); background: #d5dbe2; }
+.podium-3 b { height: min(78px, 11vh); background: #e0a070; }
+.podium-photo { width: min(112px, 15vh, 100%); aspect-ratio: 1; margin-bottom: 10px; box-sizing: border-box; overflow: hidden; border: var(--border); border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .podium .mine b { animation: podium-up .6s .1s cubic-bezier(.3, 1.3, .5, 1) backwards; transform-origin: 50% 100%; }
+  .podium-photo { animation: podium-photo .7s .55s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+}
+@keyframes podium-up { from { transform: scaleY(.2); } }
+@keyframes podium-photo { from { transform: translateY(-60vh); } }
+.result-confetti { position: fixed; inset: 0; z-index: 61; pointer-events: none; }
+/* El marco, en grande y en medio */
+.frame-prize { width: min(330px, 84%, 40vh); margin: 20px auto 12px; }

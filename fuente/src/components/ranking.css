@@ -59,8 +59,10 @@
 .prize-list b { font-size: max(15px, calc(19px + var(--fs, 0px))); line-height: 1.2; }
 .prize-list p { margin: 4px 0 6px; }
 .prize-list .basic p { margin-bottom: 0; }
-.prize-pearls { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; }
-.prize-pearls img { width: 1.4em; height: 1.4em; filter: saturate(1.7) contrast(1.05); }
+.prize-extra { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.prize-extra .prize-omamori { flex: none; position: relative; width: 26px; height: 50px; }
+.prize-extra .prize-omamori img { position: absolute; left: 0; bottom: 0; width: 100%; }
+.prize-extra .prize-omamori .prize-lace { left: 9%; bottom: auto; top: -3px; width: 82%; }
 .sheet-body h3 { margin: 26px 0 16px; }
 .sheet-body h3 + p { margin: 0; }
 

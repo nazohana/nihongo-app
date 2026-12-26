@@ -11,7 +11,8 @@ import { useToday } from '../lib/today'
 import { lastDay } from '../lib/year'
 import { FramedPhoto } from './Badges'
 import { Deadline } from './Deadline'
-import { PEARL } from './Pearls'
+import { COLOR } from './Omamori'
+import { OmamoriArt } from './LevelPath'
 import type { StartQuiz } from '../App'
 import { DuelSheet } from './Duels'
 import { Sheet } from './Sheet'
@@ -132,7 +133,7 @@ function PrizeBanner({ month, onMore }: { month: string; onMore: () => void }) {
     <section className="prize-banner" aria-labelledby="prize-title">
       <div className="prize-text">
         <p>Premios de {monthWord(month)}</p>
-        <h2 id="prize-title">Gana un marco para tu foto</h2>
+        <h2 id="prize-title">Gana un marco y un omamori</h2>
         <button className="btn primary" onClick={onMore}>Más información</button>
       </div>
       <img className="prize-ring big" src="./badges/platino-cuarto.webp" alt="" draggable={false} />
@@ -149,15 +150,15 @@ function PrizeSheet({ month, onClose }: { month: string; onClose: () => void }) 
   const next = monthWord(addMonths(month, 1))
   return (
     <Sheet title={`Premios de ${monthWord(month)}`} onClose={onClose}>
-      <p className="prize-intro">Tienes hasta el {dayName(lastDay(month))}. Si acabas en uno de los tres primeros puestos, recibes un omamori especial con tu marco y tus perlas.</p>
+      <p className="prize-intro">Tienes hasta el {dayName(lastDay(month))}. Si acabas en uno de los tres primeros puestos, al empezar {next} recibes un marco para tu foto y un omamori.</p>
       <ol className="prize-list">
         {PRIZES.map((f, i) => (
           <li key={f.tier}>
             <FramedPhoto tier={f.tier} />
             <div>
               <b><span>{f.place}.º</span> {frameTitle(f.tier)}</b>
-              <p>Acaba {monthWord(month)} en el {PLACES[i]} puesto y lo llevarás en tu foto todo {next}.</p>
-              <span className="prize-pearls"><img src={PEARL} alt="" />{f.pearls} perlas</span>
+              <p>Acaba {monthWord(month)} en el {PLACES[i]} puesto y tu foto lo llevará todo {next}. En Perfil puedes cambiarlo.</p>
+              <span className="prize-extra"><OmamoriArt className="prize-omamori" color={f.omamori} />y un omamori {COLOR[f.omamori]}</span>
             </div>
           </li>
         ))}

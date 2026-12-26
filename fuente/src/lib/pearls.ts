@@ -18,7 +18,8 @@
  *   aprobado/avatar/<id>/<at>    ídem, con un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   aprobado/pieza/<lunes>/<at>  ídem, con una pieza del puzzle de esa semana; siempre 0 perlas
  *   aprobado/avatar|pieza/…      también de cualquier otro omamori que los traiga (test, duelo, tema o semanal); sus perlas van con la clave de su origen
- *   puesto/<AAAA-MM>/<n>         omamori por acabar ese mes en el puesto n del ranking; da el marco del mes siguiente
+ *   puesto/<AAAA-MM>/<n>         puesto n en el ranking de ese mes; da el marco del mes siguiente (lib/ranking.ts); siempre 0 perlas
+ *   ranking/<AAAA-MM>            omamori por acabar ese mes entre los tres primeros; 0 perlas si trajo otra cosa
  *   marco/<AAAA-MM>/<metal>      de cuando los marcos se ganaban por nivel; en diciembre de 2026 los niveles eran por mes (nivel/2026-12/…)
  *   duelo/<id>                   omamori por participar en ese duelo (lib/duels.ts); 0 perlas si trajo otra cosa
  *   examen/test/duelo-<id>       examen JLPT gratis del omamori de ese duelo; siempre 0 perlas
@@ -49,7 +50,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
 import { EXPERIENCES_OPEN, LEVEL_AVATARS, PRAYERS, PRICES, releasedAvatars } from '../data/shop'
-import { addDays, PIECES, piecesIn, weekBadge, weekDays, weekOf, type Tier } from './badges'
+import { addDays, PIECES, piecesIn, weekBadge, weekDays, weekOf } from './badges'
 import { CHANGE_DAY, getState, markSeen, notifyTestRecorded, streakDays, studyDay, update, useStore, type State } from './store'
 
 type Ledger = State['pearls']
@@ -249,7 +250,7 @@ export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
 /** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking, con este marco de premio: es el de metal */ frame?: Tier; month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae experiencia triple para ese día */ x3?: string; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Tema que desbloquea */ topic?: string; /** Por terminar el Test JLPT: si no se aprueba, es pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Por una misión semanal */ weekly?: true; /** Trae un protector de racha */ protector?: true; /** De qué color es y, si cambia al tocarlo, en cuáles se va convirtiendo. Sin él (niveles), verde; los del ranking son de metal */ colors?: OmamoriColor[]; /** El de la línea de Temas, por completar dos temas */ pair?: true; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
+export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking */ month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae experiencia triple para ese día */ x3?: string; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Tema que desbloquea */ topic?: string; /** Por terminar el Test JLPT: si no se aprueba, es pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Por una misión semanal */ weekly?: true; /** Trae un protector de racha */ protector?: true; /** De qué color es y, si cambia al tocarlo, en cuáles se va convirtiendo. Sin él (niveles), verde */ colors?: OmamoriColor[]; /** El de la línea de Temas, por completar dos temas */ pair?: true; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
 const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
@@ -264,7 +265,7 @@ export function usePearls() {
 export const PEARL_PCT = 70
 export const between = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1))
 
-/** Los colores dicen lo que puede traer: azul, el sencillo (menos de PEARL_PCT y el de cada dos temas); verde, el bueno (PEARL_PCT o más, duelos y niveles), y dorado, el especial. */
+/** Los colores dicen lo que puede traer: azul, el sencillo (menos de PEARL_PCT y el de cada dos temas); verde, el bueno (PEARL_PCT o más, duelos y niveles), y dorado, el especial. Los tres primeros del ranking del mes reciben uno de cada. */
 export type OmamoriColor = 'azul' | 'verde' | 'oro'
 type Kind = 'perlas' | 'mensaje' | 'x2' | 'x3' | 'protector' | 'pieza' | 'avatar' | 'examen' | 'sube'
 /** Qué trae cada uno, de cada 100 veces, y cuántas perlas. «sube»: al tocarlo pasa al color siguiente, y se sortea con la tabla de ese. */
@@ -324,18 +325,27 @@ export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
 }
 
 /** Por participar en un duelo, sea cual sea el resultado */
-export const giveDuelOmamori = (id: string) => giveOnce(`duelo/${id}`, 'verde')
+export const giveDuelOmamori = (id: string) => enqueue(once(`duelo/${id}`, 'verde'))
 /** El que hay en la línea de Temas cada dos temas, con el id del segundo: se recoge una vez, con los dos completados */
 export function claimTopicOmamori(id: string) {
-  giveOnce(`tema/${id}`, 'azul')
+  enqueue(once(`tema/${id}`, 'azul', { pair: true }))
   queueMicrotask(notifyTestRecorded)
 }
 
 /** Un omamori de ese color, una sola vez por clave (<tipo>/<id>) */
-function giveOnce(key: string, color: OmamoriColor) {
-  if (key in getState().pearls) return
+function once(key: string, color: OmamoriColor, extra?: Partial<Omamori>): Omamori | null {
+  if (key in getState().pearls) return null
   update((s) => { s.pearls[key] = 0 })
-  setQueue([...queue, { ...draw(color, key), ...(color === 'azul' && { pair: true as const }) }])
+  return { ...draw(color, key), ...extra }
+}
+const enqueue = (o: Omamori | null) => { if (o) setQueue([...queue, o]) }
+
+export const rankingKey = (month: string) => `ranking/${month}`
+/** El de los tres primeros del ranking de un mes, tras la ventana de su marco: se abre el primero */
+export function giveRankingOmamori(month: string, place: number, color: OmamoriColor) {
+  const o = once(rankingKey(month), color, { month, place })
+  if (o) setFirst(o)
+  queueMicrotask(notifyTestRecorded)
 }
 
 /* ---------- qué trae cada omamori ---------- */

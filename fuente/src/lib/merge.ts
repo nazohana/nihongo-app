@@ -30,10 +30,10 @@ const dropLearned = (review: State['review'], learned: Record<string, number>) =
   Object.fromEntries(Object.entries(review).filter(([k, e]) => !(learned[k] > 0 && e.last <= learned[k])))
 const uniqBy = <T,>(a: T[], key: (x: T) => string) => { const m = new Map<string, T>(); a.forEach((x) => m.set(key(x), x)); return [...m.values()] }
 
-/** Cada entrada es única: ni se duplican ni se pierden. Los regalos de invitación bajaron de 50 a 25: si no coinciden, vale el mayor. */
+/** Cada entrada es única: ni se duplican ni se pierden. Si no coinciden, vale el mayor: los regalos de invitación, que bajaron de 50 a 25, y el omamori del ranking, si se abrió en dos dispositivos sin conexión. */
 function mergePearls(R: State['pearls'], L: State['pearls']) {
   const out = { ...R, ...L }
-  for (const k in out) if (k.startsWith('invitacion/')) out[k] = Math.max(R[k] ?? 0, L[k] ?? 0)
+  for (const k in out) if (/^(invitacion|ranking)\//.test(k)) out[k] = Math.max(R[k] ?? 0, L[k] ?? 0)
   return out
 }
 
@@ -50,9 +50,10 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
   return {
     ...L,
     epoch: R.epoch,
-    // Nombre, foto y ranking: si se cambiaron aquí, gana lo de aquí
+    // Nombre, foto, marco y ranking: si se cambiaron aquí, gana lo de aquí
     name: L.name !== B?.name ? L.name : (R.name ?? L.name),
     photo: L.photo !== B?.photo ? L.photo : (R.photo ?? L.photo),
+    plainFrame: L.plainFrame !== B?.plainFrame ? L.plainFrame : (R.plainFrame ?? L.plainFrame),
     // Al entrar por primera vez en un dispositivo, basta con que en uno se haya pedido no salir
     ranking: !B && (R.ranking === false || L.ranking === false) ? false : L.ranking !== B?.ranking ? L.ranking : (R.ranking ?? L.ranking),
     xp: num(R.xp, L.xp, b.xp),
