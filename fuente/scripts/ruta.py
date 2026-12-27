@@ -59,7 +59,7 @@ def centred(im):
         end, d = (xs[:30].mean(), y) if y < h / 2 else (xs[-30:].mean(), h - 1 - y)
         t = max(0, 1 - max(0, d - 40) / REACH)
         move = round((im.width / 2 - end) * t * t * (3 - 2 * t))
-        out[y] = a[y, np.clip(np.arange(im.width) - move, 0, im.width - 1)]
+        out[y] = a[y, im.width - 1 - np.abs(im.width - 1 - np.abs(np.arange(im.width) - move))]  # lo que falta en un lado, en espejo
     return Image.fromarray(out)
 
 def bare(strip):
