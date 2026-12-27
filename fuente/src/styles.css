@@ -774,7 +774,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .dish .pic { width: 72px; height: 72px; border: var(--border); border-radius: 4px; }
 @media (min-width: 641px) { .match-cards.wide { grid-template-columns: repeat(3, 1fr); } }
 /* Palabras de una lección: cada carta con todo el ancho; en pantallas grandes, las columnas que quepan enteras */
-.vocab-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px; }
+.vocab-list { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px; }
 .word-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .word-list.long { grid-template-columns: 1fr 1fr; }
 .word-list li { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 6px; background: var(--card); border: var(--border); border-radius: 4px; font-size: max(10px, calc(26px + var(--fs, 0px))); line-height: 1.5; }
