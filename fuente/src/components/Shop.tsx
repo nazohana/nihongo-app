@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
 import { EXPERIENCE_DETAILS } from '../data/experiences'
-import { EXPERIENCES, EXPERIENCES_OPEN, PRICES, shopAvatars, type Experience, type Food } from '../data/shop'
+import { EXPERIENCES, EXPERIENCES_OPEN, PRICES, shopAvatars, type Experience } from '../data/shop'
 import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {
-  askBuy, avatarKey, balance, brokenStreak, boostKey, boostOn, boostStart, buy, experienceKey, itemKey, pastAvatars, pieceOffers, protectorKey, protectors, useCart, useDone, usePearls, type Boost, type ExamLevel, type Product,
+  askBuy, avatarKey, balance, brokenStreak, boostOn, boostStart, buy, experienceKey, itemKey, pastAvatars, pieceOffers, protectors, useCart, useDone, usePearls, type ExamLevel, type Product,
 } from '../lib/pearls'
+import { dealsOf, withDeal } from '../lib/deals'
+import { boostProduct, foodProduct, pieceProduct, protectorProduct, TIMES, type Item } from '../lib/products'
 import type { StartQuiz } from '../App'
 import { JLPT_LENGTH } from '../lib/jlpt'
 import { examCover, useJlptTry } from './jlptTry'
@@ -22,11 +24,11 @@ import { photoName } from './Badges'
 import { PEARL, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { Stone } from './Stone'
-import { foodImg, SpiritNow, spiritName } from './Spirit'
-import { careAfter, spiritOf, FEAST_DAYS, foodKey, foodsFor, kindName, useCare, type Care } from '../lib/spirits'
-import { moodImg } from '../data/spirits'
+import { SpiritNow } from './Spirit'
+import { foodsFor, kindName, spiritOf, useCare } from '../lib/spirits'
 import { HeroHeader, ImgTag, SectionHero } from './ui'
 import './shop.css'
+import './deals.css'
 
 /** Entrada a la tienda desde Perfil */
 export function ShopBanner({ onOpen }: { onOpen: () => void }) {
@@ -38,19 +40,26 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
   )
 }
 
+export const ProductArt = ({ p }: { p: Product }) => (p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />)
+
+/** El precio y, si es una ganga, el de antes tachado */
+const DealPrice = ({ p }: { p: Product }) => (p.deal ? <span className="price-was"><s><span className="sr-only">Antes, </span>{p.deal.was}</s><Price n={p.price} /></span> : <Price n={p.price} />)
+
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
 function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string; wide?: boolean }) {
   return (
     <button className={`shop-card ${wide ? 'wide' : ''}`} disabled={!!off} onClick={() => askBuy(p)}>
-      <span className="shop-art">{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />}{p.free && <ImgTag text={p.free} />}</span>
+      <span className="shop-art"><ProductArt p={p} />{p.free ? <ImgTag text={p.free} /> : p.deal && <ImgTag text={`Ganga −${p.deal.off} %`} />}</span>
       <span className="shop-info">
         <b><Ja text={p.title} /></b>
         {(off ?? note) && <small>{off ?? note}</small>}
-        {!p.free && <Price n={p.price} />}
+        {!p.free && <DealPrice p={p} />}
       </span>
     </button>
   )
 }
+
+const ItemCard = ({ p, off, wide }: { p: Item; off?: string; wide?: boolean }) => <Card p={p} note={p.note} off={off} wide={wide} />
 
 /** Experiencia: abre su detalle, también si aún no se vende o ya se tiene este mes */
 function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolean; wide: boolean; onOpen: () => void }) {
@@ -135,30 +144,15 @@ const storyProduct = (s: Story, week: string): Product => ({
   text: `Una historieta de ${s.pages.length} páginas con su quiz de 5 preguntas, para siempre.`, thanks: 'Ábrela cuando quieras en Home: tiene su propia tarjeta dentro del header de las historietas.',
 })
 
-/** Qué hace una comida, según quién la come */
-const foodNote = (f: Food) => (f.kind ? `Lo alimenta ${f.days === 1 ? '1 día' : `${f.days} días`}` : 'Lo cura del todo')
-/** Comida para el espíritu que acompaña. Al comprarla se la come él solo; si no tiene hambre, la guarda. `price`: por si está rebajada. */
-export function foodProduct(f: Food, care: Care, photo: string | undefined, price = f.price): Product {
-  const after = careAfter(f.id), name = spiritName(photo), saved = (after?.stock ?? 0) - care.stock
-  return {
-    key: foodKey(f.id), price, title: f.name, img: foodImg(f.id), after: after?.art && moodImg(after.art, after.mood), done: '¡Ñam, ñam!',
-    text: f.kind ? `${foodNote(f)} aunque no practiques. Se la come solo cuando tiene hambre; mientras tanto se guarda y no caduca.` : `Le quita toda el hambre y la tristeza, y lo deja muy contento ${FEAST_DAYS} días aunque no practiques.`,
-    thanks: !f.kind ? `${name} está muy contento.` : !after?.hunger && saved < f.days ? `${name} ya no tiene hambre.` : saved > 0 ? `${name} no tiene hambre ahora: se guarda para el día que no practiques.` : `${name} se lo ha comido, pero aún tiene hambre de ${after?.hunger === 1 ? '1 día' : `${after?.hunger} días`}.`,
-  }
-}
-
 const experience = (e: Experience, today: string): Product => ({
   key: experienceKey(e.id, today), price: e.price, title: e.title, img: `./shop/exp-${e.id}.webp`,
   text: `${e.note}. Puedes conseguirla una vez al mes.`, thanks: 'Ya es tuya este mes.',
 })
 
 const FEW = 6
-const TIMES: Record<Boost, string> = { 2: 'doble', 3: 'triple' }
 
 /** Secciones a las que se puede llegar directamente: su id en la página */
 export const SAVER_PLACE = 'salvador', FOOD_PLACE = 'comida'
-
-const protector = { text: 'Mantiene tu racha un día que no estudies. Se gasta solo y no caduca.', thanks: 'Se usará solo el día que no estudies. Lo verás en tu calendario de racha.' }
 
 /** `at`: sección en la que se abre, en lugar de arriba */
 export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string; onBack: () => void }) {
@@ -178,7 +172,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   // Después de que la cabecera ponga la pantalla arriba
   useEffect(() => { if (at) document.getElementById(at)?.scrollIntoView({ block: 'start' }) }, [at])
   const care = useCare()
-  const photo = useStore((s) => s.photo)
+  const state = useStore((s) => s)
+  const deals = useMemo(() => dealsOf(state, today), [state, today])
   const pieces = pieceOffers({ days, pearls })
   const broken = brokenStreak(done)
   const shields = protectors({ days, pearls })
@@ -208,7 +203,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           <h2>Comida para tu espíritu</h2>
           <SpiritNow />
           <p className="muted">Practicar también lo alimenta. Lo que ves es comida de {kindName(care.kind).toLowerCase()}, porque es quien te acompaña ahora.</p>
-          <div className="shop-grid three">{foodsFor(care.kind).map((f) => <Card key={f.id} note={foodNote(f)} p={foodProduct(f, care, photo)} />)}</div>
+          <div className="shop-grid three">{foodsFor(care.kind).map((f) => <ItemCard key={f.id} p={withDeal(foodProduct(f, state, today), 'comida', deals)} />)}</div>
         </section>
       )}
 
@@ -218,13 +213,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           <h2>Piezas místicas</h2>
           <p className="muted">Completa antes la piedra de esta semana e invoca a su espíritu. Una pieza comprada no cuenta como día de estudio ni para tu racha.</p>
           <div className="shop-grid">
-            {pieces.map(({ week, n, key, price }, i) => (
-              <Card key={key} note={n === PIECES ? 'Completa la piedra' : `Te quedas con ${n} de ${PIECES}`} off={i ? 'Primero consigue la anterior' : undefined} p={{
-                key, price, puzzle: { week, n }, title: `Pieza mística ${n} de ${PIECES}`,
-                text: n === PIECES ? 'La última pieza mística de esta semana. Con ella invocas a tu espíritu.' : 'La siguiente pieza mística de esta semana. No cuenta como día de estudio.',
-                thanks: n === PIECES ? '¡La piedra está completa! Algo se mueve dentro…' : `Ya tienes ${n} de las ${PIECES} piezas místicas.`,
-              }} />
-            ))}
+            {pieces.map((o, i) => <ItemCard key={o.key} p={i ? pieceProduct(o) : withDeal(pieceProduct(o), 'pieza', deals)} off={i ? 'Primero consigue la anterior' : undefined} />)}
           </div>
         </section>
       )}
@@ -235,13 +224,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           {active && <p className="x2-now"><span className="x2-tag">X{active}</span> Ahora está activo: cada test da el {TIMES[active]} de experiencia hasta las 24:00.</p>}
           <p className="muted">Dura 24 horas y se activa {boostStart(tomorrow)}, no al comprarlo. Solo puede haber uno por día.</p>
           <div className="shop-grid">
-            {([2, 3] as const).map((n) => (
-              <Card key={n} note={`El ${TIMES[n]} en todos los tests`} p={{
-                key: boostKey(n, tomorrow), price: PRICES[`x${n}`], img: `./shop/x${n}.webp`, title: `X${n} en experiencia durante 24 h`,
-                text: `Todos los tests te darán el ${TIMES[n]} de experiencia durante 24 horas. No empieza ahora: se activa ${boostStart(tomorrow)}.`,
-                thanks: `Se activa ${boostStart(tomorrow)} y dura 24 horas.`,
-              }} />
-            ))}
+            {([2, 3] as const).map((n) => <ItemCard key={n} p={withDeal(boostProduct(n, tomorrow), `x${n}`, deals)} />)}
           </div>
         </section>
       )}
@@ -257,7 +240,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         <p className="muted">Mantiene tu racha un día que no estudies. Se gasta solo y no caduca. Cada mes recibes uno gratis. {shields ? <b>Tienes {shields}.</b> : 'Ahora no tienes ninguno.'}</p>
         {broken && <p className="muted">Tu racha de {broken.lost} días se ha cortado. Con {need} {need === 1 ? 'protector' : 'protectores'} más la recuperas y se queda en {broken.total}.</p>}
         <div className="shop-stack">
-          <Card wide note="Puedes guardar varios" p={{ key: protectorKey(), price: PRICES.streak, img: './shop/protector.webp', title: 'Protector de racha', ...protector }} />
+          <ItemCard wide p={withDeal(protectorProduct(), 'protector', deals)} />
         </div>
       </section>
 
@@ -343,6 +326,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
           ) : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh={bought} /> : <img src={bought && p.after ? p.after : p.img} alt="" draggable={false} />}</span>}
           <h2>{bought ? p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!') : <Ja text={p.title} />}</h2>
           <p className="party-text">{bought ? p.thanks : p.text}</p>
+          {!bought && p.deal && <p className="party-text"><b>Ganga de la semana:</b> antes, {p.deal.was} perlas. Solo una vez.</p>}
           {!bought && p.price > 0 && <p className="buy-have">Tienes <img src={PEARL} alt="" /> <b>{have}</b>{left > 0 && <> · te faltan <b>{left}</b></>}</p>}
         </div>
         {bought ? (
@@ -358,7 +342,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
         ) : (
           <>
             <button className="btn primary wide buy-btn" disabled={left > 0} onClick={() => {
-              if (!buy(p.key, p.price)) return
+              if (!buy(p.key, p.price, p.deal?.key)) return
               if (p.go) { close(); p.go.run(); return }
               setBought(true)
               const sound = BUY_SOUND[p.key.split('/')[1]]

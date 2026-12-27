@@ -96,7 +96,8 @@ export function startCare() {
 }
 
 /** Cómo quedaría al darle esa comida */
-export const careAfter = (id: string) => { const s = getState(); return careOf({ ...s, pearls: { ...s.pearls, [foodKey(id)]: 0 } }) }
+export const careAfter = (s: Source, id: string, today = studyDay()) => careOf({ ...s, pearls: { ...s.pearls, [foodKey(id)]: 0 } }, today)
+export const foodImg = (id: string) => `./spirits/comida/${id}.webp`
 
 /** Su cara con ese ánimo, si tiene dibujos propios */
 export const faceImg = (photo: string | undefined, mood: Mood) => { const art = spiritOf(photo)?.art; return art && moodImg(art, mood) }

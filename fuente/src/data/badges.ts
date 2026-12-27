@@ -39,13 +39,13 @@ export const BADGE_WEEKS: BadgeWeek[] = [
   },
   {
     id: '2026-12-28',
-    theme: 'だるま|El daruma',
+    theme: 'だるま|Daruma',
     promo: 'El daruma es el amuleto japonés de los propósitos: por mucho que lo empujes, siempre vuelve a ponerse en pie. No hay mejor compañía para empezar el año: elige tu meta y a por ella.',
     clue: 'Es un espíritu tranquilo y muy cabezota: por más que lo empujes, no se queda en el suelo. Si le cuentas un propósito, no lo olvida.',
     kind: 'kami', art: 'daruma', stone: { base: 'kami' }, omamori: true,
     names: {
       1: '雪{ゆき}の 朝{あさ}|Mañana de nieve', 2: '竹{たけ}の 庭{にわ}|Jardín de bambú', 3: '門松{かどまつ}|Adornos de Año Nuevo', 4: '梅{うめ}の 花{はな}|Flores de ciruelo',
-      5: '提灯{ちょうちん}の 夜{よる}|Noche de farolillos', 6: '赤{あか}い 鳥居{とりい}|Torii rojo', 7: '初日{はつひ}の 出{で}|Primer amanecer del año', 8: '七転{ななころ}び 八起{やお}き|Cae siete veces, levántate ocho',
+      5: '提灯{ちょうちん}の 夜{よる}|Noche de farolillos', 6: '赤{あか}い 鳥居{とりい}|Torii rojo', 7: '初日{はつひ}の 出{で}|Primer amanecer del año', 8: 'だるま|Daruma, el que siempre se levanta',
     },
   },
   {

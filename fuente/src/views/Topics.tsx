@@ -15,6 +15,7 @@ import { ComicSection, KaraokeSection } from './Media'
 import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
 import { MissionSection } from '../components/Mission'
+import { DealsSection } from '../components/Deals'
 import { DONE_PCT, hasContent, subTest, topicTest } from '../lib/lesson'
 import { testLength } from '../lib/pace'
 import { AccountPromo } from '../components/Account'
@@ -125,7 +126,7 @@ export function TopicsTab({ start, home, open, onRoute, onAccount }: { start: St
 
       <NextStop start={start} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
-      {/* Aquí va «Gangas de la tienda» */}
+      <DealsSection />
       <MissionSection start={start} />
 
       {unlocked.N4 ? (

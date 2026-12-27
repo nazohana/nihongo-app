@@ -1,4 +1,4 @@
-"""Recorta las láminas de los espíritus, dibujadas sobre un color liso (los textos con los que se generaron, en prompts.txt), y las deja en public/spirits.
+"""Recorta las láminas de los espíritus, dibujadas sobre un color liso (plantilla de los textos para generarlas, en prompts.txt), y las deja en public/spirits.
   python3 scripts/espiritus.py espiritu <lámina.png> <id> <#fondo del avatar>   2x2: cuerpo entero, hambriento, contento y muy contento, sobre verde #00FF00
   python3 scripts/espiritus.py piedras  <lámina.png> <id> <id>                  dos piedras, una en cada mitad, sobre azul #0000FF
   python3 scripts/espiritus.py comidas  <lámina.png>                            3x2: FOODS, sobre azul #0000FF

@@ -5,10 +5,9 @@
 .stone-missing { filter: grayscale(1) brightness(1.15); opacity: .26; }
 /* Las grietas solo se ven dentro de la piedra */
 .stone-mask { -webkit-mask: var(--stone) 0 0 / 100% 100% no-repeat; mask: var(--stone) 0 0 / 100% 100% no-repeat; }
-g.stone-mask { mask: none; -webkit-mask: none; }
 .stone-crack { fill: none; stroke: #3a251b; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .stone-crack.is-faint { stroke-width: 1; stroke-dasharray: 2 2.4; opacity: .5; }
-.stone-kami .stone-crack:not(.is-faint) { paint-order: stroke; }
+.puzzle-card .stone-lead { text-align: center; text-wrap: balance; }
 
 /* Al completarla: 1,7 s temblando mientras le sale luz por las grietas, salta en trozos y aparece el espíritu */
 .stone-break { position: relative; width: min(340px, 82%); aspect-ratio: 1; margin: 10px auto; }
@@ -20,8 +19,8 @@ g.stone-mask { mask: none; -webkit-mask: none; }
   24%, 32% { transform: translateX(-2%) rotate(-1.6deg); } 28% { transform: translateX(2%) rotate(1.6deg); }
   50%, 60%, 70%, 80%, 90% { transform: translateX(-2.6%) rotate(-2.2deg) scale(1.02); } 55%, 65%, 75%, 85%, 95% { transform: translateX(2.6%) rotate(2.2deg) scale(1.03); }
 }
-.stone-light path { fill: none; stroke: #fff3b8; stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: stone-light 1.2s .4s ease-in both; }
-@keyframes stone-light { to { stroke-dashoffset: 0; stroke-width: 4.5; } }
+.stone-light path { fill: none; stroke: #fff3b8; stroke-width: 3.4; stroke-linejoin: round; animation: stone-light 1.2s .4s ease-in both; }
+@keyframes stone-light { from { opacity: 0; stroke-width: .6; } }
 .is-break .stone-light, .is-open .stone-light { display: none; }
 .shard { transform-box: view-box; transform-origin: 50% 50%; }
 .is-break .shard, .is-open .shard { animation: shard .95s cubic-bezier(.15, .7, .4, 1) both; }
@@ -54,7 +53,7 @@ g.stone-mask { mask: none; -webkit-mask: none; }
 .spirit-info small { color: var(--muted); }
 .spirit-hunger { display: flex; flex-wrap: wrap; gap: 4px; }
 .spirit-now { display: flex; align-items: center; gap: 14px; margin: 14px 0 0; }
-.spirit-now .face { flex: none; width: 84px; height: 84px; border: 2.5px solid var(--ink); }
+.spirit-now > .face.face { flex: none; width: 84px; height: 84px; border: 2.5px solid var(--ink); }
 .spirit-now p { margin: 0; }
 /* Con hambre, un bocadillo con su comida al lado de la foto */
 .avatar-hungry { position: absolute; left: -4%; top: 2%; display: grid; place-items: center; width: 46px; height: 46px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--card); animation: hungry 2.4s ease-in-out infinite; }

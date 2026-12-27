@@ -1,10 +1,9 @@
-import { foodsFor, HUNGER_MAX, kindName, useCare, type Care } from '../lib/spirits'
+import { foodImg, foodsFor, HUNGER_MAX, kindName, useCare, type Care } from '../lib/spirits'
 import { useStore } from '../lib/store'
 import { photoName } from './Badges'
 import { Face } from './Face'
 import './stone.css'
 
-export const foodImg = (id: string) => `./spirits/comida/${id}.webp`
 const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
 /** Nombre sin la semana en la que se consiguió */
 export const spiritName = (photo = '') => (photo ? photoName(photo).split(', semana')[0] : 'El gato de Nekongo')

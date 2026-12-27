@@ -319,7 +319,7 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
   const week = item.id.split('/')[0]
   return (
     <section className="card-section badge-section puzzle-card">
-      <h2>Invoca a tu espíritu</h2>
+      <h2>{item.count === undefined ? 'El espíritu de la semana' : 'Invoca a tu espíritu'}</h2>
       {item.count !== undefined && <p className="muted stone-lead">Desbloquea las piezas místicas para invocar a tu espíritu.</p>}
       <div className="puzzle-row">
         <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Stone week={week} count={item.count} />}</button>

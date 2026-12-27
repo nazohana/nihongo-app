@@ -44,6 +44,8 @@
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
  *   compra/historieta/<id>/<lunes>  ídem, historieta
  *   compra/experiencia/<id>/<AAAA-MM>  experiencia (EXPERIENCES, en data/shop.ts) conseguida ese mes: una vez al mes cada una
+ *   regalo/<AAAA-MM-DD>          perlas gratis de ese día, en las gangas de la portada (lib/deals.ts)
+ *   ganga/<lunes>/<id>           ganga de esa semana ya comprada; siempre 0 perlas: lo pagado va con la clave de su producto
  *   invitacion/yo/<id>           identificador al azar para invitar a amigos (lib/invite.ts); siempre 0 perlas
  *   invitacion/bienvenida        perlas por estrenar la app con la invitación de un amigo
  *   invitacion/de/<id>/<yo>      quién invitó, y mi identificador para él; acaba en /app si invitó desde la app instalada en un iPhone o iPad, que no puede recibir las suyas; siempre 0 perlas
@@ -186,12 +188,12 @@ const EXPERIENCE = `${BUY}experiencia/`
 /** Una experiencia en el mes de ese día: el día 1 es otra clave, así que se puede volver a conseguir */
 export const experienceKey = (id: string, day = studyDay()) => `${EXPERIENCE}${id}/${day.slice(0, 7)}`
 
-/** Compra si no se tiene ya y hay perlas suficientes. */
-export function buy(key: string, price: number): boolean {
+/** Compra si no se tiene ya y hay perlas suficientes. `deal`: clave de su ganga, que solo vale una vez. */
+export function buy(key: string, price: number, deal?: string): boolean {
   const { pearls } = getState()
   if (key.startsWith(EXPERIENCE) && !EXPERIENCES_OPEN) return false
-  if (key in pearls || balance(pearls) < price) return false
-  update((s) => { s.pearls[key] = 0 - price })
+  if (key in pearls || (deal && deal in pearls) || balance(pearls) < price) return false
+  update((s) => { s.pearls[key] = 0 - price; if (deal) s.pearls[deal] = 0 })
   queueMicrotask(notifyTestRecorded)
   return true
 }
@@ -246,7 +248,7 @@ function slot<T>() {
 }
 
 /** Compra que se está confirmando (BuyModal, en components/Shop.tsx) */
-export interface Product { key: string; price: number; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Al comprarlo, otro dibujo y otro título */ after?: string; done?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** En lugar de dar las gracias, empieza lo comprado */ go?: { label: string; run: () => void } }
+export interface Product { key: string; price: number; /** Si es una ganga (lib/deals.ts): su clave, el precio de antes y el descuento en % */ deal?: { key: string; was: number; off: number }; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Al comprarlo, otro dibujo y otro título */ after?: string; done?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** En lugar de dar las gracias, empieza lo comprado */ go?: { label: string; run: () => void } }
 const cart = slot<Product>()
 export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use

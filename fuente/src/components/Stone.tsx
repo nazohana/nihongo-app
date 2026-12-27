@@ -18,9 +18,10 @@ function shapes(week: string) {
   const rnd = seeded(`piedra/${week}`), off = (v: number) => (rnd() - .5) * 2 * v
   const mid: Pt = [50 + off(5), 50 + off(5)]
   const ends: Pt[] = [[50 + off(9), 0], [100, 50 + off(9)], [50 + off(9), 100], [0, 50 + off(9)]]
-  const cuts = ends.map((e) => {
+  // Cada corte empieza torciéndose al lado contrario que el de al lado y a otra distancia: nunca deben girar los cuatro igual, porque la figura recordaría a una esvástica
+  const cuts = ends.map((e, c) => {
     const side = [-(e[1] - mid[1]) / 50, (e[0] - mid[0]) / 50]
-    const inner = [.18, .34, .5, .68, .84].map((t, i): Pt => { const h = (i % 2 ? 1 : -1) * (2.2 + rnd() * 4); return [mid[0] + (e[0] - mid[0]) * t + side[0] * h, mid[1] + (e[1] - mid[1]) * t + side[1] * h] })
+    const inner = [.13, .32, .5, .68, .85].map((v, i): Pt => { const t = v + off(.05), h = ((i + c) % 2 ? 1 : -1) * (1.5 + rnd() * 4.5); return [mid[0] + (e[0] - mid[0]) * t + side[0] * h, mid[1] + (e[1] - mid[1]) * t + side[1] * h] })
     return [mid, ...inner, e]
   })
   const corners: Pt[] = [[0, 0], [100, 0], [100, 100], [0, 100]]
@@ -44,7 +45,7 @@ function useStone(week: string) {
 }
 
 /** Pieza que acaba de llegar: entra girando en 3D hasta quedar algo más grande que su hueco, la cruza un brillo y se coloca. Se dibuja ya en grande y se reduce, para que no se vea borrosa. */
-function NewPiece({ img, i, shape, onDone }: { img: string; i: number; shape: string; onDone: () => void }) {
+function NewPiece({ img, i, shape, seams, onDone }: { img: string; i: number; shape: string; /** Los dos cortes que la separan de las demás */ seams: string[]; onDone: () => void }) {
   const uid = useId()
   const [x, y] = CENTERS[i]
   const start = (e: AnimationEvent) => {
@@ -58,13 +59,13 @@ function NewPiece({ img, i, shape, onDone }: { img: string; i: number; shape: st
       style={{ '--x': `${50 - x}%`, '--y': `${50 - y}%`, '--home-x': `${(50 - x) / 2}%`, '--home-y': `${(50 - y) / 2}%`, transformOrigin: `${x}% ${y}%` } as CSSProperties}>
       <defs>
         <clipPath id={uid}><path d={shape} /></clipPath>
+        <mask id={`${uid}m`} style={{ maskType: 'alpha' }}><image href={img} width="100" height="100" /></mask>
         <linearGradient id={`${uid}s`}><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".9" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
       </defs>
       <g clipPath={`url(#${uid})`}>
         <image className="stone-tone" href={img} width="100" height="100" />
-        <g className="stone-mask" style={{ '--stone': `url(${img})` } as CSSProperties}>
-          <rect width="100" height="100" fill="none" />
-          <path d={shape} className="stone-crack" />
+        <g mask={`url(#${uid}m)`}>
+          {seams.map((d) => <path key={d} d={d} className="stone-crack" />)}
           <rect className="piece-shine" x={x - 80} y={y - 40} width="26" height="80" fill={`url(#${uid}s)`} />
         </g>
       </g>
@@ -93,7 +94,7 @@ export function Stone({ week, count, fresh, className = '' }: { week: string; co
         <svg viewBox="0 0 100 100" className="stone-mask" style={{ '--stone': `url(${img})` } as CSSProperties} aria-hidden>
           {cut.seams.map((d, i) => <path key={i} d={d} className={i < placed || (i + 1) % PIECES < placed ? 'stone-crack' : 'stone-crack is-faint'} />)}
         </svg>
-        {flying && <NewPiece img={img} i={count - 1} shape={cut.pieces[count - 1]} onDone={() => setFlying(false)} />}
+        {flying && <NewPiece img={img} i={count - 1} shape={cut.pieces[count - 1]} seams={[cut.seams[(count + PIECES - 2) % PIECES], cut.seams[count - 1]]} onDone={() => setFlying(false)} />}
       </span>
     </span>
   )
@@ -143,7 +144,7 @@ export function StoneBreak({ week, onOpen, children }: { week: string; onOpen: (
             {bits.map((b, i) => <g key={i} className="shard" style={b.style}><image className="stone-tone" href={img} width="100" height="100" clipPath={`url(#${uid}${i})`} /></g>)}
           </svg>
           <svg viewBox="0 0 100 100" className="stone-mask stone-light" style={{ '--stone': `url(${img})` } as CSSProperties}>
-            {cut.seams.map((d) => <path key={d} d={d} pathLength={1} />)}
+            {cut.seams.map((d) => <path key={d} d={d} />)}
           </svg>
         </span>}
       </span>

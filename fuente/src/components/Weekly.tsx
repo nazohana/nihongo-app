@@ -22,7 +22,7 @@ export function useCut() {
     const el = ref.current!
     const measure = () => {
       const cards = el.querySelector<HTMLElement>('.weekly-cards')
-      const last = cards && [...cards.querySelectorAll<HTMLElement>('.weekly-card')].pop()
+      const last = cards && [...cards.querySelectorAll<HTMLElement>('.weekly-card, .deal-card')].pop()
       // Sin altura, la pestaña está oculta: se mide al volver
       if (last?.offsetHeight) el.style.setProperty('--cut', `${el.offsetHeight - cards!.offsetTop - last.offsetTop - last.offsetHeight / 2}px`)
     }
@@ -34,8 +34,8 @@ export function useCut() {
   return ref
 }
 
-/** Módulo de Home de lo semanal, de «Sigue tu ruta», de «Japonés de guerrilla» y de los exámenes: header a todo el ancho, con su dibujo (public/media/<place>.webp) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas. */
-export function WeeklyModule({ place, title, text, prize, action, children }: { place: 'japon' | 'karaoke' | 'historietas' | 'ruta' | 'guerrilla' | 'examen-n5' | 'examen-n4'; title: string; text: string; prize?: boolean; action?: ReactNode; children?: ReactNode }) {
+/** Módulo de Home de lo semanal, de «Sigue tu ruta», de «Japonés de guerrilla» y de los exámenes y de las gangas: header a todo el ancho, con su dibujo (public/media/<place>.webp) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas, o el tiempo que queda. */
+export function WeeklyModule({ place, title, text, prize, action, row, children }: { place: 'japon' | 'karaoke' | 'historietas' | 'ruta' | 'guerrilla' | 'examen-n5' | 'examen-n4' | 'gangas'; title: string; text: string; prize?: boolean; action?: ReactNode; /** Las tarjetas, en una fila que se desliza de lado */ row?: boolean; children?: ReactNode }) {
   const ref = useCut()
   return (
     <section ref={ref} className={`weekly weekly-${place}`} id={place}>
@@ -43,7 +43,7 @@ export function WeeklyModule({ place, title, text, prize, action, children }: { 
         <img src={`./media/${place}.webp`} alt="" />
         <div className="weekly-text">{prize && <WeeklyPrize />}<h2>{title}</h2><p>{text}</p>{action}</div>
       </div>
-      {children && <div className="weekly-cards">{children}</div>}
+      {children && <div className={`weekly-cards ${row ? 'row' : ''}`}>{children}</div>}
     </section>
   )
 }

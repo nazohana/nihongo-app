@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { DAILY_PEARLS, DEAL_OFF } from '../data/deals'
 import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES } from '../data/shop'
 import { BAD_EXAM, FEAST_DAYS, HUNGER_MAX } from '../lib/spirits'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
@@ -186,6 +187,13 @@ export function Rules() {
 
       <h4>Leyenda del año</h4>
       <p>Se consigue con una racha de {LEGEND_MIN} días o más dentro del mismo año. Llega el 1 de enero, con el resumen del año, y lleva el animal del zodiaco de ese año.</p>
+
+      <h4>Gangas de la tienda</h4>
+      <ul>
+        <li>Cada día puedes recoger {DAILY_PEARLS} perlas gratis en Home. Si un día no las recoges, no se guardan.</li>
+        <li>Cada lunes hay tres productos rebajados, elegidos según tu constancia, tu piedra de la semana, tu puesto en el ranking y el hambre de tu espíritu. Lo que más falta te hace tiene más descuento: hasta un {Math.max(...Object.values(DEAL_OFF).map((o) => o.need))}%.</li>
+        <li>Cada ganga se puede comprar una vez por semana, en Home o en la tienda. Después vuelve a su precio normal.</li>
+      </ul>
 
       <h4>Precios de la tienda</h4>
       <Rows head={['Producto', 'Precio']} rows={[
