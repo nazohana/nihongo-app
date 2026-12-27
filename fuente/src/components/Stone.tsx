@@ -58,10 +58,14 @@ const CENTERS: Pt[] = [[30, 28], [70, 28], [70, 72], [30, 72]]
 /** Lo que dura la llegada de una pieza nueva; los pasos están en styles.css (piece-pop, piece-shine y piece-place) */
 export const PIECE_MS = 3450
 
-/** Lo que tarda una piedra en salir de la niebla; los pasos están en stone.css (--mist) */
-const MIST_MS = 1700
-/** Nubes que la tapan, de arriba abajo: dibujo, alto, izquierda y ancho en %, y hacia dónde se van, en % de su ancho. Las pares van a la izquierda y las demás, a la derecha. */
-const CLOUDS = [[2, 7, 4, 66, -96], [1, 14, 40, 62, 104], [1, 24, -14, 104, -80], [2, 41, 26, 88, 92], [2, 56, -6, 72, -100], [1, 62, 20, 104, 80], [1, 76, 2, 68, -98]]
+/** Las tres nubes que tapan la piedra: arriba a la izquierda, en el centro a la derecha y abajo a la izquierda, 80 px más adentro que la de arriba (menos en las piedras pequeñas). `to`: cuánto se apartan, en % de su ancho; `ms`: lo que tardan, cada una 200 ms más que la anterior. */
+const CLOUDS = [
+  { k: 1, top: '6%', left: '-14%', to: -62, ms: 1000 },
+  { k: 2, top: '36%', left: '10%', to: 66, ms: 1200 },
+  { k: 1, top: '67%', left: 'calc(-14% + min(80px, 21%))', to: -76, ms: 1400 },
+]
+/** Lo que tarda una piedra en salir de la niebla: hasta que se va la última nube. Los pasos están en stone.css (--mist) */
+const MIST_MS = 1400
 const cloudImg = (k: number) => `./ruta/nube-${k}.webp`
 /** Toda piedra aparece así, la primera vez que se ve: sale de la niebla con un fundido y un pequeño zoom mientras las nubes se abren del centro a los lados. `img`: su dibujo, para esperar a que haya cargado. onClear: cuando ya se ve entera. */
 function Mist({ img, off, onClear, children }: { img: string; /** Sin niebla, si ya se estaba viendo */ off?: boolean; onClear?: () => void; children: ReactNode }) {
@@ -86,8 +90,7 @@ function Mist({ img, off, onClear, children }: { img: string; /** Sin niebla, si
       <span className="mist-stone">{children}</span>
       {step === 'on' && (
         <span className="mist-clouds" aria-hidden>
-          <i /><i />
-          {CLOUDS.map(([k, y, x, w, to], i) => <img key={i} src={cloudImg(k)} alt="" draggable={false} style={{ top: `${y}%`, left: `${x}%`, width: `${w}%`, '--to': `${to}%` } as CSSProperties} />)}
+          {CLOUDS.map(({ k, top, left, to, ms }) => <img key={ms} src={cloudImg(k)} alt="" draggable={false} style={{ top, left, '--to': `${to}%`, '--ms': `${ms}ms` } as CSSProperties} />)}
         </span>
       )}
     </span>
