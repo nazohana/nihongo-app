@@ -45,8 +45,119 @@ export const SHEETS = {
   'kasa/triste': [3, 269, 476, 137, 470],
   'kasa/enfadado': [3, 341, 477, 173, 471],
   'kasa/agotado': [4, 359, 478, 180, 469],
+  'carpa/euforico': [4, 417, 479, 181, 473],
+  'carpa/animado': [4, 375, 455, 192, 450],
+  'carpa/contento': [4, 319, 436, 149, 430],
+  'carpa/triste': [4, 304, 431, 133, 425],
+  'carpa/enfadado': [4, 341, 418, 183, 412],
+  'carpa/agotado': [4, 376, 325, 189, 320],
+  'daruma/euforico': [4, 399, 457, 181, 452],
+  'daruma/animado': [4, 407, 395, 196, 390],
+  'daruma/contento': [4, 337, 372, 173, 367],
+  'daruma/triste': [4, 363, 350, 168, 344],
+  'daruma/enfadado': [4, 398, 380, 207, 374],
+  'daruma/agotado': [4, 372, 342, 185, 337],
+  'tambor/euforico': [4, 386, 447, 190, 442],
+  'tambor/animado': [4, 417, 409, 205, 404],
+  'tambor/contento': [4, 290, 372, 135, 366],
+  'tambor/triste': [4, 331, 328, 172, 322],
+  'tambor/enfadado': [4, 385, 364, 195, 358],
+  'tambor/agotado': [4, 374, 367, 188, 362],
+  'taza/euforico': [4, 364, 366, 190, 360],
+  'taza/animado': [4, 382, 359, 188, 353],
+  'taza/contento': [4, 313, 321, 155, 315],
+  'taza/triste': [4, 350, 312, 195, 306],
+  'taza/enfadado': [4, 348, 339, 176, 333],
+  'taza/agotado': [4, 356, 353, 180, 347],
+  'abanico/euforico': [4, 388, 457, 199, 451],
+  'abanico/animado': [4, 407, 417, 192, 411],
+  'abanico/contento': [4, 355, 370, 175, 364],
+  'abanico/triste': [4, 339, 359, 169, 353],
+  'abanico/enfadado': [4, 353, 368, 183, 363],
+  'abanico/agotado': [4, 337, 306, 168, 301],
+  'sandalia/euforico': [4, 408, 458, 221, 453],
+  'sandalia/animado': [4, 396, 423, 194, 418],
+  'sandalia/contento': [4, 256, 400, 128, 395],
+  'sandalia/triste': [4, 262, 391, 135, 386],
+  'sandalia/enfadado': [4, 355, 425, 169, 419],
+  'sandalia/agotado': [4, 365, 385, 185, 379],
+  'kotatsu/euforico': [4, 371, 451, 174, 445],
+  'kotatsu/animado': [4, 426, 345, 216, 340],
+  'kotatsu/contento': [4, 358, 333, 179, 327],
+  'kotatsu/triste': [4, 374, 310, 186, 304],
+  'kotatsu/enfadado': [4, 369, 353, 184, 348],
+  'kotatsu/agotado': [4, 364, 316, 184, 310],
+  'piedra/euforico': [4, 333, 395, 126, 390],
+  'piedra/animado': [4, 373, 317, 186, 311],
+  'piedra/contento': [4, 277, 350, 139, 345],
+  'piedra/triste': [4, 336, 328, 186, 323],
+  'piedra/enfadado': [4, 363, 333, 196, 327],
+  'piedra/agotado': [4, 346, 337, 176, 332],
+  'peonza/euforico': [4, 369, 455, 171, 450],
+  'peonza/animado': [4, 369, 408, 186, 403],
+  'peonza/contento': [4, 296, 375, 152, 369],
+  'peonza/triste': [4, 338, 362, 173, 356],
+  'peonza/enfadado': [4, 344, 353, 182, 347],
+  'peonza/agotado': [4, 371, 358, 191, 352],
+  'kokeshi/euforico': [4, 342, 439, 164, 433],
+  'kokeshi/animado': [4, 403, 389, 200, 383],
+  'kokeshi/contento': [4, 265, 406, 131, 400],
+  'kokeshi/triste': [4, 361, 405, 163, 399],
+  'kokeshi/enfadado': [4, 313, 412, 159, 406],
+  'kokeshi/agotado': [4, 371, 377, 183, 371],
+  'espejo/euforico': [4, 387, 472, 185, 466],
+  'espejo/animado': [4, 407, 395, 190, 389],
+  'espejo/contento': [4, 321, 401, 141, 395],
+  'espejo/triste': [4, 379, 373, 198, 368],
+  'espejo/enfadado': [4, 378, 376, 203, 370],
+  'espejo/agotado': [4, 333, 405, 168, 400],
+  'tetera/euforico': [4, 401, 443, 182, 438],
+  'tetera/animado': [4, 422, 421, 221, 415],
+  'tetera/contento': [4, 377, 385, 182, 379],
+  'tetera/triste': [4, 356, 384, 176, 379],
+  'tetera/enfadado': [4, 397, 391, 205, 386],
+  'tetera/agotado': [4, 382, 355, 198, 350],
+  'zorro/euforico': [4, 491, 494, 172, 488],
+  'zorro/animado': [4, 389, 405, 194, 399],
+  'zorro/contento': [4, 309, 427, 144, 421],
+  'zorro/triste': [4, 334, 342, 173, 336],
+  'zorro/enfadado': [4, 365, 450, 195, 444],
+  'zorro/agotado': [4, 357, 413, 168, 407],
+  'farolillo/euforico': [4, 402, 478, 174, 473],
+  'farolillo/animado': [4, 395, 386, 205, 380],
+  'farolillo/contento': [4, 321, 435, 169, 430],
+  'farolillo/triste': [4, 353, 422, 193, 417],
+  'farolillo/enfadado': [4, 325, 401, 177, 395],
+  'farolillo/agotado': [4, 369, 327, 184, 321],
+  'armadura/euforico': [4, 411, 468, 188, 462],
+  'armadura/animado': [4, 396, 448, 198, 443],
+  'armadura/contento': [4, 301, 428, 150, 422],
+  'armadura/triste': [4, 343, 406, 151, 400],
+  'armadura/enfadado': [4, 389, 422, 197, 416],
+  'armadura/agotado': [4, 349, 384, 172, 379],
+  'mortero/euforico': [4, 325, 474, 186, 468],
+  'mortero/animado': [4, 389, 421, 191, 415],
+  'mortero/contento': [4, 289, 396, 134, 391],
+  'mortero/triste': [4, 366, 297, 177, 291],
+  'mortero/enfadado': [4, 371, 421, 189, 415],
+  'mortero/agotado': [4, 370, 425, 186, 420],
 } as const
 export type AnimId = keyof typeof SHEETS
+
+/**
+ * Los espíritus que siguen todos el mismo guion (YOKAI_MOVES): cuatro dibujos por estado, en public/animos/<espíritu>/<estado>.webp.
+ * Lo que cambia de uno a otro es qué hacen cuando están eufóricos (guitarra, micrófono, espada, estrella ninja o un golpe con todas sus fuerzas) y animados (baile o tambor).
+ */
+const YOKAIS = {
+  carpa: ['rock', 'baila'], daruma: ['rock', 'baila'], tambor: ['golpe', 'baila'], taza: ['canta', 'baila'], abanico: ['rock', 'baila'], sandalia: ['ninja', 'taiko'],
+  kotatsu: ['rock', 'baila'], piedra: ['rock', 'baila'], peonza: ['rock', 'taiko'], kokeshi: ['rock', 'baila'], espejo: ['rock', 'baila'], tetera: ['rock', 'taiko'],
+  zorro: ['espada', 'baila'], farolillo: ['rock', 'baila'], armadura: ['espada', 'taiko'], mortero: ['golpe', 'baila'],
+} as const
+type Yokai = keyof typeof YOKAIS
+export type Euphoria = (typeof YOKAIS)[Yokai][0]
+/** Qué hace eufórico, para saber cómo suena (lib/animos.ts) */
+export const euphoriaOf = (art: SpiritArt): Euphoria | undefined => YOKAIS[art as Yokai]?.[0]
+const yokais = Object.keys(YOKAIS) as Yokai[]
 
 /** Las de cada espíritu en cada estado; si hay varias, salen por turnos. Quien no está aquí usa las caras que ya tiene (FACES). */
 export const SETS: Partial<Record<SpiritArt, Record<Animo, readonly AnimId[]>>> = {
@@ -58,6 +169,7 @@ export const SETS: Partial<Record<SpiritArt, Record<Animo, readonly AnimId[]>>> 
     euforico: ['kasa/rock'], animado: ['kasa/abanicos'], contento: ['kasa/dango'],
     triste: ['kasa/triste'], enfadado: ['kasa/enfadado'], agotado: ['kasa/agotado'],
   },
+  ...Object.fromEntries(yokais.map((y) => [y, Object.fromEntries((Object.keys(ANIMOS) as Animo[]).map((a) => [a, [`${y}/${a}`]]))])),
 }
 /** Para los espíritus que aún no tienen animaciones propias: su cara de siempre, en su círculo, con el movimiento del estado (FACE_MOVES) */
 export const FACES: Record<Animo, Mood> = { euforico: 'flipando', animado: 'feliz', contento: 'contento', triste: 'triste', enfadado: 'receloso', agotado: 'enfermo' }
@@ -66,7 +178,7 @@ const times = (n: number, beats: Beat[]) => Array.from({ length: n }, () => beat
 /** Rasgueo de la guitarra: va al compás del sonido «shamisen», que empieza a la vez (HERO_SOUND, en lib/animos.ts): golpe fuerte al principio y a los 2,11 s */
 const ROCK_IN = 1000
 
-export const MOVES: Record<AnimId, Move> = {
+const OWN_MOVES = {
   'neko/rock': {
     pop: .07, still: 5,
     in: [
@@ -213,7 +325,104 @@ export const MOVES: Record<AnimId, Move> = {
       { f: 3, ms: 900, fx: [['polvo', 0, 0, 1, 700]] }, ...times(2, [{ f: 3, ms: 2400, breathe: .03, fx: [['zeta', 110, -230, 1, 2400]] }] as Beat[]),
     ],
   },
+} satisfies Partial<Record<AnimId, Move>>
+
+/** Guitarra o micrófono: 0 y 1, tocando; 2, en el aire; 3, final */
+const ROCK: Move = {
+  pop: .09, still: 3,
+  in: [
+    { f: 2, ms: 550, x: [-190, 0], arc: 26, r: [-18, 6] },
+    { f: 0, ms: ROCK_IN - 550, breathe: .04, fx: [['polvo', 0, 0, 1, 700]] },
+    { f: 1, ms: 240, shake: 1.3, fx: [['rayos', 0, -200, 1, 420]] },
+    ...times(2, [{ f: 0, ms: 210, r: [-4, 4] }, { f: 1, ms: 210, r: [4, -4] }]),
+    { f: 0, ms: 560, shake: 1, r: [0, -8], fx: [['nota', 200, -330, 1, 900], ['nota', -190, -300, .8, 1000]] },
+    { f: 2, ms: 520, arc: 24, r: [-6, 6] },
+    { f: 3, ms: 900, shake: .4, fx: [['rayos', 0, -200, 1.15, 600], ['polvo', 0, 0, 1.2, 800]] },
+  ],
+  loop: [{ f: 3, ms: 1200, breathe: .025, fx: [['brillo', 40, -400, 1, 700]] }, ...times(2, [{ f: 1, ms: 200, r: [3, -3] }, { f: 0, ms: 200, r: [-3, 3] }])],
 }
+/** El guion de los YOKAIS en cada estado */
+const YOKAI_MOVES: Record<Euphoria | 'baila' | 'taiko' | Exclude<Animo, 'euforico' | 'animado'>, Move> = {
+  rock: ROCK,
+  canta: ROCK,
+  // Como el samurái del gato: el tronco llega con el sonido «tajo» y se corta 0,82 s después
+  espada: {
+    pop: .05, still: 3,
+    in: [
+      { f: 1, ms: 480, x: [-190, 0], fx: [['polvo', -40, 0, 1, 700]] },
+      { f: 0, ms: 870, breathe: .025 },
+      { f: 0, ms: 820, x: [0, -5], shake: .3, fx: [['tronco', 215, -190, 1, 2600], ['brillo', 30, -260, .8, 500]] },
+      { f: 1, ms: 380, x: [-5, 4], fx: [['rayos', 150, -170, 1, 380]] },
+      { f: 2, ms: 620, x: [4, 0], arc: 20, r: [-5, 5] },
+      { f: 3, ms: 900, fx: [['rayos', 0, -210, 1.1, 500], ['polvo', 0, 0, 1.1, 700]] },
+    ],
+    loop: [{ f: 3, ms: 2400, breathe: .02, fx: [['brillo', 0, -420, .9, 700]] }],
+  },
+  ninja: {
+    pop: .1, still: 3,
+    in: [
+      { f: 0, ms: 380, x: [-230, -80] }, { f: 1, ms: 420, x: [-80, -10], y: [-6, -40], spin: [0, 700, 45] }, { f: 1, ms: 380, x: [-10, 0], y: [-40, 0], r: [-14, 10] },
+      { f: 2, ms: 480, fx: [['polvo', 0, 0, 1.3, 900]] }, { f: 3, ms: 1000, fx: [['rayos', 0, -190, 1.1, 500], ['brillo', -80, -400, 1.2, 800]] },
+    ],
+    loop: [{ f: 0, ms: 420, r: [0, -4] }, { f: 1, ms: 560, arc: 22 }, { f: 2, ms: 420, fx: [['polvo', 0, 0, 1.2, 800]] }, { f: 3, ms: 1500, breathe: .02, fx: [['brillo', -80, -400, 1, 700]] }],
+  },
+  golpe: {
+    pop: .12, still: 3,
+    in: [{ f: 2, ms: 600, x: [-190, 0], arc: 30, r: [-14, 6] }],
+    loop: [
+      { f: 0, ms: 560, r: [0, -7], shake: .3 }, { f: 1, ms: 330, shake: 1.4, fx: [['golpe', 0, -40, 1, 330], ['polvo', 0, 0, 1.2, 800]] },
+      { f: 0, ms: 420, r: [0, -7] }, { f: 1, ms: 330, shake: 1.4, fx: [['golpe', 0, -40, 1, 330]] },
+      { f: 2, ms: 640, arc: 32, r: [-6, 6] }, { f: 3, ms: 1500, breathe: .02, fx: [['rayos', 0, -200, 1.15, 600], ['polvo', 0, 0, 1.2, 800]] },
+    ],
+  },
+  baila: {
+    pop: .08, still: 3,
+    loop: [
+      ...times(3, [{ f: 0, ms: 300, arc: 5, fx: [['nota', -215, -330, .9, 900]] }, { f: 1, ms: 170 }, { f: 2, ms: 300, arc: 5, fx: [['nota', 215, -330, .9, 900]] }, { f: 1, ms: 170 }] as Beat[]),
+      { f: 3, ms: 520, arc: 26, r: [-6, 6] }, { f: 3, ms: 1300, breathe: .02, fx: [['rayos', 0, -200, 1.1, 500], ['polvo', 0, 0, 1, 700]] },
+    ],
+  },
+  taiko: {
+    pop: .08, still: 3,
+    loop: [
+      ...times(4, [{ f: 0, ms: 250, arc: 5, fx: [['golpe', 100, -120, .7, 250]] }, { f: 1, ms: 250, arc: 5, fx: [['golpe', -100, -120, .7, 250]] }] as Beat[]),
+      ...times(2, [{ f: 2, ms: 360, arc: 14 }, { f: 3, ms: 420, shake: .6, fx: [['rayos', 0, -200, 1, 400]] }] as Beat[]),
+      { f: 3, ms: 1300, breathe: .02, fx: [['nota', -190, -330, 1, 900], ['nota', 190, -310, .9, 900]] },
+    ],
+  },
+  contento: {
+    pop: .04, still: 0,
+    loop: [
+      { f: 0, ms: 1000, shake: .3, fx: [['brillo', 60, -300, .8, 700]] }, { f: 1, ms: 520, r: [0, -3] }, ...times(4, [{ f: 2, ms: 190, r: [-1.5, 1.5] }, { f: 2, ms: 190, r: [1.5, -1.5] }]),
+      { f: 3, ms: 2000, breathe: .025, r: [-1.5, 1.5], fx: [['nota', -150, -390, .8, 1200], ['nota', 170, -370, .8, 1500]] },
+    ],
+  },
+  triste: {
+    pop: .01, still: 0,
+    loop: [
+      { f: 0, ms: 1500, breathe: .015, r: [0, -1.5], fx: [['pesar', 0, -480, 1, 3000]] }, { f: 1, ms: 1500, shake: .25 }, { f: 2, ms: 700, r: [0, 1.5] }, { f: 2, ms: 700, r: [1.5, -1] },
+      { f: 3, ms: 2200, breathe: .025, fx: [['suspiro', 130, -110, 1, 1700]] },
+    ],
+  },
+  enfadado: {
+    pop: .04, still: 0,
+    loop: [
+      { f: 0, ms: 1200, breathe: .015, fx: [['vena', 90, -360, 1, 1200]] }, ...times(3, [{ f: 1, ms: 170, y: [0, -6] }, { f: 1, ms: 230, shake: .8, fx: [['golpe', 0, 0, .9, 230]] }] as Beat[]),
+      { f: 2, ms: 1200, shake: .9, fx: [['rayos', 0, -210, 1.1, 500], ['vena', 110, -380, 1.2, 1200]] }, { f: 3, ms: 2200, breathe: .02, fx: [['vapor', 30, -420, 1, 1500]] },
+    ],
+  },
+  agotado: {
+    pop: .02, still: 3,
+    loop: [
+      { f: 0, ms: 1200, breathe: .015 }, { f: 1, ms: 1000, breathe: .015, r: [0, 1.5] }, { f: 2, ms: 800, shake: .5, fx: [['golpe', 0, -390, .6, 350]] }, { f: 1, ms: 700, r: [0, 2] },
+      { f: 3, ms: 2400, breathe: .03, fx: [['polvo', 0, 0, 1, 700], ['zeta', 110, -190, 1, 2300]] }, { f: 3, ms: 2400, breathe: .03, fx: [['zeta', 110, -190, 1, 2300]] },
+    ],
+  },
+}
+export const MOVES = {
+  ...OWN_MOVES,
+  ...Object.fromEntries(yokais.flatMap((y) => (Object.keys(ANIMOS) as Animo[]).map((a) => [`${y}/${a}`, YOKAI_MOVES[a === 'euforico' ? YOKAIS[y][0] : a === 'animado' ? YOKAIS[y][1] : a]]))),
+} as Record<AnimId, Move>
 
 /** El movimiento de las caras: un solo dibujo, de 480 x 480 y con el suelo en el borde de abajo del círculo */
 export const FACE_SHEET = [1, 480, 480, 240, 470] as const

@@ -947,7 +947,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .party > .party-card { width: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: max(20px, env(safe-area-inset-top)) max(16px, calc((100% - 560px) / 2)) max(20px, env(safe-area-inset-bottom)); }
 /* Lo que sale al acabar un test son vistas seguidas: cada una aparece en su sitio, sin animación. Solo suben desde abajo las ventanas sueltas */
-.party > :is(.gambare, .join, .welcome:not(.daijobu)) { animation: sheet-up .45s cubic-bezier(.2, .7, .2, 1) both; }
+.party > :is(.join, .welcome:not(.daijobu)) { animation: sheet-up .45s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 .party-body { min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 4px 12px; }
 /* Centrado en lo alto, sin cortarse por arriba cuando no cabe */
