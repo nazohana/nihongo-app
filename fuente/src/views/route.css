@@ -38,10 +38,10 @@
 /* Punto del camino: una ficha cuadrada con canto, como la del test, y el nombre debajo */
 .step { position: absolute; left: 0; top: 0; translate: -50% calc(var(--coin) / -2); width: var(--coin); display: flex; flex-direction: column; align-items: center; }
 /* Lo hecho y lo pendiente, algo menor y más redondo, para que destaque lo que toca; el test, que siempre se puede hacer, no cambia */
-.step:is(.done, :not(.more, .now)):not(.is-test, .now) { --coin: calc(var(--big) * .9); --round: 27px; }
+.step:is(.done, :not(.more, .now)):not(.is-test, .now) { --coin: calc(var(--big) * .9); --corner: 27px; }
 .step.now { --coin: calc(var(--big) * 1.1); --zoom: 1.1; }
-.step-tile { position: relative; width: var(--coin); height: var(--coin); padding: 4px; border: 2.5px solid var(--ink); border-radius: var(--round, 15px); background: var(--card); box-shadow: 0 5px 0 var(--ink); }
-.step-tile img { display: block; width: 100%; height: 100%; border-radius: calc(var(--round, 15px) - 7px); object-fit: cover; }
+.step-tile { position: relative; width: var(--coin); height: var(--coin); padding: 4px; border: 2.5px solid var(--ink); border-radius: var(--corner, 15px); background: var(--card); box-shadow: 0 5px 0 var(--ink); }
+.step-tile img { display: block; width: 100%; height: 100%; border-radius: calc(var(--corner, 15px) - 7px); object-fit: cover; }
 .is-test .step-tile { background: #ffd977; }
 .is-test .step-tile img { padding: 6%; object-fit: contain; }
 .step.done .step-tile { background: #8cc63f; }

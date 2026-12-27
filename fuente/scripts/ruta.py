@@ -163,7 +163,7 @@ def things(a):
     keep = np.array([False] + [stats[i][4] > 500 for i in range(1, n)])
     return keep[lab].astype('uint8')
 
-def zigzag(busy, n):
+def zigzag(busy, n, side=165):
     """Dónde va cada carta: de un lado a otro del camino, por donde menos tape. Devuelve sus puntos y el sitio del animal."""
     ys = [FROM + (TO - FROM) * k / (n - 1 + TEMPLE) for k in range(n - 1)]
     total = np.pad(busy.astype(np.float64), ((1, 0), (1, 0))).cumsum(0).cumsum(1)
@@ -196,7 +196,7 @@ def zigzag(busy, n):
     points = list(zip(best[1], ys))
     # El animal, a la izquierda y lejos de las cartas
     near = lambda y: sum(max(0, 1 - abs(y - q) / 230) * max(0, (470 - p) / 100) for p, q in points)
-    spot = min(((165, y) for y in range(900, TALL - OVER - 190, 10)), key=lambda c: 3 * box(c[0] - 85, c[0] + 85, c[1] - 90, c[1] + 70) + box(c[0] - 125, c[0] + 125, c[1] + 70, c[1] + 150) + 2 * near(c[1]))
+    spot = min(((side, y) for y in range(900, TALL - OVER - 190, 10)), key=lambda c: 3 * box(c[0] - 85, c[0] + 85, c[1] - 90, c[1] + 70) + box(c[0] - 125, c[0] + 125, c[1] + 70, c[1] + 150) + 2 * near(c[1]))
     return points, spot
 
 def around(a):
@@ -339,7 +339,7 @@ for f in sorted(src.glob('zona-*.png')):
     xs = np.r_[xs[mid:h - EDGE], xs[-EDGE // 2:], xs[:EDGE // 2], xs[EDGE:mid]][:h - EDGE]
     line = [(w / 2, 0), (w / 2, OVER // 2), *((xs[y], moved[y, round(xs[y])] + start - skip) for y in range(skip + 20, len(xs) - 30, 6)), (w / 2, TALL - OVER // 2), (w / 2, TALL)]
     old = np.interp(np.arange(TALL), *zip(*((y, x) for x, y in line)))
-    whole, new, points, spots[name], half = repaved(whole, old, lambda busy: zigzag(busy, steps_of[name]))
+    whole, new, points, spots[name], half = repaved(whole, old, lambda busy: zigzag(busy, steps_of[name], 185 if name == 'shirakawa' else 165))
     roads[name] = [[round(new[y]), y] for y in range(OVER // 2, TALL - OVER // 2 + 1, 57)]
     # La orilla de enfrente: una línea marrón y, debajo, nada
     y = np.arange(TALL)[:, None] - (TALL - OVER // 2 + smooth(low, 3) - mid)[None]

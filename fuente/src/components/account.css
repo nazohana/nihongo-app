@@ -25,9 +25,14 @@
 .modal-card.account-modal { width: min(560px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; text-align: left; border-radius: 4px; }
 .account-modal > * { margin: 0; flex-shrink: 0; }
 .account-modal ul { padding-left: 20px; }
-/* El rosa del header de Japonés de guerrilla (weekly.css) */
-.account-promo { background: #eeaaa2; border: 2.5px solid var(--ink); border-radius: var(--round-row); padding: 16px; margin-bottom: 26px; }
-.account-promo p { margin: 0 0 12px; }
-.account-promo .btn-row { align-items: center; gap: 6px 14px; }
+/* «Guarda tu progreso»: todo centrado, con un saliente redondo arriba que continúa su trazo */
+.account-promo { position: relative; background: #f8d0cb; border: 2.5px solid var(--ink); border-radius: var(--round-row); padding: 32px 16px 12px; margin: 62px 0 26px; text-align: center; }
+.account-promo p { margin: 0 auto 12px; max-width: 34em; text-wrap: balance; }
+.account-promo .btn-row { align-items: center; justify-content: center; gap: 6px 18px; }
 .account-promo .btn { padding: 12px 14px; }
+/* El borde de arriba de la tarjeta queda a 38,75 de los 60 de alto del dibujo */
+.promo-mark { position: absolute; left: 50%; top: -40px; margin-left: -38px; overflow: visible; pointer-events: none; }
+.promo-bump { fill: #f8d0cb; }
+.promo-line { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.promo-brush { fill: #d5160c; stroke: #d5160c; stroke-width: 9; stroke-linejoin: round; }
 .account-promo .link { padding: 10px 0; }
