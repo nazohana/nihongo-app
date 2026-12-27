@@ -68,7 +68,7 @@ const CLOUDS = [
 const MIST_MS = 1400
 const cloudImg = (k: number) => `./ruta/nube-${k}.webp`
 /** Toda piedra aparece así, la primera vez que se ve: sale de la niebla con un fundido y un pequeño zoom mientras las nubes se abren del centro a los lados. `img`: su dibujo, para esperar a que haya cargado. onClear: cuando ya se ve entera. */
-function Mist({ img, off, onClear, children }: { img: string; /** Sin niebla, si ya se estaba viendo */ off?: boolean; onClear?: () => void; children: ReactNode }) {
+function Mist({ img, off, after = 0, onClear, children }: { img: string; /** Espera antes de empezar, en ms */ after?: number; /** Sin niebla, si ya se estaba viendo */ off?: boolean; onClear?: () => void; children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [step, setStep] = useState<'wait' | 'on' | 'clear'>(() => (off || reduced() ? 'clear' : 'wait'))
   useEffect(() => { if (step === 'clear') onClear?.() }, [step])
@@ -80,7 +80,8 @@ function Mist({ img, off, onClear, children }: { img: string; /** Sin niebla, si
       if (!e.some((x) => x.isIntersecting)) return
       watch.disconnect()
       const ready = [img, cloudImg(1), cloudImg(2)].map((src) => { const im = new Image(); im.src = src; return im.decode().catch(() => {}) })
-      Promise.race([Promise.all(ready), new Promise((r) => setTimeout(r, 600))]).then(start)
+      const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
+      Promise.all([Promise.race([Promise.all(ready), pause(600)]), pause(after)]).then(start)
     }, { threshold: .4 })
     watch.observe(ref.current!)
     return () => { gone = true; watch.disconnect() }
@@ -164,9 +165,9 @@ export function Stone({ week, count, fresh, still, className = '' }: { week: str
 }
 
 /** La piedra entera, sin las grietas de las piezas: para presentarla */
-export function WholeStone({ week, className = '' }: { week: string; className?: string }) {
+export function WholeStone({ week, after, className = '' }: { week: string; /** Lo que espera antes de salir de la niebla, en ms */ after?: number; className?: string }) {
   const { img, look } = useStone(week)
-  return <span className={`puzzle stone ${className}`} role="img" aria-label="Una piedra sagrada"><Mist img={img}><span className="stone-look" style={look}><img className="stone-tone" src={img} alt="" draggable={false} /></span></Mist></span>
+  return <span className={`puzzle stone ${className}`} role="img" aria-label="Una piedra sagrada"><Mist img={img} after={after}><span className="stone-look" style={look}><img className="stone-tone" src={img} alt="" draggable={false} /></span></Mist></span>
 }
 
 /** Líneas cinéticas de manga: cuñas finas y desiguales que apuntan al espíritu. En píxeles, con el espíritu en el 0,0. */
