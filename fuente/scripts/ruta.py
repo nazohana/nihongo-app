@@ -1,11 +1,14 @@
 """Ilustraciones de la pestaña «Ruta»: el mapa de Japón, el de cada zona y sus animales.
 Uso: python3 scripts/ruta.py <carpeta de los originales>  (nihongo-app/ruta)
 - japon.png → <originales>/tierra.webp (sin mar), que usa headers_sobresalen.py para «Sigue tu ruta»
-- zona-<id>.png (1024x1536, con el camino entrando y saliendo por el centro) → public/ruta/<id>.webp, con PAD más de suelo por arriba y por abajo, para unirla con las vecinas
+- zona-<id>.png (1024x1536, con el camino entrando y saliendo por el centro) → public/ruta/<id>-1.webp, -2 y -3, de arriba abajo, con PAD más de suelo por arriba y por abajo, para unirla con las vecinas
+- los dibujos de las cartas (public/covers y public/subs) → public/ruta/c-<id>.webp, en pequeño, que es como se ven
 - nubes.png (dos nubes sin fondo, una encima de otra) → public/ruta/nube-1.webp y nube-2.webp: tapan la unión entre zonas
 - animales.png (4x4, ya sin fondo) → public/ruta/a-<animal>.webp
 - tejados.png (tres, de arriba abajo, sobre fondo liso) → public/ruta/t-vocab.webp, t-grammar.webp y t-test.webp: el remate de cada carta
 Una zona nueva necesita su camino medido sobre el dibujo: `road`, en src/data/route.ts."""
+import base64
+import io
 import sys
 from pathlib import Path
 import cv2
@@ -73,6 +76,9 @@ def bare(strip):
             mask[:, x:x + w][cv2.morphologyEx(mask[:, x:x + w], cv2.MORPH_CLOSE, np.ones((1, w), 'uint8')) > 0] = 1
     return Image.fromarray(cv2.inpaint(a, cv2.dilate(mask, np.ones((13, 13), 'uint8')), 5, cv2.INPAINT_TELEA))
 
+# Cada mapa va en TILES trozos, para que lo que se ve llegue antes; cada uno repite LAP filas del siguiente, para que no asome una raya entre ellos (src/lib/routeArt.ts)
+TILES, LAP = 3, 4
+blur = {}
 PAD, EDGE = 195, 65  # en los bordes solo hay suelo y camino recto: se repiten sus últimos EDGE px, en espejo
 for f in src.glob('zona-*.png'):
     im = centred(Image.open(f).convert('RGB'))
@@ -88,7 +94,18 @@ for f in src.glob('zona-*.png'):
         flip = (lambda t: ImageOps.flip(t)) if k % 2 == 0 else (lambda t: t)
         tall.paste(flip(top), (0, PAD - (k + 1) * EDGE))
         tall.paste(flip(bottom), (0, PAD + h + k * EDGE))
-    tall.save(out / f'{f.stem[5:]}.webp', quality=62, method=6)
+    step = tall.height // TILES
+    for k in range(TILES):
+        tall.crop((0, k * step, w, min(tall.height, (k + 1) * step + LAP))).save(out / f'{f.stem[5:]}-{k + 1}.webp', quality=62, method=6)
+    tiny = io.BytesIO()
+    tall.resize((12, 22), Image.BOX).save(tiny, 'WEBP', quality=50, method=6)
+    blur[f.stem[5:]] = 'data:image/webp;base64,' + base64.b64encode(tiny.getvalue()).decode()
+Path('src/data/routeBlur.ts').write_text('/** Cada mapa de la Ruta en miniatura: se ve borroso mientras llega el de verdad. Lo escribe scripts/ruta.py */\nexport const BLUR: Record<string, string> = {\n' + ''.join(f"  {k}: '{v}',\n" for k, v in sorted(blur.items())) + '}\n')
+
+THUMB = 230
+for f in [*Path('public/covers').glob('t[01]*.webp'), *Path('public/subs').glob('t[01]*.webp')]:
+    if 't01' <= f.stem[:3] <= 't13':
+        ImageOps.fit(Image.open(f).convert('RGB'), (THUMB, THUMB), Image.LANCZOS).save(out / f'c-{f.stem}.webp', quality=78, method=6)
 
 clouds = Image.open(src / 'nubes.png')
 clouds.putalpha(clouds.getchannel('A').point(lambda v: max(0, min(255, round((v - 170) * 255 / 70)))))

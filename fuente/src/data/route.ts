@@ -6,7 +6,7 @@ export type Point = [number, number]
 export interface Zone {
   /** Tema (data/topics) */
   topic: string
-  /** Mapa: public/ruta/<id>.webp */
+  /** Mapa: public/ruta/<id>-1.webp… */
   id: string
   /** Dónde está, en su rótulo */
   place: string

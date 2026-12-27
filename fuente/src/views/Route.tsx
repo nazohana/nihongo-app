@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { StartQuiz } from '../App'
 import { OmamoriArt } from '../components/LevelPath'
 import { showSnack } from '../components/Snackbar'
@@ -13,6 +13,8 @@ import { omamoriPair, visibleTopics } from '../lib/modules'
 import { claimTopicOmamori } from '../lib/pearls'
 import { currentTopic, curve, isDone, nextIn, opensAt, partOf, practice, reached, spread, stepsOf, testOf, toPath, type Step } from '../lib/route'
 import { getState, useStore } from '../lib/store'
+import { artOf, loadRest, TILES, tileBox, tileOf } from '../lib/routeArt'
+import { BLUR } from '../data/routeBlur'
 import { useToday } from '../lib/today'
 import type { Subtopic, Topic } from '../lib/types'
 import { SubtopicView, TopicView } from './Topics'
@@ -89,13 +91,16 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
   const here = nextIn(view.steps, completed), next = here ?? (follow && nextIn(stepsOf(follow, zoneOf(follow)), completed))
   const goTo = (id: string, behavior?: ScrollBehavior) => { document.getElementById(`paso-${id}`)?.scrollIntoView({ block: 'center', behavior }) }
   const first = useRef(true)
-  useEffect(() => {
+  // Antes de pintar, para que no se pidan los mapas de arriba del todo
+  useLayoutEffect(() => {
     if (paused) return
     if (!first.current) { if (next) goTo(next.id, 'smooth'); return }
     first.current = false
     const mine = zones.find((z) => z.topic === at.topic)
     goTo(at.step ?? (mine && (nextIn(mine.steps, completed) ?? mine.steps[0]).id) ?? '')
   }, [paused])
+
+  useEffect(loadRest, [])
 
   // El camino avanza al volver del test, no detrás de él
   const [marks, setMarks] = useState(completed)
@@ -113,8 +118,8 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
       </header>
       <div className="route-map trip" ref={box} style={{ aspectRatio: `${ZONE[0]} / ${height}` }}>
         {zones.map(({ zone }, i) => (
-          <div key={zone.id} className={`land ${i ? 'joined' : ''}`} style={bandOf(i, height)}>
-            <img src={`./ruta/${zone.id}.webp`} loading="lazy" alt="" draggable={false} />
+          <div key={zone.id} className={`land ${i ? 'joined' : ''}`} style={{ ...bandOf(i, height), backgroundImage: `url(${BLUR[zone.id]})` }}>
+            {Array.from({ length: TILES }, (_, k) => <img key={k} loading="lazy" style={tileBox(k)} src={tileOf(zone.id, k)} alt="" draggable={false} />)}
           </div>
         ))}
         {/* El camino, debajo de todas las cartas: el de una zona asoma en la anterior */}
@@ -136,7 +141,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
                 return (
                   <li key={s.id} id={`paso-${s.id}`} style={spot(at[k], ZONE)}>
                     <button className={`step is-${s.kind} ${ok ? 'done' : ''} ${mine ? 'now' : ''}`} onClick={() => tap(s)} aria-label={`${s.name}${ok ? ', superado' : mine ? ', te toca' : ''}`}>
-                      <span className="step-tile"><img src={s.kind === 'test' ? './ruta/a-castillo.webp' : s.kind === 'vocab' ? `./covers/${topic.id}.webp` : `./subs/${s.id}.webp`} alt="" draggable={false} /></span>
+                      <span className="step-tile"><img loading="lazy" src={artOf(s)} alt="" draggable={false} /></span>
                       <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />
                       <Grade pct={completed[s.id]} />
                       <span className="step-name">{s.name}</span>

@@ -72,18 +72,22 @@ save(cut(load('vocabulario/header.png'), 110, 26, 52, biggest((1060, 60), (1545,
 # El original es verde. El marrón es tan oscuro como ese fondo: lo que los separa es que tira a rojo
 a = load('guerrilla/header.png')
 out = cut(a, 200, 14, 34, biggest((1030, 80), (1210, 180)), lambda d: d[..., 0] - d[..., 1])
-# El fondo pasa a azul claro (--bg-top de weekly.css), con su grano. El suelo se queda en verde y la estrella rosa pasa a rojo
-SKY = np.float32([140, 197, 224])
+# Pasa a los colores de «Conoce más sobre Japón»: el fondo (--bg-top de weekly.css), con su grano, el suelo y la estrella rosa, en dorado
+SKY, FLOOR = np.float32([18, 44, 77]), np.float32([37, 58, 92])
 bg = np.median(a[:200, :600], axis=(0, 1))
 d = a - bg
 far = np.maximum(d[..., 0] - d[..., 1], (np.linalg.norm(d, axis=2) - 14) * .7)
 ink = np.clip((far - 8) / 24, 0, 1)
 y, x = np.ogrid[:a.shape[0], :a.shape[1]]
 ink[((x - 1227) / 466) ** 2 + ((y - 692) / 38) ** 2 < 1] = 1
+floor = ((x - 1227) / 480) ** 2 + ((y - 692) / 44) ** 2 < 1
 ink = ink[..., None]
 own = np.clip((a - bg * (1 - ink)) / np.maximum(ink, .3), 0, 255)
 star = (slice(230, 292), slice(888, 946))
-own[star] = np.float32([205, 58, 36]) + (own[star].mean(2, keepdims=True) - own[star].mean()) * .3
+own[star] = np.float32([222, 163, 58]) + (own[star].mean(2, keepdims=True) - own[star].mean()) * .3
+# Del suelo, lo verde: lo demás son los pies
+green = np.clip((own[..., 1] - own[..., 0] + 2) / 10, 0, 1)[..., None] * floor[..., None]
+own = own * (1 - green) + (FLOOR + (own - np.float32([115, 129, 48])).mean(2, keepdims=True) * .6) * green
 low = 200 + GAP
 grain = d.mean(2, keepdims=True) * .8
 out[low:, :, :3] = np.clip(own * ink + (SKY + grain) * (1 - ink), 0, 255)[low:]
@@ -146,3 +150,7 @@ base[TOP + GAP:] = np.dstack([back[GAP:], np.ones(a.shape[:2])[GAP:]])
 alpha = al[..., 0] + base[..., 3] * (1 - al[..., 0])
 rgb = np.clip((pre + base[..., :3] * base[..., 3:] * (1 - al)) / np.maximum(alpha, .01)[..., None], 0, 255)
 save(np.dstack([rgb, alpha * 255]), 'karaoke')
+
+# Práctica de los exámenes: el niño estudiando, la primera viñeta de su portada
+for name in ('exam', 'exam-n4'):
+    Image.open(f'public/covers/{name}.webp').convert('RGB').crop((28, 30, 350, 690)).save(f"public/covers/{name.replace('exam', 'practica')}.webp", quality=86, method=6)

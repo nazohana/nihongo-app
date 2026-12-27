@@ -28,7 +28,7 @@ function ExamCards({ start, level }: { start: StartQuiz; level: Level }) {
 
   return (
     <>
-      <WeeklyCard repeat img="./covers/gato-libreta.webp" tag="Práctica" title={`Practicar ${level}`} pct={app || undefined}
+      <WeeklyCard repeat img={`./covers/${examCover(level).replace('exam', 'practica')}.webp`} tag="Práctica" title={`Practicar ${level}`} pct={app || undefined}
         text={`${PRACTICE_LENGTH} actividades de todos los temas. Gratis y sin límite.`}
         cta={left ? continueLabel(left.saved) : 'Practicar'} onOpen={() => start(left ? resume(left) : appExam(level))} />
       <WeeklyCard repeat img={`./covers/${examCover(level)}.webp`} tag="Test JLPT" title={jlpt.title} pct={real || undefined} disabled={jlpt.short > 0}
