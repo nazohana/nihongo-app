@@ -88,3 +88,4 @@
 .route-go { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: 8px max(16px, calc(50% - 364px)) 14px; border-top: var(--border); background: var(--card); }
 .route-go p { margin: 0; text-align: center; font-weight: 700; font-size: max(11px, calc(14px + var(--fs, 0px))); }
 .route-go .btn { margin-top: 6px; }
+.more .nowrap { white-space: nowrap; }

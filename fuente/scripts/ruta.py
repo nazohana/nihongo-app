@@ -29,14 +29,16 @@ def road_of(im):
     far = np.abs(edge - ground).sum(1)
     inside = np.flatnonzero(far > .75 * far.max())
     road, x, seen = np.median(edge[inside], 0), w // 2 - 90 + np.median(inside), []
+    last = 0  # sin camino a la vista (un puente), se busca cada vez más lejos
     wide = len(inside)
     mask = np.abs(a - road).sum(2) < .5 * np.abs(ground - road).sum()
     for y in range(4, h - 4):
         runs = np.flatnonzero(np.diff(np.r_[0, mask[y], 0])).reshape(-1, 2)
-        near = [(p + q) / 2 for p, q in runs if .6 * wide < q - p < 3.5 * wide and abs((p + q) / 2 - x) < 26]
+        near = [(p + q) / 2 for p, q in runs if .6 * wide < q - p < 3.5 * wide and abs((p + q) / 2 - x) < min(110, 26 + y - last)]
         if near:
             x = min(near, key=lambda v: abs(v - x))
             seen.append((y, x))
+            last = y
     # Un trozo suelto de pocas filas es una tabla del puente
     parts = np.split(np.array(seen), np.flatnonzero(np.diff([y for y, _ in seen]) > 3) + 1)
     seen = np.concatenate([p for p in parts if len(p) > 40])
@@ -66,7 +68,7 @@ def bare(strip):
     mask = np.zeros_like(dark)
     for i in range(1, n):
         x, _, w, _, area = stats[i]
-        if area > 60 and x > 0 and x + w < a.shape[1]:  # lo que toca un lado es costa o río y sigue en la zona de al lado
+        if area > 60 and w < 170 and x > 0 and x + w < a.shape[1] and not (x < 610 and x + w > 414):  # lo ancho es suelo oscuro; lo del centro, camino; lo que toca un lado, costa o río y sigue en la zona de al lado
             mask[label == i] = 1
             mask[:, x:x + w][cv2.morphologyEx(mask[:, x:x + w], cv2.MORPH_CLOSE, np.ones((1, w), 'uint8')) > 0] = 1
     return Image.fromarray(cv2.inpaint(a, cv2.dilate(mask, np.ones((13, 13), 'uint8')), 5, cv2.INPAINT_TELEA))
