@@ -57,11 +57,13 @@ export function curve(road: Point[]): Point[] {
 const TEMPLE = .176
 /** Lo que se aparta de sus vecinas la carta que toca, que es mayor */
 const BIG = .08
+/** Lo que baja además la primera cuando toca: su tejado queda junto al río */
+const FIRST = .07
 /** `n` puntos por el camino, con el mismo hueco entre carta y carta. `now`: la que toca */
 export function spread(line: Point[], n: number, now = -1): Point[] {
   const top = line[0][1], tall = line[line.length - 1][1] - top
   /** Altura de cada uno, en tramos */
-  const at = [now === 0 ? BIG : 0]
+  const at = [now === 0 ? BIG + FIRST : 0]
   for (let k = 1; k < n; k++) at.push(at[k - 1] + 1 + (k === n - 1 ? TEMPLE : 0) + (k === now || k - 1 === now ? BIG : 0))
   return at.map((h, k) => {
     const y = k === n - 1 ? top + tall : top + (tall * h) / at[n - 1], i = Math.max(1, line.findIndex((p) => p[1] >= y - .001)), [a, b] = [line[i - 1], line[i]]

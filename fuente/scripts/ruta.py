@@ -2,9 +2,8 @@
 Uso: python3 scripts/ruta.py <carpeta de los originales> [zonas]  (nihongo-app/ruta; con zonas, solo sus mapas)
 - japon.png → <originales>/tierra.webp (sin mar)
 - zona-<id>.png (1024x1536, con el camino entrando y saliendo por el centro) → public/ruta/<id>-1.webp, -2 y -3, de arriba abajo, recolocada para que empiece y acabe en el río
-- los dibujos de las cartas (public/covers y public/subs) → public/ruta/c-<id>.webp, en pequeño, que es como se ven
 - nubes.png (dos nubes sin fondo, una encima de otra) → public/ruta/nube-1.webp y nube-2.webp: cierran el final del camino
-- animales.png (4x4, ya sin fondo) → public/ruta/a-<animal>.webp
+- animales.png (4x4, ya sin fondo) → public/ruta/a-castillo.webp y el icono de la pestaña; los animales y las cartas, en scripts/cartas_ruta.py
 - tejados.png (tres, de arriba abajo, sobre fondo liso) → public/ruta/t-vocab.webp, t-grammar.webp y t-test.webp: el remate de cada carta
 El camino del dibujo se borra y se vuelve a pintar, con su misma textura, en zigzag: así las cartas quedan separadas. También escribe, en src/data/route.ts, ese camino (`road`), el alto del mapa (`tall`) y el sitio del animal (`spot`) de cada zona."""
 import base64
@@ -387,11 +386,6 @@ data.write_text(text)
 if ONLY:
     sys.exit()
 
-THUMB = 230
-for f in [*Path('public/covers').glob('t[01]*.webp'), *Path('public/subs').glob('t[01]*.webp')]:
-    if 't01' <= f.stem[:3] <= 't13':
-        ImageOps.fit(Image.open(f).convert('RGB'), (THUMB, THUMB), Image.LANCZOS).save(out / f'c-{f.stem}.webp', quality=78, method=6)
-
 clouds = Image.open(src / 'nubes.png')
 clouds.putalpha(clouds.getchannel('A').point(lambda v: max(0, min(255, round((v - 170) * 255 / 70)))))
 for i in (0, 1):
@@ -417,7 +411,7 @@ for i, name in enumerate(ANIMALS):
     im = Image.fromarray(px)
     im = im.crop(im.getchannel('A').point(lambda v: 255 * (v > 200)).getbbox())
     im.thumbnail((200, 200), Image.LANCZOS)
-    if name == 'pergamino':
+    if name not in ('castillo', 'torii'):
         continue
     if name == 'torii':  # el icono de la pestaña
         icon = Image.new('RGBA', (200, 200))

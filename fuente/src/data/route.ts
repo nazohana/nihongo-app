@@ -32,8 +32,8 @@ export const WIDE = 1024
 export const OVER = 200
 /** Alto que ocupa una zona en el camino */
 export const stepOf = (z: Zone) => z.tall - OVER
-/** Entre qué alturas del mapa van los puntos: por arriba está el rótulo y por abajo, en el puente, el test */
-export const FROM = 366
+/** Entre qué alturas del mapa van los puntos: por abajo, en el puente, está el test. Algo menos que en scripts/ruta.py, porque la primera carta no lleva tejado y dejaba demasiado hueco tras el río */
+export const FROM = 326
 export const toOf = (z: Zone) => z.tall - 159
 
 export const ZONES: Zone[] = [
