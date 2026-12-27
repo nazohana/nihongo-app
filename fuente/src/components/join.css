@@ -3,4 +3,4 @@
 .icon-btn.join-close { position: absolute; z-index: 2; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); }
 .join-cat { display: block; width: 116px; margin: 0 auto 6px; }
 .join .account-form { width: 100%; margin: 18px auto 0; }
-.join-note { margin: 4px 0 0; font-size: max(12px, calc(14px + var(--fs, 0px))); }
+.join-note { margin: 4px 0 0; font-weight: 500; font-size: max(12px, calc(13.5px + var(--fs, 0px))); }

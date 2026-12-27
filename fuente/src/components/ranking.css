@@ -6,7 +6,7 @@
 .rank-hit:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 .rank-row:has(.rank-hit:active) { background: var(--green-soft); }
 @media (hover: hover) { .rank-row:has(.rank-hit:hover) { background: var(--green-soft); } }
-.rank-xp small { display: block; margin-top: 3px; color: #b0401f; font-size: max(12px, calc(14px + var(--fs, 0px))); }
+.rank-xp small { display: block; margin-top: 3px; color: #b0401f; font-size: max(12px, calc(13.5px + var(--fs, 0px))); }
 .rank-row.me { background: var(--green-soft); }
 .rank-place { flex: none; min-width: calc(40px + var(--fs, 0px)); height: calc(40px + var(--fs, 0px)); padding: 0 4px; display: grid; place-content: center; border-radius: 20px; font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); font-variant-numeric: tabular-nums; }
 .top-1 .rank-place, .top-2 .rank-place, .top-3 .rank-place { border: 2.5px solid #3a2a20; color: #3a2a20; }
@@ -17,7 +17,7 @@
 .rank-main { flex: 1 1 calc(90px + var(--fs, 0px) * 4); min-width: 0; display: flex; flex-direction: column; }
 .rank-main b { display: flex; align-items: center; gap: 8px; font-size: max(13px, calc(18px + var(--fs, 0px))); }
 .rank-main em { flex: none; padding: 1px 8px; border-radius: 10px; background: #4f6420; color: #fff; font-style: normal; font-size: max(11px, calc(13px + var(--fs, 0px))); }
-.rank-main small { color: var(--muted); font-size: max(12px, calc(14px + var(--fs, 0px))); }
+.rank-main small { color: var(--muted); font-weight: 500; font-size: max(12px, calc(13.5px + var(--fs, 0px))); }
 .rank-xp { text-align: right; line-height: 1.2; flex: none; margin-left: auto; font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 600px) {
   .rank-row { gap: 8px; padding: 6px 12px 6px 6px; }
@@ -26,12 +26,12 @@
 }
 
 /* Banner de los marcos del mes. Su composición se mide desde la derecha con --u, la novena parte del alto de base */
-.prize-banner { --u: 18px; position: relative; display: flex; align-items: center; min-height: calc(var(--u) * 9); margin: 0 0 26px; overflow: hidden; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); color: #fff6e4;
+.prize-banner { --u: 18px; position: relative; display: flex; align-items: center; min-height: calc(var(--u) * 9); margin: 0 0 24px; overflow: hidden; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); color: #fff6e4;
   background: radial-gradient(circle at 78% 60%, #3f74b4, transparent 62%), #1f4274; }
-.prize-text { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: calc(100% - var(--u) * 7.4); padding: 12px 0 14px 16px; }
-.prize-text p { margin: 0; font-weight: 700; font-size: max(12px, calc(14px + var(--fs, 0px))); color: #ffd97a; max-width: calc(100% - var(--u) * 2); }
+.prize-text { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: calc(100% - var(--u) * 7.4); padding: 12px 0 12px 16px; }
+.prize-text p { margin: 0; font-weight: 700; font-size: max(12px, calc(13.5px + var(--fs, 0px))); color: #ffd97a; max-width: calc(100% - var(--u) * 2); }
 .prize-text h2 { margin: 0; font-size: max(18px, calc(25px + var(--fs, 0px))); line-height: 1.12; overflow-wrap: anywhere; }
-.prize-text .btn { margin-top: 8px; padding: 11px 14px; font-size: max(12px, calc(15px + var(--fs, 0px))); }
+.prize-text .btn { margin-top: 8px; padding: 11px 12px; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .prize-ring { position: absolute; display: block; height: auto; filter: drop-shadow(0 4px 5px rgba(10, 20, 40, .45)); }
 /* El grande ya viene recortado: es solo su cuarto de arriba a la izquierda */
 .prize-ring.big { right: 0; bottom: 0; width: calc(var(--u) * 5.6); }
@@ -52,7 +52,7 @@
 /* Premios explicados, en la ventana de abajo */
 .prize-intro { margin: 0 0 6px; }
 .prize-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.prize-list li { display: flex; align-items: center; gap: 16px; padding: 14px; border: var(--border); border-radius: var(--round-row); background: var(--card); box-shadow: var(--shadow); }
+.prize-list li { display: flex; align-items: center; gap: 16px; padding: 12px; border: var(--border); border-radius: var(--round-row); background: var(--card); box-shadow: var(--shadow); }
 .prize-list .medal { flex: none; width: 96px; }
 .prize-list .basic .medal { width: 72px; margin: 0 12px; }
 .prize-list li > div { min-width: 0; flex: 1; }
@@ -63,7 +63,7 @@
 .prize-extra .prize-omamori { flex: none; position: relative; width: 26px; height: 50px; }
 .prize-extra .prize-omamori img { position: absolute; left: 0; bottom: 0; width: 100%; }
 .prize-extra .prize-omamori .prize-lace { left: 9%; bottom: auto; top: -3px; width: 82%; }
-.sheet-body h3 { margin: 26px 0 16px; }
+.sheet-body h3 { margin: 24px 0 16px; }
 .sheet-body h3 + p { margin: 0; }
 
 /* Con cuentas */

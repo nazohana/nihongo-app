@@ -76,7 +76,7 @@ export default function App({ ready }: { ready: boolean }) {
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set([FIRST_TAB]))
   /** El camino de niveles tiene su propio fondo, también en la barra de estado del móvil */
-  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', path ? '#163154' : '#e3d7bf') }, [path])
+  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', path ? '#163154' : '#ebe2d0') }, [path])
   const openPath = () => setPath(true)
   const closePath = () => setPath(false)
   useEffect(startBack, [])

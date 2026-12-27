@@ -1,8 +1,8 @@
 /* Gangas de la tienda: tarjetas verticales en una fila que se desliza de lado, con dos y media a la vista */
 .weekly-gangas { --line: .0547; --bg-top: #552f57; color: #fff6e6; }
 .topic-grid:has(+ .weekly-gangas) { --line: .0547; }
-.weekly-text .deadline { align-self: flex-start; margin-top: 6px; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); font-size: max(12px, calc(14px + var(--fs, 0px))); }
-.weekly-cards.row { --side: 24px; --gap: 14px; display: flex; gap: var(--gap); max-width: none; padding: 0 var(--side) 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--side); scrollbar-width: none; }
+.weekly-text .deadline { align-self: flex-start; margin-top: 6px; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); font-size: max(12px, calc(13.5px + var(--fs, 0px))); }
+.weekly-cards.row { --side: 24px; --gap: 12px; display: flex; gap: var(--gap); max-width: none; padding: 0 var(--side) 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--side); scrollbar-width: none; }
 .weekly-cards.row::-webkit-scrollbar { display: none; }
 /* Dos tarjetas y media, con sus dos huecos, en lo que queda desde el margen izquierdo */
 .deal-card { flex: 0 0 calc((100vw - var(--side) - 2 * var(--gap)) / 2.5); min-width: 0; color: var(--ink); scroll-snap-align: start; }
@@ -20,7 +20,7 @@
 .deal-card.done .shop-art > :is(img, .puzzle) { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
 /* Precio rebajado, en Home y en la tienda: 5 (10), con el de antes tachado */
 .price-deal { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: .3em; }
-.price-was { color: var(--muted); font-weight: 700; font-size: max(12px, calc(14px + var(--fs, 0px))); line-height: 1; }
+.price-was { color: var(--muted); font-weight: 700; font-size: max(12px, calc(13.5px + var(--fs, 0px))); line-height: 1; }
 .price-was s { text-decoration-thickness: 1.5px; }
 .deal-cta .price-deal { justify-content: center; }
 .deal-cta .price-was { color: inherit; }
