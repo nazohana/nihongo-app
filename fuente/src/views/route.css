@@ -1,5 +1,5 @@
 /* Pestaña «Ruta»: el camino por las zonas de Japón. Los puntos van colocados en % sobre el dibujo (data/route.ts). */
-.page.route { --coin: clamp(54px, 14.5vw, 84px); max-width: none; padding: 0; min-height: 100%; display: flex; flex-direction: column; }
+.page.route { --big: clamp(54px, 14.5vw, 84px); --coin: var(--big); max-width: none; padding: 0; min-height: 100%; display: flex; flex-direction: column; }
 .route-map { position: relative; width: 100%; max-width: 760px; margin: 0 auto; }
 .route-map ol { list-style: none; margin: 0; padding: 0; }
 .route-map li { position: absolute; width: 0; height: 0; }
@@ -25,7 +25,7 @@
 
 .trip [data-zone] { position: absolute; left: 0; width: 1px; pointer-events: none; }
 
-.zone-sign { position: absolute; top: 10.4%; left: 0; right: 0; height: 7%; display: grid; place-items: center; }
+.zone-sign { position: absolute; top: 9.4%; left: 0; right: 0; height: 6.4%; display: grid; place-items: center; }
 .zone-sign p { position: relative; margin: 0; padding: 7px 18px 8px; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--card); box-shadow: 0 4px 0 var(--ink); text-align: center; font-family: "Fredoka", var(--round); font-weight: 700; font-size: calc(clamp(18px, 5vw, 28px) + var(--fs, 0px)); line-height: 1.1; }
 .zone-sign small { display: block; font-family: var(--round); font-size: max(10px, calc(12px + var(--fs, 0px))); font-weight: 800; }
 .cloud { position: absolute; top: 50%; left: -13%; width: 50%; height: auto; translate: 0 -58%; }
@@ -37,8 +37,11 @@
 
 /* Punto del camino: una ficha cuadrada con canto, como la del test, y el nombre debajo */
 .step { position: absolute; left: 0; top: 0; translate: -50% calc(var(--coin) / -2); width: var(--coin); display: flex; flex-direction: column; align-items: center; }
-.step-tile { position: relative; width: var(--coin); height: var(--coin); padding: 4px; border: 2.5px solid var(--ink); border-radius: 15px; background: var(--card); box-shadow: 0 5px 0 var(--ink); }
-.step-tile img { display: block; width: 100%; height: 100%; border-radius: 8px; object-fit: cover; }
+/* Lo hecho y lo pendiente, algo menor y más redondo, para que destaque lo que toca; el test, que siempre se puede hacer, no cambia */
+.step:is(.done, :not(.more, .now)):not(.is-test, .now) { --coin: calc(var(--big) * .9); --round: 27px; }
+.step.now { --coin: calc(var(--big) * 1.1); --zoom: 1.1; }
+.step-tile { position: relative; width: var(--coin); height: var(--coin); padding: 4px; border: 2.5px solid var(--ink); border-radius: var(--round, 15px); background: var(--card); box-shadow: 0 5px 0 var(--ink); }
+.step-tile img { display: block; width: 100%; height: 100%; border-radius: calc(var(--round, 15px) - 7px); object-fit: cover; }
 .is-test .step-tile { background: #ffd977; }
 .is-test .step-tile img { padding: 6%; object-fit: contain; }
 .step.done .step-tile { background: #8cc63f; }
@@ -54,8 +57,8 @@
 .step-roof { position: absolute; left: 50%; bottom: calc(100% - 9px); width: 118%; height: auto; translate: -50% 0; pointer-events: none; }
 .is-test .step-roof { width: 150%; bottom: calc(100% - 10px); }
 /* El nombre, en un pergamino que se alarga con el texto y pisa 4 px el canto de la ficha (scripts/pergamino_ruta.py) */
-.step-name { position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: 150px; min-height: 28px; padding: 7px 14px 8px 15px; border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / 9px 12px 10px 13px stretch; font-size: max(10px, calc(12px + var(--fs, 0px) * .25)); font-weight: 800; line-height: 1.15; }
-.step.now .step-name { color: #b8401f; }
+.step-name { position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: 150px; min-height: 28px; padding: 7px 14px 8px 15px; border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / 9px 12px 10px 13px stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--zoom, 1)); font-weight: 800; line-height: 1.15; }
+.step.now .step-name { max-width: 165px; min-height: 31px; padding: 8px 15px 9px 16px; border-image-width: 10px 13px 11px 14px; color: #b8401f; }
 .step .grade { top: 4px; right: -20px; left: auto; scale: .62; }
 @keyframes step-ring { 50% { opacity: .35; scale: 1.06; } }
 

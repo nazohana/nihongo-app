@@ -1,12 +1,12 @@
 """Ilustraciones de la pestaña «Ruta»: el mapa de Japón, el de cada zona y sus animales.
-Uso: python3 scripts/ruta.py <carpeta de los originales>  (nihongo-app/ruta)
+Uso: python3 scripts/ruta.py <carpeta de los originales> [zonas]  (nihongo-app/ruta; con zonas, solo sus mapas)
 - japon.png → <originales>/tierra.webp (sin mar)
 - zona-<id>.png (1024x1536, con el camino entrando y saliendo por el centro) → public/ruta/<id>-1.webp, -2 y -3, de arriba abajo, recolocada para que empiece y acabe en el río
 - los dibujos de las cartas (public/covers y public/subs) → public/ruta/c-<id>.webp, en pequeño, que es como se ven
 - nubes.png (dos nubes sin fondo, una encima de otra) → public/ruta/nube-1.webp y nube-2.webp: cierran el final del camino
 - animales.png (4x4, ya sin fondo) → public/ruta/a-<animal>.webp
 - tejados.png (tres, de arriba abajo, sobre fondo liso) → public/ruta/t-vocab.webp, t-grammar.webp y t-test.webp: el remate de cada carta
-También escribe el camino medido de cada zona: `road`, en src/data/route.ts."""
+El camino del dibujo se borra y se vuelve a pintar, con su misma textura, en zigzag: así las cartas quedan separadas. También escribe, en src/data/route.ts, ese camino (`road`) y el sitio del animal (`spot`) de cada zona."""
 import base64
 import io
 import json
@@ -16,6 +16,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps
+from scipy.spatial import cKDTree
 
 src, out = Path(sys.argv[1]), Path('public/ruta')
 out.mkdir(exist_ok=True)
@@ -80,7 +81,9 @@ def bare(strip):
 
 # El río de cada dibujo, que va por el medio, es la frontera entre dos zonas y donde está el test final. Por eso el mapa empieza justo bajo el río (la mitad de abajo del dibujo), sigue con la de arriba y acaba en el río, sin nada debajo: ahí asoma la zona siguiente.
 # TALL: alto del mapa. OVER: lo que se pisan dos mapas; el agua acaba, de media, a mitad de ese tramo. Los mismos valores están en src/data/route.ts
-TALL, OVER = 1959, 200
+TALL, OVER = 2159, 200
+# Dónde van las cartas: la primera y la del test final, y lo que se separa de más el test (TEMPLE, en src/lib/route.ts)
+FROM, TO, TEMPLE = 485, 2000, .13
 EDGE = 65  # en los bordes del dibujo solo hay suelo y camino recto: ahí se cosen las dos mitades, pisándose EDGE px
 # Cada mapa va en TILES trozos, para que lo que se ve llegue antes; cada uno repite LAP filas del siguiente, para que no asome una raya entre ellos (src/lib/routeArt.ts)
 TILES, LAP = 3, 4
@@ -151,8 +154,163 @@ def stretched(a, first, tall):
     back = np.stack([np.interp(np.arange(n), to[:, x], np.arange(h)) for x in range(w)], 1).astype(np.float32)
     return cv2.remap(a, np.tile(np.arange(w, dtype=np.float32), (n, 1)), back, cv2.INTER_CUBIC), to
 
-blur, roads = {}, {}
+def things(a):
+    """Lo dibujado sobre el suelo: 1 donde hay edificios, árboles, montes o agua"""
+    r, g, b = cv2.GaussianBlur(a.astype(np.float32), (0, 0), 1.2).transpose(2, 0, 1)
+    ink = ((r + g + b < 200) | (b > r + 25) & (g > r + 10) & (b > 90)).astype('uint8')
+    shape = cv2.morphologyEx(ink, cv2.MORPH_CLOSE, np.ones((25, 25), 'uint8'))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(shape)
+    keep = np.array([False] + [stats[i][4] > 500 for i in range(1, n)])
+    return keep[lab].astype('uint8')
+
+def zigzag(busy, n):
+    """Dónde va cada carta: de un lado a otro del camino, por donde menos tape. Devuelve sus puntos y el sitio del animal."""
+    ys = [FROM + (TO - FROM) * k / (n - 1 + TEMPLE) for k in range(n - 1)]
+    total = np.pad(busy.astype(np.float64), ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+    def box(x0, x1, y0, y1):
+        x0, x1, y0, y1 = (int(v) for v in (max(0, x0), min(busy.shape[1], x1), y0, min(busy.shape[0], y1)))
+        return (total[y1, x1] - total[y0, x1] - total[y1, x0] + total[y0, x0]) / ((x1 - x0) * (y1 - y0))
+    card = lambda x, y: 2 * box(x - 80, x + 80, y - 120, y + 70) + box(x - 125, x + 125, y + 70, y + 115)
+    def way(x0, y0, x1, y1):  # lo que pisa el camino entre dos cartas
+        t = np.linspace(0, 1, 9)
+        return sum(box(x - 45, x + 45, y - 15, y + 15) for x, y in zip(x0 + (x1 - x0) * (1 - np.cos(np.pi * t)) / 2, y0 + (y1 - y0) * t)) / 3
+    xs = np.arange(300, 725, 10)
+    best = None
+    for side in (0, 1):
+        cost, back = None, []
+        for k, y in enumerate(ys):
+            left = k % 2 == side
+            own = np.array([card(x, y) + .9 * (abs(abs(x - 512) - 135) / 100) ** 2 + (9 if (x > 470) == left or (x < 554) != left else 0) for x in xs])
+            if cost is None:
+                cost = own + [way(512, 130, x, y) for x in xs]
+                continue
+            step = np.array([[cost[i] + way(p, ys[k - 1], x, y) + (9 if abs(x - p) < 220 else 0) for i, p in enumerate(xs)] for x in xs])
+            back.append(step.argmin(1))
+            cost = step.min(1) + own
+        i = int(cost.argmin())
+        if best is None or cost[i] < best[0]:
+            path = [i]
+            for b in reversed(back):
+                path.append(int(b[path[-1]]))
+            best = cost[i], [int(xs[j]) for j in reversed(path)]
+    points = list(zip(best[1], ys))
+    # El animal, a la izquierda y lejos de las cartas
+    near = lambda y: sum(max(0, 1 - abs(y - q) / 230) * max(0, (470 - p) / 100) for p, q in points)
+    spot = min(((165, y) for y in range(900, TALL - OVER - 190, 10)), key=lambda c: 3 * box(c[0] - 85, c[0] + 85, c[1] - 90, c[1] + 70) + box(c[0] - 125, c[0] + 125, c[1] + 70, c[1] + 150) + 2 * near(c[1]))
+    return points, spot
+
+def around(a):
+    """Lo dibujado y lo que tiene cerca, también lo claro o marrón: de ahí no se copia suelo"""
+    r, g, b = cv2.GaussianBlur(a.astype(np.float32), (0, 0), 1.2).transpose(2, 0, 1)
+    brown = ((r > g + 18) & (r + g + b < 330) | (b > r + 12) & (r + g + b > 300)).astype('uint8')
+    brown = cv2.morphologyEx(brown, cv2.MORPH_OPEN, np.ones((3, 3), 'uint8'))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(brown, cv2.MORPH_CLOSE, np.ones((15, 15), 'uint8')))
+    keep = np.array([False] + [stats[i][4] > 60 for i in range(1, n)])
+    return cv2.dilate(things(a) | keep[lab].astype('uint8'), np.ones((21, 21), 'uint8'))
+
+def ground(a, hole, busy):
+    """Rellena un hueco con trozos del suelo de alrededor, los que mejor casan con lo que lo rodea"""
+    a, todo = a.astype(np.float32), hole.astype(bool).copy()
+    bad = np.pad((todo | (busy > 0)).astype(np.float64), ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+    small = cv2.GaussianBlur(a, (0, 0), 2)
+    S, G = 88, 60
+    h, w = todo.shape
+    for y in range(0, h - S + G, G):
+        for x in range(0, w - S + G, G):
+            y0, x0 = min(y, h - S), min(x, w - S)
+            gap = todo[y0:y0 + S, x0:x0 + S]
+            if not gap.any():
+                continue
+            know = ~gap
+            here, best = small[y0:y0 + S:4, x0:x0 + S:4], None
+            seen = know[::4, ::4, None]
+            for dy in range(-240, 241, 16):
+                for dx in range(-480, 481, 16):
+                    q, p = y0 + dy, x0 + dx
+                    if q < 0 or p < 0 or q + S > h or p + S > w or bad[q + S, p + S] - bad[q, p + S] - bad[q + S, p] + bad[q, p] > 0:
+                        continue
+                    miss = (((small[q:q + S:4, p:p + S:4] - here) ** 2) * seen).sum() + (dx * dx + dy * dy) * .002
+                    if best is None or miss < best[0]:
+                        best = miss, q, p
+            if best is None:
+                continue
+            _, q, p = best
+            soft = np.clip(cv2.GaussianBlur(cv2.dilate(gap.astype(np.float32), np.ones((9, 9))), (0, 0), 4), 0, 1)
+            soft[gap] = 1
+            patch = a[q:q + S, p:p + S]
+            a[y0:y0 + S, x0:x0 + S] = a[y0:y0 + S, x0:x0 + S] * (1 - soft[..., None]) + patch * soft[..., None]
+            small[y0:y0 + S, x0:x0 + S] = cv2.GaussianBlur(a[y0:y0 + S, x0:x0 + S], (0, 0), 2)
+            todo[y0:y0 + S, x0:x0 + S] = False
+    return a
+
+def along(line):
+    """Puntos cada píxel por una línea, con su normal"""
+    d = np.r_[0, np.hypot(*np.diff(line, axis=0).T).cumsum()]
+    at = np.stack([np.interp(np.arange(d[-1]), d, line[:, j]) for j in (0, 1)], 1)
+    way = np.stack([smooth(np.gradient(at[:, j]), 6) for j in (0, 1)], 1)
+    way /= np.hypot(*way.T)[:, None]
+    return at, np.stack([way[:, 1], -way[:, 0]], 1)
+
+def repaved(a, old, points_of):
+    """Borra el camino `old` (su centro en cada fila) y pinta el nuevo con su misma textura. Junto al puente se queda el de siempre."""
+    h, w = a.shape[:2]
+    stay = TALL - OVER // 2 - 215
+    at, side = along(np.stack([old, np.arange(h)], 1)[60:stay])
+    reach = np.arange(-75, 76)
+    grid = (at[:, None] + side[:, None] * reach[None, :, None]).astype(np.float32)
+    strip = cv2.remap(a.astype(np.float32), grid[..., 0], grid[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    # Su ancho: hasta donde el color deja de ser el del centro
+    tone = np.median(strip[:, 70:81], (0, 1))
+    far = np.median(np.abs(strip - tone).sum(2), 0)
+    limit = far[72:79].mean() * .25 + np.median(np.r_[far[:12], far[-12:]]) * .75
+    half = min(np.argmax(far[75:] > limit), np.argmax(far[75::-1] > limit))
+    # De textura sirve el tramo más largo que sea todo camino
+    good = np.flatnonzero(np.abs(cv2.blur(strip, (9, 9)) - tone).sum(2)[:, 75 - half + 6:75 + half - 5].max(1) < limit)
+    strip = strip[max(np.split(good, np.flatnonzero(np.diff(good) > 1) + 1), key=len)]
+    rows, cols = np.mgrid[:h, :w]
+    pixels = np.stack([cols.ravel(), rows.ravel()], 1)
+    gone = (cKDTree(at).query(pixels, distance_upper_bound=half + 16)[0] < half + 13).reshape(h, w) & (rows < stay)
+    # Arriba, pasado el puente, el dibujo repite el camino en espejo
+    gone |= cv2.dilate(((np.abs(cv2.GaussianBlur(a.astype(np.float32), (0, 0), 2) - tone).sum(2) < limit) & (rows < 170) & (np.abs(cols - 512) < 170)).astype('uint8'), np.ones((15, 15), 'uint8')) > 0
+    clean = ground(a, gone, around(np.where(gone[..., None], tone, a).astype(np.float32)))
+    busy = things(clean)
+    points, spot = points_of(busy)
+    # De carta a carta, media onda; y del último punto al camino que llega al puente
+    marks = [(512, 0), (512, 150), *points, (old[stay + 20], stay + 20)]
+    new = old.copy()
+    for (p, q), (r, t) in zip(marks, marks[1:]):
+        k = np.arange(round(q), min(h, round(t) + 1))
+        new[k] = p + (r - p) * (1 - np.cos(np.pi * (k - q) / (t - q))) / 2
+    t = np.clip((np.arange(h) - stay + 110) / 110, 0, 1)
+    new = smooth(new, 14) + (old - smooth(new, 14)) * t * t * (3 - 2 * t)
+    at, _ = along(np.stack([new, np.arange(h)], 1)[:stay + 30])
+    dist, near = cKDTree(at).query(pixels, distance_upper_bound=half + 30)
+    dist, near = dist.reshape(h, w), near.reshape(h, w)
+    # Los árboles sueltos que quedan a medias bajo el camino, fuera enteros
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(busy)
+    cut = [i for i in np.unique(lab[dist < half + 4]) if i and stats[i][4] < 9000]
+    if cut:
+        clean = ground(clean, cv2.dilate(np.isin(lab, cut).astype('uint8'), np.ones((15, 15), 'uint8')), around(clean))
+    inside = np.isfinite(dist)
+    way = at[np.clip(near[inside] + 1, 0, len(at) - 1)] - at[np.clip(near[inside] - 1, 0, len(at) - 1)]
+    off = (pixels[inside.ravel()] - at[near[inside]])
+    signed = dist[inside] * np.sign(off[:, 0] * way[:, 1] - off[:, 1] * way[:, 0])
+    inner = np.clip(signed, 4 - half, half - 4) + 75
+    turn = np.abs((near[inside] + 40) % (2 * (len(strip) - 1)) - (len(strip) - 1))  # ida y vuelta por la textura
+    paint = cv2.remap(strip, inner.astype(np.float32)[None], turn.astype(np.float32)[None], cv2.INTER_LINEAR)[0] if inside.sum() < 32000 else np.concatenate([cv2.remap(strip, i[None], t[None], cv2.INTER_LINEAR)[0] for i, t in zip(np.array_split(inner.astype(np.float32), 40), np.array_split(turn.astype(np.float32), 40))])
+    wobble = cv2.GaussianBlur(np.random.default_rng(5).random((h, w)).astype(np.float32), (0, 0), 5)
+    edge = np.clip(half + (wobble[inside] - .5) * 45 - dist[inside], 0, 1.6) / 1.6
+    fade = np.clip((stay + 25 - rows[inside]) / 30, 0, 1)  # y se funde con el que llega al puente
+    mix = (edge * fade)[:, None]
+    clean[inside] = clean[inside] * (1 - mix) + paint * mix
+    return clean, new, points, spot, half
+
+blur, roads, spots = {}, {}, {}
+steps_of = {z: len(re.findall(r"'[^']+'", names)) + 2 for z, names in re.findall(r"id: '(\w+)'.*?steps: \[(.*?)\]", Path('src/data/route.ts').read_text(), re.S)}
+ONLY = sys.argv[2:]  # para probar con algunas zonas
 for f in sorted(src.glob('zona-*.png')):
+    if ONLY and f.stem[5:] not in ONLY:
+        continue
     name = f.stem[5:]
     a = np.asarray(centred(Image.open(f).convert('RGB')))
     h, w = a.shape[:2]
@@ -177,6 +335,12 @@ for f in sorted(src.glob('zona-*.png')):
     bank = low - mid + skip
     from_ = np.where(rows < bank, 2 * bank - rows, rows)
     whole = np.pad(whole, ((0, TALL), (0, 0), (0, 0)), 'edge')[np.clip(from_, 0, None).round().astype(int), np.arange(w)[None]].astype(np.float32)
+    # El camino nuevo. Con poco camino reconocido en el dibujo, mejor medirlo a mano
+    xs = np.r_[xs[mid:h - EDGE], xs[-EDGE // 2:], xs[:EDGE // 2], xs[EDGE:mid]][:h - EDGE]
+    line = [(w / 2, 0), (w / 2, OVER // 2), *((xs[y], moved[y, round(xs[y])] + start - skip) for y in range(skip + 20, len(xs) - 30, 6)), (w / 2, TALL - OVER // 2), (w / 2, TALL)]
+    old = np.interp(np.arange(TALL), *zip(*((y, x) for x, y in line)))
+    whole, new, points, spots[name], half = repaved(whole, old, lambda busy: zigzag(busy, steps_of[name]))
+    roads[name] = [[round(new[y]), y] for y in range(OVER // 2, TALL - OVER // 2 + 1, 57)]
     # La orilla de enfrente: una línea marrón y, debajo, nada
     y = np.arange(TALL)[:, None] - (TALL - OVER // 2 + smooth(low, 3) - mid)[None]
     shore = np.clip(np.minimum(y + 3, 5 - y), 0, 1) * (np.abs(np.arange(w) - w / 2) > 52) * (np.arange(TALL)[:, None] > TALL - OVER)
@@ -184,11 +348,7 @@ for f in sorted(src.glob('zona-*.png')):
     alpha = np.where(np.arange(TALL)[:, None] > TALL - OVER, np.clip(5 - y, 0, 1), 1) * 255
     done = Image.fromarray(np.dstack([whole, alpha]).clip(0, 255).astype(np.uint8), 'RGBA')
 
-    # Para `road`, en data/route.ts. Con poco camino reconocido, mejor medirlo a mano
-    xs = np.r_[xs[mid:h - EDGE], xs[-EDGE // 2:], xs[:EDGE // 2], xs[EDGE:mid]][:h - EDGE]
-    at = lambda y: moved[y, round(xs[y])] + start - skip  # a dónde ha ido a parar cada punto del camino
-    roads[name] = [[w // 2, OVER // 2], *([round(xs[y]), round(at(y))] for y in range(skip + 20, len(xs) - 30, 60)), [w // 2, TALL - OVER // 2]]
-    print(f.stem, f'{seen:.0%}', 'puente', round(bridge), 'estirado', round((TALL - OVER // 2 - start + skip) / len(xs), 2))
+    print(f.stem, f'{seen:.0%}', 'puente', round(bridge), 'estirado', round((TALL - OVER // 2 - start + skip) / len(xs), 2), 'ancho', half * 2, 'cartas', [p for p, _ in points], 'animal', spots[name])
     step = TALL // TILES
     for k in range(TILES):
         part = done.crop((0, k * step, w, TALL if k == TILES - 1 else (k + 1) * step + LAP))
@@ -196,13 +356,17 @@ for f in sorted(src.glob('zona-*.png')):
     tiny = io.BytesIO()
     done.convert('RGB').crop((0, 0, w, TALL - OVER)).resize((12, 21), Image.BOX).save(tiny, 'WEBP', quality=50, method=6)
     blur[name] = 'data:image/webp;base64,' + base64.b64encode(tiny.getvalue()).decode()
-Path('src/data/routeBlur.ts').write_text('/** Cada mapa de la Ruta en miniatura, hasta donde empieza el siguiente: se ve borroso mientras llega el de verdad. Lo escribe scripts/ruta.py */\nexport const BLUR: Record<string, string> = {\n' + ''.join(f"  {k}: '{v}',\n" for k, v in sorted(blur.items())) + '}\n')
+if not ONLY:
+    Path('src/data/routeBlur.ts').write_text('/** Cada mapa de la Ruta en miniatura, hasta donde empieza el siguiente: se ve borroso mientras llega el de verdad. Lo escribe scripts/ruta.py */\nexport const BLUR: Record<string, string> = {\n' + ''.join(f"  {k}: '{v}',\n" for k, v in sorted(blur.items())) + '}\n')
 # Los caminos medidos se escriben en su sitio
 data = Path('src/data/route.ts')
 text = data.read_text()
 for name, road in roads.items():
     text = re.sub(rf"(id: '{name}'.*?road: )\[\[.*?\]\]", lambda m: m[1] + json.dumps(road), text, count=1, flags=re.S)
+    text = re.sub(rf"(id: '{name}'.*?spot: )\[.*?\]", lambda m: m[1] + json.dumps(spots[name]).replace('(', '[').replace(')', ']'), text, count=1, flags=re.S)
 data.write_text(text)
+if ONLY:
+    sys.exit()
 
 THUMB = 230
 for f in [*Path('public/covers').glob('t[01]*.webp'), *Path('public/subs').glob('t[01]*.webp')]:
