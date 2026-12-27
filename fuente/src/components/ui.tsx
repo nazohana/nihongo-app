@@ -118,6 +118,9 @@ export function Cover({ id, className = '', tag }: { id: string; className?: str
   )
 }
 
+/** Flecha a la derecha de las tarjetas horizontales que se tocan */
+export const Chev = () => <span className="chev" aria-hidden>›</span>
+
 /** Casilla de verificación con el estilo de la app. */
 export function Check({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -134,12 +137,12 @@ export const ImgTag = ({ text }: { text: string }) => <span className="tag img-t
 export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img: string; pct?: number; disabled?: boolean }
 
 /**
- * Rejilla de tarjetas ilustradas: tocar la tarjeta abre su contenido, «Practica» lanza solo esa,
+ * Rejilla de tarjetas ilustradas: tocar la tarjeta abre su contenido, donde se practica solo esa,
  * y las casillas marcadas forman el test mixto del botón de abajo.
  */
-export function PickGrid({ items, selected, setSelected, onOpen, onTest, onStart, unit }: {
+export function PickGrid({ items, selected, setSelected, onOpen, onStart, unit }: {
   items: PickItem[]; selected: Set<string>; setSelected: (s: Set<string>) => void
-  onOpen: (id: string) => void; onTest: (id: string) => void; onStart: () => void; unit: [string, string]
+  onOpen: (id: string) => void; onStart: () => void; unit: [string, string]
 }) {
   const enabled = items.filter((i) => !i.disabled)
   const all = enabled.length > 0 && enabled.every((i) => selected.has(i.id))
@@ -160,11 +163,11 @@ export function PickGrid({ items, selected, setSelected, onOpen, onTest, onStart
               <span className="sub-foot">
                 {!i.disabled && i.pct !== undefined && <Progress pct={i.pct} />}
                 <span className="sub-actions">
-                  {!i.disabled && <button className="btn small" onClick={(e) => { e.stopPropagation(); onTest(i.id) }}>Practica</button>}
                   {!i.disabled && <Check on={selected.has(i.id)} label="Incluir en la práctica" onChange={(v) => { const s = new Set(selected); v ? s.add(i.id) : s.delete(i.id); setSelected(s) }} />}
                 </span>
               </span>
             </span>
+            {!i.disabled && <Chev />}
           </div>
         ))}
       </div>

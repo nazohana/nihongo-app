@@ -27,7 +27,7 @@ export function VocabSection({ start, onOpen }: { start: StartQuiz; onOpen: () =
   return (
     <WeeklyModule place="vocabulario" title="Amplía tu vocabulario" text="Palabras para el día a día, por categorías y con su dibujo" onOpen={onOpen}>
       <WeeklyCard repeat img={c.img ?? `./cards/voc-${c.id}.webp`} tag={next ? `${VOCAB_CATS.indexOf(c) + 1} de ${VOCAB_CATS.length}` : 'Repaso'} title={c.title} text={wordsLine(catWords(c.id))} pct={completed['voc-' + c.id]}
-        cta={left ? continueLabel(left.saved) : 'Practicar'} onOpen={() => start(left ? resume(left) : catTest(c))} />
+        note={left && continueLabel(left.saved)} onOpen={() => start(left ? resume(left) : catTest(c))} />
     </WeeklyModule>
   )
 }
@@ -60,11 +60,10 @@ export function VocabView({ start, onBack }: { start: StartQuiz; onBack: () => v
       <UnfinishedCard start={start} named has={(scope) => scope === 'vocab' || scope.startsWith('voc-')} />
       <section className="card-section">
         <h2>Categorías</h2>
-        <p className="muted">Entra en una categoría para ver sus palabras, pulsa «Practica» para hacer solo esa, o marca varias y practica todo mezclado.</p>
+        <p className="muted">Entra en una categoría para ver sus palabras y practicarla, o marca varias y practica todo mezclado.</p>
         <PickGrid unit={['categoría', 'categorías']} selected={sel} setSelected={setSel}
           items={VOCAB_CATS.map((c) => ({ id: c.id, title: c.title, desc: `${catWords(c.id).length} palabras`, img: c.img ?? `./cards/voc-${c.id}.webp`, pct: completed['voc-' + c.id] }))}
           onOpen={setCat}
-          onTest={(id) => start(catTest(VOCAB_CATS.find((c) => c.id === id)!))}
           onStart={() => start({ title: 'Vocabulario', scope: 'vocab', activities: buildVocabTest(VOCAB.filter((w) => sel.has(w.cat))), completes: [] })} />
       </section>
     </div>

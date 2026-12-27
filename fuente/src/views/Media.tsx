@@ -69,7 +69,7 @@ function useMissions(start: StartQuiz) {
   const left = useUnfinished((scope) => !!ride && !ride.done && scope === ride.step.id), card = ride && cardOf(ride.step)
   return { week, culture: months.cultura, kinds, pending: !!(ride && !ride.done) || list.some((x) => !x.item.done), cards: <>
     {ride && card && <WeeklyCard img={card.img} tag={ride.done ? '✓ Hecha' : 'Ruta'} title={card.title} text={<Es text={card.text} />} done={ride.done} pct={ride.done ? state.completed[ride.step.id] : undefined} week={ride.done ? week : undefined}
-      cta={left ? continueLabel(left.saved) : undefined} onOpen={() => start(routeSpec(ride, week))} />}
+      note={left && continueLabel(left.saved)} onOpen={() => start(routeSpec(ride, week))} />}
     {list.map(({ kind, item }) => <Card key={kind} item={item} tag={TAG[kind]} now={item.done ? week : undefined} text={kind === 'karaoke' ? `${item.es}. Canta la canción y practica con sus palabras.` : undefined} />)}
   </> }
 }
@@ -148,7 +148,7 @@ export function ZonesView({ start, onBack }: { start: StartQuiz; onBack: () => v
         {ZONES.map((zone) => {
           const locked = !open.has(zone.topic), done = isMoreDone(zone, state), level = locked && opensAt(state, zone.topic)
           return <WeeklyCard key={zone.id} img={`./cards/zona-${zone.id}.webp`} tag={locked ? 'Bloqueada' : zone === now ? 'Estás aquí' : done ? '✓ Hecha' : 'Abierta'} title={zone.name} locked={locked} repeat
-            text={locked ? (level ? <>Se abre en el <b>nivel {level}</b></> : 'Se abre al subir de nivel') : moreTitle(zone)} cta={done ? 'Repetir' : 'Aprender'} onOpen={() => learn(zone, start)} />
+            text={locked ? (level ? <>Se abre en el <b>nivel {level}</b></> : 'Se abre al subir de nivel') : moreTitle(zone)} onOpen={() => learn(zone, start)} />
         })}
       </div>
     </SectionPage>

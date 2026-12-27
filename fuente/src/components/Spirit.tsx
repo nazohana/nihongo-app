@@ -1,3 +1,4 @@
+import { Chev } from './ui'
 import { FOODS } from '../data/shop'
 import { foodImg, HUNGER_MAX, kindName, useCare, type Care } from '../lib/spirits'
 import { setPhoto, useStore } from '../lib/store'
@@ -32,6 +33,7 @@ export function SpiritCard({ onFeed }: { onFeed: () => void }) {
         <span>{careText(care)}</span>
         <small>{care.stock ? `Comida guardada para ${daysText(care.stock)}` : 'Sin comida guardada'} · {care.mood === 'triste' ? 'Dar de comer' : 'Ver comida'}</small>
       </span>
+      <Chev />
     </button>
   )
 }

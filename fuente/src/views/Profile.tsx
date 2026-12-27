@@ -2,7 +2,7 @@ import { NoSound } from '../components/NoSound'
 import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
-import { Switch, Icon, LevelNum, Xp } from '../components/ui'
+import { Chev, Switch, Icon, LevelNum, Xp } from '../components/ui'
 import { LevelSlider } from '../components/LevelSlider'
 import { Under } from '../lib/furigana'
 import { Fit } from '../components/Name'
@@ -86,6 +86,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
           <DaysKpi v={s.days.length} l="Días de estudio" i="temas" />
         </span>
         <ProtectorBadge />
+        <Chev />
       </button>
       <LevelCard onOpen={openPath} />
       {accountsEnabled && <AccountSection top />}
@@ -234,6 +235,7 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
         <span className="level-join"><span className="lv-num"><LevelNum n={lv.lv} /></span><LevelBar lv={lv.lv} progress={lv.progress} place="nivel" /></span>
         <small className="muted"><Xp n={lv.toNext} /> para el nivel {lv.lv + 1} · Ver premios</small>
       </span>
+      <Chev />
     </button>
   )
 }

@@ -286,10 +286,14 @@ input:checked + .switch { background: var(--olive); }
 .exam-banner.fail { background: var(--bad-soft); }
 
 /* ===== Ajustes v3: esquinas 4px, fondo claro, acento anaranjado, tarjetas solo si se pulsan ===== */
-:root { --red: #e8623a; --red-soft: #fde4d7; --bad: #e0553a; --bad-soft: #fde4da; --bg: #faf6ee; --card: #fffdf8; --radius: 4px; }
-.card-section, .list-item, .prompt, .card, .topic-card, .btn, .modal-card,
-.result-img, .exam-banner, .segmented, .segmented button, .kana-cell, .write input, .tc-bar, .example, .icon-btn, .tag, .pct,
-.level-pill, .play, .tabbar button, .table-wrap, .bar { border-radius: 4px; }
+:root { --red: #e8623a; --red-soft: #fde4d7; --bad: #e0553a; --bad-soft: #fde4da; --bg: #faf6ee; --card: #fffdf8; --radius: 4px; --round-btn: 24px; --round-row: 8px; }
+.card-section, .prompt, .card, .topic-card, .modal-card,
+.result-img, .exam-banner, .kana-cell, .write input, .tc-bar, .example, .tag, .pct,
+.level-pill, .tabbar button, .table-wrap, .bar { border-radius: 4px; }
+/* Todos los botones, tan redondos como las tarjetas de Home; las tarjetas horizontales de lista, 8px */
+.btn, .icon-btn, .play, .segmented { border-radius: var(--round-btn); }
+.segmented button { border-radius: calc(var(--round-btn) - 4px); }
+.list-item { border-radius: var(--round-row); }
 /* El relleno va dentro del borde de 2px: 4 − 2 da la misma curva que el contenedor */
 .bar > div, .tc-bar span { border-radius: 2px; }
 .num, .tc-num { border-radius: 50%; }
@@ -363,7 +367,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 /* Con filas en max-content: si no, Safari deja la fila con el alto de antes cuando una tarjeta crece, y la corta */
 .sub-grid { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; }
 @media (max-width: 520px) { .sub-grid { grid-template-columns: 1fr; } }
-.sub-card { display: flex; align-items: stretch; text-align: left; background: var(--card); border: var(--border); border-radius: 4px; box-shadow: var(--shadow); overflow: hidden; min-height: 132px; padding: 0; transition: transform .08s, box-shadow .08s, background .12s; }
+.sub-card { display: flex; align-items: stretch; text-align: left; background: var(--card); border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); overflow: hidden; min-height: 112px; padding: 0; transition: transform .08s, box-shadow .08s, background .12s; }
 .sub-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .sub-img { flex: 0 0 30%; border-right: var(--border); background: var(--green-soft); }
 .sub-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -376,7 +380,10 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-body .li-title { font-size: max(10px, calc(17px + var(--fs, 0px))); line-height: 1.35; }
 .sub-desc { font-size: max(10px, calc(13.5px + var(--fs, 0px))); line-height: 1.4; color: var(--muted); font-weight: 500; }
 .sub-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.sub-foot .chev { font-size: max(10px, calc(22px + var(--fs, 0px))); color: var(--muted); }
+/* La flecha de las tarjetas que se tocan, a 8px del contenido y del borde */
+:is(.sub-card, .unfinished, .level-card, .duel-banner) > .chev { flex: none; align-self: center; margin: 0 8px; font-size: max(22px, calc(26px + var(--fs, 0px))); font-weight: 700; line-height: 1; color: var(--ink); }
+:is(.level-card, .duel-banner) > .chev { margin: 0 0 0 auto; }
+.sub-body:has(+ .chev) { padding-right: 0; }
 
 /* Cabecera con ilustración a todo el ancho y el título en blanco encima, sobre un degradado que crece con él (HeroHeader) */
 .hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: min(clamp(250px, 68vw, 440px), 46vh); margin: -10px calc(50% - 50vw) 22px; border-block: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
@@ -501,6 +508,9 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .topic-card.done .cover { background: var(--bg) !important; }
 .sub-card .li-title { padding-right: 38px; }
 .sub-card .sub-desc { padding-right: 30px; }
+/* La nota queda en parte sobre la flecha */
+.sub-body:has(+ .chev) :is(.li-title, .sub-desc:not(.sub-foot *)) { padding-right: 26px; }
+.sub-card:not(:has(.grade)) .sub-body:has(+ .chev) :is(.li-title, .sub-desc) { padding-right: 0; }
 .content[hidden] { display: none !important; }
 
 /* ---- v6: botón principal abajo, sellos, swipe, titulares, tamaño de letra ---- */
@@ -824,7 +834,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .carousel-track { display: flex; width: 100%; height: 100%; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }
 .carousel-track::-webkit-scrollbar { display: none; }
 .carousel-slide { flex: 0 0 100%; box-sizing: border-box; display: grid; align-items: safe center; justify-items: center; overflow: hidden auto; padding: calc(20px + env(safe-area-inset-top)) 20px calc(84px + env(safe-area-inset-bottom)); scroll-snap-align: center; scroll-snap-stop: always; }
-.carousel-nav { position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 4px; border: var(--border); border-radius: 4px; background: var(--card); font-weight: 700; }
+.carousel-nav { position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 4px; border: var(--border); border-radius: 28px; background: var(--card); font-weight: 700; }
 .carousel-nav span { min-width: 64px; text-align: center; }
 .carousel-nav button { width: 48px; height: 44px; font-size: 28px; line-height: 1; }
 .carousel-nav button:active { background: var(--green-soft); }
@@ -1006,7 +1016,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .name-form { width: 100%; }
 .name-form label { display: block; margin: 0 0 8px; text-align: left; font-weight: 700; font-size: max(12px, calc(17px + var(--fs, 0px))); }
 .name-form input { width: 100%; box-sizing: border-box; font: inherit; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); padding: 8px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }
-.level-card { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 22px; padding: 14px 16px; text-align: left; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
+.level-card { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 22px; padding: 14px 16px; text-align: left; border: var(--border); border-radius: var(--round-row); background: var(--card); box-shadow: var(--shadow); }
 .level-card:active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 @media (hover: hover) { .level-card:hover { background: var(--green-soft); } }
 .level-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
@@ -1058,7 +1068,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .swipe-row { position: relative; }
 .swipe-card { position: relative; z-index: 1; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .swipe-act { position: absolute; top: 0; bottom: 0; min-width: 112px; padding: 8px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; opacity: 0;
-  background: var(--green); color: #fff; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); font-family: var(--round); font-weight: 800; font-size: max(10px, calc(15px + var(--fs, 0px))); }
+  background: var(--green); color: #fff; border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); font-family: var(--round); font-weight: 800; font-size: max(10px, calc(15px + var(--fs, 0px))); }
 .swipe-act span { font-size: 1.4em; line-height: 1; }
 .swipe-act.right { right: 0; }
 .swipe-act.left { left: 0; }
@@ -1100,9 +1110,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .alpha-list { grid-template-columns: 1fr; margin-bottom: 26px; }
 .alpha-list .li-title { font-size: max(10px, calc(21px + var(--fs, 0px))); font-weight: 700; }
 .alpha-list .li-title, .alpha-list .sub-desc { padding-right: 0; }
-.alpha-list .chev { align-self: center; padding-right: 14px; font-size: max(10px, calc(22px + var(--fs, 0px))); color: var(--muted); }
 .alpha-jp { white-space: nowrap; }
-.alpha-next { margin-left: auto; }
 
 /* Temas N5 con el N4 ya abierto: plegados en una tarjeta y, al desplegarlos, en tarjetas pequeñas sin barra de progreso */
 .level-fold { width: 100%; margin: 26px 0 0; flex-wrap: wrap; }

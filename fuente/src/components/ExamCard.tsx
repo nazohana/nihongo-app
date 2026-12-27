@@ -29,10 +29,10 @@ function ExamCards({ start, level }: { start: StartQuiz; level: Level }) {
     <>
       <WeeklyCard repeat img={`./covers/${examCover(level).replace('exam', 'practica')}.webp`} tag="Práctica" title={`Practicar ${level}`} pct={app || undefined}
         text={`${PRACTICE_LENGTH} actividades de todos los temas. Gratis y sin límite.`}
-        cta={left ? continueLabel(left.saved) : 'Practicar'} onOpen={() => start(left ? resume(left) : appExam(level))} />
+        note={left && continueLabel(left.saved)} onOpen={() => start(left ? resume(left) : appExam(level))} />
       <WeeklyCard repeat img={`./covers/${examCover(level)}.webp`} tag="Test JLPT" title={jlpt.title} pct={real || undefined} disabled={jlpt.short > 0}
         text={<>{JLPT_LENGTH} preguntas en unos {jlpt.minutes} minutos. Puedes salir y seguir más tarde.{locked && <> <b>Con un {EXAM_PASS}% de aciertos desbloqueas el N4.</b></>}{jlpt.first && <> Luego, {PRICES.jlpt[level]} perlas por intento.</>}{jlpt.short > 0 && <> <b>Te faltan {jlpt.short} perlas.</b></>}</>}
-        cta={jlpt.label ?? <>Empezar por <Price n={PRICES.jlpt[level]} /></>} onOpen={jlpt.go} />
+        note={jlpt.label ?? <>Empezar por <Price n={PRICES.jlpt[level]} /></>} onOpen={jlpt.go} />
       <p className="exam-note">Las preguntas del Test JLPT están creadas para esta app con el formato del JLPT; no son oficiales. <a className="link" href="https://www.jlpt.jp/e/samples/forlearners.html" target="_blank" rel="noreferrer">Ver las oficiales de muestra</a></p>
     </>
   )

@@ -47,7 +47,7 @@
 .duel-no { font-weight: 700; }
 
 /* Módulo de Perfil */
-.duel-banner { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 22px; padding: 14px 16px; text-align: left; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
+.duel-banner { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 22px; padding: 14px 16px; text-align: left; border: var(--border); border-radius: var(--round-row); background: var(--card); box-shadow: var(--shadow); }
 section.duel-banner { box-shadow: none; }
 button.duel-banner:active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 @media (hover: hover) { button.duel-banner:hover { background: var(--green-soft); } }

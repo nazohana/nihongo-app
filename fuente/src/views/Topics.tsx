@@ -185,7 +185,7 @@ function TravelCard({ start, onOpen }: { start: StartQuiz; onOpen: (t: Topic) =>
   return (
     <WeeklyModule place="guerrilla" title={topic.title} text="Lo básico para viajar a Japón ¡y no morir en el intento!" onOpen={() => onOpen(topic)}>
       <WeeklyCard repeat img={imgOf(sub)} tag={next ? `${subs.indexOf(sub) + 1} de ${subs.length}` : 'Repaso'} title={sub.title.replace(/^[\d.]+\s*/, '')} text={<Es text={descOf(sub)} />} pct={completed[sub.id]}
-        cta={left ? continueLabel(left.saved) : 'Practicar'} onOpen={() => start(left ? resume(left) : subTest(sub))} />
+        note={left && continueLabel(left.saved)} onOpen={() => start(left ? resume(left) : subTest(sub))} />
     </WeeklyModule>
   )
 }
@@ -198,8 +198,7 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
   const grid = (
     <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
       items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), pct: completed[s.id], disabled: !hasContent(s) }))}
-      onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)}
-      onTest={(id) => start(subTest(topic.subtopics.find((x) => x.id === id)!))} />
+      onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)} />
   )
   const unfinished = <UnfinishedCard start={start} named has={(scope) => scope === topic.id || topic.subtopics.some((s) => s.id === scope)} />
   // La de guerrilla va al grano: bajo la cabecera, una frase y las tarjetas
@@ -221,7 +220,7 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
       </section>
       <section className="card-section">
         <h2>Subtemas</h2>
-        <p className="muted">Toca un subtema para ver la teoría, pulsa «Practica» para hacer solo ese, o marca varios y practica todo mezclado.</p>
+        <p className="muted">Toca un subtema para ver la teoría y practicarlo, o marca varios y practica todo mezclado.</p>
         {grid}
       </section>
     </div>
