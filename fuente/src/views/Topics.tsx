@@ -94,10 +94,10 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
       {weekly('historietas')}
       <TravelCard start={start} onOpen={openTopic} />
       <DealsSection onShop={onShop} />
-      <RouteCard onOpen={onRoute} />
       {/* El último, el nivel que se estudia */}
       <PracticeCard level="N5" onOpen={openSection('N5')} />
       {unlocked.N4 && <PracticeCard level="N4" onOpen={openSection('N4')} />}
+      <RouteCard onOpen={onRoute} />
     </div>
   )
 }
