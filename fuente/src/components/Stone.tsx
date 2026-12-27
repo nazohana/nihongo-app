@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnimationEvent, type CSSProperties } from 'react'
 import { PIECES, weekTheme } from '../lib/badges'
 import { seeded } from '../lib/random'
-import { playPrize } from '../lib/sounds'
+import { loadPrize, playPrize, stopPrizes } from '../lib/sounds'
 import { STONE_KANJI } from '../data/stoneKanji'
 import './stone.css'
 
@@ -153,7 +153,7 @@ function SpeedLines() {
   )
 }
 
-/** Lo que tarda en iluminarse del todo y el momento en que el destello tapa la pantalla; los pasos están en stone.css (--glow y --flash) */
+/** Lo que tarda en iluminarse del todo y el momento en que el destello tapa la pantalla; los pasos están en stone.css (--glow y --flash). La música va a la vez: si cambian, cambia FLASH en scripts/invocacion.py. */
 const GLOW_MS = 3200, FLASH_MS = 260
 /** Sitio y tamaño del kanji en cada piedra */
 const KANJI_AT = { kami: 'translate(50 63) scale(.4)', yokai: 'translate(50 60) scale(.5)' }
@@ -161,15 +161,24 @@ const KANJI_AT = { kami: 'translate(50 63) scale(.4)', yokai: 'translate(50 60) 
 export function StoneAwake({ week, onOpen, children }: { week: string; onOpen: () => void; children: React.ReactNode }) {
   const { img, base, look, glow } = useStone(week)
   const [open, setOpen] = useState(reduced)
+  /** Espera un momento a la música, que va con la animación: sin ella, la piedra se ve quieta */
+  const [lit, setLit] = useState(false)
   useEffect(() => {
-    if (open) { onOpen(); return }
-    playPrize('ilumina')
-    const flash = setTimeout(() => playPrize('destello'), GLOW_MS), show = setTimeout(() => { setOpen(true); onOpen() }, GLOW_MS + FLASH_MS)
-    return () => { clearTimeout(flash); clearTimeout(show) }
+    if (open) { onOpen(); return stopPrizes }
+    let show = 0, gone = false
+    const start = () => {
+      if (gone || show) return
+      setLit(true)
+      playPrize('invoca')
+      show = window.setTimeout(() => { setOpen(true); onOpen() }, GLOW_MS + FLASH_MS)
+    }
+    loadPrize('invoca').then(start)
+    const late = setTimeout(start, 700)
+    return () => { gone = true; clearTimeout(late); clearTimeout(show); stopPrizes() }
   }, [])
   const mask = { '--stone': `url(${img})` } as CSSProperties
   return (
-    <div className="stone-awake" style={{ '--glow': `${GLOW_MS}ms`, '--flash': `${FLASH_MS}ms`, '--light': glow.color } as CSSProperties}>
+    <div className={`stone-awake ${lit || open ? '' : 'is-still'}`} style={{ '--glow': `${GLOW_MS}ms`, '--flash': `${FLASH_MS}ms`, '--light': glow.color } as CSSProperties}>
       {open ? <><SpeedLines /><div className="stone-spirit">{children}</div></> : (
         <span className="stone-glow" aria-hidden>
           {/* El resplandor es la silueta de la piedra, de color y difuminada */}

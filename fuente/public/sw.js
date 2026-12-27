@@ -30,7 +30,7 @@ const SPIRITS = [
   ...['kasa', 'daruma'].flatMap((s) => ['cuerpo', 'triste', 'contento', 'feliz'].map((m) => s + '/' + m)),
   'piedras/kami', 'piedras/yokai', 'pieza', ...['dango', 'onigiri', 'kare', 'ramen', 'yakiniku'].map((f) => 'comida/' + f),
 ].map((n) => './spirits/' + n + '.webp')
-const FILES = ['./', './index.html', './manifest.webmanifest', './sounds/victoria.m4a', './perfil/estudio.webp', './perfil/invitar.webp', ...AVATARS, ...SHOP, './fonts/fredoka.woff2', ...COVERS, ...GAMBARE, ...ICONS, ...SUBS, ...CARDS, ...HEADS, ...SCENES, ...MISSION, ...DUEL, ...SONGS, './media/japon.webp', './media/examen-n5.webp', './media/examen-n4.webp', './media/karaoke.webp', './media/historietas.webp', './media/guerrilla.webp', './media/ruta.webp', './media/gangas.webp', ...ROUTE, ...MANGA, ...OWN_MANGA, ...BADGES, ...SPIRITS]
+const FILES = ['./', './index.html', './manifest.webmanifest', './sounds/victoria.m4a', './sounds/invocacion.m4a', './perfil/estudio.webp', './perfil/invitar.webp', ...AVATARS, ...SHOP, './fonts/fredoka.woff2', ...COVERS, ...GAMBARE, ...ICONS, ...SUBS, ...CARDS, ...HEADS, ...SCENES, ...MISSION, ...DUEL, ...SONGS, './media/japon.webp', './media/examen-n5.webp', './media/examen-n4.webp', './media/karaoke.webp', './media/historietas.webp', './media/guerrilla.webp', './media/ruta.webp', './media/gangas.webp', ...ROUTE, ...MANGA, ...OWN_MANGA, ...BADGES, ...SPIRITS]
 /** Huella de cada archivo de esta versión; la escribe vite.config.ts al compilar */
 const HASHES = {}
 const PAGE = ['./', './index.html', './manifest.webmanifest']

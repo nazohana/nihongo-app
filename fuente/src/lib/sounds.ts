@@ -30,10 +30,8 @@ export const SOUNDS = {
   pieza: { notes: [{ f: 220, to: 720, t: 0, d: .16, v: .4 }, { f: 480, to: 640, t: .3, d: .1, v: .16 }, { f: 540, to: 660, t: .5, d: .08, v: .08 }] },
   brillo: { notes: run([G6, C7, E7], .1, (f, t) => [{ f, t, d: .45, v: .07, a: .03 }]), air: [{ t: 0, d: .55, f: 3000, to: 9000, q: 2, v: .07 }] },
   encaja: { notes: [{ f: 330, to: 170, t: 0, d: .1, v: .5, type: 'triangle' }, ...bell(G5, .05, .45, .16), ...bell(C6, .13, .6, .18)], air: [{ t: 0, d: .035, f: 2400, v: .5 }] },
-  /** La piedra se ilumina: un zumbido que sube y campanas cada vez más agudas */
-  ilumina: { notes: [{ f: 110, to: 330, t: 0, d: 3.3, v: .16, a: 1.6, hold: 1.4 }, ...run([C5, E5, G5, C6, E6, G6, C7], .4, (f, t) => [{ f, t: t + .35, d: .7, v: .05 + t * .02, a: .06 }])], air: [{ t: .8, d: 2.5, f: 1200, to: 9000, q: 1.5, v: .06 }] },
-  /** Destello blanco y aparición del espíritu */
-  destello: { notes: [...run([G5, C6, E6, G6], .06, (f, t) => bell(f, t + .1, .9, .12)), { f: 180, to: 420, t: .32, d: .16, v: .22, type: 'triangle' }], air: [{ t: 0, d: .6, f: 9000, to: 2500, q: .8, v: .12 }] },
+  /** Invocación de un espíritu, solo si la grabación de FILES no está lista: un zumbido que sube con la luz, el destello y campanillas */
+  invoca: { notes: [{ f: 110, to: 330, t: 0, d: 3.4, v: .16, a: 1.6, hold: 1.4 }, ...run([C5, E5, G5, C6, E6, G6, C7], .4, (f, t) => [{ f, t: t + .35, d: .7, v: .05 + t * .02, a: .06 }]), ...run([G5, C6, E6, G6], .06, (f, t) => bell(f, t + 3.4, 1.4, .13)), { f: 180, to: 420, t: 3.85, d: .16, v: .22, type: 'triangle' }], air: [{ t: .8, d: 2.5, f: 1200, to: 9000, q: 1.5, v: .06 }, { t: 3.3, d: .6, f: 9000, to: 2500, q: .8, v: .12 }] },
   /** Comida: tres bocados y una nota contenta */
   comida: { notes: [...[0, .17, .34].map((t): Note => ({ f: 300, to: 180, t, d: .09, v: .3, type: 'triangle' })), ...bell(G5, .55, .4, .16), ...bell(C6, .66, .6, .16)], air: [0, .17, .34].map((t) => ({ t, d: .07, f: 1700, to: 900, q: 1, v: .22 })) },
   /** Espíritu exclusivo: saludo alegre */
@@ -72,8 +70,8 @@ export const SOUNDS = {
 } satisfies Record<string, { notes: Note[]; air?: Air[] }>
 export type PrizeSound = keyof typeof SOUNDS
 
-/** Sonidos grabados. Nivel superado: flauta, taikos y un coro que grita «so, so, so, sooo»; lo crea scripts/victoria.py */
-const FILES: Partial<Record<PrizeSound, string>> = { nivel: './sounds/victoria.m4a' }
+/** Sonidos grabados. Nivel superado: flauta, taikos y un coro que grita «so, so, so, sooo»; lo crea scripts/victoria.py. Invocación: campana, flauta, koto y voces; scripts/invocacion.py */
+const FILES: Partial<Record<PrizeSound, string>> = { nivel: './sounds/victoria.m4a', invoca: './sounds/invocacion.m4a' }
 const recorded: Partial<Record<PrizeSound, AudioBuffer>> = {}
 /** Deja lista una grabación un poco antes de que haga falta */
 export async function loadPrize(name: PrizeSound) {

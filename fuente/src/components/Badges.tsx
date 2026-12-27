@@ -406,17 +406,16 @@ function Party({ id, onClose }: { id: string; onClose: () => void }) {
   const [out, setOut] = useState(false)
   const photo = useStore((s) => s.photo)
   const week = id.split('/')[0], t = weekTheme(week)
-  useEffect(() => { if (out) playPrize('badge') }, [out])
   const late = out ? 'invoke-in invoke-late' : 'invoke-wait'
   return (
     <div className="modal party party-diamante">
       <div className="modal-card party-card badge-modal-diamante" role="dialog" aria-modal="true" aria-label="La piedra despierta">
         <div className="party-body">
-          {out ? <p className="party-jp invoke-in" lang="ja"><Ja text="はじめまして！" /></p> : <p className="party-jp" lang="ja"><Ja text="ピカーッ…" /></p>}
-          <h2>{out ? '¡Has invocado a un espíritu!' : 'La piedra despierta…'}</h2>
+          {out ? <p className="party-jp invoke-in" lang="ja"><Ja text={`${t.jp}、はじめまして！`} /></p> : <p className="party-jp" lang="ja"><Ja text="ピカーッ…" /></p>}
+          <h2>{out ? <>¡Has invocado a <span className="invoke-name">{t.es.replace(/^La /, 'la ')}!</span></> : 'La piedra despierta…'}</h2>
           <StoneAwake week={week} onOpen={() => setOut(true)}>{t.art ? <img src={bodyImg(t.art)} alt={t.es} draggable={false} /> : <Badge id={id} />}</StoneAwake>
           <div className={late} aria-hidden={!out}>
-            <BadgeCaption id={id} />
+            <KindTag kind={t.kind} />
             <p className="party-text">{t.promo}</p>
           </div>
         </div>

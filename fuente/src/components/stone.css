@@ -16,6 +16,8 @@
 .stone-awake { position: relative; width: min(340px, 82%); aspect-ratio: 1; margin: 10px auto; }
 .party-card:has(.stone-awake) { isolation: isolate; }
 .party-body:has(.stone-awake) { overflow: visible; }
+/* Hasta que la música está lista */
+.stone-awake.is-still, .stone-awake.is-still * { animation-play-state: paused !important; }
 .stone-glow { position: absolute; inset: 0; animation: stone-glow var(--glow) ease-in both; transform-origin: 50% 60%; }
 @keyframes stone-glow { to { transform: scale(1.07); } }
 .stone-glow > .stone { position: absolute; inset: 0; }
@@ -54,6 +56,7 @@
 .speed-in { animation: speed-in .8s cubic-bezier(.2, .8, .3, 1) both; }
 @keyframes speed-in { from { transform: scale(2.4); } }
 /* Hasta que sale, el texto y los botones esperan sin mover la piedra */
+.invoke-name { display: inline-block; }
 .invoke-wait { visibility: hidden; }
 .invoke-in { animation: invoke-in .5s ease both; }
 .invoke-late { animation-delay: .95s; }
