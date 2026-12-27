@@ -48,11 +48,11 @@
 .step.now { --coin: calc(var(--big) * 1.1); }
 .step-tile { position: relative; width: var(--coin); height: var(--coin); padding: 4px; border: 2.5px solid var(--ink); border-radius: var(--corner, 15px); background: var(--card); box-shadow: 0 5px 0 var(--ink); }
 .step-tile img { display: block; width: 100%; height: 100%; border-radius: calc(var(--corner, 15px) - 7px); object-fit: contain; }
-/* El dibujo va sin fondo (scripts/cartas_ruta.py): el color lo pone la carta, y él sobresale un poco */
+/* El dibujo va sin fondo (scripts/cartas_ruta.py): el color lo pone la carta, y él cabe entero */
 .step:not(.is-test, .more) .step-tile::after { content: ""; position: absolute; inset: 4px; border-radius: var(--corner, 8px); background: var(--art); }
-.step:not(.is-test, .more) .step-tile img { position: absolute; z-index: 1; inset: 0; width: 92%; height: 92%; margin: auto; border-radius: 0; }
+.step:not(.is-test, .more) .step-tile img { position: absolute; z-index: 1; inset: 0; width: 70%; height: 70%; margin: auto; border-radius: 0; }
 .step.done:not(.is-test, .more) .step-tile::after { background: #f0dcb4; }
-.step.now:not(.is-test, .more) .step-tile img { width: 98%; height: 98%; translate: 0 2px; }
+.step.now:not(.is-test, .more) .step-tile img { width: 76%; height: 76%; translate: 0 2px; }
 .is-test .step-tile { background: #ffd977; }
 .is-test .step-tile img { padding: 6%; object-fit: contain; }
 .step.done .step-tile { background: #8cc63f; }
