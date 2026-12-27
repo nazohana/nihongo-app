@@ -107,7 +107,7 @@
 .weekly-solo { container-type: inline-size; width: auto; margin-inline: 0; padding: 0; overflow: visible; --art: clamp(520px, 88cqw, 1000px); }
 .weekly-solo::before { inset: var(--pop) 0 0; border: var(--border); border-radius: 24px; box-shadow: var(--shadow); }
 .weekly-solo .weekly-top { height: auto; min-height: calc(var(--art) * .4286); display: flex; }
-.weekly-solo .weekly-top > img { position: absolute; margin: 0; mask: none; --l: calc(var(--art) - 100cqw); --y: calc(var(--pop) - 3px); --b: calc(var(--pop) + 2.5px); /* en las esquinas acaba un poco antes, para no tapar la curva */ clip-path: polygon(var(--l) 0, 100% 0, 100% var(--y), calc(100% - 22px) var(--y), calc(100% - 22px) var(--b), calc(var(--l) + 22px) var(--b), calc(var(--l) + 22px) var(--y), var(--l) var(--y)); }
+.weekly-solo .weekly-top > img { position: absolute; margin: 0; mask: none; --l: calc(var(--art) - 100cqw); --y: calc(var(--pop) - 3px); --b: calc(var(--pop) + 4px); /* en las esquinas acaba un poco antes, para no tapar la curva */ clip-path: polygon(var(--l) 0, 100% 0, 100% var(--y), calc(100% - 22px) var(--y), calc(100% - 22px) var(--b), calc(var(--l) + 22px) var(--b), calc(var(--l) + 22px) var(--y), var(--l) var(--y)); }
 .weekly-fill { position: absolute; inset: calc(var(--pop) + 2.5px) 2.5px 2.5px; overflow: hidden; border-radius: 21.5px; }
 .weekly-fill img { position: absolute; top: calc(-2.5px - var(--pop)); right: -2.5px; width: var(--art); max-width: none; height: auto; mask: linear-gradient(to right, transparent 10%, #000 22%), linear-gradient(to top, transparent, #000 6%); mask-composite: intersect; }
 .weekly-solo .weekly-text { --pad: 24px; --room: calc(100cqw - var(--art) * .6 - var(--pad) - 14px); position: relative; inset: auto; padding-block: calc(var(--pop) + 24px) 24px; }
@@ -124,3 +124,5 @@
   .weekly-solo .weekly-text h2 { font-size: calc(34px + var(--fs, 0px)); }
   .weekly-fill img { mask: linear-gradient(to top, transparent, #000 6%); }
 }
+/* Aquí aún no caben dos de 340px, y una sola a lo ancho taparía las figuras */
+@media (min-width: 720px) and (max-width: 759px) { .weekly-cards:not(.row) { grid-template-columns: 1fr 1fr; } }
