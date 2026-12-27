@@ -39,15 +39,21 @@ const RIVALS = 5
 const SHOWS_UP = 0.85
 // Se reparten de cinco en cinco por meses, así que los nombres no se repiten de un mes al siguiente. La cantidad de
 // elementos de las dos listas no es múltiplo de cinco, para que los grupos varíen.
+/** Protagonistas de series de anime conocidas, uno por serie. Solo se usan los nombres: los dibujos son los de la app (PHOTOS). */
 const NAMES = [
-  'Naruto', 'Sai', 'Tsunade', 'Rock Lee', 'Sakura', 'Itachi', 'Shikamaru', 'Hinata', 'Gaara', 'Kakashi', 'Ino', 'Jiraiya', 'Kiba', 'Sasuke',
-  'Temari', 'Choji', 'Konan', 'Neji', 'Iruka', 'Tenten', 'Minato', 'Kankuro', 'Kushina', 'Shino', 'Obito', 'Might Guy',
+  'Goku', 'Anya', 'Luffy', 'Sakura Kinomoto', 'Conan', 'Tanjiro', 'Usagi Tsukino', 'Saitama', 'Frieren', 'Gon',
+  'Naruto', 'Candy', 'Edward Elric', 'Lum', 'Seiya', 'Ash Ketchum', 'Violet', 'Gintoki', 'Arale', 'Ichigo',
+  'Inuyasha', 'Heidi', 'Oliver Atom', 'Shinji', 'Senku', 'Shin-chan', 'Tohru Honda', 'Deku', 'Ranma', 'Lupin III',
+  'Nobita', 'Maka', 'Kenshin', 'Eren', 'Haruhi', 'Spike', 'Hanamichi', 'Yugi', 'Motoko', 'Asta',
+  'Itadori', 'Nana', 'Natsu', 'Vash', 'Subaru', 'Kirito', 'Astro Boy', 'Hinata Shoyo', 'Yusuke', 'Mob',
+  'Lelouch', 'Marin', 'Denji', 'Ryoma', 'Koji Kabuto', 'Thorfinn', 'Madoka', 'Meliodas', 'Yona', 'Bocchi',
+  'Light',
 ]
 /** Dibujos de la app. Tienen que estar en la caché de public/sw.js, para que se vean sin conexión. */
 const PHOTOS = ['tienda/onigiri', 'nivel/tanuki', 'nivel/maneki', 'tienda/kappa', 'nivel/usagi', 'tienda/taiyaki', 'nivel/kitsune']
 
 /** Desde dónde se empieza a repartir cada lista en FIRST_MONTH */
-const FIRST_NAME = 23, FIRST_PHOTO = 4
+const FIRST_NAME = 0, FIRST_PHOTO = 4
 const monthIndex = (month: string) => +month.slice(0, 4) * 12 + +month.slice(5)
 
 export interface BotStats { id: string; name: string; photo: string; /** La del mes */ xp: number; streak: number; /** La de los últimos doce meses, de la que sale su nivel */ totalXp: number }

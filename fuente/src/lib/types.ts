@@ -106,12 +106,16 @@ export interface Focus {
   forms: Set<string>
 }
 
+/** Traducción que se da al responder. Sin `jp`, la de toda la pregunta */
+export interface Meaning { jp?: string; es: string }
+
 export interface ChoiceOption { text: string; lang: 'ja' | 'es' | 'romaji'; correct: boolean; why?: string; /** viñeta en lugar de texto */ img?: string; /** Nombre en español que va debajo de la viñeta */ caption?: string }
 
 export type JlptPart = 'lengua' | 'escucha'
 export interface SpokenLine { v: 'n' | 'f' | 'm'; t: string }
 
-export type Activity =
+/** `means`: lo que significa la palabra o la frase, para decirlo al responder si el ejercicio no lo da en español */
+export type Activity = { means?: Meaning[] } & (
   | {
       kind: 'choice'
       label: string
@@ -229,6 +233,7 @@ export type Activity =
       explanation: string
       refs: ItemRef[]
     }
+)
 
 /** Palabra cantada: t = [inicio, fin] en segundos; dic = palabra base (verbos en forma ます). */
 export interface SongWord { jp: string; dic: string; es: string; t: number[] }
