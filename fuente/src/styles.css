@@ -1017,12 +1017,12 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 /* Perfil: avatar, nombre y nivel */
 /* «Sigue con tu estudio»: como la misión semanal (mission.css), el dibujo se funde abajo con un color oscuro y el texto claro va encima */
 .card-section.study-card { --shade: #3b2417; --pic: clamp(270px, 46vw, 370px); position: relative; margin: 0 0 24px; border: var(--border); border-radius: 4px; background: var(--shade); color: #fff6e4; box-shadow: var(--shadow); overflow: hidden; }
-.study-card > img { position: absolute; left: 0; top: 0; width: 100%; height: var(--pic); object-fit: cover; }
+.study-card > img { position: absolute; left: 0; top: 0; width: 100%; height: var(--pic); object-fit: cover; object-position: top; }
 .study-card::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: calc(var(--pic) + 1px); background: linear-gradient(transparent 40%, color-mix(in srgb, var(--shade) 82%, transparent) 78%, var(--shade)); }
 .study-body { position: relative; z-index: 2; padding: calc(var(--pic) - 76px) 24px 24px; }
 .study-body h2 { font-size: max(20px, calc(36px + var(--fs, 0px))); line-height: 1.1; display: block; text-align: center; }
 .study-body h3 { margin: 0 0 16px; font-size: max(10px, calc(18px + var(--fs, 0px))); }
-/* Icono, cifra y texto en vertical, con los tamaños de la racha (.days-kpi). Alineados arriba, por si un texto ocupa dos líneas; con letra muy grande caben menos por fila */
+/* Icono, cifra y texto en vertical, alineados arriba, por si un texto ocupa dos líneas. En móvil, dos por fila; con letra muy grande caben menos por fila */
 .study-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(86px + var(--fs, 0px) * 5.4), 1fr)); gap: 16px 12px; text-align: center; }
 .study-kpis .ico { display: block; margin: 0 auto 6px; }
 .study-kpis b { display: block; font-family: var(--round); font-size: max(16px, calc(30px + var(--fs, 0px))); line-height: 1.05; }
@@ -1032,6 +1032,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 @media (max-width: 600px) {
   .study-body { padding: calc(var(--pic) - 64px) 16px 20px; }
   .study-body h2 { font-size: max(18px, calc(30px + var(--fs, 0px))); }
+  .study-kpis { grid-template-columns: 1fr 1fr; }
   .study-kpis .ico { width: 42px; height: 42px; }
   .study-kpis b { font-size: max(16px, calc(24px + var(--fs, 0px))); }
   .study-kpis small { font-size: max(10px, calc(11px + var(--fs, 0px))); }

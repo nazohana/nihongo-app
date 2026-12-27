@@ -6,12 +6,12 @@ import { Chev, Switch, Icon, LevelNum, Xp } from '../components/ui'
 import { LevelSlider } from '../components/LevelSlider'
 import { Under } from '../lib/furigana'
 import { Fit } from '../components/Name'
-import { clipName, DEFAULT_NAME, getState, importState, level, MARU, markSeen, NAME_TIP, nameTipWaits, streakDays, update, useStore } from '../lib/store'
+import { clipName, DEFAULT_NAME, getState, importState, level, MARU, markSeen, NAME_TIP, nameTipWaits, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
 import { CompanionTag, HungryBubble, SpiritCard } from '../components/Spirit'
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
-import { ProtectorBadge, StudyCalendar } from '../components/StudyCalendar'
+import { StudyCalendar } from '../components/StudyCalendar'
 import { InviteSection } from '../components/Invite'
 import { Faq } from '../components/Faq'
 import { Terms } from '../components/Terms'
@@ -19,8 +19,7 @@ import { FOOD_PLACE, SAVER_PLACE, ShopBanner, ShopView } from '../components/Sho
 import type { StartQuiz } from '../App'
 import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
-import { useBoost, useToday, useTotalXp } from '../lib/today'
-import { useDone } from '../lib/pearls'
+import { useBoost, useTotalXp } from '../lib/today'
 import { TOPICS } from '../data/topics'
 import { RATES, rateLevel, speak } from '../lib/speech'
 import { AccountSection } from '../components/Account'
@@ -34,8 +33,6 @@ const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math
 const FONT_LEVELS = 8
 
 export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, openPath, calendar, setCalendar }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean | string; setShop: (v: boolean | string) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void }) {
-  const { days, saved } = useDone()
-  const today = useToday()
   const s = useStore((x) => x)
   const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
@@ -80,14 +77,6 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
     <div className="page profile">
       <ProfileCard />
       <SpiritCard onFeed={() => setShop(FOOD_PLACE)} />
-      <button className="level-card days-card" onClick={() => setCalendar(true)}>
-        <span className="days-kpis">
-          <DaysKpi v={streakDays(days, saved)} l="Días seguidos" i={days.includes(today) ? 'racha' : 'racha-triste'} />
-          <DaysKpi v={s.days.length} l="Días de estudio" i="temas" />
-        </span>
-        <ProtectorBadge />
-        <Chev />
-      </button>
       <LevelCard onOpen={openPath} />
       {accountsEnabled && <AccountSection top />}
       <DuelBanner start={start} />
@@ -99,6 +88,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         <div className="study-body">
           <h2>Sigue con tu estudio</h2>
           <div className="study-kpis">
+            <Kpi v={s.days.length} l="Días de estudio" i="temas" />
             <Kpi v={`${topicsDone}/${TOPICS.length}`} l="Temas completados" i="trofeo" />
             <Kpi v={s.tests.length} l="Tests hechos" i="examen" />
             <Kpi v={`${acc}%`} l="Aciertos" i="xp" />
@@ -240,9 +230,6 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
     </button>
   )
 }
-
-/** La racha y los días de estudio comparten tarjeta: abren el mismo calendario */
-const DaysKpi = ({ v, l, i }: { v: number; l: string; i: string }) => <span className="days-kpi"><Icon name={i} size={52} /><span><b>{v}</b> <small>{l}</small></span></span>
 
 const Kpi = ({ v, l, i }: { v: string | number; l: string; i: string }) => <div><Icon name={i} size={52} /><b>{v}</b><small>{l}</small></div>
 

@@ -7,19 +7,6 @@
 }
 .streak-chip:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-radius: 4px; }
 
-/* Racha y días de estudio en Perfil: una sola tarjeta que abre el calendario. Con letra muy grande, uno debajo del otro */
-.days-kpis { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(116px + var(--fs, 0px) * 4)), 1fr)); gap: 10px 8px; }
-.days-kpi { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.days-kpi .ico { flex: none; }
-.days-kpi b { display: block; font-family: var(--round); font-size: max(16px, calc(30px + var(--fs, 0px))); line-height: 1.05; }
-.days-kpi small { display: block; color: var(--muted); font-size: max(10px, calc(13px + var(--fs, 0px))); line-height: 1.25; }
-@media (max-width: 600px) {
-  .days-kpi { gap: 8px; }
-  .days-kpi .ico { width: 42px; height: 42px; }
-  .days-kpi b { font-size: max(16px, calc(24px + var(--fs, 0px))); }
-  .days-kpi small { font-size: max(10px, calc(12px + var(--fs, 0px))); }
-}
-
 /* Calendario de racha (punto naranja) y de días de estudio (punto verde) */
 .cal-head { position: sticky; top: 0; z-index: 2; margin: 0 -8px; padding: 6px 8px 12px; background: var(--bg) var(--paper); }
 .cal-head .page-head { margin: 0 0 16px; }
@@ -62,8 +49,6 @@
 .badge.new-shields { min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid var(--card); border-radius: 10px; display: grid; place-items: center; font-size: 11px; font-weight: 800; line-height: 1; }
 /* Sobre la llama: a la derecha del número está el icono de repaso */
 .streak-chip .new-shields { top: -5px; left: 20px; right: auto; }
-.days-card { position: relative; }
-.days-card .new-shields { top: -9px; right: -7px; min-width: 24px; height: 24px; border-radius: 12px; font-size: 13px; }
 @media (max-width: 600px) {
   .cal-month { padding: 12px 10px 10px; }
   .cal-head .jp-sub { display: none; }
