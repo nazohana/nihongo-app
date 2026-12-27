@@ -87,7 +87,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         <img src="./perfil/estudio.webp" alt="" draggable={false} />
         <div className="study-body">
           <h2>Sigue con tu estudio</h2>
-          <div className="study-kpis">
+          <div className="study-kpis on-dark">
             <Kpi v={s.days.length} l="Días de estudio" i="temas" />
             <Kpi v={`${discovered(s)}/${ZONES.length}`} l="Lugares descubiertos" i="ruta" />
             <Kpi v={`${acc}%`} l="Aciertos" i="xp" />

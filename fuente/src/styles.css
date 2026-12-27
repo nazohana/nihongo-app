@@ -331,6 +331,8 @@ ruby rt { color: var(--muted); }
 .knum { white-space: nowrap; }
 .knum.long { font-size: .72em; }
 .ico { display: inline-block; vertical-align: middle; object-fit: contain; flex-shrink: 0; }
+/* Norma: sobre un fondo oscuro, los iconos llevan un contorno blanco fino. Basta con poner la clase on-dark al bloque */
+.on-dark .ico, .on-dark .xp-ico { filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff); }
 h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tc-meta .ico, .tag .ico { width: 15px; height: 15px; margin: -2px 2px 0 0; }
 
