@@ -53,12 +53,19 @@
 /* Kami o yokai */
 .kind-tag { display: inline-block; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 4px; font-weight: 800; font-size: max(12px, calc(15px + var(--fs, 0px))); line-height: 1.3; background: #f3d98b; color: #3a251b; }
 .kind-yokai { background: #b9c8de; }
-/* La pista va en el mismo pergamino que el mensaje de suerte (.scroll, en shop.css). Solo se desenrolla en la ventana del lunes. */
-.scroll.clue { position: relative; align-self: center; width: min(100%, 400px); margin: 10px auto 0; color: var(--ink); text-align: center; }
+/* La pista y el mensaje de Perfil, en un pergamino como el del mensaje de suerte (.scroll, en shop.css), con el dibujo de los kamis o el de los yokais. Solo se desenrolla en la ventana del lunes. */
+.scroll.clue { position: relative; align-self: center; width: min(100%, 400px); margin: 10px auto 0; color: #3a251b; text-align: center; }
+.scroll-kami > .scroll-top { background-image: url(./shop/pergamino-kami-arriba.webp); } .scroll-kami > .scroll-mid { background-image: url(./shop/pergamino-kami-centro.webp); } .scroll-kami > .scroll-foot { background-image: url(./shop/pergamino-kami-pie.webp); }
+.scroll-yokai > .scroll-top { background-image: url(./shop/pergamino-yokai-arriba.webp); } .scroll-yokai > .scroll-mid { background-image: url(./shop/pergamino-yokai-centro.webp); } .scroll-yokai > .scroll-foot { background-image: url(./shop/pergamino-yokai-pie.webp); }
+/* El centro no pasa por debajo de los rollos, para que se vea a través de los rotos. Los márgenes son el alto de esos dibujos, en proporción al ancho. */
+.clue > .scroll-mid { inset: 0; margin: 14.1% 0 13.5%; }
 /* En esa ventana, la piedra deja sitio al pergamino para que quepa todo sin deslizar */
-.party-body:has(> .clue) > .stone { width: min(270px, 64%, 27vh); margin-block: 8px 0; }
+.party-body:has(> .clue) > .stone { --room: calc(100vh - 620px); width: clamp(130px, var(--room), min(270px, 64%)); margin-block: 8px 0; }
+@supports (height: 1dvh) { .party-body:has(> .clue) > .stone { --room: calc(100dvh - 620px); } }
 .clue .scroll-text { padding: calc(14.3% + 6px) calc(9.6% + 12px) calc(13.7% + 4px); }
-.clue b { display: block; margin-bottom: 4px; font-size: max(16px, calc(20px + var(--fs, 0px))); color: var(--red); }
+.scroll-yokai .scroll-text { padding-inline: calc(9.6% + 17px); }
+.clue b { display: block; margin-bottom: 4px; font-size: max(16px, calc(20px + var(--fs, 0px))); color: #b3301c; line-height: 1.25; text-wrap: balance; }
+.scroll-kami b { color: #855508; }
 .clue p { margin: 0; line-height: 1.5; text-wrap: pretty; }
 :not(.party-body) > .clue > i, :not(.party-body) > .clue > .scroll-text { animation: none; }
 

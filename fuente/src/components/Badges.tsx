@@ -272,10 +272,12 @@ function Carousel({ items, start, onClose }: { items: Item[]; start: string; onC
 }
 
 /** Lo único que se sabe del espíritu hasta que sale de la piedra */
-const Clue = ({ week }: { week: string }) => (
-  <div className="scroll clue">
+const Clue = ({ week }: { week: string }) => <SpiritScroll week={week} title="Pista">{weekTheme(week).clue}</SpiritScroll>
+/** Pergamino del espíritu de esa semana: blanco y dorado si es kami; beige, gastado y con el marco rojo si es yokai */
+const SpiritScroll = ({ week, title, children }: { week: string; title: string; children: ReactNode }) => (
+  <div className={`scroll clue scroll-${weekTheme(week).kind}`}>
     <i className="scroll-mid" aria-hidden /><i className="scroll-top" aria-hidden /><i className="scroll-foot" aria-hidden />
-    <div className="scroll-text"><b>Pista</b><p>{weekTheme(week).clue}</p></div>
+    <div className="scroll-text"><b>{title}</b><p>{children}</p></div>
   </div>
 )
 
@@ -330,8 +332,7 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
       <div className="puzzle-row">
         <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Stone week={week} count={item.count} />}</button>
         <div>
-          <p className="puzzle-title">{item.count === undefined ? weekTheme(week).es : '¿Quién duerme en la piedra?'}</p>
-          <p className="muted">{item.count === undefined ? 'Ya es tuyo. El lunes aparece otra piedra.' : item.note}</p>
+          <SpiritScroll week={week} title={item.count === undefined ? weekTheme(week).es : '¿Quién duerme en la piedra?'}>{item.count === undefined ? 'Ya es tuyo. El lunes aparece otra piedra.' : item.note}</SpiritScroll>
         </div>
       </div>
       {onMore && <button className="btn badge-more" onClick={onMore}>Ver espíritus</button>}
