@@ -196,6 +196,24 @@ export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean) {
   })
 }
 
+/** Lo que un fallo ha apuntado en Repaso, con los aciertos seguidos que tenía antes, para poder deshacerlo */
+export type Missed = [key: string, streak: number][]
+export const missedOf = (refs: ItemRef[]): Missed => refs.map((r) => [refKey(r), state.review[refKey(r)]?.streak ?? 0])
+/** Un fallo que no debía contar (components/Report.tsx): sale de Repaso, salvo lo que ya estaba por otros fallos o se marcó a mano. `ok`: además cuenta como acierto. */
+export function forgive(missed: Missed, ok: boolean, inReview: boolean) {
+  update((s) => {
+    s.errors = Math.max(0, s.errors - 1)
+    if (!ok) s.answered = Math.max(0, s.answered - 1)
+    for (const [k, streak] of missed) {
+      const e = s.review[k]
+      if (!e) continue
+      const fails = e.fails - 1, now = streak + (ok && inReview ? 1 : 0)
+      if ((fails <= 0 && !e.marked) || now >= 2) delete s.review[k]
+      else s.review[k] = { ...e, fails: Math.max(0, fails), streak: now, last: Date.now() }
+    }
+  })
+}
+
 /** Marca (o desmarca) palabras para repasar. Las refs salen de refsOf() en words.ts. */
 export function toggleMark(refs: ItemRef[], on: boolean) {
   update((s) => {

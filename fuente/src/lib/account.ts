@@ -22,6 +22,7 @@ import { merge } from './merge'
 import { closeMonth, entryOf, monthsToClose } from './ranking'
 import { loadPeople, publishRanking, rankingRefs } from './rankingCloud'
 import { clearReminders, reminderIsOld, syncReminders } from './reminders'
+import { sendReports } from './reports'
 import { finishMigration, startMigration } from './sync'
 import { blankState, getState, maruName, oldMaruName, normalizeState, reloadState, RANKING_NOTICE, replaceState, resetAll, thisMonth, type State } from './store'
 import { dropAllUnfinished } from './unfinished'
@@ -142,6 +143,7 @@ async function doSync(user: User) {
     }
     await syncRanking(user)
     void syncReminders(app, db, user.uid)
+    void sendReports(db)
     await syncInvites(user).catch(() => {}) // se reintenta en la próxima
   } catch (e) {
     if (navigator.onLine !== false) setLive({ error: message(e) })
@@ -149,6 +151,9 @@ async function doSync(user: User) {
     setLive({ busy: false })
   }
 }
+
+/** Manda los avisos sobre preguntas, si ya se ha entrado en la cuenta */
+export const flushReports = () => { if (auth?.currentUser && !deleting) void sendReports(db) }
 
 /** Pone al día el aviso de los tests a medias. Con `level`, durante ese test: solo de vez en cuando. */
 export function syncReminder(level?: 'N5' | 'N4') {

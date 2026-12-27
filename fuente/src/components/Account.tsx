@@ -126,6 +126,7 @@ export function Privacy({ onClose }: { onClose: () => void }) {
           <li>Para el ranking, una copia de tu nombre y tu foto del perfil, tu nivel, tu experiencia y tu mejor racha del mes, y los identificadores al azar de tus enlaces de invitación, para que tus amigos y tú os veáis primero.</li>
           <li>Si entraste con la invitación de un amigo, un identificador al azar tuyo, otro suyo y la fecha.</li>
           {REMINDERS_ON && <li>Si activas el aviso del Test JLPT a medias, mientras no lo termines, un identificador de tu dispositivo para enviarte la notificación, a qué hora toca y por qué pregunta vas. Se borra tras el tercer recordatorio, al terminar el test o al desactivarlo.</li>}
+          <li>Si avisas de un problema con una pregunta de un test, la pregunta, lo que respondiste, el nombre del test y la fecha, sin nada que diga de quién es. Pasa a un documento privado de Google Docs para corregirla, y no se borra con la cuenta.</li>
           <li>Datos técnicos de acceso, como la fecha y la dirección IP, que Google usa para proteger las cuentas.</li>
         </ul>
         <h3>Para qué y dónde</h3>

@@ -6,11 +6,13 @@ import { Es, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
 import { loadPrize, playPrize } from '../lib/sounds'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
-import { getSettings, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, totalXp, streakDays, update, type State } from '../lib/store'
+import { forgive, getSettings, missedOf, type Missed, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, totalXp, streakDays, update, type State } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import type { ExamShare } from '../lib/shareCard'
 import { PIECES, weekOf } from '../lib/badges'
-import { syncReminder } from '../lib/account'
+import { flushReports, syncReminder } from '../lib/account'
+import { addReport, type ReportKind } from '../lib/reports'
+import { swapFor } from '../lib/swap'
 import { duelSave, playDuel } from '../lib/duels'
 import { placementScores } from '../lib/placement'
 import { PLACE_LENGTH, placeOf, placeScores, topicIn } from '../lib/place'
@@ -41,6 +43,8 @@ import { canKeep, dropUnfinished, keepUnfinished } from '../lib/unfinished'
 import { NoSound } from './NoSound'
 import { VoiceTip, countVoiceTip } from './VoiceHelp'
 import { Gambare } from './Gambare'
+import { FlagButton, ReportSheet } from './Report'
+import { showSnack } from './Snackbar'
 import { pauseAnimo, resultAnimo, sceneOf, streakAnimo, type Scene } from '../lib/animos'
 import { pausesOf } from '../lib/pauses'
 import { TRAVEL } from '../data/topics/t00'
@@ -82,7 +86,7 @@ const testTime = (s: number) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s 
 const needsEars = (a: Activity): a is Extract<Activity, { kind: 'choice' | 'order' }> => (a.kind === 'choice' && !!(a.speak || a.clip)) || (a.kind === 'order' && !!a.clip)
 
 export type Extra = { pick?: number; val?: string; note?: string; order?: string[] }
-export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[] } & Extra
+export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[]; /** Lo que el fallo ha apuntado en Repaso */ missed?: Missed; /** Se ha avisado de que la respuesta era correcta: vale como acierto */ fixed?: true } & Extra
 
 /** onCancel: se ha cerrado la ventana de crear la cuenta, sin que el test cuente */
 export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () => void; onCancel: () => void }) {
@@ -107,6 +111,12 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   const parts = useRef<PartScore>(saved?.parts ?? { lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
   const [gained, setGained] = useState<{ from: number; to: number; boost?: 2 | 3; prized?: true; seconds: number; /** Zona de la Ruta a la que se ha avanzado con «Practicar N5» */ moved?: string }>({ from: 0, to: 0, seconds: 0 })
+  /** Las preguntas con su audio y el tema de cada una en la prueba de nivel. Cambian si alguna se sustituye por otra. */
+  const [plan, setPlan] = useState({ acts: spec.activities, topics: spec.placement })
+  /** Pregunta de la que se está avisando */
+  const [flag, setFlag] = useState<number | null>(null)
+  /** Sube al sustituir una pregunta, para montar la nueva desde cero */
+  const [swaps, setSwaps] = useState(0)
   const a = acts[view]
   const total = acts.length
   /** El test ya está guardado y la pantalla de resultado está entrando */
@@ -119,6 +129,8 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   /** Pausa abierta, con el espíritu. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
   const [pause, setPause] = useState<{ scene: Scene; at: number } | null>(null)
   const pauses = useMemo(() => pausesOf(total), [total])
+  /** Última pausa que ya ha salido */
+  const paused = useRef(-1)
   const resume = () => {
     start.current += Date.now() - pause!.at // la pausa no cuenta en el tiempo del test
     setPause(null)
@@ -129,18 +141,20 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const keep = !saveId && canKeep(spec) && results.some(Boolean)
     if (ending || waiting !== null || !(saveId || keep)) return
     // Lo ya respondido se guarda como se preguntó, con audio o sin él
-    const save = { activities: spec.activities.map((x, i) => (results[i] ? acts[i] : x)), results, idx, score, parts: parts.current, seconds: Math.round((Date.now() - start.current) / 1000) }
+    const save = { activities: plan.acts.map((x, i) => (results[i] ? acts[i] : x)), results, idx, score, parts: parts.current, seconds: Math.round((Date.now() - start.current) / 1000) }
     if (saveId) { saveTest(saveId, save); if (jlptLevel) syncReminder(jlptLevel) }
     else keepUnfinished({ ...spec, saved: save })
   }, [saveId, ending, waiting, results, idx, score, spec])
   const cantHear = () => { setAudioOff(true); stopSpeaking(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
   /** Vuelve a poner con audio las preguntas de este test que quedan por responder. */
-  const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...spec.activities.slice(from)]) }
+  const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...plan.acts.slice(from)]) }
 
+  const closeFlag = useCallback(() => setFlag(null), [])
   const closeShare = useCallback(() => setSharing(false), [])
 
   const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => {
     if (results[idx] || view !== idx) return
+    const missed = ok ? undefined : missedOf(refs)
     recordAnswer(refs, ok, !!spec.review)
     if (ok) { setScore((s) => s + 1); playPrize('acierto') }
     if (a.kind === 'choice' && a.section) {
@@ -148,7 +162,40 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
       p.total++
       if (ok) p.ok++
     }
-    setResults((r) => { const c = [...r]; c[idx] = { ok, explanation, picked, remind, ...extra }; return c })
+    setResults((r) => { const c = [...r]; c[idx] = { ok, explanation, picked, remind, missed, ...extra }; return c })
+  }
+  /** Avisa de un fallo que no debía contar: la respuesta pasa a valer o la pregunta se cambia por otra */
+  const report = (i: number, kind: ReportKind) => {
+    const a = acts[i], r = results[i]
+    setFlag(null)
+    if (!r || r.ok) return
+    // El título de un duelo lleva el nombre del rival: no se manda
+    addReport(kind, a, r, spec.duel ? 'Duelo' : spec.title)
+    flushReports()
+    const part = a.kind === 'choice' && a.section ? parts.current[a.section.part] : undefined
+    const missed = r.missed ?? (r.remind ? [] : missedOf(a.refs)) // sin él, en los tests guardados con una versión anterior
+    const other = kind === 'correcta' ? null : swapFor(a, acts, { scope: spec.scope, review: spec.review, topic: plan.topics?.[i] })
+    // Si no quedara ninguna otra que poner, se da por buena: tampoco cuenta como fallo
+    forgive(missed, !other, !!spec.review)
+    if (!other) {
+      setScore((s) => s + 1)
+      if (part) part.ok++
+      playPrize('acierto')
+      setResults((l) => l.map((x, k) => (k === i ? { ...r, ok: true, fixed: true, explanation: undefined, picked: undefined, remind: undefined, missed: undefined, note: 'Gracias por avisar. Tu respuesta cuenta como correcta.' } : x)))
+      return
+    }
+    if (part) part.total--
+    // La que se está haciendo se cambia en su sitio. Una anterior se quita, y la nueva va justo después de la actual.
+    const at = i < idx ? idx : i
+    const put = <T,>(list: T[], x: T) => { const l = [...list]; l.splice(i, 1); l.splice(at, 0, x); return l }
+    const left = put(acts.map((_, k) => results[k] ?? null), null)
+    setActs(put(acts, isAudioOff() ? noAlt([other])[0] : other))
+    setPlan({ acts: put(plan.acts, other), topics: plan.topics && put(plan.topics, plan.topics[i]) })
+    setResults(left)
+    if (i < idx) { setIdx(idx - 1); setView(idx - 1) }
+    setSwaps((n) => n + 1)
+    if (canKeep(spec) && !left.some(Boolean)) dropUnfinished(spec.scope)
+    showSnack({ text: i < idx ? 'Gracias por avisar. La hemos cambiado por otra, que va después de esta.' : 'Gracias por avisar. Aquí tienes otra pregunta.', ms: 4000 })
   }
   const next = () => {
     if (reviewing) { setView(view + 1); return }
@@ -156,12 +203,15 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     if (idx + 1 < total) {
       setIdx(idx + 1); setView(idx + 1)
       const done = pauses.indexOf(idx + 1)
-      if (done >= 0) setPause({ scene: sceneOf(pauseAnimo(results.slice(0, idx + 1).map((r) => !!r?.ok), total, !!spec.placement), done), at: Date.now() })
+      if (done > paused.current) {
+        paused.current = done
+        setPause({ scene: sceneOf(pauseAnimo(results.slice(0, idx + 1).map((r) => !!r?.ok), total, !!spec.placement), done), at: Date.now() })
+      }
       return
     }
     const seconds = Math.round((Date.now() - start.current) / 1000)
     if (needsAccount()) {
-      keepTest({ ...spec, saved: { activities: spec.activities, results, idx, score, parts: parts.current, seconds } })
+      keepTest({ ...spec, placement: plan.topics, saved: { activities: plan.acts, results, idx, score, parts: parts.current, seconds } })
       dropUnfinished(spec.scope)
       setWaiting(seconds)
     } else finish(seconds)
@@ -171,8 +221,8 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   const place = () => {
     if (jlptLevel || !(spec.placement || (spec.exam === 'N5' && total >= PLACE_LENGTH))) return
     const hits = results.map((r) => !!r?.ok), before = currentTopic(getState())
-    const known = placeOf(acts.map((a, i) => ({ topic: spec.placement?.[i] ?? topicIn(a), ok: hits[i], choice: a.kind === 'choice' })))
-    recordTopics(placeScores(known, spec.placement && placementScores(spec.placement, hits)))
+    const known = placeOf(acts.map((a, i) => ({ topic: plan.topics?.[i] ?? topicIn(a), ok: hits[i], choice: a.kind === 'choice' })))
+    recordTopics(placeScores(known, plan.topics && placementScores(plan.topics, hits)))
     const next = topicsOf('N5')[known]
     if (next) openTopic(next)
     const now = currentTopic(getState())
@@ -261,7 +311,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     if (i >= total) return ending ? summary() : <div className="quiz-body result"><h2>Resultado</h2></div>
     const a = acts[i], result = results[i] ?? null, past = i < idx, away = romajiGivesAway(a, !!spec.exam)
     return (
-      <RomajiOn value={romaji && !(away === 'always' || (away && !result))}>
+      <RomajiOn key={swaps} value={romaji && !(away === 'always' || (away && !result))}>
         {past && <p className="reviewing">Revisando la pregunta {i + 1} · desliza o pulsa «Seguir» para volver</p>}
         <div className={`quiz-body ${past ? 'is-reviewing' : ''}`}>
           {a.kind === 'choice' && a.section && <p className="jlpt-section"><Ja text={a.section.title} /></p>}
@@ -276,7 +326,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
           {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
           {needsEars(a) && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
         </div>
-        {result && <Feedback result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total ? 'Ver resultado' : 'Siguiente'} onNext={next} />}
+        {result && <Feedback result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total ? 'Ver resultado' : 'Siguiente'} onNext={next} onFlag={() => setFlag(i)} />}
       </RomajiOn>
     )
   }
@@ -289,8 +339,9 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
         <span className="muted">{view + 1}/{total}</span>
       </header>
       <ExamHelp value={!!spec.exam}>
-        <Pager view={view} pages={pages} paused={!!pause} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
+        <Pager view={view} pages={pages} paused={!!pause || flag !== null} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
+      {flag !== null && <ReportSheet onPick={(kind) => report(flag, kind)} onClose={closeFlag} />}
       {pause && <Gambare scene={pause.scene} onClose={resume} />}
       {after.at >= 0 && <AfterTest key={after.at} step={after.steps[after.at]} onClose={leave} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
@@ -315,7 +366,7 @@ function Placement({ topics }: { topics: string[] }) {
 /** Lo que significa la pregunta: su traducción o la que se podía pedir con «Ver traducción» */
 const meaningOf = (a: Activity): Meaning[] => a.means ?? (a.kind === 'choice' && a.hint ? [{ es: a.hint }] : [])
 
-function Feedback({ result, means, label, onNext }: { result: Result; means: Meaning[]; label: string; onNext: () => void }) {
+function Feedback({ result, means, label, onNext, onFlag }: { result: Result; means: Meaning[]; label: string; onNext: () => void; onFlag: () => void }) {
   const active = usePageActive()
   const btn = useRef<HTMLButtonElement>(null)
   useEffect(() => { if (active) btn.current?.focus({ preventScroll: true }) }, [active])
@@ -340,7 +391,10 @@ function Feedback({ result, means, label, onNext }: { result: Result; means: Mea
         {result.ok && result.note && <p className="note"><Ja text={result.note} /></p>}
         {meaning}
       </div>}
-      <button ref={btn} className="btn primary" onClick={onNext}>{label}</button>
+      <span className="feedback-side">
+        {!result.ok && <FlagButton onClick={onFlag} />}
+        <button ref={btn} className="btn primary" onClick={onNext}>{label}</button>
+      </span>
     </footer>
   )
 }
@@ -421,13 +475,14 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       {!named && <p className="answers-label">Elige la respuesta</p>}
       <div className={`options ${named ? `named ${result ? 'done ' : ''}` : ''}${a.hideOptions && !result ? 'grid4 grid3' : a.options[0].img ? 'pics' : a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
         {a.options.map((o, i) => {
-          const cls = result ? (o.correct ? 'correct' : picked === i ? 'wrong' : 'dim') : picked === i ? 'selected' : ''
+          const good = o.correct || (!!result?.fixed && picked === i)
+          const cls = result ? (good ? 'correct' : picked === i ? 'wrong' : 'dim') : picked === i ? 'selected' : ''
           return (
             <button key={i} className={`card ${cls}`} onClick={() => choose(o, i)}>
               {a.hideOptions && !result ? i + 1 : o.img ? <Pic id={o.img} /> : result && markable(a.refs, o.text, o.lang) ? <Words text={o.text} revealed knownOnly={!o.correct} ctx={o.correct ? ctx : undefined} /> : <Txt text={o.text} lang={o.lang} whole={whole} />}
               {o.caption && <span className="pic-name">{o.caption}</span>}
               {o.img && result && <span className={`pic-name ${o.caption ? 'pic-ja' : ''}`}><Txt text={o.text} lang={o.lang} /></span>}
-              {result && (picked === i || (o.correct && !result.ok)) && <Stamp ok={o.correct} />}
+              {result && (picked === i || (o.correct && !result.ok)) && <Stamp ok={good} />}
             </button>
           )
         })}

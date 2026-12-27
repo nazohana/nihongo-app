@@ -129,6 +129,23 @@ export function buildJlpt(level: JlptLevel): Activity[] {
   })
 }
 
+/** Otra pregunta del mismo ejercicio que no esté ya en el examen, mejor de las que hace más que no salen. Nulo si no queda ninguna. */
+export function jlptSwap(id: string, acts: Activity[]): Activity | null {
+  const [lv, m] = id.split('-') as [JlptLevel, Mondai], bank = BANKS[lv]?.[m]
+  if (!bank) return null
+  const used = new Set<string>(acts.flatMap((a) => a.refs.map((r) => r.id))), seen = readSeen()
+  const key = (i: number) => `${lv}-${m}-${i}`
+  const left = shuffle(bank.map((_, i) => i)).sort((a, b) => (seen[key(a)] ?? 0) - (seen[key(b)] ?? 0))
+    .flatMap((i) => (isReading(m) ? (bank as Reading[])[i].qs.map((_, k) => `${key(i)}-${k}`) : [key(i)]))
+    .filter((x) => !used.has(x))
+  // De un texto que ya está en el examen, solo si no hay otro
+  const text = (x: string) => x.split('-').slice(0, 3).join('-')
+  const next = left.find((x) => !isReading(m) || ![...used].some((u) => text(u) === text(x))) ?? left[0]
+  if (!next) return null
+  try { localStorage.setItem(SEEN, JSON.stringify({ ...seen, [text(next)]: Date.now() })) } catch { /* sin espacio */ }
+  return jlptActivity(next)
+}
+
 /** Test a medias, guardado en este dispositivo para seguir por la misma pregunta: el Test JLPT (id = nivel) y los duelos (id = duelo-<id>) */
 export interface TestSave<R> { activities: Activity[]; results: R[]; idx: number; score: number; parts: PartScore; seconds: number; /** Cuándo se guardó (lib/reminders.ts) */ at?: number }
 const saveKey = (id: string) => `nihongo-jlpt-${id}`
