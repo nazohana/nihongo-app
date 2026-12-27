@@ -82,19 +82,22 @@
 /* Kami o yokai */
 .kind-tag { display: inline-block; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 4px; font-weight: 800; font-size: max(12px, calc(15px + var(--fs, 0px))); line-height: 1.3; background: #f3d98b; color: #3a251b; }
 .kind-yokai { background: #b9c8de; }
-/* El texto de la ventana del lunes y el mensaje de Perfil: pergamino japonés tumbado, que se alarga con el texto. Blanco y dorado el de los kamis; beige, roto y rojo el de los yokais (scripts/cortar_pergamino.py). */
-.makimono { position: relative; z-index: 1; box-sizing: border-box; width: min(100%, 420px); margin: 0 auto; padding: 30px 52px 28px; border: 0 solid transparent; border-image: url(./shop/pergamino-kami.webp) 100 101 100 106 fill / 34px 35px 34px 36px stretch; color: #3a251b; text-align: center; }
-.makimono-yokai { padding-block: 34px 30px; border-image-source: url(./shop/pergamino-yokai.webp); }
-.makimono b { display: block; font-size: max(15px, calc(18px + var(--fs, 0px))); line-height: 1.25; color: #855508; text-wrap: balance; }
-.makimono-yokai b { color: #a32818; }
+/* El texto de la ventana del lunes y el mensaje de Perfil: pergamino japonés tumbado, beige, gastado y con el marco rojo, que se alarga con el texto (scripts/cortar_pergamino.py) */
+.makimono { position: relative; z-index: 1; box-sizing: border-box; width: min(100%, 420px); margin: 0 auto; padding: 34px 52px 30px; border: 0 solid transparent; border-image: url(./shop/pergamino-espiritu.webp) 100 101 100 106 fill / 34px 35px 34px 36px stretch; color: #3a251b; text-align: center; }
+.makimono b { display: block; font-size: max(15px, calc(18px + var(--fs, 0px))); line-height: 1.25; color: #a32818; text-wrap: balance; }
 .makimono p { margin: 2px 0 0; line-height: 1.35; text-wrap: balance; }
-.party-body > .makimono { align-self: center; animation: makimono .8s cubic-bezier(.3, .7, .3, 1) .25s both; }
+.party-body > .makimono { align-self: center; }
+/* La ventana del lunes, por pasos: sale la piedra de la niebla, se desenrolla el pergamino y aparecen a la vez los títulos y los botones */
+.party-card:has(.party-body > .makimono) :is(.party-body > :not(.stone), .party-body ~ *) { opacity: 0; }
+.party-card:has(.party-body > .makimono):has(.mist.is-clear) :is(.party-body > :not(.stone, .makimono), .party-body ~ *) { opacity: 1; animation: promo-rest .6s ease-out .9s both; }
+.party-card:has(.party-body > .makimono):has(.mist.is-clear) .party-body > .makimono { opacity: 1; animation: makimono .8s cubic-bezier(.3, .7, .3, 1) both; }
 @keyframes makimono { from { clip-path: inset(0 42%); opacity: 0; } 25% { opacity: 1; } to { clip-path: inset(0); } }
-@media (prefers-reduced-motion: reduce) { .party-body > .makimono { animation: none; } }
+@keyframes promo-rest { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .party-card:has(.party-body > .makimono) :is(.party-body > *, .party-body ~ *) { animation: none !important; } }
 /* La piedra es lo que más se ve: todo el ancho, y el pergamino le pisa el pie */
 .party-body:has(> .makimono) { overflow-x: clip; }
-.party-body:has(> .makimono) > .stone { --room: calc(100vh - 456px); align-self: center; width: clamp(180px, var(--room), min(560px, 100vw - 12px)); margin: 0 -14px; }
-@supports (height: 1dvh) { .party-body:has(> .makimono) > .stone { --room: calc(100dvh - 456px); } }
+.party-body:has(> .makimono) > .stone { --room: calc(100vh - 460px); align-self: center; width: clamp(180px, var(--room), min(560px, 100vw - 12px)); margin: 0 -14px; }
+@supports (height: 1dvh) { .party-body:has(> .makimono) > .stone { --room: calc(100dvh - 460px); } }
 .puzzle-btn:has(.stone) { width: min(480px, 100%); }
 .puzzle-row > div:has(.makimono) { width: 100%; }
 .badge-modal .stone.puzzle-big { width: min(420px, 100%); margin: 0 auto 4px; }
