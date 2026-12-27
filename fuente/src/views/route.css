@@ -50,7 +50,8 @@
 .is-test.done .step-tile img { background: #f6ecd6; }
 .step.now { z-index: 1; }
 .step.now .step-tile { background: var(--red); }
-.step.now .step-tile::before { content: ""; position: absolute; inset: -9px; border: 4px solid var(--red); border-radius: 23px; animation: step-ring 1.6s ease-in-out infinite; }
+/* El mismo aro dorado que el nivel actual en el camino de niveles (.now .path-node: 4px a escala 1.15), por fuera del canto */
+.step.now .step-tile::before { content: ""; position: absolute; inset: -7.1px -7.1px -12.1px; border: 4.6px solid #ffd84d; border-radius: 20px; animation: step-ring 1.6s ease-in-out infinite; }
 .step:active .step-tile { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .step:active .step-roof { transform: translateY(3px); }
 /* El remate, según lo que sea: paja para el vocabulario, tejas para la gramática y un templo, el mayor, para el test */
@@ -60,7 +61,7 @@
 .step-name { position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: 150px; min-height: 28px; padding: 7px 14px 8px 15px; border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / 9px 12px 10px 13px stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--zoom, 1)); font-weight: 800; line-height: 1.15; }
 .step.now .step-name { max-width: 165px; min-height: 31px; padding: 8px 15px 9px 16px; border-image-width: 10px 13px 11px 14px; color: #b8401f; }
 .step .grade { top: 4px; right: -20px; left: auto; scale: .62; }
-@keyframes step-ring { 50% { opacity: .35; scale: 1.06; } }
+@keyframes step-ring { 50% { opacity: .65; scale: 1.06; } }
 
 /* «Conoce más de…», fuera del camino: la misma ficha, con el animal de pie en medio y sobresaliendo por arriba */
 .more:not(.done) .step-tile { background: #ffd977; }
