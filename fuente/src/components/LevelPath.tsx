@@ -16,7 +16,7 @@ import { TapNumber, hideWordTip } from './Words'
 import './path.css'
 
 /** Dibujo del examen JLPT, para los premios y la compra */
-export const EXAM_ART = './covers/exam.webp'
+export const EXAM_ART = './shop/examen-n5.webp'
 export const PRIZE_NAME: Record<PrizeKind, string> = { tema: 'un tema nuevo', pieza: 'una pieza mística', omamori: 'un omamori', perlas: 'perlas', avatar: 'un espíritu exclusivo', x2: 'X2 en experiencia', examen: 'un examen JLPT gratis' }
 
 /** En el bocadillo de un nivel: la XP con la que se desbloquea, debajo de su símbolo */

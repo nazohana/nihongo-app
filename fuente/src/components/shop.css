@@ -197,7 +197,10 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-card:disabled .shop-art { filter: grayscale(.8); opacity: .6; }
 .shop-art { display: block; }
 .shop-art > img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
-.shop-art > .puzzle { width: min(200px, 84%); margin: 12px auto 4px; }
+/* La piedra va sobre su fondo de color, como los demás productos (scripts/productos.py) */
+.shop-art:not(.big):has(> .puzzle) { display: grid; place-items: center; aspect-ratio: 1; background: url(./shop/fondo-pieza.webp) center / cover; }
+.shop-art > .puzzle { width: 80%; }
+.shop-info > .kind-tag { padding: 1px 8px; font-size: max(11px, calc(13.5px + var(--fs, 0px))); }
 .shop-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 10px 12px 12px; }
 .shop-info b { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.25; }
 .shop-info small { font-weight: 500; font-size: max(11px, calc(13.5px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }

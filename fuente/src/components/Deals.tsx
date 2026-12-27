@@ -48,7 +48,7 @@ function DealCard({ id, off, used, item, wait }: Deal) {
   )
 }
 /** Dibujo de una ganga que ya no tiene ficha, como la última pieza comprada; los demás están en public/shop */
-const ART: Partial<Record<Deal['id'], string>> = { pieza: './spirits/pieza.webp', comida: './spirits/comida/onigiri.webp' }
+const ART: Partial<Record<Deal['id'], string>> = { pieza: './spirits/pieza.webp', comida: './shop/onigiri.webp' }
 /** Cortos, para que quepan en una tarjeta estrecha; el nombre completo sale al tocarla */
 const TITLES: Record<Deal['id'], string> = { comida: 'Comida para tu espíritu', x2: 'X2 en experiencia', x3: 'X3 en experiencia', pieza: 'Pieza mística', protector: 'Protector de racha' }
 

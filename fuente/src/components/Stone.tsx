@@ -55,9 +55,6 @@ function shapes(week: string) {
 }
 /** Más o menos el centro de cada parte, en el mismo orden */
 const CENTERS: Pt[] = [[30, 28], [70, 28], [70, 72], [30, 72]]
-/** Lo que dura la llegada de una pieza nueva; los pasos están en styles.css (piece-pop, piece-shine y piece-place) */
-export const PIECE_MS = 3450
-
 /** Las tres nubes que tapan la piedra: arriba a la izquierda, en el centro a la derecha y abajo a la izquierda, 80 px más adentro que la de arriba (menos en las piedras pequeñas). `to`: cuánto se apartan, en % de su ancho; `ms`: lo que tardan, cada una 200 ms más que la anterior. */
 const CLOUDS = [
   { k: 1, top: '6%', left: '-14%', to: -62, ms: 1000 },
@@ -106,7 +103,7 @@ function useStone(week: string) {
   }, [week])
 }
 
-/** Pieza que acaba de llegar: entra girando en 3D hasta quedar algo más grande que su hueco, la cruza un brillo y se coloca. Se dibuja ya en grande y se reduce, para que no se vea borrosa. */
+/** Pieza que acaba de llegar: crece sola desde el centro hasta 2,5 veces su tamaño, la cruza un brillo y baja a su hueco mientras la piedra aparece por detrás (styles.css). Se dibuja ya en grande y se reduce, para que no se vea borrosa. */
 function NewPiece({ img, i, shape, seams, onDone }: { img: string; i: number; shape: string; /** Los dos cortes que la separan de las demás */ seams: string[]; onDone: () => void }) {
   const uid = useId()
   const [x, y] = CENTERS[i]
@@ -118,7 +115,7 @@ function NewPiece({ img, i, shape, seams, onDone }: { img: string; i: number; sh
   // En grande va centrada
   return (
     <svg viewBox="0 0 100 100" className="piece-new" aria-hidden onAnimationStart={start} onAnimationEnd={end}
-      style={{ '--x': `${50 - x}%`, '--y': `${50 - y}%`, '--home-x': `${(50 - x) / 2}%`, '--home-y': `${(50 - y) / 2}%`, transformOrigin: `${x}% ${y}%` } as CSSProperties}>
+      style={{ '--x': `${50 - x}%`, '--y': `${50 - y}%`, '--home-x': `${(50 - x) * .6}%`, '--home-y': `${(50 - y) * .6}%`, transformOrigin: `${x}% ${y}%` } as CSSProperties}>
       <defs>
         <clipPath id={uid}><path d={shape} /></clipPath>
         <mask id={`${uid}m`} style={{ maskType: 'alpha' }}><image href={img} width="100" height="100" /></mask>
@@ -135,13 +132,20 @@ function NewPiece({ img, i, shape, seams, onDone }: { img: string; i: number; sh
   )
 }
 
-/** count: piezas que se tienen. fresh: la última acaba de llegar y se coloca en su sitio. Las que faltan se intuyen en gris. */
+/** count: piezas que se tienen. fresh: la última acaba de llegar y se coloca en su sitio; la piedra no sale de la niebla, sino detrás de ella. Las que faltan se intuyen en gris. */
 export function Stone({ week, count, fresh, still, className = '' }: { week: string; count: number; fresh?: boolean; /** Ya se estaba viendo: no vuelve a salir de la niebla */ still?: boolean; className?: string }) {
   const uid = useId()
   const { img, base, cut, look } = useStone(week)
   const [flying, setFlying] = useState(() => !!fresh && !reduced())
-  /** La pieza nueva espera a que se vaya la niebla */
-  const [clear, setClear] = useState(false)
+  /** La pieza nueva espera a que haya cargado el dibujo */
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    if (!flying) return
+    let gone = false
+    const go = () => { if (!gone) setReady(true) }
+    const im = new Image(); im.src = img; im.decode().then(go, go)
+    return () => { gone = true }
+  }, [])
   useEffect(() => { if (fresh && !flying) playPrize('encaja') }, []) // sin animación, solo el sonido
   /** Las que ya están en su sitio */
   const placed = flying ? count - 1 : count
@@ -149,7 +153,7 @@ export function Stone({ week, count, fresh, still, className = '' }: { week: str
   const label = count >= PIECES ? 'Piedra sagrada completa' : `Piedra sagrada: ${count} de ${PIECES} piezas místicas`
   return (
     <span className={`puzzle stone stone-${base} ${flying ? 'is-flying' : ''} ${className}`} role="img" aria-label={label}>
-      <Mist img={img} off={still} onClear={() => setClear(true)}><span className="stone-look" style={look}>
+      <Mist img={img} off={still || flying}><span className="stone-look" style={look}>
         <svg viewBox="0 0 100 100" className="stone-missing" aria-hidden>
           <defs>{cut.pieces.map((d, i) => <clipPath key={i} id={uid + i}><path d={d} /></clipPath>)}</defs>
           {pieces(placed, PIECES)}
@@ -158,7 +162,7 @@ export function Stone({ week, count, fresh, still, className = '' }: { week: str
         <svg viewBox="0 0 100 100" className={`stone-mask stone-seams ${placed >= PIECES ? 'is-joined' : ''}`} style={{ '--stone': `url(${img})` } as CSSProperties} aria-hidden>
           {cut.seams.map((d, i) => <path key={i} d={d} className={i < placed || (i + 1) % PIECES < placed ? 'stone-crack' : 'stone-crack is-faint'} />)}
         </svg>
-        {flying && clear && <NewPiece img={img} i={count - 1} shape={cut.pieces[count - 1]} seams={[cut.seams[(count + PIECES - 2) % PIECES], cut.seams[count - 1]]} onDone={() => setFlying(false)} />}
+        {flying && ready && <NewPiece img={img} i={count - 1} shape={cut.pieces[count - 1]} seams={[cut.seams[(count + PIECES - 2) % PIECES], cut.seams[count - 1]]} onDone={() => setFlying(false)} />}
       </span></Mist>
     </span>
   )

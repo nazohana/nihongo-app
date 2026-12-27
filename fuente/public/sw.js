@@ -18,7 +18,7 @@ const BADGES = [
   ...BADGE_WEEKS.flatMap((w) => [w + '/8', w + '/omamori-azul', w + '/omamori-verde']),
   ...Array.from({ length: 7 }, (_, i) => ['2026-12-21/' + (i + 1), '2026-12/0' + (i + 1)]).flat(), // ya no se ganan, pero pueden seguir de foto
 ].map((n) => './badges/' + n + '.webp')
-const SHOP = ['lazo', 'lazo-oro', 'omamori-oro', 'perla', 'pergamino-arriba', 'pergamino-centro', 'pergamino-pie', 'pergamino-espiritu', 'papel-roto', 'papel-liso', 'sello', 'bambu-verde', 'bambu-seco', 'x2', 'x3', 'protector', 'bolsa', 'tienda', ...['soba', 'encurtidos', 'izakaya', 'wagashi', 'profesor', 'pincel', 'origami', 'kintsugi', 'te'].map((e) => 'exp-' + e), ...['gastronomia', 'clases', 'cultura', 'avatares', 'alimentos'].map((c) => 'cab-' + c)].map((n) => './shop/' + n + '.webp')
+const SHOP = ['lazo', 'lazo-oro', 'omamori-oro', 'perla', 'pergamino-arriba', 'pergamino-centro', 'pergamino-pie', 'pergamino-espiritu', 'papel-roto', 'papel-liso', 'sello', 'bambu-verde', 'bambu-seco', 'x2', 'x3', 'protector', 'bolsa', 'onigiri', 'dango', 'examen-n5', 'examen-n4', 'fondo-pieza', 'tienda', ...['soba', 'encurtidos', 'izakaya', 'wagashi', 'profesor', 'pincel', 'origami', 'kintsugi', 'te'].map((e) => 'exp-' + e), ...['gastronomia', 'clases', 'cultura', 'avatares', 'alimentos'].map((c) => 'cab-' + c)].map((n) => './shop/' + n + '.webp')
 const AVATARS = ['neko', 'onigiri', 'kappa', 'taiyaki', 'tanuki', 'kitsune', 'maneki', 'samurai', 'usagi', 'peonza', 'kokeshi', 'espejo', 'pincel', 'cojin', 'pergamino', 'abaco', 'bento', 'temari', 'campanilla', 'kendama', 'furoshiki', 'piedra'].map((n) => './avatar/' + n + '.webp')
 // Pausa «¡¡Gambareow!!» a mitad de los tests (components/Gambare.tsx)
 /** Animaciones por estado de ánimo: las de SHEETS, en data/animos.ts */

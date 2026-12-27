@@ -146,7 +146,7 @@ export function Rules() {
         <li>Come cada día que terminas un test. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa un día de hambre y se pone triste. Como mucho acumula {HUNGER_MAX}.</li>
         <li>Su cara y lo que te cuenta en Perfil cambian con el hambre, los exámenes y tu racha: con {GREAT_STREAK} días seguidos está entusiasmado, y si la cortas muchas veces se vuelve receloso.</li>
         <li>Un examen con menos del {BAD_EXAM}% de aciertos también lo pone triste, como un día de hambre.</li>
-        <li>Se recupera de un día de hambre con cada día que practicas y con cada onigiri o dango. Los dos les gustan a todos, y alimentan un día. El día que se lo das está más feliz, aunque no practiques.</li>
+        <li>Se recupera de un día de hambre con cada día que practicas y con cada onigiri o dango. El onigiri es el favorito de los kamis y el dango, el de los yokais, pero los dos valen para cualquiera y alimentan un día. El día que se lo das está más feliz, aunque no practiques.</li>
         <li>Basta con comprar la comida: se la come solo. La que sobra se guarda y no caduca.</li>
         <li>Nunca se muere ni se va, por mucha hambre que tenga. Su comida no protege tu racha.</li>
         <li>Las leyendas descansan siempre y no comen.</li>
