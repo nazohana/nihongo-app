@@ -169,7 +169,8 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const a = acts[i], r = results[i]
     setFlag(null)
     if (!r || r.ok) return
-    addReport(kind, a, r, spec.title)
+    // El título de un duelo lleva el nombre del rival: no se manda
+    addReport(kind, a, r, spec.duel ? 'Duelo' : spec.title)
     flushReports()
     const part = a.kind === 'choice' && a.section ? parts.current[a.section.part] : undefined
     const missed = r.missed ?? (r.remind ? [] : missedOf(a.refs)) // sin él, en los tests guardados con una versión anterior
