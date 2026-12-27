@@ -53,7 +53,7 @@ service cloud.firestore {
     }
 
     // Aviso de un Test JLPT a medias: a qué dispositivo, cuándo (24 horas después) y por qué pregunta iba. Solo lo toca su dueño;
-    // lo manda y lo borra fuente/scripts/avisos.mjs con una cuenta de servicio, que no pasa por estas reglas.
+    // lo manda y lo borra fuente/scripts/avisos.gs con una cuenta de servicio, que no pasa por estas reglas.
     match /avisos/{id} {
       function own() {
         return request.auth != null && id in [request.auth.uid + '_N5', request.auth.uid + '_N4'];
