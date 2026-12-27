@@ -61,20 +61,24 @@
 .is-test .step-tile { background: #ffd977; }
 .is-test .step-tile img { padding: 6%; object-fit: contain; }
 .step.done .step-tile { background: #8cc63f; }
+/* Lo hecho, en sepia como las portadas de los temas completados; sin transparencia, que dejaría ver el verde */
+.step.done .step-tile img { filter: sepia(1) hue-rotate(-8deg) saturate(1.6) brightness(.96) contrast(.85); }
+.is-test.done .step-tile img { background: #f6ecd6; }
+.step.more.done .step-tile { background: #e2d6bd; }
 .step.now { z-index: 1; }
 .step.now .step-tile { background: var(--red); }
 .step.now .step-tile::before { content: ""; position: absolute; inset: -9px; border: 4px solid var(--red); border-radius: 23px; animation: step-ring 1.6s ease-in-out infinite; }
 .step:active .step-tile { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-.step-name { position: relative; margin-top: 8px; width: max-content; max-width: 124px; padding: 2px 7px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); font-size: max(10px, calc(12px + var(--fs, 0px))); font-weight: 800; line-height: 1.2; }
-.step.now .step-name { background: #b8401f; color: #fff; }
+/* El nombre, en un pergamino que se alarga con el texto y pisa 4 px el canto de la ficha (scripts/pergamino_ruta.py) */
+.step-name { position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: 140px; min-height: 28px; padding: 7px 14px 8px 15px; border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / 9px 12px 10px 13px stretch; font-size: max(10px, calc(12px + var(--fs, 0px) * .25)); font-weight: 800; line-height: 1.15; }
+.step.now .step-name { color: #b8401f; }
 .step .grade { top: -8px; right: -14px; left: auto; scale: .62; }
 @keyframes step-ring { 50% { opacity: .35; scale: 1.06; } }
 
 /* «Conoce más de…», fuera del camino: la misma ficha, con el animal de pie en medio y sobresaliendo por arriba */
 .more .step-tile { background: #ffd977; }
 .more .step-tile .more-animal { position: absolute; left: 50%; bottom: 4px; width: 122%; height: 122%; margin-left: -61%; border-radius: 0; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; animation: more-hop 3.2s ease-in-out infinite; }
-.more .step-name { max-width: 108px; background: #ffedb0; }
-.more.done .step-name { background: var(--green-soft); }
+.more .step-name { max-width: none; white-space: nowrap; }
 .more-mark { position: absolute; top: -8px; right: -12px; width: 24px; height: 24px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; background: var(--green); color: #fff; font-size: 13px; font-weight: 800; }
 .more-prize { position: absolute; top: -22px; right: -20px; scale: .8; }
 @keyframes more-hop { 0%, 78%, 100% { transform: none; } 84% { transform: scale(1.06, .92); } 90% { transform: translateY(-9px) scale(.97, 1.04); } 96% { transform: scale(1.03, .97); } }
@@ -88,4 +92,3 @@
 .route-go { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: 8px max(16px, calc(50% - 364px)) 14px; border-top: var(--border); background: var(--card); }
 .route-go p { margin: 0; text-align: center; font-weight: 700; font-size: max(11px, calc(14px + var(--fs, 0px))); }
 .route-go .btn { margin-top: 6px; }
-.more .nowrap { white-space: nowrap; }
