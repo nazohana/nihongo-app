@@ -6,7 +6,7 @@ import { Es, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
 import { loadPrize, playPrize } from '../lib/sounds'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
-import { getSettings, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, totalXp, streakDays, type State } from '../lib/store'
+import { getSettings, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, totalXp, streakDays, update, type State } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import type { ExamShare } from '../lib/shareCard'
 import { PIECES, weekOf } from '../lib/badges'
@@ -15,10 +15,9 @@ import { duelSave, playDuel } from '../lib/duels'
 import { placementScores } from '../lib/placement'
 import { DONE_PCT, nextLesson } from '../lib/lesson'
 import { giveLevelPrizes } from '../lib/levels'
-import { giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, doneOf, piecesOf } from '../lib/pearls'
+import { HOME_TIMES, giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, doneOf, piecesOf } from '../lib/pearls'
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
-import { WEEKLY_TIMES } from '../lib/weekly'
 import { AfterTest, type AfterStep } from './AfterTest'
 import { loadHero } from './LevelCats'
 import { Icon, Xp } from './ui'
@@ -57,11 +56,11 @@ export interface QuizSpec {
   saved?: TestSave<Result | null>
   /** Duelo del que es el test (lib/duels.ts): su omamori llega con el resultado de los dos */
   duel?: string
-  /** Misión semanal: primero se presenta su tema (components/Mission.tsx) y su premio es fijo */
-  mission?: { /** Falta si se hace desde la Ruta sin ser la de esta semana: premio de un test normal */ week?: string; theme: Theme; stage: number }
+  /** Misión semanal: primero se presenta su tema (components/Mission.tsx) */
+  mission?: { /** Falta si no es la de esta semana */ week?: string; theme: Theme; stage: number }
   /** Canción o historieta: su clave de esta semana en State.completed (weekScore, en lib/weekly.ts) */
   weekly?: string
-  /** La lección que recomienda Home, hecha desde su tarjeta: da el premio de lo semanal una vez, con esta clave (homePrize, en lib/pearls.ts) */
+  /** La lección que recomienda Home, hecha desde su tarjeta: da la XP por HOME_TIMES y un omamori dorado una vez, con esta clave (homePrize, en lib/pearls.ts) */
   recommended?: string
   /** Prueba de nivel (lib/placement.ts): el tema de cada pregunta. Al terminar pone nota a los temas. */
   placement?: string[]
@@ -101,7 +100,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   const start = useRef(Date.now() - (saved?.seconds ?? 0) * 1000)
   const parts = useRef<PartScore>(saved?.parts ?? { lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
-  const [gained, setGained] = useState<{ from: number; to: number; boost?: 2 | 3; weekly?: true; seconds: number }>({ from: 0, to: 0, seconds: 0 })
+  const [gained, setGained] = useState<{ from: number; to: number; boost?: 2 | 3; prized?: true; seconds: number }>({ from: 0, to: 0, seconds: 0 })
   const a = acts[view]
   const total = acts.length
   /** El test ya está guardado y la pantalla de resultado está entrando */
@@ -168,20 +167,20 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const before = piecesOf(getState(), week)
     const from = totalXp(getState()), streak = streakOf(getState())
     const boost = boostOn(getState().pearls)
-    // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
     const { week: mWeek, theme } = spec.mission ?? {}
     const mission = mWeek && theme && !isMissionDone(getState().pearls, mWeek) ? missionKey(mWeek, theme) : undefined
-    // Misión, canción o historieta de la semana, o la lección que recomienda Home: el triple de XP la primera vez; repetirla para mejorar la nota da la de un test
+    // La lección que recomienda Home: el triple de XP y un omamori dorado la primera vez; repetirla da el premio de un test
     const recommended = spec.recommended && !(spec.recommended in getState().pearls) ? spec.recommended : undefined
-    const weekly = !!mission || !!recommended || (!!spec.weekly && getState().completed[spec.weekly] === undefined) || undefined
-    recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(weekly && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
+    recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(recommended && { xp: testXp({ correct: score, total }) * HOME_TIMES }) }, spec.completes)
+    // La misión de esta semana queda apuntada con su tema
+    if (mission) update((s) => { s.pearls[mission] = 0 })
     if (spec.placement) recordTopics(placementScores(spec.placement, results.map((r) => !!r?.ok)))
     if (saveId) saveTest(saveId, null)
     else if (canKeep(spec)) dropUnfinished(spec.scope)
     if (spec.duel) playDuel(spec.duel, score, total)
     if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), jlptLevel && jlptScore(jlptLevel, parts.current))
     // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
-    setGained({ weekly, boost, from, to: totalXp(getState()), seconds })
+    setGained({ prized: recommended ? true : undefined, boost, from, to: totalXp(getState()), seconds })
     const to = totalXp(getState()), days = streakOf(getState())
     setCat(pickEnding(pauses.length))
     const up = level(to).lv > level(from).lv, hero = up ? pickHero() : 'ninja'
@@ -194,9 +193,8 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const count = piecesOf(getState(), week)
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
     if (count > before) giveDayPiece(count)
-    if (!weekly && !jlptLevel && !spec.duel) giveOmamori((score / total) * 100)
     if (recommended) giveGoldOmamori({ recommended })
-    else if (weekly) giveGoldOmamori({ weekly: mission ?? `semanal/${spec.weekly}` })
+    else if (!jlptLevel && !spec.duel) giveOmamori((score / total) * 100)
     if (jlptLevel) {
       if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })
       else giveOmamori((score / total) * 100, jlptLevel)
@@ -227,7 +225,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
           <h2>{score} / {total} correctas</h2>
           <div className="result-kpis">
             <div><b>{testTime(gained.seconds)}</b><small>Tiempo de estudio</small></div>
-            <div><b className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.weekly && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</b><small>Experiencia ganada</small></div>
+            <div><b className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.prized && <span className="x2-tag">X{HOME_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</b><small>Experiencia ganada</small></div>
           </div>
           {spec.placement && <Placement topics={spec.placement} hits={results.map((r) => !!r?.ok)} />}
           {spec.exam && (pct >= EXAM_PASS

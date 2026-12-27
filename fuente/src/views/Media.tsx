@@ -59,7 +59,7 @@ const Card = ({ item, now, tag }: { item: Item; /** La semana, si es la de ahora
 export function WeeklySection({ place, start, onOpen }: { place: WeeklyPlace; start: StartQuiz; onOpen: () => void }) {
   const { week, weeks } = useMonth(place, start), { item } = weeks.find((x) => x.week === week)!
   return (
-    <WeeklyModule place={place} title={TEXT[place].title} text={TEXT[place].text} prize={!item.done} onOpen={onOpen}>
+    <WeeklyModule place={place} title={TEXT[place].title} text={TEXT[place].text} onOpen={onOpen}>
       <Card item={item} now={week} tag="Misión semanal" />
     </WeeklyModule>
   )

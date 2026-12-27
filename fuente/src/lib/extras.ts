@@ -1,6 +1,6 @@
 /**
  * Misión, canción e historieta: su test, tanto desde Temas como desde la Ruta, donde cada zona tiene la suya («Conoce más de…»).
- * En la Ruta se guarda además en State.completed con «@ruta». Si es la que Temas enseña esta semana, es la misma actividad: cuenta en los dos sitios y da el premio de allí. Si no, da el de un test normal.
+ * En la Ruta se guarda además en State.completed con «@ruta». Si es la que Temas enseña esta semana, es la misma actividad: cuenta en los dos sitios. Da el premio de un test normal.
  */
 import type { QuizSpec } from '../components/Quiz'
 import type { Zone } from '../data/route'
@@ -15,7 +15,7 @@ import type { Song } from './types'
 import { mySongs, myStories, songId, storyId, weeklySong, weeklyStories, weekScore } from './weekly'
 
 const ROUTE = 'ruta'
-/** El premio especial es solo de la semana en curso: una anterior, hecha más tarde, da el de cualquier test */
+/** Solo la de la semana en curso se apunta como la misión de esa semana */
 const current = (week?: string) => (week === weekOf() ? week : undefined)
 /** Claves donde se guarda la nota. `week`: la da por hecha en Home esa semana */
 const keys = (id: string, week?: string, route?: boolean) => [...(week ? [weekScore(id, week)] : []), ...(route ? [weekScore(id, ROUTE)] : [])]
@@ -40,8 +40,8 @@ export function isMoreDone({ more }: Zone, s: Pick<State, 'pearls' | 'completed'
   return Object.keys(s.completed).some((k) => k.startsWith(id + '@'))
 }
 
-/** ¿Es la que Temas enseña esta semana, aún sin hacer? Entonces da el premio especial. */
-export function isMoreWeekly({ more }: Zone, s: State, week: string): boolean {
+/** ¿Es la que Temas enseña esta semana, aún sin hacer? Entonces cuenta también allí. */
+function isMoreWeekly({ more }: Zone, s: State, week: string): boolean {
   if ('mission' in more) return !isMissionDone(s.pearls, week) && weekTheme(s.completed, week).id === more.mission
   const mine = 'story' in more
     ? [weeklyStories(s, week).story, ...myStories(s.pearls)].some((x) => x.id === more.story) && 'story-' + more.story

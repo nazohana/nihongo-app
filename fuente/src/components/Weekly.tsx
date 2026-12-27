@@ -1,17 +1,17 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { addDays } from '../lib/badges'
 import { Ja } from '../lib/furigana'
-import { WEEKLY_TIMES } from '../lib/weekly'
+import { HOME_TIMES } from '../lib/pearls'
 import { Deadline } from './Deadline'
 import { OmamoriArt } from './LevelPath'
 import { Grade, Icon, ImgTag, Progress, XpIcon } from './ui'
 import './weekly.css'
 
-/** Lo que se gana con una misión semanal: la XP multiplicada y un omamori dorado */
+/** Lo que se gana con la lección que recomienda Home: la XP multiplicada y un omamori dorado */
 const WeeklyPrize = () => (
   <div className="weekly-prize">
     <span className="weekly-gift"><OmamoriArt className="weekly-omamori" color="oro" /><b>x1</b><span className="sr-only"> omamori dorado</span></span>
-    <span className="weekly-gift weekly-xp"><XpIcon /><b>x{WEEKLY_TIMES}</b><span className="sr-only"> puntos de experiencia</span></span>
+    <span className="weekly-gift weekly-xp"><XpIcon /><b>x{HOME_TIMES}</b><span className="sr-only"> puntos de experiencia</span></span>
   </div>
 )
 
@@ -34,7 +34,7 @@ export function useCut() {
   return ref
 }
 
-/** Módulo de Home: header a todo el ancho, con su dibujo (public/media/<place>.webp; los dos de la Ruta llevan el mismo) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas, o el tiempo que queda. `onOpen`: al tocar el header se abre su sección. */
+/** Módulo de Home: header a todo el ancho, con su dibujo (public/media/<place>.webp; los dos de la Ruta llevan el mismo) y las tarjetas dentro. `prize`: enseña el omamori dorado y el X3, solo en el primero de la Ruta. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas, o el tiempo que queda. `onOpen`: al tocar el header se abre su sección. */
 export function WeeklyModule({ place, title, text, prize, action, row, onOpen, children }: { place: 'parada' | 'vocabulario' | 'japon' | 'karaoke' | 'historietas' | 'ruta' | 'guerrilla' | 'examen-n5' | 'examen-n4' | 'gangas'; title: string; text: string; prize?: boolean; action?: ReactNode; onOpen: () => void; /** Las tarjetas, en una fila que se desliza de lado */ row?: boolean; children?: ReactNode }) {
   const ref = useCut()
   return (

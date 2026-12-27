@@ -5,7 +5,7 @@ import { BAD_EXAM, FEAST_DAYS, HUNGER_MAX } from '../lib/spirits'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DUEL_DECLINED, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
-import { EXAM_CHANCE, LEVEL_PEARLS, OMAMORI, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, X2_CHANCE, type OmamoriColor } from '../lib/pearls'
+import { HOME_TIMES, EXAM_CHANCE, LEVEL_PEARLS, OMAMORI, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, X2_CHANCE, type OmamoriColor } from '../lib/pearls'
 import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
 import { JLPT_LENGTH, JLPT_MIN } from '../lib/jlpt'
 import { STEPS } from '../lib/pace'
@@ -13,7 +13,6 @@ import { climbsFor, FIRST_TOPICS } from '../lib/modules'
 import { STAGE_TOPICS } from '../lib/mission'
 import { PRACTICE_LENGTH } from '../lib/mix'
 import { KEEP_DAYS } from '../lib/unfinished'
-import { WEEKLY_TIMES } from '../lib/weekly'
 import { PLACEMENT_LENGTH } from '../lib/placement'
 import { PRIZES } from '../lib/ranking'
 import { COLOR } from './Omamori'
@@ -67,7 +66,7 @@ export function Rules() {
       <Omamoris color="verde" />
 
       <h4>Omamori dorado</h4>
-      <p>Lo dan la misión, el karaoke y la historieta de la semana, y aprobar el Test JLPT, en lugar del omamori del test. También lo da el primer puesto del ranking del mes.</p>
+      <p>Lo dan la lección de la Ruta que te propone Home, si la haces desde ahí, y aprobar el Test JLPT, en lugar del omamori del test. También lo da el primer puesto del ranking del mes.</p>
       <Omamoris color="oro" />
 
       <h4>Si no puedes recibir un premio</h4>
@@ -82,20 +81,20 @@ export function Rules() {
       <ul>
         <li>Cada lunes hay en Home un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
         <li>El japonés se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
-        <li>Al terminarlo recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. También cuenta como día de estudio.</li>
-        <li>Toca el header para ver las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes, con el premio de cualquier test.</li>
+        <li>Al terminarlo recibes la experiencia y el omamori de cualquier test. También cuenta como día de estudio.</li>
+        <li>Toca el header para ver las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes.</li>
       </ul>
 
       <h4>Lección de la ruta en Home</h4>
       <ul>
-        <li>El primer módulo de Home te propone la lección de la Ruta que te toca. Si la haces desde ahí, recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes.</li>
+        <li>El primer módulo de Home te propone la lección de la Ruta que te toca. Si la haces desde ahí, recibes por {HOME_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes.</li>
         <li>Es una vez por lección: si la repites, o si la haces desde la Ruta, recibes la experiencia y el omamori de cualquier test.</li>
       </ul>
 
       <h4>Conoce más de cada zona</h4>
       <ul>
         <li>Cada zona de la Ruta tiene, junto al camino, una actividad propia: un relato, una canción o una historieta. No hace falta para avanzar.</li>
-        <li>Si es la que hay esa semana en Home, cuenta en los dos sitios y te llevas el premio de Home, una sola vez. Si no, recibes el de cualquier test.</li>
+        <li>Si es la que hay esa semana en Home, cuenta en los dos sitios. El premio es el de cualquier test.</li>
         <li>Lo que haces en la Ruta ya no vuelve a salir en Home mientras quede algo nuevo.</li>
       </ul>
 
@@ -103,7 +102,7 @@ export function Rules() {
       <ul>
         <li>Cada lunes cambian la canción y la historieta de Home.</li>
         <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla. En su sección están las del mes, como en la misión.</li>
-        <li>Cada una da por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. Es solo la primera vez de cada semana: si la repites, recibes la experiencia y el omamori de cualquier test.</li>
+        <li>Cada una da la experiencia y el omamori de cualquier test.</li>
         <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan para siempre en su sección, que se abre desde el header de Home.</li>
       </ul>
 
@@ -135,7 +134,7 @@ export function Rules() {
       <ul>
         <li>El X2 da el doble y sale en los omamoris azules y verdes. El X3 da el triple y sale en los verdes y dorados. Los dos se compran en la tienda.</li>
         <li>Se activan al día siguiente, a las 0:00, y duran 24 horas. No se acumulan: solo puede haber uno, X2 o X3, para cada día. Si el X3 de un omamori dorado coincide con otro, pasa al primer día libre.</li>
-        <li>Cuentan para el nivel y para el ranking, y multiplican también el x{WEEKLY_TIMES} de las misiones semanales: por {WEEKLY_TIMES * 2} con un X2 y por {WEEKLY_TIMES * 3} con un X3.</li>
+        <li>Cuentan para el nivel y para el ranking, y multiplican también el x{HOME_TIMES} de la lección que te propone Home: por {HOME_TIMES * 2} con un X2 y por {HOME_TIMES * 3} con un X3.</li>
       </ul>
 
       <h4>La piedra de la semana</h4>

@@ -65,7 +65,6 @@
 .more.done .step-tile .more-animal { background: #f6ecd6; object-position: 50% 0; }
 .more:not(.done) .step-tile .more-animal { position: absolute; left: 50%; bottom: 4px; width: 122%; height: 122%; margin-left: -61%; border-radius: 0; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; animation: more-hop 3.2s ease-in-out infinite; }
 .more .step-name { max-width: none; white-space: nowrap; }
-.more-prize { position: absolute; top: -22px; right: -20px; scale: .8; }
 @keyframes more-hop { 0%, 78%, 100% { transform: none; } 84% { transform: scale(1.06, .92); } 90% { transform: translateY(-9px) scale(.97, 1.04); } 96% { transform: scale(1.03, .97); } }
 @media (prefers-reduced-motion: reduce) { .step.now .step-tile::before, .more-animal { animation: none; } .trip .line-done { transition: none; } }
 .topic-omamori.zone-omamori { left: 0; right: auto; top: 0; bottom: auto; translate: -50% -50%; }

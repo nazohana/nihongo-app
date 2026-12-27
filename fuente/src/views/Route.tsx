@@ -7,7 +7,7 @@ import { FROM, OVER, STEP, TO, ZONE, ZONES, type Point, type Zone } from '../dat
 import { topicsOf } from '../data/topics'
 import { useBack } from '../lib/back'
 import { weekOf } from '../lib/badges'
-import { isMoreDone, isMoreWeekly, moreSpec } from '../lib/extras'
+import { isMoreDone, moreSpec } from '../lib/extras'
 import { DONE_PCT } from '../lib/lesson'
 import { omamoriPair, visibleTopics } from '../lib/modules'
 import { claimTopicOmamori } from '../lib/pearls'
@@ -152,7 +152,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
                   </li>
                 )
               })}
-              <li style={spot(zone.spot, ZONE)}><More zone={zone} done={isMoreDone(zone, state)} gold={isMoreWeekly(zone, state, week)} onClick={() => start(moreSpec(zone, state, week))} /></li>
+              <li style={spot(zone.spot, ZONE)}><More zone={zone} done={isMoreDone(zone, state)} onClick={() => start(moreSpec(zone, state, week))} /></li>
               <li style={spot([830, TO - 10], ZONE)}><ZoneOmamori topic={topic} /></li>
             </ol>
           </section>
@@ -176,10 +176,9 @@ const Sign = ({ zone, num }: { zone: Zone; num: number }) => (
 )
 
 /** «Conoce más de…», fuera del camino: el animal de la zona. No hace falta para avanzar. */
-const More = ({ zone, done, gold, onClick }: { zone: Zone; done: boolean; gold: boolean; onClick: () => void }) => (
-  <button className={`step more ${done ? 'done' : ''}`} onClick={onClick} aria-label={`Conoce más de ${zone.name}${done ? ', hecha' : gold ? ', con omamori dorado' : ''}`}>
+const More = ({ zone, done, onClick }: { zone: Zone; done: boolean; onClick: () => void }) => (
+  <button className={`step more ${done ? 'done' : ''}`} onClick={onClick} aria-label={`Conoce más de ${zone.name}${done ? ', hecha' : ''}`}>
     <span className="step-tile"><img className="more-animal" src={animal(zone)} alt="" draggable={false} /></span>
-    {gold && <OmamoriArt className="weekly-omamori more-prize" color="oro" />}
     <span className="step-name">Conoce más<br />de {zone.name}</span>
   </button>
 )
