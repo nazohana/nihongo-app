@@ -38,7 +38,7 @@ function DealCard({ id, off, used, item, wait }: Deal) {
   return (
     <button className={`shop-card deal-card ${used ? 'done' : ''}`} disabled={closed} onClick={() => item && askBuy(item)}>
       <span className="shop-art">
-        {item ? <ProductArt p={item} /> : <img src={`./shop/${id}.webp`} alt="" draggable={false} />}
+        {item ? <ProductArt p={item} /> : <img src={ART[id] ?? `./shop/${id}.webp`} alt="" draggable={false} />}
         <ImgTag text={used ? '✓ Comprada' : `−${off} %`} />
       </span>
       <span className="shop-info">
@@ -49,6 +49,8 @@ function DealCard({ id, off, used, item, wait }: Deal) {
     </button>
   )
 }
+/** Dibujo de una ganga que ya no tiene ficha, como la última pieza comprada; los demás están en public/shop */
+const ART: Partial<Record<Deal['id'], string>> = { pieza: './spirits/pieza.webp', comida: './spirits/comida/onigiri.webp' }
 /** Cortos, para que quepan en una tarjeta estrecha; el nombre completo sale al tocarla */
 const TITLES: Record<Deal['id'], string> = { comida: 'Comida para tu espíritu', x2: 'X2 en experiencia', x3: 'X3 en experiencia', pieza: 'Pieza mística', protector: 'Protector de racha' }
 
