@@ -1,4 +1,4 @@
-import type { Mood, SpiritKind } from './spirits'
+import type { Mood, SpiritArt, SpiritKind } from './spirits'
 
 /**
  * Lo que dice la carta del espíritu en Perfil: título y frase según cómo está. Cada espíritu tiene su voz: unos son adorables, otros gamberros, otros imponen y otros hablan como un maestro viejo.
@@ -86,7 +86,7 @@ const VOICES = {
     desmayado: ['¡Tu kami no se levanta!', 'Y eso que es lo suyo. Lleva {hambre} sin comer: échale una mano.'],
   },
 } satisfies Record<string, Lines>
-type Voice = keyof typeof VOICES
+export type Voice = keyof typeof VOICES
 
 /** La voz de cada espíritu, por su dibujo (SPIRIT_ARTS) o, si aún no lo tiene, por su id de la tienda. El que no está habla según su tipo. */
 const VOICE_OF: Record<string, Voice> = {
@@ -96,6 +96,9 @@ const VOICE_OF: Record<string, Voice> = {
   armadura: 'temible', sandalia: 'temible', zorro: 'temible', tambor: 'temible',
   carpa: 'sabio', piedra: 'sabio', espejo: 'sabio', pincel: 'sabio', pergamino: 'sabio', abaco: 'sabio', taza: 'sabio',
 }
+
+/** La voz de un espíritu con dibujos propios */
+export const voiceOf = (art: SpiritArt): Voice => VOICE_OF[art] ?? 'dulce'
 
 /** Título y frase de la carta */
 export function spiritLines({ photo = '', art, kind, mood, hunger, streak }: { photo?: string; art?: string; kind: SpiritKind; mood: Mood; hunger: number; streak: number }) {

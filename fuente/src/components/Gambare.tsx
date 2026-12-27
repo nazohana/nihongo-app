@@ -1,28 +1,29 @@
-import { useEffect, useRef } from 'react'
-import type { Scene } from '../lib/animos'
+import { useCallback, useState } from 'react'
+import { sceneMs, type Scene } from '../lib/animos'
 import { useBack } from '../lib/back'
-import type { Cheer } from '../lib/pauses'
 import { Animo } from './Animo'
+import { GoButton } from './GoButton'
 import './gambare.css'
 
-/** Pausa con ánimos entre preguntas: el espíritu (scene) con un mensaje (cheer). */
-export function Gambare({ cheer: { title, text }, scene, onClose }: { cheer: Cheer; scene: Scene; onClose: () => void }) {
-  const btn = useRef<HTMLButtonElement>(null)
-  const opened = useRef(0)
-  useEffect(() => { opened.current = Date.now(); btn.current?.focus({ preventScroll: true }) }, [])
-  // Un doble toque en «Siguiente» no debe cerrarla antes de verla
-  const close = () => { if (Date.now() - opened.current > 500) onClose() }
+/** Lo que tarda en irse (gambare.css) */
+const OUT_MS = 300
+
+/** Pausa entre preguntas: el espíritu con su titular. Entra y sale de lado, como una pregunta más, debajo de la barra del test, y pasa sola. */
+export function Gambare({ scene, onClose }: { scene: Scene; onClose: () => void }) {
+  const [out, setOut] = useState(false)
+  const close = useCallback(() => {
+    if (out) return
+    setOut(true)
+    setTimeout(onClose, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : OUT_MS)
+  }, [out, onClose])
   useBack(true, close)
   return (
-    <div className="modal party">
-      <div className="modal-card party-card gambare" role="dialog" aria-modal="true" aria-labelledby="gambare-title">
-        <div className="party-body">
-          <Animo scene={scene} />
-          <h2 id="gambare-title">{title}</h2>
-          <p className="party-text">{text}</p>
-        </div>
-        <button ref={btn} className="btn primary wide" onClick={close}>Continuar</button>
+    <section className={`gambare ${out ? 'out' : ''}`} aria-labelledby="gambare-title">
+      <div className="gambare-body">
+        <Animo scene={scene} />
+        <h2 id="gambare-title" role="status">{scene.line}</h2>
       </div>
-    </div>
+      <GoButton scene={scene} ms={sceneMs(scene)} onGo={close} />
+    </section>
   )
 }

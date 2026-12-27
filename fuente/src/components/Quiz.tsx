@@ -42,7 +42,7 @@ import { NoSound } from './NoSound'
 import { VoiceTip, countVoiceTip } from './VoiceHelp'
 import { Gambare } from './Gambare'
 import { pauseAnimo, resultAnimo, sceneOf, streakAnimo, type Scene } from '../lib/animos'
-import { pausesOf, pickCheer, type Cheer } from '../lib/pauses'
+import { pausesOf } from '../lib/pauses'
 import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
@@ -116,10 +116,9 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   /** Terminado, a falta de crear la cuenta para ver el resultado: lo que se ha tardado, en segundos */
   const [waiting, setWaiting] = useState<number | null>(spec === pendingTest ? spec.saved!.seconds : null)
   const [sharing, setSharing] = useState(false)
-  /** Pausa con ánimos abierta. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
-  const [pause, setPause] = useState<{ cheer: Cheer; scene: Scene; at: number } | null>(null)
-  // Lo semanal es corto y tiene su propia presentación
-  const pauses = useMemo(() => (spec.mission || spec.weekly ? [] : pausesOf(total)), [spec, total])
+  /** Pausa abierta, con el espíritu. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
+  const [pause, setPause] = useState<{ scene: Scene; at: number } | null>(null)
+  const pauses = useMemo(() => pausesOf(total), [total])
   const resume = () => {
     start.current += Date.now() - pause!.at // la pausa no cuenta en el tiempo del test
     setPause(null)
@@ -157,10 +156,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     if (idx + 1 < total) {
       setIdx(idx + 1); setView(idx + 1)
       const done = pauses.indexOf(idx + 1)
-      if (done >= 0) {
-        const hits = results.slice(0, idx + 1).map((r) => !!r?.ok), cheer = pickCheer(hits, done, done === pauses.length - 1)
-        setPause({ cheer, scene: sceneOf(pauseAnimo(hits, cheer.kind), done), at: Date.now() })
-      }
+      if (done >= 0) setPause({ scene: sceneOf(pauseAnimo(results.slice(0, idx + 1).map((r) => !!r?.ok), total, !!spec.placement), done), at: Date.now() })
       return
     }
     const seconds = Math.round((Date.now() - start.current) / 1000)
@@ -244,7 +240,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
-          {scene && <Animo scene={scene} />}
+          {scene && <><Animo scene={scene} /><p className="result-line">{scene.line}</p></>}
           <h2>{score} / {total} correctas</h2>
           <div className="result-kpis">
             <div><b>{testTime(gained.seconds)}</b><small>Tiempo de estudio</small></div>
@@ -295,7 +291,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
       <ExamHelp value={!!spec.exam}>
         <Pager view={view} pages={pages} paused={!!pause} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
-      {pause && <Gambare cheer={pause.cheer} scene={pause.scene} onClose={resume} />}
+      {pause && <Gambare scene={pause.scene} onClose={resume} />}
       {after.at >= 0 && <AfterTest key={after.at} step={after.steps[after.at]} onClose={leave} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
       {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
