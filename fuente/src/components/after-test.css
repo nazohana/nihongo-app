@@ -1,5 +1,5 @@
-/* Pantallas de después de un test: subida de nivel (el gato ninja) y racha (la llama) */
-/* Si no cabe se desplaza la ventana entera, y no solo el texto: el ninja entra desde el borde de la pantalla */
+/* Pantallas de después de un test: subida de nivel (el espíritu, eufórico) y racha (la llama) */
+/* Si no cabe se desplaza la ventana entera, y no solo el texto: el espíritu entra desde el borde de la pantalla */
 .party > .party-card.after { overflow: hidden auto; }
 .party > .party-card.after > .party-body { flex: 1 0 auto; align-items: center; overflow: visible; }
 .after > .btn { position: sticky; bottom: 0; z-index: 1; flex: none; }
