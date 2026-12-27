@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
-import { answerChallenge, challengeNow, deadline, DUEL_DECLINED, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, duelSave, duelTest, liveDuel, outcome, sendDuel, whyNot, type DuelEntry, type Rival } from '../lib/duels'
+import { answerChallenge, challengeNow, deadline, DUEL_DECLINED, duelAsks, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, duelSave, duelTest, liveDuel, outcome, sendDuel, whyNot, type DuelEntry, type Rival } from '../lib/duels'
 import { BackPlace } from '../lib/back'
 import { loadTest } from '../lib/jlpt'
 import { playPrize } from '../lib/sounds'
@@ -76,7 +76,7 @@ export function DuelSheet({ rival, onClose, start }: { rival: Rival; onClose: ()
   )
 }
 
-/** Ventana de un duelo, según el aviso (duelNews): me retan, han aceptado mi reto y me falta el test, o ha terminado (también si lo han rechazado). */
+/** Ventana de un duelo, según el aviso (duelNews): me retan, me recuerdan un reto que dejé para luego, han aceptado el mío y me falta el test, o ha terminado (también si lo han rechazado). */
 export function DuelModal({ news, onClose, start }: { news: string; onClose: () => void; start: StartQuiz }) {
   const [, kind, id] = news.split('/')
   // Lo que se enseña no cambia aunque llegue una sincronización
@@ -85,36 +85,73 @@ export function DuelModal({ news, onClose, start }: { news: string; onClose: () 
   useEffect(() => { if (!duel) gone.current() }, [duel])
   if (!duel) return null
   if (kind === 'final') return <DuelEnd duel={duel} onClose={onClose} />
-  return <DuelCall duel={duel} mine={kind === 'aceptado'} onClose={onClose} start={start} />
+  const Call = kind === 'reto' ? DuelCall : kind === 'recuerda' ? DuelReminder : DuelAccepted
+  return <Call duel={duel} onClose={onClose} start={start} />
 }
 
-function DuelCall({ duel, mine, onClose, start }: { duel: DuelEntry; mine: boolean; onClose: () => void; start: StartQuiz }) {
-  const me = useMyName(), { name } = duel.rival
+/** El marco de las ventanas de un duelo sin terminar: los gatos, el título, el texto y los botones */
+function DuelParty({ rival, title, back, children, actions }: { rival: string; title: ReactNode; /** Lo que hace el gesto de atrás */ back: () => void; children: ReactNode; actions: ReactNode }) {
+  const me = useMyName()
   useEffect(() => playPrize('duelo'), [])
-  // A un reto hay que responder: atrás no elige por nadie
-  useBack(true, () => { if (mine) onClose() })
-  const title = mine ? '¡Han aceptado tu duelo!' : '¡Te han retado a un duelo!'
+  useBack(true, back)
   return (
-    <div className="modal party duel-modal" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="modal party duel-modal" role="dialog" aria-modal="true" aria-labelledby="duel-title">
       <div className="modal-card party-card">
         <div className="party-body">
-          <Versus left={<Name>{me}</Name>} right={<Name>{name}</Name>} />
-          <h2>{title}</h2>
-          <div className="party-text">
-            <Stakes />
-            {mine ? <p><b>{name}</b> va a hacer un test de su nivel. Haz el tuyo antes de que se acabe el tiempo: {timeLeft(deadline(duel) - Date.now()).toLowerCase()}.</p>
-              : <p><b>{name}</b> ya ha hecho su test. El tuyo será de tu nivel, y tienes {DUEL_HOURS} horas. Si rechazas no pierdes nada, pero {name} gana <Xp n={DUEL_DECLINED} />.</p>}
-          </div>
+          <Versus left={<Name>{me}</Name>} right={<Name>{rival}</Name>} />
+          <h2 id="duel-title">{title}</h2>
+          <div className="party-text">{children}</div>
         </div>
-        {mine ? <button className="btn primary wide" autoFocus onClick={() => { onClose(); start(duelTest(duel)) }}>Practica ahora</button>
-          : <button className="btn primary wide" autoFocus onClick={() => { answerChallenge(duel, true); onClose(); start(duelTest(duel)) }}>Aceptar el duelo</button>}
-        {mine ? <button className="link promo-later" onClick={onClose}>Más tarde, desde Perfil</button>
-          : <div className="duel-answers">
-            <button className="link promo-later" onClick={() => { answerChallenge(duel, true); onClose(); showSnack({ text: `Encontrarás el test del duelo en Perfil. Tienes ${DUEL_HOURS} horas para hacerlo.` }) }}>Practicar más tarde</button>
-            <button className="link promo-later" onClick={() => { answerChallenge(duel, false); onClose() }}>Rechazar</button>
-          </div>}
+        {actions}
       </div>
     </div>
+  )
+}
+interface CallProps { duel: DuelEntry; onClose: () => void; start: StartQuiz }
+
+/** Acepta el reto y abre el test. Si ya no se puede (respondido en otro dispositivo, o sin tiempo), no hace nada. */
+const acceptDuel = (duel: DuelEntry, start: StartQuiz) => { const mine = answerChallenge(duel, 'accept'); if (mine) start(duelTest(mine)) }
+
+/** Un rival me reta */
+function DuelCall({ duel, onClose, start }: CallProps) {
+  const later = () => {
+    answerChallenge(duel, 'later'); onClose()
+    showSnack({ text: `El reto te espera en Perfil. Tienes ${DUEL_HOURS} horas para aceptarlo.` })
+  }
+  return (
+    <DuelParty rival={duel.rival.name} title={<>¡<bdi>{duel.rival.name}</bdi> te ha retado a un duelo!</>} back={later} actions={<>
+      <button className="btn primary wide" autoFocus onClick={() => { onClose(); acceptDuel(duel, start) }}>¡Vamos a por ello!</button>
+      <button className="link promo-later" onClick={later}>Ahora no</button>
+    </>}>
+      <p>Si aceptas, realizas el test. Quien saque mejor puntuación gana el duelo.</p>
+      <p>Si ganas el duelo, ganarás <Xp n={DUEL_WIN} />. Si pierdes, perderás <Xp n={DUEL_LOSS} />. <b>¿Te atreves?</b></p>
+    </DuelParty>
+  )
+}
+
+/** El reto que dejé para luego, cuando le quedan pocas horas. Con el gesto de atrás se cierra sin responder. */
+function DuelReminder({ duel, onClose, start }: CallProps) {
+  return (
+    <DuelParty rival={duel.rival.name} title={<>¡Tu duelo con <bdi>{duel.rival.name}</bdi> está a punto de terminar!</>} back={onClose} actions={<>
+      <button className="btn primary wide" autoFocus onClick={() => { onClose(); acceptDuel(duel, start) }}>Aceptar duelo</button>
+      <button className="link promo-later" onClick={() => { answerChallenge(duel, 'decline'); onClose() }}>Rechazar</button>
+    </>}>
+      <p>Aún estás a tiempo de realizarlo. <b>{timeLeft(deadline(duel) - Date.now())}.</b></p>
+      <p>Si ganas el duelo, ganarás <Xp n={DUEL_WIN} />. Si pierdes, perderás <Xp n={DUEL_LOSS} />.</p>
+    </DuelParty>
+  )
+}
+
+/** Han aceptado mi reto y me falta el test */
+function DuelAccepted({ duel, onClose, start }: CallProps) {
+  return (
+    <DuelParty rival={duel.rival.name} title="¡Han aceptado tu duelo!" back={onClose} actions={<>
+      <button className="btn primary wide" autoFocus onClick={() => { onClose(); start(duelTest(duel)) }}>Practica ahora</button>
+      <button className="link promo-later" onClick={onClose}>Más tarde, desde Perfil</button>
+    </>}>
+      <Stakes />
+      <p><b>{duel.rival.name}</b> va a hacer un test de su nivel. Haz el tuyo antes de que se acabe el tiempo: {timeLeft(deadline(duel) - Date.now()).toLowerCase()}.</p>
+    </DuelParty>
   )
 }
 
@@ -182,31 +219,40 @@ function useRing(ref: RefObject<HTMLElement | null>, on: boolean) {
   }, [ref, on, hidden])
 }
 
-/** Módulo de Perfil mientras hay un duelo: abre mi test hasta que se hace, y después espera al rival. */
+/** Módulo de Perfil mientras hay un duelo: si me han retado y dije «Ahora no», para aceptar o rechazar; si no, abre mi test hasta que se hace, y después espera al rival. */
 export function DuelBanner({ start }: { start: StartQuiz }) {
   const now = useNow()
   const duels = useStore((s) => s.duels)
   const duel = liveDuel(duels)
-  const card = useRef<HTMLButtonElement>(null)
+  const card = useRef<HTMLElement>(null)
   useRing(card, !!duel && !duel.mine)
   if (!duel) return null
   const { mine, theirs, accepted, rival: { name } } = duel
-  const play = !mine
+  const play = !mine, asks = duelAsks(duel)
   const half = play && !!loadTest(duelSave(duel.id))
   const text = (
     <>
       <span className="duel-cats" aria-hidden><img src="./duelo/blanco.webp" alt="" draggable={false} /><img src="./duelo/anil.webp" alt="" draggable={false} /><img className="duel-vs" src="./duelo/vs.webp" alt="" draggable={false} /></span>
       {play && <span className="badge duel-badge" aria-hidden>1</span>}
       <span className="duel-text">
-        <b>{!accepted ? 'Reto enviado' : mine ? 'Duelo en marcha' : 'Duelo aceptado'}</b>
-        <span>{!accepted ? (mine ? `A la espera de que ${name} responda a tu duelo.` : `${name} aún no ha respondido, pero ya puedes hacer tu test.`)
+        <b>{asks ? <><bdi>{name}</bdi> te ha retado a un duelo</> : !accepted ? 'Reto enviado' : mine ? 'Duelo en marcha' : 'Duelo aceptado'}</b>
+        <span>{asks ? 'Acéptalo y haz tu test antes de que se acabe el tiempo.' : !accepted ? (mine ? `A la espera de que ${name} responda a tu duelo.` : `${name} aún no ha respondido, pero ya puedes hacer tu test.`)
           : mine ? `A la espera de que ${name} realice el test. El resultado saldrá en cuanto termine.`
           : theirs ? `${name} ya ha hecho su test. ¡Te toca!` : 'Cada uno hace un test de su nivel. Gana quien acierte más.'}</span>
         {mine && <span className="duel-mine">Tu resultado actual es <b>{mine.correct} de {mine.total}</b></span>}
         <span className="duel-time" role="timer">{timeLeft(deadline(duel) - now)}{mine && ' como máximo'}</span>
-        {play && <span className="duel-go">{half ? 'Sigue practicando' : 'Practica ahora'}</span>}
+        {play && !asks && <span className="duel-go">{half ? 'Sigue practicando' : 'Practica ahora'}</span>}
       </span>
     </>
   )
-  return play ? <button ref={card} className="duel-banner" onClick={() => start(duelTest(duel))}>{text}<Chev /></button> : <section className="duel-banner" aria-label="Duelo">{text}</section>
+  if (asks) return (
+    <section ref={card} className="duel-banner asks" aria-label="Reto a un duelo">
+      {text}
+      <div className="duel-actions">
+        <button className="btn primary" onClick={() => acceptDuel(duel, start)}>Aceptar</button>
+        <button className="btn outline" onClick={() => answerChallenge(duel, 'decline')}>Rechazar</button>
+      </div>
+    </section>
+  )
+  return play ? <button ref={(el) => { card.current = el }} className="duel-banner" onClick={() => start(duelTest(duel))}>{text}<Chev /></button> : <section className="duel-banner" aria-label="Duelo">{text}</section>
 }

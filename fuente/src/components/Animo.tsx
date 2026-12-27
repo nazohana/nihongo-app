@@ -1,0 +1,154 @@
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { ANIMOS, FACES, FACE_MOVES, FACE_SHEET, MOVES, SHEETS, type Beat, type Fx, type FxKind } from '../data/animos'
+import { moodImg } from '../data/spirits'
+import type { Scene } from '../lib/animos'
+import './animo.css'
+
+/*
+ * El espíritu con una animación de su estado de ánimo (data/animos.ts). Son dibujos de cuerpo entero que se suceden, como en el anime, y a la vez el cuerpo
+ * salta, tiembla o respira (Web Animations, al compás de los momentos de MOVES). Las líneas, el polvo y demás son SVG.
+ */
+
+const sceneImg = ({ animo, art, id }: Scene) => (id ? `./animos/${id}.webp` : moodImg(art, FACES[animo]))
+
+/** Cada cuánto se calcula la postura del cuerpo, en ms */
+const STEP = 40
+const total = (beats: Beat[]) => beats.reduce((n, b) => n + b.ms, 0)
+
+/** Postura del cuerpo en el momento u (de 0 a 1) */
+function pose({ ms, x, y, r, spin, arc = 0, shake = 0, breathe = 0 }: Beat, u: number, pop: number) {
+  const mix = ([a, b]: [number, number] = [0, 0]) => a + (b - a) * u
+  const at = u * ms
+  // Al cambiar de dibujo se aplasta y vuelve, pasándose un poco
+  const hit = pop * Math.cos(at / 45) * Math.exp(-at / 70)
+  const air = arc * 4 * u * (1 - u)
+  const breath = breathe * Math.sin((at / 1200) * Math.PI)
+  const tremble = shake * (Math.floor(at / STEP) % 2 ? 1 : -1)
+  const [from, to, up] = spin ?? [0, 0, 0]
+  const turn = spin ? `translateY(${-up}%) rotate(${(from + (to - from) * u).toFixed(1)}deg) translateY(${up}%) ` : ''
+  return `translate(${(mix(x) + tremble).toFixed(2)}%, ${(mix(y) - air).toFixed(2)}%) ${turn}rotate(${mix(r).toFixed(2)}deg) scale(${(1 + hit - breath * .5).toFixed(4)}, ${(1 - hit + breath).toFixed(4)})`
+}
+
+function frames(beats: Beat[], n: number, pop: number) {
+  const end = total(beats), body: Keyframe[] = [], strip: Keyframe[] = []
+  let t = 0
+  for (const b of beats) {
+    strip.push({ offset: t / end, transform: `translateX(${(-100 * b.f) / n}%)`, easing: 'step-end' })
+    const steps = Math.max(1, Math.round(b.ms / STEP))
+    // El último de cada momento se queda donde está hasta que empieza el siguiente: así no hay fundidos entre posturas
+    for (let i = 0; i < steps; i++) body.push({ offset: (t + (i * b.ms) / steps) / end, transform: pose(b, i / steps, pop), easing: i === steps - 1 ? 'step-end' : 'linear' })
+    t += b.ms
+  }
+  body.push({ ...body.at(-1)!, offset: 1 })
+  strip.push({ ...strip.at(-1)!, offset: 1 })
+  return { body, strip }
+}
+
+/** Triángulos finos alrededor: líneas de velocidad del manga */
+const spikes = (n: number, near: number, far: number, from = 0, to = 360) => Array.from({ length: n }, (_, i) => {
+  const a = ((from + ((to - from) * i) / (to - from === 360 ? n : n - 1)) * Math.PI) / 180, k = 1 + ((i * 7) % 5) * .07, w = .024
+  const p = (r: number, s: number) => `${(Math.cos(a + s) * r).toFixed(1)} ${(Math.sin(a + s) * r).toFixed(1)}`
+  return <path key={i} className={`c${i % 3}`} d={`M${p(near * k, 0)}L${p(far * k, w)}L${p(far * k, -w)}Z`} />
+})
+const PUFF = 'M-46 0C-66 -4 -62 -34 -38 -32C-34 -58 4 -60 12 -38C34 -50 58 -28 44 -10C54 0 40 6 30 0Z'
+const LOG = [0, 1, 2].map((i) => (
+  <g key={i} className={`log${i}`}><g transform={`translate(${(i - 1) * 62} 0)`}>
+    <path className="bark" d="M-31 -34H31C42 -20 42 20 31 34H-31C-42 20 -42 -20 -31 -34Z" /><path className="grain" d="M-18 -16H14M-8 6H22M-22 20H4" />
+    <ellipse className="cut" cx={-31} cy={0} rx={11} ry={34} /><ellipse className="grain" cx={-31} cy={0} rx={5} ry={17} />
+  </g></g>
+))
+const FX: Record<FxKind, ReactNode> = {
+  rayos: spikes(26, 225, 365),
+  golpe: spikes(7, 60, 130, 200, 340),
+  polvo: <><g className="puff-l"><path className="puff" d={PUFF} transform="translate(-130 0)" /></g><g className="puff-r"><path className="puff" d={PUFF} transform="translate(130 0) scale(-1 1)" /></g></>,
+  brillo: <path className="c2" d="M0 -46Q5 -5 34 0Q5 5 0 46Q-5 5 -34 0Q-5 -5 0 -46Z" />,
+  nota: <path className="ink" d="M-6 22A13 10 -20 1 1 -10 8L-10 -34L26 -42V8A13 10 -20 1 1 18 0V-26L-2 -21V18Z" />,
+  pesar: <g className="gloom">{[-90, -58, -26, 6, 38, 70, 102].map((x, i) => <path key={x} d={`M${x} 0V${[70, 104, 82, 118, 90, 110, 66][i]}`} />)}</g>,
+  vena: <path className="vein" d="M-30 -9Q-9 -9 -9 -30M9 -30Q9 -9 30 -9M30 9Q9 9 9 30M-9 30Q-9 9 -30 9" />,
+  vapor: <path className="puff" d={PUFF} transform="scale(.8)" />,
+  suspiro: <path className="puff" d={PUFF} transform="scale(.6)" />,
+  zeta: <path className="zeta" d="M-14 -16H14L-14 16H14" />,
+  tronco: LOG,
+}
+/** Cómo se mueve cada uno, de principio a fin */
+const go = (...k: [number, string, number][]): Keyframe[] => k.map(([offset, transform, opacity]) => ({ offset, transform, opacity }))
+const FX_MOVES: Record<FxKind, Keyframe[]> = {
+  rayos: go([0, 'scale(.8)', 1], [.6, 'scale(1.12)', 1], [1, 'scale(1.25)', 0]),
+  golpe: go([0, 'scale(.6)', 1], [.6, 'scale(1.1)', 1], [1, 'scale(1.25)', 0]),
+  polvo: go([0, 'scale(.35)', 1], [.5, 'scale(1.05, 1)', 1], [1, 'scale(1.35, 1.1)', 0]),
+  brillo: go([0, 'scale(0) rotate(-40deg)', 1], [.4, 'scale(1.3) rotate(0deg)', 1], [1, 'scale(0) rotate(50deg)', 1]),
+  nota: go([0, 'translate(0, 20px) scale(.3) rotate(-14deg)', 0], [.2, 'translate(6px, 0) scale(1) rotate(10deg)', 1], [.7, 'translate(-8px, -50px) rotate(-10deg)', 1], [1, 'translate(6px, -85px) rotate(10deg)', 0]),
+  pesar: go([0, 'translateY(-24px)', 0], [.2, 'none', .75], [.8, 'translateY(6px)', .75], [1, 'translateY(12px)', 0]),
+  vena: go([0, 'scale(0)', 1], [.12, 'scale(1.35)', 1], [.24, 'scale(1)', 1], [.5, 'scale(1.18)', 1], [.75, 'scale(1)', 1], [.92, 'scale(1.18)', 1], [1, 'scale(0)', 1]),
+  vapor: go([0, 'translateY(20px) scale(.2)', 0], [.25, 'scale(1)', 1], [1, 'translateY(-70px) scale(1.3)', 0]),
+  suspiro: go([0, 'scale(.2)', 0], [.3, 'translate(14px, 4px) scale(.9)', 1], [1, 'translate(70px, 16px) scale(1.3)', 0]),
+  zeta: go([0, 'scale(.3)', 0], [.2, 'translate(10px, -20px) scale(.7) rotate(-8deg)', 1], [.7, 'translate(40px, -90px) scale(1.4) rotate(10deg)', 1], [1, 'translate(60px, -130px) scale(1.7) rotate(-4deg)', 0]),
+  // Llega girando por la derecha; a los 820 ms de sus 2600 lo cortan (los trozos se separan en LOG_MOVES)
+  tronco: go([0, 'translate(560px, -190px) rotate(-420deg)', 1], [.315, 'none', 1], [.94, 'none', 1], [1, 'none', 0]),
+}
+const LOG_MOVES = [[-34, -12, -70], [16, -46, 24], [78, -26, 95]].map(([x, up, r]): Keyframe[] => [
+  { offset: 0, transform: 'none' }, { offset: .33, transform: 'none', easing: 'cubic-bezier(.2, .6, .5, 1)' },
+  { offset: .45, transform: `translate(${x * .6}px, ${up}px) rotate(${r * .45}deg)`, easing: 'cubic-bezier(.5, 0, .9, .5)' },
+  { offset: .63, transform: `translate(${x}px, 142px) rotate(${r}deg)` }, { offset: .67, transform: `translate(${x * 1.05}px, 130px) rotate(${r * 1.06}deg)` }, { offset: .71, transform: `translate(${x * 1.08}px, 142px) rotate(${r}deg)` },
+  { offset: 1, transform: `translate(${x * 1.08}px, 142px) rotate(${r}deg)` },
+])
+
+/** Deja lista la imagen mientras se ve la pantalla anterior, para que salga desde el primer instante */
+let loaded: HTMLImageElement | undefined
+export function loadScene(scene: Scene) {
+  loaded = new Image()
+  loaded.src = sceneImg(scene)
+  loaded.decode().catch(() => {})
+}
+
+export function Animo({ scene }: { scene: Scene }) {
+  const { animo, id } = scene
+  const move = id ? MOVES[id] : FACE_MOVES[animo]
+  const [n, w, h, x, y] = id ? SHEETS[id] : FACE_SHEET
+  const box = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), img = useRef<HTMLImageElement>(null)
+  const intro = move.in ?? []
+  /** Los adornos de la entrada y los que se repiten, con el momento en que salen */
+  const fx = [intro, move.loop].flatMap((beats, part) => { let t = 0; return beats.flatMap((b) => { const at = t; t += b.ms; return (b.fx ?? []).map((f) => ({ f, at, loops: part === 1 })) }) })
+
+  useLayoutEffect(() => {
+    const strip = img.current!, el = body.current!, root = box.current!
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const running: Animation[] = []
+    const start = () => {
+      root.classList.add('on')
+      const delay = total(intro), duration = total(move.loop)
+      const parts: [Beat[], KeyframeAnimationOptions][] = [[intro, { duration: delay, fill: 'both' }], [move.loop, { delay, duration, iterations: Infinity }]]
+      for (const [beats, time] of parts) {
+        if (!beats.length) continue
+        const k = frames(beats, n, move.pop)
+        running.push(el.animate(k.body, time), strip.animate(k.strip, time))
+      }
+      root.querySelectorAll<SVGGElement>('.animo-fx > g > g').forEach((g, i) => {
+        const { f: [kind, , , , ms], at, loops } = fx[i]
+        // Los que se repiten vuelven a la vez que la animación: su tiempo es el de la vuelta entera
+        const span = (k: Keyframe[]): Keyframe[] => {
+          if (!loops) return k
+          const s = (v: number) => (at + v * Math.min(ms, duration - at)) / duration
+          return [{ offset: 0, opacity: 0, easing: 'step-end' }, ...k.map((f, j) => ({ ...f, offset: s(f.offset as number), ...(j === k.length - 1 && { opacity: 0, easing: 'step-end' }) })), { offset: 1, opacity: 0 }]
+        }
+        const time: KeyframeAnimationOptions = loops ? { delay, duration, iterations: Infinity } : { delay: at, duration: ms }
+        running.push(g.animate(span(FX_MOVES[kind]), time))
+        if (kind === 'tronco') g.querySelectorAll('[class^=log]').forEach((piece, j) => running.push(piece.animate(LOG_MOVES[j], time)))
+      })
+    }
+    if (strip.complete) start()
+    else strip.addEventListener('load', start, { once: true })
+    return () => { strip.removeEventListener('load', start); running.forEach((a) => a.cancel()) }
+  }, [scene])
+
+  return (
+    <div ref={box} className={`animo ${ANIMOS[animo].good ? 'good' : 'bad'} ${id ? '' : 'disc'}`} data-animo={animo} style={{ width: `calc(var(--k) * ${w})`, aspectRatio: `${w} / ${h}` }} aria-hidden>
+      <div ref={body} className="animo-body" style={{ transformOrigin: `${(x / w) * 100}% ${(y / h) * 100}%` }}>
+        <div className="animo-frame"><img ref={img} src={sceneImg(scene)} alt="" draggable={false} decoding="sync" style={{ width: `${n * 100}%`, transform: `translateX(${(-100 * move.still) / n}%)` }} /></div>
+      </div>
+      <svg className="animo-fx" viewBox={`${-x} ${-y} ${w} ${h}`}>
+        {fx.map(({ f: [kind, fxX, fxY, size] }: { f: Fx }, i) => <g key={i} transform={`translate(${fxX} ${fxY}) scale(${size})`}><g>{FX[kind]}</g></g>)}
+      </svg>
+    </div>
+  )
+}

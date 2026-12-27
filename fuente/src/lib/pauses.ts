@@ -4,15 +4,11 @@ export function pausesOf(total: number): number[] {
   return Array.from({ length: count }, (_, i) => Math.floor((total * (i + 1)) / (count + 1)))
 }
 
-const CATS = ['frente', 'espaldas', 'taiko', 'caja', 'samurai', 'sushi'] as const
-export type Cat = (typeof CATS)[number]
-/** En el resultado de un test puede salir también el gato con el pulgar arriba (ThumbsUp) */
-const ENDINGS = [...CATS, 'pulgar'] as const
-export type Ending = (typeof ENDINGS)[number]
-/** Título y texto de la ventana */
-export type Cheer = readonly [title: string, text: string]
+/** Título y texto de la ventana, y de qué son los ánimos */
+export type Cheer = { title: string; text: string; kind: 'racha' | 'final' | 'animo' }
+type Text = readonly [title: string, text: string]
 
-const CHEERS: Cheer[] = [
+const CHEERS: Text[] = [
   ['¡¡Gambareow!!', 'Paso a paso, ¡tú puedes!'],
   ['¡Ánimo!', 'Cada pregunta cuenta.'],
   ['¡Faito!', 'Así se anima en Japón: ¡a por ello!'],
@@ -21,14 +17,14 @@ const CHEERS: Cheer[] = [
   ['¡No te rindas!', 'Lo que hoy cuesta, mañana sale solo.'],
 ]
 /** En la última pausa del test */
-const LAST: Cheer[] = [
+const LAST: Text[] = [
   ['¡Ya queda poco!', '¡Ánimo!'],
   ['¡Recta final!', 'Ya queda poco, ¡tú puedes!'],
   ['¡Ya falta menos!', 'Un empujoncito más y listo.'],
   ['¡Miaúltimo esfuerzo!', '¡Ánimo, que ya casi está!'],
 ]
 /** Con una buena racha de aciertos */
-const STREAK: Cheer[] = [
+const STREAK: Text[] = [
   ['¡Qué meoooow cuentas!', '¡Vaya puntuación!'],
   ['¡Meowncanta!', '¡Sigue así!'],
   ['¡Miaugnífico!', '¡Menuda racha llevas!'],
@@ -40,7 +36,8 @@ const STREAK: Cheer[] = [
 const STREAK_MIN = 4
 
 /** Uno al azar. done: pausas que ya ha tenido el test. No repite los de esas pausas (mientras queden) ni el último que salió; lo recuerda en el dispositivo. */
-function draw<T>(key: string, list: readonly T[], name: (x: T) => string, done: number): T {
+export function draw<T>(key: string, list: readonly T[], name: (x: T) => string, done: number): T {
+  if (list.length < 2) return list[0]
   let shown: string[] = []
   try { shown = JSON.parse(localStorage.getItem(key) ?? '[]') } catch { /* sin memoria: al azar */ }
   if (!Array.isArray(shown)) shown = []
@@ -51,19 +48,10 @@ function draw<T>(key: string, list: readonly T[], name: (x: T) => string, done: 
   return one
 }
 
-export const pickCat = (done: number): Cat => draw('nihongo-gambare', CATS, (c) => c, done)
-/** pauses: las que ha tenido el test; sus gatos no se repiten en el resultado */
-export const pickEnding = (pauses: number): Ending => draw('nihongo-gambare', ENDINGS, (c) => c, pauses)
-
-const HEROES = ['ninja', 'samurai', 'geisha'] as const
-/** El gato de la subida de nivel (components/LevelCats.tsx) */
-export type Hero = (typeof HEROES)[number]
-/** Uno al azar, que no sea el de la última subida */
-export const pickHero = (): Hero => draw('nihongo-nivel', HEROES, (c) => c, 1)
-
 /** hits: si se acertó cada pregunta hecha hasta la pausa */
 export function pickCheer(hits: boolean[], done: number, last: boolean): Cheer {
   const streak = hits.length >= STREAK_MIN && hits.slice(-STREAK_MIN).every(Boolean)
-  const [key, list] = streak ? ['racha', STREAK] : last ? ['final', LAST] : ['animo', CHEERS]
-  return draw(`nihongo-gambare-${key}`, list as Cheer[], (c) => c[0], done)
+  const [kind, list] = streak ? ['racha', STREAK] as const : last ? ['final', LAST] as const : ['animo', CHEERS] as const
+  const [title, text] = draw(`nihongo-gambare-${kind}`, list, (c) => c[0], done)
+  return { title, text, kind }
 }

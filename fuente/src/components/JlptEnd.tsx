@@ -1,10 +1,12 @@
-import { useEffect, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { Ja } from '../lib/furigana'
+import { sceneOf } from '../lib/animos'
 import { jlptScore, JLPT_MIN, type PartScore } from '../lib/jlpt'
 import { EXAM_PASS, useStore } from '../lib/store'
 import { playPrize } from '../lib/sounds'
 import type { ExamLevel } from '../lib/pearls'
 import { Xp } from './ui'
+import { Animo } from './Animo'
 import { Confetti } from './Badges'
 import './jlpt-end.css'
 
@@ -29,13 +31,14 @@ export function JlptEnd({ level, parts, gained, onExit, onShare }: { level: Exam
   const r = jlptScore(level, parts)
   // El N5 se aprueba por aciertos y no por puntos: sin columna de mínimos
   const min = level === 'N4' ? JLPT_MIN : null
+  const [scene] = useState(() => sceneOf(r.pass ? 'euforico' : 'agotado'))
   const n4 = useStore((s) => s.unlocked.N4)
   const ok = parts.lengua.ok + parts.escucha.ok, total = parts.lengua.total + parts.escucha.total
   useEffect(() => playPrize(r.pass ? 'badge' : 'suerte', .3), [])
   const weak = r.escucha / 60 < r.lengua / 120 ? 'la escucha' : 'la lengua y la lectura'
   return (
     <div className={`quiz-body result jlpt-end ${r.pass ? 'is-pass' : 'is-fail'}`}>
-      <div className="cat-up" aria-hidden><img src={`./covers/${r.pass ? 'gato-banzai' : 'gato-bandana'}.webp`} alt="" draggable={false} /></div>
+      <Animo scene={scene} />
       <p className="party-jp" lang="ja"><Ja text={r.pass ? 'おめでとう！' : 'がんばって！'} /></p>
       <h2>{r.pass ? '¡Felicidades, lo has conseguido!' : '¡Ánimo, tú puedes!'}</h2>
       <p className="jlpt-msg">{r.pass

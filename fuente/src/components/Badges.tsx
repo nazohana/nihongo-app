@@ -506,7 +506,7 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   const [checked, setChecked] = useState(0)
   // Antes de pintar, como al abrir la siguiente: entre una vista y otra no se debe ver la app de detrás
   useLayoutEffect(() => { if (!paused) { refreshDuels(now); setChecked(now) } }, [paused, now])
-  const news = useStore(duelNews)
+  const news = useStore((s) => duelNews(s, now))
   const challenge = useStore((s) => (challengeNow(s, now) ? 'duelo/reto' : null))
   const weak = useStore((s) => (weakTests(s, now) ? 'daijobu' : null))
   const ended = useStore((s) => monthsToClose(s, today.slice(0, 7)).join())

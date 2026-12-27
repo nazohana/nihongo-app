@@ -1,14 +1,17 @@
 import { useState } from 'react'
+import { sceneOf } from '../lib/animos'
 import { useBack } from '../lib/back'
 import { Ja, RomajiOn } from '../lib/furigana'
 import { DIFFICULTY, saveOpinion, weakTests, type Difficulty } from '../lib/opinion'
 import { getState } from '../lib/store'
+import { Animo } from './Animo'
 import { showSnack } from './Snackbar'
 import './welcome.css'
 
 /** Tras varios tests flojos: da ánimos y pregunta qué tal la dificultad de la app. Sale después de los premios (BadgeNews). */
 export function Daijobu({ onClose }: { onClose: () => void }) {
   const [pct] = useState(() => weakTests(getState(), Date.now()) ?? [])
+  const [scene] = useState(() => sceneOf('triste'))
   const done = (answer?: Difficulty) => {
     saveOpinion(pct, answer)
     onClose()
@@ -19,7 +22,7 @@ export function Daijobu({ onClose }: { onClose: () => void }) {
     <div className="modal party">
       <div className="modal-card party-card welcome welcome-hola daijobu" role="dialog" aria-modal="true" aria-labelledby="daijobu-title">
         <div className="party-body">
-          <div className="cat-up cat-still" aria-hidden><img src="./covers/gato-bandana.webp" alt="" draggable={false} /></div>
+          <Animo scene={scene} />
           {/* El título ya es su rōmaji */}
           <RomajiOn value={false}><p className="party-jp" lang="ja"><Ja text="だいじょうぶ？" /></p></RomajiOn>
           <h2 id="daijobu-title">Daijōbu?</h2>

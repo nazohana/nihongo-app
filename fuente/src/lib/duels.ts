@@ -2,6 +2,7 @@
  * Duelos del ranking: dos jugadores hacen un test, cada uno de lo que ha estudiado y con las mismas preguntas, y quien acierte más gana puntos y el otro los pierde.
  * Quien reta puede hacer su test al momento, sin esperar respuesta; el otro, al aceptar. Los dos pueden dejarlo para más tarde, dentro del plazo. Si el retado rechaza, quien reta gana DUEL_DECLINED y el omamori.
  * Cada duelo es una entrada de State.duels que solo va ganando datos: reto, aceptado o rechazado, mi resultado, el del rival y el final (end).
+ * A un reto de un rival se puede responder «Ahora no» (later): desde entonces hay DUEL_HOURS para aceptarlo y hacer el test, y a las REMIND_HOURS se recuerda. Sin respuesta, cuenta como rechazado.
  * Los puntos se cuentan desde `end` (periodXp, en store.ts) y no se suman a State.xp, así que al sincronizar no se repiten.
  * Los rivales inventados responden y juegan solos: refreshDuels apunta lo que ya han hecho, con las horas y los aciertos fijados por el id del duelo.
  * Con personas de verdad, esos mismos datos (accepted, declined, theirs) llegarían de sus dispositivos.
@@ -23,8 +24,10 @@ import { getState, level, monthXp, notifyTestRecorded, studyDay, update, totalXp
 export const DUEL_LOSS = 100, DUEL_WIN = 3 * DUEL_LOSS
 /** Puntos de quien reta si el otro rechaza el duelo */
 export const DUEL_DECLINED = 100
-/** Horas para hacer el test: quien reta, desde que envía el reto; el retado, desde que acepta */
+/** Horas para hacer el test: quien reta, desde que envía el reto; el retado, desde que acepta o dice «Ahora no» */
 export const DUEL_HOURS = 24
+/** Horas desde «Ahora no» hasta el recordatorio */
+const REMIND_HOURS = 12
 const MIN = 60_000, HOUR = 60 * MIN
 /** Los duelos empezados antes de este momento conservan el plazo de entonces, 48 horas */
 const OLD_HOURS = 48, OLD_UNTIL = Date.UTC(2026, 11, 25, 0, 30)
@@ -41,6 +44,8 @@ export interface Duel {
   topics: string[]
   /** Preguntas de los dos tests: las que me tocaban al crear el duelo. Sin valor, MAX_LENGTH */
   n?: number
+  /** Cuándo dije «Ahora no» a su reto */
+  later?: number
   accepted?: number
   declined?: number
   mine?: Score
@@ -53,7 +58,7 @@ type Duels = State['duels']
 export type DuelEntry = Duel & { id: string }
 
 export const duelSave = (id: string) => `duelo-${id}`
-const startOf = (d: Duel) => (d.by === 'yo' ? d.at : d.accepted!)
+const startOf = (d: Duel) => (d.by === 'yo' ? d.at : d.later ?? d.accepted ?? d.at)
 export const deadline = (d: Duel) => startOf(d) + (startOf(d) < OLD_UNTIL ? OLD_HOURS : DUEL_HOURS) * HOUR
 /** El que está en marcha o a la espera de respuesta: solo hay uno a la vez */
 export function liveDuel(duels: Duels): DuelEntry | undefined {
@@ -62,6 +67,8 @@ export function liveDuel(duels: Duels): DuelEntry | undefined {
 }
 /** Si hay un duelo con mi test por hacer: se avisa en la pestaña Perfil */
 export const duelWaits = (duels: Duels) => { const d = liveDuel(duels); return !!d && !d.mine }
+/** Si es el reto de un rival que dejé para luego y sigue sin respuesta */
+export const duelAsks = (d: Duel) => d.by === 'rival' && !d.accepted && !d.declined && !d.end
 /** Lo que un rival ha ganado o perdido conmigo ese mes */
 export const rivalXp = (duels: Duels, id: string, month: string) =>
   Object.values(duels).reduce((n, d) => n + (d.rival.id === id && d.end && studyDay(new Date(d.end.at)).startsWith(month) ? d.end.rivalXp : 0), 0)
@@ -81,6 +88,7 @@ const metThisWeek = (duels: Duels, id: string, now: number) => Object.values(due
 /** Por qué no se puede retar ahora a ese rival */
 export function whyNot(duels: Duels, rival: Rival, now = Date.now()): string | null {
   const live = liveDuel(duels)
+  if (live && duelAsks(live)) return `${live.rival.name} te ha retado a un duelo. Respóndele en Perfil antes de retar a otro rival.`
   if (live) return `Ya tienes un duelo con ${live.rival.name}. Cuando termine podrás retar a otro rival.`
   return metThisWeek(duels, rival.id, now) ? `Ya has tenido un duelo con ${rival.name} esta semana. Podrás volver a retarle el lunes.` : null
 }
@@ -126,10 +134,15 @@ export function challengeNow(s: State, now = Date.now()): DuelEntry | null {
   const n = testLength(s, studyDay(new Date(now)))
   return { ...call, rival: { id, name, photo }, by: 'rival', topics: studiedTopics(s), n, theirs: botPlays(id, call.id, call.at, n) }
 }
-export function answerChallenge({ id, ...duel }: DuelEntry, yes: boolean) {
-  const at = Date.now()
-  update((s) => { s.duels[id] ??= yes ? { ...duel, accepted: at } : { ...duel, declined: at, end: { at, xp: 0, rivalXp: DUEL_DECLINED } } })
+const declinedAt = (at: number) => ({ declined: at, end: { at, xp: 0, rivalXp: DUEL_DECLINED } })
+/** Responde al reto de un rival, nuevo o dejado para luego. Devuelve el duelo si queda aceptado; no se puede si ya se ha respondido o se ha pasado el plazo. */
+export function answerChallenge({ id, ...duel }: DuelEntry, answer: 'accept' | 'decline' | 'later'): DuelEntry | null {
+  const at = Date.now(), old: Duel = getState().duels[id] ?? duel
+  if (!duelAsks(old) || (old.later && at >= deadline(old))) return null
+  const next: Duel = { ...old, ...(answer === 'accept' ? { accepted: at } : answer === 'decline' ? declinedAt(at) : { later: old.later ?? at }) }
+  update((s) => { s.duels[id] = next })
   queueMicrotask(notifyTestRecorded)
+  return answer === 'accept' ? { ...next, id } : null
 }
 
 /* ---------- jugar ---------- */
@@ -160,6 +173,11 @@ export function refreshDuels(now = Date.now()) {
   if (!live) return
   const { id, ...old } = live
   const d: Duel = { ...old }
+  if (duelAsks(d)) {
+    if (now < deadline(d)) return
+    update((s) => { s.duels[id] = { ...d, ...declinedAt(deadline(d)) } })
+    return queueMicrotask(notifyTestRecorded)
+  }
   const answered = Math.round(answersAt(id, d))
   if (!d.accepted && now >= answered) {
     if (declines(id)) Object.assign(d, { declined: answered, end: { at: answered, xp: DUEL_DECLINED, rivalXp: 0 } })
@@ -192,12 +210,13 @@ export function refreshDuels(now = Date.now()) {
 }
 
 /* ---------- avisos ---------- */
-/** Aviso sin ver: que ha terminado un duelo, que han rechazado mi reto o que lo han aceptado y me falta el test. «duelo/final/<id>» o «duelo/aceptado/<id>», que se apunta en State.seen. */
-export function duelNews({ duels, seen }: State): string | null {
+/** Aviso sin ver: que ha terminado un duelo, que han rechazado mi reto, que lo han aceptado y me falta el test, o el recordatorio de un reto dejado para luego. «duelo/final/<id>», «duelo/aceptado/<id>» o «duelo/recuerda/<id>», que se apunta en State.seen. */
+export function duelNews({ duels, seen }: State, now = Date.now()): string | null {
   for (const [id, d] of Object.entries(duels)) {
     if (d.by === 'rival' && d.declined) continue
-    const key = `duelo/${d.end ? 'final' : 'aceptado'}/${id}`
-    if ((d.end || (d.by === 'yo' && d.accepted && !d.mine)) && !seen.includes(key)) return key
+    const remind = duelAsks(d) && now >= startOf(d) + REMIND_HOURS * HOUR
+    const key = `duelo/${d.end ? 'final' : remind ? 'recuerda' : 'aceptado'}/${id}`
+    if ((d.end || remind || (d.by === 'yo' && d.accepted && !d.mine)) && !seen.includes(key)) return key
   }
   return null
 }
@@ -211,6 +230,7 @@ export function mergeDuels(R: Duels = {}, L: Duels = {}): Duels {
     const r = R[id]
     if (!r) { out[id] = l; continue }
     const accepted = r.accepted && l.accepted ? Math.min(r.accepted, l.accepted) : r.accepted ?? l.accepted
+    const later = Math.min(r.later ?? Infinity, l.later ?? Infinity)
     const mine = first(r.mine, l.mine), theirs = first(r.theirs, l.theirs)
     // Si en uno se rechazó y en el otro se aceptó, vale lo aceptado
     const endOf = (d: Duel) => (accepted && d.declined ? undefined : d.end)
@@ -218,7 +238,7 @@ export function mergeDuels(R: Duels = {}, L: Duels = {}): Duels {
     // Uno lo dio por perdido sin saber que en el otro sí se había jugado: se vuelve a calcular
     if (end && mine && theirs && end.at !== Math.max(mine.at, theirs.at)) end = undefined
     out[id] = {
-      rival: r.rival, by: r.by, at: r.at, topics: r.topics, ...(r.n && { n: r.n }),
+      rival: r.rival, by: r.by, at: r.at, topics: r.topics, ...(r.n && { n: r.n }), ...(later < Infinity && { later }),
       ...(accepted ? { accepted } : { declined: r.declined ?? l.declined }), ...(mine && { mine }), ...(theirs && { theirs }), ...(end && { end }),
     }
   }

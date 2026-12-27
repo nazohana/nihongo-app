@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { frameFor, addMonths, monthWord } from '../lib/badges'
+import { sceneOf } from '../lib/animos'
 import { useResult } from '../lib/ranking'
 import { useStore } from '../lib/store'
 import { Screen } from './AfterTest'
+import { Animo } from './Animo'
 import { Confetti, FramedPhoto } from './Badges'
 import { Face } from './Face'
-import { EndingCat } from './Gambare'
 import './month-result.css'
 
 /* Al empezar el mes, a pantalla completa y una tras otra: el puesto del mes anterior y, a los tres primeros, su marco y su omamori (pendingResult, en lib/ranking.ts). */
@@ -27,11 +29,12 @@ function Podium({ place }: { place: number }) {
 export function MonthResult({ month, onClose }: { month: string; onClose: () => void }) {
   const place = useResult(month)
   const won = !!frameFor(place).place
+  const [scene] = useState(() => sceneOf('animado'))
   const title = `Quedaste ${place}.º en el ranking de ${monthWord(month)}`
   return (
     <>
       <Screen label={title} sound={won ? 'badge' : 'suerte'} ok={won ? '¡Soy lo más!' : '¡A por ello!'} onClose={onClose}>
-        {won ? <Podium place={place} /> : <EndingCat cat="taiko" />}
+        {won ? <Podium place={place} /> : <Animo scene={scene} />}
         <h2>{title}</h2>
         {won
           ? <p className="party-text"><b>¡Eres toda una leyenda!</b> Recoge tus premios ya mismo.</p>

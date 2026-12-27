@@ -24,7 +24,7 @@ import { WEEKLY_TIMES, giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, done
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { AfterTest, type AfterStep } from './AfterTest'
-import { loadHero } from './LevelCats'
+import { Animo, loadScene } from './Animo'
 import { Icon, Xp } from './ui'
 import { JlptEnd, JlptParty } from './JlptEnd'
 import { ShareExam } from './ShareExam'
@@ -40,8 +40,9 @@ import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTes
 import { canKeep, dropUnfinished, keepUnfinished } from '../lib/unfinished'
 import { NoSound } from './NoSound'
 import { VoiceTip, countVoiceTip } from './VoiceHelp'
-import { EndingCat, Gambare } from './Gambare'
-import { pausesOf, pickCat, pickCheer, pickEnding, pickHero, type Cat, type Cheer, type Ending } from '../lib/pauses'
+import { Gambare } from './Gambare'
+import { pauseAnimo, resultAnimo, sceneOf, streakAnimo, type Scene } from '../lib/animos'
+import { pausesOf, pickCheer, type Cheer } from '../lib/pauses'
 import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
@@ -111,12 +112,12 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   /** El test ya está guardado y la pantalla de resultado está entrando */
   const [ending, setEnding] = useState(false)
   /** Gato del resultado, al azar */
-  const [cat, setCat] = useState<Ending>('pulgar')
+  const [scene, setScene] = useState<Scene | null>(null)
   /** Terminado, a falta de crear la cuenta para ver el resultado: lo que se ha tardado, en segundos */
   const [waiting, setWaiting] = useState<number | null>(spec === pendingTest ? spec.saved!.seconds : null)
   const [sharing, setSharing] = useState(false)
   /** Pausa con ánimos abierta. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
-  const [pause, setPause] = useState<{ cheer: Cheer; cat: Cat; at: number } | null>(null)
+  const [pause, setPause] = useState<{ cheer: Cheer; scene: Scene; at: number } | null>(null)
   // Lo semanal es corto y tiene su propia presentación
   const pauses = useMemo(() => (spec.mission || spec.weekly ? [] : pausesOf(total)), [spec, total])
   const resume = () => {
@@ -156,7 +157,10 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     if (idx + 1 < total) {
       setIdx(idx + 1); setView(idx + 1)
       const done = pauses.indexOf(idx + 1)
-      if (done >= 0) setPause({ cheer: pickCheer(results.slice(0, idx + 1).map((r) => !!r?.ok), done, done === pauses.length - 1), cat: pickCat(done), at: Date.now() })
+      if (done >= 0) {
+        const hits = results.slice(0, idx + 1).map((r) => !!r?.ok), cheer = pickCheer(hits, done, done === pauses.length - 1)
+        setPause({ cheer, scene: sceneOf(pauseAnimo(hits, cheer.kind), done), at: Date.now() })
+      }
       return
     }
     const seconds = Math.round((Date.now() - start.current) / 1000)
@@ -182,6 +186,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const week = weekOf()
     const before = piecesOf(getState(), week)
     const from = totalXp(getState()), streak = streakOf(getState())
+    const last = getState().tests.at(-1), earlier = last && (last.correct / last.total) * 100
     const boost = boostOn(getState().pearls)
     const { week: mWeek, theme } = spec.mission ?? {}
     const mission = mWeek && theme && !isMissionDone(getState().pearls, mWeek) ? missionKey(mWeek, theme) : undefined
@@ -198,13 +203,15 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
     setGained({ moved, prized: prize ? true : undefined, boost, from, to: totalXp(getState()), seconds })
     const to = totalXp(getState()), days = streakOf(getState())
-    setCat(pickEnding(pauses.length))
-    const up = level(to).lv > level(from).lv, hero = up ? pickHero() : 'ninja'
-    if (up) { loadHero(hero); loadPrize('nivel') }
+    // En la prueba de nivel es normal no saber mucho: ahí nadie se entristece
+    setScene(sceneOf(spec.placement ? 'animado' : resultAnimo((score / total) * 100, { exam: !!spec.exam, before: earlier }), pauses.length))
+    // Subir de nivel siempre es una fiesta; si falta algo, el espíritu espera contento
+    const up = level(to).lv > level(from).lv, goal = sceneOf(up ? 'euforico' : 'contento', pauses.length + 1)
+    if (to > from) loadScene(goal)
+    if (up) loadPrize('nivel')
     setAfter({ at: -1, steps: [
-      // Con otro gato, que no sea el del resultado
-      ...(to > from ? [{ kind: 'nivel' as const, from, to, cat: pickEnding(pauses.length + 1), hero }] : []),
-      ...(days > streak ? [{ kind: 'racha' as const, from: streak, to: days }] : []),
+      ...(to > from ? [{ kind: 'nivel' as const, from, to, scene: goal }] : []),
+      ...(days > streak ? [{ kind: 'racha' as const, from: streak, to: days, scene: sceneOf(streakAnimo(days)) }] : []),
     ] })
     const count = piecesOf(getState(), week)
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
@@ -237,7 +244,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
-          {!(spec.exam && pct < EXAM_PASS) && <EndingCat cat={cat} />}
+          {scene && <Animo scene={scene} />}
           <h2>{score} / {total} correctas</h2>
           <div className="result-kpis">
             <div><b>{testTime(gained.seconds)}</b><small>Tiempo de estudio</small></div>
@@ -288,7 +295,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
       <ExamHelp value={!!spec.exam}>
         <Pager view={view} pages={pages} paused={!!pause} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
-      {pause && <Gambare cheer={pause.cheer} cat={pause.cat} onClose={resume} />}
+      {pause && <Gambare cheer={pause.cheer} scene={pause.scene} onClose={resume} />}
       {after.at >= 0 && <AfterTest key={after.at} step={after.steps[after.at]} onClose={leave} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
       {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
