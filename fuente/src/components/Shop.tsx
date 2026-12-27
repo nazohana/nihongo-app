@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
 import { EXPERIENCE_DETAILS } from '../data/experiences'
-import { EXPERIENCES, EXPERIENCES_OPEN, PRICES, shopAvatars, type Experience } from '../data/shop'
+import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES, shopAvatars, type Experience } from '../data/shop'
 import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {
-  askBuy, avatarKey, balance, brokenStreak, boostKey, boostOn, boostStart, buy, experienceKey, itemKey, pastAvatars, pieceOffers, protectorKey, protectors, useCart, useDone, usePearls, type Boost, type ExamLevel, type Product,
+  askBuy, avatarKey, balance, brokenStreak, boostOn, boostStart, buy, experienceKey, itemKey, pastAvatars, pieceOffers, protectors, useCart, useDone, usePearls, type ExamLevel, type Product,
 } from '../lib/pearls'
+import { dealsOf, withDeal } from '../lib/deals'
+import { boostProduct, foodProduct, pieceProduct, protectorProduct, TIMES, type Item } from '../lib/products'
 import type { StartQuiz } from '../App'
 import { JLPT_LENGTH } from '../lib/jlpt'
 import { examCover, useJlptTry } from './jlptTry'
@@ -19,35 +21,42 @@ import { setPhoto, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Deadline } from './Deadline'
 import { photoName } from './Badges'
-import { PEARL, Price } from './Pearls'
+import { PEARL, DealPrice, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
-import { Puzzle } from './Puzzle'
+import { Stone } from './Stone'
+import { SpiritButtons } from './Spirit'
+import { spiritOf, useCare } from '../lib/spirits'
 import { HeroHeader, ImgTag, SectionHero } from './ui'
 import './shop.css'
+import './deals.css'
 
 /** Entrada a la tienda desde Perfil */
 export function ShopBanner({ onOpen }: { onOpen: () => void }) {
   return (
     <button className="shop-banner" onClick={onOpen}>
       <img src="./shop/tienda.webp" alt="" draggable={false} />
-      <span className="shop-banner-text"><b>Tienda de perlas</b><span>Piezas del puzzle, avatares, canciones, historietas, exámenes, experiencias y tu racha</span><span className="shop-banner-cta"><img src="./shop/perla.webp" alt="" draggable={false} /> ¡Ver productos!</span></span>
+      <span className="shop-banner-text"><b>Tienda de perlas</b><span>Comida para tu espíritu, piezas místicas, canciones, historietas, exámenes, experiencias y tu racha</span><span className="shop-banner-cta"><img src="./shop/perla.webp" alt="" draggable={false} /> ¡Ver productos!</span></span>
     </button>
   )
 }
+
+export const ProductArt = ({ p }: { p: Product }) => (p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />)
 
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
 function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string; wide?: boolean }) {
   return (
     <button className={`shop-card ${wide ? 'wide' : ''}`} disabled={!!off} onClick={() => askBuy(p)}>
-      <span className="shop-art">{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />}{p.free && <ImgTag text={p.free} />}</span>
+      <span className="shop-art"><ProductArt p={p} />{p.free ? <ImgTag text={p.free} /> : p.deal && <ImgTag text={`Ganga −${p.deal.off} %`} />}</span>
       <span className="shop-info">
         <b><Ja text={p.title} /></b>
         {(off ?? note) && <small>{off ?? note}</small>}
-        {!p.free && <Price n={p.price} />}
+        {!p.free && <DealPrice n={p.price} was={p.deal?.was} />}
       </span>
     </button>
   )
 }
+
+const ItemCard = ({ p, off, wide }: { p: Item; off?: string; wide?: boolean }) => <Card p={p} note={p.note} off={off} wide={wide} />
 
 /** Experiencia: abre su detalle, también si aún no se vende o ya se tiene este mes */
 function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolean; wide: boolean; onOpen: () => void }) {
@@ -112,7 +121,7 @@ function OwnedAvatar({ photo }: { photo: string }) {
   const on = useStore((s) => s.photo) === photo
   return (
     <button className="shop-card" aria-pressed={on} onClick={() => setPhoto(photo)}>
-      <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /><ImgTag text={on ? '✓ Es tu foto' : 'Poner de foto'} /></span>
+      <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /><ImgTag text={on ? '✓ Te acompaña' : 'Cuidar'} /></span>
       <span className="shop-info"><b>{photoName(photo)}</b></span>
     </button>
   )
@@ -120,16 +129,16 @@ function OwnedAvatar({ photo }: { photo: string }) {
 
 const avatar = (photo: string): Product => ({
   key: avatarKey(photo), price: PRICES.avatar, title: photoName(photo).split(',')[0], img: photoImg(photo), photo,
-  text: 'Un avatar para tu foto de perfil. Es tuyo para siempre.', thanks: 'Ya lo tienes entre tus fotos de perfil.',
+  text: `${spiritOf(photo)?.kind === 'yokai' ? 'Un yokai' : 'Un kami'} para acompañarte. Es tuyo para siempre.`, thanks: 'Cuídalo desde hoy o guárdalo: descansará hasta que lo elijas en Perfil.',
 })
 
 const songProduct = (s: Song, week: string): Product => ({
   key: itemKey('cancion', s.id, week), price: PRICES.song, title: s.title, img: `./media/${s.id}.webp`, item: { es: s.es, place: 'karaoke' },
-  text: `${s.es}. Desbloquea su karaoke y sus actividades para siempre.`, thanks: 'Ábrela cuando quieras en Temas: tiene su propia tarjeta dentro del header del karaoke.',
+  text: `${s.es}. Desbloquea su karaoke y sus actividades para siempre.`, thanks: 'Ábrela cuando quieras: está en la sección Karaoke de Home.',
 })
 const storyProduct = (s: Story, week: string): Product => ({
   key: itemKey('historieta', s.id, week), price: PRICES.story, title: s.title, img: `./scenes/${s.pages[0].pic}.webp`, item: { es: 'Historieta con su quiz', place: 'historietas' },
-  text: `Una historieta de ${s.pages.length} páginas con su quiz de 5 preguntas, para siempre.`, thanks: 'Ábrela cuando quieras en Temas: tiene su propia tarjeta dentro del header de las historietas.',
+  text: `Una historieta de ${s.pages.length} páginas con su quiz de 5 preguntas, para siempre.`, thanks: 'Ábrela cuando quieras: está en la sección Historietas de Home.',
 })
 
 const experience = (e: Experience, today: string): Product => ({
@@ -138,12 +147,9 @@ const experience = (e: Experience, today: string): Product => ({
 })
 
 const FEW = 6
-const TIMES: Record<Boost, string> = { 2: 'doble', 3: 'triple' }
 
 /** Secciones a las que se puede llegar directamente: su id en la página */
-export const SAVER_PLACE = 'salvador'
-
-const protector = { text: 'Mantiene tu racha un día que no estudies. Se gasta solo y no caduca.', thanks: 'Se usará solo el día que no estudies. Lo verás en tu calendario de racha.' }
+export const SAVER_PLACE = 'salvador', FOOD_PLACE = 'comida'
 
 /** `at`: sección en la que se abre, en lugar de arriba */
 export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string; onBack: () => void }) {
@@ -162,6 +168,9 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   }, [open])
   // Después de que la cabecera ponga la pantalla arriba
   useEffect(() => { if (at) document.getElementById(at)?.scrollIntoView({ block: 'start' }) }, [at])
+  const care = useCare()
+  const state = useStore((s) => s)
+  const deals = useMemo(() => dealsOf(state, today), [state, today])
   const pieces = pieceOffers({ days, pearls })
   const broken = brokenStreak(done)
   const shields = protectors({ days, pearls })
@@ -176,7 +185,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const unlocked = useStore((s) => s.unlocked)
   const song = songOffer(pearls, week)
   const story = useMemo(() => weeklyStories({ pearls, completed, review, unlocked }, week).offer, [pearls, completed, review, unlocked, week])
-  const mine = 'Ya es tuya: está en Temas. El lunes llega otra.'
+  const mine = 'Ya es tuya: está en su sección de Home. El lunes llega otra.'
   const kamis = shopAvatars(today.slice(0, 7)).map(({ id }) => `tienda/${id}`)
   const past = pastAvatars({ days, pearls }).filter((id) => !(avatarKey(id) in pearls))
   for (const g of EXPERIENCES) for (const e of g.items)
@@ -186,19 +195,21 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
       <HeroHeader title="Tienda" jp="おみせ" img="./shop/tienda.webp" onBack={onBack} />
       <p className="hero-lead">Consigue perlas con las misiones y haciendo actividades cada día.</p>
 
+      {care && (
+        <section className="card-section" id={FOOD_PLACE}>
+          <SectionHero title="Alimentos para tu espíritu" img="./shop/cab-alimentos.webp" />
+          <p className="muted">Cada alimento hará un poco más feliz a tu espíritu si no has hecho las actividades de hoy.</p>
+          <div className="shop-grid">{FOODS.map((f) => <ItemCard key={f.id} p={withDeal(foodProduct(f, state, today), 'comida', deals)} />)}</div>
+        </section>
+      )}
+
       {/* Un apartado sin nada disponible ni «Próximamente» no se enseña */}
       {pieces.length > 0 && (
         <section className="card-section">
-          <h2>Piezas del puzzle</h2>
-          <p className="muted">Completa antes el puzzle de esta semana. Una pieza comprada no cuenta como día de estudio ni para tu racha.</p>
+          <h2>Piezas místicas</h2>
+          <p className="muted">Completa antes la piedra de esta semana e invoca a su espíritu. Una pieza comprada no cuenta como día de estudio ni para tu racha.</p>
           <div className="shop-grid">
-            {pieces.map(({ week, n, key, price }, i) => (
-              <Card key={key} note={n === PIECES ? 'Completa el puzzle' : `Te quedas con ${n} de ${PIECES}`} off={i ? 'Primero consigue la anterior' : undefined} p={{
-                key, price, puzzle: { week, n }, title: `Pieza ${n} de ${PIECES}`,
-                text: n === PIECES ? 'La última pieza del puzzle de esta semana. Con ella te llevas también el avatar.' : 'La siguiente pieza del puzzle de esta semana. No cuenta como día de estudio.',
-                thanks: n === PIECES ? '¡Puzzle completo! El avatar de la semana ya es tuyo.' : `Ya tienes ${n} de las ${PIECES} piezas.`,
-              }} />
-            ))}
+            {pieces.map((o, i) => <ItemCard key={o.key} p={i ? pieceProduct(o) : withDeal(pieceProduct(o), 'pieza', deals)} off={i ? 'Primero consigue la anterior' : undefined} />)}
           </div>
         </section>
       )}
@@ -209,13 +220,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           {active && <p className="x2-now"><span className="x2-tag">X{active}</span> Ahora está activo: cada test da el {TIMES[active]} de experiencia hasta las 24:00.</p>}
           <p className="muted">Dura 24 horas y se activa {boostStart(tomorrow)}, no al comprarlo. Solo puede haber uno por día.</p>
           <div className="shop-grid">
-            {([2, 3] as const).map((n) => (
-              <Card key={n} note={`El ${TIMES[n]} en todos los tests`} p={{
-                key: boostKey(n, tomorrow), price: PRICES[`x${n}`], img: `./shop/x${n}.webp`, title: `X${n} en experiencia durante 24 h`,
-                text: `Todos los tests te darán el ${TIMES[n]} de experiencia durante 24 horas. No empieza ahora: se activa ${boostStart(tomorrow)}.`,
-                thanks: `Se activa ${boostStart(tomorrow)} y dura 24 horas.`,
-              }} />
-            ))}
+            {([2, 3] as const).map((n) => <ItemCard key={n} p={withDeal(boostProduct(n, tomorrow), `x${n}`, deals)} />)}
           </div>
         </section>
       )}
@@ -231,7 +236,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         <p className="muted">Mantiene tu racha un día que no estudies. Se gasta solo y no caduca. Cada mes recibes uno gratis. {shields ? <b>Tienes {shields}.</b> : 'Ahora no tienes ninguno.'}</p>
         {broken && <p className="muted">Tu racha de {broken.lost} días se ha cortado. Con {need} {need === 1 ? 'protector' : 'protectores'} más la recuperas y se queda en {broken.total}.</p>}
         <div className="shop-stack">
-          <Card wide note="Puedes guardar varios" p={{ key: protectorKey(), price: PRICES.streak, img: './shop/protector.webp', title: 'Protector de racha', ...protector }} />
+          <ItemCard wide p={withDeal(protectorProduct(), 'protector', deals)} />
         </div>
       </section>
 
@@ -239,7 +244,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         <section className="card-section">
           <h2>Canción e historieta de la semana</h2>
           <Deadline weekly last={addDays(week, 6)} />
-          <p className="muted">El lunes llegan otras. Lo que compras se queda en Temas para siempre.</p>
+          <p className="muted">El lunes llegan otras. Lo que compras se queda en Home para siempre.</p>
           <div className="shop-grid">
             {song && <Card p={songProduct(song.item, week)} note={song.item.es} off={song.bought ? mine : undefined} />}
             {story && <Card p={storyProduct(story.item, week)} note="Historieta con su quiz" off={story.bought ? mine : undefined} />}
@@ -249,8 +254,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
 
       {kamis.some((photo) => !(avatarKey(photo) in pearls)) && (
         <section className="card-section">
-          <SectionHero title="Avatares únicos" jp="神{かみ}さまたち" img="./shop/cab-avatares.webp">
-            <span className="hero-head-sub">Kamis exclusivos de este mes</span>
+          <SectionHero title="Espíritus únicos" jp="せいれいたち" img="./shop/cab-avatares.webp">
+            <span className="hero-head-sub">Kamis y yokais exclusivos de este mes</span>
           </SectionHero>
           <Deadline last={lastDay(today.slice(0, 7))} />
           <p className="muted">El 1 de {nextMonth} llegan otros. Los que compras son tuyos para siempre.</p>
@@ -262,8 +267,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
 
       {past.length > 0 && (
         <section className="card-section">
-          <h2>Avatares de otras semanas</h2>
-          <p className="muted">Las ilustraciones de los puzzles que no completaste, para tu foto de perfil. No completan el puzzle de su semana.</p>
+          <h2>Espíritus de otras semanas</h2>
+          <p className="muted">Los que se quedaron dormidos porque no completaste su piedra.</p>
           <div className="shop-grid three">{(all ? past : past.slice(0, FEW)).map((id) => <Card key={id} p={avatar(id)} />)}</div>
           {past.length > FEW && !all && <button className="btn badge-more" onClick={() => setAll(true)}>Ver los {past.length}</button>}
         </section>
@@ -282,20 +287,19 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   )
 }
 
-/** Confirmación de compra. `onPlace` lleva a la sección de Temas en la que está lo comprado. */
-export function BuyModal({ onPlace }: { onPlace: (id: string) => void }) {
+/** Confirmación de compra. `onPlace` lleva a la sección de Home en la que está lo comprado. */
+export function BuyModal({ onPlace }: { onPlace: (id: 'karaoke' | 'historietas') => void }) {
   const p = useCart()
   return p ? <Buy key={p.key} p={p} onPlace={onPlace} /> : null
 }
 
-/** Sonido de cada clase de compra, por su clave (lib/pearls.ts). La pieza del puzzle pone el suyo. */
-const BUY_SOUND: Record<string, PrizeSound | undefined> = { avatar: 'avatar', cancion: 'cancion', historieta: 'historieta', protector: 'racha', x2: 'x2', x3: 'x3' }
+/** Sonido de cada clase de compra, por su clave (lib/pearls.ts). La pieza mística pone el suyo. */
+const BUY_SOUND: Record<string, PrizeSound | undefined> = { avatar: 'avatar', cancion: 'cancion', historieta: 'historieta', comida: 'comida', protector: 'racha', x2: 'x2', x3: 'x3' }
 
-function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
+function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historietas') => void }) {
   const [bought, setBought] = useState(false)
   const have = usePearls()
   const total = useStore((s) => balance(s.pearls))
-  const photo = useStore((s) => s.photo)
   const close = () => askBuy(null)
   useBack(true, close)
   useEffect(() => {
@@ -314,17 +318,17 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
               <span className="sub-img"><img src={p.img} alt="" draggable={false} /><ImgTag text="Tuya" /></span>
               <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{p.item.es}</span></span>
             </span>
-          ) : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} fresh={bought} /> : <img src={p.img} alt="" draggable={false} />}</span>}
-          <h2>{bought ? (p.item ? '¡Es tuya!' : '¡Es tuyo!') : <Ja text={p.title} />}</h2>
+          ) : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh={bought} still={bought} /> : <img src={bought && p.after ? p.after : p.img} alt="" draggable={false} />}</span>}
+          <h2>{bought ? p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!') : <Ja text={p.title} />}</h2>
           <p className="party-text">{bought ? p.thanks : p.text}</p>
+          {!bought && p.deal && <p className="party-text"><b>Ganga de la semana:</b> antes, {p.deal.was} perlas. Solo una vez.</p>}
           {!bought && p.price > 0 && <p className="buy-have">Tienes <img src={PEARL} alt="" /> <b>{have}</b>{left > 0 && <> · te faltan <b>{left}</b></>}</p>}
         </div>
         {bought ? (
           <>
-            {p.photo && photo !== p.photo && <button className="btn wide" onClick={() => { setPhoto(p.photo!); close() }}>Poner de foto de perfil</button>}
-            {p.item ? (
+            {p.photo ? <SpiritButtons photo={p.photo} onDone={close} /> : p.item ? (
               <>
-                <button className="btn primary wide" autoFocus onClick={() => { close(); onPlace(p.item!.place) }}>Ir a Temas</button>
+                <button className="btn primary wide" autoFocus onClick={() => { close(); onPlace(p.item!.place) }}>{p.item!.place === 'karaoke' ? 'Ir al karaoke' : 'Ir a las historietas'}</button>
                 <button className="link promo-later" onClick={close}>Seguir en la tienda</button>
               </>
             ) : <button className="btn primary wide" autoFocus onClick={close}>Listo</button>}
@@ -332,7 +336,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
         ) : (
           <>
             <button className="btn primary wide buy-btn" disabled={left > 0} onClick={() => {
-              if (!buy(p.key, p.price)) return
+              if (!buy(p.key, p.price, p.deal?.key)) return
               if (p.go) { close(); p.go.run(); return }
               setBought(true)
               const sound = BUY_SOUND[p.key.split('/')[1]]

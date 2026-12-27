@@ -120,7 +120,7 @@ export function Privacy({ onClose }: { onClose: () => void }) {
         <ul>
           <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>
           <li>Si entras con Google, también el nombre y la foto de tu cuenta de Google. Con tu nombre de pila se crea tu nombre del perfil, que puedes cambiar cuando quieras. La foto no se usa.</li>
-          <li>Tu progreso: tests, aciertos, días de estudio, repaso, duelos, avatares, perlas, lo que consigas en la tienda, y el nombre y la foto que elijas para tu perfil.</li>
+          <li>Tu progreso: tests, aciertos, días de estudio, repaso, duelos, espíritus, perlas, lo que consigas en la tienda, y el nombre y el espíritu que elijas para tu perfil.</li>
           <li>Lo que respondas si la app te pregunta por su dificultad, con la fecha y la nota de esos tests, para mejorarla.</li>
           <li>Para el ranking, una copia de tu nombre y tu foto del perfil, tu nivel, tu experiencia y tu mejor racha del mes, y los identificadores al azar de tus enlaces de invitación, para que tus amigos y tú os veáis primero.</li>
           <li>Si entraste con la invitación de un amigo, un identificador al azar tuyo, otro suyo y la fecha.</li>
@@ -141,14 +141,16 @@ export function Privacy({ onClose }: { onClose: () => void }) {
 }
 
 const PROMO = 'nihongo-cuenta-aviso'
-/** Invitación en Temas para quien aún no tiene cuenta */
+/** Invitación en Home para quien aún no tiene cuenta */
 export function AccountPromo({ onOpen }: { onOpen: () => void }) {
   const a = useAccount()
   const [hidden, setHidden] = useState(() => localStorage.getItem(PROMO) === 'no')
   if (hidden || a.uid) return null
   return (
     <aside className="account-promo">
-      <p><b>Guarda tu progreso.</b> Crea una cuenta gratis y síguelo en todos tus dispositivos.</p>
+      <PromoMark />
+      <h2>Guarda tu progreso</h2>
+      <p>Crea una cuenta gratis y síguelo en todos tus dispositivos.</p>
       <div className="btn-row">
         <button className="btn primary" onClick={onOpen}>Crear cuenta o entrar</button>
         <button className="link" onClick={() => { localStorage.setItem(PROMO, 'no'); setHidden(true) }}>Ahora no</button>
@@ -156,6 +158,15 @@ export function AccountPromo({ onOpen }: { onOpen: () => void }) {
     </aside>
   )
 }
+
+/** El saliente redondo de la tarjeta, con el mismo trazo y fondo, y su exclamación (scripts/icono_exclamacion.py) */
+const PromoMark = () => (
+  <svg className="promo-mark" viewBox="0 0 76 60" width="76" height="60" aria-hidden>
+    <path className="promo-bump" d="M0 38.75C7 38.75 9 36 10.5 30A28 28 0 0 1 65.5 30C67 36 69 38.75 76 38.75V44H0Z" />
+    <path className="promo-line" d="M0 38.75C7 38.75 9 36 10.5 30A28 28 0 0 1 65.5 30C67 36 69 38.75 76 38.75" />
+    <image href="./icons/exclamacion.webp" x="16" y="13" width="44" height="44" />
+  </svg>
+)
 
 const GoogleLogo = () => (
   <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden>

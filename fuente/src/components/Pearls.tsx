@@ -9,6 +9,9 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export const Price = ({ n }: { n: number }) => <span className="price"><img src={PEARL} alt="" draggable={false} />{fmt(n)}<span className="sr-only"> perlas</span></span>
 
+/** El precio y, si es una ganga, detrás y entre paréntesis, el de antes tachado */
+export const DealPrice = ({ n, was }: { n: number; was?: number }) => was === undefined ? <Price n={n} /> : <span className="price-deal"><Price n={n} /><span className="price-was"><span className="sr-only">, antes </span>(<s>{fmt(was)}</s>)</span></span>
+
 /** Contador de perlas de la barra superior. Durante un ejercicio no se enseña. */
 export function PearlChip({ onClick }: { onClick: () => void }) {
   const n = usePearls()

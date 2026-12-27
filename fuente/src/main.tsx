@@ -3,6 +3,7 @@ import App from './App'
 import './styles.css'
 import { playSplash } from './lib/splash'
 import { addStartupImages } from './lib/startupImage'
+import { loadHere } from './lib/routeArt'
 import { listenReminders } from './lib/reminders'
 import { startAutoSync } from './lib/sync'
 import { startUpdates } from './lib/updates'
@@ -13,8 +14,9 @@ addEventListener('keydown', (e) => { if (e.key === 'Tab') document.documentEleme
 addEventListener('pointerdown', () => document.documentElement.classList.remove('keys'))
 // La app se monta oculta mientras se ve la portada; las felicitaciones y sus sonidos esperan a que acabe
 const root = createRoot(document.getElementById('root')!)
-void playSplash(() => root.render(<App ready={false} />)).then(() => {
+void playSplash(() => { root.render(<App ready={false} />); loadHere() }).then(() => {
   root.render(<App ready />)
+  loadHere()
   addStartupImages()
 })
 

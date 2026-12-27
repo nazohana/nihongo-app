@@ -3,9 +3,9 @@
  * No se guarda el saldo, sino un registro que solo crece (State.pearls): clave → perlas, en negativo si se gastan.
  * Dos dispositivos se fusionan uniendo sus registros, así que nada se suma ni se cobra dos veces. Claves:
  *   test/<at>                    omamori de ese test
- *   mision/<lunes>/<tema>        misión semanal de esa semana, ya hecha (lib/mission.ts), con las perlas de su omamori; 0 si trajo otra cosa
+ *   mision/<lunes>/<tema>        misión semanal de esa semana, ya hecha (lib/mission.ts); siempre 0 perlas, salvo las del omamori dorado que daba hasta la v291
  *   examen/test/mision-…         examen JLPT gratis de ese omamori; siempre 0 perlas
- *   semanal/<id>@<lunes>         omamori dorado de la canción o historieta de esa semana (lib/weekly.ts), con sus perlas; 0 si trajo otra cosa
+ *   semanal/<id>@<lunes>         de cuando la canción y la historieta de la semana daban un omamori dorado, hasta la v291: sus perlas; 0 si trajo otra cosa
  *   nivel/2026/<n>               premio por subir al nivel n (lib/levels.ts; siempre 2026, el nivel ya no vuelve a empezar cada año): omamori con perlas
  *   nivel/perlas/2026/<n>       ídem, omamori con más perlas
  *   nivel/x2/2026/<n>           ídem, un X2 en experiencia; siempre 0 perlas
@@ -14,7 +14,7 @@
  *   nivel/pieza/<lunes>/2026/<n>  ídem, una pieza del puzzle de esa semana, en un omamori; siempre 0 perlas
  *   nivel/avatar/<id>/2026/<n>  ídem, un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   nivel/tema/<id>/2026/<n>     ídem, el tema que se desbloquea en ese nivel (lib/modules.ts); siempre 0 perlas
- *   aprobado/<nivel>/<at>        omamori dorado por aprobar el Test JLPT, con perlas (los de lo semanal, con su clave)
+ *   aprobado/<nivel>/<at>        omamori dorado por aprobar el Test JLPT, con perlas
  *   aprobado/avatar/<id>/<at>    ídem, con un avatar exclusivo (LEVEL_AVATARS); siempre 0 perlas
  *   aprobado/pieza/<lunes>/<at>  ídem, con una pieza del puzzle de esa semana; siempre 0 perlas
  *   aprobado/avatar|pieza/…      también de cualquier otro omamori que los traiga (test, duelo, tema o semanal); sus perlas van con la clave de su origen
@@ -25,6 +25,7 @@
  *   examen/test/duelo-<id>       examen JLPT gratis del omamori de ese duelo; siempre 0 perlas
  *   tema/<id>                    omamori que hay tras ese tema en la línea de Temas (hasta la v244 había uno tras cada tema; ahora, cada dos); 0 perlas si trajo otra cosa
  *   examen/test/tema-<id>        examen JLPT gratis de ese omamori; siempre 0 perlas
+ *   temas/N5/<tema>              zona de la Ruta abierta por un test de todo el N5 (lib/modules.ts); siempre 0 perlas
  *   temas/N4/<n>                 niveles que se habían subido al abrir el N4 (lib/modules.ts); siempre 0 perlas
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
  *   compra/dia/<AAAA-MM-DD>      de antes de los puzzles: ese día cuenta como cumplido, y da su pieza
@@ -39,9 +40,14 @@
  *   compra/examen/<nivel>/<at>   intento del Test JLPT; 0 perlas si se usó uno gratis. Dura hasta que se termina un examen de ese nivel
  *   intento/N5/<at>              primer intento del Test JLPT N5, gratis; siempre 0 perlas. No gasta un examen gratis ganado
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó; 0 perlas si salió en un omamori dorado
+ *   compra/comida/<id>/<at>      comida para el espíritu (lib/spirits.ts)
+ *   espiritu/<at>/<id de foto>   desde cuándo acompaña ese espíritu; siempre 0 perlas
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
  *   compra/historieta/<id>/<lunes>  ídem, historieta
  *   compra/experiencia/<id>/<AAAA-MM>  experiencia (EXPERIENCES, en data/shop.ts) conseguida ese mes: una vez al mes cada una
+ *   parada/<id del paso>         omamori dorado de una lección de la Ruta hecha desde la tarjeta de Home, con sus perlas; 0 si trajo otra cosa
+ *   regalo/<AAAA-MM-DD>          perlas gratis de ese día, en las gangas de la portada (lib/deals.ts)
+ *   ganga/<lunes>/<id>           ganga de esa semana ya comprada; siempre 0 perlas: lo pagado va con la clave de su producto
  *   invitacion/yo/<id>           identificador al azar para invitar a amigos (lib/invite.ts); siempre 0 perlas
  *   invitacion/bienvenida        perlas por estrenar la app con la invitación de un amigo
  *   invitacion/de/<id>/<yo>      quién invitó, y mi identificador para él; acaba en /app si invitó desde la app instalada en un iPhone o iPad, que no puede recibir las suyas; siempre 0 perlas
@@ -184,12 +190,12 @@ const EXPERIENCE = `${BUY}experiencia/`
 /** Una experiencia en el mes de ese día: el día 1 es otra clave, así que se puede volver a conseguir */
 export const experienceKey = (id: string, day = studyDay()) => `${EXPERIENCE}${id}/${day.slice(0, 7)}`
 
-/** Compra si no se tiene ya y hay perlas suficientes. */
-export function buy(key: string, price: number): boolean {
+/** Compra si no se tiene ya y hay perlas suficientes. `deal`: clave de su ganga, que solo vale una vez. */
+export function buy(key: string, price: number, deal?: string): boolean {
   const { pearls } = getState()
   if (key.startsWith(EXPERIENCE) && !EXPERIENCES_OPEN) return false
-  if (key in pearls || balance(pearls) < price) return false
-  update((s) => { s.pearls[key] = 0 - price })
+  if (key in pearls || (deal && deal in pearls) || balance(pearls) < price) return false
+  update((s) => { s.pearls[key] = 0 - price; if (deal) s.pearls[deal] = 0 })
   queueMicrotask(notifyTestRecorded)
   return true
 }
@@ -244,7 +250,7 @@ function slot<T>() {
 }
 
 /** Compra que se está confirmando (BuyModal, en components/Shop.tsx) */
-export interface Product { key: string; price: number; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** En lugar de dar las gracias, empieza lo comprado */ go?: { label: string; run: () => void } }
+export interface Product { key: string; price: number; /** Si es una ganga (lib/deals.ts): su clave, el precio de antes y el descuento en % */ deal?: { key: string; was: number; off: number }; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Al comprarlo, otro dibujo y otro título */ after?: string; done?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** En lugar de dar las gracias, empieza lo comprado */ go?: { label: string; run: () => void } }
 const cart = slot<Product>()
 export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
@@ -401,8 +407,13 @@ function setFirst(o: Omamori) {
   setQueue([...queue.slice(0, first), o, ...queue.slice(first)])
 }
 
-/** Premio por aprobar el Test JLPT o por la misión, la canción o la historieta de la semana, en lugar del omamori de un test. El del Test JLPT se abre el primero, o tras la pieza del día si trae otra; el semanal, el último. Hay que darlo después de la pieza del día. `weekly`: la clave con la que se guarda. */
-export function giveGoldOmamori({ level, weekly }: { level: ExamLevel; weekly?: undefined } | { level?: undefined; weekly: string }) {
+/** Por cuánto se multiplica la XP de los aciertos en las misiones semanales */
+export const WEEKLY_TIMES = 3
+/** Clave del premio de una misión de la semana, por la de su nota */
+export const weeklyPrize = (score: string) => `semanal/${score}`
+
+/** Premio por aprobar el Test JLPT o por una misión semanal, en lugar del omamori de un test. El del Test JLPT se abre el primero, o tras la pieza del día si trae otra; el de la misión, el último. Hay que darlo después de la pieza del día. `weekly`: la clave con la que se guarda. */
+export function giveGoldOmamori({ level, weekly }: { level?: ExamLevel; weekly?: string }) {
   if (weekly) update((s) => { s.pearls[weekly] = 0 })
   const o: Omamori = { ...draw('oro', weekly ?? `aprobado/${level}/${Date.now()}`), ...(level ? { jlpt: { level, pass: true } } : { weekly: true }) }
   if (weekly) setQueue([...queue, o])

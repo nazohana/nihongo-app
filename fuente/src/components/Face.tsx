@@ -1,5 +1,7 @@
 import { useState, type CSSProperties } from 'react'
-import { ANY_FACE, FACES } from '../data/faces'
+import { faceOf } from '../data/faces'
+import type { Mood } from '../data/spirits'
+import { faceImg } from '../lib/spirits'
 import type { Tier } from '../lib/badges'
 import { photoImg } from '../lib/photo'
 
@@ -8,12 +10,12 @@ const HOLE: Partial<Record<Tier, number>> = { bronce: .74, oro: .675, diamante: 
 /** Lo que mide el dibujo dentro del marco (.medal-art) */
 const ART = .84
 
-/** La foto de alguien, ampliada para que la cara quede centrada: con tier, dentro de ese marco (.medal); sin él, en un círculo. */
-export function Face({ photo, tier }: { photo?: string; tier?: Tier }) {
+/** La foto de alguien, ampliada para que la cara quede centrada: con tier, dentro de ese marco (.medal); sin él, en un círculo. mood: la cara de su ánimo, si la tiene dibujada. */
+export function Face({ photo, tier, mood }: { photo?: string; tier?: Tier; mood?: Mood }) {
   const [broken, setBroken] = useState('')
-  const src = photoImg(photo)
+  const src = (mood && faceImg(photo, mood)) || photoImg(photo)
   const shown = broken === src ? photoImg() : src
-  const [x, y, d] = FACES[shown.slice(2, -5)] ?? ANY_FACE
+  const [x, y, d] = faceOf(shown.slice(2, -5))
   const size = (tier ? (HOLE[tier] ?? .64) / ART : 1) / d
   const style: CSSProperties = { width: `${size * 100}%`, left: `${50 - x * size * 100}%`, top: `${50 - y * size * 100}%` }
   return <span className={`face ${tier ? 'medal-art' : ''}`}><img src={shown} alt="" loading="lazy" draggable={false} style={style} onError={() => setBroken(src)} /></span>

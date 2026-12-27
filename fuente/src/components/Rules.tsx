@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
-import { EXPERIENCES, EXPERIENCES_OPEN, PRICES } from '../data/shop'
+import { DAILY_PEARLS, DEAL_OFF } from '../data/deals'
+import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES } from '../data/shop'
+import { BAD_EXAM, GREAT_STREAK, HUNGER_MAX } from '../lib/spirits'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DUEL_DECLINED, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
-import { EXAM_CHANCE, LEVEL_PEARLS, OMAMORI, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, X2_CHANCE, type OmamoriColor } from '../lib/pearls'
+import { WEEKLY_TIMES, EXAM_CHANCE, LEVEL_PEARLS, OMAMORI, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, X2_CHANCE, type OmamoriColor } from '../lib/pearls'
 import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
 import { JLPT_LENGTH, JLPT_MIN } from '../lib/jlpt'
 import { STEPS } from '../lib/pace'
@@ -11,7 +13,6 @@ import { climbsFor, FIRST_TOPICS } from '../lib/modules'
 import { STAGE_TOPICS } from '../lib/mission'
 import { PRACTICE_LENGTH } from '../lib/mix'
 import { KEEP_DAYS } from '../lib/unfinished'
-import { WEEKLY_TIMES } from '../lib/weekly'
 import { PLACEMENT_LENGTH } from '../lib/placement'
 import { PRIZES } from '../lib/ranking'
 import { COLOR } from './Omamori'
@@ -32,7 +33,7 @@ const Rows = ({ head, rows }: { head: [string, string]; rows: [ReactNode, ReactN
   </table>
 )
 
-const GIFT = { mensaje: 'Solo un mensaje de suerte', x2: 'X2 en experiencia', x3: 'X3 en experiencia', protector: 'Protector de racha', pieza: 'Pieza del puzzle', avatar: 'Avatar exclusivo', examen: 'Examen JLPT gratis' }
+const GIFT = { mensaje: 'Solo un mensaje de suerte', x2: 'X2 en experiencia', x3: 'X3 en experiencia', protector: 'Protector de racha', pieza: 'Pieza mística', avatar: 'Espíritu exclusivo', examen: 'Examen JLPT gratis' }
 /** Lo que trae un omamori de ese color */
 const Omamoris = ({ color }: { color: OmamoriColor }) => {
   const { share, pearls, next } = OMAMORI[color]
@@ -57,7 +58,7 @@ export function Rules() {
       <p>Hay tres tipos, y cada uno trae una sola cosa. Algunos cambian de color al tocarlos: se tocan otra vez y traen un premio del color nuevo.</p>
 
       <h4>Omamori azul</h4>
-      <p>Lo dan los tests con menos del {PEARL_PCT}% de aciertos, la línea de Temas, cada dos temas completados, y el tercer puesto del ranking del mes.</p>
+      <p>Lo dan los tests con menos del {PEARL_PCT}% de aciertos, la Ruta y los temas del N4, cada dos completados, y el tercer puesto del ranking del mes.</p>
       <Omamoris color="azul" />
 
       <h4>Omamori verde</h4>
@@ -65,46 +66,54 @@ export function Rules() {
       <Omamoris color="verde" />
 
       <h4>Omamori dorado</h4>
-      <p>Lo dan la misión, el karaoke y la historieta de la semana, y aprobar el Test JLPT, en lugar del omamori del test. También lo da el primer puesto del ranking del mes.</p>
+      <p>Lo dan la lección de la Ruta que te propone Home, si la haces desde ahí, y aprobar el Test JLPT, en lugar del omamori del test. También lo da el primer puesto del ranking del mes.</p>
       <Omamoris color="oro" />
 
       <h4>Si no puedes recibir un premio</h4>
       <ul>
         <li>Si toca un X2 o un X3 y ya tienes uno para el día siguiente, el omamori trae perlas de su color. El X3 de uno dorado no se cambia: vale para el primer día libre.</li>
-        <li>Si toca una pieza y el puzzle ya está completo, trae el máximo de perlas de su color: {OMAMORI.verde.pearls[1]} en el verde y {OMAMORI.oro.pearls[1]} en el dorado.</li>
-        <li>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los que ya hayan salido en la tienda. Si los tienes todos, trae {OMAMORI.oro.pearls[1]} perlas.</li>
+        <li>Si toca una pieza mística y la piedra ya está completa, trae el máximo de perlas de su color: {OMAMORI.verde.pearls[1]} en el verde y {OMAMORI.oro.pearls[1]} en el dorado.</li>
+        <li>El espíritu es siempre uno que no tienes: primero los del camino de niveles y después los que ya hayan salido en la tienda. Si los tienes todos, trae {OMAMORI.oro.pearls[1]} perlas.</li>
       </ul>
       <p>Si no apruebas el Test JLPT, recibes un omamori pequeño, azul o verde según tus aciertos.</p>
 
-      <h4>Misión semanal</h4>
+      <h4>Misiones semanales</h4>
       <ul>
-        <li>Cada lunes hay en Temas un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
-        <li>El japonés se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
-        <li>Al terminarlo recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. También cuenta como día de estudio.</li>
-        <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
+        <li>Cada lunes hay tres en Home: la lección que te toca en la Ruta y otras dos al azar entre un relato corto en japonés sobre una tradición o leyenda de esas fechas, una canción de karaoke y una historieta. Si ya has hecho el relato, sale otra en su lugar.</li>
+        <li>El japonés del relato se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
+        <li>La primera vez que terminas cada una recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. La lección de la Ruta tienes que hacerla desde las misiones, y es una por semana. Si repites una misión, o si es de otra semana, el premio es el de cualquier test. También cuentan como día de estudio.</li>
+        <li>«Solo el …% acierta todo» es una estimación: sale de 50 partidas simuladas de esa misión y no cambia en toda la semana.</li>
+        <li>En la sección de cada una están las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes.</li>
+      </ul>
+
+      <h4>Conoce más de cada zona</h4>
+      <ul>
+        <li>Cada zona de la Ruta tiene, junto al camino, una actividad propia: un relato, una canción o una historieta. No hace falta para avanzar.</li>
+        <li>Si es la que hay esa semana en Home, cuenta en los dos sitios. El premio es el de cualquier test.</li>
+        <li>Lo que haces en la Ruta ya no vuelve a salir en Home mientras quede algo nuevo.</li>
       </ul>
 
       <h4>Karaoke e historietas</h4>
       <ul>
-        <li>Cada lunes cambian la canción y la historieta de Temas.</li>
-        <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla.</li>
-        <li>Cada una da por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. Es solo la primera vez de cada semana: si la repites, recibes la experiencia y el omamori de cualquier test.</li>
-        <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan en Temas para siempre.</li>
+        <li>Cada lunes cambian la canción y la historieta de Home.</li>
+        <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla. En su sección están las del mes, como en la misión.</li>
+        <li>Cada una da la experiencia y el omamori de cualquier test.</li>
+        <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan para siempre en su sección, que se abre desde el header de Home.</li>
       </ul>
 
       <h4>Premio de cada nivel</h4>
       <p>Cada nivel que subes tiene su premio, además del omamori del test. Los ves todos en el camino de niveles, tocando tu nivel. Se reparten al azar, y de cada 10 niveles:</p>
       <Rows head={['Premio', 'Niveles']} rows={[
         ['Omamori', pct(1 - SHARE.avatar / 10)],
-        ['Avatar exclusivo', pct(SHARE.avatar / 10)],
+        ['Espíritu exclusivo', pct(SHARE.avatar / 10)],
       ]} />
-      <p>En los niveles que desbloquean un tema, el premio es ese tema. Si ya lo tenías, por ejemplo por hacer el Test JLPT, sale como obtenido y no hay otro premio. El avatar que tocara en uno de esos niveles pasa al siguiente.</p>
+      <p>En los niveles que desbloquean un tema, el premio es ese tema. Si ya lo tenías, por ejemplo por hacer el Test JLPT, sale como obtenido y no hay otro premio. El espíritu que tocara en uno de esos niveles pasa al siguiente.</p>
       <p>Si tienes más de tres premios por recoger en el camino, abajo sale un botón para obtenerlos todos a la vez.</p>
       <p>El omamori de un nivel es verde, pero tiene sus propios premios:</p>
       <Rows head={['Premio', 'Probabilidad']} rows={[
         [`${range(LEVEL_PEARLS)} perlas`, pct(NORMAL * SHARE.omamori * (1 - PIECE_CHANCE) / IN_OMAMORI)],
         [`${range(RICH_PEARLS)} perlas`, pct(NORMAL * SHARE.perlas / IN_OMAMORI)],
-        ['Pieza del puzzle', pct(NORMAL * (SHARE.pieza + SHARE.omamori * PIECE_CHANCE) / IN_OMAMORI)],
+        ['Pieza mística', pct(NORMAL * (SHARE.pieza + SHARE.omamori * PIECE_CHANCE) / IN_OMAMORI)],
         ['X2 en experiencia', pct(X2_CHANCE)],
         ['Examen JLPT gratis', pct(EXAM_CHANCE)],
       ]} />
@@ -112,8 +121,8 @@ export function Rules() {
         <li>Si ya tienes un X2 o un X3 para el día siguiente, en lugar del X2 sale otro de los premios.</li>
         <li>Los omamoris de nivel no cambian de color.</li>
         <li>Cuando abres uno, el camino de niveles enseña lo que había dentro.</li>
-        <li>Si te toca una pieza con el puzzle ya completo, el omamori trae {INSTEAD_PEARLS} perlas en su lugar. Si te toca un avatar cuando ya los tienes todos, recibes un omamori con {INSTEAD_PEARLS} perlas.</li>
-        <li>Los avatares y las perlas son tuyos para siempre.</li>
+        <li>Si te toca una pieza mística con la piedra ya completa, el omamori trae {INSTEAD_PEARLS} perlas en su lugar. Si te toca un espíritu cuando ya los tienes todos, recibes un omamori con {INSTEAD_PEARLS} perlas.</li>
+        <li>Los espíritus y las perlas son tuyos para siempre.</li>
       </ul>
 
       <h4>X2 y X3 en experiencia</h4>
@@ -123,10 +132,24 @@ export function Rules() {
         <li>Cuentan para el nivel y para el ranking, y multiplican también el x{WEEKLY_TIMES} de las misiones semanales: por {WEEKLY_TIMES * 2} con un X2 y por {WEEKLY_TIMES * 3} con un X3.</li>
       </ul>
 
-      <h4>Puzzle de la semana</h4>
+      <h4>La piedra de la semana</h4>
       <ul>
-        <li>Tiene {PIECES} piezas y va de lunes a domingo. El primer test de cada día da una, que sale después del resultado.</li>
-        <li>Al completarlo ganas el avatar de la semana, que puedes poner de foto de perfil.</li>
+        <li>Cada lunes aparece una piedra sagrada que guarda a un espíritu. No se sabe quién es hasta que la completas.</li>
+        <li>Se rompió en {PIECES} piezas místicas. El primer test de cada día da una, que sale después del resultado. También salen en algunos omamoris y se venden en la tienda.</li>
+        <li>Al juntarlas, la piedra se ilumina e invocas a su espíritu, que es tuyo para siempre. El lunes aparece otra.</li>
+      </ul>
+
+      <h4>Tu espíritu</h4>
+      <ul>
+        <li>Hay dos tipos: los kamis, que son divinos, y los yokais, que son traviesos.</li>
+        <li>Solo cuidas del que te acompaña en tu foto. Los demás descansan y no pasan hambre. Se cambia tocando la foto en Perfil.</li>
+        <li>Come cada día que terminas un test. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa un día de hambre y se pone triste. Como mucho acumula {HUNGER_MAX}.</li>
+        <li>Su cara y lo que te cuenta en Perfil cambian con el hambre, los exámenes y tu racha: con {GREAT_STREAK} días seguidos está entusiasmado, y si la cortas muchas veces se vuelve receloso.</li>
+        <li>Un examen con menos del {BAD_EXAM}% de aciertos también lo pone triste, como un día de hambre.</li>
+        <li>Se recupera de un día de hambre con cada día que practicas y con cada onigiri o dango. Los dos les gustan a todos, y alimentan un día. El día que se lo das está más feliz, aunque no practiques.</li>
+        <li>Basta con comprar la comida: se la come solo. La que sobra se guarda y no caduca.</li>
+        <li>Nunca se muere ni se va, por mucha hambre que tenga. Su comida no protege tu racha.</li>
+        <li>Las leyendas descansan siempre y no comen.</li>
       </ul>
 
       <h4>Racha</h4>
@@ -167,33 +190,41 @@ export function Rules() {
       <h4>Leyenda del año</h4>
       <p>Se consigue con una racha de {LEGEND_MIN} días o más dentro del mismo año. Llega el 1 de enero, con el resumen del año, y lleva el animal del zodiaco de ese año.</p>
 
+      <h4>Gangas de la tienda</h4>
+      <ul>
+        <li>Cada día puedes recoger {DAILY_PEARLS} perlas gratis en Home. Si un día no las recoges, no se guardan.</li>
+        <li>Cada lunes hay tres productos rebajados, elegidos según tu constancia, tu piedra de la semana, tu puesto en el ranking y el hambre de tu espíritu. Lo que más falta te hace tiene más descuento: hasta un {Math.max(...Object.values(DEAL_OFF).map((o) => o.need))}%.</li>
+        <li>Cada ganga se puede comprar una vez por semana, en Home o en la tienda. Después vuelve a su precio normal.</li>
+      </ul>
+
       <h4>Precios de la tienda</h4>
       <Rows head={['Producto', 'Precio']} rows={[
         ['X2 en experiencia durante 24 h', <Price n={PRICES.x2} />],
         ['X3 en experiencia durante 24 h', <Price n={PRICES.x3} />],
-        ['Primera pieza del puzzle que compras en la semana', <Price n={PRICES.firstPiece} />],
+        ...FOODS.map((f): [string, ReactNode] => [`${f.name}, para tu espíritu`, <Price n={f.price} />]),
+        ['Primera pieza mística que compras en la semana', <Price n={PRICES.firstPiece} />],
         ['Cada pieza siguiente', <Price n={PRICES.nextPiece} />],
         ['Canción de la semana', <Price n={PRICES.song} />],
         ['Historieta de la semana', <Price n={PRICES.story} />],
         ['Protector de racha', <Price n={PRICES.streak} />],
-        ['Kami exclusivo del mes o avatar de otra semana', <Price n={PRICES.avatar} />],
+        ['Espíritu exclusivo del mes o de otra semana', <Price n={PRICES.avatar} />],
         ...EXPERIENCES.flatMap((g) => g.items).map((e): [string, ReactNode] => [`${e.title}${EXPERIENCES_OPEN ? '' : ' (próximamente)'}`, <Price n={e.price} />]),
         ['Test JLPT N5: primer intento', 'Gratis'],
         ['Test JLPT N5: cada intento siguiente', <Price n={PRICES.jlpt.N5} />],
         ['Cada intento del Test JLPT N4', <Price n={PRICES.jlpt.N4} />],
       ]} />
-      <p>Cada mes, el día 1, llegan a la tienda kamis exclusivos nuevos y se van los del mes anterior. Los que compras son tuyos para siempre.</p>
+      <p>Cada mes, el día 1, llegan a la tienda espíritus exclusivos nuevos y se van los del mes anterior. Los que compras son tuyos para siempre.</p>
       <p>Cada actividad gastronómica o cultural y la clase de japonés se pueden conseguir una vez al mes. El día 1 vuelven a estar disponibles.{!EXPERIENCES_OPEN && ' Todavía no están a la venta.'}</p>
       <p>Una pieza comprada o regalada no cuenta como día de estudio.</p>
 
       <h4>Temas y exámenes</h4>
       <ul>
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
-        <li>Un tema queda completado con un 80% o más en su test. La prueba de nivel del principio, de {PLACEMENT_LENGTH} preguntas, pone una nota aproximada a cada tema de N5.</li>
+        <li>Un tema queda completado con un 80% o más en su test. La prueba de nivel del principio, de {PLACEMENT_LENGTH} preguntas, pone una nota aproximada a cada tema de N5 y te coloca en la zona de la Ruta que te toca.</li>
         <li>De cada nivel ves al principio {FIRST_TOPICS} temas. Los demás salen de uno en uno, después del último, al subir de nivel: en los niveles {[1, 2, 3, 4, 5].map((k) => climbsFor(k) + 1).join(', ')}, cada vez más separados. Los del N4 cuentan igual desde que lo abres. Al aprobar el Test JLPT de un nivel, salen todos los suyos. Los que ya salieron no se vuelven a esconder.</li>
-        <li>Cuando se desbloquean temas nuevos, en la línea hay un omamori cada dos temas. Se abre tocándolo cuando completas los dos temas anteriores, una sola vez, y es azul.</li>
+        <li>En la línea que une los temas hay un omamori cada dos. Se abre tocándolo cuando completas los dos temas anteriores, una sola vez, y es azul.</li>
         <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
-        <li>«Practicar N5» y «Practicar N4», con {PRACTICE_LENGTH} actividades de la app, son gratis y no desbloquean nada. Si dejas una práctica a medias, puedes seguirla durante {KEEP_DAYS} días y, mientras tanto, no se empieza otra. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
+        <li>«Practicar N5», con {PRACTICE_LENGTH.N5} actividades de la app, y «Practicar N4», con {PRACTICE_LENGTH.N4}, son gratis. La del N5 puede hacer que avances en la Ruta, si demuestra que ya dominas los primeros módulos; nunca te hace retroceder. Si dejas una práctica a medias, puedes seguirla durante {KEEP_DAYS} días y, mientras tanto, no se empieza otra. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
         <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>
       </ul>
     </>

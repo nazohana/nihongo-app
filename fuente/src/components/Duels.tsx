@@ -7,7 +7,7 @@ import { loadTest } from '../lib/jlpt'
 import { playPrize } from '../lib/sounds'
 import { DEFAULT_NAME, getState, useStore } from '../lib/store'
 import { timeLeft, useNow } from '../lib/today'
-import { Xp } from './ui'
+import { Chev, Xp } from './ui'
 import { Confetti } from './Badges'
 import { Name } from './Name'
 import { Sheet } from './Sheet'
@@ -241,7 +241,7 @@ export function DuelBanner({ start }: { start: StartQuiz }) {
           : theirs ? `${name} ya ha hecho su test. ¡Te toca!` : 'Cada uno hace un test de su nivel. Gana quien acierte más.'}</span>
         {mine && <span className="duel-mine">Tu resultado actual es <b>{mine.correct} de {mine.total}</b></span>}
         <span className="duel-time" role="timer">{timeLeft(deadline(duel) - now)}{mine && ' como máximo'}</span>
-        {play && !asks && <span className="duel-go">{half ? 'Sigue practicando' : 'Practica ahora'} ›</span>}
+        {play && !asks && <span className="duel-go">{half ? 'Sigue practicando' : 'Practica ahora'}</span>}
       </span>
     </>
   )
@@ -254,5 +254,5 @@ export function DuelBanner({ start }: { start: StartQuiz }) {
       </div>
     </section>
   )
-  return play ? <button ref={(el) => { card.current = el }} className="duel-banner" onClick={() => start(duelTest(duel))}>{text}</button> : <section className="duel-banner" aria-label="Duelo">{text}</section>
+  return play ? <button ref={(el) => { card.current = el }} className="duel-banner" onClick={() => start(duelTest(duel))}>{text}<Chev /></button> : <section className="duel-banner" aria-label="Duelo">{text}</section>
 }

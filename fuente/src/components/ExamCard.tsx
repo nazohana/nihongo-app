@@ -3,17 +3,17 @@ import { appExam } from '../lib/lesson'
 import { PRICES } from '../data/shop'
 import { JLPT_LENGTH } from '../lib/jlpt'
 import { PRACTICE_LENGTH } from '../lib/mix'
-import { useJlptTry } from './jlptTry'
+import { examCover, useJlptTry } from './jlptTry'
 import { EXAM_PASS, useStore } from '../lib/store'
 import { continueLabel, resume, useUnfinished } from '../lib/unfinished'
 import { Price } from './Pearls'
-import { Icon } from './ui'
-import { WeeklyModule } from './Weekly'
+import { Progress } from './ui'
+import { WeeklyCard, WeeklyModule } from './Weekly'
 
 type Level = 'N5' | 'N4'
 
-/** Examen de un nivel, al final de sus temas y con el mismo header que lo semanal: práctica gratis con actividades de la app y Test JLPT. El del N5 desbloquea el N4. */
-export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
+/** Las tarjetas del examen de un nivel: práctica gratis con actividades de la app y Test JLPT. El del N5 desbloquea el N4. */
+function ExamCards({ start, level }: { start: StartQuiz; level: Level }) {
   const exams = useStore((s) => s.exams)
   const unlocked = useStore((s) => s.unlocked.N4)
   const best = (mode?: 'jlpt') => Math.max(0, ...exams.filter((e) => e.level === level && e.mode === mode).map((e) => e.pct))
@@ -26,28 +26,44 @@ export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
   const locked = level === 'N5' && !unlocked
 
   return (
-    <WeeklyModule place={`examen-${level.toLowerCase() as Lowercase<Level>}`} title={`¡Supera el examen ${level}!`} text={locked ? 'Practica el temario y aprueba el Test JLPT N5 para desbloquear el N4' : `Practica el temario y ponte a prueba con el Test JLPT ${level}`}>
-      <div className="weekly-card exam-option">
-        <span className="li-main">
-          <span className="li-title">Practicar {level}</span>
-          <span className="sub-desc">{PRACTICE_LENGTH} actividades de los temas {level} y el vocabulario. Gratis y sin límite.</span>
-        </span>
-        {app > 0 && <span className="tag">Mejor: {app}%</span>}
-        {left
-          ? <button className="btn primary wide" onClick={() => start(resume(left))}>{continueLabel(left.saved)}</button>
-          : <button className="btn wide" onClick={() => start(appExam(level))}>Practicar temario {level}</button>}
-      </div>
-      <div className="weekly-card exam-option">
-        <span className="li-main">
-          <span className="li-title">{jlpt.title}</span>
-          <span className="sub-desc">{JLPT_LENGTH} preguntas con los ejercicios y las proporciones del examen: vocabulario, gramática, lectura y escucha. Dura unos {jlpt.minutes} minutos y puedes salir y seguir más tarde.{jlpt.first && <> <b>El primer intento es gratis</b>; los siguientes cuestan {PRICES.jlpt[level]} perlas.</>}</span>
-        </span>
-        {real > 0 && <span className="tag">Mejor: {real}%</span>}
-        {locked && <p className="exam-unlock"><Icon name="lock" size={26} /> <span><b>Al superar esta prueba se desbloqueará el N4 de japonés.</b> Necesitas al menos un {EXAM_PASS}% de aciertos.</span></p>}
-        {jlpt.short > 0 && <p className="exam-short">Te faltan <b>{jlpt.short}</b> perlas para este intento.</p>}
-        <button className="btn primary wide" disabled={jlpt.short > 0} onClick={jlpt.go}>{jlpt.label ?? <>Empezar por <Price n={PRICES.jlpt[level]} /></>}</button>
-      </div>
+    <>
+      <WeeklyCard repeat img={`./covers/${examCover(level).replace('exam', 'practica')}.webp`} tag="Práctica" title={`Practicar ${level}`} pct={app || undefined}
+        text={`${PRACTICE_LENGTH[level]} actividades de todos los temas. Gratis y sin límite.${level === 'N5' ? ' Tu sitio en la Ruta avanza con lo que sepas.' : ''}`}
+        note={left && continueLabel(left.saved)} onOpen={() => start(left ? resume(left) : appExam(level))} />
+      <WeeklyCard repeat img={`./covers/${examCover(level)}.webp`} tag="Test JLPT" title={jlpt.title} pct={real || undefined} disabled={jlpt.short > 0}
+        text={<>{JLPT_LENGTH} preguntas en unos {jlpt.minutes} minutos. Puedes salir y seguir más tarde.{locked && <> <b>Con un {EXAM_PASS}% de aciertos desbloqueas el N4.</b></>}{jlpt.first && <> Luego, {PRICES.jlpt[level]} perlas por intento.</>}{jlpt.short > 0 && <> <b>Te faltan {jlpt.short} perlas.</b></>}</>}
+        note={jlpt.label ?? <>Empezar por <Price n={PRICES.jlpt[level]} /></>} onOpen={jlpt.go} />
       <p className="exam-note">Las preguntas del Test JLPT están creadas para esta app con el formato del JLPT; no son oficiales. <a className="link" href="https://www.jlpt.jp/e/samples/forlearners.html" target="_blank" rel="noreferrer">Ver las oficiales de muestra</a></p>
-    </WeeklyModule>
+    </>
+  )
+}
+
+/** Módulo de Home: el botón y el header abren la página con todos los módulos de ese nivel y, al final, su examen */
+export function PracticeCard({ level, onOpen }: { level: Level; onOpen: () => void }) {
+  const unlocked = useStore((s) => s.unlocked.N4), low = level.toLowerCase() as Lowercase<Level>
+  return <WeeklyModule place={`practica-${low}`} title={`¡A por el ${level}!`} text={`Practica todos los módulos, uno a uno, y examínate al final${level === 'N5' && !unlocked ? ' para desbloquear el N4' : ''}`} onOpen={onOpen}
+    button={{ label: `Practicar ${level}`, onClick: onOpen }} />
+}
+
+/** El final de esa página: el header del examen con sus dos tarjetas, y los últimos intentos */
+const LAST = 5
+export function ExamSection({ start, level }: { start: StartQuiz; level: Level }) {
+  const unlocked = useStore((s) => s.unlocked.N4), low = level.toLowerCase() as Lowercase<Level>
+  const exams = useStore((s) => s.exams), mine = exams.filter((e) => e.level === level).slice(-LAST).reverse()
+  return (
+    <>
+      <WeeklyModule place={`examen-${low}`} title={`¡Supera el examen ${level}!`} text={level === 'N5' && !unlocked ? 'Practica el temario y aprueba el Test JLPT N5 para desbloquear el N4' : `Practica el temario y ponte a prueba con el Test JLPT ${level}`}><ExamCards start={start} level={level} /></WeeklyModule>
+      {mine.length > 0 && <>
+        <h2>Tus últimos intentos</h2>
+        <div className="list">
+          {mine.map((e) => (
+            <div key={e.at} className="list-item static">
+              <span className="li-main"><span className="li-title">{e.mode === 'jlpt' ? 'Test JLPT' : 'Práctica'} {level}</span><span className="li-sub">{new Date(e.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}</span></span>
+              <Progress pct={e.pct} />
+            </div>
+          ))}
+        </div>
+      </>}
+    </>
   )
 }

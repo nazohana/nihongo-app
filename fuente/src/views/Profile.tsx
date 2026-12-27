@@ -2,19 +2,20 @@ import { NoSound } from '../components/NoSound'
 import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
-import { Switch, Icon, LevelNum, Xp } from '../components/ui'
+import { Chev, Switch, Icon, LevelNum, Xp } from '../components/ui'
 import { LevelSlider } from '../components/LevelSlider'
 import { Under } from '../lib/furigana'
 import { Fit } from '../components/Name'
 import { clipName, DEFAULT_NAME, getState, importState, level, MARU, markSeen, NAME_TIP, nameTipWaits, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
+import { CompanionTag, HungryBubble, SpiritCard } from '../components/Spirit'
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
 import { ProtectorBadge, StudyCalendar } from '../components/StudyCalendar'
 import { InviteSection } from '../components/Invite'
 import { Faq } from '../components/Faq'
 import { Terms } from '../components/Terms'
-import { SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
+import { FOOD_PLACE, SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
 import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
@@ -78,12 +79,14 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   return (
     <div className="page profile">
       <ProfileCard />
+      <SpiritCard onFeed={() => setShop(FOOD_PLACE)} />
       <button className="level-card days-card" onClick={() => setCalendar(true)}>
         <span className="days-kpis">
           <DaysKpi v={streakDays(days, saved)} l="Días seguidos" i={days.includes(today) ? 'racha' : 'racha-triste'} />
           <DaysKpi v={s.days.length} l="Días de estudio" i="temas" />
         </span>
         <ProtectorBadge />
+        <Chev />
       </button>
       <LevelCard onOpen={openPath} />
       {accountsEnabled && <AccountSection top />}
@@ -205,8 +208,9 @@ function ProfileCard() {
   return (
     <section className="profile-card">
       <div className="avatar-wrap">
-        <button className="avatar-btn" onClick={() => setEdit(true)} aria-label="Cambiar tu nombre y tu foto">
+        <button className="avatar-btn" onClick={() => setEdit(true)} aria-label="Cambiar tu nombre y tu espíritu">
           <Avatar />
+          <HungryBubble />
           <span className="avatar-edit" aria-hidden><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.4 4.2a1.7 1.7 0 0 1 2.4 0l1 1a1.7 1.7 0 0 1 0 2.4L8.6 18.8 4 20z" /></svg></span>
         </button>
         <NameTip />
@@ -214,6 +218,7 @@ function ProfileCard() {
       {edit && <ProfileModal onClose={() => setEdit(false)} />}
       <div className="profile-main">
         <Fit as="h1" className="profile-hello">Hola {name === DEFAULT_NAME ? <Under romaji="Nekomaru">{name}</Under> : name.endsWith(MARU) ? <>{name.slice(0, -MARU.length)} <Under romaji="maru">{MARU.trim()}</Under></> : name}</Fit>
+        <CompanionTag />
       </div>
     </section>
   )
@@ -231,6 +236,7 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
         <span className="level-join"><span className="lv-num"><LevelNum n={lv.lv} /></span><LevelBar lv={lv.lv} progress={lv.progress} place="nivel" /></span>
         <small className="muted"><Xp n={lv.toNext} /> para el nivel {lv.lv + 1} · Ver premios</small>
       </span>
+      <Chev />
     </button>
   )
 }

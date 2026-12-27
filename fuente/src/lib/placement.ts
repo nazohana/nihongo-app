@@ -1,16 +1,17 @@
 /**
  * Prueba de nivel de la bienvenida (components/Welcome.tsx): 30 preguntas de los 13 temas de N5, en su orden, dos o tres de cada uno.
- * Con ella se pone una nota aproximada a cada tema.
+ * Con ella se pone una nota aproximada a cada tema y se decide la zona de la Ruta por la que se empieza (lib/place.ts).
  */
 import type { QuizSpec } from '../components/Quiz'
 import { topicsOf } from '../data/topics'
 import { TOPIC_WORDS } from '../data/vocab'
 import { Asked, draw, drawOne, grammarUnits, vocabUnits } from './engine'
 import { hasContent } from './lesson'
+import { PLACE_LENGTH } from './place'
 import type { State } from './store'
 import { minPics } from './visual'
 
-export const PLACEMENT_LENGTH = 30
+export const PLACEMENT_LENGTH = PLACE_LENGTH
 /** Solo leer, escuchar y elegir: se responde rápido y no depende de saber escribir en japonés */
 const KINDS = ['blank', 'gap', 'jpToEs', 'esToJp', 'listen']
 

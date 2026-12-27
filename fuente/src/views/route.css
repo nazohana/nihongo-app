@@ -1,0 +1,88 @@
+/* Pestaña «Ruta»: el camino por las zonas de Japón. Los puntos van colocados en % sobre el dibujo (data/route.ts). */
+.page.route { --big: max(46px, min(14.5vw, 62.4px), calc(62.4px + (min(100vw, 620px) - 430px) * .224)); --zoom: 1; --coin: var(--big); max-width: none; padding: 0; min-height: 100%; display: flex; flex-direction: column; }
+.route-map { position: relative; width: 100%; max-width: 620px; margin: 0 auto; }
+.route-map ol { list-style: none; margin: 0; padding: 0; }
+.route-map li { position: absolute; width: 0; height: 0; }
+.route-line { position: absolute; inset: 0; width: 100%; height: 100%; }
+.route-line path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+/* En pantallas anchas las cartas crecen con el mapa, para que el hueco entre ellas no pase de 32px */
+@media (min-width: 480px) { .page.route { --zoom: 1.1; } }
+@media (min-width: 560px) { .page.route { --zoom: 1.3; } }
+@media (min-width: 620px) { .route-map { border-inline: var(--border); } }
+
+/* Zona: el rótulo de arriba se queda fijo */
+.zone-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: flex-start; gap: 12px; padding: 10px 16px; border-bottom: var(--border); background: var(--green); color: #fff; }
+.zone-title { flex: 1; min-width: 0; }
+.zone-title span { display: block; font-size: max(11px, calc(13px + var(--fs, 0px))); font-weight: 700; }
+.zone-title h1 { margin: 1px 0 0; font-size: max(16px, calc(21px + var(--fs, 0px))); line-height: 1.15; }
+.zone-info { flex: none; width: 46px; height: 44px; display: grid; place-items: center; }
+
+/* El camino: las zonas, una debajo de otra. Los dibujos van en una capa y los puntos en otra, encima de todos. */
+.trip { overflow: hidden; background: #a8ab45; }
+.lands { position: absolute; inset: 0; isolation: isolate; overflow: hidden; }
+.land, .trip > .route-line, .trip > section { position: absolute; left: 0; width: 100%; }
+.land { background-repeat: no-repeat; }
+.land img { position: absolute; left: 0; width: 100%; }
+.trip .line-todo { stroke: #8a6a45; stroke-width: 9; stroke-dasharray: 1 24; opacity: .6; }
+.trip .line-done { stroke: #58a618; stroke-width: 20; stroke-linecap: butt; stroke-dasharray: 1; transition: stroke-dashoffset 1.1s ease-in-out; }
+
+/* Cada zona asoma sobre la anterior: sin esto taparía al dedo la carta de su test final */
+.trip > section { pointer-events: none; }
+.trip > section button { pointer-events: auto; }
+.trip [data-zone] { position: absolute; left: 0; width: 1px; pointer-events: none; }
+
+.zone-sign { position: absolute; left: 0; right: 0; height: 0; display: grid; place-items: center; align-content: center; }
+.zone-sign p { position: relative; margin: 0; padding: 7px 18px 8px; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--card); box-shadow: 0 4px 0 var(--ink); text-align: center; font-family: "Fredoka", var(--round); font-weight: 700; font-size: calc(clamp(18px, 5vw, 28px) + var(--fs, 0px)); line-height: 1.1; }
+.zone-sign small { display: block; font-family: var(--round); font-size: max(10px, calc(12px + var(--fs, 0px))); font-weight: 800; }
+.cloud { position: absolute; top: 50%; left: -13%; width: 50%; height: auto; translate: 0 -58%; }
+.cloud.right { left: auto; right: -13%; translate: 0 -38%; }
+.trip-start, .trip-end { position: absolute; left: 0; right: 0; height: 2%; max-height: 60px; }
+.trip-start { top: 0; }
+.trip-end { bottom: 0; }
+.trip-start .cloud { width: 62%; }
+
+/* Punto del camino: una ficha cuadrada con canto, como la del test, y el nombre debajo */
+.step { position: absolute; left: 0; top: 0; translate: -50% calc(var(--coin) / -2); width: var(--coin); display: flex; flex-direction: column; align-items: center; }
+/* Lo hecho y lo pendiente, algo menor y más redondo, para que destaque lo que toca; el test, que siempre se puede hacer, no cambia */
+.step:is(.done, :not(.more, .now)):not(.is-test, .now) { --coin: calc(var(--big) * .9); --corner: calc(27px * var(--zoom)); }
+.step.now { --coin: calc(var(--big) * 1.1); }
+.step-tile { position: relative; width: var(--coin); height: var(--coin); padding: 4px; border: 2.5px solid var(--ink); border-radius: var(--corner, 15px); background: var(--card); box-shadow: 0 5px 0 var(--ink); }
+.step-tile img { display: block; width: 100%; height: 100%; border-radius: calc(var(--corner, 15px) - 7px); object-fit: cover; }
+.is-test .step-tile { background: #ffd977; }
+.is-test .step-tile img { padding: 6%; object-fit: contain; }
+.step.done .step-tile { background: #8cc63f; }
+/* Lo hecho, en sepia como las portadas de los temas completados; sin transparencia, que dejaría ver el verde */
+.step.done .step-tile img { filter: sepia(1) hue-rotate(-8deg) saturate(1.6) brightness(.96) contrast(.85); }
+.is-test.done .step-tile img { background: #f6ecd6; }
+.step.now { z-index: 1; }
+.step.now .step-tile { background: #ffd84d; }
+/* El mismo aro dorado que el nivel actual en el camino de niveles (.now .path-node: 4px a escala 1.15), por fuera del canto */
+.step.now .step-tile::before { content: ""; position: absolute; inset: -7.1px -7.1px -12.1px; border: 4.6px solid #ffd84d; border-radius: 20px; animation: step-ring 1.6s ease-in-out infinite; }
+.step:active .step-tile { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.step:active .step-roof { transform: translateY(3px); }
+/* El remate, según lo que sea: paja para el vocabulario, tejas para la gramática y un templo, el mayor, para el test */
+.step-roof { position: absolute; left: 50%; bottom: calc(100% - 9px); width: 118%; height: auto; translate: -50% 0; pointer-events: none; }
+.is-test .step-roof { width: 150%; bottom: calc(100% - 10px); }
+/* El nombre, en un pergamino que se alarga con el texto y pisa 4 px el canto de la ficha (scripts/pergamino_ruta.py) */
+.step-name { --grow: var(--zoom); position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: calc(150px * var(--grow)); min-height: calc(28px * var(--grow)); padding: calc(7px * var(--grow)) calc(14px * var(--grow)) calc(8px * var(--grow)) calc(15px * var(--grow)); border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--grow)); font-weight: 800; line-height: 1.15; }
+.step.now .step-name { --grow: calc(var(--zoom) * 1.1); }
+.step .grade { top: 4px; right: -20px; left: auto; scale: .62; }
+@keyframes step-ring { 50% { opacity: .65; scale: 1.06; } }
+
+/* «Conoce más de…», fuera del camino: la misma ficha, con el animal de pie en medio y sobresaliendo por arriba */
+.more:not(.done) .step-tile { background: #ffd977; }
+/* Hecha, una carta más: el animal pasa a ser su dibujo */
+.more.done .step-tile .more-animal { background: #f6ecd6; object-position: 50% 0; }
+.more:not(.done) .step-tile .more-animal { position: absolute; left: 50%; bottom: 4px; width: 122%; height: 122%; margin-left: -61%; border-radius: 0; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; animation: more-hop 3.2s ease-in-out infinite; }
+.more .step-name { max-width: none; white-space: nowrap; }
+@keyframes more-hop { 0%, 78%, 100% { transform: none; } 84% { transform: scale(1.06, .92); } 90% { transform: translateY(-9px) scale(.97, 1.04); } 96% { transform: scale(1.03, .97); } }
+@media (prefers-reduced-motion: reduce) { .step.now .step-tile::before, .more-animal { animation: none; } .trip .line-done { transition: none; } }
+.topic-omamori.zone-omamori { left: 0; right: auto; top: 0; bottom: auto; translate: -50% -50%; }
+
+.zone-closed { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); max-width: 728px; margin: 16px auto; cursor: default; }
+.zone-closed > img { flex: none; width: 52px; height: 52px; object-fit: contain; }
+.zone-closed > img:first-child { filter: brightness(.35) sepia(.4); opacity: .55; }
+.zone-closed p { flex: 1; margin: 0; line-height: 1.45; text-align: left; }
+.route-go { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: 8px max(16px, calc(50% - 364px)) 14px; border-top: var(--border); background: var(--card); }
+.route-go p { margin: 0; text-align: center; font-weight: 700; font-size: max(11px, calc(14px + var(--fs, 0px))); }
+.route-go .btn { margin-top: 6px; }

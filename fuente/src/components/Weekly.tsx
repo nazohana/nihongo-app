@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { addDays } from '../lib/badges'
 import { Ja } from '../lib/furigana'
-import { WEEKLY_TIMES } from '../lib/weekly'
+import { WEEKLY_TIMES } from '../lib/pearls'
 import { Deadline } from './Deadline'
 import { OmamoriArt } from './LevelPath'
-import { Grade, ImgTag, Progress, XpIcon } from './ui'
+import { Chev, Grade, Icon, ImgTag, Progress, XpIcon } from './ui'
 import './weekly.css'
 
-/** Lo que se gana con una misión semanal: la XP multiplicada y un omamori dorado */
+/** Lo que se gana con las misiones semanales: la XP multiplicada y un omamori dorado */
 const WeeklyPrize = () => (
   <div className="weekly-prize">
     <span className="weekly-gift"><OmamoriArt className="weekly-omamori" color="oro" /><b>x1</b><span className="sr-only"> omamori dorado</span></span>
@@ -16,13 +16,13 @@ const WeeklyPrize = () => (
 )
 
 /** El color del header acaba en recto a media altura de la última tarjeta: deja en --cut cuánto falta de ahí al final del módulo. */
-function useCut() {
+export function useCut() {
   const ref = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const el = ref.current!
     const measure = () => {
       const cards = el.querySelector<HTMLElement>('.weekly-cards')
-      const last = cards && [...cards.querySelectorAll<HTMLElement>('.weekly-card')].pop()
+      const last = cards && [...cards.querySelectorAll<HTMLElement>('.weekly-card, .deal-card')].pop()
       // Sin altura, la pestaña está oculta: se mide al volver
       if (last?.offsetHeight) el.style.setProperty('--cut', `${el.offsetHeight - cards!.offsetTop - last.offsetTop - last.offsetHeight / 2}px`)
     }
@@ -34,33 +34,38 @@ function useCut() {
   return ref
 }
 
-/** Módulo de Temas de lo semanal, de «Japonés de guerrilla» y de los exámenes: header a todo el ancho, con su dibujo (public/media/<place>.webp) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas. */
-export function WeeklyModule({ place, title, text, prize, action, children }: { place: 'japon' | 'karaoke' | 'historietas' | 'guerrilla' | 'examen-n5' | 'examen-n4'; title: string; text: string; prize?: boolean; action?: ReactNode; children?: ReactNode }) {
-  const ref = useCut()
+/** Módulo de Home: header a todo el ancho, con su dibujo (public/media/<img>.webp) y las tarjetas dentro. `prize`: enseña el omamori dorado y el X3. `action`: el tiempo que queda, debajo del texto. `button`: su botón, si no lleva tarjetas: entonces es una tarjeta redondeada, con los márgenes de la página. `onOpen`: al tocar el header se abre su sección. */
+export function WeeklyModule({ place, img = place, title, text, prize, action, button, row, onOpen, children }: { place: 'misiones' | 'practica-n5' | 'practica-n4' | 'parada' | 'vocabulario' | 'japon' | 'karaoke' | 'historietas' | 'ruta' | 'guerrilla' | 'examen-n5' | 'examen-n4' | 'gangas'; img?: string; title: string; text: string; prize?: boolean; action?: ReactNode; button?: { label: string; onClick: () => void }; onOpen?: () => void; /** Las tarjetas, en una fila que se desliza de lado */ row?: boolean; children?: ReactNode }) {
+  const ref = useCut(), src = `./media/${img}.webp`, route = place === 'parada' || place === 'ruta'
   return (
-    <section ref={ref} className={`weekly weekly-${place}`} id={place}>
+    <section ref={ref} className={`weekly weekly-${place} ${children ? '' : 'weekly-solo'}`} id={place}>
       <div className="weekly-top">
-        <img src={`./media/${place}.webp`} alt="" />
-        <div className="weekly-text">{prize && <WeeklyPrize />}<h2>{title}</h2><p>{text}</p>{action}</div>
+        <img src={src} alt="" />
+        {!children && <span className="weekly-fill"><img src={src} alt="" /></span>}
+        <div className="weekly-text">{prize && <WeeklyPrize />}<h2>{title}{onOpen && <span className="weekly-chev" aria-hidden>{'\u00a0›'}</span>}</h2><p>{text}</p>{action}{button && <button className={`btn weekly-go ${route ? 'primary' : 'secondary'}`} onClick={button.onClick}>{button.label}</button>}</div>
       </div>
-      {children && <div className="weekly-cards">{children}</div>}
+      {onOpen && <button className="weekly-open" onClick={onOpen} aria-label={`Ver ${title}`} />}
+      {children && <div className={`weekly-cards ${row ? 'row' : ''}`}>{children}</div>}
     </section>
   )
 }
 
-/** Tarjeta de un ejercicio semanal. `pct`: su nota de esta semana, si está hecho. `week`: la semana en que acaba, para enseñar el tiempo que queda. */
-export function WeeklyCard({ img, tag, title, text, pct, week, onOpen }: { img: string; tag: string; title: string; text: string; pct?: number; week?: string; onOpen: () => void }) {
-  const done = pct !== undefined
+/** Tarjeta de un ejercicio semanal o de un examen. `pct`: su nota de esta semana, si está hecho. `week`: la semana en que acaba, para enseñar el tiempo que queda. `place`: la zona de Japón a la que pertenece. */
+export function WeeklyCard({ img, tag, title, text, place, pct, done = pct !== undefined, week, note, ace, repeat, locked, disabled, onOpen }: { img: string; tag: string; title: string; text: ReactNode; place?: string; pct?: number; done?: boolean; week?: string; /** Lo que pasa al tocarla, si hay que decirlo: por qué pregunta sigue o cuánto cuesta */ note?: ReactNode; /** Qué porcentaje acierta todo */ ace?: number; /** Se puede repetir siempre, como los exámenes: con nota sigue a color */ repeat?: boolean; /** Aún no ha salido */ locked?: boolean; disabled?: boolean; onOpen: () => void }) {
+  const over = done && !repeat
   return (
-    <button className={`sub-card weekly-card ${done ? 'done' : ''}`} onClick={onOpen}>
-      <span className="sub-img"><img src={img} alt="" loading="lazy" /><ImgTag text={tag} /></span>
+    <button className={`sub-card weekly-card ${over ? 'done' : ''} ${locked ? 'locked' : ''}`} disabled={disabled || locked} onClick={onOpen}>
+      <span className="sub-img"><img src={img} alt="" loading="lazy" /><ImgTag text={tag} />{locked && <span className="weekly-lock"><Icon name="lock" size={30} /></span>}</span>
       <Grade pct={pct} />
       <span className="sub-body">
+        {place && <span className="tag weekly-zone">{place}</span>}
         <span className="li-title"><Ja text={title} /></span>
         <span className="sub-desc">{text}</span>
-        {!done && week && <Deadline weekly last={addDays(week, 6)} />}
-        <span className="sub-foot">{done ? <><Progress pct={pct} />{week && <span className="sub-desc">El lunes, otra</span>}</> : <span className="weekly-cta">Empezar</span>}</span>
+        {!over && ace !== undefined && <span className="weekly-ace">Solo el {ace}% acierta todo</span>}
+        {!over && week && <Deadline weekly last={addDays(week, 6)} />}
+        {over ? <span className="sub-foot"><Progress pct={pct} />{week && <span className="sub-desc">El lunes, otra</span>}</span> : !locked && note && <span className="sub-foot"><span className="weekly-note">{note}</span></span>}
       </span>
+      {!locked && !disabled && <Chev />}
     </button>
   )
 }

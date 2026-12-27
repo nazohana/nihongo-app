@@ -26,11 +26,15 @@ export const SOUNDS = {
   dorado: { notes: [...run([C6, E6, G6, C7, E7], .07, (f, t) => bell(f, t, .8, .12)), ...[C5, G5].map((f) => ({ f, t: .05, d: 1.3, v: .1, type: 'triangle' as const, a: .04 }))], air: [{ t: 0, d: .7, f: 3000, to: 9500, q: 2, v: .1 }] },
   /** Gotas, una por perla */
   perlas: { notes: [C6, E6, D6, G6, E6, C7].map((f, i) => ({ f: f * .72, to: f, t: i * .085, d: .16, v: .26 })) },
-  /** Pieza del puzzle: burbuja al aparecer, brillo al cruzarla la luz y clic de madera al encajar */
+  /** Pieza mística: burbuja al aparecer, brillo al cruzarla la luz y clic de madera al encajar */
   pieza: { notes: [{ f: 220, to: 720, t: 0, d: .16, v: .4 }, { f: 480, to: 640, t: .3, d: .1, v: .16 }, { f: 540, to: 660, t: .5, d: .08, v: .08 }] },
   brillo: { notes: run([G6, C7, E7], .1, (f, t) => [{ f, t, d: .45, v: .07, a: .03 }]), air: [{ t: 0, d: .55, f: 3000, to: 9000, q: 2, v: .07 }] },
   encaja: { notes: [{ f: 330, to: 170, t: 0, d: .1, v: .5, type: 'triangle' }, ...bell(G5, .05, .45, .16), ...bell(C6, .13, .6, .18)], air: [{ t: 0, d: .035, f: 2400, v: .5 }] },
-  /** Avatar exclusivo: saludo alegre */
+  /** Invocación de un espíritu, solo si la grabación de FILES no está lista: un zumbido que sube con la luz, el destello y campanillas */
+  invoca: { notes: [{ f: 110, to: 330, t: 0, d: 3.4, v: .16, a: 1.6, hold: 1.4 }, ...run([C5, E5, G5, C6, E6, G6, C7], .4, (f, t) => [{ f, t: t + .35, d: .7, v: .05 + t * .02, a: .06 }]), ...run([G5, C6, E6, G6], .06, (f, t) => bell(f, t + 3.4, 1.4, .13)), { f: 180, to: 420, t: 3.85, d: .16, v: .22, type: 'triangle' }], air: [{ t: .8, d: 2.5, f: 1200, to: 9000, q: 1.5, v: .06 }, { t: 3.3, d: .6, f: 9000, to: 2500, q: .8, v: .12 }] },
+  /** Comida: tres bocados y una nota contenta */
+  comida: { notes: [...[0, .17, .34].map((t): Note => ({ f: 300, to: 180, t, d: .09, v: .3, type: 'triangle' })), ...bell(G5, .55, .4, .16), ...bell(C6, .66, .6, .16)], air: [0, .17, .34].map((t) => ({ t, d: .07, f: 1700, to: 900, q: 1, v: .22 })) },
+  /** Espíritu exclusivo: saludo alegre */
   avatar: { notes: run([G5, C6, E6], .11, (f, t) => [{ f, t, d: t > .2 ? .5 : .16, v: .16, type: 'triangle' }, { f: f * 2, t, d: .12, v: .04 }]) },
   /** Marco del ranking: gong y dos campanas */
   marco: { notes: [{ f: 196, t: 0, d: 1.5, v: .32 }, { f: 294, t: 0, d: 1.1, v: .14 }, { f: 541, t: 0, d: .6, v: .07 }, ...bell(G5, .28, .9, .14), ...bell(D6, .42, 1, .14)] },
@@ -45,7 +49,7 @@ export const SOUNDS = {
   cancion: { notes: run([C5, D5, G5, A5, D6], .075, (f, t) => [{ f, t, d: .6, v: .16, type: 'triangle' }, { f: f * 3, t, d: .1, v: .05 }]) },
   /** Historieta desbloqueada: dos páginas que pasan y dos notas */
   historieta: { notes: [...bell(E5, .3, .5, .2), ...bell(A5, .42, .7, .2)], air: [{ t: 0, d: .14, f: 1800, to: 4200, q: .9, v: .22 }, { t: .16, d: .14, f: 2000, to: 4800, q: .9, v: .2 }] },
-  /** Puzzle completo: pequeña fanfarria */
+  /** Espíritu invocado: pequeña fanfarria */
   badge: { notes: [...run([C5, E5, G5], .1, (f, t) => [{ f, t, d: .18, v: .18, type: 'triangle' as const }]), ...[C5, E5, G5, C6].map((f) => ({ f, t: .32, d: 1, v: .13, type: 'triangle' as const })), ...bell(C7, .38, .8, .08), ...bell(E7, .5, .8, .06)] },
   /** Duelo: los dos gatos llegan, golpe de tambor y choque de espadas al salir el VS */
   duelo: { notes: [{ f: 150, to: 52, t: .78, d: .5, v: .6 }, { f: 120, to: 46, t: 1, d: .7, v: .55 }, { f: 2350, t: 1, d: .5, v: .05, type: 'triangle' }, { f: 3180, t: 1, d: .4, v: .04, type: 'triangle' }], air: [{ t: 0, d: .8, f: 500, to: 3400, q: 1, v: .2 }, { t: .78, d: .06, f: 1500, v: .4 }, { t: 1, d: .3, f: 6500, to: 3500, q: 1.5, v: .16 }] },
@@ -66,8 +70,8 @@ export const SOUNDS = {
 } satisfies Record<string, { notes: Note[]; air?: Air[] }>
 export type PrizeSound = keyof typeof SOUNDS
 
-/** Sonidos grabados. Nivel superado: flauta, taikos y un coro que grita «so, so, so, sooo»; lo crea scripts/victoria.py */
-const FILES: Partial<Record<PrizeSound, string>> = { nivel: './sounds/victoria.m4a' }
+/** Sonidos grabados. Nivel superado: flauta, taikos y un coro que grita «so, so, so, sooo»; lo crea scripts/victoria.py. Invocación: campana, flauta, koto y voces; scripts/invocacion.py */
+const FILES: Partial<Record<PrizeSound, string>> = { nivel: './sounds/victoria.m4a', invoca: './sounds/invocacion.m4a' }
 const recorded: Partial<Record<PrizeSound, AudioBuffer>> = {}
 /** Deja lista una grabación un poco antes de que haga falta */
 export async function loadPrize(name: PrizeSound) {

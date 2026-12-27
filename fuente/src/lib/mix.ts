@@ -9,6 +9,7 @@ import { TOPIC_WORDS, VOCAB } from '../data/vocab'
 import { Asked, draw, drawOne, grammarUnits, vocabUnits, type Unit } from './engine'
 import { mangaFor } from './media'
 import { testLength } from './pace'
+import { PLACE_LENGTH, topicIn } from './place'
 import { conjTargets } from './practice'
 import { shuffle } from './random'
 import { getState } from './store'
@@ -82,7 +83,8 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   return [...out, ...extras]
 }
 
-const topicOf = (s: Subtopic) => +s.id.slice(1, 3)
+const topicNum = (id: string) => +id.slice(1, 3)
+const topicOf = (s: Subtopic) => topicNum(s.id)
 function focusOf(subs: Subtopic[]): Focus {
   const topics = [...new Set(subs.map((s) => s.id.slice(0, 3)))]
   // El vocabulario de la lección vale para todo el tema
@@ -138,9 +140,9 @@ export function buildVocabTest(words: VocabWord[], n = testLength()): Activity[]
 }
 
 /** Actividades de «Practicar N5» y «Practicar N4» */
-export const PRACTICE_LENGTH = 20
-/** Práctica de un nivel entero: mezcla gramática de todos los temas y vocabulario. */
-export function buildExam(level: 'N5' | 'N4', n = PRACTICE_LENGTH): Activity[] {
+export const PRACTICE_LENGTH = { N5: PLACE_LENGTH, N4: 20 } as const
+/** Práctica de un nivel entero: mezcla gramática de todos los temas y vocabulario. La del N5 sirve además para saber por dónde se va en la Ruta (lib/place.ts): lo que queda por elegir sale de los temas con menos preguntas. */
+export function buildExam(level: 'N5' | 'N4', n: number = PRACTICE_LENGTH[level]): Activity[] {
   const subs = TOPICS.filter((t) => t.level === level).flatMap((t) => t.subtopics).filter((s) => s.items.length)
   const asked = new Asked()
   const g = buildSubsTest(subs, Math.round(n * 0.7), asked)
@@ -150,6 +152,19 @@ export function buildExam(level: 'N5' | 'N4', n = PRACTICE_LENGTH): Activity[] {
     const a = drawOne(withPic, asked, (src) => PICTURE[src], [], true) ?? drawOne(withPic, asked, (src) => PICTURE[src])
     if (!a) break
     g.push(a)
+  }
+  if (level === 'N5') {
+    const topics = TOPICS.filter((t) => t.level === level), count = new Map(topics.map((t) => [t.id, 0]))
+    const tally = (a: Activity) => { const id = topicIn(a); if (id) count.set(id, count.get(id)! + 1) }
+    g.forEach(tally)
+    while (g.length < n) {
+      const t = shuffle(topics).sort((a, b) => count.get(a.id)! - count.get(b.id)!)[0], own = vocabUnits(TOPIC_WORDS[t.id] ?? [], topicNum(t.id))
+      const [a] = draw(own.length ? own : grammarUnits(t.subtopics), 1, asked)
+      if (!a) break
+      g.push(a)
+      // También cuando sale una palabra de un tema anterior: así no se insiste en el mismo
+      count.set(t.id, count.get(t.id)! + 1)
+    }
   }
   return shuffle([...g, ...draw(words, n - g.length, asked)])
 }

@@ -33,6 +33,9 @@ const ROLES: Role[] = [
     return { tests: chance(`${id}|${week}|entera`) < 0.5 || loose.includes(day) ? 1 : 0, fail: r('bien') < 0.5 ? 0 : 0.4 }
   },
 ]
+/** Fallan un 25% más que al principio (pedido por el usuario), desde este día: los anteriores no cambian, para no mover un ranking ya empezado */
+const HARDER = 1.25, HARDER_FROM = '2027-01-01'
+const failOn = (fail: number, day: string) => (day >= HARDER_FROM ? fail * HARDER : fail)
 /** Cuántos hay */
 const RIVALS = 5
 /** De los días en los que su forma de estudiar le haría entrar, cuántos entra de verdad (pedido por el usuario: un 15% menos) */
@@ -81,7 +84,7 @@ export function botsNow(now = new Date()): BotStats[] {
         at.setMinutes(480 + Math.floor(r(`hora${t}`) * 900))
         if (at > now) continue
         let correct = 0
-        for (let q = 0; q < MAX_LENGTH; q++) if (r(`${t}/${q}`) >= fail) correct++
+        for (let q = 0; q < MAX_LENGTH; q++) if (r(`${t}/${q}`) >= failOn(fail, day)) correct++
         const won = testXp({ correct, total: MAX_LENGTH })
         totalXp += won
         if (!day.startsWith(month)) continue
@@ -99,5 +102,17 @@ export function botsNow(now = new Date()): BotStats[] {
 export function botScore(id: string, duel: string, day: string, total: number) {
   const r = (what: string) => chance(`${id}|${duel}|${what}`)
   const { fail } = ROLES[Math.floor(chance(`${id}|rol`) * ROLES.length)](day, r, id)
-  return Array.from({ length: total }, (_, q) => r(`duelo/${q}`)).filter((x) => x >= fail).length
+  return Array.from({ length: total }, (_, q) => r(`duelo/${q}`)).filter((x) => x >= failOn(fail, day)).length
+}
+
+/** Partidas simuladas para calcular aceRate */
+const TRIES = 50
+/** Qué porcentaje acierta todo en una misión de `n` preguntas: el resultado de 50 rivales simulados, que fallan como los del ranking. Sale siempre igual para esa misión y esa semana. */
+export function aceRate(id: string, week: string, n: number): number {
+  const aces = Array.from({ length: TRIES }, (_, i) => {
+    const bot = `mision|${week}|${id}|${i}`, r = (what: string) => chance(`${bot}|${what}`)
+    const { fail } = ROLES[Math.floor(r('rol') * ROLES.length)](week, r, bot)
+    return Array.from({ length: n }, (_, q) => r(`${q}`)).every((x) => x >= fail * HARDER)
+  }).filter(Boolean).length
+  return Math.round((aces / TRIES) * 100)
 }
