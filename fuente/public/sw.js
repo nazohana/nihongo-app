@@ -27,7 +27,7 @@ const ROUTE = [...['edo', 'nikko', 'akita', 'hokkaido', 'nagano', 'shirakawa', '
 const MISSION = ['jizo', 'fuji', 'onsen', 'templo', 'pagoda', 'arrozal', 'cedros', 'carpas', 'torii', 'hortensias', 'festival', 'luciernagas', 'luna', 'arces', 'zorros', 'te'].map((n) => './mision/' + n + '.webp')
 // Espíritus (src/data/spirits.ts), sus piedras y su comida
 const SPIRITS = [
-  ...['kasa', 'daruma'].flatMap((s) => ['cuerpo', 'triste', 'contento', 'feliz'].map((m) => s + '/' + m)),
+  ...['kasa', 'daruma'].flatMap((s) => ['cuerpo', 'desmayado', 'enfermo', 'triste', 'hambre', 'tocado', 'receloso', 'contento', 'feliz', 'flipando'].map((m) => s + '/' + m)),
   'piedras/kami', 'piedras/yokai', 'pieza', ...['dango', 'onigiri'].map((f) => 'comida/' + f),
 ].map((n) => './spirits/' + n + '.webp')
 /** El animal de cada zona de la Ruta: en su header de Home y en la lista de zonas */

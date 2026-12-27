@@ -1,47 +1,30 @@
-import { Chev } from './ui'
 import { FOODS } from '../data/shop'
-import { foodImg, HUNGER_MAX, kindName, useCare, type Care } from '../lib/spirits'
+import { spiritLines } from '../data/spiritVoices'
+import { foodImg, kindName, useCare, type Care } from '../lib/spirits'
 import { setPhoto, useStore } from '../lib/store'
-import { photoName } from './Badges'
 import './stone.css'
 
-const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
-/** Nombre sin la semana en la que se consiguió */
-export const spiritName = (photo = '') => (photo ? photoName(photo).split(', semana')[0] : 'El gato de Nekongo')
+export const KindTag = ({ kind, children }: { kind: Care['kind']; children?: string }) => <span className={`kind-tag kind-${kind}`}>{kindName(kind)}{children}</span>
 
-/** Cómo está y qué necesita */
-export function careText({ mood, hunger, exam, stock }: Care) {
-  if (mood === 'triste') return exam ? 'El último examen lo ha dejado triste. Dale de comer y se animará.'
-    : hunger >= HUNGER_MAX ? 'Está hambriento y triste. Practica o dale de comer.' : `Tiene hambre de ${daysText(hunger)}. Practica o dale de comer.`
-  if (mood === 'feliz') return 'Ha comido bien y está muy contento.'
-  return stock ? 'Está contento. Si hoy no practicas, se comerá lo que tienes guardado.' : 'Está contento. Practica hoy y comerá.'
+/** Bajo el nombre, en Perfil: qué es quien acompaña */
+export function CompanionTag() {
+  const care = useCare()
+  return care ? <KindTag kind={care.kind}> acompañante</KindTag> : null
 }
 
-export const KindTag = ({ kind }: { kind: Care['kind'] }) => <span className={`kind-tag kind-${kind}`}>{kindName(kind)}</span>
-
-/** En Perfil: cómo está quien te acompaña. Abre su comida, en la tienda. Una leyenda descansa siempre, así que no sale. */
+/** En Perfil: lo que cuenta quien te acompaña, con su voz, en el mismo pergamino que la piedra. Abre su comida, en la tienda. Una leyenda descansa siempre, así que no sale. */
 export function SpiritCard({ onFeed }: { onFeed: () => void }) {
   const care = useCare()
   const photo = useStore((s) => s.photo)
   if (!care) return null
-  return (
-    <button className="level-card spirit-card" onClick={onFeed}>
-      <img src={foodImg(FOODS[0].id)} alt="" draggable={false} />
-      <span className="spirit-info">
-        <b className="level-card-title">{spiritName(photo)}</b>
-        <KindTag kind={care.kind} />
-        <span>{careText(care)}</span>
-        <small>{care.stock ? `Comida guardada para ${daysText(care.stock)}` : 'Sin comida guardada'} · {care.mood === 'triste' ? 'Dar de comer' : 'Ver comida'}</small>
-      </span>
-      <Chev />
-    </button>
-  )
+  const [title, text] = spiritLines({ ...care, photo })
+  return <button className="makimono spirit-card" onClick={onFeed}><b>{title}</b><p>{text}</p></button>
 }
 
 /** Sobre la foto, cuando tiene hambre */
 export function HungryBubble() {
   const care = useCare()
-  return care?.mood === 'triste' ? <span className="avatar-hungry" role="img" aria-label="Tiene hambre"><img src={foodImg(FOODS[0].id)} alt="" draggable={false} /></span> : null
+  return care?.hunger ? <span className="avatar-hungry" role="img" aria-label="Tiene hambre"><img src={foodImg(FOODS[0].id)} alt="" draggable={false} /></span> : null
 }
 
 /** Al conseguir un espíritu: guardarlo con los que descansan o cuidarlo desde ya, que lo pone en la foto */

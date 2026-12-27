@@ -1,4 +1,4 @@
-import type { SpiritArt } from './spirits'
+import type { Mood, SpiritArt } from './spirits'
 
 /**
  * Dónde está la cara en cada dibujo, para ampliarla y centrarla cuando va de foto (components/Face.tsx).
@@ -11,13 +11,16 @@ export type Face = [x: number, y: number, d: number]
 export const ANY_FACE: Face = [.5, .45, .66]
 
 const SPIRIT_FACE: Record<SpiritArt, Face> = { kasa: [.5, .56, .86], daruma: [.5, .56, .86] }
+/** Las caras de la segunda lámina se dibujaron algo más pequeñas: se amplían más. La del desmayado deja sitio al alma que se le escapa. null: el encuadre de su espíritu. */
+const CLOSE: Face = [.5, .53, .76]
+const MOOD_FACE: Record<Mood, Face | null> = { triste: null, contento: null, feliz: null, enfermo: CLOSE, hambre: CLOSE, tocado: CLOSE, receloso: CLOSE, flipando: CLOSE, desmayado: [.55, .52, .84] }
 const KOI: Face = [.54, .4, .42]
 const DARUMA: Face = [.5, .43, .46]
 
 /** Por la ruta del dibujo dentro de public, sin la extensión */
 export const FACES: Record<string, Face> = {
-  // Los que tienen tres caras: el mismo encuadre para todas
-  ...Object.fromEntries(Object.entries(SPIRIT_FACE).flatMap(([a, face]) => ['triste', 'contento', 'feliz'].map((m) => [`spirits/${a}/${m}`, face]))),
+  // Los que tienen una cara por ánimo
+  ...Object.fromEntries(Object.entries(SPIRIT_FACE).flatMap(([a, face]) => Object.entries(MOOD_FACE).map(([m, own]) => [`spirits/${a}/${m}`, own ?? face]))),
   'avatar/neko': [.51, .47, .8],
   // Tienda
   'avatar/onigiri': [.5, .49, .54],
