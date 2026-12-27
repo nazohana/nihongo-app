@@ -53,16 +53,17 @@ export function curve(road: Point[]): Point[] {
   return [...out, road[road.length - 1]]
 }
 
-/** `n` puntos a la misma distancia por el camino, el primero al principio y el último al final */
+/** Lo que se separa de más el test, por su tejado: parte de un tramo */
+const TEMPLE = .13
+/** `n` puntos por el camino, a la misma altura unos de otros para que quepan el tejado y el nombre de cada carta */
 export function spread(line: Point[], n: number): Point[] {
-  const len = [0]
-  for (let i = 1; i < line.length; i++) len.push(len[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]))
-  const total = len[len.length - 1]
+  const top = line[0][1], tall = line[line.length - 1][1] - top
   return Array.from({ length: n }, (_, k) => {
-    const want = (total * k) / (n - 1), i = Math.max(1, len.findIndex((l) => l >= want - .001)), t = (want - len[i - 1]) / (len[i] - len[i - 1] || 1)
-    return [0, 1].map((j) => line[i - 1][j] + (line[i][j] - line[i - 1][j]) * t) as Point
+    const y = k === n - 1 ? top + tall : top + (tall * k) / (n - 1 + TEMPLE), i = Math.max(1, line.findIndex((p) => p[1] >= y - .001)), [a, b] = [line[i - 1], line[i]]
+    return [a[0] + (b[0] - a[0]) * ((y - a[1]) / (b[1] - a[1] || 1)), y]
   })
 }
+
 /** Qué parte de una línea se ha recorrido al llegar a un punto suyo (de 0 a 1) */
 export function partOf(line: Point[], to: Point): number {
   let near = 0, at = 0, total = 0, best = Infinity

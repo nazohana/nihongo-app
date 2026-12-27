@@ -3,7 +3,7 @@ import type { StartQuiz } from '../App'
 import { OmamoriArt } from '../components/LevelPath'
 import { showSnack } from '../components/Snackbar'
 import { Grade, Icon } from '../components/ui'
-import { FROM, JAPAN, PLAIN_ROAD, PLAIN_SPOT, TO, ZONE, ZONES, type Point, type Zone } from '../data/route'
+import { FROM, JAPAN, TO, ZONE, ZONES, type Point, type Zone } from '../data/route'
 import { topicsOf } from '../data/topics'
 import { useBack } from '../lib/back'
 import { weekOf } from '../lib/badges'
@@ -109,7 +109,7 @@ const OVER = 90
 const topOf = (i: number) => i * (ZONE[1] - OVER)
 /** Reparto de los puntos de una zona y el tramo de camino que lleva hasta cada uno */
 function layout(zone: Zone, steps: number) {
-  const line = curve(zone.road ?? PLAIN_ROAD)
+  const line = curve(zone.road)
   return { line, at: spread(line.filter(([, y]) => y >= FROM && y <= TO), steps) }
 }
 
@@ -161,39 +161,42 @@ function Trip({ at, start, paused, onBack, onInfo, onSub }: { at: Place; start: 
       </header>
       <div className="route-map trip" ref={box} style={{ aspectRatio: `${ZONE[0]} / ${height}` }}>
         {zones.map(({ zone }, i) => (
-          <div key={zone.id} className={`land ${zone.road ? '' : 'plain'} ${i ? 'joined' : ''}`} style={bandOf(i, height)}>
-            {zone.road && <img src={`./ruta/${zone.id}.webp`} loading="lazy" alt="" draggable={false} />}
+          <div key={zone.id} className={`land ${i ? 'joined' : ''}`} style={bandOf(i, height)}>
+            <img src={`./ruta/${zone.id}.webp`} loading="lazy" alt="" draggable={false} />
           </div>
         ))}
-        {zones.map(({ topic, zone, steps, line, at }, i) => {
+        {/* El camino, debajo de todas las cartas: el de una zona asoma en la anterior */}
+        {zones.map(({ zone, steps, line, at }, i) => {
           const hit = reached(steps, marks), before = i > 0 && !isDone(marks, zones[i - 1].topic.id)
           return (
-            <section key={zone.id} data-zone={i} aria-label={`Módulo ${i + 1}: ${zone.place}`} style={bandOf(i, height)}>
-              <svg className="route-line" viewBox={`0 0 ${ZONE.join(' ')}`} aria-hidden>
-                {!zone.road && <path className="line-road" d={toPath(line)} />}
-                <path className="line-todo" d={toPath(line)} />
-                <path className="line-done" d={toPath(line)} pathLength={1} style={{ strokeDashoffset: 1 - (hit === steps.length ? 1 : hit || !before ? partOf(line, at[hit]) : 0) }} />
-              </svg>
-              <Sign zone={zone} num={all.indexOf(topic) + 1} joined={i > 0} />
-              <ol>
-                {steps.map((s, k) => {
-                  const ok = isDone(completed, s.id), mine = s.id === next?.id
-                  return (
-                    <li key={s.id} id={`paso-${s.id}`} style={spot(at[k], ZONE)}>
-                      <button className={`step is-${s.kind} ${ok ? 'done' : ''} ${mine ? 'now' : ''}`} onClick={() => tap(s)} aria-label={`${s.name}${ok ? ', superado' : mine ? ', te toca' : ''}`}>
-                        <span className="step-tile"><img src={s.kind === 'test' ? './ruta/a-castillo.webp' : s.kind === 'vocab' ? `./covers/${topic.id}.webp` : `./subs/${s.id}.webp`} alt="" draggable={false} /></span>
-                        <Grade pct={completed[s.id]} />
-                        <span className="step-name">{s.name}</span>
-                      </button>
-                    </li>
-                  )
-                })}
-                <li style={spot(zone.spot ?? PLAIN_SPOT, ZONE)}><More zone={zone} done={isMoreDone(zone, state)} gold={isMoreWeekly(zone, state, week)} onClick={() => start(moreSpec(zone, state, week))} /></li>
-                <li style={spot([at[steps.length - 1][0] > ZONE[0] / 2 ? 205 : 820, TO - 20], ZONE)}><ZoneOmamori topic={topic} /></li>
-              </ol>
-            </section>
+            <svg key={zone.id} className="route-line" style={bandOf(i, height)} viewBox={`0 0 ${ZONE.join(' ')}`} aria-hidden>
+              <path className="line-todo" d={toPath(line)} />
+              <path className="line-done" d={toPath(line)} pathLength={1} style={{ strokeDashoffset: 1 - (hit === steps.length ? 1 : hit || !before ? partOf(line, at[hit]) : 0) }} />
+            </svg>
           )
         })}
+        {zones.map(({ topic, zone, steps, at }, i) => (
+          <section key={zone.id} data-zone={i} aria-label={`Módulo ${i + 1}: ${zone.place}`} style={bandOf(i, height)}>
+            <Sign zone={zone} num={all.indexOf(topic) + 1} joined={i > 0} />
+            <ol>
+              {steps.map((s, k) => {
+                const ok = isDone(completed, s.id), mine = s.id === next?.id
+                return (
+                  <li key={s.id} id={`paso-${s.id}`} style={spot(at[k], ZONE)}>
+                    <button className={`step is-${s.kind} ${ok ? 'done' : ''} ${mine ? 'now' : ''}`} onClick={() => tap(s)} aria-label={`${s.name}${ok ? ', superado' : mine ? ', te toca' : ''}`}>
+                      <span className="step-tile"><img src={s.kind === 'test' ? './ruta/a-castillo.webp' : s.kind === 'vocab' ? `./covers/${topic.id}.webp` : `./subs/${s.id}.webp`} alt="" draggable={false} /></span>
+                      <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />
+                      <Grade pct={completed[s.id]} />
+                      <span className="step-name">{s.name}</span>
+                    </button>
+                  </li>
+                )
+              })}
+              <li style={spot(zone.spot, ZONE)}><More zone={zone} done={isMoreDone(zone, state)} gold={isMoreWeekly(zone, state, week)} onClick={() => start(moreSpec(zone, state, week))} /></li>
+              <li style={spot([at[steps.length - 1][0] > ZONE[0] / 2 ? 205 : 820, TO - 20], ZONE)}><ZoneOmamori topic={topic} /></li>
+            </ol>
+          </section>
+        ))}
         {closed && <div className="trip-end" aria-hidden><Clouds /></div>}
       </div>
       {closed && <Closed zone={zoneOf(closed)} level={opensAt(state, closed.id)} />}
@@ -218,7 +221,7 @@ const Sign = ({ zone, num, joined }: { zone: Zone; num: number; joined: boolean 
 const More = ({ zone, done, gold, onClick }: { zone: Zone; done: boolean; gold: boolean; onClick: () => void }) => (
   <button className={`step more ${done ? 'done' : ''}`} onClick={onClick} aria-label={`Conoce más de ${zone.name}${done ? ', hecha' : gold ? ', con omamori dorado' : ''}`}>
     <span className="step-tile"><img className="more-animal" src={animal(zone)} alt="" draggable={false} /></span>
-    {done ? <span className="more-mark" aria-hidden>✓</span> : gold && <OmamoriArt className="weekly-omamori more-prize" color="oro" />}
+    {gold && <OmamoriArt className="weekly-omamori more-prize" color="oro" />}
     <span className="step-name">Conoce más<br />de {zone.name}</span>
   </button>
 )

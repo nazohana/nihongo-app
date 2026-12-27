@@ -4,6 +4,7 @@ Uso: python3 scripts/ruta.py <carpeta de los originales>  (nihongo-app/ruta)
 - zona-<id>.png (1024x1536, con el camino entrando y saliendo por el centro) → public/ruta/<id>.webp, con PAD más de suelo por arriba y por abajo, para unirla con las vecinas
 - nubes.png (dos nubes sin fondo, una encima de otra) → public/ruta/nube-1.webp y nube-2.webp: tapan la unión entre zonas
 - animales.png (4x4, ya sin fondo) → public/ruta/a-<animal>.webp
+- tejados.png (tres, de arriba abajo, sobre fondo liso) → public/ruta/t-vocab.webp, t-grammar.webp y t-test.webp: el remate de cada carta
 Una zona nueva necesita su camino medido sobre el dibujo: `road`, en src/data/route.ts."""
 import sys
 from pathlib import Path
@@ -73,7 +74,7 @@ def bare(strip):
             mask[:, x:x + w][cv2.morphologyEx(mask[:, x:x + w], cv2.MORPH_CLOSE, np.ones((1, w), 'uint8')) > 0] = 1
     return Image.fromarray(cv2.inpaint(a, cv2.dilate(mask, np.ones((13, 13), 'uint8')), 5, cv2.INPAINT_TELEA))
 
-PAD, EDGE = 130, 65  # en los bordes solo hay suelo y camino recto: se repiten sus últimos EDGE px, en espejo
+PAD, EDGE = 195, 65  # en los bordes solo hay suelo y camino recto: se repiten sus últimos EDGE px, en espejo
 for f in src.glob('zona-*.png'):
     im = centred(Image.open(f).convert('RGB'))
     w, h = im.size
@@ -115,3 +116,16 @@ for i, name in enumerate(ANIMALS):
         icon.save('public/icons/ruta.webp', quality=88, method=6)
         continue
     im.save(out / f'a-{name}.webp', quality=86, method=6)
+
+roofs = np.asarray(Image.open(src / 'tejados.png').convert('RGBA')).copy()
+if roofs[3, 3, 3] > 200:  # sin transparencia: fuera el fondo liso, desde los bordes
+    flat = (np.abs(roofs[..., :3].astype(int) - roofs[3, 3, :3]).sum(2) < 90).astype('uint8')
+    _, zone = cv2.connectedComponents(flat, connectivity=4)
+    back = (zone == zone[3, 3]).astype('uint8')
+    roofs[..., 3] = 255 - cv2.GaussianBlur(cv2.dilate(back, np.ones((3, 3), 'uint8')) * 255, (3, 3), 0)
+rows = np.flatnonzero((roofs[..., 3] > 128).sum(1) > 8)
+for name, part in zip(('vocab', 'grammar', 'test'), np.split(rows, np.flatnonzero(np.diff(rows) > 40) + 1)):
+    im = Image.fromarray(roofs[part[0]:part[-1] + 1])
+    im = im.crop(im.getchannel('A').point(lambda v: 255 * (v > 128)).getbbox())
+    im.thumbnail((360, 360), Image.LANCZOS)
+    im.save(out / f't-{name}.webp', quality=86, method=6)
