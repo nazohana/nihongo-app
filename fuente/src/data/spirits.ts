@@ -1,10 +1,14 @@
 /**
  * Espíritus: quien acompaña en la foto de perfil. Unos son kamis (divinos) y otros yokais (traviesos). Comen lo mismo (FOODS, en data/shop.ts).
- * Con dibujos propios (`art`): public/spirits/<art>/ cuerpo (sin fondo), triste, contento y feliz, que crea scripts/espiritus.py. Los demás siguen con su dibujo de siempre hasta que se dibujen.
+ * Con dibujos propios (`art`): public/spirits/<art>/ cuerpo (sin fondo) y una cara por cada ánimo (MOODS), que crea scripts/espiritus.py. Los demás siguen con su dibujo de siempre hasta que se dibujen.
  */
 export type SpiritKind = 'kami' | 'yokai'
-/** Hambriento y triste, contento y muy contento */
-export type Mood = 'triste' | 'contento' | 'feliz'
+/** Cómo puede estar, de peor a mejor, y cómo se dice. Cuándo le toca cada uno está en moodOf (lib/spirits.ts); lo que cuenta en su carta, en spiritVoices.ts */
+export const MOODS = {
+  desmayado: 'desmayado de hambre', enfermo: 'enfermo de hambre', triste: 'hambriento y triste', hambre: 'con hambre', tocado: 'magullado por un examen',
+  receloso: 'receloso', contento: 'contento', feliz: 'muy contento', flipando: 'entusiasmado con tu racha',
+}
+export type Mood = keyof typeof MOODS
 
 /** Los que tienen dibujos propios. Al añadir uno, ponlo también en SPIRITS de public/sw.js */
 export const SPIRIT_ARTS = ['kasa', 'daruma'] as const

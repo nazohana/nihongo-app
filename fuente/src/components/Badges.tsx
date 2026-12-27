@@ -32,7 +32,7 @@ import { playPrize } from '../lib/sounds'
 import './shop.css'
 import { Stone, StoneAwake, WholeStone } from './Stone'
 import { KindTag, SpiritButtons } from './Spirit'
-import { bodyImg, type Mood } from '../data/spirits'
+import { bodyImg, MOODS, type Mood } from '../data/spirits'
 import { spiritOf, startCare, useCare } from '../lib/spirits'
 import { tiltEvents } from './tilt'
 import { DEFAULT_NAME, markSeen, NAME_MAX, inRanking, RANKING_NOTICE, setName, setPhoto, setPlainFrame, setShowRomaji, studyDay, useStore } from '../lib/store'
@@ -46,7 +46,6 @@ export function Badge({ id, className = '', loop }: { id: string; className?: st
   return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} label={`${b.es}, ${b.label}`} className={className} loop={loop} /> : null
 }
 
-const MOOD: Record<Mood, string> = { triste: 'hambriento y triste', contento: 'contento', feliz: 'muy contento' }
 
 /** Imagen de perfil: el espíritu que acompaña, con la cara de cómo está y con el marco ganado en el ranking del mes pasado. Una leyenda lleva siempre el suyo. */
 export function Avatar() {
@@ -55,7 +54,7 @@ export function Avatar() {
   const mine = useMyFrame()
   const { tier, ring } = own ?? mine
   const mood = useCare()?.mood
-  return <Medal tier={tier} ring={ring} photo={photo ?? ''} mood={mood} label={`Tu espíritu${mood ? `, ${MOOD[mood]}` : ''}, ${frameName(tier)}`} className="avatar" />
+  return <Medal tier={tier} ring={ring} photo={photo ?? ''} mood={mood} label={`Tu espíritu${mood ? `, ${MOODS[mood]}` : ''}, ${frameName(tier)}`} className="avatar" />
 }
 
 const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`

@@ -1,5 +1,6 @@
 """Recorta las láminas de los espíritus, dibujadas sobre un color liso (plantilla de los textos para generarlas, en prompts.txt), y las deja en public/spirits.
   python3 scripts/espiritus.py espiritu <lámina.png> <id> <#fondo del avatar>   2x2: cuerpo entero, hambriento, contento y muy contento, sobre verde #00FF00
+  python3 scripts/espiritus.py estados  <lámina.png> <id> <#fondo del avatar>   3x2: las demás caras (STATES), sobre verde #00FF00
   python3 scripts/espiritus.py piedras  <lámina.png> <id> <id>                  dos piedras, una en cada mitad, sobre azul #0000FF
   python3 scripts/espiritus.py comidas  <lámina.png>                            3x2: SHEET (las que ya no se venden, a None), sobre azul #0000FF
   python3 scripts/espiritus.py comida   <lámina.png> <id>                       una sola, sobre azul #0000FF
@@ -68,21 +69,35 @@ def save(im, name, q=88):
     im.save(path, quality=q, method=6); print(path, im.size)
 
 
+STATES = ['flipando', 'hambre', 'receloso', 'tocado', 'enfermo', 'desmayado']
+
+
+def ungreen(im):
+    """El dibujo no lleva verde: el que haya es reflejo del fondo"""
+    a = np.asarray(im).copy()
+    a[..., 1] = np.minimum(a[..., 1], np.maximum(a[..., 0], a[..., 2]))
+    return Image.fromarray(a, 'RGBA')
+
+
 def spirit(sheet, id, bg):
     body, *faces = cells(Image.open(sheet), 2, 2, 1)
     save(square(body, 640), f'{id}/cuerpo')
-    # Las tres caras, con la misma escala y apoyadas abajo, como el gato de la app: fondo liso con grano de papel
+    avatars(faces, ('triste', 'contento', 'feliz'), id, bg)
+
+
+def avatars(faces, names, id, bg):
+    # Las caras, con la misma escala y apoyadas abajo, como el gato de la app: fondo liso con grano de papel
     ref = box(faces[1]); size = 600
     scale = size * .84 / max(ref[2] - ref[0], ref[3] - ref[1])
     rng = np.random.default_rng(7)
     grain = rng.normal(0, 5, (size, size, 1))
     base = np.array([int(bg[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
-    for im, name in zip(faces, ('triste', 'contento', 'feliz')):
+    for im, name in zip(faces, names):
         b = box(im)
         back = Image.fromarray((base + grain).clip(0, 255).astype(np.uint8)).convert('RGBA')
         im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
         layer = Image.new('RGBA', (size, size))
-        # Centradas por el cuerpo de la del medio; el pie toca el borde de abajo
+        # Centradas por el cuerpo de la segunda; el pie toca el borde de abajo
         layer.paste(im, (round(size / 2 - (ref[0] + ref[2]) / 2 * scale), round(size + 4 - b[3] * scale)))
         save(Image.alpha_composite(back, layer).convert('RGB'), f'{id}/{name}')
 
@@ -90,6 +105,7 @@ def spirit(sheet, id, bg):
 if __name__ == '__main__':
     kind, sheet, *rest = sys.argv[1:]
     if kind == 'espiritu': spirit(sheet, *rest)
+    elif kind == 'estados': avatars([ungreen(c) for c in cells(Image.open(sheet), 3, 2, 1)], STATES, *rest)
     elif kind == 'piedras':
         for im, id in zip(halves(Image.open(sheet)), rest): save(square(im, 900), f'piedras/{id}')
     elif kind == 'comidas':

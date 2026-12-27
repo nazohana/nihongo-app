@@ -11,7 +11,8 @@ import { BADGE_WEEKS } from '../data/badges'
 import { FOODS } from '../data/shop'
 import { AVATAR_ART, moodImg, YOKAI, type Mood, type SpiritArt, type SpiritKind } from '../data/spirits'
 import { addDays } from './badges'
-import { getState, notifyTestRecorded, spiritKey, SPIRIT_KEY, studyDay, update, useStore, type State } from './store'
+import { doneOf, type Done } from './pearls'
+import { getState, notifyTestRecorded, spiritKey, SPIRIT_KEY, streakDays, studyDay, update, useStore, type State } from './store'
 import { useToday } from './today'
 
 export interface Spirit { kind: SpiritKind; art?: SpiritArt }
@@ -31,11 +32,32 @@ export const HUNGER_MAX = 10
 /** Un examen con menos aciertos que estos lo deja triste */
 export const BAD_EXAM = 50
 
+/** Días seguidos con los que se entusiasma */
+export const GREAT_STREAK = 7
+/** Con tantas rachas cortadas en los últimos días, no se fía */
+const BREAKS = { times: 3, days: 21 }
+/** Veces que se ha cortado la racha hace poco */
+function recentBreaks({ days, saved }: Done, today: string) {
+  const all = new Set(days)
+  let n = 0, alive = false
+  for (let d = addDays(today, -BREAKS.days); d < today; d = addDays(d, 1)) {
+    if (all.has(d)) alive = true
+    else if (alive && !saved.has(d)) { n++; alive = false }
+  }
+  return n
+}
+/** Su ánimo: primero cuenta el hambre y el mal examen de hoy, y después si se practica y cómo va la racha */
+function moodOf({ hunger, exam, fed, studied, streak, breaks }: { hunger: number; exam: boolean; /** Se le ha dado de comer hoy */ fed: boolean; /** Se ha practicado hoy */ studied: boolean; streak: number; breaks: number }): Mood {
+  if (hunger) return hunger >= 7 ? 'desmayado' : hunger >= 4 ? 'enfermo' : exam ? 'tocado' : hunger >= 2 ? 'triste' : 'hambre'
+  if (studied) return streak >= GREAT_STREAK ? 'flipando' : 'feliz'
+  return fed ? 'feliz' : breaks >= BREAKS.times ? 'receloso' : 'contento'
+}
+
 const FOOD = 'compra/comida/'
 export const foodKey = (id: string, at = Date.now()) => `${FOOD}${id}/${at}`
 
 type Source = Pick<State, 'days' | 'exams' | 'pearls' | 'photo'>
-export interface Care extends Spirit { mood: Mood; /** Días de hambre */ hunger: number; /** Raciones guardadas: una por día */ stock: number; /** Está triste por un examen de hoy */ exam: boolean }
+export interface Care extends Spirit { mood: Mood; /** Días de hambre */ hunger: number; /** Raciones guardadas: una por día */ stock: number; /** Días seguidos */ streak: number }
 
 /** Cómo está el espíritu que se lleva. Sin valor si está en reposo (una leyenda). */
 export function careOf(s: Source, today = studyDay()): Care | undefined {
@@ -72,8 +94,8 @@ export function careOf(s: Source, today = studyDay()): Care | undefined {
       if (eaten) { stock -= eaten; add(who, -eaten) }
     }
   }
-  const left = hunger.get(photo) ?? 0
-  return { ...me, hunger: left, stock, exam: exam && left > 0, mood: left ? 'triste' : studied.has(today) || fed ? 'feliz' : 'contento' }
+  const left = hunger.get(photo) ?? 0, done = doneOf(s), streak = streakDays(done.days, done.saved, new Date(`${today}T12:00`))
+  return { ...me, hunger: left, stock, streak, mood: moodOf({ hunger: left, exam, fed, studied: studied.has(today), streak, breaks: recentBreaks(done, today) }) }
 }
 export function useCare() {
   const today = useToday()
