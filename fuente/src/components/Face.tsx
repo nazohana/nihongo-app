@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react'
-import { ANY_FACE, FACES } from '../data/faces'
+import { faceOf } from '../data/faces'
 import type { Mood } from '../data/spirits'
 import { faceImg } from '../lib/spirits'
 import type { Tier } from '../lib/badges'
@@ -15,7 +15,7 @@ export function Face({ photo, tier, mood }: { photo?: string; tier?: Tier; mood?
   const [broken, setBroken] = useState('')
   const src = (mood && faceImg(photo, mood)) || photoImg(photo)
   const shown = broken === src ? photoImg() : src
-  const [x, y, d] = FACES[shown.slice(2, -5)] ?? ANY_FACE
+  const [x, y, d] = faceOf(shown.slice(2, -5))
   const size = (tier ? (HOLE[tier] ?? .64) / ART : 1) / d
   const style: CSSProperties = { width: `${size * 100}%`, left: `${50 - x * size * 100}%`, top: `${50 - y * size * 100}%` }
   return <span className={`face ${tier ? 'medal-art' : ''}`}><img src={shown} alt="" loading="lazy" draggable={false} style={style} onError={() => setBroken(src)} /></span>

@@ -1,10 +1,10 @@
-"""Recorta las láminas de los espíritus, dibujadas sobre un color liso (plantilla de los textos para generarlas, en prompts.txt), y las deja en public/spirits.
-  python3 scripts/espiritus.py espiritu <lámina.png> <id> <#fondo del avatar>   2x2: cuerpo entero, hambriento, contento y muy contento, sobre verde #00FF00
-  python3 scripts/espiritus.py estados  <lámina.png> <id> <#fondo del avatar>   3x2: las demás caras (STATES), sobre verde #00FF00
+"""Recorta las láminas de los espíritus, dibujadas sobre un color liso o ya sin fondo (plantilla de los textos para generarlas, en prompts.txt), y las deja en public/spirits.
+  python3 scripts/espiritus.py caras    <lámina.png> <id> <#fondo del avatar>   3x3: una cara por ánimo, en el orden de MOODS
+  python3 scripts/espiritus.py cuerpos  <lámina.png> <id> <id> …                3x2: de cuerpo entero, uno por hueco, para la invocación; «-» se salta el hueco
   python3 scripts/espiritus.py piedras  <lámina.png> <id> <id>                  dos piedras, una en cada mitad, sobre azul #0000FF
   python3 scripts/espiritus.py comidas  <lámina.png>                            3x2: SHEET (las que ya no se venden, a None), sobre azul #0000FF
   python3 scripts/espiritus.py comida   <lámina.png> <id>                       una sola, sobre azul #0000FF
-Los originales están en /mnt/project-files/nihongo-app/espiritus/."""
+El fondo es verde #00FF00 o, si el espíritu lleva algo verde, azul #0000FF. Los originales están en /mnt/project-files/nihongo-app/espiritus/."""
 import sys
 from pathlib import Path
 import numpy as np
@@ -69,43 +69,84 @@ def save(im, name, q=88):
     im.save(path, quality=q, method=6); print(path, im.size)
 
 
-STATES = ['flipando', 'hambre', 'receloso', 'tocado', 'enfermo', 'desmayado']
+MOODS = ['desmayado', 'enfermo', 'triste', 'hambre', 'tocado', 'receloso', 'contento', 'feliz', 'flipando']
 
 
-def ungreen(im):
-    """El dibujo no lleva verde: el que haya es reflejo del fondo"""
-    a = np.asarray(im).copy()
-    a[..., 1] = np.minimum(a[..., 1], np.maximum(a[..., 0], a[..., 2]))
+def nobg(im):
+    """Sin fondo: el que ya trae, o quitándole el verde o el azul"""
+    if im.mode == 'RGBA' and im.getpixel((0, 0))[3] == 0: return im
+    r, g, b = im.convert('RGB').getpixel((2, 2)); ch = 1 if g > b else 2
+    a = np.asarray(cut(im, ch)).copy()
+    if ch == 1: a[..., 1] = np.minimum(a[..., 1], np.maximum(a[..., 0], a[..., 2]))  # el verde que quede es reflejo del fondo
     return Image.fromarray(a, 'RGBA')
 
 
-def spirit(sheet, id, bg):
-    body, *faces = cells(Image.open(sheet), 2, 2, 1)
-    save(square(body, 640), f'{id}/cuerpo')
-    avatars(faces, ('triste', 'contento', 'feliz'), id, bg)
+def seam(v, size, n):
+    """En qué fila o columna cae cada punto, cortando cerca de la raya de los huecos por donde menos tinta hay"""
+    count, cell = np.bincount(v, minlength=size), size / n
+    cuts = []
+    for k in range(1, n):
+        lo, hi = round((k - .14) * cell), round((k + .14) * cell)
+        cuts.append(lo + int(np.argmin(count[lo:hi] + abs(np.arange(lo, hi) - k * cell) * .01)))
+    return np.searchsorted(cuts, v, side='right')
 
 
-def avatars(faces, names, id, bg):
-    # Las caras, con la misma escala y apoyadas abajo, como el gato de la app: fondo liso con grano de papel
-    ref = box(faces[1]); size = 600
-    scale = size * .84 / max(ref[2] - ref[0], ref[3] - ref[1])
-    rng = np.random.default_rng(7)
-    grain = rng.normal(0, 5, (size, size, 1))
+def figures(im, cols, rows, step=4):
+    """Separa los dibujos por manchas, porque a veces se salen de su hueco: cada cuerpo es del hueco donde tiene el centro. Devuelve el dibujo de cada hueco y su mancha más grande."""
+    im = nobg(im); a = np.asarray(im)
+    h, w = im.height // step, im.width // step
+    mask = (a[:h * step, :w * step, 3] > 60).reshape(h, step, w, step).any((1, 3))
+    seen, cell = np.zeros((h, w), bool), np.full((h, w), -1)
+    spots = []
+    for y0, x0 in zip(*np.where(mask)):
+        if seen[y0, x0]: continue
+        seen[y0, x0] = True; spot, i = [(y0, x0)], 0
+        while i < len(spot):
+            y, x = spot[i]; i += 1
+            for v, u in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= v < h and 0 <= u < w and mask[v, u] and not seen[v, u]: seen[v, u] = True; spot.append((v, u))
+        if len(spot) >= 4: spots.append(np.array(spot).T)  # las demás son motas
+    main = {}
+    for ys, xs in sorted(spots, key=lambda s: -s[0].size):
+        if max(np.ptp(xs) * cols / w, np.ptp(ys) * rows / h) > 1.2: at = seam(ys, h, rows) * cols + seam(xs, w, cols)  # dos que se tocan
+        elif len(main) < cols * rows: at = np.full(len(xs), int(ys.mean() * rows / h) * cols + int(xs.mean() * cols / w))
+        else: at = np.full(len(xs), min(main, key=lambda c: np.hypot(main[c][0] - xs.mean(), main[c][1] - ys.mean()).min()))  # chispas, gotas…: del cuerpo más cercano
+        cell[ys, xs] = at
+        for c in set(at.tolist()):
+            if c not in main: main[c] = xs[at == c], ys[at == c]
+    # Un poco más ancha que la mancha, para no comerse el borde
+    out = []
+    for c in range(cols * rows):
+        m = cell == c; g = m.copy(); g[1:] |= m[:-1]; g[:-1] |= m[1:]; g[:, 1:] |= m[:, :-1]; g[:, :-1] |= m[:, 1:]
+        big = np.zeros(a.shape[:2], bool); big[:h * step, :w * step] = g.repeat(step, 0).repeat(step, 1)
+        b = a.copy(); b[~big] = 0
+        out.append((Image.fromarray(b, 'RGBA'), tuple(v * step + step / 2 for v in main[c])))
+    return out
+
+
+FILL = .97  # lo que ocupa el cuerpo del círculo de la foto: cabe el gesto entero
+
+
+def moods(sheet, id, bg, size=480):
     base = np.array([int(bg[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
-    for im, name in zip(faces, names):
-        b = box(im)
-        back = Image.fromarray((base + grain).clip(0, 255).astype(np.uint8)).convert('RGBA')
-        im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
-        layer = Image.new('RGBA', (size, size))
-        # Centradas por el cuerpo de la segunda; el pie toca el borde de abajo
-        layer.paste(im, (round(size / 2 - (ref[0] + ref[2]) / 2 * scale), round(size + 4 - b[3] * scale)))
-        save(Image.alpha_composite(back, layer).convert('RGB'), f'{id}/{name}')
+    grain = np.random.default_rng(7).normal(0, 5, (size, size, 1))
+    back = Image.fromarray((base + grain).clip(0, 255).astype(np.uint8)).convert('RGBA')
+    for (im, (xs, ys)), name in zip(figures(Image.open(sheet), 3, 3), MOODS):
+        # Al desmayado se le escapa el alma, y tiene que verse
+        if name == 'desmayado': ys, xs = np.where(np.asarray(im)[::4, ::4, 3] > 60); xs, ys = xs * 4 + 2, ys * 4 + 2
+        cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
+        s = size * FILL / 2 / np.percentile(np.hypot(xs - cx, ys - cy), 98.5)
+        half = size / s / 2
+        layer = im.transform((size, size), Image.AFFINE, (1 / s, 0, cx - half, 0, 1 / s, cy - half), Image.BICUBIC)
+        save(Image.alpha_composite(back, layer).convert('RGB'), f'{id}/{name}', 80)
 
 
 if __name__ == '__main__':
     kind, sheet, *rest = sys.argv[1:]
-    if kind == 'espiritu': spirit(sheet, *rest)
-    elif kind == 'estados': avatars([ungreen(c) for c in cells(Image.open(sheet), 3, 2, 1)], STATES, *rest)
+    if kind == 'caras': moods(sheet, *rest)
+    elif kind == 'cuerpos':
+        for (im, _), id in zip(figures(Image.open(sheet), 3, 2), rest):
+            if id != '-': save(square(im, 640), f'{id}/cuerpo')
     elif kind == 'piedras':
         for im, id in zip(halves(Image.open(sheet)), rest): save(square(im, 900), f'piedras/{id}')
     elif kind == 'comidas':

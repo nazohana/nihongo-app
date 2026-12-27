@@ -18,7 +18,7 @@ import { useToday } from './today'
 export interface Spirit { kind: SpiritKind; art?: SpiritArt }
 /** Qué espíritu es una foto. Las leyendas y los dibujos que ya no se ganan no lo son: están siempre en reposo. */
 export function spiritOf(photo = ''): Spirit | undefined {
-  if (!photo) return { kind: 'kami' } // el gato
+  if (!photo) return { kind: 'kami', art: 'neko' } // el gato
   const [group, id] = photo.split('/')
   if (group === 'tienda' || group === 'nivel') return { kind: YOKAI.has(id) ? 'yokai' : 'kami', art: AVATAR_ART[id] }
   if (id !== '8') return

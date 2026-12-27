@@ -1,6 +1,6 @@
 /**
  * Espíritus: quien acompaña en la foto de perfil. Unos son kamis (divinos) y otros yokais (traviesos). Comen lo mismo (FOODS, en data/shop.ts).
- * Con dibujos propios (`art`): public/spirits/<art>/ cuerpo (sin fondo) y una cara por cada ánimo (MOODS), que crea scripts/espiritus.py. Los demás siguen con su dibujo de siempre hasta que se dibujen.
+ * Con dibujos propios (`art`): public/spirits/<art>/ una cara por cada ánimo (MOODS) y, si se invoca con la piedra, cuerpo (sin fondo); los crea scripts/espiritus.py. Los demás siguen con su dibujo de siempre hasta que se dibujen.
  */
 export type SpiritKind = 'kami' | 'yokai'
 /** Cómo puede estar, de peor a mejor, y cómo se dice. Cuándo le toca cada uno está en moodOf (lib/spirits.ts); lo que cuenta en su carta, en spiritVoices.ts */
@@ -11,7 +11,11 @@ export const MOODS = {
 export type Mood = keyof typeof MOODS
 
 /** Los que tienen dibujos propios. Al añadir uno, ponlo también en SPIRITS de public/sw.js */
-export const SPIRIT_ARTS = ['kasa', 'daruma'] as const
+export const SPIRIT_ARTS = [
+  'neko', 'carpa', 'daruma', 'kasa', 'tambor', 'taza', 'abanico',
+  'sandalia', 'kotatsu', 'piedra', 'peonza', 'kokeshi', 'espejo',
+  'tetera', 'zorro', 'farolillo', 'armadura', 'mortero',
+] as const
 export type SpiritArt = (typeof SPIRIT_ARTS)[number]
 export const moodImg = (art: SpiritArt, mood: Mood = 'contento') => `./spirits/${art}/${mood}.webp`
 export const bodyImg = (art: SpiritArt) => `./spirits/${art}/cuerpo.webp`
@@ -19,7 +23,10 @@ export const bodyImg = (art: SpiritArt) => `./spirits/${art}/cuerpo.webp`
 /** Los de la tienda y del camino de niveles que son yokais; el resto son kamis */
 export const YOKAI = new Set(['kappa', 'onigiri', 'taiyaki', 'peonza', 'cojin', 'bento', 'kendama', 'furoshiki', 'tanuki', 'maneki', 'samurai'])
 /** Los de la tienda y del camino de niveles que ya tienen dibujos propios */
-export const AVATAR_ART: Record<string, SpiritArt | undefined> = { kappa: 'kasa' }
+export const AVATAR_ART: Record<string, SpiritArt | undefined> = {
+  onigiri: 'sandalia', kappa: 'kasa', taiyaki: 'kotatsu', piedra: 'piedra', peonza: 'peonza', kokeshi: 'kokeshi', espejo: 'espejo',
+  tanuki: 'tetera', kitsune: 'zorro', maneki: 'farolillo', samurai: 'armadura', usagi: 'mortero',
+}
 
 /**
  * La piedra que guarda al espíritu de una semana. No dice quién es: solo se puede entrever si es kami (entera, clara y cuidada) o yokai (rota, gastada y con musgo).

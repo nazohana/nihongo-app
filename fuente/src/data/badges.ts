@@ -3,7 +3,7 @@ import type { StoneKanji } from './stoneKanji'
 
 /**
  * Espíritu de cada semana (en el código, badge): se consigue juntando las 4 piezas de la piedra que lo guarda (components/Stone.tsx).
- * Para añadir una semana: dibuja su espíritu y recórtalo con «scripts/espiritus.py espiritu», ponlo en SPIRIT_ARTS (data/spirits.ts) y en SPIRITS de public/sw.js,
+ * Para añadir una semana: dibuja su espíritu y recórtalo con «scripts/espiritus.py» (caras y cuerpos), ponlo en SPIRIT_ARTS (data/spirits.ts) y en SPIRITS de public/sw.js,
  * y añade aquí su entrada. Las dos primeras semanas son anteriores y tienen además su dibujo en public/badges/<lunes>/.
  * El fuego está reservado para el badge de leyenda: ninguna semana puede usarlo.
  */
@@ -31,7 +31,7 @@ export const BADGE_WEEKS: BadgeWeek[] = [
     id: '2026-12-21',
     theme: 'コイ|La carpa',
     promo: 'En Japón la carpa es símbolo de constancia: nada contra la corriente y, según la leyenda, la que remonta la cascada se convierte en dragón.',
-    kind: 'kami', stone: { base: 'kami', flip: true, tone: 'hue-rotate(150deg) saturate(.7)' }, glow: { kanji: '鯉', color: '#2fd0b5' }, omamori: true,
+    kind: 'kami', art: 'carpa', stone: { base: 'kami', flip: true, tone: 'hue-rotate(150deg) saturate(.7)' }, glow: { kanji: '鯉', color: '#2fd0b5' }, omamori: true,
     names: {
       1: '川{かわ}の 石{いし}|Piedras del río', 2: '水草{みずくさ}|Una planta acuática', 3: 'ハスの つぼみ|Capullo de loto', 4: 'ハスの 花{はな}|Flor de loto',
       5: '青{あお}い コイ|Carpa azul', 6: 'サンゴの 庭{にわ}|Jardín de coral', 7: '白{しろ}い 波{なみ}|Olas blancas', 8: '滝{たき}を 登{のぼ}る コイ|Carpa que remonta la cascada',
@@ -53,6 +53,27 @@ export const BADGE_WEEKS: BadgeWeek[] = [
     promo: 'En Japón se cuenta que los objetos que cumplen cien años despiertan. Este viejo paraguas se despertó con un solo ojo, un solo pie y muchas ganas de reír.',
     kind: 'yokai', art: 'kasa', stone: { base: 'yokai' }, glow: { kanji: '傘', color: '#35b4ff' },
     names: { 8: 'かさおばけ|Kasa-obake, el paraguas travieso' },
+  },
+  {
+    id: '2027-01-11',
+    theme: '太鼓{たいこ}の 神{かみ}さま|El kami del tambor',
+    promo: 'El taiko anima las fiestas de todo Japón y, según la tradición, su voz llega hasta los dioses. Este se despierta con el primer golpe y ya no hay quien lo pare.',
+    kind: 'kami', art: 'tambor', stone: { base: 'kami', w: .92, tone: 'hue-rotate(-20deg) saturate(1.2)' }, glow: { kanji: '鼓', color: '#ff7a4d' },
+    names: { 8: '太鼓{たいこ}の 神{かみ}さま|Kami del tambor, el que nunca baja el ritmo' },
+  },
+  {
+    id: '2027-01-18',
+    theme: '茶{ちゃ}わんの おばけ|El yokai de la taza',
+    promo: 'En Japón, lo que se rompe se puede reparar con oro y queda aún más bonito. Esta vieja taza de té lleva su cicatriz con orgullo, y siempre tiene algo que contar.',
+    kind: 'yokai', art: 'taza', stone: { base: 'yokai', flip: true, h: .92, tone: 'hue-rotate(35deg) saturate(.8)' }, glow: { kanji: '茶', color: '#8fd14f' },
+    names: { 8: '茶{ちゃ}わんの おばけ|Yokai de la taza, la de la cicatriz de oro' },
+  },
+  {
+    id: '2027-01-25',
+    theme: '扇子{せんす}の 神{かみ}さま|El kami del abanico',
+    promo: 'El abanico se abre hacia fuera, como un futuro que se ensancha: por eso en Japón trae buena suerte. Este baila cada vez que aprendes una palabra.',
+    kind: 'kami', art: 'abanico', stone: { base: 'kami', flip: true, h: .94, tone: 'hue-rotate(-45deg) saturate(.9)' }, glow: { kanji: '扇', color: '#ff8fb0' },
+    names: { 8: '扇子{せんす}の 神{かみ}さま|Kami del abanico, la que baila con la suerte' },
   },
 ]
 
