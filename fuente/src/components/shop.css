@@ -2,7 +2,7 @@
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Nivel, racha, repaso y perlas, con el mismo espacio entre ellos. Si no caben, se acorta la barra de nivel. */
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; max-width: 1136px; margin: 0 auto; padding: calc(6px + env(safe-area-inset-top)) max(48px, env(safe-area-inset-right)) 6px 48px; }
-.level-chip { position: relative; display: flex; align-items: center; gap: 0; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 14px; line-height: 1; white-space: nowrap; }
+.level-chip { position: relative; display: flex; align-items: center; gap: 0; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 13.5px; line-height: 1; white-space: nowrap; }
 .level-chip::after { content: ''; position: absolute; inset: -4px; }
 .level-chip .lv-num { flex: none; position: relative; z-index: 1; min-width: 36px; padding: 6px 8px; border-radius: 4px; font-size: 20px; line-height: 1; text-align: center; }
 .level-chip .spark-bar { flex: 0 1 auto; width: clamp(40px, 12vw, 96px); margin-left: -2px; }
@@ -21,7 +21,7 @@ button.pearl-chip { position: relative; box-shadow: 2px 2px 0 var(--ink); }
 /* La zona que se puede tocar mide 44px aunque el chip sea más bajo */
 button.pearl-chip::after { content: ''; position: absolute; inset: -6px -4px; }
 button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
-.pearl-tip { position: fixed; z-index: 18; margin: 0; padding: 10px 14px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); font-weight: 800; pointer-events: none; animation: tip-in .15s ease; }
+.pearl-tip { position: fixed; z-index: 18; margin: 0; padding: 10px 12px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); font-weight: 800; pointer-events: none; animation: tip-in .15s ease; }
 .pearl-tip::before { content: ''; position: absolute; right: var(--arrow); top: -9px; width: 14px; height: 14px; margin-right: -9px; border: solid var(--ink); border-width: 2.5px 0 0 2.5px; background: var(--card); transform: rotate(45deg); }
 @keyframes chip-pop { 40% { transform: scale(1.3); } }
 .quiz-head.ending { transform: translateY(-200vh); }
@@ -36,7 +36,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 /* ---------- Omamori ---------- */
 .omamori-modal { overflow: hidden; }
 .omamori-stage { place-self: center; display: flex; flex-direction: column; align-items: center; gap: 18px; color: #fff6e4; text-align: center; }
-.omamori-stage h2 { margin: 0; padding-inline: 16px; text-wrap: balance; font-family: "Fredoka", var(--round); font-stretch: 87.5%; font-size: min(9vw, max(24px, calc(34px + var(--fs, 0px)))); line-height: 1.15; animation: in .4s ease both; }
+.omamori-stage h2 { margin: 0; padding-inline: 16px; text-wrap: balance; font-family: "Fredoka", var(--round); font-stretch: 87.5%; font-size: min(9vw, max(24px, calc(36px + var(--fs, 0px)))); line-height: 1.15; animation: in .4s ease both; }
 .omamori-hint { margin: 0; font-weight: 700; animation: hint 1.6s ease-in-out infinite; }
 @keyframes hint { 50% { opacity: .55; } }
 .omamori-stage h2, .omamori-hint { transition: opacity .2s; }
@@ -96,7 +96,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 /* El dorado brilla mientras gira, antes de fundirse en dorado */
 .is-golden.is-open .omamori-flash { animation-name: flash-golden; }
 @keyframes flash-golden { 0% { opacity: 0; } 60% { opacity: .35; } 66%, 100% { opacity: 1; } }
-.prayer { margin: 10px 0 14px; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); line-height: 1.9; }
+.prayer { margin: 10px 0 12px; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); line-height: 1.9; }
 .prayer p { margin: 0; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 .prayer p + p { margin-top: 4px; }
 .prayer-es { text-wrap: pretty; line-height: 1.5; }
@@ -108,7 +108,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .scroll > .scroll-foot { background-image: url(./shop/pergamino-pie.webp); background-position: bottom; animation: scroll-foot .9s cubic-bezier(.3, .7, .3, 1) .35s both; }
 @keyframes scroll-mid { from { transform: scaleY(0); } }
 @keyframes scroll-foot { from { transform: translateY(calc(-100% + 90px)); } }
-.scroll-text { position: relative; padding: calc(14.3% + 14px) calc(9.6% + 10px) calc(13.7% + 12px); color: var(--ink); animation: scroll-text .5s ease 1s both; }
+.scroll-text { position: relative; padding: calc(14.3% + 12px) calc(9.6% + 10px) calc(13.7% + 12px); color: var(--ink); animation: scroll-text .5s ease 1s both; }
 @keyframes scroll-text { from { opacity: 0; } }
 .scroll-text .party-jp { margin-top: 0; }
 .scroll-text .prayer { margin: 6px 0 10px; font-size: min(8.6vw, max(16px, calc(19px + var(--fs, 0px)))); }
@@ -149,7 +149,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .omamori-stage.is-born .omamori::before { animation-name: gold-settle; }
 @keyframes gold-settle { 0% { transform: translate(-50%, -50%) scale(.4); } 30% { transform: translate(-50%, -50%) scale(1.7); } 100% { transform: translate(-50%, -50%); } }
 
-.prize-photo { display: block; aspect-ratio: 1; object-fit: cover; width: min(230px, 62%, 30vh); margin: 10px auto 14px; border: var(--border); border-radius: 50%; }
+.prize-photo { display: block; aspect-ratio: 1; object-fit: cover; width: min(230px, 62%, 30vh); margin: 10px auto 12px; border: var(--border); border-radius: 50%; }
 
 /* Experiencia doble */
 .x2-tag { display: inline-block; margin-left: 8px; padding: 4px 8px; border: 2px solid var(--ink); border-radius: 4px; background: #ffd84d; color: var(--ink); font-size: max(12px, calc(15px + var(--fs, 0px))); font-weight: 800; line-height: 1; vertical-align: middle; white-space: nowrap; }
@@ -179,14 +179,14 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 }
 
 /* ---------- Tienda ---------- */
-.shop-banner { position: relative; display: block; width: 100%; margin: 0 0 26px; padding: 0; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); overflow: hidden; text-align: left; background: #1d6f86; }
+.shop-banner { position: relative; display: block; width: 100%; margin: 0 0 24px; padding: 0; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); overflow: hidden; text-align: left; background: #1d6f86; }
 .shop-banner > img { display: block; width: 100%; height: clamp(150px, 24vw, 230px); object-fit: cover; object-position: 50% 25%; }
 .shop-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .shop-banner-text { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px 16px; background: var(--card); border-top: var(--border); font-size: max(12px, calc(15px + var(--fs, 0px))); }
-.shop-banner-cta { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; padding: 11px 20px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: #fff; font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); }
+.shop-banner-cta { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; padding: 11px 20px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: #fff; font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); }
 .shop-banner-cta img { width: 28px; height: 28px; filter: saturate(1.7) contrast(1.05); }
 .shop-banner-text b { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); }
-.shop-grid { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.shop-grid { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .shop-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shop-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .shop-card { display: flex; flex-direction: column; align-items: stretch; padding: 0; text-align: left; border: var(--border); border-radius: var(--round-row); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
@@ -197,10 +197,10 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-card:disabled .shop-art { filter: grayscale(.8); opacity: .6; }
 .shop-art { display: block; }
 .shop-art > img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
-.shop-art > .puzzle { width: min(200px, 84%); margin: 14px auto 4px; }
-.shop-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 10px 14px 12px; }
+.shop-art > .puzzle { width: min(200px, 84%); margin: 12px auto 4px; }
+.shop-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 10px 12px 12px; }
 .shop-info b { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.25; }
-.shop-info small { font-size: max(11px, calc(14px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }
+.shop-info small { font-weight: 500; font-size: max(11px, calc(13.5px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }
 .shop-info > :is(.price, .price-deal) { margin-top: auto; }
 /* Experiencias: la tarjeta abre su detalle */
 .exp-price { align-self: stretch; display: flex; justify-content: center; margin-top: auto; padding: 7px 8px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: #fff; font-weight: 800; }
@@ -213,11 +213,11 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .exp-card.wide b { font-size: min(max(13px, calc(18px + var(--fs, 0px))), 6.4vw); }
 .page.exp { padding-bottom: 0; }
 .exp-intro { max-width: 44em; margin: 0 0 20px; font-size: max(14px, calc(18px + var(--fs, 0px))); line-height: 1.55; }
-.exp-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.exp-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .exp-photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border: var(--border); border-radius: 4px; background: var(--card); }
 .exp-ai { display: block; margin: 8px 0 28px; color: var(--muted); font-size: max(11px, calc(13px + var(--fs, 0px))); }
 .exp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.exp-steps li { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); font-size: max(13px, calc(16px + var(--fs, 0px))); line-height: 1.45; }
+.exp-steps li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); font-size: max(13px, calc(16px + var(--fs, 0px))); line-height: 1.45; }
 .exp-steps b { font-size: max(13px, calc(17px + var(--fs, 0px))); }
 .exp-steps p { margin: 0; }
 .exp-steps b + p { margin-top: 4px; }
@@ -225,22 +225,22 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 /* Precio y botón, siempre a la vista sobre la barra inferior */
 .exp-buy { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 0 calc(50% - 50vw); padding: 12px max(48px, calc(50vw - 520px)); border-top: var(--border); background: var(--bg); }
 .exp-buy .price { font-size: max(16px, calc(22px + var(--fs, 0px))); font-weight: 800; }
-.exp-buy .btn { flex: 0 1 320px; padding: 14px 18px; }
+.exp-buy .btn { flex: 0 1 320px; padding: 12px 18px; }
 .exp-buy .btn.primary:disabled { opacity: 1; background: #d8c8a6; color: var(--muted); box-shadow: none; }
 @media (min-width: 900px) { .exp-photos { max-width: 760px; } .exp-steps { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .exp-photos { gap: 10px; } .exp-buy { padding-inline: 16px; } .exp-buy .btn { flex: 1 1 170px; } }
 #salvador { scroll-margin-top: 12px; }
-.shop-stack { display: grid; gap: 14px; margin-top: 14px; }
+.shop-stack { display: grid; gap: 12px; margin-top: 12px; }
 .shop-card.wide { flex-direction: row; width: 100%; }
 .shop-card.wide .shop-art { flex: 0 0 min(34%, 190px); }
 .shop-card.wide .shop-art img { height: 100%; }
-.shop-card.wide .shop-info { padding: 14px 18px; }
-.shop-art.big { width: min(230px, 62%); margin: 8px auto 14px; }
+.shop-card.wide .shop-info { padding: 12px 18px; }
+.shop-art.big { width: min(230px, 62%); margin: 8px auto 12px; }
 .shop-art.big > .puzzle { width: 100%; margin: 0; }
 .shop-art.big > img { border: var(--border); border-radius: 50%; }
 .modal.buy { z-index: 65; }
 .buy .btn-row { justify-content: center; }
-.buy-have { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; margin: 14px 0 0; }
+.buy-have { display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; }
 .buy-have img { width: 24px; height: 24px; }
 .buy-btn { display: flex; justify-content: center; align-items: center; gap: 8px; }
 .buy-btn .price { font-size: inherit; }
@@ -254,10 +254,10 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 /* ---------- Canciones bloqueadas en Temas ---------- */
 
 /* Tarjeta de Temas de lo que se acaba de comprar */
-.buy-card { width: min(100%, 360px); margin: 6px auto 14px; cursor: default; }
+.buy-card { width: min(100%, 360px); margin: 6px auto 12px; cursor: default; }
 
 /* Tema nuevo: el papel se desenrolla desde el centro cuando la ventana ha subido, sale el icono y se estampa el sello */
-.prize-topic { --open: 1s cubic-bezier(.45, .05, .25, 1) .5s both; position: relative; width: min(100%, 280px); margin: 14px auto 6px; aspect-ratio: 4 / 3; }
+.prize-topic { --open: 1s cubic-bezier(.45, .05, .25, 1) .5s both; position: relative; width: min(100%, 280px); margin: 12px auto 6px; aspect-ratio: 4 / 3; }
 .topic-paper { position: absolute; inset: 0; background: url(./shop/papel-liso.webp) center / 100% 100% no-repeat; animation: topic-paper var(--open); }
 @keyframes topic-paper { from { clip-path: inset(0 47%); } to { clip-path: inset(0 0); } }
 /* Los dos rollos se separan, adelgazan y se aplanan al llegar al borde */

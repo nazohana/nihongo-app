@@ -94,14 +94,14 @@
 @media (prefers-reduced-motion: reduce) { .party-card:has(.party-body > .makimono) :is(.party-body > *, .party-body ~ *) { animation: none !important; } }
 /* La piedra es lo que más se ve: todo el ancho, y el pergamino le pisa el pie */
 .party-body:has(> .makimono) { overflow-x: clip; }
-.party-body:has(> .makimono) > .stone { --room: calc(100vh - 460px); align-self: center; width: clamp(180px, var(--room), min(560px, 100vw - 12px)); margin: 0 -14px; }
+.party-body:has(> .makimono) > .stone { --room: calc(100vh - 460px); align-self: center; width: clamp(180px, var(--room), min(560px, 100vw - 12px)); margin: 0 -12px; }
 @supports (height: 1dvh) { .party-body:has(> .makimono) > .stone { --room: calc(100dvh - 460px); } }
 .puzzle-btn:has(.stone) { width: min(480px, 100%); }
 .puzzle-row > div:has(.makimono) { width: 100%; }
 .badge-modal .stone.puzzle-big { width: min(420px, 100%); margin: 0 auto 4px; }
 
 /* Cuidado del espíritu, en Perfil (Spirit.tsx) */
-.spirit-card { display: block; margin-bottom: 22px; background: none; font: inherit; cursor: pointer; }
+.spirit-card { display: block; margin-bottom: 24px; background: none; font: inherit; cursor: pointer; }
 .spirit-card:active { transform: scale(.985); }
 .spirit-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 /* Con hambre, un bocadillo con su comida al lado de la foto */

@@ -1,6 +1,6 @@
 import { mustInstall } from './install'
 
-const BG = '#e3d7bf'
+const BG = '#ebe2d0'
 
 /** Lienzo del tamaño de la pantalla con el gato como en #splash (styles.css) */
 function draw(art: HTMLImageElement, w: number, h: number, scale: number) {

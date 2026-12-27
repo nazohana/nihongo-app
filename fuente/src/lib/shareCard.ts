@@ -4,7 +4,7 @@ import { APP_URL } from './shareLink'
 import { fmtHours, monthCells, monthLabel, type YearStats } from './year'
 
 const W = 1080, H = 1920, M = 84
-const C = { bg: '#e3d7bf', card: '#f3ebdb', ink: '#463226', muted: '#684331', red: '#e76d4b', off: '#dccdb2' }
+const C = { bg: '#ebe2d0', card: '#f3ebdb', ink: '#463226', muted: '#684331', red: '#e76d4b', off: '#dccdb2' }
 const TITLE = '"Fredoka", "Hiragino Maru Gothic ProN", sans-serif'
 const TEXT = '"Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Arial Rounded MT Bold", system-ui, sans-serif'
 const MAX_BADGES = 12

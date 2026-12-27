@@ -1,6 +1,6 @@
 /* El gato que lee sentado en el suelo. Va por piezas (scripts/gato_libro.py), colocadas en % de este marco, de 883 x 1120 en la lámina.
    Sin animación (reducir movimiento) se queda mirando al centro del libro. */
-.reading { position: relative; isolation: isolate; flex: none; width: min(215px, 24vh); aspect-ratio: 883 / 1120; margin: 14px auto 18px; }
+.reading { position: relative; isolation: isolate; flex: none; width: min(215px, 24vh); aspect-ratio: 883 / 1120; margin: 12px auto 18px; }
 .reading::before { content: ''; position: absolute; z-index: -1; top: 50%; left: 50%; height: 72%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #f2a3a5; }
 .reading img { position: absolute; display: block; left: 0; top: 0; width: 100%; }
 .reading .reading-body { top: 35.71%; }

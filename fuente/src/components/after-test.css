@@ -29,14 +29,14 @@
 @keyframes bar-out { from { visibility: visible; } to { visibility: hidden; transform: scale(.85); opacity: 0; } }
 /* Nivel completado, en grande: el kanji en su etiqueta verde y la cifra debajo */
 .level-new { display: flex; flex-direction: column; align-items: center; }
-.level-big { margin: 12px 0 4px; min-width: 104px; box-sizing: border-box; padding: 14px 20px; border: var(--border); border-radius: 4px; box-shadow: 5px 5px 0 var(--ink); background: var(--olive); color: #fff; font-size: max(40px, calc(68px + var(--fs, 0px))); font-weight: 800; line-height: 1; }
+.level-big { margin: 12px 0 4px; min-width: 104px; box-sizing: border-box; padding: 12px 20px; border: var(--border); border-radius: 4px; box-shadow: 5px 5px 0 var(--ink); background: var(--olive); color: #fff; font-size: max(40px, calc(68px + var(--fs, 0px))); font-weight: 800; line-height: 1; }
 .level-digit { margin: 8px 0 0; font-weight: 800; color: var(--green); font-size: max(16px, calc(26px + var(--fs, 0px))); }
 /* Sale de la pastilla del final de la barra (--from, en AfterTest.tsx) */
 @keyframes level-big { from { transform: var(--from, scale(.4)); } }
 @keyframes level-new { from { transform: scale(.4); opacity: 0; } }
 
 /* La llama de la racha se dibuja en cada fotograma (Flame.tsx) */
-.flame { display: block; width: max(150px, min(340px, 84vw, 44vh)); aspect-ratio: 1; overflow: visible; margin: 0 auto 14px; }
+.flame { display: block; width: max(150px, min(340px, 84vw, 44vh)); aspect-ratio: 1; overflow: visible; margin: 0 auto 12px; }
 .streak-num { display: grid; justify-items: center; margin: 4px 0 0; color: #c2431f; font-family: "Fredoka", var(--round); font-weight: 700; line-height: 1; }
 .streak-num > span { grid-area: 1 / 1; }
 .streak-num b { font-size: max(48px, calc(92px + var(--fs, 0px))); font-weight: 700; }
@@ -50,7 +50,7 @@
 @keyframes streak-new { from { transform: translateY(60%) scale(.5); opacity: 0; } }
 
 /* Datos del resultado: tiempo y experiencia del test */
-.result-kpis { display: grid; grid-template-columns: 1fr 1fr; width: min(420px, 100%); margin: 14px 0 4px; }
+.result-kpis { display: grid; grid-template-columns: 1fr 1fr; width: min(420px, 100%); margin: 12px 0 4px; }
 .result-kpis > div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 2px 8px; }
 .result-kpis > div + div { border-left: 2px solid var(--line); }
 .result-kpis b { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 6px 0; min-height: 34px; font-size: max(14px, calc(24px + var(--fs, 0px))); line-height: 1; }
