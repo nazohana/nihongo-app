@@ -196,9 +196,8 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
   // La de guerrilla va al grano: bajo la cabecera, una frase y las tarjetas
   if (topic.id === TRAVEL) return (
     <div className="page">
-      <HeroHeader title={topic.title} jp={topic.jp} img="./heads/t00.webp" onBack={onBack} />
+      <HeroHeader title={topic.title} jp={topic.jp} img="./heads/t00.webp" lead={topic.intro} onBack={onBack} />
       {unfinished}
-      <p className="hero-lead">{topic.intro}</p>
       {grid}
     </div>
   )
@@ -223,9 +222,8 @@ export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub:
   const pct = useStore((s) => s.completed[sub.id])
   return (
     <div className="page">
-      <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} onBack={onBack} />
+      <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} lead={descOf(sub) && <Es text={descOf(sub)} />} onBack={onBack} />
       <UnfinishedCard start={start} has={(scope) => scope === sub.id} />
-      {descOf(sub) && <p className="hero-lead"><Es text={descOf(sub)} /></p>}
       {sub.words ? <WordList words={sub.words} /> : (
       <section className="card-section">
         <h2>Teoría</h2>

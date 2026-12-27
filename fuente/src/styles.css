@@ -401,7 +401,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-body:has(+ .chev) { padding-right: 0; }
 
 /* Cabecera con ilustración a todo el ancho y el título en blanco encima, sobre un degradado que crece con él (HeroHeader) */
-.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: min(clamp(250px, 68vw, 440px), 46vh); margin: -10px calc(50% - 50vw) 22px; border-block: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
+.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: min(clamp(250px, 68vw, 440px), 46vh); margin: -10px calc(50% - 50vw) 22px; border: var(--border); border-radius: 0 0 24px 24px; background: rgb(var(--shade)); color: #fff; overflow: hidden; }
 .hero-head > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 /* Los tres viajeros llegan arriba del dibujo: se recorta solo por abajo */
 .hero-head > img[src$="heads/t00.webp"] { object-position: 50% 0; }
@@ -420,10 +420,10 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .hero-head-over { font-weight: 700; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .hero-head-jp { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); }
 .hero-head rt { color: inherit; }
-.hero-sec { min-height: min(clamp(220px, 58vw, 380px), 46vh); margin-top: 0; }
+.hero-sec { border-width: 2.5px 0; border-radius: 0; min-height: min(clamp(220px, 58vw, 380px), 46vh); margin-top: 0; }
 .hero-sec .hero-head-text h2 { display: block; margin: 0; font-size: min(max(20px, calc(30px + var(--fs, 0px))), 11.5vw); }
 .hero-head + .btn.wide { margin: 0 0 18px; }
-.hero-lead { margin: 0 0 24px; font-size: max(12px, calc(17px + var(--fs, 0px))); font-weight: 600; line-height: 1.5; color: var(--muted); }
+.hero-lead { margin: 0; font-size: max(12px, calc(16px + var(--fs, 0px))); font-weight: 600; line-height: 1.4; }
 @media (max-width: 600px) { .hero-head-text { padding: 76px 16px 14px; } .hero-head .icon-btn { left: 16px; } }
 /* La misma cabecera dentro de un test (misión y karaoke): se desliza a todo el ancho y lo demás sigue en la columna de las actividades */
 .mission-intro, .quiz-body:has(> .hero-head) { --side: max(48px, calc(50vw - 380px)); max-width: none; padding: 0 var(--side) 160px; }
@@ -773,6 +773,8 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .dish { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 14px; font-size: max(10px, calc(24px + var(--fs, 0px))); font-weight: 700; }
 .dish .pic { width: 72px; height: 72px; border: var(--border); border-radius: 4px; }
 @media (min-width: 641px) { .match-cards.wide { grid-template-columns: repeat(3, 1fr); } }
+/* Palabras de una lección: cada carta con todo el ancho; en pantallas grandes, las columnas que quepan enteras */
+.vocab-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px; }
 .word-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
 .word-list.long { grid-template-columns: 1fr 1fr; }
 .word-list li { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 6px; background: var(--card); border: var(--border); border-radius: 4px; font-size: max(10px, calc(26px + var(--fs, 0px))); line-height: 1.5; }

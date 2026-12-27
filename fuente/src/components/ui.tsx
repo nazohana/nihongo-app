@@ -21,7 +21,7 @@ export function Header({ title, jp, onBack, right }: { title: string; jp?: React
  * Sin `onBack` va dentro de una pantalla con su propia fila de salir, como la lectura de la misión.
  * `img` tiene que verse nítida a ese tamaño: public/heads (scripts/cabeceras.py) o public/covers, nunca las tarjetas de 360 px.
  */
-export function HeroHeader({ title, over, jp, img, art, shade, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño sobre el título */ over?: string; jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Color del degradado, «r g b» */ shade?: string; onBack?: () => void; children?: ReactNode }) {
+export function HeroHeader({ title, over, jp, img, art, shade, lead, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño sobre el título */ over?: string; jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Color del degradado, «r g b» */ shade?: string; /** Una frase bajo el título: de qué va la página */ lead?: ReactNode; onBack?: () => void; children?: ReactNode }) {
   useEffect(() => { if (onBack) document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [img])
   return (
     <header className={`hero-head ${art ? 'hero-cut' : ''}`} style={shade ? { '--shade': shade } as CSSProperties : art}>
@@ -31,6 +31,7 @@ export function HeroHeader({ title, over, jp, img, art, shade, onBack, children 
         {over && <span className="hero-head-over">{over}</span>}
         <h1>{title}</h1>
         {jp && <span className="hero-head-jp" lang="ja"><Ja text={jp} /></span>}
+        {lead && <p className="hero-lead">{lead}</p>}
         {children}
       </div>
     </header>

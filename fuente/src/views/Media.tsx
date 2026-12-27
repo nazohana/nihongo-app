@@ -158,8 +158,7 @@ export function ZonesView({ start, onBack }: { start: StartQuiz; onBack: () => v
 /** Página de una sección de Home */
 export const SectionPage = ({ title, jp, img, lead, onBack, children }: { title: string; jp: string; /** En public/heads */ img: string; lead: string; onBack: () => void; children: ReactNode }) => (
   <div className="page">
-    <HeroHeader title={title} jp={jp} img={`./heads/${img}.webp`} onBack={onBack} />
-    <p className="hero-lead">{lead}</p>
+    <HeroHeader title={title} jp={jp} img={`./heads/${img}.webp`} lead={lead} onBack={onBack} />
     {children}
   </div>
 )
