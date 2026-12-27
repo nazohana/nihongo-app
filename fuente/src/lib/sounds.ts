@@ -30,10 +30,10 @@ export const SOUNDS = {
   pieza: { notes: [{ f: 220, to: 720, t: 0, d: .16, v: .4 }, { f: 480, to: 640, t: .3, d: .1, v: .16 }, { f: 540, to: 660, t: .5, d: .08, v: .08 }] },
   brillo: { notes: run([G6, C7, E7], .1, (f, t) => [{ f, t, d: .45, v: .07, a: .03 }]), air: [{ t: 0, d: .55, f: 3000, to: 9000, q: 2, v: .07 }] },
   encaja: { notes: [{ f: 330, to: 170, t: 0, d: .1, v: .5, type: 'triangle' }, ...bell(G5, .05, .45, .16), ...bell(C6, .13, .6, .18)], air: [{ t: 0, d: .035, f: 2400, v: .5 }] },
-  /** La piedra tiembla: retumba y cruje cada vez más */
-  tiembla: { notes: [{ f: 58, to: 84, t: 0, d: 1.7, v: .4, a: .4, hold: 1 }, ...run([C5, E5, G5, C6], .22, (f, t) => [{ f, t: t + .75, d: .6, v: .05, a: .08 }])], air: [0, .3, .62, .9, 1.12, 1.3, 1.44, 1.56].map((t, i) => ({ t, d: .09, f: 700 + i * 160, q: .9, v: .12 + i * .03 })) },
-  /** Salta en trozos y aparece el espíritu */
-  rompe: { notes: [{ f: 160, to: 44, t: 0, d: .5, v: .6 }, ...[.3, .42, .5].map((t, i): Note => ({ f: [240, 190, 280][i], to: 90, t, d: .1, v: .22, type: 'triangle' })), ...run([G5, C6, E6, G6], .07, (f, t) => bell(f, t + .35, .8, .12))], air: [{ t: 0, d: .5, f: 1400, to: 300, q: .6, v: .5 }, { t: .05, d: .35, f: 4200, to: 1800, q: .8, v: .2 }] },
+  /** La piedra se ilumina: un zumbido que sube y campanas cada vez más agudas */
+  ilumina: { notes: [{ f: 110, to: 330, t: 0, d: 2.3, v: .16, a: 1.2, hold: 1 }, ...run([C5, E5, G5, C6, E6, G6, C7], .27, (f, t) => [{ f, t: t + .25, d: .7, v: .05 + t * .02, a: .06 }])], air: [{ t: .5, d: 1.8, f: 1200, to: 9000, q: 1.5, v: .06 }] },
+  /** Destello blanco y aparición del espíritu */
+  destello: { notes: [...run([G5, C6, E6, G6], .06, (f, t) => bell(f, t + .1, .9, .12)), { f: 180, to: 420, t: .32, d: .16, v: .22, type: 'triangle' }], air: [{ t: 0, d: .6, f: 9000, to: 2500, q: .8, v: .12 }] },
   /** Comida: tres bocados y una nota contenta */
   comida: { notes: [...[0, .17, .34].map((t): Note => ({ f: 300, to: 180, t, d: .09, v: .3, type: 'triangle' })), ...bell(G5, .55, .4, .16), ...bell(C6, .66, .6, .16)], air: [0, .17, .34].map((t) => ({ t, d: .07, f: 1700, to: 900, q: 1, v: .22 })) },
   /** Espíritu exclusivo: saludo alegre */

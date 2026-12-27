@@ -29,7 +29,7 @@ import { isNewcomer } from '../lib/placement'
 import { OmamoriModal } from './Omamori'
 import { Wrapped } from './Wrapped'
 import { playPrize } from '../lib/sounds'
-import { Stone, StoneBreak, WholeStone } from './Stone'
+import { Stone, StoneAwake, WholeStone } from './Stone'
 import { KindTag } from './Spirit'
 import { bodyImg, type Mood } from '../data/spirits'
 import { spiritOf, startCare, useCare } from '../lib/spirits'
@@ -270,7 +270,7 @@ function Carousel({ items, start, onClose }: { items: Item[]; start: string; onC
   )
 }
 
-/** Lo único que se sabe del espíritu hasta que se rompe la piedra */
+/** Lo único que se sabe del espíritu hasta que sale de la piedra */
 const Clue = ({ week }: { week: string }) => <p className="clue"><b>Pista</b>{weekTheme(week).clue}</p>
 
 function BadgeCard({ item: { id, note, count, locked }, onClose }: { item: Item; onClose: () => void }) {
@@ -396,22 +396,21 @@ export const Confetti = () => (
   </div>
 )
 
-/** Al completar la piedra de la semana: se rompe y aparece el espíritu */
+/** Al completar la piedra de la semana: se ilumina y aparece el espíritu */
 function Party({ id, onClose }: { id: string; onClose: () => void }) {
   useEscape(onClose)
   const [out, setOut] = useState(false)
   const photo = useStore((s) => s.photo)
   const week = id.split('/')[0], t = weekTheme(week)
   useEffect(() => { if (out) playPrize('badge') }, [out])
-  const late = out ? 'invoke-in' : 'invoke-wait'
+  const late = out ? 'invoke-in invoke-late' : 'invoke-wait'
   return (
     <div className="modal party party-diamante">
-      {out && <Confetti />}
-      <div className="modal-card party-card badge-modal-diamante" role="dialog" aria-modal="true" aria-label="La piedra se rompe">
+      <div className="modal-card party-card badge-modal-diamante" role="dialog" aria-modal="true" aria-label="La piedra despierta">
         <div className="party-body">
-          {out ? <p className="party-jp invoke-in" lang="ja"><Ja text="はじめまして！" /></p> : <p className="party-jp" lang="ja"><Ja text="ゴゴゴ…" /></p>}
-          <h2>{out ? '¡Has invocado a un espíritu!' : 'La piedra se mueve…'}</h2>
-          <StoneBreak week={week} onOpen={() => setOut(true)}>{t.art ? <img src={bodyImg(t.art)} alt={t.es} draggable={false} /> : <Badge id={id} />}</StoneBreak>
+          {out ? <p className="party-jp invoke-in" lang="ja"><Ja text="はじめまして！" /></p> : <p className="party-jp" lang="ja"><Ja text="ピカーッ…" /></p>}
+          <h2>{out ? '¡Has invocado a un espíritu!' : 'La piedra despierta…'}</h2>
+          <StoneAwake week={week} onOpen={() => setOut(true)}>{t.art ? <img src={bodyImg(t.art)} alt={t.es} draggable={false} /> : <Badge id={id} />}</StoneAwake>
           <div className={late} aria-hidden={!out}>
             <BadgeCaption id={id} />
             <p className="party-text">{t.promo}</p>

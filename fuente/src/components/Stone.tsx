@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, type AnimationEvent, type CSSProperties } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnimationEvent, type CSSProperties } from 'react'
 import { PIECES, weekTheme } from '../lib/badges'
 import { seeded } from '../lib/random'
 import { playPrize } from '../lib/sounds'
@@ -13,6 +13,27 @@ const n = (p: Pt) => p.map((v) => v.toFixed(2)).join(' ')
 const line = (pts: Pt[]) => pts.map((p) => `L${n(p)}`).join('')
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/** Parte una línea dos veces por la mitad y desvía cada punto nuevo: así parece una rotura de piedra y no un zigzag */
+function rough(pts: Pt[], rnd: () => number, times = 2): Pt[] {
+  if (!times) return pts
+  const out = pts.flatMap(([x, y], i): Pt[] => {
+    const next = pts[i + 1]
+    if (!next) return [[x, y]]
+    const dx = next[0] - x, dy = next[1] - y, t = .35 + rnd() * .3, h = (rnd() - .5) * .42
+    return [[x, y], [x + dx * t - dy * h, y + dy * t + dx * h]]
+  })
+  return rough(out, rnd, times - 1)
+}
+/** Grieta fina a lo largo de una línea, con el grueso desigual: es una mancha de tinta, no un trazo */
+function fissure(pts: Pt[], rnd: () => number) {
+  const sides = pts.map(([x, y], i): [Pt, Pt] => {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+    const at = (side: number): Pt => { const w = side * (.1 + rnd() * .3); return [x - (b[1] - a[1]) / len * w, y + (b[0] - a[0]) / len * w] }
+    return [at(1), at(-1)]
+  })
+  return `M${n(sides[0][0])}${line([...sides.slice(1).map((v) => v[0]), ...sides.map((v) => v[1]).reverse()])}Z`
+}
+
 /** Cortes hacia arriba, derecha, abajo e izquierda, y las partes que quedan, como las agujas del reloj desde arriba a la izquierda */
 function shapes(week: string) {
   const rnd = seeded(`piedra/${week}`), off = (v: number) => (rnd() - .5) * 2 * v
@@ -21,14 +42,14 @@ function shapes(week: string) {
   // Cada corte empieza torciéndose al lado contrario que el de al lado y a otra distancia: nunca deben girar los cuatro igual, porque la figura recordaría a una esvástica
   const cuts = ends.map((e, c) => {
     const side = [-(e[1] - mid[1]) / 50, (e[0] - mid[0]) / 50]
-    const inner = [.13, .32, .5, .68, .85].map((v, i): Pt => { const t = v + off(.05), h = ((i + c) % 2 ? 1 : -1) * (1.5 + rnd() * 4.5); return [mid[0] + (e[0] - mid[0]) * t + side[0] * h, mid[1] + (e[1] - mid[1]) * t + side[1] * h] })
-    return [mid, ...inner, e]
+    const inner = [.13, .32, .5, .68, .85].map((v, i): Pt => { const t = v + off(.05), h = ((i + c) % 2 ? 1 : -1) * (1 + rnd() * 3.5); return [mid[0] + (e[0] - mid[0]) * t + side[0] * h, mid[1] + (e[1] - mid[1]) * t + side[1] * h] })
+    return rough([mid, ...inner, e], rnd)
   })
   const corners: Pt[] = [[0, 0], [100, 0], [100, 100], [0, 100]]
   return {
     pieces: corners.map((c, i) => `M${n(mid)}${line(cuts[(i + 3) % 4].slice(1))}L${n(c)}${line([...cuts[i]].reverse())}Z`),
     /** El corte i separa la parte i de la siguiente */
-    seams: cuts.map((c) => `M${n(mid)}${line(c.slice(1))}`),
+    seams: cuts.map((c) => fissure(c, rnd)),
   }
 }
 /** Más o menos el centro de cada parte, en el mismo orden */
@@ -106,49 +127,62 @@ export function WholeStone({ week, className = '' }: { week: string; className?:
   return <span className={`puzzle stone ${className}`} role="img" aria-label="Una piedra sagrada"><span className="stone-look" style={look}><img className="stone-tone" src={img} alt="" draggable={false} /></span></span>
 }
 
-/** Lo que tarda en romperse desde que aparece; los pasos están en stone.css */
-const SHAKE_MS = 1700, BREAK_MS = 2350
-/** En cuántos trozos salta, en dos vueltas alrededor del centro */
-const TURN = 8
-function shards(week: string) {
-  const rnd = seeded(`trozos/${week}`)
-  const at = (i: number, r: number): Pt => { const a = ((i % TURN) / TURN) * Math.PI * 2 + .25; return [50 + Math.cos(a) * r, 50 + Math.sin(a) * r] }
-  const ring = Array.from({ length: TURN }, (_, i) => at(i, 17 + rnd() * 9)), rim = Array.from({ length: TURN }, (_, i) => at(i + (rnd() - .5) * .5, 80))
-  return Array.from({ length: TURN * 2 }, (_, k) => {
-    const i = k % TURN, j = (i + 1) % TURN, inner = k >= TURN
-    const pts: Pt[] = inner ? [[50, 50], ring[i], ring[j]] : [ring[i], rim[i], rim[j], ring[j]]
-    const a = ((i + .5) / TURN) * Math.PI * 2 + .25, far = (inner ? 55 : 95) + rnd() * 45
-    return { d: `M${n(pts[0])}${line(pts.slice(1))}Z`, style: { '--dx': `${(Math.cos(a) * far).toFixed(1)}px`, '--dy': `${(Math.sin(a) * far - 18).toFixed(1)}px`, '--turn': `${Math.round((rnd() - .5) * 420)}deg` } as CSSProperties }
-  })
+/** Líneas cinéticas de manga: cuñas finas y desiguales que apuntan al espíritu. En píxeles, con el espíritu en el 0,0. */
+const LINES = (() => {
+  const rnd = seeded('lineas'), count = 84
+  return Array.from({ length: count }, (_, i) => {
+    const a = ((i + rnd() * .9) / count) * Math.PI * 2, half = .006 + rnd() ** 2 * .022, tip = 172 + rnd() * 90
+    const at = (angle: number, r: number): Pt => [Math.cos(angle) * r, Math.sin(angle) * r]
+    return `M${n(at(a, tip))}${line([at(a - half, 1600), at(a + half, 1600)])}Z`
+  }).join('')
+})()
+/** Llenan la pantalla por detrás del texto. Se centran en su contenedor, que se mueve al cambiar el título. */
+function SpeedLines() {
+  const ref = useRef<SVGSVGElement>(null)
+  const center = () => {
+    const el = ref.current!, r = el.parentElement!.getBoundingClientRect()
+    el.style.setProperty('--at', `${r.left + r.width / 2}px, ${r.top + r.height / 2}px`)
+  }
+  useLayoutEffect(center)
+  useEffect(() => { addEventListener('resize', center); return () => removeEventListener('resize', center) }, [])
+  return (
+    <svg ref={ref} className="speed-lines" aria-hidden>
+      <g className="speed-at"><path className="speed-in" d={LINES} /></g>
+    </svg>
+  )
 }
 
-/** La piedra completa tiembla, se llena de luz, salta en trozos y detrás aparece el espíritu (children). onOpen: cuando ya se ve. */
-export function StoneBreak({ week, onOpen, children }: { week: string; onOpen: () => void; children: React.ReactNode }) {
-  const uid = useId()
+/** Lo que tarda en iluminarse del todo y el momento en que el destello tapa la pantalla; los pasos están en stone.css (stone-glow y stone-flash) */
+const GLOW_MS = 2200, FLASH_MS = 260
+/** La piedra completa se ilumina cada vez más, un único destello blanco la hace desaparecer y sale el espíritu (children) con un rebote. onOpen: cuando ya se ve. */
+export function StoneAwake({ week, onOpen, children }: { week: string; onOpen: () => void; children: React.ReactNode }) {
   const { img, look, cut } = useStone(week)
-  const bits = useMemo(() => shards(week), [week])
-  const [phase, setPhase] = useState<'shake' | 'break' | 'open'>(() => (reduced() ? 'open' : 'shake'))
+  const [open, setOpen] = useState(reduced)
   useEffect(() => {
-    if (phase === 'open') { onOpen(); return }
-    playPrize('tiembla')
-    const a = setTimeout(() => { setPhase('break'); playPrize('rompe') }, SHAKE_MS), b = setTimeout(() => { setPhase('open'); onOpen() }, BREAK_MS)
-    return () => { clearTimeout(a); clearTimeout(b) }
+    if (open) { onOpen(); return }
+    playPrize('ilumina')
+    const flash = setTimeout(() => playPrize('destello'), GLOW_MS), show = setTimeout(() => { setOpen(true); onOpen() }, GLOW_MS + FLASH_MS)
+    return () => { clearTimeout(flash); clearTimeout(show) }
   }, [])
+  const mask = { '--stone': `url(${img})` } as CSSProperties
   return (
-    <div className={`stone-break is-${phase}`}>
-      {phase !== 'shake' && <div className="stone-spirit">{children}</div>}
-      <span className="puzzle stone stone-shards" style={look} aria-hidden>
-        {!reduced() && <span className="stone-look">
-          <svg viewBox="0 0 100 100">
-            <defs>{bits.map((b, i) => <clipPath key={i} id={uid + i}><path d={b.d} /></clipPath>)}</defs>
-            {bits.map((b, i) => <g key={i} className="shard" style={b.style}><image className="stone-tone" href={img} width="100" height="100" clipPath={`url(#${uid}${i})`} /></g>)}
-          </svg>
-          <svg viewBox="0 0 100 100" className="stone-mask stone-light" style={{ '--stone': `url(${img})` } as CSSProperties}>
-            {cut.seams.map((d) => <path key={d} d={d} />)}
-          </svg>
-        </span>}
-      </span>
-      {phase === 'break' && <i className="stone-flash" />}
+    <div className="stone-awake" style={{ '--glow': `${GLOW_MS}ms`, '--flash': `${FLASH_MS}ms` } as CSSProperties}>
+      {open ? <><SpeedLines /><div className="stone-spirit">{children}</div></> : (
+        <span className="stone-glow" aria-hidden>
+          <i className="stone-halo" />
+          <span className="puzzle stone" style={look}>
+            <span className="stone-look">
+              <img className="stone-tone" src={img} alt="" draggable={false} />
+              <svg viewBox="0 0 100 100" className="stone-mask stone-light" style={mask}>
+                {cut.seams.map((d) => <path key={d} d={d} />)}
+                {cut.seams.map((d) => <path key={`${d}luz`} d={d} className="is-lit" />)}
+              </svg>
+              <i className="stone-mask stone-white" style={mask} />
+            </span>
+          </span>
+        </span>
+      )}
+      {!reduced() && <i className="stone-flash" />}
     </div>
   )
 }

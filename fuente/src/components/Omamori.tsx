@@ -160,7 +160,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
               <>
                 <h2>{gift.today && gift.level ? '¡Dos piezas místicas!' : '¡Una pieza mística!'}</h2>
                 <Stone week={gift.week} count={gift.piece} fresh className="puzzle-result" />
-                <p className="party-text">{gift.today && gift.level && 'Una por estudiar hoy y otra por subir de nivel. '}{gift.piece === PIECES ? '¡La piedra está completa! Algo se mueve dentro…' : `Ya tienes ${gift.piece} de ${PIECES}.`}</p>
+                <p className="party-text">{gift.today && gift.level && 'Una por estudiar hoy y otra por subir de nivel. '}{gift.piece === PIECES ? '¡La piedra está completa! Algo brilla dentro…' : `Ya tienes ${gift.piece} de ${PIECES}.`}</p>
               </>
             ) : gift.x3 ? (
               <>

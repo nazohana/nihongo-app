@@ -14,7 +14,7 @@ export const TIMES: Record<Boost, string> = { 2: 'doble', 3: 'triple' }
 export const pieceProduct = ({ week, n, key, price }: ReturnType<typeof pieceOffers>[number]): Item => ({
   key, price, puzzle: { week, n }, title: `Pieza mística ${n} de ${PIECES}`, note: n === PIECES ? 'Completa la piedra' : `Te quedas con ${n} de ${PIECES}`,
   text: n === PIECES ? 'La última pieza mística de esta semana. Con ella invocas a tu espíritu.' : 'La siguiente pieza mística de esta semana. No cuenta como día de estudio.',
-  thanks: n === PIECES ? '¡La piedra está completa! Algo se mueve dentro…' : `Ya tienes ${n} de las ${PIECES} piezas místicas.`,
+  thanks: n === PIECES ? '¡La piedra está completa! Algo brilla dentro…' : `Ya tienes ${n} de las ${PIECES} piezas místicas.`,
 })
 
 export const boostProduct = (n: Boost, day = nextBoost()): Item => ({
