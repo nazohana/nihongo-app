@@ -31,7 +31,7 @@ import { Wrapped } from './Wrapped'
 import { playPrize } from '../lib/sounds'
 import './shop.css'
 import { Stone, StoneAwake, WholeStone } from './Stone'
-import { KindTag } from './Spirit'
+import { KindTag, SpiritButtons } from './Spirit'
 import { bodyImg, type Mood } from '../data/spirits'
 import { spiritOf, startCare, useCare } from '../lib/spirits'
 import { tiltEvents } from './tilt'
@@ -404,7 +404,6 @@ export const Confetti = () => (
 function Party({ id, onClose }: { id: string; onClose: () => void }) {
   useEscape(onClose)
   const [out, setOut] = useState(false)
-  const photo = useStore((s) => s.photo)
   const week = id.split('/')[0], t = weekTheme(week)
   const late = out ? 'invoke-in invoke-late' : 'invoke-wait'
   return (
@@ -419,8 +418,7 @@ function Party({ id, onClose }: { id: string; onClose: () => void }) {
             <p className="party-text">{t.promo}</p>
           </div>
         </div>
-        {photo !== id && <button className={`btn wide ${late}`} onClick={() => { setPhoto(id); onClose() }}>Que me acompañe</button>}
-        <button className={`btn primary wide ${late}`} onClick={onClose}>¡Qué bien!</button>
+        <SpiritButtons photo={id} onDone={onClose} className={late} />
       </div>
     </div>
   )

@@ -24,7 +24,7 @@ import { photoName } from './Badges'
 import { PEARL, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { Stone } from './Stone'
-import { SpiritNow } from './Spirit'
+import { SpiritButtons, SpiritNow } from './Spirit'
 import { foodsFor, kindName, spiritOf, useCare } from '../lib/spirits'
 import { HeroHeader, ImgTag, SectionHero } from './ui'
 import './shop.css'
@@ -124,7 +124,7 @@ function OwnedAvatar({ photo }: { photo: string }) {
   const on = useStore((s) => s.photo) === photo
   return (
     <button className="shop-card" aria-pressed={on} onClick={() => setPhoto(photo)}>
-      <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /><ImgTag text={on ? '✓ Te acompaña' : 'Que me acompañe'} /></span>
+      <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /><ImgTag text={on ? '✓ Te acompaña' : 'Cuidar'} /></span>
       <span className="shop-info"><b>{photoName(photo)}</b></span>
     </button>
   )
@@ -132,7 +132,7 @@ function OwnedAvatar({ photo }: { photo: string }) {
 
 const avatar = (photo: string): Product => ({
   key: avatarKey(photo), price: PRICES.avatar, title: photoName(photo).split(',')[0], img: photoImg(photo), photo,
-  text: `${spiritOf(photo)?.kind === 'yokai' ? 'Un yokai' : 'Un kami'} para acompañarte. Es tuyo para siempre.`, thanks: 'Ya es tuyo. Descansa hasta que lo elijas en Perfil.',
+  text: `${spiritOf(photo)?.kind === 'yokai' ? 'Un yokai' : 'Un kami'} para acompañarte. Es tuyo para siempre.`, thanks: 'Cuídalo desde hoy o guárdalo: descansará hasta que lo elijas en Perfil.',
 })
 
 const songProduct = (s: Song, week: string): Product => ({
@@ -304,7 +304,6 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
   const [bought, setBought] = useState(false)
   const have = usePearls()
   const total = useStore((s) => balance(s.pearls))
-  const photo = useStore((s) => s.photo)
   const close = () => askBuy(null)
   useBack(true, close)
   useEffect(() => {
@@ -331,8 +330,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
         </div>
         {bought ? (
           <>
-            {p.photo && photo !== p.photo && <button className="btn wide" onClick={() => { setPhoto(p.photo!); close() }}>Que me acompañe</button>}
-            {p.item ? (
+            {p.photo ? <SpiritButtons photo={p.photo} onDone={close} /> : p.item ? (
               <>
                 <button className="btn primary wide" autoFocus onClick={() => { close(); onPlace(p.item!.place) }}>Ir a Home</button>
                 <button className="link promo-later" onClick={close}>Seguir en la tienda</button>

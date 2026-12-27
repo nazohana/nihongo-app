@@ -1,5 +1,5 @@
 import { foodImg, foodsFor, HUNGER_MAX, kindName, useCare, type Care } from '../lib/spirits'
-import { useStore } from '../lib/store'
+import { setPhoto, useStore } from '../lib/store'
 import { photoName } from './Badges'
 import { Face } from './Face'
 import './stone.css'
@@ -48,3 +48,11 @@ export function SpiritNow() {
   const photo = useStore((s) => s.photo)
   return care ? <div className="spirit-now"><Face photo={photo} mood={care.mood} /><p><b>{spiritName(photo)}</b><br />{careText(care)}{care.stock > 0 && ` Guardas comida para ${daysText(care.stock)}.`}</p></div> : null
 }
+
+/** Al conseguir un espíritu: guardarlo con los que descansan o cuidarlo desde ya, que lo pone en la foto */
+export const SpiritButtons = ({ photo, onDone, className = '' }: { photo: string; onDone: () => void; className?: string }) => (
+  <>
+    <button className={`btn wide ${className}`} onClick={onDone}>Guardar</button>
+    <button className={`btn primary wide ${className}`} autoFocus onClick={() => { setPhoto(photo); onDone() }}>Cuidar</button>
+  </>
+)

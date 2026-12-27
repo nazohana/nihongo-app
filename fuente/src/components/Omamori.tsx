@@ -8,7 +8,7 @@ import { EXAM_ART, omamoriImg, topicIcon, topicTitle } from './LevelPath'
 import { photoName } from './Badges'
 import { CountUp, PearlRain, START_MS } from './Pearls'
 import { monthWord, PIECES } from '../lib/badges'
-import { setPhoto } from '../lib/store'
+import { SpiritButtons } from './Spirit'
 import { playPrize } from '../lib/sounds'
 import { Stone } from './Stone'
 import { tiltEvents } from './tilt'
@@ -204,8 +204,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
               </div>
             )}
           </div>
-          {gift.avatar && <button className="btn wide" onClick={() => { setPhoto(gift.avatar!); close() }}>Que me acompañe</button>}
-          <button className="btn primary wide" autoFocus onClick={close}>{message ? '¡Gracias!' : '¡Genial!'}</button>
+          {gift.avatar ? <SpiritButtons photo={gift.avatar} onDone={close} /> : <button className="btn primary wide" autoFocus onClick={close}>{message ? '¡Gracias!' : '¡Genial!'}</button>}
           {gift.topic && <button className="link promo-later" onClick={() => { close(); onTopic(gift.topic!) }}>Ver el tema</button>}
           {n > 0 && <button className="link promo-later" onClick={() => { clearOmamori(); onShop() }}>Ir a la tienda</button>}
         </div>
