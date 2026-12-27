@@ -26,7 +26,7 @@ function DailyCard({ taken }: { taken: boolean }) {
       <span className="shop-art"><img src="./shop/bolsa.webp" alt="" draggable={false} /><ImgTag text={taken ? '✓ Recogidas' : 'Cada día'} /></span>
       <span className="shop-info">
         <b>{DAILY_PEARLS} perlas gratis</b>
-        <span className="deal-cta">{taken ? 'Mañana' : 'Recoger'}</span>
+        <span className="deal-cta">{taken ? 'Mañana' : 'Gratis'}</span>
       </span>
     </button>
   )
