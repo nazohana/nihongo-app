@@ -51,13 +51,15 @@ export function RouteTab({ start, home, open, paused }: { start: StartQuiz; home
   return <Trip key={at.n} at={at} start={start} paused={paused} onInfo={(topic) => { setAt({ topic, n: at.n }); setInfo(true) }} onSub={(topic, s) => { setAt({ topic, step: s.id, n: at.n }); setSub(s) }} />
 }
 
-/** Barra fija de abajo: el botón que sigue la ruta */
-const Go = ({ text, onClick }: { text: string; onClick: () => void }) => (
+/** El botón que sigue la ruta, flotando sobre el mapa. `what`: lo que abre, para quien no ve */
+const Go = ({ what, onClick }: { what: string; onClick: () => void }) => (
   <div className="route-go">
-    <p>{text}</p>
-    <button className="btn primary wide" onClick={onClick}>Practicar</button>
+    <button className="btn primary wide" onClick={onClick} aria-label={`Practicar: ${what}`}>Practicar</button>
   </div>
 )
+
+/** Dónde acaba el río de arriba, en el mapa de una zona; cuánto se baja en la primera, que no lo tiene; y, desde el final, dónde la barra tocaría el siguiente */
+const LAND = [170, 60, 440]
 
 /** El camino de una zona y su tramo con puntos */
 function layout(zone: Zone) {
@@ -78,11 +80,11 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
   const height = tops[zones.length - 1] + lands[zones.length - 1].tall
   const band = (i: number): CSSProperties => ({ top: `${(tops[i] / height) * 100}%`, height: `${(lands[i].tall / height) * 100}%` })
 
-  /** Zona que se está viendo: la que pasa por el centro */
-  const [seen, setSeen] = useState(() => Math.max(0, open.indexOf(at.topic)))
+  /** Zona de la barra de arriba, que sale (`bar`) al dejar atrás el río por el que se entra en ella y se va al llegar al siguiente */
+  const [seen, setSeen] = useState(() => Math.max(0, open.indexOf(at.topic))), [bar, setBar] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const eye = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) setSeen(+(e.target as HTMLElement).dataset.zone!) }), { rootMargin: '-50% 0px -50% 0px' })
+    const eye = new IntersectionObserver((l) => { const on = l.find((e) => e.isIntersecting); if (on) setSeen(+(on.target as HTMLElement).dataset.zone!); setBar(!!on) }, { root: box.current!.closest('main'), rootMargin: '0px 0px -100% 0px' })
     box.current!.querySelectorAll('[data-zone]').forEach((x) => eye.observe(x))
     return () => eye.disconnect()
   }, [zones])
@@ -113,13 +115,13 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
 
   return (
     <div className="page route">
-      <header className="zone-head">
+      <header className={`zone-head ${bar ? 'on' : ''}`}><div className="zone-bar">
         <div className="zone-title">
           <span>Módulo {all.indexOf(view.topic) + 1} · {view.zone.place}</span>
           <h1>{view.topic.title}</h1>
         </div>
-        <button className="zone-info" onClick={() => onInfo(view.topic)} aria-label="Ver la introducción y todos los subtemas del módulo"><Icon name="teoria" size={34} /></button>
-      </header>
+        <button className="zone-info" onClick={() => onInfo(view.topic)} aria-label="Ver la introducción y todos los subtemas del módulo"><Icon name="temas" size={34} /></button>
+      </div></header>
       <div className="route-map trip" ref={box} style={{ aspectRatio: `${WIDE} / ${height}` }}>
         {/* Cada mapa va encima del siguiente, que asoma tras el río */}
         <div className="lands">{lands.map((zone, i) => (
@@ -140,9 +142,8 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
         })}
         {zones.map(({ topic, zone, steps }, i) => (
           <section key={zone.id} aria-label={`Módulo ${i + 1}: ${zone.place}`} style={band(i)}>
-            {/* De río a río: cuando pasa por el centro, es la zona que se está viendo */}
-            <i data-zone={i} style={{ top: `${(OVER / 2 / zone.tall) * 100}%`, height: `${(stepOf(zone) / zone.tall) * 100}%` }} />
-            <Sign zone={zone} num={all.indexOf(topic) + 1} />
+            {/* De río a río: mientras pasa por el borde de arriba, se ve la barra de la zona */}
+            <i data-zone={i} style={{ top: `${(LAND[i ? 0 : 1] / zone.tall) * 100}%`, bottom: `${(LAND[2] / zone.tall) * 100}%` }} />
             <ol>
               {steps.map((s, k) => {
                 const ok = isDone(completed, s.id), mine = s.id === next?.id
@@ -166,20 +167,11 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
         {['start', 'end'].map((x) => <div key={x} className={`trip-${x}`} aria-hidden><img className="cloud" src="./ruta/nube-1.webp" alt="" draggable={false} /><img className="cloud right" src="./ruta/nube-2.webp" alt="" draggable={false} /></div>)}
       </div>
       {closed && <Closed zone={zoneOf(closed)} level={opensAt(state, closed.id)} />}
-      {next ? <Go text={`${zoneOf(next.topic).name}: ${next.name}`} onClick={() => start(testOf(next))} />
-        : <Go text="Repasa todo el temario del N5" onClick={() => start(practice())} />}
+      {next ? <Go what={`${zoneOf(next.topic).name}: ${next.name}`} onClick={() => start(testOf(next))} />
+        : <Go what="Repasa todo el temario del N5" onClick={() => start(practice())} />}
     </div>
   )
 }
-/** Altura del centro del rótulo: entre el test de la zona anterior y la primera carta */
-const SIGN = 294
-/** Rótulo a la entrada de cada zona, pasado el río */
-const Sign = ({ zone, num }: { zone: Zone; num: number }) => (
-  <div className="zone-sign" style={{ top: `${(SIGN / zone.tall) * 100}%` }}>
-    <p><small>Módulo {num}</small>{zone.name}</p>
-  </div>
-)
-
 /** «Conoce más de…», fuera del camino: el animal de la zona. No hace falta para avanzar. */
 const More = ({ zone, done, onClick }: { zone: Zone; done: boolean; onClick: () => void }) => (
   <button className={`step more ${done ? 'done' : ''}`} onClick={onClick} aria-label={`Conoce más de ${zone.name}${done ? ', hecha' : ''}`}>

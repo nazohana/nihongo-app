@@ -84,7 +84,7 @@ def bare(strip):
 OVER = 200
 # Dónde van las cartas: la primera, a FROM; cada una, a PITCH de la anterior; el test final, TEMPLE más allá (src/lib/route.ts) y a FOOT del borde de abajo.
 # PITCH es lo que deja unos 23px entre carta y carta en un móvil de 390. TALL, el alto del mapa, sale del número de cartas (tall_of) y es múltiplo de TILES
-FROM, PITCH, TEMPLE, FOOT = 495, 295, .176, 159
+FROM, PITCH, TEMPLE, FOOT = 366, 295, .176, 159
 TALL = TO = 0
 EDGE = 65  # en los bordes del dibujo solo hay suelo y camino recto: ahí se cosen las dos mitades, pisándose EDGE px
 # Cada mapa va en TILES trozos, para que lo que se ve llegue antes; cada uno repite LAP filas del siguiente, para que no asome una raya entre ellos (src/lib/routeArt.ts)
