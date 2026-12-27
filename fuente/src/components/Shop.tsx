@@ -321,7 +321,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
               <span className="sub-img"><img src={p.img} alt="" draggable={false} /><ImgTag text="Tuya" /></span>
               <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{p.item.es}</span></span>
             </span>
-          ) : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh={bought} /> : <img src={bought && p.after ? p.after : p.img} alt="" draggable={false} />}</span>}
+          ) : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh={bought} still={bought} /> : <img src={bought && p.after ? p.after : p.img} alt="" draggable={false} />}</span>}
           <h2>{bought ? p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!') : <Ja text={p.title} />}</h2>
           <p className="party-text">{bought ? p.thanks : p.text}</p>
           {!bought && p.deal && <p className="party-text"><b>Ganga de la semana:</b> antes, {p.deal.was} perlas. Solo una vez.</p>}

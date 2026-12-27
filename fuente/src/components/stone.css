@@ -12,12 +12,28 @@
 .stone-seams.is-joined { opacity: 0; }
 .puzzle-card .stone-lead { text-align: center; text-wrap: balance; }
 
+/* Toda piedra sale de la niebla (Mist, en Stone.tsx): fundido y zoom de .9 a 1 mientras las nubes se abren del centro a los lados y se deshacen en los bordes, que en el móvil son los de la pantalla */
+.mist, .mist-stone { position: absolute; inset: 0; }
+.mist-stone { transform-origin: 50% 60%; }
+.mist.is-wait .mist-stone { opacity: 0; }
+.mist.is-on .mist-stone { animation: mist-fade calc(var(--mist) * .7) calc(var(--mist) * .15) ease-in both, mist-zoom calc(var(--mist) * .85) ease-in both; }
+@keyframes mist-fade { from { opacity: 0; } }
+@keyframes mist-zoom { from { transform: scale(.9); } }
+.mist-clouds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --fade: transparent 4%, #000 22%, #000 78%, transparent 96%; -webkit-mask: linear-gradient(to right, var(--fade)), linear-gradient(transparent, #000 12%, #000 82%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(to right, var(--fade)), linear-gradient(transparent, #000 12%, #000 82%, transparent); mask-composite: intersect; animation: mist-open var(--mist) linear both; }
+@keyframes mist-open { 0% { opacity: 0; } 14% { opacity: 1; } }
+.mist-clouds > * { position: absolute; animation: mist-part var(--mist) cubic-bezier(.55, 0, .6, 1) both; }
+.mist-clouds > img { height: auto; }
+/* La niebla: dos manchas difuminadas detrás de las nubes */
+.mist-clouds > i { --to: -60%; inset: 0 25% 0 -15%; background: radial-gradient(closest-side, #fbf3e0 35%, transparent); }
+.mist-clouds > i + i { --to: 60%; inset: 0 -15% 0 25%; }
+@keyframes mist-part { 0%, 12% { transform: none; opacity: 1; } 62% { opacity: .95; } to { transform: translateX(var(--to)); opacity: 0; } }
+
 /* Al completarla: la piedra se oscurece, se enciende en ella el kanji de su espíritu con un resplandor difuminado de su color (--light) y la luz lo llena todo (--glow), un solo destello blanco lo tapa todo (--flash) y aparece el espíritu */
 .stone-awake { position: relative; width: min(340px, 82%); aspect-ratio: 1; margin: 10px auto; }
 .party-card:has(.stone-awake) { isolation: isolate; }
 .party-body:has(.stone-awake) { overflow: visible; }
-/* Hasta que la música está lista */
-.stone-awake.is-still, .stone-awake.is-still * { animation-play-state: paused !important; }
+/* Hasta que se va la niebla y la música está lista */
+.stone-awake.is-still :is(.stone-glow, .stone-glow *, .stone-flash) { animation-play-state: paused !important; }
 .stone-glow { position: absolute; inset: 0; animation: stone-glow var(--glow) ease-in both; transform-origin: 50% 60%; }
 @keyframes stone-glow { to { transform: scale(1.07); } }
 .stone-glow > .stone { position: absolute; inset: 0; }
