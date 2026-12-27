@@ -1,14 +1,16 @@
 /**
  * Misión, canción e historieta: su test, tanto desde Temas como desde la Ruta, donde cada zona tiene la suya («Conoce más de…»).
- * En la Ruta se guarda además en State.completed con «@ruta». Si es la que Temas enseña esta semana, es la misma actividad: cuenta en los dos sitios. La misión, la canción y la historieta de esta semana dan la primera vez el premio de lo semanal (weeklyPrize): la XP por tres y un omamori dorado. Las demás, el de un test normal.
+ * En la Ruta se guarda además en State.completed con «@ruta». Si es la que Temas enseña esta semana, es la misma actividad: cuenta en los dos sitios. Las misiones de esta semana (la lección de la Ruta y dos de las otras, al azar) dan la primera vez el premio de lo semanal (weeklyPrize): la XP por tres y un omamori dorado. Las demás, el de un test normal.
  */
 import type { QuizSpec } from '../components/Quiz'
-import type { Zone } from '../data/route'
+import { ZONES, type Zone } from '../data/route'
 import { SONGS } from '../data/songs'
+import { topicsOf } from '../data/topics'
 import { toKana } from './furigana'
 import { buildSong } from './media'
 import { isMissionDone, isThemeDone, missionScore, missionTest, stageOf, themes, weekTheme, type Theme } from './mission'
 import { weekOf } from './badges'
+import { currentTopic, nextIn, stepsOf, testOf, type Step } from './route'
 import { weeklyPrize } from './pearls'
 import { getState, type State } from './store'
 import { buildComic, chooseWord, comicQuiz, stories, type Story } from './stories'
@@ -21,21 +23,45 @@ const current = (week?: string) => (week === weekOf() ? week : undefined)
 /** Claves donde se guarda la nota. `week`: la da por hecha en Home esa semana */
 const keys = (id: string, week?: string, route?: boolean) => [...(week ? [weekScore(id, week)] : []), ...(route ? [weekScore(id, ROUTE)] : [])]
 
-/** El premio de lo semanal, solo para la que toca (no las compradas) y si aún no se ha hecho */
-const prizeOf = (id: string, own: string, week?: string) => (current(week) && id === own && getState().completed[weekScore(id, week!)] === undefined ? weeklyPrize(weekScore(id, week!)) : undefined)
+export type Kind = 'cultura' | 'karaoke' | 'historietas'
+/** Cuántas misiones hay cada semana, como mucho */
+const MISSIONS = 3
+/** El orden al azar de cada semana, siempre el mismo para el mismo lunes */
+function drawn(week: string): Kind[] {
+  const dice = (x: string) => { let h = 2166136261; for (const c of week + x) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; return Math.imul(h, 2246822507) >>> 0 }
+  return (['cultura', 'karaoke', 'historietas'] as const).map((k) => ({ k, n: dice(k) })).sort((a, b) => a.n - b.n).map((x) => x.k)
+}
+const RIDE = 'ruta-'
+/** La misión de la Ruta: la lección que toca o, si ya se ha hecho la de esta semana, esa. No hay con todo lo abierto superado. */
+export function routeMission(s: State, week: string): { step: Step; done: boolean } | undefined {
+  const head = weeklyPrize(RIDE), key = Object.keys(s.pearls).find((k) => k.startsWith(head) && k.endsWith(`@${week}`))
+  const id = key?.slice(head.length, key.indexOf('@')), now = id ? topicsOf('N5').find((t) => id.startsWith(t.id)) : currentTopic(s)
+  const steps = now && stepsOf(now, ZONES.find((z) => z.topic === now.id)!), step = steps && (id ? steps.find((x) => x.id === id) : nextIn(steps, s.completed))
+  return step && { step, done: !!id }
+}
+/** El test de esa lección, con el premio de lo semanal si aún no se ha dado */
+export const routeSpec = ({ step, done }: { step: Step; done: boolean }, week: string): QuizSpec => ({ ...testOf(step), prize: done ? undefined : weeklyPrize(weekScore(RIDE + step.id, week)) })
+/** Las otras misiones de la semana, al azar. La de cultura no sale si ya está hecha: su sitio lo ocupa otra. */
+export function missionKinds(s: State, week: string): Kind[] {
+  const solved = isMissionDone(s.pearls, week) || isThemeDone(s, weekTheme(s.completed, week).id)
+  return drawn(week).filter((k) => k !== 'cultura' || !solved).slice(0, MISSIONS - (routeMission(s, week) ? 1 : 0))
+}
+
+/** El premio de lo semanal, solo si es una de las misiones de esta semana y aún no se ha hecho */
+const prizeOf = (kind: Kind, id: string, own: string, week?: string) => (current(week) && id === own && missionKinds(getState(), week!).includes(kind) && getState().completed[weekScore(id, week!)] === undefined ? weeklyPrize(weekScore(id, week!)) : undefined)
 
 export const missionSpec = (theme: Theme, stage: number, week?: string, route?: boolean): QuizSpec =>
   ({ title: `Misión: ${theme.title}`, scope: 'mision', activities: missionTest(theme, stage), completes: [week, route && ROUTE].flatMap((w) => (w ? [missionScore(theme.id, w)] : [])), mission: { week: current(week), theme, stage },
-    recommended: current(week) && !isMissionDone(getState().pearls, week!) ? weeklyPrize(missionScore(theme.id, week!)) : undefined })
+    prize: current(week) && !isMissionDone(getState().pearls, week!) && missionKinds(getState(), week!).includes('cultura') ? weeklyPrize(missionScore(theme.id, week!)) : undefined })
 
 export function songSpec(s: Song, week?: string, route?: boolean): QuizSpec {
   const id = songId(s)
-  return { title: toKana(s.title), scope: id, activities: buildSong(s), completes: [id, ...keys(id, week, route)], weekly: current(week) && weekScore(id, week!), recommended: prizeOf(id, songId(weeklySong(weekOf())), week) }
+  return { title: toKana(s.title), scope: id, activities: buildSong(s), completes: [id, ...keys(id, week, route)], weekly: current(week) && weekScore(id, week!), prize: prizeOf('karaoke', id, songId(weeklySong(weekOf())), week) }
 }
 
 export function storySpec(s: Story, week?: string, route?: boolean): QuizSpec {
   const id = storyId(s), word = chooseWord(s, getState(), week ?? ROUTE), comic = buildComic(s, word)
-  return { title: `Historieta: ${s.title}`, scope: id, activities: comicQuiz(s, word, comic), completes: keys(id, week, route), weekly: current(week) && weekScore(id, week!), recommended: prizeOf(id, storyId(weeklyStories(getState(), weekOf()).story), week), comic }
+  return { title: `Historieta: ${s.title}`, scope: id, activities: comicQuiz(s, word, comic), completes: keys(id, week, route), weekly: current(week) && weekScore(id, week!), prize: prizeOf('historietas', id, storyId(weeklyStories(getState(), weekOf()).story), week), comic }
 }
 
 /** ¿Se ha hecho ya la actividad de una zona, en la Ruta o en Temas? */

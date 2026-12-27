@@ -1,17 +1,17 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import { addDays } from '../lib/badges'
 import { Ja } from '../lib/furigana'
-import { HOME_TIMES } from '../lib/pearls'
+import { WEEKLY_TIMES } from '../lib/pearls'
 import { Deadline } from './Deadline'
 import { OmamoriArt } from './LevelPath'
 import { Grade, Icon, ImgTag, Progress, XpIcon } from './ui'
 import './weekly.css'
 
-/** Lo que se gana con las misiones semanales y con la lección que recomienda Home: la XP multiplicada y un omamori dorado */
+/** Lo que se gana con las misiones semanales: la XP multiplicada y un omamori dorado */
 const WeeklyPrize = () => (
   <div className="weekly-prize">
     <span className="weekly-gift"><OmamoriArt className="weekly-omamori" color="oro" /><b>x1</b><span className="sr-only"> omamori dorado</span></span>
-    <span className="weekly-gift weekly-xp"><XpIcon /><b>x{HOME_TIMES}</b><span className="sr-only"> puntos de experiencia</span></span>
+    <span className="weekly-gift weekly-xp"><XpIcon /><b>x{WEEKLY_TIMES}</b><span className="sr-only"> puntos de experiencia</span></span>
   </div>
 )
 

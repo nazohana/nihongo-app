@@ -15,7 +15,7 @@ import { duelSave, playDuel } from '../lib/duels'
 import { placementScores } from '../lib/placement'
 import { DONE_PCT, nextLesson } from '../lib/lesson'
 import { giveLevelPrizes } from '../lib/levels'
-import { HOME_TIMES, giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, doneOf, piecesOf } from '../lib/pearls'
+import { WEEKLY_TIMES, giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, doneOf, piecesOf } from '../lib/pearls'
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { AfterTest, type AfterStep } from './AfterTest'
@@ -60,8 +60,8 @@ export interface QuizSpec {
   mission?: { /** Falta si no es la de esta semana */ week?: string; theme: Theme; stage: number }
   /** Canción o historieta: su clave de esta semana en State.completed (weekScore, en lib/weekly.ts) */
   weekly?: string
-  /** La lección que recomienda Home, hecha desde su tarjeta, o una misión semanal: da la XP por HOME_TIMES y un omamori dorado una vez, con esta clave (homePrize y weeklyPrize, en lib/pearls.ts) */
-  recommended?: string
+  /** Misión de esta semana: da la XP por WEEKLY_TIMES y un omamori dorado una vez, con esta clave (weeklyPrize, en lib/pearls.ts) */
+  prize?: string
   /** Prueba de nivel (lib/placement.ts): el tema de cada pregunta. Al terminar pone nota a los temas. */
   placement?: string[]
   /** Historieta que se lee antes del quiz (components/Comic.tsx) */
@@ -169,9 +169,9 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const boost = boostOn(getState().pearls)
     const { week: mWeek, theme } = spec.mission ?? {}
     const mission = mWeek && theme && !isMissionDone(getState().pearls, mWeek) ? missionKey(mWeek, theme) : undefined
-    // Las misiones semanales y la lección que recomienda Home: el triple de XP y un omamori dorado la primera vez; repetirla da el premio de un test
-    const recommended = spec.recommended && !(spec.recommended in getState().pearls) ? spec.recommended : undefined
-    recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(recommended && { xp: testXp({ correct: score, total }) * HOME_TIMES }) }, spec.completes)
+    // Las misiones semanales: el triple de XP y un omamori dorado la primera vez; repetirla da el premio de un test
+    const prize = spec.prize && !(spec.prize in getState().pearls) ? spec.prize : undefined
+    recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(prize && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
     // La misión de esta semana queda apuntada con su tema
     if (mission) update((s) => { s.pearls[mission] = 0 })
     if (spec.placement) recordTopics(placementScores(spec.placement, results.map((r) => !!r?.ok)))
@@ -180,7 +180,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     if (spec.duel) playDuel(spec.duel, score, total)
     if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), jlptLevel && jlptScore(jlptLevel, parts.current))
     // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
-    setGained({ prized: recommended ? true : undefined, boost, from, to: totalXp(getState()), seconds })
+    setGained({ prized: prize ? true : undefined, boost, from, to: totalXp(getState()), seconds })
     const to = totalXp(getState()), days = streakOf(getState())
     setCat(pickEnding(pauses.length))
     const up = level(to).lv > level(from).lv, hero = up ? pickHero() : 'ninja'
@@ -193,7 +193,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const count = piecesOf(getState(), week)
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
     if (count > before) giveDayPiece(count)
-    if (recommended) giveGoldOmamori({ recommended })
+    if (prize) giveGoldOmamori({ weekly: prize })
     else if (!jlptLevel && !spec.duel) giveOmamori((score / total) * 100)
     if (jlptLevel) {
       if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })
@@ -225,7 +225,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
           <h2>{score} / {total} correctas</h2>
           <div className="result-kpis">
             <div><b>{testTime(gained.seconds)}</b><small>Tiempo de estudio</small></div>
-            <div><b className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.prized && <span className="x2-tag">X{HOME_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</b><small>Experiencia ganada</small></div>
+            <div><b className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.prized && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</b><small>Experiencia ganada</small></div>
           </div>
           {spec.placement && <Placement topics={spec.placement} hits={results.map((r) => !!r?.ok)} />}
           {spec.exam && (pct >= EXAM_PASS

@@ -30,7 +30,7 @@
 .weekly-text p { margin: 16px 0 8px; text-wrap: balance; font-weight: 400; font-size: max(12px, calc(14px + var(--fs, 0px))); line-height: 1.4; }
 /* Crema sobre rojo contrasta menos: un punto más de grosor */
 .weekly-karaoke .weekly-text p { font-weight: 500; }
-/* Premio de las misiones semanales y de la lección que recomienda Home: dos cápsulas amarillas, la del omamori dorado, que va girado y sobresale, y la de la XP */
+/* Premio de las misiones semanales: dos cápsulas amarillas, la del omamori dorado, que va girado y sobresale, y la de la XP */
 .weekly-prize { align-self: flex-start; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: #463226; font-weight: 800; }
 .weekly-gift { box-sizing: border-box; display: inline-flex; align-items: center; gap: .5px; height: 40px; padding: 0 13px 0 12px; border: 2px solid #463226; border-radius: 999px; background: #ffedb0; font-size: 16px; line-height: 1; }
 .weekly-xp { gap: 5px; padding: 0 12px 0 9px; }
