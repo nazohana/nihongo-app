@@ -1,0 +1,64 @@
+/* Piedra sagrada (Stone.tsx). Usa el tamaño de .puzzle y la llegada de la pieza (piece-pop, piece-shine y piece-place) de styles.css */
+.stone-look { position: absolute; inset: 0; transform: scale(var(--sx, 1), var(--sy, 1)); transform-origin: 50% 100%; }
+.stone-look > img { width: 100%; height: 100%; }
+.stone-tone { filter: var(--tone); }
+.stone-missing { filter: grayscale(1) brightness(1.15); opacity: .26; }
+/* Las grietas solo se ven dentro de la piedra */
+.stone-mask { -webkit-mask: var(--stone) 0 0 / 100% 100% no-repeat; mask: var(--stone) 0 0 / 100% 100% no-repeat; }
+g.stone-mask { mask: none; -webkit-mask: none; }
+.stone-crack { fill: none; stroke: #3a251b; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.stone-crack.is-faint { stroke-width: 1; stroke-dasharray: 2 2.4; opacity: .5; }
+.stone-kami .stone-crack:not(.is-faint) { paint-order: stroke; }
+
+/* Al completarla: 1,7 s temblando mientras le sale luz por las grietas, salta en trozos y aparece el espíritu */
+.stone-break { position: relative; width: min(340px, 82%); aspect-ratio: 1; margin: 10px auto; }
+.stone-shards { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.is-shake .stone-shards { animation: stone-shake 1.7s linear both; transform-origin: 50% 100%; }
+@keyframes stone-shake {
+  0%, 18%, 36%, 100% { transform: none; }
+  4%, 12% { transform: translateX(-1.4%) rotate(-1deg); } 8%, 16% { transform: translateX(1.4%) rotate(1deg); }
+  24%, 32% { transform: translateX(-2%) rotate(-1.6deg); } 28% { transform: translateX(2%) rotate(1.6deg); }
+  50%, 60%, 70%, 80%, 90% { transform: translateX(-2.6%) rotate(-2.2deg) scale(1.02); } 55%, 65%, 75%, 85%, 95% { transform: translateX(2.6%) rotate(2.2deg) scale(1.03); }
+}
+.stone-light path { fill: none; stroke: #fff3b8; stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: stone-light 1.2s .4s ease-in both; }
+@keyframes stone-light { to { stroke-dashoffset: 0; stroke-width: 4.5; } }
+.is-break .stone-light, .is-open .stone-light { display: none; }
+.shard { transform-box: view-box; transform-origin: 50% 50%; }
+.is-break .shard, .is-open .shard { animation: shard .95s cubic-bezier(.15, .7, .4, 1) both; }
+@keyframes shard { 55% { opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(.55); opacity: 0; } }
+.stone-flash { position: absolute; inset: -12%; z-index: 3; border-radius: 50%; background: #fff3b8; pointer-events: none; animation: stone-flash .6s ease-out both; }
+@keyframes stone-flash { from { transform: scale(.35); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.stone-spirit { position: absolute; inset: 0; display: grid; place-items: center; animation: stone-spirit .8s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes stone-spirit { from { transform: translateY(16%) scale(.25); opacity: 0; } 40% { opacity: 1; } }
+.stone-spirit > img { width: 100%; animation: spirit-float 3.4s .8s ease-in-out infinite; }
+.stone-spirit > .tilt, .stone-spirit > .medal { width: 100%; }
+@keyframes spirit-float { 50% { transform: translateY(-4%) rotate(1.5deg); } }
+/* Mientras se rompe, el texto y los botones esperan sin mover la piedra */
+.invoke-wait { visibility: hidden; }
+.invoke-in { animation: invoke-in .4s ease both; }
+@keyframes invoke-in { from { opacity: 0; transform: translateY(8px); } }
+.party-body:has(.stone-break) { overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .stone-spirit, .stone-spirit > img, .invoke-in { animation: none; } }
+
+/* Kami o yokai */
+.kind-tag { display: inline-block; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 4px; font-weight: 800; font-size: max(12px, calc(15px + var(--fs, 0px))); line-height: 1.3; background: #f3d98b; color: #3a251b; }
+.kind-yokai { background: #b9c8de; }
+.clue { margin: 14px auto 0; max-width: 420px; padding: 12px 14px; border: var(--border); border-radius: 4px; background: var(--card); color: var(--ink); text-align: left; }
+.clue b { display: block; margin-bottom: 4px; }
+
+/* Cuidado del espíritu, en Perfil (Spirit.tsx) */
+.spirit-card { align-items: center; }
+.spirit-card > img { flex: none; width: 76px; height: 76px; object-fit: contain; }
+.spirit-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.spirit-info .kind-tag { align-self: flex-start; }
+.spirit-info small { color: var(--muted); }
+.spirit-hunger { display: flex; flex-wrap: wrap; gap: 4px; }
+.spirit-now { display: flex; align-items: center; gap: 14px; margin: 14px 0 0; }
+.spirit-now .face { flex: none; width: 84px; height: 84px; border: 2.5px solid var(--ink); }
+.spirit-now p { margin: 0; }
+/* Con hambre, un bocadillo con su comida al lado de la foto */
+.avatar-hungry { position: absolute; left: -4%; top: 2%; display: grid; place-items: center; width: 46px; height: 46px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--card); animation: hungry 2.4s ease-in-out infinite; }
+.avatar-hungry img { width: 34px; }
+@keyframes hungry { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-4px) rotate(-6deg); } 80% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .avatar-hungry { animation: none; } }
+.photo-opt.is-resting:not([aria-pressed=true]) .face img { filter: saturate(.75); }

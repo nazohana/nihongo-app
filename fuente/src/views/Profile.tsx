@@ -8,13 +8,14 @@ import { Under } from '../lib/furigana'
 import { Fit } from '../components/Name'
 import { clipName, DEFAULT_NAME, getState, importState, level, MARU, markSeen, NAME_TIP, nameTipWaits, streakDays, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
+import { HungryBubble, SpiritCard } from '../components/Spirit'
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
 import { ProtectorBadge, StudyCalendar } from '../components/StudyCalendar'
 import { InviteSection } from '../components/Invite'
 import { Faq } from '../components/Faq'
 import { Terms } from '../components/Terms'
-import { SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
+import { FOOD_PLACE, SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
 import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
@@ -78,6 +79,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   return (
     <div className="page profile">
       <ProfileCard />
+      <SpiritCard onFeed={() => setShop(FOOD_PLACE)} />
       <button className="level-card days-card" onClick={() => setCalendar(true)}>
         <span className="days-kpis">
           <DaysKpi v={streakDays(days, saved)} l="Días seguidos" i={days.includes(today) ? 'racha' : 'racha-triste'} />
@@ -205,8 +207,9 @@ function ProfileCard() {
   return (
     <section className="profile-card">
       <div className="avatar-wrap">
-        <button className="avatar-btn" onClick={() => setEdit(true)} aria-label="Cambiar tu nombre y tu foto">
+        <button className="avatar-btn" onClick={() => setEdit(true)} aria-label="Cambiar tu nombre y tu espíritu">
           <Avatar />
+          <HungryBubble />
           <span className="avatar-edit" aria-hidden><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.4 4.2a1.7 1.7 0 0 1 2.4 0l1 1a1.7 1.7 0 0 1 0 2.4L8.6 18.8 4 20z" /></svg></span>
         </button>
         <NameTip />

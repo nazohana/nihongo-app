@@ -39,6 +39,8 @@
  *   compra/examen/<nivel>/<at>   intento del Test JLPT; 0 perlas si se usó uno gratis. Dura hasta que se termina un examen de ese nivel
  *   intento/N5/<at>              primer intento del Test JLPT N5, gratis; siempre 0 perlas. No gasta un examen gratis ganado
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó; 0 perlas si salió en un omamori dorado
+ *   compra/comida/<id>/<at>      comida para el espíritu (lib/spirits.ts)
+ *   espiritu/<at>/<id de foto>   desde cuándo acompaña ese espíritu; siempre 0 perlas
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
  *   compra/historieta/<id>/<lunes>  ídem, historieta
  *   compra/experiencia/<id>/<AAAA-MM>  experiencia (EXPERIENCES, en data/shop.ts) conseguida ese mes: una vez al mes cada una
@@ -244,7 +246,7 @@ function slot<T>() {
 }
 
 /** Compra que se está confirmando (BuyModal, en components/Shop.tsx) */
-export interface Product { key: string; price: number; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** En lugar de dar las gracias, empieza lo comprado */ go?: { label: string; run: () => void } }
+export interface Product { key: string; price: number; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Al comprarlo, otro dibujo y otro título */ after?: string; done?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** En lugar de dar las gracias, empieza lo comprado */ go?: { label: string; run: () => void } }
 const cart = slot<Product>()
 export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use

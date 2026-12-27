@@ -74,7 +74,7 @@ export function Terms({ onClose }: { onClose: () => void }) {
           <p>Estos términos se rigen por la legislación española. Si eres consumidor, conservas los derechos que te reconozca la ley del país en el que vives, y puedes acudir a los tribunales que esta te permita.</p>
 
           <h3>10. Perlas y premios</h3>
-          <p>Las perlas, los omamoris, los avatares y los demás premios son virtuales. No tienen valor económico, no se compran con dinero real y no se pueden canjear por dinero ni transferir fuera de la aplicación.</p>
+          <p>Las perlas, los omamoris, los espíritus, su comida y los demás premios son virtuales. No tienen valor económico, no se compran con dinero real y no se pueden canjear por dinero ni transferir fuera de la aplicación.</p>
 
           <h3>11. Reglas de los premios</h3>
           <Rules />

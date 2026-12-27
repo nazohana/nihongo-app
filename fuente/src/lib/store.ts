@@ -292,8 +292,12 @@ export function setName(name: string) {
 
 /** Pone el marco ganado en el ranking de ese mes o, en su lugar, el básico */
 export const setPlainFrame = (month: string, plain: boolean) => update((s) => { s.plainFrame = plain ? month : '' })
+/** Desde cuándo acompaña un espíritu (lib/spirits.ts) */
+export const SPIRIT_KEY = 'espiritu/'
+export const spiritKey = (photo?: string, at = Date.now()) => `${SPIRIT_KEY}${at}/${photo || 'gato'}`
 export function setPhoto(photo: string) {
-  update((s) => { s.photo = photo })
+  if ((state.photo || '') === photo) return
+  update((s) => { s.photo = photo; s.pearls[spiritKey(photo)] = 0 })
   queueMicrotask(notifyTestRecorded)
 }
 

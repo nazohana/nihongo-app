@@ -26,11 +26,17 @@ export const SOUNDS = {
   dorado: { notes: [...run([C6, E6, G6, C7, E7], .07, (f, t) => bell(f, t, .8, .12)), ...[C5, G5].map((f) => ({ f, t: .05, d: 1.3, v: .1, type: 'triangle' as const, a: .04 }))], air: [{ t: 0, d: .7, f: 3000, to: 9500, q: 2, v: .1 }] },
   /** Gotas, una por perla */
   perlas: { notes: [C6, E6, D6, G6, E6, C7].map((f, i) => ({ f: f * .72, to: f, t: i * .085, d: .16, v: .26 })) },
-  /** Pieza del puzzle: burbuja al aparecer, brillo al cruzarla la luz y clic de madera al encajar */
+  /** Pieza mística: burbuja al aparecer, brillo al cruzarla la luz y clic de madera al encajar */
   pieza: { notes: [{ f: 220, to: 720, t: 0, d: .16, v: .4 }, { f: 480, to: 640, t: .3, d: .1, v: .16 }, { f: 540, to: 660, t: .5, d: .08, v: .08 }] },
   brillo: { notes: run([G6, C7, E7], .1, (f, t) => [{ f, t, d: .45, v: .07, a: .03 }]), air: [{ t: 0, d: .55, f: 3000, to: 9000, q: 2, v: .07 }] },
   encaja: { notes: [{ f: 330, to: 170, t: 0, d: .1, v: .5, type: 'triangle' }, ...bell(G5, .05, .45, .16), ...bell(C6, .13, .6, .18)], air: [{ t: 0, d: .035, f: 2400, v: .5 }] },
-  /** Avatar exclusivo: saludo alegre */
+  /** La piedra tiembla: retumba y cruje cada vez más */
+  tiembla: { notes: [{ f: 58, to: 84, t: 0, d: 1.7, v: .4, a: .4, hold: 1 }, ...run([C5, E5, G5, C6], .22, (f, t) => [{ f, t: t + .75, d: .6, v: .05, a: .08 }])], air: [0, .3, .62, .9, 1.12, 1.3, 1.44, 1.56].map((t, i) => ({ t, d: .09, f: 700 + i * 160, q: .9, v: .12 + i * .03 })) },
+  /** Salta en trozos y aparece el espíritu */
+  rompe: { notes: [{ f: 160, to: 44, t: 0, d: .5, v: .6 }, ...[.3, .42, .5].map((t, i): Note => ({ f: [240, 190, 280][i], to: 90, t, d: .1, v: .22, type: 'triangle' })), ...run([G5, C6, E6, G6], .07, (f, t) => bell(f, t + .35, .8, .12))], air: [{ t: 0, d: .5, f: 1400, to: 300, q: .6, v: .5 }, { t: .05, d: .35, f: 4200, to: 1800, q: .8, v: .2 }] },
+  /** Comida: tres bocados y una nota contenta */
+  comida: { notes: [...[0, .17, .34].map((t): Note => ({ f: 300, to: 180, t, d: .09, v: .3, type: 'triangle' })), ...bell(G5, .55, .4, .16), ...bell(C6, .66, .6, .16)], air: [0, .17, .34].map((t) => ({ t, d: .07, f: 1700, to: 900, q: 1, v: .22 })) },
+  /** Espíritu exclusivo: saludo alegre */
   avatar: { notes: run([G5, C6, E6], .11, (f, t) => [{ f, t, d: t > .2 ? .5 : .16, v: .16, type: 'triangle' }, { f: f * 2, t, d: .12, v: .04 }]) },
   /** Marco del ranking: gong y dos campanas */
   marco: { notes: [{ f: 196, t: 0, d: 1.5, v: .32 }, { f: 294, t: 0, d: 1.1, v: .14 }, { f: 541, t: 0, d: .6, v: .07 }, ...bell(G5, .28, .9, .14), ...bell(D6, .42, 1, .14)] },
@@ -45,7 +51,7 @@ export const SOUNDS = {
   cancion: { notes: run([C5, D5, G5, A5, D6], .075, (f, t) => [{ f, t, d: .6, v: .16, type: 'triangle' }, { f: f * 3, t, d: .1, v: .05 }]) },
   /** Historieta desbloqueada: dos páginas que pasan y dos notas */
   historieta: { notes: [...bell(E5, .3, .5, .2), ...bell(A5, .42, .7, .2)], air: [{ t: 0, d: .14, f: 1800, to: 4200, q: .9, v: .22 }, { t: .16, d: .14, f: 2000, to: 4800, q: .9, v: .2 }] },
-  /** Puzzle completo: pequeña fanfarria */
+  /** Espíritu invocado: pequeña fanfarria */
   badge: { notes: [...run([C5, E5, G5], .1, (f, t) => [{ f, t, d: .18, v: .18, type: 'triangle' as const }]), ...[C5, E5, G5, C6].map((f) => ({ f, t: .32, d: 1, v: .13, type: 'triangle' as const })), ...bell(C7, .38, .8, .08), ...bell(E7, .5, .8, .06)] },
   /** Duelo: los dos gatos llegan, golpe de tambor y choque de espadas al salir el VS */
   duelo: { notes: [{ f: 150, to: 52, t: .78, d: .5, v: .6 }, { f: 120, to: 46, t: 1, d: .7, v: .55 }, { f: 2350, t: 1, d: .5, v: .05, type: 'triangle' }, { f: 3180, t: 1, d: .4, v: .04, type: 'triangle' }], air: [{ t: 0, d: .8, f: 500, to: 3400, q: 1, v: .2 }, { t: .78, d: .06, f: 1500, v: .4 }, { t: 1, d: .3, f: 6500, to: 3500, q: 1.5, v: .16 }] },

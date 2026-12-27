@@ -764,19 +764,13 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .medal-bare .medal-art { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; clip-path: circle(38.6%); transform: scale(1.27); }
 .tilt .medal-bare .medal-art { transform: translate(calc(var(--tx, 0) * -1.6%), calc(var(--ty, 0) * -1.6%)) scale(1.27); }
 .medal.medal-bare .medal-holo { -webkit-mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .2) 45%, rgba(0, 0, 0, .75) 100%); mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .2) 45%, rgba(0, 0, 0, .75) 100%); }
-/* Puzzle de la semana (components/Puzzle.tsx): capas de lo que falta, los cortes y lo que se tiene */
+/* Piedra de la semana (components/Stone.tsx y stone.css): su tamaño y la llegada de una pieza */
 .puzzle { position: relative; display: block; width: 100%; aspect-ratio: 1; }
 .puzzle svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.puzzle-missing { filter: sepia(1) saturate(1.7); opacity: .5; }
-.puzzle-line { fill: none; stroke: var(--ink); stroke-width: .7; stroke-linejoin: round; }
-/* Cortes en blanco con una sombra dura, como la de las tarjetas pero más fina */
-.puzzle-cut, .puzzle-cut-shadow { fill: none; stroke: #fff; stroke-width: 1.1; stroke-linejoin: round; }
-.puzzle-cut-shadow { stroke: rgba(70, 50, 38, .6); }
 .puzzle.is-flying { z-index: 3; }
 /* Pieza nueva: a los 0,15 s entra girando en 1 s, la cruza un brillo (hasta 1,75 s), espera 1 s y baja a su hueco en 0,7 s. El total está en PIECE_MS.
    Mide el doble que el puzzle, así que scale(.5) es la de su sitio; de .2 a .6 son .4 y 1,2 veces ese tamaño. */
 .puzzle svg.piece-new { inset: auto; left: -50%; top: -50%; width: 200%; height: 200%; pointer-events: none; animation: piece-pop 1s cubic-bezier(.68, -.6, .32, 1.6) .15s both, piece-place .7s cubic-bezier(.68, -.6, .32, 1.6) 2.75s forwards; }
-.piece-shadow { fill: rgba(40, 22, 14, .45); }
 .piece-shine { transform-box: fill-box; transform-origin: center; animation: piece-shine .6s ease-in-out 1.15s both; }
 @keyframes piece-pop {
   from { transform: perspective(1200px) translate3d(calc(var(--x) + 14%), calc(var(--y) + 26%), -300px) rotate3d(.35, 1, .15, -360deg) scale(.2); opacity: 0; }
@@ -793,7 +787,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .puzzle-card h2 { display: block; text-align: center; }
 .puzzle-btn { width: min(240px, 68.8%); padding: 0; border-radius: 10%; }
 .puzzle-btn:has(.medal) { border-radius: 50%; }
-/* Puzzle completo: el sello «Obtenido» del camino de niveles (path.css), más grande y por debajo de la cara del personaje */
+/* Piedra completa: el sello «Obtenido» del camino de niveles (path.css), más grande y por debajo de la cara del personaje */
 .puzzle-btn { position: relative; }
 .puzzle-btn .stamp { z-index: 2; top: 73%; left: 50%; right: auto; width: auto; height: auto; margin: 0; padding: 9px 13px 8px; font-size: 25px; white-space: nowrap; background: color-mix(in srgb, var(--card) 80%, transparent); transform: translate(-50%, -50%) rotate(-10deg); animation: none; }
 .puzzle-btn:active { transform: scale(.97); }

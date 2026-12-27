@@ -14,10 +14,10 @@ const BADGE_WEEKS = ['2026-12-21', '2026-12-28']
 const BADGES = [
   ...['bronce-6', 'oro-6', 'diamante-6', 'platino', 'platino-cuarto', 'leyenda'],
   ...['rata', 'buey', 'tigre', 'conejo', 'dragon', 'serpiente', 'caballo', 'oveja', 'mono', 'gallo', 'perro', 'jabali'].map((a) => 'leyenda/' + a),
-  ...BADGE_WEEKS.flatMap((w) => [w + '/8', w + '/puzzle', w + '/omamori-azul', w + '/omamori-verde']),
+  ...BADGE_WEEKS.flatMap((w) => [w + '/8', w + '/omamori-azul', w + '/omamori-verde']),
   ...Array.from({ length: 7 }, (_, i) => ['2026-12-21/' + (i + 1), '2026-12/0' + (i + 1)]).flat(), // ya no se ganan, pero pueden seguir de foto
 ].map((n) => './badges/' + n + '.webp')
-const SHOP = ['lazo', 'lazo-oro', 'omamori-oro', 'perla', 'pergamino-arriba', 'pergamino-centro', 'pergamino-pie', 'papel-roto', 'papel-liso', 'sello', 'pieza', 'bambu-verde', 'bambu-seco', 'x2', 'x3', 'protector', 'tienda', ...['soba', 'encurtidos', 'izakaya', 'wagashi', 'profesor', 'pincel', 'origami', 'kintsugi', 'te'].map((e) => 'exp-' + e), ...['gastronomia', 'clases', 'cultura', 'avatares'].map((c) => 'cab-' + c)].map((n) => './shop/' + n + '.webp')
+const SHOP = ['lazo', 'lazo-oro', 'omamori-oro', 'perla', 'pergamino-arriba', 'pergamino-centro', 'pergamino-pie', 'papel-roto', 'papel-liso', 'sello', 'bambu-verde', 'bambu-seco', 'x2', 'x3', 'protector', 'tienda', ...['soba', 'encurtidos', 'izakaya', 'wagashi', 'profesor', 'pincel', 'origami', 'kintsugi', 'te'].map((e) => 'exp-' + e), ...['gastronomia', 'clases', 'cultura', 'avatares'].map((c) => 'cab-' + c)].map((n) => './shop/' + n + '.webp')
 const AVATARS = ['neko', 'onigiri', 'kappa', 'taiyaki', 'tanuki', 'kitsune', 'maneki', 'samurai', 'usagi', 'peonza', 'kokeshi', 'espejo', 'pincel', 'cojin', 'pergamino', 'abaco', 'bento', 'temari', 'campanilla', 'kendama', 'furoshiki', 'piedra'].map((n) => './avatar/' + n + '.webp')
 // Pausa «¡¡Gambareow!!» a mitad de los tests (components/Gambare.tsx)
 const GAMBARE = ['cuerpo', 'mira', 'parpadea', 'lame', 'espalda', 'espalda-mira', 'espalda-parpadea', 'espalda-nuca', 'taiko-gato', 'taiko-tambor', 'taiko-arriba', 'taiko-abajo', 'taiko-golpe', 'caja', 'caja-derecha', 'caja-izquierda', 'caja-fijo', 'caja-zarpa', 'samurai-cuerpo', 'samurai-mira', 'samurai-respira', 'samurai-viento', 'samurai-viento2', 'samurai-hoja', 'samurai-petalo', 'sushi-cuerpo', 'sushi-abre', 'sushi-mastica', 'sushi-espera', 'sushi-cinta', 'sushi-salmon', 'sushi-atun', 'sushi-tortilla', 'sushi-gamba', 'ninja-cuerpo', 'ninja-cola', 'ninja-parpadea', 'ninja-brazo', 'ninja-bola', 'ninja-humo', 'corte-listo', 'corte-paso1', 'corte-paso2', 'geisha-paso1', 'geisha-paso2', 'corte-tajo', 'corte-tronco1', 'corte-tronco2', 'corte-tronco3', 'corte-astilla1', 'corte-astilla2', 'geisha-cuerpo', 'geisha-canta', 'geisha-mira', 'geisha-brazo'].map((n) => './aseo/' + n + '.webp')
@@ -25,7 +25,12 @@ const DUEL = ['blanco', 'anil', 'vs', 'rayos'].map((n) => './duelo/' + n + '.web
 /** Mapas y animales de la Ruta (src/data/route.ts) */
 const ROUTE = ['japon', 'tierra', 'edo', 'nikko', 'akita', 'hokkaido', 'nagano', 'shirakawa', 'kioto', 'kumano', 'osaka', 'miyajima', 'matsuyama', 'aso', 'okinawa', 'nube-1', 'nube-2', 't-vocab', 't-grammar', 't-test', ...['gato', 'mono', 'perro', 'oso', 'rana', 'vaca', 'zorro', 'cuervo', 'pulpo', 'ciervo', 'tanuki', 'caballo', 'tortuga', 'castillo'].map((n) => 'a-' + n)].map((n) => './ruta/' + n + '.webp')
 const MISSION = ['jizo', 'fuji', 'onsen', 'templo', 'pagoda', 'arrozal', 'cedros', 'carpas', 'torii', 'hortensias', 'festival', 'luciernagas', 'luna', 'arces', 'zorros', 'te'].map((n) => './mision/' + n + '.webp')
-const FILES = ['./', './index.html', './manifest.webmanifest', './sounds/victoria.m4a', './perfil/estudio.webp', './perfil/invitar.webp', ...AVATARS, ...SHOP, './fonts/fredoka.woff2', ...COVERS, ...GAMBARE, ...ICONS, ...SUBS, ...CARDS, ...HEADS, ...SCENES, ...MISSION, ...DUEL, ...SONGS, './media/japon.webp', './media/examen-n5.webp', './media/examen-n4.webp', './media/karaoke.webp', './media/historietas.webp', './media/guerrilla.webp', './media/ruta.webp', ...ROUTE, ...MANGA, ...OWN_MANGA, ...BADGES]
+// Espíritus (src/data/spirits.ts), sus piedras y su comida
+const SPIRITS = [
+  ...['kasa', 'daruma'].flatMap((s) => ['cuerpo', 'triste', 'contento', 'feliz'].map((m) => s + '/' + m)),
+  'piedras/kami', 'piedras/yokai', 'pieza', ...['dango', 'onigiri', 'kare', 'ramen', 'yakiniku'].map((f) => 'comida/' + f),
+].map((n) => './spirits/' + n + '.webp')
+const FILES = ['./', './index.html', './manifest.webmanifest', './sounds/victoria.m4a', './perfil/estudio.webp', './perfil/invitar.webp', ...AVATARS, ...SHOP, './fonts/fredoka.woff2', ...COVERS, ...GAMBARE, ...ICONS, ...SUBS, ...CARDS, ...HEADS, ...SCENES, ...MISSION, ...DUEL, ...SONGS, './media/japon.webp', './media/examen-n5.webp', './media/examen-n4.webp', './media/karaoke.webp', './media/historietas.webp', './media/guerrilla.webp', './media/ruta.webp', ...ROUTE, ...MANGA, ...OWN_MANGA, ...BADGES, ...SPIRITS]
 /** Huella de cada archivo de esta versión; la escribe vite.config.ts al compilar */
 const HASHES = {}
 const PAGE = ['./', './index.html', './manifest.webmanifest']

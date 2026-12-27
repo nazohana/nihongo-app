@@ -10,6 +10,7 @@ const all = [
   ...list('avatar', (f) => f !== 'tori.webp'), // el pájaro ya no se usa
   ...weeks.flatMap((w) => list(`badges/${w}`, (f) => /^\d+\.webp$/.test(f))), ...list('badges/platino'), 'badges/leyenda',
 ]
+for (const d of readdirSync(new URL('spirits', pub))) if (!/^(piedras|comida|pieza\.webp)$/.test(d)) all.push(...list(`spirits/${d}`, (f) => f !== 'cuerpo.webp'))
 const bad = [
   ...all.filter((id) => !FACES[id]).map((id) => `sin encuadre: ${id}`),
   ...Object.keys(FACES).filter((id) => !existsSync(new URL(`${id}.webp`, pub))).map((id) => `no existe: ${id}`),

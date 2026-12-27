@@ -1,33 +1,45 @@
-/** Tienda de perlas: precios y avatares que solo se consiguen en ella. */
+/** Tienda de perlas: precios y espíritus que solo se consiguen en ella. */
+import type { SpiritKind } from './spirits'
+
 export const PRICES = { firstPiece: 300, nextPiece: 500, streak: 500, avatar: 800, x2: 100, x3: 300, song: 200, story: 200, /** El primer intento del N5 es gratis (firstTryFree, en lib/pearls.ts) */ jlpt: { N5: 200, N4: 500 } }
 
+export interface Food { id: string; name: string; jp: string; /** Quién la come; sin valor, los dos */ kind?: SpiritKind; /** Días que alimenta; el que no tiene quien lo coma, lo cura del todo */ days: number; price: number }
+/** Comida de los espíritus (lib/spirits.ts). Dibujo: public/spirits/comida/<id>.webp. No cambiar los ids: la compra se guarda con ellos. */
+export const FOODS: Food[] = [
+  { id: 'dango', name: 'Dango', jp: 'だんご', kind: 'yokai', days: 1, price: 10 },
+  { id: 'onigiri', name: 'Onigiri', jp: 'おにぎり', kind: 'kami', days: 1, price: 10 },
+  { id: 'kare', name: 'Kare raisu', jp: 'カレーライス', kind: 'yokai', days: 3, price: 30 },
+  { id: 'ramen', name: 'Ramen', jp: 'ラーメン', kind: 'kami', days: 3, price: 30 },
+  { id: 'yakiniku', name: 'Yakiniku', jp: 'やきにく', days: 0, price: 100 },
+]
+
 /**
- * Kamis exclusivos: cada mes se venden tres, en este orden desde diciembre de 2026, y al acabar la lista vuelve a empezar.
+ * Espíritus exclusivos: cada mes se venden tres, en este orden desde diciembre de 2026, y al acabar la lista vuelve a empezar.
  * Dibujo: public/avatar/<id>.webp. Su id de foto es «tienda/<id>»; no cambiarlo, porque la compra se guarda con él.
- * Son kamis de objetos (tsukumogami): unos acogedores, otros místicos y otros con la energía desatada. Los ids son de los dibujos anteriores. Se cortan con scripts/cortar_avatares.py.
+ * Son espíritus de objetos (tsukumogami): kamis y yokais (YOKAI, en data/spirits.ts): unos acogedores, otros místicos y otros con la energía desatada. Los ids son de los dibujos anteriores. Se cortan con scripts/cortar_avatares.py.
  * Para que un mes tenga más de tres, EXTRA_AVATARS.
  * Añádelos de tres en tres, siempre al final y antes de que la lista dé la vuelta (si no, cambiarían los del mes en curso). Ponlos también en AVATARS de public/sw.js.
  */
 const SHOP_AVATARS: { id: string; jp: string; es: string }[] = [
-  { id: 'onigiri', jp: 'わらじの 神{かみ}さま', es: 'Kami de la sandalia' },
-  { id: 'kappa', jp: 'かさの 神{かみ}さま', es: 'Kami del paraguas' },
-  { id: 'taiyaki', jp: 'こたつの 神{かみ}さま', es: 'Kami del kotatsu' },
+  { id: 'onigiri', jp: 'わらじの おばけ', es: 'Yokai de la sandalia' },
+  { id: 'kappa', jp: 'かさの おばけ', es: 'Yokai del paraguas' },
+  { id: 'taiyaki', jp: 'こたつの おばけ', es: 'Yokai del kotatsu' },
   // Enero de 2027
-  { id: 'peonza', jp: 'こまの 神{かみ}さま', es: 'Kami de la peonza' },
+  { id: 'peonza', jp: 'こまの おばけ', es: 'Yokai de la peonza' },
   { id: 'kokeshi', jp: 'こけしの 神{かみ}さま', es: 'Kami de la kokeshi' },
   { id: 'espejo', jp: '鏡{かがみ}の 神{かみ}さま', es: 'Kami del espejo' },
   // Febrero
   { id: 'pincel', jp: '筆{ふで}の 神{かみ}さま', es: 'Kami del pincel' },
-  { id: 'cojin', jp: 'ざぶとんの 神{かみ}さま', es: 'Kami del cojín' },
+  { id: 'cojin', jp: 'ざぶとんの おばけ', es: 'Yokai del cojín' },
   { id: 'pergamino', jp: '巻物{まきもの}の 神{かみ}さま', es: 'Kami del pergamino' },
   // Marzo
   { id: 'abaco', jp: 'そろばんの 神{かみ}さま', es: 'Kami del ábaco' },
-  { id: 'bento', jp: 'お弁当{べんとう}の 神{かみ}さま', es: 'Kami del bento' },
+  { id: 'bento', jp: 'お弁当{べんとう}の おばけ', es: 'Yokai del bento' },
   { id: 'temari', jp: 'てまりの 神{かみ}さま', es: 'Kami de la temari' },
   // Abril
   { id: 'campanilla', jp: '風鈴{ふうりん}の 神{かみ}さま', es: 'Kami de la campanilla' },
-  { id: 'kendama', jp: 'けん玉{だま}の 神{かみ}さま', es: 'Kami del kendama' },
-  { id: 'furoshiki', jp: 'ふろしきの 神{かみ}さま', es: 'Kami del furoshiki' },
+  { id: 'kendama', jp: 'けん玉{だま}の おばけ', es: 'Yokai del kendama' },
+  { id: 'furoshiki', jp: 'ふろしきの おばけ', es: 'Yokai del furoshiki' },
 ]
 /** Kamis de más, después de los tres del mes: salen siempre que sale el de `with` */
 const EXTRA_AVATARS = [
@@ -73,10 +85,10 @@ export const EXPERIENCES_OPEN: boolean = false
 
 /** Avatares que solo se consiguen en el camino de niveles, en este orden. Su id de foto es «nivel/<id>». Se añaden igual que los de la tienda, siempre al final. */
 export const LEVEL_AVATARS: { id: string; es: string }[] = [
-  { id: 'tanuki', es: 'Kami de la tetera' },
+  { id: 'tanuki', es: 'Yokai de la tetera' },
   { id: 'kitsune', es: 'Kami de la máscara de zorro' },
-  { id: 'maneki', es: 'Kami del farolillo' },
-  { id: 'samurai', es: 'Kami de la armadura' },
+  { id: 'maneki', es: 'Yokai del farolillo' },
+  { id: 'samurai', es: 'Yokai de la armadura' },
   { id: 'usagi', es: 'Kami del mortero de mochi' },
 ]
 

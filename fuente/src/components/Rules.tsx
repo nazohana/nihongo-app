@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { EXPERIENCES, EXPERIENCES_OPEN, PRICES } from '../data/shop'
+import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES } from '../data/shop'
+import { BAD_EXAM, FEAST_DAYS, HUNGER_MAX } from '../lib/spirits'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DUEL_DECLINED, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
@@ -32,7 +33,7 @@ const Rows = ({ head, rows }: { head: [string, string]; rows: [ReactNode, ReactN
   </table>
 )
 
-const GIFT = { mensaje: 'Solo un mensaje de suerte', x2: 'X2 en experiencia', x3: 'X3 en experiencia', protector: 'Protector de racha', pieza: 'Pieza del puzzle', avatar: 'Avatar exclusivo', examen: 'Examen JLPT gratis' }
+const GIFT = { mensaje: 'Solo un mensaje de suerte', x2: 'X2 en experiencia', x3: 'X3 en experiencia', protector: 'Protector de racha', pieza: 'Pieza mística', avatar: 'Espíritu exclusivo', examen: 'Examen JLPT gratis' }
 /** Lo que trae un omamori de ese color */
 const Omamoris = ({ color }: { color: OmamoriColor }) => {
   const { share, pearls, next } = OMAMORI[color]
@@ -71,8 +72,8 @@ export function Rules() {
       <h4>Si no puedes recibir un premio</h4>
       <ul>
         <li>Si toca un X2 o un X3 y ya tienes uno para el día siguiente, el omamori trae perlas de su color. El X3 de uno dorado no se cambia: vale para el primer día libre.</li>
-        <li>Si toca una pieza y el puzzle ya está completo, trae el máximo de perlas de su color: {OMAMORI.verde.pearls[1]} en el verde y {OMAMORI.oro.pearls[1]} en el dorado.</li>
-        <li>El avatar es siempre uno que no tienes: primero los del camino de niveles y después los que ya hayan salido en la tienda. Si los tienes todos, trae {OMAMORI.oro.pearls[1]} perlas.</li>
+        <li>Si toca una pieza mística y la piedra ya está completa, trae el máximo de perlas de su color: {OMAMORI.verde.pearls[1]} en el verde y {OMAMORI.oro.pearls[1]} en el dorado.</li>
+        <li>El espíritu es siempre uno que no tienes: primero los del camino de niveles y después los que ya hayan salido en la tienda. Si los tienes todos, trae {OMAMORI.oro.pearls[1]} perlas.</li>
       </ul>
       <p>Si no apruebas el Test JLPT, recibes un omamori pequeño, azul o verde según tus aciertos.</p>
 
@@ -103,15 +104,15 @@ export function Rules() {
       <p>Cada nivel que subes tiene su premio, además del omamori del test. Los ves todos en el camino de niveles, tocando tu nivel. Se reparten al azar, y de cada 10 niveles:</p>
       <Rows head={['Premio', 'Niveles']} rows={[
         ['Omamori', pct(1 - SHARE.avatar / 10)],
-        ['Avatar exclusivo', pct(SHARE.avatar / 10)],
+        ['Espíritu exclusivo', pct(SHARE.avatar / 10)],
       ]} />
-      <p>En los niveles que desbloquean un tema, el premio es ese tema. Si ya lo tenías, por ejemplo por hacer el Test JLPT, sale como obtenido y no hay otro premio. El avatar que tocara en uno de esos niveles pasa al siguiente.</p>
+      <p>En los niveles que desbloquean un tema, el premio es ese tema. Si ya lo tenías, por ejemplo por hacer el Test JLPT, sale como obtenido y no hay otro premio. El espíritu que tocara en uno de esos niveles pasa al siguiente.</p>
       <p>Si tienes más de tres premios por recoger en el camino, abajo sale un botón para obtenerlos todos a la vez.</p>
       <p>El omamori de un nivel es verde, pero tiene sus propios premios:</p>
       <Rows head={['Premio', 'Probabilidad']} rows={[
         [`${range(LEVEL_PEARLS)} perlas`, pct(NORMAL * SHARE.omamori * (1 - PIECE_CHANCE) / IN_OMAMORI)],
         [`${range(RICH_PEARLS)} perlas`, pct(NORMAL * SHARE.perlas / IN_OMAMORI)],
-        ['Pieza del puzzle', pct(NORMAL * (SHARE.pieza + SHARE.omamori * PIECE_CHANCE) / IN_OMAMORI)],
+        ['Pieza mística', pct(NORMAL * (SHARE.pieza + SHARE.omamori * PIECE_CHANCE) / IN_OMAMORI)],
         ['X2 en experiencia', pct(X2_CHANCE)],
         ['Examen JLPT gratis', pct(EXAM_CHANCE)],
       ]} />
@@ -119,8 +120,8 @@ export function Rules() {
         <li>Si ya tienes un X2 o un X3 para el día siguiente, en lugar del X2 sale otro de los premios.</li>
         <li>Los omamoris de nivel no cambian de color.</li>
         <li>Cuando abres uno, el camino de niveles enseña lo que había dentro.</li>
-        <li>Si te toca una pieza con el puzzle ya completo, el omamori trae {INSTEAD_PEARLS} perlas en su lugar. Si te toca un avatar cuando ya los tienes todos, recibes un omamori con {INSTEAD_PEARLS} perlas.</li>
-        <li>Los avatares y las perlas son tuyos para siempre.</li>
+        <li>Si te toca una pieza mística con la piedra ya completa, el omamori trae {INSTEAD_PEARLS} perlas en su lugar. Si te toca un espíritu cuando ya los tienes todos, recibes un omamori con {INSTEAD_PEARLS} perlas.</li>
+        <li>Los espíritus y las perlas son tuyos para siempre.</li>
       </ul>
 
       <h4>X2 y X3 en experiencia</h4>
@@ -130,10 +131,23 @@ export function Rules() {
         <li>Cuentan para el nivel y para el ranking, y multiplican también el x{WEEKLY_TIMES} de las misiones semanales: por {WEEKLY_TIMES * 2} con un X2 y por {WEEKLY_TIMES * 3} con un X3.</li>
       </ul>
 
-      <h4>Puzzle de la semana</h4>
+      <h4>La piedra de la semana</h4>
       <ul>
-        <li>Tiene {PIECES} piezas y va de lunes a domingo. El primer test de cada día da una, que sale después del resultado.</li>
-        <li>Al completarlo ganas el avatar de la semana, que puedes poner de foto de perfil.</li>
+        <li>Cada lunes aparece una piedra sagrada que guarda a un espíritu. No se sabe quién es: solo tienes una pista.</li>
+        <li>Se rompió en {PIECES} piezas místicas. El primer test de cada día da una, que sale después del resultado. También salen en algunos omamoris y se venden en la tienda.</li>
+        <li>Al juntarlas, la piedra se rompe e invocas a su espíritu, que es tuyo para siempre. El lunes aparece otra.</li>
+      </ul>
+
+      <h4>Tu espíritu</h4>
+      <ul>
+        <li>Hay dos tipos: los kamis, que son divinos, y los yokais, que son traviesos.</li>
+        <li>Solo cuidas del que te acompaña en tu foto. Los demás descansan y no pasan hambre. Se cambia tocando la foto en Perfil.</li>
+        <li>Come cada día que terminas un test. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa un día de hambre y se pone triste. Como mucho acumula {HUNGER_MAX}.</li>
+        <li>Un examen con menos del {BAD_EXAM}% de aciertos también lo pone triste, como un día de hambre.</li>
+        <li>Se recupera de un día de hambre con cada día que practicas y con cada día de comida. Los yokais comen dango y kare raisu; los kamis, onigiri y ramen. El yakiniku les gusta a todos: lo cura del todo y lo deja muy contento {FEAST_DAYS} días.</li>
+        <li>Basta con comprar la comida: se la come solo. La que sobra se guarda y no caduca.</li>
+        <li>Nunca se muere ni se va, por mucha hambre que tenga. Su comida no protege tu racha.</li>
+        <li>Las leyendas descansan siempre y no comen.</li>
       </ul>
 
       <h4>Racha</h4>
@@ -177,18 +191,19 @@ export function Rules() {
       <Rows head={['Producto', 'Precio']} rows={[
         ['X2 en experiencia durante 24 h', <Price n={PRICES.x2} />],
         ['X3 en experiencia durante 24 h', <Price n={PRICES.x3} />],
-        ['Primera pieza del puzzle que compras en la semana', <Price n={PRICES.firstPiece} />],
+        ...FOODS.map((f): [string, ReactNode] => [`${f.name}${f.kind ? ` (${f.kind}, ${f.days === 1 ? '1 día' : `${f.days} días`})` : ' (lo cura del todo)'}`, <Price n={f.price} />]),
+        ['Primera pieza mística que compras en la semana', <Price n={PRICES.firstPiece} />],
         ['Cada pieza siguiente', <Price n={PRICES.nextPiece} />],
         ['Canción de la semana', <Price n={PRICES.song} />],
         ['Historieta de la semana', <Price n={PRICES.story} />],
         ['Protector de racha', <Price n={PRICES.streak} />],
-        ['Kami exclusivo del mes o avatar de otra semana', <Price n={PRICES.avatar} />],
+        ['Espíritu exclusivo del mes o de otra semana', <Price n={PRICES.avatar} />],
         ...EXPERIENCES.flatMap((g) => g.items).map((e): [string, ReactNode] => [`${e.title}${EXPERIENCES_OPEN ? '' : ' (próximamente)'}`, <Price n={e.price} />]),
         ['Test JLPT N5: primer intento', 'Gratis'],
         ['Test JLPT N5: cada intento siguiente', <Price n={PRICES.jlpt.N5} />],
         ['Cada intento del Test JLPT N4', <Price n={PRICES.jlpt.N4} />],
       ]} />
-      <p>Cada mes, el día 1, llegan a la tienda kamis exclusivos nuevos y se van los del mes anterior. Los que compras son tuyos para siempre.</p>
+      <p>Cada mes, el día 1, llegan a la tienda espíritus exclusivos nuevos y se van los del mes anterior. Los que compras son tuyos para siempre.</p>
       <p>Cada actividad gastronómica o cultural y la clase de japonés se pueden conseguir una vez al mes. El día 1 vuelven a estar disponibles.{!EXPERIENCES_OPEN && ' Todavía no están a la venta.'}</p>
       <p>Una pieza comprada o regalada no cuenta como día de estudio.</p>
 
