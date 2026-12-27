@@ -12,7 +12,7 @@ import { ExamSection, PracticeCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
 import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
-import { MissionsSection, MissionsView, SectionPage, WeeklySection, WeeklyView, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
+import { MissionsSection, SectionPage, WeeklySection, WeeklyView, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
 import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
@@ -34,10 +34,10 @@ const ready = (t: Topic) => t.subtopics.some(hasContent)
 const imgOf = (s: Subtopic) => (patternOf(s.id) ? cutOf(s.id) : s.words ? `./covers/${s.id.slice(0, 3)}.webp` : `./subs/${s.id}.webp`)
 /** La misma imagen, en grande, para la cabecera de su página */
 const headOf = (s: Subtopic) => (s.words || patternOf(s.id) ? imgOf(s) : `./heads/${s.id}.webp`)
-const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para el tema.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
+const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para la ruta.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
 
 /** Secciones que se abren desde los headers de Home */
-type Section = WeeklyPlace | 'misiones' | 'japon' | 'vocabulario' | 'N5' | 'N4'
+type Section = WeeklyPlace | 'japon' | 'vocabulario' | 'N5' | 'N4'
 
 export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
@@ -72,7 +72,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
 
   if (section) {
     const props = { start, onBack: () => setSection(null) }
-    return section === 'vocabulario' ? <VocabView {...props} /> : section === 'misiones' ? <MissionsView {...props} /> : section === 'japon' ? <ZonesView {...props} />
+    return section === 'vocabulario' ? <VocabView {...props} /> : section === 'japon' ? <ZonesView {...props} />
       : section === 'N5' || section === 'N4' ? <PracticeView level={section} onTopic={openTopic} {...props} /> : <WeeklyView place={section} {...props} />
   }
 
@@ -87,7 +87,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
 
       <NextStop start={start} onOpen={onRoute} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
-      <MissionsSection start={start} onOpen={openSection('misiones')} />
+      <MissionsSection start={start} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
       <VocabSection onOpen={openSection('vocabulario')} />
       {weekly('karaoke')}
@@ -121,7 +121,7 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
     return pair && { pair, status: `tema/${t.id}` in state.pearls ? 'open' as const : pair.every((x) => progress(x).complete) ? 'ready' as const : 'locked' as const }
   }
   return (
-    <SectionPage title={`Practicar ${name}`} jp={`${name}の練習{れんしゅう}`} img={`practica-${low}`} lead="Toca un módulo para ver su teoría y practicarlo. Al final te espera el examen." onBack={onBack}>
+    <SectionPage title={`Practicar ${name}`} jp={`${name}の練習{れんしゅう}`} img={`practica-${low}`} lead="Toca una ruta para ver su teoría y practicarla. Al final te espera el examen." onBack={onBack}>
       <ol className="topic-grid">
         {list.map((t, i) => {
           const { done, complete } = progress(t), omamori = omamoriOf(t)
@@ -129,7 +129,7 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
             <li key={t.id} value={numOf(t)} className={`topic-step ${complete ? 'done' : ''}`}>
               <span className="tc-num" aria-hidden>{numOf(t)}</span>
               <button className={`topic-card ${complete ? 'done' : ''}`} onClick={() => ready(t) && onTopic(t)}>
-                <Cover id={t.id} tag={complete ? '✓ Tema completado' : undefined} />
+                <Cover id={t.id} tag={complete ? '✓ Completada' : undefined} />
                 <Grade pct={completed[t.id]} />
                 <span className="tc-body">
                   <span className="tc-title">{t.title}</span>
@@ -145,7 +145,7 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
         {next !== null && (
           <li className="topic-step topic-next">
             <span className="tc-num" aria-hidden><Icon name="lock" size={20} /></span>
-            <p>Los siguientes módulos aparecerán cuando alcances el <b>nivel {lv + next} de experiencia</b> en la barra de progreso. Aunque, si te examinas del Test JLPT {name} y lo apruebas, se desbloquearán todos automáticamente.</p>
+            <p>Las siguientes rutas aparecerán cuando alcances el <b>nivel {lv + next} de experiencia</b> en la barra de progreso. Aunque, si te examinas del Test JLPT {name} y lo apruebas, se desbloquearán todas automáticamente.</p>
           </li>
         )}
       </ol>

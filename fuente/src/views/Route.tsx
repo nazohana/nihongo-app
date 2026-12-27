@@ -121,7 +121,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
           <span>Módulo {all.indexOf(view.topic) + 1} · {view.zone.place}</span>
           <h1>{view.topic.title}</h1>
         </div>
-        <button className="zone-info" onClick={() => onInfo(view.topic)} aria-label="Ver la introducción y todos los subtemas del módulo"><Icon name="temas" size={34} /></button>
+        <button className="zone-info" onClick={() => onInfo(view.topic)} aria-label="Ver la introducción y todos los subtemas de la ruta"><Icon name="temas" size={34} /></button>
       </div></header>
       <div className="route-map trip" ref={box} style={{ aspectRatio: `${WIDE} / ${height}` }}>
         {/* Cada mapa va encima del siguiente, que asoma tras el río */}

@@ -46,7 +46,7 @@ import { Gambare } from './Gambare'
 import { FlagButton, ReportSheet } from './Report'
 import { showSnack } from './Snackbar'
 import { pauseAnimo, resultAnimo, sceneOf, streakAnimo, type Scene } from '../lib/animos'
-import { pausesOf, pickCheer, type Cheer } from '../lib/pauses'
+import { pausesOf } from '../lib/pauses'
 import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
@@ -126,10 +126,9 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   /** Terminado, a falta de crear la cuenta para ver el resultado: lo que se ha tardado, en segundos */
   const [waiting, setWaiting] = useState<number | null>(spec === pendingTest ? spec.saved!.seconds : null)
   const [sharing, setSharing] = useState(false)
-  /** Pausa con ánimos abierta. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
-  const [pause, setPause] = useState<{ cheer: Cheer; scene: Scene; at: number } | null>(null)
-  // Lo semanal es corto y tiene su propia presentación
-  const pauses = useMemo(() => (spec.mission || spec.weekly ? [] : pausesOf(total)), [spec, total])
+  /** Pausa abierta, con el espíritu. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
+  const [pause, setPause] = useState<{ scene: Scene; at: number } | null>(null)
+  const pauses = useMemo(() => pausesOf(total), [total])
   /** Última pausa que ya ha salido */
   const paused = useRef(-1)
   const resume = () => {
@@ -195,7 +194,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     if (i < idx) { setIdx(idx - 1); setView(idx - 1) }
     setSwaps((n) => n + 1)
     if (canKeep(spec) && !left.some(Boolean)) dropUnfinished(spec.scope)
-    showSnack({ text: i < idx ? 'Gracias por avisar. La hemos cambiado por otra, que va después de esta.' : 'Gracias por avisar. Aquí tienes otra pregunta.' })
+    showSnack({ text: i < idx ? 'Gracias por avisar. La hemos cambiado por otra, que va después de esta.' : 'Gracias por avisar. Aquí tienes otra pregunta.', ms: 4000 })
   }
   const next = () => {
     if (reviewing) { setView(view + 1); return }
@@ -205,8 +204,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
       const done = pauses.indexOf(idx + 1)
       if (done > paused.current) {
         paused.current = done
-        const hits = results.slice(0, idx + 1).map((r) => !!r?.ok), cheer = pickCheer(hits, done, done === pauses.length - 1)
-        setPause({ cheer, scene: sceneOf(pauseAnimo(hits, cheer.kind), done), at: Date.now() })
+        setPause({ scene: sceneOf(pauseAnimo(results.slice(0, idx + 1).map((r) => !!r?.ok), total, !!spec.placement), done), at: Date.now() })
       }
       return
     }
@@ -291,7 +289,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
-          {scene && <Animo scene={scene} />}
+          {scene && <><Animo scene={scene} /><p className="result-line">{scene.line}</p></>}
           <h2>{score} / {total} correctas</h2>
           <div className="result-kpis">
             <div><b>{testTime(gained.seconds)}</b><small>Tiempo de estudio</small></div>
@@ -343,7 +341,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
         <Pager view={view} pages={pages} paused={!!pause || flag !== null} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
       {flag !== null && <ReportSheet onPick={(kind) => report(flag, kind)} onClose={closeFlag} />}
-      {pause && <Gambare cheer={pause.cheer} scene={pause.scene} onClose={resume} />}
+      {pause && <Gambare scene={pause.scene} onClose={resume} />}
       {after.at >= 0 && <AfterTest key={after.at} step={after.steps[after.at]} onClose={leave} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
       {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
@@ -358,7 +356,7 @@ function Placement({ topics }: { topics: string[] }) {
   const state = getState(), done = topicsOf('N5').filter((t) => isDone(state.completed, t.id)).length, now = currentTopic(state), zone = now && ZONES.find((z) => z.topic === now.id)
   return (
     <div className="placement">
-      <p>{done ? <>Parece que ya dominas <b>{done} de los {total} temas</b> del N5.</> : <>Ya sabemos por dónde vas en los <b>{total} temas</b> del N5.</>} En Ruta verás la nota aproximada de los que ya te suenan.</p>
+      <p>{done ? <>Parece que ya dominas <b>{done} de las {total} rutas</b> del N5.</> : <>Ya sabemos por dónde vas en las <b>{total} rutas</b> del N5.</>} En Ruta verás la nota aproximada de las que ya te suenan.</p>
       <p>{zone ? <>Tu Ruta empieza en <b>{zone.name}</b>, por <b>{nextLesson(state).title}</b>.</> : <>Te recomendamos seguir por <b>{nextLesson(state).title}</b>.</>}</p>
     </div>
   )
@@ -392,8 +390,10 @@ function Feedback({ result, means, label, onNext, onFlag }: { result: Result; me
         {result.ok && result.note && <p className="note"><Ja text={result.note} /></p>}
         {meaning}
       </div>}
-      {!result.ok && <FlagButton onClick={onFlag} />}
-      <button ref={btn} className="btn primary" onClick={onNext}>{label}</button>
+      <span className="feedback-side">
+        {!result.ok && <FlagButton onClick={onFlag} />}
+        <button ref={btn} className="btn primary" onClick={onNext}>{label}</button>
+      </span>
     </footer>
   )
 }

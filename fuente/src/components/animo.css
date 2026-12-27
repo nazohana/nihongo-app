@@ -19,11 +19,11 @@
 .animo-fx .bark { fill: #a56a3c; stroke: #3f2619; stroke-width: 3; }
 .animo-fx .cut { fill: #edc88f; stroke: #3f2619; stroke-width: 3; }
 .animo-fx .grain { fill: none; stroke: #6d4123; stroke-width: 2.5; stroke-linecap: round; }
-/* Las líneas y los saltos salen del recuadro de la ventana: no deben cortarse */
-.gambare .party-body:has(.animo) { overflow: visible; }
 
 /* En el resultado de un test, más pequeño, para que quepan los puntos y el nivel en un móvil bajo */
 .result .animo { --k: max(.26px, min(.62px, .14vw, .066vh)); margin: 12px auto 16px; }
+/* Lo que dice, encima de los aciertos */
+.result .result-line { margin: 0; font-weight: 800; font-size: max(16px, calc(21px + var(--fs, 0px))); line-height: 1.15; color: var(--red); }
 /* Con la llama de la racha y dentro de una tarjeta */
 .streak-duo { display: flex; align-items: flex-end; justify-content: center; width: 100%; margin-bottom: 12px; }
 .streak-duo .animo { --k: max(.24px, min(.52px, .1vw, .06vh)); margin: 0 -4% 0 0; }

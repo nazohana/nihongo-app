@@ -28,7 +28,7 @@ function ExamCards({ start, level }: { start: StartQuiz; level: Level }) {
   return (
     <>
       <WeeklyCard repeat img={`./covers/${examCover(level).replace('exam', 'practica')}.webp`} tag="Práctica" title={`Practicar ${level}`} pct={app || undefined}
-        text={`${PRACTICE_LENGTH[level]} actividades de todos los temas. Gratis y sin límite.${level === 'N5' ? ' Tu sitio en la Ruta avanza con lo que sepas.' : ''}`}
+        text={`${PRACTICE_LENGTH[level]} actividades de todas las rutas. Gratis y sin límite.${level === 'N5' ? ' Tu sitio en la Ruta avanza con lo que sepas.' : ''}`}
         note={left && continueLabel(left.saved)} onOpen={() => start(left ? resume(left) : appExam(level))} />
       <WeeklyCard repeat img={`./covers/${examCover(level)}.webp`} tag="Test JLPT" title={jlpt.title} pct={real || undefined} disabled={jlpt.short > 0}
         text={<>{JLPT_LENGTH} preguntas en unos {jlpt.minutes} minutos. Puedes salir y seguir más tarde.{locked && <> <b>Con un {EXAM_PASS}% de aciertos desbloqueas el N4.</b></>}{jlpt.first && <> Luego, {PRICES.jlpt[level]} perlas por intento.</>}{jlpt.short > 0 && <> <b>Te faltan {jlpt.short} perlas.</b></>}</>}
@@ -41,7 +41,7 @@ function ExamCards({ start, level }: { start: StartQuiz; level: Level }) {
 /** Módulo de Home: el botón y el header abren la página con todos los módulos de ese nivel y, al final, su examen */
 export function PracticeCard({ level, onOpen }: { level: Level; onOpen: () => void }) {
   const unlocked = useStore((s) => s.unlocked.N4), low = level.toLowerCase() as Lowercase<Level>
-  return <WeeklyModule place={`practica-${low}`} title={`¡A por el ${level}!`} text={`Practica todos los módulos, uno a uno, y examínate al final${level === 'N5' && !unlocked ? ' para desbloquear el N4' : ''}`} onOpen={onOpen}
+  return <WeeklyModule place={`practica-${low}`} title={`¡A por el ${level}!`} text={`Practica todas las rutas, una a una, y examínate al final${level === 'N5' && !unlocked ? ' para desbloquear el N4' : ''}`} onOpen={onOpen}
     button={{ label: `Practicar ${level}`, onClick: onOpen }} />
 }
 

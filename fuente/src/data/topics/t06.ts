@@ -5,7 +5,7 @@ export const t06: Topic = {
  "id": "t06",
  "title": "Rutina y tiempo",
  "jp": "せいかつ",
- "intro": "En este tema hablas de tu día a día: a qué hora te levantas, cuándo trabajas y qué hiciste ayer. Aprendes las horas, los días y el **pasado** de los verbos.\n\n> 毎朝{まいあさ} 七時{しちじ}に 起{お}きます。 | Cada mañana me levanto a las siete.\n> 昨日{きのう}は 勉強{べんきょう}しませんでした。 | Ayer no estudié.\n\n## Qué verás\n- Decir y preguntar la hora\n- Verbos ます: presente, negativo, pasado y pasado negativo\n- **〜から 〜まで** y **に** con expresiones de tiempo\n- Días de la semana y fechas",
+ "intro": "En esta ruta hablas de tu día a día: a qué hora te levantas, cuándo trabajas y qué hiciste ayer. Aprendes las horas, los días y el **pasado** de los verbos.\n\n> 毎朝{まいあさ} 七時{しちじ}に 起{お}きます。 | Cada mañana me levanto a las siete.\n> 昨日{きのう}は 勉強{べんきょう}しませんでした。 | Ayer no estudié.\n\n## Qué verás\n- Decir y preguntar la hora\n- Verbos ます: presente, negativo, pasado y pasado negativo\n- **〜から 〜まで** y **に** con expresiones de tiempo\n- Días de la semana y fechas",
  "subtopics": [
   {
    "id": "t06s1",

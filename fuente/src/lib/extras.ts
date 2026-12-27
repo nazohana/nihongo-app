@@ -1,11 +1,14 @@
 /**
  * Misión, canción e historieta: su test, tanto desde Temas como desde la Ruta, donde cada zona tiene la suya («Conoce más de…»).
- * En la Ruta se guarda además en State.completed con «@ruta». Si es la que Temas enseña esta semana, es la misma actividad: cuenta en los dos sitios. Las misiones de esta semana (la lección de la Ruta y dos de las otras, al azar) dan la primera vez el premio de lo semanal (weeklyPrize): la XP por tres y un omamori dorado. Las demás, el de un test normal.
+ * En la Ruta se guarda además en State.completed con «@ruta». Si es la que Temas enseña esta semana, es la misma actividad: cuenta en los dos sitios. Las misiones de esta semana (la lección de la Ruta y dos de las otras, al azar, entre ellas un test de alfabeto) dan la primera vez el premio de lo semanal (weeklyPrize): la XP por tres y un omamori dorado. Las demás, el de un test normal.
  */
 import type { QuizSpec } from '../components/Quiz'
 import { ZONES, type Zone } from '../data/route'
+import { KANA, KANA_GROUPS } from '../data/kana'
+import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { SONGS } from '../data/songs'
 import { topicsOf } from '../data/topics'
+import { buildKanaTest, buildKanjiTest } from './engine'
 import { toKana } from './furigana'
 import { buildSong } from './media'
 import { isMissionDone, isThemeDone, missionScore, missionTest, stageOf, themes, weekTheme, type Theme } from './mission'
@@ -14,7 +17,8 @@ import { aceRate } from './bots'
 import { currentTopic, nextIn, stepsOf, testOf, type Step } from './route'
 import { testLength } from './pace'
 import { weeklyPrize } from './pearls'
-import { getState, type State } from './store'
+import { DONE_PCT } from './lesson'
+import { getState, level, totalXp, type State } from './store'
 import { buildComic, chooseWord, comicQuiz, stories, type Story } from './stories'
 import type { Song } from './types'
 import { mySongs, myStories, songId, storyId, weeklySong, weeklyStories, weekScore } from './weekly'
@@ -25,17 +29,17 @@ const current = (week?: string) => (week === weekOf() ? week : undefined)
 /** Claves donde se guarda la nota. `week`: la da por hecha en Home esa semana */
 const keys = (id: string, week?: string, route?: boolean) => [...(week ? [weekScore(id, week)] : []), ...(route ? [weekScore(id, ROUTE)] : [])]
 
-export type Kind = 'cultura' | 'karaoke' | 'historietas'
-/** Actividades de cada una: missionTest, buildSong y comicQuiz */
-const LENGTH: Record<Kind, number> = { cultura: 8, karaoke: 8, historietas: 5 }
-/** Cuántos aciertan todo en una misión, en % (aceRate). La lección de la Ruta tiene las preguntas que tocaban al empezar la semana, para que no cambie hasta el lunes. */
-export const aceOf = (s: State, week: string, id: string, kind?: Kind) => aceRate(id, week, kind ? LENGTH[kind] : testLength(s, week))
+export type Kind = 'cultura' | 'karaoke' | 'historietas' | 'alfabeto'
+/** Actividades de cada una: missionTest, buildSong y comicQuiz. El test de alfabeto es un test normal. */
+const LENGTH: Partial<Record<Kind, number>> = { cultura: 8, karaoke: 8, historietas: 5 }
+/** Cuántos aciertan todo en una misión, en % (aceRate). La lección de la Ruta y el test de alfabeto tienen las preguntas que tocaban al empezar la semana, para que no cambien hasta el lunes. */
+export const aceOf = (s: State, week: string, id: string, kind?: Kind) => aceRate(id, week, (kind && LENGTH[kind]) ?? testLength(s, week))
 /** Cuántas misiones hay cada semana, como mucho */
 const MISSIONS = 3
 /** El orden al azar de cada semana, siempre el mismo para el mismo lunes */
+const dice = (x: string) => { let h = 2166136261; for (const c of x) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; return Math.imul(h, 2246822507) >>> 0 }
 function drawn(week: string): Kind[] {
-  const dice = (x: string) => { let h = 2166136261; for (const c of week + x) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; return Math.imul(h, 2246822507) >>> 0 }
-  return (['cultura', 'karaoke', 'historietas'] as const).map((k) => ({ k, n: dice(k) })).sort((a, b) => a.n - b.n).map((x) => x.k)
+  return (['cultura', 'karaoke', 'historietas', 'alfabeto'] as const).map((k) => ({ k, n: dice(week + k) })).sort((a, b) => a.n - b.n).map((x) => x.k)
 }
 const RIDE = 'ruta-'
 /** La misión de la Ruta: la lección que toca o, si ya se ha hecho la de esta semana, esa. No hay con todo lo abierto superado. */
@@ -69,6 +73,17 @@ export function storySpec(s: Story, week?: string, route?: boolean): QuizSpec {
   const id = storyId(s), word = chooseWord(s, getState(), week ?? ROUTE), comic = buildComic(s, word)
   return { title: `Historieta: ${s.title}`, scope: id, activities: comicQuiz(s, word, comic), completes: keys(id, week, route), weekly: current(week) && weekScore(id, week!), prize: prizeOf('historietas', id, storyId(weeklyStories(getState(), weekOf()).story), week), comic }
 }
+
+/** Los grupos de alfabeto de las misiones, en orden: el katakana y después los kanji. Se empieza con dos y se abre otro cada dos niveles. */
+const SCRIPTS = [...KANA_GROUPS.filter((g) => g.id.startsWith('kata')), ...KANJI_GROUPS.map((g) => ({ id: 'kanji-' + g.id, title: 'Kanji: ' + g.title }))]
+export type Script = (typeof SCRIPTS)[number]
+/** El de esta semana: si ya se ha hecho, ese; si no, el primero de su nivel sin completar y, con todos completados, uno al azar. */
+export function weeklyScript(s: State, week: string): Script {
+  const open = SCRIPTS.slice(0, 2 + Math.floor((level(totalXp(s)).lv - 1) / 2))
+  return SCRIPTS.find((g) => weekScore(g.id, week) in s.completed) ?? open.find((g) => (s.completed[g.id] ?? 0) < DONE_PCT) ?? open[dice(week + 'grupo') % open.length]
+}
+export const scriptSpec = ({ id, title }: Script, week: string): QuizSpec => ({ title, scope: id, completes: [id, weekScore(id, week)], prize: prizeOf('alfabeto', id, weeklyScript(getState(), weekOf()).id, week),
+  activities: id.startsWith('kanji-') ? buildKanjiTest(KANJI.filter((k) => 'kanji-' + k.group === id), testLength()) : buildKanaTest(KANA.filter((k) => k.group === id), testLength()) })
 
 /** ¿Se ha hecho ya la actividad de una zona, en la Ruta o en Temas? */
 export function isMoreDone({ more }: Zone, s: Pick<State, 'pearls' | 'completed'>): boolean {

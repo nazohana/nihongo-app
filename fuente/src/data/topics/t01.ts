@@ -4,7 +4,7 @@ export const t01: Topic = {
   id: 't01',
   title: 'Presentarse',
   jp: 'わたし',
-  intro: `En este tema aprendes a decir quién eres, de dónde vienes y a qué te dedicas. Es la base de casi todas las frases japonesas.
+  intro: `En esta ruta aprendes a decir quién eres, de dónde vienes y a qué te dedicas. Es la base de casi todas las frases japonesas.
 
 ## La idea clave
 La estructura **A は B です** equivale a «A es B». **は** (se pronuncia «wa») marca el tema del que hablas y **です** cierra la frase de forma educada.

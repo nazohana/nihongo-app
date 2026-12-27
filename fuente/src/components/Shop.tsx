@@ -12,7 +12,7 @@ import { dealsOf, withDeal } from '../lib/deals'
 import { boostProduct, foodProduct, pieceProduct, protectorProduct, TIMES, type Item } from '../lib/products'
 import type { StartQuiz } from '../App'
 import { JLPT_LENGTH } from '../lib/jlpt'
-import { examCover, useJlptTry } from './jlptTry'
+import { examArt, useJlptTry } from './jlptTry'
 import type { Story } from '../lib/stories'
 import type { Song } from '../lib/types'
 import { songOffer, weeklyStories } from '../lib/weekly'
@@ -25,7 +25,8 @@ import { PEARL, DealPrice, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { Stone } from './Stone'
 import { SpiritButtons } from './Spirit'
-import { spiritOf, useCare } from '../lib/spirits'
+import { kindName, spiritOf, useCare } from '../lib/spirits'
+import type { SpiritKind } from '../data/spirits'
 import { HeroHeader, ImgTag, SectionHero } from './ui'
 import './shop.css'
 import './deals.css'
@@ -43,11 +44,12 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
 export const ProductArt = ({ p }: { p: Product }) => (p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />)
 
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
-function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string; wide?: boolean }) {
+function Card({ p, note, kind, off, wide }: { p: Product; note?: string; kind?: SpiritKind; off?: string; wide?: boolean }) {
   return (
     <button className={`shop-card ${wide ? 'wide' : ''}`} disabled={!!off} onClick={() => askBuy(p)}>
       <span className="shop-art"><ProductArt p={p} />{p.free ? <ImgTag text={p.free} /> : p.deal && <ImgTag text={`Ganga −${p.deal.off} %`} />}</span>
       <span className="shop-info">
+        {kind && <span className={`kind-tag kind-${kind}`}>{kindName(kind)}</span>}
         <b><Ja text={p.title} /></b>
         {(off ?? note) && <small>{off ?? note}</small>}
         {!p.free && <DealPrice n={p.price} was={p.deal?.was} />}
@@ -56,7 +58,7 @@ function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string;
   )
 }
 
-const ItemCard = ({ p, off, wide }: { p: Item; off?: string; wide?: boolean }) => <Card p={p} note={p.note} off={off} wide={wide} />
+const ItemCard = ({ p, off, wide }: { p: Item; off?: string; wide?: boolean }) => <Card p={p} note={p.note} kind={p.kind} off={off} wide={wide} />
 
 /** Experiencia: abre su detalle, también si aún no se vende o ya se tiene este mes */
 function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolean; wide: boolean; onOpen: () => void }) {
@@ -111,7 +113,7 @@ function ExamProduct({ level, start }: { level: ExamLevel; start: StartQuiz }) {
   const { title, open, label, first } = useJlptTry(level, start)
   return (
     <button className="shop-card" onClick={open}>
-      <span className="shop-art"><img src={`./covers/${examCover(level)}.webp`} alt="" draggable={false} />{label && <ImgTag text={first ? 'Primer intento gratis' : label} />}</span>
+      <span className="shop-art"><img src={examArt(level)} alt="" draggable={false} />{label && <ImgTag text={first ? 'Primer intento gratis' : label} />}</span>
       <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas</small>{!label && <Price n={PRICES.jlpt[level]} />}</span>
     </button>
   )
@@ -194,14 +196,6 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
     <div className="page shop">
       <HeroHeader title="Tienda" jp="おみせ" img="./shop/tienda.webp" lead="Consigue perlas con las misiones y haciendo actividades cada día." onBack={onBack} />
 
-      {care && (
-        <section className="card-section" id={FOOD_PLACE}>
-          <SectionHero title="Alimentos para tu espíritu" img="./shop/cab-alimentos.webp" />
-          <p className="muted">Cada alimento hará un poco más feliz a tu espíritu si no has hecho las actividades de hoy.</p>
-          <div className="shop-grid">{FOODS.map((f) => <ItemCard key={f.id} p={withDeal(foodProduct(f, state, today), 'comida', deals)} />)}</div>
-        </section>
-      )}
-
       {/* Un apartado sin nada disponible ni «Próximamente» no se enseña */}
       {pieces.length > 0 && (
         <section className="card-section">
@@ -226,7 +220,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
 
       <section className="card-section">
         <h2>Examen JLPT</h2>
-        <p className="muted">También está al final de los temas de cada nivel. A veces sale uno gratis en un omamori.</p>
+        <p className="muted">También está al final de las rutas de cada nivel. A veces sale uno gratis en un omamori.</p>
         <div className="shop-grid"><ExamProduct level="N5" start={start} /><ExamProduct level="N4" start={start} /></div>
       </section>
 
@@ -261,6 +255,14 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           <div className={`shop-grid ${kamis.length === 4 ? 'four' : 'three'}`}>
             {kamis.map((photo) => (avatarKey(photo) in pearls ? <OwnedAvatar key={photo} photo={photo} /> : <Card key={photo} p={avatar(photo)} />))}
           </div>
+        </section>
+      )}
+
+      {care && (
+        <section className="card-section" id={FOOD_PLACE}>
+          <SectionHero title="Alimentos para tu espíritu" img="./shop/cab-alimentos.webp" />
+          <p className="muted">Cada alimento hará un poco más feliz a tu espíritu si no has hecho las actividades de hoy.</p>
+          <div className="shop-grid">{FOODS.map((f) => <ItemCard key={f.id} p={withDeal(foodProduct(f, state, today), 'comida', deals)} />)}</div>
         </section>
       )}
 

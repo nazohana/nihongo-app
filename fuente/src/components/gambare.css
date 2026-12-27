@@ -1,3 +1,11 @@
-/* Pausa «¡¡Gambareow!!» a mitad de los tests. El espíritu, en animo.css */
-.gambare .party-body { text-align: center; }
-.gambare .party-text { text-wrap: balance; font-size: max(12px, calc(19px + var(--fs, 0px))); }
+/* Pausa entre preguntas (Gambare.tsx): ocupa el sitio de la pregunta, debajo de la barra del test, y pasa de lado como ellas. El espíritu, en animo.css */
+.gambare { position: absolute; inset: 0; z-index: 26; display: flex; flex-direction: column; padding: 90px max(20px, calc((100% - 520px) / 2)) max(20px, env(safe-area-inset-bottom)); background: var(--bg); overflow: hidden; animation: gambare-in .3s cubic-bezier(.22, .8, .3, 1) both; }
+.gambare.out { animation: gambare-out .3s cubic-bezier(.4, 0, .8, .4) both; }
+.quiz:has(.gambare) { overflow: hidden; }
+.quiz:has(.gambare) .quiz-head { position: relative; z-index: 27; }
+.gambare-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.gambare h2 { margin: 0; font-family: "Fredoka", var(--round); font-stretch: 87.5%; font-variation-settings: "wdth" 87.5; font-size: max(24px, calc(38px + var(--fs, 0px))); line-height: 1.1; text-wrap: balance; animation: gambare-pop .45s .25s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes gambare-in { from { transform: translateX(100%); } }
+@keyframes gambare-out { to { transform: translateX(-100%); } }
+@keyframes gambare-pop { from { transform: scale(.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gambare, .gambare.out, .gambare h2 { animation: none; } }

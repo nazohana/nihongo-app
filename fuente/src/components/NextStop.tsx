@@ -15,7 +15,7 @@ export const wordsLine = (words: { es: string }[]) => `${words.length} palabras:
 
 /** Cómo se presenta cada paso de la Ruta en su tarjeta: lo que se va a aprender */
 export const cardOf = ({ kind, id, name, topic, sub }: Step): { tag: string; img: string; art?: CSSProperties; title: string; text: string } => (
-  kind === 'test' ? { tag: 'Test final', img: './covers/exam.webp', title: topic.title, text: 'Comprueba todo lo que has aprendido en este módulo.' }
+  kind === 'test' ? { tag: 'Test final', img: './covers/exam.webp', title: topic.title, text: 'Comprueba todo lo que has aprendido en esta ruta.' }
     : kind === 'vocab' ? { tag: 'Vocabulario', img: cutOf(topic.id), art: patternOf(id), title: topic.title, text: `Aprende ${wordsLine(sub!.words!)}` }
       : { tag: 'Gramática', img: cutOf(id), art: patternOf(id), title: name, text: SUB_DESC[id] })
 
@@ -31,7 +31,7 @@ export function NextStop({ start, onOpen }: { start: StartQuiz; onOpen: () => vo
   const begun = Object.keys(completed).some((id) => /^t(?!00)\d\d/.test(id))
   return (
     <WeeklyModule place="parada" img="japon" onOpen={onOpen} title={next ? 'Comienza aquí tu aprendizaje' : closed ? '¡Vas al día!' : '¡Ruta completada!'}
-      text={next ? 'La ruta está pensada para que vayas aprendiendo poco a poco, inspirada en Minna no Nihongo y Marugoto. ¡Empieza ya!' : closed ? `La siguiente zona se abre ${level ? `en el nivel ${level}` : 'al subir de nivel'}. Mientras, repasa lo que has visto.` : 'Has recorrido todo Japón. Repasa todos los temas cuando quieras.'}
+      text={next ? 'La ruta está pensada para que vayas aprendiendo poco a poco, inspirada en Minna no Nihongo y Marugoto. ¡Empieza ya!' : closed ? `La siguiente zona se abre ${level ? `en el nivel ${level}` : 'al subir de nivel'}. Mientras, repasa lo que has visto.` : 'Has recorrido todo Japón. Repasa todas las rutas cuando quieras.'}
       button={next ? { label: begun ? 'Continuar ruta' : 'Comenzar japonés', onClick: onOpen } : { label: left ? continueLabel(left.saved) : 'Repasar el N5', onClick: () => start(practice()) }} />
   )
 }

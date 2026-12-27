@@ -23,7 +23,7 @@ export function Welcome({ first = 'hola', start, onClose, onLevel, onAccount, on
           {step === 'prueba' ? <div className="cat-up cat-still" aria-hidden><img src="./covers/gato-bandana.webp" alt="" draggable={false} /></div> : step === 'hola' ? <CatReading /> : <ThumbsUp />}
           {step !== 'hola' && <p className="party-jp" lang="ja"><Ja text={step === 'n3' ? 'すごい！' : 'がんばって！'} /></p>}
           <h2>{title}</h2>
-          {step === 'prueba' && <p className="party-text">Haz un test de {PLACEMENT_LENGTH} preguntas del nivel N5. Con el resultado ponemos una nota aproximada a cada tema, para que sepas por dónde seguir.</p>}
+          {step === 'prueba' && <p className="party-text">Haz un test de {PLACEMENT_LENGTH} preguntas del nivel N5. Con el resultado ponemos una nota aproximada a cada ruta, para que sepas por dónde seguir.</p>}
           {step === 'n3' && <>
             <p className="party-text">Todavía estamos trabajando en mejorar el contenido para los niveles superiores de japonés.</p>
             <p className="party-text">Por ahora puedes repasar todo lo relacionado con el <b>N5 y el N4</b>, que ya tienes abiertos, y practicar kanji si te interesa.</p>

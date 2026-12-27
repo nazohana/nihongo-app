@@ -58,7 +58,7 @@ export function Rules() {
       <p>Hay tres tipos, y cada uno trae una sola cosa. Algunos cambian de color al tocarlos: se tocan otra vez y traen un premio del color nuevo.</p>
 
       <h4>Omamori azul</h4>
-      <p>Lo dan los tests con menos del {PEARL_PCT}% de aciertos, la Ruta y los temas del N4, cada dos completados, y el tercer puesto del ranking del mes.</p>
+      <p>Lo dan los tests con menos del {PEARL_PCT}% de aciertos, las rutas, cada dos completadas, y el tercer puesto del ranking del mes.</p>
       <Omamoris color="azul" />
 
       <h4>Omamori verde</h4>
@@ -79,11 +79,12 @@ export function Rules() {
 
       <h4>Misiones semanales</h4>
       <ul>
-        <li>Cada lunes hay tres en Home: la lección que te toca en la Ruta y otras dos al azar entre un relato corto en japonés sobre una tradición o leyenda de esas fechas, una canción de karaoke y una historieta. Si ya has hecho el relato, sale otra en su lugar.</li>
-        <li>El japonés del relato se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
+        <li>Cada lunes hay tres en Home: la lección que te toca en la Ruta y otras dos al azar entre un relato corto en japonés sobre una tradición o leyenda de esas fechas, una canción de karaoke, una historieta y un test de alfabeto. Si ya has hecho el relato, sale otra en su lugar.</li>
+        <li>El japonés del relato se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} rutas y textos más largos con el N4 abierto.</li>
         <li>La primera vez que terminas cada una recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. La lección de la Ruta tienes que hacerla desde las misiones, y es una por semana. Si repites una misión, o si es de otra semana, el premio es el de cualquier test. También cuentan como día de estudio.</li>
         <li>«Solo el …% acierta todo» es una estimación: sale de 50 partidas simuladas de esa misión y no cambia en toda la semana.</li>
-        <li>En la sección de cada una están las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes.</li>
+        <li>El test de alfabeto es el primer grupo que aún no tienes completado: primero los de katakana y, al subir de nivel, los de kanji. Con todos los tuyos completados, toca repasar uno al azar.</li>
+        <li>En las secciones de karaoke y de historietas están las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes.</li>
       </ul>
 
       <h4>Conoce más de cada zona</h4>
@@ -107,7 +108,7 @@ export function Rules() {
         ['Omamori', pct(1 - SHARE.avatar / 10)],
         ['Espíritu exclusivo', pct(SHARE.avatar / 10)],
       ]} />
-      <p>En los niveles que desbloquean un tema, el premio es ese tema. Si ya lo tenías, por ejemplo por hacer el Test JLPT, sale como obtenido y no hay otro premio. El espíritu que tocara en uno de esos niveles pasa al siguiente.</p>
+      <p>En los niveles que desbloquean una ruta, el premio es esa ruta. Si ya la tenías, por ejemplo por hacer el Test JLPT, sale como obtenida y no hay otro premio. El espíritu que tocara en uno de esos niveles pasa al siguiente.</p>
       <p>Si tienes más de tres premios por recoger en el camino, abajo sale un botón para obtenerlos todos a la vez.</p>
       <p>El omamori de un nivel es verde, pero tiene sus propios premios:</p>
       <Rows head={['Premio', 'Probabilidad']} rows={[
@@ -146,7 +147,7 @@ export function Rules() {
         <li>Come cada día que terminas un test. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa un día de hambre y se pone triste. Como mucho acumula {HUNGER_MAX}.</li>
         <li>Su cara y lo que te cuenta en Perfil cambian con el hambre, los exámenes y tu racha: con {GREAT_STREAK} días seguidos está entusiasmado, y si la cortas muchas veces se vuelve receloso.</li>
         <li>Un examen con menos del {BAD_EXAM}% de aciertos también lo pone triste, como un día de hambre.</li>
-        <li>Se recupera de un día de hambre con cada día que practicas y con cada onigiri o dango. Los dos les gustan a todos, y alimentan un día. El día que se lo das está más feliz, aunque no practiques.</li>
+        <li>Se recupera de un día de hambre con cada día que practicas y con cada onigiri o dango. El onigiri es el favorito de los kamis y el dango, el de los yokais, pero los dos valen para cualquiera y alimentan un día. El día que se lo das está más feliz, aunque no practiques.</li>
         <li>Basta con comprar la comida: se la come solo. La que sobra se guarda y no caduca.</li>
         <li>Nunca se muere ni se va, por mucha hambre que tenga. Su comida no protege tu racha.</li>
         <li>Las leyendas descansan siempre y no comen.</li>
@@ -169,7 +170,7 @@ export function Rules() {
       <h4>Duelos</h4>
       <ul>
         <li>Toca a un rival del ranking para retarle. Solo se puede con los que llevan «Retar» al lado. Los rivales a los que superes también pueden retarte a ti: una vez por semana cada uno y {WEEK_CALLS} entre todos. El último de la clasificación puede hacerlo dos veces y, con esa segunda, son {WEEK_CALLS + 1} como máximo. Si no superas a nadie, nadie te reta.</li>
-        <li>Cada uno hace un test de su nivel, con los temas que ya ha empezado y el mismo número de preguntas. Quien reta puede hacerlo al momento, sin esperar respuesta, y el otro al aceptar. También podéis dejarlo para más tarde: el plazo es de {DUEL_HOURS} horas desde que envías el reto o respondes al que recibes. El resultado sale en cuanto termináis los dos. Solo se puede hacer una vez: si sales a medias, sigues por la misma pregunta.</li>
+        <li>Cada uno hace un test de su nivel, con las rutas que ya ha empezado y el mismo número de preguntas. Quien reta puede hacerlo al momento, sin esperar respuesta, y el otro al aceptar. También podéis dejarlo para más tarde: el plazo es de {DUEL_HOURS} horas desde que envías el reto o respondes al que recibes. El resultado sale en cuanto termináis los dos. Solo se puede hacer una vez: si sales a medias, sigues por la misma pregunta.</li>
         <li>Gana quien acierte más: se lleva <Xp n={DUEL_WIN} />, el triple de los <Xp n={DUEL_LOSS} /> que pierde el otro. Quien pierde nunca baja de cero en el mes, y el premio de quien gana no cambia por eso. Con el mismo resultado hay empate y nadie gana ni pierde puntos.</li>
         <li>Si a las {DUEL_HOURS} horas solo uno ha hecho el test, gana ese, sea quien sea. Si no lo ha hecho nadie, nadie gana ni pierde puntos.</li>
         <li>Quien rechaza un reto no pierde nada, pero quien lo envió gana <Xp n={DUEL_DECLINED} /> y un omamori, haya hecho ya su test o no.</li>
@@ -217,14 +218,14 @@ export function Rules() {
       <p>Cada actividad gastronómica o cultural y la clase de japonés se pueden conseguir una vez al mes. El día 1 vuelven a estar disponibles.{!EXPERIENCES_OPEN && ' Todavía no están a la venta.'}</p>
       <p>Una pieza comprada o regalada no cuenta como día de estudio.</p>
 
-      <h4>Temas y exámenes</h4>
+      <h4>Rutas y exámenes</h4>
       <ul>
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
-        <li>Un tema queda completado con un 80% o más en su test. La prueba de nivel del principio, de {PLACEMENT_LENGTH} preguntas, pone una nota aproximada a cada tema de N5 y te coloca en la zona de la Ruta que te toca.</li>
-        <li>De cada nivel ves al principio {FIRST_TOPICS} temas. Los demás salen de uno en uno, después del último, al subir de nivel: en los niveles {[1, 2, 3, 4, 5].map((k) => climbsFor(k) + 1).join(', ')}, cada vez más separados. Los del N4 cuentan igual desde que lo abres. Al aprobar el Test JLPT de un nivel, salen todos los suyos. Los que ya salieron no se vuelven a esconder.</li>
-        <li>En la línea que une los temas hay un omamori cada dos. Se abre tocándolo cuando completas los dos temas anteriores, una sola vez, y es azul.</li>
+        <li>Una ruta queda completada con un 80% o más en su test. La prueba de nivel del principio, de {PLACEMENT_LENGTH} preguntas, pone una nota aproximada a cada ruta de N5 y te coloca en la zona de la Ruta que te toca.</li>
+        <li>De cada nivel ves al principio {FIRST_TOPICS} rutas. Las demás salen de una en una, después de la última, al subir de nivel: en los niveles {[1, 2, 3, 4, 5].map((k) => climbsFor(k) + 1).join(', ')}, cada vez más separadas. Las del N4 cuentan igual desde que lo abres. Al aprobar el Test JLPT de un nivel, salen todas las suyas. Las que ya salieron no se vuelven a esconder.</li>
+        <li>En la línea que une las rutas hay un omamori cada dos. Se abre tocándolo cuando completas las dos rutas anteriores, una sola vez, y es azul.</li>
         <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
-        <li>«Practicar N5», con {PRACTICE_LENGTH.N5} actividades de la app, y «Practicar N4», con {PRACTICE_LENGTH.N4}, son gratis. La del N5 puede hacer que avances en la Ruta, si demuestra que ya dominas los primeros módulos; nunca te hace retroceder. Si dejas una práctica a medias, puedes seguirla durante {KEEP_DAYS} días y, mientras tanto, no se empieza otra. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
+        <li>«Practicar N5», con {PRACTICE_LENGTH.N5} actividades de la app, y «Practicar N4», con {PRACTICE_LENGTH.N4}, son gratis. La del N5 puede hacer que avances en la Ruta, si demuestra que ya dominas las primeras rutas; nunca te hace retroceder. Si dejas una práctica a medias, puedes seguirla durante {KEEP_DAYS} días y, mientras tanto, no se empieza otra. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
         <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>
       </ul>
     </>

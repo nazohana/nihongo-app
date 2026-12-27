@@ -4,7 +4,7 @@ export const t04: Topic = {
   id: 't04',
   title: 'Comida',
   jp: 'たべもの',
-  intro: `En este tema aprendes a hablar de lo que comes y bebes, de lo que te gusta y de dónde comes. Introduce los **verbos en forma ます** y dos partículas clave: **を** (objeto) y **で** (lugar de la acción).
+  intro: `En esta ruta aprendes a hablar de lo que comes y bebes, de lo que te gusta y de dónde comes. Introduce los **verbos en forma ます** y dos partículas clave: **を** (objeto) y **で** (lugar de la acción).
 
 > 朝{あさ}ご飯{はん}に パンを 食{た}べます。 | En el desayuno como pan.
 > すしが 好{す}きです。 | Me gusta el sushi.

@@ -1,19 +1,32 @@
 /** Qué estado de ánimo sale en cada momento y con qué animación, según el espíritu que se lleva (data/animos.ts) */
-import { SETS, type Animo, type AnimId } from '../data/animos'
+import { euphoriaOf, FACE_MOVES, MOVES, SETS, type Animo, type AnimId, type Euphoria } from '../data/animos'
+import { animoLines } from '../data/animoVoices'
 import type { SpiritArt } from '../data/spirits'
-import { draw } from './pauses'
+import { comboOf, draw } from './pauses'
 import type { PrizeSound } from './sounds'
 import { spiritOf } from './spirits'
 import { EXAM_PASS, getState } from './store'
 
 /** Lo que se ve: la animación (id) o, si ese espíritu aún no tiene, su cara (art) con el movimiento del estado */
-export type Scene = { animo: Animo; art: SpiritArt; id?: AnimId }
+export type Scene = { animo: Animo; art: SpiritArt; id?: AnimId; /** Lo que dice (data/animoVoices.ts) */ line: string }
 
 /** Una escena de ese estado para el espíritu de la foto. Los que no tienen dibujos propios, y las leyendas, usan el gato. done: cuántas acaban de salir, para no repetirlas. */
 export function sceneOf(animo: Animo, done = 1): Scene {
   const art = spiritOf(getState().photo)?.art ?? 'neko'
   const set = SETS[art]?.[animo]
-  return set ? { animo, art, id: draw(`nihongo-animo-${animo}`, set, (x) => x, done) } : { animo, art }
+  const line = draw(`nihongo-dice-${art}-${animo}`, animoLines(art, animo), (x) => x, done)
+  return set ? { animo, art, line, id: draw(`nihongo-animo-${animo}`, set, (x) => x, done) } : { animo, art, line }
+}
+
+/** Lo que se queda en pantalla una escena que pasa sola, en ms: 5 segundos o, si a esa altura está a medias de un gesto, hasta que lo acabe. La entrada se ve siempre entera. */
+export function sceneMs({ animo, id }: Scene) {
+  const move = id ? MOVES[id] : FACE_MOVES[animo], intro = move.in ?? []
+  let t = 0
+  for (const [i, { ms }] of [...intro, ...move.loop, ...move.loop].entries()) {
+    if (t >= 5000 && i >= intro.length) break
+    t += ms
+  }
+  return Math.max(5000, Math.min(t, 7500))
 }
 
 /** Por debajo es un mal test */
@@ -26,15 +39,21 @@ export function resultAnimo(pct: number, { exam, before = 100 }: { exam?: boolea
   if (pct >= LOW) return 'contento'
   return before < LOW ? 'enfadado' : 'triste'
 }
-/** Pausa a mitad de un test. cheer: de qué son los ánimos (pickCheer) */
-export function pauseAnimo(hits: boolean[], cheer: 'racha' | 'final' | 'animo'): Animo {
-  if (cheer === 'racha') return 'animado'
-  if (hits.filter(Boolean).length / hits.length < .4) return 'agotado'
-  return cheer === 'final' ? 'animado' : 'contento'
+/**
+ * Pausa a mitad de un test. Con la última parte entera sin fallos, Contento; con dos o más, Animado (el final perfecto es Eufórico, en resultAnimo).
+ * Si el combo se ha cortado, depende de todo lo acertado hasta ahí: Triste, Enfadado o, lo peor, Agotado. gentle: en la prueba de nivel es normal fallar, y nadie se pone así.
+ */
+export function pauseAnimo(hits: boolean[], total: number, gentle = false): Animo {
+  const combo = comboOf(hits, total)
+  if (combo) return combo > 1 ? 'animado' : 'contento'
+  if (gentle) return 'contento'
+  const pct = (hits.filter(Boolean).length / hits.length) * 100
+  return pct >= 67 ? 'triste' : pct >= 34 ? 'enfadado' : 'agotado'
 }
 /** Racha: a lo grande en la primera semana, en los 30 días y cada 50 */
 export const streakAnimo = (days: number): Animo => (days === 7 || days === 30 || days % 50 === 0 ? 'euforico' : 'animado')
 
 /** Las eufóricas que suenan al subir de nivel y cuándo empieza el sonido, en segundos: al compás de MOVES */
 const SOUND: Partial<Record<AnimId, [PrizeSound, number]>> = { 'neko/ninja': ['ninja', .2], 'neko/samurai': ['tajo', 1.35], 'neko/rock': ['shamisen', 1], 'kasa/rock': ['shamisen', 1] }
-export const soundOf = (s: Scene) => s.id && SOUND[s.id]
+const STYLE_SOUND: Partial<Record<Euphoria, [PrizeSound, number]>> = { rock: ['shamisen', 1], espada: ['tajo', 1.35], ninja: ['ninja', .2] }
+export const soundOf = (s: Scene) => { const style = s.animo === 'euforico' && euphoriaOf(s.art); return (s.id && SOUND[s.id]) || (style && STYLE_SOUND[style]) || undefined }

@@ -144,10 +144,10 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
             {gift.direct && <p className="badge-new">{gift.level ? `¡Nivel ${gift.level}!` : '¡Por estudiar hoy!'}</p>}
             {gift.topic ? (
               <>
-                <h2>¡Un tema nuevo!</h2>
+                <h2>¡Una ruta nueva!</h2>
                 <TopicScroll id={gift.topic} />
                 <p className="badge-es"><b>{topicTitle(gift.topic)}</b></p>
-                <p className="party-text">Es tu premio por llegar al nivel {gift.level}. Ya puedes estudiarlo en {topicsOf('N5').some((t) => t.id === gift.topic) ? 'Ruta' : 'Home'}.</p>
+                <p className="party-text">Es tu premio por llegar al nivel {gift.level}. Ya puedes estudiarla en {topicsOf('N5').some((t) => t.id === gift.topic) ? 'Ruta' : 'Home'}.</p>
               </>
             ) : gift.avatar ? (
               <>
@@ -184,13 +184,13 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
               <>
                 <h2>¡Un examen JLPT gratis!</h2>
                 <img className="medal-pop prize-photo" src={EXAM_ART} alt="" draggable={false} />
-                <p className="party-text">Un intento del Test JLPT, de N5 o de N4, sin gastar perlas. Está al final de los temas de cada nivel y no caduca.</p>
+                <p className="party-text">Un intento del Test JLPT, de N5 o de N4, sin gastar perlas. Está al final de las rutas de cada nivel y no caduca.</p>
               </>
             ) : n > 0 ? (
               <>
                 <PearlRain count={Math.min(6, n)} />
                 <h2 aria-label={`${n} perlas`}>+<CountUp to={n} /> perlas</h2>
-                <p className="party-text">{gift.month ? `Es tu premio por acabar ${gift.place}.º en el ranking de ${monthWord(gift.month)}. Úsalas en la tienda.` : gift.jlpt?.pass ? `Es tu premio por aprobar el Test JLPT ${gift.jlpt.level}. Úsalas en la tienda.` : gift.weekly ? 'Es tu premio por la misión semanal. Úsalas en la tienda.'  : gift.level ? `Es tu premio por llegar al nivel ${gift.level}. Úsalas en la tienda.` : step ? `Tu omamori se ha vuelto ${COLOR[color]}. Úsalas en la tienda.` : gift.pair ? 'Es tu premio por completar dos temas. Úsalas en la tienda.' : color === 'verde' ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas místicas, espíritus y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
+                <p className="party-text">{gift.month ? `Es tu premio por acabar ${gift.place}.º en el ranking de ${monthWord(gift.month)}. Úsalas en la tienda.` : gift.jlpt?.pass ? `Es tu premio por aprobar el Test JLPT ${gift.jlpt.level}. Úsalas en la tienda.` : gift.weekly ? 'Es tu premio por la misión semanal. Úsalas en la tienda.'  : gift.level ? `Es tu premio por llegar al nivel ${gift.level}. Úsalas en la tienda.` : step ? `Tu omamori se ha vuelto ${COLOR[color]}. Úsalas en la tienda.` : gift.pair ? 'Es tu premio por completar dos rutas. Úsalas en la tienda.' : color === 'verde' ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas místicas, espíritus y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
               </>
             ) : (
               <div className="scroll">
@@ -205,7 +205,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
             )}
           </div>
           {gift.avatar ? <SpiritButtons photo={gift.avatar} onDone={close} /> : <button className="btn primary wide" autoFocus onClick={close}>{message ? '¡Gracias!' : '¡Genial!'}</button>}
-          {gift.topic && <button className="link promo-later" onClick={() => { close(); onTopic(gift.topic!) }}>Ver el tema</button>}
+          {gift.topic && <button className="link promo-later" onClick={() => { close(); onTopic(gift.topic!) }}>Ver la ruta</button>}
           {n > 0 && <button className="link promo-later" onClick={() => { clearOmamori(); onShop() }}>Ir a la tienda</button>}
         </div>
       )}

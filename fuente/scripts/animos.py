@@ -2,12 +2,14 @@
 Uso: python3 scripts/animos.py <carpeta con las láminas> [solo esta animación]
 Cada lámina trae los fotogramas de una acción, de cuerpo entero (sin piezas: así no hay juntas ni contornos por dentro). Aquí se separan, se
 colocan todos sobre el mismo punto del suelo y se guardan en una tira horizontal. Al final imprime el ancho y el alto de cada fotograma y
-dónde queda ese punto: van en SHEETS, en src/data/animos.ts."""
+dónde queda ese punto: van en SHEETS, en src/data/animos.ts.
+Los demás espíritus (YOKAIS) siguen todos el mismo guion: tres láminas de 4x2, <espíritu>1 a 3, en la carpeta «yokais», con un estado de ánimo por
+fila (STATES). Su punto del suelo se calcula solo."""
 import json
 import sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 from scipy import ndimage
 
 # lámina, columnas, fila (None: todas) y, de cada fotograma, qué casilla es y su punto del suelo en la lámina. El orden es el de la tira.
@@ -32,6 +34,34 @@ SHEETS = {
     'kasa/agotado': ('kasa3', 4, [(4, 180, 985), (5, 555, 985), (6, 942, 987), (7, 1340, 987)]),
 }
 
+YOKAIS = 'carpa daruma tambor taza abanico sandalia kotatsu piedra peonza kokeshi espejo tetera zorro farolillo armadura mortero'.split()
+STATES = [('euforico', 'animado'), ('contento', 'triste'), ('enfadado', 'agotado')]
+# El samurái corta hacia la izquierda y el tronco (Animo.tsx) llega por la derecha: del revés
+FLIP = {'armadura/euforico'}
+
+
+def unblue(im):
+    """Quita el fondo azul de las láminas que no salen ya transparentes"""
+    a = np.asarray(im).astype(np.float32)
+    if a[5, 5, 3] < 128:
+        return im
+    rest = a[..., :2].max(-1)
+    alpha = 1 - np.clip((a[..., 2] - rest - 20) / 200, 0, 1)
+    rgb = (a[..., :3] - (1 - alpha[..., None]) * (0, 0, 255)) / np.maximum(alpha, .05)[..., None]
+    rgb[..., 2] = np.minimum(rgb[..., 2], rgb[..., :2].max(-1) + 10)
+    # El recorte de cells() empieza en 200: aquí el borde ya es limpio
+    return Image.fromarray(np.dstack([rgb.clip(0, 255), 200 + 50 * alpha]).astype(np.uint8))
+
+
+def ground(fig, leap):
+    """Punto del suelo: abajo del todo y, a lo ancho, entre el centro del cuerpo y el de los pies (en el aire, el del cuerpo)"""
+    alpha = np.asarray(fig)[..., 3] > 128
+    rows = np.nonzero(alpha.any(1))[0]
+    x = np.nonzero(alpha)[1].mean()
+    if not leap:
+        x = (x + np.nonzero(alpha[rows[-1] - (rows[-1] - rows[0]) // 8:])[1].mean()) / 2
+    return round(x), int(rows[-1])
+
 
 def retouch(name, im):
     """Arreglos a mano sobre la lámina"""
@@ -49,7 +79,7 @@ def retouch(name, im):
 
 def cells(name, cols):
     """Los dibujos de la lámina, cada uno con sus partes sueltas (estrellas, trozos de taza…), sin el halo de alrededor"""
-    a = np.asarray(retouch(name, Image.open(Path(sys.argv[1]) / f'{name}.png').convert('RGBA'))).copy()
+    a = np.asarray(retouch(name, unblue(Image.open(Path(sys.argv[1]) / f'{name}.png').convert('RGBA')))).copy()
     alpha = np.clip((a[..., 3].astype(np.float32) - 200) / 50, 0, 1)
     labels, n = ndimage.label(alpha > .3, np.ones((3, 3)))
     index = range(1, n + 1)
@@ -69,23 +99,37 @@ def cells(name, cols):
     return {k: one(m) for k, m in out.items()}
 
 
-out, info = Path('public/animos'), {}
-for name, (sheet, cols, frames) in SHEETS.items():
-    if sys.argv[2:] and name not in sys.argv[2:]:
-        continue
-    figs = cells(sheet, cols)
-    boxes = [figs[c].getbbox() for c, _, _ in frames]
+def save(name, figs):
+    """figs: cada dibujo con su punto del suelo"""
+    boxes = [fig.getbbox() for fig, _, _ in figs]
     # Lo que ocupan todos alrededor del punto del suelo, a la vez
-    left = max(x - b[0] for (_, x, _), b in zip(frames, boxes)) + 4
-    right = max(b[2] - x for (_, x, _), b in zip(frames, boxes)) + 4
-    up = max(y - b[1] for (_, _, y), b in zip(frames, boxes)) + 4
-    down = max(b[3] - y for (_, _, y), b in zip(frames, boxes)) + 4
+    left = max(x - b[0] for (_, x, _), b in zip(figs, boxes)) + 4
+    right = max(b[2] - x for (_, x, _), b in zip(figs, boxes)) + 4
+    up = max(y - b[1] for (_, _, y), b in zip(figs, boxes)) + 4
+    down = max(b[3] - y for (_, _, y), b in zip(figs, boxes)) + 4
     w, h = left + right, up + down
-    strip = Image.new('RGBA', (w * len(frames), h))
-    for i, ((c, x, y), b) in enumerate(zip(frames, boxes)):
-        strip.paste(figs[c].crop(b), (i * w + left - (x - b[0]), up - (y - b[1])))
-    file = out / f'{name}.webp'
+    strip = Image.new('RGBA', (w * len(figs), h))
+    for i, ((fig, x, y), b) in enumerate(zip(figs, boxes)):
+        strip.paste(fig.crop(b), (i * w + left - (x - b[0]), up - (y - b[1])))
+    file = Path('public/animos') / f'{name}.webp'
     file.parent.mkdir(parents=True, exist_ok=True)
-    strip.save(file, quality=86, method=6)
-    info[name] = [len(frames), w, h, left, up]
-    print(f"  '{name}': {json.dumps(info[name])},", file.stat().st_size // 1024, 'KB')
+    strip.save(file, quality=80 if name.split('/')[0] in YOKAIS else 86, method=6)
+    print(f"  '{name}': {json.dumps([len(figs), w, h, left, up])},", file.stat().st_size // 1024, 'KB')
+
+
+only = sys.argv[2:]
+for name, (sheet, cols, frames) in SHEETS.items():
+    if not only or name in only:
+        figs = cells(sheet, cols)
+        save(name, [(figs[c], x, y) for c, x, y in frames])
+for art in YOKAIS:
+    for i, states in enumerate(STATES, 1):
+        names = [f'{art}/{s}' for s in states]
+        if only and not set(names) & set(only):
+            continue
+        figs = cells(f'yokais/{art}{i}', 4)
+        for row, name in enumerate(names):
+            four = [figs[row * 4 + k] for k in range(4)]
+            if name in FLIP:
+                four = [ImageOps.mirror(f) for f in four]
+            save(name, [(f, *ground(f, name.endswith('euforico') and k == 2)) for k, f in enumerate(four)])
