@@ -12,8 +12,6 @@ export interface BadgeWeek {
   id: string
   /** japonés con furigana | español */
   theme: string
-  /** Pista: una frase corta (unos 50 caracteres) de qué le gusta o cómo es, sin decir quién es. Sale mientras la piedra no está completa */
-  clue: string
   /** Quién es; sale al invocarlo */
   promo: string
   kind: SpiritKind
@@ -33,7 +31,6 @@ export const BADGE_WEEKS: BadgeWeek[] = [
     id: '2026-12-21',
     theme: 'コイ|La carpa',
     promo: 'En Japón la carpa es símbolo de constancia: nada contra la corriente y, según la leyenda, la que remonta la cascada se convierte en dragón.',
-    clue: 'Nunca va por donde lo lleva la corriente.',
     kind: 'kami', stone: { base: 'kami', flip: true, tone: 'hue-rotate(150deg) saturate(.7)' }, glow: { kanji: '鯉', color: '#2fd0b5' }, omamori: true,
     names: {
       1: '川{かわ}の 石{いし}|Piedras del río', 2: '水草{みずくさ}|Una planta acuática', 3: 'ハスの つぼみ|Capullo de loto', 4: 'ハスの 花{はな}|Flor de loto',
@@ -44,7 +41,6 @@ export const BADGE_WEEKS: BadgeWeek[] = [
     id: '2026-12-28',
     theme: 'だるま|Daruma',
     promo: 'El daruma es el amuleto japonés de los propósitos: por mucho que lo empujes, siempre vuelve a ponerse en pie. No hay mejor compañía para empezar el año: elige tu meta y a por ella.',
-    clue: 'Por más que lo empujes, no se queda en el suelo.',
     kind: 'kami', art: 'daruma', stone: { base: 'kami' }, glow: { kanji: '福', color: '#ffb31f' }, omamori: true,
     names: {
       1: '雪{ゆき}の 朝{あさ}|Mañana de nieve', 2: '竹{たけ}の 庭{にわ}|Jardín de bambú', 3: '門松{かどまつ}|Adornos de Año Nuevo', 4: '梅{うめ}の 花{はな}|Flores de ciruelo',
@@ -55,7 +51,6 @@ export const BADGE_WEEKS: BadgeWeek[] = [
     id: '2027-01-04',
     theme: 'かさおばけ|Kasa-obake',
     promo: 'En Japón se cuenta que los objetos que cumplen cien años despiertan. Este viejo paraguas se despertó con un solo ojo, un solo pie y muchas ganas de reír.',
-    clue: 'Le gusta hacer travesuras y que te mojes.',
     kind: 'yokai', art: 'kasa', stone: { base: 'yokai' }, glow: { kanji: '傘', color: '#35b4ff' },
     names: { 8: 'かさおばけ|Kasa-obake, el paraguas travieso' },
   },

@@ -139,7 +139,7 @@ export function Rules() {
 
       <h4>La piedra de la semana</h4>
       <ul>
-        <li>Cada lunes aparece una piedra sagrada que guarda a un espíritu. No se sabe quién es: solo tienes una pista.</li>
+        <li>Cada lunes aparece una piedra sagrada que guarda a un espíritu. No se sabe quién es hasta que la completas.</li>
         <li>Se rompió en {PIECES} piezas místicas. El primer test de cada día da una, que sale después del resultado. También salen en algunos omamoris y se venden en la tienda.</li>
         <li>Al juntarlas, la piedra se ilumina e invocas a su espíritu, que es tuyo para siempre. El lunes aparece otra.</li>
       </ul>

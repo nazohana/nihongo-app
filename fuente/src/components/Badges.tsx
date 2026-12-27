@@ -271,11 +271,9 @@ function Carousel({ items, start, onClose }: { items: Item[]; start: string; onC
   )
 }
 
-/** Lo único que se sabe del espíritu hasta que sale de la piedra */
-const Clue = ({ week }: { week: string }) => <SpiritScroll week={week} title="Pista">{weekTheme(week).clue}</SpiritScroll>
 /** Pergamino tumbado (makimono) del espíritu de esa semana: blanco y dorado si es kami; beige, gastado y con el marco rojo si es yokai */
-const SpiritScroll = ({ week, title, children }: { week: string; title: string; children: ReactNode }) => (
-  <div className={`makimono makimono-${weekTheme(week).kind}`}><b>{title}</b><p>{children}</p></div>
+const SpiritScroll = ({ week, title, children }: { week: string; title?: string; children: ReactNode }) => (
+  <div className={`makimono makimono-${weekTheme(week).kind}`}>{title && <b>{title}</b>}<p>{children}</p></div>
 )
 
 function BadgeCard({ item: { id, note, count, locked }, onClose }: { item: Item; onClose: () => void }) {
@@ -285,7 +283,6 @@ function BadgeCard({ item: { id, note, count, locked }, onClose }: { item: Item;
         <>
           <Stone week={id.split('/')[0]} count={count} className="puzzle-big" />
           <p className="badge-es"><b>{count} de {PIECES} piezas místicas</b></p>
-          <Clue week={id.split('/')[0]} />
         </>
       ) : locked ? (
         <>
@@ -445,10 +442,9 @@ function GiftParty({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** Presentación de la piedra de la semana, con una pista de quién hay dentro */
+/** Presentación de la piedra de la semana */
 function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => void; onStart: () => void }) {
   useEscape(onClose)
-  const n = usePieces(week)
   return (
     <div className="modal party">
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label="La piedra de la semana">
@@ -456,8 +452,7 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
           <p className="badge-new">La piedra de la semana</p>
           <h2>¿Quién duerme en la piedra?</h2>
           <WholeStone week={week} className="puzzle-big" />
-          <Clue week={week} />
-          <p className="party-text">Cada día de estudio te da una pieza mística. <b>{n > 0 && n < PIECES ? `Tienes ${n} de ${PIECES}.` : `Con ${PIECES} invocas a tu espíritu.`}</b></p>
+          <SpiritScroll week={week}>Cada día de estudio te dará una pieza mística. Cuando tengas las {PIECES} piezas, desbloquearás a tu nuevo acompañante. <b>¿Quién será?</b></SpiritScroll>
         </div>
         <button className="btn primary wide" autoFocus onClick={onStart}>¡Empezar a estudiar!</button>
         <button className="link promo-later" onClick={onClose}>Ahora no</button>
