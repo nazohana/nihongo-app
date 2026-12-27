@@ -12,7 +12,7 @@
 .weekly-japon { --line: .07; --bg-top: #34658f; color: #fff6e6; }
 :is(.weekly-practica-n5, .weekly-practica-n4) { --line: .0725; --bg-top: #104d42; color: #fff6e6; }
 .topic-grid:has(+ .weekly-historietas) { --line: .0781; }
-.weekly-historietas { --line: .0781; --bg-top: #e6a126; color: var(--ink); }
+.weekly-historietas { --line: .0781; --bg-top: #e6a126; --on: var(--ink); color: var(--ink); }
 .topic-grid:has(+ .weekly-guerrilla) { --line: .1032; }
 .weekly-guerrilla { --line: .1032; --bg-top: #2a7881; color: #fff6e6; }
 /* Los dos de la Ruta, con el mismo dibujo (media/japon.webp) */
@@ -113,9 +113,9 @@
 .weekly-solo .weekly-text { --pad: 24px; --room: calc(100cqw - var(--art) * .6 - var(--pad) - 14px); position: relative; inset: auto; padding-block: calc(var(--pop) + 24px) 24px; }
 .weekly-solo .weekly-text h2 { font-size: min(clamp(28px, 5.4cqw, 60px) + var(--fs, 0px), var(--room) / 6.6); }
 .weekly-go { width: 100%; margin-top: 14px; }
-/* Botón secundario sobre un color: solo el trazo y el texto, en blanco */
-.btn.btn.secondary, .btn.btn.secondary:not(:disabled):hover { background: none; border-color: #fff; color: #fff; box-shadow: none; }
-.btn.btn.secondary:not(:disabled):active { background: rgba(255, 255, 255, .2); }
+/* Botón secundario sobre un color: solo el trazo y el texto, en blanco o, si el texto del header es oscuro, en su mismo marrón (--on) */
+.btn.btn.secondary, .btn.btn.secondary:not(:disabled):hover { background: none; border-color: var(--on, #fff); color: var(--on, #fff); box-shadow: none; }
+.btn.btn.secondary:not(:disabled):active { background: color-mix(in srgb, var(--on, #fff) 18%, transparent); }
 .weekly-solo .weekly-open { inset: var(--pop) 0 0; width: 100%; height: auto; border-radius: 24px; }
 @media (max-width: 719px) {
   .weekly-solo { --art: max(100cqw, min(537px, (100cqw - 74px) / .595)); }
