@@ -27,6 +27,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .quiz-head.ending { transform: translateY(-200vh); }
 .price { position: relative; display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: max(14px, calc(17px + var(--fs, 0px))); }
 .price img { width: 1.3em; height: 1.3em; }
+:is(.deal-cta, .exp-price) .price { line-height: 1; }
 @media (max-width: 600px) {
   .topbar { padding-left: 16px; padding-right: max(16px, env(safe-area-inset-right)); }
   .quiz-head { gap: 10px; }
@@ -200,7 +201,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 10px 14px 12px; }
 .shop-info b { font-size: max(11px, calc(13px + var(--fs, 0px))); line-height: 1.25; }
 .shop-info small { font-size: max(11px, calc(14px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }
-.shop-info .price { margin-top: auto; }
+.shop-info > :is(.price, .price-was) { margin-top: auto; }
 /* Experiencias: la tarjeta abre su detalle */
 .exp-price { align-self: stretch; display: flex; justify-content: center; margin-top: auto; padding: 7px 8px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: #fff; font-weight: 800; }
 .exp-price.off { border-color: #a8987c; background: #e2d4b4; color: var(--muted); }
