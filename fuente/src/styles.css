@@ -1022,7 +1022,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .study-body { position: relative; z-index: 2; padding: calc(var(--pic) - 76px) 24px 24px; }
 .study-body h2 { font-size: max(20px, calc(36px + var(--fs, 0px))); line-height: 1.1; display: block; text-align: center; }
 .study-body h3 { margin: 0 0 16px; font-size: max(10px, calc(18px + var(--fs, 0px))); }
-/* Icono, cifra y texto en vertical, alineados arriba, por si un texto ocupa dos líneas. En móvil, dos por fila; con letra muy grande caben menos por fila */
+/* Icono, cifra y texto en vertical, alineados arriba, por si un texto ocupa dos líneas; con letra muy grande caben menos por fila */
 .study-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(86px + var(--fs, 0px) * 5.4), 1fr)); gap: 16px 12px; text-align: center; }
 .study-kpis .ico { display: block; margin: 0 auto 6px; }
 .study-kpis b { display: block; font-family: var(--round); font-size: max(16px, calc(30px + var(--fs, 0px))); line-height: 1.05; }
@@ -1032,7 +1032,6 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 @media (max-width: 600px) {
   .study-body { padding: calc(var(--pic) - 64px) 16px 20px; }
   .study-body h2 { font-size: max(18px, calc(30px + var(--fs, 0px))); }
-  .study-kpis { grid-template-columns: 1fr 1fr; }
   .study-kpis .ico { width: 42px; height: 42px; }
   .study-kpis b { font-size: max(16px, calc(24px + var(--fs, 0px))); }
   .study-kpis small { font-size: max(10px, calc(11px + var(--fs, 0px))); }

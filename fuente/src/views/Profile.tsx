@@ -20,7 +20,8 @@ import type { StartQuiz } from '../App'
 import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
 import { useBoost, useTotalXp } from '../lib/today'
-import { TOPICS } from '../data/topics'
+import { ZONES } from '../data/route'
+import { discovered } from '../lib/route'
 import { RATES, rateLevel, speak } from '../lib/speech'
 import { AccountSection } from '../components/Account'
 import { accountsEnabled, resetProgress, syncReminder, useAccount } from '../lib/account'
@@ -34,7 +35,6 @@ const FONT_LEVELS = 8
 
 export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, openPath, calendar, setCalendar }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean | string; setShop: (v: boolean | string) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void }) {
   const s = useStore((x) => x)
-  const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
   const fileRef = useRef<HTMLInputElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -89,8 +89,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
           <h2>Sigue con tu estudio</h2>
           <div className="study-kpis">
             <Kpi v={s.days.length} l="Días de estudio" i="temas" />
-            <Kpi v={`${topicsDone}/${TOPICS.length}`} l="Temas completados" i="trofeo" />
-            <Kpi v={s.tests.length} l="Tests hechos" i="examen" />
+            <Kpi v={`${discovered(s)}/${ZONES.length}`} l="Lugares descubiertos" i="ruta" />
             <Kpi v={`${acc}%`} l="Aciertos" i="xp" />
           </div>
           {s.tests.length > 0 && (
