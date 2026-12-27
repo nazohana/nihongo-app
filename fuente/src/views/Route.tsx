@@ -88,17 +88,17 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
   }, [zones])
   const view = zones[Math.min(seen, zones.length - 1)]
 
-  // «Practicar» sigue en la zona que se ve y, si ya está superada, en la primera pendiente
-  const follow = currentTopic(state)
-  const here = nextIn(view.steps, completed), next = here ?? (follow && nextIn(stepsOf(follow, zoneOf(follow)), completed))
+  // La carta en la que se está: una sola en toda la ruta, se mire la zona que se mire. Solo avanza con lo que se aprueba. «Practicar» lleva siempre a ella
+  const follow = currentTopic(state), next = follow && nextIn(stepsOf(follow, zoneOf(follow)), completed)
   /** Los puntos de cada zona: la carta que toca es mayor y se hace sitio */
   const points = useMemo(() => zones.map(({ steps, stops }) => spread(stops, steps.length, steps.findIndex((x) => x.id === next?.id))), [zones, next?.id])
   const goTo = (id: string, behavior?: ScrollBehavior) => { document.getElementById(`paso-${id}`)?.scrollIntoView({ block: 'center', behavior }) }
-  const first = useRef(true)
+  const first = useRef(true), was = useRef(next?.id)
   // Antes de pintar, para que no se pidan los mapas de arriba del todo
   useLayoutEffect(() => {
     if (paused) return
-    if (!first.current) { if (next) goTo(next.id, 'smooth'); return }
+    // Al volver de un test se va a la carta siguiente solo si se ha avanzado: quien practica en otra zona se queda en ella
+    if (!first.current) { if (next && next.id !== was.current) goTo(next.id, 'smooth'); was.current = next?.id; return }
     first.current = false
     const mine = zones.find((z) => z.topic === at.topic)
     goTo(at.step ?? (mine && (nextIn(mine.steps, completed) ?? mine.steps[0]).id) ?? '')
@@ -166,7 +166,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
         {['start', 'end'].map((x) => <div key={x} className={`trip-${x}`} aria-hidden><img className="cloud" src="./ruta/nube-1.webp" alt="" draggable={false} /><img className="cloud right" src="./ruta/nube-2.webp" alt="" draggable={false} /></div>)}
       </div>
       {closed && <Closed zone={zoneOf(closed)} level={opensAt(state, closed.id)} />}
-      {next ? <Go text={next.topic !== view.topic ? `Sigue el viaje: ${zoneOf(next.topic).place}` : next.kind === 'test' ? 'Test final del módulo' : next.name} onClick={() => start(testOf(next))} />
+      {next ? <Go text={`${zoneOf(next.topic).name}: ${next.name}`} onClick={() => start(testOf(next))} />
         : <Go text="Repasa todo el temario del N5" onClick={() => start(practice())} />}
     </div>
   )

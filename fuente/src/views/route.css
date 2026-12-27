@@ -26,6 +26,9 @@
 .trip .line-todo { stroke: #8a6a45; stroke-width: 9; stroke-dasharray: 1 24; opacity: .6; }
 .trip .line-done { stroke: #58a618; stroke-width: 20; stroke-linecap: butt; stroke-dasharray: 1; transition: stroke-dashoffset 1.1s ease-in-out; }
 
+/* Cada zona asoma sobre la anterior: sin esto taparía al dedo la carta de su test final */
+.trip > section { pointer-events: none; }
+.trip > section button { pointer-events: auto; }
 .trip [data-zone] { position: absolute; left: 0; width: 1px; pointer-events: none; }
 
 .zone-sign { position: absolute; left: 0; right: 0; height: 0; display: grid; place-items: center; align-content: center; }

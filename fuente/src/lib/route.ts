@@ -26,8 +26,8 @@ export const nextIn = (steps: Step[], completed: Marks) => (isDone(completed, st
 /** Hasta dónde llega el camino recorrido: el número de puntos seguidos */
 export const reached = (steps: Step[], completed: Marks) => { const next = nextIn(steps, completed); return next ? steps.indexOf(next) : steps.length }
 
-/** La primera zona abierta sin superar */
-export const currentTopic = (s: State) => visibleTopics(s, 'N5').find((t) => !isDone(s.completed, t.id))
+/** La zona en la que se está: la primera abierta sin superar. Con el Test JLPT N5 aprobado, ninguna: la ruta está superada entera */
+export const currentTopic = (s: State) => (s.exams.some((e) => e.level === 'N5' && e.mode === 'jlpt' && e.pass) ? undefined : visibleTopics(s, 'N5').find((t) => !isDone(s.completed, t.id)))
 /** Nivel de experiencia con el que se abre una zona cerrada */
 export const opensAt = (s: State, topic: string) => [...levelTopics(s)].find(([, t]) => t.id === topic)?.[0]
 
