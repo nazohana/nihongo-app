@@ -53,8 +53,14 @@
 /* Kami o yokai */
 .kind-tag { display: inline-block; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 4px; font-weight: 800; font-size: max(12px, calc(15px + var(--fs, 0px))); line-height: 1.3; background: #f3d98b; color: #3a251b; }
 .kind-yokai { background: #b9c8de; }
-.clue { margin: 14px auto 0; max-width: 420px; padding: 12px 14px; border: var(--border); border-radius: 4px; background: var(--card); color: var(--ink); text-align: left; }
-.clue b { display: block; margin-bottom: 4px; }
+/* La pista va en el mismo pergamino que el mensaje de suerte (.scroll, en shop.css). Solo se desenrolla en la ventana del lunes. */
+.scroll.clue { position: relative; align-self: center; width: min(100%, 400px); margin: 10px auto 0; color: var(--ink); text-align: center; }
+/* En esa ventana, la piedra deja sitio al pergamino para que quepa todo sin deslizar */
+.party-body:has(> .clue) > .stone { width: min(270px, 64%, 27vh); margin-block: 8px 0; }
+.clue .scroll-text { padding: calc(14.3% + 6px) calc(9.6% + 12px) calc(13.7% + 4px); }
+.clue b { display: block; margin-bottom: 4px; font-size: max(16px, calc(20px + var(--fs, 0px))); color: var(--red); }
+.clue p { margin: 0; line-height: 1.5; text-wrap: pretty; }
+:not(.party-body) > .clue > i, :not(.party-body) > .clue > .scroll-text { animation: none; }
 
 /* Cuidado del espíritu, en Perfil (Spirit.tsx) */
 .spirit-card { align-items: center; }

@@ -29,6 +29,7 @@ import { isNewcomer } from '../lib/placement'
 import { OmamoriModal } from './Omamori'
 import { Wrapped } from './Wrapped'
 import { playPrize } from '../lib/sounds'
+import './shop.css'
 import { Stone, StoneAwake, WholeStone } from './Stone'
 import { KindTag } from './Spirit'
 import { bodyImg, type Mood } from '../data/spirits'
@@ -271,7 +272,12 @@ function Carousel({ items, start, onClose }: { items: Item[]; start: string; onC
 }
 
 /** Lo único que se sabe del espíritu hasta que sale de la piedra */
-const Clue = ({ week }: { week: string }) => <p className="clue"><b>Pista</b>{weekTheme(week).clue}</p>
+const Clue = ({ week }: { week: string }) => (
+  <div className="scroll clue">
+    <i className="scroll-mid" aria-hidden /><i className="scroll-top" aria-hidden /><i className="scroll-foot" aria-hidden />
+    <div className="scroll-text"><b>Pista</b><p>{weekTheme(week).clue}</p></div>
+  </div>
+)
 
 function BadgeCard({ item: { id, note, count, locked }, onClose }: { item: Item; onClose: () => void }) {
   return (
