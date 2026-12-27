@@ -24,7 +24,7 @@
 /* Precio rebajado en la tienda y al confirmar la compra */
 .price-was { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .price-was s { color: var(--muted); font-weight: 700; font-size: max(12px, calc(14px + var(--fs, 0px))); }
-@media (max-width: 640px) { .weekly-cards.row { --side: 16px; --gap: 12px; } }
+@media (max-width: 719px) { .weekly-cards.row { --side: 16px; --gap: 12px; } }
 /* En pantallas anchas caben las cuatro */
 @media (min-width: 1000px) {
   .weekly-cards.row { --side: max(24px, calc(50vw - 500px)); }
