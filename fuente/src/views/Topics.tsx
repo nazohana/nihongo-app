@@ -14,7 +14,7 @@ import { Es, Ja, RomajiOn } from '../lib/furigana'
 import { MissionsSection, MissionsView, SectionPage, WeeklySection, WeeklyView, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
 import { NextStop } from '../components/NextStop'
-import { WeeklyCard, WeeklyModule } from '../components/Weekly'
+import { WeeklyModule } from '../components/Weekly'
 import { DealsSection } from '../components/Deals'
 import { DONE_PCT, hasContent, subTest, topicTest } from '../lib/lesson'
 import { testLength } from '../lib/pace'
@@ -22,7 +22,6 @@ import { AccountPromo } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
 import { levelsToNext, markN4, omamoriPair, visibleTopics } from '../lib/modules'
 import { level as levelOf, useStore } from '../lib/store'
-import { continueLabel, resume, useUnfinished } from '../lib/unfinished'
 import { useTotalXp } from '../lib/today'
 import { claimTopicOmamori } from '../lib/pearls'
 import { OmamoriArt } from '../components/LevelPath'
@@ -92,7 +91,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
       {weekly('karaoke')}
       {weekly('historietas')}
-      <TravelCard start={start} onOpen={openTopic} />
+      <TravelCard onOpen={openTopic} />
       <DealsSection onShop={onShop} />
       {/* Los niveles van penúltimos: cierra la Ruta */}
       <PracticeCard level="N5" onOpen={openSection('N5')} />
@@ -176,18 +175,10 @@ function TopicOmamori({ pair: [first, last], status }: { pair: [Topic, Topic]; s
   )
 }
 
-/** Japonés de guerrilla: la siguiente lección sin aprobar o, con todas hechas, la de peor nota. El header abre el tema entero. */
-function TravelCard({ start, onOpen }: { start: StartQuiz; onOpen: (t: Topic) => void }) {
-  const [topic] = topicsOf('viaje'), subs = topic.subtopics
-  const completed = useStore((s) => s.completed), pct = (s: Subtopic) => completed[s.id] ?? 0
-  const next = subs.find((s) => pct(s) < DONE_PCT), sub = next ?? [...subs].sort((a, b) => pct(a) - pct(b))[0]
-  const left = useUnfinished((scope) => scope === sub.id)
-  return (
-    <WeeklyModule place="guerrilla" title={topic.title} text="Lo básico para viajar a Japón ¡y no morir en el intento!" onOpen={() => onOpen(topic)}>
-      <WeeklyCard repeat img={imgOf(sub)} tag={next ? `${subs.indexOf(sub) + 1} de ${subs.length}` : 'Repaso'} title={sub.title.replace(/^[\d.]+\s*/, '')} text={<Es text={descOf(sub)} />} pct={completed[sub.id]}
-        note={left && continueLabel(left.saved)} onOpen={() => start(left ? resume(left) : subTest(sub))} />
-    </WeeklyModule>
-  )
+/** Japonés de guerrilla: el header y su botón abren el tema entero, donde están las lecciones y la que quedó a medias. */
+function TravelCard({ onOpen }: { onOpen: (t: Topic) => void }) {
+  const [topic] = topicsOf('viaje'), open = () => onOpen(topic)
+  return <WeeklyModule place="guerrilla" title={topic.title} text="Lo básico para viajar a Japón ¡y no morir en el intento!" onOpen={open} button={{ label: 'Practicar frases', onClick: open }} />
 }
 
 export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: StartQuiz; onBack: () => void; onSub: (s: Subtopic) => void }) {

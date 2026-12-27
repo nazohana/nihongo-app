@@ -91,7 +91,7 @@
   .weekly:has(.weekly-card:only-child) .weekly-text { position: relative; inset: auto; min-height: clamp(150px, 18vw, 260px); padding-block: calc(var(--pop) + 36px) 20px; }
   /* Su lámina es la más alta: que no pase del corte */
   .weekly-karaoke:has(.weekly-card:only-child) .weekly-text { min-height: calc(var(--art) * .4732 - 68px); }
-  :is(.weekly-guerrilla, .weekly-vocabulario, .weekly-parada):has(.weekly-card:only-child) .weekly-text { min-height: calc(var(--art) * .4286 - 60px); }
+  .weekly-vocabulario:has(.weekly-card:only-child) .weekly-text { min-height: calc(var(--art) * .4286 - 60px); }
   .weekly:has(.weekly-card:only-child) .weekly-cards { margin-top: 0; }
   .weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 18em; }
   .weekly-historietas:has(.weekly-card:only-child) .weekly-text p { max-width: 16em; }
