@@ -13,7 +13,12 @@ import { PIECES, weekOf } from '../lib/badges'
 import { syncReminder } from '../lib/account'
 import { duelSave, playDuel } from '../lib/duels'
 import { placementScores } from '../lib/placement'
-import { DONE_PCT, nextLesson } from '../lib/lesson'
+import { PLACE_LENGTH, placeOf, placeScores, topicIn } from '../lib/place'
+import { currentTopic, isDone } from '../lib/route'
+import { openTopic } from '../lib/modules'
+import { topicsOf } from '../data/topics'
+import { ZONES } from '../data/route'
+import { nextLesson } from '../lib/lesson'
 import { giveLevelPrizes } from '../lib/levels'
 import { WEEKLY_TIMES, giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, doneOf, piecesOf } from '../lib/pearls'
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
@@ -100,7 +105,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   const start = useRef(Date.now() - (saved?.seconds ?? 0) * 1000)
   const parts = useRef<PartScore>(saved?.parts ?? { lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
-  const [gained, setGained] = useState<{ from: number; to: number; boost?: 2 | 3; prized?: true; seconds: number }>({ from: 0, to: 0, seconds: 0 })
+  const [gained, setGained] = useState<{ from: number; to: number; boost?: 2 | 3; prized?: true; seconds: number; /** Zona de la Ruta a la que se ha avanzado con «Practicar N5» */ moved?: string }>({ from: 0, to: 0, seconds: 0 })
   const a = acts[view]
   const total = acts.length
   /** El test ya está guardado y la pantalla de resultado está entrando */
@@ -162,6 +167,17 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     } else finish(seconds)
   }
   /** Guarda el test con sus premios y pasa al resultado */
+  /** Un test de todo el N5 coloca en la Ruta. «Practicar N5» solo hace avanzar: nunca echa atrás. */
+  const place = () => {
+    if (jlptLevel || !(spec.placement || (spec.exam === 'N5' && total >= PLACE_LENGTH))) return
+    const hits = results.map((r) => !!r?.ok), before = currentTopic(getState())
+    const known = placeOf(acts.map((a, i) => ({ topic: spec.placement?.[i] ?? topicIn(a), ok: hits[i], choice: a.kind === 'choice' })))
+    recordTopics(placeScores(known, spec.placement && placementScores(spec.placement, hits)))
+    const next = topicsOf('N5')[known]
+    if (next) openTopic(next)
+    const now = currentTopic(getState())
+    return now && before && now !== before ? ZONES.find((z) => z.topic === now.id)?.name : undefined
+  }
   const finish = (seconds: number) => {
     const week = weekOf()
     const before = piecesOf(getState(), week)
@@ -174,13 +190,13 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(prize && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
     // La misión de esta semana queda apuntada con su tema
     if (mission) update((s) => { s.pearls[mission] = 0 })
-    if (spec.placement) recordTopics(placementScores(spec.placement, results.map((r) => !!r?.ok)))
     if (saveId) saveTest(saveId, null)
     else if (canKeep(spec)) dropUnfinished(spec.scope)
     if (spec.duel) playDuel(spec.duel, score, total)
     if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), jlptLevel && jlptScore(jlptLevel, parts.current))
+    const moved = place()
     // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
-    setGained({ prized: prize ? true : undefined, boost, from, to: totalXp(getState()), seconds })
+    setGained({ moved, prized: prize ? true : undefined, boost, from, to: totalXp(getState()), seconds })
     const to = totalXp(getState()), days = streakOf(getState())
     setCat(pickEnding(pauses.length))
     const up = level(to).lv > level(from).lv, hero = up ? pickHero() : 'ninja'
@@ -227,10 +243,11 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
             <div><b>{testTime(gained.seconds)}</b><small>Tiempo de estudio</small></div>
             <div><b className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.prized && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</b><small>Experiencia ganada</small></div>
           </div>
-          {spec.placement && <Placement topics={spec.placement} hits={results.map((r) => !!r?.ok)} />}
+          {spec.placement && <Placement topics={spec.placement} />}
           {spec.exam && (pct >= EXAM_PASS
             ? <div className="exam-banner pass">¡Un {pct}%, muy bien! Ya puedes ir a por el Test JLPT {spec.exam}{spec.exam === 'N5' && !getState().unlocked.N4 && ', el que desbloquea el N4'}.</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Repasa y practica hasta llegar al {EXAM_PASS}% antes de hacer el Test JLPT {spec.exam}.</div>)}
+          {gained.moved && !spec.placement && <p className="placement">Tu sitio en la Ruta avanza hasta <b>{gained.moved}</b>.</p>}
           <div className="result-cta">{spec.exam && <button className="btn" onClick={() => setSharing(true)}>Compartir</button>}<button className="btn primary" onClick={leave}>{spec.duel || after.steps.length ? 'Continuar' : '¡A por mi premio!'}</button></div>
         </div>
     )
@@ -281,13 +298,13 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
 }
 
 /** Lo que dice la prueba de nivel: temas ya sabidos y por dónde seguir */
-function Placement({ topics, hits }: { topics: string[]; hits: boolean[] }) {
+function Placement({ topics }: { topics: string[] }) {
   const total = new Set(topics).size
-  const done = Object.values(placementScores(topics, hits)).filter((n) => n >= DONE_PCT).length
+  const state = getState(), done = topicsOf('N5').filter((t) => isDone(state.completed, t.id)).length, now = currentTopic(state), zone = now && ZONES.find((z) => z.topic === now.id)
   return (
     <div className="placement">
       <p>{done ? <>Parece que ya dominas <b>{done} de los {total} temas</b> del N5.</> : <>Ya sabemos por dónde vas en los <b>{total} temas</b> del N5.</>} En Ruta verás la nota aproximada de los que ya te suenan.</p>
-      <p>Te recomendamos seguir por <b>{nextLesson(getState()).title}</b>.</p>
+      <p>{zone ? <>Tu Ruta empieza en <b>{zone.name}</b>, por <b>{nextLesson(state).title}</b>.</> : <>Te recomendamos seguir por <b>{nextLesson(state).title}</b>.</>}</p>
     </div>
   )
 }

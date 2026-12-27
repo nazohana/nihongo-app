@@ -88,7 +88,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       <MissionsSection start={start} onOpen={openSection('misiones')} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
-      <VocabSection start={start} onOpen={openSection('vocabulario')} />
+      <VocabSection onOpen={openSection('vocabulario')} />
       {weekly('karaoke')}
       {weekly('historietas')}
       <TravelCard onOpen={openTopic} />

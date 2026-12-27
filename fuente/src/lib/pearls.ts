@@ -25,6 +25,7 @@
  *   examen/test/duelo-<id>       examen JLPT gratis del omamori de ese duelo; siempre 0 perlas
  *   tema/<id>                    omamori que hay tras ese tema en la línea de Temas (hasta la v244 había uno tras cada tema; ahora, cada dos); 0 perlas si trajo otra cosa
  *   examen/test/tema-<id>        examen JLPT gratis de ese omamori; siempre 0 perlas
+ *   temas/N5/<tema>              zona de la Ruta abierta por un test de todo el N5 (lib/modules.ts); siempre 0 perlas
  *   temas/N4/<n>                 niveles que se habían subido al abrir el N4 (lib/modules.ts); siempre 0 perlas
  *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
  *   compra/dia/<AAAA-MM-DD>      de antes de los puzzles: ese día cuenta como cumplido, y da su pieza

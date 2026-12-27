@@ -4,33 +4,22 @@ import type { StartQuiz } from '../App'
 import { HeroHeader, PickGrid } from '../components/ui'
 import { WordList } from '../components/WordList'
 import { UnfinishedCard } from '../components/Unfinished'
-import { WeeklyCard, WeeklyModule } from '../components/Weekly'
-import { wordsLine } from '../components/NextStop'
+import { WeeklyModule } from '../components/Weekly'
 import type { QuizSpec } from '../components/Quiz'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { Ja } from '../lib/furigana'
 import { buildVocabTest } from '../lib/mix'
 import { testLength } from '../lib/pace'
-import { DONE_PCT } from '../lib/lesson'
 import { useStore } from '../lib/store'
-import { continueLabel, resume, useUnfinished } from '../lib/unfinished'
 
 const catWords = (id: string) => VOCAB.filter((w) => w.cat === id)
 /** El test de una categoría */
 const catTest = ({ id, title }: (typeof VOCAB_CATS)[number]): QuizSpec => ({ title, scope: 'voc-' + id, activities: buildVocabTest(catWords(id)), completes: ['voc-' + id] })
 
-/** Módulo de Home: la primera categoría sin aprobar o, con todas hechas, la de peor nota */
-export function VocabSection({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
-  const completed = useStore((s) => s.completed), pct = (c: { id: string }) => completed['voc-' + c.id] ?? 0
-  const next = VOCAB_CATS.find((c) => pct(c) < DONE_PCT), c = next ?? [...VOCAB_CATS].sort((a, b) => pct(a) - pct(b))[0]
-  const left = useUnfinished((scope) => scope === 'voc-' + c.id)
-  return (
-    <WeeklyModule place="vocabulario" title="Amplía tu vocabulario" text="Palabras para el día a día, por categorías y con su dibujo" onOpen={onOpen}>
-      <WeeklyCard repeat img={c.img ?? `./cards/voc-${c.id}.webp`} tag={next ? `${VOCAB_CATS.indexOf(c) + 1} de ${VOCAB_CATS.length}` : 'Repaso'} title={c.title} text={wordsLine(catWords(c.id))} pct={completed['voc-' + c.id]}
-        note={left && continueLabel(left.saved)} onOpen={() => start(left ? resume(left) : catTest(c))} />
-    </WeeklyModule>
-  )
-}
+/** Módulo de Home: abre la página con todas las categorías */
+export const VocabSection = ({ onOpen }: { onOpen: () => void }) => (
+  <WeeklyModule place="vocabulario" title="Amplía tu vocabulario" text="Palabras para el día a día, por categorías y con su dibujo" onOpen={onOpen} button={{ label: 'Practicar vocabulario', onClick: onOpen }} />
+)
 
 /** Página con todas las categorías */
 export function VocabView({ start, onBack }: { start: StartQuiz; onBack: () => void }) {

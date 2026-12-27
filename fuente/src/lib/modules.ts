@@ -35,6 +35,13 @@ export function markN4() {
   if (s.unlocked.N4 && !n4From(s).length) update((d) => { d.pearls[N4_FROM + levelsClimbed(s)] = 0 })
 }
 
+/** temas/N5/<tema>: la zona de la Ruta en la que ha dejado un test de todo el N5 (lib/place.ts), abierta aunque su nivel quede lejos (State.pearls; siempre 0 perlas) */
+const openKey = (jlpt: Jlpt, topic: string) => `temas/${jlpt}/${topic}`
+export function openTopic(topic: Topic) {
+  if (topic.level !== 'N5' || visibleTopics(getState(), topic.level).includes(topic)) return
+  update((d) => { d.pearls[openKey('N5', topic.id)] = 0 })
+}
+
 /** Hasta este momento bastaba con hacer el Test JLPT, con cualquier nota: a quien ya lo hizo no se le esconde nada */
 const ANY_MARK = Date.UTC(2026, 11, 26, 3)
 const allOpen = (s: State, jlpt: Jlpt) => (jlpt === 'N5' && s.unlocked.N4) || s.exams.some((e) => e.level === jlpt && e.mode === 'jlpt' && (e.pass || e.at < ANY_MARK))
@@ -46,7 +53,7 @@ const oldTopics = (s: State, jlpt: Jlpt) => Math.max(0, Math.floor((climbs(total
 const started = (s: State, t: Topic) =>
   (s.completed[t.id] ?? 0) >= DONE || t.subtopics.some((x) => x.id in s.completed) || s.tests.some((x) => x.scope === t.id || t.subtopics.some((y) => y.id === x.scope))
 /** Se ve sin que haga falta subir de nivel. `i`: su posición en la lista de su nivel del JLPT */
-const already = (s: State, jlpt: Jlpt, t: Topic, i: number) => allOpen(s, jlpt) || i < FIRST_TOPICS + oldTopics(s, jlpt) || started(s, t)
+const already = (s: State, jlpt: Jlpt, t: Topic, i: number) => allOpen(s, jlpt) || openKey(jlpt, t.id) in s.pearls || i < FIRST_TOPICS + oldTopics(s, jlpt) || started(s, t)
 
 export function visibleTopics(s: State, jlpt: Jlpt): Topic[] {
   const up = levelsClimbed(s) - fromOf(s, jlpt), won = new Set(Object.keys(s.pearls).map((k) => LEVEL_KEY.exec(k)).filter((x) => x?.[3] === 'tema').map((x) => x![4]))
