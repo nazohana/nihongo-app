@@ -3,7 +3,11 @@
  * Cada 10 minutos manda los que ya tocan (`avisos` en Firestore, los apunta src/lib/reminders.ts) y apunta el siguiente; tras el tercero, los borra.
  *
  * La clave de la cuenta de servicio va en Configuración del proyecto > Propiedades del script, con el nombre CUENTA_SERVICIO.
- * No la escribas nunca aquí. Para ponerlo en marcha, ejecuta una vez la función `activar`.
+ * No la escribas nunca aquí. Para ponerlo en marcha, ejecuta una vez la función `activar`; también tras pegar una versión nueva,
+ * para dar el permiso de Google Docs.
+ *
+ * Además pasa a un documento de Google Docs los avisos sobre preguntas de los tests (`reportes`, los manda src/lib/reports.ts).
+ * El documento lo crea este script en el Drive de su dueño, y su enlace sale en el registro al ejecutar `activar`.
  */
 
 var DIA = 24 * 3600 * 1000
@@ -13,8 +17,11 @@ var SIGUIENTES = [3 * DIA, 7 * DIA]
 /** Se ejecuta a mano una sola vez: comprueba la clave y programa el envío cada 10 minutos. Repetirla no lo duplica. */
 function activar() {
   enviarAvisos()
-  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'enviarAvisos') ScriptApp.deleteTrigger(t) })
-  ScriptApp.newTrigger('enviarAvisos').timeBased().everyMinutes(10).create()
+  pasarReportes()
+  console.log('Preguntas por revisar: ' + abrirDocumento().getUrl())
+  var tareas = ['enviarAvisos', 'pasarReportes']
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (tareas.indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t) })
+  tareas.forEach(function (f) { ScriptApp.newTrigger(f).timeBased().everyMinutes(10).create() })
   console.log('LISTO: los avisos se revisarán cada 10 minutos.')
 }
 
@@ -60,6 +67,61 @@ function enviarAvisos() {
   })
   console.log('Avisos: ' + enviados + ' enviados, ' + descartados + ' descartados, ' + pendientes + ' por reintentar.')
   if (pendientes && !enviados) throw new Error('Firebase no ha aceptado ningún aviso')
+}
+
+var DOCUMENTO = 'Nekongo: preguntas por revisar'
+/** Apartados del documento, por el `tipo` de cada aviso */
+var APARTADOS = {
+  mal: 'Pregunta o respuestas incorrectas',
+  entender: 'No se entienden',
+  correcta: 'Respuestas que eran correctas',
+}
+
+/** Pasa los avisos sobre preguntas al documento, cada uno en su apartado, y los borra de Firestore */
+function pasarReportes() {
+  // Que no coincidan dos a la vez: saldrían repetidos
+  var turno = LockService.getScriptLock()
+  if (!turno.tryLock(1000)) return
+  try {
+    var cuenta = leerCuenta()
+    var clave = entrar(cuenta)
+    var documentos = 'https://firestore.googleapis.com/v1/projects/' + cuenta.project_id + '/databases/(default)/documents'
+    var res = pedir(documentos + ':runQuery', clave, { structuredQuery: { from: [{ collectionId: 'reportes' }], orderBy: [{ field: { fieldPath: 'at' } }], limit: 100 } })
+    if (res.estado !== 200) throw new Error('No se han podido leer los avisos sobre preguntas (' + res.estado + ')')
+    var filas = JSON.parse(res.texto).filter(function (f) { return f.document })
+    if (!filas.length) return
+
+    var doc = abrirDocumento()
+    filas.forEach(function (f) { apuntar(doc.getBody(), f.document.fields) })
+    doc.saveAndClose()
+    var hecho = pedir(documentos + ':commit', clave, { writes: filas.map(function (f) { return { delete: f.document.name } }) })
+    if (hecho.estado !== 200) throw new Error('Los avisos están en el documento, pero no se han podido borrar (' + hecho.estado + ')')
+    console.log('Preguntas por revisar: ' + filas.length + ' nuevas.')
+  } finally { turno.releaseLock() }
+}
+
+/** El documento, que se crea la primera vez o si ya no se puede abrir. Se le puede cambiar el nombre y moverlo de carpeta. */
+function abrirDocumento() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('DOCUMENTO')
+  if (id) { try { return DocumentApp.openById(id) } catch (e) { console.log('No se puede abrir el documento anterior: se crea otro.') } }
+  var doc = DocumentApp.create(DOCUMENTO), cuerpo = doc.getBody()
+  cuerpo.appendParagraph(DOCUMENTO).setHeading(DocumentApp.ParagraphHeading.TITLE)
+  Object.keys(APARTADOS).forEach(function (k) { cuerpo.appendParagraph(APARTADOS[k]).setHeading(DocumentApp.ParagraphHeading.HEADING1) })
+  props.setProperty('DOCUMENTO', doc.getId())
+  return doc
+}
+
+/** Añade una tarea al principio de su apartado, lo más nuevo primero: la pregunta como titular y, debajo, sus datos */
+function apuntar(cuerpo, campos) {
+  var apartado = APARTADOS[campos.tipo.stringValue], sitio = -1
+  cuerpo.getParagraphs().forEach(function (p) { if (sitio < 0 && p.getText() === apartado) sitio = cuerpo.getChildIndex(p) + 1 })
+  if (sitio < 0) {
+    cuerpo.appendParagraph(apartado).setHeading(DocumentApp.ParagraphHeading.HEADING1)
+    sitio = cuerpo.getNumChildren()
+  }
+  var fecha = Utilities.formatDate(new Date(Number(campos.at.integerValue)), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm')
+  cuerpo.insertParagraph(sitio, '☐ ' + campos.pregunta.stringValue).setHeading(DocumentApp.ParagraphHeading.HEADING3)
+  cuerpo.insertParagraph(sitio + 1, 'Fecha: ' + fecha + '\n' + campos.detalle.stringValue).setHeading(DocumentApp.ParagraphHeading.NORMAL)
 }
 
 function veces(campos) { return campos.n ? Number(campos.n.integerValue) : 0 }

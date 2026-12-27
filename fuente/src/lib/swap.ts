@@ -1,0 +1,67 @@
+/** Otra pregunta en lugar de una que no se entiende o está mal (components/Report.tsx): de lo mismo que se practica y sin repetir nada del test. */
+import { TOPIC_WORDS, VOCAB } from '../data/vocab'
+import { KANA } from '../data/kana'
+import { KANJI } from '../data/kanji'
+import { TOPICS } from '../data/topics'
+import { Asked, drawOne, grammarUnits, kanaUnits, kanjiUnits, PIC_KINDS, SUB_BY_ITEM, unitsFromRefs, vocabUnits, VOCAB_BY_ID, type Unit } from './engine'
+import { jlptSwap } from './jlpt'
+import { PLACEMENT_KINDS } from './placement'
+import { conjTargets } from './practice'
+import { getState } from './store'
+import type { Activity, ItemRef, Subtopic } from './types'
+import { isIllustrated } from './visual'
+import { phraseRefs, tokenize } from './words'
+
+const topicWords = (id: string) => vocabUnits(TOPIC_WORDS[id] ?? [], +id.slice(1))
+const topicSubs = (sub: Subtopic) => TOPICS.find((t) => t.id === sub.id.slice(0, 3))!.subtopics
+const conjSubs = (id: string) => TOPICS.flatMap((t) => t.subtopics).filter((s) => conjTargets(s.id).some((t) => t.id === id))
+
+/** De lo mismo que esa pregunta, de más a menos parecido */
+function near(r: ItemRef, topic?: string, byCat = false): Unit[][] {
+  if (r.src === 'grammar') { const sub = SUB_BY_ITEM.get(r.id); return sub ? [grammarUnits([sub]), grammarUnits(topicSubs(sub))] : [] }
+  if (r.src === 'conj') { const subs = conjSubs(r.id); return subs.length ? [grammarUnits(subs)] : [] }
+  if (r.src === 'kana') { const k = KANA.find((x) => x.k === r.id); return [kanaUnits(KANA.filter((x) => x.group === k?.group))] }
+  if (r.src === 'kanji') { const k = KANJI.find((x) => x.k === r.id); return [kanjiUnits(KANJI.filter((x) => x.group === k?.group))] }
+  if (r.src === 'vocab') {
+    const w = VOCAB_BY_ID.get(r.id)
+    const home = topic ?? Object.keys(TOPIC_WORDS).sort().find((t) => TOPIC_WORDS[t].some((x) => x.jp === w?.jp))
+    const cat = vocabUnits(VOCAB.filter((x) => x.cat === w?.cat && (x.src !== 'N4' || w?.src === 'N4'))), words = home ? [topicWords(home)] : []
+    return byCat ? [cat, ...words] : [...words, cat]
+  }
+  return []
+}
+
+/** Palabras de los textos del test: la misión, la canción o la historieta */
+function wordsIn(acts: Activity[]): Unit[] {
+  const texts = acts.flatMap((a) => (a.kind === 'choice' ? [a.passage ?? '', a.promptLang === 'ja' ? a.prompt : ''] : a.kind === 'sequence' ? [a.prompt] : a.kind === 'song' ? a.song.lines.flat().map((w) => w.dic) : []))
+  const refs = new Map(texts.flatMap((t) => phraseRefs(tokenize(t))).map((r) => [r.id, r]))
+  return unitsFromRefs([...refs.values()]).filter((u) => u.src === 'vocab')
+}
+
+const idOf = (u: Unit) => (u.src === 'conj' || u.src === 'loose' ? u.ref.id : u.src === 'jlpt' || u.src === 'text' ? u.id : u.src === 'kana' || u.src === 'kanji' ? u.item.k : u.item.id)
+
+/** `topic`: el tema de esa pregunta en la prueba de nivel. Nulo si no hay ninguna otra que hacer. */
+export function swapFor(a: Activity, acts: Activity[], { scope, review, topic }: { scope: string; review?: boolean; topic?: string }): Activity | null {
+  const first = a.refs[0]
+  if (first?.src === 'jlpt') { const other = jlptSwap(first.id, acts); if (other) return other }
+  const asked = new Asked()
+  for (const x of acts) asked.add(x)
+  const home = topic ?? scope.match(/^t\d\d/)?.[0]
+  const lists: { units: Unit[]; repeat: boolean }[] = []
+  // Primero con frases o palabras que no hayan salido y, si no quedan, otra pregunta sobre las del test
+  const use = (...of: Unit[][]) => { for (const repeat of [false, true]) lists.push(...of.map((units) => ({ units, repeat }))) }
+  // En Repaso, antes que nada algo más de lo pendiente
+  if (review && first) use(unitsFromRefs(Object.values(getState().review).map((e) => e.ref).filter((r) => r.src === first.src)))
+  if (first) use(...near(first, home, scope.startsWith('voc')))
+  use(...(home ? [topicWords(home)] : []), wordsIn(acts))
+  use(vocabUnits(VOCAB.filter((w) => w.src !== 'N4')))
+  const same = new Set<string>(a.refs.map((r) => r.id))
+  const kinds = topic ? PLACEMENT_KINDS : undefined
+  for (const { units, repeat } of lists) {
+    const others = units.filter((u) => !same.has(idOf(u)))
+    // Si llevaba ilustración, la nueva también, si se puede
+    const made = (isIllustrated(a) ? drawOne(others, asked, () => (topic ? ['picToWord', 'wordToPic'] : PIC_KINDS), [], !repeat) : null) ?? drawOne(others, asked, () => kinds, [], !repeat)
+    if (made) return made
+  }
+  return null
+}

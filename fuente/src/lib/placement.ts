@@ -13,7 +13,7 @@ import { minPics } from './visual'
 
 export const PLACEMENT_LENGTH = PLACE_LENGTH
 /** Solo leer, escuchar y elegir: se responde rápido y no depende de saber escribir en japonés */
-const KINDS = ['blank', 'gap', 'jpToEs', 'esToJp', 'listen']
+export const PLACEMENT_KINDS = ['blank', 'gap', 'jpToEs', 'esToJp', 'listen']
 
 /** Estrena la app: aún no ha hecho nada */
 export const isNewcomer = (s: Pick<State, 'days' | 'answered' | 'xp'>) => !s.days.length && !s.answered && !s.xp
@@ -26,11 +26,11 @@ export function placementTest(): QuizSpec {
   const list = topics.flatMap((t, i) => {
     const n = Math.floor(PLACEMENT_LENGTH / topics.length) + (extra.has(t) ? 1 : 0)
     const words = vocabUnits(TOPIC_WORDS[t.id] ?? [], +t.id.slice(1))
-    const grammar = draw(grammarUnits(t.subtopics.filter(hasContent)), n - (words.length ? 1 : 0), asked, KINDS)
+    const grammar = draw(grammarUnits(t.subtopics.filter(hasContent)), n - (words.length ? 1 : 0), asked, PLACEMENT_KINDS)
     // En la mayoría de los temas, repartidos, la palabra se pregunta con su ilustración: una de cada tres preguntas
     const pic = pics < Math.ceil(((i + 1) * minPics(PLACEMENT_LENGTH)) / topics.length) ? drawOne(words, asked, () => ['picToWord', 'wordToPic']) : null
     if (pic) pics++
-    return [...grammar, ...(pic ? [pic] : []), ...draw(words, n - grammar.length - (pic ? 1 : 0), asked, KINDS)].map((a) => ({ a, topic: t.id }))
+    return [...grammar, ...(pic ? [pic] : []), ...draw(words, n - grammar.length - (pic ? 1 : 0), asked, PLACEMENT_KINDS)].map((a) => ({ a, topic: t.id }))
   })
   return { title: 'Prueba de nivel N5', scope: 'nivel-N5', activities: list.map((x) => x.a), completes: [], placement: list.map((x) => x.topic) }
 }

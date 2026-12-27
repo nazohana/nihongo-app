@@ -1,0 +1,6 @@
+.flag-card { flex: none; align-self: flex-start; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; background: var(--card); border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); }
+.flag-card:active { background: var(--bad-soft); }
+.report-list { display: flex; flex-direction: column; gap: 12px; padding: 0 3px 4px 0; }
+.report-list .list-item { width: 100%; }
+.report-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.report-text small { font-size: max(10px, calc(13.5px + var(--fs, 0px))); font-weight: 500; line-height: 1.4; }
