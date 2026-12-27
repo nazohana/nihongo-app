@@ -7,9 +7,9 @@
 .path-left { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; margin: 0; padding: 44px 20px calc(18px + env(safe-area-inset-bottom)); pointer-events: none; text-align: center; text-wrap: balance; color: #fff; font-size: min(5vw, max(14px, calc(17px + var(--fs, 0px)))); line-height: 1.35; background: linear-gradient(transparent, rgba(9, 22, 40, .92) 44px); }
 .path-left p { margin: 0; }
 /* Con muchos premios por recoger: un botón para todos y, al acabar, lo que traían */
-.path-left .path-all { pointer-events: auto; margin: 0 auto 14px; }
+.path-left .path-all { pointer-events: auto; margin: 0 auto 12px; }
 .path-sum .prize-round { width: 34px; height: 34px; object-fit: cover; border: 2px solid var(--ink); border-radius: 50%; }
-.path-sum { pointer-events: auto; max-width: 420px; margin: 0 auto 14px; padding: 14px; border: var(--border); border-radius: 4px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.path-sum { pointer-events: auto; max-width: 420px; margin: 0 auto 12px; padding: 12px; border: var(--border); border-radius: 4px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
 .path-sum ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; max-height: 32vh; overflow-y: auto; margin: 10px 0 12px; padding: 0; list-style: none; }
 .path-sum .level-prize { position: static; width: auto; height: auto; margin: 0; filter: none; }
 .path-sum li { display: flex; align-items: center; gap: 8px; font-size: min(4.2vw, max(13px, calc(15px + var(--fs, 0px)))); }
@@ -60,7 +60,7 @@
 .path-card .prize-art { flex: none; }
 .path-card .prize-perlas { width: 62px; height: 62px; }
 .path-card .prize-tema { width: 118px; max-width: 100%; }
-.path-card .link { padding: 6px 10px; margin: -4px 0 -6px; font-size: min(3.9vw, max(12px, calc(14px + var(--fs, 0px)))); }
+.path-card .link { padding: 6px 10px; margin: -4px 0 -6px; font-size: min(3.9vw, max(12px, calc(13.5px + var(--fs, 0px)))); }
 .path-card .prize-pieza { width: 82px; height: 82px; }
 .path-card .prize-perlas { filter: saturate(1.7) contrast(1.05); }
 .path-card .prize-avatar, .path-card .prize-round { object-fit: cover; width: 78px; height: 78px; margin: 0; border: 2px solid var(--ink); border-radius: 50%; }

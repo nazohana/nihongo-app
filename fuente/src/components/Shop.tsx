@@ -192,8 +192,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
     if (e.id === open) return <ExperienceView e={e} group={g.title} mine={experienceKey(e.id, today) in pearls} nextMonth={nextMonth} today={today} onBack={() => setOpen('')} />
   return (
     <div className="page shop">
-      <HeroHeader title="Tienda" jp="おみせ" img="./shop/tienda.webp" onBack={onBack} />
-      <p className="hero-lead">Consigue perlas con las misiones y haciendo actividades cada día.</p>
+      <HeroHeader title="Tienda" jp="おみせ" img="./shop/tienda.webp" lead="Consigue perlas con las misiones y haciendo actividades cada día." onBack={onBack} />
 
       {care && (
         <section className="card-section" id={FOOD_PLACE}>

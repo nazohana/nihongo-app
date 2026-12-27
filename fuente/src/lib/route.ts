@@ -1,6 +1,7 @@
 /** La ruta del N5 (views/Route.tsx): los puntos de cada zona, cuál toca y por dónde pasa el camino. Qué zonas están abiertas lo decide lib/modules.ts. */
 import type { QuizSpec } from '../components/Quiz'
 import type { Point, Zone } from '../data/route'
+import { topicsOf } from '../data/topics'
 import { appExam, DONE_PCT, hasContent, subTest, topicTest } from './lesson'
 import { levelTopics, visibleTopics } from './modules'
 import type { State } from './store'
@@ -28,6 +29,11 @@ export const reached = (steps: Step[], completed: Marks) => { const next = nextI
 
 /** La zona en la que se está: la primera abierta sin superar. Con el Test JLPT N5 aprobado, ninguna: la ruta está superada entera */
 export const currentTopic = (s: State) => (s.exams.some((e) => e.level === 'N5' && e.mode === 'jlpt' && e.pass) ? undefined : visibleTopics(s, 'N5').find((t) => !isDone(s.completed, t.id)))
+/** Las zonas a las que ya se ha llegado: las superadas y en la que se está. Con el Test JLPT N5 aprobado, todas */
+export function discovered(s: State): number {
+  const now = currentTopic(s), open = visibleTopics(s, 'N5')
+  return s.exams.some((e) => e.level === 'N5' && e.mode === 'jlpt' && e.pass) ? topicsOf('N5').length : open.filter((t) => t === now || isDone(s.completed, t.id)).length
+}
 /** Nivel de experiencia con el que se abre una zona cerrada */
 export const opensAt = (s: State, topic: string) => [...levelTopics(s)].find(([, t]) => t.id === topic)?.[0]
 

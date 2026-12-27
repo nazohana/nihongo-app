@@ -1,6 +1,6 @@
 .account-email { overflow-wrap: anywhere; }
 .account-notice { color: #4f6420; font-weight: 700; }
-.account-privacy { display: inline-block; margin-top: 14px; padding: 6px 0; }
+.account-privacy { display: inline-block; margin-top: 12px; padding: 6px 0; }
 .account-form { max-width: 440px; }
 .account-form form, .modal-card.account-modal { display: flex; flex-direction: column; gap: 12px; }
 .account-form label, .account-modal label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; text-align: left; }
@@ -9,7 +9,7 @@
 .account-form input:focus-visible, .account-modal input:focus-visible { outline: 3px solid var(--green); outline-offset: 1px; }
 .account-form .btn { width: 100%; }
 .google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; }
-.account-or { display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 14px 0; }
+.account-or { display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 12px 0; }
 .account-or::before, .account-or::after { content: ''; flex: 1; border-top: 2px solid var(--ink); opacity: .25; }
 .account-legal { margin: 0; text-align: center; font-size: max(12px, calc(13px + var(--fs, 0px))); }
 .account-legal .link { padding: 0; }
@@ -20,17 +20,17 @@
 .btn.outline { background: none; box-shadow: none; }
 .btn.outline:active { transform: none; background: rgba(70, 50, 38, .08); }
 /* En Perfil, sin haber entrado */
-.card-section.account-card { margin: 0 0 22px; padding: 16px 18px 20px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
+.card-section.account-card { margin: 0 0 24px; padding: 16px 18px 20px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
 .account-card .account-form { margin: 0 auto; }
 .modal-card.account-modal { width: min(560px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; text-align: left; border-radius: 4px; }
 .account-modal > * { margin: 0; flex-shrink: 0; }
 .account-modal ul { padding-left: 20px; }
 /* «Guarda tu progreso»: todo centrado, con un saliente redondo arriba que continúa su trazo */
-.account-promo { position: relative; background: #fdf0ee; border: 2.5px solid var(--ink); border-radius: var(--round-row); padding: 32px 16px 20px; margin: 62px 0 26px; filter: drop-shadow(3px 3px 0 var(--ink)); text-align: center; }
+.account-promo { position: relative; background: #fdf0ee; border: 2.5px solid var(--ink); border-radius: var(--round-row); padding: 32px 16px 20px; margin: 62px 0 24px; filter: drop-shadow(3px 3px 0 var(--ink)); text-align: center; }
 .account-promo h2 { margin: 0 0 4px; font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.25; }
 .account-promo p { margin: 0 auto 12px; max-width: 34em; text-wrap: balance; }
 .account-promo .btn-row { align-items: center; justify-content: center; gap: 6px 18px; }
-.account-promo .btn { padding: 12px 14px; }
+.account-promo .btn { padding: 12px 12px; }
 /* El borde de arriba de la tarjeta queda a 38,75 de los 60 de alto del dibujo */
 .promo-mark { position: absolute; left: 50%; top: -40px; margin-left: -38px; overflow: visible; pointer-events: none; }
 .promo-bump { fill: #fdf0ee; }

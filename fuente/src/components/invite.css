@@ -1,4 +1,4 @@
-.invite-card { margin: 0 0 26px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+.invite-card { margin: 0 0 24px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
 .invite-art { display: block; width: 100%; aspect-ratio: 7 / 3; object-fit: cover; }
 .invite-card .invite-art { border-bottom: var(--border); }
 .invite-body { padding: 16px 16px 20px; }

@@ -5,8 +5,8 @@
 .wrapped-body { animation: in .35s ease-out; }
 .wrapped-hero { display: block; width: min(380px, 100%); margin: 18px auto 4px; border: var(--border); border-radius: 4px; }
 .wrapped-num { display: block; font-size: max(64px, calc(104px + var(--fs, 0px))); line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
-.year-cal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 18px; margin: 20px 0 4px; text-align: left; }
-.year-month b { font-size: max(12px, calc(14px + var(--fs, 0px))); }
+.year-cal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; margin: 20px 0 4px; text-align: left; }
+.year-month b { font-size: max(12px, calc(13.5px + var(--fs, 0px))); }
 .year-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 4px; }
 .year-days i { aspect-ratio: 1; border-radius: 50%; background: #dccdb2; }
 .year-days .gap { background: none; }
@@ -21,7 +21,7 @@
 .wrapped-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; margin: 18px 0 4px; }
 .wrapped-badges.few { display: flex; flex-wrap: wrap; justify-content: center; }
 .wrapped-badges.few .medal { width: min(200px, 44%); }
-.wrapped-card { height: min(480px, 48vh); height: min(480px, 48dvh); margin: 14px 0 6px; }
+.wrapped-card { height: min(480px, 48vh); height: min(480px, 48dvh); margin: 12px 0 6px; }
 .wrapped-card img { height: 100%; border: var(--border); border-radius: 4px; animation: in .35s ease-out; }
 .wrapped-msg { margin: 8px 0 0; }
 @media (max-width: 600px) {
@@ -33,7 +33,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .wrapped-body, .year-days .on, .wrapped-card img { animation: none; } }
 /* Módulo de Perfil, la primera semana de enero */
-.wrapped-banner { display: flex; align-items: center; gap: 18px; width: 100%; margin: 0 0 28px; padding: 14px; text-align: left; color: #fff; background: #b8452a; border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); }
+.wrapped-banner { display: flex; align-items: center; gap: 18px; width: 100%; margin: 0 0 28px; padding: 12px; text-align: left; color: #fff; background: #b8452a; border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); }
 .wrapped-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .wrapped-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 .wrapped-banner img { flex: none; width: 96px; height: 96px; object-fit: cover; border: var(--border); border-radius: 4px; }

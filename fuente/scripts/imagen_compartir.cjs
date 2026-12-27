@@ -4,7 +4,7 @@ const { chromium } = require('playwright'), fs = require('fs')
 const b64 = (f) => fs.readFileSync('public/' + f).toString('base64')
 const html = `<style>
 @font-face { font-family: Fredoka; src: url(data:font/woff2;base64,${b64('fonts/fredoka.woff2')}); font-weight: 300 700; }
-body { margin: 0; width: 1200px; height: 630px; background: #e3d7bf; display: flex; align-items: center; justify-content: center; gap: 56px; font-family: Fredoka; color: #463226; }
+body { margin: 0; width: 1200px; height: 630px; background: #ebe2d0; display: flex; align-items: center; justify-content: center; gap: 56px; font-family: Fredoka; color: #463226; }
 .cat { position: relative; isolation: isolate; }
 .cat::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 470px; height: 470px; translate: -50% -50%; border-radius: 50%; background: #f2a3a5; }
 .cat img { display: block; height: 540px; }

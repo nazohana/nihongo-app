@@ -12,7 +12,7 @@
 
 /* La barra de la zona, una carta que flota sobre el mapa: no ocupa sitio, y entra al dejar atrás el río */
 .zone-head { position: sticky; top: 0; z-index: 3; height: 0; }
-.zone-bar { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); max-width: 588px; margin: 0 auto; padding: 8px 8px 9px 14px; border: var(--border); border-radius: 12px; background: #fffaf0; box-shadow: var(--shadow); color: var(--ink); visibility: hidden; opacity: 0; translate: 0 -100%; transition: translate .25s ease-out, opacity .2s, visibility 0s .25s; }
+.zone-bar { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); max-width: 588px; margin: 0 auto; padding: 8px 8px 9px 12px; border: var(--border); border-radius: 12px; background: #fffaf0; box-shadow: var(--shadow); color: var(--ink); visibility: hidden; opacity: 0; translate: 0 -100%; transition: translate .25s ease-out, opacity .2s, visibility 0s .25s; }
 .zone-head.on .zone-bar { visibility: visible; opacity: 1; translate: 0 10px; transition-delay: 0s; }
 .zone-title { flex: 1; min-width: 0; }
 .zone-title span { display: block; font-size: max(11px, calc(13px + var(--fs, 0px))); font-weight: 700; }
@@ -48,11 +48,11 @@
 .step.now { --coin: calc(var(--big) * 1.1); }
 .step-tile { position: relative; width: var(--coin); height: var(--coin); padding: 4px; border: 2.5px solid var(--ink); border-radius: var(--corner, 15px); background: var(--card); box-shadow: 0 5px 0 var(--ink); }
 .step-tile img { display: block; width: 100%; height: 100%; border-radius: calc(var(--corner, 15px) - 7px); object-fit: contain; }
-/* El dibujo va sin fondo (scripts/cartas_ruta.py): el color lo pone la carta, y él sobresale un poco */
+/* El dibujo va sin fondo (scripts/cartas_ruta.py): el color lo pone la carta, y él cabe entero */
 .step:not(.is-test, .more) .step-tile::after { content: ""; position: absolute; inset: 4px; border-radius: var(--corner, 8px); background: var(--art); }
-.step:not(.is-test, .more) .step-tile img { position: absolute; z-index: 1; inset: 0; width: 92%; height: 92%; margin: auto; border-radius: 0; }
+.step:not(.is-test, .more) .step-tile img { position: absolute; z-index: 1; inset: 0; width: 70%; height: 70%; margin: auto; border-radius: 0; }
 .step.done:not(.is-test, .more) .step-tile::after { background: #f0dcb4; }
-.step.now:not(.is-test, .more) .step-tile img { width: 98%; height: 98%; translate: 0 2px; }
+.step.now:not(.is-test, .more) .step-tile img { width: 76%; height: 76%; translate: 0 2px; }
 .is-test .step-tile { background: #ffd977; }
 .is-test .step-tile img { padding: 6%; object-fit: contain; }
 .step.done .step-tile { background: #8cc63f; }
@@ -69,7 +69,7 @@
 .step-roof { position: absolute; z-index: 2; left: 50%; bottom: calc(100% - 9px); width: 118%; height: auto; translate: -50% 0; pointer-events: none; }
 .is-test .step-roof { width: 150%; bottom: calc(100% - 10px); }
 /* El nombre, en un pergamino que se alarga con el texto y pisa 4 px el canto de la ficha (scripts/pergamino_ruta.py) */
-.step-name { --grow: var(--zoom); position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: calc(150px * var(--grow)); min-height: calc(28px * var(--grow)); padding: calc(7px * var(--grow)) calc(14px * var(--grow)) calc(8px * var(--grow)) calc(15px * var(--grow)); border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--grow)); font-weight: 800; line-height: 1.15; }
+.step-name { --grow: var(--zoom); position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: calc(150px * var(--grow)); min-height: calc(28px * var(--grow)); padding: calc(7px * var(--grow)) calc(12px * var(--grow)) calc(8px * var(--grow)) calc(15px * var(--grow)); border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--grow)); font-weight: 800; line-height: 1.15; }
 .step.now .step-name { --grow: calc(var(--zoom) * 1.1); }
 .step .grade { top: 4px; right: -20px; left: auto; scale: .62; }
 @keyframes step-ring { 50% { opacity: .65; scale: 1.06; } }
