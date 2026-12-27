@@ -1,6 +1,6 @@
 """Corta el pergamino y el sello del mensaje de suerte de un omamori (public/shop/pergamino-*.webp y sello.webp).
 El pergamino va en tres trozos para que se alargue con el texto: arriba, centro que se repite sin que se note la junta y pie.
-De él salen también el de los kamis (pergamino-kami.webp: papel blanco, cenefas y marco dorados) y el de los yokais (pergamino-yokai.webp: beige, manchado, roto por los bordes y con el marco rojo).
+De él sale también el de la piedra de los espíritus (pergamino-espiritu.webp: beige, manchado, roto por los bordes y con el marco rojo).
 Uso: python3 scripts/cortar_pergamino.py pergamino.png sello.png
 """
 import sys
@@ -9,7 +9,7 @@ from PIL import Image, ImageFilter
 
 OUT = 'public/shop/'
 X, TOP, FOOT, MID = (18, 1006), (20, 161), (1379, 1514), (300, 860)
-# Filas y columnas que quedan en los pergaminos tumbados: se quita parte del ancho, para que sean más estrechos
+# Filas y columnas que quedan en el pergamino tumbado: se quita parte del ancho, para que sea más estrecho
 ROWS = np.r_[TOP[0]:TOP[1], MID[0]:MID[1], FOOT[0]:FOOT[1]]
 COLS = np.r_[X[0]:X[0] + 240, X[0] + 540:X[0] + 740, X[1] - 240:X[1]]
 
@@ -28,7 +28,7 @@ def save(a, name, width=900):
     print(name, width, round(pic.height * width / pic.width))
 
 
-GOLD, RED, INK = np.array([.86, .64, .19]), np.array([.78, .2, .13]), np.array([.26, .16, .09])
+RED, INK = np.array([.78, .2, .13]), np.array([.26, .16, .09])
 
 
 def parts(a):
@@ -47,16 +47,6 @@ def pack(out, alpha):
     return np.dstack([np.clip(out, 0, 1) * 255, alpha]).round().astype(np.uint8)
 
 
-def golden(a):
-    """Kamis: papel blanco, rojo en dorado y el marco relleno de oro. Las olas crema quedan blancas."""
-    out, light, red, paper, core = parts(a)
-    white = np.clip(out / np.array([.94, .885, .765]), 0, 1.06) * np.array([.995, .985, .955])
-    out = out + (white - out) * paper
-    out += (np.array([.89, .67, .2]) * (light / .87)[..., None] - out) * red
-    out += (GOLD * (.9 + light * .35)[..., None] - out) * core
-    return pack(out, a[..., 3])
-
-
 def cloud(rnd, h, w, size):
     """Manchas suaves entre 0 y 1, del tamaño indicado en píxeles. Van seguidas en ROWS y COLS, para que no se note el corte."""
     n = Image.fromarray((rnd.random((len(ROWS) // size + 3, len(COLS) // size + 3)) * 255).astype(np.uint8)).resize((len(COLS), len(ROWS)), Image.BICUBIC)
@@ -72,7 +62,7 @@ BITES = [(82, 118, 34, 20), (915, 132, 26, 14), (300, 0, 30, 15), (640, 2, 17, 1
 
 
 def worn(a):
-    """Yokais: beige, con manchas, arrugas, tinta gastada, bordes rotos y el marco rojo"""
+    """Beige, con manchas, arrugas, tinta gastada, bordes rotos y el marco rojo"""
     rnd = np.random.default_rng(7)
     h, w = a.shape[:2]
     out, light, red, paper, core = parts(a)
@@ -107,10 +97,9 @@ top, mid, foot = cut3(full)
 save(top, 'pergamino-arriba')
 save(foot, 'pergamino-pie')
 save(np.vstack([mid, mid[::-1]]), 'pergamino-centro')
-# Los de los espíritus, tumbados y más estrechos: van con border-image (.makimono, en stone.css), que estira el centro
-for kind, paint in (('kami', golden), ('yokai', worn)):
-    lying = np.rot90(paint(full)[np.ix_(ROWS, COLS)])
-    save(np.ascontiguousarray(lying), f'pergamino-{kind}', round(lying.shape[1] * .75))
+# El de los espíritus, tumbado y más estrecho: va con border-image (.makimono, en stone.css), que estira el centro
+lying = np.rot90(worn(full)[np.ix_(ROWS, COLS)])
+save(np.ascontiguousarray(lying), 'pergamino-espiritu', round(lying.shape[1] * .75))
 
 seal = np.asarray(Image.open(sys.argv[2]).convert('RGB')).astype(np.float32)
 a = np.clip((255 - seal[..., 1]) / 205, 0, 1)

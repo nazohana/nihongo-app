@@ -271,9 +271,9 @@ function Carousel({ items, start, onClose }: { items: Item[]; start: string; onC
   )
 }
 
-/** Pergamino tumbado (makimono) del espíritu de esa semana: blanco y dorado si es kami; beige, gastado y con el marco rojo si es yokai */
-const SpiritScroll = ({ week, title, children }: { week: string; title?: string; children: ReactNode }) => (
-  <div className={`makimono makimono-${weekTheme(week).kind}`}>{title && <b>{title}</b>}<p>{children}</p></div>
+/** Pergamino tumbado (makimono) de la piedra: beige, gastado y con el marco rojo, igual para kamis y yokais */
+const SpiritScroll = ({ title, children }: { title?: string; children: ReactNode }) => (
+  <div className="makimono">{title && <b>{title}</b>}<p>{children}</p></div>
 )
 
 function BadgeCard({ item: { id, note, count, locked }, onClose }: { item: Item; onClose: () => void }) {
@@ -326,7 +326,7 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
       <div className="puzzle-row">
         <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Stone week={week} count={item.count} />}</button>
         <div>
-          <SpiritScroll week={week} title={item.count === undefined ? weekTheme(week).es : '¿Quién duerme en la piedra?'}>{item.count === undefined ? 'Ya es tuyo. El lunes aparece otra piedra.' : missing(item.count)}</SpiritScroll>
+          <SpiritScroll title={item.count === undefined ? weekTheme(week).es : '¿Quién duerme en la piedra?'}>{item.count === undefined ? 'Ya es tuyo. El lunes aparece otra piedra.' : missing(item.count)}</SpiritScroll>
         </div>
       </div>
       {onMore && <button className="btn badge-more" onClick={onMore}>Ver espíritus</button>}
@@ -452,7 +452,7 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
           <p className="badge-new">La piedra de la semana</p>
           <h2>¿Quién duerme en la piedra?</h2>
           <WholeStone week={week} className="puzzle-big" />
-          <SpiritScroll week={week}>Cada día de estudio te dará una pieza mística. Cuando tengas las {PIECES} piezas, desbloquearás a tu nuevo acompañante. <b>¿Quién será?</b></SpiritScroll>
+          <SpiritScroll>Cada día de estudio te dará una pieza mística. Cuando tengas las {PIECES} piezas, desbloquearás a tu nuevo acompañante. <b>¿Quién será?</b></SpiritScroll>
         </div>
         <button className="btn primary wide" autoFocus onClick={onStart}>¡Empezar a estudiar!</button>
         <button className="link promo-later" onClick={onClose}>Ahora no</button>
