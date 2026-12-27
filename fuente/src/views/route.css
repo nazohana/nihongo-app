@@ -52,7 +52,7 @@
 .step.done .step-tile img { filter: sepia(1) hue-rotate(-8deg) saturate(1.6) brightness(.96) contrast(.85); }
 .is-test.done .step-tile img { background: #f6ecd6; }
 .step.now { z-index: 1; }
-.step.now .step-tile { background: var(--red); }
+.step.now .step-tile { background: #ffd84d; }
 /* El mismo aro dorado que el nivel actual en el camino de niveles (.now .path-node: 4px a escala 1.15), por fuera del canto */
 .step.now .step-tile::before { content: ""; position: absolute; inset: -7.1px -7.1px -12.1px; border: 4.6px solid #ffd84d; border-radius: 20px; animation: step-ring 1.6s ease-in-out infinite; }
 .step:active .step-tile { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
@@ -62,7 +62,7 @@
 .is-test .step-roof { width: 150%; bottom: calc(100% - 10px); }
 /* El nombre, en un pergamino que se alarga con el texto y pisa 4 px el canto de la ficha (scripts/pergamino_ruta.py) */
 .step-name { --grow: var(--zoom); position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: calc(150px * var(--grow)); min-height: calc(28px * var(--grow)); padding: calc(7px * var(--grow)) calc(14px * var(--grow)) calc(8px * var(--grow)) calc(15px * var(--grow)); border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--grow)); font-weight: 800; line-height: 1.15; }
-.step.now .step-name { --grow: calc(var(--zoom) * 1.1); color: #b8401f; }
+.step.now .step-name { --grow: calc(var(--zoom) * 1.1); }
 .step .grade { top: 4px; right: -20px; left: auto; scale: .62; }
 @keyframes step-ring { 50% { opacity: .65; scale: 1.06; } }
 

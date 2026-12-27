@@ -54,7 +54,7 @@ export function curve(road: Point[]): Point[] {
 }
 
 /** Lo que se separa de más el test, por su tejado: parte de un tramo */
-const TEMPLE = .17
+const TEMPLE = .176
 /** Lo que se aparta de sus vecinas la carta que toca, que es mayor */
 const BIG = .08
 /** `n` puntos por el camino, con el mismo hueco entre carta y carta. `now`: la que toca */
