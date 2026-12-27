@@ -10,7 +10,9 @@ import { toKana } from './furigana'
 import { buildSong } from './media'
 import { isMissionDone, isThemeDone, missionScore, missionTest, stageOf, themes, weekTheme, type Theme } from './mission'
 import { weekOf } from './badges'
+import { aceRate } from './bots'
 import { currentTopic, nextIn, stepsOf, testOf, type Step } from './route'
+import { testLength } from './pace'
 import { weeklyPrize } from './pearls'
 import { getState, type State } from './store'
 import { buildComic, chooseWord, comicQuiz, stories, type Story } from './stories'
@@ -24,6 +26,10 @@ const current = (week?: string) => (week === weekOf() ? week : undefined)
 const keys = (id: string, week?: string, route?: boolean) => [...(week ? [weekScore(id, week)] : []), ...(route ? [weekScore(id, ROUTE)] : [])]
 
 export type Kind = 'cultura' | 'karaoke' | 'historietas'
+/** Actividades de cada una: missionTest, buildSong y comicQuiz */
+const LENGTH: Record<Kind, number> = { cultura: 8, karaoke: 8, historietas: 5 }
+/** Cuántos aciertan todo en una misión, en % (aceRate). La lección de la Ruta tiene las preguntas que tocaban al empezar la semana, para que no cambie hasta el lunes. */
+export const aceOf = (s: State, week: string, id: string, kind?: Kind) => aceRate(id, week, kind ? LENGTH[kind] : testLength(s, week))
 /** Cuántas misiones hay cada semana, como mucho */
 const MISSIONS = 3
 /** El orden al azar de cada semana, siempre el mismo para el mismo lunes */

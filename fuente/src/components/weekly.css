@@ -44,6 +44,7 @@
 .weekly .weekly-card { color: var(--ink); }
 .weekly-note { font-weight: 800; font-size: max(12px, calc(15px + var(--fs, 0px))); line-height: 1.3; }
 /* Hecha: sepia, como los temas completados, para que destaque la nota */
+.weekly-ace { color: #b0401f; font-weight: 700; font-size: max(11px, calc(14px + var(--fs, 0px))); line-height: 1.3; }
 .weekly-card.done { background: #e9d9b8; }
 .weekly-card.done .sub-img img { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
 /* Todo el header se toca y abre su sección; las tarjetas y los botones van por encima */

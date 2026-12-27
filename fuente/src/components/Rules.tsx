@@ -82,6 +82,7 @@ export function Rules() {
         <li>Cada lunes hay tres en Home: la lección que te toca en la Ruta y otras dos al azar entre un relato corto en japonés sobre una tradición o leyenda de esas fechas, una canción de karaoke y una historieta. Si ya has hecho el relato, sale otra en su lugar.</li>
         <li>El japonés del relato se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
         <li>La primera vez que terminas cada una recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. La lección de la Ruta tienes que hacerla desde las misiones, y es una por semana. Si repites una misión, o si es de otra semana, el premio es el de cualquier test. También cuentan como día de estudio.</li>
+        <li>«Solo el …% acierta todo» es una estimación: sale de 50 partidas simuladas de esa misión y no cambia en toda la semana.</li>
         <li>En la sección de cada una están las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes.</li>
       </ul>
 

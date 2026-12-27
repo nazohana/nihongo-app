@@ -6,7 +6,7 @@ import { WeeklyCard, WeeklyModule } from '../components/Weekly'
 import { HeroHeader } from '../components/ui'
 import { ZONES, zoneOfTheme, type Zone } from '../data/route'
 import { addDays, dayName, weekOf } from '../lib/badges'
-import { isMoreDone, missionKinds, missionSpec, moreSpec, moreTitle, routeMission, routeSpec, songSpec, storySpec, type Kind } from '../lib/extras'
+import { aceOf, isMoreDone, missionKinds, missionSpec, moreSpec, moreTitle, routeMission, routeSpec, songSpec, storySpec, type Kind } from '../lib/extras'
 import { isMissionDone, missionOnRoute, missionScore, monthThemes, stageOf, type Theme } from '../lib/mission'
 import { visibleTopics } from '../lib/modules'
 import { currentTopic, opensAt } from '../lib/route'
@@ -55,8 +55,8 @@ function useMonth(place: Kind, start: StartQuiz): Month {
   }, [place, week, weeks, pearls, completed, review, unlocked, stage])
 }
 
-const Card = ({ item, now, tag, text = item.es }: { item: Item; /** La semana, si es la de ahora y se dice cuánto queda */ now?: string; tag: string; text?: string }) => (
-  <WeeklyCard img={item.img} tag={item.done ? '✓ Hecha' : tag} place={item.zone} title={item.title} text={text} done={item.done} pct={item.pct} week={now} onOpen={item.open} />
+const Card = ({ item, now, tag, ace, text = item.es }: { item: Item; ace?: number; /** La semana, si es la de ahora y se dice cuánto queda */ now?: string; tag: string; text?: string }) => (
+  <WeeklyCard img={item.img} tag={item.done ? '✓ Hecha' : tag} place={item.zone} title={item.title} text={text} done={item.done} pct={item.pct} week={now} ace={ace} onOpen={item.open} />
 )
 const itemOf = ({ week, weeks }: Month) => weeks.find((x) => x.week === week)!.item
 
@@ -69,8 +69,8 @@ function useMissions(start: StartQuiz) {
   const left = useUnfinished((scope) => !!ride && !ride.done && scope === ride.step.id), card = ride && cardOf(ride.step)
   return { week, culture: months.cultura, kinds, pending: !!(ride && !ride.done) || list.some((x) => !x.item.done), cards: <>
     {ride && card && <WeeklyCard img={card.img} tag={ride.done ? '✓ Hecha' : 'Ruta'} title={card.title} text={<Es text={card.text} />} done={ride.done} pct={ride.done ? state.completed[ride.step.id] : undefined} week={ride.done ? week : undefined}
-      note={left && continueLabel(left.saved)} onOpen={() => start(routeSpec(ride, week))} />}
-    {list.map(({ kind, item }) => <Card key={kind} item={item} tag={TAG[kind]} now={item.done ? week : undefined} text={kind === 'karaoke' ? `${item.es}. Canta la canción y practica con sus palabras.` : undefined} />)}
+      ace={aceOf(state, week, ride.step.id)} note={left && continueLabel(left.saved)} onOpen={() => start(routeSpec(ride, week))} />}
+    {list.map(({ kind, item }) => <Card key={kind} item={item} tag={TAG[kind]} ace={aceOf(state, week, item.key, kind)} now={item.done ? week : undefined} text={kind === 'karaoke' ? `${item.es}. Canta la canción y practica con sus palabras.` : undefined} />)}
   </> }
 }
 

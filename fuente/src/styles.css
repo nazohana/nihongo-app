@@ -76,7 +76,7 @@ th { background: var(--bg); }
 .li-sub { color: var(--muted); font-size: max(10px, calc(14px + var(--fs, 0px))); }
 .li-meta { color: var(--muted); font-size: max(10px, calc(14px + var(--fs, 0px))); }
 .num { width: 36px; height: 36px; border-radius: 18px; background: var(--red-soft); color: var(--red); display: grid; place-items: center; font-weight: 700; }
-.chev { color: var(--muted); font-size: max(10px, calc(22px + var(--fs, 0px))); }
+.chev { color: var(--muted); font-size: max(10px, calc(26px + var(--fs, 0px))); }
 .tag { font-size: max(10px, calc(12px + var(--fs, 0px))); background: var(--bg); border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 2px 8px; white-space: nowrap; font-weight: 500; }
 .pct { font-size: max(10px, calc(13px + var(--fs, 0px))); font-weight: 700; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 2px 8px; }
 .pct.good { color: var(--green); background: var(--green-soft); }
@@ -382,7 +382,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-desc { font-size: max(10px, calc(13.5px + var(--fs, 0px))); line-height: 1.4; color: var(--muted); font-weight: 500; }
 .sub-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 /* La flecha de las tarjetas que se tocan, a 8px del contenido y del borde */
-:is(.sub-card, .unfinished, .level-card, .duel-banner) > .chev { flex: none; align-self: center; margin: 0 8px; font-size: max(22px, calc(26px + var(--fs, 0px))); font-weight: 700; line-height: 1; color: var(--ink); }
+:is(.sub-card, .unfinished, .level-card, .duel-banner) > .chev { flex: none; align-self: center; margin: 0 8px; font-size: max(26px, calc(30px + var(--fs, 0px))); font-weight: 700; line-height: 1; color: var(--ink); }
 :is(.level-card, .duel-banner) > .chev { margin: 0 0 0 auto; }
 .sub-body:has(+ .chev) { padding-right: 0; }
 
