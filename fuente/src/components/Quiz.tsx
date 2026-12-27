@@ -284,7 +284,7 @@ function Placement({ topics, hits }: { topics: string[]; hits: boolean[] }) {
   const done = Object.values(placementScores(topics, hits)).filter((n) => n >= DONE_PCT).length
   return (
     <div className="placement">
-      <p>{done ? <>Parece que ya dominas <b>{done} de los {total} temas</b> del N5.</> : <>Ya sabemos por dónde vas en los <b>{total} temas</b> del N5.</>} En Temas verás la nota aproximada de los que ya te suenan.</p>
+      <p>{done ? <>Parece que ya dominas <b>{done} de los {total} temas</b> del N5.</> : <>Ya sabemos por dónde vas en los <b>{total} temas</b> del N5.</>} En Ruta verás la nota aproximada de los que ya te suenan.</p>
       <p>Te recomendamos seguir por <b>{nextLesson(getState()).title}</b>.</p>
     </div>
   )

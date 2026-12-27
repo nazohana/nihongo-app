@@ -141,7 +141,7 @@ export function Privacy({ onClose }: { onClose: () => void }) {
 }
 
 const PROMO = 'nihongo-cuenta-aviso'
-/** Invitación en Temas para quien aún no tiene cuenta */
+/** Invitación en Home para quien aún no tiene cuenta */
 export function AccountPromo({ onOpen }: { onOpen: () => void }) {
   const a = useAccount()
   const [hidden, setHidden] = useState(() => localStorage.getItem(PROMO) === 'no')

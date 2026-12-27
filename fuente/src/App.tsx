@@ -36,7 +36,7 @@ import { arrival } from './lib/invite'
 import { MissionIntro } from './components/Mission'
 
 const TABS = [
-  { id: 'temas', label: 'Temas', icon: 'temas' },
+  { id: 'temas', label: 'Home', icon: 'home' },
   { id: 'ruta', label: 'Ruta', icon: 'ruta' },
   { id: 'alfabetos', label: 'Alfabetos', icon: 'alfabetos' },
   { id: 'vocab', label: 'Vocabulario', icon: 'vocab' },
@@ -82,7 +82,7 @@ export default function App({ ready }: { ready: boolean }) {
   const closePath = () => setPath(false)
   useEffect(startBack, [])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
-  // Desde la portada de otra pestaña, atrás lleva a Temas
+  // Desde la portada de otra pestaña, atrás lleva a Home
   useBack(tab !== 'temas', () => go('temas'), 'pestaña')
   /** Abre Perfil en su pantalla principal */
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); go('perfil') }
@@ -99,7 +99,7 @@ export default function App({ ready }: { ready: boolean }) {
     else setHome((h) => ({ ...h, [id]: (h[id] ?? 0) + 1 }))
     document.querySelector('.content:not([hidden])')?.scrollTo(0, 0)
   }
-  /** Lleva a una sección de la portada de Temas (la portada puede no estar a la vista: entonces solo cambia de pestaña) */
+  /** Lleva a una sección de la portada de Home (la portada puede no estar a la vista: entonces solo cambia de pestaña) */
   const openPlace = (id: string) => { go('temas'); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })) }
   /** Al salir de un test; si es el de un duelo y queda por hacer, dice dónde encontrarlo y hasta cuándo */
   const closeQuiz = () => {
