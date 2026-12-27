@@ -410,7 +410,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .hero-cut > img { position: relative; inset: auto; z-index: 1; width: min(76vw, 340px); height: clamp(220px, 66vw, 290px); margin-top: 16px; object-fit: contain; object-position: 50% 100%; }
 /* Filo crema: el contorno de tinta no se pierde en el fondo oscuro */
 .hero-cut > img { filter: drop-shadow(2px 0 #fff3d6) drop-shadow(-2px 0 #fff3d6) drop-shadow(0 2px #fff3d6) drop-shadow(0 -2px #fff3d6); }
-.hero-cut > .hero-head-text { padding-top: 40px; margin-top: -22px; background: linear-gradient(to top, rgb(var(--shade)) calc(100% - 60px), rgb(var(--shade) / 0)); }
+.hero-cut > .hero-head-text { padding-top: 26px; margin-top: -6px; background: linear-gradient(to top, rgb(var(--shade)) calc(100% - 46px), rgb(var(--shade) / 0)); }
 .sub-img img.cut { padding: 6px; object-fit: contain; }
 .hero-head .icon-btn { position: absolute; z-index: 2; top: 14px; left: max(48px, calc(50vw - 520px)); color: var(--ink); }
 .hero-head-text { position: relative; z-index: 1; width: 100%; padding: 76px max(48px, calc(50vw - 520px)) 18px; background: linear-gradient(to top, rgb(var(--shade) / .88), rgb(var(--shade) / .6) calc(100% - 100px), rgb(var(--shade) / 0)); display: flex; flex-direction: column; gap: 4px; }
