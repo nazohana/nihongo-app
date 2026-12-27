@@ -1,6 +1,6 @@
 /* Gangas de la tienda: tarjetas verticales en una fila que se desliza de lado, con dos y media a la vista */
-.weekly-gangas { --line: .0658; --bg-top: #552f57; color: #fff6e6; }
-.topic-grid:has(+ .weekly-gangas) { --line: .0658; }
+.weekly-gangas { --line: .0547; --bg-top: #552f57; color: #fff6e6; }
+.topic-grid:has(+ .weekly-gangas) { --line: .0547; }
 .weekly-gangas .deadline { align-self: flex-start; margin-top: 6px; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); font-size: max(12px, calc(14px + var(--fs, 0px))); }
 .weekly-cards.row { --side: 24px; --gap: 14px; display: flex; gap: var(--gap); max-width: none; padding: 0 var(--side) 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--side); scrollbar-width: none; }
 .weekly-cards.row::-webkit-scrollbar { display: none; }

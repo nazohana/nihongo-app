@@ -68,8 +68,8 @@ save(cut(a, 120, 18, 36, biggest((1420, 80), (1210, 110))), 'examen-n4')
 # El original es verde. El marrón es tan oscuro como ese fondo: lo que los separa es que tira a rojo
 a = load('guerrilla/header.png')
 out = cut(a, 200, 14, 34, biggest((1030, 80), (1210, 180)), lambda d: d[..., 0] - d[..., 1])
-# El fondo pasa a rosa (--bg-top de weekly.css), con su grano. El suelo se queda en verde y la estrella rosa, que no se vería, pasa a rojo
-PINK = np.float32([238, 170, 162])
+# El fondo pasa a azul claro (--bg-top de weekly.css), con su grano. El suelo se queda en verde y la estrella rosa pasa a rojo
+SKY = np.float32([140, 197, 224])
 bg = np.median(a[:200, :600], axis=(0, 1))
 d = a - bg
 far = np.maximum(d[..., 0] - d[..., 1], (np.linalg.norm(d, axis=2) - 14) * .7)
@@ -82,14 +82,14 @@ star = (slice(230, 292), slice(888, 946))
 own[star] = np.float32([205, 58, 36]) + (own[star].mean(2, keepdims=True) - own[star].mean()) * .3
 low = 200 + GAP
 grain = d.mean(2, keepdims=True) * .8
-out[low:, :, :3] = np.clip(own * ink + (PINK + grain) * (1 - ink), 0, 255)[low:]
+out[low:, :, :3] = np.clip(own * ink + (SKY + grain) * (1 - ink), 0, 255)[low:]
 save(out, 'ruta')
 
 # Japonés de guerrilla: asoman el pelo y el puño del niño y la cabeza de la niña, que van en avión
 save(cut(load('ruta/cabecera-avion.png'), 185, 25, 70, biggest((1130, 150), (1290, 175))), 'guerrilla')
 
-# Gangas de la tienda: asoma el toldo del puesto. header.png es el dibujo original (v1.png) bajado 28 px, para que quepa el borde del tejado
-save(cut(load('gangas/header.png'), 118, 25, 70, biggest((1300, 45), (900, 90), (1700, 90))), 'gangas')
+# Gangas de la tienda: asoma el toldo del puesto. header.png es el dibujo original (v1.png) bajado 8 px, para que quepa el borde del tejado, y con una línea que cierra el puesto por abajo
+save(cut(load('gangas/header.png'), 98, 25, 70, biggest((1300, 25), (900, 70), (1700, 70))), 'gangas')
 
 # Karaoke: el niño, un 22% más grande desde los pies, asoma con el pelo y el puño; lo demás empieza en la línea
 a = load('canciones/banner.png').astype(np.uint8)

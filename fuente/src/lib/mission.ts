@@ -124,7 +124,7 @@ export function missionAsk(t: Theme, stage: number, i: number): Activity {
   return {
     kind: 'choice', label: 'Lee y responde', passage: t.tales[stage], prompt: q, promptLang: 'ja',
     options: shuffle([a, ...wrong].map((text) => ({ text, lang: 'ja' as const, correct: text === a }))),
-    explanation: `${es} ${esA}.`, refs: [{ src: 'text', id: `mision:${t.id}:${stage}:${i}` }],
+    explanation: `${es} ${esA}.`, means: [{ es: `${es} ${esA}.` }], refs: [{ src: 'text', id: `mision:${t.id}:${stage}:${i}` }],
   }
 }
 

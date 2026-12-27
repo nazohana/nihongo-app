@@ -540,6 +540,8 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 /* Un botón apagado se tragaría el gesto en Safari */
 .quiz-pane :disabled { pointer-events: none; }
 .feedback .note { color: var(--ink); font-weight: 500; }
+/* Traducción de la palabra o la frase, al responder. Si es de muchas, se desliza sin tapar la pregunta */
+.feedback .meaning { color: var(--ink); font-weight: 500; max-height: 30vh; overflow-y: auto; }
 
 /* Titulares de bienvenida y de resultado: más gruesos, semicondensados y 24px más grandes */
 .hero h1, .result h2 { font-family: "Fredoka", var(--round); font-weight: 700; font-stretch: 87.5%; font-variation-settings: "wdth" 87.5; letter-spacing: -.01em; }
@@ -656,7 +658,12 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 }
 .quiz-body { overflow-x: hidden; }
 .quiz-pane:has(.feedback) .quiz-body { padding-bottom: 320px; }
-@media (max-width: 600px) { .panels-1 { max-width: 56vw; } }
+@media (max-width: 600px) {
+  .panels-1 { max-width: 56vw; }
+  /* Con una palabra en kana debajo: más pequeña, para que quepan las cuatro opciones */
+  .panels-1.panels-small { max-width: 38vw; }
+  .panels-2.panels-small { max-width: 72vw; }
+}
 
 /* Palabras que se pueden marcar para Repaso */
 .word-tap { cursor: pointer; margin: 0 1px; border-radius: 4px; text-decoration: underline dotted var(--green-mid) 2px; text-underline-offset: 6px; transition: background .12s; }

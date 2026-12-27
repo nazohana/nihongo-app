@@ -12,6 +12,7 @@ import { Markdown } from '../components/Markdown'
 import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
 import { ComicSection, KaraokeSection } from './Media'
+import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
 import { MissionSection } from '../components/Mission'
 import { DealsSection } from '../components/Deals'
@@ -123,11 +124,10 @@ export function TopicsTab({ start, home, open, onRoute, onAccount }: { start: St
         </div>
       </section>
 
+      <NextStop start={start} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
-      <MissionSection start={start} />
       <DealsSection />
-
-      <RouteCard onOpen={onRoute} />
+      <MissionSection start={start} />
 
       {unlocked.N4 ? (
         <>
@@ -139,11 +139,12 @@ export function TopicsTab({ start, home, open, onRoute, onAccount }: { start: St
         // Los temas del N5 están en Ruta
         <>
           <KaraokeSection start={start} />
+          <ExamCard start={start} level="N5" />
           <ComicSection start={start} />
           <TravelCard onOpen={setTopic} />
-          <ExamCard start={start} level="N5" />
         </>
       )}
+      <RouteCard onOpen={onRoute} />
     </div>
   )
 }

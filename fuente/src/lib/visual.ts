@@ -21,6 +21,7 @@ function sceneAct(s: Scene, form: Form, write: boolean): Activity {
   const q = form === 'masu' ? 'クコさんは 何{なに}を しますか。' : 'クコさんは 何{なに}を して いますか。'
   const right = say(s, form)
   const explanation = `«${right}。» = «${cap(sayEs(s, form))}».`
+  const means = [{ jp: `${right}。`, es: cap(sayEs(s, form)) }]
   if (write) {
     const ends = form === 'masu' ? [`${s.m}ます`] : [`${s.t}います`, `${s.t}ます`]
     const obj = s.o ? toKana(s.o) : ''
@@ -30,7 +31,7 @@ function sceneAct(s: Scene, form: Form, write: boolean): Activity {
       kind: 'write', label: 'Mira la viñeta y escribe qué está ocurriendo', images: [s.id], prompt: q, promptLang: 'ja',
       context: form === 'masu' ? `Pista: ${s.es}` : `Pista: ${s.o ? s.o.replace(/[をにでへ]$/, '') + ' · ' : ''}${s.m}ます`,
       answerLang: 'ja', answers: ends.flatMap((e) => objs.flatMap((o) => [`${o}${toKana(e)}`, `クコさんは${o}${toKana(e)}`])),
-      shown: `${right}。`, explanation, refs: [sref(s.id)],
+      shown: `${right}。`, explanation, means, refs: [sref(s.id)],
     }
   }
   const others = shuffle(SCENES.filter((x) => x.id !== s.id && (!s.g || x.g !== s.g) && x.m !== s.near.m)).slice(0, 2)
@@ -40,7 +41,7 @@ function sceneAct(s: Scene, form: Form, write: boolean): Activity {
       { text: `${right}。`, lang: 'ja' as const, correct: true },
       ...[s.near, ...others].map((x) => ({ text: `${say(x, form)}。`, lang: 'ja' as const, correct: false, why: `«${say(x, form)}» significa «${sayEs(x, form)}».` })),
     ]),
-    explanation, refs: [sref(s.id)],
+    explanation, means, refs: [sref(s.id)],
   }
 }
 
@@ -48,7 +49,8 @@ function storyAct(st: Story, write: boolean): Activity {
   const pool = write ? st.questions.filter((q) => q.write) : st.questions
   const q = pick(pool.length ? pool : st.questions)
   const explanation = `«${q.q}» = «${q.qEs}» → «${q.a}» = «${q.aEs}»`
-  const base = { images: st.panels, focus: st.panels.length > 1 ? q.focus : undefined, prompt: q.q, promptLang: 'ja' as const, explanation, refs: [sref(st.id)] }
+  const means = [{ jp: q.q, es: q.qEs }, { jp: q.a, es: q.aEs }]
+  const base = { images: st.panels, focus: st.panels.length > 1 ? q.focus : undefined, prompt: q.q, promptLang: 'ja' as const, explanation, means, refs: [sref(st.id)] }
   if (write && q.write)
     return { kind: 'write', label: `${st.title}: responde en japonés`, ...base, context: `Pista: ${q.write.hint}`, answerLang: 'ja', answers: q.write.answers, shown: q.a }
   return {
@@ -62,7 +64,7 @@ function storyAct(st: Story, write: boolean): Activity {
 function orderAct(id: string, jp: string, es: string, steps: string[]): Activity {
   return {
     kind: 'sequence', label: 'Lee el texto y pon las viñetas en orden', prompt: jp, es, steps, images: shuffle(steps),
-    explanation: es, refs: [sref(id)],
+    explanation: es, means: [{ es }], refs: [sref(id)],
   }
 }
 function chainAct(c: (typeof CHAINS)[number], form: 'masu' | 'te', from = Math.floor(random() * (c.steps.length - 3))): Activity {
@@ -164,6 +166,7 @@ export function describeScene(id: string): { jp: string; es: string } {
 type Pic = { key: string; text: string; img: string; ref: ItemRef; note: string; group: string; es: string }
 /** Significado corto, para ponerlo debajo de una viñeta: «(mi) padre» → padre */
 export const shortEs = (es: string) => es.replace(/\([^)]*\)/g, '').split(/[,;]/)[0].trim()
+const meansOf = (x: Pic) => ({ jp: x.text, es: x.es })
 const clash = (sets: string[][], a: string, b: string) => sets.some((s) => s.includes(a) && s.includes(b))
 
 /** Elige `n` compañeros con ilustración que no se puedan confundir ni con la palabra ni entre ellos. */
@@ -186,7 +189,7 @@ function picActs(me: Pic, all: Pic[], sets: string[][], cardLang: 'ja' | 'romaji
       return m.length < 3 ? null : {
         kind: 'choice', label: `¿Qué ${what} es?`, images: [me.img], prompt: '', promptLang: 'es', hidePrompt: true,
         options: shuffle([{ text: me.text, lang: cardLang, correct: true }, ...m.map((x) => ({ text: x.text, lang: cardLang, correct: false, why: x.note }))]),
-        explanation: me.note, refs: [me.ref],
+        explanation: me.note, means: [meansOf(me)], refs: [me.ref],
       }
     },
     wordToPic() {
@@ -204,7 +207,7 @@ function picActs(me: Pic, all: Pic[], sets: string[][], cardLang: 'ja' | 'romaji
       return {
         kind: 'match', label: `Mira las viñetas y elige ${what === 'kanji' ? 'el kanji' : 'la palabra'} de cada una`,
         items: items.map((x) => ({ img: x.img, answer: x.text, ref: x.ref, note: x.note })),
-        cards: shuffle([me, ...m].map((x) => x.text)), cardLang, explanation: '', refs: items.map((x) => x.ref),
+        cards: shuffle([me, ...m].map((x) => x.text)), cardLang, explanation: '', means: items.map(meansOf), refs: items.map((x) => x.ref),
       }
     },
     picOrder() {
@@ -213,7 +216,7 @@ function picActs(me: Pic, all: Pic[], sets: string[][], cardLang: 'ja' | 'romaji
       const list = shuffle([me, ...m])
       return {
         kind: 'sequence', label: `Lee ${what === 'kanji' ? 'los kanji' : 'las palabras'} y pon las ilustraciones en orden`, list: list.map((x) => x.text), prompt: list.map((x) => x.text).join('、'), es: '',
-        steps: list.map((x) => x.img), images: shuffle(list.map((x) => x.img)), explanation: list.map((x) => x.note).join(' '), refs: list.map((x) => x.ref),
+        steps: list.map((x) => x.img), images: shuffle(list.map((x) => x.img)), explanation: list.map((x) => x.note).join(' '), means: list.map(meansOf), refs: list.map((x) => x.ref),
       }
     },
   }

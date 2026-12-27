@@ -58,7 +58,7 @@ export function Rules() {
       <p>Hay tres tipos, y cada uno trae una sola cosa. Algunos cambian de color al tocarlos: se tocan otra vez y traen un premio del color nuevo.</p>
 
       <h4>Omamori azul</h4>
-      <p>Lo dan los tests con menos del {PEARL_PCT}% de aciertos, la línea de Temas, cada dos temas completados, y el tercer puesto del ranking del mes.</p>
+      <p>Lo dan los tests con menos del {PEARL_PCT}% de aciertos, la Ruta y los temas del N4, cada dos completados, y el tercer puesto del ranking del mes.</p>
       <Omamoris color="azul" />
 
       <h4>Omamori verde</h4>
@@ -79,7 +79,7 @@ export function Rules() {
 
       <h4>Misión semanal</h4>
       <ul>
-        <li>Cada lunes hay en Temas un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
+        <li>Cada lunes hay en Home un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
         <li>El japonés se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
         <li>Al terminarlo recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. También cuenta como día de estudio.</li>
         <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
@@ -88,16 +88,16 @@ export function Rules() {
       <h4>Conoce más de cada zona</h4>
       <ul>
         <li>Cada zona de la Ruta tiene, junto al camino, una actividad propia: un relato, una canción o una historieta. No hace falta para avanzar.</li>
-        <li>Si es la que hay esa semana en Temas, cuenta en los dos sitios y te llevas el premio de Temas, una sola vez. Si no, recibes el de cualquier test.</li>
-        <li>Lo que haces en la Ruta ya no vuelve a salir en Temas mientras quede algo nuevo.</li>
+        <li>Si es la que hay esa semana en Home, cuenta en los dos sitios y te llevas el premio de Home, una sola vez. Si no, recibes el de cualquier test.</li>
+        <li>Lo que haces en la Ruta ya no vuelve a salir en Home mientras quede algo nuevo.</li>
       </ul>
 
       <h4>Karaoke e historietas</h4>
       <ul>
-        <li>Cada lunes cambian la canción y la historieta de Temas.</li>
+        <li>Cada lunes cambian la canción y la historieta de Home.</li>
         <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla.</li>
         <li>Cada una da por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. Es solo la primera vez de cada semana: si la repites, recibes la experiencia y el omamori de cualquier test.</li>
-        <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan en Temas para siempre.</li>
+        <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan en Home para siempre.</li>
       </ul>
 
       <h4>Premio de cada nivel</h4>
@@ -176,9 +176,9 @@ export function Rules() {
 
       <h4>Gangas de la tienda</h4>
       <ul>
-        <li>Cada día puedes recoger {DAILY_PEARLS} perlas gratis en la portada. Si un día no las recoges, no se guardan.</li>
+        <li>Cada día puedes recoger {DAILY_PEARLS} perlas gratis en Home. Si un día no las recoges, no se guardan.</li>
         <li>Cada lunes hay tres productos rebajados, elegidos según tu constancia, tu puzzle y tu puesto en el ranking. Lo que más falta te hace tiene más descuento: hasta un {Math.max(...Object.values(DEAL_OFF).map((o) => o.need))}%.</li>
-        <li>Cada ganga se puede comprar una vez por semana, en la portada o en la tienda. Después vuelve a su precio normal.</li>
+        <li>Cada ganga se puede comprar una vez por semana, en Home o en la tienda. Después vuelve a su precio normal.</li>
       </ul>
 
       <h4>Precios de la tienda</h4>

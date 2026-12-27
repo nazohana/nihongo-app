@@ -133,7 +133,7 @@ function choice(label: string, { q, a, wrong }: Omit<Question, 'page'>, from: Li
   return {
     kind: 'choice', label, prompt: q.jp, promptLang: 'ja', hint: q.es, images,
     options: shuffle([{ text: a.jp, lang: 'ja' as const, correct: true }, ...wrong.map((w) => ({ text: w.jp, lang: 'ja' as const, correct: false, why: `«${w.jp}» significa «${w.es}».` }))]),
-    explanation: `En la historia: «${from.jp}» («${from.es}»)`, refs,
+    explanation: `En la historia: «${from.jp}» («${from.es}»)`, means: [q, a], refs,
   }
 }
 
@@ -142,7 +142,7 @@ const wholeText = (pages: Line[]): Line => ({ jp: pages.map((p) => p.jp).join(''
 /** Poner las viñetas en orden */
 export function comicOrder(story: Story, word: string, { pages }: Comic): Activity {
   const text = wholeText(pages), steps = pages.map((p) => p.pic)
-  return { kind: 'sequence', label: 'Lee la historia y pon las viñetas en orden', prompt: text.jp, es: text.es, steps, images: shuffle(steps), explanation: text.es, refs: [textRef(story, word, 'orden')] }
+  return { kind: 'sequence', label: 'Lee la historia y pon las viñetas en orden', prompt: text.jp, es: text.es, steps, images: shuffle(steps), explanation: text.es, means: [{ es: text.es }], refs: [textRef(story, word, 'orden')] }
 }
 /** Qué pasa en la historia. En Repaso no se acaba de leer: va con el texto. */
 export function comicAsk(story: Story, word: string, { pages }: Comic, reread = false): Activity {

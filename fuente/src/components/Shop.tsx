@@ -135,11 +135,11 @@ const avatar = (photo: string): Product => ({
 
 const songProduct = (s: Song, week: string): Product => ({
   key: itemKey('cancion', s.id, week), price: PRICES.song, title: s.title, img: `./media/${s.id}.webp`, item: { es: s.es, place: 'karaoke' },
-  text: `${s.es}. Desbloquea su karaoke y sus actividades para siempre.`, thanks: 'Ábrela cuando quieras en Temas: tiene su propia tarjeta dentro del header del karaoke.',
+  text: `${s.es}. Desbloquea su karaoke y sus actividades para siempre.`, thanks: 'Ábrela cuando quieras en Home: tiene su propia tarjeta dentro del header del karaoke.',
 })
 const storyProduct = (s: Story, week: string): Product => ({
   key: itemKey('historieta', s.id, week), price: PRICES.story, title: s.title, img: `./scenes/${s.pages[0].pic}.webp`, item: { es: 'Historieta con su quiz', place: 'historietas' },
-  text: `Una historieta de ${s.pages.length} páginas con su quiz de 5 preguntas, para siempre.`, thanks: 'Ábrela cuando quieras en Temas: tiene su propia tarjeta dentro del header de las historietas.',
+  text: `Una historieta de ${s.pages.length} páginas con su quiz de 5 preguntas, para siempre.`, thanks: 'Ábrela cuando quieras en Home: tiene su propia tarjeta dentro del header de las historietas.',
 })
 
 const experience = (e: Experience, today: string): Product => ({
@@ -185,7 +185,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const unlocked = useStore((s) => s.unlocked)
   const song = songOffer(pearls, week)
   const story = useMemo(() => weeklyStories({ pearls, completed, review, unlocked }, week).offer, [pearls, completed, review, unlocked, week])
-  const mine = 'Ya es tuya: está en Temas. El lunes llega otra.'
+  const mine = 'Ya es tuya: está en Home. El lunes llega otra.'
   const kamis = shopAvatars(today.slice(0, 7)).map(({ id }) => `tienda/${id}`)
   const past = pastAvatars({ days, pearls }).filter((id) => !(avatarKey(id) in pearls))
   for (const g of EXPERIENCES) for (const e of g.items)
@@ -236,7 +236,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         <section className="card-section">
           <h2>Canción e historieta de la semana</h2>
           <Deadline weekly last={addDays(week, 6)} />
-          <p className="muted">El lunes llegan otras. Lo que compras se queda en Temas para siempre.</p>
+          <p className="muted">El lunes llegan otras. Lo que compras se queda en Home para siempre.</p>
           <div className="shop-grid">
             {song && <Card p={songProduct(song.item, week)} note={song.item.es} off={song.bought ? mine : undefined} />}
             {story && <Card p={storyProduct(story.item, week)} note="Historieta con su quiz" off={story.bought ? mine : undefined} />}
@@ -322,7 +322,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
             {p.photo && photo !== p.photo && <button className="btn wide" onClick={() => { setPhoto(p.photo!); close() }}>Poner de foto de perfil</button>}
             {p.item ? (
               <>
-                <button className="btn primary wide" autoFocus onClick={() => { close(); onPlace(p.item!.place) }}>Ir a Temas</button>
+                <button className="btn primary wide" autoFocus onClick={() => { close(); onPlace(p.item!.place) }}>Ir a Home</button>
                 <button className="link promo-later" onClick={close}>Seguir en la tienda</button>
               </>
             ) : <button className="btn primary wide" autoFocus onClick={close}>Listo</button>}

@@ -16,7 +16,7 @@ const WeeklyPrize = () => (
 )
 
 /** El color del header acaba en recto a media altura de la última tarjeta: deja en --cut cuánto falta de ahí al final del módulo. */
-function useCut() {
+export function useCut() {
   const ref = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const el = ref.current!
@@ -34,7 +34,7 @@ function useCut() {
   return ref
 }
 
-/** Módulo de Temas de lo semanal, de «Sigue tu ruta», de «Japonés de guerrilla» y de los exámenes: header a todo el ancho, con su dibujo (public/media/<place>.webp) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas. */
+/** Módulo de Home de lo semanal, de «Sigue tu ruta», de «Japonés de guerrilla» y de los exámenes y de las gangas: header a todo el ancho, con su dibujo (public/media/<place>.webp) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas, o el tiempo que queda. */
 export function WeeklyModule({ place, title, text, prize, action, row, children }: { place: 'japon' | 'karaoke' | 'historietas' | 'ruta' | 'guerrilla' | 'examen-n5' | 'examen-n4' | 'gangas'; title: string; text: string; prize?: boolean; action?: ReactNode; /** Las tarjetas, en una fila que se desliza de lado */ row?: boolean; children?: ReactNode }) {
   const ref = useCut()
   return (
@@ -48,18 +48,18 @@ export function WeeklyModule({ place, title, text, prize, action, row, children 
   )
 }
 
-/** Tarjeta de un ejercicio semanal. `pct`: su nota de esta semana, si está hecho. `week`: la semana en que acaba, para enseñar el tiempo que queda. */
-export function WeeklyCard({ img, tag, title, text, pct, week, onOpen }: { img: string; tag: string; title: string; text: string; pct?: number; week?: string; onOpen: () => void }) {
-  const done = pct !== undefined
+/** Tarjeta de un ejercicio semanal o de un examen. `pct`: su nota de esta semana, si está hecho. `week`: la semana en que acaba, para enseñar el tiempo que queda. */
+export function WeeklyCard({ img, tag, title, text, pct, week, cta = 'Empezar', repeat, disabled, onOpen }: { img: string; tag: string; title: string; text: ReactNode; pct?: number; week?: string; /** Texto del botón */ cta?: ReactNode; /** Se puede repetir siempre, como los exámenes: con nota sigue a color y con su botón */ repeat?: boolean; disabled?: boolean; onOpen: () => void }) {
+  const done = pct !== undefined && !repeat
   return (
-    <button className={`sub-card weekly-card ${done ? 'done' : ''}`} onClick={onOpen}>
+    <button className={`sub-card weekly-card ${done ? 'done' : ''}`} disabled={disabled} onClick={onOpen}>
       <span className="sub-img"><img src={img} alt="" loading="lazy" /><ImgTag text={tag} /></span>
       <Grade pct={pct} />
       <span className="sub-body">
         <span className="li-title"><Ja text={title} /></span>
         <span className="sub-desc">{text}</span>
         {!done && week && <Deadline weekly last={addDays(week, 6)} />}
-        <span className="sub-foot">{done ? <><Progress pct={pct} />{week && <span className="sub-desc">El lunes, otra</span>}</> : <span className="weekly-cta">Empezar</span>}</span>
+        <span className="sub-foot">{done ? <><Progress pct={pct} />{week && <span className="sub-desc">El lunes, otra</span>}</> : <span className="weekly-cta">{cta}</span>}</span>
       </span>
     </button>
   )

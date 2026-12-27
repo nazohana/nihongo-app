@@ -18,6 +18,8 @@ export interface KanaText {
   romaji: string
   level: number
   units: Unit[]
+  /** Ilustraciones de lo que significa (public/scenes). Sin ellas no se pregunta */
+  pics: string[]
 }
 /** Un carácter (きゃ cuenta como uno). fixed: signos, partículas y, en las frases de katakana, el hiragana */
 interface Unit { k: string; fixed: boolean; /** Partícula は, へ o を, que se lee wa, e, o */ sound?: string; /** Partícula: al leer va separada (neko wa) */ gap?: boolean }
@@ -67,9 +69,9 @@ function read(units: Unit[], typed = false): string {
 }
 const join = (units: Unit[]) => units.map((u) => u.k).join('')
 
-export function make(text: string, es: string, script: Script): KanaText {
+export function make(text: string, es: string, script: Script, pics: string[] = []): KanaText {
   const units = split(text, script), sentence = / |_/.test(text)
-  return { script, kana: join(units), es, sentence, romaji: read(units), level: Math.max(...units.map((u) => (u.fixed ? 0 : kanaLevel(u.k)))), units }
+  return { script, kana: join(units), es, sentence, romaji: read(units), level: Math.max(...units.map((u) => (u.fixed ? 0 : kanaLevel(u.k)))), units, pics }
 }
 
 let all: KanaText[] | null = null
@@ -80,14 +82,14 @@ export function kanaTexts(): KanaText[] {
   for (const line of raw.split('\n')) {
     if (!line.trim() || line.startsWith('//')) continue
     if (line.startsWith('@')) { script = line.slice(1).trim() as Script; continue }
-    for (const x of line.split(';')) { const [jp, es] = x.split('=').map((y) => y.trim()); all.push(make(jp, es, script)) }
+    for (const x of line.split(';')) { const [jp, es, pics] = x.split('=').map((y) => y.trim()); all.push(make(jp, es, script, pics?.split('+'))) }
   }
   return all
 }
 
-/** Palabras, o frases, que llevan ese carácter y ninguno más difícil */
+/** Palabras, o frases, con ilustración que llevan ese carácter y ninguno más difícil */
 export const textsWith = (k: string, sentence: boolean) =>
-  shuffle(kanaTexts().filter((t) => t.sentence === sentence && t.level <= kanaLevel(k) && t.units.some((u) => !u.fixed && u.k === k)))
+  shuffle(kanaTexts().filter((t) => t.sentence === sentence && t.pics.length && t.level <= kanaLevel(k) && t.units.some((u) => !u.fixed && u.k === k)))
 
 /* ---------- comparar lo que se escribe ---------- */
 /** Deja igual lo que se puede escribir de varias formas: shi/si, chi/ti, ō/ou/oo, -… */

@@ -1,139 +1,139 @@
-// Palabras y frases de los tests de hiragana y katakana (lib/kanaWords.ts). Cada línea: kana | español.
-// Las palabras van seguidas en «=»: ねこ=gato; …
+// Palabras y frases de los tests de hiragana y katakana (lib/kanaWords.ts). Entrada: kana=español=ilustración, separadas con «;».
+// La ilustración es una viñeta de public/scenes, o dos unidas con «+». Las que no la llevan no se preguntan: solo sirven de opción incorrecta.
 // Espacio entre palabras; «_» une la partícula a la suya (ねこ_は). Las partículas は, へ y を se leen wa, e, o.
 // En hiragana no se usan ぢ ni づ, porque su rōmaji se confunde con じ y ず. Comprobar con: node scripts/revisar_kana.mjs
 
 @hira
-ねこ=gato; いぬ=perro; さかな=pez; とり=pájaro; うし=vaca; うま=caballo; はな=flor; やま=montaña; かわ=río; うみ=mar
-そら=cielo; ほし=estrella; つき=luna; ゆき=nieve; あめ=lluvia; はる=primavera; なつ=verano; あき=otoño; ふゆ=invierno
-あさ=mañana; よる=noche; ひる=mediodía; いえ=casa; へや=habitación; まち=ciudad; いす=silla; つくえ=mesa de estudio
-ほん=libro; かみ=papel; くつ=zapatos; かさ=paraguas; とけい=reloj; くるま=coche; ふね=barco; えき=estación; みせ=tienda
-ひと=persona; わたし=yo; おとこ=hombre; おんな=mujer; せんせい=profesor; あたま=cabeza; かお=cara; みみ=oreja; くち=boca
-あし=pie; いろ=color; あおい=azul; しろい=blanco; くろい=negro; にく=carne; こめ=arroz crudo; しお=sal; さくら=cerezo
-もり=bosque; いけ=estanque; むし=insecto; なまえ=nombre; おかね=dinero; ゆめ=sueño; ぬの=tela; にもつ=equipaje
-きもの=kimono; ふとん=futón; おはよう=buenos días; さようなら=adiós; すみません=perdón; ろく=seis; のりもの=vehículo
-せなか=espalda; ちかてつ=metro; てんき=tiempo (el que hace); ひこうき=avión; れきし=historia; やさい=verdura; ぬいもの=costura
-まほう=magia; たいふう=tifón; けむり=humo; ほそい=delgado; ぬるい=templado; おふろ=baño
+ねこ=gato=v-gato; いぬ=perro=v-perro; さかな=pez=v-pez; とり=pájaro=v-pajaro; うし=vaca=v-vaca; うま=caballo=v-caballo; はな=flor=v-flor; やま=montaña=v-montana; かわ=río=v-rio; うみ=mar=v-mar
+そら=cielo=v-cielo; ほし=estrella=v-estrella; つき=luna=v-luna; ゆき=nieve=v-nieve; あめ=lluvia=v-lluvia; はる=primavera=v-primavera; なつ=verano=v-verano; あき=otoño=v-otono; ふゆ=invierno=v-invierno
+あさ=mañana=despertar; よる=noche=v-tranquilo; ひる=mediodía=v-sol; いえ=casa=v-casa; へや=habitación=v-habitacion; まち=ciudad=k-ciudad; いす=silla=v-silla; つくえ=mesa de estudio=v-escritorio
+ほん=libro=v-libro; かみ=papel=k-papel; くつ=zapatos=v-zapatos; かさ=paraguas=v-paraguas; とけい=reloj=v-reloj; くるま=coche=v-coche; ふね=barco=v-barco; えき=estación=v-estacion; みせ=tienda=v-super
+ひと=persona=de-pie; わたし=yo=k-yo; おとこ=hombre=v-hombre; おんな=mujer=v-mujer; せんせい=profesor=v-profesora; あたま=cabeza=k-cabeza; かお=cara=k-cara; みみ=oreja=v-oreja; くち=boca=v-boca
+あし=pie=v-pie; いろ=color=k-color; あおい=azul=k-azul; しろい=blanco=k-blanco; くろい=negro=k-negro; にく=carne=v-carne; こめ=arroz crudo=k-arroz-crudo; しお=sal=v-sal; さくら=cerezo=v-primavera
+もり=bosque=v-bosque; いけ=estanque=k-estanque; むし=insecto=v-insecto; なまえ=nombre=k-nombre; おかね=dinero=v-oro; ゆめ=sueño=k-sueno; ぬの=tela=k-tela; にもつ=equipaje=g-equipaje
+きもの=kimono=v-kimono; ふとん=futón=v-habitacion; おはよう=buenos días=g-desayuno; さようなら=adiós=salir; すみません=perdón=g-cafe; ろく=seis=n-6; のりもの=vehículo=v-coche
+せなか=espalda=k-espalda; ちかてつ=metro=k-metro; てんき=tiempo (el que hace)=k-tiempo; ひこうき=avión=v-avion; れきし=historia=g-museo; やさい=verdura=v-verdura; ぬいもの=costura=k-costura
+まほう=magia=k-magia; たいふう=tifón=k-tifon; けむり=humo=k-humo; ほそい=delgado=k-delgado; ぬるい=templado; おふろ=baño=v-banera
 
-みず=agua; たまご=huevo; りんご=manzana; ごはん=comida; ともだち=amigo; かぞく=familia; こども=niño; でんわ=teléfono
-かぎ=llave; かばん=bolso; めがね=gafas; ぼうし=sombrero; ちず=mapa; てがみ=carta; えんぴつ=lápiz; さんぽ=paseo
-てんぷら=tempura; くだもの=fruta; たべもの=comida; のみもの=bebida; うさぎ=conejo; ぞう=elefante; ぶた=cerdo; ひつじ=oveja
-かぜ=viento; だいがく=universidad; がくせい=estudiante; どうぶつ=animal; ゆび=dedo; のど=garganta; まど=ventana; ひざ=rodilla
-げんき=con energía; ばんごう=número; おべんとう=comida para llevar; ぜんぶ=todo; ざせき=asiento; ぎんこう=banco
-かんぱい=¡salud! (al brindar); しんぱい=preocupación; ぴかぴか=reluciente; ぺこぺこ=con mucha hambre; かぐ=muebles; しごと=trabajo
-すずしい=fresco; みぎ=derecha; ひだり=izquierda; かべ=pared; ねずみ=ratón; ざっし=revista; がっこう=escuela; きっぷ=billete
+みず=agua=v-agua; たまご=huevo=v-huevo; りんご=manzana=v-manzana; ごはん=comida=v-arroz; ともだち=amigo=v-amigos; かぞく=familia=k-familia; こども=niño=v-nino; でんわ=teléfono=v-telefono
+かぎ=llave=v-llave; かばん=bolso=v-bolso; めがね=gafas=v-gafas; ぼうし=sombrero=v-sombrero; ちず=mapa=v-mapa; てがみ=carta=v-carta; えんぴつ=lápiz=v-lapiz; さんぽ=paseo=caminar
+てんぷら=tempura=k-tempura; くだもの=fruta=v-fruta; たべもの=comida=g-comer; のみもの=bebida=beber-zumo; うさぎ=conejo=v-conejo; ぞう=elefante=v-elefante; ぶた=cerdo=v-cerdo; ひつじ=oveja=k-oveja
+かぜ=viento=k-viento; だいがく=universidad=k-universidad; がくせい=estudiante=v-estudiante; どうぶつ=animal=k-animales; ゆび=dedo=k-dedo; のど=garganta=k-garganta; まど=ventana=v-ventana; ひざ=rodilla=k-rodilla
+げんき=con energía=bailar; ばんごう=número=k-numero; おべんとう=comida para llevar=v-bento; ぜんぶ=todo; ざせき=asiento=g-asiento; ぎんこう=banco=v-banco
+かんぱい=¡salud! (al brindar)=g-brindis; しんぱい=preocupación=v-dificil; ぴかぴか=reluciente=v-nuevo; ぺこぺこ=con mucha hambre=k-hambre; かぐ=muebles=v-escritorio; しごと=trabajo=v-ocupado
+すずしい=fresco=aire; みぎ=derecha=k-derecha; ひだり=izquierda=k-izquierda; かべ=pared=k-pared; ねずみ=ratón=v-pequeno; ざっし=revista=k-revista; がっこう=escuela=v-escuela; きっぷ=billete=v-billete
 
-おちゃ=té; きょう=hoy; しゃしん=foto; じてんしゃ=bicicleta; でんしゃ=tren; きんぎょ=pez de colores; ぎゅうにゅう=leche
-きゅう=nueve; ひゃく=cien; さんびゃく=trescientos; ろっぴゃく=seiscientos; りょこう=viaje; りょうり=cocina; しゅくだい=deberes
-じゅぎょう=clase; びょういん=hospital; びょうき=enfermedad; しょうゆ=salsa de soja; としょかん=biblioteca; かいしゃ=empresa
-ちょうちょう=mariposa; おきゃくさん=cliente; にんぎょう=muñeco; とうきょう=Tokio; きょうと=Kioto; みょうじ=apellido
-さんみゃく=cordillera; りゅう=dragón; しゅみ=afición; じしょ=diccionario; じゃがいも=patata; ぎょうざ=empanadilla japonesa
-はっぴょう=presentación; ひょうし=portada; ちゅうい=atención; きょうだい=hermanos; ぎゃく=al revés; りゃく=abreviatura
-いっしょ=juntos; こんにゃく=gelatina de konjac; ぴょんぴょん=dando saltitos
+おちゃ=té=v-te; きょう=hoy=k-calendario; しゃしん=foto=v-foto; じてんしゃ=bicicleta=v-bici; でんしゃ=tren=v-tren; きんぎょ=pez de colores=v-pez-colores; ぎゅうにゅう=leche=v-leche
+きゅう=nueve=n-9; ひゃく=cien=n-100; さんびゃく=trescientos=n-300; ろっぴゃく=seiscientos=n-600; りょこう=viaje=maleta; りょうり=cocina=cocinar; しゅくだい=deberes=estudiar
+じゅぎょう=clase=v-profesora; びょういん=hospital=v-hospital; びょうき=enfermedad=fiebre; しょうゆ=salsa de soja=v-soja; としょかん=biblioteca=v-biblioteca; かいしゃ=empresa=v-empresa
+ちょうちょう=mariposa=k-mariposa; おきゃくさん=cliente=g-bienvenida; にんぎょう=muñeco=v-muneca; とうきょう=Tokio=k-tokio; きょうと=Kioto=v-templo; みょうじ=apellido=k-nombre
+さんみゃく=cordillera=k-cordillera; りゅう=dragón=k-dragon; しゅみ=afición=pintar; じしょ=diccionario=k-diccionario; じゃがいも=patata=v-patata; ぎょうざ=empanadilla japonesa=k-gyoza
+はっぴょう=presentación=k-presentacion; ひょうし=portada=v-libro; ちゅうい=atención=k-atencion; きょうだい=hermanos=k-hermanos; ぎゃく=al revés=k-al-reves; りゃく=abreviatura
+いっしょ=juntos=paraguas; こんにゃく=gelatina de konjac=k-konjac; ぴょんぴょん=dando saltitos=v-conejo
 
-ねこ_は しろい。=El gato es blanco.
-うみ_は ひろい。=El mar es amplio.
-そら_は あおい。=El cielo es azul.
-さくら_は きれい。=El cerezo es bonito.
-ほん_を よむ。=Leo un libro.
-はな_を みる。=Miro las flores.
-くつ_を かう。=Compro unos zapatos.
-いす_に すわる。=Me siento en la silla.
-くるま_に のる。=Subo al coche.
-あの ひと_は せんせい。=Esa persona es profesora.
-とけい_は あそこ。=El reloj está allí.
-あした_は あめ。=Mañana llueve.
-わたし_の へや=Mi habitación
-ちいさい いぬ=Un perro pequeño
+ねこ_は しろい。=El gato es blanco.=k-blanco
+うみ_は ひろい。=El mar es amplio.=v-mar
+そら_は あおい。=El cielo es azul.=v-cielo
+さくら_は きれい。=El cerezo es bonito.=v-primavera
+ほん_を よむ。=Leo un libro.=leer
+はな_を みる。=Miro las flores.=v-flor
+くつ_を かう。=Compro unos zapatos.=v-zapatos
+いす_に すわる。=Me siento en la silla.=v-silla
+くるま_に のる。=Subo al coche.=v-coche
+あの ひと_は せんせい。=Esa persona es profesora.=v-profesora
+とけい_は あそこ。=El reloj está allí.=v-reloj
+あした_は あめ。=Mañana llueve.=v-lluvia
+わたし_の へや=Mi habitación=v-habitacion
+ちいさい いぬ=Un perro pequeño=v-perro
 
-これ_は みず です。=Esto es agua.
-わたし_は がくせい です。=Soy estudiante.
-りんご_を たべます。=Como una manzana.
-ともだち_と はなします。=Hablo con un amigo.
-まど_を あけます。=Abro la ventana.
-ごはん_が すき です。=Me gusta el arroz.
-でんわ_は どこ です_か？=¿Dónde está el teléfono?
-かばん_の なか_に かぎ_が あります。=Hay una llave en el bolso.
-うさぎ_が にわ_に います。=Hay un conejo en el jardín.
-みず_を ください。=Agua, por favor.
-あした_は どようび です。=Mañana es sábado.
-みぎ_へ いきます。=Voy hacia la derecha.
+これ_は みず です。=Esto es agua.=v-agua
+わたし_は がくせい です。=Soy estudiante.=v-estudiante
+りんご_を たべます。=Como una manzana.=v-manzana
+ともだち_と はなします。=Hablo con un amigo.=v-amigos
+まど_を あけます。=Abro la ventana.=ventana
+ごはん_が すき です。=Me gusta el arroz.=comer
+でんわ_は どこ です_か？=¿Dónde está el teléfono?=v-telefono
+かばん_の なか_に かぎ_が あります。=Hay una llave en el bolso.=v-bolso+v-llave
+うさぎ_が にわ_に います。=Hay un conejo en el jardín.=v-conejo
+みず_を ください。=Agua, por favor.=g-agua
+あした_は どようび です。=Mañana es sábado.=k-calendario
+みぎ_へ いきます。=Voy hacia la derecha.=k-derecha
 
-でんしゃ_に のります。=Subo al tren.
-しゃしん_を とります。=Hago una foto.
-きょう_は あつい です。=Hoy hace calor.
-おちゃ_を のみます。=Bebo té.
-びょういん_へ いきます。=Voy al hospital.
-としょかん_で べんきょう します。=Estudio en la biblioteca.
-しゅくだい_が たくさん あります。=Tengo muchos deberes.
-りょこう_が すき です。=Me gusta viajar.
-じてんしゃ_で いきます。=Voy en bicicleta.
-とうきょう_に きょうだい_が います。=Tengo hermanos en Tokio.
-ぎゅうにゅう_を ください。=Leche, por favor.
+でんしゃ_に のります。=Subo al tren.=tren
+しゃしん_を とります。=Hago una foto.=foto
+きょう_は あつい です。=Hoy hace calor.=v-calor
+おちゃ_を のみます。=Bebo té.=beber
+びょういん_へ いきます。=Voy al hospital.=v-hospital
+としょかん_で べんきょう します。=Estudio en la biblioteca.=v-biblioteca
+しゅくだい_が たくさん あります。=Tengo muchos deberes.=estudiar
+りょこう_が すき です。=Me gusta viajar.=maleta
+じてんしゃ_で いきます。=Voy en bicicleta.=bici
+とうきょう_に きょうだい_が います。=Tengo hermanos en Tokio.=k-hermanos
+ぎゅうにゅう_を ください。=Leche, por favor.=v-leche
 
 @kata
-テニス=tenis; ホテル=hotel; トイレ=lavabo; カメラ=cámara; アメリカ=Estados Unidos; イタリア=Italia; フランス=Francia
-スイス=Suiza; メキシコ=México; ワイン=vino; ナイフ=cuchillo; ミルク=leche; アイス=helado; トマト=tomate; ケーキ=tarta
-コーヒー=café; ラーメン=ramen; カレー=curry; タクシー=taxi; ノート=cuaderno; スカート=falda; セーター=jersey; コート=abrigo
-ネクタイ=corbata; レストラン=restaurante; エアコン=aire acondicionado; カラオケ=karaoke; スキー=esquí; ハワイ=Hawái
-マスク=mascarilla; ソース=salsa; クラス=clase; テスト=examen; ルール=regla; ロシア=Rusia; ユーモア=humor; カヌー=canoa
-ヒーロー=héroe; ヘルメット=casco; メモ=nota; レモン=limón; メロン=melón; ウール=lana; オムレツ=tortilla francesa; チーム=equipo
-チキン=pollo; シーツ=sábana; スーツ=traje; セロリ=apio; アニメ=anime; ハム=jamón; リモコン=mando a distancia; キウイ=kiwi
-ライオン=león; マフラー=bufanda; タオル=toalla; トラック=camión; サッカー=fútbol; クッキー=galleta; ロケット=cohete; ヨーヨー=yoyó
-サラリーマン=oficinista; イヤリング=pendientes; ムース=mousse; ヌードル=fideos
+テニス=tenis=v-tenis; ホテル=hotel=k-hotel; トイレ=lavabo=v-aseo; カメラ=cámara=v-camara; アメリカ=Estados Unidos=k-eeuu; イタリア=Italia=k-italia; フランス=Francia=k-francia
+スイス=Suiza=k-suiza; メキシコ=México=k-mexico; ワイン=vino=v-vino; ナイフ=cuchillo=v-cuchillo; ミルク=leche=v-leche; アイス=helado=v-helado; トマト=tomate=v-tomate; ケーキ=tarta=v-tarta
+コーヒー=café=v-cafe; ラーメン=ramen=v-ramen; カレー=curry=v-curry; タクシー=taxi=v-taxi; ノート=cuaderno=k-cuaderno; スカート=falda=k-falda; セーター=jersey=v-jersey; コート=abrigo=v-abrigo
+ネクタイ=corbata=v-corbata; レストラン=restaurante=g-cuenta; エアコン=aire acondicionado=aire; カラオケ=karaoke=cantar; スキー=esquí=k-esqui; ハワイ=Hawái=v-isla
+マスク=mascarilla=k-mascarilla; ソース=salsa=k-salsa; クラス=clase=v-profesora; テスト=examen=v-dificil; ルール=regla=no-fotos; ロシア=Rusia=k-rusia; ユーモア=humor; カヌー=canoa=k-canoa
+ヒーロー=héroe=k-heroe; ヘルメット=casco=k-casco; メモ=nota=k-nota; レモン=limón=v-limon; メロン=melón=v-melon; ウール=lana=k-lana; オムレツ=tortilla francesa=k-tortilla; チーム=equipo=k-equipo
+チキン=pollo=k-pollo; シーツ=sábana=v-cama; スーツ=traje=v-hombre; セロリ=apio=k-apio; アニメ=anime=tele; ハム=jamón=v-jamon; リモコン=mando a distancia=k-mando; キウイ=kiwi=k-kiwi
+ライオン=león=k-leon; マフラー=bufanda=v-largo; タオル=toalla=k-toalla; トラック=camión=k-camion; サッカー=fútbol=futbol; クッキー=galleta=v-galleta; ロケット=cohete=k-cohete; ヨーヨー=yoyó=k-yoyo
+サラリーマン=oficinista=k-oficinista; イヤリング=pendientes=k-pendientes; ムース=mousse=k-mousse; ヌードル=fideos=v-ramen
 
-パン=pan; テレビ=televisión; バス=autobús; ピアノ=piano; ギター=guitarra; ドア=puerta; ベッド=cama; ビール=cerveza
-ゲーム=videojuego; デパート=grandes almacenes; アパート=apartamento; ラジオ=radio; バナナ=plátano; サラダ=ensalada
-チーズ=queso; ピザ=pizza; ゴルフ=golf; プール=piscina; スポーツ=deporte; カード=tarjeta; バター=mantequilla; ブラジル=Brasil
-ドイツ=Alemania; スペイン=España; インド=India; イギリス=Reino Unido; ズボン=pantalón; ペン=bolígrafo; ポスト=buzón
-パスポート=pasaporte; テーブル=mesa; グラス=vaso de cristal; ダンス=baile; ハンバーガー=hamburguesa; プレゼント=regalo
-エレベーター=ascensor; カレンダー=calendario; ボール=pelota; ページ=página; リゾート=lugar de vacaciones; ビデオ=vídeo
-デザート=postre; ヨーグルト=yogur; サングラス=gafas de sol; アルバイト=trabajo por horas; ゼロ=cero; ボタン=botón; ロボット=robot
-スーパー=supermercado; パソコン=ordenador personal; ジム=gimnasio
+パン=pan=v-pan; テレビ=televisión=v-tele; バス=autobús=v-bus; ピアノ=piano=v-piano; ギター=guitarra=v-guitarra; ドア=puerta=v-puerta; ベッド=cama=v-cama; ビール=cerveza=v-cerveza
+ゲーム=videojuego=k-videojuego; デパート=grandes almacenes=k-almacenes; アパート=apartamento=k-apartamento; ラジオ=radio=v-radio; バナナ=plátano=v-platano; サラダ=ensalada=k-ensalada
+チーズ=queso=v-queso; ピザ=pizza=v-pizza; ゴルフ=golf=k-golf; プール=piscina=nadar; スポーツ=deporte=futbol; カード=tarjeta=g-tarjeta; バター=mantequilla=v-mantequilla; ブラジル=Brasil=k-brasil
+ドイツ=Alemania=k-alemania; スペイン=España=k-espana; インド=India=k-india; イギリス=Reino Unido=k-londres; ズボン=pantalón=k-pantalon; ペン=bolígrafo=k-boli; ポスト=buzón=v-correos
+パスポート=pasaporte=k-pasaporte; テーブル=mesa=v-mesa; グラス=vaso de cristal=v-agua; ダンス=baile=bailar; ハンバーガー=hamburguesa=v-hamburguesa; プレゼント=regalo=v-regalo
+エレベーター=ascensor=k-ascensor; カレンダー=calendario=k-calendario; ボール=pelota=lanzar; ページ=página=leer; リゾート=lugar de vacaciones=v-isla; ビデオ=vídeo=k-video
+デザート=postre=v-pudin; ヨーグルト=yogur=k-yogur; サングラス=gafas de sol=k-gafas-sol; アルバイト=trabajo por horas=g-calentar; ゼロ=cero=n-0; ボタン=botón=k-boton; ロボット=robot=k-robot
+スーパー=supermercado=v-super; パソコン=ordenador personal=v-ordenador; ジム=gimnasio=k-pesas
 
-シャツ=camisa; ジュース=zumo; ニュース=noticias; シャワー=ducha; キャベツ=repollo; チョコレート=chocolate; ジャム=mermelada
-コンピューター=ordenador; メニュー=menú; シャンプー=champú; キャンプ=acampada; ショー=espectáculo; ジョギング=correr
-ミュージカル=musical; リュック=mochila; チューリップ=tulipán; ジャケット=chaqueta; バーベキュー=barbacoa; ピューマ=puma
-ジャズ=jazz; ギャラリー=galería; キャラメル=caramelo; レギュラー=normal, habitual; ショッピング=ir de compras; チャンス=oportunidad
-マンション=piso; ボリューム=volumen; インタビュー=entrevista
+シャツ=camisa=v-camisa; ジュース=zumo=v-zumo; ニュース=noticias=k-noticias; シャワー=ducha=k-ducha; キャベツ=repollo=v-repollo; チョコレート=chocolate=v-chocolate; ジャム=mermelada=v-mermelada
+コンピューター=ordenador=v-ordenador; メニュー=menú=k-menu; シャンプー=champú=k-champu; キャンプ=acampada=k-acampada; ショー=espectáculo=k-espectaculo; ジョギング=correr=correr
+ミュージカル=musical=k-espectaculo; リュック=mochila=k-mochila; チューリップ=tulipán=k-tulipan; ジャケット=chaqueta=k-chaqueta; バーベキュー=barbacoa=k-barbacoa; ピューマ=puma=k-puma
+ジャズ=jazz=k-jazz; ギャラリー=galería=no-fotos; キャラメル=caramelo=v-caramelo; レギュラー=normal, habitual; ショッピング=ir de compras=comprar; チャンス=oportunidad
+マンション=piso=v-empresa; ボリューム=volumen=v-radio; インタビュー=entrevista=k-entrevista
 
-パーティー=fiesta; フォーク=tenedor; ソファー=sofá; カフェ=cafetería; フィルム=película (de fotos); ディスコ=discoteca
-チェス=ajedrez; シェフ=chef; ファイル=archivo; ティッシュ=pañuelo de papel; スマートフォン=móvil; フィンランド=Finlandia
-チェック=comprobación; フェリー=ferri; キャンディー=caramelo; メロディー=melodía; ミルクティー=té con leche; カリフォルニア=California
-プロジェクト=proyecto; オフィス=oficina; ハロウィン=Halloween; ウェブ=web; ウォーキング=caminar; ジェットコースター=montaña rusa
-ファン=fan; ファッション=moda; ウェイター=camarero; ウイスキー=whisky
+パーティー=fiesta=fiesta; フォーク=tenedor=v-tenedor; ソファー=sofá=v-sofa; カフェ=cafetería=k-cafeteria; フィルム=película (de fotos)=k-carrete; ディスコ=discoteca=k-discoteca
+チェス=ajedrez=k-ajedrez; シェフ=chef=k-chef; ファイル=archivo=k-archivo; ティッシュ=pañuelo de papel=k-panuelos; スマートフォン=móvil=telefono; フィンランド=Finlandia=k-finlandia
+チェック=comprobación=k-comprobar; フェリー=ferri=v-barco; キャンディー=caramelo=v-caramelo; メロディー=melodía=musica; ミルクティー=té con leche=k-te-leche; カリフォルニア=California=k-california
+プロジェクト=proyecto; オフィス=oficina=v-empresa; ハロウィン=Halloween=k-halloween; ウェブ=web=v-ordenador; ウォーキング=caminar=caminar; ジェットコースター=montaña rusa=v-divertido
+ファン=fan=k-fan; ファッション=moda=g-probar; ウェイター=camarero=k-camarero; ウイスキー=whisky=k-whisky
 
-コーヒー_を ください。=Un café, por favor.
-トイレ_は どこ です_か？=¿Dónde está el lavabo?
-タクシー_に のります。=Subo a un taxi.
-テニス_が すき です。=Me gusta el tenis.
-カメラ_を かいました。=He comprado una cámara.
-ホテル_の レストラン=El restaurante del hotel
-テニス_と サッカー=Tenis y fútbol
-レモン_と トマト=Limón y tomate
-ケーキ_と アイス=Tarta y helado
-ネクタイ_と スーツ=Corbata y traje
+コーヒー_を ください。=Un café, por favor.=v-cafe
+トイレ_は どこ です_か？=¿Dónde está el lavabo?=v-aseo
+タクシー_に のります。=Subo a un taxi.=v-taxi
+テニス_が すき です。=Me gusta el tenis.=tenis
+カメラ_を かいました。=He comprado una cámara.=v-camara
+ホテル_の レストラン=El restaurante del hotel=k-hotel+k-menu
+テニス_と サッカー=Tenis y fútbol=v-tenis+futbol
+レモン_と トマト=Limón y tomate=v-limon+v-tomate
+ケーキ_と アイス=Tarta y helado=v-tarta+v-helado
+ネクタイ_と スーツ=Corbata y traje=v-corbata+v-hombre
 
-バス_で いきます。=Voy en autobús.
-テレビ_を みます。=Veo la televisión.
-パン_と チーズ_を たべます。=Como pan y queso.
-ピアノ_が すき です。=Me gusta el piano.
-ドア_を あけて ください。=Abre la puerta, por favor.
-スペイン_の ビール です。=Es cerveza española.
-これ_は プレゼント です。=Esto es un regalo.
-プール_へ いきます。=Voy a la piscina.
+バス_で いきます。=Voy en autobús.=v-bus
+テレビ_を みます。=Veo la televisión.=tele
+パン_と チーズ_を たべます。=Como pan y queso.=v-pan+v-queso
+ピアノ_が すき です。=Me gusta el piano.=piano
+ドア_を あけて ください。=Abre la puerta, por favor.=v-puerta
+スペイン_の ビール です。=Es cerveza española.=k-espana+v-cerveza
+これ_は プレゼント です。=Esto es un regalo.=v-regalo
+プール_へ いきます。=Voy a la piscina.=nadar
 
-ジュース_を ください。=Un zumo, por favor.
-ニュース_を みます。=Veo las noticias.
-シャワー_を あびます。=Me ducho.
-チョコレート_が すき です。=Me gusta el chocolate.
-シャツ_を かいました。=He comprado una camisa.
-これ_は メニュー です。=Esto es la carta.
-キャンプ_に いきます。=Voy de acampada.
+ジュース_を ください。=Un zumo, por favor.=beber-zumo
+ニュース_を みます。=Veo las noticias.=k-noticias
+シャワー_を あびます。=Me ducho.=k-ducha
+チョコレート_が すき です。=Me gusta el chocolate.=comer-chocolate
+シャツ_を かいました。=He comprado una camisa.=v-camisa
+これ_は メニュー です。=Esto es la carta.=k-menu
+キャンプ_に いきます。=Voy de acampada.=k-acampada
 
-パーティー_に いきます。=Voy a una fiesta.
-カフェ_で ケーキ_を たべます。=Como tarta en una cafetería.
-ソファー_で ねます。=Duermo en el sofá.
-フォーク_を ください。=Un tenedor, por favor.
-オフィス_は どこ です_か？=¿Dónde está la oficina?
-ミルクティー_が すき です。=Me gusta el té con leche.
+パーティー_に いきます。=Voy a una fiesta.=fiesta
+カフェ_で ケーキ_を たべます。=Como tarta en una cafetería.=k-cafeteria+v-tarta
+ソファー_で ねます。=Duermo en el sofá.=sofa
+フォーク_を ください。=Un tenedor, por favor.=v-tenedor
+オフィス_は どこ です_か？=¿Dónde está la oficina?=v-empresa
+ミルクティー_が すき です。=Me gusta el té con leche.=k-te-leche

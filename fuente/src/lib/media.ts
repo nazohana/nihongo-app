@@ -40,7 +40,7 @@ function songAct(song: Song, find: SongFind, listenFirst: boolean): Activity {
   return {
     kind: 'song', label: listenFirst ? 'Escucha la canción y sigue la letra' : 'Busca en la letra', song, find, listenFirst,
     explanation: `«${find.shown}» (${ws[0].es}) aparece ${n === 1 ? 'una vez' : `${n} veces`}${find.by === 'base' ? `: ${[...new Set(ws.map((w) => w.jp))].join('、')}` : ''}.`,
-    refs: refsFor(song, ws[0]).filter((r) => find.by === 'text' ? r.src !== 'conj' : true),
+    means: [{ jp: find.shown, es: ws[0].es }], refs: refsFor(song, ws[0]).filter((r) => find.by === 'text' ? r.src !== 'conj' : true),
   }
 }
 
@@ -77,7 +77,7 @@ export function buildSong(song: Song): Activity[] {
     const base = {
       kind: 'choice' as const, promptLang: 'ja' as const,
       options: shuffle([{ text: toKana(w.jp), lang: 'ja' as const, correct: true }, ...e.like.map(([jp, es]) => ({ text: jp, lang: 'ja' as const, correct: false, why: `«${jp}» es «${es}».` }))]),
-      explanation: `Dice «${w.jp}» (${w.es}).`, refs: refsFor(song, w).filter((r) => r.src !== 'conj'),
+      explanation: `Dice «${w.jp}» (${w.es}).`, means: [{ jp: w.jp, es: w.es }], refs: refsFor(song, w).filter((r) => r.src !== 'conj'),
     }
     return {
       ...base, label: 'Escucha: ¿qué palabra canta?', prompt: w.jp, hidePrompt: true, clip: { song: song.id, t: [w.t[0], w.t[1]] },

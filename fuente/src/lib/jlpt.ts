@@ -3,6 +3,7 @@ import type { Activity, ChoiceOption, JlptPart, SpokenLine } from './types'
 import type { Dialog, JlptBank, JlptLevel, Mondai, Reading, Simple } from '../data/jlpt/types'
 import { N5 } from '../data/jlpt/n5'
 import { N4 } from '../data/jlpt/n4'
+import { JLPT_ES } from '../data/jlpt/es'
 import { JLPT_PICS, PIC_PLAN } from '../data/jlpt/pics'
 import { shuffle } from './random'
 import { EXAM_PASS } from './store'
@@ -49,7 +50,8 @@ export function jlptActivity(id: string): Choice | null {
   const entry = BANKS[lv]?.[mondai]?.[+i]
   if (!info || !entry) return null
   const art = JLPT_PICS[lv][`${mondai}-${i}`]
-  const base = { kind: 'choice' as const, label: info.label, ...(typeof art === 'string' && { images: [art] }), promptLang: 'ja' as const, section: { part: info.part, title: info.title }, refs: [{ src: 'jlpt' as const, id }] }
+  const es = mondai === 'narabe' ? (entry as JlptBank['narabe'][number])[3] : [JLPT_ES[lv][mondai]?.[+i]].flat()[+(j ?? 0)]
+  const base = { kind: 'choice' as const, label: info.label, ...(es && { means: [{ es }] }), ...(typeof art === 'string' && { images: [art] }), promptLang: 'ja' as const, section: { part: info.part, title: info.title }, refs: [{ src: 'jlpt' as const, id }] }
 
   if (mondai === 'narabe') {
     const [before, parts, after, es] = entry as JlptBank['narabe'][number]

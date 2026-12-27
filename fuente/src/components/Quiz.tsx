@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
 import * as wanakana from 'wanakana'
-import type { Activity, ChoiceOption, ItemRef } from '../lib/types'
+import type { Activity, ChoiceOption, ItemRef, Meaning } from '../lib/types'
 import { Es, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
 import { loadPrize, playPrize } from '../lib/sounds'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
@@ -254,7 +254,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
           {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
           {needsEars(a) && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
         </div>
-        {result && <Feedback result={result} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total ? 'Ver resultado' : 'Siguiente'} onNext={next} />}
+        {result && <Feedback result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total ? 'Ver resultado' : 'Siguiente'} onNext={next} />}
       </RomajiOn>
     )
   }
@@ -284,28 +284,39 @@ function Placement({ topics, hits }: { topics: string[]; hits: boolean[] }) {
   const done = Object.values(placementScores(topics, hits)).filter((n) => n >= DONE_PCT).length
   return (
     <div className="placement">
-      <p>{done ? <>Parece que ya dominas <b>{done} de los {total} temas</b> del N5.</> : <>Ya sabemos por dónde vas en los <b>{total} temas</b> del N5.</>} En Temas verás la nota aproximada de los que ya te suenan.</p>
+      <p>{done ? <>Parece que ya dominas <b>{done} de los {total} temas</b> del N5.</> : <>Ya sabemos por dónde vas en los <b>{total} temas</b> del N5.</>} En Ruta verás la nota aproximada de los que ya te suenan.</p>
       <p>Te recomendamos seguir por <b>{nextLesson(getState()).title}</b>.</p>
     </div>
   )
 }
 
-function Feedback({ result, label, onNext }: { result: Result; label: string; onNext: () => void }) {
+/** Lo que significa la pregunta: su traducción o la que se podía pedir con «Ver traducción» */
+const meaningOf = (a: Activity): Meaning[] => a.means ?? (a.kind === 'choice' && a.hint ? [{ es: a.hint }] : [])
+
+function Feedback({ result, means, label, onNext }: { result: Result; means: Meaning[]; label: string; onNext: () => void }) {
   const active = usePageActive()
   const btn = useRef<HTMLButtonElement>(null)
   useEffect(() => { if (active) btn.current?.focus({ preventScroll: true }) }, [active])
+  // Al fallar, la explicación suele llevar ya la traducción: no se repite
+  const said = result.remind?.join(' ') ?? (result.ok ? result.note ?? '' : `${result.picked ?? ''} ${result.explanation ?? ''}`)
+  const rest = means.filter((m) => ![`«${m.es}`, `(${m.es}`, ...(m.es.length > 20 ? [m.es] : [])].some((x) => said.includes(x)))
+  const meaning = rest.length > 0 && <p className="meaning"><Ja text={rest.length > 1
+    ? rest.map((m) => (m.jp ? `«${m.jp}» = «${m.es}»` : `«${m.es}»`)).join(' · ')
+    : rest[0].jp ? `«${rest[0].jp}» significa «${rest[0].es}»` : `Significa: «${rest[0].es}»`} /></p>
   return (
     <footer className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
       {result.remind ? (
         <div>
           <strong>¡Recuerda!</strong>
           <ul className="remind-list">{result.remind.map((r, i) => <li key={i}><Ja text={r} /></li>)}</ul>
+          {meaning}
         </div>
       ) : <div>
         <strong>{result.ok ? '¡Correcto!' : 'No es correcto'}</strong>
         {!result.ok && result.picked && <p className="why"><Ja text={result.picked} /></p>}
         {!result.ok && result.explanation && <p><Ja text={result.explanation} /></p>}
         {result.ok && result.note && <p className="note"><Ja text={result.note} /></p>}
+        {meaning}
       </div>}
       <button ref={btn} className="btn primary" onClick={onNext}>{label}</button>
     </footer>
@@ -371,7 +382,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       {a.speak && !result && <><NoSound /><VoiceTip /></>}
       {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} />{a.panel.credit && <figcaption className="media-credit">{a.panel.credit}</figcaption>}</figure>}
       {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} tappable={result ? 'revealed' : 'hidden'} /></div>}
-      {a.images && <Panels images={a.images} focus={a.focus} />}
+      {a.images && <Panels images={a.images} focus={a.focus} small={a.refs[0]?.src === 'kana' && !!a.prompt} />}
       {named ? (
         <div className="word-line">
           <button className="play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={28} /></button>
@@ -384,7 +395,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
         </div>
       )}
       {a.context && <p className="context">{a.context}</p>}
-      {a.hint && (result || showHint ? <p className="context">{a.hint}</p> : <button className="link hint-btn" onClick={() => setShowHint(true)}>Ver traducción</button>)}
+      {a.hint && (showHint ? <p className="context">{a.hint}</p> : !result && <button className="link hint-btn" onClick={() => setShowHint(true)}>Ver traducción</button>)}
       {!named && <p className="answers-label">Elige la respuesta</p>}
       <div className={`options ${named ? `named ${result ? 'done ' : ''}` : ''}${a.hideOptions && !result ? 'grid4 grid3' : a.options[0].img ? 'pics' : a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
         {a.options.map((o, i) => {
@@ -501,7 +512,7 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
   }
   return (
     <>
-      {a.images && <Panels images={a.images} focus={a.focus} />}
+      {a.images && <Panels images={a.images} focus={a.focus} small={a.refs[0]?.src === 'kana' && !!a.prompt} />}
       {a.prompt && <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
         {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={contextOf(a)} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank="" /> : a.prompt}
       </div>}
