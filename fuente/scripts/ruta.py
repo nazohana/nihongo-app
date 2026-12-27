@@ -95,6 +95,9 @@ BANK = {'edo': 48, 'nikko': 78, 'akita': 48, 'hokkaido': 44, 'kioto': 72, 'kuman
 def tall_of(n):
     return round((FROM + PITCH * (n - 1 + TEMPLE) + FOOT) / TILES) * TILES
 
+# Zonas con pinos cuyas copas llegan a la costura
+TOPS = {'nikko'}
+
 def smooth(v, s):
     n = 3 * s
     k = np.exp(-(np.arange(-n, n + 1) / s) ** 2 / 2)
@@ -119,7 +122,7 @@ def warp(a, dx, dy):
     y, x = np.mgrid[:h, :w].astype(np.float32)
     return cv2.remap(a, x + dx.astype(np.float32), y + dy.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
 
-def sewn(a, mid):
+def sewn(a, mid, tops=False):
     """El dibujo desde el río `mid` hacia abajo y, cosido a su borde, de arriba hasta un poco más allá del río. El corte va por donde menos se nota."""
     h, w = a.shape[:2]
     top, bottom = (np.asarray(bare(Image.fromarray(x))).astype(np.float32) for x in (a[:EDGE], a[-EDGE:]))
@@ -140,6 +143,14 @@ def sewn(a, mid):
     cut, soft = cut * (1 - road) + EDGE / 2 * road, 3 + (EDGE - 5) * road
     mix = np.clip((np.arange(EDGE)[:, None] - cut) / soft + .5, 0, 1)[..., None]
     seam = bottom * (1 - mix) + top * mix
+    # Las copas que suben desde más abajo se quedan enteras, delante de lo cosido
+    if tops:
+        r, _, b = cv2.GaussianBlur(a[:EDGE + 60].astype(np.float32), (0, 0), 1).transpose(2, 0, 1)
+        tree = cv2.morphologyEx(((b > r - 12) & (r < 95)).astype('uint8'), cv2.MORPH_CLOSE, np.ones((5, 5), 'uint8'))
+        _, lab = cv2.connectedComponents(tree)
+        tree = np.isin(lab, np.setdiff1d(lab[EDGE + 5], 0))[:EDGE]
+        tree = cv2.GaussianBlur(cv2.dilate(tree.astype(np.float32), np.ones((3, 3))), (0, 0), .8)[..., None]
+        seam = seam * (1 - tree) + a[:EDGE] * tree
     return np.concatenate([a[mid:h - EDGE], seam.astype(np.uint8), a[EDGE:mid + OVER // 2 + 60]])
 
 def stretched(a, first, tall):
@@ -333,7 +344,7 @@ for f in sorted(src.glob('zona-*.png')):
     im = Image.fromarray(a)
     xs, seen = road_of(im)
     skip = BANK.get(name, 24)
-    whole = sewn(a, mid)
+    whole = sewn(a, mid, name in TOPS)
     # Se estira solo el suelo, para que quepan todas las cartas: del río hacia abajo y, al final, hasta el río otra vez
     start = OVER // 2 + 20
     whole, moved = stretched(whole, skip, TALL - OVER // 2 - start + skip)
