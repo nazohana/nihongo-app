@@ -255,7 +255,7 @@ export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
 /** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking */ month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae experiencia triple para ese día */ x3?: string; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Tema que desbloquea */ topic?: string; /** Por terminar el Test JLPT: si no se aprueba, es pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Por la lección que recomienda Home */ recommended?: true; /** Trae un protector de racha */ protector?: true; /** De qué color es y, si cambia al tocarlo, en cuáles se va convirtiendo. Sin él (niveles), verde */ colors?: OmamoriColor[]; /** El de la línea de Temas, por completar dos temas */ pair?: true; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
+export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking */ month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae experiencia triple para ese día */ x3?: string; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Tema que desbloquea */ topic?: string; /** Por terminar el Test JLPT: si no se aprueba, es pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Por la lección que recomienda Home */ recommended?: true; /** Por una misión semanal */ weekly?: true; /** Trae un protector de racha */ protector?: true; /** De qué color es y, si cambia al tocarlo, en cuáles se va convirtiendo. Sin él (niveles), verde */ colors?: OmamoriColor[]; /** El de la línea de Temas, por completar dos temas */ pair?: true; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
 const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
@@ -410,11 +410,14 @@ function setFirst(o: Omamori) {
 export const HOME_TIMES = 3
 /** Clave del premio de esa lección, por el id de su paso en la Ruta: una vez cada una */
 export const homePrize = (step: string) => `parada/${step}`
+/** Lo mismo para la misión, la canción y la historieta de la semana, con la clave de su nota */
+const WEEKLY = 'semanal/'
+export const weeklyPrize = (score: string) => WEEKLY + score
 
-/** Premio por aprobar el Test JLPT o por la lección que recomienda Home, en lugar del omamori de un test. El del Test JLPT se abre el primero, o tras la pieza del día si trae otra; el de la lección, el último. Hay que darlo después de la pieza del día. `recommended`: la clave con la que se guarda. */
+/** Premio por aprobar el Test JLPT o por una misión semanal o la lección que recomienda Home, en lugar del omamori de un test. El del Test JLPT se abre el primero, o tras la pieza del día si trae otra; el de la lección, el último. Hay que darlo después de la pieza del día. `recommended`: la clave con la que se guarda. */
 export function giveGoldOmamori({ level, recommended }: { level?: ExamLevel; recommended?: string }) {
   if (recommended) update((s) => { s.pearls[recommended] = 0 })
-  const o: Omamori = { ...draw('oro', recommended ?? `aprobado/${level}/${Date.now()}`), ...(level ? { jlpt: { level, pass: true } } : { recommended: true }) }
+  const o: Omamori = { ...draw('oro', recommended ?? `aprobado/${level}/${Date.now()}`), ...(level ? { jlpt: { level, pass: true } } : recommended?.startsWith(WEEKLY) ? { weekly: true } : { recommended: true }) }
   if (recommended) setQueue([...queue, o])
   else setFirst(o)
 }

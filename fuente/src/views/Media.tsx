@@ -1,33 +1,35 @@
 import { useMemo, type ReactNode } from 'react'
 import type { StartQuiz } from '../App'
+import { Deadline } from '../components/Deadline'
 import { WeeklyCard, WeeklyModule } from '../components/Weekly'
 import { HeroHeader } from '../components/ui'
-import { zoneOfTheme } from '../data/route'
-import { dayName, weekOf } from '../lib/badges'
-import { missionSpec, songSpec, storySpec } from '../lib/extras'
+import { ZONES, zoneOfTheme, type Zone } from '../data/route'
+import { addDays, dayName, weekOf } from '../lib/badges'
+import { isMoreDone, missionSpec, moreSpec, moreTitle, songSpec, storySpec } from '../lib/extras'
 import { isMissionDone, missionOnRoute, missionScore, monthThemes, stageOf, type Theme } from '../lib/mission'
-import { useStore } from '../lib/store'
+import { visibleTopics } from '../lib/modules'
+import { currentTopic, opensAt } from '../lib/route'
+import { getState, useStore, type State } from '../lib/store'
 import type { Story } from '../lib/stories'
 import { useToday } from '../lib/today'
 import type { Song } from '../lib/types'
 import { monthStories, monthWeeks, mySongs, myStories, songId, storyId, weeklySong, weekScore } from '../lib/weekly'
 
-/** Lo que cambia cada lunes: `place` es su header (public/media) y su cabecera (public/heads) */
-export type WeeklyPlace = 'japon' | 'karaoke' | 'historietas'
+/** Lo que cambia cada lunes. Las dos con sección propia: `place` es su header (public/media) y su cabecera (public/heads) */
+export type WeeklyPlace = 'karaoke' | 'historietas'
+type Kind = WeeklyPlace | 'cultura'
 interface Item { key: string; title: string; es: string; img: string; /** Zona de la ruta */ zone?: string; done: boolean; pct?: number; open: () => void }
 interface Month { week: string; weeks: { week: string; item: Item }[]; /** Compradas en la tienda */ mine: Item[] }
 
-const TEXT: Record<WeeklyPlace, { title: string; text: string; page: string; jp: string; lead: string; foot: string }> = {
-  japon: { title: 'Conoce más sobre Japón', text: '¡Sumérgete en su cultura, sus historias y sus leyendas con estas apasionantes actividades!',
-    page: 'Conoce más sobre Japón', jp: '日本{にほん}の文化{ぶんか}', lead: 'Lee en japonés sencillo una leyenda o tradición de estas fechas y responde a las preguntas.', foot: 'Cada mes desbloquearás una historia por semana.' },
-  karaoke: { title: '¡Empieza el karaoke!', text: 'Una canción japonesa cada semana para cantar y aprender',
+const TEXT: Record<WeeklyPlace, { title: string; text: string; button: string; page: string; jp: string; lead: string; foot: string }> = {
+  karaoke: { title: '¡Empieza el karaoke!', text: 'Una canción japonesa cada semana para cantar y aprender', button: 'Escuchar canción',
     page: 'Karaoke', jp: 'カラオケ', lead: 'Canta canciones japonesas de siempre y practica con sus palabras.', foot: 'Cada mes desbloquearás una canción por semana.' },
-  historietas: { title: '¡Lee una historieta!', text: 'Una historia corta cada semana con palabras que ya conoces',
+  historietas: { title: '¡Lee una historieta!', text: 'Una historia corta cada semana con palabras que ya conoces', button: 'Ver historieta',
     page: 'Historietas', jp: '漫画{まんが}', lead: 'Historias cortas de cuatro páginas, con palabras que ya conoces y un quiz.', foot: 'Cada mes desbloquearás una historieta por semana.' },
 }
 
-/** Las de este mes (y las compradas) de una de las tres secciones */
-function useMonth(place: WeeklyPlace, start: StartQuiz): Month {
+/** Las de este mes (y las compradas) de cada tipo */
+function useMonth(place: Kind, start: StartQuiz): Month {
   const week = weekOf(useToday()), weeks = useMemo(() => monthWeeks(week), [week])
   const pearls = useStore((s) => s.pearls), completed = useStore((s) => s.completed), review = useStore((s) => s.review), unlocked = useStore((s) => s.unlocked)
   const stage = useStore(stageOf)
@@ -51,18 +53,52 @@ function useMonth(place: WeeklyPlace, start: StartQuiz): Month {
   }, [place, week, weeks, pearls, completed, review, unlocked, stage])
 }
 
-const Card = ({ item, now, tag }: { item: Item; /** La semana, si es la de ahora */ now?: string; tag: string }) => (
-  <WeeklyCard img={item.img} tag={item.done ? '✓ Hecha' : tag} place={item.zone} title={item.title} text={item.es} done={item.done} pct={item.pct} week={now} onOpen={item.open} />
+const Card = ({ item, now, tag, text = item.es }: { item: Item; /** La semana, si es la de ahora y se dice cuánto queda */ now?: string; tag: string; text?: string }) => (
+  <WeeklyCard img={item.img} tag={item.done ? '✓ Hecha' : tag} place={item.zone} title={item.title} text={text} done={item.done} pct={item.pct} week={now} onOpen={item.open} />
 )
+const itemOf = ({ week, weeks }: Month) => weeks.find((x) => x.week === week)!.item
 
-/** Módulo de Home: la de esta semana. El header abre la sección. */
-export function WeeklySection({ place, start, onOpen }: { place: WeeklyPlace; start: StartQuiz; onOpen: () => void }) {
-  const { week, weeks } = useMonth(place, start), { item } = weeks.find((x) => x.week === week)!
+/** Las tres misiones de esta semana */
+function useMissions(start: StartQuiz) {
+  const culture = useMonth('cultura', start), song = useMonth('karaoke', start), story = useMonth('historietas', start)
+  const list = [{ tag: 'Cultura', item: itemOf(culture) }, { tag: 'Karaoke', item: itemOf(song) }, { tag: 'Historieta', item: itemOf(story) }]
+  return { week: culture.week, culture, pending: list.some((x) => !x.item.done), cards: list.map(({ tag, item }) => (
+    <Card key={tag} item={item} tag={tag} now={item.done ? culture.week : undefined} text={tag === 'Karaoke' ? `${item.es}. Canta la canción y practica con sus palabras.` : undefined} />
+  )) }
+}
+
+/** Módulo de Home: las tres misiones de la semana. Son lo único de Home con premio especial, además de la lección que recomienda. */
+export function MissionsSection({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
+  const { week, pending, cards } = useMissions(start)
   return (
-    <WeeklyModule place={place} title={TEXT[place].title} text={TEXT[place].text} onOpen={onOpen}>
-      <Card item={item} now={week} tag="Misión semanal" />
-    </WeeklyModule>
+    <WeeklyModule place="misiones" prize={pending} title="Estas son tus misiones semanales" text={pending ? 'Hazlas esta semana y llévate el triple de experiencia y un omamori dorado con cada una' : '¡Las has hecho todas! El lunes llegan otras tres'}
+      action={<Deadline weekly last={addDays(week, 6)} />} onOpen={onOpen}>{cards}</WeeklyModule>
   )
+}
+
+const Locked = ({ item, week }: { item: Item; week: string }) => <WeeklyCard img={item.img} tag="Bloqueada" place={item.zone} title={item.title} text={<>Se desbloqueará el <b>lunes {dayName(week)}</b></>} locked onOpen={item.open} />
+const dateTag = (week: string) => dayName(week).replace(/ de (...).*/, ' $1')
+
+/** Su página: las tres y los relatos del resto del mes; las canciones y las historietas tienen su sección */
+export function MissionsView({ start, onBack }: { start: StartQuiz; onBack: () => void }) {
+  const { week, culture, cards } = useMissions(start), rest = culture.weeks.filter((x) => x.week !== week)
+  return (
+    <SectionPage title="Misiones semanales" jp="今週{こんしゅう}のミッション" img="misiones" lead="La primera vez que haces cada una esta semana, te llevas el triple de experiencia y un omamori dorado." onBack={onBack}>
+      <p className="week-left"><Deadline weekly last={addDays(week, 6)} /></p>
+      <div className="week-list">{cards}</div>
+      {rest.length > 0 && <>
+        <h2>Los relatos del mes</h2>
+        <div className="week-list">{rest.map(({ week: w, item }) => (w > week ? <Locked key={w} item={item} week={w} /> : <Card key={w} item={item} tag={dateTag(w)} />))}</div>
+      </>}
+      <p className="week-note">Cada lunes llegan tres misiones nuevas. Los relatos de otras semanas dan el premio de cualquier test.</p>
+    </SectionPage>
+  )
+}
+
+/** Módulo de Home del karaoke o de las historietas: el botón abre la de esta semana y el header, su sección */
+export function WeeklySection({ place, start, onOpen }: { place: WeeklyPlace; start: StartQuiz; onOpen: () => void }) {
+  const month = useMonth(place, start), { title, text, button } = TEXT[place]
+  return <WeeklyModule place={place} title={title} text={text} onOpen={onOpen} button={{ label: button, onClick: itemOf(month).open }} />
 }
 
 /** Página con las del mes: las que ya han salido se pueden hacer y las demás dicen qué lunes se abren. Debajo, las compradas. */
@@ -71,15 +107,43 @@ export function WeeklyView({ place, start, onBack }: { place: WeeklyPlace; start
   return (
     <SectionPage title={page} jp={jp} img={place} lead={lead} onBack={onBack}>
       <div className="week-list">
-        {weeks.map(({ week: w, item }) => (w > week
-          ? <WeeklyCard key={w} img={item.img} tag="Bloqueada" place={item.zone} title={item.title} text={<>Se desbloqueará el <b>lunes {dayName(w)}</b></>} locked onOpen={item.open} />
-          : <Card key={w} item={item} now={w === week ? w : undefined} tag={w === week ? 'Misión semanal' : dayName(w).replace(/ de (...).*/, ' $1')} />))}
+        {weeks.map(({ week: w, item }) => (w > week ? <Locked key={w} item={item} week={w} /> : <Card key={w} item={item} now={w === week ? w : undefined} tag={w === week ? 'Misión semanal' : dateTag(w)} />))}
       </div>
       <p className="week-note">{foot}</p>
       {mine.length > 0 && <>
         <h2>Las que has comprado</h2>
         <div className="week-list">{mine.map((x) => <Card key={x.key} item={x} tag="Tuya" />)}</div>
       </>}
+    </SectionPage>
+  )
+}
+
+/** La zona de la Ruta en la que se está; superadas todas las abiertas, la última */
+function zoneNow(s: State): Zone {
+  const topic = currentTopic(s) ?? visibleTopics(s, 'N5').pop()!
+  return ZONES.find((z) => z.topic === topic.id)!
+}
+const learn = (zone: Zone, start: StartQuiz) => start(moreSpec(zone, getState(), weekOf()))
+
+/** Módulo de Home: la zona de la Ruta en la que se está, con su animal. Cambia al pasar a la siguiente. */
+export function ZoneSection({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
+  const zone = useStore(zoneNow)
+  return <WeeklyModule place="japon" img={`zona-${zone.id}`} title="Conoce más sobre Japón" text={`Tu ruta pasa por ${zone.name}. ¡Descubre su cultura, sus historias y sus leyendas!`} onOpen={onOpen}
+    button={{ label: `Aprender sobre ${zone.name}`, onClick: () => learn(zone, start) }} />
+}
+
+/** Su página: todas las zonas, abiertas las mismas que en la Ruta */
+export function ZonesView({ start, onBack }: { start: StartQuiz; onBack: () => void }) {
+  const state = useStore((s) => s), now = zoneNow(state), open = new Set(visibleTopics(state, 'N5').map((t) => t.id))
+  return (
+    <SectionPage title="Conoce más sobre Japón" jp="日本{にほん}の文化{ぶんか}" img="japon" lead="Cada zona de tu ruta tiene una historia, una tradición o una leyenda. Léela en japonés sencillo y responde a las preguntas." onBack={onBack}>
+      <div className="week-list">
+        {ZONES.map((zone) => {
+          const locked = !open.has(zone.topic), done = isMoreDone(zone, state), level = locked && opensAt(state, zone.topic)
+          return <WeeklyCard key={zone.id} img={`./cards/zona-${zone.id}.webp`} tag={locked ? 'Bloqueada' : zone === now ? 'Estás aquí' : done ? '✓ Hecha' : 'Abierta'} title={zone.name} locked={locked} repeat
+            text={locked ? (level ? <>Se abre en el <b>nivel {level}</b></> : 'Se abre al subir de nivel') : moreTitle(zone)} cta={done ? 'Repetir' : 'Aprender'} onOpen={() => learn(zone, start)} />
+        })}
+      </div>
     </SectionPage>
   )
 }

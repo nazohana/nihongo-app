@@ -77,12 +77,12 @@ export function Rules() {
       </ul>
       <p>Si no apruebas el Test JLPT, recibes un omamori pequeño, azul o verde según tus aciertos.</p>
 
-      <h4>Misión semanal</h4>
+      <h4>Misiones semanales</h4>
       <ul>
-        <li>Cada lunes hay en Home un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
-        <li>El japonés se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
-        <li>Al terminarlo recibes la experiencia y el omamori de cualquier test. También cuenta como día de estudio.</li>
-        <li>Toca el header para ver las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes.</li>
+        <li>Cada lunes hay tres en Home: un relato corto en japonés sobre una tradición o leyenda de esas fechas, una canción de karaoke y una historieta.</li>
+        <li>El japonés del relato se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
+        <li>La primera vez que terminas cada una recibes por {HOME_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. Si la repites, o si es de otra semana, el premio es el de cualquier test. También cuentan como día de estudio.</li>
+        <li>En la sección de cada una están las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes.</li>
       </ul>
 
       <h4>Lección de la ruta en Home</h4>
@@ -134,7 +134,7 @@ export function Rules() {
       <ul>
         <li>El X2 da el doble y sale en los omamoris azules y verdes. El X3 da el triple y sale en los verdes y dorados. Los dos se compran en la tienda.</li>
         <li>Se activan al día siguiente, a las 0:00, y duran 24 horas. No se acumulan: solo puede haber uno, X2 o X3, para cada día. Si el X3 de un omamori dorado coincide con otro, pasa al primer día libre.</li>
-        <li>Cuentan para el nivel y para el ranking, y multiplican también el x{HOME_TIMES} de la lección que te propone Home: por {HOME_TIMES * 2} con un X2 y por {HOME_TIMES * 3} con un X3.</li>
+        <li>Cuentan para el nivel y para el ranking, y multiplican también el x{HOME_TIMES} de las misiones semanales y de la lección que te propone Home: por {HOME_TIMES * 2} con un X2 y por {HOME_TIMES * 3} con un X3.</li>
       </ul>
 
       <h4>La piedra de la semana</h4>
@@ -225,7 +225,7 @@ export function Rules() {
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
         <li>Un tema queda completado con un 80% o más en su test. La prueba de nivel del principio, de {PLACEMENT_LENGTH} preguntas, pone una nota aproximada a cada tema de N5.</li>
         <li>De cada nivel ves al principio {FIRST_TOPICS} temas. Los demás salen de uno en uno, después del último, al subir de nivel: en los niveles {[1, 2, 3, 4, 5].map((k) => climbsFor(k) + 1).join(', ')}, cada vez más separados. Los del N4 cuentan igual desde que lo abres. Al aprobar el Test JLPT de un nivel, salen todos los suyos. Los que ya salieron no se vuelven a esconder.</li>
-        <li>Cuando se desbloquean temas nuevos, en la línea hay un omamori cada dos temas. Se abre tocándolo cuando completas los dos temas anteriores, una sola vez, y es azul.</li>
+        <li>En la línea que une los temas hay un omamori cada dos. Se abre tocándolo cuando completas los dos temas anteriores, una sola vez, y es azul.</li>
         <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
         <li>«Practicar N5» y «Practicar N4», con {PRACTICE_LENGTH} actividades de la app, son gratis y no desbloquean nada. Si dejas una práctica a medias, puedes seguirla durante {KEEP_DAYS} días y, mientras tanto, no se empieza otra. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
         <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>

@@ -7,7 +7,7 @@ import { OmamoriArt } from './LevelPath'
 import { Grade, Icon, ImgTag, Progress, XpIcon } from './ui'
 import './weekly.css'
 
-/** Lo que se gana con la lección que recomienda Home: la XP multiplicada y un omamori dorado */
+/** Lo que se gana con las misiones semanales y con la lección que recomienda Home: la XP multiplicada y un omamori dorado */
 const WeeklyPrize = () => (
   <div className="weekly-prize">
     <span className="weekly-gift"><OmamoriArt className="weekly-omamori" color="oro" /><b>x1</b><span className="sr-only"> omamori dorado</span></span>
@@ -34,16 +34,16 @@ export function useCut() {
   return ref
 }
 
-/** Módulo de Home: header a todo el ancho, con su dibujo (public/media/<place>.webp; los dos de la Ruta llevan el mismo) y las tarjetas dentro. `prize`: enseña el omamori dorado y el X3, solo en el primero de la Ruta. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas, o el tiempo que queda. `onOpen`: al tocar el header se abre su sección. */
-export function WeeklyModule({ place, title, text, prize, action, row, onOpen, children }: { place: 'parada' | 'vocabulario' | 'japon' | 'karaoke' | 'historietas' | 'ruta' | 'guerrilla' | 'examen-n5' | 'examen-n4' | 'gangas'; title: string; text: string; prize?: boolean; action?: ReactNode; onOpen: () => void; /** Las tarjetas, en una fila que se desliza de lado */ row?: boolean; children?: ReactNode }) {
+/** Módulo de Home: header a todo el ancho, con su dibujo (public/media/<img>.webp) y las tarjetas dentro. `prize`: enseña el omamori dorado y el X3. `action`: el tiempo que queda, debajo del texto. `button`: su botón, si no lleva tarjetas. `onOpen`: al tocar el header se abre su sección. */
+export function WeeklyModule({ place, img = place, title, text, prize, action, button, row, onOpen, children }: { place: 'misiones' | 'practica-n5' | 'practica-n4' | 'parada' | 'vocabulario' | 'japon' | 'karaoke' | 'historietas' | 'ruta' | 'guerrilla' | 'examen-n5' | 'examen-n4' | 'gangas'; img?: string; title: string; text: string; prize?: boolean; action?: ReactNode; button?: { label: string; onClick: () => void }; onOpen?: () => void; /** Las tarjetas, en una fila que se desliza de lado */ row?: boolean; children?: ReactNode }) {
   const ref = useCut()
   return (
     <section ref={ref} className={`weekly weekly-${place}`} id={place}>
       <div className="weekly-top">
-        <img src={`./media/${place === 'ruta' ? 'parada' : place}.webp`} alt="" />
-        <div className="weekly-text">{prize && <WeeklyPrize />}<h2>{title}<span className="weekly-chev" aria-hidden>{'\u00a0›'}</span></h2><p>{text}</p>{action}</div>
+        <img src={`./media/${img}.webp`} alt="" />
+        <div className="weekly-text">{prize && <WeeklyPrize />}<h2>{title}{onOpen && <span className="weekly-chev" aria-hidden>{'\u00a0›'}</span>}</h2><p>{text}</p>{action}{button && <button className="btn primary weekly-go" onClick={button.onClick}>{button.label}</button>}</div>
       </div>
-      <button className="weekly-open" onClick={onOpen} aria-label={`Ver ${title}`} />
+      {onOpen && <button className="weekly-open" onClick={onOpen} aria-label={`Ver ${title}`} />}
       {children && <div className={`weekly-cards ${row ? 'row' : ''}`}>{children}</div>}
     </section>
   )

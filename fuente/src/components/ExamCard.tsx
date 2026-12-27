@@ -9,7 +9,6 @@ import { continueLabel, resume, useUnfinished } from '../lib/unfinished'
 import { Price } from './Pearls'
 import { Progress } from './ui'
 import { WeeklyCard, WeeklyModule } from './Weekly'
-import { SectionPage } from '../views/Media'
 
 type Level = 'N5' | 'N4'
 
@@ -39,24 +38,21 @@ function ExamCards({ start, level }: { start: StartQuiz; level: Level }) {
   )
 }
 
-const placeOf = (level: Level) => `examen-${level.toLowerCase() as Lowercase<Level>}` as const
-function useLead(level: Level) {
-  const unlocked = useStore((s) => s.unlocked.N4)
-  return level === 'N5' && !unlocked ? 'Practica el temario y aprueba el Test JLPT N5 para desbloquear el N4' : `Practica el temario y ponte a prueba con el Test JLPT ${level}`
+/** Módulo de Home: el botón y el header abren la página con todos los módulos de ese nivel y, al final, su examen */
+export function PracticeCard({ level, onOpen }: { level: Level; onOpen: () => void }) {
+  const unlocked = useStore((s) => s.unlocked.N4), low = level.toLowerCase() as Lowercase<Level>
+  return <WeeklyModule place={`practica-${low}`} title={`¡A por el ${level}!`} text={`Practica todos los módulos, uno a uno, y examínate al final${level === 'N5' && !unlocked ? ' para desbloquear el N4' : ''}`} onOpen={onOpen}
+    button={{ label: `Practicar ${level}`, onClick: onOpen }} />
 }
 
-/** Módulo de Home */
-export const ExamCard = ({ start, level, onOpen }: { start: StartQuiz; level: Level; onOpen: () => void }) => (
-  <WeeklyModule place={placeOf(level)} title={`¡Supera el examen ${level}!`} text={useLead(level)} onOpen={onOpen}><ExamCards start={start} level={level} /></WeeklyModule>
-)
-
-/** Su página: las mismas tarjetas y los últimos intentos */
+/** El final de esa página: el header del examen con sus dos tarjetas, y los últimos intentos */
 const LAST = 5
-export function ExamView({ start, level, onBack }: { start: StartQuiz; level: Level; onBack: () => void }) {
+export function ExamSection({ start, level }: { start: StartQuiz; level: Level }) {
+  const unlocked = useStore((s) => s.unlocked.N4), low = level.toLowerCase() as Lowercase<Level>
   const exams = useStore((s) => s.exams), mine = exams.filter((e) => e.level === level).slice(-LAST).reverse()
   return (
-    <SectionPage title={`Examen ${level}`} jp="試験{しけん}" img={placeOf(level)} lead={`${useLead(level)}.`} onBack={onBack}>
-      <div className="week-list"><ExamCards start={start} level={level} /></div>
+    <>
+      <WeeklyModule place={`examen-${low}`} title={`¡Supera el examen ${level}!`} text={level === 'N5' && !unlocked ? 'Practica el temario y aprueba el Test JLPT N5 para desbloquear el N4' : `Practica el temario y ponte a prueba con el Test JLPT ${level}`}><ExamCards start={start} level={level} /></WeeklyModule>
       {mine.length > 0 && <>
         <h2>Tus últimos intentos</h2>
         <div className="list">
@@ -68,6 +64,6 @@ export function ExamView({ start, level, onBack }: { start: StartQuiz; level: Le
           ))}
         </div>
       </>}
-    </SectionPage>
+    </>
   )
 }

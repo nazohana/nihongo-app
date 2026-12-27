@@ -7,11 +7,11 @@ import type { Topic, Subtopic } from '../lib/types'
 import { HeroHeader, Icon, Progress, Cover, PickGrid, Grade, ImgTag } from '../components/ui'
 import { UnfinishedCard } from '../components/Unfinished'
 import { SUB_DESC } from '../data/subinfo'
-import { ExamCard, ExamView } from '../components/ExamCard'
+import { ExamSection, PracticeCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
 import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
-import { WeeklySection, WeeklyView, type WeeklyPlace } from './Media'
+import { MissionsSection, MissionsView, SectionPage, WeeklySection, WeeklyView, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
 import { NextStop } from '../components/NextStop'
 import { WeeklyCard, WeeklyModule } from '../components/Weekly'
@@ -20,7 +20,7 @@ import { DONE_PCT, hasContent, subTest, topicTest } from '../lib/lesson'
 import { testLength } from '../lib/pace'
 import { AccountPromo } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
-import { levelsToNext, markN4, omamoriPair, PER_GAP, visibleTopics } from '../lib/modules'
+import { levelsToNext, markN4, omamoriPair, visibleTopics } from '../lib/modules'
 import { level as levelOf, useStore } from '../lib/store'
 import { continueLabel, resume, useUnfinished } from '../lib/unfinished'
 import { useTotalXp } from '../lib/today'
@@ -37,30 +37,30 @@ const headOf = (s: Subtopic) => (s.words ? imgOf(s) : `./heads/${s.id}.webp`)
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para el tema.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
 
 /** Secciones que se abren desde los headers de Home */
-type Section = WeeklyPlace | 'vocabulario' | 'N5' | 'N4'
+type Section = WeeklyPlace | 'misiones' | 'japon' | 'vocabulario' | 'N5' | 'N4'
 
 export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
   const [section, setSection] = useState<Section | null>(null)
-  const spot = useRef(0)
+  /** Por dónde iba Home y, dentro, la sección desde la que se abre un tema */
+  const spot = useRef(0), inner = useRef(0)
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
   useEffect(() => { spot.current = 0; setTopic(null); setSub(null); setSection(null) }, [home])
   useEffect(() => { if (place) { setTopic(null); setSub(null); setSection(place.id) } }, [place])
-  useEffect(() => { if (open) { setSection(null); setTopic(topicsOf('N4').find((t) => t.id === open.id) ?? null); setSub(null) } }, [open])
+  useEffect(() => { if (open) { inner.current = 0; setSection('N4'); setTopic(topicsOf('N4').find((t) => t.id === open.id) ?? null); setSub(null) } }, [open])
   // Al volver de una sección o de un tema, Home sigue donde estaba
   const inside = !!(topic || section)
   useLayoutEffect(() => { if (!inside) scroller()?.scrollTo(0, spot.current) }, [inside])
-  const enter = (go: () => void) => { spot.current = scroller()?.scrollTop ?? 0; go() }
-  const openTopic = (t: Topic) => enter(() => setTopic(t)), openSection = (s: Section) => () => enter(() => setSection(s))
+  // Tras la subida al principio que hace su cabecera
+  useEffect(() => { if (section && !topic) scroller()?.scrollTo(0, inner.current) }, [section, topic])
+  const openTopic = (t: Topic) => { (section ? inner : spot).current = scroller()?.scrollTop ?? 0; setTopic(t) }
+  const openSection = (s: Section) => () => { spot.current = scroller()?.scrollTop ?? 0; inner.current = 0; setSection(s) }
   useBack(!!section, () => setSection(null))
   useBack(!!topic, () => setTopic(null))
   useBack(!!sub, () => setSub(null))
   const romaji = useContext(RomajiOn)
-  const completed = useStore((s) => s.completed)
   const unlocked = useStore((s) => s.unlocked)
-  const state = useStore((s) => s)
-  const lv = levelOf(useTotalXp()).lv
   useEffect(markN4, [unlocked.N4])
 
   if (topic) return (
@@ -72,69 +72,11 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
 
   if (section) {
     const props = { start, onBack: () => setSection(null) }
-    return section === 'vocabulario' ? <VocabView {...props} /> : section === 'N5' || section === 'N4' ? <ExamView level={section} {...props} /> : <WeeklyView place={section} {...props} />
+    return section === 'vocabulario' ? <VocabView {...props} /> : section === 'misiones' ? <MissionsView {...props} /> : section === 'japon' ? <ZonesView {...props} />
+      : section === 'N5' || section === 'N4' ? <PracticeView level={section} onTopic={openTopic} {...props} /> : <WeeklyView place={section} {...props} />
   }
 
-  const n5 = topicsOf('N5'), n4 = topicsOf('N4')
-  const progress = (t: Topic) => ({
-    done: t.subtopics.filter((s) => (completed[s.id] ?? 0) >= DONE_PCT).length,
-    // Aprobar el test del tema lo completa aunque no se hayan hecho los subtemas por separado.
-    complete: (completed[t.id] ?? 0) >= DONE_PCT,
-  })
-  /** Número de cada tema, aunque entre medias haya alguno que aún no se ve */
-  const all = [...n5, ...n4]
-  const numOf = (t: Topic) => all.indexOf(t) + 1
-  /** El omamori que hay tras un tema, si le toca: uno cada dos temas, desde los que se van desbloqueando. Se abre con los dos temas de antes completados. */
-  const omamoriOf = (t: Topic) => {
-    const pair = omamoriPair(t)
-    return pair && { pair, status: `tema/${t.id}` in state.pearls ? 'open' as const : pair.every((x) => progress(x).complete) ? 'ready' as const : 'locked' as const }
-  }
-  /** Un grupo de temas, unidos por la línea de puntos que marca el orden, con un omamori cada dos desde que se desbloquean más. `more`: el nivel en el que sale el siguiente tema */
-  const grid = (list: Topic[], more?: number, name?: string) => (
-    <ol className="topic-grid">
-      {list.map((t, i) => {
-        const { done, complete } = progress(t), omamori = omamoriOf(t)
-        return (
-          <li key={t.id} value={numOf(t)} className={`topic-step ${complete ? 'done' : ''}`}>
-            <span className="tc-num" aria-hidden>{numOf(t)}</span>
-            <button className={`topic-card ${complete ? 'done' : ''}`} onClick={() => ready(t) && openTopic(t)}>
-              <Cover id={t.id} tag={complete ? '✓ Tema completado' : undefined} />
-              <Grade pct={completed[t.id]} />
-              <span className="tc-body">
-                <span className="tc-title">{t.title}</span>
-                <span className="tc-jp" lang="ja"><Ja text={t.jp} /></span>
-                <span className="tc-bar"><span style={{ width: `${complete ? 100 : (done / t.subtopics.length) * 100}%` }} /></span>
-                {!complete && <span className="tc-meta">{done}/{t.subtopics.length} subtemas</span>}
-              </span>
-            </button>
-            {omamori && i < list.length - 1 && <TopicOmamori {...omamori} />}
-          </li>
-        )
-      })}
-      {more !== undefined && (
-        <li className="topic-step topic-next">
-          <span className="tc-num" aria-hidden><Icon name="lock" size={20} /></span>
-          <p>Los siguientes módulos aparecerán cuando alcances el <b>nivel {more} de experiencia</b> en la barra de progreso. Aunque, si te examinas del Test JLPT {name} y lo apruebas, se desbloquearán todos automáticamente.</p>
-        </li>
-      )}
-    </ol>
-  )
   const weekly = (place: WeeklyPlace) => <WeeklySection place={place} start={start} onOpen={openSection(place)} />
-  /** Los temas del N4, con el karaoke, las historietas y guerrilla repartidos entre ellos de dos en dos. Los que se van desbloqueando salen al final. */
-  const level = () => {
-    const name = 'N4', list = visibleTopics(state, name), next = levelsToNext(state, name)
-    const part = (i: number) => (i < 3 ? grid(list.slice(i * PER_GAP, (i + 1) * PER_GAP)) : grid(list.slice(3 * PER_GAP), next === null ? undefined : lv + next, name))
-    return (<>
-      {part(0)}
-      {weekly('karaoke')}
-      {part(1)}
-      {weekly('historietas')}
-      {part(2)}
-      <TravelCard start={start} onOpen={openTopic} />
-      {part(3)}
-    </>)
-  }
-
   return (
     <div className="page">
       <section className="hero">
@@ -145,28 +87,70 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
 
       <NextStop start={start} onOpen={onRoute} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
-      {weekly('japon')}
+      <MissionsSection start={start} onOpen={openSection('misiones')} />
+      <ZoneSection start={start} onOpen={openSection('japon')} />
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
-
-      {unlocked.N4 ? (
-        <>
-          <ExamCard start={start} level="N5" onOpen={openSection('N5')} />
-          <h2 className="level-title"><span className="level-pill n4">N4</span> Nivel intermedio</h2>
-          {level()}
-        </>
-      ) : (
-        // Los temas del N5 están en Ruta
-        <>
-          {weekly('karaoke')}
-          {weekly('historietas')}
-          <TravelCard start={start} onOpen={openTopic} />
-        </>
-      )}
+      {weekly('karaoke')}
+      {weekly('historietas')}
+      <TravelCard start={start} onOpen={openTopic} />
       <DealsSection onShop={onShop} />
       <RouteCard onOpen={onRoute} />
-      {/* El último, el examen del nivel que se estudia */}
-      <ExamCard start={start} level={unlocked.N4 ? 'N4' : 'N5'} onOpen={openSection(unlocked.N4 ? 'N4' : 'N5')} />
+      {/* El último, el nivel que se estudia */}
+      <PracticeCard level="N5" onOpen={openSection('N5')} />
+      {unlocked.N4 && <PracticeCard level="N4" onOpen={openSection('N4')} />}
     </div>
+  )
+}
+
+/** Página de un nivel: todos sus módulos seguidos, unidos por la línea de puntos, con un omamori cada dos, y al final su examen */
+function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | 'N4'; start: StartQuiz; onBack: () => void; onTopic: (t: Topic) => void }) {
+  const state = useStore((s) => s), { completed } = state
+  const lv = levelOf(useTotalXp()).lv, next = levelsToNext(state, name), list = visibleTopics(state, name)
+  const low = name.toLowerCase()
+  const progress = (t: Topic) => ({
+    done: t.subtopics.filter((s) => (completed[s.id] ?? 0) >= DONE_PCT).length,
+    // Aprobar el test del tema lo completa aunque no se hayan hecho los subtemas por separado.
+    complete: (completed[t.id] ?? 0) >= DONE_PCT,
+  })
+  /** Número de cada tema, aunque entre medias haya alguno que aún no se ve */
+  const all = [...topicsOf('N5'), ...topicsOf('N4')]
+  const numOf = (t: Topic) => all.indexOf(t) + 1
+  /** El omamori que hay tras un tema, si le toca: uno cada dos temas. Se abre con los dos temas de antes completados. */
+  const omamoriOf = (t: Topic) => {
+    const pair = omamoriPair(t)
+    return pair && { pair, status: `tema/${t.id}` in state.pearls ? 'open' as const : pair.every((x) => progress(x).complete) ? 'ready' as const : 'locked' as const }
+  }
+  return (
+    <SectionPage title={`Practicar ${name}`} jp={`${name}の練習{れんしゅう}`} img={`practica-${low}`} lead="Toca un módulo para ver su teoría y practicarlo. Al final te espera el examen." onBack={onBack}>
+      <ol className="topic-grid">
+        {list.map((t, i) => {
+          const { done, complete } = progress(t), omamori = omamoriOf(t)
+          return (
+            <li key={t.id} value={numOf(t)} className={`topic-step ${complete ? 'done' : ''}`}>
+              <span className="tc-num" aria-hidden>{numOf(t)}</span>
+              <button className={`topic-card ${complete ? 'done' : ''}`} onClick={() => ready(t) && onTopic(t)}>
+                <Cover id={t.id} tag={complete ? '✓ Tema completado' : undefined} />
+                <Grade pct={completed[t.id]} />
+                <span className="tc-body">
+                  <span className="tc-title">{t.title}</span>
+                  <span className="tc-jp" lang="ja"><Ja text={t.jp} /></span>
+                  <span className="tc-bar"><span style={{ width: `${complete ? 100 : (done / t.subtopics.length) * 100}%` }} /></span>
+                  {!complete && <span className="tc-meta">{done}/{t.subtopics.length} subtemas</span>}
+                </span>
+              </button>
+              {omamori && i < list.length - 1 && <TopicOmamori {...omamori} />}
+            </li>
+          )
+        })}
+        {next !== null && (
+          <li className="topic-step topic-next">
+            <span className="tc-num" aria-hidden><Icon name="lock" size={20} /></span>
+            <p>Los siguientes módulos aparecerán cuando alcances el <b>nivel {lv + next} de experiencia</b> en la barra de progreso. Aunque, si te examinas del Test JLPT {name} y lo apruebas, se desbloquearán todos automáticamente.</p>
+          </li>
+        )}
+      </ol>
+      <ExamSection start={start} level={name} />
+    </SectionPage>
   )
 }
 
@@ -175,9 +159,7 @@ function RouteCard({ onOpen }: { onOpen: () => void }) {
   const completed = useStore((s) => s.completed)
   const done = topicsOf('N5').some((t) => (completed[t.id] ?? 0) >= DONE_PCT)
   return (
-    <WeeklyModule place="ruta" title="¿A qué esperas? Aprende ya japonés" text="¡Practica con tu ruta y aprende como recomiendan, paso a paso!" onOpen={onOpen} action={
-      <div className="travel-go"><button className="btn primary" onClick={onOpen}>{done ? 'Seguir la ruta' : 'Empezar la ruta'}</button></div>
-    } />
+    <WeeklyModule place="ruta" img="japon" title="¿A qué esperas? Aprende ya japonés" text="¡Practica con tu ruta y aprende como recomiendan, paso a paso!" onOpen={onOpen} button={{ label: done ? 'Seguir la ruta' : 'Empezar la ruta', onClick: onOpen }} />
   )
 }
 

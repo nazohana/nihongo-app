@@ -1,5 +1,5 @@
 /**
- * Qué temas (módulos) de cada nivel del JLPT se ven en Temas: los primeros, repartidos de dos en dos entre los headers,
+ * Qué temas (módulos) de cada nivel del JLPT se ven: los primeros
  * y los demás de uno en uno al subir de nivel: cada tema es el premio de su nivel en el camino (lib/levels.ts).
  * Aprobar el Test JLPT de un nivel los enseña todos. Los ya empezados se ven siempre.
  */
@@ -8,9 +8,8 @@ import { getState, level, totalXp, update, type State } from './store'
 import type { Topic } from './types'
 
 type Jlpt = 'N5' | 'N4'
-/** Módulos entre header y header, y los que se ven desde el principio: hay cuatro huecos */
-export const PER_GAP = 2
-export const FIRST_TOPICS = 4 * PER_GAP
+/** Los que se ven desde el principio */
+export const FIRST_TOPICS = 8
 /** Niveles que hay que subir hasta el siguiente tema, con `n` ya desbloqueados. Fórmula del usuario, hacia arriba: 1 + n/2; pero el primero sale en el nivel 3. */
 const wait = (n: number) => (n ? Math.ceil(1 + n / 2) : 2)
 /** Niveles subidos con los que sale el desbloqueo número `k` (desde 1): en los niveles 3, 5, 7, 10, 13, 17, 21… */
@@ -71,9 +70,9 @@ export function levelTopics(s: State): Map<number, LevelTopic> {
   return out
 }
 
-/** Cada dos temas hay un omamori, solo a partir de los que se van desbloqueando: los dos que hay antes del que va tras `t`, o null si ahí no hay */
+/** Cada dos temas hay un omamori, desde el principio: los dos que hay antes del que va tras `t`, o null si ahí no hay */
 export function omamoriPair(t: Topic): [Topic, Topic] | null {
   if (t.level === 'viaje') return null
   const list = topicsOf(t.level), n = list.indexOf(t) + 1
-  return n >= FIRST_TOPICS && n % 2 === 0 && n < list.length ? [list[n - 2], t] : null
+  return n % 2 === 0 && n < list.length ? [list[n - 2], t] : null
 }

@@ -7,12 +7,16 @@
 .weekly-karaoke .weekly-top { height: calc(var(--art) * .4732 + 34px); }
 .topic-grid:has(+ .weekly-karaoke) { --line: .0446; }
 .weekly-karaoke { --tall: .4732; --line: .0446; --bg-top: #e33d23; color: #fff6e6; }
-.weekly-japon { --line: .0525; --bg-top: #132c4c; color: #fff6e6; }
+.weekly-misiones { --line: .0586; --bg-top: #b94a14; color: #fff6e6; }
+/* El animal de la zona de la Ruta en la que se está: su dibujo no lleva fondo */
+.weekly-japon { --line: .07; --bg-top: #34658f; color: #fff6e6; }
+:is(.weekly-practica-n5, .weekly-practica-n4) { --line: .0725; --bg-top: #104d42; color: #fff6e6; }
 .topic-grid:has(+ .weekly-historietas) { --line: .0781; }
 .weekly-historietas { --line: .0781; --bg-top: #e6a126; color: var(--ink); }
 .topic-grid:has(+ .weekly-guerrilla) { --line: .1032; }
 .weekly-guerrilla { --line: .1032; --bg-top: #2a7881; color: #fff6e6; }
-:is(.weekly-parada, .weekly-ruta) { --line: .1116; --bg-top: #132c4c; color: #fff6e6; }
+/* Los dos de la Ruta, con el mismo dibujo (media/japon.webp) */
+:is(.weekly-parada, .weekly-ruta) { --line: .0525; --bg-top: #132c4c; color: #fff6e6; }
 .weekly-vocabulario { --line: .0614; --bg-top: #5d5f20; color: #fff6e6; }
 .topic-grid:has(+ .weekly-examen-n5) { --line: .0725; }
 .weekly-examen-n5 { --line: .0725; --bg-top: #185751; color: #fff6e6; }
@@ -26,7 +30,7 @@
 .weekly-text p { margin: 16px 0 8px; text-wrap: balance; font-weight: 400; font-size: max(12px, calc(14px + var(--fs, 0px))); line-height: 1.4; }
 /* Crema sobre rojo contrasta menos: un punto más de grosor */
 .weekly-karaoke .weekly-text p { font-weight: 500; }
-/* Premio de la lección que recomienda Home: dos cápsulas amarillas, la del omamori dorado, que va girado y sobresale, y la de la XP */
+/* Premio de las misiones semanales y de la lección que recomienda Home: dos cápsulas amarillas, la del omamori dorado, que va girado y sobresale, y la de la XP */
 .weekly-prize { align-self: flex-start; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: #463226; font-weight: 800; }
 .weekly-gift { box-sizing: border-box; display: inline-flex; align-items: center; gap: .5px; height: 40px; padding: 0 13px 0 12px; border: 2px solid #463226; border-radius: 999px; background: #ffedb0; font-size: 16px; line-height: 1; }
 .weekly-xp { gap: 5px; padding: 0 12px 0 9px; }
@@ -57,10 +61,10 @@
 .sub-img .weekly-lock .ico { position: static; width: 44px; height: 44px; object-fit: contain; }
 /* La página de cada sección */
 .week-list { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.week-left { margin: 0 0 14px; }
 .week-note { margin: 14px 2px 26px; font-size: max(11px, calc(14px + var(--fs, 0px))); color: var(--muted); }
-/* La Ruta, al final: sin tarjetas, el botón va bajo el texto, sobre el color */
-.travel-go { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
-.travel-go .tag { align-self: flex-start; }
+/* Sin tarjetas, el botón va bajo el texto, sobre el color */
+.weekly-go { align-self: flex-start; margin-top: 14px; }
 /* Exámenes: la nota legal, debajo del color */
 .exam-note { grid-column: 1 / -1; margin: 4px 0 0; line-height: 1.5; font-size: max(10px, calc(13px + var(--fs, 0px))); color: var(--muted); }
 @media (max-width: 719px) {
@@ -92,6 +96,12 @@
   .weekly:has(.weekly-card:only-child) .weekly-cards { margin-top: 0; }
   .weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 18em; }
   .weekly-historietas:has(.weekly-card:only-child) .weekly-text p { max-width: 16em; }
-  .weekly-ruta .weekly-top { height: auto; min-height: calc(var(--art) * .4286); display: flex; }
-  .weekly-ruta .weekly-text { position: relative; inset: auto; padding-block: calc(var(--pop) + 24px) 28px; }
+  .weekly:not(:has(> .weekly-cards)) .weekly-top { height: auto; min-height: calc(var(--art) * .4286); display: flex; }
+  .weekly:not(:has(> .weekly-cards)) .weekly-text { position: relative; inset: auto; padding-block: calc(var(--pop) + 24px) 28px; }
+  /* Con varias tarjetas, el texto puede ser más alto que el dibujo: las tarjetas van debajo de los dos */
+  .weekly-misiones .weekly-top { height: auto; min-height: calc(var(--art) * .4286); display: flex; }
+  .weekly-misiones .weekly-text { position: relative; inset: auto; padding-block: calc(var(--pop) + 20px) 22px; }
+  .weekly-misiones .weekly-cards { margin-top: 0; }
 }
+/* Las tres misiones, en una fila si caben */
+@media (min-width: 1000px) { .weekly-misiones .weekly-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

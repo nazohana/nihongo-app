@@ -60,7 +60,7 @@ export interface QuizSpec {
   mission?: { /** Falta si no es la de esta semana */ week?: string; theme: Theme; stage: number }
   /** Canción o historieta: su clave de esta semana en State.completed (weekScore, en lib/weekly.ts) */
   weekly?: string
-  /** La lección que recomienda Home, hecha desde su tarjeta: da la XP por HOME_TIMES y un omamori dorado una vez, con esta clave (homePrize, en lib/pearls.ts) */
+  /** La lección que recomienda Home, hecha desde su tarjeta, o una misión semanal: da la XP por HOME_TIMES y un omamori dorado una vez, con esta clave (homePrize y weeklyPrize, en lib/pearls.ts) */
   recommended?: string
   /** Prueba de nivel (lib/placement.ts): el tema de cada pregunta. Al terminar pone nota a los temas. */
   placement?: string[]
@@ -169,7 +169,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const boost = boostOn(getState().pearls)
     const { week: mWeek, theme } = spec.mission ?? {}
     const mission = mWeek && theme && !isMissionDone(getState().pearls, mWeek) ? missionKey(mWeek, theme) : undefined
-    // La lección que recomienda Home: el triple de XP y un omamori dorado la primera vez; repetirla da el premio de un test
+    // Las misiones semanales y la lección que recomienda Home: el triple de XP y un omamori dorado la primera vez; repetirla da el premio de un test
     const recommended = spec.recommended && !(spec.recommended in getState().pearls) ? spec.recommended : undefined
     recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(recommended && { xp: testXp({ correct: score, total }) * HOME_TIMES }) }, spec.completes)
     // La misión de esta semana queda apuntada con su tema
