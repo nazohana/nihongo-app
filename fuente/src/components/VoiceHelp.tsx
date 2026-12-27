@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { isIos } from '../lib/install'
 import { speak } from '../lib/speech'
-import './voice-help.css'
+import { Notice } from './Notice'
 
 /*
  * Nombres de los menús según las ayudas de Apple (support.apple.com/es-es/guide/iphone/iph96b214f0/ios), Google (support.google.com/accessibility/android/answer/6006983)
@@ -28,14 +28,12 @@ export function VoiceTip() {
   const [open, setOpen] = useState(() => seen() < TIMES)
   if (!open) return null
   return (
-    <aside className="voice-tip">
-      <span className="voice-tip-i" aria-hidden>i</span>
-      <div>
-        <p><b>¿Escuchas el audio robótico?</b> Cámbialo en tus ajustes. {SHORT[deviceNow()]}</p>
-        <p>Tienes más información al final de tu perfil.</p>
-        <button className="link" onClick={() => { setSeen(TIMES); setOpen(false) }}>Entendido</button>
+    <Notice info title="¿Escuchas el audio robótico?">
+      <p>Cámbialo en tus ajustes. {SHORT[deviceNow()]} Tienes más información al final de tu perfil.</p>
+      <div className="btn-row">
+        <button className="btn primary" onClick={() => { setSeen(TIMES); setOpen(false) }}>Entendido</button>
       </div>
-    </aside>
+    </Notice>
   )
 }
 /** Al responder una actividad con el aviso a la vista, cuenta como vista */

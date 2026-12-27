@@ -5,7 +5,7 @@ export const t07: Topic = {
  "id": "t07",
  "title": "Aficiones e invitaciones",
  "jp": "しゅみ",
- "intro": "En este tema hablas de lo que te gusta hacer en tu tiempo libre e invitas a otras personas a hacer planes contigo.\n\n> 趣味{しゅみ}は 読書{どくしょ}です。 | Mi afición es la lectura.\n> いっしょに 映画{えいが}を 見{み}ませんか。 | ¿Vemos una película juntos?\n> ええ、見{み}ましょう。 | Sí, veámosla.\n\n## Qué verás\n- Hablar de aficiones con **好{す}き** y **できます**\n- Invitar con **〜ませんか** y proponer con **〜ましょう**\n- Ir a hacer algo: **〜に 行{い}きます**\n- Hablar de eventos: **〜で 〜が あります**",
+ "intro": "En esta ruta hablas de lo que te gusta hacer en tu tiempo libre e invitas a otras personas a hacer planes contigo.\n\n> 趣味{しゅみ}は 読書{どくしょ}です。 | Mi afición es la lectura.\n> いっしょに 映画{えいが}を 見{み}ませんか。 | ¿Vemos una película juntos?\n> ええ、見{み}ましょう。 | Sí, veámosla.\n\n## Qué verás\n- Hablar de aficiones con **好{す}き** y **できます**\n- Invitar con **〜ませんか** y proponer con **〜ましょう**\n- Ir a hacer algo: **〜に 行{い}きます**\n- Hablar de eventos: **〜で 〜が あります**",
  "subtopics": [
   {
    "id": "t07s1",

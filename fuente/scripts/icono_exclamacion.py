@@ -1,4 +1,4 @@
-"""Icono de «Guarda tu progreso»: quita el fondo blanco del original (/mnt/project-files/nihongo-app/iconos/exclamacion.png, Figma 64:2) y lo deja centrado.
+"""Icono de los avisos (el de información, informacion.png, Figma 73:5, ya tiene el fondo transparente). El de «Guarda tu progreso»: quita el fondo blanco del original (/mnt/project-files/nihongo-app/iconos/exclamacion.png, Figma 64:2) y lo deja centrado.
 Desde fuente/: python3 scripts/icono_exclamacion.py <exclamacion.png>"""
 import sys
 from PIL import Image, ImageChops, ImageDraw, ImageFilter

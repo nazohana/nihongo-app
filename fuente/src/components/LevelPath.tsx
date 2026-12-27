@@ -17,7 +17,7 @@ import './path.css'
 
 /** Dibujo del examen JLPT, para los premios y la compra */
 export const EXAM_ART = './covers/exam.webp'
-export const PRIZE_NAME: Record<PrizeKind, string> = { tema: 'un tema nuevo', pieza: 'una pieza mística', omamori: 'un omamori', perlas: 'perlas', avatar: 'un espíritu exclusivo', x2: 'X2 en experiencia', examen: 'un examen JLPT gratis' }
+export const PRIZE_NAME: Record<PrizeKind, string> = { tema: 'una ruta nueva', pieza: 'una pieza mística', omamori: 'un omamori', perlas: 'perlas', avatar: 'un espíritu exclusivo', x2: 'X2 en experiencia', examen: 'un examen JLPT gratis' }
 
 /** En el bocadillo de un nivel: la XP con la que se desbloquea, debajo de su símbolo */
 const LevelXp = ({ lv }: { lv: number }) => <><XpIcon alt="Puntos de experiencia para desbloquearlo: " /><b>{levelXp(lv).toLocaleString('es-ES', { useGrouping: true })}</b></>
@@ -80,7 +80,7 @@ const TopicArt = ({ id, className }: { id: string; className: string }) => <span
 export const topicTitle = (id: string) => TOPICS.find((t) => t.id === id)!.title
 
 function prizeText({ kind, pearls, avatar, topic }: LevelPrize) {
-  if (kind === 'tema') return `Tema: ${topicTitle(topic!)}`
+  if (kind === 'tema') return `Ruta: ${topicTitle(topic!)}`
   if (kind === 'avatar') return photoName(`nivel/${avatar}`)
   if (kind === 'pieza') return 'Pieza mística'
   if (kind === 'perlas') return `${pearls} perlas`
@@ -208,7 +208,7 @@ export function LevelPathView({ onClose, onTopic }: { onClose: () => void; /** A
                 <div className="path-card">
                   <span className="path-art"><PrizeArt prize={p} />{p.got && <span className={`stamp stamp-ok ${at >= 0 ? 'stamping' : ''}`}><span>Obtenido</span></span>}</span>
                   <b>{prizeText(p)}</b>
-                  {p.got ? p.topic && <button className="link" onClick={() => onTopic(p.topic!)}>Ver tema</button>
+                  {p.got ? p.topic && <button className="link" onClick={() => onTopic(p.topic!)}>Ver ruta</button>
                     : claim ? <button className="btn primary small" disabled={running} onClick={() => claimLevel(p.lv)} aria-label={`Recoger el premio del nivel ${p.lv}`}>Recoger</button>
                     : <small><Xp n={levelXp(p.lv) - xp} /> más</small>}
                 </div>

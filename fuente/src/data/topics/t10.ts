@@ -5,7 +5,7 @@ export const t10: Topic = {
  "id": "t10",
  "title": "Viajes y vacaciones",
  "jp": "やすみのひ",
- "intro": "En este tema cuentas cómo fueron tus vacaciones: qué hiciste, cómo estuvo, qué te gustó más y adónde quieres ir.\n\n> 京都{きょうと}は きれいでした。 | Kioto era precioso.\n> すしは おいしかったです。 | El sushi estaba buenísimo.\n> 北海道{ほっかいどう}へ 行{い}きたいです。 | Quiero ir a Hokkaido.\n\n## Qué verás\n- El **pasado de los adjetivos** い y な\n- Comparar: **〜より**, **〜の 中{なか}で 〜が いちばん**\n- Deseos: **〜たいです**\n- Conectar ideas: **それから・でも・そして**",
+ "intro": "En esta ruta cuentas cómo fueron tus vacaciones: qué hiciste, cómo estuvo, qué te gustó más y adónde quieres ir.\n\n> 京都{きょうと}は きれいでした。 | Kioto era precioso.\n> すしは おいしかったです。 | El sushi estaba buenísimo.\n> 北海道{ほっかいどう}へ 行{い}きたいです。 | Quiero ir a Hokkaido.\n\n## Qué verás\n- El **pasado de los adjetivos** い y な\n- Comparar: **〜より**, **〜の 中{なか}で 〜が いちばん**\n- Deseos: **〜たいです**\n- Conectar ideas: **それから・でも・そして**",
  "subtopics": [
   {
    "id": "t10s1",

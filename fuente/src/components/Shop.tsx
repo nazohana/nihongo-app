@@ -226,7 +226,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
 
       <section className="card-section">
         <h2>Examen JLPT</h2>
-        <p className="muted">También está al final de los temas de cada nivel. A veces sale uno gratis en un omamori.</p>
+        <p className="muted">También está al final de las rutas de cada nivel. A veces sale uno gratis en un omamori.</p>
         <div className="shop-grid"><ExamProduct level="N5" start={start} /><ExamProduct level="N4" start={start} /></div>
       </section>
 

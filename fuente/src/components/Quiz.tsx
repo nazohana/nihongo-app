@@ -310,7 +310,7 @@ function Placement({ topics }: { topics: string[] }) {
   const state = getState(), done = topicsOf('N5').filter((t) => isDone(state.completed, t.id)).length, now = currentTopic(state), zone = now && ZONES.find((z) => z.topic === now.id)
   return (
     <div className="placement">
-      <p>{done ? <>Parece que ya dominas <b>{done} de los {total} temas</b> del N5.</> : <>Ya sabemos por dónde vas en los <b>{total} temas</b> del N5.</>} En Ruta verás la nota aproximada de los que ya te suenan.</p>
+      <p>{done ? <>Parece que ya dominas <b>{done} de las {total} rutas</b> del N5.</> : <>Ya sabemos por dónde vas en las <b>{total} rutas</b> del N5.</>} En Ruta verás la nota aproximada de las que ya te suenan.</p>
       <p>{zone ? <>Tu Ruta empieza en <b>{zone.name}</b>, por <b>{nextLesson(state).title}</b>.</> : <>Te recomendamos seguir por <b>{nextLesson(state).title}</b>.</>}</p>
     </div>
   )

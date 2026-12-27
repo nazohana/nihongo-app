@@ -403,13 +403,13 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-body:has(+ .chev) { padding-right: 0; }
 
 /* Cabecera con ilustración a todo el ancho y el título en blanco encima, sobre un degradado que crece con él (HeroHeader) */
-.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: min(clamp(250px, 68vw, 440px), 46vh); margin: -10px calc(50% - 50vw) 22px; border: var(--border); border-radius: 0 0 24px 24px; background: rgb(var(--shade)); color: #fff; overflow: hidden; }
+.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: calc(min(clamp(250px, 68vw, 440px), 46vh) + 49px); margin: -10px calc(50% - 50vw) 22px; border: var(--border); border-radius: 0 0 24px 24px; background: rgb(var(--shade)); color: #fff; overflow: hidden; }
 .hero-head > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 /* Los tres viajeros llegan arriba del dibujo: se recorta solo por abajo */
 .hero-head > img[src$="heads/t00.webp"] { object-position: 50% 0; }
 /* Con el dibujo sin fondo: entero, centrado y tan grande como quepa sobre el título, con una trama detrás (lib/pattern.ts) */
 .hero-cut { flex-direction: column; align-items: center; justify-content: flex-end; min-height: 0; }
-.hero-cut > img { position: relative; inset: auto; z-index: 1; width: min(76vw, 340px); height: clamp(220px, 66vw, 290px); margin-top: 16px; object-fit: contain; object-position: 50% 100%; }
+.hero-cut > img { position: relative; inset: auto; z-index: 1; width: min(76vw, 340px); height: clamp(220px, 66vw, 290px); margin-top: 45px; object-fit: contain; object-position: 50% 100%; }
 /* Filo crema: el contorno de tinta no se pierde en el fondo oscuro */
 .hero-cut > img { filter: drop-shadow(2px 0 #fff3d6) drop-shadow(-2px 0 #fff3d6) drop-shadow(0 2px #fff3d6) drop-shadow(0 -2px #fff3d6); }
 .hero-cut > .hero-head-text { padding-top: 24px; margin-top: -6px; background: linear-gradient(to top, rgb(var(--shade)) calc(100% - 46px), rgb(var(--shade) / 0)); }
@@ -422,11 +422,11 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .hero-head-over { font-weight: 700; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .hero-head-jp { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); }
 .hero-head rt { color: inherit; }
-.hero-sec { border-width: 2.5px 0; border-radius: 0; min-height: min(clamp(220px, 58vw, 380px), 46vh); margin-top: 0; }
+.hero-sec { border-width: 2.5px 0; border-radius: 0; min-height: calc(min(clamp(220px, 58vw, 380px), 46vh) + 49px); margin-top: 0; }
 .hero-sec .hero-head-text h2 { display: block; margin: 0; font-size: min(max(20px, calc(30px + var(--fs, 0px))), 11.5vw); }
 .hero-head + .btn.wide { margin: 0 0 18px; }
 .hero-lead { margin: 0; font-size: max(12px, calc(16px + var(--fs, 0px))); font-weight: 600; line-height: 1.4; }
-@media (max-width: 600px) { .hero-head-text { padding: 76px 16px 12px; } .hero-head .icon-btn { left: 16px; } }
+@media (max-width: 600px) { .hero-head-text { padding: 76px 16px 32px; } .hero-head .icon-btn { left: 16px; } }
 /* La misma cabecera dentro de un test (misión y karaoke): se desliza a todo el ancho y lo demás sigue en la columna de las actividades */
 .mission-intro, .quiz-body:has(> .hero-head) { --side: max(48px, calc(50vw - 380px)); max-width: none; padding: 0 var(--side) 160px; }
 @media (max-width: 600px) { .mission-intro, .quiz-body:has(> .hero-head) { --side: 16px; } }
@@ -434,11 +434,11 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .quiz .hero-head-text { padding-left: var(--side); padding-right: var(--side); }
 /* A partir de un móvil grande, el texto a la izquierda y el dibujo a la derecha, fundido con el color: el título no le pisa la cara a nadie */
 @media (min-width: 460px) {
-  .hero-head { min-height: min(clamp(220px, 42vw, 440px), 46vh); }
-  .hero-sec { min-height: min(clamp(200px, 40vw, 380px), 46vh); }
+  .hero-head { min-height: calc(min(clamp(220px, 42vw, 440px), 46vh) + 49px); }
+  .hero-sec { min-height: calc(min(clamp(200px, 40vw, 380px), 46vh) + 49px); }
   .hero-head > img { left: auto; right: 0; width: 58%; mask: linear-gradient(to right, transparent, #000 30%); }
   .hero-head > .hero-head-text { padding-right: 53%; padding-bottom: clamp(16px, 3vw, 28px); background: none; }
-  .hero-cut { min-height: min(clamp(240px, 42vw, 440px), 46vh); }
+  .hero-cut { min-height: calc(min(clamp(240px, 42vw, 440px), 46vh) + 49px); }
   .hero-cut > img { position: absolute; inset: 14px 5% 0 auto; width: 42%; height: calc(100% - 14px); margin: 0; mask: none; }
   .hero-cut > .hero-head-text { margin: 0; flex: 1; justify-content: flex-end; background: linear-gradient(to right, rgb(var(--shade)) 34%, rgb(var(--shade) / 0) 62%); }
   .hero-head > .hero-head-text :is(h1, h2) { font-size: min(max(20px, clamp(28px, 4.6vw - 4px, 38px) + var(--fs, 0px)), 6.4vw); }

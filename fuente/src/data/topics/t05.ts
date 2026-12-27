@@ -5,7 +5,7 @@ export const t05: Topic = {
  "id": "t05",
  "title": "La casa",
  "jp": "いえ",
- "intro": "En este tema describes tu casa: qué hay, dónde está cada cosa y cómo es. Aprendes a distinguir **あります** (cosas) de **います** (seres vivos) y a usar los adjetivos.\n\n> 部屋{へや}に ベッドが あります。 | En la habitación hay una cama.\n> 家{いえ}に ねこが います。 | En casa hay un gato.\n> 私{わたし}の 家{いえ}は 狭{せま}いです。 | Mi casa es pequeña.\n\n## Qué verás\n- **あります / います**: existencia y posesión\n- Posiciones: **上{うえ}・下{した}・中{なか}・前{まえ}・後{うし}ろ・となり**\n- Adjetivos **い** y **な**: afirmar, negar y describir",
+ "intro": "En esta ruta describes tu casa: qué hay, dónde está cada cosa y cómo es. Aprendes a distinguir **あります** (cosas) de **います** (seres vivos) y a usar los adjetivos.\n\n> 部屋{へや}に ベッドが あります。 | En la habitación hay una cama.\n> 家{いえ}に ねこが います。 | En casa hay un gato.\n> 私{わたし}の 家{いえ}は 狭{せま}いです。 | Mi casa es pequeña.\n\n## Qué verás\n- **あります / います**: existencia y posesión\n- Posiciones: **上{うえ}・下{した}・中{なか}・前{まえ}・後{うし}ろ・となり**\n- Adjetivos **い** y **な**: afirmar, negar y describir",
  "subtopics": [
   {
    "id": "t05s1",

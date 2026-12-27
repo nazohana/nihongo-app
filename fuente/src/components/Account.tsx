@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useBack } from '../lib/back'
 import { confirmWithGoogle, deleteAccount, resetPassword, signIn, signInGoogle, signOut, signUp, useAccount } from '../lib/account'
 import { showSnack } from './Snackbar'
+import { Notice } from './Notice'
 import './account.css'
 
 /** «Tu cuenta», en Perfil: sin haber entrado, una tarjeta debajo del nivel (top); después, tras los ajustes */
@@ -147,26 +148,15 @@ export function AccountPromo({ onOpen }: { onOpen: () => void }) {
   const [hidden, setHidden] = useState(() => localStorage.getItem(PROMO) === 'no')
   if (hidden || a.uid) return null
   return (
-    <aside className="account-promo">
-      <PromoMark />
-      <h2>Guarda tu progreso</h2>
+    <Notice title="Guarda tu progreso">
       <p>Crea una cuenta gratis y síguelo en todos tus dispositivos.</p>
       <div className="btn-row">
         <button className="btn primary" onClick={onOpen}>Crear cuenta o entrar</button>
         <button className="link" onClick={() => { localStorage.setItem(PROMO, 'no'); setHidden(true) }}>Ahora no</button>
       </div>
-    </aside>
+    </Notice>
   )
 }
-
-/** El saliente redondo de la tarjeta, con el mismo trazo y fondo, y su exclamación (scripts/icono_exclamacion.py) */
-const PromoMark = () => (
-  <svg className="promo-mark" viewBox="0 0 76 60" width="76" height="60" aria-hidden>
-    <path className="promo-bump" d="M0 38.75C7 38.75 9 36 10.5 30A28 28 0 0 1 65.5 30C67 36 69 38.75 76 38.75V44H0Z" />
-    <path className="promo-line" d="M0 38.75C7 38.75 9 36 10.5 30A28 28 0 0 1 65.5 30C67 36 69 38.75 76 38.75" />
-    <image href="./icons/exclamacion.webp" x="16" y="13" width="44" height="44" />
-  </svg>
-)
 
 const GoogleLogo = () => (
   <svg viewBox="0 0 48 48" width="22" height="22" aria-hidden>
