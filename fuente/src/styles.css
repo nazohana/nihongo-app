@@ -386,6 +386,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .hero-head .icon-btn { position: absolute; z-index: 2; top: 14px; left: max(48px, calc(50vw - 520px)); color: var(--ink); }
 .hero-head-text { position: relative; z-index: 1; width: 100%; padding: 76px max(48px, calc(50vw - 520px)) 18px; background: linear-gradient(to top, rgb(var(--shade) / .88), rgb(var(--shade) / .6) calc(100% - 100px), rgb(var(--shade) / 0)); display: flex; flex-direction: column; gap: 4px; }
 .hero-head :is(h1, h2) { margin: 0; font-size: max(20px, calc(32px + var(--fs, 0px))); line-height: 1.2; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
+@media (max-width: 459px) { .hero-head :is(h1, h2) { text-wrap: wrap; } }
 .hero-head h1:has(ruby) { line-height: 1.5; }
 .hero-head-over { font-weight: 700; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .hero-head-jp { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); }

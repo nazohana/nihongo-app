@@ -72,6 +72,8 @@
   .weekly-top > img { position: static; display: block; margin-left: calc(100vw - var(--art)); }
   .weekly-text { position: static; width: auto; padding: 14px 20px 18px; }
   .weekly-text h2 { font-size: calc(38px + var(--fs, 0px)); }
+  /* Aquí va debajo del dibujo: cada línea llega hasta el borde derecho */
+  .weekly-text p { text-wrap: wrap; }
   .weekly-cards { margin-top: 0; padding: 0 16px 6px; }
   /* El premio, en vertical, en el hueco a la izquierda del dibujo, con el lazo del omamori a 4px del borde del fondo; en móviles estrechos el dibujo mengua para dejarle sitio y el título baja si no cabe */
   .weekly, .topic-grid { --art: max(100vw, min(537px, (100vw - 74px) / .595)); }
