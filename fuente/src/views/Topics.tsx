@@ -120,7 +120,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
     </ol>
   )
   const weekly = (place: WeeklyPlace) => <WeeklySection place={place} start={start} onOpen={openSection(place)} />
-  /** Los temas del N4, con el karaoke, las historietas y guerrilla repartidos entre ellos de dos en dos, y su examen. Los que se van desbloqueando salen al final. */
+  /** Los temas del N4, con el karaoke, las historietas y guerrilla repartidos entre ellos de dos en dos. Los que se van desbloqueando salen al final. */
   const level = () => {
     const name = 'N4', list = visibleTopics(state, name), next = levelsToNext(state, name)
     const part = (i: number) => (i < 3 ? grid(list.slice(i * PER_GAP, (i + 1) * PER_GAP)) : grid(list.slice(3 * PER_GAP), next === null ? undefined : lv + next, name))
@@ -132,7 +132,6 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
       {part(2)}
       <TravelCard start={start} onOpen={openTopic} />
       {part(3)}
-      <ExamCard start={start} level={name} onOpen={openSection(name)} />
     </>)
   }
 
@@ -159,13 +158,14 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
         // Los temas del N5 están en Ruta
         <>
           {weekly('karaoke')}
-          <ExamCard start={start} level="N5" onOpen={openSection('N5')} />
           {weekly('historietas')}
           <TravelCard start={start} onOpen={openTopic} />
         </>
       )}
       <DealsSection onShop={onShop} />
       <RouteCard onOpen={onRoute} />
+      {/* El último, el examen del nivel que se estudia */}
+      <ExamCard start={start} level={unlocked.N4 ? 'N4' : 'N5'} onOpen={openSection(unlocked.N4 ? 'N4' : 'N5')} />
     </div>
   )
 }
@@ -173,9 +173,9 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
 /** Entrada a la pestaña Ruta, con los temas del N5 */
 function RouteCard({ onOpen }: { onOpen: () => void }) {
   const completed = useStore((s) => s.completed)
-  const n5 = topicsOf('N5'), done = n5.filter((t) => (completed[t.id] ?? 0) >= DONE_PCT).length
+  const done = topicsOf('N5').some((t) => (completed[t.id] ?? 0) >= DONE_PCT)
   return (
-    <WeeklyModule place="ruta" title="Sigue tu ruta" text={`Aprende el N5 viajando por el Japón feudal, de Edo a Okinawa. ${done ? `Llevas ${done} de ${n5.length} módulos.` : `Son ${n5.length} módulos.`}`} onOpen={onOpen} action={
+    <WeeklyModule place="ruta" title="¿A qué esperas? Aprende ya japonés" text="¡Practica con tu ruta y aprende como recomiendan, paso a paso!" onOpen={onOpen} action={
       <div className="travel-go"><button className="btn primary" onClick={onOpen}>{done ? 'Seguir la ruta' : 'Empezar la ruta'}</button></div>
     } />
   )

@@ -34,13 +34,13 @@ export function useCut() {
   return ref
 }
 
-/** Módulo de Home: header a todo el ancho, con su dibujo (public/media/<place>.webp) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas, o el tiempo que queda. `onOpen`: al tocar el header se abre su sección. */
+/** Módulo de Home: header a todo el ancho, con su dibujo (public/media/<place>.webp; los dos de la Ruta llevan el mismo) y las tarjetas dentro. `prize`: si queda algo por hacer que dé el premio. `action`: lo que va debajo del texto, sobre el color, si no lleva tarjetas, o el tiempo que queda. `onOpen`: al tocar el header se abre su sección. */
 export function WeeklyModule({ place, title, text, prize, action, row, onOpen, children }: { place: 'parada' | 'vocabulario' | 'japon' | 'karaoke' | 'historietas' | 'ruta' | 'guerrilla' | 'examen-n5' | 'examen-n4' | 'gangas'; title: string; text: string; prize?: boolean; action?: ReactNode; onOpen: () => void; /** Las tarjetas, en una fila que se desliza de lado */ row?: boolean; children?: ReactNode }) {
   const ref = useCut()
   return (
     <section ref={ref} className={`weekly weekly-${place}`} id={place}>
       <div className="weekly-top">
-        <img src={`./media/${place}.webp`} alt="" />
+        <img src={`./media/${place === 'ruta' ? 'parada' : place}.webp`} alt="" />
         <div className="weekly-text">{prize && <WeeklyPrize />}<h2>{title}<span className="weekly-chev" aria-hidden>{'\u00a0›'}</span></h2><p>{text}</p>{action}</div>
       </div>
       <button className="weekly-open" onClick={onOpen} aria-label={`Ver ${title}`} />

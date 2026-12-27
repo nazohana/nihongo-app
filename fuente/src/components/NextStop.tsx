@@ -4,6 +4,7 @@ import { SUB_DESC } from '../data/subinfo'
 import { topicsOf } from '../data/topics'
 import { Es } from '../lib/furigana'
 import { visibleTopics } from '../lib/modules'
+import { homePrize } from '../lib/pearls'
 import { currentTopic, nextIn, opensAt, practice, stepsOf, testOf, type Step } from '../lib/route'
 import { useStore } from '../lib/store'
 import { continueLabel, useUnfinished } from '../lib/unfinished'
@@ -32,11 +33,13 @@ export function NextStop({ start, onOpen }: { start: StartQuiz; onOpen: () => vo
   const card = next ? cardOf(next) : { tag: 'Repaso', img: './covers/exam.webp', title: 'Repasa el N5', text: 'Preguntas de todos los temas que has visto en la Ruta.' }
   /** Algún paso de la Ruta ya tiene nota */
   const begun = Object.keys(completed).some((id) => /^t(?!00)\d\d/.test(id))
+  /** El premio de lo semanal, una vez por lección */
+  const prize = !!next && !(homePrize(next.id) in state.pearls)
   return (
-    <WeeklyModule place="parada" onOpen={onOpen} title={next ? 'Comienza aquí tu aprendizaje' : closed ? '¡Vas al día!' : '¡Ruta completada!'}
+    <WeeklyModule place="parada" onOpen={onOpen} prize={prize} title={next ? 'Comienza aquí tu aprendizaje' : closed ? '¡Vas al día!' : '¡Ruta completada!'}
       text={next ? 'La ruta está pensada para que vayas aprendiendo poco a poco, inspirada en Minna no Nihongo y Marugoto. ¡Empieza ya!' : closed ? `La siguiente zona se abre ${level ? `en el nivel ${level}` : 'al subir de nivel'}` : 'Has recorrido todo Japón'}>
       <WeeklyCard repeat img={card.img} tag={card.tag} place={next && zone!.name} title={card.title} text={<Es text={card.text} />}
-        cta={left ? continueLabel(left.saved) : !next ? 'Practicar' : begun ? 'Continuar ruta' : 'Comenzar japonés'} onOpen={() => start(next ? testOf(next) : practice())} />
+        cta={left ? continueLabel(left.saved) : !next ? 'Practicar' : begun ? 'Continuar ruta' : 'Comenzar japonés'} onOpen={() => start(next ? { ...testOf(next), recommended: homePrize(next.id) } : practice())} />
     </WeeklyModule>
   )
 }

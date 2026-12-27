@@ -86,6 +86,12 @@ export function Rules() {
         <li>Toca el header para ver las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes, con el premio de cualquier test.</li>
       </ul>
 
+      <h4>Lección de la ruta en Home</h4>
+      <ul>
+        <li>El primer módulo de Home te propone la lección de la Ruta que te toca. Si la haces desde ahí, recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes.</li>
+        <li>Es una vez por lección: si la repites, o si la haces desde la Ruta, recibes la experiencia y el omamori de cualquier test.</li>
+      </ul>
+
       <h4>Conoce más de cada zona</h4>
       <ul>
         <li>Cada zona de la Ruta tiene, junto al camino, una actividad propia: un relato, una canción o una historieta. No hace falta para avanzar.</li>

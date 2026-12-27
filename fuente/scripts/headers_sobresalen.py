@@ -93,18 +93,6 @@ grain = d.mean(2, keepdims=True) * .8
 out[low:, :, :3] = np.clip(own * ink + (SKY + grain) * (1 - ink), 0, 255)[low:]
 save(out, 'parada')
 
-# Sigue tu ruta: el mapa de Japón entero y pequeño, en medio de lo que se ve en el móvil, entre nubes y sin fondo; asoma el norte
-wide = Image.new('RGBA', (1792, 768))
-land = Image.open(src / 'ruta/tierra.webp').convert('RGBA')
-land = land.resize((round(land.width * 744 / land.height), 744), Image.LANCZOS)
-for f, x, y, w in (('nube-1', 560, 190, 330), ('nube-2', 1400, 300, 360)):
-    c = Image.open(f'public/ruta/{f}.webp').convert('RGBA')
-    wide.alpha_composite(c.resize((w, round(c.height * w / c.width)), Image.LANCZOS), (x, y))
-wide.alpha_composite(land, (1150 - land.width // 2, 8))
-c = Image.open('public/ruta/nube-1.webp').convert('RGBA')
-wide.alpha_composite(c.resize((400, round(c.height * 400 / c.width)), Image.LANCZOS), (1180, 600))
-save(np.asarray(wide), 'ruta')
-
 # Cabeceras de las secciones de Home, a 4:3: el grupo de cada dibujo, con su fondo
 for f, name, x in (('misiones/cabecera-japon.png', 'japon', 730), ('canciones/banner.png', 'karaoke', 740), ('historietas/banner.png', 'historietas', 740),
                    ('examenes/header-n5.png', 'examen-n5', 720), ('examenes/header-n4.png', 'examen-n4', 740), ('vocabulario/header.png', 'vocabulario', 768)):

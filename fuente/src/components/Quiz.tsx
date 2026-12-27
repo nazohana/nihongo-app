@@ -61,6 +61,8 @@ export interface QuizSpec {
   mission?: { /** Falta si se hace desde la Ruta sin ser la de esta semana: premio de un test normal */ week?: string; theme: Theme; stage: number }
   /** Canción o historieta: su clave de esta semana en State.completed (weekScore, en lib/weekly.ts) */
   weekly?: string
+  /** La lección que recomienda Home, hecha desde su tarjeta: da el premio de lo semanal una vez, con esta clave (homePrize, en lib/pearls.ts) */
+  recommended?: string
   /** Prueba de nivel (lib/placement.ts): el tema de cada pregunta. Al terminar pone nota a los temas. */
   placement?: string[]
   /** Historieta que se lee antes del quiz (components/Comic.tsx) */
@@ -169,8 +171,9 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     // Si ya se ha hecho en otro dispositivo, cuenta como un test normal
     const { week: mWeek, theme } = spec.mission ?? {}
     const mission = mWeek && theme && !isMissionDone(getState().pearls, mWeek) ? missionKey(mWeek, theme) : undefined
-    // Misión, canción o historieta de la semana: el triple de XP la primera vez; repetirla para mejorar la nota da la de un test
-    const weekly = !!mission || (!!spec.weekly && getState().completed[spec.weekly] === undefined) || undefined
+    // Misión, canción o historieta de la semana, o la lección que recomienda Home: el triple de XP la primera vez; repetirla para mejorar la nota da la de un test
+    const recommended = spec.recommended && !(spec.recommended in getState().pearls) ? spec.recommended : undefined
+    const weekly = !!mission || !!recommended || (!!spec.weekly && getState().completed[spec.weekly] === undefined) || undefined
     recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(weekly && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
     if (spec.placement) recordTopics(placementScores(spec.placement, results.map((r) => !!r?.ok)))
     if (saveId) saveTest(saveId, null)
@@ -192,7 +195,8 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
     if (count > before) giveDayPiece(count)
     if (!weekly && !jlptLevel && !spec.duel) giveOmamori((score / total) * 100)
-    if (weekly) giveGoldOmamori({ weekly: mission ?? `semanal/${spec.weekly}` })
+    if (recommended) giveGoldOmamori({ recommended })
+    else if (weekly) giveGoldOmamori({ weekly: mission ?? `semanal/${spec.weekly}` })
     if (jlptLevel) {
       if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })
       else giveOmamori((score / total) * 100, jlptLevel)

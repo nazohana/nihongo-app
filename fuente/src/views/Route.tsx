@@ -3,7 +3,7 @@ import type { StartQuiz } from '../App'
 import { OmamoriArt } from '../components/LevelPath'
 import { showSnack } from '../components/Snackbar'
 import { Grade, Icon } from '../components/ui'
-import { FROM, TO, ZONE, ZONES, type Point, type Zone } from '../data/route'
+import { FROM, OVER, STEP, TO, ZONE, ZONES, type Point, type Zone } from '../data/route'
 import { topicsOf } from '../data/topics'
 import { useBack } from '../lib/back'
 import { weekOf } from '../lib/badges'
@@ -59,9 +59,7 @@ const Go = ({ text, onClick }: { text: string; onClick: () => void }) => (
   </div>
 )
 
-/** Lo que se pisan dos zonas seguidas, en las medidas del dibujo */
-const OVER = 90
-const topOf = (i: number) => i * (ZONE[1] - OVER)
+const topOf = (i: number) => i * STEP
 /** Reparto de los puntos de una zona y el tramo de camino que lleva hasta cada uno */
 function layout(zone: Zone, steps: number) {
   const line = curve(zone.road)
@@ -75,6 +73,8 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
   const all = topicsOf('N5'), open = visibleTopics(state, 'N5'), closed = all.find((t) => !open.includes(t))
   const zones = useMemo(() => open.map((topic) => { const zone = zoneOf(topic), steps = stepsOf(topic, zone); return { topic, zone, steps, ...layout(zone, steps.length) } }), [open.length])
   const height = topOf(zones.length - 1) + ZONE[1]
+  /** Los mapas. Tras el último río asoma la zona cerrada que viene o, si no queda ninguna, la misma */
+  const lands = [...zones.map((z) => z.zone), closed ? zoneOf(closed) : zones[zones.length - 1].zone]
 
   /** Zona que se está viendo: la que pasa por el centro */
   const [seen, setSeen] = useState(() => Math.max(0, open.indexOf(at.topic)))
@@ -117,11 +117,12 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
         <button className="zone-info" onClick={() => onInfo(view.topic)} aria-label="Ver la introducción y todos los subtemas del módulo"><Icon name="teoria" size={34} /></button>
       </header>
       <div className="route-map trip" ref={box} style={{ aspectRatio: `${ZONE[0]} / ${height}` }}>
-        {zones.map(({ zone }, i) => (
-          <div key={zone.id} className={`land ${i ? 'joined' : ''}`} style={{ ...bandOf(i, height), backgroundImage: `url(${BLUR[zone.id]})` }}>
-            {Array.from({ length: TILES }, (_, k) => <img key={k} loading="lazy" style={tileBox(k)} src={tileOf(zone.id, k)} alt="" draggable={false} />)}
+        {/* Cada mapa va encima del siguiente, que asoma tras el río */}
+        <div className="lands">{lands.map((zone, i) => (
+          <div key={i} className="land" style={{ ...bandOf(i, height), zIndex: -i, backgroundImage: `url(${BLUR[zone.id]})`, backgroundSize: `100% ${(STEP / ZONE[1]) * 100}%` }}>
+            {Array.from({ length: i < zones.length ? TILES : 1 }, (_, k) => <img key={k} loading="lazy" style={tileBox(k)} src={tileOf(zone.id, k)} alt="" draggable={false} />)}
           </div>
-        ))}
+        ))}</div>
         {/* El camino, debajo de todas las cartas: el de una zona asoma en la anterior */}
         {zones.map(({ zone, steps, line, at }, i) => {
           const hit = reached(steps, marks), before = i > 0 && !isDone(marks, zones[i - 1].topic.id)
@@ -133,8 +134,10 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
           )
         })}
         {zones.map(({ topic, zone, steps, at }, i) => (
-          <section key={zone.id} data-zone={i} aria-label={`Módulo ${i + 1}: ${zone.place}`} style={bandOf(i, height)}>
-            <Sign zone={zone} num={all.indexOf(topic) + 1} joined={i > 0} />
+          <section key={zone.id} aria-label={`Módulo ${i + 1}: ${zone.place}`} style={bandOf(i, height)}>
+            {/* De río a río: cuando pasa por el centro, es la zona que se está viendo */}
+            <i data-zone={i} style={{ top: `${(OVER / 2 / ZONE[1]) * 100}%`, height: `${(STEP / ZONE[1]) * 100}%` }} />
+            <Sign zone={zone} num={all.indexOf(topic) + 1} />
             <ol>
               {steps.map((s, k) => {
                 const ok = isDone(completed, s.id), mine = s.id === next?.id
@@ -150,11 +153,12 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
                 )
               })}
               <li style={spot(zone.spot, ZONE)}><More zone={zone} done={isMoreDone(zone, state)} gold={isMoreWeekly(zone, state, week)} onClick={() => start(moreSpec(zone, state, week))} /></li>
-              <li style={spot([at[steps.length - 1][0] > ZONE[0] / 2 ? 205 : 820, TO - 20], ZONE)}><ZoneOmamori topic={topic} /></li>
+              <li style={spot([830, TO - 10], ZONE)}><ZoneOmamori topic={topic} /></li>
             </ol>
           </section>
         ))}
-        {closed && <div className="trip-end" aria-hidden><Clouds /></div>}
+        {/* Los dos extremos del camino, entre nubes */}
+        {['start', 'end'].map((x) => <div key={x} className={`trip-${x}`} aria-hidden><img className="cloud" src="./ruta/nube-1.webp" alt="" draggable={false} /><img className="cloud right" src="./ruta/nube-2.webp" alt="" draggable={false} /></div>)}
       </div>
       {closed && <Closed zone={zoneOf(closed)} level={opensAt(state, closed.id)} />}
       {next ? <Go text={next.topic !== view.topic ? `Sigue el viaje: ${zoneOf(next.topic).place}` : next.kind === 'test' ? 'Test final del módulo' : next.name} onClick={() => start(testOf(next))} />
@@ -164,12 +168,9 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
 }
 const bandOf = (i: number, height: number): CSSProperties => ({ top: `${(topOf(i) / height) * 100}%`, height: `${(ZONE[1] / height) * 100}%` })
 
-const Clouds = () => <><img className="cloud" src="./ruta/nube-1.webp" alt="" draggable={false} /><img className="cloud right" src="./ruta/nube-2.webp" alt="" draggable={false} /></>
-
-/** Rótulo a la entrada de cada zona; entre dos, las nubes tapan la unión */
-const Sign = ({ zone, num, joined }: { zone: Zone; num: number; joined: boolean }) => (
+/** Rótulo a la entrada de cada zona, pasado el río */
+const Sign = ({ zone, num }: { zone: Zone; num: number }) => (
   <div className="zone-sign">
-    {joined && <Clouds />}
     <p><small>Módulo {num}</small>{zone.name}</p>
   </div>
 )
