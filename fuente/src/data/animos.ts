@@ -400,7 +400,7 @@ const YOKAI_MOVES: Record<Euphoria | 'baila' | 'taiko' | Exclude<Animo, 'euforic
   triste: {
     pop: .01, still: 0,
     loop: [
-      { f: 0, ms: 1500, breathe: .015, r: [0, -1.5], fx: [['pesar', -20, -440, 1, 3000]] }, { f: 1, ms: 1500, shake: .25 }, { f: 2, ms: 700, r: [0, 1.5] }, { f: 2, ms: 700, r: [1.5, -1] },
+      { f: 0, ms: 1500, breathe: .015, r: [0, -1.5], fx: [['pesar', 0, -480, 1, 3000]] }, { f: 1, ms: 1500, shake: .25 }, { f: 2, ms: 700, r: [0, 1.5] }, { f: 2, ms: 700, r: [1.5, -1] },
       { f: 3, ms: 2200, breathe: .025, fx: [['suspiro', 130, -110, 1, 1700]] },
     ],
   },
