@@ -407,7 +407,7 @@ function Party({ id, onClose }: { id: string; onClose: () => void }) {
       <div className="modal-card party-card badge-modal-diamante" role="dialog" aria-modal="true" aria-label="La piedra despierta">
         <div className="party-body">
           {out ? <p className="party-jp invoke-in" lang="ja"><Ja text={`${t.jp}、はじめまして！`} /></p> : <p className="party-jp" lang="ja"><Ja text="ピカーッ…" /></p>}
-          <h2>{out ? <>¡Has invocado a <span className="invoke-name">{t.es.replace(/^La /, 'la ')}!</span></> : 'La piedra despierta…'}</h2>
+          <h2>{out ? <>¡Has invocado {t.es.startsWith('El ') ? 'al' : 'a'} <span className="invoke-name">{t.es.replace(/^El /, '').replace(/^La /, 'la ')}!</span></> : 'La piedra despierta…'}</h2>
           <StoneAwake week={week} onOpen={() => setOut(true)}>{t.art ? <img src={bodyImg(t.art)} alt={t.es} draggable={false} /> : <Badge id={id} />}</StoneAwake>
           <div className={late} aria-hidden={!out}>
             <KindTag kind={t.kind} />

@@ -88,13 +88,13 @@ const VOICES = {
 } satisfies Record<string, Lines>
 type Voice = keyof typeof VOICES
 
-/** La voz de cada espíritu, por su id de foto sin la sección («tienda/kappa» es kappa) o por su dibujo. El que no está habla según su tipo. */
+/** La voz de cada espíritu, por su dibujo (SPIRIT_ARTS) o, si aún no lo tiene, por su id de la tienda. El que no está habla según su tipo. */
 const VOICE_OF: Record<string, Voice> = {
-  '': 'gato', kasa: 'kasa', kappa: 'kasa', daruma: 'daruma', '2026-12-21/8': 'sabio',
-  temari: 'dulce', kokeshi: 'dulce', campanilla: 'dulce', cojin: 'dulce', usagi: 'dulce', bento: 'dulce', taiyaki: 'dulce',
-  peonza: 'gamberro', kendama: 'gamberro', furoshiki: 'gamberro', maneki: 'gamberro', tanuki: 'gamberro',
-  samurai: 'temible', onigiri: 'temible', kitsune: 'temible',
-  piedra: 'sabio', espejo: 'sabio', pincel: 'sabio', pergamino: 'sabio', abaco: 'sabio',
+  neko: 'gato', kasa: 'kasa', daruma: 'daruma',
+  temari: 'dulce', kokeshi: 'dulce', campanilla: 'dulce', cojin: 'dulce', mortero: 'dulce', bento: 'dulce', kotatsu: 'dulce', abanico: 'dulce',
+  peonza: 'gamberro', kendama: 'gamberro', furoshiki: 'gamberro', farolillo: 'gamberro', tetera: 'gamberro',
+  armadura: 'temible', sandalia: 'temible', zorro: 'temible', tambor: 'temible',
+  carpa: 'sabio', piedra: 'sabio', espejo: 'sabio', pincel: 'sabio', pergamino: 'sabio', abaco: 'sabio', taza: 'sabio',
 }
 
 /** Título y frase de la carta */
