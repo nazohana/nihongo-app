@@ -1,13 +1,13 @@
 /** Fichas de los productos que se venden en más de un sitio: la tienda y las gangas de la portada. */
 import { PRICES, type Food } from '../data/shop'
-import { moodImg } from '../data/spirits'
+import { moodImg, type SpiritKind } from '../data/spirits'
 import { PIECES } from './badges'
 import { boostKey, boostStart, nextBoost, pieceOffers, protectorKey, type Boost, type Product } from './pearls'
-import { careAfter, careOf, foodImg, foodKey } from './spirits'
+import { careAfter, careOf, foodKey } from './spirits'
 import type { State } from './store'
 
 /** `note`: lo que dice la tarjeta de la tienda debajo del título */
-export type Item = Product & { note?: string }
+export type Item = Product & { note?: string; /** Etiqueta encima del título */ kind?: SpiritKind }
 
 export const TIMES: Record<Boost, string> = { 2: 'doble', 3: 'triple' }
 
@@ -32,7 +32,7 @@ export const protectorProduct = (): Item => ({
 export function foodProduct(f: Food, s: State, today?: string): Item {
   const now = careOf(s, today), after = careAfter(s, f.id, today), left = after?.hunger ?? 0
   return {
-    key: foodKey(f.id), price: f.price, title: f.name, img: foodImg(f.id), after: after?.art && moodImg(after.art, after.mood), done: '¡Ñam, ñam!',
+    key: foodKey(f.id), price: f.price, title: f.name, kind: f.kind, img: `./shop/${f.id}.webp`, after: after?.art && moodImg(after.art, after.mood), done: '¡Ñam, ñam!',
     text: 'Tu espíritu se lo come solo cuando tiene hambre. Mientras tanto se guarda y no caduca.',
     ...(now?.hunger ? { thanks: left ? `Tu espíritu se lo ha comido, pero aún tiene hambre de ${left === 1 ? '1 día' : `${left} días`}.` : 'Tu espíritu ya no tiene hambre.' }
       : now && ['feliz', 'flipando'].includes(now.mood) ? { thanks: 'Tu espíritu no tiene hambre ahora: se guarda para el día que no practiques.', done: '¡Guardado!' }

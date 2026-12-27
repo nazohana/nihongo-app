@@ -7,7 +7,6 @@
 /* Dos tarjetas y media, con sus dos huecos, en lo que queda desde el margen izquierdo */
 .deal-card { flex: 0 0 calc((100vw - var(--side) - 2 * var(--gap)) / 2.5); min-width: 0; color: var(--ink); scroll-snap-align: start; }
 .deal-card .shop-art { position: relative; container-type: inline-size; }
-.deal-card .shop-art > .puzzle { width: 78%; margin: 11% auto; }
 .deal-card .shop-info { padding: 10px 10px 12px; gap: 4px; }
 .deal-cta { align-self: stretch; display: flex; justify-content: center; align-items: center; min-height: 38px; padding: 4px 6px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: #fff; font-weight: 800; font-size: max(13px, calc(16px + var(--fs, 0px))); }
 .shop-info > b + .deal-cta { margin-top: auto; }
@@ -17,6 +16,7 @@
 .deal-card:disabled .deal-cta { border-color: #a8987c; background: #e2d4b4; color: var(--muted); }
 /* Comprada o recogida: sepia, como el resto de lo hecho */
 .deal-card.done { background: #e9d9b8; }
+.deal-card.done .shop-art { background-image: none; }
 .deal-card.done .shop-art > :is(img, .puzzle) { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
 /* Precio rebajado, en Home y en la tienda: 5 (10), con el de antes tachado */
 .price-deal { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: .3em; }
