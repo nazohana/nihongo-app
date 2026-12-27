@@ -7,6 +7,7 @@ Uso: python3 scripts/ruta.py <carpeta de los originales>  (nihongo-app/ruta)
 Una zona nueva necesita su camino medido sobre el dibujo: `road`, en src/data/route.ts."""
 import sys
 from pathlib import Path
+import cv2
 import numpy as np
 from PIL import Image, ImageFilter, ImageOps
 
@@ -22,15 +23,23 @@ def road_of(im):
     """Centro del camino en cada fila: lo que se parece más al color del camino, arriba en el centro, que al del suelo"""
     a = np.asarray(im.filter(ImageFilter.GaussianBlur(3))).astype(int)
     h, w = a.shape[:2]
-    road, ground = np.median(a[4:40, w // 2 - 8:w // 2 + 8], (0, 1)), np.median(a, (0, 1))
+    # El color del camino, en lo que más destaca del suelo cerca del centro del borde de arriba
+    edge = np.median(a[4:40, w // 2 - 90:w // 2 + 90], 0)
+    ground = np.median(np.r_[edge[:25], edge[-25:]], 0)
+    far = np.abs(edge - ground).sum(1)
+    inside = np.flatnonzero(far > .75 * far.max())
+    road, x, seen = np.median(edge[inside], 0), w // 2 - 90 + np.median(inside), []
+    wide = len(inside)
     mask = np.abs(a - road).sum(2) < .5 * np.abs(ground - road).sum()
-    x, seen = w / 2, []
     for y in range(4, h - 4):
         runs = np.flatnonzero(np.diff(np.r_[0, mask[y], 0])).reshape(-1, 2)
-        near = [(p + q) / 2 for p, q in runs if 44 < q - p < 100 and abs((p + q) / 2 - x) < 26]
+        near = [(p + q) / 2 for p, q in runs if .6 * wide < q - p < 3.5 * wide and abs((p + q) / 2 - x) < 26]
         if near:
             x = min(near, key=lambda v: abs(v - x))
             seen.append((y, x))
+    # Un trozo suelto de pocas filas es una tabla del puente
+    parts = np.split(np.array(seen), np.flatnonzero(np.diff([y for y, _ in seen]) > 3) + 1)
+    seen = np.concatenate([p for p in parts if len(p) > 40])
     xs = np.interp(range(h), *zip(*seen))  # el puente, en línea recta
     return np.convolve(np.pad(xs, 12, 'edge'), np.ones(25) / 25, 'valid'), len(seen) / h
 
@@ -46,6 +55,22 @@ def centred(im):
         out[y] = a[y, np.clip(np.arange(im.width) - move, 0, im.width - 1)]
     return Image.fromarray(out)
 
+def bare(strip):
+    """Quita de una franja de suelo lo que asoma de árboles y montes, para que no salga reflejado"""
+    a = np.asarray(strip)
+    light = a.mean(2)
+    # Contornos marrones y copas oscuras; el musgo, verde y algo más claro, es suelo
+    big = np.pad(((light < 58) | (light < 105) & (a[..., 0] >= a[..., 1])).astype('uint8'), 20)
+    dark = cv2.morphologyEx(big, cv2.MORPH_CLOSE, np.ones((21, 21), 'uint8'))[20:-20, 20:-20]
+    n, label, stats, _ = cv2.connectedComponentsWithStats(dark)
+    mask = np.zeros_like(dark)
+    for i in range(1, n):
+        x, _, w, _, area = stats[i]
+        if area > 60 and x > 0 and x + w < a.shape[1]:  # lo que toca un lado es costa o río y sigue en la zona de al lado
+            mask[label == i] = 1
+            mask[:, x:x + w][cv2.morphologyEx(mask[:, x:x + w], cv2.MORPH_CLOSE, np.ones((1, w), 'uint8')) > 0] = 1
+    return Image.fromarray(cv2.inpaint(a, cv2.dilate(mask, np.ones((13, 13), 'uint8')), 5, cv2.INPAINT_TELEA))
+
 PAD, EDGE = 130, 65  # en los bordes solo hay suelo y camino recto: se repiten sus últimos EDGE px, en espejo
 for f in src.glob('zona-*.png'):
     im = centred(Image.open(f).convert('RGB'))
@@ -56,11 +81,12 @@ for f in src.glob('zona-*.png'):
     tall = Image.new('RGB', (w, h + 2 * PAD))
     tall.paste(im, (0, PAD))
     top, bottom = im.crop((0, 0, w, EDGE)), im.crop((0, h - EDGE, w, h))
+    top, bottom = bare(top), bare(bottom)
     for k in range(PAD // EDGE):
         flip = (lambda t: ImageOps.flip(t)) if k % 2 == 0 else (lambda t: t)
         tall.paste(flip(top), (0, PAD - (k + 1) * EDGE))
         tall.paste(flip(bottom), (0, PAD + h + k * EDGE))
-    tall.save(out / f'{f.stem[5:]}.webp', quality=78, method=6)
+    tall.save(out / f'{f.stem[5:]}.webp', quality=62, method=6)
 
 clouds = Image.open(src / 'nubes.png')
 clouds.putalpha(clouds.getchannel('A').point(lambda v: max(0, min(255, round((v - 170) * 255 / 70)))))
