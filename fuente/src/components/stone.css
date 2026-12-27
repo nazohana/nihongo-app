@@ -5,23 +5,33 @@
 .stone-missing { filter: grayscale(1) brightness(1.15); opacity: .26; }
 /* Las grietas solo se ven dentro de la piedra */
 .stone-mask { -webkit-mask: var(--stone) 0 0 / 100% 100% no-repeat; mask: var(--stone) 0 0 / 100% 100% no-repeat; }
-.stone-crack, .stone-light path { fill: #3a251b; stroke: #3a251b; stroke-width: .15; stroke-linejoin: round; }
+.stone-crack { fill: #3a251b; stroke: #3a251b; stroke-width: .15; stroke-linejoin: round; }
 .stone-crack.is-faint { opacity: .4; }
+/* Con las cuatro, las juntas se cierran y la piedra queda entera */
+.stone-seams { transition: opacity .7s ease .1s; }
+.stone-seams.is-joined { opacity: 0; }
 .puzzle-card .stone-lead { text-align: center; text-wrap: balance; }
 
-/* Al completarla: la luz sale por las grietas y llena la piedra (--glow), un solo destello blanco lo tapa todo (--flash) y aparece el espíritu */
+/* Al completarla: la piedra se oscurece, se enciende en ella el kanji de su espíritu con un resplandor difuminado de su color (--light) y la luz lo llena todo (--glow), un solo destello blanco lo tapa todo (--flash) y aparece el espíritu */
 .stone-awake { position: relative; width: min(340px, 82%); aspect-ratio: 1; margin: 10px auto; }
 .party-card:has(.stone-awake) { isolation: isolate; }
 .party-body:has(.stone-awake) { overflow: visible; }
 .stone-glow { position: absolute; inset: 0; animation: stone-glow var(--glow) ease-in both; transform-origin: 50% 60%; }
 @keyframes stone-glow { to { transform: scale(1.07); } }
 .stone-glow > .stone { position: absolute; inset: 0; }
-.stone-halo { position: absolute; inset: -45%; background: radial-gradient(closest-side, #fff 30%, #fff6cf 48%, #fff6cf00); animation: stone-halo var(--glow) ease-in both; }
-@keyframes stone-halo { from { opacity: 0; transform: scale(.45); } 25% { opacity: 0; } to { opacity: 1; transform: none; } }
-.stone-light path { animation: stone-light .4s ease-in both; }
-.stone-light .is-lit { fill: #fff8d8; stroke: #fff8d8; stroke-width: .9; animation: stone-light calc(var(--glow) * .5) calc(var(--glow) * .12) ease-in both; }
-@keyframes stone-light { from { opacity: 0; stroke-width: 0; } }
-.stone-white { position: absolute; inset: 0; background: #fffdf2; animation: stone-white calc(var(--glow) * .75) calc(var(--glow) * .25) ease-in both; }
+.stone-bloom { position: absolute; inset: 0; filter: blur(26px); animation: stone-bloom var(--glow) ease-in-out both; }
+.stone-bloom i { position: absolute; inset: 0; background: var(--light); }
+@keyframes stone-bloom { 0%, 10% { opacity: 0; transform: scale(.95); } 45% { opacity: .85; transform: scale(1.08); } 65% { opacity: .8; transform: scale(1.1); } to { opacity: 1; transform: scale(1.35); } }
+.stone-dim { position: absolute; inset: 0; animation: stone-dim var(--glow) ease-in-out both; }
+.stone-dim img { width: 100%; height: 100%; }
+@keyframes stone-dim { 0%, 5% { filter: none; } 32%, 60% { filter: brightness(.55) saturate(1.1); } to { filter: brightness(1.1); } }
+.stone-tint { position: absolute; inset: 0; background: var(--light); mix-blend-mode: soft-light; animation: stone-tint var(--glow) ease-in both; }
+@keyframes stone-tint { 0%, 10% { opacity: 0; } 50%, to { opacity: .9; } }
+.stone-kanji { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.stone-kanji .is-carved { fill: #150d09; stroke: #150d09; stroke-width: 3; stroke-linejoin: round; animation: stone-carve calc(var(--glow) * .16) calc(var(--glow) * .1) ease-out both; }
+.stone-kanji .is-lit { fill: #fff; stroke: var(--light); stroke-width: 2.4; stroke-linejoin: round; paint-order: stroke; filter: drop-shadow(0 0 3px var(--light)) drop-shadow(0 0 9px var(--light)); animation: stone-carve calc(var(--glow) * .3) calc(var(--glow) * .2) ease-in both; }
+@keyframes stone-carve { from { opacity: 0; } }
+.stone-white { position: absolute; inset: 0; background: #fffdf2; animation: stone-white calc(var(--glow) * .32) calc(var(--glow) * .68) ease-in both; }
 @keyframes stone-white { from { opacity: 0; } }
 .stone-flash { position: fixed; inset: 0; z-index: 3; background: #fff; pointer-events: none; opacity: 0; animation: stone-flash-in var(--flash) var(--glow) ease-in forwards, stone-flash-out .7s calc(var(--glow) + var(--flash) + 60ms) ease-out forwards; }
 @keyframes stone-flash-in { to { opacity: 1; } }
@@ -53,21 +63,22 @@
 /* Kami o yokai */
 .kind-tag { display: inline-block; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 4px; font-weight: 800; font-size: max(12px, calc(15px + var(--fs, 0px))); line-height: 1.3; background: #f3d98b; color: #3a251b; }
 .kind-yokai { background: #b9c8de; }
-/* La pista y el mensaje de Perfil, en un pergamino como el del mensaje de suerte (.scroll, en shop.css), con el dibujo de los kamis o el de los yokais. Solo se desenrolla en la ventana del lunes. */
-.scroll.clue { position: relative; align-self: center; width: min(100%, 400px); margin: 10px auto 0; color: #3a251b; text-align: center; }
-.scroll-kami > .scroll-top { background-image: url(./shop/pergamino-kami-arriba.webp); } .scroll-kami > .scroll-mid { background-image: url(./shop/pergamino-kami-centro.webp); } .scroll-kami > .scroll-foot { background-image: url(./shop/pergamino-kami-pie.webp); }
-.scroll-yokai > .scroll-top { background-image: url(./shop/pergamino-yokai-arriba.webp); } .scroll-yokai > .scroll-mid { background-image: url(./shop/pergamino-yokai-centro.webp); } .scroll-yokai > .scroll-foot { background-image: url(./shop/pergamino-yokai-pie.webp); }
-/* El centro no pasa por debajo de los rollos, para que se vea a través de los rotos. Los márgenes son el alto de esos dibujos, en proporción al ancho. */
-.clue > .scroll-mid { inset: 0; margin: 14.1% 0 13.5%; }
-/* En esa ventana, la piedra deja sitio al pergamino para que quepa todo sin deslizar */
-.party-body:has(> .clue) > .stone { --room: calc(100vh - 620px); width: clamp(130px, var(--room), min(270px, 64%)); margin-block: 8px 0; }
-@supports (height: 1dvh) { .party-body:has(> .clue) > .stone { --room: calc(100dvh - 620px); } }
-.clue .scroll-text { padding: calc(14.3% + 6px) calc(9.6% + 12px) calc(13.7% + 4px); }
-.scroll-yokai .scroll-text { padding-inline: calc(9.6% + 17px); }
-.clue b { display: block; margin-bottom: 4px; font-size: max(16px, calc(20px + var(--fs, 0px))); color: #b3301c; line-height: 1.25; text-wrap: balance; }
-.scroll-kami b { color: #855508; }
-.clue p { margin: 0; line-height: 1.5; text-wrap: pretty; }
-:not(.party-body) > .clue > i, :not(.party-body) > .clue > .scroll-text { animation: none; }
+/* La pista y el mensaje de Perfil: pergamino japonés tumbado, que se alarga con el texto. Blanco y dorado el de los kamis; beige, roto y rojo el de los yokais (scripts/cortar_pergamino.py). */
+.makimono { position: relative; z-index: 1; box-sizing: border-box; width: min(100%, 420px); margin: 0 auto; padding: 30px 52px 28px; border: 0 solid transparent; border-image: url(./shop/pergamino-kami.webp) 100 101 100 106 fill / 34px 35px 34px 36px stretch; color: #3a251b; text-align: center; }
+.makimono-yokai { padding-block: 34px 30px; border-image-source: url(./shop/pergamino-yokai.webp); }
+.makimono b { display: block; font-size: max(15px, calc(18px + var(--fs, 0px))); line-height: 1.25; color: #855508; text-wrap: balance; }
+.makimono-yokai b { color: #a32818; }
+.makimono p { margin: 2px 0 0; line-height: 1.35; text-wrap: balance; }
+.party-body > .makimono { align-self: center; animation: makimono .8s cubic-bezier(.3, .7, .3, 1) .25s both; }
+@keyframes makimono { from { clip-path: inset(0 42%); opacity: 0; } 25% { opacity: 1; } to { clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) { .party-body > .makimono { animation: none; } }
+/* La piedra es lo que más se ve: todo el ancho, y el pergamino le pisa el pie */
+.party-body:has(> .makimono) { overflow-x: clip; }
+.party-body:has(> .makimono) > .stone { --room: calc(100vh - 440px); align-self: center; width: clamp(180px, var(--room), min(560px, 100vw - 12px)); margin: 0 -14px; }
+@supports (height: 1dvh) { .party-body:has(> .makimono) > .stone { --room: calc(100dvh - 440px); } }
+.puzzle-btn:has(.stone) { width: min(480px, 100%); }
+.puzzle-row > div:has(.makimono) { width: 100%; }
+.badge-modal .stone.puzzle-big { width: min(420px, 100%); margin: 0 auto 4px; }
 
 /* Cuidado del espíritu, en Perfil (Spirit.tsx) */
 .spirit-card { align-items: center; }

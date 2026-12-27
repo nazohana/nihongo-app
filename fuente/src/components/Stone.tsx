@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Anim
 import { PIECES, weekTheme } from '../lib/badges'
 import { seeded } from '../lib/random'
 import { playPrize } from '../lib/sounds'
+import { STONE_KANJI } from '../data/stoneKanji'
 import './stone.css'
 
 /**
@@ -60,8 +61,8 @@ export const PIECE_MS = 3450
 /** El dibujo de la piedra de esa semana y lo que la hace distinta de las demás */
 function useStone(week: string) {
   return useMemo(() => {
-    const { base, flip, w = 1, h = 1, tone } = weekTheme(week).stone
-    return { img: `./spirits/piedras/${base}.webp`, base, cut: shapes(week), look: { '--sx': (flip ? -1 : 1) * w, '--sy': h, '--tone': tone ?? 'none' } as CSSProperties }
+    const { stone: { base, flip, w = 1, h = 1, tone }, glow } = weekTheme(week)
+    return { img: `./spirits/piedras/${base}.webp`, base, glow, cut: shapes(week), look: { '--sx': (flip ? -1 : 1) * w, '--sy': h, '--tone': tone ?? 'none' } as CSSProperties }
   }, [week])
 }
 
@@ -112,7 +113,7 @@ export function Stone({ week, count, fresh, className = '' }: { week: string; co
           {pieces(placed, PIECES)}
         </svg>
         <svg viewBox="0 0 100 100" aria-hidden>{pieces(0, placed)}</svg>
-        <svg viewBox="0 0 100 100" className="stone-mask" style={{ '--stone': `url(${img})` } as CSSProperties} aria-hidden>
+        <svg viewBox="0 0 100 100" className={`stone-mask stone-seams ${placed >= PIECES ? 'is-joined' : ''}`} style={{ '--stone': `url(${img})` } as CSSProperties} aria-hidden>
           {cut.seams.map((d, i) => <path key={i} d={d} className={i < placed || (i + 1) % PIECES < placed ? 'stone-crack' : 'stone-crack is-faint'} />)}
         </svg>
         {flying && <NewPiece img={img} i={count - 1} shape={cut.pieces[count - 1]} seams={[cut.seams[(count + PIECES - 2) % PIECES], cut.seams[count - 1]]} onDone={() => setFlying(false)} />}
@@ -152,11 +153,13 @@ function SpeedLines() {
   )
 }
 
-/** Lo que tarda en iluminarse del todo y el momento en que el destello tapa la pantalla; los pasos están en stone.css (stone-glow y stone-flash) */
-const GLOW_MS = 2200, FLASH_MS = 260
-/** La piedra completa se ilumina cada vez más, un único destello blanco la hace desaparecer y sale el espíritu (children) con un rebote. onOpen: cuando ya se ve. */
+/** Lo que tarda en iluminarse del todo y el momento en que el destello tapa la pantalla; los pasos están en stone.css (--glow y --flash) */
+const GLOW_MS = 3200, FLASH_MS = 260
+/** Sitio y tamaño del kanji en cada piedra */
+const KANJI_AT = { kami: 'translate(50 63) scale(.4)', yokai: 'translate(50 60) scale(.5)' }
+/** La piedra, ya entera y sin juntas, se enciende con la luz y el kanji de su espíritu; un único destello blanco la hace desaparecer y sale el espíritu (children) con un rebote. onOpen: cuando ya se ve. */
 export function StoneAwake({ week, onOpen, children }: { week: string; onOpen: () => void; children: React.ReactNode }) {
-  const { img, look, cut } = useStone(week)
+  const { img, base, look, glow } = useStone(week)
   const [open, setOpen] = useState(reduced)
   useEffect(() => {
     if (open) { onOpen(); return }
@@ -166,20 +169,17 @@ export function StoneAwake({ week, onOpen, children }: { week: string; onOpen: (
   }, [])
   const mask = { '--stone': `url(${img})` } as CSSProperties
   return (
-    <div className="stone-awake" style={{ '--glow': `${GLOW_MS}ms`, '--flash': `${FLASH_MS}ms` } as CSSProperties}>
+    <div className="stone-awake" style={{ '--glow': `${GLOW_MS}ms`, '--flash': `${FLASH_MS}ms`, '--light': glow.color } as CSSProperties}>
       {open ? <><SpeedLines /><div className="stone-spirit">{children}</div></> : (
         <span className="stone-glow" aria-hidden>
-          <i className="stone-halo" />
+          {/* El resplandor es la silueta de la piedra, de color y difuminada */}
+          <span className="stone-bloom" style={look}><span className="stone-look"><i className="stone-mask" style={mask} /></span></span>
           <span className="puzzle stone" style={look}>
-            <span className="stone-look">
-              <img className="stone-tone" src={img} alt="" draggable={false} />
-              <svg viewBox="0 0 100 100" className="stone-mask stone-light" style={mask}>
-                {cut.seams.map((d) => <path key={d} d={d} />)}
-                {cut.seams.map((d) => <path key={`${d}luz`} d={d} className="is-lit" />)}
-              </svg>
-              <i className="stone-mask stone-white" style={mask} />
-            </span>
+            <span className="stone-look"><span className="stone-dim"><img className="stone-tone" src={img} alt="" draggable={false} /></span><i className="stone-mask stone-tint" style={mask} /></span>
           </span>
+          {/* Fuera de .stone-look, para que no salga del revés en las piedras giradas */}
+          <svg viewBox="0 0 100 100" className="stone-kanji"><g transform={KANJI_AT[base]}><path className="is-carved" d={STONE_KANJI[glow.kanji]} /><path className="is-lit" d={STONE_KANJI[glow.kanji]} /></g></svg>
+          <span className="puzzle stone" style={look}><span className="stone-look"><i className="stone-mask stone-white" style={mask} /></span></span>
         </span>
       )}
       {!reduced() && <i className="stone-flash" />}

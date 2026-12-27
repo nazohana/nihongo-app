@@ -108,7 +108,7 @@ export const omamoriWeek = (week: string) => { const all = BADGE_WEEKS.filter((w
 
 export function weekTheme(week: string) {
   const set = setFor(BADGE_WEEKS, week)
-  return { ...split(set.theme), promo: set.promo, clue: set.clue, stone: set.stone, art: set.art, kind: set.kind }
+  return { ...split(set.theme), promo: set.promo, clue: set.clue, stone: set.stone, art: set.art, kind: set.kind, glow: set.glow }
 }
 
 export interface BadgeInfo { id: string; tier: Tier; /** Sin marco en los de la semana */ ring?: string; img: string; jp: string; es: string; /** Con dibujos propios */ art?: SpiritArt; /** De cuándo es */ label: string }

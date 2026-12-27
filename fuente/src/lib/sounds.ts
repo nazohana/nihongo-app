@@ -31,7 +31,7 @@ export const SOUNDS = {
   brillo: { notes: run([G6, C7, E7], .1, (f, t) => [{ f, t, d: .45, v: .07, a: .03 }]), air: [{ t: 0, d: .55, f: 3000, to: 9000, q: 2, v: .07 }] },
   encaja: { notes: [{ f: 330, to: 170, t: 0, d: .1, v: .5, type: 'triangle' }, ...bell(G5, .05, .45, .16), ...bell(C6, .13, .6, .18)], air: [{ t: 0, d: .035, f: 2400, v: .5 }] },
   /** La piedra se ilumina: un zumbido que sube y campanas cada vez más agudas */
-  ilumina: { notes: [{ f: 110, to: 330, t: 0, d: 2.3, v: .16, a: 1.2, hold: 1 }, ...run([C5, E5, G5, C6, E6, G6, C7], .27, (f, t) => [{ f, t: t + .25, d: .7, v: .05 + t * .02, a: .06 }])], air: [{ t: .5, d: 1.8, f: 1200, to: 9000, q: 1.5, v: .06 }] },
+  ilumina: { notes: [{ f: 110, to: 330, t: 0, d: 3.3, v: .16, a: 1.6, hold: 1.4 }, ...run([C5, E5, G5, C6, E6, G6, C7], .4, (f, t) => [{ f, t: t + .35, d: .7, v: .05 + t * .02, a: .06 }])], air: [{ t: .8, d: 2.5, f: 1200, to: 9000, q: 1.5, v: .06 }] },
   /** Destello blanco y aparición del espíritu */
   destello: { notes: [...run([G5, C6, E6, G6], .06, (f, t) => bell(f, t + .1, .9, .12)), { f: 180, to: 420, t: .32, d: .16, v: .22, type: 'triangle' }], air: [{ t: 0, d: .6, f: 9000, to: 2500, q: .8, v: .12 }] },
   /** Comida: tres bocados y una nota contenta */

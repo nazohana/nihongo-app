@@ -273,12 +273,9 @@ function Carousel({ items, start, onClose }: { items: Item[]; start: string; onC
 
 /** Lo único que se sabe del espíritu hasta que sale de la piedra */
 const Clue = ({ week }: { week: string }) => <SpiritScroll week={week} title="Pista">{weekTheme(week).clue}</SpiritScroll>
-/** Pergamino del espíritu de esa semana: blanco y dorado si es kami; beige, gastado y con el marco rojo si es yokai */
+/** Pergamino tumbado (makimono) del espíritu de esa semana: blanco y dorado si es kami; beige, gastado y con el marco rojo si es yokai */
 const SpiritScroll = ({ week, title, children }: { week: string; title: string; children: ReactNode }) => (
-  <div className={`scroll clue scroll-${weekTheme(week).kind}`}>
-    <i className="scroll-mid" aria-hidden /><i className="scroll-top" aria-hidden /><i className="scroll-foot" aria-hidden />
-    <div className="scroll-text"><b>{title}</b><p>{children}</p></div>
-  </div>
+  <div className={`makimono makimono-${weekTheme(week).kind}`}><b>{title}</b><p>{children}</p></div>
 )
 
 function BadgeCard({ item: { id, note, count, locked }, onClose }: { item: Item; onClose: () => void }) {
@@ -309,7 +306,7 @@ function BadgeCard({ item: { id, note, count, locked }, onClose }: { item: Item;
 
 const missing = (count: number) => {
   const left = PIECES - count
-  return left === 1 ? '¡Solo te falta una pieza mística! La consigues en tu próximo día de estudio de esta semana.' : `Te faltan ${left} piezas místicas. Cada día que estudias esta semana consigues una.`
+  return left === 1 ? '¡Solo te falta una pieza mística!' : `Te faltan ${left} piezas místicas.`
 }
 
 /** Piedra de la semana o, si ya está completa, su espíritu */
@@ -317,7 +314,7 @@ function useThisWeek(): Item {
   const week = weekOf()
   const count = usePieces(week)
   const won = useWeekBadges().find((b) => b.week === week)
-  return won ? { id: won.id, note: `Invocado el ${dayName(won.day)}` } : { id: weekBadge(week), count, note: missing(count) }
+  return won ? { id: won.id, note: `Invocado el ${dayName(won.day)}` } : { id: weekBadge(week), count, note: 'Cada día de estudio de esta semana te da una.' }
 }
 
 /** La piedra, con cada pieza en su sitio. Al completarla sale el espíritu. */
@@ -332,7 +329,7 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
       <div className="puzzle-row">
         <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Stone week={week} count={item.count} />}</button>
         <div>
-          <SpiritScroll week={week} title={item.count === undefined ? weekTheme(week).es : '¿Quién duerme en la piedra?'}>{item.count === undefined ? 'Ya es tuyo. El lunes aparece otra piedra.' : item.note}</SpiritScroll>
+          <SpiritScroll week={week} title={item.count === undefined ? weekTheme(week).es : '¿Quién duerme en la piedra?'}>{item.count === undefined ? 'Ya es tuyo. El lunes aparece otra piedra.' : missing(item.count)}</SpiritScroll>
         </div>
       </div>
       {onMore && <button className="btn badge-more" onClick={onMore}>Ver espíritus</button>}
@@ -463,7 +460,7 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
           <h2>¿Quién duerme en la piedra?</h2>
           <WholeStone week={week} className="puzzle-big" />
           <Clue week={week} />
-          <p className="party-text">Cada día que estudies consigues una pieza mística. <b>Con {PIECES} invocas a tu espíritu.</b>{n > 0 && n < PIECES && <> ¡Ya tienes {n}!</>}</p>
+          <p className="party-text">Cada día de estudio te da una pieza mística. <b>{n > 0 && n < PIECES ? `Tienes ${n} de ${PIECES}.` : `Con ${PIECES} invocas a tu espíritu.`}</b></p>
         </div>
         <button className="btn primary wide" autoFocus onClick={onStart}>¡Empezar a estudiar!</button>
         <button className="link promo-later" onClick={onClose}>Ahora no</button>
