@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
 import { EXPERIENCE_DETAILS } from '../data/experiences'
-import { EXPERIENCES, EXPERIENCES_OPEN, PRICES, shopAvatars, type Experience } from '../data/shop'
+import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES, shopAvatars, type Experience } from '../data/shop'
 import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
@@ -24,8 +24,8 @@ import { photoName } from './Badges'
 import { PEARL, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { Stone } from './Stone'
-import { SpiritButtons, SpiritNow } from './Spirit'
-import { foodsFor, kindName, spiritOf, useCare } from '../lib/spirits'
+import { SpiritButtons } from './Spirit'
+import { spiritOf, useCare } from '../lib/spirits'
 import { HeroHeader, ImgTag, SectionHero } from './ui'
 import './shop.css'
 import './deals.css'
@@ -200,10 +200,9 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
 
       {care && (
         <section className="card-section" id={FOOD_PLACE}>
-          <h2>Comida para tu espíritu</h2>
-          <SpiritNow />
-          <p className="muted">Practicar también lo alimenta. Lo que ves es comida de {kindName(care.kind).toLowerCase()}, porque es quien te acompaña ahora.</p>
-          <div className="shop-grid three">{foodsFor(care.kind).map((f) => <ItemCard key={f.id} p={withDeal(foodProduct(f, state, today), 'comida', deals)} />)}</div>
+          <SectionHero title="Alimentos para tu espíritu" img="./shop/cab-alimentos.webp" />
+          <p className="muted">Cada alimento hará un poco más feliz a tu espíritu si no has hecho las actividades de hoy.</p>
+          <div className="shop-grid">{FOODS.map((f) => <ItemCard key={f.id} p={withDeal(foodProduct(f, state, today), 'comida', deals)} />)}</div>
         </section>
       )}
 

@@ -1,5 +1,5 @@
 /**
- * Espíritus: quien acompaña en la foto de perfil. Unos son kamis (divinos) y otros yokais (traviesos); de eso depende lo que comen (FOODS, en data/shop.ts).
+ * Espíritus: quien acompaña en la foto de perfil. Unos son kamis (divinos) y otros yokais (traviesos). Comen lo mismo (FOODS, en data/shop.ts).
  * Con dibujos propios (`art`): public/spirits/<art>/ cuerpo (sin fondo), triste, contento y feliz, que crea scripts/espiritus.py. Los demás siguen con su dibujo de siempre hasta que se dibujen.
  */
 export type SpiritKind = 'kami' | 'yokai'

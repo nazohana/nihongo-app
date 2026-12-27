@@ -90,9 +90,6 @@
 .spirit-info .kind-tag { align-self: flex-start; }
 .spirit-info small { color: var(--muted); }
 .spirit-hunger { display: flex; flex-wrap: wrap; gap: 4px; }
-.spirit-now { display: flex; align-items: center; gap: 14px; margin: 14px 0 0; }
-.spirit-now > .face.face { flex: none; width: 84px; height: 84px; border: 2.5px solid var(--ink); }
-.spirit-now p { margin: 0; }
 /* Con hambre, un bocadillo con su comida al lado de la foto */
 .avatar-hungry { position: absolute; left: -4%; top: 2%; display: grid; place-items: center; width: 46px; height: 46px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--card); animation: hungry 2.4s ease-in-out infinite; }
 .avatar-hungry img { width: 34px; }

@@ -26,7 +26,6 @@ function DailyCard({ taken }: { taken: boolean }) {
       <span className="shop-art"><img src="./shop/bolsa.webp" alt="" draggable={false} /><ImgTag text={taken ? '✓ Recogidas' : 'Cada día'} /></span>
       <span className="shop-info">
         <b>{DAILY_PEARLS} perlas gratis</b>
-        <small>{taken ? 'Mañana, otras' : 'Solo por entrar hoy'}</small>
         <span className="deal-cta">{taken ? 'Mañana' : 'Recoger'}</span>
       </span>
     </button>
@@ -39,11 +38,10 @@ function DealCard({ id, off, used, item, wait }: Deal) {
     <button className={`shop-card deal-card ${used ? 'done' : ''}`} disabled={closed} onClick={() => item && askBuy(item)}>
       <span className="shop-art">
         {item ? <ProductArt p={item} /> : <img src={ART[id] ?? `./shop/${id}.webp`} alt="" draggable={false} />}
-        <ImgTag text={used ? '✓ Comprada' : `−${off} %`} />
+        <ImgTag text={used ? '✓ Comprada' : wait ?? `−${off} %`} />
       </span>
       <span className="shop-info">
         <b>{TITLES[id]}</b>
-        <small>{used ? 'El lunes, otra ganga' : wait ?? item?.note}</small>
         {used || !item ? <span className="deal-cta">Hecho</span> : <><s className="deal-was"><span className="sr-only">Antes, </span>{item.deal?.was}</s><span className="deal-cta"><Price n={item.price} /></span></>}
       </span>
     </button>

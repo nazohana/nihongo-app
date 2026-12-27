@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { DAILY_PEARLS, DEAL_OFF } from '../data/deals'
 import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES } from '../data/shop'
-import { BAD_EXAM, FEAST_DAYS, HUNGER_MAX } from '../lib/spirits'
+import { BAD_EXAM, HUNGER_MAX } from '../lib/spirits'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DUEL_DECLINED, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
@@ -150,7 +150,7 @@ export function Rules() {
         <li>Solo cuidas del que te acompaña en tu foto. Los demás descansan y no pasan hambre. Se cambia tocando la foto en Perfil.</li>
         <li>Come cada día que terminas un test. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa un día de hambre y se pone triste. Como mucho acumula {HUNGER_MAX}.</li>
         <li>Un examen con menos del {BAD_EXAM}% de aciertos también lo pone triste, como un día de hambre.</li>
-        <li>Se recupera de un día de hambre con cada día que practicas y con cada día de comida. Los yokais comen dango y kare raisu; los kamis, onigiri y ramen. El yakiniku les gusta a todos: lo cura del todo y lo deja muy contento {FEAST_DAYS} días.</li>
+        <li>Se recupera de un día de hambre con cada día que practicas y con cada onigiri o dango. Los dos les gustan a todos, y alimentan un día. El día que se lo das está más feliz, aunque no practiques.</li>
         <li>Basta con comprar la comida: se la come solo. La que sobra se guarda y no caduca.</li>
         <li>Nunca se muere ni se va, por mucha hambre que tenga. Su comida no protege tu racha.</li>
         <li>Las leyendas descansan siempre y no comen.</li>
@@ -204,7 +204,7 @@ export function Rules() {
       <Rows head={['Producto', 'Precio']} rows={[
         ['X2 en experiencia durante 24 h', <Price n={PRICES.x2} />],
         ['X3 en experiencia durante 24 h', <Price n={PRICES.x3} />],
-        ...FOODS.map((f): [string, ReactNode] => [`${f.name}${f.kind ? ` (${f.kind}, ${f.days === 1 ? '1 día' : `${f.days} días`})` : ' (lo cura del todo)'}`, <Price n={f.price} />]),
+        ...FOODS.map((f): [string, ReactNode] => [`${f.name}, para tu espíritu`, <Price n={f.price} />]),
         ['Primera pieza mística que compras en la semana', <Price n={PRICES.firstPiece} />],
         ['Cada pieza siguiente', <Price n={PRICES.nextPiece} />],
         ['Canción de la semana', <Price n={PRICES.song} />],

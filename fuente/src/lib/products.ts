@@ -3,11 +3,11 @@ import { PRICES, type Food } from '../data/shop'
 import { moodImg } from '../data/spirits'
 import { PIECES } from './badges'
 import { boostKey, boostStart, nextBoost, pieceOffers, protectorKey, type Boost, type Product } from './pearls'
-import { careAfter, careOf, FEAST_DAYS, foodImg, foodKey } from './spirits'
+import { careAfter, careOf, foodImg, foodKey } from './spirits'
 import type { State } from './store'
 
-/** `note`: lo que dice la tarjeta debajo del título */
-export type Item = Product & { note: string }
+/** `note`: lo que dice la tarjeta de la tienda debajo del título */
+export type Item = Product & { note?: string }
 
 export const TIMES: Record<Boost, string> = { 2: 'doble', 3: 'triple' }
 
@@ -31,12 +31,11 @@ export const protectorProduct = (): Item => ({
 /** Comida para el espíritu que acompaña. Al comprarla se la come él solo; si no tiene hambre, se guarda. */
 export function foodProduct(f: Food, s: State, today?: string): Item {
   const now = careOf(s, today), after = careAfter(s, f.id, today), left = after?.hunger ?? 0
-  const note = f.kind ? `Lo alimenta ${f.days === 1 ? '1 día' : `${f.days} días`}` : 'Lo cura del todo'
   return {
-    key: foodKey(f.id), price: f.price, title: f.name, note, img: foodImg(f.id), after: after?.art && moodImg(after.art, after.mood), done: '¡Ñam, ñam!',
-    text: f.kind ? `${note} aunque no practiques. Se la come solo cuando tiene hambre; mientras tanto se guarda y no caduca.` : `Le quita toda el hambre y la tristeza, y lo deja muy contento ${FEAST_DAYS} días aunque no practiques.`,
-    ...(!f.kind ? { thanks: 'Tu espíritu está muy contento.' }
-      : !now?.hunger ? { thanks: 'Tu espíritu no tiene hambre ahora: se guarda para el día que no practiques.', done: '¡Guardado!' }
-        : { thanks: left ? `Tu espíritu se lo ha comido, pero aún tiene hambre de ${left === 1 ? '1 día' : `${left} días`}.` : 'Tu espíritu ya no tiene hambre.' }),
+    key: foodKey(f.id), price: f.price, title: f.name, img: foodImg(f.id), after: after?.art && moodImg(after.art, after.mood), done: '¡Ñam, ñam!',
+    text: 'Tu espíritu se lo come solo cuando tiene hambre. Mientras tanto se guarda y no caduca.',
+    ...(now?.hunger ? { thanks: left ? `Tu espíritu se lo ha comido, pero aún tiene hambre de ${left === 1 ? '1 día' : `${left} días`}.` : 'Tu espíritu ya no tiene hambre.' }
+      : now?.mood === 'feliz' ? { thanks: 'Tu espíritu no tiene hambre ahora: se guarda para el día que no practiques.', done: '¡Guardado!' }
+        : { thanks: 'Tu espíritu está más feliz. Si hoy no practicas, ya tiene comida.' }),
   }
 }

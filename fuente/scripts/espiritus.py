@@ -1,7 +1,8 @@
 """Recorta las láminas de los espíritus, dibujadas sobre un color liso (plantilla de los textos para generarlas, en prompts.txt), y las deja en public/spirits.
   python3 scripts/espiritus.py espiritu <lámina.png> <id> <#fondo del avatar>   2x2: cuerpo entero, hambriento, contento y muy contento, sobre verde #00FF00
   python3 scripts/espiritus.py piedras  <lámina.png> <id> <id>                  dos piedras, una en cada mitad, sobre azul #0000FF
-  python3 scripts/espiritus.py comidas  <lámina.png>                            3x2: FOODS, sobre azul #0000FF
+  python3 scripts/espiritus.py comidas  <lámina.png>                            3x2: SHEET (las que ya no se venden, a None), sobre azul #0000FF
+  python3 scripts/espiritus.py comida   <lámina.png> <id>                       una sola, sobre azul #0000FF
 Los originales están en /mnt/project-files/nihongo-app/espiritus/."""
 import sys
 from pathlib import Path
@@ -9,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 OUT = Path('public/spirits')
-FOODS = ['dango', 'onigiri', 'kare', 'ramen', 'yakiniku', 'pieza']
+SHEET = [None, 'onigiri', None, None, None, 'pieza']
 INK = (74, 50, 38)
 
 
@@ -92,4 +93,8 @@ if __name__ == '__main__':
     elif kind == 'piedras':
         for im, id in zip(halves(Image.open(sheet)), rest): save(square(im, 900), f'piedras/{id}')
     elif kind == 'comidas':
-        for im, id in zip(cells(Image.open(sheet), 3, 2, 2), FOODS): save(square(im, 420), id if id == 'pieza' else f'comida/{id}')
+        for im, id in zip(cells(Image.open(sheet), 3, 2, 2), SHEET):
+            if id: save(square(im, 420), id if id == 'pieza' else f'comida/{id}')
+    elif kind == 'comida':
+        im = Image.open(sheet)  # A veces llega ya sin fondo
+        save(square(im if im.mode == 'RGBA' and im.getpixel((0, 0))[3] == 0 else cut(im, 2), 420), f'comida/{rest[0]}')
