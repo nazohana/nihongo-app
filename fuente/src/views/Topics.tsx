@@ -144,8 +144,8 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
         </div>
       </section>
 
-      {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       <NextStop start={start} onOpen={onRoute} />
+      {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       {weekly('japon')}
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
 
