@@ -3,7 +3,7 @@
 .review-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .review-banner .ico { flex: none; }
 .review-banner-text { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 2px; font-size: max(12px, calc(15px + var(--fs, 0px))); }
-.review-banner-text b { font-size: max(12px, calc(16px + var(--fs, 0px))); line-height: 1.2; }
+.review-banner-text b { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.2; }
 .review-banner-go { flex: none; font-size: 30px; font-weight: 800; line-height: 1; }
 @media (max-width: 600px) {
   .review-banner { gap: 12px; padding: 14px; }

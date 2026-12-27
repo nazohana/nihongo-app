@@ -149,7 +149,8 @@ export function AccountPromo({ onOpen }: { onOpen: () => void }) {
   return (
     <aside className="account-promo">
       <PromoMark />
-      <p><b>Guarda tu progreso.</b> Crea una cuenta gratis y síguelo en todos tus dispositivos.</p>
+      <h2>Guarda tu progreso</h2>
+      <p>Crea una cuenta gratis y síguelo en todos tus dispositivos.</p>
       <div className="btn-row">
         <button className="btn primary" onClick={onOpen}>Crear cuenta o entrar</button>
         <button className="link" onClick={() => { localStorage.setItem(PROMO, 'no'); setHidden(true) }}>Ahora no</button>
@@ -158,12 +159,12 @@ export function AccountPromo({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-/** El saliente redondo de la tarjeta, con el mismo trazo y fondo, y su exclamación a pincel (Yuji Boku, licencia SIL OFL 1.1, sacada con scripts/kanji_piedra.py) */
+/** El saliente redondo de la tarjeta, con el mismo trazo y fondo, y su exclamación (scripts/icono_exclamacion.py) */
 const PromoMark = () => (
   <svg className="promo-mark" viewBox="0 0 76 60" width="76" height="60" aria-hidden>
     <path className="promo-bump" d="M0 38.75C7 38.75 9 36 10.5 30A28 28 0 0 1 65.5 30C67 36 69 38.75 76 38.75V44H0Z" />
     <path className="promo-line" d="M0 38.75C7 38.75 9 36 10.5 30A28 28 0 0 1 65.5 30C67 36 69 38.75 76 38.75" />
-    <path className="promo-brush" transform="translate(38 33) rotate(-47) scale(.5)" d="M32.4 -41.5Q30 -37.8 27.3 -33.2Q24.7 -28.7 22.2 -24.3Q19.8 -19.9 17.7 -16.8L17.1 -15.9Q14.9 -14.5 12.2 -10.2Q9.5 -6 6.2 -0.9Q2.9 4.3 -1.3 8.7Q-3.4 9 -4.8 10.6Q-6.1 12.2 -7.3 14.3Q-8.6 16.3 -9.9 18.1Q-11.3 19.8 -13.3 20.3Q-11.6 12.8 -8.9 6.7Q-6.3 0.7 -3.3 -4.9Q-0.3 -10.6 2.2 -16.8Q2.5 -17.5 2.8 -18.2Q3 -18.9 3.2 -19.6Q5.8 -20.2 6.6 -22.6Q7.5 -24.9 9.1 -26.4Q8.5 -27.1 7.3 -25.8Q6.9 -25.4 6.5 -25Q6.2 -24.6 5.8 -24.8Q5.9 -25.2 6.3 -25.9Q6.6 -26.6 7.2 -27.4Q8.1 -28.9 8.8 -30.5Q9.6 -32.1 9.1 -32.5Q11.1 -35.8 12.6 -39.5Q14.2 -43.3 15.8 -46.8Q17.7 -47.6 19.6 -48.3Q21.5 -49 23 -50Q25.5 -49.7 27.9 -49Q30.3 -48.3 31.5 -46.6Q32.8 -44.8 32.4 -41.5ZM-12.1 34.2Q-12.3 35.2 -12.2 36.3Q-12.1 37.4 -12 38.5Q-11.7 41 -11.9 43.3Q-12 45.6 -14.7 47.7Q-15.9 48.7 -17.6 48.8Q-19.3 48.9 -21 48.9Q-22.8 49 -24.2 50Q-26 49.6 -27.7 48.2Q-29.3 46.8 -30.5 45Q-31.1 44 -31.8 42.1Q-32.6 40.3 -32.5 38Q-32.3 35.8 -30.5 34.2Q-29.3 31.7 -27.1 30.7Q-24.9 29.7 -22.2 29.7Q-19 29.8 -16.1 31Q-13.2 32.2 -12.1 34.2Z" />
+    <image href="./icons/exclamacion.webp" x="16" y="13" width="44" height="44" />
   </svg>
 )
 

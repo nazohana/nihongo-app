@@ -3,7 +3,7 @@ import type { StartQuiz } from '../App'
 import { OmamoriArt } from '../components/LevelPath'
 import { showSnack } from '../components/Snackbar'
 import { Grade, Icon } from '../components/ui'
-import { FROM, OVER, STEP, TO, ZONE, ZONES, type Point, type Zone } from '../data/route'
+import { FROM, OVER, stepOf, toOf, WIDE, ZONES, type Point, type Zone } from '../data/route'
 import { topicsOf } from '../data/topics'
 import { useBack } from '../lib/back'
 import { weekOf } from '../lib/badges'
@@ -22,7 +22,7 @@ import './route.css'
 
 const zoneOf = (t: Topic) => ZONES.find((z) => z.topic === t.id)!
 /** Sitio de un punto del dibujo, en % */
-const spot = ([x, y]: Point, [w, h]: Point): CSSProperties => ({ left: `${(x / w) * 100}%`, top: `${(y / h) * 100}%` })
+const spot = ([x, y]: Point, { tall }: Zone): CSSProperties => ({ left: `${(x / WIDE) * 100}%`, top: `${(y / tall) * 100}%` })
 const animal = (z: Zone) => `./ruta/a-${z.animal}.webp`
 
 /** Dónde se entra al camino: una zona y, al volver de una lección, su punto */
@@ -59,11 +59,10 @@ const Go = ({ text, onClick }: { text: string; onClick: () => void }) => (
   </div>
 )
 
-const topOf = (i: number) => i * STEP
-/** Reparto de los puntos de una zona y el tramo de camino que lleva hasta cada uno */
-function layout(zone: Zone, steps: number) {
+/** El camino de una zona y su tramo con puntos */
+function layout(zone: Zone) {
   const line = curve(zone.road)
-  return { line, at: spread(line.filter(([, y]) => y >= FROM && y <= TO), steps) }
+  return { line, stops: line.filter(([, y]) => y >= FROM && y <= toOf(zone)) }
 }
 
 /** Todas las zonas abiertas, una debajo de otra y unidas por el camino: al llegar al test de una ya se ve la siguiente. */
@@ -71,10 +70,13 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
   const state = useStore((s) => s), { completed } = state
   const week = weekOf(useToday())
   const all = topicsOf('N5'), open = visibleTopics(state, 'N5'), closed = all.find((t) => !open.includes(t))
-  const zones = useMemo(() => open.map((topic) => { const zone = zoneOf(topic), steps = stepsOf(topic, zone); return { topic, zone, steps, ...layout(zone, steps.length) } }), [open.length])
-  const height = topOf(zones.length - 1) + ZONE[1]
+  const zones = useMemo(() => open.map((topic) => { const zone = zoneOf(topic), steps = stepsOf(topic, zone); return { topic, zone, steps, ...layout(zone) } }), [open.length])
   /** Los mapas. Tras el último río asoma la zona cerrada que viene o, si no queda ninguna, la misma */
   const lands = [...zones.map((z) => z.zone), closed ? zoneOf(closed) : zones[zones.length - 1].zone]
+  /** Dónde empieza cada mapa y lo que ocupa todo el camino */
+  const tops = lands.map((_, i) => lands.slice(0, i).reduce((n, z) => n + stepOf(z), 0))
+  const height = tops[zones.length - 1] + lands[zones.length - 1].tall
+  const band = (i: number): CSSProperties => ({ top: `${(tops[i] / height) * 100}%`, height: `${(lands[i].tall / height) * 100}%` })
 
   /** Zona que se está viendo: la que pasa por el centro */
   const [seen, setSeen] = useState(() => Math.max(0, open.indexOf(at.topic)))
@@ -89,6 +91,8 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
   // «Practicar» sigue en la zona que se ve y, si ya está superada, en la primera pendiente
   const follow = currentTopic(state)
   const here = nextIn(view.steps, completed), next = here ?? (follow && nextIn(stepsOf(follow, zoneOf(follow)), completed))
+  /** Los puntos de cada zona: la carta que toca es mayor y se hace sitio */
+  const points = useMemo(() => zones.map(({ steps, stops }) => spread(stops, steps.length, steps.findIndex((x) => x.id === next?.id))), [zones, next?.id])
   const goTo = (id: string, behavior?: ScrollBehavior) => { document.getElementById(`paso-${id}`)?.scrollIntoView({ block: 'center', behavior }) }
   const first = useRef(true)
   // Antes de pintar, para que no se pidan los mapas de arriba del todo
@@ -116,33 +120,34 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
         </div>
         <button className="zone-info" onClick={() => onInfo(view.topic)} aria-label="Ver la introducción y todos los subtemas del módulo"><Icon name="teoria" size={34} /></button>
       </header>
-      <div className="route-map trip" ref={box} style={{ aspectRatio: `${ZONE[0]} / ${height}` }}>
+      <div className="route-map trip" ref={box} style={{ aspectRatio: `${WIDE} / ${height}` }}>
         {/* Cada mapa va encima del siguiente, que asoma tras el río */}
         <div className="lands">{lands.map((zone, i) => (
-          <div key={i} className="land" style={{ ...bandOf(i, height), zIndex: -i, backgroundImage: `url(${BLUR[zone.id]})`, backgroundSize: `100% ${(STEP / ZONE[1]) * 100}%` }}>
-            {Array.from({ length: i < zones.length ? TILES : 1 }, (_, k) => <img key={k} loading="lazy" style={tileBox(k)} src={tileOf(zone.id, k)} alt="" draggable={false} />)}
+          <div key={i} className="land" style={{ ...band(i), zIndex: -i, backgroundImage: `url(${BLUR[zone.id]})`, backgroundSize: `100% ${(stepOf(zone) / zone.tall) * 100}%` }}>
+            {Array.from({ length: i < zones.length ? TILES : 1 }, (_, k) => <img key={k} loading="lazy" style={tileBox(k, zone)} src={tileOf(zone.id, k)} alt="" draggable={false} />)}
           </div>
         ))}</div>
         {/* El camino, debajo de todas las cartas: el de una zona asoma en la anterior */}
-        {zones.map(({ zone, steps, line, at }, i) => {
+        {zones.map(({ zone, steps, line }, i) => {
+          const at = points[i]
           const hit = reached(steps, marks), before = i > 0 && !isDone(marks, zones[i - 1].topic.id)
           return (
-            <svg key={zone.id} className="route-line" style={bandOf(i, height)} viewBox={`0 0 ${ZONE.join(' ')}`} aria-hidden>
+            <svg key={zone.id} className="route-line" style={band(i)} viewBox={`0 0 ${WIDE} ${zone.tall}`} aria-hidden>
               <path className="line-todo" d={toPath(line)} />
               <path className="line-done" d={toPath(line)} pathLength={1} style={{ strokeDashoffset: 1 - (hit === steps.length ? 1 : hit || !before ? partOf(line, at[hit]) : 0) }} />
             </svg>
           )
         })}
-        {zones.map(({ topic, zone, steps, at }, i) => (
-          <section key={zone.id} aria-label={`Módulo ${i + 1}: ${zone.place}`} style={bandOf(i, height)}>
+        {zones.map(({ topic, zone, steps }, i) => (
+          <section key={zone.id} aria-label={`Módulo ${i + 1}: ${zone.place}`} style={band(i)}>
             {/* De río a río: cuando pasa por el centro, es la zona que se está viendo */}
-            <i data-zone={i} style={{ top: `${(OVER / 2 / ZONE[1]) * 100}%`, height: `${(STEP / ZONE[1]) * 100}%` }} />
+            <i data-zone={i} style={{ top: `${(OVER / 2 / zone.tall) * 100}%`, height: `${(stepOf(zone) / zone.tall) * 100}%` }} />
             <Sign zone={zone} num={all.indexOf(topic) + 1} />
             <ol>
               {steps.map((s, k) => {
                 const ok = isDone(completed, s.id), mine = s.id === next?.id
                 return (
-                  <li key={s.id} id={`paso-${s.id}`} style={spot(at[k], ZONE)}>
+                  <li key={s.id} id={`paso-${s.id}`} style={spot(points[i][k], zone)}>
                     <button className={`step is-${s.kind} ${ok ? 'done' : ''} ${mine ? 'now' : ''}`} onClick={() => tap(s)} aria-label={`${s.name}${ok ? ', superado' : mine ? ', te toca' : ''}`}>
                       <span className="step-tile"><img loading="lazy" src={artOf(s)} alt="" draggable={false} /></span>
                       <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />
@@ -152,8 +157,8 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
                   </li>
                 )
               })}
-              <li style={spot(zone.spot, ZONE)}><More zone={zone} done={isMoreDone(zone, state)} onClick={() => start(moreSpec(zone, state, week))} /></li>
-              <li style={spot([830, TO - 10], ZONE)}><ZoneOmamori topic={topic} /></li>
+              <li style={spot(zone.spot, zone)}><More zone={zone} done={isMoreDone(zone, state)} onClick={() => start(moreSpec(zone, state, week))} /></li>
+              <li style={spot([830, toOf(zone) - 10], zone)}><ZoneOmamori topic={topic} /></li>
             </ol>
           </section>
         ))}
@@ -166,11 +171,11 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
     </div>
   )
 }
-const bandOf = (i: number, height: number): CSSProperties => ({ top: `${(topOf(i) / height) * 100}%`, height: `${(ZONE[1] / height) * 100}%` })
-
+/** Altura del centro del rótulo: entre el test de la zona anterior y la primera carta */
+const SIGN = 294
 /** Rótulo a la entrada de cada zona, pasado el río */
 const Sign = ({ zone, num }: { zone: Zone; num: number }) => (
-  <div className="zone-sign">
+  <div className="zone-sign" style={{ top: `${(SIGN / zone.tall) * 100}%` }}>
     <p><small>Módulo {num}</small>{zone.name}</p>
   </div>
 )

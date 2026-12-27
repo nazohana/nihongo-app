@@ -21,7 +21,7 @@ import { setPhoto, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Deadline } from './Deadline'
 import { photoName } from './Badges'
-import { PEARL, Price } from './Pearls'
+import { PEARL, DealPrice, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { Stone } from './Stone'
 import { SpiritButtons } from './Spirit'
@@ -42,9 +42,6 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
 
 export const ProductArt = ({ p }: { p: Product }) => (p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />)
 
-/** El precio y, si es una ganga, el de antes tachado */
-const DealPrice = ({ p }: { p: Product }) => (p.deal ? <span className="price-was"><s><span className="sr-only">Antes, </span>{p.deal.was}</s><Price n={p.price} /></span> : <Price n={p.price} />)
-
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
 function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string; wide?: boolean }) {
   return (
@@ -53,7 +50,7 @@ function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string;
       <span className="shop-info">
         <b><Ja text={p.title} /></b>
         {(off ?? note) && <small>{off ?? note}</small>}
-        {!p.free && <DealPrice p={p} />}
+        {!p.free && <DealPrice n={p.price} was={p.deal?.was} />}
       </span>
     </button>
   )

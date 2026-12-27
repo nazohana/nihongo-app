@@ -7,7 +7,7 @@ import { playPrize } from '../lib/sounds'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Deadline } from './Deadline'
-import { Price } from './Pearls'
+import { DealPrice } from './Pearls'
 import { ProductArt } from './Shop'
 import { showSnack } from './Snackbar'
 import { ImgTag } from './ui'
@@ -42,7 +42,7 @@ function DealCard({ id, off, used, item, wait }: Deal) {
       </span>
       <span className="shop-info">
         <b>{TITLES[id]}</b>
-        {used || !item ? <span className="deal-cta">Hecho</span> : <><s className="deal-was"><span className="sr-only">Antes, </span>{item.deal?.was}</s><span className="deal-cta"><Price n={item.price} /></span></>}
+        {used || !item ? <span className="deal-cta">Hecho</span> : <span className="deal-cta"><DealPrice n={item.price} was={item.deal?.was} /></span>}
       </span>
     </button>
   )

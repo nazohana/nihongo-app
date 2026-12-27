@@ -6,7 +6,7 @@ Uso: python3 scripts/ruta.py <carpeta de los originales> [zonas]  (nihongo-app/r
 - nubes.png (dos nubes sin fondo, una encima de otra) → public/ruta/nube-1.webp y nube-2.webp: cierran el final del camino
 - animales.png (4x4, ya sin fondo) → public/ruta/a-<animal>.webp
 - tejados.png (tres, de arriba abajo, sobre fondo liso) → public/ruta/t-vocab.webp, t-grammar.webp y t-test.webp: el remate de cada carta
-El camino del dibujo se borra y se vuelve a pintar, con su misma textura, en zigzag: así las cartas quedan separadas. También escribe, en src/data/route.ts, ese camino (`road`) y el sitio del animal (`spot`) de cada zona."""
+El camino del dibujo se borra y se vuelve a pintar, con su misma textura, en zigzag: así las cartas quedan separadas. También escribe, en src/data/route.ts, ese camino (`road`), el alto del mapa (`tall`) y el sitio del animal (`spot`) de cada zona."""
 import base64
 import io
 import json
@@ -80,15 +80,20 @@ def bare(strip):
     return Image.fromarray(cv2.inpaint(a, cv2.dilate(mask, np.ones((13, 13), 'uint8')), 5, cv2.INPAINT_TELEA))
 
 # El río de cada dibujo, que va por el medio, es la frontera entre dos zonas y donde está el test final. Por eso el mapa empieza justo bajo el río (la mitad de abajo del dibujo), sigue con la de arriba y acaba en el río, sin nada debajo: ahí asoma la zona siguiente.
-# TALL: alto del mapa. OVER: lo que se pisan dos mapas; el agua acaba, de media, a mitad de ese tramo. Los mismos valores están en src/data/route.ts
-TALL, OVER = 2159, 200
-# Dónde van las cartas: la primera y la del test final, y lo que se separa de más el test (TEMPLE, en src/lib/route.ts)
-FROM, TO, TEMPLE = 485, 2000, .13
+# OVER: lo que se pisan dos mapas; el agua acaba, de media, a mitad de ese tramo. Los mismos valores están en src/data/route.ts
+OVER = 200
+# Dónde van las cartas: la primera, a FROM; cada una, a PITCH de la anterior; el test final, TEMPLE más allá (src/lib/route.ts) y a FOOT del borde de abajo.
+# PITCH es lo que deja unos 27px entre carta y carta en un móvil de 390. TALL, el alto del mapa, sale del número de cartas (tall_of) y es múltiplo de TILES
+FROM, PITCH, TEMPLE, FOOT = 495, 305, .17, 159
+TALL = TO = 0
 EDGE = 65  # en los bordes del dibujo solo hay suelo y camino recto: ahí se cosen las dos mitades, pisándose EDGE px
 # Cada mapa va en TILES trozos, para que lo que se ve llegue antes; cada uno repite LAP filas del siguiente, para que no asome una raya entre ellos (src/lib/routeArt.ts)
 TILES, LAP = 3, 4
 # Lo que se quita bajo el agua en cada dibujo: la orilla marrón de este lado y los pies del puente, que son de la frontera anterior
 BANK = {'edo': 48, 'nikko': 78, 'akita': 48, 'hokkaido': 44, 'kioto': 72, 'kumano': 104, 'osaka': 62, 'matsuyama': 40, 'aso': 74, 'okinawa': 40}
+
+def tall_of(n):
+    return round((FROM + PITCH * (n - 1 + TEMPLE) + FOOT) / TILES) * TILES
 
 def smooth(v, s):
     n = 3 * s
@@ -174,17 +179,17 @@ def zigzag(busy, n, side=165):
     def way(x0, y0, x1, y1):  # lo que pisa el camino entre dos cartas
         t = np.linspace(0, 1, 9)
         return sum(box(x - 45, x + 45, y - 15, y + 15) for x, y in zip(x0 + (x1 - x0) * (1 - np.cos(np.pi * t)) / 2, y0 + (y1 - y0) * t)) / 3
-    xs = np.arange(300, 725, 10)
+    xs = np.arange(404, 621, 8)
     best = None
-    for side in (0, 1):
+    for first in (0, 1):
         cost, back = None, []
         for k, y in enumerate(ys):
-            left = k % 2 == side
-            own = np.array([card(x, y) + .9 * (abs(abs(x - 512) - 135) / 100) ** 2 + (9 if (x > 470) == left or (x < 554) != left else 0) for x in xs])
+            left = k % 2 == first
+            own = np.array([card(x, y) + .9 * (abs(abs(x - 512) - 100) / 100) ** 2 + (9 if (x > 482) == left or (x < 542) != left else 0) for x in xs])
             if cost is None:
                 cost = own + [way(512, 130, x, y) for x in xs]
                 continue
-            step = np.array([[cost[i] + way(p, ys[k - 1], x, y) + (9 if abs(x - p) < 220 else 0) for i, p in enumerate(xs)] for x in xs])
+            step = np.array([[cost[i] + way(p, ys[k - 1], x, y) + (9 if abs(x - p) < 160 else 0) for i, p in enumerate(xs)] for x in xs])
             back.append(step.argmin(1))
             cost = step.min(1) + own
         i = int(cost.argmin())
@@ -312,6 +317,8 @@ for f in sorted(src.glob('zona-*.png')):
     if ONLY and f.stem[5:] not in ONLY:
         continue
     name = f.stem[5:]
+    TALL = tall_of(steps_of[name])
+    TO = TALL - FOOT
     a = np.asarray(centred(Image.open(f).convert('RGB')))
     h, w = a.shape[:2]
     low, bridge = river(a)
@@ -362,6 +369,7 @@ if not ONLY:
 data = Path('src/data/route.ts')
 text = data.read_text()
 for name, road in roads.items():
+    text = re.sub(rf"(id: '{name}'.*?tall: )\d+", lambda m: m[1] + str(tall_of(steps_of[name])), text, count=1, flags=re.S)
     text = re.sub(rf"(id: '{name}'.*?road: )\[\[.*?\]\]", lambda m: m[1] + json.dumps(road), text, count=1, flags=re.S)
     text = re.sub(rf"(id: '{name}'.*?spot: )\[.*?\]", lambda m: m[1] + json.dumps(spots[name]).replace('(', '[').replace(')', ']'), text, count=1, flags=re.S)
 data.write_text(text)

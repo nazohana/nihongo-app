@@ -71,7 +71,7 @@ th { background: var(--bg); }
 .list-item.pending { opacity: .55; }
 .list-item.static { cursor: default; }
 .li-main { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.li-title { font-weight: 600; font-size: max(10px, calc(13px + var(--fs, 0px))); }
+.li-title { font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.25; }
 .li-title.word { font-size: max(10px, calc(22px + var(--fs, 0px))); font-weight: 500; }
 .li-sub { color: var(--muted); font-size: max(10px, calc(14px + var(--fs, 0px))); }
 .li-meta { color: var(--muted); font-size: max(10px, calc(14px + var(--fs, 0px))); }
@@ -181,7 +181,9 @@ input[type=range] { width: 160px; accent-color: var(--red); }
 
 /* ===== Estilo ilustrado (bordes gruesos, sombras planas) ===== */
 .ja { font-family: var(--round); }
-h1, h2, h3, .li-title, .btn, .tc-title { font-family: var(--round); font-weight: 800; }
+h1, h2, h3, .btn { font-family: var(--round); font-weight: 800; }
+/* Título de toda carta, vertical u horizontal: 18px semibold */
+.li-title, .tc-title { font-family: var(--round); font-weight: 600; }
 .content { background: transparent; }
 .card-section, .list-item, .prompt, .card, .segmented, .modal-card, .icon-btn, .topic-card { border: var(--border); box-shadow: var(--shadow); }
 .card-section .list-item { border-width: 2px; box-shadow: none; background: var(--bg); }
@@ -261,7 +263,7 @@ input:checked + .switch { background: var(--olive); }
 .topic-card .cover { aspect-ratio: 3 / 2; border-bottom: var(--border); }
 .tc-body { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px 14px; position: relative; }
 .tc-num { position: relative; width: 36px; height: 36px; border-radius: 18px; background: var(--red); color: #fff; border: var(--border); display: grid; place-items: center; font-weight: 800; }
-.tc-title { font-size: max(10px, calc(14px + var(--fs, 0px))); }
+.tc-title { font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.25; }
 .tc-jp { color: var(--muted); font-size: max(10px, calc(14px + var(--fs, 0px))); }
 .tc-bar { height: 8px; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; margin-top: 6px; background: var(--bg); }
 .tc-bar span { display: block; height: 100%; background: var(--olive); }
@@ -377,7 +379,6 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-card, .topic-card, .shop-card { isolation: isolate; }
 .img-tag { position: absolute; top: 8px; left: 8px; z-index: 1; padding: 2px 5px; line-height: 1.35; font-size: min(max(11px, calc(13px + var(--fs, 0px))), (100cqi - 25px) / (var(--n) * .57)); }
 .sub-body { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; min-width: 0; }
-.sub-body .li-title { font-size: max(10px, calc(13px + var(--fs, 0px))); line-height: 1.35; }
 .sub-desc { font-size: max(10px, calc(13.5px + var(--fs, 0px))); line-height: 1.4; color: var(--muted); font-weight: 500; }
 .sub-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 /* La flecha de las tarjetas que se tocan, a 8px del contenido y del borde */
@@ -1022,7 +1023,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .level-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .level-card .bar { flex: none; }
 /* Título y texto, como los del duelo */
-.level-card-title { font-family: var(--round); font-weight: 800; font-size: max(13px, calc(17px + var(--fs, 0px))); line-height: 1.2; }
+.level-card-title { font-family: var(--round); font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.2; }
 /* El número y la barra forman una sola pieza, como en la barra superior */
 .level-join { display: flex; align-items: center; }
 .level-join .lv-num { position: relative; z-index: 1; flex: none; min-width: 44px; padding: 8px 10px; border-radius: 4px; font-size: max(16px, calc(22px + var(--fs, 0px))); line-height: 1; text-align: center; }
@@ -1108,7 +1109,6 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 /* Portada de Alfabetos: introducción y una tarjeta por alfabeto, a todo el ancho */
 .alpha-intro { font-size: max(10px, calc(17px + var(--fs, 0px))); line-height: 1.6; color: var(--muted); margin: 0 0 20px; }
 .alpha-list { grid-template-columns: 1fr; margin-bottom: 26px; }
-.alpha-list .li-title { font-size: max(10px, calc(17px + var(--fs, 0px))); font-weight: 700; }
 .alpha-list .li-title, .alpha-list .sub-desc { padding-right: 0; }
 .alpha-jp { white-space: nowrap; }
 
