@@ -83,6 +83,6 @@
 .zone-closed > img { flex: none; width: 52px; height: 52px; object-fit: contain; }
 .zone-closed > img:first-child { filter: brightness(.35) sepia(.4); opacity: .55; }
 .zone-closed p { flex: 1; margin: 0; line-height: 1.45; text-align: left; }
-.route-go { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: 8px max(16px, calc(50% - 364px)) 14px; border-top: var(--border); background: var(--card); }
+.route-go { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: 8px max(16px, calc(50% - 364px)) 30px; /* abajo, sitio para la carta de la barra */ border-top: var(--border); background: var(--card); }
 .route-go p { margin: 0; text-align: center; font-weight: 700; font-size: max(11px, calc(14px + var(--fs, 0px))); }
 .route-go .btn { margin-top: 6px; }

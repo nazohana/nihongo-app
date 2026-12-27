@@ -339,10 +339,21 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tabbar button { padding: 4px 14px 2px; font-weight: 700; transition: background .12s, transform .08s; }
 .tab-icon { display: grid; place-items: center; width: 46px; height: 36px; border-radius: 4px; transition: background .12s; }
 .tabbar button.active { color: var(--ink); }
-/* La sección en la que se está: una carta con el aro dorado del nivel actual y de la carta actual de la Ruta, y su sombra. Sube, y el nombre baja, para no pisarse, sin cambiar el alto de la barra. */
-.tabbar button.active .tab-icon { background: #fffdf8; box-shadow: 0 0 0 2px var(--ink), 0 0 0 5px #ffd84d, 2.5px 2.5px 0 5.5px var(--ink); transform: translateY(-4px); }
-.tabbar button.active .tab-icon + span { transform: translateY(2px); }
-.tabbar button.active .ico { scale: 1.2; }
+/* La sección en la que se está: una carta con su icono y su nombre, que sobresale de la barra sin cambiar su alto, con el aro dorado del nivel actual y de la carta actual de la Ruta, y su sombra */
+.tabbar { position: relative; z-index: 5; }
+.tabbar button { isolation: isolate; }
+.tabbar button.active::before { content: ''; position: absolute; z-index: -1; top: -18px; bottom: -1px; left: 50%; translate: -50% 0; box-sizing: border-box; width: min(66px, 100% - 2px); border: 2.5px solid var(--ink); border-radius: 14px; background: #fffdf8; box-shadow: 0 0 0 4px #ffd84d, 0 0 0 6.5px var(--ink), 3px 3px 0 6.5px var(--ink); }
+.tabbar button.active .tab-icon { translate: 0 -9px; }
+.tabbar button.active .ico { scale: 1.55; }
+.tabbar button.active .badge { top: -14px; right: -14px; }
+.tabbar button.active .tab-icon + span { font-size: 11px; }
+@media (max-width: 359px) {
+  .tabbar button .tab-icon + span, .tabbar button.active .tab-icon + span { font-size: 10px; }
+  .tabbar button.active::before { width: 56px; box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
+}
+/* En los extremos, que el aro no se salga de la pantalla */
+.tabbar button:first-child.active { translate: 4px; }
+.tabbar button:last-child.active { translate: -4px; }
 .tabbar button:not(.active) .ico { filter: saturate(.55); opacity: .85; }
 .tabbar button:active { transform: translateY(1px); }
 
