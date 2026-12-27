@@ -11,6 +11,7 @@ import { isMoreDone, moreSpec } from '../lib/extras'
 import { DONE_PCT } from '../lib/lesson'
 import { omamoriPair, visibleTopics } from '../lib/modules'
 import { claimTopicOmamori } from '../lib/pearls'
+import { colorOf } from '../lib/pattern'
 import { currentTopic, curve, isDone, nextIn, opensAt, partOf, practice, reached, spread, stepsOf, testOf, toPath, type Step } from '../lib/route'
 import { getState, useStore } from '../lib/store'
 import { artOf, loadRest, TILES, tileBox, tileOf } from '../lib/routeArt'
@@ -150,8 +151,9 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
                 return (
                   <li key={s.id} id={`paso-${s.id}`} style={spot(points[i][k], zone)}>
                     <button className={`step is-${s.kind} ${ok ? 'done' : ''} ${mine ? 'now' : ''}`} onClick={() => tap(s)} aria-label={`${s.name}${ok ? ', superado' : mine ? ', te toca' : ''}`}>
-                      <span className="step-tile"><img loading="lazy" src={artOf(s)} alt="" draggable={false} /></span>
-                      <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />
+                      <span className="step-tile" style={{ '--art': colorOf(topic.id) } as CSSProperties}><img loading="lazy" src={artOf(s)} alt="" draggable={false} /></span>
+                      {/* Con tejado, solo la que toca y el test; las demás, redondas */}
+                      {(mine || s.kind === 'test') && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
                       <Grade pct={completed[s.id]} />
                       <span className="step-name">{s.name}</span>
                     </button>

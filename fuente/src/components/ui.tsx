@@ -21,10 +21,10 @@ export function Header({ title, jp, onBack, right }: { title: string; jp?: React
  * Sin `onBack` va dentro de una pantalla con su propia fila de salir, como la lectura de la misión.
  * `img` tiene que verse nítida a ese tamaño: public/heads (scripts/cabeceras.py) o public/covers, nunca las tarjetas de 360 px.
  */
-export function HeroHeader({ title, over, jp, img, shade, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño sobre el título */ over?: string; jp?: string; img: string; /** Color del degradado, «r g b» */ shade?: string; onBack?: () => void; children?: ReactNode }) {
+export function HeroHeader({ title, over, jp, img, art, shade, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño sobre el título */ over?: string; jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Color del degradado, «r g b» */ shade?: string; onBack?: () => void; children?: ReactNode }) {
   useEffect(() => { if (onBack) document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [img])
   return (
-    <header className="hero-head" style={shade ? { '--shade': shade } as CSSProperties : undefined}>
+    <header className={`hero-head ${art ? 'hero-cut' : ''}`} style={shade ? { '--shade': shade } as CSSProperties : art}>
       <img src={img} alt="" draggable={false} onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
       {onBack && <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>}
       <div className="hero-head-text">
@@ -134,7 +134,7 @@ export function Check({ on, onChange, label }: { on: boolean; onChange: (v: bool
 /** Etiqueta de una tarjeta con dibujo: siempre dentro de su imagen, arriba a la izquierda. La letra mengua si la imagen es estrecha, para no cortar el texto. */
 export const ImgTag = ({ text }: { text: string }) => <span className="tag img-tag" style={{ '--n': text.length } as CSSProperties}>{text}</span>
 
-export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img: string; pct?: number; disabled?: boolean }
+export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img: string; /** Trama de detrás, si el dibujo va sin fondo */ art?: CSSProperties; pct?: number; disabled?: boolean }
 
 /**
  * Rejilla de tarjetas ilustradas: tocar la tarjeta abre su contenido, donde se practica solo esa,
@@ -155,7 +155,7 @@ export function PickGrid({ items, selected, setSelected, onOpen, onStart, unit }
       <div className="sub-grid">
         {items.map((i) => (
           <div key={i.id} className={`sub-card ${i.disabled ? 'disabled' : ''}`} role="button" tabIndex={0} onClick={() => onOpen(i.id)} onKeyDown={(e) => e.key === 'Enter' && onOpen(i.id)}>
-            <span className="sub-img"><img src={i.img} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />{(i.disabled || i.pct === undefined) && <ImgTag text={i.disabled ? 'En preparación' : 'Sin empezar'} />}</span>
+            <span className="sub-img"><img src={i.img} style={i.art} className={i.art && 'cut'} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />{(i.disabled || i.pct === undefined) && <ImgTag text={i.disabled ? 'En preparación' : 'Sin empezar'} />}</span>
             <Grade pct={i.pct} />
             <span className="sub-body">
               <span className="li-title">{i.title}</span>

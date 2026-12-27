@@ -68,7 +68,7 @@ function useMissions(start: StartQuiz) {
   const ride = routeMission(state, week), kinds = missionKinds(state, week), list = kinds.map((kind) => ({ kind, item: itemOf(months[kind]) }))
   const left = useUnfinished((scope) => !!ride && !ride.done && scope === ride.step.id), card = ride && cardOf(ride.step)
   return { week, culture: months.cultura, kinds, pending: !!(ride && !ride.done) || list.some((x) => !x.item.done), cards: <>
-    {ride && card && <WeeklyCard img={card.img} tag={ride.done ? '✓ Hecha' : 'Ruta'} title={card.title} text={<Es text={card.text} />} done={ride.done} pct={ride.done ? state.completed[ride.step.id] : undefined} week={ride.done ? week : undefined}
+    {ride && card && <WeeklyCard img={card.img} art={card.art} tag={ride.done ? '✓ Hecha' : 'Ruta'} title={card.title} text={<Es text={card.text} />} done={ride.done} pct={ride.done ? state.completed[ride.step.id] : undefined} week={ride.done ? week : undefined}
       ace={aceOf(state, week, ride.step.id)} note={left && continueLabel(left.saved)} onOpen={() => start(routeSpec(ride, week))} />}
     {list.map(({ kind, item }) => <Card key={kind} item={item} tag={TAG[kind]} ace={aceOf(state, week, item.key, kind)} now={item.done ? week : undefined} text={kind === 'karaoke' ? `${item.es}. Canta la canción y practica con sus palabras.` : undefined} />)}
   </> }

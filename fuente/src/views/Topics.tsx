@@ -4,6 +4,7 @@ import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
 import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
 import type { Topic, Subtopic } from '../lib/types'
+import { cutOf, patternOf } from '../lib/pattern'
 import { HeroHeader, Icon, Progress, Cover, PickGrid, Grade, ImgTag } from '../components/ui'
 import { UnfinishedCard } from '../components/Unfinished'
 import { SUB_DESC } from '../data/subinfo'
@@ -30,9 +31,9 @@ import { showSnack } from '../components/Snackbar'
 const scroller = () => document.querySelector('.content:not([hidden])')
 const ready = (t: Topic) => t.subtopics.some(hasContent)
 /** El repaso de vocabulario usa la portada del tema y sus propias primeras palabras. */
-const imgOf = (s: Subtopic) => (s.words ? `./covers/${s.id.slice(0, 3)}.webp` : `./subs/${s.id}.webp`)
+const imgOf = (s: Subtopic) => (patternOf(s.id) ? cutOf(s.id) : s.words ? `./covers/${s.id.slice(0, 3)}.webp` : `./subs/${s.id}.webp`)
 /** La misma imagen, en grande, para la cabecera de su página */
-const headOf = (s: Subtopic) => (s.words ? imgOf(s) : `./heads/${s.id}.webp`)
+const headOf = (s: Subtopic) => (s.words || patternOf(s.id) ? imgOf(s) : `./heads/${s.id}.webp`)
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para el tema.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
 
 /** Secciones que se abren desde los headers de Home */
@@ -188,7 +189,7 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
   const begin = () => start(topicTest(topic, avail.filter((s) => sel.has(s.id))))
   const grid = (
     <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
-      items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), pct: completed[s.id], disabled: !hasContent(s) }))}
+      items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), art: patternOf(s.id), pct: completed[s.id], disabled: !hasContent(s) }))}
       onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)} />
   )
   const unfinished = <UnfinishedCard start={start} named has={(scope) => scope === topic.id || topic.subtopics.some((s) => s.id === scope)} />
@@ -203,7 +204,7 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
   )
   return (
     <div className="page">
-      <HeroHeader title={topic.title} jp={topic.jp} img={coverOf(topic.id)} onBack={onBack} />
+      <HeroHeader title={topic.title} jp={topic.jp} img={patternOf(topic.id) ? cutOf(topic.id) : coverOf(topic.id)} art={patternOf(topic.id)} onBack={onBack} />
       {unfinished}
       <section className="card-section">
         <h2>Introducción</h2>
@@ -222,7 +223,7 @@ export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub:
   const pct = useStore((s) => s.completed[sub.id])
   return (
     <div className="page">
-      <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} onBack={onBack} />
+      <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} onBack={onBack} />
       <UnfinishedCard start={start} has={(scope) => scope === sub.id} />
       {descOf(sub) && <p className="hero-lead"><Es text={descOf(sub)} /></p>}
       {sub.words ? <WordList words={sub.words} /> : (

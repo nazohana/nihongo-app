@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { addDays } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { WEEKLY_TIMES } from '../lib/pearls'
@@ -51,11 +51,11 @@ export function WeeklyModule({ place, img = place, title, text, prize, action, b
 }
 
 /** Tarjeta de un ejercicio semanal o de un examen. `pct`: su nota de esta semana, si está hecho. `week`: la semana en que acaba, para enseñar el tiempo que queda. `place`: la zona de Japón a la que pertenece. */
-export function WeeklyCard({ img, tag, title, text, place, pct, done = pct !== undefined, week, note, ace, repeat, locked, disabled, onOpen }: { img: string; tag: string; title: string; text: ReactNode; place?: string; pct?: number; done?: boolean; week?: string; /** Lo que pasa al tocarla, si hay que decirlo: por qué pregunta sigue o cuánto cuesta */ note?: ReactNode; /** Qué porcentaje acierta todo */ ace?: number; /** Se puede repetir siempre, como los exámenes: con nota sigue a color */ repeat?: boolean; /** Aún no ha salido */ locked?: boolean; disabled?: boolean; onOpen: () => void }) {
+export function WeeklyCard({ img, art, tag, title, text, place, pct, done = pct !== undefined, week, note, ace, repeat, locked, disabled, onOpen }: { img: string; /** Trama de detrás, si el dibujo va sin fondo */ art?: CSSProperties; tag: string; title: string; text: ReactNode; place?: string; pct?: number; done?: boolean; week?: string; /** Lo que pasa al tocarla, si hay que decirlo: por qué pregunta sigue o cuánto cuesta */ note?: ReactNode; /** Qué porcentaje acierta todo */ ace?: number; /** Se puede repetir siempre, como los exámenes: con nota sigue a color */ repeat?: boolean; /** Aún no ha salido */ locked?: boolean; disabled?: boolean; onOpen: () => void }) {
   const over = done && !repeat
   return (
     <button className={`sub-card weekly-card ${over ? 'done' : ''} ${locked ? 'locked' : ''}`} disabled={disabled || locked} onClick={onOpen}>
-      <span className="sub-img"><img src={img} alt="" loading="lazy" /><ImgTag text={tag} />{locked && <span className="weekly-lock"><Icon name="lock" size={30} /></span>}</span>
+      <span className="sub-img"><img src={img} style={art} className={art && 'cut'} alt="" loading="lazy" /><ImgTag text={tag} />{locked && <span className="weekly-lock"><Icon name="lock" size={30} /></span>}</span>
       <Grade pct={pct} />
       <span className="sub-body">
         {place && <span className="tag weekly-zone">{place}</span>}
