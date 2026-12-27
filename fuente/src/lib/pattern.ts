@@ -4,10 +4,10 @@
  */
 import type { CSSProperties } from 'react'
 
-/** Color en el mapa, tono oscuro, ancho y alto de la baldosa, y sus líneas o rellenos (con `fill`) */
+/** Color en el mapa, tono oscuro, ancho y alto de la baldosa, y sus líneas («olas», las de waves) o rellenos (con `fill`) */
 type Pattern = [color: string, dark: string, w: number, h: number, lines: string, fill?: string]
-/** Olas de seigaiha, en arcos */
-const WAVES = 'M1 18a17 17 0 0 1 34 0M7 18a11 11 0 0 1 22 0M13 18a5 5 0 0 1 10 0M-11 9a11 11 0 0 1 22 0M-5 9a5 5 0 0 1 10 0M25 9a11 11 0 0 1 22 0M31 9a5 5 0 0 1 10 0'
+/** Olas de seigaiha: círculos que se tapan de arriba abajo, así que llevan el tono oscuro dentro */
+const waves = (dark: string) => [-9, 0, 9, 18, 27, 36].flatMap((y, i) => (i % 2 ? [0, 36] : [-18, 18, 54]).flatMap((x) => [17.4, 13, 9, 5].map((r, k) => `<circle cx="${x}" cy="${y + 9}" r="${r}" fill="${dark}" stroke="${k ? '#fff3d6' : '#e9b949'}" stroke-opacity="${k ? .26 : .6}" stroke-width="${k ? .9 : 1.2}"/>`))).join('')
 
 const PATTERNS: Record<string, Pattern> = {
   // Edo: ichimatsu, el ajedrezado de un actor de kabuki
@@ -19,7 +19,7 @@ const PATTERNS: Record<string, Pattern> = {
   // Hokkaidō: hishi, rombos como cristales de hielo
   t04: ['#a5c9d6', '#24406f', 44, 28, 'M0 14L22 0l22 14-22 14zM11 14l11-7 11 7-11 7zM-11 0L0 7l11-7M33 0l11 7 11-7M-11 28L0 21l11 7M33 28l11-7 11 7'],
   // Nagano: seigaiha, las olas, por el agua del onsen
-  t05: ['#f0b196', '#1c3a63', 36, 18, WAVES],
+  t05: ['#f0b196', '#1c3a63', 36, 18, 'olas'],
   // Shirakawa-gō: tatewaku, el vapor que sube del arrozal
   t06: ['#b4cc84', '#2c4a38', 36, 56, 'M9 0c14 14 14 14 0 28s-14 14 0 28M27 0c-14 14-14 14 0 28s14 14 0 28'],
   // Kioto: shippō, los círculos enlazados
@@ -46,7 +46,7 @@ export function patternOf(id: string): CSSProperties | undefined {
   if (!p) return
   if (!made.has(topic)) {
     const [, dark, w, h, lines, fill] = p
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * SCALE}" height="${h * SCALE}" viewBox="0 0 ${w} ${h}">${fill ? `<path d="${fill}" fill="#fff3d6" fill-opacity=".13"/>` : ''}${lines ? `<path d="${lines}" fill="none" stroke="#e9b949" stroke-opacity=".5" stroke-width="1.3"/>` : ''}</svg>`
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * SCALE}" height="${h * SCALE}" viewBox="0 0 ${w} ${h}">${fill ? `<path d="${fill}" fill="#fff3d6" fill-opacity=".13"/>` : ''}${lines === 'olas' ? waves(dark) : lines ? `<path d="${lines}" fill="none" stroke="#e9b949" stroke-opacity=".5" stroke-width="1.3"/>` : ''}</svg>`
     const shade = [1, 3, 5].map((i) => parseInt(dark.slice(i, i + 2), 16)).join(' ')
     made.set(topic, { '--shade': shade, backgroundColor: dark, backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, backgroundPosition: '50% 0' } as CSSProperties)
   }
