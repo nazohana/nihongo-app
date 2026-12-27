@@ -2,25 +2,26 @@ import { NoSound } from '../components/NoSound'
 import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
-import { Switch, Icon, LevelNum, Xp } from '../components/ui'
+import { Chev, Switch, Icon, LevelNum, Xp } from '../components/ui'
 import { LevelSlider } from '../components/LevelSlider'
 import { Under } from '../lib/furigana'
 import { Fit } from '../components/Name'
-import { clipName, DEFAULT_NAME, getState, importState, level, MARU, markSeen, NAME_TIP, nameTipWaits, streakDays, update, useStore } from '../lib/store'
+import { clipName, DEFAULT_NAME, getState, importState, level, MARU, markSeen, NAME_TIP, nameTipWaits, update, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
+import { CompanionTag, HungryBubble, SpiritCard } from '../components/Spirit'
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
-import { ProtectorBadge, StudyCalendar } from '../components/StudyCalendar'
+import { StudyCalendar } from '../components/StudyCalendar'
 import { InviteSection } from '../components/Invite'
 import { Faq } from '../components/Faq'
 import { Terms } from '../components/Terms'
-import { SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
+import { FOOD_PLACE, SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
 import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
-import { useBoost, useToday, useTotalXp } from '../lib/today'
-import { useDone } from '../lib/pearls'
-import { TOPICS } from '../data/topics'
+import { useBoost, useTotalXp } from '../lib/today'
+import { ZONES } from '../data/route'
+import { discovered } from '../lib/route'
 import { RATES, rateLevel, speak } from '../lib/speech'
 import { AccountSection } from '../components/Account'
 import { accountsEnabled, resetProgress, syncReminder, useAccount } from '../lib/account'
@@ -33,10 +34,7 @@ const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math
 const FONT_LEVELS = 8
 
 export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, openPath, calendar, setCalendar }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean | string; setShop: (v: boolean | string) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void }) {
-  const { days, saved } = useDone()
-  const today = useToday()
   const s = useStore((x) => x)
-  const topicsDone = TOPICS.filter((t) => (s.completed[t.id] ?? 0) >= 80).length
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
   const fileRef = useRef<HTMLInputElement>(null)
   const [confirmReset, setConfirmReset] = useState(false)
@@ -78,13 +76,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   return (
     <div className="page profile">
       <ProfileCard />
-      <button className="level-card days-card" onClick={() => setCalendar(true)}>
-        <span className="days-kpis">
-          <DaysKpi v={streakDays(days, saved)} l="Días seguidos" i={days.includes(today) ? 'racha' : 'racha-triste'} />
-          <DaysKpi v={s.days.length} l="Días de estudio" i="temas" />
-        </span>
-        <ProtectorBadge />
-      </button>
+      <SpiritCard onFeed={() => setShop(FOOD_PLACE)} />
       <LevelCard onOpen={openPath} />
       {accountsEnabled && <AccountSection top />}
       <DuelBanner start={start} />
@@ -95,9 +87,9 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
         <img src="./perfil/estudio.webp" alt="" draggable={false} />
         <div className="study-body">
           <h2>Sigue con tu estudio</h2>
-          <div className="study-kpis">
-            <Kpi v={`${topicsDone}/${TOPICS.length}`} l="Temas completados" i="trofeo" />
-            <Kpi v={s.tests.length} l="Tests hechos" i="examen" />
+          <div className="study-kpis on-dark">
+            <Kpi v={s.days.length} l="Días de estudio" i="temas" />
+            <Kpi v={`${discovered(s)}/${ZONES.length}`} l="Lugares descubiertos" i="ruta" />
             <Kpi v={`${acc}%`} l="Aciertos" i="xp" />
           </div>
           {s.tests.length > 0 && (
@@ -205,8 +197,9 @@ function ProfileCard() {
   return (
     <section className="profile-card">
       <div className="avatar-wrap">
-        <button className="avatar-btn" onClick={() => setEdit(true)} aria-label="Cambiar tu nombre y tu foto">
+        <button className="avatar-btn" onClick={() => setEdit(true)} aria-label="Cambiar tu nombre y tu espíritu">
           <Avatar />
+          <HungryBubble />
           <span className="avatar-edit" aria-hidden><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.4 4.2a1.7 1.7 0 0 1 2.4 0l1 1a1.7 1.7 0 0 1 0 2.4L8.6 18.8 4 20z" /></svg></span>
         </button>
         <NameTip />
@@ -214,6 +207,7 @@ function ProfileCard() {
       {edit && <ProfileModal onClose={() => setEdit(false)} />}
       <div className="profile-main">
         <Fit as="h1" className="profile-hello">Hola {name === DEFAULT_NAME ? <Under romaji="Nekomaru">{name}</Under> : name.endsWith(MARU) ? <>{name.slice(0, -MARU.length)} <Under romaji="maru">{MARU.trim()}</Under></> : name}</Fit>
+        <CompanionTag />
       </div>
     </section>
   )
@@ -231,12 +225,10 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
         <span className="level-join"><span className="lv-num"><LevelNum n={lv.lv} /></span><LevelBar lv={lv.lv} progress={lv.progress} place="nivel" /></span>
         <small className="muted"><Xp n={lv.toNext} /> para el nivel {lv.lv + 1} · Ver premios</small>
       </span>
+      <Chev />
     </button>
   )
 }
-
-/** La racha y los días de estudio comparten tarjeta: abren el mismo calendario */
-const DaysKpi = ({ v, l, i }: { v: number; l: string; i: string }) => <span className="days-kpi"><Icon name={i} size={52} /><span><b>{v}</b> <small>{l}</small></span></span>
 
 const Kpi = ({ v, l, i }: { v: string | number; l: string; i: string }) => <div><Icon name={i} size={52} /><b>{v}</b><small>{l}</small></div>
 

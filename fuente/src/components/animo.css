@@ -1,0 +1,33 @@
+/* El espíritu animado (Animo.tsx). --k: lo que mide en pantalla un punto de la lámina; igual para todas, para que nadie cambie de tamaño entre animaciones */
+.animo { --k: max(.3px, min(.7px, .152vw, .088vh)); position: relative; isolation: isolate; flex: none; margin: 0 auto 24px; }
+.animo::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 54%; width: calc(var(--k) * 400); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #f2a3a5; }
+.animo.bad::before { background: #a9bcc0; }
+/* La cara ya trae su círculo */
+.animo.disc::before { content: none; }
+.animo-body { position: absolute; inset: 0; will-change: transform; }
+.animo-frame { position: absolute; inset: 0; overflow: hidden; }
+.animo.disc .animo-frame { border-radius: 50%; }
+.animo-frame img { display: block; height: 100%; max-width: none; }
+.animo-fx { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.animo-fx > g > g { opacity: 0; }
+.animo-fx .c0 { fill: #3f2619; } .animo-fx .c1 { fill: #e2502f; } .animo-fx .c2 { fill: #f3b63a; }
+.animo-fx .ink { fill: #3f2619; }
+.animo-fx .puff { fill: #fffaf0; stroke: #3f2619; stroke-width: 3; stroke-linejoin: round; }
+.animo-fx .gloom { fill: none; stroke: #4c6272; stroke-width: 5; stroke-linecap: round; }
+.animo-fx .vein { fill: none; stroke: #d8372a; stroke-width: 9; stroke-linecap: round; }
+.animo-fx .zeta { fill: none; stroke: #3f2619; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.animo-fx .bark { fill: #a56a3c; stroke: #3f2619; stroke-width: 3; }
+.animo-fx .cut { fill: #edc88f; stroke: #3f2619; stroke-width: 3; }
+.animo-fx .grain { fill: none; stroke: #6d4123; stroke-width: 2.5; stroke-linecap: round; }
+
+/* En el resultado de un test, más pequeño, para que quepan los puntos y el nivel en un móvil bajo */
+.result .animo { --k: max(.26px, min(.62px, .14vw, .066vh)); margin: 12px auto 16px; }
+/* Lo que dice, encima de los aciertos */
+.result .result-line { margin: 0; font-weight: 800; font-size: max(16px, calc(21px + var(--fs, 0px))); line-height: 1.15; color: var(--red); }
+/* Con la llama de la racha y dentro de una tarjeta */
+.streak-duo { display: flex; align-items: flex-end; justify-content: center; width: 100%; margin-bottom: 12px; }
+.streak-duo .animo { --k: max(.24px, min(.52px, .1vw, .06vh)); margin: 0 -4% 0 0; }
+.streak-duo .flame { width: max(130px, min(250px, 46vw, 30vh)); margin: 0; }
+.cal-cta .animo { --k: .3px; margin: 0; }
+.daijobu .animo { --k: max(.24px, min(.5px, .12vw, .05vh)); margin-top: 12px; }
+.jlpt-end .animo { --k: max(.26px, min(.6px, .13vw, .062vh)); }

@@ -1,10 +1,11 @@
 import { BADGE_MONTHS, BADGE_WEEKS, LEGACY_MONTH, LEGACY_NAMES, LEGEND_NAME, ZODIAC } from '../data/badges'
+import { moodImg, type SpiritArt } from '../data/spirits'
 import { LEGENDS_GIFT } from './gifts'
 import type { OmamoriColor } from './pearls'
 import { studyDay } from './store'
 
 /**
- * Badges: el de cada semana, por completar su puzzle (lib/pearls.ts: piecesOf y weekBadges), y la leyenda de cada año.
+ * Badges: el de cada semana, por juntar las piezas de su piedra (lib/pearls.ts: piecesOf y weekBadges), y la leyenda de cada año.
  * Salen de lo guardado, así que no se guardan aparte. Su id (también el de la foto de perfil):
  *   2026-12-21/8          el de la semana que empieza ese lunes
  *   leyenda/2027          por una racha de LEGEND_MIN días o más dentro de ese año, cuando termina; el año da el animal del marco
@@ -24,7 +25,7 @@ export const FRAMES: { tier: Tier; place?: number; omamori?: OmamoriColor; ring:
 export const frameName = (tier: Tier) => (tier === 'bronce' ? 'marco básico' : `marco de ${tier}`)
 export const frameFor = (place?: number) => FRAMES.find((f) => place && f.place === place) ?? FRAMES[0]
 
-/** Piezas del puzzle de cada semana: una por día de estudio */
+/** Piezas de la piedra de cada semana: una por día de estudio */
 export const PIECES = 4
 /** Las semanas de antes del 21 de diciembre de 2026 eran de 5: así no cambia lo que ya se ganó o no */
 export const piecesIn = (week: string) => (week < '2026-12-21' ? 5 : PIECES)
@@ -102,12 +103,15 @@ const split = (s: string) => { const [jp, es] = s.split('|'); return { jp, es } 
 /** Animal del año; en Japón cambia el 1 de enero. */
 export const zodiacOf = (day: string) => ZODIAC[(((+day.slice(0, 4) - 2020) % 12) + 12) % 12]
 
+/** Semana cuyo dibujo llevan los omamoris: una ya pasada, para no descubrir a quién guarda la piedra de esta */
+export const omamoriWeek = (week: string) => { const all = BADGE_WEEKS.filter((w) => w.omamori); return (all.filter((w) => w.id < week).pop() ?? all[0]).id }
+
 export function weekTheme(week: string) {
   const set = setFor(BADGE_WEEKS, week)
-  return { ...split(set.theme), promo: set.promo }
+  return { ...split(set.theme), promo: set.promo, stone: set.stone, art: set.art, kind: set.kind, glow: set.glow }
 }
 
-export interface BadgeInfo { id: string; tier: Tier; /** Sin marco en los de la semana */ ring?: string; img: string; jp: string; es: string; /** De cuándo es */ label: string }
+export interface BadgeInfo { id: string; tier: Tier; /** Sin marco en los de la semana */ ring?: string; img: string; jp: string; es: string; /** Con dibujos propios */ art?: SpiritArt; /** De cuándo es */ label: string }
 
 export function badgeInfo(id: string): BadgeInfo | undefined {
   const [group, x] = id.split('/')
@@ -122,10 +126,11 @@ export function badgeInfo(id: string): BadgeInfo | undefined {
   }
   const n = +x
   if (group === LEGACY_MONTH && LEGACY_NAMES[n - 1]) {
-    return { id, tier: 'madera', img: `./badges/${group}/0${n}.webp`, ...split(LEGACY_NAMES[n - 1]), label: `avatar ${n}` }
+    return { id, tier: 'madera', img: `./badges/${group}/0${n}.webp`, ...split(LEGACY_NAMES[n - 1]), label: `espíritu ${n}` }
   }
   if (!/^\d{4}-\d\d-\d\d$/.test(group)) return
   const set = setFor(BADGE_WEEKS, group)
   if (!set.names[n]) return
-  return { id, tier: 'diamante', img: `./badges/${set.id}/${n}.webp`, ...split(set.names[n]), label: `semana ${weekName(group).toLowerCase()}` }
+  const art = n === ART ? set.art : undefined
+  return { id, tier: 'diamante', img: art ? moodImg(art) : `./badges/${set.id}/${n}.webp`, art, ...split(set.names[n]), label: `semana ${weekName(group).toLowerCase()}` }
 }

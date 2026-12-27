@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import { frameFor, addMonths, monthWord } from '../lib/badges'
+import { sceneOf } from '../lib/animos'
 import { useResult } from '../lib/ranking'
 import { useStore } from '../lib/store'
 import { Screen } from './AfterTest'
+import { Animo } from './Animo'
 import { Confetti, FramedPhoto } from './Badges'
 import { Face } from './Face'
-import { EndingCat } from './Gambare'
 import './month-result.css'
 
 /* Al empezar el mes, a pantalla completa y una tras otra: el puesto del mes anterior y, a los tres primeros, su marco y su omamori (pendingResult, en lib/ranking.ts). */
@@ -27,11 +29,12 @@ function Podium({ place }: { place: number }) {
 export function MonthResult({ month, onClose }: { month: string; onClose: () => void }) {
   const place = useResult(month)
   const won = !!frameFor(place).place
+  const [scene] = useState(() => sceneOf('animado'))
   const title = `Quedaste ${place}.º en el ranking de ${monthWord(month)}`
   return (
     <>
       <Screen label={title} sound={won ? 'badge' : 'suerte'} ok={won ? '¡Soy lo más!' : '¡A por ello!'} onClose={onClose}>
-        {won ? <Podium place={place} /> : <EndingCat cat="taiko" />}
+        {won ? <Podium place={place} /> : <Animo scene={scene} />}
         <h2>{title}</h2>
         {won
           ? <p className="party-text"><b>¡Eres toda una leyenda!</b> Recoge tus premios ya mismo.</p>
@@ -52,8 +55,8 @@ export function FrameWon({ month, onClose }: { month: string; onClose: () => voi
       <h2>¡Marco de {tier}!</h2>
       <div className="medal-pop frame-prize"><FramedPhoto tier={tier} /></div>
       <p className="party-text">{legend
-        ? <>Lo verás en cuanto cambies de foto: la que llevas es una leyenda y tiene su propio marco. Se cambia tocando tu avatar en Perfil.</>
-        : <><b>Ya lo llevas puesto:</b> tu marco se ha cambiado solo. Si prefieres otro, tócalo en tu avatar, en Perfil.</>}</p>
+        ? <>Lo verás en cuanto cambies de espíritu: te acompaña una leyenda, que tiene su propio marco. Se cambia tocando tu foto en Perfil.</>
+        : <><b>Ya lo llevas puesto:</b> tu marco se ha cambiado solo. Si prefieres otro, tócalo en tu foto, en Perfil.</>}</p>
       <p className="party-text">Solo puedes usarlo en {now}. ¡Sigue mejorando cada mes para ganar otro!</p>
     </Screen>
   )

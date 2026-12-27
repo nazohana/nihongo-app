@@ -64,51 +64,6 @@ soft = np.clip((40 - np.hypot(x, y)) / 10, 0, 1)[..., None]
 a[98:178, 978:1058] += (a[98:178, 890:970] - a[98:178, 978:1058]) * soft
 save(cut(a, 120, 18, 36, biggest((1420, 80), (1210, 110))), 'examen-n4')
 
-# Japonés de guerrilla: asoman la libreta y la cabeza del niño; las estrellas y los rayos de esa franja se quitan
-# El original es verde. El marrón es tan oscuro como ese fondo: lo que los separa es que tira a rojo
-a = load('guerrilla/header.png')
-out = cut(a, 200, 14, 34, biggest((1030, 80), (1210, 180)), lambda d: d[..., 0] - d[..., 1])
-# El fondo pasa a rosa (--bg-top de weekly.css), con su grano. El suelo se queda en verde y la estrella rosa, que no se vería, pasa a rojo
-PINK = np.float32([238, 170, 162])
-bg = np.median(a[:200, :600], axis=(0, 1))
-d = a - bg
-far = np.maximum(d[..., 0] - d[..., 1], (np.linalg.norm(d, axis=2) - 14) * .7)
-ink = np.clip((far - 8) / 24, 0, 1)
-y, x = np.ogrid[:a.shape[0], :a.shape[1]]
-ink[((x - 1227) / 466) ** 2 + ((y - 692) / 38) ** 2 < 1] = 1
-ink = ink[..., None]
-own = np.clip((a - bg * (1 - ink)) / np.maximum(ink, .3), 0, 255)
-star = (slice(230, 292), slice(888, 946))
-own[star] = np.float32([205, 58, 36]) + (own[star].mean(2, keepdims=True) - own[star].mean()) * .3
-low = 200 + GAP
-grain = d.mean(2, keepdims=True) * .8
-out[low:, :, :3] = np.clip(own * ink + (PINK + grain) * (1 - ink), 0, 255)[low:]
-save(out, 'guerrilla')
-
-# Karaoke: el niño, un 22% más grande desde los pies, asoma con el pelo y el puño; lo demás empieza en la línea
-a = load('canciones/banner.png').astype(np.uint8)
-X, Y, S, FEET, TOP = 1060, 30, 1.22, (1240, 722), 80
-m = np.zeros(a.shape[:2], np.float32)
-raw = np.asarray(Image.open(src / 'canciones/banner-mascara-nino.png').convert('L')).astype(np.float32) / 255
-m[Y:Y + raw.shape[0], X:X + raw.shape[1]] = raw
-lab, _ = nd.label(m > .6)
-boy = nd.binary_dilation(lab == lab[500, 1240], iterations=1)
-m = np.clip((m - .55) / .35, 0, 1) * boy
-hole = nd.binary_dilation(boy, iterations=5)
-small = cv2.resize(a, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA)
-fill = cv2.inpaint(small, cv2.resize(hole.astype(np.uint8), small.shape[1::-1], interpolation=cv2.INTER_NEAREST), 5, cv2.INPAINT_TELEA)
-fill = cv2.resize(fill, a.shape[1::-1], interpolation=cv2.INTER_CUBIC).astype(np.float32)
-grain = a[600:700, 1210:1260].astype(np.float32)  # grano del papel, del foco claro
-grain -= grain.mean((0, 1))
-fill += np.random.default_rng(1).normal(0, max(2, grain.std() * .5), a.shape[:2])[..., None]
-soft = nd.gaussian_filter(hole.astype(np.float32), 1.5)[..., None]
-back = a * (1 - soft) + fill * soft
-M = np.float32([[S, 0, FEET[0] * (1 - S)], [0, S, FEET[1] * (1 - S) + TOP]])
-size = (a.shape[1], a.shape[0] + TOP)
-pre = cv2.warpAffine(a.astype(np.float32) * m[..., None], M, size, flags=cv2.INTER_CUBIC)
-al = np.clip(cv2.warpAffine(m, M, size, flags=cv2.INTER_CUBIC), 0, 1)[..., None]
-base = np.zeros((size[1], size[0], 4), np.float32)
-base[TOP + GAP:] = np.dstack([back[GAP:], np.ones(a.shape[:2])[GAP:]])
-alpha = al[..., 0] + base[..., 3] * (1 - al[..., 0])
-rgb = np.clip((pre + base[..., :3] * base[..., 3:] * (1 - al)) / np.maximum(alpha, .01)[..., None], 0, 255)
-save(np.dstack([rgb, alpha * 255]), 'karaoke')
+# Vocabulario: asoman los dos bocadillos
+# Su contorno marrón es tan oscuro como el fondo oliva: lo separa que tira a rojo
+save(cut(load('vocabulario/header.png'), 110, 26, 52, biggest((1060, 60), (1545, 60)), lambda d: np.maximum(np.linalg.norm(d, axis=2), (d[..., 0] - d[..., 1]) * 2.4)), 'vocabulario')

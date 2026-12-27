@@ -5,7 +5,7 @@ export const t08: Topic = {
  "id": "t08",
  "title": "La ciudad y el transporte",
  "jp": "まち",
- "intro": "En este tema te mueves por la ciudad: adónde vas, en qué transporte, con quién y por qué.\n\n> 電車{でんしゃ}で 会社{かいしゃ}へ 行{い}きます。 | Voy a la empresa en tren.\n> 駅{えき}の 前{まえ}に 銀行{ぎんこう}が あります。 | Delante de la estación hay un banco.\n\n## Qué verás\n- **行{い}きます・来{き}ます・帰{かえ}ります** con **へ**\n- Transporte con **で**, compañía con **と**\n- Situar edificios en la ciudad\n- Dar razones con **から**",
+ "intro": "En esta ruta te mueves por la ciudad: adónde vas, en qué transporte, con quién y por qué.\n\n> 電車{でんしゃ}で 会社{かいしゃ}へ 行{い}きます。 | Voy a la empresa en tren.\n> 駅{えき}の 前{まえ}に 銀行{ぎんこう}が あります。 | Delante de la estación hay un banco.\n\n## Qué verás\n- **行{い}きます・来{き}ます・帰{かえ}ります** con **へ**\n- Transporte con **で**, compañía con **と**\n- Situar edificios en la ciudad\n- Dar razones con **から**",
  "subtopics": [
   {
    "id": "t08s1",

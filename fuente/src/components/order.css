@@ -2,7 +2,7 @@
 .order-line.ok { border-style: solid; border-color: var(--green); background: var(--green-soft); }
 .order-line.bad { border-style: solid; border-color: var(--bad); background: var(--bad-soft); }
 .order-bank { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
-.order-chip { background: var(--card); border: var(--border); border-radius: 4px; box-shadow: var(--shadow); padding: 8px 14px; min-height: 52px; color: var(--ink); font-size: max(14px, calc(21px + var(--fs, 0px))); line-height: 1.7; transition: transform .1s; }
+.order-chip { background: var(--card); border: var(--border); border-radius: 4px; box-shadow: var(--shadow); padding: 8px 12px; min-height: 52px; color: var(--ink); font-size: max(14px, calc(21px + var(--fs, 0px))); line-height: 1.7; transition: transform .1s; }
 .order-chip:active { transform: translate(2px, 2px); box-shadow: none; }
 .order-chip.used { visibility: hidden; }
 /* Piezas que se arrastran */

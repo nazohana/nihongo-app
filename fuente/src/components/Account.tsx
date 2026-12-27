@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useBack } from '../lib/back'
 import { confirmWithGoogle, deleteAccount, resetPassword, signIn, signInGoogle, signOut, signUp, useAccount } from '../lib/account'
 import { showSnack } from './Snackbar'
+import { Notice } from './Notice'
 import './account.css'
 
 /** «Tu cuenta», en Perfil: sin haber entrado, una tarjeta debajo del nivel (top); después, tras los ajustes */
@@ -120,11 +121,12 @@ export function Privacy({ onClose }: { onClose: () => void }) {
         <ul>
           <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>
           <li>Si entras con Google, también el nombre y la foto de tu cuenta de Google. Con tu nombre de pila se crea tu nombre del perfil, que puedes cambiar cuando quieras. La foto no se usa.</li>
-          <li>Tu progreso: tests, aciertos, días de estudio, repaso, duelos, avatares, perlas, lo que consigas en la tienda, y el nombre y la foto que elijas para tu perfil.</li>
+          <li>Tu progreso: tests, aciertos, días de estudio, repaso, duelos, espíritus, perlas, lo que consigas en la tienda, y el nombre y el espíritu que elijas para tu perfil.</li>
           <li>Lo que respondas si la app te pregunta por su dificultad, con la fecha y la nota de esos tests, para mejorarla.</li>
           <li>Para el ranking, una copia de tu nombre y tu foto del perfil, tu nivel, tu experiencia y tu mejor racha del mes, y los identificadores al azar de tus enlaces de invitación, para que tus amigos y tú os veáis primero.</li>
           <li>Si entraste con la invitación de un amigo, un identificador al azar tuyo, otro suyo y la fecha.</li>
           {REMINDERS_ON && <li>Si activas el aviso del Test JLPT a medias, mientras no lo termines, un identificador de tu dispositivo para enviarte la notificación, a qué hora toca y por qué pregunta vas. Se borra tras el tercer recordatorio, al terminar el test o al desactivarlo.</li>}
+          <li>Si avisas de un problema con una pregunta de un test, la pregunta, lo que respondiste, el nombre del test y la fecha, sin nada que diga de quién es. Pasa a un documento privado de Google Docs para corregirla, y no se borra con la cuenta.</li>
           <li>Datos técnicos de acceso, como la fecha y la dirección IP, que Google usa para proteger las cuentas.</li>
         </ul>
         <h3>Para qué y dónde</h3>
@@ -141,19 +143,19 @@ export function Privacy({ onClose }: { onClose: () => void }) {
 }
 
 const PROMO = 'nihongo-cuenta-aviso'
-/** Invitación en Temas para quien aún no tiene cuenta */
+/** Invitación en Home para quien aún no tiene cuenta */
 export function AccountPromo({ onOpen }: { onOpen: () => void }) {
   const a = useAccount()
   const [hidden, setHidden] = useState(() => localStorage.getItem(PROMO) === 'no')
   if (hidden || a.uid) return null
   return (
-    <aside className="account-promo">
-      <p><b>Guarda tu progreso.</b> Crea una cuenta gratis y síguelo en todos tus dispositivos.</p>
+    <Notice title="Guarda tu progreso">
+      <p>Crea una cuenta gratis y síguelo en todos tus dispositivos.</p>
       <div className="btn-row">
         <button className="btn primary" onClick={onOpen}>Crear cuenta o entrar</button>
         <button className="link" onClick={() => { localStorage.setItem(PROMO, 'no'); setHidden(true) }}>Ahora no</button>
       </div>
-    </aside>
+    </Notice>
   )
 }
 

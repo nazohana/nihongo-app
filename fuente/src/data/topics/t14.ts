@@ -5,7 +5,7 @@ export const t14: Topic = {
  "id": "t14",
  "title": "Puente a N4",
  "jp": "N4へ",
- "intro": "Estas estructuras (lecciones 21 a 25 de Minna) ya rozan el N4, pero son muy útiles y suelen aparecer en lecturas N5. Todas usan las **formas simples** del tema anterior.\n\n> 明日{あした}は 雨{あめ}が 降{ふ}ると 思{おも}います。 | Creo que mañana lloverá.\n> 雨{あめ}が 降{ふ}ったら、行{い}きません。 | Si llueve, no iré.\n\n## Qué verás\n- **〜と 思{おも}います / 〜と 言{い}いました**\n- Oraciones de relativo\n- **〜とき** y el condicional **と**\n- **くれます** y **〜て あげます／もらいます／くれます**\n- **〜たら / 〜ても**",
+ "intro": "Estas estructuras (lecciones 21 a 25 de Minna) ya rozan el N4, pero son muy útiles y suelen aparecer en lecturas N5. Todas usan las **formas simples** de la ruta anterior.\n\n> 明日{あした}は 雨{あめ}が 降{ふ}ると 思{おも}います。 | Creo que mañana lloverá.\n> 雨{あめ}が 降{ふ}ったら、行{い}きません。 | Si llueve, no iré.\n\n## Qué verás\n- **〜と 思{おも}います / 〜と 言{い}いました**\n- Oraciones de relativo\n- **〜とき** y el condicional **と**\n- **くれます** y **〜て あげます／もらいます／くれます**\n- **〜たら / 〜ても**",
  "subtopics": [
   {
    "id": "t14s1",

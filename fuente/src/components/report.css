@@ -1,0 +1,11 @@
+/* La banderita va encima del botón, para no quitarle sitio a la explicación */
+.feedback-side { flex: none; align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.feedback-side > .btn:only-child { margin: auto 0; }
+.flag-card { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; background: var(--card); border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); }
+.flag-card:active { background: var(--bad-soft); }
+.report-list { display: flex; flex-direction: column; gap: 12px; padding: 0 3px 4px 0; }
+.report-list .list-item { width: 100%; }
+.report-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.report-text small { font-size: max(10px, calc(13.5px + var(--fs, 0px))); font-weight: 500; line-height: 1.4; }
+/* El aviso de gracias sale encima del test */
+.quiz ~ .snack-slot { z-index: 24; }

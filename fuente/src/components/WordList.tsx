@@ -14,7 +14,7 @@ const GROUP = { 1: 'grupo I', 2: 'grupo II', 3: 'grupo III' } as const
 /** Lista de palabras: al tocar una, se escucha. */
 export function WordList({ words }: { words: VocabWord[] }) {
   return (
-    <div className="list word-list">
+    <div className="list vocab-list">
       {words.map((w) => (
         <button key={w.id} className="list-item" onClick={() => speak(w.jp)}>
           <span className="li-main"><span className="li-title word"><Ja text={w.jp} /></span><span className="li-sub">{w.es}{w.g && ` · ${GROUP[w.g]}`}</span></span>

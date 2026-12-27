@@ -891,11 +891,13 @@ function spread(rest: Activity[], pics: Activity[]): Activity[] {
   return out
 }
 
+/** Tipos de actividad con ilustración */
+export const PIC_KINDS = [...Object.keys(gKanaPic), 'picToWord', 'wordToPic', 'picMatch', 'picWrite', 'picSay', 'toPic']
+
 /** Test de lo pendiente en Repaso. Si no llega al mínimo de ilustradas, se completa: con lo pendiente que tenga ilustración y, si no hay, con algo parecido de su nivel. */
 export function buildReviewTest(refs: ItemRef[], n: number): Activity[] {
   const units = unitsFromRefs(refs), asked = new Asked(), acts = buildTest(units, n, undefined, asked)
-  const kinds = [...Object.keys(gKanaPic), 'picToWord', 'wordToPic', 'picMatch', 'picWrite', 'picSay', 'toPic']
-  const from = (list: Unit[]) => drawOne(list, asked, () => kinds, [], true) ?? drawOne(list, asked, () => kinds)
+  const from = (list: Unit[]) => drawOne(list, asked, () => PIC_KINDS, [], true) ?? drawOne(list, asked, () => PIC_KINDS)
   const words = () => vocabUnits(VOCAB.filter((w) => w.src !== 'N4' && hasPic(w)))
   const near = (): Unit[] => {
     const u = shuffle(units.filter((x) => x.src === 'kana' || x.src === 'kanji'))[0]

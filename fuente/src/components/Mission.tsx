@@ -1,13 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useBack } from '../lib/back'
-import type { StartQuiz } from '../App'
-import { weekOf } from '../lib/badges'
-import { isMissionDone, missionTest, stageOf, themeOf, type Theme } from '../lib/mission'
+import type { Theme } from '../lib/mission'
 import { speak, stopSpeaking } from '../lib/speech'
-import { useStore } from '../lib/store'
-import { useToday } from '../lib/today'
 import { Markdown } from './Markdown'
-import { WeeklyCard, WeeklyModule } from './Weekly'
 import { HeroHeader, Icon } from './ui'
 import { Words } from './Words'
 import './mission.css'
@@ -18,21 +13,6 @@ const SHADE: Record<string, string> = {
   pagoda: '74 35 54', arrozal: '31 58 44', cedros: '35 48 31', carpas: '23 58 74',
   torii: '20 51 80', hortensias: '34 51 74', festival: '42 31 61', luciernagas: '16 40 58',
   luna: '26 39 64', arces: '77 31 26', zorros: '51 22 28', te: '61 42 28',
-}
-
-/** Módulo de la misión de la semana, en Temas: el header es fijo y la tarjeta, la de cada semana. Desaparece al terminarla y vuelve el lunes con otro tema. */
-export function MissionSection({ start }: { start: StartQuiz }) {
-  const week = weekOf(useToday())
-  const done = useStore((s) => isMissionDone(s.pearls, week))
-  const stage = useStore(stageOf)
-  if (done) return null
-  const theme = themeOf(week)
-  return (
-    <WeeklyModule place="japon" title="Conoce más sobre Japón" text="¡Sumérgete en su cultura, sus historias y sus leyendas con estas apasionantes actividades!" prize>
-      <WeeklyCard img={`./mision/${theme.pic}.webp`} tag="Misión semanal" title={theme.title} text="Lee en japonés sencillo una leyenda o tradición y responde a las preguntas." week={week}
-        onOpen={() => start({ title: `Misión: ${theme.title}`, scope: 'mision', activities: missionTest(theme, stage), completes: [], mission: { week, theme, stage } })} />
-    </WeeklyModule>
-  )
 }
 
 /** El relato en japonés, a la medida de lo estudiado; al acabar se pasa al test. */

@@ -1,23 +1,23 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
-import type { Ending, Hero } from '../lib/pauses'
+import { sceneMs, soundOf, type Scene } from '../lib/animos'
 import { playPrize, stopPrizes, type PrizeSound } from '../lib/sounds'
 import { level } from '../lib/store'
+import { Animo } from './Animo'
+import { GoButton } from './GoButton'
 import { Flame } from './Flame'
-import { EndingCat } from './Gambare'
-import { HeroCat, HERO_SOUND } from './LevelCats'
 import { LevelNum, Xp } from './ui'
 import { XpBar } from './XpBar'
 import './after-test.css'
 
-/** Lo que sale después del resultado, a pantalla completa y antes de los premios. `from` y `to`, en «nivel»: la experiencia de antes y la de ahora; `cat`, el gato si no se sube de nivel, y `hero`, si se sube. */
-export type AfterStep = { kind: 'nivel'; from: number; to: number; cat: Ending; hero: Hero } | { kind: 'racha'; from: number; to: number }
+/** Lo que sale después del resultado, a pantalla completa y antes de los premios. `from` y `to`, en «nivel»: la experiencia de antes y la de ahora; `scene`, el espíritu con su estado de ánimo. */
+export type AfterStep = { kind: 'nivel'; from: number; to: number; scene: Scene } | { kind: 'racha'; from: number; to: number; scene: Scene }
 
 export const AfterTest = ({ step, onClose }: { step: AfterStep; onClose: () => void }) =>
-  step.kind === 'nivel' ? <Progress from={step.from} to={step.to} cat={step.cat} hero={step.hero} onClose={onClose} /> : <StreakUp from={step.from} to={step.to} onClose={onClose} />
+  step.kind === 'nivel' ? <Progress from={step.from} to={step.to} scene={step.scene} onClose={onClose} /> : <StreakUp from={step.from} to={step.to} scene={step.scene} onClose={onClose} />
 
-/** `sound`: el que suena al abrirse; `ok`, el texto del botón */
-export function Screen({ label, sound, ok = 'Continuar', onClose, children }: { label: string; ok?: string; sound?: PrizeSound; onClose: () => void; children: ReactNode }) {
+/** `sound`: el que suena al abrirse; `ok`, el texto del botón. Con `auto` pasa sola: el espíritu que sale y cuánto se queda, en ms (GoButton). */
+export function Screen({ label, sound, ok = 'Continuar', auto, onClose, children }: { label: string; ok?: string; sound?: PrizeSound; auto?: { scene: Scene; ms: number }; onClose: () => void; children: ReactNode }) {
   const btn = useRef<HTMLButtonElement>(null)
   const opened = useRef(0)
   useEffect(() => { if (sound) playPrize(sound, .1) }, [sound])
@@ -31,14 +31,17 @@ export function Screen({ label, sound, ok = 'Continuar', onClose, children }: { 
     <div className="modal party">
       <div className="modal-card party-card after" role="dialog" aria-modal="true" aria-label={label}>
         <div className="party-body">{children}</div>
-        <button ref={btn} className="btn primary wide" onClick={close}>{ok}</button>
+        {auto ? <GoButton {...auto} onGo={close} /> : <button ref={btn} className="btn primary wide" onClick={close}>{ok}</button>}
       </div>
     </div>
   )
 }
 
-/** Un gato y, debajo, la barra de nivel, que avanza. La barra empieza a la vez que la pantalla, y el gato un poco después (--in, en level-cats.css). Si se llena, el gato es uno de los de LevelCats.tsx y en ese momento la pastilla del final crece hasta ser el nivel nuevo, con los textos y el sonido de victoria; si no, se queda con lo que falta. */
-function Progress({ from, to, cat, hero, onClose }: { from: number; to: number; cat: Ending; hero: Hero; onClose: () => void }) {
+/** Subir de nivel se queda más: primero se llena la barra y después hay que ver el nivel nuevo */
+const UP_MS = 7000
+
+/** El espíritu y, debajo, la barra de nivel, que avanza. Si se llena, está eufórico y en ese momento la pastilla del final crece hasta ser el nivel nuevo, con los textos y el sonido de victoria; si no, se queda con lo que falta. */
+function Progress({ from, to, scene, onClose }: { from: number; to: number; scene: Scene; onClose: () => void }) {
   const now = level(to), up = now.lv > level(from).lv
   const [done, setDone] = useState(false)
   const won = up && done
@@ -53,34 +56,32 @@ function Progress({ from, to, cat, hero, onClose }: { from: number; to: number; 
     }
     setDone(true)
   }
-  useEffect(() => { if (up) playPrize(...HERO_SOUND[hero], 1) }, [up, hero])
+  useEffect(() => { const sound = up && soundOf(scene); if (sound) playPrize(...sound, 1) }, [up, scene])
   return (
-    <Screen label={won ? `¡Nivel ${now.lv} completado!` : 'Tu progreso'} onClose={up && !won ? finish : onClose}>
-      {up ? <HeroCat hero={hero} /> : <EndingCat cat={cat} />}
-      {/* El texto ocupa su sitio desde el principio, para que el gato no se mueva al llegar */}
+    <Screen label={won ? `¡Nivel ${now.lv} completado!` : 'Tu progreso'} auto={{ scene, ms: Math.max(sceneMs(scene), up ? UP_MS : 0) }} onClose={up && !won ? finish : onClose}>
+      <Animo scene={scene} />
+      {/* El texto ocupa su sitio desde el principio, para que el dibujo no se mueva al llegar */}
       <div ref={box} className={up ? `level-swap ${won ? 'won' : ''}` : 'level-stay'}>
         <XpBar from={from} to={to} onDone={finish}>
-          {!up && <div className={`xp-left ${done ? 'on' : ''}`}><h2>¡Ya queda menos!</h2><p className="party-text"><Xp n={Math.ceil(now.toNext)} /> para el nivel {now.lv + 1}</p></div>}
+          {!up && <div className={`xp-left ${done ? 'on' : ''}`}><h2>¡Solo <Xp n={Math.ceil(now.toNext)} /> más!</h2></div>}
         </XpBar>
         {up && <div className="level-new">
           <h2>¡Nivel completado!</h2>
           <div className="level-big"><LevelNum n={now.lv} /></div>
           <p className="level-digit" aria-hidden>Nivel {now.lv}</p>
-          <p className="party-text">Entra en tu progreso para ver tu nuevo premio.</p>
         </div>}
       </div>
     </Screen>
   )
 }
 
-function StreakUp({ from, to, onClose }: { from: number; to: number; onClose: () => void }) {
+function StreakUp({ from, to, scene, onClose }: { from: number; to: number; scene: Scene; onClose: () => void }) {
   const num = (n: number, name: string) => <span className={name}><b>{n}</b> <small>{n === 1 ? 'día' : 'días'}</small></span>
   return (
-    <Screen label={`Tu nueva racha: ${to} ${to === 1 ? 'día' : 'días'}`} sound="llama" onClose={onClose}>
-      <Flame days={to} />
+    <Screen label={`Tu nueva racha: ${to} ${to === 1 ? 'día' : 'días'}`} sound="llama" auto={{ scene, ms: Math.max(sceneMs(scene), 5500) }} onClose={onClose}>
+      <div className="streak-duo"><Animo scene={scene} /><Flame days={to} /></div>
       <h2>¡Esta es tu nueva racha!</h2>
       <div className="streak-num" aria-hidden>{num(from, 'old')}{num(to, 'new')}</div>
-      <p className="party-text">¡Felicidades, sigue así!</p>
     </Screen>
   )
 }

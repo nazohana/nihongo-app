@@ -6,7 +6,9 @@
 export type Face = [x: number, y: number, d: number]
 
 /** Por si un dibujo nuevo aún no está en la lista */
-export const ANY_FACE: Face = [.5, .45, .66]
+const ANY_FACE: Face = [.5, .45, .66]
+/** Los que tienen una cara por ánimo ya vienen recortados para el círculo, con el gesto entero (scripts/espiritus.py) */
+const WHOLE: Face = [.5, .5, 1]
 
 const KOI: Face = [.54, .4, .42]
 const DARUMA: Face = [.5, .43, .46]
@@ -45,3 +47,4 @@ export const FACES: Record<string, Face> = {
   'badges/platino/2026-12': [.5, .54, .54],
   'badges/leyenda': [.5, .49, .46],
 }
+export const faceOf = (id: string): Face => FACES[id] ?? (id.startsWith('spirits/') ? WHOLE : ANY_FACE)

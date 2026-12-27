@@ -1,0 +1,112 @@
+/* Piedra sagrada (Stone.tsx). Usa el tamaño de .puzzle y la llegada de la pieza (piece-pop, piece-shine y piece-place) de styles.css */
+.stone-look { position: absolute; inset: 0; transform: scale(var(--sx, 1), var(--sy, 1)); transform-origin: 50% 100%; }
+.stone-look > img { width: 100%; height: 100%; }
+.stone-tone { filter: var(--tone); }
+.stone-missing { filter: grayscale(1) brightness(1.15); opacity: .26; }
+/* Las grietas solo se ven dentro de la piedra */
+.stone-mask { -webkit-mask: var(--stone) 0 0 / 100% 100% no-repeat; mask: var(--stone) 0 0 / 100% 100% no-repeat; }
+.stone-crack { fill: #3a251b; stroke: #3a251b; stroke-width: .15; stroke-linejoin: round; }
+.stone-crack.is-faint { opacity: .4; }
+/* Con las cuatro, las juntas se cierran y la piedra queda entera */
+.stone-seams { transition: opacity .7s ease .1s; }
+.stone-seams.is-joined { opacity: 0; }
+.puzzle-card .stone-lead { text-align: center; text-wrap: balance; }
+
+/* Toda piedra sale de la niebla (Mist, en Stone.tsx): fundido y zoom de .9 a 1 mientras tres nubes se abren del centro a los lados y se deshacen en los bordes, que en el móvil son los de la pantalla */
+.mist, .mist-stone { position: absolute; inset: 0; }
+.mist-stone { transform-origin: 50% 60%; }
+.mist.is-wait .mist-stone { opacity: 0; }
+.mist.is-on .mist-stone { animation: mist-fade calc(var(--mist) * .7) calc(var(--mist) * .15) ease-in both, mist-zoom calc(var(--mist) * .85) ease-in both; }
+@keyframes mist-fade { from { opacity: 0; } }
+@keyframes mist-zoom { from { transform: scale(.9); } }
+.mist-clouds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; --fade: transparent 4%, #000 22%, #000 78%, transparent 96%; -webkit-mask: linear-gradient(to right, var(--fade)), linear-gradient(transparent, #000 12%, #000 82%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(to right, var(--fade)), linear-gradient(transparent, #000 12%, #000 82%, transparent); mask-composite: intersect; animation: mist-open var(--mist) linear both; }
+@keyframes mist-open { 0% { opacity: 0; } 12% { opacity: 1; } }
+.mist-clouds > img { position: absolute; width: 98%; height: auto; animation: mist-part var(--ms) ease-out both, mist-gone var(--ms) linear both; }
+@keyframes mist-part { to { transform: translateX(var(--to)); } }
+@keyframes mist-gone { 0%, 45% { opacity: 1; } to { opacity: 0; } }
+
+/* Al completarla: la piedra se oscurece, se enciende en ella el kanji de su espíritu con un resplandor difuminado de su color (--light) y la luz lo llena todo (--glow), un solo destello blanco lo tapa todo (--flash) y aparece el espíritu */
+.stone-awake { position: relative; width: min(340px, 82%); aspect-ratio: 1; margin: 10px auto; }
+.party-card:has(.stone-awake) { isolation: isolate; }
+.party-body:has(.stone-awake) { overflow: visible; }
+/* Hasta que se va la niebla y la música está lista */
+.stone-awake.is-still :is(.stone-glow, .stone-glow *, .stone-flash) { animation-play-state: paused !important; }
+.stone-glow { position: absolute; inset: 0; animation: stone-glow var(--glow) ease-in both; transform-origin: 50% 60%; }
+@keyframes stone-glow { to { transform: scale(1.07); } }
+.stone-glow > .stone { position: absolute; inset: 0; }
+.stone-bloom { position: absolute; inset: 0; filter: blur(26px); animation: stone-bloom var(--glow) ease-in-out both; }
+.stone-bloom i { position: absolute; inset: 0; background: var(--light); }
+@keyframes stone-bloom { 0%, 10% { opacity: 0; transform: scale(.95); } 45% { opacity: .85; transform: scale(1.08); } 65% { opacity: .8; transform: scale(1.1); } to { opacity: 1; transform: scale(1.35); } }
+.stone-dim { position: absolute; inset: 0; animation: stone-dim var(--glow) ease-in-out both; }
+.stone-dim img { width: 100%; height: 100%; }
+@keyframes stone-dim { 0%, 5% { filter: none; } 32%, 60% { filter: brightness(.55) saturate(1.1); } to { filter: brightness(1.1); } }
+.stone-tint { position: absolute; inset: 0; background: var(--light); mix-blend-mode: soft-light; animation: stone-tint var(--glow) ease-in both; }
+@keyframes stone-tint { 0%, 10% { opacity: 0; } 50%, to { opacity: .9; } }
+.stone-kanji { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.stone-kanji .is-carved { fill: #150d09; stroke: #150d09; stroke-width: 3; stroke-linejoin: round; animation: stone-carve calc(var(--glow) * .16) calc(var(--glow) * .1) ease-out both; }
+.stone-kanji .is-lit { fill: #fff; stroke: var(--light); stroke-width: 2.4; stroke-linejoin: round; paint-order: stroke; filter: drop-shadow(0 0 3px var(--light)) drop-shadow(0 0 9px var(--light)); animation: stone-carve calc(var(--glow) * .3) calc(var(--glow) * .2) ease-in both; }
+@keyframes stone-carve { from { opacity: 0; } }
+.stone-white { position: absolute; inset: 0; background: #fffdf2; animation: stone-white calc(var(--glow) * .32) calc(var(--glow) * .68) ease-in both; }
+@keyframes stone-white { from { opacity: 0; } }
+.stone-flash { position: fixed; inset: 0; z-index: 3; background: #fff; pointer-events: none; opacity: 0; animation: stone-flash-in var(--flash) var(--glow) ease-in forwards, stone-flash-out .7s calc(var(--glow) + var(--flash) + 60ms) ease-out forwards; }
+@keyframes stone-flash-in { to { opacity: 1; } }
+@keyframes stone-flash-out { from { opacity: 1; } to { opacity: 0; } }
+.stone-spirit { position: absolute; inset: 0; display: grid; place-items: center; transform-origin: 50% 90%; animation: spirit-fade .35s .15s ease-out both, spirit-bounce 1.05s .15s both; }
+@keyframes spirit-fade { from { opacity: 0; } }
+@keyframes spirit-bounce {
+  0% { transform: scale(.3); animation-timing-function: ease-out; } 38% { transform: scale(1.16); animation-timing-function: ease-in-out; }
+  58% { transform: scale(.92); animation-timing-function: ease-in-out; } 76% { transform: scale(1.05); animation-timing-function: ease-in-out; }
+  90% { transform: scale(.985); animation-timing-function: ease-in-out; } 100% { transform: none; }
+}
+.stone-spirit > img { width: 100%; animation: spirit-float 3.4s 1.3s ease-in-out infinite; }
+.stone-spirit > .tilt, .stone-spirit > .medal { width: 100%; }
+@keyframes spirit-float { 50% { transform: translateY(-4%) rotate(1.5deg); } }
+/* Líneas cinéticas hacia el espíritu: se ven con fuerza al irse el destello y se quedan muy suaves, para que se lea el texto */
+.speed-lines { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; animation: speed-lines 1.5s ease-in-out both; }
+@keyframes speed-lines { 0%, 45% { opacity: .85; } to { opacity: .1; } }
+.speed-lines path { fill: var(--ink); }
+.speed-at { transform: translate(var(--at)); }
+.speed-in { animation: speed-in .8s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes speed-in { from { transform: scale(2.4); } }
+/* Hasta que sale, el texto y los botones esperan sin mover la piedra */
+.invoke-name { display: inline-block; }
+.invoke-wait { visibility: hidden; }
+.invoke-in { animation: invoke-in .5s ease both; }
+.invoke-late { animation-delay: .95s; }
+@keyframes invoke-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .stone-spirit, .stone-spirit > img, .invoke-in, .speed-lines, .speed-in { animation: none; } .speed-lines { opacity: .1; } }
+
+/* Kami o yokai */
+.kind-tag { display: inline-block; padding: 3px 10px; border: 2px solid var(--ink); border-radius: 4px; font-weight: 800; font-size: max(12px, calc(15px + var(--fs, 0px))); line-height: 1.3; background: #f3d98b; color: #3a251b; }
+.kind-yokai { background: #b9c8de; }
+/* El texto de la ventana del lunes y el mensaje de Perfil: pergamino japonés tumbado, beige, gastado y con el marco rojo, que se alarga con el texto (scripts/cortar_pergamino.py) */
+.makimono { position: relative; z-index: 1; box-sizing: border-box; width: min(100%, 420px); margin: 0 auto; padding: 34px 52px 30px; border: 0 solid transparent; border-image: url(./shop/pergamino-espiritu.webp) 100 101 100 106 fill / 34px 35px 34px 36px stretch; color: #3a251b; text-align: center; }
+.makimono b { display: block; font-size: max(15px, calc(18px + var(--fs, 0px))); line-height: 1.25; color: #a32818; text-wrap: balance; }
+.makimono p { margin: 2px 0 0; line-height: 1.35; text-wrap: balance; }
+.party-body > .makimono { align-self: center; }
+/* La ventana del lunes, por pasos: los títulos (.5 s, lo que espera la piedra: `after`, en WeekPromo), la piedra sale de la niebla, se desenrolla el pergamino y aparecen los botones */
+.party-body:has(> .makimono) > :is(.badge-new, h2) { animation: promo-rest .5s ease-out both; }
+.party-body > .makimono, .party-card:has(.party-body > .makimono) .party-body ~ * { opacity: 0; }
+.party-card:has(.party-body > .makimono):has(.mist.is-clear) .party-body ~ * { opacity: 1; animation: promo-rest .6s ease-out .8s both; }
+.party-card:has(.party-body > .makimono):has(.mist.is-clear) .party-body > .makimono { opacity: 1; animation: makimono .8s cubic-bezier(.3, .7, .3, 1) both; }
+@keyframes makimono { from { clip-path: inset(0 42%); opacity: 0; } 25% { opacity: 1; } to { clip-path: inset(0); } }
+@keyframes promo-rest { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .party-card:has(.party-body > .makimono) :is(.party-body > *, .party-body ~ *) { animation: none !important; } }
+/* La piedra es lo que más se ve: todo el ancho, y el pergamino le pisa el pie */
+.party-body:has(> .makimono) { overflow-x: clip; }
+.party-body:has(> .makimono) > .stone { --room: calc(100vh - 460px); align-self: center; width: clamp(180px, var(--room), min(560px, 100vw - 12px)); margin: 0 -12px; }
+@supports (height: 1dvh) { .party-body:has(> .makimono) > .stone { --room: calc(100dvh - 460px); } }
+.puzzle-btn:has(.stone) { width: min(480px, 100%); }
+.puzzle-row > div:has(.makimono) { width: 100%; }
+.badge-modal .stone.puzzle-big { width: min(420px, 100%); margin: 0 auto 4px; }
+
+/* Cuidado del espíritu, en Perfil (Spirit.tsx) */
+.spirit-card { display: block; margin-bottom: 24px; background: none; font: inherit; cursor: pointer; }
+.spirit-card:active { transform: scale(.985); }
+.spirit-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+/* Con hambre, un bocadillo con su comida al lado de la foto */
+.avatar-hungry { position: absolute; left: -4%; bottom: 2%; display: grid; place-items: center; width: 46px; height: 46px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--card); animation: hungry 2.4s ease-in-out infinite; }
+.avatar-hungry img { width: 34px; }
+@keyframes hungry { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-4px) rotate(-6deg); } 80% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .avatar-hungry { animation: none; } }
+.photo-opt.is-resting:not([aria-pressed=true]) .face img { filter: saturate(.75); }

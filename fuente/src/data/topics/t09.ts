@@ -5,7 +5,7 @@ export const t09: Topic = {
  "id": "t09",
  "title": "Compras",
  "jp": "かいもの",
- "intro": "En este tema vas de compras: preguntas precios, cuentas cosas, pides lo que quieres y hablas de regalos.\n\n> この シャツは いくらですか。 | ¿Cuánto cuesta esta camisa?\n> りんごを 三{みっ}つ ください。 | Deme tres manzanas.\n> 友{とも}だちに 花{はな}を あげました。 | Le regalé flores a un amigo.\n\n## Qué verás\n- **いくらですか** y los números grandes\n- Contadores: **〜つ, 〜枚{まい}, 〜台{だい}, 〜本{ほん}**\n- **ほしいです** y **〜を ください**\n- **あげます / もらいます**",
+ "intro": "En esta ruta vas de compras: preguntas precios, cuentas cosas, pides lo que quieres y hablas de regalos.\n\n> この シャツは いくらですか。 | ¿Cuánto cuesta esta camisa?\n> りんごを 三{みっ}つ ください。 | Deme tres manzanas.\n> 友{とも}だちに 花{はな}を あげました。 | Le regalé flores a un amigo.\n\n## Qué verás\n- **いくらですか** y los números grandes\n- Contadores: **〜つ, 〜枚{まい}, 〜台{だい}, 〜本{ほん}**\n- **ほしいです** y **〜を ください**\n- **あげます / もらいます**",
  "subtopics": [
   {
    "id": "t09s1",

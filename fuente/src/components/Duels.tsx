@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { answerChallenge, challengeNow, deadline, DUEL_DECLINED, duelAsks, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, duelSave, duelTest, liveDuel, outcome, sendDuel, whyNot, type DuelEntry, type Rival } from '../lib/duels'
@@ -7,37 +7,16 @@ import { loadTest } from '../lib/jlpt'
 import { playPrize } from '../lib/sounds'
 import { DEFAULT_NAME, getState, useStore } from '../lib/store'
 import { timeLeft, useNow } from '../lib/today'
-import { Xp } from './ui'
+import { Chev, Xp } from './ui'
 import { Confetti } from './Badges'
 import { Name } from './Name'
 import { Sheet } from './Sheet'
 import { showSnack } from './Snackbar'
+import { useVersusReady, Versus } from './Versus'
 import './duels.css'
 
-/** Rayas cinéticas: ángulo, largo, grosor y retraso de cada una. Siempre las mismas. */
-const LINES = Array.from({ length: 44 }, (_, i) => ({ a: i * (360 / 44) + ((i * 37) % 7) - 3, from: 92 + ((i * 53) % 46), w: 2 + ((i * 29) % 5), wait: ((i * 17) % 11) * -.09 }))
-
-/** Los dos gatos de perfil, que llegan cada uno por su lado, y el VS en medio. left y right: lo que se lee debajo de cada uno. won: 1 si gana el de la izquierda y -1 si gana el otro. */
-function Versus({ left, right, won, small }: { left: ReactNode; right: ReactNode; won?: number; small?: boolean }) {
-  return (
-    <div className={`versus ${small ? 'versus-small' : ''} ${won === undefined ? '' : won > 0 ? 'left-wins' : won < 0 ? 'right-wins' : ''}`}>
-      <img className="versus-rays" src="./duelo/rayos.webp" alt="" draggable={false} />
-      <svg className="versus-lines" viewBox="-200 -150 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden>
-        {LINES.map(({ a, from, w, wait }, i) => (
-          <g key={i} transform={`rotate(${a})`}><polygon points={`${from},0 420,${-w * 2.4} 420,${w * 2.4}`} style={{ animationDelay: `${wait}s` }} /></g>
-        ))}
-      </svg>
-      <img className="versus-cat cat-left" src="./duelo/blanco.webp" alt="" draggable={false} />
-      <img className="versus-cat cat-right" src="./duelo/anil.webp" alt="" draggable={false} />
-      <span className="versus-flash" aria-hidden />
-      <img className="versus-vs" src="./duelo/vs.webp" alt="contra" draggable={false} />
-      <span className="versus-tag tag-left">{left}</span>
-      <span className="versus-tag tag-right">{right}</span>
-    </div>
-  )
-}
-
 const useMyName = () => useStore((s) => s.name) || DEFAULT_NAME
+const useMyPhoto = () => useStore((s) => s.photo)
 
 /** Lo que está en juego */
 const Stakes = () => (
@@ -49,13 +28,13 @@ const Stakes = () => (
 
 /** El reto a un rival, desde el ranking: el test se hace al momento o más tarde, sin esperar respuesta */
 export function DuelSheet({ rival, onClose, start }: { rival: Rival; onClose: () => void; start: StartQuiz }) {
-  const me = useMyName()
+  const me = useMyName(), photo = useMyPhoto()
   const duels = useStore((s) => s.duels)
   const [sent, setSent] = useState(false)
   const no = sent ? null : whyNot(duels, rival)
   return (
     <Sheet title={sent ? '¡Reto enviado!' : `Reta a ${rival.name}`} onClose={onClose}>
-      <Versus small left={<Name>{me}</Name>} right={<Name>{rival.name}</Name>} />
+      <Versus size="hoja" mine={photo} theirs={rival.photo} left={<Name>{me}</Name>} right={<Name>{rival.name}</Name>} />
       {sent ? <p>Tu test te espera en Perfil. Tienes {DUEL_HOURS} horas para hacerlo, aunque {rival.name} aún no haya respondido.</p> : (
         <>
           <Stakes />
@@ -89,22 +68,51 @@ export function DuelModal({ news, onClose, start }: { news: string; onClose: () 
   return <Call duel={duel} onClose={onClose} start={start} />
 }
 
-/** El marco de las ventanas de un duelo sin terminar: los gatos, el título, el texto y los botones */
-function DuelParty({ rival, title, back, children, actions }: { rival: string; title: ReactNode; /** Lo que hace el gesto de atrás */ back: () => void; children: ReactNode; actions: ReactNode }) {
-  const me = useMyName()
-  useEffect(() => playPrize('duelo'), [])
+/**
+ * Las ventanas de un duelo: los dos espíritus ocupan la pantalla entera y el texto va encima, sobre un degradado, como en las cabeceras.
+ * Primero pelean (si hay `fight`), luego el golpe de zoom a las caras y después entra el contenido de arriba abajo, con los botones al final. Un toque se lo salta.
+ */
+function DuelFrame({ rival, label, back, fight, won, left, right, className = '', children, actions }: {
+  rival: Rival; label: string; /** Lo que hace el gesto de atrás */ back: () => void; fight?: string; won?: number; left: ReactNode; right: ReactNode; className?: string; children: ReactNode; actions: ReactNode
+}) {
+  // La foto no cambia aunque llegue una sincronización: el dibujo empezaría de nuevo
+  const [mine] = useState(getState().photo)
+  const ready = useVersusReady(mine, rival.photo, fight)
+  const [skipped, setSkipped] = useState(false), [done, setDone] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const card = useRef<HTMLDivElement>(null), panel = useRef<HTMLDivElement>(null)
   useBack(true, back)
+  // Los espíritus se quedan con el alto que deja el texto
+  useLayoutEffect(() => {
+    const fit = () => card.current!.style.setProperty('--text', `${panel.current!.offsetHeight}px`)
+    const seen = new ResizeObserver(fit)
+    fit(); seen.observe(panel.current!)
+    return () => seen.disconnect()
+  }, [])
   return (
-    <div className="modal party duel-modal" role="dialog" aria-modal="true" aria-labelledby="duel-title">
-      <div className="modal-card party-card">
-        <div className="party-body">
-          <Versus left={<Name>{me}</Name>} right={<Name>{rival}</Name>} />
-          <h2 id="duel-title">{title}</h2>
-          <div className="party-text">{children}</div>
+    <div className={`modal party duel-modal ${className}`} role="dialog" aria-modal="true" aria-label={label}>
+      <div ref={card} className={`duel-card ${ready ? 'is-ready' : ''} ${fight === undefined || skipped ? 'no-fight' : ''} ${skipped ? 'is-skipped' : ''}`}
+        onAnimationEnd={(e) => { if (e.animationName === 'duel-in' && (e.target as Element).matches('.duel-actions-in > :last-child')) setDone(true) }}>
+        {ready && <Versus size="ventana" mine={mine} theirs={rival.photo} left={left} right={right} won={won} fight={skipped ? undefined : fight} />}
+        <div ref={panel} className="duel-panel">
+          <div className="duel-copy">{children}</div>
+          <div className="duel-actions-in">{actions}</div>
         </div>
-        {actions}
+        {!done && <span className="duel-skip" onClick={() => { if (ready) { setSkipped(true); setDone(true) } }} />}
       </div>
     </div>
+  )
+}
+
+/** Un duelo sin terminar: la pelea, el título, el texto y los botones */
+function DuelParty({ duel, title, back, children, actions }: { duel: DuelEntry; title: ReactNode; back: () => void; children: ReactNode; actions: ReactNode }) {
+  const me = useMyName(), { rival } = duel
+  // El golpe del sonido cae con el zoom (--at, en duels.css)
+  useEffect(() => playPrize('duelo', matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.75), [])
+  return (
+    <DuelFrame rival={rival} label={`Duelo con ${rival.name}`} back={back} fight={duel.id} left={<Name>{me}</Name>} right={<Name>{rival.name}</Name>} actions={actions}>
+      <h2>{title}</h2>
+      {children}
+    </DuelFrame>
   )
 }
 interface CallProps { duel: DuelEntry; onClose: () => void; start: StartQuiz }
@@ -119,7 +127,7 @@ function DuelCall({ duel, onClose, start }: CallProps) {
     showSnack({ text: `El reto te espera en Perfil. Tienes ${DUEL_HOURS} horas para aceptarlo.` })
   }
   return (
-    <DuelParty rival={duel.rival.name} title={<>¡<bdi>{duel.rival.name}</bdi> te ha retado a un duelo!</>} back={later} actions={<>
+    <DuelParty duel={duel} title={<>¡<bdi>{duel.rival.name}</bdi> te ha retado a un duelo!</>} back={later} actions={<>
       <button className="btn primary wide" autoFocus onClick={() => { onClose(); acceptDuel(duel, start) }}>¡Vamos a por ello!</button>
       <button className="link promo-later" onClick={later}>Ahora no</button>
     </>}>
@@ -132,7 +140,7 @@ function DuelCall({ duel, onClose, start }: CallProps) {
 /** El reto que dejé para luego, cuando le quedan pocas horas. Con el gesto de atrás se cierra sin responder. */
 function DuelReminder({ duel, onClose, start }: CallProps) {
   return (
-    <DuelParty rival={duel.rival.name} title={<>¡Tu duelo con <bdi>{duel.rival.name}</bdi> está a punto de terminar!</>} back={onClose} actions={<>
+    <DuelParty duel={duel} title={<>¡Tu duelo con <bdi>{duel.rival.name}</bdi> está a punto de terminar!</>} back={onClose} actions={<>
       <button className="btn primary wide" autoFocus onClick={() => { onClose(); acceptDuel(duel, start) }}>Aceptar duelo</button>
       <button className="link promo-later" onClick={() => { answerChallenge(duel, 'decline'); onClose() }}>Rechazar</button>
     </>}>
@@ -145,7 +153,7 @@ function DuelReminder({ duel, onClose, start }: CallProps) {
 /** Han aceptado mi reto y me falta el test */
 function DuelAccepted({ duel, onClose, start }: CallProps) {
   return (
-    <DuelParty rival={duel.rival.name} title="¡Han aceptado tu duelo!" back={onClose} actions={<>
+    <DuelParty duel={duel} title="¡Han aceptado tu duelo!" back={onClose} actions={<>
       <button className="btn primary wide" autoFocus onClick={() => { onClose(); start(duelTest(duel)) }}>Practica ahora</button>
       <button className="link promo-later" onClick={onClose}>Más tarde, desde Perfil</button>
     </>}>
@@ -158,27 +166,22 @@ function DuelAccepted({ duel, onClose, start }: CallProps) {
 function DuelEnd({ duel, onClose }: { duel: DuelEntry; onClose: () => void }) {
   const me = useMyName(), { mine, theirs, declined, rival: { name } } = duel
   const won = outcome(duel), xp = duel.end!.xp
-  useBack(true, onClose)
   useEffect(() => playPrize(won > 0 ? 'badge' : 'suerte', .6), [won])
   const title = declined ? 'Han rechazado tu duelo' : won > 0 ? '¡Has ganado el duelo!' : won < 0 ? 'Has perdido el duelo' : mine ? '¡Empate!' : 'Se ha acabado el tiempo'
   const score = (s: typeof mine) => !declined && <b>{s ? `${s.correct}/${s.total}` : 'Sin hacer'}</b>
   return (
-    <div className={`modal party duel-modal ${won > 0 ? 'party-diamante' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+    <DuelFrame rival={duel.rival} label={title} back={onClose} won={won} className={won > 0 ? 'party-diamante' : ''}
+      left={<><Name>{me}</Name>{score(mine)}</>} right={<><Name>{name}</Name>{score(theirs)}</>}
+      actions={<button className="btn primary wide" autoFocus onClick={onClose}>{mine || declined ? '¡A por mi omamori!' : 'Cerrar'}</button>}>
+      <h2>{title}</h2>
+      <p className={`duel-xp ${xp < 0 ? 'lost' : ''}`}><Xp n={Math.abs(xp)} sign={xp > 0 ? '+' : xp < 0 ? '−' : ''} /></p>
+      <p>{declined ? <>{name} no se ha atrevido. Por retarle te llevas <Xp n={xp} /> y un omamori.</>
+        : won > 0 ? <>{!theirs && `${name} no ha hecho el test a tiempo. `}Te llevas <Xp n={xp} />, y {name} pierde <Xp n={-duel.end!.rivalXp} />.</>
+        : won < 0 ? <>{mine ? 'Has acertado menos' : `No has hecho el test a tiempo y ${name} sí`}{xp ? <>: pierdes <Xp n={-xp} />.</> : '. No tenías puntos este mes, así que no pierdes nada.'}</>
+        : mine ? 'Habéis acertado lo mismo: nadie gana ni pierde puntos.' : 'Ninguno ha hecho el test: nadie gana ni pierde puntos.'}</p>
+      {mine && !declined && <p>Por participar, te llevas un omamori.</p>}
       {won > 0 && <Confetti />}
-      <div className="modal-card party-card">
-        <div className="party-body">
-          <Versus won={won} left={<><Name>{me}</Name>{score(mine)}</>} right={<><Name>{name}</Name>{score(theirs)}</>} />
-          <h2>{title}</h2>
-          <p className={`duel-xp ${xp < 0 ? 'lost' : ''}`}><Xp n={Math.abs(xp)} sign={xp > 0 ? '+' : xp < 0 ? '−' : ''} /></p>
-          <p className="party-text">{declined ? <>{name} no se ha atrevido. Por retarle te llevas <Xp n={xp} /> y un omamori.</>
-            : won > 0 ? <>{!theirs && `${name} no ha hecho el test a tiempo. `}Te llevas <Xp n={xp} />, y {name} pierde <Xp n={-duel.end!.rivalXp} />.</>
-            : won < 0 ? <>{mine ? 'Has acertado menos' : `No has hecho el test a tiempo y ${name} sí`}{xp ? <>: pierdes <Xp n={-xp} />.</> : '. No tenías puntos este mes, así que no pierdes nada.'}</>
-            : mine ? 'Habéis acertado lo mismo: nadie gana ni pierde puntos.' : 'Ninguno ha hecho el test: nadie gana ni pierde puntos.'}</p>
-          {mine && !declined && <p className="party-text">Por participar, te llevas un omamori.</p>}
-        </div>
-        <button className="btn primary wide" autoFocus onClick={onClose}>{mine || declined ? '¡A por mi omamori!' : 'Cerrar'}</button>
-      </div>
-    </div>
+    </DuelFrame>
   )
 }
 
@@ -222,7 +225,7 @@ function useRing(ref: RefObject<HTMLElement | null>, on: boolean) {
 /** Módulo de Perfil mientras hay un duelo: si me han retado y dije «Ahora no», para aceptar o rechazar; si no, abre mi test hasta que se hace, y después espera al rival. */
 export function DuelBanner({ start }: { start: StartQuiz }) {
   const now = useNow()
-  const duels = useStore((s) => s.duels)
+  const duels = useStore((s) => s.duels), photo = useMyPhoto()
   const duel = liveDuel(duels)
   const card = useRef<HTMLElement>(null)
   useRing(card, !!duel && !duel.mine)
@@ -232,7 +235,7 @@ export function DuelBanner({ start }: { start: StartQuiz }) {
   const half = play && !!loadTest(duelSave(duel.id))
   const text = (
     <>
-      <span className="duel-cats" aria-hidden><img src="./duelo/blanco.webp" alt="" draggable={false} /><img src="./duelo/anil.webp" alt="" draggable={false} /><img className="duel-vs" src="./duelo/vs.webp" alt="" draggable={false} /></span>
+      <span className="duel-cats" aria-hidden><Versus size="tarjeta" mine={photo} theirs={duel.rival.photo} /></span>
       {play && <span className="badge duel-badge" aria-hidden>1</span>}
       <span className="duel-text">
         <b>{asks ? <><bdi>{name}</bdi> te ha retado a un duelo</> : !accepted ? 'Reto enviado' : mine ? 'Duelo en marcha' : 'Duelo aceptado'}</b>
@@ -241,7 +244,7 @@ export function DuelBanner({ start }: { start: StartQuiz }) {
           : theirs ? `${name} ya ha hecho su test. ¡Te toca!` : 'Cada uno hace un test de su nivel. Gana quien acierte más.'}</span>
         {mine && <span className="duel-mine">Tu resultado actual es <b>{mine.correct} de {mine.total}</b></span>}
         <span className="duel-time" role="timer">{timeLeft(deadline(duel) - now)}{mine && ' como máximo'}</span>
-        {play && !asks && <span className="duel-go">{half ? 'Sigue practicando' : 'Practica ahora'} ›</span>}
+        {play && !asks && <span className="duel-go">{half ? 'Sigue practicando' : 'Practica ahora'}</span>}
       </span>
     </>
   )
@@ -254,5 +257,5 @@ export function DuelBanner({ start }: { start: StartQuiz }) {
       </div>
     </section>
   )
-  return play ? <button ref={(el) => { card.current = el }} className="duel-banner" onClick={() => start(duelTest(duel))}>{text}</button> : <section className="duel-banner" aria-label="Duelo">{text}</section>
+  return play ? <button ref={(el) => { card.current = el }} className="duel-banner" onClick={() => start(duelTest(duel))}>{text}<Chev /></button> : <section className="duel-banner" aria-label="Duelo">{text}</section>
 }

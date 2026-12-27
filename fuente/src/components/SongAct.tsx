@@ -13,7 +13,7 @@ import { usePageActive } from './Pager'
 type A = Extract<Activity, { kind: 'song' }>
 type Answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: { val?: string }) => void
 
-export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; val?: string } | null; onAnswer: Answer }) {
+export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; val?: string; fixed?: true } | null; onAnswer: Answer }) {
   const { song, find } = a
   const audioOff = useAudioOff()
   const active = usePageActive()
@@ -126,7 +126,7 @@ export function SongAct({ a, result, onAnswer }: { a: A; result: { ok: boolean; 
                 const id = `${i}-${j}`
                 const p = playing ? Math.max(0, Math.min(1, (now - w.t[0]) / (w.t[1] - w.t[0]))) : 0
                 const hit = find.hits.includes(id)
-                const cls = result ? (hit ? (sel.has(id) ? 'hit' : 'missed') : sel.has(id) ? 'extra' : '') : ''
+                const cls = result ? (hit ? (sel.has(id) ? 'hit' : 'missed') : sel.has(id) ? (result.fixed ? 'hit' : 'extra') : '') : ''
                 return picking ? (
                   <button key={id} className={`lyric ${sel.has(id) ? 'selected' : ''}`} aria-pressed={sel.has(id)} style={{ '--p': p } as React.CSSProperties}
                     onClick={() => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })}><Ja text={toPlain(w.jp)} /></button>

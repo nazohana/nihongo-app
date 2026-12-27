@@ -2,9 +2,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useBack } from '../lib/back'
 import { photoImg } from '../lib/photo'
 import { TOPICS } from '../data/topics'
-import { BADGE_WEEKS } from '../data/badges'
 import { ZODIAC_ART } from '../data/zodiaco'
-import { weekOf, zodiacOf } from '../lib/badges'
+import { omamoriWeek, weekOf, zodiacOf } from '../lib/badges'
 import { claimLevel, claimLevels, levelPrizes, type LevelPrize, type PrizeKind } from '../lib/levels'
 import { level, levelXp, notifyTestRecorded, useStore } from '../lib/store'
 import { useBoost, useNow, useToday, useTotalXp } from '../lib/today'
@@ -17,8 +16,8 @@ import { TapNumber, hideWordTip } from './Words'
 import './path.css'
 
 /** Dibujo del examen JLPT, para los premios y la compra */
-export const EXAM_ART = './covers/exam.webp'
-export const PRIZE_NAME: Record<PrizeKind, string> = { tema: 'un tema nuevo', pieza: 'una pieza del puzzle', omamori: 'un omamori', perlas: 'perlas', avatar: 'un avatar exclusivo', x2: 'X2 en experiencia', examen: 'un examen JLPT gratis' }
+export const EXAM_ART = './shop/examen-n5.webp'
+export const PRIZE_NAME: Record<PrizeKind, string> = { tema: 'una ruta nueva', pieza: 'una pieza mística', omamori: 'un omamori', perlas: 'perlas', avatar: 'un espíritu exclusivo', x2: 'X2 en experiencia', examen: 'un examen JLPT gratis' }
 
 /** En el bocadillo de un nivel: la XP con la que se desbloquea, debajo de su símbolo */
 const LevelXp = ({ lv }: { lv: number }) => <><XpIcon alt="Puntos de experiencia para desbloquearlo: " /><b>{levelXp(lv).toLocaleString('es-ES', { useGrouping: true })}</b></>
@@ -45,7 +44,7 @@ export function PrizeArt({ prize: { kind, avatar, topic }, small }: { prize: Lev
   if (kind === 'avatar') return <img className={cls} src={photoImg(`nivel/${avatar}`)} alt="" draggable={false} />
   if (kind === 'perlas') return <img className={cls} src={PEARL} alt="" draggable={false} />
   if (kind === 'x2' || kind === 'examen') return <img className={`${cls} prize-round`} src={kind === 'x2' ? './shop/x2.webp' : EXAM_ART} alt="" draggable={false} />
-  if (kind === 'pieza') return <img className={cls} src="./shop/pieza.webp" alt="" draggable={false} />
+  if (kind === 'pieza') return <img className={cls} src="./spirits/pieza.webp" alt="" draggable={false} />
   if (small) return (
     <svg className={cls} viewBox="0 0 28 40" aria-hidden>
       <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#4a3226" strokeWidth="4" />
@@ -59,13 +58,13 @@ export function PrizeArt({ prize: { kind, avatar, topic }, small }: { prize: Lev
   return <OmamoriArt className={cls} color="verde" />
 }
 
-/** Los omamoris azul y verde llevan el kami de la semana; el dorado, su grulla */
-export const omamoriImg = (color: OmamoriColor, week: string) => (color === 'oro' ? './shop/omamori-oro.webp' : `./badges/${week}/omamori-${color}.webp`)
+/** Los omamoris azul y verde llevan el espíritu de una semana ya pasada; el dorado, su grulla */
+export const omamoriImg = (color: OmamoriColor, week: string) => (color === 'oro' ? './shop/omamori-oro.webp' : `./badges/${omamoriWeek(week)}/omamori-${color}.webp`)
 
 /** Un omamori ilustrado, cerrado */
 export function OmamoriArt({ className, color }: { className: string; color: OmamoriColor }) {
   const today = useToday()
-  const week = (BADGE_WEEKS.filter((w) => w.id <= weekOf(today)).pop() ?? BADGE_WEEKS[0]).id
+  const week = weekOf(today)
   return (
     <span className={className}>
       <img src={omamoriImg(color, week)} alt="" draggable={false} />
@@ -81,9 +80,9 @@ const TopicArt = ({ id, className }: { id: string; className: string }) => <span
 export const topicTitle = (id: string) => TOPICS.find((t) => t.id === id)!.title
 
 function prizeText({ kind, pearls, avatar, topic }: LevelPrize) {
-  if (kind === 'tema') return `Tema: ${topicTitle(topic!)}`
+  if (kind === 'tema') return `Ruta: ${topicTitle(topic!)}`
   if (kind === 'avatar') return photoName(`nivel/${avatar}`)
-  if (kind === 'pieza') return 'Pieza del puzzle'
+  if (kind === 'pieza') return 'Pieza mística'
   if (kind === 'perlas') return `${pearls} perlas`
   if (kind === 'x2') return 'X2 en experiencia'
   if (kind === 'examen') return 'Examen JLPT gratis'
@@ -121,7 +120,7 @@ function summary(prizes: LevelPrize[]) {
     if (n) rows.push({ prize: first(kind)!, text: n > 1 ? `${n} ${many}` : one })
   }
   if (pearls) rows.push({ prize: { lv: 0, kind: 'perlas', pearls, got: true }, text: `${pearls} perlas` })
-  count('pieza', '1 pieza del puzzle', 'piezas del puzzle')
+  count('pieza', '1 pieza mística', 'piezas místicas')
   count('x2', 'X2 en experiencia', 'X2 en experiencia')
   count('examen', '1 examen JLPT', 'exámenes JLPT')
   for (const p of prizes) if (p.kind === 'avatar') rows.push({ prize: p, text: prizeText(p) })
@@ -209,7 +208,7 @@ export function LevelPathView({ onClose, onTopic }: { onClose: () => void; /** A
                 <div className="path-card">
                   <span className="path-art"><PrizeArt prize={p} />{p.got && <span className={`stamp stamp-ok ${at >= 0 ? 'stamping' : ''}`}><span>Obtenido</span></span>}</span>
                   <b>{prizeText(p)}</b>
-                  {p.got ? p.topic && <button className="link" onClick={() => onTopic(p.topic!)}>Ver tema</button>
+                  {p.got ? p.topic && <button className="link" onClick={() => onTopic(p.topic!)}>Ver ruta</button>
                     : claim ? <button className="btn primary small" disabled={running} onClick={() => claimLevel(p.lv)} aria-label={`Recoger el premio del nivel ${p.lv}`}>Recoger</button>
                     : <small><Xp n={levelXp(p.lv) - xp} /> más</small>}
                 </div>

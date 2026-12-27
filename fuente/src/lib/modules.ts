@@ -1,5 +1,5 @@
 /**
- * Qué temas (módulos) de cada nivel del JLPT se ven en Temas: los primeros, repartidos de dos en dos entre los headers,
+ * Qué temas (módulos) de cada nivel del JLPT se ven: los primeros
  * y los demás de uno en uno al subir de nivel: cada tema es el premio de su nivel en el camino (lib/levels.ts).
  * Aprobar el Test JLPT de un nivel los enseña todos. Los ya empezados se ven siempre.
  */
@@ -8,9 +8,8 @@ import { getState, level, totalXp, update, type State } from './store'
 import type { Topic } from './types'
 
 type Jlpt = 'N5' | 'N4'
-/** Módulos entre header y header, y los que se ven desde el principio: hay cuatro huecos */
-export const PER_GAP = 2
-export const FIRST_TOPICS = 4 * PER_GAP
+/** Los que se ven desde el principio */
+export const FIRST_TOPICS = 8
 /** Niveles que hay que subir hasta el siguiente tema, con `n` ya desbloqueados. Fórmula del usuario, hacia arriba: 1 + n/2; pero el primero sale en el nivel 3. */
 const wait = (n: number) => (n ? Math.ceil(1 + n / 2) : 2)
 /** Niveles subidos con los que sale el desbloqueo número `k` (desde 1): en los niveles 3, 5, 7, 10, 13, 17, 21… */
@@ -36,6 +35,13 @@ export function markN4() {
   if (s.unlocked.N4 && !n4From(s).length) update((d) => { d.pearls[N4_FROM + levelsClimbed(s)] = 0 })
 }
 
+/** temas/N5/<tema>: la zona de la Ruta en la que ha dejado un test de todo el N5 (lib/place.ts), abierta aunque su nivel quede lejos (State.pearls; siempre 0 perlas) */
+const openKey = (jlpt: Jlpt, topic: string) => `temas/${jlpt}/${topic}`
+export function openTopic(topic: Topic) {
+  if (topic.level !== 'N5' || visibleTopics(getState(), topic.level).includes(topic)) return
+  update((d) => { d.pearls[openKey('N5', topic.id)] = 0 })
+}
+
 /** Hasta este momento bastaba con hacer el Test JLPT, con cualquier nota: a quien ya lo hizo no se le esconde nada */
 const ANY_MARK = Date.UTC(2026, 11, 26, 3)
 const allOpen = (s: State, jlpt: Jlpt) => (jlpt === 'N5' && s.unlocked.N4) || s.exams.some((e) => e.level === jlpt && e.mode === 'jlpt' && (e.pass || e.at < ANY_MARK))
@@ -47,7 +53,7 @@ const oldTopics = (s: State, jlpt: Jlpt) => Math.max(0, Math.floor((climbs(total
 const started = (s: State, t: Topic) =>
   (s.completed[t.id] ?? 0) >= DONE || t.subtopics.some((x) => x.id in s.completed) || s.tests.some((x) => x.scope === t.id || t.subtopics.some((y) => y.id === x.scope))
 /** Se ve sin que haga falta subir de nivel. `i`: su posición en la lista de su nivel del JLPT */
-const already = (s: State, jlpt: Jlpt, t: Topic, i: number) => allOpen(s, jlpt) || i < FIRST_TOPICS + oldTopics(s, jlpt) || started(s, t)
+const already = (s: State, jlpt: Jlpt, t: Topic, i: number) => allOpen(s, jlpt) || openKey(jlpt, t.id) in s.pearls || i < FIRST_TOPICS + oldTopics(s, jlpt) || started(s, t)
 
 export function visibleTopics(s: State, jlpt: Jlpt): Topic[] {
   const up = levelsClimbed(s) - fromOf(s, jlpt), won = new Set(Object.keys(s.pearls).map((k) => LEVEL_KEY.exec(k)).filter((x) => x?.[3] === 'tema').map((x) => x![4]))
@@ -71,9 +77,9 @@ export function levelTopics(s: State): Map<number, LevelTopic> {
   return out
 }
 
-/** Cada dos temas hay un omamori, solo a partir de los que se van desbloqueando: los dos que hay antes del que va tras `t`, o null si ahí no hay */
+/** Cada dos temas hay un omamori, desde el principio: los dos que hay antes del que va tras `t`, o null si ahí no hay */
 export function omamoriPair(t: Topic): [Topic, Topic] | null {
   if (t.level === 'viaje') return null
   const list = topicsOf(t.level), n = list.indexOf(t) + 1
-  return n >= FIRST_TOPICS && n % 2 === 0 && n < list.length ? [list[n - 2], t] : null
+  return n % 2 === 0 && n < list.length ? [list[n - 2], t] : null
 }

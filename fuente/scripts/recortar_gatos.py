@@ -1,4 +1,4 @@
-"""Recorta los gatos dibujados sobre verde liso (resultado, Test JLPT, test a medias y duelo) y los deja en public/covers y public/duelo. Uso: python3 scripts/recortar_gatos.py <carpeta de los originales>
+"""Recorta los gatos dibujados sobre verde liso (resultado, Test JLPT, test a medias y el VS del duelo) y los deja en public/covers y public/duelo. Uso: python3 scripts/recortar_gatos.py <carpeta de los originales>
 En los dibujos con tinta gastada el verde asoma por las motas de dentro del gato: ahí se rellena con el color de alrededor y solo se hace transparente lo que rodea la figura."""
 import sys
 from pathlib import Path
@@ -49,12 +49,5 @@ for name in ('pulgar', 'banzai', 'bandana'):
     save(cut(Image.open(src / f'neko-{name}.png')), f'covers/gato-{name}', 720, 88)
 # Tarjeta para continuar un test a medias
 save(trim(Image.open(src / 'neko-libreta.png')), 'covers/gato-libreta', 400, 88)
-# Duelo: el blanco mira a la derecha y el añil a la izquierda, los dos apoyados en el borde de abajo
-duel = Image.open(src / 'duelo.png')
-half = duel.width // 2
-save(cut(duel.crop((0, 0, half, duel.height))), 'duelo/blanco', 640, 86)
-save(cut(duel.crop((half, 0, duel.width, duel.height))), 'duelo/anil', 640, 86)
-# El VS y el fondo de rayos del duelo
+# El VS del duelo; los espíritus salen de caras_duelo.py
 save(cut(Image.open(src / 'duelo-vs.png')), 'duelo/vs', 360, 86)
-rays = Image.open(src / 'duelo-rayos.png').convert('RGB')
-rays.resize((1000, round(rays.height * 1000 / rays.width)), Image.LANCZOS).save('public/duelo/rayos.webp', quality=78, method=6)

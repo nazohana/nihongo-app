@@ -25,6 +25,7 @@ SHEETS = {
  'k3-hiragana': 'v-azucar v-sal v-soja v-patata v-mandarina v-tofu v-carta v-mapa v-kimono v-billete v-pez-colores v-muneca v-telefono v-barco v-palillos v-bento',
  'k4-kanji': 'v-hombre v-mujer v-nino v-amigos estudiar v-bebe v-empresa v-camino v-tierra v-luz entrar de-pie v-largo v-muchos v-globo v-cometa',
  'k5-escenas': 'comprar-pudin comer-chocolate comer-helado piano beber-zumo comer-hamburguesa sofa fiesta tenis',
+ 'r-rana': 'rana-despertar rana-soba rana-calle rana-puente rana-manzana rana-castillo rana-montana rana-onsen rana-casa',
  'g1-viaje': 'g-noche g-desayuno g-cartera g-cafe g-brindis g-comer g-museo g-paloma g-presentarse',
  'g2-viaje': 'g-precio g-probar g-tarjeta g-picante g-cuenta g-agua g-taxi g-billetes g-revisor',
  'g3-viaje': 'g-foto g-asiento g-equipaje g-perdido g-barriga g-pasaporte g-bienvenida g-calentar g-bolsa',
@@ -109,4 +110,4 @@ if __name__ == '__main__':
         for sid, cx, cy in (('v-montana', .8286, .250), ('v-pez', .8286, .735)):
             s = .285 * W
             im.crop((int(cx * W - s / 2), int(cy * H - s / 2), int(cx * W + s / 2), int(cy * H + s / 2))).resize((300, 300), Image.LANCZOS).save(f'{out}/{sid}.webp', quality=72, method=6)
-    numbers(out)
+    if os.path.exists(f"{out}/v-manzana.webp"): numbers(out)

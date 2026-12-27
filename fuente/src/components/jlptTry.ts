@@ -8,6 +8,8 @@ import { continueLabel, resumeAt } from '../lib/unfinished'
 /** Lo que duran 75 preguntas al ritmo del examen real: 90 minutos para 67 (N5) y 115 para 85 (N4) */
 const MINUTES: Record<ExamLevel, number> = { N5: 100, N4: 100 }
 export const examCover = (level: ExamLevel) => (level === 'N4' ? 'exam-n4' : 'exam')
+/** Su dibujo como producto de la tienda (scripts/productos.py) */
+export const examArt = (level: ExamLevel) => `./shop/examen-${level.toLowerCase()}.webp`
 
 /**
  * Intento del Test JLPT, en la tarjeta del examen y en la tienda. El primero del N5 es gratis; los demás cuestan perlas, o usan uno gratis ganado.
@@ -25,7 +27,7 @@ export function useJlptTry(level: ExamLevel, start: StartQuiz) {
   const short = useStore((s) => Math.max(0, price - balance(s.pearls)))
   const key = () => (first ? firstTryKey() : examKey(level))
   const ask = () => askBuy({
-    key: key(), price, img: `./covers/${examCover(level)}.webp`, title,
+    key: key(), price, img: examArt(level), title,
     text: `Un intento: ${JLPT_LENGTH} preguntas como las del examen, en unos ${MINUTES[level]} minutos. ${first ? 'Tu primer intento es gratis. ' : free > 1 ? `Usas uno de tus ${free} exámenes gratis. ` : free ? 'Usas tu examen gratis. ' : ''}Puedes salir y seguir más tarde por la misma pregunta.`,
     thanks: '', go: { label: 'Empezar', run: begin },
   })

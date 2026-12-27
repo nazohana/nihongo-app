@@ -1,0 +1,5 @@
+/* Botón de las pantallas que pasan solas (GoButton.tsx): el tiempo que queda se ve en su relleno */
+.go-btn { position: relative; overflow: hidden; }
+.go-btn > span { position: relative; }
+.go-btn::before { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / .16); transform-origin: left; animation: go-fill var(--ms) linear both; }
+@keyframes go-fill { from { transform: scaleX(0); } }

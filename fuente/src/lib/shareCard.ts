@@ -4,7 +4,7 @@ import { APP_URL } from './shareLink'
 import { fmtHours, monthCells, monthLabel, type YearStats } from './year'
 
 const W = 1080, H = 1920, M = 84
-const C = { bg: '#e3d7bf', card: '#f3ebdb', ink: '#463226', muted: '#684331', red: '#e76d4b', off: '#dccdb2' }
+const C = { bg: '#ebe2d0', card: '#f3ebdb', ink: '#463226', muted: '#684331', red: '#e76d4b', off: '#dccdb2' }
 const TITLE = '"Fredoka", "Hiragino Maru Gothic ProN", sans-serif'
 const TEXT = '"Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Arial Rounded MT Bold", system-ui, sans-serif'
 const MAX_BADGES = 12
@@ -100,7 +100,7 @@ export async function shareCard(s: YearStats, year: string): Promise<File> {
   const n = shown.length
   if (n) {
     const extra = s.badges.length - n
-    text(`${s.badges.length} ${s.badges.length === 1 ? 'avatar semanal' : 'avatares semanales'}`, W / 2, ky + 222, 36)
+    text(`${s.badges.length} ${s.badges.length === 1 ? 'espíritu invocado' : 'espíritus invocados'}`, W / 2, ky + 222, 36)
     const perRow = n > 6 ? Math.ceil(n / 2) : n, d = n > 6 ? 92 : 124, bg = 22
     shown.forEach((_, i) => {
       const row = Math.floor(i / perRow), inRow = row ? n - perRow : perRow

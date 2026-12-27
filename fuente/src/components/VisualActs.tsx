@@ -60,7 +60,7 @@ export function MatchAct({ a, result, onAnswer }: ActProps<Extract<Activity, { k
       {a.dish && <div className="dish">{a.dish.img && <Pic id={a.dish.img} />}<Ja text={a.dish.text} /></div>}
       <div className="match-pics">
         {a.items.map((it, i) => {
-          const ok = put[i] === it.answer
+          const ok = !!result?.fixed || put[i] === it.answer
           return (
             <button key={it.img} className={`match-slot ${result ? (ok ? 'correct' : 'wrong') : cur === i ? 'selected' : ''}`} aria-pressed={!result && cur === i} onClick={() => !result && setCur(cur === i ? null : i)} aria-label={`Viñeta ${i + 1}`}>
               <Pic id={it.img} />
@@ -202,10 +202,10 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
         {a.steps.map((step, i) => {
           const id = seq[i]
           return (
-            <li key={i} className={result ? (id === step ? 'correct' : 'wrong') : over === i ? 'over' : ''}>
+            <li key={i} className={result ? (result.fixed || id === step ? 'correct' : 'wrong') : over === i ? 'over' : ''}>
               {id ? <button {...bind(id, i)} className={drag?.from === i ? 'lifted' : ''} aria-label={`Quitar la viñeta ${i + 1}`}><Pic id={id} /></button> : null}
               <span className="panel-num">{i + 1}</span>
-              {result && <Stamp ok={id === step} />}
+              {result && <Stamp ok={!!result.fixed || id === step} />}
             </li>
           )
         })}

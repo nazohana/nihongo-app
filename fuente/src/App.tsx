@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Quiz, type QuizSpec } from './components/Quiz'
 import { TopicsTab } from './views/Topics'
+import { RouteTab } from './views/Route'
+import { topicsOf } from './data/topics'
 import { ProfileTab } from './views/Profile'
 import { ReviewChip } from './views/Review'
 import { AlphabetsTab } from './views/Alphabets'
-import { VocabTab } from './views/Vocab'
+import type { WeeklyPlace } from './views/Media'
 import { RankingView } from './components/Ranking'
 import { RomajiOn } from './lib/furigana'
 import { WordTip } from './components/Words'
@@ -34,9 +36,9 @@ import { arrival } from './lib/invite'
 import { MissionIntro } from './components/Mission'
 
 const TABS = [
-  { id: 'temas', label: 'Temas', icon: 'temas' },
+  { id: 'temas', label: 'Home', icon: 'home' },
   { id: 'alfabetos', label: 'Alfabetos', icon: 'alfabetos' },
-  { id: 'vocab', label: 'Vocabulario', icon: 'vocab' },
+  { id: 'ruta', label: 'Ruta', icon: 'ruta' },
   { id: 'ranking', label: 'Ranking', icon: 'trofeo' },
   { id: 'perfil', label: 'Perfil', icon: 'perfil' },
 ] as const
@@ -74,12 +76,12 @@ export default function App({ ready }: { ready: boolean }) {
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
   const [visited, setVisited] = useState<Set<TabId>>(() => new Set([FIRST_TAB]))
   /** El camino de niveles tiene su propio fondo, también en la barra de estado del móvil */
-  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', path ? '#163154' : '#e3d7bf') }, [path])
+  useEffect(() => { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', path ? '#163154' : '#ebe2d0') }, [path])
   const openPath = () => setPath(true)
   const closePath = () => setPath(false)
   useEffect(startBack, [])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
-  // Desde la portada de otra pestaña, atrás lleva a Temas
+  // Desde la portada de otra pestaña, atrás lleva a Home
   useBack(tab !== 'temas', () => go('temas'), 'pestaña')
   /** Abre Perfil en su pantalla principal */
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); go('perfil') }
@@ -96,8 +98,9 @@ export default function App({ ready }: { ready: boolean }) {
     else setHome((h) => ({ ...h, [id]: (h[id] ?? 0) + 1 }))
     document.querySelector('.content:not([hidden])')?.scrollTo(0, 0)
   }
-  /** Lleva a una sección de la portada de Temas (la portada puede no estar a la vista: entonces solo cambia de pestaña) */
-  const openPlace = (id: string) => { go('temas'); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })) }
+  /** Sección de Home en la que está lo que se acaba de comprar. `n` cambia cada vez */
+  const [place, setPlace] = useState<{ id: WeeklyPlace; n: number }>()
+  const openPlace = (id: WeeklyPlace) => { go('temas'); setPlace((p) => ({ id, n: (p?.n ?? 0) + 1 })) }
   /** Al salir de un test; si es el de un duelo y queda por hacer, dice dónde encontrarlo y hasta cuándo */
   const closeQuiz = () => {
     const duel = quiz?.duel && getState().duels[quiz.duel]
@@ -108,9 +111,13 @@ export default function App({ ready }: { ready: boolean }) {
     }
     if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
   }
-  /** Tema abierto desde el camino de niveles; `n` cambia cada vez */
-  const [topic, setTopic] = useState<{ id: string; n: number }>()
-  const openTopic = (id: string) => { closePath(); go('temas'); setTopic((t) => ({ id, n: (t?.n ?? 0) + 1 })) }
+  /** Tema abierto desde el camino de niveles, en su pestaña: los del N5 están en Ruta. `n` cambia cada vez */
+  const [topic, setTopic] = useState<{ tab: TabId; id: string; n: number }>()
+  const openTopic = (id: string) => {
+    const tab = topicsOf('N5').some((t) => t.id === id) ? 'ruta' : 'temas'
+    closePath(); go(tab); setTopic((t) => ({ tab, id, n: (t?.n ?? 0) + 1 }))
+  }
+  const topicFor = (id: TabId) => (topic?.tab === id ? topic : undefined)
   const openShop = () => { closePath(); setQuiz(null); openProfile(); setShop(true) }
   useEffect(() => {
     const refs = Object.values(getState().review).map((e) => e.ref)
@@ -130,9 +137,9 @@ export default function App({ ready }: { ready: boolean }) {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topic} onAccount={openAccount} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topicFor('temas')} place={place} onShop={() => openShop()} onRoute={() => go('ruta')} onAccount={openAccount} />}
+          {t.id === 'ruta' && <RouteTab start={setQuiz} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
-          {t.id === 'vocab' && <VocabTab start={setQuiz} home={home.vocab} />}
           {t.id === 'ranking' && <RankingView start={setQuiz} onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} />}
         </main>
@@ -151,7 +158,7 @@ export default function App({ ready }: { ready: boolean }) {
         : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
       {path && <LevelPathView onClose={closePath} onTopic={openTopic} />}
-      <BadgeNews start={setQuiz} onTopic={openTopic} paused={!!quiz || !!remind || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go('temas') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
+      <BadgeNews start={setQuiz} onTopic={openTopic} paused={!!quiz || !!remind || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go(getState().unlocked.N4 ? 'temas' : 'ruta') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
       {remind && <ReminderAsk level={remind} onClose={() => setRemind(null)} />}
       {placementAgain && <Welcome first="prueba" start={setQuiz} onClose={() => setPlacementAgain(false)} onAccount={openAccount} onKanji={openKanji} />}
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}

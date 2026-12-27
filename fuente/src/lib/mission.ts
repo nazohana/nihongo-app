@@ -91,7 +91,29 @@ export function themeOf(week: string): Theme {
 }
 
 const KEY = 'mision/'
-export const missionKey = (week: string) => `${KEY}${week}/${themeOf(week).id}`
+export const missionKey = (week: string, theme: Theme) => `${KEY}${week}/${theme.id}`
+/** Su clave en State.completed, con la nota: `when` es el lunes de su semana o «ruta», desde la Ruta («Conoce más de…») */
+export const missionScore = (id: string, when: string) => `mision-${id}@${when}`
+export const missionOnRoute = (id: string) => missionScore(id, 'ruta')
+const scoredEver = (completed: State['completed'], id: string) => Object.keys(completed).some((k) => k.startsWith(missionScore(id, '')))
+/** ¿Se ha hecho alguna vez, en Temas o en la Ruta? */
+export const isThemeDone = ({ pearls, completed }: Pick<State, 'pearls' | 'completed'>, id: string) => scoredEver(completed, id) || Object.keys(pearls).some((k) => k.startsWith(KEY) && k.endsWith(`/${id}`))
+/** El tema que enseña Temas: el de la semana o, si ya se hizo en la Ruta, otro pendiente; mejor uno de esas fechas y que no vaya a salir otra semana del año. Hechos todos, el de la semana. `skip`: los que ya salen en otras semanas del mes. */
+export function weekTheme(completed: State['completed'], week: string, skip: Theme[] = []): Theme {
+  const own = themeOf(week), done = (t: Theme) => skip.includes(t) || scoredEver(completed, t.id)
+  if (!done(own)) return own
+  const planned = new Set(plans.get(week.slice(0, 4))!.values())
+  const left = [...fitting(week), ...themes()].filter((t) => !done(t))
+  return left.find((t) => !planned.has(t)) ?? left[0] ?? own
+}
+/** El tema con el que se hizo la misión de una semana, si se hizo entonces */
+const doneThen = (p: State['pearls'], week: string) => { const k = Object.keys(p).find((x) => x.startsWith(`${KEY}${week}/`)); return k ? themes().find((t) => k.endsWith(`/${t.id}`)) : undefined }
+/** El tema de cada semana de una lista (`weeks`, con la de ahora, `week`). Las que aún no han llegado se saltan lo ya hecho. */
+export function monthThemes({ pearls, completed }: Pick<State, 'pearls' | 'completed'>, weeks: string[], week: string): Theme[] {
+  const out: Theme[] = []
+  for (const w of weeks) out.push(doneThen(pearls, w) ?? (w < week ? themeOf(w) : weekTheme(completed, w, w > week ? [...out] : [])))
+  return out
+}
 export const isMissionDone = (p: State['pearls'], week: string) => Object.keys(p).some((k) => k.startsWith(`${KEY}${week}/`))
 
 /* ---------- el test ---------- */
