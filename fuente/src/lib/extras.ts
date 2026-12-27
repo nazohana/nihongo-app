@@ -7,27 +7,30 @@ import type { Zone } from '../data/route'
 import { SONGS } from '../data/songs'
 import { toKana } from './furigana'
 import { buildSong } from './media'
-import { isMissionDone, isThemeDone, missionOnRoute, missionTest, stageOf, themes, weekTheme, type Theme } from './mission'
+import { isMissionDone, isThemeDone, missionScore, missionTest, stageOf, themes, weekTheme, type Theme } from './mission'
+import { weekOf } from './badges'
 import { getState, type State } from './store'
 import { buildComic, chooseWord, comicQuiz, stories, type Story } from './stories'
 import type { Song } from './types'
 import { mySongs, myStories, songId, storyId, weeklySong, weeklyStories, weekScore } from './weekly'
 
 const ROUTE = 'ruta'
-/** Claves donde se guarda la nota. `week`: la da por hecha en Temas esa semana */
+/** El premio especial es solo de la semana en curso: una anterior, hecha más tarde, da el de cualquier test */
+const current = (week?: string) => (week === weekOf() ? week : undefined)
+/** Claves donde se guarda la nota. `week`: la da por hecha en Home esa semana */
 const keys = (id: string, week?: string, route?: boolean) => [...(week ? [weekScore(id, week)] : []), ...(route ? [weekScore(id, ROUTE)] : [])]
 
 export const missionSpec = (theme: Theme, stage: number, week?: string, route?: boolean): QuizSpec =>
-  ({ title: `Misión: ${theme.title}`, scope: 'mision', activities: missionTest(theme, stage), completes: route ? [missionOnRoute(theme.id)] : [], mission: { week, theme, stage } })
+  ({ title: `Misión: ${theme.title}`, scope: 'mision', activities: missionTest(theme, stage), completes: [week, route && ROUTE].flatMap((w) => (w ? [missionScore(theme.id, w)] : [])), mission: { week: current(week), theme, stage } })
 
 export function songSpec(s: Song, week?: string, route?: boolean): QuizSpec {
   const id = songId(s)
-  return { title: toKana(s.title), scope: id, activities: buildSong(s), completes: [id, ...keys(id, week, route)], weekly: week && weekScore(id, week) }
+  return { title: toKana(s.title), scope: id, activities: buildSong(s), completes: [id, ...keys(id, week, route)], weekly: current(week) && weekScore(id, week!) }
 }
 
 export function storySpec(s: Story, week?: string, route?: boolean): QuizSpec {
   const id = storyId(s), word = chooseWord(s, getState(), week ?? ROUTE), comic = buildComic(s, word)
-  return { title: `Historieta: ${s.title}`, scope: id, activities: comicQuiz(s, word, comic), completes: keys(id, week, route), weekly: week && weekScore(id, week), comic }
+  return { title: `Historieta: ${s.title}`, scope: id, activities: comicQuiz(s, word, comic), completes: keys(id, week, route), weekly: current(week) && weekScore(id, week!), comic }
 }
 
 /** ¿Se ha hecho ya la actividad de una zona, en la Ruta o en Temas? */

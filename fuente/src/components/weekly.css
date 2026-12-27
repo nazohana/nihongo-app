@@ -12,7 +12,10 @@
 .weekly-historietas { --line: .0781; --bg-top: #e6a126; color: var(--ink); }
 .topic-grid:has(+ .weekly-guerrilla) { --line: .1032; }
 .weekly-guerrilla { --line: .1032; --bg-top: #2a7881; color: #fff6e6; }
-.weekly-ruta { --line: .1116; --bg-top: #8cc5e0; color: var(--ink); }
+.weekly-parada { --line: .1116; }
+.weekly-ruta { --line: .0525; }
+:is(.weekly-parada, .weekly-ruta) { --bg-top: #8cc5e0; color: var(--ink); }
+.weekly-vocabulario { --line: .0614; --bg-top: #5d5f20; color: #fff6e6; }
 .topic-grid:has(+ .weekly-examen-n5) { --line: .0725; }
 .weekly-examen-n5 { --line: .0725; --bg-top: #185751; color: #fff6e6; }
 .topic-grid:has(+ .weekly-examen-n4) { --line: .067; }
@@ -40,7 +43,22 @@
 .weekly-card:disabled .weekly-cta { opacity: .55; }
 .weekly-card.done { background: #e9d9b8; }
 .weekly-card.done .sub-img img { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
-/* Sigue tu ruta y japonés de guerrilla: sin tarjetas, el botón va bajo el texto, sobre el color */
+/* Todo el header se toca y abre su sección; las tarjetas y los botones van por encima */
+.weekly-open { position: absolute; inset: 0 0 var(--cut, 0px); width: 100%; border: 0; border-radius: 0; background: none; }
+.weekly-open:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
+.weekly-cards, .weekly-text .btn { z-index: 1; }
+.weekly-chev { font-weight: 600; }
+/* La zona de Japón a la que pertenece */
+.weekly-zone { align-self: flex-start; }
+/* Aún no ha salido: gris y con su candado */
+.weekly-card.locked { background: #e2d8c1; box-shadow: none; }
+.weekly-card.locked .sub-img img:not(.ico) { filter: grayscale(1) brightness(.7); }
+.weekly-lock { position: absolute; inset: 24px 0 0; display: grid; place-items: center; }
+.sub-img .weekly-lock .ico { position: static; width: 44px; height: 44px; object-fit: contain; }
+/* La página de cada sección */
+.week-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.week-note { margin: 14px 2px 26px; font-size: max(11px, calc(14px + var(--fs, 0px))); color: var(--muted); }
+/* Sigue tu ruta: sin tarjetas, el botón va bajo el texto, sobre el color */
 .travel-go { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
 .travel-go .tag { align-self: flex-start; }
 /* Exámenes: la nota legal, debajo del color */
@@ -70,9 +88,10 @@
   .weekly:has(.weekly-card:only-child) .weekly-text { position: relative; inset: auto; min-height: clamp(150px, 18vw, 260px); padding-block: calc(var(--pop) + 36px) 20px; }
   /* Su lámina es la más alta: que no pase del corte */
   .weekly-karaoke:has(.weekly-card:only-child) .weekly-text { min-height: calc(var(--art) * .4732 - 68px); }
+  :is(.weekly-guerrilla, .weekly-vocabulario, .weekly-parada):has(.weekly-card:only-child) .weekly-text { min-height: calc(var(--art) * .4286 - 60px); }
   .weekly:has(.weekly-card:only-child) .weekly-cards { margin-top: 0; }
   .weekly:has(.weekly-card:only-child) .weekly-text p { max-width: 18em; }
   .weekly-historietas:has(.weekly-card:only-child) .weekly-text p { max-width: 16em; }
-  :is(.weekly-guerrilla, .weekly-ruta) .weekly-top { height: auto; min-height: calc(var(--art) * .4286); display: flex; }
-  :is(.weekly-guerrilla, .weekly-ruta) .weekly-text { position: relative; inset: auto; padding-block: calc(var(--pop) + 24px) 28px; }
+  .weekly-ruta .weekly-top { height: auto; min-height: calc(var(--art) * .4286); display: flex; }
+  .weekly-ruta .weekly-text { position: relative; inset: auto; padding-block: calc(var(--pop) + 24px) 28px; }
 }

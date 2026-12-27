@@ -3,7 +3,7 @@ import type { StartQuiz } from '../App'
 import { OmamoriArt } from '../components/LevelPath'
 import { showSnack } from '../components/Snackbar'
 import { Grade, Icon } from '../components/ui'
-import { FROM, JAPAN, TO, ZONE, ZONES, type Point, type Zone } from '../data/route'
+import { FROM, TO, ZONE, ZONES, type Point, type Zone } from '../data/route'
 import { topicsOf } from '../data/topics'
 import { useBack } from '../lib/back'
 import { weekOf } from '../lib/badges'
@@ -11,8 +11,8 @@ import { isMoreDone, isMoreWeekly, moreSpec } from '../lib/extras'
 import { DONE_PCT } from '../lib/lesson'
 import { omamoriPair, visibleTopics } from '../lib/modules'
 import { claimTopicOmamori } from '../lib/pearls'
-import { currentTopic, curve, PER, isDone, nextIn, opensAt, partOf, practice, reached, spread, stepsOf, testOf, toPath, type Step } from '../lib/route'
-import { useStore } from '../lib/store'
+import { currentTopic, curve, isDone, nextIn, opensAt, partOf, practice, reached, spread, stepsOf, testOf, toPath, type Step } from '../lib/route'
+import { getState, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import type { Subtopic, Topic } from '../lib/types'
 import { SubtopicView, TopicView } from './Topics'
@@ -26,26 +26,27 @@ const animal = (z: Zone) => `./ruta/a-${z.animal}.webp`
 /** Dónde se entra al camino: una zona y, al volver de una lección, su punto */
 interface Place { topic: Topic; step?: string }
 
-/** Pestaña «Ruta»: los temas del N5 como un viaje por Japón. Primero el mapa del país y después el camino, de arriba abajo, con un punto por subtema y el test al final de cada zona. `paused`: hay un test abierto encima. */
+/** Pestaña «Ruta»: los temas del N5 como un viaje por Japón. Se abre en la zona en la que se está: el camino va de arriba abajo, con un punto por subtema y el test al final de cada zona. `paused`: hay un test abierto encima. */
 export function RouteTab({ start, home, open, paused }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; paused: boolean }) {
   const topics = topicsOf('N5')
-  /** Por dónde se entra al camino; sin él, el mapa de Japón */
-  const [at, setAt] = useState<Place | null>(null)
+  /** La zona en la que se está o, sin nada pendiente, la última abierta */
+  const now = () => { const s = getState(); return currentTopic(s) ?? visibleTopics(s, 'N5').slice(-1)[0] }
+  /** Por dónde se entra al camino. `n` cambia al volver a entrar */
+  const [at, setAt] = useState<Place & { n: number }>(() => ({ topic: now(), n: 0 }))
   const [info, setInfo] = useState(false)
   const [sub, setSub] = useState<Subtopic | null>(null)
-  const show = (topic?: Topic | null) => { setAt(topic ? { topic } : null); setInfo(false); setSub(null) }
-  useEffect(() => show(), [home])
+  const show = (topic = now()) => { setAt(({ n }) => ({ topic, n: n + 1 })); setInfo(false); setSub(null) }
+  // Al tocar otra vez su pestaña se vuelve a donde toca
+  useEffect(() => { if (home) show() }, [home])
   useEffect(() => { if (open) show(topics.find((t) => t.id === open.id)) }, [open])
-  useBack(!!at, () => show())
   useBack(info, () => setInfo(false))
   useBack(!!sub, () => setSub(null))
   /** Al salir del test se vuelve al camino, para ver cómo avanza */
   const begin: StartQuiz = (spec) => { setSub(null); setInfo(false); start(spec) }
 
-  if (at && sub) return <SubtopicView topic={at.topic} sub={sub} start={begin} onBack={() => setSub(null)} />
-  if (at && info) return <TopicView topic={at.topic} start={begin} onBack={() => setInfo(false)} onSub={setSub} />
-  if (at) return <Trip key={at.topic.id} at={at} start={start} paused={paused} onBack={() => show()} onInfo={(topic) => { setAt({ topic }); setInfo(true) }} onSub={(topic, s) => { setAt({ topic, step: s.id }); setSub(s) }} />
-  return <JapanMap topics={topics} start={start} onZone={show} />
+  if (sub) return <SubtopicView topic={at.topic} sub={sub} start={begin} onBack={() => setSub(null)} />
+  if (info) return <TopicView topic={at.topic} start={begin} onBack={() => setInfo(false)} onSub={setSub} />
+  return <Trip key={at.n} at={at} start={start} paused={paused} onInfo={(topic) => { setAt({ topic, n: at.n }); setInfo(true) }} onSub={(topic, s) => { setAt({ topic, step: s.id, n: at.n }); setSub(s) }} />
 }
 
 /** Barra fija de abajo: el botón que sigue la ruta */
@@ -55,54 +56,6 @@ const Go = ({ text, onClick }: { text: string; onClick: () => void }) => (
     <button className="btn primary wide" onClick={onClick}>Practicar</button>
   </div>
 )
-
-function JapanMap({ topics, start, onZone }: { topics: Topic[]; start: StartQuiz; onZone: (t: Topic) => void }) {
-  const state = useStore((s) => s)
-  const seen = visibleTopics(state, 'N5'), now = currentTopic(state), next = now && nextIn(stepsOf(now, zoneOf(now)), state.completed)
-  const done = topics.filter((t) => isDone(state.completed, t.id)).length
-  const stops = ZONES.flatMap((z) => [...(z.via ?? []), z.at])
-  const line = useMemo(() => curve(stops), [])
-  const here = useRef<HTMLButtonElement>(null)
-  useEffect(() => { here.current?.scrollIntoView({ block: 'center' }) }, [])
-  /** El tramo hecho llega hasta la zona en la que se está */
-  const upTo = stops.indexOf(ZONES[now ? topics.indexOf(now) : topics.length - 1].at)
-  const tap = (t: Topic) => {
-    if (seen.includes(t)) return onZone(t)
-    const lv = opensAt(state, t.id)
-    showSnack({ text: <><b>{zoneOf(t).place}</b> se abre {lv ? <>en el <b>nivel {lv}</b></> : 'al subir de nivel'}, o al aprobar el Test JLPT N5.</> })
-  }
-  return (
-    <div className="page route">
-      <div className="route-map japan">
-        <img src="./ruta/japon.webp" width={JAPAN[0]} height={JAPAN[1]} alt="" draggable={false} />
-        <header className="japan-title">
-          <h1>Tu ruta por Japón</h1>
-          <p><b>{done}</b> de {topics.length} módulos del N5</p>
-        </header>
-        <svg className="route-line" viewBox={`0 0 ${JAPAN.join(' ')}`} aria-hidden>
-          <path className="line-todo" d={toPath(line)} />
-          {upTo > 0 && <path className="line-done" d={toPath(line.slice(0, upTo * PER + 1))} />}
-        </svg>
-        <ol>
-          {topics.map((t, i) => {
-            const z = zoneOf(t), open = seen.includes(t), ok = isDone(state.completed, t.id)
-            return (
-              <li key={t.id} style={spot(z.at, JAPAN)}>
-                <button ref={t === now ? here : undefined} className={`stop ${ok ? 'done' : !open ? 'locked' : t === now ? 'now' : ''}`} onClick={() => tap(t)}
-                  aria-label={`Módulo ${i + 1}: ${t.title}, ${z.place}${ok ? ', superado' : open ? '' : ', cerrado'}`}>
-                  <img src={animal(z)} alt="" draggable={false} />
-                  <span className="stop-num" aria-hidden>{ok ? '✓' : open ? i + 1 : <Icon name="lock" size={14} />}</span>
-                </button>
-              </li>
-            )
-          })}
-        </ol>
-      </div>
-      {next ? <Go text={`Módulo ${topics.indexOf(now!) + 1}. ${now!.title} · ${next.name}`} onClick={() => { onZone(now!); start(testOf(next)) }} />
-        : <Go text="Repasa todo el temario del N5" onClick={() => start(practice())} />}
-    </div>
-  )
-}
 
 /** Lo que se pisan dos zonas seguidas, en las medidas del dibujo */
 const OVER = 90
@@ -114,7 +67,7 @@ function layout(zone: Zone, steps: number) {
 }
 
 /** Todas las zonas abiertas, una debajo de otra y unidas por el camino: al llegar al test de una ya se ve la siguiente. */
-function Trip({ at, start, paused, onBack, onInfo, onSub }: { at: Place; start: StartQuiz; paused: boolean; onBack: () => void; onInfo: (t: Topic) => void; onSub: (t: Topic, s: Subtopic) => void }) {
+function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQuiz; paused: boolean; onInfo: (t: Topic) => void; onSub: (t: Topic, s: Subtopic) => void }) {
   const state = useStore((s) => s), { completed } = state
   const week = weekOf(useToday())
   const all = topicsOf('N5'), open = visibleTopics(state, 'N5'), closed = all.find((t) => !open.includes(t))
@@ -152,7 +105,6 @@ function Trip({ at, start, paused, onBack, onInfo, onSub }: { at: Place; start: 
   return (
     <div className="page route">
       <header className="zone-head">
-        <button className="icon-btn" onClick={onBack} aria-label="Volver al mapa de Japón">‹</button>
         <div className="zone-title">
           <span>Módulo {all.indexOf(view.topic) + 1} · {view.zone.place}</span>
           <h1>{view.topic.title}</h1>

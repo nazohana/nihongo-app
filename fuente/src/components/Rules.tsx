@@ -83,7 +83,7 @@ export function Rules() {
         <li>Cada lunes hay en Home un relato corto en japonés sobre una tradición o leyenda de esas fechas, con su test.</li>
         <li>El japonés se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} temas y textos más largos con el N4 abierto.</li>
         <li>Al terminarlo recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. También cuenta como día de estudio.</li>
-        <li>Una vez hecha desaparece hasta el lunes siguiente. Si no la haces, se pierde.</li>
+        <li>Toca el header para ver las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes, con el premio de cualquier test.</li>
       </ul>
 
       <h4>Conoce más de cada zona</h4>
@@ -96,9 +96,9 @@ export function Rules() {
       <h4>Karaoke e historietas</h4>
       <ul>
         <li>Cada lunes cambian la canción y la historieta de Home.</li>
-        <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla.</li>
+        <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla. En su sección están las del mes, como en la misión.</li>
         <li>Cada una da por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. Es solo la primera vez de cada semana: si la repites, recibes la experiencia y el omamori de cualquier test.</li>
-        <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan en Home para siempre.</li>
+        <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan para siempre en su sección, que se abre desde el header de Home.</li>
       </ul>
 
       <h4>Premio de cada nivel</h4>

@@ -6,7 +6,7 @@ import { topicsOf } from './data/topics'
 import { ProfileTab } from './views/Profile'
 import { ReviewChip } from './views/Review'
 import { AlphabetsTab } from './views/Alphabets'
-import { VocabTab } from './views/Vocab'
+import type { WeeklyPlace } from './views/Media'
 import { RankingView } from './components/Ranking'
 import { RomajiOn } from './lib/furigana'
 import { WordTip } from './components/Words'
@@ -37,9 +37,8 @@ import { MissionIntro } from './components/Mission'
 
 const TABS = [
   { id: 'temas', label: 'Home', icon: 'home' },
-  { id: 'ruta', label: 'Ruta', icon: 'ruta' },
   { id: 'alfabetos', label: 'Alfabetos', icon: 'alfabetos' },
-  { id: 'vocab', label: 'Vocabulario', icon: 'vocab' },
+  { id: 'ruta', label: 'Ruta', icon: 'ruta' },
   { id: 'ranking', label: 'Ranking', icon: 'trofeo' },
   { id: 'perfil', label: 'Perfil', icon: 'perfil' },
 ] as const
@@ -99,8 +98,9 @@ export default function App({ ready }: { ready: boolean }) {
     else setHome((h) => ({ ...h, [id]: (h[id] ?? 0) + 1 }))
     document.querySelector('.content:not([hidden])')?.scrollTo(0, 0)
   }
-  /** Lleva a una sección de la portada de Home (la portada puede no estar a la vista: entonces solo cambia de pestaña) */
-  const openPlace = (id: string) => { go('temas'); requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })) }
+  /** Sección de Home en la que está lo que se acaba de comprar. `n` cambia cada vez */
+  const [place, setPlace] = useState<{ id: WeeklyPlace; n: number }>()
+  const openPlace = (id: WeeklyPlace) => { go('temas'); setPlace((p) => ({ id, n: (p?.n ?? 0) + 1 })) }
   /** Al salir de un test; si es el de un duelo y queda por hacer, dice dónde encontrarlo y hasta cuándo */
   const closeQuiz = () => {
     const duel = quiz?.duel && getState().duels[quiz.duel]
@@ -137,10 +137,9 @@ export default function App({ ready }: { ready: boolean }) {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topicFor('temas')} onRoute={() => go('ruta')} onAccount={openAccount} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topicFor('temas')} place={place} onShop={() => openShop()} onRoute={() => go('ruta')} onAccount={openAccount} />}
           {t.id === 'ruta' && <RouteTab start={setQuiz} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
-          {t.id === 'vocab' && <VocabTab start={setQuiz} home={home.vocab} />}
           {t.id === 'ranking' && <RankingView start={setQuiz} onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} />}
         </main>

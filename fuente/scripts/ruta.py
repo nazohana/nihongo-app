@@ -1,6 +1,6 @@
 """Ilustraciones de la pestaña «Ruta»: el mapa de Japón, el de cada zona y sus animales.
 Uso: python3 scripts/ruta.py <carpeta de los originales>  (nihongo-app/ruta)
-- japon.png → public/ruta/japon.webp y tierra.webp (sin mar)
+- japon.png → <originales>/tierra.webp (sin mar), que usa headers_sobresalen.py para «Sigue tu ruta»
 - zona-<id>.png (1024x1536, con el camino entrando y saliendo por el centro) → public/ruta/<id>.webp, con PAD más de suelo por arriba y por abajo, para unirla con las vecinas
 - nubes.png (dos nubes sin fondo, una encima de otra) → public/ruta/nube-1.webp y nube-2.webp: tapan la unión entre zonas
 - animales.png (4x4, ya sin fondo) → public/ruta/a-<animal>.webp
@@ -19,7 +19,6 @@ japan = Image.open(src / 'japon.png').convert('RGB')
 sea = Image.new('L', (270, 96), 0)
 sea.paste(255, (12, 12, 258, 84))
 japan.paste(japan.crop((100, 500, 370, 596)), (100, 372), sea.filter(ImageFilter.GaussianBlur(5)))
-japan.save(out / 'japon.webp', quality=80, method=6)
 def road_of(im):
     """Centro del camino en cada fila: lo que se parece más al color del camino, arriba en el centro, que al del suelo"""
     a = np.asarray(im.filter(ImageFilter.GaussianBlur(3))).astype(int)
@@ -129,7 +128,7 @@ for name, part in zip(('vocab', 'grammar', 'test'), np.split(rows, np.flatnonzer
     im = im.crop(im.getchannel('A').point(lambda v: 255 * (v > 128)).getbbox())
     im.thumbnail((360, 360), Image.LANCZOS)
     im.save(out / f't-{name}.webp', quality=86, method=6)
-# El mapa sin mar, para la cabecera de Home (components/NextStop.tsx): solo la tierra y sus islas, sin nubes ni olas
+# El mapa sin mar, para el header «Sigue tu ruta»: solo la tierra y sus islas, sin nubes ni olas
 a = np.asarray(Image.open(src / 'japon.png').convert('RGB')).astype(np.float32)
 far = np.linalg.norm(a - np.median(a[460:610, :300], axis=(0, 1)), axis=2)
 n, lab, stats, _ = cv2.connectedComponentsWithStats((cv2.GaussianBlur(far, (0, 0), 1) > 45).astype(np.uint8))
@@ -138,5 +137,5 @@ edges, _ = cv2.findContours(land, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
 land = cv2.erode(cv2.drawContours(land, edges, -1, 1, -1), np.ones((3, 3), np.uint8))  # sin el filo de mar
 cut = Image.fromarray(np.dstack([a, cv2.GaussianBlur(land * 255., (0, 0), .8)]).astype(np.uint8), 'RGBA')
 cut = cut.crop(cut.getbbox())
-cut.save(out / 'tierra.webp', quality=84, method=6)
+cut.save(src / 'tierra.webp', quality=84, method=6)
 print('tierra', cut.size)

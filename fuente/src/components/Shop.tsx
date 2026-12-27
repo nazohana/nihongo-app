@@ -137,11 +137,11 @@ const avatar = (photo: string): Product => ({
 
 const songProduct = (s: Song, week: string): Product => ({
   key: itemKey('cancion', s.id, week), price: PRICES.song, title: s.title, img: `./media/${s.id}.webp`, item: { es: s.es, place: 'karaoke' },
-  text: `${s.es}. Desbloquea su karaoke y sus actividades para siempre.`, thanks: 'Ábrela cuando quieras en Home: tiene su propia tarjeta dentro del header del karaoke.',
+  text: `${s.es}. Desbloquea su karaoke y sus actividades para siempre.`, thanks: 'Ábrela cuando quieras: está en la sección Karaoke de Home.',
 })
 const storyProduct = (s: Story, week: string): Product => ({
   key: itemKey('historieta', s.id, week), price: PRICES.story, title: s.title, img: `./scenes/${s.pages[0].pic}.webp`, item: { es: 'Historieta con su quiz', place: 'historietas' },
-  text: `Una historieta de ${s.pages.length} páginas con su quiz de 5 preguntas, para siempre.`, thanks: 'Ábrela cuando quieras en Home: tiene su propia tarjeta dentro del header de las historietas.',
+  text: `Una historieta de ${s.pages.length} páginas con su quiz de 5 preguntas, para siempre.`, thanks: 'Ábrela cuando quieras: está en la sección Historietas de Home.',
 })
 
 const experience = (e: Experience, today: string): Product => ({
@@ -188,7 +188,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const unlocked = useStore((s) => s.unlocked)
   const song = songOffer(pearls, week)
   const story = useMemo(() => weeklyStories({ pearls, completed, review, unlocked }, week).offer, [pearls, completed, review, unlocked, week])
-  const mine = 'Ya es tuya: está en Home. El lunes llega otra.'
+  const mine = 'Ya es tuya: está en su sección de Home. El lunes llega otra.'
   const kamis = shopAvatars(today.slice(0, 7)).map(({ id }) => `tienda/${id}`)
   const past = pastAvatars({ days, pearls }).filter((id) => !(avatarKey(id) in pearls))
   for (const g of EXPERIENCES) for (const e of g.items)
@@ -291,8 +291,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   )
 }
 
-/** Confirmación de compra. `onPlace` lleva a la sección de Temas en la que está lo comprado. */
-export function BuyModal({ onPlace }: { onPlace: (id: string) => void }) {
+/** Confirmación de compra. `onPlace` lleva a la sección de Home en la que está lo comprado. */
+export function BuyModal({ onPlace }: { onPlace: (id: 'karaoke' | 'historietas') => void }) {
   const p = useCart()
   return p ? <Buy key={p.key} p={p} onPlace={onPlace} /> : null
 }
@@ -300,7 +300,7 @@ export function BuyModal({ onPlace }: { onPlace: (id: string) => void }) {
 /** Sonido de cada clase de compra, por su clave (lib/pearls.ts). La pieza mística pone el suyo. */
 const BUY_SOUND: Record<string, PrizeSound | undefined> = { avatar: 'avatar', cancion: 'cancion', historieta: 'historieta', comida: 'comida', protector: 'racha', x2: 'x2', x3: 'x3' }
 
-function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
+function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historietas') => void }) {
   const [bought, setBought] = useState(false)
   const have = usePearls()
   const total = useStore((s) => balance(s.pearls))
@@ -332,7 +332,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
           <>
             {p.photo ? <SpiritButtons photo={p.photo} onDone={close} /> : p.item ? (
               <>
-                <button className="btn primary wide" autoFocus onClick={() => { close(); onPlace(p.item!.place) }}>Ir a Home</button>
+                <button className="btn primary wide" autoFocus onClick={() => { close(); onPlace(p.item!.place) }}>{p.item!.place === 'karaoke' ? 'Ir al karaoke' : 'Ir a las historietas'}</button>
                 <button className="link promo-later" onClick={close}>Seguir en la tienda</button>
               </>
             ) : <button className="btn primary wide" autoFocus onClick={close}>Listo</button>}

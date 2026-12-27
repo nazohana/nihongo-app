@@ -55,12 +55,12 @@ const ART: Partial<Record<Deal['id'], string>> = { pieza: './spirits/pieza.webp'
 const TITLES: Record<Deal['id'], string> = { comida: 'Comida para tu espíritu', x2: 'X2 en experiencia', x3: 'X3 en experiencia', pieza: 'Pieza mística', protector: 'Protector de racha' }
 
 /** Módulo de la portada: las perlas de hoy y las tres gangas de la semana, en una fila que se desliza */
-export function DealsSection() {
+export function DealsSection({ onShop }: { onShop: () => void }) {
   const today = useToday()
   const state = useStore((s) => s)
   const deals = useMemo(() => dealsOf(state, today), [state, today])
   return (
-    <WeeklyModule place="gangas" title="Gangas de la tienda" text="Elegidas para ti. Cada lunes llegan otras." row action={<Deadline weekly last={addDays(weekOf(today), 6)} />}>
+    <WeeklyModule place="gangas" title="Gangas de la tienda" text="Elegidas para ti. Cada lunes llegan otras." row onOpen={onShop} action={<Deadline weekly last={addDays(weekOf(today), 6)} />}>
       <DailyCard taken={dailyTaken(state.pearls, today)} />
       {deals.map((d) => <DealCard key={d.id} {...d} />)}
     </WeeklyModule>

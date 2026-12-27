@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
@@ -7,14 +7,14 @@ import type { Topic, Subtopic } from '../lib/types'
 import { HeroHeader, Icon, Progress, Cover, PickGrid, Grade, ImgTag } from '../components/ui'
 import { UnfinishedCard } from '../components/Unfinished'
 import { SUB_DESC } from '../data/subinfo'
-import { ExamCard } from '../components/ExamCard'
+import { ExamCard, ExamView } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
 import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
-import { ComicSection, KaraokeSection } from './Media'
+import { WeeklySection, WeeklyView, type WeeklyPlace } from './Media'
+import { VocabSection, VocabView } from './Vocab'
 import { NextStop } from '../components/NextStop'
-import { WeeklyModule } from '../components/Weekly'
-import { MissionSection } from '../components/Mission'
+import { WeeklyCard, WeeklyModule } from '../components/Weekly'
 import { DealsSection } from '../components/Deals'
 import { DONE_PCT, hasContent, subTest, topicTest } from '../lib/lesson'
 import { testLength } from '../lib/pace'
@@ -22,11 +22,13 @@ import { AccountPromo } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
 import { levelsToNext, markN4, omamoriPair, PER_GAP, visibleTopics } from '../lib/modules'
 import { level as levelOf, useStore } from '../lib/store'
+import { continueLabel, resume, useUnfinished } from '../lib/unfinished'
 import { useTotalXp } from '../lib/today'
 import { claimTopicOmamori } from '../lib/pearls'
 import { OmamoriArt } from '../components/LevelPath'
 import { showSnack } from '../components/Snackbar'
 
+const scroller = () => document.querySelector('.content:not([hidden])')
 const ready = (t: Topic) => t.subtopics.some(hasContent)
 /** El repaso de vocabulario usa la portada del tema y sus propias primeras palabras. */
 const imgOf = (s: Subtopic) => (s.words ? `./covers/${s.id.slice(0, 3)}.webp` : `./subs/${s.id}.webp`)
@@ -34,12 +36,24 @@ const imgOf = (s: Subtopic) => (s.words ? `./covers/${s.id.slice(0, 3)}.webp` : 
 const headOf = (s: Subtopic) => (s.words ? imgOf(s) : `./heads/${s.id}.webp`)
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para el tema.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
 
-export function TopicsTab({ start, home, open, onRoute, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; onAccount: () => void }) {
+/** Secciones que se abren desde los headers de Home */
+type Section = WeeklyPlace | 'vocabulario' | 'N5' | 'N4'
+
+export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
+  const [section, setSection] = useState<Section | null>(null)
+  const spot = useRef(0)
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
-  useEffect(() => { setTopic(null); setSub(null) }, [home])
-  useEffect(() => { if (open) { setTopic(topicsOf('N4').find((t) => t.id === open.id) ?? null); setSub(null) } }, [open])
+  useEffect(() => { spot.current = 0; setTopic(null); setSub(null); setSection(null) }, [home])
+  useEffect(() => { if (place) { setTopic(null); setSub(null); setSection(place.id) } }, [place])
+  useEffect(() => { if (open) { setSection(null); setTopic(topicsOf('N4').find((t) => t.id === open.id) ?? null); setSub(null) } }, [open])
+  // Al volver de una sección o de un tema, Home sigue donde estaba
+  const inside = !!(topic || section)
+  useLayoutEffect(() => { if (!inside) scroller()?.scrollTo(0, spot.current) }, [inside])
+  const enter = (go: () => void) => { spot.current = scroller()?.scrollTop ?? 0; go() }
+  const openTopic = (t: Topic) => enter(() => setTopic(t)), openSection = (s: Section) => () => enter(() => setSection(s))
+  useBack(!!section, () => setSection(null))
   useBack(!!topic, () => setTopic(null))
   useBack(!!sub, () => setSub(null))
   const romaji = useContext(RomajiOn)
@@ -55,6 +69,11 @@ export function TopicsTab({ start, home, open, onRoute, onAccount }: { start: St
       {sub ? <SubtopicView topic={topic} sub={sub} start={start} onBack={() => setSub(null)} /> : <TopicView topic={topic} start={start} onBack={() => setTopic(null)} onSub={setSub} />}
     </RomajiOn>
   )
+
+  if (section) {
+    const props = { start, onBack: () => setSection(null) }
+    return section === 'vocabulario' ? <VocabView {...props} /> : section === 'N5' || section === 'N4' ? <ExamView level={section} {...props} /> : <WeeklyView place={section} {...props} />
+  }
 
   const n5 = topicsOf('N5'), n4 = topicsOf('N4')
   const progress = (t: Topic) => ({
@@ -78,7 +97,7 @@ export function TopicsTab({ start, home, open, onRoute, onAccount }: { start: St
         return (
           <li key={t.id} value={numOf(t)} className={`topic-step ${complete ? 'done' : ''}`}>
             <span className="tc-num" aria-hidden>{numOf(t)}</span>
-            <button className={`topic-card ${complete ? 'done' : ''}`} onClick={() => ready(t) && setTopic(t)}>
+            <button className={`topic-card ${complete ? 'done' : ''}`} onClick={() => ready(t) && openTopic(t)}>
               <Cover id={t.id} tag={complete ? '✓ Tema completado' : undefined} />
               <Grade pct={completed[t.id]} />
               <span className="tc-body">
@@ -100,19 +119,20 @@ export function TopicsTab({ start, home, open, onRoute, onAccount }: { start: St
       )}
     </ol>
   )
+  const weekly = (place: WeeklyPlace) => <WeeklySection place={place} start={start} onOpen={openSection(place)} />
   /** Los temas del N4, con el karaoke, las historietas y guerrilla repartidos entre ellos de dos en dos, y su examen. Los que se van desbloqueando salen al final. */
   const level = () => {
     const name = 'N4', list = visibleTopics(state, name), next = levelsToNext(state, name)
     const part = (i: number) => (i < 3 ? grid(list.slice(i * PER_GAP, (i + 1) * PER_GAP)) : grid(list.slice(3 * PER_GAP), next === null ? undefined : lv + next, name))
     return (<>
       {part(0)}
-      <KaraokeSection start={start} />
+      {weekly('karaoke')}
       {part(1)}
-      <ComicSection start={start} />
+      {weekly('historietas')}
       {part(2)}
-      <TravelCard onOpen={setTopic} />
+      <TravelCard start={start} onOpen={openTopic} />
       {part(3)}
-      <ExamCard start={start} level={name} />
+      <ExamCard start={start} level={name} onOpen={openSection(name)} />
     </>)
   }
 
@@ -124,26 +144,27 @@ export function TopicsTab({ start, home, open, onRoute, onAccount }: { start: St
         </div>
       </section>
 
-      <NextStop start={start} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
-      <DealsSection />
-      <MissionSection start={start} />
+      <NextStop start={start} onOpen={onRoute} />
+      {weekly('japon')}
+      <VocabSection start={start} onOpen={openSection('vocabulario')} />
 
       {unlocked.N4 ? (
         <>
-          <ExamCard start={start} level="N5" />
+          <ExamCard start={start} level="N5" onOpen={openSection('N5')} />
           <h2 className="level-title"><span className="level-pill n4">N4</span> Nivel intermedio</h2>
           {level()}
         </>
       ) : (
         // Los temas del N5 están en Ruta
         <>
-          <KaraokeSection start={start} />
-          <ExamCard start={start} level="N5" />
-          <ComicSection start={start} />
-          <TravelCard onOpen={setTopic} />
+          {weekly('karaoke')}
+          <ExamCard start={start} level="N5" onOpen={openSection('N5')} />
+          {weekly('historietas')}
+          <TravelCard start={start} onOpen={openTopic} />
         </>
       )}
+      <DealsSection onShop={onShop} />
       <RouteCard onOpen={onRoute} />
     </div>
   )
@@ -154,7 +175,7 @@ function RouteCard({ onOpen }: { onOpen: () => void }) {
   const completed = useStore((s) => s.completed)
   const n5 = topicsOf('N5'), done = n5.filter((t) => (completed[t.id] ?? 0) >= DONE_PCT).length
   return (
-    <WeeklyModule place="ruta" title="Sigue tu ruta" text={`Aprende el N5 viajando por el Japón feudal, de Edo a Okinawa. ${done ? `Llevas ${done} de ${n5.length} módulos.` : `Son ${n5.length} módulos.`}`} action={
+    <WeeklyModule place="ruta" title="Sigue tu ruta" text={`Aprende el N5 viajando por el Japón feudal, de Edo a Okinawa. ${done ? `Llevas ${done} de ${n5.length} módulos.` : `Son ${n5.length} módulos.`}`} onOpen={onOpen} action={
       <div className="travel-go"><button className="btn primary" onClick={onOpen}>{done ? 'Seguir la ruta' : 'Empezar la ruta'}</button></div>
     } />
   )
@@ -173,18 +194,17 @@ function TopicOmamori({ pair: [first, last], status }: { pair: [Topic, Topic]; s
   )
 }
 
-/** Japonés de guerrilla: las frases para viajar, entre los temas, con el mismo header que lo semanal */
-function TravelCard({ onOpen }: { onOpen: (t: Topic) => void }) {
-  const [topic] = topicsOf('viaje')
-  const completed = useStore((s) => s.completed)
-  const complete = (completed[topic.id] ?? 0) >= DONE_PCT
+/** Japonés de guerrilla: la siguiente lección sin aprobar o, con todas hechas, la de peor nota. El header abre el tema entero. */
+function TravelCard({ start, onOpen }: { start: StartQuiz; onOpen: (t: Topic) => void }) {
+  const [topic] = topicsOf('viaje'), subs = topic.subtopics
+  const completed = useStore((s) => s.completed), pct = (s: Subtopic) => completed[s.id] ?? 0
+  const next = subs.find((s) => pct(s) < DONE_PCT), sub = next ?? [...subs].sort((a, b) => pct(a) - pct(b))[0]
+  const left = useUnfinished((scope) => scope === sub.id)
   return (
-    <WeeklyModule place="guerrilla" title={topic.title} text="Lo básico para viajar a Japón ¡y no morir en el intento!" action={
-      <div className="travel-go">
-        {complete && <span className="tag">✓ Tema completado · {completed[topic.id]}%</span>}
-        <button className="btn primary" onClick={() => onOpen(topic)}>¡Vamos a Japón!</button>
-      </div>
-    } />
+    <WeeklyModule place="guerrilla" title={topic.title} text="Lo básico para viajar a Japón ¡y no morir en el intento!" onOpen={() => onOpen(topic)}>
+      <WeeklyCard repeat img={imgOf(sub)} tag={next ? `${subs.indexOf(sub) + 1} de ${subs.length}` : 'Repaso'} title={sub.title.replace(/^[\d.]+\s*/, '')} text={<Es text={descOf(sub)} />} pct={completed[sub.id]}
+        cta={left ? continueLabel(left.saved) : 'Practicar'} onOpen={() => start(left ? resume(left) : subTest(sub))} />
+    </WeeklyModule>
   )
 }
 

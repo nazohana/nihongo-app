@@ -7,12 +7,14 @@ import { examCover, useJlptTry } from './jlptTry'
 import { EXAM_PASS, useStore } from '../lib/store'
 import { continueLabel, resume, useUnfinished } from '../lib/unfinished'
 import { Price } from './Pearls'
+import { Progress } from './ui'
 import { WeeklyCard, WeeklyModule } from './Weekly'
+import { SectionPage } from '../views/Media'
 
 type Level = 'N5' | 'N4'
 
-/** Examen de un nivel, con el mismo header y las mismas tarjetas que lo semanal: práctica gratis con actividades de la app y Test JLPT. El del N5 desbloquea el N4. */
-export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
+/** Las tarjetas del examen de un nivel: práctica gratis con actividades de la app y Test JLPT. El del N5 desbloquea el N4. */
+function ExamCards({ start, level }: { start: StartQuiz; level: Level }) {
   const exams = useStore((s) => s.exams)
   const unlocked = useStore((s) => s.unlocked.N4)
   const best = (mode?: 'jlpt') => Math.max(0, ...exams.filter((e) => e.level === level && e.mode === mode).map((e) => e.pct))
@@ -25,7 +27,7 @@ export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
   const locked = level === 'N5' && !unlocked
 
   return (
-    <WeeklyModule place={`examen-${level.toLowerCase() as Lowercase<Level>}`} title={`¡Supera el examen ${level}!`} text={locked ? 'Practica el temario y aprueba el Test JLPT N5 para desbloquear el N4' : `Practica el temario y ponte a prueba con el Test JLPT ${level}`}>
+    <>
       <WeeklyCard repeat img="./covers/gato-libreta.webp" tag="Práctica" title={`Practicar ${level}`} pct={app || undefined}
         text={`${PRACTICE_LENGTH} actividades de todos los temas. Gratis y sin límite.`}
         cta={left ? continueLabel(left.saved) : 'Practicar'} onOpen={() => start(left ? resume(left) : appExam(level))} />
@@ -33,6 +35,39 @@ export function ExamCard({ start, level }: { start: StartQuiz; level: Level }) {
         text={<>{JLPT_LENGTH} preguntas en unos {jlpt.minutes} minutos. Puedes salir y seguir más tarde.{locked && <> <b>Con un {EXAM_PASS}% de aciertos desbloqueas el N4.</b></>}{jlpt.first && <> Luego, {PRICES.jlpt[level]} perlas por intento.</>}{jlpt.short > 0 && <> <b>Te faltan {jlpt.short} perlas.</b></>}</>}
         cta={jlpt.label ?? <>Empezar por <Price n={PRICES.jlpt[level]} /></>} onOpen={jlpt.go} />
       <p className="exam-note">Las preguntas del Test JLPT están creadas para esta app con el formato del JLPT; no son oficiales. <a className="link" href="https://www.jlpt.jp/e/samples/forlearners.html" target="_blank" rel="noreferrer">Ver las oficiales de muestra</a></p>
-    </WeeklyModule>
+    </>
+  )
+}
+
+const placeOf = (level: Level) => `examen-${level.toLowerCase() as Lowercase<Level>}` as const
+function useLead(level: Level) {
+  const unlocked = useStore((s) => s.unlocked.N4)
+  return level === 'N5' && !unlocked ? 'Practica el temario y aprueba el Test JLPT N5 para desbloquear el N4' : `Practica el temario y ponte a prueba con el Test JLPT ${level}`
+}
+
+/** Módulo de Home */
+export const ExamCard = ({ start, level, onOpen }: { start: StartQuiz; level: Level; onOpen: () => void }) => (
+  <WeeklyModule place={placeOf(level)} title={`¡Supera el examen ${level}!`} text={useLead(level)} onOpen={onOpen}><ExamCards start={start} level={level} /></WeeklyModule>
+)
+
+/** Su página: las mismas tarjetas y los últimos intentos */
+const LAST = 5
+export function ExamView({ start, level, onBack }: { start: StartQuiz; level: Level; onBack: () => void }) {
+  const exams = useStore((s) => s.exams), mine = exams.filter((e) => e.level === level).slice(-LAST).reverse()
+  return (
+    <SectionPage title={`Examen ${level}`} jp="試験{しけん}" img={placeOf(level)} lead={`${useLead(level)}.`} onBack={onBack}>
+      <div className="week-list"><ExamCards start={start} level={level} /></div>
+      {mine.length > 0 && <>
+        <h2>Tus últimos intentos</h2>
+        <div className="list">
+          {mine.map((e) => (
+            <div key={e.at} className="list-item static">
+              <span className="li-main"><span className="li-title">{e.mode === 'jlpt' ? 'Test JLPT' : 'Práctica'} {level}</span><span className="li-sub">{new Date(e.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })}</span></span>
+              <Progress pct={e.pct} />
+            </div>
+          ))}
+        </div>
+      </>}
+    </SectionPage>
   )
 }

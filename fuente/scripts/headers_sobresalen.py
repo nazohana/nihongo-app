@@ -64,7 +64,11 @@ soft = np.clip((40 - np.hypot(x, y)) / 10, 0, 1)[..., None]
 a[98:178, 978:1058] += (a[98:178, 890:970] - a[98:178, 978:1058]) * soft
 save(cut(a, 120, 18, 36, biggest((1420, 80), (1210, 110))), 'examen-n4')
 
-# Sigue tu ruta (hasta la v283, el de japonés de guerrilla): asoman la libreta y la cabeza del niño; las estrellas y los rayos de esa franja se quitan
+# Vocabulario: asoman los dos bocadillos
+# Su contorno marrón es tan oscuro como el fondo oliva: lo separa que tira a rojo
+save(cut(load('vocabulario/header.png'), 110, 26, 52, biggest((1060, 60), (1545, 60)), lambda d: np.maximum(np.linalg.norm(d, axis=2), (d[..., 0] - d[..., 1]) * 2.4)), 'vocabulario')
+
+# Tu próxima parada (hasta la v283, el de japonés de guerrilla): asoman la libreta y la cabeza del niño; las estrellas y los rayos de esa franja se quitan
 # El original es verde. El marrón es tan oscuro como ese fondo: lo que los separa es que tira a rojo
 a = load('guerrilla/header.png')
 out = cut(a, 200, 14, 34, biggest((1030, 80), (1210, 180)), lambda d: d[..., 0] - d[..., 1])
@@ -83,7 +87,31 @@ own[star] = np.float32([205, 58, 36]) + (own[star].mean(2, keepdims=True) - own[
 low = 200 + GAP
 grain = d.mean(2, keepdims=True) * .8
 out[low:, :, :3] = np.clip(own * ink + (SKY + grain) * (1 - ink), 0, 255)[low:]
-save(out, 'ruta')
+save(out, 'parada')
+
+# Sigue tu ruta: el mapa de Japón entero y pequeño, en medio de lo que se ve en el móvil, entre nubes y sin fondo; asoma el norte
+wide = Image.new('RGBA', (1792, 768))
+land = Image.open(src / 'ruta/tierra.webp').convert('RGBA')
+land = land.resize((round(land.width * 744 / land.height), 744), Image.LANCZOS)
+for f, x, y, w in (('nube-1', 560, 190, 330), ('nube-2', 1400, 300, 360)):
+    c = Image.open(f'public/ruta/{f}.webp').convert('RGBA')
+    wide.alpha_composite(c.resize((w, round(c.height * w / c.width)), Image.LANCZOS), (x, y))
+wide.alpha_composite(land, (1150 - land.width // 2, 8))
+c = Image.open('public/ruta/nube-1.webp').convert('RGBA')
+wide.alpha_composite(c.resize((400, round(c.height * 400 / c.width)), Image.LANCZOS), (1180, 600))
+save(np.asarray(wide), 'ruta')
+
+# Cabeceras de las secciones de Home, a 4:3: el grupo de cada dibujo, con su fondo
+for f, name, x in (('misiones/cabecera-japon.png', 'japon', 730), ('canciones/banner.png', 'karaoke', 740), ('historietas/banner.png', 'historietas', 740),
+                   ('examenes/header-n5.png', 'examen-n5', 720), ('examenes/header-n4.png', 'examen-n4', 740), ('vocabulario/header.png', 'vocabulario', 768)):
+    a = load(f)
+    if name == 'examen-n5':  # sin los dos brillos del asa, que son un fallo del original
+        bg = np.median(a[:300, :600], axis=(0, 1))
+        for box in (a[18:41, 1044:1072], a[52:114, 984:1014]):
+            box[nd.binary_dilation(box.min(2) > 105, iterations=6) & (box[..., 2] > 45)] = bg
+    im = Image.fromarray(a.astype(np.uint8))
+    w = round(im.height * 4 / 3)
+    im.crop((min(x, im.width - w), 0, min(x, im.width - w) + w, im.height)).resize((1200, 900), Image.LANCZOS).save(f'public/heads/{name}.webp', quality=84, method=6)
 
 # Japonés de guerrilla: asoman el pelo y el puño del niño y la cabeza de la niña, que van en avión
 save(cut(load('ruta/cabecera-avion.png'), 185, 25, 70, biggest((1130, 150), (1290, 175))), 'guerrilla')
