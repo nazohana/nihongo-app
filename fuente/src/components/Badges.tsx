@@ -451,7 +451,7 @@ function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => vo
         <div className="party-body">
           <p className="badge-new">La piedra de la semana</p>
           <h2>¿Quién duerme en la piedra?</h2>
-          <WholeStone week={week} className="puzzle-big" />
+          <WholeStone week={week} after={500} className="puzzle-big" />
           <SpiritScroll>Cada día de estudio te dará una pieza mística. Cuando tengas las {PIECES} piezas, desbloquearás a tu nuevo acompañante. <b>¿Quién será?</b></SpiritScroll>
         </div>
         <button className="btn primary wide" autoFocus onClick={onStart}>¡Empezar a estudiar!</button>
