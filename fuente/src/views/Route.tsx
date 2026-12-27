@@ -118,7 +118,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
     <div className="page route">
       <header className={`zone-head ${bar ? 'on' : ''}`}><div className="zone-bar">
         <div className="zone-title">
-          <span>Módulo {all.indexOf(view.topic) + 1} · {view.zone.place}</span>
+          <span>Ruta {all.indexOf(view.topic) + 1} · {view.zone.place}</span>
           <h1>{view.topic.title}</h1>
         </div>
         <button className="zone-info" onClick={() => onInfo(view.topic)} aria-label="Ver la introducción y todos los subtemas de la ruta"><Icon name="temas" size={34} /></button>
@@ -142,7 +142,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
           )
         })}
         {zones.map(({ topic, zone, steps }, i) => (
-          <section key={zone.id} aria-label={`Módulo ${i + 1}: ${zone.place}`} style={band(i)}>
+          <section key={zone.id} aria-label={`Ruta ${i + 1}: ${zone.place}`} style={band(i)}>
             {/* De río a río: mientras pasa por el borde de arriba, se ve la barra de la zona */}
             <i data-zone={i} style={{ top: `${(LAND[i ? 0 : 1] / zone.tall) * 100}%`, bottom: `${(LAND[2] / zone.tall) * 100}%` }} />
             <ol>
