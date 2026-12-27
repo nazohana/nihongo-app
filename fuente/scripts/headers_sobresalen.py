@@ -88,6 +88,9 @@ save(out, 'ruta')
 # Japonés de guerrilla: asoman el pelo y el puño del niño y la cabeza de la niña, que van en avión
 save(cut(load('ruta/cabecera-avion.png'), 185, 25, 70, biggest((1130, 150), (1290, 175))), 'guerrilla')
 
+# Gangas de la tienda: asoma el toldo del puesto. header.png es el dibujo original (v1.png) bajado 28 px, para que quepa el borde del tejado
+save(cut(load('gangas/header.png'), 118, 25, 70, biggest((1300, 45), (900, 90), (1700, 90))), 'gangas')
+
 # Karaoke: el niño, un 22% más grande desde los pies, asoma con el pelo y el puño; lo demás empieza en la línea
 a = load('canciones/banner.png').astype(np.uint8)
 X, Y, S, FEET, TOP = 1060, 30, 1.22, (1240, 722), 80

@@ -6,8 +6,10 @@ import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {
-  askBuy, avatarKey, balance, brokenStreak, boostKey, boostOn, boostStart, buy, experienceKey, itemKey, pastAvatars, pieceOffers, protectorKey, protectors, useCart, useDone, usePearls, type Boost, type ExamLevel, type Product,
+  askBuy, avatarKey, balance, brokenStreak, boostOn, boostStart, buy, experienceKey, itemKey, pastAvatars, pieceOffers, protectors, useCart, useDone, usePearls, type ExamLevel, type Product,
 } from '../lib/pearls'
+import { dealsOf, withDeal } from '../lib/deals'
+import { boostProduct, pieceProduct, protectorProduct, TIMES, type Item } from '../lib/products'
 import type { StartQuiz } from '../App'
 import { JLPT_LENGTH } from '../lib/jlpt'
 import { examCover, useJlptTry } from './jlptTry'
@@ -24,6 +26,7 @@ import { playPrize, type PrizeSound } from '../lib/sounds'
 import { Puzzle } from './Puzzle'
 import { HeroHeader, ImgTag, SectionHero } from './ui'
 import './shop.css'
+import './deals.css'
 
 /** Entrada a la tienda desde Perfil */
 export function ShopBanner({ onOpen }: { onOpen: () => void }) {
@@ -35,19 +38,26 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
   )
 }
 
+export const ProductArt = ({ p }: { p: Product }) => (p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />)
+
+/** El precio y, si es una ganga, el de antes tachado */
+const DealPrice = ({ p }: { p: Product }) => (p.deal ? <span className="price-was"><s><span className="sr-only">Antes, </span>{p.deal.was}</s><Price n={p.price} /></span> : <Price n={p.price} />)
+
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
 function Card({ p, note, off, wide }: { p: Product; note?: string; off?: string; wide?: boolean }) {
   return (
     <button className={`shop-card ${wide ? 'wide' : ''}`} disabled={!!off} onClick={() => askBuy(p)}>
-      <span className="shop-art">{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />}{p.free && <ImgTag text={p.free} />}</span>
+      <span className="shop-art"><ProductArt p={p} />{p.free ? <ImgTag text={p.free} /> : p.deal && <ImgTag text={`Ganga −${p.deal.off} %`} />}</span>
       <span className="shop-info">
         <b><Ja text={p.title} /></b>
         {(off ?? note) && <small>{off ?? note}</small>}
-        {!p.free && <Price n={p.price} />}
+        {!p.free && <DealPrice p={p} />}
       </span>
     </button>
   )
 }
+
+const ItemCard = ({ p, off, wide }: { p: Item; off?: string; wide?: boolean }) => <Card p={p} note={p.note} off={off} wide={wide} />
 
 /** Experiencia: abre su detalle, también si aún no se vende o ya se tiene este mes */
 function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolean; wide: boolean; onOpen: () => void }) {
@@ -138,12 +148,9 @@ const experience = (e: Experience, today: string): Product => ({
 })
 
 const FEW = 6
-const TIMES: Record<Boost, string> = { 2: 'doble', 3: 'triple' }
 
 /** Secciones a las que se puede llegar directamente: su id en la página */
 export const SAVER_PLACE = 'salvador'
-
-const protector = { text: 'Mantiene tu racha un día que no estudies. Se gasta solo y no caduca.', thanks: 'Se usará solo el día que no estudies. Lo verás en tu calendario de racha.' }
 
 /** `at`: sección en la que se abre, en lugar de arriba */
 export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string; onBack: () => void }) {
@@ -162,6 +169,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   }, [open])
   // Después de que la cabecera ponga la pantalla arriba
   useEffect(() => { if (at) document.getElementById(at)?.scrollIntoView({ block: 'start' }) }, [at])
+  const state = useStore((s) => s)
+  const deals = useMemo(() => dealsOf(state, today), [state, today])
   const pieces = pieceOffers({ days, pearls })
   const broken = brokenStreak(done)
   const shields = protectors({ days, pearls })
@@ -192,13 +201,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           <h2>Piezas del puzzle</h2>
           <p className="muted">Completa antes el puzzle de esta semana. Una pieza comprada no cuenta como día de estudio ni para tu racha.</p>
           <div className="shop-grid">
-            {pieces.map(({ week, n, key, price }, i) => (
-              <Card key={key} note={n === PIECES ? 'Completa el puzzle' : `Te quedas con ${n} de ${PIECES}`} off={i ? 'Primero consigue la anterior' : undefined} p={{
-                key, price, puzzle: { week, n }, title: `Pieza ${n} de ${PIECES}`,
-                text: n === PIECES ? 'La última pieza del puzzle de esta semana. Con ella te llevas también el avatar.' : 'La siguiente pieza del puzzle de esta semana. No cuenta como día de estudio.',
-                thanks: n === PIECES ? '¡Puzzle completo! El avatar de la semana ya es tuyo.' : `Ya tienes ${n} de las ${PIECES} piezas.`,
-              }} />
-            ))}
+            {pieces.map((o, i) => <ItemCard key={o.key} p={i ? pieceProduct(o) : withDeal(pieceProduct(o), 'pieza', deals)} off={i ? 'Primero consigue la anterior' : undefined} />)}
           </div>
         </section>
       )}
@@ -209,13 +212,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           {active && <p className="x2-now"><span className="x2-tag">X{active}</span> Ahora está activo: cada test da el {TIMES[active]} de experiencia hasta las 24:00.</p>}
           <p className="muted">Dura 24 horas y se activa {boostStart(tomorrow)}, no al comprarlo. Solo puede haber uno por día.</p>
           <div className="shop-grid">
-            {([2, 3] as const).map((n) => (
-              <Card key={n} note={`El ${TIMES[n]} en todos los tests`} p={{
-                key: boostKey(n, tomorrow), price: PRICES[`x${n}`], img: `./shop/x${n}.webp`, title: `X${n} en experiencia durante 24 h`,
-                text: `Todos los tests te darán el ${TIMES[n]} de experiencia durante 24 horas. No empieza ahora: se activa ${boostStart(tomorrow)}.`,
-                thanks: `Se activa ${boostStart(tomorrow)} y dura 24 horas.`,
-              }} />
-            ))}
+            {([2, 3] as const).map((n) => <ItemCard key={n} p={withDeal(boostProduct(n, tomorrow), `x${n}`, deals)} />)}
           </div>
         </section>
       )}
@@ -231,7 +228,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         <p className="muted">Mantiene tu racha un día que no estudies. Se gasta solo y no caduca. Cada mes recibes uno gratis. {shields ? <b>Tienes {shields}.</b> : 'Ahora no tienes ninguno.'}</p>
         {broken && <p className="muted">Tu racha de {broken.lost} días se ha cortado. Con {need} {need === 1 ? 'protector' : 'protectores'} más la recuperas y se queda en {broken.total}.</p>}
         <div className="shop-stack">
-          <Card wide note="Puedes guardar varios" p={{ key: protectorKey(), price: PRICES.streak, img: './shop/protector.webp', title: 'Protector de racha', ...protector }} />
+          <ItemCard wide p={withDeal(protectorProduct(), 'protector', deals)} />
         </div>
       </section>
 
@@ -317,6 +314,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
           ) : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? <Puzzle week={p.puzzle.week} count={p.puzzle.n} fresh={bought} /> : <img src={p.img} alt="" draggable={false} />}</span>}
           <h2>{bought ? (p.item ? '¡Es tuya!' : '¡Es tuyo!') : <Ja text={p.title} />}</h2>
           <p className="party-text">{bought ? p.thanks : p.text}</p>
+          {!bought && p.deal && <p className="party-text"><b>Ganga de la semana:</b> antes, {p.deal.was} perlas. Solo una vez.</p>}
           {!bought && p.price > 0 && <p className="buy-have">Tienes <img src={PEARL} alt="" /> <b>{have}</b>{left > 0 && <> · te faltan <b>{left}</b></>}</p>}
         </div>
         {bought ? (
@@ -332,7 +330,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: string) => void }) {
         ) : (
           <>
             <button className="btn primary wide buy-btn" disabled={left > 0} onClick={() => {
-              if (!buy(p.key, p.price)) return
+              if (!buy(p.key, p.price, p.deal?.key)) return
               if (p.go) { close(); p.go.run(); return }
               setBought(true)
               const sound = BUY_SOUND[p.key.split('/')[1]]

@@ -14,6 +14,7 @@ import { Es, Ja, RomajiOn } from '../lib/furigana'
 import { ComicSection, KaraokeSection } from './Media'
 import { WeeklyModule } from '../components/Weekly'
 import { MissionSection } from '../components/Mission'
+import { DealsSection } from '../components/Deals'
 import { DONE_PCT, hasContent, subTest, topicTest } from '../lib/lesson'
 import { testLength } from '../lib/pace'
 import { AccountPromo } from '../components/Account'
@@ -124,6 +125,7 @@ export function TopicsTab({ start, home, open, onRoute, onAccount }: { start: St
 
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       <MissionSection start={start} />
+      <DealsSection />
 
       <RouteCard onOpen={onRoute} />
 
