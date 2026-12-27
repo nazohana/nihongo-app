@@ -68,7 +68,7 @@ save(cut(a, 120, 18, 36, biggest((1420, 80), (1210, 110))), 'examen-n4')
 # Su contorno marrón es tan oscuro como el fondo oliva: lo separa que tira a rojo
 save(cut(load('vocabulario/header.png'), 110, 26, 52, biggest((1060, 60), (1545, 60)), lambda d: np.maximum(np.linalg.norm(d, axis=2), (d[..., 0] - d[..., 1]) * 2.4)), 'vocabulario')
 
-# Tu próxima parada (hasta la v283, el de japonés de guerrilla): asoman la libreta y la cabeza del niño; las estrellas y los rayos de esa franja se quitan
+# Comienza aquí tu aprendizaje (hasta la v283, el de japonés de guerrilla): asoman la libreta y la cabeza del niño; las estrellas y los rayos de esa franja se quitan
 # El original es verde. El marrón es tan oscuro como ese fondo: lo que los separa es que tira a rojo
 a = load('guerrilla/header.png')
 out = cut(a, 200, 14, 34, biggest((1030, 80), (1210, 180)), lambda d: d[..., 0] - d[..., 1])
