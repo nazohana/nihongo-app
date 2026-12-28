@@ -1136,28 +1136,13 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .snack button { flex-shrink: 0; min-height: 44px; padding: 0 6px; font-weight: 800; color: #f6b49c; text-decoration: underline; text-underline-offset: 3px; }
 @keyframes snack-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-/* Portada al abrir la app (lib/splash.ts): el gato, igual que en la pantalla de inicio del sistema; un destello (.flash) lo cambia por el avatar, que gira, se encoge y desaparece (.out) */
+/* Portada al abrir la app (lib/splash.ts): solo el avatar que se lleva; aparece (.in), gira, se encoge y desaparece (.out) */
 #splash { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; perspective: 1100px; }
-.splash-turn { display: grid; place-items: center; }
-.splash-turn > * { grid-area: 1 / 1; }
-/* 192 px es lo que mide el círculo de Android (scripts/icono_splash.py) */
-.splash-cat, .splash-avatar { position: relative; aspect-ratio: 1; border-radius: 50%; overflow: hidden; }
-.splash-cat { width: 192px; }
-.splash-cat img { position: absolute; left: -25%; top: -25%; width: 150%; }
-.splash-avatar { width: max(192px, min(62vw, 42vh, 320px)); visibility: hidden; }
+.splash-avatar { position: relative; width: max(192px, min(62vw, 42vh, 320px)); aspect-ratio: 1; border-radius: 50%; overflow: hidden; visibility: hidden; }
 .splash-avatar img { position: absolute; }
-.splash-glow { width: 192px; aspect-ratio: 1; border-radius: 50%; background: #fffdf6; box-shadow: 0 0 60px 40px #fffdf6; opacity: 0; }
-.splash-rays { width: 192px; overflow: visible; opacity: 0; }
-.splash-rays .c0 { fill: #fffdf6; } .splash-rays .c1 { fill: #f3b63a; } .splash-rays .c2 { fill: #e2502f; }
-#splash.flash .splash-cat { animation: splash-cat .3s ease-in both; }
-#splash.flash .splash-glow { animation: splash-glow .7s both; }
-#splash.flash .splash-rays { animation: splash-rays .55s .22s cubic-bezier(.1, .7, .4, 1) both; }
-#splash.flash .splash-avatar { animation: splash-avatar .45s .3s both; }
+#splash.in .splash-avatar { visibility: visible; animation: splash-in .4s both; }
 #splash.out .splash-turn { animation: splash-out .9s cubic-bezier(.45, 0, .55, 1) both; }
-@keyframes splash-cat { 40% { transform: scale(.94); } 99% { visibility: visible; } to { transform: scale(1.12); visibility: hidden; } }
-@keyframes splash-glow { 0% { opacity: 0; transform: scale(.4); } 42% { opacity: 1; transform: scale(1.15); } 55% { opacity: 1; transform: scale(1.3); } 100% { opacity: 0; transform: scale(1.7); } }
-@keyframes splash-rays { 0% { opacity: 1; transform: scale(.5); } 60% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
-@keyframes splash-avatar { 0% { visibility: visible; transform: scale(.6); } 55% { transform: scale(1.07); } 100% { visibility: visible; transform: none; } }
+@keyframes splash-in { 0% { opacity: 0; transform: scale(.8); } 60% { opacity: 1; transform: scale(1.04); } 100% { transform: none; } }
 /* Mientras tanto la app se monta y carga sus imágenes, oculta; al quitar #splash aparece */
 #splash ~ #root { visibility: hidden; }
 #splash ~ #root .app { animation: none; }
@@ -1169,9 +1154,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 }
 @keyframes app-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .splash-glow, .splash-rays { display: none; }
-  #splash.flash .splash-cat { animation: splash-fade .3s both; }
-  #splash.flash .splash-avatar { visibility: visible; animation: splash-show .3s both; }
+  #splash.in .splash-avatar { animation: splash-show .3s both; }
   #splash.out .splash-turn { animation: splash-fade .3s both; }
   @keyframes splash-show { from { opacity: 0; } }
   @keyframes splash-fade { to { opacity: 0; } }
