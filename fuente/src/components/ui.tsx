@@ -2,6 +2,7 @@ import { useEffect, type CSSProperties, type ReactNode } from 'react'
 import { dot, dotted } from '../lib/dot'
 import { Es, Ja } from '../lib/furigana'
 import { kanjiNumber } from '../lib/kanjiNumber'
+import { cutOf, patternOf } from '../lib/pattern'
 
 export function Header({ title, jp, onBack, right }: { title: string; jp?: ReactNode; onBack?: () => void; right?: ReactNode }) {
   useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [title])
@@ -110,11 +111,12 @@ export function Selector<T extends { id: string; title: ReactNode; sub?: ReactNo
   )
 }
 
-/** Portada ilustrada; si no está disponible, muestra un bloque de color. */
+/** Portada ilustrada: en las rutas del N5, el animal de su carta sobre la trama de su zona; si no está disponible, muestra un bloque de color. */
 export function Cover({ id, className = '', tag }: { id: string; className?: string; tag?: string }) {
+  const art = patternOf(id)
   return (
     <span className={`cover ${className}`}>
-      <img src={`./covers/${id}.webp`} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
+      <img src={art ? cutOf(id) : `./covers/${id}.webp`} style={art} className={art && 'cut'} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
       {tag && <ImgTag text={tag} />}
     </span>
   )
