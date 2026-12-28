@@ -48,14 +48,14 @@ export function Badge({ id, className = '', loop }: { id: string; className?: st
 }
 
 
-/** Imagen de perfil: el espíritu que acompaña, con la cara de cómo está y con el marco ganado en el ranking del mes pasado. Una leyenda lleva siempre el suyo. */
+/** Imagen de perfil: el espíritu que acompaña, de cerca, con la cara de cómo está y con el marco ganado en el ranking del mes pasado. Una leyenda lleva siempre el suyo. */
 export function Avatar() {
   const photo = useStore((s) => s.photo)
   const own = photo?.startsWith('leyenda/') ? badgeInfo(photo) : undefined
   const mine = useMyFrame()
   const { tier, ring } = own ?? mine
   const mood = useCare()?.mood
-  return <Medal tier={tier} ring={ring} photo={photo ?? ''} mood={mood} label={`Tu espíritu${mood ? `, ${MOODS[mood]}` : ''}, ${frameName(tier)}`} className="avatar" />
+  return <Medal tier={tier} ring={ring} photo={photo ?? ''} mood={mood} near label={`Tu espíritu${mood ? `, ${MOODS[mood]}` : ''}, ${frameName(tier)}`} className="avatar" />
 }
 
 const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
@@ -153,13 +153,13 @@ const GLOW: Partial<Record<Tier, number>> = { oro: 3, diamante: 6, platino: 5, l
 const SPARKS = [[13, 30, 12], [86, 24, 14], [50, 9, 11], [18, 80, 13], [82, 74, 11], [60, 38, 9]]
 
 /** Con photo es la foto de alguien, con la cara centrada; con img, el dibujo entero. whole: el dibujo llega hasta el borde y se aleja para que quepa en el círculo; el fondo, liso, sigue con su propio color. */
-function Medal({ tier, ring, img, whole, photo, mood, label, className, loop = false }: { tier: Tier; ring?: string; img?: string; whole?: boolean; photo?: string; mood?: Mood; label: string; className: string; loop?: boolean }) {
+function Medal({ tier, ring, img, whole, photo, mood, near, label, className, loop = false }: { tier: Tier; ring?: string; img?: string; whole?: boolean; photo?: string; mood?: Mood; near?: boolean; label: string; className: string; loop?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null)
   const glows = !!GLOW[tier]
   useEffect(() => { if (glows) return watchGlow(ref.current!, loop) }, [glows, loop])
   return (
     <span ref={ref} className={`medal medal-${tier} ${ring ? '' : 'medal-bare'} ${className}`} role="img" aria-label={label}>
-      {photo !== undefined ? <Face photo={photo} tier={tier} mood={mood} /> 
+      {photo !== undefined ? <Face photo={photo} tier={tier} mood={mood} near={near} /> 
         : whole ? <span className="medal-art medal-whole" style={{ backgroundImage: `url(${img})` }}><img src={img} alt="" draggable={false} /></span>
         : <img className="medal-art" src={img} alt="" draggable={false} />}
       {ring && <img className="medal-ring" src={ring} alt="" draggable={false} />}
