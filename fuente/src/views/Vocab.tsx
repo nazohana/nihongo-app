@@ -14,10 +14,10 @@ import { orResume } from '../lib/unfinished'
 import { shortEs } from '../lib/visual'
 import { useStore } from '../lib/store'
 
-/** Módulo de Home: la categoría que toca; «Ver todos» abre la página con todas */
+/** Módulo de Home: la categoría que toca; «Ver todas las categorías» abre su página */
 export function VocabSection({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
   const c = useStore(catNow)
-  return <WeeklyModule place="vocabulario" title="Amplía tu vocabulario" text={`Te toca «${catName(c)}»: ${someWords(c.id)} y más, con su dibujo.`} onOpen={onOpen}
+  return <WeeklyModule all="Ver todas las categorías" place="vocabulario" title="Amplía tu vocabulario" text={`Te toca «${catName(c)}»: ${someWords(c.id)} y más, con su dibujo.`} onOpen={onOpen}
     button={{ label: 'Practicar estas palabras', onClick: () => start(orResume(catSpec(c))) }} />
 }
 /** «Países, idiomas y nacionalidades», sin las palabras que la siguen */

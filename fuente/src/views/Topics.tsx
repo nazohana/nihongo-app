@@ -163,7 +163,7 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
 function RouteCard({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
   const step = stepNow(useStore((s) => s))
   return (
-    <WeeklyModule place="ruta" img="japon" title="¿A qué esperas? Aprende ya japonés" text={step?.kind === 'torii' ? `Te espera un torii: «${step.name}» y podrás seguir.` : step ? `Paso a paso, como recomiendan. Tu próxima lección es «${lessonName(step)}», de la ruta «${step.topic.title}».` : 'Has hecho todas las lecciones abiertas. ¡Repásalas para no olvidarlas!'} onOpen={onOpen}
+    <WeeklyModule all="Ver toda la Ruta" place="ruta" img="japon" title="¿A qué esperas? Aprende ya japonés" text={step?.kind === 'torii' ? `Te espera un torii: «${step.name}» y podrás seguir.` : step ? `Paso a paso, como recomiendan. Tu próxima lección es «${lessonName(step)}», de la ruta «${step.topic.title}».` : 'Has hecho todas las lecciones abiertas. ¡Repásalas para no olvidarlas!'} onOpen={onOpen}
       button={{ label: step ? (step.kind === 'torii' ? 'Cruzar el torii' : 'Hacer la lección') : 'Repasar el N5', onClick: () => start(step ? testOf(step) : practice()) }} />
   )
 }
@@ -181,10 +181,10 @@ function TopicOmamori({ pair: [first, last], status }: { pair: [Topic, Topic]; s
   )
 }
 
-/** Japonés de guerrilla: el grupo de frases que toca; «Ver todos» abre el tema entero. */
+/** Japonés de guerrilla: el grupo de frases que toca; «Ver todas las frases» abre el tema entero. */
 function TravelCard({ start, onOpen }: { start: StartQuiz; onOpen: (t: Topic) => void }) {
   const [topic] = topicsOf('viaje'), sub = useStore((s) => dueOf(topic.subtopics, s.completed))
-  return <WeeklyModule place="guerrilla" title={topic.title} text={`Lo básico para viajar a Japón. Te toca «${sub.title}»: ${TRAVEL_DESC[sub.id][0].toLowerCase()}${TRAVEL_DESC[sub.id].slice(1)}`} onOpen={() => onOpen(topic)} button={{ label: 'Practicar estas frases', onClick: () => start(orResume(subTest(sub))) }} />
+  return <WeeklyModule all="Ver todas las frases" place="guerrilla" title={topic.title} text={`Lo básico para viajar a Japón. Te toca «${sub.title}»: ${TRAVEL_DESC[sub.id][0].toLowerCase()}${TRAVEL_DESC[sub.id].slice(1)}`} onOpen={() => onOpen(topic)} button={{ label: 'Practicar estas frases', onClick: () => start(orResume(subTest(sub))) }} />
 }
 
 export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: StartQuiz; onBack: () => void; onSub: (s: Subtopic) => void }) {

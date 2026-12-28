@@ -117,12 +117,12 @@ export function MissionsSection({ start, onRoute, onRanking }: { start: StartQui
 const Locked = ({ item, week }: { item: Item; week: string }) => <WeeklyCard img={item.img} tag="Bloqueada" place={item.zone} title={item.title} text={<>Se desbloqueará el <b>lunes {dayName(week)}</b></>} locked onOpen={item.open} />
 const dateTag = (week: string) => dayName(week).replace(/ de (...).*/, ' $1')
 
-/** Módulo de Home del karaoke o de las historietas: la de esta semana; «Ver todos» abre su sección */
+/** Módulo de Home del karaoke o de las historietas: la de esta semana; «Ver todas las canciones» o «… historietas» abre su sección */
 export function WeeklySection({ place, start, onOpen }: { place: WeeklyPlace; start: StartQuiz; onOpen: () => void }) {
   const now = itemOf(useMonth(place, (spec) => start(orResume(spec))))
   const song = place === 'karaoke', what = song ? now.es : now.title
   const text = now.done ? `Ya la has hecho esta semana, con un ${now.pct ?? 0}%. Repítela cuando quieras; el lunes llega otra.` : song ? 'Es la canción de esta semana. Escúchala, cántala y practica con sus palabras.' : 'Es la historieta de esta semana, con palabras que ya conoces y un quiz de 5 preguntas.'
-  return <WeeklyModule place={place} title={song ? `¡Canta «${what}»!` : `¡Lee «${what}»!`} text={text} onOpen={onOpen} button={{ label: TEXT[place].button, onClick: now.open }} />
+  return <WeeklyModule all={song ? 'Ver todas las canciones' : 'Ver todas las historietas'} place={place} title={song ? `¡Canta «${what}»!` : `¡Lee «${what}»!`} text={text} onOpen={onOpen} button={{ label: TEXT[place].button, onClick: now.open }} />
 }
 
 /** Página con las del mes: las que ya han salido se pueden hacer y las demás dicen qué lunes se abren. Debajo, las compradas. */
@@ -152,7 +152,7 @@ const learn = (zone: Zone, start: StartQuiz) => start(moreSpec(zone, getState(),
 /** Módulo de Home: la zona de la Ruta en la que se está, con su animal. Cambia al pasar a la siguiente. */
 export function ZoneSection({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
   const zone = useStore(zoneNow)
-  return <WeeklyModule place="japon" img={`zona-${zone.id}`} title={`Descubre ${zone.name}`} text={`Tu ruta pasa por aquí. Conoce su cultura con «${moreTitle(zone)}», en japonés sencillo.`} onOpen={onOpen}
+  return <WeeklyModule all="Ver todas las zonas de Japón" place="japon" img={`zona-${zone.id}`} title={`Descubre ${zone.name}`} text={`Tu ruta pasa por aquí. Conoce su cultura con «${moreTitle(zone)}», en japonés sencillo.`} onOpen={onOpen}
     button={{ label: `Aprender sobre ${zone.name}`, onClick: () => start(orResume(moreSpec(zone, getState(), weekOf()))) }} />
 }
 

@@ -50,14 +50,24 @@ const fromOf = (s: State, jlpt: Jlpt) => (jlpt === 'N5' ? 0 : Math.min(levelsCli
 /** Hasta este día salía uno cada 2 niveles: los que salieron así se conservan */
 const OLD_RULE = '2026-12-25'
 const oldTopics = (s: State, jlpt: Jlpt) => Math.max(0, Math.floor((climbs(totalXp(s, OLD_RULE)) - fromOf(s, jlpt)) / 2))
-const started = (s: State, t: Topic) =>
-  (s.completed[t.id] ?? 0) >= DONE || t.subtopics.some((x) => x.id in s.completed) || s.tests.some((x) => x.scope === t.id || t.subtopics.some((y) => y.id === x.scope))
+/** Una lección suelta de una ruta sin abrir, comprada en el buscador de los reels (State.pearls). Estudiarla no abre su ruta. */
+export const lessonKey = (sub: string) => `compra/leccion/${sub}`
+const started = (s: State, t: Topic) => {
+  const own = t.subtopics.filter((x) => !(lessonKey(x.id) in s.pearls))
+  return (s.completed[t.id] ?? 0) >= DONE || own.some((x) => x.id in s.completed) || s.tests.some((x) => x.scope === t.id || own.some((y) => y.id === x.scope))
+}
 /** Se ve sin que haga falta subir de nivel. `i`: su posición en la lista de su nivel del JLPT */
 const already = (s: State, jlpt: Jlpt, t: Topic, i: number) => allOpen(s, jlpt) || openKey(jlpt, t.id) in s.pearls || i < FIRST_TOPICS + oldTopics(s, jlpt) || started(s, t)
 
 export function visibleTopics(s: State, jlpt: Jlpt): Topic[] {
   const up = levelsClimbed(s) - fromOf(s, jlpt), won = new Set(Object.keys(s.pearls).map((k) => LEVEL_KEY.exec(k)).filter((x) => x?.[3] === 'tema').map((x) => x![4]))
   return topicsOf(jlpt).filter((t, i) => already(s, jlpt, t, i) || climbsFor(i + 1 - FIRST_TOPICS) <= up || won.has(t.id))
+}
+
+/** Las lecciones que aún no se pueden estudiar: ni su ruta está abierta ni se han comprado sueltas */
+export function closedLessons(s: State): Set<string> {
+  const closed = [...topicsOf('N5').filter((t) => !visibleTopics(s, 'N5').includes(t)), ...topicsOf('N4').filter((t) => !s.unlocked.N4 || !visibleTopics(s, 'N4').includes(t))]
+  return new Set(closed.flatMap((t) => t.subtopics.map((x) => x.id)).filter((id) => !(lessonKey(id) in s.pearls)))
 }
 
 /** Cuántos niveles hay que subir para que salga el siguiente módulo; null si ya se ven todos */

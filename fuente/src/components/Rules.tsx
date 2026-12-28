@@ -212,6 +212,7 @@ export function Rules() {
         ['Cada pieza siguiente', <Price n={PRICES.nextPiece} />],
         ['Canción de la semana', <Price n={PRICES.song} />],
         ['Historieta de la semana', <Price n={PRICES.story} />],
+        ['Lección suelta de una ruta sin abrir', <Price n={PRICES.lesson} />],
         ['Protector de racha', <Price n={PRICES.streak} />],
         ['Espíritu exclusivo del mes o de otra semana', <Price n={PRICES.avatar} />],
         ...EXPERIENCES.flatMap((g) => g.items).map((e): [string, ReactNode] => [`${e.title}${EXPERIENCES_OPEN ? '' : ' (próximamente)'}`, <Price n={e.price} />]),

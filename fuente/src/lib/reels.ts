@@ -8,14 +8,16 @@ import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { ZONES, type Zone } from '../data/route'
 import { SUB_DESC } from '../data/subinfo'
-import { TOPICS } from '../data/topics'
+import { TOPICS, topicsOf } from '../data/topics'
 import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
+import { VOCAB_CATS } from '../data/vocab'
 import { hitRate } from './bots'
 import { buildKanaTest, buildKanjiTest } from './engine'
 import { isMoreDone, moreSpec, songSpec, storySpec } from './extras'
 import { toKana } from './furigana'
 import { DONE_PCT, hasContent, subTest } from './lesson'
 import { themes } from './mission'
+import { catSpec, wordsOf } from './missions'
 import { visibleTopics } from './modules'
 import { testLength } from './pace'
 import { shuffle } from './random'
@@ -24,6 +26,7 @@ import type { State } from './store'
 import type { Topic } from './types'
 import { orResume } from './unfinished'
 import { weekOf } from './badges'
+import { shortEs } from './visual'
 import { songId, storyId, weeklySong, weeklyStories } from './weekly'
 
 export interface Reel {
@@ -82,6 +85,17 @@ function weekly(s: State, week: string): Reel[][] {
     [{ id: songId(song), tag: 'Karaoke', back: 't10', img: `./heads/${song.id}.webp`, over: 'Karaoke', title: toKana(song.title), text: `${song.es}. Escucha la canción de esta semana y practica con sus palabras.`, what: 'cantando', done: seen(songId(song)), spec: () => songSpec(song, week) }],
     [{ id: storyId(story), tag: 'Historieta', back: 't12', img: `./scenes/${story.pages[0].pic}.webp`, over: 'Historieta', title: story.title, text: 'Lee la historieta de esta semana y responde 5 preguntas.', what: 'leyendo', done: seen(storyId(story)), spec: () => storySpec(story, week) }],
   ]
+}
+
+/** Las categorías de vocabulario: solo se llega a ellas con el buscador */
+const words = (): Reel[] => VOCAB_CATS.map((c) => {
+  const id = 'voc-' + c.id, title = c.title.replace(/: .*/, ''), list = wordsOf(id)
+  return { id, tag: 'Vocabulario', back: 't09', img: c.img ?? `./cards/${id}.webp`, over: 'Vocabulario', title, text: `Practica ${list.length} palabras: ${list.filter((_, i) => i % 5 === 0).slice(0, 3).map((w) => shortEs(w.es)).join(', ')} y más.`, what: 'estas palabras', done: passed(id), spec: () => catSpec({ ...c, id }) }
+})
+/** Todo lo que se puede buscar, también las lecciones de rutas sin abrir (closedLessons, en modules.ts): se desbloquean de una en una */
+export const allReels = (s: State): Reel[] => {
+  const open = new Set(visibleTopics(s, 'N5').map((t) => t.id))
+  return [...ZONES.flatMap(lessons), ...topicsOf('N4').flatMap(lessonsN4), ...words(), ...travel(), ...script('hira', 'Hiragana', 't04'), ...script('kata', 'Katakana', 't07'), ...kanji(), ...culture(ZONES.filter((z) => open.has(z.topic)), weekOf()), ...weekly(s, weekOf()).flat()]
 }
 
 export function reelsOf(s: State): Reel[] {
