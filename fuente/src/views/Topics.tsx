@@ -14,6 +14,7 @@ import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
 import { MissionsSection, SectionPage, WeeklySection, WeeklyView, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
+import { ContinueList } from '../components/Continue'
 import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
 import { DealsSection } from '../components/Deals'
@@ -85,6 +86,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
         </div>
       </section>
 
+      <ContinueList start={start} />
       <NextStop start={start} onOpen={onRoute} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       <MissionsSection start={start} />

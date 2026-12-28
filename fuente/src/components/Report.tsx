@@ -11,7 +11,7 @@ const REASONS: { kind: ReportKind; icon: string; title: string; sub: string }[] 
 
 /** Banderita del mensaje de error de una pregunta: abre la ventana de avisar */
 export const FlagButton = ({ onClick }: { onClick: () => void }) => (
-  <button className="flag-card" onClick={onClick} aria-label="Avisar de un problema con esta pregunta"><Icon name="bandera" size={34} /></button>
+  <button className="flag-card" onClick={onClick} aria-label="Avisar de un problema con esta pregunta"><Icon name="bandera" size={28} /></button>
 )
 
 /** Qué falla en la pregunta. Lo que pasa después está en `report`, en Quiz.tsx, y el aviso se manda con lib/reports.ts. */

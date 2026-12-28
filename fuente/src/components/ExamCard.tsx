@@ -5,12 +5,14 @@ import { JLPT_LENGTH } from '../lib/jlpt'
 import { PRACTICE_LENGTH } from '../lib/mix'
 import { examCover, useJlptTry } from './jlptTry'
 import { EXAM_PASS, useStore } from '../lib/store'
-import { continueLabel, resume, useUnfinished } from '../lib/unfinished'
+import { goOn, pendingOf, resume, resumeAt, useUnfinished, type UnfinishedSpec } from '../lib/unfinished'
 import { Price } from './Pearls'
 import { Progress } from './ui'
 import { WeeklyCard, WeeklyModule } from './Weekly'
 
 type Level = 'N5' | 'N4'
+/** Por qué pregunta va lo que está a medias */
+const at = (saved?: UnfinishedSpec['saved']) => saved && pendingOf({ saved }) > 0 && <> <b>Vas por la pregunta {resumeAt(saved) + 1}.</b></>
 
 /** Las tarjetas del examen de un nivel: práctica gratis con actividades de la app y Test JLPT. El del N5 desbloquea el N4. */
 function ExamCards({ start, level }: { start: StartQuiz; level: Level }) {
@@ -28,11 +30,11 @@ function ExamCards({ start, level }: { start: StartQuiz; level: Level }) {
   return (
     <>
       <WeeklyCard repeat img={`./covers/${examCover(level).replace('exam', 'practica')}.webp`} tag="Práctica" title={`Practicar ${level}`} pct={app || undefined}
-        text={`${PRACTICE_LENGTH[level]} actividades de todas las rutas. Gratis y sin límite.${level === 'N5' ? ' Tu sitio en la Ruta avanza con lo que sepas.' : ''}`}
-        note={left && continueLabel(left.saved)} onOpen={() => start(left ? resume(left) : appExam(level))} />
+        text={<>{PRACTICE_LENGTH[level]} actividades de todas las rutas. Gratis y sin límite.{level === 'N5' && ' Tu sitio en la Ruta avanza con lo que sepas.'}{at(left?.saved)}</>}
+        cta={left ? goOn(left.saved, 'prueba') : 'Empezar prueba'} onOpen={() => start(left ? resume(left) : appExam(level))} />
       <WeeklyCard repeat img={`./covers/${examCover(level)}.webp`} tag="Test JLPT" title={jlpt.title} pct={real || undefined} disabled={jlpt.short > 0}
-        text={<>{JLPT_LENGTH} preguntas en unos {jlpt.minutes} minutos. Puedes salir y seguir más tarde.{locked && <> <b>Con un {EXAM_PASS}% de aciertos desbloqueas el N4.</b></>}{jlpt.first && <> Luego, {PRICES.jlpt[level]} perlas por intento.</>}{jlpt.short > 0 && <> <b>Te faltan {jlpt.short} perlas.</b></>}</>}
-        note={jlpt.label ?? <>Empezar por <Price n={PRICES.jlpt[level]} /></>} onOpen={jlpt.go} />
+        text={<>{JLPT_LENGTH} preguntas en unos {jlpt.minutes} minutos. Puedes salir y seguir más tarde.{locked && <> <b>Con un {EXAM_PASS}% de aciertos desbloqueas el N4.</b></>}{jlpt.first && <> Luego, {PRICES.jlpt[level]} perlas por intento.</>}{jlpt.short > 0 && <> <b>Te faltan {jlpt.short} perlas.</b></>}{at(jlpt.saved)}</>}
+        cta={jlpt.saved ? goOn(jlpt.saved, 'test') : jlpt.label ?? <>Empezar por <Price n={PRICES.jlpt[level]} /></>} onOpen={jlpt.go} />
       <p className="exam-note">Las preguntas del Test JLPT están creadas para esta app con el formato del JLPT; no son oficiales. <a className="link" href="https://www.jlpt.jp/e/samples/forlearners.html" target="_blank" rel="noreferrer">Ver las oficiales de muestra</a></p>
     </>
   )
