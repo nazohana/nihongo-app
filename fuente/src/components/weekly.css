@@ -129,5 +129,20 @@
   .weekly-solo .weekly-text h2 { font-size: calc(36px + var(--fs, 0px)); }
   .weekly-fill img { mask: linear-gradient(to top, transparent, #000 6%); }
 }
+/* La Ruta en Home, con el dibujo del punto que toca (StopArt.tsx) sobre la trama de su zona, que se funde con el color hacia el texto */
+.weekly-art { --line: .085; }
+.weekly-art .weekly-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, rgb(var(--shade)) 38%, rgb(var(--shade) / .2) 70%), linear-gradient(to top, rgb(var(--shade)) 4%, rgb(var(--shade) / 0) 40%); }
+.stop-art { position: absolute; top: 0; right: 0; width: calc(var(--art) * .6); height: calc(var(--art) * .4286); display: flex; justify-content: center; align-items: flex-end; }
+.stop-art svg { position: absolute; inset: auto 0 0; width: 100%; overflow: visible; }
+.stop-art img { position: relative; max-width: 62%; height: 94%; margin-bottom: 3%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 0 1px #fff6e6); }
+/* Test final: tres dibujos de la zona, el de en medio delante */
+.stop-group img { flex: none; width: 35%; max-width: none; height: 62%; margin-inline: -4.5%; }
+.stop-group img:nth-of-type(2) { z-index: 1; width: 44%; height: 94%; }
+.weekly-over { margin-bottom: 8px; color: #ffd84d; font-weight: 700; font-size: max(13px, calc(16px + var(--fs, 0px))); line-height: 1.3; }
+@media (max-width: 719px) {
+  .stop-art { width: 100%; }
+  .weekly-art .weekly-fill::after { background: linear-gradient(to bottom, rgb(var(--shade) / 0) calc(var(--art) * .2), rgb(var(--shade)) calc(var(--art) * .4)); }
+  .weekly-over { display: block; }
+}
 /* Aquí aún no caben dos de 340px, y una sola a lo ancho taparía las figuras */
 @media (min-width: 720px) and (max-width: 759px) { .weekly-cards:not(.row) { grid-template-columns: 1fr 1fr; } }
