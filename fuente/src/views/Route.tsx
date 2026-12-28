@@ -84,6 +84,8 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
   /** Zona de la barra de arriba, que siempre está: cambia en cada río, y a la vez que una se va entra la otra */
   const [seen, setSeen] = useState(() => Math.max(0, open.indexOf(at.topic)))
   const box = useRef<HTMLDivElement>(null)
+  /** Ha llegado ya un trozo del mapa (o ha fallado): hasta entonces no sale la barra */
+  const [ready, setReady] = useState(false)
   useEffect(() => {
     const eye = new IntersectionObserver((l) => { const on = l.find((e) => e.isIntersecting); if (on) setSeen(+(on.target as HTMLElement).dataset.zone!) }, { root: box.current!.closest('main'), rootMargin: '-10% 0px -90% 0px' })
     box.current!.querySelectorAll('[data-zone]').forEach((x) => eye.observe(x))
@@ -116,7 +118,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
   return (
     <div className="page route">
       <header className="zone-head">{zones.map(({ topic, zone }, i) => (
-        <div key={zone.id} className={`zone-bar ${i === seen ? 'on' : i < seen ? 'is-past' : ''}`}>
+        <div key={zone.id} className={`zone-bar ${ready && i === seen ? 'on' : i < seen ? 'is-past' : ''}`}>
           <div className="zone-title">
             <span>Ruta {i + 1} · {zone.place}</span>
             <h1>{topic.title}</h1>
@@ -128,7 +130,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
         {/* Cada mapa va encima del siguiente, que asoma tras el río */}
         <div className="lands">{lands.map((zone, i) => (
           <div key={i} className="land" style={{ ...band(i), zIndex: -i, backgroundImage: `url(${BLUR[zone.id]})`, backgroundSize: `100% ${(stepOf(zone) / zone.tall) * 100}%` }}>
-            {Array.from({ length: i < zones.length ? TILES : 1 }, (_, k) => <img key={k} loading="lazy" style={tileBox(k, zone)} src={tileOf(zone.id, k)} alt="" draggable={false} />)}
+            {Array.from({ length: i < zones.length ? TILES : 1 }, (_, k) => <img key={k} loading="lazy" style={tileBox(k, zone)} src={tileOf(zone.id, k)} onLoad={() => setReady(true)} onError={() => setReady(true)} alt="" draggable={false} />)}
           </div>
         ))}</div>
         {/* El camino, debajo de todas las cartas: el de una zona asoma en la anterior */}

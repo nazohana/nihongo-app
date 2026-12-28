@@ -14,7 +14,8 @@
 .zone-head { position: sticky; top: 0; z-index: 3; height: 0; }
 .zone-bar { display: flex; align-items: center; gap: 12px; position: absolute; top: 10px; left: 0; right: 0; width: calc(100% - 32px); max-width: 588px; margin: 0 auto; padding: 8px 8px 9px 12px; border: var(--border); border-radius: 12px; background: #fffaf0; box-shadow: var(--shadow); color: var(--ink); visibility: hidden; opacity: 0; translate: 0 100%; transition: translate .25s ease-out, opacity .25s, visibility 0s .25s; }
 .zone-bar.is-past { translate: 0 -100%; }
-.zone-bar.on { visibility: visible; opacity: 1; translate: none; transition-delay: 0s; }
+/* inherit y no visible: así tampoco se ve sobre la portada, que oculta toda la app */
+.zone-bar.on { visibility: inherit; opacity: 1; translate: none; transition-delay: 0s; }
 .zone-title { flex: 1; min-width: 0; }
 .zone-title span { display: block; font-size: max(11px, calc(13px + var(--fs, 0px))); font-weight: 700; }
 .zone-title h1 { margin: 1px 0 0; font-size: max(16px, calc(21px + var(--fs, 0px))); line-height: 1.15; }
