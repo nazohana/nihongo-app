@@ -5,6 +5,7 @@ import { toPlain } from '../lib/furigana'
 import { loadTest } from '../lib/jlpt'
 import { cutOf, patternOf } from '../lib/pattern'
 import { getState, useStore } from '../lib/store'
+import { isTorii, toriiNo } from '../lib/torii'
 import { stories } from '../lib/stories'
 import { goOn, pendingOf, resume, useAllUnfinished, type UnfinishedSpec } from '../lib/unfinished'
 import type { QuizSpec } from './Quiz'
@@ -22,6 +23,7 @@ function lookOf({ scope, exam, mission }: QuizSpec): { what: string; img: string
   if (scope.startsWith('song-')) return { what: 'karaoke', img: `./media/${scope.slice(5)}.webp` }
   if (scope.startsWith('story-')) return { what: 'historieta', img: `./scenes/${stories().find((x) => 'story-' + x.id === scope)?.pages[0].pic}.webp` }
   if (scope.startsWith('repaso')) return { what: 'repaso', img: './covers/gato-libreta.webp' }
+  if (isTorii(scope)) return { what: 'test', img: `./ruta/torii-${toriiNo(scope)}.webp`, art: patternOf(scope.slice(6)) }
   if (/^t\d\d/.test(scope)) {
     const art = patternOf(scope), whole = scope.length === 3 || scope.endsWith('v')
     return { what: scope.length === 3 ? 'test' : 'lección', img: art ? cutOf(scope) : whole ? `./covers/${scope.slice(0, 3)}.webp` : `./subs/${scope}.webp`, art }

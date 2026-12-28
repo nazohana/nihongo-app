@@ -7,6 +7,7 @@ import { visibleTopics } from '../lib/modules'
 import { cutOf, patternOf } from '../lib/pattern'
 import { currentTopic, opensAt, practice, stepNow, testOf, type Step } from '../lib/route'
 import { ROUTE_SEEN, useStore } from '../lib/store'
+import { TORII_LENGTH, TORII_PCT, toriiNo } from '../lib/torii'
 import { continueLabel, useUnfinished } from '../lib/unfinished'
 import { shortEs } from '../lib/visual'
 import { StopArt, stopBack } from './StopArt'
@@ -17,7 +18,8 @@ export const wordsLine = (words: { es: string }[]) => `${words.length} palabras:
 
 /** Cómo se presenta cada paso de la Ruta en su tarjeta: lo que se va a aprender */
 export const cardOf = ({ kind, id, name, topic, sub }: Step): { tag: string; img: string; art?: CSSProperties; title: string; text: string } => (
-  kind === 'test' ? { tag: 'Test final', img: './covers/exam.webp', title: topic.title, text: 'Comprueba todo lo que has aprendido en esta ruta.' }
+  kind === 'torii' ? { tag: 'Torii', img: `./ruta/torii-${toriiNo(id)}.webp`, art: patternOf(topic.id), title: name, text: `Repasa las ${toriiNo(id) * 2} primeras rutas en ${TORII_LENGTH} preguntas. Con un ${TORII_PCT}% podrás seguir.` }
+    : kind === 'test' ? { tag: 'Test final', img: './covers/exam.webp', title: topic.title, text: 'Comprueba todo lo que has aprendido en esta ruta.' }
     : kind === 'vocab' ? { tag: 'Vocabulario', img: cutOf(topic.id), art: patternOf(id), title: topic.title, text: `Aprende ${wordsLine(sub!.words!)}` }
       : { tag: 'Gramática', img: cutOf(id), art: patternOf(id), title: name, text: SUB_DESC[id] })
 
@@ -33,7 +35,7 @@ export function NextStop({ start, onOpen }: { start: StartQuiz; onOpen: () => vo
   const begun = state.seen.includes(ROUTE_SEEN) || Object.keys(completed).some((id) => /^t(?!00)\d\d/.test(id))
   if (step && begun) {
     const card = cardOf(step), [title, text, cta] = STOPS[step.id] ?? [card.title, card.text, 'Hacer la lección']
-    return <WeeklyModule place="parada" art={{ figure: <StopArt key={step.id} step={step} />, back: stopBack(step) }} onOpen={onOpen} over={[...new Set([step.topic.title, step.name])].join(' · ')} title={title} text={text}
+    return <WeeklyModule place="parada" art={{ figure: <StopArt key={step.id} step={step} />, back: stopBack(step) }} onOpen={onOpen} over={step.kind === 'torii' ? `Rutas 1 ${toriiNo(step.id) > 1 ? 'a' : 'y'} ${toriiNo(step.id) * 2} · Test acumulado` : [...new Set([step.topic.title, step.name])].join(' · ')} title={title} text={text}
       button={{ label: left ? continueLabel(left.saved) : cta, onClick: () => start(testOf(step)) }} />
   }
   return (

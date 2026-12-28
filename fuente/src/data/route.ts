@@ -35,6 +35,9 @@ export const stepOf = (z: Zone) => z.tall - OVER
 /** Entre qué alturas del mapa van los puntos: por abajo, en el puente, está el test. Algo menos que en scripts/ruta.py, porque la primera carta no lleva tejado y dejaba demasiado hueco tras el río */
 export const FROM = 326
 export const toOf = (z: Zone) => z.tall - 159
+/** Lo que baja el mapa siguiente cuando entre medias hay un torii, y lo que hay del test final a él */
+export const TORII_GAP = 335
+export const toriiOf = (z: Zone) => toOf(z) + TORII_GAP
 
 export const ZONES: Zone[] = [
   { topic: 't01', id: 'edo', place: 'Edo, la vieja Tokio', name: 'Edo', more: { mission: 'maneki' }, animal: 'gato', steps: ['Soy, no soy…', 'También y de', 'Países y oficios', 'Saludos'],

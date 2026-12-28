@@ -24,7 +24,7 @@
 /* El camino: las zonas, una debajo de otra. Los dibujos van en una capa y los puntos en otra, encima de todos. */
 .trip { overflow: hidden; background: #a8ab45; }
 .lands { position: absolute; inset: 0; isolation: isolate; overflow: hidden; }
-.land, .trip > .route-line, .trip > section { position: absolute; left: 0; width: 100%; }
+.land, .trip > .route-line, .trip > section, .torii-band { position: absolute; left: 0; width: 100%; }
 .land { background-repeat: no-repeat; }
 .land img { position: absolute; left: 0; width: 100%; }
 .trip .line-todo { stroke: #8a6a45; stroke-width: 9; stroke-dasharray: 1 24; opacity: .6; }
@@ -34,6 +34,13 @@
 .trip > section { pointer-events: none; }
 .trip > section button { pointer-events: auto; }
 .trip [data-zone] { position: absolute; left: 0; width: 1px; pointer-events: none; }
+
+/* La franja del torii, de 80px: tejado de santuario, shimenawa y cerezos (scripts/torii.py). Tapa la unión de los dos trozos de mapa */
+.torii-band { pointer-events: none; }
+/* El camino pasa del mapa de su zona */
+.torii-band .route-line { overflow: visible; }
+.torii-band i { position: absolute; left: 0; width: 100%; height: 80px; translate: 0 -50%; background: 50% 50% / auto 100% repeat-x; }
+.land-torii { overflow: hidden; }
 
 .cloud { position: absolute; top: 50%; left: -13%; width: 50%; height: auto; translate: 0 -58%; }
 .cloud.right { left: auto; right: -13%; translate: 0 -38%; }
@@ -60,6 +67,12 @@
 .step.done .step-tile { background: #8cc63f; }
 /* Lo pendiente: igual que lo hecho, con el marco de madera en vez de verde */
 .step:not(.done, .is-test, .more, .now) .step-tile { background: #c79a63; }
+/* El torii: sobresale por arriba de su carta, más cuanto más avanzado (--n, del 1 al 6) */
+.is-torii .step-tile::after { content: ""; position: absolute; inset: 4px; border-radius: 8px; background: #ffe3dc; }
+.is-torii.done .step-tile::after { background: #f6ecd6; }
+.is-torii .step-name { max-width: none; white-space: nowrap; }
+.is-torii .step-tile img { position: absolute; z-index: 1; left: 50%; bottom: 7%; width: calc(66% + var(--n) * 11%); height: auto; padding: 0; border-radius: 0; translate: -50% 0; }
+.is-torii.done .step-tile img { background: none; }
 /* Lo hecho y lo pendiente, en sepia como las portadas de los temas completados; sin transparencia, que dejaría ver el marco. A color solo queda lo que toca. */
 .step:is(.done, :not(.is-test, .more, .now)) .step-tile img { filter: sepia(1) hue-rotate(-8deg) saturate(1.6) brightness(.96) contrast(.85); }
 .is-test.done .step-tile img { background: #f6ecd6; }

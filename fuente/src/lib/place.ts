@@ -8,6 +8,7 @@ import { topicsOf } from '../data/topics'
 import { TOPIC_WORDS } from '../data/vocab'
 import { SUB_BY_ITEM, VOCAB_BY_ID } from './engine'
 import { DONE_PCT } from './lesson'
+import { TORII_PCT, toriiId } from './torii'
 import type { Activity } from './types'
 
 /** Preguntas que hacen falta para fiarse */
@@ -33,7 +34,7 @@ export function placeOf(asked: { topic?: string; ok: boolean; choice: boolean }[
   return odds.findIndex((p) => (sum += p) >= half)
 }
 
-/** Notas con las que la Ruta sigue en ese sitio: lo de antes, superado; lo demás, con su nota aproximada si la hay, sin superar */
+/** Notas con las que la Ruta sigue en ese sitio: lo de antes, superado, con sus torii cruzados; lo demás, con su nota aproximada si la hay, sin superar */
 export function placeScores(known: number, scores: Record<string, number> = {}): Record<string, number> {
-  return Object.fromEntries(ids().flatMap((id, i) => (i < known ? [[id, Math.max(DONE_PCT, scores[id] ?? 0)]] : id in scores ? [[id, Math.min(DONE_PCT - 1, scores[id])]] : [])))
+  return Object.fromEntries(topicsOf('N5').flatMap((t, i) => { const { id } = t, torii = toriiId(t); return i < known ? [[id, Math.max(DONE_PCT, scores[id] ?? 0)], ...(torii ? [[torii, TORII_PCT]] : [])] : id in scores ? [[id, Math.min(DONE_PCT - 1, scores[id])]] : [] }))
 }
