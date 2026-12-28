@@ -9,17 +9,22 @@ import type { QuizSpec } from '../components/Quiz'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { Ja } from '../lib/furigana'
 import { buildVocabTest } from '../lib/mix'
+import { dueOf } from '../lib/lesson'
 import { testLength } from '../lib/pace'
+import { orResume } from '../lib/unfinished'
+import { shortEs } from '../lib/visual'
 import { useStore } from '../lib/store'
 
 const catWords = (id: string) => VOCAB.filter((w) => w.cat === id)
 /** El test de una categoría */
 const catTest = ({ id, title }: (typeof VOCAB_CATS)[number]): QuizSpec => ({ title, scope: 'voc-' + id, activities: buildVocabTest(catWords(id)), completes: ['voc-' + id] })
 
-/** Módulo de Home: abre la página con todas las categorías */
-export const VocabSection = ({ onOpen }: { onOpen: () => void }) => (
-  <WeeklyModule place="vocabulario" title="Amplía tu vocabulario" text="Palabras para el día a día, por categorías y con su dibujo" onOpen={onOpen} button={{ label: 'Practicar vocabulario', onClick: onOpen }} />
-)
+/** Módulo de Home: la categoría que toca; «Ver todos» abre la página con todas */
+export function VocabSection({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
+  const cat = useStore((s) => dueOf(VOCAB_CATS.map((c) => ({ ...c, id: 'voc-' + c.id })), s.completed).id).slice(4), c = VOCAB_CATS.find((x) => x.id === cat)!
+  return <WeeklyModule place="vocabulario" title="Amplía tu vocabulario" text={`Te toca «${c.title.replace(/: .*/, '')}»: ${catWords(cat).filter((_, i) => i % 5 === 0).slice(0, 3).map((w) => shortEs(w.es)).join(', ')} y más, con su dibujo.`} onOpen={onOpen}
+    button={{ label: 'Practicar estas palabras', onClick: () => start(orResume(catTest(c))) }} />
+}
 
 /** Página con todas las categorías */
 export function VocabView({ start, onBack }: { start: StartQuiz; onBack: () => void }) {

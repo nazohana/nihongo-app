@@ -66,3 +66,5 @@ export const continueLabel = (s: UnfinishedSpec['saved']) => (pendingOf({ saved:
 /** Lo mismo, donde ya se dice por qué pregunta va: «Continuar test» */
 export const goOn = (s: UnfinishedSpec['saved'], what: string) => (pendingOf({ saved: s }) ? `Continuar ${what}` : 'Ver el resultado')
 export const resume = (spec: UnfinishedSpec): QuizSpec => ({ ...spec, activities: spec.saved.activities, saved: { ...spec.saved, idx: resumeAt(spec.saved) } })
+/** Un ejercicio que se empieza desde Home: si se dejó a medias, sigue por donde iba */
+export const orResume = (spec: QuizSpec): QuizSpec => { const left = unfinishedOf(spec.scope); return left ? resume(left) : spec }

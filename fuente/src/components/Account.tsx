@@ -71,7 +71,7 @@ export function SignInForm({ busy, onPrivacy }: { busy: boolean; onPrivacy: () =
       <form onSubmit={submit}>
         <label>Correo<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Contraseña<input type="password" required minLength={mode === 'crear' ? 6 : undefined} autoComplete={mode === 'crear' ? 'new-password' : 'current-password'} value={pass} onChange={(e) => setPass(e.target.value)} />
-          {mode === 'crear' && <small>6 caracteres como mínimo</small>}</label>
+          {mode === 'crear' && <small>6 caracteres como mínimo.</small>}</label>
         {/* Un enlace y no un botón, para que siga la línea del texto */}
         {mode === 'crear' && <p className="muted account-legal">Al crear la cuenta aceptas el <a className="link" href="#privacidad" onClick={(e) => { e.preventDefault(); onPrivacy() }}>aviso de privacidad</a> y sales en el ranking con tu nombre, tu foto y tus resultados del mes.</p>}
         <button type="submit" className="btn primary" disabled={busy}>{busy ? 'Un momento…' : mode === 'crear' ? 'Crear cuenta' : 'Entrar'}</button>

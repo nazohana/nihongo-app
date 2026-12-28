@@ -1,4 +1,4 @@
-"""Dibujos de los headers de Home que no salen de una lámina entera: el animal de cada zona de la Ruta, las misiones semanales y la práctica del N5 y del N4.
+"""Dibujos de los headers de Home que no salen de una lámina entera: el animal de cada zona de la Ruta, las misiones semanales, los reels y la práctica del N5 y del N4.
 Uso: python3 scripts/headers_home.py <carpeta de los originales>  (necesita opencv-python-headless, scipy y fonttools; la letra es la Fredoka de public/fonts)
 Salen en public/media (header, con la parte de arriba sin fondo) y en public/heads (cabecera de su página, 1200x900)."""
 import sys
@@ -104,6 +104,10 @@ def head(im, name, left):
 im = Image.open(src / 'misiones.png').convert('RGB')
 popped(without(np.asarray(im), (846, 110)), 105, MISIONES).save('public/media/misiones.webp', quality=86, method=6)
 head(im, 'misiones', 700)
+
+# Reels: asoma el móvil. La estrella y los trazos que cortaría la línea se quitan
+im = Image.open(src / 'reels.png').convert('RGB')
+popped(without(np.asarray(im), (978, 93), (1476, 84), (1500, 84), (1492, 134), (1530, 124)), 95, [(1240, 85)], 14, 34).save('public/media/reels.webp', quality=86, method=6)
 
 import cv2
 from fontTools.ttLib import TTFont

@@ -1,0 +1,52 @@
+/* Reels: el módulo de Home, con tarjetas verticales, y su pantalla completa */
+.weekly-reels { --line: .053; --bg-top: #7b1f38; color: #fff6e6; }
+.reel-card { flex: 0 0 min(158px, 40vw); aspect-ratio: 9 / 15; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 12px; box-sizing: border-box; border: var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; scroll-snap-align: start; text-align: left; }
+.weekly .reel-card { position: relative; isolation: isolate; color: #fff6e6; }
+.reel-card::before { content: ''; position: absolute; z-index: -1; inset: 50% 0 0; background: linear-gradient(to top, rgb(var(--shade)) 60%, rgb(var(--shade) / 0)); }
+.reel-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.reel-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-family: var(--round); font-weight: 700; font-size: max(13px, calc(17px + var(--fs, 0px))); line-height: 1.25; min-height: 3.75em; }
+.reel-art { position: relative; display: block; aspect-ratio: 1; border: var(--border); border-radius: 14px; background: var(--card); overflow: hidden; }
+.reel-art > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.reel-card .reel-art { margin-top: 22px; overflow: visible; }
+.reel-card .reel-art > img { border-radius: 11px; }
+.reel-card .img-tag { top: -30px; left: 0; }
+.reel-art.cut { border-color: transparent; background: none; }
+.reel-art.cut > img { object-fit: contain; }
+
+.reels { position: fixed; inset: 0; z-index: 19; background: var(--ink); color: #fff6e6; }
+.reels-box { height: 100%; overflow: hidden auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none; }
+.reels-box::-webkit-scrollbar { display: none; }
+/* Un gesto, un reel: nunca se salta ninguno */
+.reel .cut { overflow: visible; }
+.reel .cut .img-tag { top: -14px; left: 0; }
+/* Bajo el texto, la trama se apaga para que se lea bien */
+.reel { position: relative; isolation: isolate; }
+.reel::before { content: ''; position: absolute; z-index: -1; inset: 45% 0 0; background: linear-gradient(to top, rgb(var(--shade)) 65%, rgb(var(--shade) / 0)); }
+.reel { box-sizing: border-box; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; justify-items: center; align-items: end; padding: calc(max(14px, env(safe-area-inset-top)) + 58px) 20px calc(max(20px, env(safe-area-inset-bottom)) + 28px); }
+.reel-in { display: flex; flex-direction: column; width: min(480px, 100%); height: 100%; min-height: 0; }
+.reel-in > .reel-art { flex: 0 1 auto; min-height: 120px; max-height: 58%; margin: auto; width: auto; max-width: 100%; border-radius: 24px; }
+.reel-in > .reel-art > img { border-radius: inherit; }
+.reel-over { display: flex; align-items: center; gap: 10px; margin-top: 20px; font-weight: 700; font-size: max(13px, calc(16px + var(--fs, 0px))); color: #ffd84d; }
+.reel-over b { padding: 3px 10px; border-radius: 999px; background: var(--green-soft); color: #40590f; font-size: .85em; }
+.reel h2 { margin: 6px 0 0; font-family: "Fredoka", var(--round); font-weight: 700; font-size: min(calc(34px + var(--fs, 0px)), 10vw); line-height: 1.08; }
+.reel-text { margin: 10px 0 18px; font-size: max(14px, calc(17px + var(--fs, 0px))); line-height: 1.4; overflow-y: auto; flex: 0 1 auto; min-height: 2.8em; }
+.reel .btn { flex: none; margin: 0; padding: 16px; font-size: max(15px, calc(18px + var(--fs, 0px))); }
+.reel-rate { flex: none; margin: 14px 0 0; text-align: center; font-size: max(12px, calc(15px + var(--fs, 0px))); }
+.reels-close { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 16px; color: var(--ink); }
+.reels-hint { position: absolute; inset: auto 0 max(12px, env(safe-area-inset-bottom)); text-align: center; pointer-events: none; font-weight: 600; font-size: 13px; opacity: .85; animation: reels-hint 1.6s ease-in-out infinite alternate; }
+@keyframes reels-hint { to { transform: translateY(-5px); } }
+/* Al llegar a uno, su dibujo crece un poco y el texto sube */
+.reel.on .reel-art { animation: reel-art .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+.reel.on :is(.reel-over, h2, .reel-text) { animation: reel-up .4s ease-out .08s both; }
+@keyframes reel-art { from { transform: scale(.92); } }
+@keyframes reel-up { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .reels-hint, .reel.on .reel-art, .reel.on :is(.reel-over, h2, .reel-text) { animation: none; } }
+@media (min-width: 1000px) { .reel-card { flex-basis: 180px; } }
+/* Móviles muy bajos: letra y márgenes menores, para que el texto quepa entero */
+@media (max-height: 640px) {
+  .reel-in > .reel-art { min-height: 90px; flex-shrink: 9; }
+  .reel h2 { font-size: min(calc(28px + var(--fs, 0px)), 9vw); }
+  .reel-text { margin: 6px 0 12px; font-size: max(14px, calc(15px + var(--fs, 0px))); }
+  .reel .btn { padding: 12px; }
+  .reel-rate { margin-top: 10px; }
+}

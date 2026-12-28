@@ -1,0 +1,105 @@
+/**
+ * Los reels de Home («¿Qué te apetece estudiar?»): una lección en cada uno, de tema en tema. Salen de las rutas abiertas y de las demás secciones.
+ * Dentro de cada tema se elige al azar, antes lo que está por hacer. El orden cambia cada vez que se abre la app.
+ */
+import type { QuizSpec } from '../components/Quiz'
+import { cardOf } from '../components/NextStop'
+import { KANA, KANA_GROUPS } from '../data/kana'
+import { KANJI, KANJI_GROUPS } from '../data/kanji'
+import { ZONES, type Zone } from '../data/route'
+import { SUB_DESC } from '../data/subinfo'
+import { TOPICS } from '../data/topics'
+import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
+import { hitRate } from './bots'
+import { buildKanaTest, buildKanjiTest } from './engine'
+import { isMoreDone, moreSpec, songSpec, storySpec } from './extras'
+import { toKana } from './furigana'
+import { DONE_PCT, hasContent, subTest } from './lesson'
+import { themes } from './mission'
+import { visibleTopics } from './modules'
+import { testLength } from './pace'
+import { shuffle } from './random'
+import { stepsOf, testOf } from './route'
+import type { State } from './store'
+import type { Topic } from './types'
+import { orResume } from './unfinished'
+import { weekOf } from './badges'
+import { songId, storyId, weeklySong, weeklyStories } from './weekly'
+
+export interface Reel {
+  id: string
+  /** Sobre el dibujo: 14 letras como mucho */
+  tag: string
+  /** Tema de la Ruta cuya trama lleva de fondo (lib/pattern.ts) */
+  back: string
+  img: string
+  /** El dibujo va sin fondo, así que sin marco */
+  cut?: boolean
+  /** A qué tema pertenece */
+  over: string
+  title: string
+  text: string
+  /** Lo que sigue a «Estudiar» en el botón */
+  what: string
+  /** Se hace en la Ruta: al aprobarla queda hecha también allí */
+  route?: boolean
+  done: (s: State) => boolean
+  spec: (s: State) => QuizSpec
+}
+
+const LONGEST = 24
+const passed = (id: string) => (s: State) => (s.completed[id] ?? 0) >= DONE_PCT
+/** La primera frase */
+const first = (text: string) => text.split(/(?<=[.!?])\s+/)[0]
+
+const lessons = (zone: Zone): Reel[] => stepsOf(TOPICS.find((t) => t.id === zone.topic)!, zone).filter((x) => x.sub).map((step) => {
+  const { tag, img, title, text } = cardOf(step), vocab = step.kind === 'vocab'
+  return { id: step.id, tag, back: zone.topic, img, cut: true, over: vocab ? 'Vocabulario' : step.topic.title, title: vocab ? title : step.name, text, what: vocab ? 'estas palabras' : `«${step.name.replace('…', '')}»`, route: true, done: passed(step.id), spec: () => testOf(step) }
+})
+/** Las del N4, que no están en la Ruta */
+const lessonsN4 = (topic: Topic, i: number): Reel[] => topic.subtopics.filter((x) => hasContent(x) && !x.words).map((sub) => {
+  const title = sub.title.replace(/^[\d.]+ /, '')
+  return { id: sub.id, tag: 'Gramática N4', back: ZONES[i % ZONES.length].topic, img: `./heads/${sub.id}.webp`, over: topic.title, title, text: SUB_DESC[sub.id], what: `«${title}»`, done: passed(sub.id), spec: () => subTest(sub) }
+})
+const travel = (): Reel[] => TOPICS.find((t) => t.id === TRAVEL)!.subtopics.map((sub) => (
+  { id: sub.id, tag: 'Para viajar', back: 't08', img: `./heads/${sub.id}.webp`, over: 'Japonés de guerrilla', title: sub.title, text: TRAVEL_DESC[sub.id], what: 'estas frases', done: passed(sub.id), spec: () => subTest(sub) }))
+const script = (id: 'hira' | 'kata', over: string, back: string): Reel[] => KANA_GROUPS.filter((g) => g.id.startsWith(id)).map((g) => (
+  { id: g.id, tag: 'Alfabeto', back, img: `./cards/${g.id}.webp`, over, title: g.title, text: `Practica cómo se lee cada carácter: ${KANA.filter((k) => k.group === g.id).slice(0, 5).map((k) => k.k).join('、')}…`, what: over.toLowerCase(), done: passed(g.id),
+    spec: () => ({ title: g.title, scope: g.id, activities: buildKanaTest(KANA.filter((k) => k.group === g.id), testLength()), completes: [g.id] }) }))
+const kanji = (): Reel[] => KANJI_GROUPS.map((g) => {
+  const id = 'kanji-' + g.id, list = KANJI.filter((k) => k.group === g.id)
+  return { id, tag: 'Alfabeto', back: 't11', img: `./cards/${id}.webp`, over: 'Kanji', title: g.title, text: `Aprende qué significan y cómo se leen: ${list.slice(0, 5).map((k) => k.es.split(/[;,(]/)[0].trim()).join(', ')} y más.`, what: 'estos kanji', done: passed(id),
+    spec: () => ({ title: 'Kanji: ' + g.title, scope: id, activities: buildKanjiTest(list, testLength()), completes: [id] }) }
+})
+const culture = (zones: Zone[], week: string): Reel[] => zones.flatMap((zone) => {
+  const { more } = zone, theme = 'mission' in more && themes().find((t) => t.id === more.mission)
+  return theme ? [{ id: 'cultura-' + zone.id, tag: 'Cultura', back: zone.topic, img: `./mision/${theme.pic}.webp`, over: zone.name, title: theme.title, text: first(theme.text), what: `sobre ${zone.name}`, route: true, done: (s: State) => isMoreDone(zone, s), spec: (s: State) => moreSpec(zone, s, week) }] : []
+})
+function weekly(s: State, week: string): Reel[][] {
+  const song = weeklySong(week), { story } = weeklyStories(s, week)
+  const seen = (id: string) => (x: State) => `${id}@${week}` in x.completed
+  return [
+    [{ id: songId(song), tag: 'Karaoke', back: 't10', img: `./heads/${song.id}.webp`, over: 'Karaoke', title: toKana(song.title), text: `${song.es}. Escucha la canción de esta semana y practica con sus palabras.`, what: 'cantando', done: seen(songId(song)), spec: () => songSpec(song, week) }],
+    [{ id: storyId(story), tag: 'Historieta', back: 't12', img: `./scenes/${story.pages[0].pic}.webp`, over: 'Historieta', title: story.title, text: 'Lee la historieta de esta semana y responde 5 preguntas.', what: 'leyendo', done: seen(storyId(story)), spec: () => storySpec(story, week) }],
+  ]
+}
+
+export function reelsOf(s: State): Reel[] {
+  const week = weekOf(), open = new Set(visibleTopics(s, 'N5').map((t) => t.id)), zones = ZONES.filter((z) => open.has(z.topic))
+  const others = shuffle([travel(), script('hira', 'Hiragana', 't04'), script('kata', 'Katakana', 't07'), kanji(), culture(zones, week), ...weekly(s, week)])
+  const route = shuffle([...zones.map(lessons), ...(s.unlocked.N4 ? visibleTopics(s, 'N4').map(lessonsN4) : [])]), topics: Reel[][] = []
+  // Una ruta, otra sección, otra ruta…
+  while (route.length || others.length) topics.push(...[route.shift(), others.shift()].filter((x) => !!x))
+  const left = topics.map((list) => { const mixed = shuffle(list); return [...mixed.filter((r) => !r.done(s)), ...mixed.filter((r) => r.done(s))] })
+  // En cada vuelta, uno de cada tema: así cambian de uno a otro
+  const out: Reel[] = []
+  while (out.length < LONGEST && left.some((l) => l.length)) for (const l of left) { const x = l.shift(); if (x) out.push(x) }
+  return out.slice(0, LONGEST)
+}
+
+/** Acierto medio, en %. Es una estimación (hitRate): la app no recoge las notas de la gente. */
+export const rateOf = (r: Reel) => hitRate(r.id, 10)
+/** Su actividad; si se dejó a medias, sigue por donde iba */
+export function reelQuiz(r: Reel, s: State): QuizSpec {
+  return orResume(r.spec(s))
+}

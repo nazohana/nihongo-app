@@ -27,6 +27,7 @@ import { Stone } from './Stone'
 import { SpiritButtons } from './Spirit'
 import { kindName, spiritOf, useCare } from '../lib/spirits'
 import type { SpiritKind } from '../data/spirits'
+import { dot, dotted } from '../lib/dot'
 import { HeroHeader, ImgTag, SectionHero } from './ui'
 import './shop.css'
 import './deals.css'
@@ -51,7 +52,7 @@ function Card({ p, note, kind, off, wide }: { p: Product; note?: string; kind?: 
       <span className="shop-info">
         {kind && <span className={`kind-tag kind-${kind}`}>{kindName(kind)}</span>}
         <b><Ja text={p.title} /></b>
-        {(off ?? note) && <small>{off ?? note}</small>}
+        {(off ?? note) && <small>{dotted(off ?? note)}</small>}
         {!p.free && <DealPrice n={p.price} was={p.deal?.was} />}
       </span>
     </button>
@@ -70,7 +71,7 @@ function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolea
       </span>
       <span className="shop-info">
         <b>{e.title}</b>
-        <small>{e.note}</small>
+        <small>{dot(e.note)}</small>
         {/* Parece un botón, pero toda la carta es el botón que abre el detalle: ahí se consigue */}
         <span className={`exp-price ${mine || !EXPERIENCES_OPEN ? 'off' : ''}`}><Price n={e.price} /></span>
       </span>
@@ -114,7 +115,7 @@ function ExamProduct({ level, start }: { level: ExamLevel; start: StartQuiz }) {
   return (
     <button className="shop-card" onClick={open}>
       <span className="shop-art"><img src={examArt(level)} alt="" draggable={false} />{label && <ImgTag text={first ? 'Primer intento gratis' : label} />}</span>
-      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas</small>{!label && <Price n={PRICES.jlpt[level]} />}</span>
+      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas.</small>{!label && <Price n={PRICES.jlpt[level]} />}</span>
     </button>
   )
 }
@@ -317,7 +318,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
           {bought && p.item ? (
             <span className="sub-card buy-card medal-pop">
               <span className="sub-img"><img src={p.img} alt="" draggable={false} /><ImgTag text="Tuya" /></span>
-              <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{p.item.es}</span></span>
+              <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{dot(p.item.es)}</span></span>
             </span>
           ) : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh={bought} still={bought} /> : <img src={bought && p.after ? p.after : p.img} alt="" draggable={false} />}</span>}
           <h2>{bought ? p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!') : <Ja text={p.title} />}</h2>
