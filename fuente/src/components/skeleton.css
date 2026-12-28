@@ -1,0 +1,19 @@
+/* Siluetas en gris de lo que aún no ha llegado (lib/skeleton.ts, y las filas del ranking). --sk: su puesto, desde 0.
+   Cada una entra 300ms después que la anterior y más tenue. La primera espera un poco: si llega enseguida, no se ve. */
+[data-sk] { --bone: #bdb9b2; --full: max(.25, 1 - var(--sk) * .17); pointer-events: none; opacity: 0; animation: bone-in .3s ease-out calc(120ms + var(--sk) * 300ms) forwards, bone-beat 1.5s ease-in-out calc(420ms + var(--sk) * 300ms) infinite; }
+[data-sk][data-sk] { --bg-top: #d8d5cf !important; border-color: #aca8a1; box-shadow: none; }
+[data-sk][data-sk]:not(.weekly) { background: #d8d5cf; }
+[data-sk].weekly::before { border-color: #aca8a1; box-shadow: none; }
+[data-sk] * { color: transparent !important; border-color: transparent !important; box-shadow: none !important; text-shadow: none !important; background-image: none !important; animation: none !important; }
+[data-sk] :is(img, svg, .weekly-fill, .stop-art svg, .weekly-prize, .grade, .img-tag, .chev, input, [role=checkbox], .check) { visibility: hidden; }
+/* El dibujo, un bloque; el texto, una barra por línea */
+[data-sk] :is(.sub-img, .cover, .shop-art, .continue-img, .reel-art, .rank-photo, .rank-place) { background-color: var(--bone) !important; }
+[data-sk] .weekly-cards :is(.sub-card, .shop-card, .reel-card) { background-color: #e2dfd9 !important; border-color: #aca8a1 !important; }
+[data-sk] :is(h1, h2, h3, p, .li-title, .sub-desc, .li-sub, .tc-title, .tc-jp, .tc-meta, .shop-info b, .shop-info small, .rank-main b, .rank-main small, .rank-xp b, .weekly-over) { width: fit-content; max-width: 100%; border-radius: 6px; background: repeating-linear-gradient(var(--bone) 0 calc(1lh - 5px), transparent calc(1lh - 5px) 1lh) !important; }
+[data-sk] .rank-photo { border-radius: 50%; }
+[data-sk] .btn { background-color: var(--bone) !important; }
+[data-sk] :is(.link, .deadline, .tag, .mission-bar, .tc-bar) { background-color: transparent !important; text-decoration-color: transparent !important; }
+[data-sk] :is(.tc-bar span) { background-color: transparent !important; }
+@keyframes bone-in { to { opacity: var(--full); } }
+@keyframes bone-beat { 0%, 100% { opacity: var(--full); } 50% { opacity: calc(var(--full) * .6); } }
+@media (prefers-reduced-motion: reduce) { [data-sk] { animation: bone-in .01s linear calc(120ms + var(--sk) * 300ms) forwards; } }

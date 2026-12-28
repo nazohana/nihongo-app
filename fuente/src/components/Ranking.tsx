@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { accountDb, accountsEnabled, useAccount } from '../lib/account'
 import { Face } from './Face'
 import { addMonths, badgeInfo, dayName, frameFor, frameName, monthWord, type Tier } from '../lib/badges'
@@ -119,7 +119,7 @@ function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Place
           <button className="btn" onClick={retry}>Reintentar</button>
         </div>
       )}
-      {net && !people && !failed ? <p className="ranking-note muted" role="status">Cargando…</p>
+      {net && !people && !failed ? <RankSkeleton />
         : <RankList rows={all} onPick={onPick} />}
     </>
   )
@@ -186,6 +186,20 @@ function PrizeSheet({ month, onClose }: { month: string; onClose: () => void }) 
     </Sheet>
   )
 }
+
+/** La lista mientras se carga: sus filas en gris, de una en una (skeleton.css) */
+const RankSkeleton = () => (
+  <ol className="ranking-list" role="status" aria-label="Cargando el ranking">
+    {Array.from({ length: 6 }, (_, i) => (
+      <li key={i} className="rank-row" data-sk="" style={{ '--sk': i } as CSSProperties} aria-hidden>
+        <span className="rank-place" />
+        <span className="medal rank-photo" />
+        <span className="rank-main"><b>{'Nombre'.padEnd(8 + (i * 5) % 7, 'n')}</b><small>Racha: 9 días · Nv. 8</small></span>
+        <span className="rank-xp"><b>2.990 XP</b></span>
+      </li>
+    ))}
+  </ol>
+)
 
 function RankList({ rows, onPick }: { rows: Placed[]; onPick: (r: Placed) => void }) {
   const dare = useContext(Dare), duels = useStore((s) => s.duels)
