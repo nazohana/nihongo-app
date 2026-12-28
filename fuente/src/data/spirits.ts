@@ -14,6 +14,7 @@ export type Mood = keyof typeof MOODS
 export const SPIRIT_ARTS = [
   'neko', 'carpa', 'daruma', 'kasa', 'tambor', 'taza', 'abanico',
   'sandalia', 'kotatsu', 'piedra', 'peonza', 'kokeshi', 'espejo',
+  'pincel', 'cojin', 'pergamino', 'abaco', 'bento', 'temari', 'campanilla', 'kendama', 'furoshiki',
   'tetera', 'zorro', 'farolillo', 'armadura', 'mortero',
 ] as const
 export type SpiritArt = (typeof SPIRIT_ARTS)[number]
@@ -25,6 +26,7 @@ export const YOKAI = new Set(['kappa', 'onigiri', 'taiyaki', 'peonza', 'cojin', 
 /** Los de la tienda y del camino de niveles que ya tienen dibujos propios */
 export const AVATAR_ART: Record<string, SpiritArt | undefined> = {
   onigiri: 'sandalia', kappa: 'kasa', taiyaki: 'kotatsu', piedra: 'piedra', peonza: 'peonza', kokeshi: 'kokeshi', espejo: 'espejo',
+  pincel: 'pincel', cojin: 'cojin', pergamino: 'pergamino', abaco: 'abaco', bento: 'bento', temari: 'temari', campanilla: 'campanilla', kendama: 'kendama', furoshiki: 'furoshiki',
   tanuki: 'tetera', kitsune: 'zorro', maneki: 'farolillo', samurai: 'armadura', usagi: 'mortero',
 }
 
