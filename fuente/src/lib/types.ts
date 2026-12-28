@@ -132,6 +132,8 @@ export type Activity = { means?: Meaning[] } & (
       panel?: { src: string; alt: string; credit: string }
       /** Diálogo que se escucha línea a línea (n = narración, f = mujer, m = hombre); sustituye a `speak` al reproducir */
       lines?: SpokenLine[]
+      /** El mismo diálogo grabado (data/jlpt/audio.ts), con una voz por persona: qué partes suenan y en qué orden. `lines` queda por si no se puede cargar */
+      rec?: { id: string; parts: number[] }
       /** Opciones que solo se oyen: hasta responder se ven como 1, 2, 3 */
       hideOptions?: boolean
       /** Sin botón de audio en el enunciado (daría la respuesta) */

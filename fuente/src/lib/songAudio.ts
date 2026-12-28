@@ -1,5 +1,9 @@
 import type { SongClip } from './types'
-import { stopSpeaking } from './speech'
+import { rateLevel, RATES, stopSpeaking } from './speech'
+import { getSettings } from './store'
+
+/** Los diálogos están grabados para la velocidad con la que empieza la app (0,9); si se cambia en Perfil, cambian con ella */
+export const recordedRate = (slow: boolean) => (RATES[rateLevel(getSettings().speechRate) - 1] / .9) * (slow ? .75 : 1)
 
 /**
  * El audio se descarga entero y se usa desde memoria: Safari pide los audios por trozos (Range)
@@ -32,11 +36,16 @@ export function stopClip() {
 export const clipTime = () => (player && !player.paused && !player.ended ? player.currentTime : null)
 
 /** Canta un fragmento. Falla si no se puede cargar o si el navegador no deja sonar sin un toque. */
-export async function playClip(clip: SongClip, rate = 1) {
+export const playClip = (clip: SongClip, rate = 1) => playParts(clip.song, [clip.t], rate)
+
+/** Silencio que se deja tras una parte antes de saltar a otra que no la sigue; el audio lo lleva (GAP, en scripts/voces_jlpt.py) */
+const PAUSE = .38
+/** Varias partes de un audio, en cualquier orden. Falla igual que playClip. */
+export async function playParts(song: string, parts: number[][], rate = 1) {
   stopSpeaking(); stopClip()
   const mine = turn
   const el = (player ??= new Audio())
-  const url = await songUrl(clip.song)
+  const url = await songUrl(song)
   if (mine !== turn) return
   if (el.src !== url) {
     el.src = url
@@ -44,8 +53,16 @@ export async function playClip(clip: SongClip, rate = 1) {
     if (mine !== turn) return
   }
   el.playbackRate = rate
-  el.currentTime = Math.max(0, clip.t[0] - .08)
+  el.currentTime = Math.max(0, parts[0][0] - .08)
   await el.play()
   if (mine !== turn) return
-  timer = window.setInterval(() => { if (el.ended || el.currentTime >= clip.t[1] + .05) stopClip() }, 25)
+  let i = 0
+  timer = window.setInterval(() => {
+    const end = parts[i][1], next = parts[i + 1]
+    if (!next) { if (el.ended || el.currentTime >= end + .05) stopClip(); return }
+    if (el.currentTime < end + PAUSE) return
+    i++
+    // La que va justo detrás suena sin cortes; a las demás se salta
+    if (Math.abs(next[0] - end) > 1 || next[0] < end) el.currentTime = next[0] - .05
+  }, 25)
 }

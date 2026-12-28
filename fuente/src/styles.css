@@ -140,6 +140,7 @@ input[type=range] { width: 160px; accent-color: var(--red); }
 .mini-play { position: absolute; right: 10px; top: 10px; opacity: .6; font-size: max(10px, calc(18px + var(--fs, 0px))); }
 .blank { display: inline-block; min-width: 2.4em; border-bottom: 3px solid var(--red); margin: 0 .15em; color: var(--red); text-align: center; }
 .context { text-align: center; color: var(--muted); font-size: max(10px, calc(17px + var(--fs, 0px))); margin: 0 0 16px; }
+.listen + .listen-credit { margin: -8px 0 18px; }
 .listen { display: flex; gap: 12px; justify-content: center; margin: 10px 0 18px; }
 .play { background: var(--red); color: #fff; border-radius: 40px; padding: 18px 30px; font-size: max(10px, calc(20px + var(--fs, 0px))); font-weight: 700; box-shadow: var(--shadow); }
 .play.slow { background: var(--card); color: var(--ink); }

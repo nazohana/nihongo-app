@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { playPrize } from '../lib/sounds'
-import { clipTime, playClip, stopClip } from '../lib/songAudio'
-import { rateLevel, RATES } from '../lib/speech'
+import { clipTime, playClip, recordedRate, stopClip } from '../lib/songAudio'
 import { getSettings } from '../lib/store'
 import { creditOf, talkById, talkClip, talkSound, type Talk } from '../lib/talks'
 import type { Activity } from '../lib/types'
@@ -13,8 +12,6 @@ import { Words } from './Words'
 import './talk.css'
 
 type A = Extract<Activity, { kind: 'talk' }>
-/** Los audios están grabados para la velocidad con la que empieza la app (0,9); si se cambia en Perfil, cambian con ella */
-const rateOf = (slow: boolean) => (RATES[rateLevel(getSettings().speechRate) - 1] / .9) * (slow ? .75 : 1)
 
 /** Chat con las notas de voz de dos personas. Tras cada parte, el gato pregunta y se elige la respuesta; al final cuenta como una sola pregunta. */
 export function TalkAct({ a, result, onAnswer }: ActProps<A>) {
@@ -33,7 +30,7 @@ export function TalkAct({ a, result, onAnswer }: ActProps<A>) {
   const stop = () => { clearTimeout(waiting.current); cancelAnimationFrame(ticking.current); stopClip(); setNow(null) }
   const play = (i: number, to: number, byHand = true) => {
     stop()
-    playClip(talkClip(t, i, to), rateOf(slow)).then(() => {
+    playClip(talkClip(t, i, to), recordedRate(slow)).then(() => {
       setFailed(false)
       cancelAnimationFrame(ticking.current)
       const tick = () => { const s = clipTime(); setNow(s); if (s !== null) ticking.current = requestAnimationFrame(tick) }

@@ -5,7 +5,9 @@ import type { Activity, ChoiceOption, ItemRef, Meaning } from '../lib/types'
 import { Es, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
 import { loadPrize, playPrize } from '../lib/sounds'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
-import { jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
+import { playParts, recordedRate, stopClip } from '../lib/songAudio'
+import { JLPT_AUDIO } from '../data/jlpt/audio'
+import { jlptCredit, jlptParts, jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
 import { forgive, getSettings, missedOf, type Missed, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, totalXp, streakDays, update, type State } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import type { ExamShare } from '../lib/shareCard'
@@ -430,14 +432,22 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
   const active = usePageActive()
   const auto = active && !result
   const [picked, setPicked] = useState<number | null>(result?.pick ?? null)
-  const play = (rate?: number) => (a.lines ? speakLines(a.lines, rate) : speak(a.speak!, rate))
+  const rec = a.rec && JLPT_AUDIO[a.rec.id] ? a.rec : undefined
+  const here = useRef(false)
+  useEffect(() => { here.current = active; return () => { here.current = false } }, [active])
+  const play = (slow = false) => {
+    const read = () => (a.lines ? speakLines(a.lines, slow ? .55 : undefined) : speak(a.speak!, slow ? .55 : undefined))
+    if (!rec) { read(); return }
+    // Sin la grabación, lo lee la voz del dispositivo. Si es que el navegador no deja sonar sin un toque, o se ha parado, no.
+    playParts(`jlpt/${rec.id}`, jlptParts(rec), recordedRate(slow)).catch((e) => { if (here.current && !['NotAllowedError', 'AbortError'].includes(e?.name)) read() })
+  }
   useEffect(() => {
     if (!auto || !a.speak || !getSettings().autoSpeak) return
     const t = setTimeout(() => play(), 250)
     return () => clearTimeout(t)
   }, [a, auto])
   // Un diálogo es largo: que no siga sonando al pasar de pregunta o salir.
-  useEffect(() => (a.lines && active ? stopSpeaking : undefined), [a, active])
+  useEffect(() => (a.lines && active ? () => { stopSpeaking(); stopClip() } : undefined), [a, active])
   const [showHint, setShowHint] = useState(false)
   const canMark = markable(a.refs, a.prompt, a.promptLang)
   const ctx = contextOf(a)
@@ -451,7 +461,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
     checking.current = true
     setTimeout(() => {
       checking.current = false
-      if (a.speak) countVoiceTip()
+      if (a.speak && !rec) countVoiceTip()
       onAnswer(o.correct, a.refs, a.explanation, o.correct ? undefined : o.why, undefined, { pick: i })
     }, SELECT_MS)
   }
@@ -460,11 +470,12 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       {a.speak && (
         <div className="listen">
           <button className="play" onClick={() => play()}><Icon name="audio" size={28} /> Escuchar</button>
-          <button className="play slow" onClick={() => play(0.55)}>🐢 Lento</button>
+          <button className="play slow" onClick={() => play(true)}>🐢 Lento</button>
         </div>
       )}
       {a.clip && <ClipPlayer clip={a.clip} done={!!result} />}
-      {a.speak && !result && <><NoSound /><VoiceTip /></>}
+      {rec && <p className="media-credit listen-credit">Voces: {jlptCredit(rec.id)}.</p>}
+      {a.speak && !result && <><NoSound />{!rec && <VoiceTip />}</>}
       {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} />{a.panel.credit && <figcaption className="media-credit">{a.panel.credit}</figcaption>}</figure>}
       {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} tappable={result ? 'revealed' : 'hidden'} /></div>}
       {a.images && <Panels images={a.images} focus={a.focus} small={a.refs[0]?.src === 'kana' && !!a.prompt} />}
