@@ -3,7 +3,7 @@ import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { HeroHeader, PickGrid } from '../components/ui'
 import { WordList } from '../components/WordList'
-import { UnfinishedCard } from '../components/Unfinished'
+import { ContinueIn } from '../components/Continue'
 import { WeeklyModule } from '../components/Weekly'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { Ja } from '../lib/furigana'
@@ -38,7 +38,6 @@ export function VocabView({ start, onBack }: { start: StartQuiz; onBack: () => v
     return (
       <div className="page">
         <HeroHeader over="Vocabulario" title={<Ja text={c.title} />} img={`./heads/${c.img?.match(/\w+(?=\.webp)/)![0] ?? 'voc-' + c.id}.webp`} onBack={() => setCat(null)} />
-        <UnfinishedCard start={start} has={(scope) => scope === 'voc-' + c.id} />
         <button className="btn primary wide" onClick={() => start(catSpec({ ...c, id: 'voc-' + c.id }))}>
           Practica esta categoría ({testLength()} actividades)
         </button>
@@ -50,7 +49,7 @@ export function VocabView({ start, onBack }: { start: StartQuiz; onBack: () => v
   return (
     <div className="page">
       <HeroHeader title="Vocabulario" jp="ことば" img="./heads/vocabulario.webp" onBack={onBack} />
-      <UnfinishedCard start={start} named has={(scope) => scope === 'vocab' || scope.startsWith('voc-')} />
+      <ContinueIn start={start} has={(scope) => scope === 'vocab' || scope.startsWith('voc-')} />
       <section className="card-section">
         <h2>Categorías</h2>
         <p className="muted">Entra en una categoría para ver sus palabras y practicarla, o marca varias y practica todo mezclado.</p>

@@ -406,7 +406,9 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-body:has(+ .chev) { padding-right: 0; }
 
 /* Cabecera con ilustración a todo el ancho y el título en blanco encima, sobre un degradado que crece con él (HeroHeader) */
-.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: calc(min(clamp(250px, 68vw, 440px), 46vh) + 49px); margin: -10px calc(50% - 50vw) 22px; border: var(--border); border-radius: 0 0 24px 24px; background: rgb(var(--shade)); color: #fff; overflow: hidden; }
+.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: calc(min(clamp(250px, 68vw, 440px), 46vh) + 49px); --arch: 24px; margin: -10px calc(50% - 50vw) 0; border-top: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
+/* La redondez la lleva el contenido, no la cabecera: sube sobre ella con las dos esquinas de arriba redondeadas */
+.hero-head:not(.hero-sec)::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: var(--arch); box-sizing: border-box; border: var(--border); border-bottom: 0; border-radius: var(--arch) var(--arch) 0 0; background: var(--bg) var(--paper); }
 .hero-head > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 /* Los tres viajeros llegan arriba del dibujo: se recorta solo por abajo */
 .hero-head > img[src$="heads/t00.webp"] { object-position: 50% 0; }
@@ -418,29 +420,29 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .hero-cut > .hero-head-text { padding-top: 24px; margin-top: -6px; background: linear-gradient(to top, rgb(var(--shade)) calc(100% - 46px), rgb(var(--shade) / 0)); }
 .sub-img img.cut { padding: 6px; object-fit: contain; }
 .hero-head .icon-btn { position: absolute; z-index: 2; top: 14px; left: max(48px, calc(50vw - 520px)); color: var(--ink); }
-.hero-head-text { position: relative; z-index: 1; width: 100%; padding: 76px max(48px, calc(50vw - 520px)) 18px; background: linear-gradient(to top, rgb(var(--shade) / .88), rgb(var(--shade) / .6) calc(100% - 100px), rgb(var(--shade) / 0)); display: flex; flex-direction: column; gap: 4px; }
+.hero-head-text { position: relative; z-index: 1; width: 100%; padding: 76px max(48px, calc(50vw - 520px)) calc(18px + var(--arch)); background: linear-gradient(to top, rgb(var(--shade) / .88), rgb(var(--shade) / .6) calc(100% - 100px), rgb(var(--shade) / 0)); display: flex; flex-direction: column; gap: 4px; }
 .hero-head :is(h1, h2) { margin: 0; font-size: max(20px, calc(26px + var(--fs, 0px))); line-height: 1.2; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 @media (max-width: 459px) { .hero-head :is(h1, h2) { text-wrap: wrap; } }
 .hero-head h1:has(ruby) { line-height: 1.5; }
 .hero-head-over { font-weight: 700; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .hero-head-jp { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); }
 .hero-head rt { color: inherit; }
-.hero-sec { border-width: 2.5px 0; border-radius: 0; min-height: calc(min(clamp(220px, 58vw, 380px), 46vh) + 49px); margin-top: 0; }
+.hero-sec { --arch: 0px; border: solid var(--ink); border-width: 2.5px 0; margin-bottom: 22px; min-height: calc(min(clamp(220px, 58vw, 380px), 46vh) + 49px); margin-top: 0; }
 .hero-sec .hero-head-text h2 { display: block; margin: 0; font-size: min(max(20px, calc(30px + var(--fs, 0px))), 11.5vw); }
 .hero-head + .btn.wide { margin: 0 0 18px; }
 .hero-lead { margin: 0; font-size: max(12px, calc(16px + var(--fs, 0px))); font-weight: 600; line-height: 1.4; }
-@media (max-width: 600px) { .hero-head-text { padding: 76px 16px 32px; } .hero-head .icon-btn { left: 16px; } }
+@media (max-width: 600px) { .hero-head-text { padding: 76px 16px calc(24px + var(--arch)); } .hero-head .icon-btn { left: 16px; } }
 /* La misma cabecera dentro de un test (misión y karaoke): se desliza a todo el ancho y lo demás sigue en la columna de las actividades */
 .mission-intro, .quiz-body:has(> .hero-head) { --side: max(48px, calc(50vw - 380px)); max-width: none; padding: 0 var(--side) 160px; }
 @media (max-width: 600px) { .mission-intro, .quiz-body:has(> .hero-head) { --side: 16px; } }
-.quiz .hero-head { margin: 0 calc(-1 * var(--side)) 22px; }
+.quiz .hero-head { margin: 0 calc(-1 * var(--side)); }
 .quiz .hero-head-text { padding-left: var(--side); padding-right: var(--side); }
 /* A partir de un móvil grande, el texto a la izquierda y el dibujo a la derecha, fundido con el color: el título no le pisa la cara a nadie */
 @media (min-width: 460px) {
   .hero-head { min-height: calc(min(clamp(220px, 42vw, 440px), 46vh) + 49px); }
   .hero-sec { min-height: calc(min(clamp(200px, 40vw, 380px), 46vh) + 49px); }
   .hero-head > img { left: auto; right: 0; width: 58%; mask: linear-gradient(to right, transparent, #000 30%); }
-  .hero-head > .hero-head-text { padding-right: 53%; padding-bottom: clamp(16px, 3vw, 28px); background: none; }
+  .hero-head > .hero-head-text { padding-right: 53%; padding-bottom: calc(clamp(16px, 3vw, 28px) + var(--arch)); background: none; }
   .hero-cut { min-height: calc(min(clamp(240px, 42vw, 440px), 46vh) + 49px); }
   .hero-cut > img { position: absolute; inset: 14px 5% 0 auto; width: 42%; height: calc(100% - 14px); margin: 0; mask: none; }
   .hero-cut > .hero-head-text { margin: 0; flex: 1; justify-content: flex-end; background: linear-gradient(to right, rgb(var(--shade)) 34%, rgb(var(--shade) / 0) 62%); }
@@ -1085,8 +1087,8 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .avatar-btn { zoom: 1.2; position: relative; flex: none; padding: 0; border-radius: 50%; }
 .avatar-wrap { position: relative; flex: none; line-height: 0; }
 /* Encima del lápiz, con la punta hacia él */
-.name-tip { position: absolute; z-index: 2; right: calc(3% + 24px); bottom: calc(3% + 62px); translate: 50% 0; margin: 0; padding: 10px 12px; white-space: nowrap; line-height: 1.3; font-weight: 800; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); pointer-events: none; animation: tip-in .15s ease; }
-.name-tip::after { content: ''; position: absolute; left: 50%; bottom: -9px; width: 14px; height: 14px; margin-left: -7px; border: solid var(--ink); border-width: 0 2.5px 2.5px 0; background: var(--card); transform: rotate(45deg); }
+.name-tip { position: absolute; z-index: 2; right: calc(3% + 24px); bottom: calc(3% + 62px); translate: 50% 0; margin: 0; padding: 10px 12px; white-space: nowrap; line-height: 1.3; font-weight: 800; border-radius: 8px; background: var(--ink); color: #fff; pointer-events: none; animation: tip-in .15s ease; }
+.name-tip::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 2px; background: var(--ink); transform: rotate(45deg); }
 @media (max-width: 600px) { .name-tip { right: calc(3% + 20px); bottom: calc(3% + 55px); } }
 .avatar-btn:active { transform: scale(.97); }
 .avatar-btn:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }

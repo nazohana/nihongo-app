@@ -6,7 +6,6 @@ import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
 import type { Topic, Subtopic } from '../lib/types'
 import { cutOf, patternOf } from '../lib/pattern'
 import { HeroHeader, Icon, Progress, Cover, PickGrid, Grade, ImgTag } from '../components/ui'
-import { UnfinishedCard } from '../components/Unfinished'
 import { SUB_DESC } from '../data/subinfo'
 import { ExamSection, PracticeCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
@@ -14,7 +13,7 @@ import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
 import { MissionsSection, SectionPage, WeeklySection, WeeklyView, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
-import { ContinueList } from '../components/Continue'
+import { ContinueIn, ContinueList } from '../components/Continue'
 import { ReelsSection } from '../components/Reels'
 import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
@@ -198,7 +197,7 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
       items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), art: patternOf(s.id), pct: completed[s.id], disabled: !hasContent(s) }))}
       onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)} />
   )
-  const unfinished = <UnfinishedCard start={start} named has={(scope) => scope === topic.id || topic.subtopics.some((s) => s.id === scope)} />
+  const unfinished = <ContinueIn start={start} has={(scope) => scope === topic.id || topic.subtopics.some((s) => s.id === scope)} />
   // La de guerrilla va al grano: bajo la cabecera, una frase y las tarjetas
   if (topic.id === TRAVEL) return (
     <div className="page">
@@ -229,7 +228,6 @@ export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub:
   return (
     <div className="page">
       <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} lead={descOf(sub) && <Es text={descOf(sub)} />} onBack={onBack} />
-      <UnfinishedCard start={start} has={(scope) => scope === sub.id} />
       {sub.words ? <WordList words={sub.words} /> : (
       <section className="card-section">
         <h2>Teoría</h2>

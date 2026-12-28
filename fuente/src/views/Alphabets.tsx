@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { Chev, Header, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
-import { UnfinishedCard } from '../components/Unfinished'
+import { ContinueIn } from '../components/Continue'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { buildKanaTest, buildKanjiTest } from '../lib/engine'
@@ -34,7 +34,6 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
   if (script) return (
     <div className="page" key={script.id}>
       <HeroHeader title={script.title} jp={script.jp} img={`./heads/${script.img}.webp`} onBack={() => setMode(null)} />
-      <UnfinishedCard start={start} named has={(scope) => scope.startsWith(script.id)} />
       {script.id === 'kanji' ? <KanjiSection start={start} /> : <KanaSection script={script.id} start={start} />}
       {next && (
         <div className="sub-grid alpha-list">
@@ -55,6 +54,7 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
     <div className="page" key="portada">
       <Header title="Alfabetos" jp="もじ" />
       <p className="alpha-intro">En japonés existen tres tipos de alfabetos, que se mezclan en una misma frase: hiragana, katakana y kanji. Empieza estudiando cada uno por separado, en este orden.</p>
+      <ContinueIn start={start} has={(scope) => SCRIPTS.some((s) => scope.startsWith(s.id))} />
       <div className="sub-grid alpha-list">
         {SCRIPTS.map((s) => {
           const done = s.groups.filter((g) => (completed[g] ?? 0) >= 80).length

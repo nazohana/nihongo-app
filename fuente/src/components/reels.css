@@ -1,10 +1,10 @@
 /* Reels: el módulo de Home, con tarjetas verticales, y su pantalla completa */
 .weekly-reels { --line: .053; --bg-top: #7b1f38; color: #fff6e6; }
-.reel-card { flex: 0 0 min(158px, 40vw); aspect-ratio: 9 / 15; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 12px; box-sizing: border-box; border: var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; scroll-snap-align: start; text-align: left; }
+.reel-card { flex: 0 0 min(158px, 40vw); display: flex; flex-direction: column; gap: 12px; padding: 12px 12px 8px; box-sizing: border-box; border: var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; scroll-snap-align: start; text-align: left; }
 .weekly .reel-card { position: relative; isolation: isolate; color: #fff6e6; }
 .reel-card::before { content: ''; position: absolute; z-index: -1; inset: 50% 0 0; background: linear-gradient(to top, rgb(var(--shade)) 60%, rgb(var(--shade) / 0)); }
 .reel-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-.reel-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-family: var(--round); font-weight: 700; font-size: max(13px, calc(17px + var(--fs, 0px))); line-height: 1.25; min-height: 3.75em; }
+.reel-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-family: var(--round); font-weight: 700; font-size: max(13px, calc(17px + var(--fs, 0px))); line-height: 1.25; }
 .reel-art { position: relative; display: block; aspect-ratio: 1; border: var(--border); border-radius: 14px; background: var(--card); overflow: hidden; }
 .reel-art > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .reel-card .reel-art { margin-top: 22px; overflow: visible; }
