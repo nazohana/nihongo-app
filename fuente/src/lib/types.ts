@@ -233,12 +233,31 @@ export type Activity = { means?: Meaning[] } & (
       explanation: string
       refs: ItemRef[]
     }
+  | {
+      /** Conversación en un chat con notas de voz y varias preguntas (lib/talks.ts) */
+      kind: 'talk'
+      label: string
+      /** id en content/conversaciones.txt */
+      talk: string
+      steps: TalkStep[]
+      /** Ilustración de la situación. Sin ella, hay que deducirla */
+      pic?: string
+      /** Escrita, para quien no puede escuchar */
+      read?: true
+      alt?: Activity
+      explanation: string
+      refs: ItemRef[]
+    }
 )
+
+export interface TalkOption { text: string; /** Ilustración (public/scenes), con `text` debajo */ img?: string; correct: boolean }
+/** Pregunta del chat, tras oír las notas de voz anteriores a `to` */
+export interface TalkStep { to: number; q: string; options: TalkOption[]; why: string }
 
 /** Palabra cantada: t = [inicio, fin] en segundos; dic = palabra base (verbos en forma ます). */
 export interface SongWord { jp: string; dic: string; es: string; t: number[] }
 export interface Song { id: string; title: string; es: string; credit: string; meaning: string; /** Crédito obligatorio de la voz */ voice: string; dur: number; lines: SongWord[][]; /** Hay que comprarla en la tienda (lib/weekly.ts) */ locked?: boolean }
-/** Fragmento de una canción que se escucha, en segundos */
+/** Fragmento de una canción que se escucha, en segundos. Con carpeta (talks/cafe), otro audio */
 export interface SongClip { song: string; t: [number, number] }
 /** Lo que se busca: la palabra tal como suena, o todas las formas de un verbo. */
 export interface SongFind { by: 'text' | 'base'; key: string; shown: string; hits: string[] }

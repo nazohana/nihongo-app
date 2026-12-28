@@ -982,6 +982,32 @@ const SRC = `
 神{かみ}さま|dios, espíritu protector
 ご縁{えん}|vínculo, encuentro con alguien
 福{ふく}|fortuna, buena suerte
+カルロス|Carlos (nombre)
+ガルシア|García (apellido)
+傘{かさ}|paraguas
+お客様{きゃくさま}|cliente (formal)
+ホット|caliente (una bebida)
+アイス|frío, con hielo (una bebida); helado
+けっこうです|no, gracias; está bien así
+いらっしゃい|bienvenido/a
+椅子{いす}|silla
+授業{じゅぎょう}|clase
+歯科{しか}|clínica dental
+五番線{ごばんせん}|vía 5
+青{あお}|azul (el color)
+サービス|servicio; regalo de la casa
+大人{おとな}|adulto
+カニ|cangrejo
+三日間{みっかかん}|tres días (duración)
+四日間{よっかかん}|cuatro días (duración)
+八日間{ようかかん}|ocho días (duración)
+和食{わしょく}|comida japonesa
+ロッカー|taquilla
+お風呂{ふろ}|baño, bañera
+水着{みずぎ}|bañador
+ジャケット|chaqueta
+ベンチ|banco (para sentarse)
+ご自由{じゆう}に どうぞ|sírvase usted mismo
 `
 
 export const GLOSSARY: { jp: string; es: string }[] = SRC.trim().split('\n').map((l) => {

@@ -42,6 +42,11 @@ SHEETS = {
  'g1-viaje': 'g-noche g-desayuno g-cartera g-cafe g-brindis g-comer g-museo g-paloma g-presentarse',
  'g2-viaje': 'g-precio g-probar g-tarjeta g-picante g-cuenta g-agua g-taxi g-billetes g-revisor',
  'g3-viaje': 'g-foto g-asiento g-equipaje g-perdido g-barriga g-pasaporte g-bienvenida g-calentar g-bolsa',
+ # Conversaciones para escuchar (content/conversaciones.txt)
+ 'c1-charlas': 'c-restaurante c-cafe c-ramen c-konbini c-ropa c-fruta c-correos c-museo c-regalo',
+ 'c2-charlas': 'c-oficina c-calle c-objetos c-almacenes c-familia c-parque c-visita c-piso c-gato',
+ 'c3-charlas': 'c-tarde c-dentista c-biblioteca c-cine c-festival c-taxi c-anden c-bus c-recuerdos',
+ 'c4-charlas': 'c-hotel c-fotos c-medico c-lapiz c-ryokan c-farmacia c-movil c-fuji c-koban',
  'w1-mundo': 'k-tokio k-eeuu k-italia k-francia k-suiza k-mexico k-rusia k-brasil k-alemania k-espana k-india k-londres k-finlandia k-california k-hotel k-cohete',
  'w2-ropa': 'k-falda k-mascarilla k-casco k-lana k-toalla k-pendientes k-pantalon k-gafas-sol k-mochila k-chaqueta k-boton k-tela k-cuaderno k-boli k-nota k-papel',
  'w3-comida': 'k-salsa k-tortilla k-pollo k-apio k-kiwi k-mousse k-ensalada k-yogur k-tempura k-gyoza k-konjac k-arroz-crudo k-te-leche k-whisky k-menu k-cafeteria',
@@ -123,4 +128,12 @@ if __name__ == '__main__':
         for sid, cx, cy in (('v-montana', .8286, .250), ('v-pez', .8286, .735)):
             s = .285 * W
             im.crop((int(cx * W - s / 2), int(cy * H - s / 2), int(cx * W + s / 2), int(cy * H + s / 2))).resize((300, 300), Image.LANCZOS).save(f'{out}/{sid}.webp', quality=72, method=6)
+    # La farmacia se repitió en una lámina propia; al reloj del pasillo se le tapa la hora, que daría la respuesta
+    if os.path.exists(f'{src}/c5-farmacia.png'):
+        im = Image.open(f'{src}/c5-farmacia.png').convert('RGB')
+        im.crop((50, 50, 974, 974)).resize((300, 300), Image.LANCZOS).save(f'{out}/c-farmacia.webp', quality=72, method=6)
+    if os.path.exists(f'{out}/c-tarde.webp') and os.path.exists(f'{src}/c3-charlas.png'):
+        im = Image.open(f'{src}/c3-charlas.png').convert('RGB')
+        im.paste(im.crop((222, 18, 302, 98)), (133, 18))
+        im.crop((20, 20, 326, 326)).save(f'{out}/c-tarde.webp', quality=72, method=6)
     if os.path.exists(f"{out}/v-manzana.webp"): numbers(out)

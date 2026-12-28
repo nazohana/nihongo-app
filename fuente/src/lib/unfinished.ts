@@ -17,7 +17,7 @@ export const KEEP_DAYS = 7
 const MAX_AGE = KEEP_DAYS * 24 * 3600 * 1000
 /** Para no llenar el espacio del dispositivo */
 const MAX = 12
-const KINDS: Record<Activity['kind'], true> = { choice: true, pairs: true, write: true, order: true, match: true, sequence: true, song: true }
+const KINDS: Record<Activity['kind'], true> = { choice: true, pairs: true, write: true, order: true, match: true, sequence: true, song: true, talk: true }
 
 /** La prueba de nivel se ofrece solo al empezar: no se continúa */
 export const canKeep = (s: QuizSpec) => !s.jlpt && !s.duel && !s.placement

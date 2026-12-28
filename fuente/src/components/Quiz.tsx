@@ -37,6 +37,7 @@ import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
 import { OrderAct } from './OrderAct'
 import { Words, ExamHelp, hasJa } from './Words'
 import { SongAct } from './SongAct'
+import { TalkAct } from './TalkAct'
 import { ClipPlayer } from './ClipPlayer'
 import { Pager, usePageActive } from './Pager'
 import { Join } from './Join'
@@ -83,7 +84,7 @@ const streakOf = (s: Pick<State, 'days' | 'pearls'>) => { const { days, saved } 
 const testTime = (s: number) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}` : `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`)
 
 /** Actividades que no se pueden responder sin oírlas */
-const needsEars = (a: Activity): a is Extract<Activity, { kind: 'choice' | 'order' }> => (a.kind === 'choice' && !!(a.speak || a.clip)) || (a.kind === 'order' && !!a.clip)
+const needsEars = (a: Activity): a is Extract<Activity, { kind: 'choice' | 'order' | 'talk' }> => (a.kind === 'talk' && !a.read) || (a.kind === 'choice' && !!(a.speak || a.clip)) || (a.kind === 'order' && !!a.clip)
 
 export type Extra = { pick?: number; val?: string; note?: string; order?: string[] }
 export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[]; /** Lo que el fallo ha apuntado en Repaso */ missed?: Missed; /** Se ha avisado de que la respuesta era correcta: vale como acierto */ fixed?: true } & Extra
@@ -327,6 +328,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
           {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={hearAgain}>Reactivar</button></p>}
           {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'song' && <SongAct a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'talk' && <TalkAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'match' && <MatchAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'sequence' && <SequenceAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
@@ -423,7 +425,7 @@ function contextOf(a: Extract<Activity, { kind: 'choice' | 'write' }>) {
 export const Stamp = ({ ok }: { ok: boolean }) => <span className={`stamp ${ok ? 'stamp-ok' : 'stamp-bad'}`} aria-hidden><span>{ok ? '✓' : '✗'}</span></span>
 
 /** Lo que se ve la card seleccionada antes de comprobar la respuesta */
-const SELECT_MS = 300
+export const SELECT_MS = 300
 function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'choice' }>>) {
   const active = usePageActive()
   const auto = active && !result

@@ -1,11 +1,12 @@
-/** Preguntas sobre un texto entero (misión, canción o historieta) para volver a hacerlas en Repaso, ya con el texto delante. */
+/** Preguntas sobre un texto entero (misión, canción, historieta o conversación) para volver a hacerlas en Repaso, ya con el texto delante. */
 import { SONGS } from '../data/songs'
 import { aboutSong } from './media'
 import { missionAsk, themes } from './mission'
 import { buildComic, comicAsk, comicOrder, slotWords, stories } from './stories'
+import { talkAct, talkById } from './talks'
 import type { Activity } from './types'
 
-/** `id`: «mision:<tema>:<dificultad>:<pregunta>», «cancion:<id>» o «historieta:<id>:<palabra>:<quiz u orden>». Nulo si ya no existe. */
+/** `id`: «mision:<tema>:<dificultad>:<pregunta>», «cancion:<id>», «charla:<id>» o «historieta:<id>:<palabra>:<quiz u orden>». Nulo si ya no existe. */
 function find(id: string): { from: string; a: Activity } | null {
   const [kind, key, x, y] = id.split(':')
   if (kind === 'mision') {
@@ -15,6 +16,10 @@ function find(id: string): { from: string; a: Activity } | null {
   if (kind === 'cancion') {
     const s = SONGS.find((s) => s.id === key)
     return s ? { from: 'Karaoke', a: aboutSong(s, true) } : null
+  }
+  if (kind === 'charla') {
+    const t = talkById(key)
+    return t ? { from: `Conversación «${t.title}»`, a: talkAct(t) } : null
   }
   const st = stories().find((s) => s.id === key)
   if (!st || !slotWords(st, false).includes(x)) return null
@@ -28,5 +33,5 @@ export function describeText(id: string): { jp: string; es: string; kind: string
   const hit = find(id)
   if (!hit) return { jp: '', es: 'Pregunta de una versión anterior', kind: 'Comprensión' }
   // De una historia que hay que ordenar, solo la primera frase
-  return { jp: hit.a.kind === 'sequence' ? hit.a.prompt.replace(/(?<=[。！？]).*/s, '') + '…' : hit.a.kind === 'choice' ? hit.a.prompt : '', es: `${hit.from}: ${hit.a.label}`, kind: 'Comprensión' }
+  return { jp: hit.a.kind === 'sequence' ? hit.a.prompt.replace(/(?<=[。！？]).*/s, '') + '…' : hit.a.kind === 'choice' ? hit.a.prompt : hit.a.kind === 'talk' ? talkById(hit.a.talk)!.lines[0].jp : '', es: `${hit.from}: ${hit.a.label}`, kind: 'Comprensión' }
 }

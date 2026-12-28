@@ -3,11 +3,13 @@ import { TOPIC_WORDS, VOCAB } from '../data/vocab'
 import { KANA } from '../data/kana'
 import { KANJI } from '../data/kanji'
 import { TOPICS } from '../data/topics'
+import { TRAVEL } from '../data/topics/t00'
 import { Asked, drawOne, grammarUnits, kanaUnits, kanjiUnits, PIC_KINDS, SUB_BY_ITEM, unitsFromRefs, vocabUnits, VOCAB_BY_ID, type Unit } from './engine'
 import { jlptSwap } from './jlpt'
 import { PLACEMENT_KINDS } from './placement'
 import { conjTargets } from './practice'
 import { getState } from './store'
+import { swapTalk, talkById } from './talks'
 import type { Activity, ItemRef, Subtopic } from './types'
 import { isIllustrated } from './visual'
 import { phraseRefs, tokenize } from './words'
@@ -33,7 +35,7 @@ function near(r: ItemRef, topic?: string, byCat = false): Unit[][] {
 
 /** Palabras de los textos del test: la misión, la canción o la historieta */
 function wordsIn(acts: Activity[]): Unit[] {
-  const texts = acts.flatMap((a) => (a.kind === 'choice' ? [a.passage ?? '', a.promptLang === 'ja' ? a.prompt : ''] : a.kind === 'sequence' ? [a.prompt] : a.kind === 'song' ? a.song.lines.flat().map((w) => w.dic) : []))
+  const texts = acts.flatMap((a) => (a.kind === 'choice' ? [a.passage ?? '', a.promptLang === 'ja' ? a.prompt : ''] : a.kind === 'sequence' ? [a.prompt] : a.kind === 'song' ? a.song.lines.flat().map((w) => w.dic) : a.kind === 'talk' ? talkById(a.talk)?.lines.map((l) => l.jp) ?? [] : []))
   const refs = new Map(texts.flatMap((t) => phraseRefs(tokenize(t))).map((r) => [r.id, r]))
   return unitsFromRefs([...refs.values()]).filter((u) => u.src === 'vocab')
 }
@@ -44,6 +46,7 @@ const idOf = (u: Unit) => (u.src === 'conj' || u.src === 'loose' ? u.ref.id : u.
 export function swapFor(a: Activity, acts: Activity[], { scope, review, topic }: { scope: string; review?: boolean; topic?: string }): Activity | null {
   const first = a.refs[0]
   if (first?.src === 'jlpt') { const other = jlptSwap(first.id, acts); if (other) return other }
+  if (a.kind === 'talk') { const other = swapTalk(a.talk, acts, scope.startsWith(TRAVEL)); if (other) return other }
   const asked = new Asked()
   for (const x of acts) asked.add(x)
   const home = topic ?? scope.match(/^t\d\d/)?.[0]
