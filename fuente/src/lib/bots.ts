@@ -116,3 +116,13 @@ export function aceRate(id: string, week: string, n: number): number {
   }).filter(Boolean).length
   return Math.round((aces / TRIES) * 100)
 }
+/** Acierto medio, en %, en una actividad de `n` preguntas, con las mismas partidas simuladas. Siempre igual para esa actividad. */
+export function hitRate(id: string, n: number): number {
+  let hits = 0
+  for (let i = 0; i < TRIES; i++) {
+    const bot = `reel|${id}|${i}`, r = (what: string) => chance(`${bot}|${what}`)
+    const { fail } = ROLES[Math.floor(r('rol') * ROLES.length)](HARDER_FROM, r, bot)
+    for (let q = 0; q < n; q++) if (r(`${q}`) >= fail * HARDER) hits++
+  }
+  return Math.round((hits / (TRIES * n)) * 100)
+}

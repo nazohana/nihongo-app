@@ -10,7 +10,7 @@ import { aceOf, isMoreDone, missionKinds, missionSpec, moreSpec, moreTitle, rout
 import { isMissionDone, missionOnRoute, missionScore, monthThemes, stageOf, type Theme } from '../lib/mission'
 import { visibleTopics } from '../lib/modules'
 import { currentTopic, opensAt } from '../lib/route'
-import { continueLabel, useUnfinished } from '../lib/unfinished'
+import { continueLabel, orResume, useUnfinished } from '../lib/unfinished'
 import { Es } from '../lib/furigana'
 import { getState, useStore, type State } from '../lib/store'
 import type { Story } from '../lib/stories'
@@ -23,10 +23,10 @@ export type WeeklyPlace = 'karaoke' | 'historietas'
 interface Item { key: string; title: string; es: string; img: string; /** Zona de la ruta */ zone?: string; done: boolean; pct?: number; open: () => void }
 interface Month { week: string; weeks: { week: string; item: Item }[]; /** Compradas en la tienda */ mine: Item[] }
 
-const TEXT: Record<WeeklyPlace, { title: string; text: string; button: string; page: string; jp: string; lead: string; foot: string }> = {
-  karaoke: { title: '¡Empieza el karaoke!', text: 'Una canción japonesa cada semana para cantar y aprender', button: 'Escuchar canción',
+const TEXT: Record<WeeklyPlace, { button: string; page: string; jp: string; lead: string; foot: string }> = {
+  karaoke: { button: 'Escuchar canción',
     page: 'Karaoke', jp: 'カラオケ', lead: 'Canta canciones japonesas de siempre y practica con sus palabras.', foot: 'Cada mes desbloquearás una canción por semana.' },
-  historietas: { title: '¡Lee una historieta!', text: 'Una historia corta cada semana con palabras que ya conoces', button: 'Ver historieta',
+  historietas: { button: 'Leer historieta',
     page: 'Historietas', jp: '漫画{まんが}', lead: 'Historias cortas de cuatro páginas, con palabras que ya conoces y un quiz.', foot: 'Cada mes desbloquearás una historieta por semana.' },
 }
 
@@ -88,10 +88,12 @@ export function MissionsSection({ start }: { start: StartQuiz }) {
 const Locked = ({ item, week }: { item: Item; week: string }) => <WeeklyCard img={item.img} tag="Bloqueada" place={item.zone} title={item.title} text={<>Se desbloqueará el <b>lunes {dayName(week)}</b></>} locked onOpen={item.open} />
 const dateTag = (week: string) => dayName(week).replace(/ de (...).*/, ' $1')
 
-/** Módulo de Home del karaoke o de las historietas: el botón abre la de esta semana y el header, su sección */
+/** Módulo de Home del karaoke o de las historietas: la de esta semana; «Ver todos» abre su sección */
 export function WeeklySection({ place, start, onOpen }: { place: WeeklyPlace; start: StartQuiz; onOpen: () => void }) {
-  const month = useMonth(place, start), { title, text, button } = TEXT[place]
-  return <WeeklyModule place={place} title={title} text={text} onOpen={onOpen} button={{ label: button, onClick: itemOf(month).open }} />
+  const now = itemOf(useMonth(place, (spec) => start(orResume(spec))))
+  const song = place === 'karaoke', what = song ? now.es : now.title
+  const text = now.done ? `Ya la has hecho esta semana, con un ${now.pct ?? 0}%. Repítela cuando quieras; el lunes llega otra.` : song ? 'Es la canción de esta semana. Escúchala, cántala y practica con sus palabras.' : 'Es la historieta de esta semana, con palabras que ya conoces y un quiz de 5 preguntas.'
+  return <WeeklyModule place={place} title={song ? `¡Canta «${what}»!` : `¡Lee «${what}»!`} text={text} onOpen={onOpen} button={{ label: TEXT[place].button, onClick: now.open }} />
 }
 
 /** Página con las del mes: las que ya han salido se pueden hacer y las demás dicen qué lunes se abren. Debajo, las compradas. */
@@ -121,8 +123,8 @@ const learn = (zone: Zone, start: StartQuiz) => start(moreSpec(zone, getState(),
 /** Módulo de Home: la zona de la Ruta en la que se está, con su animal. Cambia al pasar a la siguiente. */
 export function ZoneSection({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
   const zone = useStore(zoneNow)
-  return <WeeklyModule place="japon" img={`zona-${zone.id}`} title="Conoce más sobre Japón" text={`Tu ruta pasa por ${zone.name}. ¡Descubre su cultura, sus historias y sus leyendas!`} onOpen={onOpen}
-    button={{ label: `Aprender sobre ${zone.name}`, onClick: () => learn(zone, start) }} />
+  return <WeeklyModule place="japon" img={`zona-${zone.id}`} title={`Descubre ${zone.name}`} text={`Tu ruta pasa por aquí. Conoce su cultura con «${moreTitle(zone)}», en japonés sencillo.`} onOpen={onOpen}
+    button={{ label: `Aprender sobre ${zone.name}`, onClick: () => start(orResume(moreSpec(zone, getState(), weekOf()))) }} />
 }
 
 /** Su página: todas las zonas, abiertas las mismas que en la Ruta */

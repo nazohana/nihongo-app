@@ -1,4 +1,5 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react'
+import { dot, dotted } from '../lib/dot'
 import { Es, Ja } from '../lib/furigana'
 import { kanjiNumber } from '../lib/kanjiNumber'
 
@@ -8,8 +9,8 @@ export function Header({ title, jp, onBack, right }: { title: string; jp?: React
     <header className="page-head">
       {onBack && <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>}
       <div className="titles">
-        <h1>{title}</h1>
         {jp && <span className="jp-sub" lang="ja">{typeof jp === 'string' ? <Ja text={jp} /> : jp}</span>}
+        <h1>{title}</h1>
       </div>
       {right}
     </header>
@@ -21,7 +22,7 @@ export function Header({ title, jp, onBack, right }: { title: string; jp?: React
  * Sin `onBack` va dentro de una pantalla con su propia fila de salir, como la lectura de la misión.
  * `img` tiene que verse nítida a ese tamaño: public/heads (scripts/cabeceras.py) o public/covers, nunca las tarjetas de 360 px.
  */
-export function HeroHeader({ title, over, jp, img, art, shade, lead, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño sobre el título */ over?: string; jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Color del degradado, «r g b» */ shade?: string; /** Una frase bajo el título: de qué va la página */ lead?: ReactNode; onBack?: () => void; children?: ReactNode }) {
+export function HeroHeader({ title, over, jp, img, art, shade, lead, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño, lo primero */ over?: string; /** El nombre en japonés, siempre encima del español */ jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Color del degradado, «r g b» */ shade?: string; /** Una frase bajo el título: de qué va la página */ lead?: ReactNode; onBack?: () => void; children?: ReactNode }) {
   useEffect(() => { if (onBack) document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [img])
   return (
     <header className={`hero-head ${art ? 'hero-cut' : ''}`} style={shade ? { '--shade': shade } as CSSProperties : art}>
@@ -29,9 +30,9 @@ export function HeroHeader({ title, over, jp, img, art, shade, lead, onBack, chi
       {onBack && <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>}
       <div className="hero-head-text">
         {over && <span className="hero-head-over">{over}</span>}
-        <h1>{title}</h1>
         {jp && <span className="hero-head-jp" lang="ja"><Ja text={jp} /></span>}
-        {lead && <p className="hero-lead">{lead}</p>}
+        <h1>{title}</h1>
+        {lead && <p className="hero-lead">{dotted(lead)}</p>}
         {children}
       </div>
     </header>
@@ -43,8 +44,8 @@ export const SectionHero = ({ title, jp, img, children }: { title: string; jp?: 
   <header className="hero-head hero-sec">
     <img src={img} alt="" loading="lazy" draggable={false} />
     <div className="hero-head-text">
-      <h2>{title}</h2>
       {jp && <span className="hero-head-jp" lang="ja"><Ja text={jp} /></span>}
+      <h2>{title}</h2>
       {children}
     </div>
   </header>
@@ -53,7 +54,7 @@ export const SectionHero = ({ title, jp, img, children }: { title: string; jp?: 
 export function Switch({ on, onChange, label, sub }: { on: boolean; onChange: (v: boolean) => void; label: ReactNode; sub?: ReactNode }) {
   return (
     <label className="switch-row">
-      <span className="switch-label">{label}{sub && <small>{sub}</small>}</span>
+      <span className="switch-label">{label}{sub && <small>{dotted(sub)}</small>}</span>
       <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
       <span className="check-box" aria-hidden>✓</span>
     </label>
@@ -160,7 +161,7 @@ export function PickGrid({ items, selected, setSelected, onOpen, onStart, unit }
             <Grade pct={i.pct} />
             <span className="sub-body">
               <span className="li-title">{i.title}</span>
-              {i.desc && <span className="sub-desc">{typeof i.desc === 'string' ? <Es text={i.desc} /> : i.desc}</span>}
+              {i.desc && <span className="sub-desc">{typeof i.desc === 'string' ? <Es text={dot(i.desc)} /> : i.desc}</span>}
               <span className="sub-foot">
                 {!i.disabled && i.pct !== undefined && <Progress pct={i.pct} />}
                 <span className="sub-actions">

@@ -15,10 +15,13 @@ import { Es, Ja, RomajiOn } from '../lib/furigana'
 import { MissionsSection, SectionPage, WeeklySection, WeeklyView, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
 import { ContinueList } from '../components/Continue'
+import { ReelsSection } from '../components/Reels'
 import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
 import { DealsSection } from '../components/Deals'
-import { DONE_PCT, hasContent, subTest, topicTest } from '../lib/lesson'
+import { DONE_PCT, dueOf, hasContent, subTest, topicTest } from '../lib/lesson'
+import { lessonName, practice, stepNow, testOf } from '../lib/route'
+import { orResume } from '../lib/unfinished'
 import { testLength } from '../lib/pace'
 import { AccountPromo } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
@@ -90,16 +93,17 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
       <NextStop start={start} onOpen={onRoute} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       <MissionsSection start={start} />
+      <ReelsSection start={start} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
-      <VocabSection onOpen={openSection('vocabulario')} />
+      <VocabSection start={start} onOpen={openSection('vocabulario')} />
       {weekly('karaoke')}
       {weekly('historietas')}
-      <TravelCard onOpen={openTopic} />
+      <TravelCard start={start} onOpen={openTopic} />
       <DealsSection onShop={onShop} />
       {/* Los niveles van penúltimos: cierra la Ruta */}
-      <PracticeCard level="N5" onOpen={openSection('N5')} />
-      {unlocked.N4 && <PracticeCard level="N4" onOpen={openSection('N4')} />}
-      <RouteCard onOpen={onRoute} />
+      <PracticeCard start={start} level="N5" onOpen={openSection('N5')} />
+      {unlocked.N4 && <PracticeCard start={start} level="N4" onOpen={openSection('N4')} />}
+      <RouteCard start={start} onOpen={onRoute} />
     </div>
   )
 }
@@ -157,11 +161,11 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
 }
 
 /** Entrada a la pestaña Ruta, con los temas del N5 */
-function RouteCard({ onOpen }: { onOpen: () => void }) {
-  const completed = useStore((s) => s.completed)
-  const done = topicsOf('N5').some((t) => (completed[t.id] ?? 0) >= DONE_PCT)
+function RouteCard({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
+  const step = stepNow(useStore((s) => s))
   return (
-    <WeeklyModule place="ruta" img="japon" title="¿A qué esperas? Aprende ya japonés" text="¡Practica con tu ruta y aprende como recomiendan, paso a paso!" onOpen={onOpen} button={{ label: done ? 'Seguir la ruta' : 'Empezar la ruta', onClick: onOpen }} />
+    <WeeklyModule place="ruta" img="japon" title="¿A qué esperas? Aprende ya japonés" text={step ? `Paso a paso, como recomiendan. Tu próxima lección es «${lessonName(step)}», de la ruta «${step.topic.title}».` : 'Has hecho todas las lecciones abiertas. ¡Repásalas para no olvidarlas!'} onOpen={onOpen}
+      button={{ label: step ? 'Hacer la lección' : 'Repasar el N5', onClick: () => start(step ? testOf(step) : practice()) }} />
   )
 }
 
@@ -178,10 +182,10 @@ function TopicOmamori({ pair: [first, last], status }: { pair: [Topic, Topic]; s
   )
 }
 
-/** Japonés de guerrilla: el header y su botón abren el tema entero, donde están las lecciones y la que quedó a medias. */
-function TravelCard({ onOpen }: { onOpen: (t: Topic) => void }) {
-  const [topic] = topicsOf('viaje'), open = () => onOpen(topic)
-  return <WeeklyModule place="guerrilla" title={topic.title} text="Lo básico para viajar a Japón ¡y no morir en el intento!" onOpen={open} button={{ label: 'Practicar frases', onClick: open }} />
+/** Japonés de guerrilla: el grupo de frases que toca; «Ver todos» abre el tema entero. */
+function TravelCard({ start, onOpen }: { start: StartQuiz; onOpen: (t: Topic) => void }) {
+  const [topic] = topicsOf('viaje'), sub = useStore((s) => dueOf(topic.subtopics, s.completed))
+  return <WeeklyModule place="guerrilla" title={topic.title} text={`Lo básico para viajar a Japón. Te toca «${sub.title}»: ${TRAVEL_DESC[sub.id][0].toLowerCase()}${TRAVEL_DESC[sub.id].slice(1)}`} onOpen={() => onOpen(topic)} button={{ label: 'Practicar estas frases', onClick: () => start(orResume(subTest(sub))) }} />
 }
 
 export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: StartQuiz; onBack: () => void; onSub: (s: Subtopic) => void }) {

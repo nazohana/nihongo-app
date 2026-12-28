@@ -108,13 +108,13 @@ export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onS
       <div className="cal-end" ref={end}>
         {adh.total > 0 && (
           <div className="cal-kpis">
-            <p><b>{adh.pct}%</b>Adherencia<small>{adh.total === 1 ? 'Has estudiado el último día' : `${adh.done} de los últimos ${adh.total} días`}</small></p>
-            <p><b>{plural(longest)}</b>Racha más larga<small>{total === longest ? 'Es la que llevas ahora' : 'Tu récord'}</small></p>
+            <p><b>{adh.pct}%</b>Adherencia<small>{adh.total === 1 ? 'Has estudiado el último día.' : `${adh.done} de los últimos ${adh.total} días.`}</small></p>
+            <p><b>{plural(longest)}</b>Racha más larga<small>{total === longest ? 'Es la que llevas ahora.' : 'Tu récord.'}</small></p>
           </div>
         )}
         <button className="cal-shield" onClick={() => setInfo(true)} aria-haspopup="dialog">
           <Icon name="protector" size={64} className={shields ? '' : 'spent'} />
-          <span><b>{shields}</b>{shields === 1 ? 'Protector de racha' : 'Protectores de racha'}<small>{shields ? (shields === 1 ? 'Listo para usarse solo' : 'Listos para usarse solos') : 'Ahora no tienes ninguno'}</small></span>
+          <span><b>{shields}</b>{shields === 1 ? 'Protector de racha' : 'Protectores de racha'}<small>{shields ? (shields === 1 ? 'Listo para usarse solo.' : 'Listos para usarse solos.') : 'Ahora no tienes ninguno.'}</small></span>
           <span className="cal-more" aria-hidden>›</span>
         </button>
         {!study.has(today) && (

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { addDays } from '../lib/badges'
+import { dot, dotted } from '../lib/dot'
 import { Ja } from '../lib/furigana'
 import { WEEKLY_TIMES } from '../lib/pearls'
 import { Deadline } from './Deadline'
@@ -34,17 +35,17 @@ export function useCut() {
   return ref
 }
 
-/** Módulo de Home: header a todo el ancho, con su dibujo (public/media/<img>.webp) y las tarjetas dentro. `prize`: enseña el omamori dorado y el X3. `action`: el tiempo que queda, debajo del texto. `button`: su botón, si no lleva tarjetas: entonces es una tarjeta redondeada, con los márgenes de la página. `onOpen`: al tocar el header se abre su sección. */
-export function WeeklyModule({ place, img = place, title, text, prize, action, button, row, onOpen, children }: { place: 'misiones' | 'practica-n5' | 'practica-n4' | 'parada' | 'vocabulario' | 'japon' | 'karaoke' | 'historietas' | 'ruta' | 'guerrilla' | 'examen-n5' | 'examen-n4' | 'gangas'; img?: string; title: string; text: string; prize?: boolean; action?: ReactNode; button?: { label: string; onClick: () => void }; onOpen?: () => void; /** Las tarjetas, en una fila que se desliza de lado */ row?: boolean; children?: ReactNode }) {
+/** Módulo de Home: header a todo el ancho, con su dibujo (public/media/<img>.webp) y las tarjetas dentro. `prize`: enseña el omamori dorado y el X3. `action`: el tiempo que queda, debajo del texto. `button`: su botón, si no lleva tarjetas: entonces es una tarjeta redondeada, con los márgenes de la página, y toda ella va también al ejercicio que toca. `onOpen`: abre su sección, desde «Ver todos» o, si no hay `button`, al tocar el header. */
+export function WeeklyModule({ place, img = place, title, text, prize, action, button, row, onOpen, children }: { place: 'misiones' | 'reels' | 'practica-n5' | 'practica-n4' | 'parada' | 'vocabulario' | 'japon' | 'karaoke' | 'historietas' | 'ruta' | 'guerrilla' | 'examen-n5' | 'examen-n4' | 'gangas'; img?: string; title: string; text: string; prize?: boolean; action?: ReactNode; button?: { label: string; onClick: () => void }; onOpen?: () => void; /** Las tarjetas, en una fila que se desliza de lado */ row?: boolean; children?: ReactNode }) {
   const ref = useCut(), src = `./media/${img}.webp`, route = place === 'parada' || place === 'ruta'
   return (
     <section ref={ref} className={`weekly weekly-${place} ${children ? '' : 'weekly-solo'}`} id={place}>
       <div className="weekly-top">
         <img src={src} alt="" />
         {!children && <span className="weekly-fill"><img src={src} alt="" /></span>}
-        <div className="weekly-text">{prize && <WeeklyPrize />}<h2>{title}{onOpen && <span className="weekly-chev" aria-hidden>{'\u00a0›'}</span>}</h2><p>{text}</p>{action}{button && <button className={`btn weekly-go ${route ? 'primary' : 'secondary'}`} onClick={button.onClick}>{button.label}</button>}</div>
+        <div className="weekly-text">{prize && <WeeklyPrize />}<h2>{title}</h2><p>{dot(text)}</p>{action}{button && <button className={`btn weekly-go ${route ? 'primary' : 'secondary'}`} onClick={button.onClick}>{button.label}</button>}{button && onOpen && <button className="link weekly-all" onClick={onOpen}>Ver todos</button>}</div>
       </div>
-      {onOpen && <button className="weekly-open" onClick={onOpen} aria-label={`Ver ${title}`} />}
+      {(button || onOpen) && <button className="weekly-open" onClick={button?.onClick ?? onOpen} aria-label={button?.label ?? `Ver ${title}`} />}
       {children && <div className={`weekly-cards ${row ? 'row' : ''}`}>{children}</div>}
     </section>
   )
@@ -60,10 +61,10 @@ export function WeeklyCard({ img, art, tag, title, text, place, pct, done = pct 
       <span className="sub-body">
         {place && <span className="tag weekly-zone">{place}</span>}
         <span className="li-title"><Ja text={title} /></span>
-        <span className="sub-desc">{text}</span>
+        <span className="sub-desc">{dotted(text)}</span>
         {!over && ace !== undefined && <span className="weekly-ace">Solo el {ace}% acierta todo</span>}
         {!over && week && <Deadline weekly last={addDays(week, 6)} />}
-        {over ? <span className="sub-foot"><Progress pct={pct} />{week && <span className="sub-desc">El lunes, otra</span>}</span> : !locked && note && <span className="sub-foot"><span className="weekly-note">{note}</span></span>}
+        {over ? <span className="sub-foot"><Progress pct={pct} />{week && <span className="sub-desc">El lunes, otra.</span>}</span> : !locked && note && <span className="sub-foot"><span className="weekly-note">{note}</span></span>}
         {cta && <span className="btn primary card-cta">{cta}</span>}
       </span>
       {!locked && !disabled && !cta && <Chev />}

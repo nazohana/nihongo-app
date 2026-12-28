@@ -7,6 +7,10 @@ import type { State } from './store'
 import type { Subtopic, Topic } from './types'
 import { resume, unfinishedOf } from './unfinished'
 
+/** Cuál toca de una lista: el primero sin completar o, con todos completados, el de peor nota */
+export const dueOf = <T extends { id: string }>(list: T[], completed: Record<string, number>): T =>
+  list.find((x) => (completed[x.id] ?? 0) < DONE_PCT) ?? [...list].sort((a, b) => completed[a.id] - completed[b.id])[0]
+
 /** Con esta nota o más, un tema o un subtema está completado */
 export const DONE_PCT = 80
 export const hasContent = (s: Subtopic) => s.items.length > 0 || !!s.words?.length

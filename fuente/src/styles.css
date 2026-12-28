@@ -42,6 +42,7 @@ ruby rt { font-size: .5em; color: var(--muted); font-weight: 400; }
 .page-head .icon-btn { flex: none; }
 .page-head .icon-btn + .titles { padding-top: max(0px, calc((44px - var(--h1) * 1.2) / 2)); }
 .titles { flex: 1; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.titles:has(> .jp-sub:first-child) { display: flex; flex-direction: column; }
 .jp-sub { color: var(--muted); font-size: max(10px, calc(18px + var(--fs, 0px))); }
 .icon-btn { font-size: max(10px, calc(28px + var(--fs, 0px))); width: 44px; height: 44px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); display: grid; place-items: center; line-height: 1; }
 .muted { color: var(--muted); }
@@ -343,6 +344,8 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tabbar button.active { color: var(--ink); }
 /* La sección en la que se está: una carta con su icono y su nombre, que sobresale de la barra sin cambiar su alto, con el aro dorado del nivel actual y de la carta actual de la Ruta, y su sombra */
 .tabbar { position: relative; z-index: 5; }
+/* La carta de la pestaña activa, con su aro y su sombra, baja 10,5px más que el botón: tiene que caber */
+.tabbar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 .tabbar button { isolation: isolate; }
 .tabbar button.active::before { content: ''; position: absolute; z-index: -1; top: -18px; bottom: -1px; left: 50%; translate: -50% 0; box-sizing: border-box; width: min(66px, 100% - 2px); border: 2.5px solid var(--ink); border-radius: 14px; background: #fffdf8; box-shadow: 0 0 0 4px #ffd84d, 0 0 0 6.5px var(--ink), 3px 3px 0 6.5px var(--ink); }
 .tabbar button.active .tab-icon { translate: 0 -9px; }
@@ -1174,7 +1177,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .alpha-intro { font-size: max(10px, calc(17px + var(--fs, 0px))); line-height: 1.6; color: var(--muted); margin: 0 0 20px; }
 .alpha-list { grid-template-columns: 1fr; margin-bottom: 24px; }
 .alpha-list .li-title, .alpha-list .sub-desc { padding-right: 0; }
-.alpha-jp { white-space: nowrap; }
+.alpha-jp { margin-bottom: -4px; font-weight: 600; color: var(--muted); }
 
 /* Temas N5 con el N4 ya abierto: plegados en una tarjeta y, al desplegarlos, en tarjetas pequeñas sin barra de progreso */
 .level-fold { width: 100%; margin: 24px 0 0; flex-wrap: wrap; }

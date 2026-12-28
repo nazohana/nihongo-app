@@ -41,8 +41,9 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
           <button className="sub-card" onClick={() => setMode(next.id)}>
             <span className="sub-img"><img src={`./cards/${next.img}.webp`} alt="" /></span>
             <span className="sub-body">
-              <span className="sub-desc">Continúa con el siguiente</span>
-              <span className="li-title">Estudia {next.title.toLowerCase()} <span className="alpha-jp">(<Ja text={next.jp} />)</span></span>
+              <span className="sub-desc">Continúa con el siguiente.</span>
+              <span className="alpha-jp" lang="ja"><Ja text={next.jp} /></span>
+              <span className="li-title">Estudia {next.title.toLowerCase()}</span>
             </span>
             <Chev />
           </button>
@@ -61,7 +62,8 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
             <button key={s.id} className="sub-card" onClick={() => setMode(s.id)}>
               <span className="sub-img"><img src={`./cards/${s.img}.webp`} alt="" /><ImgTag text={done === s.groups.length ? '✓ Completado' : `${done}/${s.groups.length} grupos`} /></span>
               <span className="sub-body">
-                <span className="li-title">{s.title} <span className="alpha-jp">(<Ja text={s.jp} />)</span></span>
+                <span className="alpha-jp" lang="ja"><Ja text={s.jp} /></span>
+                <span className="li-title">{s.title}</span>
                 <span className="sub-desc">{s.desc}</span>
               </span>
               <Chev />

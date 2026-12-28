@@ -51,7 +51,8 @@
 .weekly-open { position: absolute; inset: 0 0 var(--cut, 0px); width: 100%; border: 0; border-radius: 0; background: none; }
 .weekly-open:focus-visible { outline: 3px solid var(--ink); outline-offset: -6px; }
 .weekly-cards, .weekly-text .btn { z-index: 1; }
-.weekly-chev { font-weight: 600; }
+/* Al apartado con todos los ejercicios: solo texto, del color del header */
+.weekly-text .weekly-all { position: relative; z-index: 1; align-self: center; margin: 6px 0 -10px; padding: 10px 16px; color: inherit; text-decoration-color: color-mix(in srgb, currentColor 60%, transparent); font-size: max(13px, calc(16px + var(--fs, 0px))); }
 /* La zona de Japón a la que pertenece */
 .weekly-zone { align-self: flex-start; }
 /* Aún no ha salido: gris y con su candado */
