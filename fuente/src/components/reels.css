@@ -1,5 +1,9 @@
 /* Reels: el módulo de Home, con tarjetas verticales, y su pantalla completa */
 .weekly-reels { --line: .053; --bg-top: #7b1f38; color: #fff6e6; }
+/* 24px de la descripción a las tarjetas; en pantallas anchas suben 34px sobre el dibujo */
+.weekly-reels .weekly-text { padding-bottom: 58px; justify-content: flex-end; }
+.weekly-reels .weekly-text p { margin-bottom: 0; }
+@media (max-width: 719px) { .weekly-reels .weekly-text { padding-bottom: 24px; } }
 .reel-card { flex: 0 0 min(158px, 40vw); aspect-ratio: 9 / 15; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 12px; box-sizing: border-box; border: var(--border); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; scroll-snap-align: start; text-align: left; }
 .weekly .reel-card { position: relative; isolation: isolate; color: #fff6e6; }
 .reel-card::before { content: ''; position: absolute; z-index: -1; inset: 50% 0 0; background: linear-gradient(to top, rgb(var(--shade)) 60%, rgb(var(--shade) / 0)); }

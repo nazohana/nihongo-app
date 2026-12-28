@@ -136,7 +136,7 @@ export default function App({ ready }: { ready: boolean }) {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topicFor('temas')} place={place} onShop={() => openShop()} onRoute={() => go('ruta')} onAccount={openAccount} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topicFor('temas')} place={place} onShop={() => openShop()} onRoute={() => go('ruta')} onRanking={() => go('ranking')} onProfile={openProfile} onAccount={openAccount} />}
           {t.id === 'ruta' && <RouteTab start={setQuiz} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
           {t.id === 'ranking' && <RankingView start={setQuiz} onAccount={openAccount} />}

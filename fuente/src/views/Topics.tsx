@@ -43,7 +43,7 @@ const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, 
 /** Secciones que se abren desde los headers de Home */
 type Section = WeeklyPlace | 'japon' | 'vocabulario' | 'N5' | 'N4'
 
-export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; onAccount: () => void }) {
+export function TopicsTab({ start, home, open, place, onRoute, onRanking, onProfile, onShop, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; onRanking: () => void; onProfile: () => void; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
   const [section, setSection] = useState<Section | null>(null)
@@ -92,7 +92,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onShop, onAccount
       <ContinueList start={start} />
       <NextStop start={start} onOpen={onRoute} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
-      <MissionsSection start={start} />
+      <MissionsSection start={start} onRanking={onRanking} onProfile={onProfile} />
       <ReelsSection start={start} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
