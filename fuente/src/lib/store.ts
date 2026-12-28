@@ -329,7 +329,10 @@ export function joinRanking() {
   queueMicrotask(notifyTestRecorded)
 }
 
+/** Ya se ha entrado en la Ruta (State.seen): la app se abre en ella */
+export const ROUTE_SEEN = 'pestaña/ruta'
 export function markSeen(id: string) {
+  if (state.seen.includes(id)) return
   update((s) => { if (!s.seen.includes(id)) s.seen.push(id) })
   queueMicrotask(notifyTestRecorded)
 }

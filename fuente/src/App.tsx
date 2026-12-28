@@ -12,7 +12,7 @@ import { RomajiOn } from './lib/furigana'
 import { WordTip } from './components/Words'
 import { showSnack, Snackbar } from './components/Snackbar'
 import { isNameRef, knownRefsOf } from './lib/words'
-import { dropReview, getState, replaceReview, useStore, setName } from './lib/store'
+import { dropReview, getState, markSeen, ROUTE_SEEN, replaceReview, useStore, setName } from './lib/store'
 import { deadline, duelWaits } from './lib/duels'
 import { timeLeft } from './lib/today'
 import { redeem } from './lib/gifts'
@@ -45,8 +45,8 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id']
 /** La app se ha abierto tocando el aviso de un test a medias */
 const REMINDED = pendingTest ? null : reminderTest()
-/** Al volver de Google se abre Perfil, donde se ve si se ha entrado; si se entró para ver el resultado de un test, sale ese test. */
-const FIRST_TAB: TabId = googleReturn && !pendingTest ? 'perfil' : 'temas'
+/** La app se abre en Home hasta que se entra en la Ruta; desde la siguiente vez, en la Ruta. Al volver de Google se abre Perfil, donde se ve si se ha entrado; si se entró para ver el resultado de un test, sale ese test. */
+const FIRST_TAB: TabId = googleReturn && !pendingTest ? 'perfil' : getState().seen.includes(ROUTE_SEEN) ? 'ruta' : 'temas'
 
 export type StartQuiz = (spec: QuizSpec) => void
 
@@ -81,6 +81,7 @@ export default function App({ ready }: { ready: boolean }) {
   const closePath = () => setPath(false)
   useEffect(startBack, [])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
+  useEffect(() => { if (tab === 'ruta') markSeen(ROUTE_SEEN) }, [tab])
   // Desde la portada de otra pestaña, atrás lleva a Home
   useBack(tab !== 'temas', () => go('temas'), 'pestaña')
   /** Abre Perfil en su pantalla principal */
