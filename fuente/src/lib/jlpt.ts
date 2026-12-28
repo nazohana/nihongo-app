@@ -5,8 +5,10 @@ import { N5 } from '../data/jlpt/n5'
 import { N4 } from '../data/jlpt/n4'
 import { JLPT_ES } from '../data/jlpt/es'
 import { JLPT_PICS, PIC_PLAN } from '../data/jlpt/pics'
+import { JLPT_AUDIO } from '../data/jlpt/audio'
 import { shuffle } from './random'
 import { EXAM_PASS } from './store'
+import { VOICE } from './talks'
 
 type Choice = Extract<Activity, { kind: 'choice' }>
 
@@ -43,6 +45,15 @@ const options = (list: string[], pics?: string[]): ChoiceOption[] => shuffle(lis
 const toLine = (l: string): SpokenLine => ({ v: l[0] as 'f' | 'm', t: l.slice(2) })
 const WHO = { n: '', f: '女{おんな}：', m: '男{おとこ}：' }
 
+/** Voces grabadas de cada pregunta de escucha: quien narra, la mujer y el hombre. Se turnan, igual que en scripts/voces_jlpt.py */
+export const JLPT_CASTS = [{ n: 'm2', f: 'f2', m: 'm1' }, { n: 'f2', f: 'f1', m: 'm2' }]
+export const jlptParts = (rec: { id: string; parts: number[] }) => rec.parts.map((i) => JLPT_AUDIO[rec.id].t[i])
+/** Crédito obligatorio de las voces */
+export function jlptCredit(id: string) {
+  const [, mondai, i] = id.split('-'), c = JLPT_CASTS[+i % 2]
+  return (mondai === 'hatsuwa' ? [c.m, c.n] : [c.f, c.m, c.n]).map((v) => `VOICEVOX:${VOICE[v]}`).join(', ').replace(/, (?=[^,]*$)/, ' y ')
+}
+
 /** Pregunta a partir de su id: «N5-kanji-3», o «N5-tanbun-1-0» en los textos (texto 1, pregunta 0). */
 export function jlptActivity(id: string): Choice | null {
   const [lv, mondai, i, j] = id.split('-') as [JlptLevel, Mondai, string, string?]
@@ -73,6 +84,7 @@ export function jlptActivity(id: string): Choice | null {
     return {
       ...written, hidePrompt: true, speak: d.q,
       lines: [{ v: 'n', t: d.scene }, ...said, { v: 'n', t: d.q }],
+      rec: { id, parts: [...Array(said.length + 2).keys()] },
       alt: { ...written, label: 'Lee el diálogo y responde' },
     }
   }
@@ -83,6 +95,8 @@ export function jlptActivity(id: string): Choice | null {
     return {
       ...written, speak: q, hideOptions: true, hidePrompt: mondai === 'sokuji',
       lines: [{ v: mondai === 'sokuji' ? 'f' : 'n', t: q }, ...o.flatMap((x, k): SpokenLine[] => [{ v: 'n', t: `${k + 1}。` }, { v: 'm', t: x.text }])],
+      // En la grabación: el enunciado, las opciones en el orden del banco y los números
+      rec: { id, parts: [0, ...o.flatMap((x, k) => [1 + opts.length + k, 1 + opts.indexOf(x.text)])] },
       alt: { ...written, label: mondai === 'sokuji' ? 'Lee y elige la respuesta natural' : 'Lee la situación: ¿qué se dice?' },
     }
   }

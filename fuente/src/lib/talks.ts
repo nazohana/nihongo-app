@@ -15,7 +15,7 @@ interface Ask { /** Cuántas notas de voz se han oído al preguntar */ to: numbe
 export interface Talk { id: string; level: number; topics: string[]; title: string; /** Con cuáles se confunde su ilustración */ like: string[]; people: Record<Who, { name: string; voice: string }>; lines: TalkLine[]; asks: Ask[] }
 
 /** Crédito obligatorio de cada voz */
-const VOICE: Record<string, string> = { f1: '四国めたん', f2: '波音リツ', m1: '玄野武宏', m2: '青山龍星' }
+export const VOICE: Record<string, string> = { f1: '四国めたん', f2: '波音リツ', m1: '玄野武宏', m2: '青山龍星' }
 export const creditOf = (t: Talk) => Object.values(t.people).map((p) => `VOICEVOX:${VOICE[p.voice]}`).join(' y ')
 
 function parse(): Talk[] {
