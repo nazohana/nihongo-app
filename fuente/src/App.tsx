@@ -1,3 +1,5 @@
+import { startSkeletons } from './lib/skeleton'
+import './components/skeleton.css'
 import { useEffect, useState } from 'react'
 import { Quiz, type QuizSpec } from './components/Quiz'
 import { TopicsTab } from './views/Topics'
@@ -82,6 +84,7 @@ export default function App({ ready }: { ready: boolean }) {
   const openPath = () => setPath(true)
   const closePath = () => setPath(false)
   useEffect(startBack, [])
+  useEffect(() => { if (ready) return startSkeletons() }, [ready])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   useEffect(() => { if (tab === 'ruta') markSeen(ROUTE_SEEN) }, [tab])
   // Desde la portada de otra pestaña, atrás lleva a Home
