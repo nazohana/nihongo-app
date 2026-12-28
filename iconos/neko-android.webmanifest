@@ -1,0 +1,28 @@
+{
+  "name": "Nekongo",
+  "short_name": "Nekongo",
+  "start_url": "../index.html",
+  "display": "standalone",
+  "background_color": "#ebe2d0",
+  "theme_color": "#ebe2d0",
+  "icons": [
+    {
+      "src": "neko.png",
+      "sizes": "360x360",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "neko-332.png",
+      "sizes": "332x332",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "fondo.png",
+      "sizes": "768x768",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
