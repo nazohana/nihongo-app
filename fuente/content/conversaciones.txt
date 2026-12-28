@@ -1,0 +1,913 @@
+// Conversaciones de dos personas para escuchar: un chat con notas de voz en el que el gato pregunta después de cada parte (components/TalkAct.tsx).
+// Las situaciones son las de cualquier libro de japonés, pero los diálogos son propios: no copies los de ningún libro ni sus audios.
+// @id|tema a partir del cual sale|temas con los que encaja|título|parecidas a (las que no pueden salir juntas al elegir la ilustración)
+//     «t00» entre los temas: sale también en Japonés de guerrilla. La ilustración es public/scenes/c-<id>.webp y el audio, public/talks/<id>.m4a.
+// A|quién es|voz   y   B|quién es|voz        voces: f1, f2 (mujeres), m1, m2 (hombres), en scripts/conversaciones.py
+// A: japonés | español       una nota de voz
+// ? pregunta sobre las notas de voz que lleva encima. Con «??», a veces se pregunta en su lugar qué está pasando, con cuatro ilustraciones.
+// = la respuesta     - las otras (dos o tres). Con #viñeta delante, la opción es una de public/scenes con ese nombre debajo.
+// ! por qué, para quien falla
+// No cambies los id ni los reutilices. Al cambiar un diálogo: python3 scripts/conversaciones.py <id> (vuelve a grabarlo) y node scripts/revisar_conversaciones.mjs
+
+@oficina|1|t01|Primer día en la oficina|
+A|Tanaka|f2
+B|Carlos|m1
+A: はじめまして。田中{たなか}です。どうぞ よろしく。 | Encantada. Soy Tanaka. Un placer.
+?? ¿Qué hace la mujer?
+= Se presenta
+- Se despide
+- Pide perdón
+! «はじめまして» solo se dice al conocer a alguien, y «田中{たなか}です» es «soy Tanaka».
+B: はじめまして。カルロスです。スペインから 来{き}ました。 | Encantado. Soy Carlos. Vengo de España.
+? ¿De dónde viene Carlos?
+= #k-espana España
+- #k-mexico México
+- #k-italia Italia
+- #k-brasil Brasil
+! «スペインから 来{き}ました» = «vengo de España».
+A: カルロスさんは 学生{がくせい}ですか。 | ¿Es usted estudiante, Carlos?
+B: いいえ、会社員{かいしゃいん}です。 | No, trabajo en una empresa.
+? ¿A qué se dedica Carlos?
+= #k-oficinista Oficinista
+- #v-estudiante Estudiante
+- #v-medico Médico
+- #v-profesora Profesor
+! Le preguntan si es estudiante (学生{がくせい}) y dice que no: es 会社員{かいしゃいん}, empleado de una empresa.
+
+@calle|1|t01,t02,t00|Una turista pregunta en la calle|
+A|Turista|f1
+B|Chico|m1
+A: すみません。英語{えいご}が できますか。 | Perdona, ¿hablas inglés?
+?? ¿Qué quiere saber la turista?
+= Si él habla inglés
+- Si él es inglés
+- Si él da clases de inglés
+! «英語{えいご}が できますか» = «¿hablas inglés?».
+B: すみません、英語{えいご}は できません。日本語{にほんご}と 中国語{ちゅうごくご}が できます。 | Lo siento, inglés no hablo. Hablo japonés y chino.
+? ¿Qué idiomas habla él?
+= Japonés y chino
+- Japonés e inglés
+- Chino e inglés
+! Dice 日本語{にほんご} (japonés) と 中国語{ちゅうごくご} (chino). El inglés, できません.
+A: 私{わたし}も 日本語{にほんご}が 少{すこ}し できます。 | Yo también hablo un poco de japonés.
+B: すごいですね！ お国{くに}は どちらですか。 | ¡Qué bien! ¿De qué país es?
+A: フランスです。 | De Francia.
+? ¿De qué país es ella?
+= #k-francia Francia
+- #k-italia Italia
+- #k-eeuu Estados Unidos
+- #k-alemania Alemania
+! «お国{くに}は どちらですか» = «¿de qué país es?», y contesta フランス, Francia.
+
+@objetos|2|t02|En objetos perdidos|koban
+A|Empleado|m2
+B|Chica|f1
+A: この 傘{かさ}は お客様{きゃくさま}のですか。 | ¿Este paraguas es suyo?
+?? ¿Qué le enseña el empleado?
+= #v-paraguas Un paraguas
+- #v-zapatos Unos zapatos
+- #v-libro Un libro
+- #v-reloj Un reloj
+! 傘{かさ} es «paraguas», y 〜のですか pregunta de quién es.
+B: いいえ、それは 私{わたし}のじゃ ありません。私{わたし}のは あの 赤{あか}い 傘{かさ}です。 | No, ese no es mío. El mío es aquel paraguas rojo.
+? ¿Cuál es el paraguas de ella?
+= Uno rojo que está más lejos
+- El que tiene el empleado
+- Uno azul que está más lejos
+! «あの 赤{あか}い 傘{かさ}» = «aquel paraguas rojo». あの es para lo que está lejos de los dos.
+A: これですね。はい、どうぞ。 | Este, ¿verdad? Aquí tiene.
+B: ありがとうございます。あ、その かばんも 私{わたし}のです！ | Muchas gracias. ¡Ah, ese bolso también es mío!
+? ¿Qué más es de ella?
+= #v-bolso Un bolso
+- #v-llave Una llave
+- #v-gafas Unas gafas
+- #v-sombrero Un sombrero
+! «その かばんも 私{わたし}のです» = «ese bolso también es mío».
+
+@almacenes|2|t02,t08,t00|En unos grandes almacenes|ropa,hotel
+A|Cliente|m1
+B|Dependienta|f2
+A: すみません。トイレは どこですか。 | Perdone, ¿dónde está el baño?
+?? ¿Qué busca el cliente?
+= #v-aseo El baño
+- #k-ascensor El ascensor
+- #k-cafeteria La cafetería
+- #v-banco El banco
+! «トイレは どこですか» = «¿dónde está el baño?».
+B: トイレは あそこです。エレベーターの となりです。 | El baño está allí, al lado del ascensor.
+? ¿Dónde está?
+= Al lado del ascensor
+- Dentro del ascensor
+- Enfrente de la cafetería
+! «エレベーターの となり» = «al lado del ascensor».
+A: レストランも ここですか。 | ¿Los restaurantes también están aquí?
+B: いいえ、レストランは 八階{はっかい}です。 | No, los restaurantes están en la octava planta.
+? ¿En qué planta están los restaurantes?
+= En la octava
+- En la cuarta
+- En la primera
+! 八階{はっかい} es la octava planta. La primera es 一階{いっかい}, y la cuarta, 四階{よんかい}.
+
+@familia|3|t03|Una foto de familia|
+A|Amiga|f1
+B|Chico|m1
+A: これは だれですか。 | ¿Quién es esta?
+B: 私{わたし}の 母{はは}です。 | Es mi madre.
+?? ¿Por quién pregunta?
+= #v-madre Su madre
+- #v-padre Su padre
+- #akita-abuela Su abuela
+- #v-bebe Un bebé
+! 母{はは} es «mi madre». Mi padre sería 父{ちち}.
+A: きれいな 方{かた}ですね。お母{かあ}さんは おいくつですか。 | ¡Qué guapa! ¿Cuántos años tiene tu madre?
+B: 五十二歳{ごじゅうにさい}です。 | Tiene cincuenta y dos.
+? ¿Cuántos años tiene?
+= 52
+- 42
+- 25
+! 五十二{ごじゅうに} = cinco dieces y dos: 52.
+A: ご兄弟{きょうだい}が いますか。 | ¿Tienes hermanos?
+B: はい。姉{あね}が 二人{ふたり} います。 | Sí, tengo dos hermanas mayores.
+? ¿Qué hermanos tiene él?
+= Dos hermanas mayores
+- Dos hermanos pequeños
+- Ninguno
+! 姉{あね} es «hermana mayor», y 二人{ふたり}, «dos personas».
+
+@parque|3|t03|Una charla en el parque|
+A|Señora|f2
+B|Padre|m2
+A: かわいいですね！ お子{こ}さんは 何歳{なんさい}ですか。 | ¡Qué mono! ¿Cuántos años tiene su hijo?
+?? ¿Qué pregunta la señora?
+= La edad del niño
+- El nombre del niño
+- Cuántos hijos tiene él
+! 何歳{なんさい}ですか pregunta la edad.
+B: 三歳{さんさい}です。来月{らいげつ} 四歳{よんさい}に なります。 | Tiene tres. El mes que viene cumple cuatro.
+? ¿Cuántos años tiene ahora?
+= Tres
+- Cuatro
+- Uno
+! Ahora tiene 三歳{さんさい}, tres. 来月{らいげつ} es «el mes que viene»: entonces cumplirá cuatro.
+A: この 近{ちか}くに 住{す}んで いますか。 | ¿Viven por aquí cerca?
+B: はい。妻{つま}と 子{こ}どもと 三人{さんにん}で 住{す}んで います。 | Sí. Vivimos los tres: mi mujer, el niño y yo.
+? ¿Con quién vive él?
+= Con su mujer y su hijo
+- Con sus padres y su hijo
+- Solo con su hijo
+! 妻{つま} es «mi mujer». Son 三人{さんにん}, tres personas en total.
+
+@restaurante|4|t04,t00|Al entrar en un restaurante|cafe,ramen
+A|Camarera|f2
+B|Cliente|m1
+A: こんばんは。いらっしゃいませ。何名様{なんめいさま}ですか。 | Buenas noches, bienvenido. ¿Cuántos son?
+?? ¿Qué pregunta la camarera?
+= Cuántas personas son
+- Si tienen reserva
+- Qué van a beber
+! 何名様{なんめいさま}ですか = «¿cuántos son?». Te lo dirán al entrar en casi cualquier restaurante.
+B: 二人{ふたり}です。窓{まど}の 近{ちか}くの 席{せき}は ありますか。 | Dos. ¿Hay una mesa cerca de la ventana?
+? ¿Qué mesa quiere?
+= Para dos, cerca de la ventana
+- Para tres, cerca de la ventana
+- Para dos, cerca de la puerta
+! 二人{ふたり} son dos personas, y 窓{まど}, «ventana».
+A: はい、こちらへ どうぞ。すみませんが、お支払{しはら}いは 現金{げんきん}だけです。 | Sí, por aquí, por favor. Disculpe, solo aceptamos efectivo.
+B: はい、大丈夫{だいじょうぶ}です。 | De acuerdo, no hay problema.
+? ¿Cómo se paga en este restaurante?
+= Solo en efectivo
+- Solo con tarjeta
+- En efectivo o con tarjeta
+! 現金{げんきん}だけ = «solo en efectivo».
+
+@cafe|4|t04,t00|Pedir en una cafetería|restaurante,ramen
+A|Camarero|m1
+B|Clienta|f1
+A: ご注文{ちゅうもん}は お決{き}まりですか。 | ¿Ya sabe qué va a pedir?
+B: コーヒーを 一{ひと}つ お願{ねが}いします。 | Un café, por favor.
+?? ¿Qué pide la clienta?
+= #v-cafe Un café
+- #v-te Un té
+- #v-zumo Un zumo
+- #v-cerveza Una cerveza
+! Pide コーヒー, café, y solo uno: 一{ひと}つ.
+A: ホットですか、アイスですか。 | ¿Caliente o frío?
+B: アイスで お願{ねが}いします。 | Frío, por favor.
+? ¿Cómo lo quiere?
+= Frío, con hielo
+- Caliente
+- Para llevar
+! ホット es caliente y アイス, frío, con hielo.
+A: ケーキも いかがですか。 | ¿Le apetece también un trozo de tarta?
+B: いいえ、けっこうです。 | No, gracias.
+? ¿Quiere tarta?
+= No quiere
+- Sí, un trozo
+- Sí, dos trozos
+! けっこうです, después de いいえ, es «no, gracias».
+
+@ramen|4|t04,t00|En la barra de un local de ramen|restaurante,cafe
+A|Cocinero|m2
+B|Clienta|f1
+A: いらっしゃい！ 何{なに}に しますか。 | ¡Bienvenida! ¿Qué va a ser?
+B: ラーメンと ビールを ください。 | Un ramen y una cerveza, por favor.
+?? ¿Qué pide la clienta?
+= Ramen y cerveza
+- Ramen y agua
+- Curry y cerveza
+! Pide ラーメン と ビール: ramen y cerveza.
+A: 卵{たまご}を 入{い}れますか。 | ¿Le pongo huevo?
+B: 卵{たまご}は 好{す}きじゃ ありません。肉{にく}を お願{ねが}いします。 | No me gusta el huevo. Carne, por favor.
+? ¿Qué quiere que le ponga?
+= #v-carne Carne
+- #v-huevo Huevo
+- #v-pescado Pescado
+- #v-verdura Verdura
+! El huevo (卵{たまご}) no le gusta. Pide 肉{にく}, carne.
+B: すみません、お水{みず}を ください。 | Perdone, ¿me da agua?
+A: お水{みず}は あそこです。ご自由{じゆう}に どうぞ。 | El agua está allí. Sírvase usted misma.
+? ¿Qué le dice el cocinero del agua?
+= Que se la sirva ella
+- Que hay que pagarla
+- Que ya no queda
+! ご自由{じゆう}に どうぞ = «sírvase usted mismo». En muchos locales el agua es gratis y está a mano.
+
+@visita|4|t04,t07|De visita en casa de una amiga|piso
+A|Anfitriona|f2
+B|Invitado|m1
+A: いらっしゃい！ どうぞ、入{はい}って ください。 | ¡Bienvenido! Pasa, por favor.
+B: お邪魔{じゃま}します。 | Con permiso.
+?? ¿Qué está haciendo él?
+= Entrar en casa de una amiga
+- Irse de casa de una amiga
+- Entrar en una tienda
+! お邪魔{じゃま}します se dice al entrar en casa de otra persona.
+A: お茶{ちゃ}を 飲{の}みますか。 | ¿Quieres té?
+B: すみません、お茶{ちゃ}は あまり 飲{の}みません。 | Perdona, no suelo beber té.
+A: じゃあ、ジュースは？ | ¿Y un zumo?
+B: はい、お願{ねが}いします。 | Sí, por favor.
+? ¿Qué va a beber?
+= #v-zumo Zumo
+- #v-te Té
+- #v-agua Agua
+- #v-leche Leche
+! El té no le va mucho (あまり 飲{の}みません). Dice que sí al ジュース, el zumo.
+A: 晩{ばん}ご飯{はん}も 食{た}べますか。今日{きょう}は カレーです。 | ¿Te quedas también a cenar? Hoy hay curry.
+B: わあ、カレーは 大好{だいす}きです！ | ¡Hala, me encanta el curry!
+? ¿Qué hay para cenar?
+= #v-curry Curry
+- #v-ramen Ramen
+- #v-sushi Sushi
+- #v-pizza Pizza
+! 今日{きょう}は カレーです = «hoy hay curry».
+
+@piso|5|t05|Ver un piso para alquilar|visita
+A|Agente|m2
+B|Clienta|f1
+A: ここが 部屋{へや}です。どうですか。 | Esta es la habitación. ¿Qué le parece?
+B: 明{あか}るい 部屋{へや}ですね。でも、少{すこ}し 狭{せま}いです。 | Qué habitación tan luminosa. Pero es un poco pequeña.
+?? ¿Qué le parece a ella?
+= Luminosa, pero pequeña
+- Grande, pero oscura
+- Luminosa y grande
+! 明{あか}るい es «luminoso» y 狭{せま}い, «estrecho, pequeño».
+B: 冷蔵庫{れいぞうこ}は ありますか。 | ¿Hay nevera?
+A: はい、あります。でも、ベッドは ありません。 | Sí. Pero no hay cama.
+? ¿Qué hay ya en el piso?
+= #v-nevera Una nevera
+- #v-cama Una cama
+- #v-tele Una tele
+- #v-sofa Un sofá
+! 冷蔵庫{れいぞうこ}は… はい、あります: hay nevera. Cama, no: ベッドは ありません.
+B: 駅{えき}は 近{ちか}いですか。 | ¿La estación está cerca?
+A: 歩{ある}いて 五分{ごふん}です。となりに スーパーも あります。 | A cinco minutos a pie. Y al lado hay un supermercado.
+? ¿Qué hay justo al lado?
+= #v-super Un supermercado
+- #v-estacion La estación
+- #v-parque Un parque
+- #v-hospital Un hospital
+! となりに スーパーも あります. La estación está a cinco minutos andando.
+
+@gato|5|t05|¿Dónde está el gato?|
+A|Niña|f1
+B|Padre|m2
+A: お父{とう}さん、ねこが いません！ | ¡Papá, el gato no está!
+?? ¿Qué le pasa a la niña?
+= No encuentra al gato
+- No encuentra a su padre
+- Quiere tener un gato
+! ねこが いません = «el gato no está».
+B: 椅子{いす}の 下{した}は？ | ¿Y debajo de la silla?
+A: 椅子{いす}の 下{した}にも、ベッドの 上{うえ}にも いません。 | No está ni debajo de la silla ni encima de la cama.
+? ¿Dónde ha mirado ya la niña?
+= Debajo de la silla y encima de la cama
+- Encima de la silla y debajo de la cama
+- Debajo de la mesa y encima de la cama
+! 下{した} es «debajo» y 上{うえ}, «encima».
+B: あ、いました！ 箱{はこ}の 中{なか}です。 | ¡Ah, aquí está! Dentro de la caja.
+? ¿Dónde estaba?
+= #gato-dentro Dentro de la caja
+- #gato-debajo Debajo de la mesa
+- #gato-encima Encima de la mesa
+! 箱{はこ}の 中{なか} = «dentro de la caja».
+
+@tarde|6|t06|Llegan tarde a clase|
+A|Chico|m1
+B|Chica|f2
+A: 今{いま} 何時{なんじ}ですか。 | ¿Qué hora es?
+B: 九時{くじ} 十分{じゅっぷん}です。 | Las nueve y diez.
+? ¿Qué hora es?
+= 9:10
+- 7:10
+- 9:20
+! 九時{くじ} son las nueve (las siete, 七時{しちじ}) y 十分{じゅっぷん}, diez minutos.
+A: え！ 授業{じゅぎょう}は 九時{くじ}からですよ！ | ¡Eh! ¡Que la clase es a las nueve!
+B: 急{いそ}ぎましょう！ | ¡Démonos prisa!
+?? ¿Qué les pasa?
+= Que llegan tarde a clase
+- Que llegan pronto a clase
+- Que hoy no hay clase
+! La clase empieza a las nueve (九時{くじ}から) y ya pasan diez minutos.
+A: 授業{じゅぎょう}は 何時{なんじ}までですか。 | ¿Hasta qué hora es la clase?
+B: 十二時{じゅうにじ}までです。それから、昼{ひる}ご飯{はん}を 食{た}べましょう。 | Hasta las doce. Después, vamos a comer.
+? ¿Qué harán después de clase?
+= #comer Comer
+- #tele Ver la tele
+- #estudiar Estudiar
+- #dormir Dormir
+! 昼{ひる}ご飯{はん}を 食{た}べましょう = «vamos a comer».
+
+@dentista|6|t06|Pedir hora en el dentista|medico
+A|Recepcionista|f2
+B|Paciente|m1
+A: はい、山田{やまだ}歯科{しか}です。 | Clínica dental Yamada, dígame.
+B: もしもし。歯{は}が 痛{いた}いです。今日{きょう}、時間{じかん}は ありますか。 | Hola. Me duele una muela. ¿Tienen hora para hoy?
+?? ¿Por qué llama?
+= Le duele una muela
+- Le duele la cabeza
+- Quiere cambiar la hora
+! 歯{は} es «diente, muela», y 痛{いた}い, «que duele».
+A: 四時{よじ}と 六時{ろくじ}が あります。 | Hay a las cuatro y a las seis.
+B: 六時{ろくじ}に お願{ねが}いします。 | A las seis, por favor.
+? ¿Qué hora elige?
+= Las seis
+- Las cuatro
+- Las nueve
+! Le ofrecen las 四時{よじ} y las 六時{ろくじ}, y elige la segunda.
+A: お名前{なまえ}を お願{ねが}いします。 | ¿Su nombre, por favor?
+B: 鈴木{すずき}です。 | Suzuki.
+A: 鈴木{すずき}さん、今日{きょう}の 六時{ろくじ}ですね。わかりました。 | Señor Suzuki, hoy a las seis. De acuerdo.
+? ¿Cuándo tiene que ir?
+= Hoy
+- Mañana
+- El lunes
+! 今日{きょう}の 六時{ろくじ} = «hoy a las seis».
+
+@biblioteca|6|t06|En la biblioteca|
+A|Estudiante|m1
+B|Bibliotecaria|f1
+A: すみません、図書館{としょかん}は 何時{なんじ}までですか。 | Perdone, ¿hasta qué hora abre la biblioteca?
+B: 朝{あさ} 九時{くじ}から 夜{よる} 八時{はちじ}までです。 | De nueve de la mañana a ocho de la tarde.
+?? ¿Qué horario tiene?
+= De 9:00 a 20:00
+- De 8:00 a 21:00
+- De 9:00 a 18:00
+! 九時{くじ}から = desde las nueve; 八時{はちじ}まで = hasta las ocho.
+A: 休{やす}みは いつですか。 | ¿Qué día cierran?
+B: 月曜日{げつようび}です。土曜日{どようび}と 日曜日{にちようび}は 休{やす}みじゃ ありません。 | El lunes. Los sábados y los domingos no cerramos.
+? ¿Qué día cierra?
+= El lunes
+- El sábado
+- El domingo
+! 月曜日{げつようび} es «lunes». El fin de semana abre: 休{やす}みじゃ ありません.
+A: この 本{ほん}を お願{ねが}いします。 | Me llevo este libro, por favor.
+B: はい。四月{しがつ} 二十日{はつか}までです。 | Muy bien. Hasta el 20 de abril.
+? ¿Hasta cuándo puede tener el libro?
+= Hasta el 20 de abril
+- Hasta el 8 de abril
+- Hasta el 4 de abril
+! 二十日{はつか} es el día 20. El 8 es 八日{ようか}, y el 4, 四日{よっか}.
+
+@cine|7|t07|Quedar para ir al cine|
+A|Chico|m1
+B|Chica|f1
+A: 明日{あした}、一緒{いっしょ}に 映画{えいが}を 見{み}ませんか。 | ¿Vemos una película juntos mañana?
+B: いいですね。見{み}ましょう。 | ¡Qué bien! Vamos.
+?? ¿Adónde van a ir?
+= #v-cine Al cine
+- #g-museo Al museo
+- #v-parque Al parque
+- #v-biblioteca A la biblioteca
+! 映画{えいが}を 見{み}ませんか = «¿vemos una película?».
+A: じゃあ、六時{ろくじ}に 映画館{えいがかん}の 前{まえ}で 会{あ}いましょう。 | Entonces, quedamos a las seis delante del cine.
+? ¿Dónde quedan?
+= Delante del cine
+- Dentro del cine
+- En la estación
+! 映画館{えいがかん}の 前{まえ} = «delante del cine».
+A: 映画{えいが}の あとで、おすしを 食{た}べませんか。 | ¿Y si comemos sushi después de la película?
+B: すみません、魚{さかな}は ちょっと…。 | Perdona, es que el pescado…
+? ¿Qué quiere decir ella?
+= Que no quiere pescado
+- Que quiere un poco de pescado
+- Que el pescado es caro
+! «〜は ちょっと…», sin terminar la frase, es una forma educada de decir que no.
+
+@festival|7|t07|Planes para un festival|
+A|Amiga|f2
+B|Chico|m1
+A: 土曜日{どようび}に 神社{じんじゃ}で お祭{まつ}りが あります。一緒{いっしょ}に 行{い}きませんか。 | El sábado hay un festival en el santuario. ¿Vamos juntos?
+?? ¿Qué hay el sábado?
+= Un festival en el santuario
+- Un concierto en el parque
+- Una fiesta en su casa
+! お祭{まつ}り es «festival» y 神社{じんじゃ}, «santuario».
+B: 土曜日{どようび}は 仕事{しごと}です。お祭{まつ}りは 何時{なんじ}からですか。 | El sábado trabajo. ¿A qué hora empieza?
+A: 花火{はなび}は 夜{よる} 八時{はちじ}からです。 | Los fuegos artificiales son a las ocho de la tarde.
+? ¿Qué empieza a las ocho?
+= Los fuegos artificiales
+- El baile
+- El trabajo de él
+! 花火{はなび} son «fuegos artificiales», y 八時{はちじ}から, «desde las ocho».
+B: 仕事{しごと}は 六時{ろくじ}までです。じゃあ、行{い}きましょう！ | Trabajo hasta las seis. ¡Entonces, vamos!
+A: よかった！ 駅{えき}で 会{あ}いましょう。 | ¡Qué bien! Quedamos en la estación.
+? ¿Qué deciden?
+= Ir, y quedar en la estación
+- Ir otro día
+- No ir, porque él trabaja
+! Él sale a las seis, así que llega: 駅{えき}で 会{あ}いましょう = «quedamos en la estación».
+
+@taxi|8|t08,t00|En un taxi|bus,anden
+A|Taxista|m2
+B|Pasajera|f1
+A: どちらまでですか。 | ¿Adónde la llevo?
+B: 東京駅{とうきょうえき}まで お願{ねが}いします。 | A la estación de Tokio, por favor.
+?? ¿Adónde va la pasajera?
+= #v-estacion A la estación
+- #v-hospital Al hospital
+- #v-templo Al templo
+- #v-correos A correos
+! 駅{えき} es «estación», y まで, «hasta».
+B: 何分{なんぷん}ぐらいですか。 | ¿Cuántos minutos son, más o menos?
+A: そうですね、三十分{さんじゅっぷん}ぐらいです。 | A ver… unos treinta minutos.
+? ¿Cuánto tardarán?
+= Unos 30 minutos
+- Unos 13 minutos
+- Unos 3 minutos
+! 三十分{さんじゅっぷん} = 30 minutos. Trece serían 十三分{じゅうさんぷん}.
+A: 二千八百円{にせんはっぴゃくえん}です。 | Son 2800 yenes.
+B: カードで お願{ねが}いします。 | Con tarjeta, por favor.
+? ¿Cómo paga?
+= Con tarjeta
+- En efectivo
+- Con el móvil
+! カードで = «con tarjeta».
+
+@anden|8|t08,t06,t00|En el andén|bus,taxi
+A|Turista|f1
+B|Empleado|m1
+A: すみません。この 電車{でんしゃ}は 京都{きょうと}へ 行{い}きますか。 | Perdone, ¿este tren va a Kioto?
+B: いいえ、大阪{おおさか}へ 行{い}きます。 | No, va a Osaka.
+?? ¿Adónde va ese tren?
+= A Osaka
+- A Kioto
+- A Tokio
+! Ella quiere ir a 京都{きょうと}, pero ese tren va a 大阪{おおさか}.
+A: 京都{きょうと}の 電車{でんしゃ}は 何番線{なんばんせん}ですか。 | ¿De qué vía sale el de Kioto?
+B: 五番線{ごばんせん}です。 | De la vía cinco.
+? ¿A qué vía tiene que ir?
+= A la 5
+- A la 3
+- A la 9
+! 五番線{ごばんせん} es la vía 5.
+A: 次{つぎ}の 電車{でんしゃ}は 何時{なんじ}ですか。 | ¿A qué hora es el próximo tren?
+B: 十時{じゅうじ} 十五分{じゅうごふん}です。 | A las diez y cuarto.
+? ¿A qué hora sale?
+= 10:15
+- 10:50
+- 2:15
+! 十五分{じゅうごふん} son 15 minutos. Cincuenta serían 五十分{ごじゅっぷん}.
+
+@bus|8|t08,t02,t00|Preguntar en el autobús|taxi,anden
+A|Chica|f2
+B|Conductor|m2
+A: すみません、この バスは 美術館{びじゅつかん}へ 行{い}きますか。 | Perdone, ¿este autobús va al museo de arte?
+B: はい、行{い}きますよ。どうぞ。 | Sí, sí que va. Adelante.
+?? ¿Adónde quiere ir ella?
+= Al museo de arte
+- Al hospital
+- Al castillo
+! 美術館{びじゅつかん} es «museo de arte».
+A: いくつ目{め}ですか。 | ¿Cuántas paradas son?
+B: 三{みっ}つ目{め}です。 | Es la tercera.
+? ¿En qué parada tiene que bajar?
+= En la tercera
+- En la sexta
+- En la octava
+! 三{みっ}つ目{め} es la tercera; 六{むっ}つ目{め}, la sexta, y 八{やっ}つ目{め}, la octava.
+A: 今{いま}、お金{かね}を 払{はら}いますか。 | ¿Pago ahora?
+B: いいえ、あとで お願{ねが}いします。二百三十円{にひゃくさんじゅうえん}です。 | No, después, por favor. Son 230 yenes.
+? ¿Cuándo tiene que pagar?
+= Después
+- Ahora
+- Nada: es gratis
+! あとで es «después». En muchos autobuses de Japón se paga al bajar.
+
+@konbini|4|t09,t04,t00|En la caja de un konbini|fruta,ropa
+A|Dependiente|m1
+B|Clienta|f2
+A: いらっしゃいませ。お弁当{べんとう}、温{あたた}めますか。 | Hola, buenas. ¿Le caliento el bento?
+B: はい、お願{ねが}いします。 | Sí, por favor.
+?? ¿Qué le ofrece el dependiente?
+= Calentarle la comida
+- Unos palillos
+- Una tarjeta de la tienda
+! 温{あたた}めますか = «¿se lo caliento?». Lo preguntan siempre que compras un bento.
+A: 袋{ふくろ}は いりますか。 | ¿Necesita bolsa?
+B: いいえ、いりません。 | No, no hace falta.
+? ¿Quiere bolsa?
+= No
+- Sí, una
+- Sí, dos
+! 袋{ふくろ} es «bolsa», e いりません, «no hace falta».
+A: 六百八十円{ろっぴゃくはちじゅうえん}です。 | Son 680 yenes.
+? ¿Cuánto tiene que pagar?
+= 680 yenes
+- 380 yenes
+- 860 yenes
+! 六百{ろっぴゃく} son 600, y 八十{はちじゅう}, 80.
+
+@ropa|9|t09,t00|Comprar una camisa|konbini,almacenes
+A|Cliente|m1
+B|Dependienta|f1
+A: すみません。この シャツは いくらですか。 | Perdone, ¿cuánto cuesta esta camisa?
+B: 三千九百円{さんぜんきゅうひゃくえん}です。 | 3900 yenes.
+?? ¿Cuánto cuesta la camisa?
+= 3900 yenes
+- 1900 yenes
+- 3600 yenes
+! 三千{さんぜん} son 3000, y 九百{きゅうひゃく}, 900.
+A: もう 少{すこ}し 大{おお}きい シャツは ありますか。 | ¿Tienen una camisa un poco más grande?
+B: はい、あります。白{しろ}と 青{あお}が あります。 | Sí. La hay en blanco y en azul.
+? ¿Qué pide el cliente?
+= Una talla más grande
+- Una talla más pequeña
+- Una más barata
+! もう 少{すこ}し 大{おお}きい = «un poco más grande».
+A: じゃあ、青{あお}い シャツを ください。 | Pues deme la camisa azul.
+? ¿De qué color la compra?
+= #k-azul Azul
+- #k-blanco Blanco
+- #k-negro Negro
+! La hay blanca (白{しろ}) y azul (青{あお}), y pide la 青{あお}い.
+
+@fruta|9|t09,t04|En la frutería|konbini
+A|Frutero|m2
+B|Clienta|f2
+A: いらっしゃい！ 今日{きょう}は りんごが 安{やす}いですよ！ | ¡Pase, pase! ¡Hoy están baratas las manzanas!
+?? ¿Qué está barato hoy?
+= #v-manzana Las manzanas
+- #v-platano Los plátanos
+- #v-melon Los melones
+- #v-tomate Los tomates
+! りんごが 安{やす}い = «las manzanas están baratas».
+B: じゃあ、りんごを 四{よっ}つ ください。 | Pues deme cuatro manzanas.
+? ¿Cuántas compra?
+= Cuatro
+- Ocho
+- Seis
+! 四{よっ}つ son cuatro; 八{やっ}つ, ocho, y 六{むっ}つ, seis.
+A: 五百円{ごひゃくえん}です。この みかんは サービスです。どうぞ！ | Son 500 yenes. Esta mandarina es de regalo. ¡Tenga!
+B: わあ、ありがとうございます。 | ¡Anda, muchas gracias!
+? ¿Qué pasa con la mandarina?
+= Se la regala
+- Cuesta 500 yenes
+- Se la cambia por una manzana
+! サービス, en una tienda o un restaurante, es algo que te dan gratis.
+
+@correos|9|t09,t00|Enviar un paquete|
+A|Cliente|m1
+B|Empleada|f1
+A: すみません。この 荷物{にもつ}を スペインへ 送{おく}りたいです。 | Perdone, quiero enviar este paquete a España.
+?? ¿Qué quiere hacer?
+= Enviar un paquete
+- Recoger un paquete
+- Comprar sellos
+! 送{おく}りたいです = «quiero enviar», y 荷物{にもつ}, «paquete, equipaje».
+B: 飛行機{ひこうき}ですか、船{ふね}ですか。 | ¿Por avión o por barco?
+A: 飛行機{ひこうき}で お願{ねが}いします。 | Por avión, por favor.
+? ¿Cómo lo envía?
+= #v-avion En avión
+- #v-barco En barco
+- #v-tren En tren
+- #k-camion En camión
+! 飛行機{ひこうき} es «avión» y 船{ふね}, «barco».
+A: 何日{なんにち}ぐらいですか。 | ¿Cuántos días tarda, más o menos?
+B: 一週間{いっしゅうかん}ぐらいです。 | Una semana, más o menos.
+? ¿Cuánto tarda?
+= Una semana
+- Un mes
+- Un día
+! 一週間{いっしゅうかん} es «una semana».
+
+@museo|9|t09,t03,t00|Comprar entradas para el museo|fotos
+A|Visitante|m1
+B|Taquillera|f2
+A: 大人{おとな} 二枚{にまい}と 子{こ}ども 一枚{いちまい} ください。 | Dos de adulto y una de niño, por favor.
+?? ¿Qué entradas compra?
+= Dos de adulto y una de niño
+- Una de adulto y dos de niño
+- Tres de adulto
+! 大人{おとな} es «adulto»; 枚{まい} cuenta cosas planas, como las entradas.
+B: 大人{おとな}は 千円{せんえん}、子{こ}どもは 五百円{ごひゃくえん}です。全部{ぜんぶ}で 二千五百円{にせんごひゃくえん}です。 | Los adultos son 1000 yenes, y los niños, 500. En total, 2500 yenes.
+? ¿Cuánto paga en total?
+= 2500 yenes
+- 1500 yenes
+- 1000 yenes
+! 全部{ぜんぶ}で = «en total»: 1000 + 1000 + 500.
+A: 何時{なんじ}までですか。 | ¿Hasta qué hora está abierto?
+B: 五時{ごじ}までです。あと 一時間{いちじかん}です。 | Hasta las cinco. Queda una hora.
+? ¿Cuánto tiempo les queda?
+= Una hora
+- Cinco horas
+- Media hora
+! あと 一時間{いちじかん} = «queda una hora». Las cinco es cuando cierran.
+
+@regalo|9|t09|Un regalo de cumpleaños|
+A|Chica|f1
+B|Chico|m1
+A: お誕生日{たんじょうび} おめでとう！ これ、どうぞ。 | ¡Feliz cumpleaños! Ten, esto es para ti.
+?? ¿Qué celebran?
+= Un cumpleaños
+- Una boda
+- El Año Nuevo
+! お誕生日{たんじょうび} おめでとう = «feliz cumpleaños».
+B: わあ、時計{とけい}ですね！ 新{あたら}しい 時計{とけい}が ほしかったです。ありがとう！ | ¡Hala, un reloj! Quería un reloj nuevo. ¡Gracias!
+? ¿Qué le regala?
+= #v-reloj Un reloj
+- #v-gafas Unas gafas
+- #v-camisa Una camisa
+- #v-libro Un libro
+! 時計{とけい} es «reloj».
+A: その ケーキも プレゼントですか。 | ¿Esa tarta también es un regalo?
+B: はい、母{はは}に もらいました。一緒{いっしょ}に 食{た}べましょう。 | Sí, me la ha dado mi madre. Vamos a comérnosla juntos.
+? ¿Quién le ha dado la tarta?
+= Su madre
+- Su padre
+- Su amiga
+! 母{はは}に もらいました = «la he recibido de mi madre».
+
+@recuerdos|10|t10|A la vuelta de un viaje|
+A|Compañera|f2
+B|Compañero|m2
+A: 旅行{りょこう}は どうでしたか。 | ¿Qué tal el viaje?
+B: とても 楽{たの}しかったです。北海道{ほっかいどう}は 寒{さむ}かったですが、きれいでした。 | Fue muy divertido. En Hokkaidō hacía frío, pero era precioso.
+?? ¿Cómo fue el viaje?
+= Divertido, aunque hacía frío
+- Aburrido, porque hacía frío
+- Divertido, y hacía calor
+! 楽{たの}しかった = «fue divertido», y 寒{さむ}かった, «hacía frío».
+A: 何{なに}が いちばん おいしかったですか。 | ¿Qué fue lo más rico?
+B: カニが いちばん おいしかったです。ラーメンより おいしかったです。 | Lo más rico fue el cangrejo. Estaba más rico que el ramen.
+? ¿Qué le gustó más?
+= #hokkaido-cangrejo El cangrejo
+- #hokkaido-ramen El ramen
+- #hokkaido-salmon El salmón
+- #hokkaido-leche La leche
+! カニ es «cangrejo». Del ramen dice ラーメンより: estaba más rico que el ramen.
+B: これ、お土産{みやげ}です。どうぞ。 | Ten, es un recuerdo del viaje.
+A: わあ、チョコレート！ 私{わたし}も 北海道{ほっかいどう}へ 行{い}きたいです。 | ¡Hala, chocolate! Yo también quiero ir a Hokkaidō.
+? ¿Qué quiere ella?
+= Ir a Hokkaidō
+- Comprar más chocolate
+- Volver a casa
+! 行{い}きたいです = «quiero ir».
+
+@hotel|10|t10,t06,t00|Llegar al hotel|ryokan,almacenes
+A|Recepcionista|m1
+B|Huésped|f1
+B: こんにちは。ガルシアです。今日{きょう}から 三日間{みっかかん}、お願{ねが}いします。 | Buenas tardes. Soy García. Me quedo tres días desde hoy.
+A: ガルシア様{さま}ですね。ようこそ。 | La señora García, ¿verdad? Bienvenida.
+?? ¿Cuánto se queda la huésped?
+= Tres días
+- Ocho días
+- Cuatro días
+! 三日間{みっかかん} son tres días. Cuatro serían 四日間{よっかかん}, y ocho, 八日間{ようかかん}.
+A: お部屋{へや}は 七階{ななかい}です。朝{あさ}ご飯{はん}は 六時{ろくじ}からです。 | Su habitación está en la séptima planta. El desayuno es a partir de las seis.
+? ¿Desde qué hora se puede desayunar?
+= Desde las seis
+- Desde las siete
+- Desde las diez
+! 六時{ろくじ}から = «desde las seis». El siete es la planta: 七階{ななかい}.
+B: 朝{あさ}ご飯{はん}は 和食{わしょく}ですか。 | ¿El desayuno es japonés?
+A: はい。ご飯{はん}と 魚{さかな}と 卵{たまご}です。パンは ありません。 | Sí. Arroz, pescado y huevo. No hay pan.
+? ¿Qué NO hay para desayunar?
+= #v-pan Pan
+- #v-arroz Arroz
+- #v-pescado Pescado
+- #v-huevo Huevo
+! パンは ありません = «no hay pan».
+
+@fotos|11|t11,t00|Un aviso en el museo|museo
+A|Vigilante|m2
+B|Visitante|f1
+A: すみません、ここで 写真{しゃしん}を 撮{と}っては いけません。 | Disculpe, aquí no se pueden hacer fotos.
+B: あ、すみません。 | Ay, perdón.
+?? ¿Qué está prohibido ahí?
+= #no-fotos Hacer fotos
+- #no-comer Comer
+- #no-bici Ir en bici
+! 撮{と}っては いけません = «no se pueden hacer (fotos)».
+B: 庭{にわ}で 撮{と}っても いいですか。 | ¿Puedo hacerlas en el jardín?
+A: はい、庭{にわ}は 大丈夫{だいじょうぶ}です。 | Sí, en el jardín no hay problema.
+? ¿Dónde puede hacer fotos?
+= En el jardín
+- En la entrada
+- En ningún sitio
+! 庭{にわ} es «jardín», y 大丈夫{だいじょうぶ}です, «no hay problema».
+A: 大{おお}きい 荷物{にもつ}は ロッカーに 入{い}れて ください。 | Meta el equipaje grande en una taquilla, por favor.
+? ¿Qué le pide?
+= Que deje el equipaje en una taquilla
+- Que salga del museo
+- Que compre otra entrada
+! ロッカーに 入{い}れて ください = «métalo en una taquilla».
+
+@medico|11|t11|En la consulta|dentista,farmacia
+A|Médica|f2
+B|Paciente|m1
+A: どう しましたか。 | ¿Qué le pasa?
+B: 昨日{きのう}から 頭{あたま}が 痛{いた}いです。熱{ねつ}も あります。 | Desde ayer me duele la cabeza. También tengo fiebre.
+?? ¿Qué le pasa al paciente?
+= Dolor de cabeza y fiebre
+- Dolor de barriga y fiebre
+- Dolor de cabeza y tos
+! 頭{あたま} es «cabeza» y 熱{ねつ}, «fiebre».
+A: 口{くち}を 大{おお}きく 開{あ}けて ください。 | Abra mucho la boca, por favor.
+? ¿Qué tiene que abrir?
+= #v-boca La boca
+- #v-ojo Los ojos
+- #v-mano La mano
+- #v-ventana La ventana
+! 口{くち} es «boca», y 開{あ}けて ください, «ábrala, por favor».
+A: 風邪{かぜ}ですね。この 薬{くすり}を 飲{の}んで ください。 | Es un resfriado. Tómese esta medicina.
+B: お風呂{ふろ}に 入{はい}っても いいですか。 | ¿Puedo bañarme?
+A: 今日{きょう}は だめです。早{はや}く 寝{ね}て ください。 | Hoy no. Acuéstese pronto.
+? ¿Qué no puede hacer hoy?
+= Bañarse
+- Acostarse pronto
+- Tomar la medicina
+! お風呂{ふろ}に 入{はい}る es «bañarse», y le dice que hoy だめです, «no puede ser».
+
+@lapiz|11|t11|Pedir algo prestado en clase|
+A|Chico|m1
+B|Chica|f1
+A: すみません、鉛筆{えんぴつ}を 貸{か}して ください。 | Perdona, ¿me dejas un lápiz?
+B: いいですよ。はい、どうぞ。 | Claro. Toma.
+?? ¿Qué le pide?
+= #v-lapiz Un lápiz
+- #v-libro Un libro
+- #k-cuaderno Un cuaderno
+- #k-diccionario Un diccionario
+! 鉛筆{えんぴつ} es «lápiz», y 貸{か}して ください, «préstame».
+A: 消{け}しゴムも 使{つか}っても いいですか。 | ¿Puedo usar también la goma?
+B: 今{いま} 使{つか}って います。ちょっと 待{ま}って ください。 | La estoy usando ahora. Espera un momento.
+? ¿Puede usar la goma?
+= Sí, pero tiene que esperar
+- Sí, ahora mismo
+- No, ella no tiene goma
+! ちょっと 待{ま}って ください = «espera un momento».
+A: 先生{せんせい}は 何{なに}を して いますか。 | ¿Qué está haciendo el profesor?
+B: 外{そと}で 電話{でんわ}を して います。 | Está fuera, hablando por teléfono.
+? ¿Qué está haciendo el profesor?
+= #telefono Hablar por teléfono
+- #escribir Escribir
+- #leer Leer
+- #comer Comer
+! 電話{でんわ}を して います = «está hablando por teléfono».
+
+@ryokan|12|t12,t11,t00|Llegar a un alojamiento tradicional|hotel
+A|Dueña|f2
+B|Huésped|m1
+A: ようこそ。すみませんが、ここで 靴{くつ}を 脱{ぬ}いで ください。 | Bienvenido. Disculpe, quítese aquí los zapatos, por favor.
+?? ¿Qué tiene que quitarse?
+= #v-zapatos Los zapatos
+- #v-sombrero El sombrero
+- #v-abrigo El abrigo
+- #v-gafas Las gafas
+! 靴{くつ} son «zapatos», y 脱{ぬ}いで ください, «quítese».
+B: お風呂{ふろ}は 何時{なんじ}まで 入{はい}る ことが できますか。 | ¿Hasta qué hora se puede usar el baño?
+A: 夜{よる} 十一時{じゅういちじ}までです。 | Hasta las once de la noche.
+? ¿Hasta qué hora puede bañarse?
+= Hasta las once
+- Hasta las diez
+- Hasta la una
+! 十一時{じゅういちじ} son las once; 十時{じゅうじ}, las diez, y 一時{いちじ}, la una.
+A: お風呂{ふろ}に 水着{みずぎ}で 入{はい}らないで ください。 | No entre en el baño con bañador, por favor.
+B: はい、わかりました。 | De acuerdo.
+? ¿Qué no debe hacer?
+= Entrar en el baño con bañador
+- Bañarse por la noche
+- Llevar toalla
+! 水着{みずぎ} es «bañador». En los baños japoneses se entra sin nada.
+
+@farmacia|12|t12,t00|En la farmacia|medico
+A|Farmacéutico|m2
+B|Clienta|f2
+B: すみません。お腹{なか}が 痛{いた}いです。薬{くすり}は ありますか。 | Perdone, me duele la barriga. ¿Tiene alguna medicina?
+?? ¿Qué le duele?
+= #g-barriga La barriga
+- #k-cabeza La cabeza
+- #k-garganta La garganta
+- #k-rodilla La rodilla
+! お腹{なか} es «barriga».
+A: この 薬{くすり}が いいですよ。ご飯{はん}を 食{た}べる 前{まえ}に 飲{の}んで ください。 | Esta le irá bien. Tómesela antes de comer.
+? ¿Cuándo tiene que tomarla?
+= Antes de comer
+- Después de comer
+- Antes de dormir
+! 食{た}べる 前{まえ}に = «antes de comer».
+A: 今日{きょう}は お酒{さけ}を 飲{の}まないで ください。 | Hoy no beba alcohol.
+B: コーヒーは？ | ¿Y café?
+A: コーヒーも だめです。水{みず}を たくさん 飲{の}んで ください。 | Café tampoco. Beba mucha agua.
+? ¿Qué tiene que beber?
+= #v-agua Agua
+- #v-cafe Café
+- #v-cerveza Cerveza
+- #v-vino Vino
+! 水{みず}を たくさん 飲{の}んで ください = «beba mucha agua».
+
+@movil|13|t13|Una llamada entre amigos|
+A|Chica|f1
+B|Chico|m1
+A: もしもし、今{いま} どこ？ | Hola, ¿dónde estás?
+B: ごめん！ まだ 電車{でんしゃ}の 中{なか}。 | ¡Perdona! Todavía en el tren.
+?? ¿Dónde está él?
+= En el tren
+- En la estación
+- En casa
+! 電車{でんしゃ}の 中{なか} = «dentro del tren».
+A: わかった。先{さき}に 店{みせ}に 入{はい}るね。何{なに} 飲{の}む？ | Vale. Voy entrando en el bar. ¿Qué bebes?
+B: ビール！ | ¡Cerveza!
+? ¿Qué quiere beber él?
+= #v-cerveza Cerveza
+- #v-vino Vino
+- #v-cafe Café
+- #v-agua Agua
+! ビール es «cerveza». Entre amigos se dice 何{なに} 飲{の}む？ en vez de 何{なに}を 飲{の}みますか.
+B: マリアも 来{く}る？ | ¿María también viene?
+A: ううん、来{こ}ない。仕事{しごと}が 忙{いそが}しく なった。 | No, no viene. Se le ha complicado el trabajo.
+? ¿Por qué no viene María?
+= Tiene mucho trabajo
+- Está enferma
+- Ha perdido el tren
+! 仕事{しごと}が 忙{いそが}しく なった = «el trabajo se ha puesto intenso».
+
+@fuji|13|t13,t10|Subir al monte Fuji|
+A|Compañero|m2
+B|Chica|f1
+A: 富士山{ふじさん}に 登{のぼ}った ことが ありますか。 | ¿Has subido alguna vez al monte Fuji?
+B: いいえ、ありません。でも、見{み}た ことは あります。 | No, nunca. Pero sí que lo he visto.
+?? ¿Qué ha hecho ella?
+= Lo ha visto, pero no lo ha subido
+- Lo ha subido una vez
+- No lo ha visto nunca
+! 登{のぼ}った ことは ありません: no lo ha subido. 見{み}た ことは あります: sí lo ha visto.
+A: 夏{なつ}に 一緒{いっしょ}に 登{のぼ}りませんか。上{うえ}は 寒{さむ}く なりますから、ジャケットを 持{も}って きて ください。 | ¿Lo subimos juntos en verano? Arriba refresca, así que tráete una chaqueta.
+? ¿Qué tiene que llevar?
+= #k-chaqueta Una chaqueta
+- #k-gafas-sol Unas gafas de sol
+- #v-paraguas Un paraguas
+- #k-toalla Una toalla
+! 寒{さむ}く なりますから = «porque refresca». ジャケット es «chaqueta».
+B: 山{やま}の 上{うえ}で 何{なに}を しますか。 | ¿Qué se hace en la cima?
+A: お弁当{べんとう}を 食{た}べたり、写真{しゃしん}を 撮{と}ったり します。 | Comemos un bento, hacemos fotos y cosas así.
+? ¿Qué van a hacer arriba?
+= Comer y hacer fotos
+- Dormir y hacer fotos
+- Comer y pintar
+! 〜たり 〜たり します enumera cosas que se hacen: comer (食{た}べたり) y hacer fotos (撮{と}ったり).
+
+@koban|14|t14,t20,t00|Una cartera perdida|objetos
+A|Policía|m2
+B|Chica|f1
+B: すみません！ 財布{さいふ}を なくして しまいました。 | ¡Perdone! He perdido la cartera.
+A: どこで なくしましたか。 | ¿Dónde la ha perdido?
+?? ¿Qué ha pasado?
+= Ha perdido la cartera
+- Le han robado la cartera
+- Ha encontrado una cartera
+! なくして しまいました = «la he perdido (y es una faena)».
+B: たぶん 公園{こうえん}だと 思{おも}います。ベンチに 座{すわ}って いました。 | Creo que en el parque. Estaba sentada en un banco.
+? ¿Dónde cree que la perdió?
+= #v-parque En el parque
+- #v-estacion En la estación
+- #v-super En el supermercado
+- #v-tren En el tren
+! 公園{こうえん}だと 思{おも}います = «creo que en el parque».
+A: 黒{くろ}い 財布{さいふ}ですか。これですか。 | ¿Es una cartera negra? ¿Es esta?
+B: あ、それです！ よかった！ | ¡Ah, sí, esa es! ¡Qué alivio!
+? ¿Cómo acaba la historia?
+= La cartera estaba allí
+- Tiene que volver mañana
+- No la encuentran
+! それです！ よかった！ = «¡esa es! ¡Qué alivio!».

@@ -854,6 +854,7 @@ function questionOf(a: Activity): string {
     case 'sequence': return 'sequence:' + a.steps.join('|')
     case 'order': return 'order:' + a.chunks.join('|')
     case 'song': return `song:${a.song.id}:${a.find.by}:${a.find.key}`
+    case 'talk': return `talk:${a.talk}`
     default: return [a.kind, a.label, a.prompt, (a.images ?? []).join()].join(':')
   }
 }

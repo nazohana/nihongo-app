@@ -1,0 +1,41 @@
+/* Conversaciones para escuchar: chat con notas de voz (TalkAct.tsx) */
+.talk-scene { margin: 0 0 16px; }
+.talk-scene .panels { max-width: min(240px, 44vw); margin-bottom: 6px; }
+.talk-scene figcaption { text-align: center; color: var(--muted); font-size: max(10px, calc(16px + var(--fs, 0px))); }
+.talk, .talk-part { display: flex; flex-direction: column; gap: 10px; }
+.talk-part { scroll-margin-top: 8px; animation: in .3s ease; }
+.talk-part + .talk-part { margin-top: 12px; }
+.talk-voice, .talk-bubble, .talk-reply { border: var(--border); border-radius: 16px; background: var(--card); }
+.talk-voice { align-self: flex-start; width: min(340px, 88%); border-bottom-left-radius: 4px; padding: 8px 12px 10px; }
+/* La segunda persona, un poco más adentro y de otro color, para distinguirlas de un vistazo */
+.talk-voice.is-A { background: #fbeadb; }
+.talk-voice.is-B { background: var(--green-soft); margin-left: 28px; }
+.talk-voice:has(.talk-jp) { width: auto; min-width: min(300px, 80%); max-width: 94%; }
+.talk-voice.is-B:has(.talk-jp) { max-width: calc(94% - 28px); }
+.talk-who { display: block; font-weight: 700; font-size: max(10px, calc(14px + var(--fs, 0px))); margin-bottom: 4px; }
+.talk-play { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0; background: none; color: var(--ink); }
+.talk-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+.talk-btn svg { width: 22px; height: 22px; fill: var(--card); }
+.talk-wave { flex: 1; display: flex; align-items: center; justify-content: space-between; height: 30px; }
+.talk-wave i { width: 4px; border-radius: 2px; background: var(--ink); opacity: .32; }
+.talk-wave i.past { opacity: 1; }
+.talk-time { flex: none; font-size: 13px; font-variant-numeric: tabular-nums; }
+.talk-jp { margin: 6px 0 0; font-size: max(10px, calc(20px + var(--fs, 0px))); line-height: 1.9; }
+.talk-es { margin: 2px 0 0; color: var(--muted); font-size: max(10px, calc(16px + var(--fs, 0px))); }
+.talk-tools { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.talk-tool { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 2px; background: none; color: var(--ink); font-weight: 700; font-size: max(10px, calc(15px + var(--fs, 0px))); border-bottom: 2px solid transparent; }
+.talk-tool.on { border-color: var(--green); color: var(--green); }
+.talk-row { display: flex; align-items: flex-end; gap: 8px; }
+.talk-cat { flex: none; width: 44px; height: 44px; border-radius: 50%; border: var(--border); background: var(--card); object-fit: cover; }
+.talk-bubble { margin: 0; padding: 10px 14px; border-bottom-left-radius: 4px; font-size: max(10px, calc(18px + var(--fs, 0px))); line-height: 1.5; }
+.talk-ask { font-weight: 700; }
+.talk-why { font-size: max(10px, calc(17px + var(--fs, 0px))); line-height: 1.8; }
+.talk-options { width: 100%; }
+.talk-options .card:not(:has(img)) { min-height: 52px; padding: 10px 14px; line-height: 1.4; }
+.talk-reply { align-self: flex-end; max-width: 80%; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom-right-radius: 4px; font-size: max(10px, calc(18px + var(--fs, 0px))); line-height: 1.4; }
+.talk-reply .pic { width: 72px; flex: none; border-radius: 4px; }
+.talk-reply.ok { background: var(--green-soft); border-color: var(--green); }
+.talk-reply.bad { background: var(--bad-soft); border-color: var(--bad); }
+.talk-reply b { font-size: 20px; }
+/* Las cuatro ilustraciones, con la nota de voz y la pregunta a la vez en un móvil */
+.options.talk-options.pics.named .pic { height: clamp(112px, calc((100dvh - 470px) / 2), min(280px, 52vw)); object-position: 50% 40%; }

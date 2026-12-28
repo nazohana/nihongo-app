@@ -9,7 +9,7 @@ const urls = new Map<string, Promise<string>>()
 export function songUrl(id: string) {
   let u = urls.get(id)
   if (!u) {
-    u = fetch(`./songs/${id}.m4a`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob() }).then((b) => URL.createObjectURL(b.type.startsWith('audio') ? b : new Blob([b], { type: 'audio/mp4' })))
+    u = fetch(`./${id.includes('/') ? id : `songs/${id}`}.m4a`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob() }).then((b) => URL.createObjectURL(b.type.startsWith('audio') ? b : new Blob([b], { type: 'audio/mp4' })))
     u.catch(() => urls.delete(id))
     urls.set(id, u)
   }
@@ -27,6 +27,9 @@ export function stopClip() {
   clearInterval(timer)
   player?.pause()
 }
+
+/** Por qué segundo va el fragmento que suena; nulo si no suena ninguno */
+export const clipTime = () => (player && !player.paused && !player.ended ? player.currentTime : null)
 
 /** Canta un fragmento. Falla si no se puede cargar o si el navegador no deja sonar sin un toque. */
 export async function playClip(clip: SongClip, rate = 1) {

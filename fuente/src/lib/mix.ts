@@ -1,6 +1,6 @@
 /**
  * Tests de temas, subtemas, vocabulario y exámenes: mezclan todos los tipos de actividad (parejas, completar, traducir,
- * escuchar, escribir, ordenar, viñetas, historieta, secuencia y manga) y no repiten ninguna pregunta. Con 12 cabe una de
+ * escuchar, escribir, ordenar, viñetas, historieta, secuencia, manga y conversación) y no repiten ninguna pregunta. Con 12 cabe una de
  * cada; en los más cortos (lib/pace.ts) los tipos se van turnando de un test al siguiente.
  */
 import { TOPICS } from '../data/topics'
@@ -14,6 +14,7 @@ import { conjTargets } from './practice'
 import { shuffle } from './random'
 import { isSign, minSigns, SIGN_KINDS } from './signs'
 import { getState } from './store'
+import { talkFor, travelTalk } from './talks'
 import type { Activity, Focus, Subtopic, VocabWord } from './types'
 import { hasPic, isIllustrated, minPics, sequenceFor, storyFor } from './visual'
 
@@ -52,22 +53,25 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
 
   // Un 40% ilustradas, contando los letreros, y el resto de estudio. Si de un tipo no sale nada, entra el siguiente.
   const nMedia = minPics(n), nStudy = Math.min(TURNS.length, n - nMedia), t = turn()
+  const kinds = rotate(TURNS, nStudy, t), mine = kinds.slice(0, nStudy)
 
   // Primero lo que tiene menos donde elegir; así las demás actividades evitan esas palabras
   const pics = (l: Unit[]) => l.filter((u) => u.src === 'vocab' && hasPic(u.item))
   const picture = () => from(pics(units), PICTURE) ?? from(pics(support), PICTURE) ?? from(vocabUnits(VOCAB.filter((w) => hasPic(w) && w.src !== 'N4')), PICTURE)
   const illustrated = [picture, () => own(storyFor(focus)), () => own(sequenceFor(focus)), () => own(mangaFor(focus))]
+  const talk = () => own(talkFor(focus))
   const media: Activity[] = []
   // Leer un letrero, mejor de las palabras del tema
   const signed = (l: Unit[]) => l.filter((u) => u.src === 'vocab' && hasSign(u.item))
   while (media.length < minSigns(n)) { const a = from(signed(units), SIGNS) ?? from(signed(support), SIGNS) ?? from(vocabUnits(VOCAB.filter((w) => hasSign(w) && w.src !== 'N4')), SIGNS); if (!a) break; media.push(a) }
-  for (const make of rotate(illustrated, nMedia - media.length, t)) { const a = media.length < nMedia && make(); if (a) media.push(a) }
+  // Todo test lleva algo que escuchar: si no toca «listen», una conversación seguro; si toca, se turna con las demás ilustradas
+  const turns = mine.includes('listen') ? rotate([...illustrated, talk], nMedia - media.length, t) : [talk, ...rotate(illustrated, nMedia - media.length - 1, t)]
+  for (const make of turns) { const a = media.length < nMedia && make(); if (a) media.push(a) }
   // Si alguna no ha podido salir, otra palabra con su ilustración
   while (media.length < nMedia) { const a = picture(); if (!a) break; media.push(a) }
 
   const conj = units.filter((u) => u.src === 'conj')
   const made = new Map<string, Activity>()
-  const kinds = rotate(TURNS, nStudy, t), mine = kinds.slice(0, nStudy)
   for (const k of [...PREPARE.filter((x) => mine.includes(x)), ...kinds.slice(nStudy)]) {
     if (made.size === nStudy) break
     // Parejas: de verbo y forma si el subtema tiene formas que practicar y, si no, de palabras del tema
@@ -102,7 +106,7 @@ function focusOf(subs: Subtopic[]): Focus {
 }
 
 /** Frases para viajar: solo reconocerlas, elegir la que toca y montarlas, sin escribir en japonés, con las ilustraciones de cada situación. De más fácil a más difícil. */
-const TRAVEL_KINDS = ['toPic', 'pairs', 'listen', 'jpToEs', 'picSay', 'say', 'esToJp', 'blank', 'picOrder', 'order']
+const TRAVEL_KINDS = ['toPic', 'pairs', 'listen', 'jpToEs', 'picSay', 'talk', 'say', 'esToJp', 'blank', 'picOrder', 'order']
 /** Con ilustración: el 40% de las preguntas, como poco */
 const TRAVEL_PICS = ['picSay', 'toPic', 'picOrder']
 /** Orden en el que se turnan: lo que más ayuda a hablar, primero */
@@ -110,19 +114,21 @@ const TRAVEL_TURNS = ['say', 'listen', 'pairs', 'order', 'esToJp', 'blank', 'jpT
 function buildTravelTest(subs: Subtopic[], n: number): Activity[] {
   const units = grammarUnits(subs), t = turn()
   let asked = new Asked()
-  const pics = Array.from({ length: minPics(n) }, (_, i) => TRAVEL_PICS[(i + t) % TRAVEL_PICS.length])
+  // Un test sí y otro no, una de las ilustradas es una conversación
+  const talk = t % 2 ? null : travelTalk(), nPics = minPics(n)
+  const pics = Array.from({ length: nPics }, (_, i) => TRAVEL_PICS[(i + t) % TRAVEL_PICS.length])
   const kinds = [...rotate(TRAVEL_TURNS, n, t), ...TRAVEL_TURNS]
   let made: { a: Activity; kind: string }[] = []
   const add = (kind: string) => {
     const a = drawOne(units, asked, () => [kind], [], true) ?? drawOne(units, asked, () => [kind])
     if (a) made.push({ a, kind })
   }
-  // Un subtema tiene pocas ilustraciones y no se repiten: si con las de cuatro viñetas no hay para todas, van de una en una
-  for (const list of [pics, []]) {
+  // Un subtema tiene pocas ilustraciones y no se repiten: si con las de cuatro viñetas no hay para todas, van de una en una; si aun así faltan, sin conversación o, si no la llevaba, con ella
+  for (const [chat, list] of [[talk, pics], [talk, []], [null, pics], [null, []], [talk ?? travelTalk(), []]] as const) {
     asked = new Asked()
-    made = []
-    for (const kind of [...list, ...pics.map(() => 'picSay'), 'toPic']) if (made.length < pics.length) add(kind)
-    if (made.length === pics.length) break
+    made = chat && asked.add(chat) ? [{ a: chat, kind: 'talk' }] : []
+    for (const kind of [...list.slice(made.length), ...pics.map(() => 'picSay'), 'toPic']) if (made.length < nPics) add(kind)
+    if (made.length === nPics) break
   }
   // Las parejas usan cuatro frases de golpe: se preparan al final para no gastar las de los demás tipos
   const plan = Array.from({ length: n }, (_, i) => kinds[i % TRAVEL_TURNS.length]).sort((a, b) => +(a === 'pairs') - +(b === 'pairs'))
