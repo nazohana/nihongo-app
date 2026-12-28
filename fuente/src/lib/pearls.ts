@@ -44,6 +44,7 @@
  *   espiritu/<at>/<id de foto>   desde cuándo acompaña ese espíritu; siempre 0 perlas
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
  *   compra/historieta/<id>/<lunes>  ídem, historieta
+ *   compra/leccion/<id>          lección suelta de una ruta sin abrir, desde el buscador de los reels (lib/modules.ts)
  *   compra/experiencia/<id>/<AAAA-MM>  experiencia (EXPERIENCES, en data/shop.ts) conseguida ese mes: una vez al mes cada una
  *   parada/<id del paso>         omamori dorado de una lección de la Ruta hecha desde la tarjeta de Home, con sus perlas; 0 si trajo otra cosa
  *   regalo/<AAAA-MM-DD>          perlas gratis de ese día, en las gangas de la portada (lib/deals.ts)

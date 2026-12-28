@@ -23,7 +23,7 @@ export const cardOf = ({ kind, id, name, topic, sub }: Step): { tag: string; img
     : kind === 'vocab' ? { tag: 'Vocabulario', img: cutOf(topic.id), art: patternOf(id), title: topic.title, text: `Aprende ${wordsLine(sub!.words!)}` }
       : { tag: 'Gramática', img: cutOf(id), art: patternOf(id), title: name, text: SUB_DESC[id] })
 
-/** Primer módulo de Home: el punto de la Ruta que toca, con su dibujo y su texto (data/stops.ts), y directo a su test. «Ver todos» abre la Ruta. */
+/** Primer módulo de Home: el punto de la Ruta que toca, con su dibujo y su texto (data/stops.ts), y directo a su test. «Ver toda la Ruta» la abre. */
 export function NextStop({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
   const state = useStore((s) => s), { completed } = state
   const next = currentTopic(state), step = stepNow(state)
@@ -35,11 +35,11 @@ export function NextStop({ start, onOpen }: { start: StartQuiz; onOpen: () => vo
   const begun = state.seen.includes(ROUTE_SEEN) || Object.keys(completed).some((id) => /^t(?!00)\d\d/.test(id))
   if (step && begun) {
     const card = cardOf(step), [title, text, cta] = STOPS[step.id] ?? [card.title, card.text, 'Hacer la lección']
-    return <WeeklyModule place="parada" art={{ figure: <StopArt key={step.id} step={step} />, back: stopBack(step) }} onOpen={onOpen} over={step.kind === 'torii' ? `Rutas 1 ${toriiNo(step.id) > 1 ? 'a' : 'y'} ${toriiNo(step.id) * 2} · Test acumulado` : [...new Set([step.topic.title, step.name])].join(' · ')} title={title} text={text}
+    return <WeeklyModule all="Ver toda la Ruta" place="parada" art={{ figure: <StopArt key={step.id} step={step} />, back: stopBack(step) }} onOpen={onOpen} over={step.kind === 'torii' ? `Rutas 1 ${toriiNo(step.id) > 1 ? 'a' : 'y'} ${toriiNo(step.id) * 2} · Test acumulado` : [...new Set([step.topic.title, step.name])].join(' · ')} title={title} text={text}
       button={{ label: left ? continueLabel(left.saved) : cta, onClick: () => start(testOf(step)) }} />
   }
   return (
-    <WeeklyModule place="parada" img="japon" onOpen={onOpen} title={step ? 'Comienza aquí tu aprendizaje' : closed ? '¡Vas al día!' : '¡Ruta completada!'}
+    <WeeklyModule all="Ver toda la Ruta" place="parada" img="japon" onOpen={onOpen} title={step ? 'Comienza aquí tu aprendizaje' : closed ? '¡Vas al día!' : '¡Ruta completada!'}
       text={step ? 'La ruta está pensada para que vayas aprendiendo poco a poco, inspirada en Minna no Nihongo y Marugoto. ¡Empieza ya!' : closed ? `La siguiente zona se abre ${level ? `en el nivel ${level}` : 'al subir de nivel'}. Mientras, repasa lo que has visto.` : 'Has recorrido todo Japón. Repasa todas las rutas cuando quieras.'}
       button={step ? { label: 'Comenzar japonés', onClick: () => start(testOf(step)) } : { label: left ? continueLabel(left.saved) : 'Repasar el N5', onClick: () => start(practice()) }} />
   )
