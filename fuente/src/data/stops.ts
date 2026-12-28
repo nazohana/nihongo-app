@@ -18,6 +18,7 @@ export const STOPS: Record<string, Stop> = {
   t02s2: ['¿Te has perdido?', 'Pregunta dónde está el baño, la estación o la salida, y entiende la respuesta: aquí, ahí o allí.', 'Preguntar dónde está'],
   t02s3: ['¿De quién es esta cartera?', 'Averigua de quién es cada cosa y aprende a responder «sí, eso es» o «no, te equivocas».', 'Averiguar de quién es'],
   t02: ['¡Que no se te escape nada!', 'Esto, eso, aquí, allí y de quién es cada cosa. Ponlo todo a prueba con el mono de Nikkō.', 'Hacer el test final'],
+  'torii-t02': ['¡Cruza tu primer torii!', '20 preguntas de todo lo visto en Edo y Nikkō. Con un 75% se abre el camino y te llevas un omamori verde.', 'Cruzar el torii'],
   // Akita, el perro: familia y personas
   t03v: ['¡Foto de familia!', 'Padres, hermanas, abuelos… Aprende a nombrar a todos los que salen en la foto.', 'Aprender estas palabras'],
   t03s1: ['Tu abuela no es mi abuela', 'En japonés, tu familia y la de los demás se llaman de otra forma. Aprende a no confundirlas.', 'Hablar de mi familia'],
@@ -31,6 +32,7 @@ export const STOPS: Record<string, Stop> = {
   t04s3: ['¿Dónde lees tú?', 'En casa, en la biblioteca o encima de una pila de libros. Aprende a decir dónde haces cada cosa.', 'Decir dónde lo hago'],
   t04s4: ['¿Haces deporte a menudo?', 'Siempre, a veces o… nunca. Aprende a decirlo en japonés, que aquí nadie te va a juzgar.', 'Decir con qué frecuencia'],
   t04: ['¿Te lo has comido todo?', 'Comida, gustos y verbos. Queda el último bocado: el test final del oso de Hokkaidō.', 'Hacer el test final'],
+  'torii-t04': ['¿Te acuerdas de todo?', 'Saludos, cosas, familia y comida, todo mezclado en 20 preguntas. Cruza el torii y llévate un omamori verde.', 'Cruzar el torii'],
   // Nagano, la rana: la casa
   t05v: ['¡Pasa, pasa!', 'Puertas, ventanas, cama, nevera… La rana te enseña su casa. Aprende cómo se llama todo.', 'Aprender estas palabras'],
   t05s1: ['¡Hay un gato ahí!', 'Para una mesa se usa un verbo, y para el gato que duerme debajo, otro. Aprende cuándo va cada uno.', 'Decir qué hay'],
@@ -44,6 +46,7 @@ export const STOPS: Record<string, Stop> = {
   t06s3: ['¿Cuánto falta para salir?', 'De nueve a cinco, de lunes a viernes. Aprende a decir cuándo empieza algo y cuándo acaba.', 'Decir desde y hasta cuándo'],
   t06s4: ['¡Por fin es domingo!', 'Aprende los días de la semana, los meses y las fechas, y ya no se te pasará ningún cumpleaños.', 'Aprender días y fechas'],
   t06: ['¡Ha llegado la hora!', 'Horas, días y rutinas. La vaca de Shirakawa-gō ya está despierta. ¿Y tú?', 'Hacer el test final'],
+  'torii-t06': ['A mitad de camino', 'Seis rutas en 20 preguntas, de Edo a Shirakawa-gō. Demuestra que nada se te ha olvidado y gana un omamori verde.', 'Cruzar el torii'],
   // Kioto, el zorro: aficiones e invitaciones
   t07v: ['¿Qué haces en tu tiempo libre?', 'Música, fútbol, cine, fotos… Aprende las palabras de lo que más te gusta hacer.', 'Aprender estas palabras'],
   t07s1: ['¡Sube el volumen!', '¿Tocas la guitarra? ¿Cantas en la ducha? Cuenta cuáles son tus aficiones y qué sabes hacer.', 'Hablar de mis aficiones'],
@@ -58,6 +61,7 @@ export const STOPS: Record<string, Stop> = {
   t08s3: ['¿Correos o el hospital?', 'Al lado, enfrente, detrás… Aprende a situar cada edificio y muévete sin mapa.', 'Situar los edificios'],
   t08s4: ['Es que tengo sueño', '¿Por qué llegas tarde? ¿Por qué no vienes? Aprende a dar razones, y también alguna excusa.', 'Dar mis razones'],
   t08: ['Última parada: el test', 'Ya sabes ir, volver y explicar por qué. Sube con el cuervo de Kumano y termina el viaje.', 'Hacer el test final'],
+  'torii-t08': ['El torii ya brilla', 'Ocho rutas a la espalda. Responde 20 preguntas de todo lo estudiado y sigue hacia Osaka con un omamori verde.', 'Cruzar el torii'],
   // Osaka, el pulpo: compras
   t09v: ['¡Nos vamos de compras!', 'Ropa, zapatos, caro, barato… El pulpo ya va cargado. Aprende las palabras antes de entrar.', 'Aprender estas palabras'],
   t09s1: ['¿¡Cuánto cuesta!?', 'Pregunta los precios y entiende los números grandes antes de que se te vacíe la cartera.', 'Preguntar precios'],
@@ -72,6 +76,7 @@ export const STOPS: Record<string, Stop> = {
   t10s3: ['Sueño con el monte Fuji', '¿Qué quieres hacer en Japón? Aprende a decirlo y empieza a planear el viaje.', 'Decir qué quiero hacer'],
   t10s4: ['Y luego… pero… además…', 'Une tus frases para contar una historia seguida, sin hacerte un nudo.', 'Unir mis frases'],
   t10: ['El último recuerdo', 'Ya sabes contar tu viaje, comparar y soñar con el siguiente. Llévate también el test final.', 'Hacer el test final'],
+  'torii-t10': ['¡Casi todo es oro!', 'De tu primer saludo a contar un viaje: 20 preguntas de diez rutas te separan de Matsuyama.', 'Cruzar el torii'],
   // Matsuyama, el tanuki: forma て
   t11v: ['¡Date prisa, que cierran!', 'Esperar, girar, subir, bajar… Aprende los verbos que no paran quietos.', 'Aprender estas palabras'],
   t11s1: ['¡Transforma los verbos!', 'Si el tanuki se convierte en tetera, tú puedes con la forma て: abre la puerta a un montón de frases.', 'Transformar verbos'],
@@ -85,6 +90,7 @@ export const STOPS: Record<string, Stop> = {
   t12s2: ['¿Sabes nadar?', 'Con flotador también cuenta. Aprende a decir lo que sabes hacer y lo que se puede hacer.', 'Decir qué sé hacer'],
   t12s3: ['Antes de comer…', '¡Las manos! Aprende a decir qué haces antes de cada cosa.', 'Decir qué hago antes'],
   t12: ['La recta final', 'Lo que debes, lo que puedes y lo que va antes. Galopa hasta el test con el caballo de Aso.', 'Hacer el test final'],
+  'torii-t12': ['El gran torii dorado', 'El último y el más grande. 20 preguntas de doce rutas y solo te quedará Okinawa.', 'Cruzar el torii'],
   // Okinawa, la tortuga: forma た y estilo informal
   t13v: ['¡Atención, última isla!', 'Limpiar, practicar, buscar, arreglar… Las últimas palabras de la Ruta. ¡Ya casi lo tienes!', 'Aprender estas palabras'],
   t13s1: ['¿Has subido alguna vez?', 'La tortuga ha llegado a la cima, sin prisa. Aprende a contar lo que has hecho alguna vez.', 'Contar mis experiencias'],

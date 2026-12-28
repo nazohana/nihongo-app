@@ -256,7 +256,7 @@ export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
 /** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking */ month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae experiencia triple para ese día */ x3?: string; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Tema que desbloquea */ topic?: string; /** Por terminar el Test JLPT: si no se aprueba, es pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Por una misión semanal */ weekly?: true; /** Trae un protector de racha */ protector?: true; /** De qué color es y, si cambia al tocarlo, en cuáles se va convirtiendo. Sin él (niveles), verde */ colors?: OmamoriColor[]; /** El de la línea de Temas, por completar dos temas */ pair?: true; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
+export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking */ month?: string; place?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae experiencia triple para ese día */ x3?: string; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Tema que desbloquea */ topic?: string; /** Por terminar el Test JLPT: si no se aprueba, es pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Por una misión semanal */ weekly?: true; /** Trae un protector de racha */ protector?: true; /** De qué color es y, si cambia al tocarlo, en cuáles se va convirtiendo. Sin él (niveles), verde */ colors?: OmamoriColor[]; /** El de la línea de Temas, por completar dos temas */ pair?: true; /** Por cruzar un torii de la Ruta */ torii?: true; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
 const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
@@ -332,6 +332,12 @@ export function addOmamori(key: string, o: Omit<Omamori, 'week' | 'prayer'>) {
 
 /** Por participar en un duelo, sea cual sea el resultado */
 export const giveDuelOmamori = (id: string) => enqueue(once(`duelo/${id}`, 'verde'))
+/** El de cruzar un torii de la Ruta por primera vez: verde. Devuelve si lo ha dado. */
+export function giveToriiOmamori(id: string) {
+  const o = once(id.replace('-', '/'), 'verde', { torii: true })
+  enqueue(o)
+  return !!o
+}
 /** El que hay en la línea de Temas cada dos temas, con el id del segundo: se recoge una vez, con los dos completados */
 export function claimTopicOmamori(id: string) {
   enqueue(once(`tema/${id}`, 'azul', { pair: true }))

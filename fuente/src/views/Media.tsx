@@ -74,7 +74,7 @@ function MissionCard({ mission, week, start, onRanking, onProfile }: { mission: 
   const card = (): Pick<Parameters<typeof WeeklyCard>[0], 'img' | 'art' | 'tag' | 'title' | 'text' | 'onOpen'> & { bar?: string } => {
     if (kind === 'practicas') {
       const step = stepNow(state) ?? worstStep(state), { img, art } = cardOf(step)
-      return { tag: 'Ruta', img, art, title: `Haz ${goal} prácticas de la Ruta`, text: <>Cuenta cualquier lección. Te toca «{step.kind === 'grammar' ? step.name : `${step.name}: ${step.topic.title}`}».</>, bar: `${now} de ${goal} prácticas`, onOpen: () => start(testOf(step)) }
+      return { tag: 'Ruta', img, art, title: `Haz ${goal} prácticas de la Ruta`, text: <>Cuenta cualquier lección. Te toca «{step.kind === 'grammar' || step.kind === 'torii' ? step.name : `${step.name}: ${step.topic.title}`}».</>, bar: `${now} de ${goal} prácticas`, onOpen: () => start(testOf(step)) }
     }
     if (kind === 'zona') {
       const topic = topicsOf('N5').find((t) => t.id === id)!, after = zoneAfter(state, topic), zone = ZONES.find((z) => z.topic === (after ?? { topic: id }).topic)!

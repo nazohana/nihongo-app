@@ -23,7 +23,8 @@ import { ZONES } from '../data/route'
 import { nextLesson } from '../lib/lesson'
 import { giveLevelPrizes } from '../lib/levels'
 import { missionsBy } from '../lib/missions'
-import { WEEKLY_TIMES, giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, doneOf, piecesOf } from '../lib/pearls'
+import { isTorii, TORII_PCT } from '../lib/torii'
+import { WEEKLY_TIMES, giveDayPiece, giveGoldOmamori, giveOmamori, giveToriiOmamori, boostOn, doneOf, piecesOf } from '../lib/pearls'
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { AfterTest, type AfterStep } from './AfterTest'
@@ -262,7 +263,11 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
     if (count > before) giveDayPiece(count)
     for (const weekly of prizes) giveGoldOmamori({ weekly })
-    if (!prizes.length && !jlptLevel && !spec.duel) giveOmamori((score / total) * 100)
+    if (!prizes.length && !jlptLevel && !spec.duel) {
+      const pct = (score / total) * 100, torii = isTorii(spec.scope)
+      // Sin cruzar el torii, el azul: el verde es el de cruzarlo
+      if (!torii || pct < TORII_PCT || !giveToriiOmamori(spec.scope)) giveOmamori(torii && pct < TORII_PCT ? 0 : pct)
+    }
     if (jlptLevel) {
       if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })
       else giveOmamori((score / total) * 100, jlptLevel)
@@ -299,6 +304,9 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
           {spec.exam && (pct >= EXAM_PASS
             ? <div className="exam-banner pass">¡Un {pct}%, muy bien! Ya puedes ir a por el Test JLPT {spec.exam}{spec.exam === 'N5' && !getState().unlocked.N4 && ', el que desbloquea el N4'}.</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Repasa y practica hasta llegar al {EXAM_PASS}% antes de hacer el Test JLPT {spec.exam}.</div>)}
+          {isTorii(spec.scope) && (score / total >= TORII_PCT / 100
+            ? <div className="exam-banner pass">¡Un {pct}%! Has cruzado el torii: el camino sigue.</div>
+            : <div className="exam-banner fail">Has sacado un {pct}%. Para cruzar el torii necesitas un {TORII_PCT}%: repasa y vuelve a intentarlo.</div>)}
           {gained.moved && !spec.placement && <p className="placement">Tu sitio en la Ruta avanza hasta <b>{gained.moved}</b>.</p>}
           <div className="result-cta">{spec.exam && <button className="btn" onClick={() => setSharing(true)}>Compartir</button>}<button className="btn primary" onClick={leave}>{spec.duel || after.steps.length ? 'Continuar' : '¡A por mi premio!'}</button></div>
         </div>

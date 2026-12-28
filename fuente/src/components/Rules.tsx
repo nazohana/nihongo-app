@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { TORII_LENGTH, TORII_PCT } from '../lib/torii'
 import { DAILY_PEARLS, DEAL_OFF } from '../data/deals'
 import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES } from '../data/shop'
 import { BAD_EXAM, GREAT_STREAK, HUNGER_MAX } from '../lib/spirits'
@@ -63,7 +64,7 @@ export function Rules() {
       <Omamoris color="azul" />
 
       <h4>Omamori verde</h4>
-      <p>Lo dan los tests con {PEARL_PCT}% o más, los duelos y el segundo puesto del ranking del mes.</p>
+      <p>Lo dan los tests con {PEARL_PCT}% o más, cada torii de la Ruta la primera vez que lo cruzas, los duelos y el segundo puesto del ranking del mes.</p>
       <Omamoris color="verde" />
 
       <h4>Omamori dorado</h4>
@@ -93,6 +94,7 @@ export function Rules() {
       <ul>
         <li>Cada zona de la Ruta tiene, junto al camino, una actividad propia: un relato, una canción o una historieta. No hace falta para avanzar.</li>
         <li>Si es la que hay esa semana en Home, cuenta en los dos sitios. El premio es el de cualquier test.</li>
+        <li>Cada dos rutas hay un torii: un test de {TORII_LENGTH} preguntas de todo lo estudiado hasta ahí. Con un {TORII_PCT}% o más lo cruzas y ganas un omamori verde; si no, hay que repetirlo para seguir. Si ya habías completado alguna ruta de más allá, no te cierra el paso, y puedes hacerlo igual. Si la prueba de nivel o «Practicar N5» te colocan más adelante, los anteriores cuentan como cruzados.</li>
         <li>Lo que haces en la Ruta ya no vuelve a salir en Home mientras quede algo nuevo.</li>
         <li>El japonés de los relatos se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} rutas y textos más largos con el N4 abierto.</li>
       </ul>

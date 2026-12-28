@@ -164,8 +164,8 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
 function RouteCard({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
   const step = stepNow(useStore((s) => s))
   return (
-    <WeeklyModule place="ruta" img="japon" title="¿A qué esperas? Aprende ya japonés" text={step ? `Paso a paso, como recomiendan. Tu próxima lección es «${lessonName(step)}», de la ruta «${step.topic.title}».` : 'Has hecho todas las lecciones abiertas. ¡Repásalas para no olvidarlas!'} onOpen={onOpen}
-      button={{ label: step ? 'Hacer la lección' : 'Repasar el N5', onClick: () => start(step ? testOf(step) : practice()) }} />
+    <WeeklyModule place="ruta" img="japon" title="¿A qué esperas? Aprende ya japonés" text={step?.kind === 'torii' ? `Te espera el «${step.name}»: un repaso de todo lo que has visto hasta ahora para poder seguir.` : step ? `Paso a paso, como recomiendan. Tu próxima lección es «${lessonName(step)}», de la ruta «${step.topic.title}».` : 'Has hecho todas las lecciones abiertas. ¡Repásalas para no olvidarlas!'} onOpen={onOpen}
+      button={{ label: step ? (step.kind === 'torii' ? 'Cruzar el torii' : 'Hacer la lección') : 'Repasar el N5', onClick: () => start(step ? testOf(step) : practice()) }} />
   )
 }
 
