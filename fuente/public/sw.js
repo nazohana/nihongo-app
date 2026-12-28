@@ -1,5 +1,5 @@
 // Cache-first: la app entera vive en index.html, así que funciona sin conexión.
-const CACHE = 'nihongo-n5-v357'
+const CACHE = 'nihongo-n5-v358'
 const COVERS = ['t00', ...Array.from({ length: 10 }, (_, i) => 't' + (i + 14)), 'home', 'gato-pulgar', 'gato-banzai', 'gato-bandana', 'gato-libreta', 'exam', 'exam-n4', 'practica', 'practica-n4'].map((c) => './covers/' + c + '.webp')
 const ICONS = ["ajustes", "alfabetos", "audio", "bandera", "entender", "error", "examen", "exclamacion", "experiencia", "home", "informacion", "lock", "mute", "perfil", "pregunta-mal", "protector", "racha", "racha-triste", "repaso", "respuesta-bien", "ruta", "t09", "t10", "t11", "t12", "t13", "t22", "t23", "temas", "teoria", "tiempo", "trofeo", "vocab", "xp"].map((n) => './icons/' + n + '.webp')
 const SUBS = ["t00s1", "t00s2", "t00s3", "t00s4", "t00s5", "t00s6", "t00s7", "t00s8", "t00s9", "t00s10", "t01s1", "t01s2", "t01s3", "t01s4", "t02s1", "t02s2", "t02s3", "t03s1", "t03s2", "t03s3", "t04s1", "t04s2", "t04s3", "t04s4", "t05s1", "t05s2", "t05s3", "t06s1", "t06s2", "t06s3", "t06s4", "t07s1", "t07s2", "t07s3", "t07s4", "t08s1", "t08s2", "t08s3", "t08s4", "t09s1", "t09s2", "t09s3", "t09s4", "t10s1", "t10s2", "t10s3", "t10s4", "t11s1", "t11s2", "t11s3", "t11s4", "t12s1", "t12s2", "t12s3", "t13s1", "t13s2", "t13s3", "t13s4", "t14s1", "t14s2", "t14s3", "t14s4", "t14s5", "t15s1", "t15s2", "t15s3", "t16s1", "t16s2", "t16s3", "t17s1", "t17s2", "t17s3", "t18s1", "t18s2", "t18s3", "t19s1", "t19s2", "t19s3", "t20s1", "t20s2", "t20s3", "t21s1", "t21s2", "t21s3", "t22s1", "t22s2", "t23s1", "t23s2", "t23s3"].map((n) => './subs/' + n + '.webp')
@@ -67,7 +67,7 @@ async function fill(update) {
 self.addEventListener('install', (e) => { e.waitUntil(fill(true).then(() => self.skipWaiting())) })
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== NOTES).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
   )
 })
 self.addEventListener('fetch', (e) => {
@@ -85,21 +85,40 @@ self.addEventListener('fetch', (e) => {
   // Imágenes y demás: caché primero.
   e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request, { cache: 'no-cache' }).then(put)))
 })
-// Aviso de un Test JLPT a medias (lib/reminders.ts). El iPad exige enseñar siempre algo al recibirlo.
+// Avisos (lib/reminders.ts). El dispositivo pide enseñar siempre algo al recibirlos: solo se callan los pocos que llegan cuando ya no tocan.
+/** Lo que la app deja escrito para ellos: qué dice el espíritu, hasta cuándo vive la racha y qué tests siguen a medias */
+const NOTES = 'nekongo-avisos'
+const readNote = () => caches.open(NOTES).then((c) => c.match('./nota')).then((r) => r && r.json()).catch(() => undefined)
+const testPush = (level, q, note) => note && !note.tests.includes(level) ? undefined : self.registration.showNotification(`Tu Test JLPT ${level} te espera`, {
+  body: `Lo dejaste por la pregunta ${Number(q) || 1}. Toca para continuar donde estabas.`, icon: './iconos/neko.png', tag: `continuar-${level}`, lang: 'es', data: { continuar: level },
+})
+/** El de las 20:00: cada día con una cara y, cuando ya han salido todas, con otra frase */
+function streakPush(note) {
+  const now = new Date(), two = (n) => String(n).padStart(2, '0'), today = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+  if (note?.hecho === today) return
+  const hours = Math.ceil((new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1) - now) / 3_600_000)
+  const alive = note && note.racha > 0 && today <= note.viva
+  const { cara, says } = ((list) => list[turn(now) % list.length])(note?.voces ?? [{ cara: './spirits/neko/triste.webp', says: [{ title: 'Miau… ¿miau?', body: 'Hoy no te he visto practicar. Quedan menos de {quedan} para terminar el día, {racha} ¡Ganbaree!' }] }])
+  const { title, body } = says[Math.floor(turn(now) / 3) % says.length]
+  return self.registration.showNotification(title, {
+    body: body.replace('{quedan}', hours === 1 ? '1 hora' : `${hours} horas`).replace('{racha}', !note || (alive && note.racha === 1) ? '¡no pierdas tu racha!' : alive ? `¡no pierdas tu racha de ${note.racha} días!` : '¡empieza hoy una racha nueva!'),
+    icon: cara, tag: 'racha', lang: 'es', data: {},
+  })
+}
+/** Número de día, para ir por turnos */
+const turn = (d) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000)
 self.addEventListener('push', (e) => {
   let d = {}
   try { d = e.data.json().data ?? {} } catch { /* sin datos */ }
-  const level = d.continuar === 'N4' ? 'N4' : 'N5'
-  e.waitUntil(self.registration.showNotification(`Tu Test JLPT ${level} te espera`, {
-    body: `Lo dejaste por la pregunta ${Number(d.q) || 1}. Toca para continuar donde estabas.`, icon: './iconos/neko.png', tag: `continuar-${level}`, lang: 'es', data: { continuar: level },
-  }))
+  const level = ['N5', 'N4'].find((l) => l === d.continuar)
+  e.waitUntil(readNote().then((note) => (level ? testPush(level, d.q, note) : streakPush(note))))
 })
 self.addEventListener('notificationclick', (e) => {
   e.notification.close()
   const { continuar } = e.notification.data ?? {}
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then((open) => {
-    if (!open[0]) return self.clients.openWindow(`./?continuar=${continuar}`)
-    open[0].postMessage({ continuar })
+    if (!open[0]) return self.clients.openWindow(continuar ? `./?continuar=${continuar}` : './')
+    if (continuar) open[0].postMessage({ continuar })
     return open[0].focus()
   }))
 })
