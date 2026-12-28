@@ -1,6 +1,7 @@
 /**
- * Avisos de Test JLPT a medias de Nekongo, para Google Apps Script (script.google.com).
- * Cada 10 minutos manda los que ya tocan (`avisos` en Firestore, los apunta src/lib/reminders.ts) y apunta el siguiente; tras el tercero, los borra.
+ * Avisos de Nekongo, el de un Test JLPT a medias y el de la racha a las 20:00, para Google Apps Script (script.google.com).
+ * Cada 10 minutos manda los que ya tocan (`avisos` en Firestore, los apunta src/lib/reminders.ts) y apunta el siguiente. Los de un test se borran tras el tercero;
+ * los de la racha (`…_dia`) salen cada día y se borran si en dos semanas no se abre la app. Si se practica, la app los pasa sola al día siguiente.
  *
  * La clave de la cuenta de servicio va en Configuración del proyecto > Propiedades del script, con el nombre CUENTA_SERVICIO.
  * No la escribas nunca aquí. Para ponerlo en marcha, ejecuta una vez la función `activar`; también tras pegar una versión nueva,
@@ -13,6 +14,8 @@
 var DIA = 24 * 3600 * 1000
 /** Tras el primero, a las 24 horas, cuánto se espera para cada uno de los siguientes */
 var SIGUIENTES = [3 * DIA, 7 * DIA]
+/** El de la racha: cuántos se mandan seguidos sin que se abra la app, y hasta cuándo sirve cada uno (medianoche) */
+var RACHAS = 14, HASTA_MEDIANOCHE = 4 * 3600 * 1000
 
 /** Se ejecuta a mano una sola vez: comprueba la clave y programa el envío cada 10 minutos. Repetirla no lo duplica. */
 function activar() {
@@ -33,34 +36,38 @@ function enviarAvisos() {
     from: [{ collectionId: 'avisos' }],
     where: { fieldFilter: { field: { fieldPath: 'at' }, op: 'LESS_THAN_OR_EQUAL', value: { timestampValue: new Date().toISOString() } } },
     orderBy: [{ field: { fieldPath: 'at' } }],
-    limit: 100,
+    limit: 200,
   } })
   if (res.estado !== 200) throw new Error('No se han podido leer los avisos (' + res.estado + ')')
 
   var enviados = 0, descartados = 0, pendientes = 0
   JSON.parse(res.texto).forEach(function (fila) {
     if (!fila.document) return
-    var nombre = fila.document.name, campos = fila.document.fields, espera
-    // Con más de un día de retraso ya no tiene sentido (por si esto ha estado parado)
-    if (Date.now() - new Date(campos.at.timestampValue).getTime() < DIA) {
+    var nombre = fila.document.name, campos = fila.document.fields, siguiente
+    var racha = /_dia$/.test(nombre), hora = new Date(campos.at.timestampValue).getTime(), retraso = Date.now() - hora
+    // El de la racha se repite a la misma hora; si esto ha estado parado, en el primer día que quede por delante
+    if (racha && veces(campos) + 1 < RACHAS) siguiente = hora + Math.ceil((retraso + 1) / DIA) * DIA
+    // Con demasiado retraso ya no tiene sentido (por si esto ha estado parado)
+    var vida = (racha ? HASTA_MEDIANOCHE : DIA) - retraso
+    if (vida > 60000) {
       var push = pedir('https://fcm.googleapis.com/v1/projects/' + cuenta.project_id + '/messages:send', clave, { message: {
         token: campos.token.stringValue,
-        data: { continuar: nombre.slice(-2), q: String(campos.q.integerValue) },
-        webpush: { headers: { TTL: '43200', Urgency: 'high' } },
+        data: racha ? { racha: '1' } : { continuar: nombre.slice(-2), q: String(campos.q.integerValue) },
+        webpush: { headers: { TTL: racha ? String(Math.floor(vida / 1000)) : '43200', Urgency: 'high' } },
       } })
-      if (push.estado === 200) { enviados++; espera = SIGUIENTES[veces(campos)] }
+      if (push.estado === 200) { enviados++; if (!racha && SIGUIENTES[veces(campos)]) siguiente = Date.now() + SIGUIENTES[veces(campos)] }
       // 400 y 404: ese dispositivo ya no recibe avisos. Con lo demás, se reintenta en la próxima.
-      else if (push.estado === 400 || push.estado === 404) descartados++
+      else if (push.estado === 400 || push.estado === 404) { descartados++; siguiente = 0 }
       else { pendientes++; console.log('Firebase ha respondido ' + push.estado); return }
     } else descartados++
 
     var cambio
-    if (espera) {
-      campos.at = { timestampValue: new Date(Date.now() + espera).toISOString() }
+    if (siguiente) {
+      campos.at = { timestampValue: new Date(siguiente).toISOString() }
       campos.n = { integerValue: String(veces(campos) + 1) }
       cambio = { update: { name: nombre, fields: campos } }
     } else cambio = { delete: nombre }
-    // Si mientras tanto ha seguido con el test, el aviso nuevo se queda
+    // Si mientras tanto ha seguido con el test o ha practicado, el aviso nuevo se queda
     cambio.currentDocument = { updateTime: fila.document.updateTime }
     var hecho = pedir(documentos + ':commit', clave, { writes: [cambio] })
     if ([200, 400, 404, 409].indexOf(hecho.estado) < 0) throw new Error('No se ha podido actualizar un aviso (' + hecho.estado + ')')

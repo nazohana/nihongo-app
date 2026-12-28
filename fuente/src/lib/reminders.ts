@@ -1,29 +1,38 @@
 /**
- * Aviso a las 24 horas de dejar a medias un Test JLPT. Con la app cerrada solo puede avisar un servidor: aquí se deja apuntado
- * en `avisos/{uid}_{nivel}` (a qué dispositivo, cuándo y por qué pregunta iba) y `fuente/scripts/avisos.gs`, que Google Apps Script
- * ejecuta cada 10 minutos, manda los que ya tocan: a las 24 horas y, si sigue a medias, 3 y 7 días después de cada uno. sw.js enseña el aviso y, al tocarlo, abre la app en ese test.
+ * Los dos avisos de la app. Con ella cerrada solo puede avisar un servidor: aquí se dejan apuntados en `avisos/{uid}_{nivel o dia}` (a qué dispositivo y
+ * cuándo) y `fuente/scripts/avisos.gs`, que Google Apps Script ejecuta cada 10 minutos, manda los que ya tocan. sw.js los enseña.
+ * - Test JLPT a medias: a las 24 horas y, si sigue a medias, 3 y 7 días después de cada uno. Al tocarlo, abre la app en ese test. Si se termina o se cancela, se borra.
+ * - Racha: a las 20:00 de cada día en que no se ha practicado, con la voz del espíritu que se lleva (data/reminderVoices.ts). Al practicar, pasa al día siguiente. Si la app no se abre en dos semanas, se para.
+ * Lo que dicen y si aún tocan lo sabe sw.js por una nota que se le deja en el dispositivo (leaveNote): así tampoco sale un aviso que ya no toca si la nube no se ha enterado a tiempo.
  *
  * Hace falta una cuenta, y que la persona lo active en ese dispositivo.
  */
 import { useSyncExternalStore } from 'react'
 import type { FirebaseApp } from 'firebase/app'
-import { deleteDoc, doc, setDoc, Timestamp, type Firestore } from 'firebase/firestore/lite'
+import { deleteDoc, doc, setDoc, Timestamp, updateDoc, type Firestore } from 'firebase/firestore/lite'
 import { getMessaging, getToken } from 'firebase/messaging'
 import type { QuizSpec } from '../components/Quiz'
+import { reminderLines } from '../data/reminderVoices'
+import { moodImg } from '../data/spirits'
+import { addDays } from './badges'
 import { EMULATOR } from './cloudConfig'
 import { loadTest } from './jlpt'
-import { openTry, type ExamLevel } from './pearls'
+import { doneOf, openTry, protectors, type ExamLevel } from './pearls'
 import { skipNextSplash } from './splash'
-import { getState } from './store'
+import { spiritOf } from './spirits'
+import { getState, streakDays, streakRun, studyDay, subscribe } from './store'
 import { resumeAt } from './unfinished'
 
-/** Se ofrecen en la app. Solo con las reglas de `avisos` publicadas y el secreto de la cuenta de servicio puesto en GitHub: si no, no llegarían. */
+/** Se ofrecen en la app. Solo con las reglas de `avisos` publicadas y scripts/avisos.gs en marcha: si no, no llegarían. */
 export const REMINDERS_ON = true
 
 export const REMIND_AFTER = 24 * 3600 * 1000
 /** Mientras se hace el test, cada cuánto se retrasa la hora apuntada */
 const TOUCH_MS = 5 * 60_000
 const LEVELS: ExamLevel[] = ['N5', 'N4']
+/** Hora del aviso de la racha, en la del dispositivo */
+export const STREAK_HOUR = 20
+type Id = ExamLevel | 'dia'
 const KEY = 'nihongo-avisos-1'
 export const PARAM = 'continuar'
 
@@ -31,10 +40,14 @@ interface Saved {
   on?: boolean
   /** Ya ha aceptado guardar sus tests, o ha tocado el ajuste: no se vuelve a preguntar */
   asked?: boolean
+  /** Ya ha contestado si quiere el aviso de la racha */
+  offered?: boolean
   /** Lo que este dispositivo tiene apuntado en la nube */
-  sent: Partial<Record<ExamLevel, { uid: string; at: number }>>
+  sent: Partial<Record<Id, { uid: string; at: number }>>
   /** Último Test JLPT terminado del que ya se ha quitado el aviso, también si lo dejó otro dispositivo */
   cleared: Partial<Record<ExamLevel, number>>
+  /** Cuenta y último día practicado aquí del que ya se ha retrasado el aviso de la racha, si lo recibe otro dispositivo */
+  moved?: string
 }
 const load = (): Saved => { try { return { sent: {}, cleared: {}, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } } catch { return { sent: {}, cleared: {} } } }
 let saved = load()
@@ -62,14 +75,42 @@ export const canAskReminder = (level: ExamLevel) => REMINDERS_ON && !saved.on &&
 
 /** Se llama al tocar un botón: el dispositivo solo deja pedir permiso así. Devuelve si han quedado activados. */
 export async function turnReminders(on: boolean): Promise<boolean> {
-  save({ asked: true })
+  save({ asked: true, offered: true })
   if (on && (await Notification.requestPermission()) !== 'granted') { save({ on: false }); return false }
   save({ on })
   return on
 }
+/** Si toca ofrecer el aviso de la racha en Home: una vez, y solo donde se puede recibir */
+export const useStreakOffer = () => useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f) } }, () => REMINDERS_ON && !active() && !saved.offered && remindersSupported() && !remindersBlocked())
+export const refuseStreakOffer = () => save({ offered: true })
+
+/* ---------- lo que sw.js tiene que saber ---------- */
+/** También en sw.js, que la lee y no la borra al cambiar de versión */
+const NOTES = 'nekongo-avisos'
+const doneToday = (today = studyDay()) => { const { days, saved: safe } = doneOf(getState()); return days.includes(today) || safe.has(today) }
+let left = ''
+/** Deja escrito en el dispositivo qué diría hoy el espíritu, hasta qué día vive la racha y qué tests siguen a medias. Quita los avisos a la vista que ya no tocan. */
+async function leaveNote() {
+  if (!active()) return
+  const s = getState(), today = studyDay(), done = doneOf(s), me = spiritOf(s.photo), art = me?.art ?? 'neko'
+  const run = streakRun(done.days, done.saved)
+  const note = JSON.stringify({
+    hecho: doneToday(today) ? today : '',
+    racha: streakDays(done.days, done.saved),
+    // El primer día sin practicar aún se puede salvar; los demás, si quedan protectores
+    viva: run.length ? addDays(run[0], 1 + protectors(s)) : '',
+    tests: LEVELS.filter(halfTest),
+    voces: reminderLines(art, me?.kind ?? 'kami').map(({ face, says }) => ({ cara: moodImg(art, face), says })),
+  })
+  if (note === left) return
+  await (await caches.open(NOTES)).put('./nota', new Response(note))
+  left = note
+  const stale = [...(doneToday(today) ? ['racha'] : []), ...LEVELS.filter((l) => !halfTest(l)).map((l) => `continuar-${l}`)]
+  for (const n of await (await navigator.serviceWorker.ready).getNotifications()) if (stale.includes(n.tag)) n.close()
+}
 
 /* ---------- lo apuntado en la nube ---------- */
-const ref = (db: Firestore, uid: string, level: ExamLevel) => doc(db, 'avisos', `${uid}_${level}`)
+const ref = (db: Firestore, uid: string, id: Id) => doc(db, 'avisos', `${uid}_${id}`)
 const tokenOf = async (app: FirebaseApp) => (EMULATOR ? 'prueba' : getToken(getMessaging(app), { serviceWorkerRegistration: await navigator.serviceWorker.ready }))
 
 let running = Promise.resolve()
@@ -79,6 +120,35 @@ export function syncReminders(app: FirebaseApp, db: Firestore, uid: string): Pro
   return (running = running.then(() => run(app, db, uid)).catch(() => {}))
 }
 async function run(app: FirebaseApp, db: Firestore, uid: string) {
+  await leaveNote().catch(() => {})
+  // Cada uno por su lado: que falle uno no deja sin poner al día el otro
+  await Promise.allSettled([runTests(app, db, uid), runStreak(app, db, uid)])
+}
+/** Las próximas 20:00 en que haría falta avisar */
+function nextStreakAt() {
+  const d = new Date()
+  d.setHours(STREAK_HOUR, 0, 0, 0)
+  if (doneToday() || d.getTime() < Date.now() + 60_000) d.setDate(d.getDate() + 1)
+  return d.getTime()
+}
+async function runStreak(app: FirebaseApp, db: Firestore, uid: string) {
+  const sent = saved.sent.dia?.uid === uid ? saved.sent.dia : undefined, at = nextStreakAt()
+  if (active()) {
+    if (sent?.at === at) return
+    await setDoc(ref(db, uid, 'dia'), { token: await tokenOf(app), at: Timestamp.fromMillis(at), n: 0 })
+    save({ sent: { ...saved.sent, dia: { uid, at } } })
+  } else if (sent) {
+    await deleteDoc(ref(db, uid, 'dia'))
+    save({ sent: { ...saved.sent, dia: undefined } })
+  } else {
+    // Aquí no se reciben, pero se ha practicado: que hoy no avise a su otro dispositivo
+    const moved = `${uid}/${studyDay()}`
+    if (!doneToday() || saved.moved === moved) return
+    await updateDoc(ref(db, uid, 'dia'), { at: Timestamp.fromMillis(at), n: 0 }).catch((e) => { if (e?.code !== 'not-found' && e?.code !== 'permission-denied') throw e })
+    save({ moved })
+  }
+}
+async function runTests(app: FirebaseApp, db: Firestore, uid: string) {
   for (const level of LEVELS) {
     const test = active() ? halfTest(level) : undefined
     const sent = saved.sent[level]?.uid === uid ? saved.sent[level] : undefined
@@ -104,7 +174,7 @@ export const reminderIsOld = (level: ExamLevel) => active() && Date.now() + REMI
 export async function clearReminders(db: Firestore, uid: string, all?: boolean) {
   if (!REMINDERS_ON) return
   await running
-  for (const level of LEVELS) if (all || saved.sent[level]?.uid === uid) await deleteDoc(ref(db, uid, level))
+  for (const id of [...LEVELS, 'dia'] as const) if (all || saved.sent[id]?.uid === uid) await deleteDoc(ref(db, uid, id))
   save({ sent: {} })
 }
 
@@ -122,6 +192,10 @@ export function reminderTest(): QuizSpec | null {
 }
 /** Con la app ya abierta, sw.js lo pide por mensaje. Si se está haciendo un test, no se interrumpe. */
 export function listenReminders() {
+  let wait = 0
+  const note = () => { clearTimeout(wait); wait = window.setTimeout(() => void leaveNote().catch(() => {}), 500) }
+  subscribe(note)
+  note()
   navigator.serviceWorker?.addEventListener('message', (e) => {
     const level = asLevel(e.data?.[PARAM])
     if (!level || !halfTest(level) || document.querySelector('.quiz')) return

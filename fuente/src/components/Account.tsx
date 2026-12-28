@@ -1,8 +1,10 @@
 import { OWNER, OWNER_EMAIL } from '../lib/owner'
-import { REMINDERS_ON } from '../lib/reminders'
+import { REMINDERS_ON, refuseStreakOffer, turnReminders, useStreakOffer } from '../lib/reminders'
+import { useCare } from '../lib/spirits'
+import { useStore } from '../lib/store'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useBack } from '../lib/back'
-import { confirmWithGoogle, deleteAccount, resetPassword, signIn, signInGoogle, signOut, signUp, useAccount } from '../lib/account'
+import { confirmWithGoogle, deleteAccount, resetPassword, signIn, signInGoogle, signOut, signUp, syncReminder, useAccount } from '../lib/account'
 import { showSnack } from './Snackbar'
 import { Notice } from './Notice'
 import './account.css'
@@ -125,7 +127,7 @@ export function Privacy({ onClose }: { onClose: () => void }) {
           <li>Lo que respondas si la app te pregunta por su dificultad, con la fecha y la nota de esos tests, para mejorarla.</li>
           <li>Para el ranking, una copia de tu nombre y tu foto del perfil, tu nivel, tu experiencia y tu mejor racha del mes, y los identificadores al azar de tus enlaces de invitación, para que tus amigos y tú os veáis primero.</li>
           <li>Si entraste con la invitación de un amigo, un identificador al azar tuyo, otro suyo y la fecha.</li>
-          {REMINDERS_ON && <li>Si activas el aviso del Test JLPT a medias, mientras no lo termines, un identificador de tu dispositivo para enviarte la notificación, a qué hora toca y por qué pregunta vas. Se borra tras el tercer recordatorio, al terminar el test o al desactivarlo.</li>}
+          {REMINDERS_ON && <li>Si activas las notificaciones, un identificador de tu dispositivo para enviártelas y a qué hora toca la siguiente: la de las 20:00, si no has practicado, y la de un Test JLPT a medias, con la pregunta por la que vas. La del test se borra tras el tercer recordatorio o al terminarlo o cancelarlo; la de las 20:00, si pasas dos semanas sin abrir la app; y las dos, al desactivarlas.</li>}
           <li>Si avisas de un problema con una pregunta de un test, la pregunta, lo que respondiste, el nombre del test y la fecha, sin nada que diga de quién es. Pasa a un documento privado de Google Docs para corregirla, y no se borra con la cuenta.</li>
           <li>Datos técnicos de acceso, como la fecha y la dirección IP, que Google usa para proteger las cuentas.</li>
         </ul>
@@ -154,6 +156,21 @@ export function AccountPromo({ onOpen }: { onOpen: () => void }) {
       <div className="btn-row">
         <button className="btn primary" onClick={onOpen}>Crear cuenta o entrar</button>
         <button className="link" onClick={() => { localStorage.setItem(PROMO, 'no'); setHidden(true) }}>Ahora no</button>
+      </div>
+    </Notice>
+  )
+}
+
+/** En Home, con cuenta y algo ya practicado: ofrece una vez el aviso de las 20:00 (lib/reminders.ts) */
+export function StreakOffer() {
+  const { uid } = useAccount(), show = useStreakOffer(), started = useStore((s) => s.days.length > 0), care = useCare()
+  if (!uid || !show || !started) return null
+  return (
+    <Notice title="¿Te avisamos para no perder la racha?" icon="racha">
+      <p>Si a las 20:00 aún no has practicado, tu {care?.kind ?? 'kami'} te escribirá a su manera.</p>
+      <div className="btn-row">
+        <button className="btn primary" onClick={() => void turnReminders(true).then((ok) => { if (ok) syncReminder() })}>Activar avisos</button>
+        <button className="link" onClick={refuseStreakOffer}>Ahora no</button>
       </div>
     </Notice>
   )

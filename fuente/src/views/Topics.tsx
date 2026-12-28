@@ -22,7 +22,7 @@ import { DONE_PCT, dueOf, hasContent, subTest, topicTest } from '../lib/lesson'
 import { lessonName, practice, stepNow, testOf } from '../lib/route'
 import { orResume } from '../lib/unfinished'
 import { testLength } from '../lib/pace'
-import { AccountPromo } from '../components/Account'
+import { AccountPromo, StreakOffer } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
 import { levelsToNext, markN4, omamoriPair, visibleTopics } from '../lib/modules'
 import { level as levelOf, useStore } from '../lib/store'
@@ -91,6 +91,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRan
       <ContinueList start={start} />
       <NextStop start={start} onOpen={onRoute} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
+      {accountsEnabled && <StreakOffer />}
       <MissionsSection start={start} onRoute={onRouteNow} onRanking={onRanking} />
       <ReelsSection start={start} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
