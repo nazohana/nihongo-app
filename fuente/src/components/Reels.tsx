@@ -3,13 +3,11 @@ import { createPortal } from 'react-dom'
 import type { StartQuiz } from '../App'
 import { useBack } from '../lib/back'
 import { Es, Ja } from '../lib/furigana'
-import { closedLessons, lessonKey } from '../lib/modules'
+import { askLesson, lessonPrices } from '../lib/locks'
 import { patternOf } from '../lib/pattern'
 import { rateOf, reelQuiz, reelsOf, type Reel } from '../lib/reels'
 import { finderOf, IDEAS, search, type Hit } from '../lib/reelSearch'
 import { getState, useStore } from '../lib/store'
-import { askBuy } from '../lib/pearls'
-import { PRICES } from '../data/shop'
 import { Price } from './Pearls'
 import { Icon, ImgTag } from './ui'
 import { WeeklyModule } from './Weekly'
@@ -19,12 +17,12 @@ const Text = ({ text }: { text: string }) => (text.includes('{') ? <Ja text={tex
 const Art = ({ reel }: { reel: Reel }) => <span className={`reel-art ${reel.cut ? 'cut' : ''}`}><img src={reel.img} alt="" loading="lazy" draggable={false} /><ImgTag text={reel.tag} /></span>
 
 /** Un reel como tarjeta: en la fila de Home y en los resultados del buscador. `why`: por qué sale. */
-const ReelCard = ({ reel, why, locked, onClick }: { reel: Reel; why?: string; /** De una ruta sin abrir */ locked?: boolean; onClick: () => void }) => (
-  <button className={`weekly-card reel-card ${locked ? 'shut' : ''}`} style={patternOf(reel.back)} onClick={onClick}>
+const ReelCard = ({ reel, why, price, onClick }: { reel: Reel; why?: string; /** Si está bloqueada, lo que cuesta */ price?: number; onClick: () => void }) => (
+  <button className={`weekly-card reel-card ${price ? 'shut' : ''}`} style={patternOf(reel.back)} onClick={onClick}>
     <Art reel={reel} />
     <span className="reel-name"><Text text={reel.title.replace(/ \(.*\)$/, '')} /></span>
     {why && <span className="reel-why"><Text text={why} /></span>}
-    {locked && <span className="reel-price"><Icon name="lock" size={22} /><span className="sr-only">Bloqueada: </span><Price n={PRICES.lesson} /></span>}
+    {!!price && <span className="reel-price"><Icon name="lock" size={22} /><span className="sr-only">Bloqueada: </span><Price n={price} /></span>}
   </button>
 )
 
@@ -46,16 +44,13 @@ export function ReelsSection({ start }: { start: StartQuiz }) {
 }
 
 /** Compra esa lección suelta y la empieza */
-const unlock = (r: Reel, start: StartQuiz) => askBuy({
-  key: lessonKey(r.id), price: PRICES.lesson, img: r.img, title: r.title, thanks: '',
-  text: 'Será tuya para siempre y podrás repetirla cuando quieras. El resto de su ruta se abre a su ritmo.', go: { label: 'Desbloquear', run: () => start(reelQuiz(r, getState())) },
-})
+const unlock = (r: Reel, price: number, start: StartQuiz) => askLesson({ ...r, price }, () => start(reelQuiz(r, getState())))
 
 /** Los reels, uno por pantalla: cada gesto hacia arriba pasa al siguiente. `under`: tapado por el buscador o por sus resultados. */
 function Pager({ reels, from, start, under }: { reels: Reel[]; from: number; start: StartQuiz; under: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const [now, setNow] = useState(from)
-  const state = useStore((s) => s), closed = useMemo(() => closedLessons(state), [state])
+  const state = useStore((s) => s), prices = useMemo(() => lessonPrices(state), [state])
   useLayoutEffect(() => { const el = box.current!; el.scrollTop = from * el.clientHeight }, [from])
   // Al girar la pantalla o salir el teclado cambia el alto: se queda en el mismo
   const seen = useRef(from)
@@ -87,8 +82,8 @@ function Pager({ reels, from, start, under }: { reels: Reel[]; from: number; sta
               <span className="reel-over">{r.over}{r.done(state) && <b>✓ Hecha</b>}</span>
               <h2><Text text={r.title} /></h2>
               <p className="reel-text"><Text text={r.text} /></p>
-              <button className="btn primary wide" tabIndex={i === now ? 0 : -1} onClick={closed.has(r.id) ? () => unlock(r, start) : () => start(reelQuiz(r, getState()))}>{closed.has(r.id) ? <span className="reel-buy">Desbloquear por <Price n={PRICES.lesson} /></span> : <>Estudiar {r.what}</>}</button>
-              <p className="reel-rate">{closed.has(r.id) ? 'Es de una ruta que aún no has abierto. Puedes estudiar solo esta lección.' : <>Acierto medio estimado: <b>{rateOf(r)}%</b></>}</p>
+              <button className="btn primary wide" tabIndex={i === now ? 0 : -1} onClick={() => (prices.has(r.id) ? unlock(r, prices.get(r.id)!, start) : start(reelQuiz(r, getState())))}>{prices.has(r.id) ? <span className="buy-label">Desbloquear por <Price n={prices.get(r.id)!} /></span> : <>Estudiar {r.what}</>}</button>
+              <p className="reel-rate">{prices.has(r.id) ? 'Aún no has llegado a esta lección. Puedes desbloquear solo esta.' : <>Acierto medio estimado: <b>{rateOf(r)}%</b></>}</p>
             </div>}
           </section>
         ))}
@@ -110,7 +105,7 @@ function ReelsView({ reels, from, start, onClose }: { reels: Reel[]; from: numbe
   const finder = useMemo(() => (finding ? finderOf(getState()) : null), [finding])
   const typed = useDeferredValue(query.trim().replace(/^[a-z]$/i, ''))
   const hits = useMemo(() => (finder && typed ? search(finder, typed) : []), [finder, typed])
-  const state = useStore((s) => s), closed = useMemo(() => closedLessons(state), [state])
+  const state = useStore((s) => s), prices = useMemo(() => lessonPrices(state), [state])
   const cards: Hit[] = typed ? hits : reels.map((reel) => ({ reel }))
   const stop = () => { setFinding(false); setQuery(''); field.current?.blur() }
   useBack(true, onClose)
@@ -130,7 +125,7 @@ function ReelsView({ reels, from, start, onClose }: { reels: Reel[]; from: numbe
             {ideas}
           </>}
           <p className="sr-only" role="status">{typed ? `${hits.length} ${hits.length === 1 ? 'resultado' : 'resultados'}` : ''}</p>
-          <div className="reels-grid">{cards.map(({ reel, why }, i) => <ReelCard key={reel.id} reel={reel} why={why ?? (reel.over === reel.tag || reel.over === reel.title ? '' : reel.over)} locked={closed.has(reel.id)} onClick={() => { field.current?.blur(); setFound({ reels: cards.map((x) => x.reel), at: i }) }} />)}</div>
+          <div className="reels-grid">{cards.map(({ reel, why }, i) => <ReelCard key={reel.id} reel={reel} why={why ?? (reel.over === reel.tag || reel.over === reel.title ? '' : reel.over)} price={prices.get(reel.id)} onClick={() => { field.current?.blur(); setFound({ reels: cards.map((x) => x.reel), at: i }) }} />)}</div>
         </div>
       )}
       {found && <Pager reels={found.reels} from={found.at} start={start} under={false} />}

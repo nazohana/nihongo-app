@@ -1,4 +1,4 @@
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
@@ -9,6 +9,8 @@ import { HeroHeader, Icon, Progress, Cover, PickGrid, Grade, ImgTag } from '../c
 import { SUB_DESC } from '../data/subinfo'
 import { ExamSection, PracticeCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
+import { Notice } from '../components/Notice'
+import { Price } from '../components/Pearls'
 import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
 import { MissionsSection, SectionPage, WeeklySection, WeeklyView, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
@@ -19,6 +21,7 @@ import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
 import { DealsSection } from '../components/Deals'
 import { DONE_PCT, dueOf, hasContent, subTest, topicTest } from '../lib/lesson'
+import { askLesson, lessonPrices } from '../lib/locks'
 import { lessonName, practice, stepNow, testOf } from '../lib/route'
 import { orResume } from '../lib/unfinished'
 import { testLength } from '../lib/pace'
@@ -190,12 +193,12 @@ function TravelCard({ start, onOpen }: { start: StartQuiz; onOpen: (t: Topic) =>
 
 export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: StartQuiz; onBack: () => void; onSub: (s: Subtopic) => void }) {
   const avail = topic.subtopics.filter(hasContent)
-  const [sel, setSel] = useState(new Set(avail.map((s) => s.id)))
-  const completed = useStore((s) => s.completed)
+  const state = useStore((s) => s), { completed } = state, prices = useMemo(() => lessonPrices(state), [state])
+  const [sel, setSel] = useState(() => new Set(avail.map((s) => s.id).filter((id) => !prices.has(id))))
   const begin = () => start(topicTest(topic, avail.filter((s) => sel.has(s.id))))
   const grid = (
     <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
-      items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), art: patternOf(s.id), pct: completed[s.id], disabled: !hasContent(s) }))}
+      items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), art: patternOf(s.id), pct: completed[s.id], disabled: !hasContent(s), price: prices.get(s.id) }))}
       onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)} />
   )
   const unfinished = <ContinueIn start={start} has={(scope) => scope === topic.id || topic.subtopics.some((s) => s.id === scope)} />
@@ -225,20 +228,23 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
 }
 
 export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtopic; start: StartQuiz; onBack: () => void }) {
-  const pct = useStore((s) => s.completed[sub.id])
+  const state = useStore((s) => s), pct = state.completed[sub.id], price = useMemo(() => lessonPrices(state).get(sub.id), [state, sub])
   return (
     <div className="page">
-      <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} lead={descOf(sub) && <Es text={descOf(sub)} />} onBack={onBack} />
-      {sub.words ? <WordList words={sub.words} /> : (
-      <section className="card-section">
-        <h2>Teoría</h2>
-        <Markdown text={sub.theory} />
-      </section>
-      )}
+      <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} lead={descOf(sub) && <Es text={descOf(sub)} />} shut={!!price} onBack={onBack} />
+      {!!price && <Notice info title="No has alcanzado este punto de tu ruta aún"><p>¡Avanza en la ruta, realiza un test de nivel de módulo o utiliza tus perlas para desbloquearlo!</p></Notice>}
+      <div className={price ? 'lesson-shut' : undefined} inert={!!price}>
+        {sub.words ? <WordList words={sub.words} /> : (
+          <section className="card-section">
+            <h2>Teoría</h2>
+            <Markdown text={sub.theory} />
+          </section>
+        )}
+      </div>
       <div className="sticky-cta">
-        <button className="btn primary wide" onClick={() => start(subTest(sub))}>
+        {price ? <button className="btn primary wide" onClick={() => askLesson({ id: sub.id, title: sub.title.replace(/^[\d.]+\s*/, ''), img: imgOf(sub), price }, () => {})}><span className="buy-label">Desbloquear por <Price n={price} /></span></button> : <button className="btn primary wide" onClick={() => start(subTest(sub))}>
           Practica este subtema ({testLength()} actividades) {pct !== undefined && <small>· mejor: {pct}%</small>}
-        </button>
+        </button>}
       </div>
     </div>
   )

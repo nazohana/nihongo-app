@@ -1,5 +1,6 @@
 /**
  * Los reels de Home («¿Qué te apetece estudiar?»): una lección en cada uno, de tema en tema. Salen de las rutas abiertas y de las demás secciones.
+ * De la Ruta, solo las lecciones a las que ya se ha llegado: las demás salen en el buscador, con su precio.
  * Dentro de cada tema se elige al azar, antes lo que está por hacer. El orden cambia cada vez que se abre la app.
  */
 import type { QuizSpec } from '../components/Quiz'
@@ -18,6 +19,7 @@ import { toKana } from './furigana'
 import { DONE_PCT, hasContent, subTest } from './lesson'
 import { themes } from './mission'
 import { catSpec, wordsOf } from './missions'
+import { lessonPrices } from './locks'
 import { visibleTopics } from './modules'
 import { testLength } from './pace'
 import { shuffle } from './random'
@@ -92,7 +94,7 @@ const words = (): Reel[] => VOCAB_CATS.map((c) => {
   const id = 'voc-' + c.id, title = c.title.replace(/: .*/, ''), list = wordsOf(id)
   return { id, tag: 'Vocabulario', back: 't09', img: c.img ?? `./cards/${id}.webp`, over: 'Vocabulario', title, text: `Practica ${list.length} palabras: ${list.filter((_, i) => i % 5 === 0).slice(0, 3).map((w) => shortEs(w.es)).join(', ')} y más.`, what: 'estas palabras', done: passed(id), spec: () => catSpec({ ...c, id }) }
 })
-/** Todo lo que se puede buscar, también las lecciones de rutas sin abrir (closedLessons, en modules.ts): se desbloquean de una en una */
+/** Todo lo que se puede buscar, también las lecciones bloqueadas (lessonPrices, en locks.ts): se desbloquean de una en una */
 export const allReels = (s: State): Reel[] => {
   const open = new Set(visibleTopics(s, 'N5').map((t) => t.id))
   return [...ZONES.flatMap(lessons), ...topicsOf('N4').flatMap(lessonsN4), ...words(), ...travel(), ...script('hira', 'Hiragana', 't04'), ...script('kata', 'Katakana', 't07'), ...kanji(), ...culture(ZONES.filter((z) => open.has(z.topic)), weekOf()), ...weekly(s, weekOf()).flat()]
@@ -104,7 +106,8 @@ export function reelsOf(s: State): Reel[] {
   const route = shuffle([...zones.map(lessons), ...(s.unlocked.N4 ? visibleTopics(s, 'N4').map(lessonsN4) : [])]), topics: Reel[][] = []
   // Una ruta, otra sección, otra ruta…
   while (route.length || others.length) topics.push(...[route.shift(), others.shift()].filter((x) => !!x))
-  const left = topics.map((list) => { const mixed = shuffle(list); return [...mixed.filter((r) => !r.done(s)), ...mixed.filter((r) => r.done(s))] })
+  const shut = lessonPrices(s)
+  const left = topics.map((list) => { const mixed = shuffle(list.filter((r) => !shut.has(r.id))); return [...mixed.filter((r) => !r.done(s)), ...mixed.filter((r) => r.done(s))] })
   // En cada vuelta, uno de cada tema: así cambian de uno a otro
   const out: Reel[] = []
   while (out.length < LONGEST && left.some((l) => l.length)) for (const l of left) { const x = l.shift(); if (x) out.push(x) }
