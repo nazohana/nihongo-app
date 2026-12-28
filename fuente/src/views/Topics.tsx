@@ -43,7 +43,7 @@ const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, 
 /** Secciones que se abren desde los headers de Home */
 type Section = WeeklyPlace | 'japon' | 'vocabulario' | 'N5' | 'N4'
 
-export function TopicsTab({ start, home, open, place, onRoute, onRanking, onProfile, onShop, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; onRanking: () => void; onProfile: () => void; onAccount: () => void }) {
+export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRanking, onShop, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; /** Lo mismo, en la carta que toca */ onRouteNow: () => void; /** Desde la misión del duelo */ onRanking: () => void; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
   const [section, setSection] = useState<Section | null>(null)
@@ -92,7 +92,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onRanking, onProf
       <ContinueList start={start} />
       <NextStop start={start} onOpen={onRoute} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
-      <MissionsSection start={start} onRanking={onRanking} onProfile={onProfile} />
+      <MissionsSection start={start} onRoute={onRouteNow} onRanking={onRanking} />
       <ReelsSection start={start} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
@@ -164,7 +164,7 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
 function RouteCard({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
   const step = stepNow(useStore((s) => s))
   return (
-    <WeeklyModule place="ruta" img="japon" title="¿A qué esperas? Aprende ya japonés" text={step?.kind === 'torii' ? `Te espera el «${step.name}»: un repaso de todo lo que has visto hasta ahora para poder seguir.` : step ? `Paso a paso, como recomiendan. Tu próxima lección es «${lessonName(step)}», de la ruta «${step.topic.title}».` : 'Has hecho todas las lecciones abiertas. ¡Repásalas para no olvidarlas!'} onOpen={onOpen}
+    <WeeklyModule place="ruta" img="japon" title="¿A qué esperas? Aprende ya japonés" text={step?.kind === 'torii' ? `Te espera un torii: «${step.name}» y podrás seguir.` : step ? `Paso a paso, como recomiendan. Tu próxima lección es «${lessonName(step)}», de la ruta «${step.topic.title}».` : 'Has hecho todas las lecciones abiertas. ¡Repásalas para no olvidarlas!'} onOpen={onOpen}
       button={{ label: step ? (step.kind === 'torii' ? 'Cruzar el torii' : 'Hacer la lección') : 'Repasar el N5', onClick: () => start(step ? testOf(step) : practice()) }} />
   )
 }

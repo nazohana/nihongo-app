@@ -27,11 +27,11 @@ const Stakes = () => (
 )
 
 /** El reto a un rival, desde el ranking: el test se hace al momento o más tarde, sin esperar respuesta */
-export function DuelSheet({ rival, onClose, start }: { rival: Rival; onClose: () => void; start: StartQuiz }) {
+export function DuelSheet({ rival, onClose, onProfile, start }: { rival: Rival; onClose: () => void; onProfile: () => void; start: StartQuiz }) {
   const me = useMyName(), photo = useMyPhoto()
   const duels = useStore((s) => s.duels)
   const [sent, setSent] = useState(false)
-  const no = sent ? null : whyNot(duels, rival)
+  const no = sent ? null : whyNot(duels, rival), live = liveDuel(duels)
   return (
     <Sheet title={sent ? '¡Reto enviado!' : `Reta a ${rival.name}`} onClose={onClose}>
       <Versus size="hoja" mine={photo} theirs={rival.photo} left={<Name>{me}</Name>} right={<Name>{rival.name}</Name>} />
@@ -47,6 +47,7 @@ export function DuelSheet({ rival, onClose, start }: { rival: Rival; onClose: ()
       )}
       {no && <p className="duel-no" role="status">{no}</p>}
       {sent ? <button className="btn primary wide" onClick={onClose}>Vale</button>
+        : live && duelAsks(live) ? <button className="btn primary wide" onClick={() => { onClose(); onProfile() }}>Responder al reto</button>
         : <>
           <button className="btn primary wide" disabled={!!no} onClick={() => { const duel = sendDuel(rival); onClose(); if (duel) start(duelTest(duel)) }}>Retar y practicar</button>
           {!no && <button className="link promo-later duel-later" onClick={() => { if (sendDuel(rival)) setSent(true) }}>Practicar más tarde</button>}

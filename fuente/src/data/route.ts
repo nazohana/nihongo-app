@@ -37,6 +37,10 @@ export const FROM = 326
 export const toOf = (z: Zone) => z.tall - 159
 /** Lo que baja el mapa siguiente cuando entre medias hay un torii, y lo que hay del test final a él */
 export const TORII_GAP = 335
+/** Alto de su suelo: baja un poco sobre el mapa siguiente. Como en scripts/torii.py, igual que TORII_ROAD */
+export const TORII_TALL = 471
+/** Por dónde pasa el camino en él, de la zona de arriba a la de abajo */
+export const TORII_ROAD: Point[] = [[512, 100], [531, 160], [541, 220], [531, 290], [512, 376], [512, 435]]
 export const toriiOf = (z: Zone) => toOf(z) + TORII_GAP
 
 export const ZONES: Zone[] = [

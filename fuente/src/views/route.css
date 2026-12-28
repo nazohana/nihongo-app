@@ -35,12 +35,13 @@
 .trip > section button { pointer-events: auto; }
 .trip [data-zone] { position: absolute; left: 0; width: 1px; pointer-events: none; }
 
-/* La franja del torii, de 80px: tejado de santuario, shimenawa y cerezos (scripts/torii.py). Tapa la unión de los dos trozos de mapa */
+/* A los lados del torii, dos dibujos de 80px que se acercan sin llegar a tocar su carta (scripts/torii.py). El de la derecha es el mismo, del revés */
 .torii-band { pointer-events: none; }
 /* El camino pasa del mapa de su zona */
 .torii-band .route-line { overflow: visible; }
-.torii-band i { position: absolute; left: 0; width: 100%; height: 80px; translate: 0 -50%; background: 50% 50% / auto 100% repeat-x; }
-.land-torii { overflow: hidden; }
+.torii-sides { --gap: calc(var(--big) * (.6 + var(--n) * .022) + 8px); position: absolute; left: 0; width: 100%; height: 80px; translate: 0 -50%; }
+.torii-sides img { position: absolute; top: 0; height: 100%; width: auto; max-width: none; right: calc(50% + var(--gap)); }
+.torii-sides .right { right: auto; left: calc(50% + var(--gap)); scale: -1 1; }
 
 .cloud { position: absolute; top: 50%; left: -13%; width: 50%; height: auto; translate: 0 -58%; }
 .cloud.right { left: auto; right: -13%; translate: 0 -38%; }
@@ -67,11 +68,13 @@
 .step.done .step-tile { background: #8cc63f; }
 /* Lo pendiente: igual que lo hecho, con el marco de madera en vez de verde */
 .step:not(.done, .is-test, .more, .now) .step-tile { background: #c79a63; }
-/* El torii: sobresale por arriba de su carta, más cuanto más avanzado (--n, del 1 al 6) */
+/* El torii, siempre centrado y entero en su carta: con --n, del 1 al 6, crecen los dos */
+.step.is-torii { --coin: calc(var(--big) * (1 + var(--n) * .04)); }
+.step.is-torii.now { --coin: calc(var(--big) * (1.1 + var(--n) * .04)); }
 .is-torii .step-tile::after { content: ""; position: absolute; inset: 4px; border-radius: 8px; background: #ffe3dc; }
+.is-torii .step-tile img { position: absolute; z-index: 1; inset: 0; width: calc(52% + var(--n) * 6%); height: calc(52% + var(--n) * 6%); margin: auto; padding: 0; border-radius: 0; }
 .is-torii.done .step-tile::after { background: #f6ecd6; }
 .is-torii .step-name { max-width: none; white-space: nowrap; }
-.is-torii .step-tile img { position: absolute; z-index: 1; left: 50%; bottom: 7%; width: calc(66% + var(--n) * 11%); height: auto; padding: 0; border-radius: 0; translate: -50% 0; }
 .is-torii.done .step-tile img { background: none; }
 /* Lo hecho y lo pendiente, en sepia como las portadas de los temas completados; sin transparencia, que dejaría ver el marco. A color solo queda lo que toca. */
 .step:is(.done, :not(.is-test, .more, .now)) .step-tile img { filter: sepia(1) hue-rotate(-8deg) saturate(1.6) brightness(.96) contrast(.85); }

@@ -3,7 +3,7 @@ import type { StartQuiz } from '../App'
 import { OmamoriArt } from '../components/LevelPath'
 import { showSnack } from '../components/Snackbar'
 import { Grade, Icon } from '../components/ui'
-import { FROM, OVER, stepOf, toOf, TORII_GAP, toriiOf, WIDE, ZONES, type Point, type Zone } from '../data/route'
+import { FROM, OVER, stepOf, toOf, TORII_GAP, TORII_ROAD, TORII_TALL, toriiOf, WIDE, ZONES, type Point, type Zone } from '../data/route'
 import { topicsOf } from '../data/topics'
 import { useBack } from '../lib/back'
 import { weekOf } from '../lib/badges'
@@ -69,11 +69,8 @@ function layout(zone: Zone) {
   return { line, stops: line.filter(([, y]) => y >= FROM && y <= toOf(zone)) }
 }
 
-/** El camino hasta el torii y de él al mapa siguiente, con las alturas de este: sigue el que asoma tras el río (del revés, para no repetirse) y pasa por el centro de la franja */
-function toriiRoad(zone: Zone, next: Zone): Point[] {
-  const up = stepOf(zone), mid = toriiOf(zone)
-  return curve([...next.road.filter(([, y]) => y < TORII_GAP - 60).map(([x, y]): Point => [WIDE - x, up + y]), [WIDE / 2, mid], [WIDE / 2, up + TORII_GAP + next.road[0][1]]])
-}
+/** El camino hasta el torii y de él al mapa siguiente, con las alturas de la zona de arriba */
+const toriiRoad = (zone: Zone): Point[] => curve(TORII_ROAD.map(([x, y]): Point => [x, stepOf(zone) + y]))
 
 /** Todas las zonas abiertas, una debajo de otra y unidas por el camino: al llegar al test de una ya se ve la siguiente. */
 function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQuiz; paused: boolean; onInfo: (t: Topic) => void; onSub: (t: Topic, s: Subtopic) => void }) {
@@ -144,12 +141,12 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
             {Array.from({ length: i < zones.length ? TILES : 1 }, (_, k) => <img key={k} loading="lazy" style={tileBox(k, zone)} src={tileOf(zone.id, k)} onLoad={() => setReady(true)} onError={() => setReady(true)} alt="" draggable={false} />)}
           </div>
         ))}
-        {/* Hasta la franja del torii, el principio del mapa siguiente, del revés y sin sus edificios (scripts/torii.py) */}
-        {zones.map(({ zone, torii }, i) => { const under = lands[i + 1]; return torii && (
-          <div key={torii.id} className="land land-torii" style={{ top: `${((tops[i] + stepOf(zone)) / height) * 100}%`, height: `${(TORII_GAP / height) * 100}%`, zIndex: -2 * i - 1, backgroundImage: `url(${BLUR[under.id]})`, backgroundSize: `100% ${(stepOf(under) / TORII_GAP) * 100}%` }}>
-            <img loading="lazy" style={{ top: 0, height: 'auto' }} src={`./ruta/${under.id}-0.webp`} alt="" draggable={false} />
+        {/* El suelo del torii (scripts/torii.py), que acaba fundido con el mapa siguiente */}
+        {zones.map(({ zone, torii }, i) => torii && (
+          <div key={torii.id} className="land" style={{ top: `${((tops[i] + stepOf(zone)) / height) * 100}%`, height: `${(TORII_TALL / height) * 100}%`, zIndex: -2 * i - 1 }}>
+            <img loading="lazy" style={{ top: 0, height: '100%' }} src={tileOf(lands[i + 1].id, -1)} alt="" draggable={false} />
           </div>
-        ) })}</div>
+        ))}</div>
         {/* El camino, debajo de todas las cartas: el de una zona asoma en la anterior */}
         {zones.map(({ zone, steps, line }, i) => {
           const at = points[i]
@@ -161,17 +158,19 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
             </svg>
           )
         })}
-        {/* La franja de cada torii: el camino que lleva a él y, encima, el corredor de un santuario */}
+        {/* El camino que lleva a cada torii y, a los lados, su motivo, que cambia cada vez y no llega a tocarlo */}
         {zones.map(({ topic, zone, torii }, i) => {
           if (!torii) return null
-          const line = toriiRoad(zone, lands[i + 1]), part = passed(i) ? 1 : isDone(marks, topic.id) ? partOf(line, [WIDE / 2, toriiOf(zone)]) : 0
+          const line = toriiRoad(zone), part = passed(i) ? 1 : isDone(marks, topic.id) ? partOf(line, [WIDE / 2, toriiOf(zone)]) : 0
           return (
             <div key={torii.id} className="torii-band" style={band(i)} aria-hidden>
               <svg className="route-line" viewBox={`0 0 ${WIDE} ${zone.tall}`}>
                 <path className="line-todo" d={toPath(line)} />
                 <path className="line-done" d={toPath(line)} pathLength={1} style={{ strokeDashoffset: 1 - part }} />
               </svg>
-              <i style={{ top: `${(toriiOf(zone) / zone.tall) * 100}%`, backgroundImage: 'url(./ruta/franja.webp)' }} />
+              <div className="torii-sides" style={{ top: `${(toriiOf(zone) / zone.tall) * 100}%`, '--n': toriiNo(torii.id) } as CSSProperties}>
+                {['left', 'right'].map((x) => <img key={x} className={x} loading="lazy" src={`./ruta/lado-${toriiNo(torii.id)}.webp`} alt="" draggable={false} />)}
+              </div>
             </div>
           )
         })}
@@ -209,7 +208,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
     </div>
   )
 }
-/** El torii de cada dos zonas, en su franja: cuantas más rutas entran en el test, más grande y más dorado (public/ruta/torii-1…6.webp) */
+/** El torii de cada dos zonas, entre dos motivos: cuantas más rutas entran en el test, más grande y más dorado (public/ruta/torii-1…6.webp) */
 const ToriiCard = ({ step, done, pct, now, onClick }: { step: Step; done: boolean; pct?: number; now: boolean; onClick: () => void }) => (
   <button className={`step is-test is-torii ${done ? 'done' : ''} ${now ? 'now' : ''}`} style={{ '--n': toriiNo(step.id) } as CSSProperties} onClick={onClick} aria-label={`${step.name}, test de todo lo estudiado${done ? ', superado' : now ? ', te toca' : ''}`}>
     <span className="step-tile"><img loading="lazy" src={artOf(step)} alt="" draggable={false} /></span>
