@@ -21,9 +21,9 @@ import { BackPlace, startBack, useBack } from './lib/back'
 import { googleReturn } from './lib/google'
 import { pendingTest } from './lib/pendingTest'
 import { BadgeNews } from './components/Badges'
-import { ReminderAsk } from './components/Reminder'
+import { SaveAsk } from './components/SaveAsk'
 import { hasAccount, syncReminder } from './lib/account'
-import { canAskReminder, reminderTest } from './lib/reminders'
+import { halfTest, reminderTest } from './lib/reminders'
 import { Welcome } from './components/Welcome'
 import { PearlChip } from './components/Pearls'
 import { LevelPathView } from './components/LevelPath'
@@ -54,8 +54,8 @@ export type StartQuiz = (spec: QuizSpec) => void
 export default function App({ ready }: { ready: boolean }) {
   const [tab, setTab] = useState<TabId>(FIRST_TAB)
   const [quiz, setQuiz] = useState<QuizSpec | null>(pendingTest ?? REMINDED)
-  /** Test JLPT a medias del que se acaba de salir: se pregunta si guardarlo */
-  const [remind, setRemind] = useState<'N5' | 'N4' | null>(null)
+  /** Se está saliendo de un Test JLPT a medias: se pregunta si guardarlo */
+  const [asking, setAsking] = useState(false)
   /** Prueba de nivel cerrada sin crear la cuenta: vuelve la pantalla que la ofrecía */
   const [placementAgain, setPlacementAgain] = useState(false)
   /** Se ha abierto con el enlace de un amigo */
@@ -106,10 +106,8 @@ export default function App({ ready }: { ready: boolean }) {
   const closeQuiz = () => {
     const duel = quiz?.duel && getState().duels[quiz.duel]
     setQuiz(null)
-    if (quiz?.jlpt && quiz.exam) {
-      syncReminder()
-      if (hasAccount() && canAskReminder(quiz.exam)) setRemind(quiz.exam)
-    }
+    setAsking(false)
+    if (quiz?.jlpt) syncReminder()
     if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
   }
   /** Tema abierto desde el camino de niveles, en su pestaña: los del N5 están en Ruta. `n` cambia cada vez */
@@ -155,12 +153,12 @@ export default function App({ ready }: { ready: boolean }) {
         ))}
       </nav>
       {ready && <>
-      {quiz?.mission && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
-        : quiz?.comic && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
-        : quiz && <Quiz spec={quiz} onExit={closeQuiz} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
+      {quiz?.mission && !quiz.saved && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
+        : quiz?.comic && !quiz.saved && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
+        : quiz && <Quiz spec={quiz} onExit={() => (quiz.jlpt && quiz.exam && halfTest(quiz.exam) ? setAsking(true) : closeQuiz())} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
       {path && <LevelPathView onClose={closePath} onTopic={openTopic} />}
-      <BadgeNews start={setQuiz} onTopic={openTopic} paused={!!quiz || !!remind || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go(getState().unlocked.N4 ? 'temas' : 'ruta') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
-      {remind && <ReminderAsk level={remind} onClose={() => setRemind(null)} />}
+      <BadgeNews start={setQuiz} onTopic={openTopic} paused={!!quiz || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go(getState().unlocked.N4 ? 'temas' : 'ruta') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
+      {asking && quiz?.exam && <SaveAsk spec={quiz} level={quiz.exam} onCancel={() => setAsking(false)} onExit={closeQuiz} />}
       {placementAgain && <Welcome first="prueba" start={setQuiz} onClose={() => setPlacementAgain(false)} onAccount={openAccount} onKanji={openKanji} />}
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />

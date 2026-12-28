@@ -108,7 +108,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   const reviewing = view < idx
   const [score, setScore] = useState(saved?.score ?? 0)
   const start = useRef(Date.now() - (saved?.seconds ?? 0) * 1000)
-  const parts = useRef<PartScore>(saved?.parts ?? { lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
+  const parts = useRef<PartScore>(saved ? structuredClone(saved.parts) : { lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
   const [gained, setGained] = useState<{ from: number; to: number; boost?: 2 | 3; prized?: true; seconds: number; /** Zona de la Ruta a la que se ha avanzado con «Practicar N5» */ moved?: string }>({ from: 0, to: 0, seconds: 0 })
   /** Las preguntas con su audio y el tema de cada una en la prueba de nivel. Cambian si alguna se sustituye por otra. */
@@ -376,6 +376,7 @@ function Feedback({ result, means, label, onNext, onFlag }: { result: Result; me
   const meaning = rest.length > 0 && <p className="meaning"><Ja text={rest.length > 1
     ? rest.map((m) => (m.jp ? `«${m.jp}» = «${m.es}»` : `«${m.es}»`)).join(' · ')
     : rest[0].jp ? `«${rest[0].jp}» significa «${rest[0].es}»` : `Significa: «${rest[0].es}»`} /></p>
+  const flag = !result.ok && <FlagButton onClick={onFlag} />
   return (
     <footer className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
       {result.remind ? (
@@ -383,6 +384,7 @@ function Feedback({ result, means, label, onNext, onFlag }: { result: Result; me
           <strong>¡Recuerda!</strong>
           <ul className="remind-list">{result.remind.map((r, i) => <li key={i}><Ja text={r} /></li>)}</ul>
           {meaning}
+          {flag}
         </div>
       ) : <div>
         <strong>{result.ok ? '¡Correcto!' : 'No es correcto'}</strong>
@@ -390,11 +392,9 @@ function Feedback({ result, means, label, onNext, onFlag }: { result: Result; me
         {!result.ok && result.explanation && <p><Ja text={result.explanation} /></p>}
         {result.ok && result.note && <p className="note"><Ja text={result.note} /></p>}
         {meaning}
+        {flag}
       </div>}
-      <span className="feedback-side">
-        {!result.ok && <FlagButton onClick={onFlag} />}
-        <button ref={btn} className="btn primary" onClick={onNext}>{label}</button>
-      </span>
+      <button ref={btn} className="btn primary" onClick={onNext}>{label}</button>
     </footer>
   )
 }

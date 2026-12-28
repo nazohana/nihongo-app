@@ -1,10 +1,11 @@
 /**
- * Tests normales dejados a medias, para continuarlos desde el apartado en el que se empezaron (components/Unfinished.tsx).
+ * Tests y actividades dejados a medias, para continuarlos desde Home (components/Continue.tsx) o desde el apartado en el que se empezaron (components/Unfinished.tsx).
  * Se guardan solo en este dispositivo, uno por `scope`, con sus preguntas: así una versión nueva de la app no las cambia.
- * El Test JLPT y los duelos guardan los suyos aparte (saveTest, en jlpt.ts) y tienen su propio aviso.
+ * El Test JLPT y los duelos guardan los suyos aparte (saveTest, en jlpt.ts) y también salen en Home.
  */
 import { useSyncExternalStore } from 'react'
 import type { QuizSpec } from '../components/Quiz'
+import { weekOf } from './badges'
 import type { Activity } from './types'
 
 export type UnfinishedSpec = QuizSpec & { saved: NonNullable<QuizSpec['saved']> }
@@ -18,12 +19,14 @@ const MAX_AGE = KEEP_DAYS * 24 * 3600 * 1000
 const MAX = 12
 const KINDS: Record<Activity['kind'], true> = { choice: true, pairs: true, write: true, order: true, match: true, sequence: true, song: true }
 
-/** Lo semanal cambia cada lunes y la prueba de nivel se ofrece solo al empezar: no se continúan */
-export const canKeep = (s: QuizSpec) => !s.jlpt && !s.duel && !s.mission && !s.weekly && !s.comic && !s.placement
+/** La prueba de nivel se ofrece solo al empezar: no se continúa */
+export const canKeep = (s: QuizSpec) => !s.jlpt && !s.duel && !s.placement
+/** Lo semanal cambia cada lunes: solo se continúa hasta entonces */
+const inWeek = ({ mission, weekly }: QuizSpec) => { const week = mission?.week ?? weekly?.split('@')[1]; return !week || week === weekOf() }
 
 const valid = ({ at, spec }: Entry) => {
   const s = spec.saved
-  return Date.now() - at < MAX_AGE && s.idx < s.activities.length && s.activities.every((a) => a.kind in KINDS) && s.results.some(Boolean)
+  return Date.now() - at < MAX_AGE && inWeek(spec) && s.idx < s.activities.length && s.activities.every((a) => a.kind in KINDS) && s.results.some(Boolean)
 }
 function load(): Entry[] {
   try { return (JSON.parse(localStorage.getItem(KEY) ?? '[]') as Entry[]).filter(valid) } catch { return [] }
@@ -51,10 +54,15 @@ export function useUnfinished(has: (scope: string) => boolean): UnfinishedSpec |
   return useSyncExternalStore(subscribe, () => entries.find((e) => has(e.spec.scope) && valid(e))?.spec)
 }
 
+/** Todos, del más reciente al más antiguo */
+export const useAllUnfinished = () => useSyncExternalStore(subscribe, () => entries).filter(valid).map((e) => e.spec)
+
 export const pendingOf = ({ saved }: Pick<UnfinishedSpec, 'saved'>) => saved.activities.length - saved.results.filter(Boolean).length
 
 /** Por dónde se sigue: la primera pregunta sin responder. Con todas respondidas, la última, desde la que se ve el resultado. */
 export const resumeAt = ({ idx, results, activities }: Pick<UnfinishedSpec['saved'], 'idx' | 'results' | 'activities'>) => (results[idx] ? Math.min(idx + 1, activities.length - 1) : idx)
 /** Botón de una práctica o un Test JLPT a medias */
 export const continueLabel = (s: UnfinishedSpec['saved']) => (pendingOf({ saved: s }) ? `Continuar por la pregunta ${resumeAt(s) + 1}` : 'Ver el resultado')
+/** Lo mismo, donde ya se dice por qué pregunta va: «Continuar test» */
+export const goOn = (s: UnfinishedSpec['saved'], what: string) => (pendingOf({ saved: s }) ? `Continuar ${what}` : 'Ver el resultado')
 export const resume = (spec: UnfinishedSpec): QuizSpec => ({ ...spec, activities: spec.saved.activities, saved: { ...spec.saved, idx: resumeAt(spec.saved) } })

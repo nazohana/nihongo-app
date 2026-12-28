@@ -52,13 +52,13 @@ export const remindersBlocked = () => remindersSupported() && Notification.permi
 const active = () => REMINDERS_ON && !!saved.on && allowed()
 export const useReminders = () => useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f) } }, active)
 
-/** El Test JLPT de un nivel que se dejó a medias, con algo ya respondido */
-const half = (level: ExamLevel) => {
+/** El Test JLPT de ese nivel que está a medias, con algo respondido */
+export const halfTest = (level: ExamLevel) => {
   const test = openTry(getState(), level) ? loadTest(level) : undefined
   return test?.results.some(Boolean) ? test : undefined
 }
 /** Al salir de un test a medias: si toca preguntar si se guarda. Donde no se puede avisar no se pregunta, y queda guardado. */
-export const canAskReminder = (level: ExamLevel) => REMINDERS_ON && !saved.on && !saved.asked && remindersSupported() && !remindersBlocked() && !!half(level)
+export const canAskReminder = (level: ExamLevel) => REMINDERS_ON && !saved.on && !saved.asked && remindersSupported() && !remindersBlocked() && !!halfTest(level)
 
 /** Se llama al tocar un botón: el dispositivo solo deja pedir permiso así. Devuelve si han quedado activados. */
 export async function turnReminders(on: boolean): Promise<boolean> {
@@ -80,7 +80,7 @@ export function syncReminders(app: FirebaseApp, db: Firestore, uid: string): Pro
 }
 async function run(app: FirebaseApp, db: Firestore, uid: string) {
   for (const level of LEVELS) {
-    const test = active() ? half(level) : undefined
+    const test = active() ? halfTest(level) : undefined
     const sent = saved.sent[level]?.uid === uid ? saved.sent[level] : undefined
     const at = test?.at ? test.at + REMIND_AFTER : 0
     if (at) {
@@ -116,7 +116,7 @@ export function reminderTest(): QuizSpec | null {
   if (!url.searchParams.has(PARAM)) return null
   url.searchParams.delete(PARAM)
   history.replaceState(history.state, '', url)
-  const test = level && half(level)
+  const test = level && halfTest(level)
   // Lo mismo que «Continuar por la pregunta…» (components/jlptTry.ts)
   return test ? { title: `Test JLPT ${level}`, scope: `jlpt-${level}`, activities: test.activities, completes: [], exam: level, jlpt: true, saved: { ...test, idx: resumeAt(test) } } : null
 }
@@ -124,7 +124,7 @@ export function reminderTest(): QuizSpec | null {
 export function listenReminders() {
   navigator.serviceWorker?.addEventListener('message', (e) => {
     const level = asLevel(e.data?.[PARAM])
-    if (!level || !half(level) || document.querySelector('.quiz')) return
+    if (!level || !halfTest(level) || document.querySelector('.quiz')) return
     const url = new URL(location.href)
     url.searchParams.set(PARAM, level)
     skipNextSplash()

@@ -226,7 +226,8 @@ export function Rules() {
         <li>En la línea que une las rutas hay un omamori cada dos. Se abre tocándolo cuando completas las dos rutas anteriores, una sola vez, y es azul.</li>
         <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
         <li>«Practicar N5», con {PRACTICE_LENGTH.N5} actividades de la app, y «Practicar N4», con {PRACTICE_LENGTH.N4}, son gratis. La del N5 puede hacer que avances en la Ruta, si demuestra que ya dominas las primeras rutas; nunca te hace retroceder. Si dejas una práctica a medias, puedes seguirla durante {KEEP_DAYS} días y, mientras tanto, no se empieza otra. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
-        <li>Si sales de un intento a medias, luego sigues por la misma pregunta. En otro dispositivo se empieza de nuevo, sin pagar.</li>
+        <li>Al cerrar un Test JLPT a medias, puedes guardarlo y seguir por la misma pregunta, o salir sin guardar: pierdes las respuestas, no el intento. En otro dispositivo se empieza de nuevo, sin pagar.</li>
+        <li>Lo demás que dejes a medias se guarda solo durante {KEEP_DAYS} días y sale en Home para continuarlo. Lo de cada semana, solo hasta el lunes.</li>
       </ul>
     </>
   )

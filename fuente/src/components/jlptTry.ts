@@ -33,6 +33,8 @@ export function useJlptTry(level: ExamLevel, start: StartQuiz) {
   })
   return {
     title, first, minutes: MINUTES[level],
+    /** El que está a medias en este dispositivo */
+    saved,
     /** En la tienda, con su ventana de compra */
     open: paid ? begin : ask,
     /** En Temas se entra directamente: el precio va en el propio botón */
