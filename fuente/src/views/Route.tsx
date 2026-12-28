@@ -53,10 +53,13 @@ export function RouteTab({ start, home, open, paused }: { start: StartQuiz; home
   return <Trip key={at.n} at={at} start={start} paused={paused} onInfo={(topic) => { setAt({ topic, n: at.n }); setInfo(true) }} onSub={(topic, s) => { setAt({ topic, step: s.id, n: at.n }); setSub(s) }} />
 }
 
-/** El botón que sigue la ruta, flotando sobre el mapa. `what`: lo que abre, para quien no ve */
-const Go = ({ what, onClick }: { what: string; onClick: () => void }) => (
+/** Lo que se va a estudiar, con el nombre que lleva su carta en el mapa */
+const goLabel = ({ kind, name }: Step) => ({ vocab: 'Practicar vocabulario', grammar: `Practicar «${name}»`, test: 'Hacer el test final', torii: name.replace('Practica ', 'Practicar ') })[kind]
+
+/** El botón que sigue la ruta, flotando sobre el mapa. `where`: de qué ruta es, para quien no ve */
+const Go = ({ label, where, onClick }: { label: string; where?: string; onClick: () => void }) => (
   <div className="route-go">
-    <button className="btn primary wide" onClick={onClick} aria-label={`Practicar: ${what}`}>Practicar</button>
+    <button className="btn primary wide" onClick={onClick} aria-label={where && `${label}, ${where}`}>{label}</button>
   </div>
 )
 
@@ -98,7 +101,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
     return () => eye.disconnect()
   }, [zones])
 
-  // La carta en la que se está: una sola en toda la ruta, se mire la zona que se mire. Solo avanza con lo que se aprueba. «Practicar» lleva siempre a ella
+  // La carta en la que se está: una sola en toda la ruta, se mire la zona que se mire. Solo avanza con lo que se aprueba. El botón de abajo lleva siempre a ella
   const next = stepNow(state)
   /** Los puntos de cada zona: la carta que toca es mayor y se hace sitio */
   const points = useMemo(() => zones.map(({ steps, stops }) => spread(stops, steps.length, steps.findIndex((x) => x.id === next?.id))), [zones, next?.id])
@@ -203,8 +206,8 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
         {['start', 'end'].map((x) => <div key={x} className={`trip-${x}`} aria-hidden><img className="cloud" src="./ruta/nube-1.webp" alt="" draggable={false} /><img className="cloud right" src="./ruta/nube-2.webp" alt="" draggable={false} /></div>)}
       </div>
       {closed && <Closed zone={zoneOf(closed)} level={opensAt(state, closed.id)} />}
-      {next ? <Go what={next.kind === 'torii' ? next.name : `${zoneOf(next.topic).name}: ${next.name}`} onClick={() => start(testOf(next))} />
-        : <Go what="Repasa todo el temario del N5" onClick={() => start(practice())} />}
+      {next ? <Go label={goLabel(next)} where={next.kind === 'torii' ? undefined : zoneOf(next.topic).name} onClick={() => start(testOf(next))} />
+        : <Go label="Repasar todo el N5" onClick={() => start(practice())} />}
     </div>
   )
 }
