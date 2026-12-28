@@ -255,8 +255,8 @@ export function kanjiGap(k: KanjiChar, all: KanjiChar[], ref: (k: KanjiChar) => 
 /** ¿Lleva alguna ilustración o viñeta? El karaoke se escucha con el dibujo de la canción en la cabecera. */
 export const isIllustrated = (a: Activity) =>
   a.kind === 'match' || a.kind === 'sequence' || (a.kind === 'song' && a.listenFirst) || (a.kind === 'write' && !!a.images) || (a.kind === 'choice' && !!(a.images || a.panel || a.options.some((o) => o.img)))
-/** Ilustradas que lleva como poco todo test: una de cada tres. En el Test JLPT las reparte PIC_PLAN (data/jlpt/pics.ts). */
-export const minPics = (n: number) => Math.ceil(n / 3)
+/** Ilustradas que lleva como poco todo test: el 40%, contando los letreros (lib/signs.ts). En el Test JLPT, una de cada tres, y las reparte PIC_PLAN (data/jlpt/pics.ts). */
+export const minPics = (n: number) => Math.ceil(n * 0.4)
 /** Viñetas que se ven en una actividad, con las de las opciones */
 export const picturesOf = (a: Activity): string[] => [...new Set([
   ...('images' in a && a.images ? a.images : []), ...(a.kind === 'match' ? a.items.map((x) => x.img) : []), ...(a.kind === 'choice' ? [a.panel?.src, ...a.options.map((o) => o.img)] : []),

@@ -666,6 +666,9 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .match-slot.wrong { background: var(--bad-soft); border-color: var(--bad); }
 .match-slot .stamp { top: 34px; }
 .slot-word, .slot-fix { padding: 8px 4px; min-height: 56px; display: grid; place-items: center; width: 100%; font-size: max(10px, calc(22px + var(--fs, 0px))); line-height: 1.6; }
+/* En español hay palabras más largas que la viñeta: se parten por sílabas */
+.in-es .slot-word, .in-es .slot-fix { hyphens: auto; overflow-wrap: anywhere; line-height: 1.3; }
+.in-es .slot-word > span, .in-es .slot-fix > span { min-width: 0; max-width: 100%; }
 .match-slot.wrong .slot-word { text-decoration: line-through; opacity: .6; }
 .slot-fix { border-top: 2px dashed var(--bad); font-weight: 700; }
 .options.match-cards { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
@@ -693,6 +696,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
   .options.pics { grid-template-columns: 1fr 1fr; }
   .match-pics { gap: 8px; }
   .slot-word, .slot-fix { font-size: max(10px, calc(17px + var(--fs, 0px))); min-height: 48px; }
+  .in-es .slot-word, .in-es .slot-fix { font-size: max(10px, calc(14px + var(--fs, 0px))); }
   .options.match-cards { grid-template-columns: 1fr 1fr; }
   .order-slots, .order-pool { gap: 6px; }
   .order-text { padding: 12px 44px 12px 16px; }

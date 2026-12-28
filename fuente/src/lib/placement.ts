@@ -5,9 +5,10 @@
 import type { QuizSpec } from '../components/Quiz'
 import { topicsOf } from '../data/topics'
 import { TOPIC_WORDS } from '../data/vocab'
-import { Asked, draw, drawOne, grammarUnits, vocabUnits } from './engine'
+import { Asked, draw, drawOne, grammarUnits, vocabUnits, type Unit } from './engine'
 import { hasContent } from './lesson'
 import { PLACE_LENGTH } from './place'
+import { minSigns, SIGN_KINDS } from './signs'
 import type { State } from './store'
 import { minPics } from './visual'
 
@@ -22,13 +23,14 @@ export function placementTest(): QuizSpec {
   const topics = topicsOf('N5'), asked = new Asked()
   // Las que sobran de repartir por igual van a los temas con más subtemas
   const extra = new Set([...topics].sort((a, b) => b.subtopics.length - a.subtopics.length).slice(0, PLACEMENT_LENGTH % topics.length))
-  let pics = 0
+  let pics = 0, signs = 0
+  const sign = (words: Unit[]) => { const a = drawOne(words, asked, () => SIGN_KINDS.filter((k) => k !== 'signMatch')); if (a) signs++; return a }
   const list = topics.flatMap((t, i) => {
     const n = Math.floor(PLACEMENT_LENGTH / topics.length) + (extra.has(t) ? 1 : 0)
     const words = vocabUnits(TOPIC_WORDS[t.id] ?? [], +t.id.slice(1))
     const grammar = draw(grammarUnits(t.subtopics.filter(hasContent)), n - (words.length ? 1 : 0), asked, PLACEMENT_KINDS)
-    // En la mayoría de los temas, repartidos, la palabra se pregunta con su ilustración: una de cada tres preguntas
-    const pic = pics < Math.ceil(((i + 1) * minPics(PLACEMENT_LENGTH)) / topics.length) ? drawOne(words, asked, () => ['picToWord', 'wordToPic']) : null
+    // En la mayoría de los temas, repartidos, la palabra se pregunta con su ilustración o, algunas veces, en un letrero
+    const pic = pics < Math.ceil(((i + 1) * minPics(PLACEMENT_LENGTH)) / topics.length) ? (signs < Math.ceil(((i + 1) * minSigns(PLACEMENT_LENGTH)) / topics.length) && sign(words)) || drawOne(words, asked, () => ['picToWord', 'wordToPic']) : null
     if (pic) pics++
     return [...grammar, ...(pic ? [pic] : []), ...draw(words, n - grammar.length - (pic ? 1 : 0), asked, PLACEMENT_KINDS)].map((a) => ({ a, topic: t.id }))
   })
