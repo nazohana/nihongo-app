@@ -88,13 +88,14 @@ export function TalkAct({ a, result, onAnswer }: ActProps<A>) {
                 </div>
               )}
               {!pick && failed && <p className="muted" role="status">No se ha podido cargar el audio. Vuelve a pulsarlo o elige «No puedo escuchar ahora».</p>}
-              <div className="talk-row"><img className="talk-cat" src="./spirits/neko/contento.webp" alt="" draggable={false} /><p className="talk-bubble talk-ask">{s.q}</p></div>
-              {pick ? (
-                <>
-                  <div className={`talk-reply ${ok ? 'ok' : 'bad'}`}>{pick.img && <Pic id={pick.img} />}<span>{pick.text}</span><b role="img" aria-label={ok ? 'Correcto' : 'Incorrecto'}>{ok ? '✓' : '✗'}</b></div>
-                  {!ok && <div className="talk-row"><img className="talk-cat" src="./spirits/neko/contento.webp" alt="" draggable={false} /><p className="talk-bubble talk-why"><strong>{s.options.find((o) => o.correct)!.text}.</strong> <Words text={s.why} revealed /></p></div>}
-                </>
-              ) : (
+              {/* La pregunta, en una tarjeta centrada entre las dos personas; al responder, guarda dentro la respuesta */}
+              <div className="talk-ask">
+                <img className="talk-cat" src="./spirits/neko/contento.webp" alt="" draggable={false} />
+                <p className="talk-q">{s.q}</p>
+                {pick && <div className={`talk-reply ${ok ? 'ok' : 'bad'}`}>{pick.img && <Pic id={pick.img} />}<span>{pick.text}</span><b role="img" aria-label={ok ? 'Correcto' : 'Incorrecto'}>{ok ? '✓' : '✗'}</b></div>}
+                {pick && !ok && <p className="talk-why"><strong>{s.options.find((o) => o.correct)!.text}.</strong> <Words text={s.why} revealed /></p>}
+              </div>
+              {!pick && (
                 <div className={`options talk-options ${s.options[0].img ? 'pics named' : ''}`}>
                   {s.options.map((o, k) => (
                     <button key={k} className={`card ${picked === k ? 'selected' : ''}`} onClick={() => choose(k)}>{o.img && <Pic id={o.img} />}{o.img ? <span className="pic-name">{o.text}</span> : o.text}</button>
