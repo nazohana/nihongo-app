@@ -43,7 +43,7 @@ import { Header, Icon } from './ui'
 /** Dibujo de un badge; la leyenda, con su marco. El id dice qué badge es: ver lib/badges.ts. Con loop, el brillo se repite. */
 export function Badge({ id, className = '', loop }: { id: string; className?: string; loop?: boolean }) {
   const b = badgeInfo(id)
-  return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} label={`${b.es}, ${b.label}`} className={className} loop={loop} /> : null
+  return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} whole={!!b.art} label={`${b.es}, ${b.label}`} className={className} loop={loop} /> : null
 }
 
 
@@ -151,14 +151,16 @@ const GLOW: Partial<Record<Tier, number>> = { oro: 3, diamante: 6, platino: 5, l
 /** Destellos: x, y y tamaño, en % del badge */
 const SPARKS = [[13, 30, 12], [86, 24, 14], [50, 9, 11], [18, 80, 13], [82, 74, 11], [60, 38, 9]]
 
-/** Con photo es la foto de alguien, con la cara centrada; con img, el dibujo entero. */
-function Medal({ tier, ring, img, photo, mood, label, className, loop = false }: { tier: Tier; ring?: string; img?: string; photo?: string; mood?: Mood; label: string; className: string; loop?: boolean }) {
+/** Con photo es la foto de alguien, con la cara centrada; con img, el dibujo entero. whole: el dibujo llega hasta el borde y se aleja para que quepa en el círculo; el fondo, liso, sigue con su propio color. */
+function Medal({ tier, ring, img, whole, photo, mood, label, className, loop = false }: { tier: Tier; ring?: string; img?: string; whole?: boolean; photo?: string; mood?: Mood; label: string; className: string; loop?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null)
   const glows = !!GLOW[tier]
   useEffect(() => { if (glows) return watchGlow(ref.current!, loop) }, [glows, loop])
   return (
     <span ref={ref} className={`medal medal-${tier} ${ring ? '' : 'medal-bare'} ${className}`} role="img" aria-label={label}>
-      {photo !== undefined ? <Face photo={photo} tier={tier} mood={mood} /> : <img className="medal-art" src={img} alt="" draggable={false} />}
+      {photo !== undefined ? <Face photo={photo} tier={tier} mood={mood} /> 
+        : whole ? <span className="medal-art medal-whole" style={{ backgroundImage: `url(${img})` }}><img src={img} alt="" draggable={false} /></span>
+        : <img className="medal-art" src={img} alt="" draggable={false} />}
       {ring && <img className="medal-ring" src={ring} alt="" draggable={false} />}
       {GLOW[tier] && <>
         <span className="medal-holo holo-tint" />
@@ -313,17 +315,17 @@ function useThisWeek(): Item {
   return won ? { id: won.id, note: `Invocado el ${dayName(won.day)}` } : { id: weekBadge(week), count, note: 'Cada día de estudio de esta semana te da una.' }
 }
 
-/** La piedra, con cada pieza en su sitio. Al completarla sale el espíritu. */
+/** La piedra, con cada pieza en su sitio. Al completarla sale el espíritu. En su sección (sin onMore) va más pequeña y sin salir de la niebla. */
 function WeekPuzzle({ onMore }: { onMore?: () => void }) {
   const item = useThisWeek()
   const [open, setOpen] = useState(false)
   const week = item.id.split('/')[0]
   return (
-    <section className="card-section badge-section puzzle-card">
+    <section className={`card-section badge-section puzzle-card ${onMore ? '' : 'is-section'}`}>
       <h2>{item.count === undefined ? 'El espíritu de la semana' : 'Invoca a tu espíritu'}</h2>
       {item.count !== undefined && <p className="muted stone-lead">Desbloquea las piezas místicas para invocar a tu espíritu.</p>}
       <div className="puzzle-row">
-        <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Stone week={week} count={item.count} />}</button>
+        <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Stone week={week} count={item.count} still={!onMore} />}</button>
         <div>
           <SpiritScroll title={item.count === undefined ? weekTheme(week).es : '¿Quién duerme en la piedra?'}>{item.count === undefined ? 'Ya es tuyo. El lunes aparece otra piedra.' : missing(item.count)}</SpiritScroll>
         </div>

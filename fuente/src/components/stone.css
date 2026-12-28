@@ -97,6 +97,7 @@
 .party-body:has(> .makimono) > .stone { --room: calc(100vh - 460px); align-self: center; width: clamp(180px, var(--room), min(560px, 100vw - 12px)); margin: 0 -12px; }
 @supports (height: 1dvh) { .party-body:has(> .makimono) > .stone { --room: calc(100dvh - 460px); } }
 .puzzle-btn:has(.stone) { width: min(480px, 100%); }
+.is-section .puzzle-btn:has(.stone) { width: min(336px, 70%); }
 .puzzle-row > div:has(.makimono) { width: 100%; }
 .badge-modal .stone.puzzle-big { width: min(420px, 100%); margin: 0 auto 4px; }
 
