@@ -1,5 +1,5 @@
 /**
- * Tests y actividades dejados a medias, para continuarlos desde Home (components/Continue.tsx) o desde el apartado en el que se empezaron (components/Unfinished.tsx).
+ * Tests y actividades dejados a medias, para continuarlos desde Home o desde la portada del apartado en el que se empezaron (components/Continue.tsx).
  * Se guardan solo en este dispositivo, uno por `scope`, con sus preguntas: así una versión nueva de la app no las cambia.
  * El Test JLPT y los duelos guardan los suyos aparte (saveTest, en jlpt.ts) y también salen en Home.
  */
@@ -49,7 +49,7 @@ export const dropAllUnfinished = () => set([])
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f) } }
 /** El test a medias con ese `scope`, fuera de los componentes */
 export const unfinishedOf = (scope: string) => entries.find((e) => e.spec.scope === scope && valid(e))?.spec
-/** El último test a medias de un apartado */
+/** El último test a medias que cumple `has` */
 export function useUnfinished(has: (scope: string) => boolean): UnfinishedSpec | undefined {
   return useSyncExternalStore(subscribe, () => entries.find((e) => has(e.spec.scope) && valid(e))?.spec)
 }

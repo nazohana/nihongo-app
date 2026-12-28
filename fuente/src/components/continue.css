@@ -1,14 +1,28 @@
 /* Lo que se ha dejado a medias, en Home, y el aviso al cerrar un Test JLPT */
 .continue-list { gap: 12px; margin: 0 0 20px; }
-.continue-card { width: 100%; align-items: stretch; gap: 14px; padding: 12px; color: var(--ink); }
+.continue-card { width: 100%; align-items: stretch; gap: 12px; cursor: pointer; padding: 12px; color: var(--ink); }
 .continue-img { flex: none; width: 92px; min-height: 92px; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; position: relative; background: var(--bg); }
 .continue-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .continue-img img[style] { object-fit: contain; padding: 4px; box-sizing: border-box; }
 .continue-card .li-main { justify-content: center; }
+/* El botón y, a su lado, «Cancelar» */
+.continue-go { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; margin-top: 8px; cursor: default; }
+.continue-go .card-cta { margin: 0; padding: 9px 12px; }
+.continue-go .link { padding: 12px 2px; font-size: max(12px, calc(15px + var(--fs, 0px))); }
+/* En el móvil, la fila del botón a todo el ancho: con «Continuar historieta» no cabrían los dos junto al dibujo */
+@media (max-width: 719px) {
+  .list-item.continue-card { display: grid; grid-template-columns: 64px 1fr; gap: 0 12px; }
+  .continue-img { grid-row: 1 / 3; width: 64px; min-height: 64px; }
+  .continue-card .li-main { display: contents; }
+  .continue-card .li-title { align-self: end; }
+  .continue-card .li-sub { align-self: start; }
+  .continue-go { grid-column: 1 / -1; flex-wrap: nowrap; gap: 16px; margin-top: 12px; }
+  .continue-go .card-cta { flex: 1; }
+}
 /* Aspecto de botón dentro de una tarjeta que se toca entera */
 .card-cta { align-self: flex-start; margin-top: 8px; padding: 9px 16px; text-align: center; font-size: max(12px, calc(15px + var(--fs, 0px))); line-height: 1.25; }
 .sub-body > .card-cta { margin-top: auto; }
-@media (min-width: 720px) { .continue-card .li-main { display: grid; grid-template-columns: 1fr auto; align-content: center; column-gap: 16px; } .continue-card .card-cta { grid-area: 1 / 2 / 3; align-self: center; margin: 0; } }
+@media (min-width: 720px) { .continue-go { flex-wrap: nowrap; } .continue-go > * { white-space: nowrap; } .continue-card .li-main { display: grid; grid-template-columns: 1fr auto; align-content: center; column-gap: 16px; } .continue-go { grid-area: 1 / 2 / 3; margin: 0; gap: 16px; } .continue-go .card-cta { padding: 9px 16px; } }
 
 /* Redondeado como las tarjetas de Home */
 .save-ask { z-index: 60; }
