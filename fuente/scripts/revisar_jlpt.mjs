@@ -6,7 +6,7 @@ const vite = await createServer({ server: { middlewareMode: true }, logLevel: 'e
 const { buildJlpt, JLPT_LENGTH } = await vite.ssrLoadModule('/src/lib/jlpt.ts')
 const { JLPT_PICS } = await vite.ssrLoadModule('/src/data/jlpt/pics.ts')
 const { JLPT_ES } = await vite.ssrLoadModule('/src/data/jlpt/es.ts')
-const { isIllustrated, minPics, picturesOf } = await vite.ssrLoadModule('/src/lib/visual.ts')
+const { isIllustrated, picturesOf } = await vite.ssrLoadModule('/src/lib/visual.ts')
 const { existsSync } = await import('node:fs')
 let bad = 0
 const err = (...x) => { bad++; console.log('✗', ...x) }
@@ -41,7 +41,7 @@ for (const [lv, file] of [['N5', 'n5'], ['N4', 'n4']]) {
   }
   const tests = Array.from({ length: 30 }, () => buildJlpt(lv))
   const few = Math.min(...tests.map((t) => t.filter(isIllustrated).length))
-  if (few < minPics(JLPT_LENGTH)) err(lv, 'pocas ilustradas:', few)
+  if (few < JLPT_LENGTH / 3) err(lv, 'pocas ilustradas:', few)
   if (tests.some((t) => { const l = t.flatMap(picturesOf); return new Set(l).size !== l.length })) err(lv, 'viñeta repetida en un examen')
   console.log(lv, 'ilustradas, como poco:', few)
   delete mem['nihongo-jlpt-vistas']

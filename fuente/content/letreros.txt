@@ -1,0 +1,49 @@
+// Letreros con letra a pincel, a mano o de rótulo (public/scenes/l-….webp). Entrada: palabra=español, separadas con «;».
+// @<alfabeto> <sitio>: comida (menús, envases, faroles), tienda (rótulos, cortinas, luminosos) u otros (carteles).
+// Se dibujan con scripts/letreros.py, que reparte los fondos y las letras. En @kanji, la palabra debe ser un ejemplo de data/kanji.ts.
+// Al añadir palabras, siempre al final de su grupo: el nombre de cada imagen sale de su posición.
+
+@hira comida
+さかな=pescado; すし=sushi; にく=carne; みかん=mandarina; やさい=verdura; おさけ=sake; さしみ=sashimi; すきやき=sukiyaki; しお=sal; さとう=azúcar; とうふ=tofu; おかし=dulces; あまい=dulce; からい=picante; おいしい=rico
+りんご=manzana; てんぷら=tempura; くだもの=fruta; みず=agua; たまご=huevo; ごはん=arroz cocido; おべんとう=comida para llevar; ぶた=cerdo
+おちゃ=té; こうちゃ=té negro; ぎゅうにゅう=leche; しょうゆ=salsa de soja; じゃがいも=patata; ぎょうざ=empanadilla japonesa
+
+@hira tienda
+くすり=medicina; はな=flor; ほんや=librería; えき=estación; こうえん=parque; きっさてん=cafetería; おてら=templo; みせ=tienda; ちかてつ=metro; ふく=ropa; くつ=zapatos; とけい=reloj; きもの=kimono; うけつけ=recepción; やすい=barato
+めがね=gafas; ぼうし=sombrero; おみやげ=recuerdo; のりば=parada; うりば=sección; ぎんこう=banco; がっこう=escuela
+びょういん=hospital; しゃしん=foto; としょかん=biblioteca; じてんしゃ=bicicleta; でんしゃ=tren; りょうり=cocina; しょくどう=comedor; びじゅつかん=museo de arte; じんじゃ=santuario; ゆうびんきょく=oficina de correos
+うた=canción; しろい=blanco; まど=ventana; ざっし=revista; にんぎょう=muñeco
+
+@hira otros
+はる=primavera; なつ=verano; あき=otoño; ふゆ=invierno; おまつり=festival; うみ=mar; やま=montaña; そら=cielo; ほし=estrella; つき=luna; さくら=cerezo; いぬ=perro; ねこ=gato; うし=vaca; うま=caballo; ゆき=nieve; かわ=río; へや=habitación; ふね=barco; きれい=bonito
+かぎ=llave; ちず=mapa; きっぷ=billete; でんわ=teléfono; うさぎ=conejo; ひだり=izquierda; みぎ=derecha; えんぴつ=lápiz; もみじ=hojas rojas
+りょこう=viaje; ひゃく=cien; きょう=hoy; とうきょう=Tokio; きょうと=Kioto; きんぎょ=pez de colores
+あたらしい=nuevo; あめ=lluvia; よる=noche; ひる=mediodía; むし=insecto; かぞく=familia; かぜ=viento; ゆび=dedo; りゅう=dragón; しゅみ=afición; きゅう=nueve
+
+@kata comida
+ラーメン=ramen; カレー=curry; コーヒー=café; ケーキ=tarta; ワイン=vino; アイス=helado; クッキー=galleta; トマト=tomate; レモン=limón; メロン=melón; ハム=jamón cocido; ミルク=leche; チキン=pollo; オムレツ=tortilla francesa; キウイ=kiwi; アイスクリーム=helado
+パン=pan; ビール=cerveza; ピザ=pizza; バナナ=plátano; チーズ=queso; バター=mantequilla; サラダ=ensalada; ハンバーガー=hamburguesa; デザート=postre; ヨーグルト=yogur
+ジュース=zumo; キャベツ=repollo; チョコレート=chocolate; ジャム=mermelada; キャラメル=caramelo; メニュー=menú; バーベキュー=barbacoa
+ウイスキー=whisky; ミルクティー=té con leche; キャンディー=caramelo
+ソース=salsa
+
+@kata tienda
+レストラン=restaurante; ホテル=hotel; トイレ=lavabo; タクシー=taxi; カメラ=cámara; カラオケ=karaoke; スーツ=traje; セーター=jersey; スキー=esquí; ネクタイ=corbata; タオル=toalla; ノート=cuaderno; アニメ=anime; サッカー=fútbol; テニス=tenis
+デパート=grandes almacenes; スーパー=supermercado; バス=autobús; ギター=guitarra; ピアノ=piano; ゲーム=videojuego; ゴルフ=golf; プール=piscina; ダンス=baile; ジム=gimnasio; パソコン=ordenador personal; テレビ=televisión
+シャツ=camisa; ニュース=noticia; ギャラリー=galería; ジャズ=jazz; シャワー=ducha; キャンプ=acampada
+カフェ=cafetería; ソファー=sofá; オフィス=oficina; パーティー=fiesta; ファッション=moda
+ナイフ=cuchillo; エアコン=aire acondicionado; ヘルメット=casco; テーブル=mesa; ズボン=pantalón; ベッド=cama; リゾート=lugar de vacaciones; ショー=espectáculo; シャンプー=champú; フォーク=tenedor; チェス=ajedrez; シェフ=chef
+
+@kata otros
+アメリカ=Estados Unidos; フランス=Francia; イタリア=Italia; ハワイ=Hawái; ロシア=Rusia; ヌードル=fideos; メキシコ=México
+スペイン=España; ドイツ=Alemania; ポスト=buzón; ドア=puerta; ラジオ=radio
+ゼロ=cero; チューリップ=tulipán
+
+@kanji tienda
+男{おとこ}の人{ひと}=hombre; 女{おんな}の人{ひと}=mujer; 入口{いりぐち}=entrada; 出口{でぐち}=salida; 西口{にしぐち}=salida oeste; 南口{みなみぐち}=salida sur; 北口{きたぐち}=salida norte; 東京{とうきょう}=Tokio; 駅{えき}=estación; 書店{しょてん}=librería; 銀行{ぎんこう}=banco; 食堂{しょくどう}=comedor; 図書館{としょかん}=biblioteca; 大学{だいがく}=universidad; 高校{こうこう}=instituto; 学校{がっこう}=escuela; 会社{かいしゃ}=empresa; 地下鉄{ちかてつ}=metro; 電車{でんしゃ}=tren; 国立{こくりつ}=nacional; 中古{ちゅうこ}=de segunda mano; 店{みせ}=tienda; 車{くるま}=coche; 本{ほん}=libro; 耳{みみ}=oreja; 目{め}=ojo; 手{て}=mano; 足{あし}=pie
+@kanji comida
+一{ひと}つ=una cosa; 二{ふた}つ=dos cosas; 三{みっ}つ=tres cosas; 四{よっ}つ=cuatro cosas; 五{いつ}つ=cinco cosas; 六{むっ}つ=seis cosas; 七{なな}つ=siete cosas; 八{やっ}つ=ocho cosas; 百円{ひゃくえん}=cien yenes; 千円{せんえん}=mil yenes; 三百{さんびゃく}=trescientos; 水{みず}=agua; 飲{の}み物{もの}=bebida; 天{てん}ぷら=tempura; 半分{はんぶん}=la mitad; 大{おお}きい=grande; 小{ちい}さい=pequeño; 新{あたら}しい=nuevo; 高{たか}い=caro; 安{やす}い=barato; 白{しろ}い=blanco; 古{ふる}い=viejo; 長{なが}い=largo; 多{おお}い=mucho; 少{すこ}し=un poco; 有名{ゆうめい}=famoso; 今日{きょう}=hoy
+三千{さんぜん}=tres mil; 五分{ごふん}=cinco minutos; 万円{まんえん}=diez mil yenes; 三人{さんにん}=tres personas
+@kanji otros
+右{みぎ}=derecha; 左{ひだり}=izquierda; 上{うえ}=arriba; 下{した}=abajo; 中{なか}=dentro; 外{そと}=fuera; 東{ひがし}=este; 山{やま}=montaña; 川{かわ}=río; 富士山{ふじさん}=monte Fuji; 北海道{ほっかいどう}=Hokkaido; 雨{あめ}=lluvia; 天気{てんき}=tiempo; 元気{げんき}=con energía; 火{ひ}=fuego; 木{き}=árbol; 土{つち}=tierra; 月曜日{げつようび}=lunes; 金曜日{きんようび}=viernes; 日曜日{にちようび}=domingo; 午前{ごぜん}=por la mañana; 午後{ごご}=por la tarde; 毎日{まいにち}=todos los días; 今週{こんしゅう}=esta semana; 今年{ことし}=este año; 時間{じかん}=horas; 日本{にほん}=Japón; 中国{ちゅうごく}=China; 外国{がいこく}=extranjero; 国{くに}=país; 先生{せんせい}=profesor; 学生{がくせい}=estudiante; 名前{なまえ}=nombre; 友{とも}だち=amigo; 子{こ}ども=niño; お父{とう}さん=padre; お母{かあ}さん=madre; 電話{でんわ}=teléfono; 新聞{しんぶん}=periódico; 読書{どくしょ}=lectura; 英語{えいご}=inglés; 買{か}い物{もの}=compras; 休{やす}み=vacaciones; 十{じゅう}=diez; 九時{くじ}=las nueve; 来年{らいねん}=el año que viene
+見学{けんがく}=visita de estudio; 言語{げんご}=idioma; 何人{なんにん}=cuántas personas

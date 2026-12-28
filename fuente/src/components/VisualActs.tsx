@@ -58,7 +58,7 @@ export function MatchAct({ a, result, onAnswer }: ActProps<Extract<Activity, { k
   return (
     <>
       {a.dish && <div className="dish">{a.dish.img && <Pic id={a.dish.img} />}<Ja text={a.dish.text} /></div>}
-      <div className="match-pics">
+      <div className={`match-pics ${a.cardLang === 'es' ? 'in-es' : ''}`}>
         {a.items.map((it, i) => {
           const ok = !!result?.fixed || put[i] === it.answer
           return (

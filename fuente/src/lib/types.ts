@@ -185,7 +185,7 @@ export type Activity = { means?: Meaning[] } & (
       label: string
       items: { img: string; answer: string; ref: ItemRef; note: string }[]
       cards: string[]
-      cardLang: 'ja' | 'romaji'
+      cardLang: 'ja' | 'romaji' | 'es'
       /** Receta: el plato que sale con las viñetas, que van numeradas */
       dish?: { text: string; img?: string }
       numbered?: boolean

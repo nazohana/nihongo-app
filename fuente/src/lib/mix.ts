@@ -6,12 +6,13 @@
 import { TOPICS } from '../data/topics'
 import { TRAVEL } from '../data/topics/t00'
 import { TOPIC_WORDS, VOCAB } from '../data/vocab'
-import { Asked, draw, drawOne, grammarUnits, vocabUnits, type Unit } from './engine'
+import { Asked, draw, drawOne, grammarUnits, hasSign, vocabUnits, type Unit } from './engine'
 import { mangaFor } from './media'
 import { testLength } from './pace'
 import { PLACE_LENGTH, topicIn } from './place'
 import { conjTargets } from './practice'
 import { shuffle } from './random'
+import { isSign, minSigns, SIGN_KINDS } from './signs'
 import { getState } from './store'
 import type { Activity, Focus, Subtopic, VocabWord } from './types'
 import { hasPic, isIllustrated, minPics, sequenceFor, storyFor } from './visual'
@@ -36,6 +37,7 @@ const turn = () => Object.values(getState().log).reduce((n, d) => n + d[0], 0)
 /** La lista empezando por el tipo al que le toca, si en cada test caben `n` */
 const rotate = <T,>(list: T[], n: number, t: number) => { const at = (t * n) % list.length; return [...list.slice(at), ...list.slice(0, at)] }
 const PICTURE: Kinds = { vocab: ['picToWord', 'wordToPic', 'picMatch'] }
+const SIGNS: Kinds = { vocab: SIGN_KINDS }
 
 /** `units`: lo que se estudia. `support`: palabras del tema, por si con lo anterior no sale algún tipo. */
 function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = new Asked()): Activity[] {
@@ -48,7 +50,7 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   }
   const own = (a: Activity | null) => (a && asked.add(a) ? a : null)
 
-  // Un tercio ilustradas y el resto de estudio. Si de un tipo no sale nada, entra el siguiente.
+  // Un 40% ilustradas, contando los letreros, y el resto de estudio. Si de un tipo no sale nada, entra el siguiente.
   const nMedia = minPics(n), nStudy = Math.min(TURNS.length, n - nMedia), t = turn()
 
   // Primero lo que tiene menos donde elegir; así las demás actividades evitan esas palabras
@@ -56,7 +58,10 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   const picture = () => from(pics(units), PICTURE) ?? from(pics(support), PICTURE) ?? from(vocabUnits(VOCAB.filter((w) => hasPic(w) && w.src !== 'N4')), PICTURE)
   const illustrated = [picture, () => own(storyFor(focus)), () => own(sequenceFor(focus)), () => own(mangaFor(focus))]
   const media: Activity[] = []
-  for (const make of rotate(illustrated, nMedia, t)) { const a = media.length < nMedia && make(); if (a) media.push(a) }
+  // Leer un letrero, mejor de las palabras del tema
+  const signed = (l: Unit[]) => l.filter((u) => u.src === 'vocab' && hasSign(u.item))
+  while (media.length < minSigns(n)) { const a = from(signed(units), SIGNS) ?? from(signed(support), SIGNS) ?? from(vocabUnits(VOCAB.filter((w) => hasSign(w) && w.src !== 'N4')), SIGNS); if (!a) break; media.push(a) }
+  for (const make of rotate(illustrated, nMedia - media.length, t)) { const a = media.length < nMedia && make(); if (a) media.push(a) }
   // Si alguna no ha podido salir, otra palabra con su ilustración
   while (media.length < nMedia) { const a = picture(); if (!a) break; media.push(a) }
 
@@ -98,7 +103,7 @@ function focusOf(subs: Subtopic[]): Focus {
 
 /** Frases para viajar: solo reconocerlas, elegir la que toca y montarlas, sin escribir en japonés, con las ilustraciones de cada situación. De más fácil a más difícil. */
 const TRAVEL_KINDS = ['toPic', 'pairs', 'listen', 'jpToEs', 'picSay', 'say', 'esToJp', 'blank', 'picOrder', 'order']
-/** Con ilustración: una de cada tres preguntas, como poco */
+/** Con ilustración: el 40% de las preguntas, como poco */
 const TRAVEL_PICS = ['picSay', 'toPic', 'picOrder']
 /** Orden en el que se turnan: lo que más ayuda a hablar, primero */
 const TRAVEL_TURNS = ['say', 'listen', 'pairs', 'order', 'esToJp', 'blank', 'jpToEs']
@@ -148,8 +153,10 @@ export function buildExam(level: 'N5' | 'N4', n: number = PRACTICE_LENGTH[level]
   const g = buildSubsTest(subs, Math.round(n * 0.7), asked)
   const words = vocabUnits(level === 'N4' ? VOCAB : VOCAB.filter((w) => w.src !== 'N4')), withPic = words.filter((u) => u.src === 'vocab' && hasPic(u.item))
   // De las de vocabulario, primero las ilustradas que falten para llegar al mínimo
+  const withSign = words.filter((u) => u.src === 'vocab' && hasSign(u.item))
   while (g.length < n && g.filter(isIllustrated).length < minPics(n)) {
-    const a = drawOne(withPic, asked, (src) => PICTURE[src], [], true) ?? drawOne(withPic, asked, (src) => PICTURE[src])
+    const [list, kinds] = g.filter(isSign).length < minSigns(n) ? [withSign, SIGNS] : [withPic, PICTURE]
+    const a = drawOne(list, asked, (src) => kinds[src], [], true) ?? drawOne(list, asked, (src) => kinds[src])
     if (!a) break
     g.push(a)
   }

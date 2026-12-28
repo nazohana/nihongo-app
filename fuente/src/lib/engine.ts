@@ -14,6 +14,7 @@ import { textActivity } from './comprehension'
 import { lookalikes, textsWith, typedForm, type KanaText } from './kanaWords'
 import { gapsWith, listWith, othersFor, picsWith, recipeWith, type KanaPic } from './kanaPics'
 import { pick, random, shuffle } from './random'
+import { isSign, minSigns, readableSigns, SIGN_KINDS, signActs, signs, signsOf, signsWithKana, type Sign } from './signs'
 import { addVisuals, hasPic, isIllustrated, kanjiGap, kanjiVisuals, minPics, PICK_PIC, picturesOf, sceneById, shortEs, wordVisuals } from './visual'
 
 export { shuffle }
@@ -759,11 +760,37 @@ const gLoose: Record<string, Gen> = {
   },
 }
 
+/* ---------- letreros (lib/signs.ts) ---------- */
+/** Los que son palabras del vocabulario del N5, con la suya */
+let vocabSigns: Map<Sign, VocabWord> | null = null
+const wordOfSign = () => (vocabSigns ??= new Map(VOCAB.filter((w) => w.src !== 'N4').flatMap((w) => signsOf(w.jp, w.es).map((s) => [s, w] as const)).reverse()))
+export const hasSign = (w: VocabWord) => signsOf(w.jp, w.es).length > 0
+const kanjiOfSign = (s: Sign) => KANJI.filter((k) => k.ex.some((e) => toPlain(e.jp) === s.word))
+for (const kind of SIGN_KINDS) {
+  const act = signActs[kind];
+  (gVocab as Record<string, Gen>)[kind] = ({ item }: Unit & { src: 'vocab' }) => {
+    const me = shuffle(signsOf(item.jp, item.es))[0]
+    return me ? act({ me, pool: [...wordOfSign().keys()].filter((s) => s.kanji === me.kanji && s.kana.script === me.kana.script), ref: (s) => vref(s === me ? item : wordOfSign().get(s)!) }) : null
+  };
+  (gKana as Record<string, Gen>)[kind] = ({ item }: Unit & { src: 'kana' }) => {
+    // Hay letras sin letrero (ぬ sí, ヲ no): entonces, cualquiera que ya se pueda leer
+    const me = signsWithKana(item.k)[0] ?? shuffle(readableSigns(item.k))[0]
+    return me ? act({ me, pool: readableSigns(item.k), focus: item.k, ref: (s) => kref(s.kana.units.some((u) => u.k === item.k) ? item : KANA_BY_ID.get(s.kana.units.find((u) => KANA_BY_ID.has(u.k))!.k)!) }) : null
+  };
+  (gKanji as Record<string, Gen>)[kind] = ({ item, pool }: Unit & { src: 'kanji' }) => {
+    const mine = signs().filter((s) => s.kanji), me = shuffle(mine.filter((s) => kanjiOfSign(s).includes(item)))[0]
+    return me ? act({ me, pool: mine.filter((s) => s === me || kanjiOfSign(s).some((k) => pool.includes(k))), ref: (s) => jref(s === me ? item : kanjiOfSign(s)[0]) }) : null
+  }
+}
+
 const GENS = { grammar: gGrammar, vocab: gVocab, kana: gKana, kanji: gKanji, conj: gConj, loose: gLoose, scene: gScene, jlpt: gJlpt, text: gText }
+/** Los letreros salen los justos: los pone cada test (minSigns) */
+const FEW = Object.fromEntries(SIGN_KINDS.map((k) => [k, 0.1]))
 /** Cuánto sale cada tipo de actividad: en gramática mandan conjugar y hacer frases, no traducir. */
 const WEIGHT: Partial<Record<Unit['src'], Record<string, number>>> = {
   grammar: { blank: 5, write: 3, order: 3, esToJp: 2, jpToEs: 0.7, listen: 0.7, pairs: 0.4 },
   conj: { pairs: 3, build: 3, write: 2, base: 0.7, form: 0.7, name: 0.5 },
+  vocab: FEW, kana: FEW, kanji: FEW,
 }
 /** Los tipos que ya han salido en el test pierden peso, para que haya variedad. */
 function byWeight(names: string[], w: Record<string, number> | undefined, times: Map<string, number>): string[] {
@@ -870,18 +897,19 @@ export function buildTest(units: Unit[], n: number, only?: string[], asked = new
   return addVisuals(out, subs, (a) => asked.add(a)).map((a, i) => ({ a, i })).sort((x, y) => tier(x.a) - tier(y.a) || x.i - y.i).map((x) => x.a)
 }
 
-/** Una secuencia y el resto, imágenes sueltas, sin repetir tipo. El primero de `single` sale más que los otros. */
+/** En los alfabetos, donde más ayudan, dos letreros (uno en los tests cortos); además, una secuencia y el resto, imágenes sueltas, sin repetir tipo. El primero de `single` sale más que los otros. */
 const drawPics = (units: Unit[], n: number, asked: Asked, single: string[], series: string[]) => {
   const [first, ...others] = single, rest = shuffle(others)
-  const kinds = [...(random() < 0.5 ? [first, ...rest] : shuffle(single)).slice(0, minPics(n) - 1), pick(series)]
-  return kinds.flatMap((k) => { const a = drawOne(units, asked, () => [k], [], true) ?? drawOne(units, asked, () => [k]) ?? drawOne(units, asked, () => [...single, ...series]); return a ? [a] : [] })
+  const signs = Array.from({ length: n < 10 ? 1 : 2 }, () => 'sign')
+  const kinds = [...signs, ...(random() < 0.5 ? [first, ...rest] : shuffle(single)).slice(0, minPics(n) - 1 - signs.length), pick(series)]
+  return kinds.flatMap((kind) => { const k = kind === 'sign' ? SIGN_KINDS : [kind], a = drawOne(units, asked, () => k, [], true) ?? drawOne(units, asked, () => k) ?? drawOne(units, asked, () => [...single, ...series]); return a ? [a] : [] })
 }
 
 /** Test de kanji: siempre lleva imágenes y una secuencia, repartidas entre las demás preguntas. */
 export function buildKanjiTest(chars: KanjiChar[], n: number): Activity[] {
   const units = kanjiUnits(chars), asked = new Asked()
   const pics = drawPics(units, n, asked, ['wordToPic', 'picToWord', 'picGap'], ['picMatch', 'picOrder'])
-  const rest = draw(units, n - pics.length, asked, Object.keys(gKanji).filter((k) => !/pic/i.test(k)))
+  const rest = draw(units, n - pics.length, asked, Object.keys(gKanji).filter((k) => !/pic|sign/i.test(k)))
   return spread(rest, pics)
 }
 /** Reparte las ilustradas por el test, sin empezar por ellas */
@@ -892,13 +920,13 @@ function spread(rest: Activity[], pics: Activity[]): Activity[] {
 }
 
 /** Tipos de actividad con ilustración */
-export const PIC_KINDS = [...Object.keys(gKanaPic), 'picToWord', 'wordToPic', 'picMatch', 'picWrite', 'picSay', 'toPic']
+export const PIC_KINDS = [...Object.keys(gKanaPic), 'picToWord', 'wordToPic', 'picMatch', 'picWrite', 'picSay', 'toPic', ...SIGN_KINDS]
 
 /** Test de lo pendiente en Repaso. Si no llega al mínimo de ilustradas, se completa: con lo pendiente que tenga ilustración y, si no hay, con algo parecido de su nivel. */
 export function buildReviewTest(refs: ItemRef[], n: number): Activity[] {
   const units = unitsFromRefs(refs), asked = new Asked(), acts = buildTest(units, n, undefined, asked)
-  const from = (list: Unit[]) => drawOne(list, asked, () => PIC_KINDS, [], true) ?? drawOne(list, asked, () => PIC_KINDS)
-  const words = () => vocabUnits(VOCAB.filter((w) => w.src !== 'N4' && hasPic(w)))
+  const from = (list: Unit[]) => { const k = sign ? SIGN_KINDS : PIC_KINDS.filter((x) => !SIGN_KINDS.includes(x)); return drawOne(list, asked, () => k, [], true) ?? drawOne(list, asked, () => k) }
+  const words = () => vocabUnits(VOCAB.filter((w) => w.src !== 'N4' && (sign ? hasSign(w) : hasPic(w))))
   const near = (): Unit[] => {
     const u = shuffle(units.filter((x) => x.src === 'kana' || x.src === 'kanji'))[0]
     if (u?.src === 'kana') return kanaUnits(KANA.filter((k) => k.group === u.item.group))
@@ -906,13 +934,18 @@ export function buildReviewTest(refs: ItemRef[], n: number): Activity[] {
     return words()
   }
   const added: Activity[] = []
+  let sign = false
   const missing = () => minPics(acts.length + added.length) - [...acts, ...added].filter(isIllustrated).length
-  while (acts.length && missing() > 0) {
-    const a = from(units) ?? from(near()) ?? from(words())
+  const signless = () => [...acts, ...added].filter(isSign).length < minSigns(n)
+  while (acts.length && (missing() > 0 || signless())) {
+    sign = signless()
+    // Con ilustradas de sobra, el letrero solo entra si es de algo pendiente
+    const a = from(units) ?? (missing() > 0 ? from(near()) ?? from(words()) : null)
     if (!a) break
     if (acts.length + added.length < n) { added.push(a); continue }
     // Con el test lleno, ocupa el sitio de otra pregunta: de lo mismo, si la hay
     const plain = acts.map((x, i) => ({ x, i })).filter(({ x }) => !isIllustrated(x))
+    if (!plain.length) break
     const same = plain.find(({ x }) => x.refs.some((r) => a.refs.some((q) => q.src === r.src && q.id === r.id)))
     acts[(same ?? pick(plain)).i] = a
   }
