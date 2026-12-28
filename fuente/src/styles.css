@@ -662,10 +662,10 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .pic-name { display: block; padding: 6px 4px; font-size: max(10px, calc(18px + var(--fs, 0px))); }
 .match-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .match-slot { position: relative; padding: 0; border: var(--border); border-radius: 4px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
-/* Card seleccionada, antes de comprobar la respuesta: su borde y su fondo no cambian; dentro, a 4 px, un segundo marco marrón. Nunca rojo ni naranja, que parecen un error.
-   A los lados del marco va el color de la card para que se vea sobre cualquier dibujo. */
+/* Card seleccionada, antes de comprobar la respuesta: su borde y su fondo no cambian; dentro, a 4 px, un segundo marco verde, el del cuadro del nivel, con el radio de la card. Nunca rojo ni naranja, que parecen un error.
+   Entre el marco y el borde va el color de la card, para que se vea sobre cualquier dibujo: el recorte sigue el interior del borde (4 px de radio menos sus 2,5) y no lo pisa en las esquinas. */
 :is(.options, .pairs) .card:is(:active, .selected):not(.correct, .wrong, .matched) { background: var(--card); }
-:is(.options, .pairs) .card:is(:active, .selected):not(.correct, .wrong, .dim, .matched, .used)::after, .match-slot.selected::after { content: ''; position: absolute; inset: 4px; border: 2px solid var(--ink); border-radius: 2px; box-shadow: 0 0 0 5px var(--card), inset 0 0 0 2px var(--card); pointer-events: none; }
+:is(.options, .pairs) .card:is(:active, .selected):not(.correct, .wrong, .dim, .matched, .used)::after, .match-slot.selected::after { content: ''; position: absolute; inset: 4px; border: 2px solid var(--green); border-radius: 4px; box-shadow: 0 0 0 8px var(--card), inset 0 0 0 2px var(--card); clip-path: inset(-4px round 1.5px); pointer-events: none; }
 .match-slot .panel-num { z-index: 1; }
 .match-slot.correct { background: var(--green-soft); border-color: var(--green); }
 .match-slot.wrong { background: var(--bad-soft); border-color: var(--bad); }
