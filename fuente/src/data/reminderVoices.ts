@@ -3,7 +3,7 @@ import type { Mood, SpiritArt, SpiritKind } from './spirits'
 
 /**
  * El aviso de las 20:00 a quien aún no ha practicado (lib/reminders.ts): cada día, el espíritu sale con una cara y habla según ella y según quién es.
- * Los kamis son amables o solemnes; los yokais gamberros y los temibles sueltan algún taco, a veces en japonés (kuso, baka). Protestan de lo suyo o de que no vengas, pero nunca se mueren ni se van.
+ * Los kamis son amables o solemnes; los yokais gamberros y los temibles sueltan algún taco, a veces en japonés (kuso, baka). Los malhablados van al grano, con frases muy cortas, y los tacos fuertes se tapan con *****. Protestan de lo suyo o de que no vengas, pero nunca se mueren ni se van.
  * Sin dar por hecho si quien lee es él o ella.
  */
 export type Cry = 'enfadado' | 'triste' | 'agotado'
@@ -19,14 +19,14 @@ const LINES: Record<Tone, Record<Cry, readonly [title: string, text: string][]>>
     agotado: [['Uf… te sigo esperando', 'Se me cierran los ojitos, pero no me duermo sin verte.'], ['Me caigo de sueño', 'Un test pequeñito, un abrazo y a la cama, ¿sí?']],
   },
   gamberro: {
-    enfadado: [['¡Kusooo!', '¿Dónde narices te metes? Llevo todo el día aquí como un pasmarote.'], ['¡Bakaaa!', 'Me cago en la mar salada, ¿tanto cuesta un test? ¡Si son cinco minutos!']],
-    triste: [['Kusooo… qué bajón', 'Hoy no me has hecho ni puñetero caso. Y no lloro, es que se me ha metido un kanji en el ojo.'], ['Vaya mierda de día', 'Ni un test, ni una broma, ni nada. Ven ya, porfa.']],
-    agotado: [['Kusooo… no puedo más', 'Estoy hecho polvo de esperarte. Mueve el culo y acabamos rápido.'], ['Estoy hasta las narices', 'De esperar, digo. Haz un test y nos vamos los dos a sobar.']],
+    enfadado: [['¡Kusooo!', '¿Dónde narices te metes?'], ['¡Bakaaa!', '¡Que son cinco minutos, *****!']],
+    triste: [['Kusooo… qué bajón', 'Ni puñetero caso me has hecho hoy.'], ['Vaya ***** de día', 'Ni un test, ni una broma. Ven ya, porfa.']],
+    agotado: [['Kusooo… no puedo más', '¡Mueve el culo!'], ['Estoy hasta las narices', 'De esperar, digo. ¡Un test y a sobar!']],
   },
   bruto: {
-    enfadado: [['¡BAKAAA!', '¿Te crees que tengo toda la maldita noche? Ven aquí y practica.'], ['¡Kusooo!', 'Me cago en todo. He asustado a tres vecinos de la rabia y tú sin aparecer.']],
-    triste: [['Kuso… ni una visita', 'Los monstruos no lloran. Esto es sudor. Practica, maldita sea.'], ['Bakaaa… te echaba de menos', 'Si se lo cuentas a alguien, te muerdo. Ven ya.']],
-    agotado: [['Kusooo… qué día más largo', 'Llevo horas de guardia y me duele hasta el alma. Acabemos con esto de una puñetera vez.'], ['Baka… me duermo de pie', 'Un test. Uno. Y dejo de gruñirte hasta mañana.']],
+    enfadado: [['¡BAKAAA!', '¿Te crees que tengo toda la ***** noche?'], ['¡Kusooo!', '¡Me cago en todo! ¡Ven aquí!']],
+    triste: [['Kuso… ni una visita', 'No lloro. Es sudor. ¡Practica, *****!'], ['Bakaaa… te echaba de menos', 'Como lo cuentes, te muerdo.']],
+    agotado: [['Kusooo… qué día más largo', '¡Mueve el culo!'], ['Baka… me duermo de pie', 'Un test. Uno. Y dejo de gruñir.']],
   },
   temible: {
     enfadado: [['No has venido', 'Lo sé. Siempre lo sé. Mi paciencia es larga, pero la noche es corta.'], ['Te estoy mirando', 'Y no me gusta lo que veo: un test sin hacer.']],
@@ -44,9 +44,9 @@ const LINES: Record<Tone, Record<Cry, readonly [title: string, text: string][]>>
     agotado: [['Me duermo en el kanji…', 'Hoy solo he dormido dieciséis horas por esperarte. Ven, miau.'], ['Bostezo gigante', 'Un test, un mimo y me hago una bola. ¿Trato?']],
   },
   kasa: {
-    enfadado: [['¡Kusooo! ¡Tormenta!', 'Me tienes a la pata coja todo el santo día. ¡Y solo tengo una, leñe!'], ['¡Bakaaa! ¡Que te veo!', 'Con un solo ojo y te he pillado sin practicar. ¡Qué morro!']],
-    triste: [['Tengo goteras…', 'Kusooo, un paraguas que se moja solo. Mira lo que has hecho.'], ['Se me nubla el ojo', 'Y no tengo otro de repuesto. Ven y que escampe.']],
-    agotado: [['Kusooo… se me cierra el ojo', 'Esperar a la pata coja es una faena. Practica y me pliego.'], ['Cerrado por lluvia', 'Bueno, por sueño. Abro cinco minutos solo por ti.']],
+    enfadado: [['¡Kusooo! ¡Tormenta!', '¡Todo el ***** día a la pata coja!'], ['¡Bakaaa! ¡Que te veo!', 'Un solo ojo y te he pillado sin practicar.']],
+    triste: [['Tengo goteras…', 'Kusooo, mira lo que has hecho.'], ['Se me nubla el ojo', 'Y no tengo otro de repuesto.']],
+    agotado: [['Kusooo… se me cierra el ojo', '¡Mueve el culo, que me pliego!'], ['Cerrado por sueño', 'Abro cinco minutos, solo por ti.']],
   },
   daruma: {
     enfadado: [['¡Me arden las cejas!', 'Teníamos un propósito. Yo sigo aquí, firme. ¿Y tú?'], ['¡Se me riza el bigote!', 'Un día sin practicar es una caída. ¡Y aquí nos levantamos!']],
