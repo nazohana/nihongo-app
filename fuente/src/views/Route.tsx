@@ -59,8 +59,8 @@ const Go = ({ what, onClick }: { what: string; onClick: () => void }) => (
   </div>
 )
 
-/** Dónde acaba el río de arriba, en el mapa de una zona; cuánto se baja en la primera, que no lo tiene; y, desde el final, dónde la barra tocaría el siguiente */
-const LAND = [170, 60, 440]
+/** La mitad del río de arriba, en el mapa de una zona: al pasarla, su barra sustituye a la de la anterior */
+const RIVER = 85
 
 /** El camino de una zona y su tramo con puntos */
 function layout(zone: Zone) {
@@ -81,15 +81,14 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
   const height = tops[zones.length - 1] + lands[zones.length - 1].tall
   const band = (i: number): CSSProperties => ({ top: `${(tops[i] / height) * 100}%`, height: `${(lands[i].tall / height) * 100}%` })
 
-  /** Zona de la barra de arriba, que sale (`bar`) al dejar atrás el río por el que se entra en ella y se va al llegar al siguiente */
-  const [seen, setSeen] = useState(() => Math.max(0, open.indexOf(at.topic))), [bar, setBar] = useState(false)
+  /** Zona de la barra de arriba, que siempre está: cambia en cada río, y a la vez que una se va entra la otra */
+  const [seen, setSeen] = useState(() => Math.max(0, open.indexOf(at.topic)))
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const eye = new IntersectionObserver((l) => { const on = l.find((e) => e.isIntersecting); if (on) setSeen(+(on.target as HTMLElement).dataset.zone!); setBar(!!on) }, { root: box.current!.closest('main'), rootMargin: '0px 0px -100% 0px' })
+    const eye = new IntersectionObserver((l) => { const on = l.find((e) => e.isIntersecting); if (on) setSeen(+(on.target as HTMLElement).dataset.zone!) }, { root: box.current!.closest('main'), rootMargin: '-10% 0px -90% 0px' })
     box.current!.querySelectorAll('[data-zone]').forEach((x) => eye.observe(x))
     return () => eye.disconnect()
   }, [zones])
-  const view = zones[Math.min(seen, zones.length - 1)]
 
   // La carta en la que se está: una sola en toda la ruta, se mire la zona que se mire. Solo avanza con lo que se aprueba. «Practicar» lleva siempre a ella
   const follow = currentTopic(state), next = follow && nextIn(stepsOf(follow, zoneOf(follow)), completed)
@@ -116,13 +115,15 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
 
   return (
     <div className="page route">
-      <header className={`zone-head ${bar ? 'on' : ''}`}><div className="zone-bar">
-        <div className="zone-title">
-          <span>Ruta {all.indexOf(view.topic) + 1} · {view.zone.place}</span>
-          <h1>{view.topic.title}</h1>
+      <header className="zone-head">{zones.map(({ topic, zone }, i) => (
+        <div key={zone.id} className={`zone-bar ${i === seen ? 'on' : i < seen ? 'is-past' : ''}`}>
+          <div className="zone-title">
+            <span>Ruta {i + 1} · {zone.place}</span>
+            <h1>{topic.title}</h1>
+          </div>
+          <button className="zone-info" onClick={() => onInfo(topic)} aria-label="Ver la introducción y todos los subtemas de la ruta"><Icon name="temas" size={34} /></button>
         </div>
-        <button className="zone-info" onClick={() => onInfo(view.topic)} aria-label="Ver la introducción y todos los subtemas de la ruta"><Icon name="temas" size={34} /></button>
-      </div></header>
+      ))}</header>
       <div className="route-map trip" ref={box} style={{ aspectRatio: `${WIDE} / ${height}` }}>
         {/* Cada mapa va encima del siguiente, que asoma tras el río */}
         <div className="lands">{lands.map((zone, i) => (
@@ -143,8 +144,8 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
         })}
         {zones.map(({ topic, zone, steps }, i) => (
           <section key={zone.id} aria-label={`Ruta ${i + 1}: ${zone.place}`} style={band(i)}>
-            {/* De río a río: mientras pasa por el borde de arriba, se ve la barra de la zona */}
-            <i data-zone={i} style={{ top: `${(LAND[i ? 0 : 1] / zone.tall) * 100}%`, bottom: `${(LAND[2] / zone.tall) * 100}%` }} />
+            {/* De río a río, sin huecos: mientras pasa a la altura de la barra (la décima parte de arriba), se ve la de esa zona */}
+            <i data-zone={i} style={{ top: i ? `${(RIVER / zone.tall) * 100}%` : 0, bottom: i < zones.length - 1 ? `${(1 - (stepOf(zone) + RIVER) / zone.tall) * 100}%` : 0 }} />
             <ol>
               {steps.map((s, k) => {
                 const ok = isDone(completed, s.id), mine = s.id === next?.id
