@@ -122,6 +122,7 @@
 .weekly-solo .weekly-text { --pad: 24px; --room: calc(100cqw - var(--art) * .6 - var(--pad) - 14px); position: relative; inset: auto; padding-block: calc(var(--pop) + 24px) 24px; }
 .weekly-solo .weekly-text h2 { font-size: min(clamp(28px, 5.4cqw, 60px) + var(--fs, 0px), var(--room) / 6.6); }
 .weekly-go { width: 100%; margin-top: 12px; }
+.weekly-go:has(.price) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px; }
 /* Botón secundario sobre un color: solo el trazo y el texto, en blanco o, si el texto del header es oscuro, en su mismo marrón (--on) */
 .btn.btn.secondary, .btn.btn.secondary:not(:disabled):hover { background: none; border-color: var(--on, #fff); color: var(--on, #fff); box-shadow: none; }
 .btn.btn.secondary:not(:disabled):active { background: color-mix(in srgb, var(--on, #fff) 18%, transparent); }

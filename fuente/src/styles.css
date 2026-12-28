@@ -408,7 +408,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 /* Cabecera con ilustración a todo el ancho y el título en blanco encima, sobre un degradado que crece con él (HeroHeader) */
 .hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: calc(min(clamp(250px, 68vw, 440px), 46vh) + 49px); --arch: 24px; margin: -10px calc(50% - 50vw) 0; border-top: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
 /* La redondez la lleva el contenido, no la cabecera: sube sobre ella con las dos esquinas de arriba redondeadas */
-.hero-head:not(.hero-sec)::after { content: ''; position: absolute; z-index: 1; inset: auto 0 0; height: var(--arch); box-sizing: border-box; border: var(--border); border-bottom: 0; border-radius: var(--arch) var(--arch) 0 0; background: var(--bg) var(--paper); }
+.hero-head:not(.hero-sec)::after { content: ''; position: absolute; z-index: 1; inset: auto -2.5px -1px; /* el borde de los lados cae fuera de la pantalla: la curva acaba justo en el filo, sin un trozo recto que la corte */ height: calc(var(--arch) + 1px); box-sizing: border-box; border: var(--border); border-bottom: 0; border-radius: var(--arch) var(--arch) 0 0; background: var(--bg) var(--paper); }
 .hero-head > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 /* Los tres viajeros llegan arriba del dibujo: se recorta solo por abajo */
 .hero-head > img[src$="heads/t00.webp"] { object-position: 50% 0; }
@@ -418,7 +418,8 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 /* Filo crema: el contorno de tinta no se pierde en el fondo oscuro */
 .hero-cut > img { filter: drop-shadow(2px 0 #fff3d6) drop-shadow(-2px 0 #fff3d6) drop-shadow(0 2px #fff3d6) drop-shadow(0 -2px #fff3d6); }
 .hero-cut > .hero-head-text { padding-top: 24px; margin-top: -6px; background: linear-gradient(to top, rgb(var(--shade)) calc(100% - 46px), rgb(var(--shade) / 0)); }
-.sub-img img.cut { padding: 6px; object-fit: contain; }
+.sub-img img.cut, .cover img.cut { padding: 6px; object-fit: contain; }
+.cover img.cut { padding: 14px; }
 .hero-head .icon-btn { position: absolute; z-index: 2; top: 14px; left: max(48px, calc(50vw - 520px)); color: var(--ink); }
 .hero-head-text { position: relative; z-index: 1; width: 100%; padding: 76px max(48px, calc(50vw - 520px)) calc(18px + var(--arch)); background: linear-gradient(to top, rgb(var(--shade) / .88), rgb(var(--shade) / .6) calc(100% - 100px), rgb(var(--shade) / 0)); display: flex; flex-direction: column; gap: 4px; }
 .hero-head :is(h1, h2) { margin: 0; font-size: max(20px, calc(26px + var(--fs, 0px))); line-height: 1.2; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }

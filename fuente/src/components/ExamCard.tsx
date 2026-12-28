@@ -40,12 +40,15 @@ function ExamCards({ start, level }: { start: StartQuiz; level: Level }) {
   )
 }
 
-/** Módulo de Home: la práctica del nivel; «Ver todos» abre la página con todos sus módulos y, al final, su examen */
+/** Módulo de Home: la práctica del nivel y, debajo, su Test JLPT; «Ver todas las lecciones» abre la página con todos sus módulos y, al final, su examen */
 export function PracticeCard({ start, level, onOpen }: { start: StartQuiz; level: Level; onOpen: () => void }) {
   const left = useUnfinished((scope) => scope === `exam-${level}`)
   const unlocked = useStore((s) => s.unlocked.N4), low = level.toLowerCase() as Lowercase<Level>
-  return <WeeklyModule place={`practica-${low}`} title={`¡A por el ${level}!`} text={left ? `Dejaste a medias una prueba de ${PRACTICE_LENGTH[level]} preguntas: vas por la ${resumeAt(left.saved) + 1}.` : `Una prueba de ${PRACTICE_LENGTH[level]} preguntas de todas las rutas${level === 'N5' && !unlocked ? ', para llegar preparado al Test JLPT y desbloquear el N4' : ''}.`} onOpen={onOpen}
-    button={{ label: left ? goOn(left.saved, 'prueba') : `Practicar ${level}`, onClick: () => start(left ? resume(left) : appExam(level)) }} />
+  const jlpt = useJlptTry(level, start), exam = `examen JLPT ${level}`
+  // Sin perlas bastantes, su ventana dice cuántas faltan
+  const second = { onClick: jlpt.short ? jlpt.open : jlpt.go, label: jlpt.saved ? goOn(jlpt.saved, exam) : jlpt.paid ? `Empezar ${exam}` : <>Examen JLPT {level} {jlpt.label ? 'gratis' : <>por <Price n={PRICES.jlpt[level]} /></>}</> }
+  return <WeeklyModule second={second} all="Ver todas las lecciones" place={`practica-${low}`} title={`¡A por el ${level}!`} text={left ? `Dejaste a medias una prueba de ${PRACTICE_LENGTH[level]} preguntas: vas por la ${resumeAt(left.saved) + 1}.` : `Una prueba de ${PRACTICE_LENGTH[level]} preguntas de todas las rutas${level === 'N5' && !unlocked ? ', para llegar preparado al Test JLPT y desbloquear el N4' : ''}.`} onOpen={onOpen}
+    button={{ primary: true, label: left ? goOn(left.saved, 'prueba') : `Practicar ${level}`, onClick: () => start(left ? resume(left) : appExam(level)) }} />
 }
 
 /** El final de esa página: el header del examen con sus dos tarjetas, y los últimos intentos */

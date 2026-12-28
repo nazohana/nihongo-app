@@ -32,7 +32,7 @@ export function useJlptTry(level: ExamLevel, start: StartQuiz) {
     thanks: '', go: { label: 'Empezar', run: begin },
   })
   return {
-    title, first, minutes: MINUTES[level],
+    title, first, /** Hay un intento abierto */ paid, minutes: MINUTES[level],
     /** El que está a medias en este dispositivo */
     saved,
     /** En la tienda, con su ventana de compra */
