@@ -18,13 +18,17 @@ const TINTS: Record<SpiritArt, [string, string]> = {
   neko: ['#c23b2a', '#2f7d86'], carpa: ['#2f7488', '#d9982f'], daruma: ['#2f8a78', '#dba038'], kasa: ['#dd9f35', '#2f7d86'], tambor: ['#33758a', '#dba038'], taza: ['#c8552f', '#33758a'],
   abanico: ['#2f7d86', '#7f8a3a'], sandalia: ['#bd4a33', '#2f7488'], kotatsu: ['#357f86', '#dba038'], piedra: ['#d56a55', '#dba038'], peonza: ['#dba038', '#33758a'], kokeshi: ['#3b8a76', '#dd9f35'],
   espejo: ['#e0a040', '#c8553c'], tetera: ['#8a9440', '#33758a'], zorro: ['#c64733', '#2f7488'], farolillo: ['#2f6079', '#bd4a33'], armadura: ['#db7f6c', '#2f8a78'], mortero: ['#35788f', '#c8552f'],
+  pincel: ['#2f7d86', '#dba038'], cojin: ['#2f7488', '#dba038'], pergamino: ['#c8553c', '#2f7d86'], abaco: ['#2f8a78', '#c8552f'], bento: ['#dd9f35', '#2f7d86'], temari: ['#2f6079', '#c8553c'],
+  campanilla: ['#c8553c', '#dba038'], kendama: ['#33758a', '#bd4a33'], furoshiki: ['#bd4a33', '#33758a'],
 }
+/** Los que aún no tienen primer plano: salen en el medallón, con su cara */
+const NO_CLOSE_UP = new Set<SpiritArt>(['pincel', 'cojin', 'pergamino', 'abaco', 'bento', 'temari', 'campanilla', 'kendama', 'furoshiki'])
 const OTHER: Record<SpiritKind, [string, string]> = { kami: ['#c8553c', '#33758a'], yokai: ['#33758a', '#dba038'] }
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 const alike = (a: string, b: string) => { const p = rgb(a), q = rgb(b); return Math.hypot(...p.map((v, i) => v - q[i])) < 95 }
 
-interface Fighter { photo?: string; art?: SpiritArt; kind: SpiritKind }
-const fighter = (photo?: string): Fighter => { const s = spiritOf(photo); return { photo, art: s?.art, kind: s?.kind ?? 'kami' } }
+interface Fighter { photo?: string; art?: SpiritArt; kind: SpiritKind; /** Con primer plano */ close?: boolean }
+const fighter = (photo?: string): Fighter => { const s = spiritOf(photo); return { photo, art: s?.art, kind: s?.kind ?? 'kami', close: !!s?.art && !NO_CLOSE_UP.has(s.art) } }
 /** Los que tienen la cara muy atrás se acercan al centro: cuánto, en partes de su ancho */
 const NEARER: Partial<Record<SpiritArt, number>> = { armadura: .14, sandalia: .12, espejo: .06 }
 const closeUp = (art: SpiritArt) => `./duelo/caras/${art}.webp`
@@ -35,11 +39,11 @@ function battle(who: Fighter[], fight: string): (Scene | undefined)[] {
   const chance = seeded(fight), from = Math.floor(chance() * 3), step = 1 + Math.floor(chance() * 2)
   return who.map(({ art }, i) => {
     const set = art && SETS[art]?.[BATTLE[(from + i * step) % 3]]
-    return art && { animo: BATTLE[(from + i * step) % 3], art, id: set?.[Math.floor(chance() * set.length)], line: '' }
+    return art && set && { animo: BATTLE[(from + i * step) % 3], art, id: set[Math.floor(chance() * set.length)], line: '' }
   })
 }
 
-/** Quien no tiene dibujos de combate (un avatar antiguo, una leyenda) sale en un medallón con su foto */
+/** Quien no tiene dibujos de combate (un espíritu de la tienda sin ellos, una leyenda) sale en un medallón con su foto */
 const Medal = ({ photo }: { photo?: string }) => <span className="versus-medal"><Face photo={photo} /></span>
 
 function Entrance({ who, scene, side }: { who: Fighter; scene?: Scene; side: 'left' | 'right' }) {
@@ -90,8 +94,8 @@ export function Versus({ mine, theirs, left, right, won, size, fight }: Props) {
           {LINES.map(({ a: turn, from, w, wait }, i) => <g key={i} transform={`rotate(${turn})`}><polygon points={`${from},0 640,${-w * 2.4} 640,${w * 2.4}`} style={{ animationDelay: `${wait}s` }} /></g>)}
         </svg>
         {[a, b].map((who, i) => (
-          <div key={i} className={`versus-face face-${i ? 'right' : 'left'} ${who.art ? '' : 'is-medal'}`} style={who.art && NEARER[who.art] ? { '--near': NEARER[who.art] } as CSSProperties : undefined}>
-            <div className="face-tense">{who.art ? <img src={closeUp(who.art)} alt="" draggable={false} decoding="sync" /> : <Medal photo={who.photo} />}</div>
+          <div key={i} className={`versus-face face-${i ? 'right' : 'left'} ${who.close ? '' : 'is-medal'}`} style={who.art && NEARER[who.art] ? { '--near': NEARER[who.art] } as CSSProperties : undefined}>
+            <div className="face-tense">{who.art && who.close ? <img src={closeUp(who.art)} alt="" draggable={false} decoding="sync" /> : <Medal photo={who.photo} />}</div>
           </div>
         ))}
         {size === 'ventana' && <span className="versus-shade" />}
@@ -112,7 +116,7 @@ export function useVersusReady(mine?: string, theirs?: string, fight?: string) {
     const who = [fighter(mine), fighter(theirs)], scenes = fight === undefined ? [] : battle(who, fight)
     const files = ['./duelo/vs.webp', ...who.flatMap((f, i) => {
       const id = scenes[i]?.id
-      return [...(f.art ? [closeUp(f.art)] : []), `./duelo/${f.kind}.webp`, ...(id ? [`./animos/${id}.webp`] : [])]
+      return [...(f.art && f.close ? [closeUp(f.art)] : []), `./duelo/${f.kind}.webp`, ...(id ? [`./animos/${id}.webp`] : [])]
     })]
     const all = Promise.all(files.map((src) => { const img = new Image(); img.src = src; return img.decode().catch(() => {}) }))
     Promise.race([all, new Promise((done) => setTimeout(done, 1500))]).then(() => { if (on) setReady(true) })

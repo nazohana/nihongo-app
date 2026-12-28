@@ -60,6 +60,42 @@ const LINES: Record<SpiritArt, Lines> = {
     euforico: ['¡Reflejo perfecto!', '¡Lo he visto todo!'], animado: ['¡Qué buena pinta!', '¡Brillas mucho!'], contento: ['Lo veo claro', 'Buen reflejo'],
     triste: ['Lo veo borroso', 'Me empaño…'], enfadado: ['¡Eso no lo quiero ver!', '¡Vaya careto se me queda!'], agotado: ['Ya no enfoco', 'Me falta un pulido'],
   },
+  pincel: {
+    euforico: ['¡Trazo maestro!', '¡Obra de museo!'], animado: ['¡Qué soltura de muñeca!', '¡Corre la tinta!'], contento: ['Buen trazo', 'Sin un borrón'],
+    triste: ['Un borrón…', 'Me quedo sin tinta'], enfadado: ['¡Me sube la tinta!', '¡Esto es un tachón!'], agotado: ['Pelos de punta', 'Pincel seco'],
+  },
+  cojin: {
+    euforico: ['¡Asiento de honor!', '¡Qué bote he pegado!'], animado: ['¡Boing, qué bien!', '¡Me tienes mullido!'], contento: ['Cómodo, cómodo', 'Muy bien sentado'],
+    triste: ['Me han aplastado', 'Se me sale el relleno'], enfadado: ['¡Que me descoso!', '¡Guerra de cojines!'], agotado: ['Planchado estoy', 'Siéntate tú, yo no puedo'],
+  },
+  pergamino: {
+    euforico: ['¡Lo dejo por escrito!', '¡Digno de colgar!'], animado: ['¡Me desenrollo solo!', '¡Vaya rollazo del bueno!'], contento: ['Buena pinta', 'Todo en su marco'],
+    triste: ['Se me moja el papel', 'Lloro por un ojo'], enfadado: ['¡Menudo rollo!', '¡Me estoy arrugando!'], agotado: ['Me enrollo y a dormir', 'Se me cierra el ojo'],
+  },
+  abaco: {
+    euforico: ['¡Cuenta redonda!', '¡Me salen las cuentas!'], animado: ['¡Suma y sigue!', '¡Clac, clac, clac!'], contento: ['Cuadra todo', 'Voy sumando'],
+    triste: ['Me llevo una… pena', 'Aquí falta algo'], enfadado: ['¡No me cuadra!', '¡Quién movió las bolas!'], agotado: ['He perdido la cuenta', 'Cierro la caja'],
+  },
+  bento: {
+    euforico: ['¡Menú completo!', '¡Para chuparse los palillos!'], animado: ['¡Qué ricura!', '¡Salto de tapa!'], contento: ['Bien servido', 'Todo en su sitio'],
+    triste: ['Se me ha volcado', 'Falta la tortilla…'], enfadado: ['¡Se me va la tapa!', '¿Quién ha picado?'], agotado: ['Caja vacía', 'Ni un grano de arroz'],
+  },
+  temari: {
+    euforico: ['¡Bordado, bordado!', '¡Qué puntada!'], animado: ['¡Bota, bota!', '¡Rueda que te rueda!'], contento: ['Vas hilando fino', 'Qué bien tejido'],
+    triste: ['Se me va el hilo', 'Un nudo en la garganta'], enfadado: ['¡Me he enredado!', '¡Esto me deshilacha!'], agotado: ['Me quedo sin hilo', 'Ya no boto…'],
+  },
+  campanilla: {
+    euforico: ['¡Tilín, tilín, TILÍN!', '¡Suena a gloria!'], animado: ['¡Qué bien suena!', '¡Sopla, viento!'], contento: ['Tilín', 'Brisa agradable'],
+    triste: ['Ni una brisa…', 'Tilín… snif'], enfadado: ['¡Vaya campanazo!', '¡Que me rompo!'], agotado: ['Sin viento, sin mí', 'Cuélgame un rato'],
+  },
+  kendama: {
+    euforico: ['¡Ensartada a la primera!', '¡Truco imposible!'], animado: ['¡Otra, otra!', '¡Qué puntería!'], contento: ['Bola controlada', 'Buen tiro'],
+    triste: ['Se me cayó la bola', 'Casi entra…'], enfadado: ['¡Esa entraba!', '¡La bola hace trampas!'], agotado: ['Se me enreda el hilo', 'Paso palabra… y bola'],
+  },
+  furoshiki: {
+    euforico: ['¡Menudo regalazo!', '¡Lo tenemos en el saco!'], animado: ['¡Carga y a correr!', '¡Vámonos de viaje!'], contento: ['Bien atado', 'Todo en el hatillo'],
+    triste: ['Se me afloja el nudo', 'Paquete perdido'], enfadado: ['¡Tengo un nudo aquí!', '¡Que lo lleve otro!'], agotado: ['Me deshago el nudo', 'Hatillo vacío'],
+  },
   tetera: {
     euforico: ['¡Magia de tanuki!', '¡Silbo de alegría!'], animado: ['¡Pon, poko, pon!', '¡Qué bien suena!'], contento: ['Barriga contenta', 'A fuego lento'],
     triste: ['Se me apaga el fuego', 'Ni un silbido…'], enfadado: ['¡Me salta la tapa!', '¡Estoy que silbo!'], agotado: ['Fuera de servicio', 'Me hago una bolita'],
