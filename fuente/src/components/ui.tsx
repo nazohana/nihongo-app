@@ -3,6 +3,7 @@ import { dot, dotted } from '../lib/dot'
 import { Es, Ja } from '../lib/furigana'
 import { kanjiNumber } from '../lib/kanjiNumber'
 import { cutOf, patternOf } from '../lib/pattern'
+import { Price } from './Pearls'
 
 export function Header({ title, jp, onBack, right }: { title: string; jp?: ReactNode; onBack?: () => void; right?: ReactNode }) {
   useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [title])
@@ -23,10 +24,10 @@ export function Header({ title, jp, onBack, right }: { title: string; jp?: React
  * Sin `onBack` va dentro de una pantalla con su propia fila de salir, como la lectura de la misión.
  * `img` tiene que verse nítida a ese tamaño: public/heads (scripts/cabeceras.py) o public/covers, nunca las tarjetas de 360 px.
  */
-export function HeroHeader({ title, over, jp, img, art, shade, lead, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño, lo primero */ over?: string; /** El nombre en japonés, siempre encima del español */ jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Color del degradado, «r g b» */ shade?: string; /** Una frase bajo el título: de qué va la página */ lead?: ReactNode; onBack?: () => void; children?: ReactNode }) {
+export function HeroHeader({ title, over, jp, img, art, shade, lead, shut, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño, lo primero */ over?: string; /** El nombre en japonés, siempre encima del español */ jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Color del degradado, «r g b» */ shade?: string; /** Una frase bajo el título: de qué va la página */ lead?: ReactNode; /** Aún no se ha llegado: el dibujo, en sepia */ shut?: boolean; onBack?: () => void; children?: ReactNode }) {
   useEffect(() => { if (onBack) document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [img])
   return (
-    <header className={`hero-head ${art ? 'hero-cut' : ''}`} style={shade ? { '--shade': shade } as CSSProperties : art}>
+    <header className={`hero-head ${art ? 'hero-cut' : ''} ${shut ? 'shut' : ''}`} style={shade ? { '--shade': shade } as CSSProperties : art}>
       <img src={img} alt="" draggable={false} onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
       {onBack && <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>}
       <div className="hero-head-text">
@@ -138,7 +139,7 @@ export function Check({ on, onChange, label }: { on: boolean; onChange: (v: bool
 /** Etiqueta de una tarjeta con dibujo: siempre dentro de su imagen, arriba a la izquierda. La letra mengua si la imagen es estrecha, para no cortar el texto. */
 export const ImgTag = ({ text }: { text: string }) => <span className="tag img-tag" style={{ '--n': text.length } as CSSProperties}>{text}</span>
 
-export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img: string; /** Trama de detrás, si el dibujo va sin fondo */ art?: CSSProperties; pct?: number; disabled?: boolean }
+export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img: string; /** Trama de detrás, si el dibujo va sin fondo */ art?: CSSProperties; pct?: number; disabled?: boolean; /** Bloqueada: lo que cuesta. Se puede abrir, pero no elegir */ price?: number }
 
 /**
  * Rejilla de tarjetas ilustradas: tocar la tarjeta abre su contenido, donde se practica solo esa,
@@ -148,26 +149,27 @@ export function PickGrid({ items, selected, setSelected, onOpen, onStart, unit }
   items: PickItem[]; selected: Set<string>; setSelected: (s: Set<string>) => void
   onOpen: (id: string) => void; onStart: () => void; unit: [string, string]
 }) {
-  const enabled = items.filter((i) => !i.disabled)
+  const enabled = items.filter((i) => !i.disabled && !i.price)
   const all = enabled.length > 0 && enabled.every((i) => selected.has(i.id))
   const n = enabled.filter((i) => selected.has(i.id)).length
   return (
     <>
-      <div className="panel-row">
+      <div className="panel-row" hidden={!enabled.length}>
         <button className="link" onClick={() => setSelected(all ? new Set() : new Set(enabled.map((i) => i.id)))}>{all ? 'Quitar todos' : 'Seleccionar todos'}</button>
       </div>
       <div className="sub-grid">
         {items.map((i) => (
-          <div key={i.id} className={`sub-card ${i.disabled ? 'disabled' : ''}`} role="button" tabIndex={0} onClick={() => onOpen(i.id)} onKeyDown={(e) => e.key === 'Enter' && onOpen(i.id)}>
-            <span className="sub-img"><img src={i.img} style={i.art} className={i.art && 'cut'} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />{(i.disabled || i.pct === undefined) && <ImgTag text={i.disabled ? 'En preparación' : 'Sin empezar'} />}</span>
+          <div key={i.id} className={`sub-card ${i.disabled ? 'disabled' : ''} ${i.price ? 'shut' : ''}`} role="button" tabIndex={0} onClick={() => onOpen(i.id)} onKeyDown={(e) => e.key === 'Enter' && onOpen(i.id)}>
+            <span className="sub-img"><img src={i.img} style={i.art} className={i.art && 'cut'} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />{(i.disabled || i.pct === undefined) && <ImgTag text={i.disabled ? 'En preparación' : i.price ? 'Bloqueado' : 'Sin empezar'} />}</span>
             <Grade pct={i.pct} />
             <span className="sub-body">
               <span className="li-title">{i.title}</span>
               {i.desc && <span className="sub-desc">{typeof i.desc === 'string' ? <Es text={dot(i.desc)} /> : i.desc}</span>}
               <span className="sub-foot">
+                {!!i.price && <span className="sub-price"><Icon name="lock" size={22} /><Price n={i.price} /></span>}
                 {!i.disabled && i.pct !== undefined && <Progress pct={i.pct} />}
                 <span className="sub-actions">
-                  {!i.disabled && <Check on={selected.has(i.id)} label="Incluir en la práctica" onChange={(v) => { const s = new Set(selected); v ? s.add(i.id) : s.delete(i.id); setSelected(s) }} />}
+                  {!i.disabled && !i.price && <Check on={selected.has(i.id)} label="Incluir en la práctica" onChange={(v) => { const s = new Set(selected); v ? s.add(i.id) : s.delete(i.id); setSelected(s) }} />}
                 </span>
               </span>
             </span>
@@ -175,9 +177,9 @@ export function PickGrid({ items, selected, setSelected, onOpen, onStart, unit }
           </div>
         ))}
       </div>
-      <div className="sticky-cta">
+      {!!enabled.length && <div className="sticky-cta">
         <button className="btn primary wide" disabled={!n} onClick={onStart}>Practica {n} {n === 1 ? unit[0] : unit[1]}</button>
-      </div>
+      </div>}
     </>
   )
 }

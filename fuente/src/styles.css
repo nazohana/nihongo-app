@@ -418,6 +418,17 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .hero-cut > img { position: relative; inset: auto; z-index: 1; width: min(76vw, 340px); height: clamp(220px, 66vw, 290px); margin-top: 45px; object-fit: contain; object-position: 50% 100%; }
 /* Filo crema: el contorno de tinta no se pierde en el fondo oscuro */
 .hero-cut > img { filter: drop-shadow(2px 0 #fff3d6) drop-shadow(-2px 0 #fff3d6) drop-shadow(0 2px #fff3d6) drop-shadow(0 -2px #fff3d6); }
+/* Lecciones a las que aún no se ha llegado (lib/locks.ts): en sepia, como su carta en la Ruta, y sin poder tocarlas */
+.hero-head.shut { --sepia: sepia(1) hue-rotate(-8deg) saturate(1.2) brightness(.9) contrast(.85); }
+.hero-head.shut > img { filter: var(--sepia); }
+.hero-cut.shut > img { filter: var(--sepia) drop-shadow(2px 0 #fff3d6) drop-shadow(-2px 0 #fff3d6) drop-shadow(0 2px #fff3d6) drop-shadow(0 -2px #fff3d6); }
+/* Más bajo, para que el aviso se lea entero sin deslizar */
+@media (max-width: 600px) { .hero-cut.shut > img { height: clamp(120px, 38vw, 160px); margin-top: 20px; } }
+.hero-head.shut + .notice { margin-top: 42px; padding-bottom: 8px; }
+.sub-card.shut .sub-img img { filter: sepia(1) hue-rotate(-8deg) saturate(1.2) brightness(.9) contrast(.85); }
+.sub-price, .buy-label { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.sub-price { font-weight: 800; }
+.lesson-shut { opacity: .5; filter: sepia(.6); }
 .hero-cut > .hero-head-text { padding-top: 24px; margin-top: -6px; background: linear-gradient(to top, rgb(var(--shade)) calc(100% - 46px), rgb(var(--shade) / 0)); }
 .sub-img img.cut, .cover img.cut { padding: 6px; object-fit: contain; }
 .cover img.cut { padding: 14px; }

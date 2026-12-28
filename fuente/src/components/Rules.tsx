@@ -95,6 +95,7 @@ export function Rules() {
         <li>Cada zona de la Ruta tiene, junto al camino, una actividad propia: un relato, una canción o una historieta. No hace falta para avanzar.</li>
         <li>Si es la que hay esa semana en Home, cuenta en los dos sitios. El premio es el de cualquier test.</li>
         <li>Cada dos rutas hay un torii: un test de {TORII_LENGTH} preguntas de todo lo estudiado hasta ahí. Con un {TORII_PCT}% o más lo cruzas y ganas un omamori verde; si no, hay que repetirlo para seguir. Si ya habías completado alguna ruta de más allá, no te cierra el paso, y puedes hacerlo igual. Si la prueba de nivel o «Practicar N5» te colocan más adelante, los anteriores cuentan como cruzados.</li>
+        <li>Las lecciones de la Ruta se abren de una en una. Si no quieres esperar, puedes desbloquear cualquiera con perlas, y será tuya para siempre. El test final de cada ruta es siempre gratis, aunque no hayas llegado a él, y al aprobarlo se abren todas sus lecciones.</li>
         <li>Lo que haces en la Ruta ya no vuelve a salir en Home mientras quede algo nuevo.</li>
         <li>El japonés de los relatos se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} rutas y textos más largos con el N4 abierto.</li>
       </ul>
@@ -212,7 +213,8 @@ export function Rules() {
         ['Cada pieza siguiente', <Price n={PRICES.nextPiece} />],
         ['Canción de la semana', <Price n={PRICES.song} />],
         ['Historieta de la semana', <Price n={PRICES.story} />],
-        ['Lección suelta de una ruta sin abrir', <Price n={PRICES.lesson} />],
+        ['Lección a la que aún no has llegado, de tu ruta actual', <Price n={PRICES.lessonHere} />],
+        ['Lección a la que aún no has llegado, de otra ruta', <Price n={PRICES.lesson} />],
         ['Protector de racha', <Price n={PRICES.streak} />],
         ['Espíritu exclusivo del mes o de otra semana', <Price n={PRICES.avatar} />],
         ...EXPERIENCES.flatMap((g) => g.items).map((e): [string, ReactNode] => [`${e.title}${EXPERIENCES_OPEN ? '' : ' (próximamente)'}`, <Price n={e.price} />]),
