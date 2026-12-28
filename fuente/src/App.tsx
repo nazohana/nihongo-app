@@ -68,6 +68,8 @@ export default function App({ ready }: { ready: boolean }) {
   const [calendar, setCalendar] = useState(false)
   /** Al subir, Alfabetos se abre en Kanji */
   const [kanji, setKanji] = useState(0)
+  /** Al subir, Ranking enseña dónde se reta */
+  const [dare, setDare] = useState(0)
   /** Misión o historieta ya leída: toca el quiz */
   const [read, setRead] = useState<QuizSpec | null>(pendingTest)
   const duel = useStore((s) => duelWaits(s.duels))
@@ -136,10 +138,10 @@ export default function App({ ready }: { ready: boolean }) {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topicFor('temas')} place={place} onShop={() => openShop()} onRoute={() => go('ruta')} onRanking={() => go('ranking')} onProfile={openProfile} onAccount={openAccount} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topicFor('temas')} place={place} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={() => { go('ruta'); setHome((h) => ({ ...h, ruta: (h.ruta ?? 0) + 1 })) }} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
           {t.id === 'ruta' && <RouteTab start={setQuiz} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
-          {t.id === 'ranking' && <RankingView start={setQuiz} onAccount={openAccount} />}
+          {t.id === 'ranking' && <RankingView start={setQuiz} dare={dare} onProfile={openProfile} onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} />}
         </main>
         </BackPlace>

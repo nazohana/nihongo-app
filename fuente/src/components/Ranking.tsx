@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { accountDb, accountsEnabled, useAccount } from '../lib/account'
 import { Face } from './Face'
 import { addMonths, badgeInfo, dayName, frameFor, frameName, monthWord, type Tier } from '../lib/badges'
@@ -14,6 +14,7 @@ import { Deadline } from './Deadline'
 import { COLOR } from './Omamori'
 import { OmamoriArt } from './LevelPath'
 import type { StartQuiz } from '../App'
+import { duelAsks, liveDuel, whyNot } from '../lib/duels'
 import { DuelSheet } from './Duels'
 import { Sheet } from './Sheet'
 import { Header, Xp } from './ui'
@@ -28,7 +29,23 @@ function useMyEntry(): Entry {
   return useMemo(() => entryOf(s, month), [s, month])
 }
 
-export function RankingView({ onAccount, start }: { onAccount: () => void; start: StartQuiz }) {
+/** Sube al llegar desde la misión del duelo: un globo enseña dónde se reta */
+const Dare = createContext(0)
+const DARE_MS = 6000
+
+/** Como el de «Añade tu nombre» de Perfil, sobre el «Retar» de un rival. Se va solo o al tocar en cualquier sitio. */
+function DareTip({ onDone }: { onDone: () => void }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    ref.current!.closest('.rank-row')!.scrollIntoView({ block: 'center' })
+    const t = setTimeout(onDone, DARE_MS)
+    document.addEventListener('pointerdown', onDone)
+    return () => { clearTimeout(t); document.removeEventListener('pointerdown', onDone) }
+  }, [])
+  return <span className="name-tip rank-tip" role="status" ref={ref}>Reta a otros jugadores aquí</span>
+}
+
+export function RankingView({ onAccount, onProfile, start, dare }: { onAccount: () => void; onProfile: () => void; start: StartQuiz; dare: number }) {
   const a = useAccount()
   const month = useToday().slice(0, 7)
   const me = useMyEntry()
@@ -38,6 +55,7 @@ export function RankingView({ onAccount, start }: { onAccount: () => void; start
   const closeRival = useCallback(() => setRival(null), [])
   const close = useCallback(() => setInfo(false), [])
   return (
+    <Dare.Provider value={dare}>
     <div className="page">
       <Header title="Ranking" jp="ランキング" />
       <PrizeBanner month={month} onMore={() => setInfo(true)} />
@@ -58,8 +76,9 @@ export function RankingView({ onAccount, start }: { onAccount: () => void; start
         )}
       </section>
       {info && <PrizeSheet month={month} onClose={close} />}
-      {rival && <DuelSheet rival={rival} onClose={closeRival} start={start} />}
+      {rival && <DuelSheet rival={rival} onClose={closeRival} onProfile={onProfile} start={start} />}
     </div>
+    </Dare.Provider>
   )
 }
 
@@ -169,12 +188,19 @@ function PrizeSheet({ month, onClose }: { month: string; onClose: () => void }) 
 }
 
 function RankList({ rows, onPick }: { rows: Placed[]; onPick: (r: Placed) => void }) {
+  const dare = useContext(Dare), duels = useStore((s) => s.duels)
+  const [seen, setSeen] = useState(0)
+  // El rival más cercano al que se puede retar; el primero no, que el globo taparía el título
+  const mine = rows.findIndex((r) => r.id === ME), far = (r: Placed) => Math.abs(rows.indexOf(r) - mine)
+  // Con un reto suyo por contestar también sale: al tocar a un rival se dice cómo
+  const live = liveDuel(duels), asked = !!live && duelAsks(live)
+  const target = dare > seen ? rows.slice(1).filter((r) => r.bot && (asked || !whyNot(duels, r))).sort((a, b) => far(a) - far(b))[0]?.id : undefined
   return (
-    <ol className="ranking-list">{rows.map((r) => <RankRow key={r.id} e={r} onPick={onPick} />)}</ol>
+    <ol className="ranking-list">{rows.map((r) => <RankRow key={r.id} e={r} onPick={onPick} tip={r.id === target && <DareTip key={dare} onDone={() => setSeen(dare)} />} />)}</ol>
   )
 }
 
-function RankRow({ e, onPick }: { e: Placed; onPick: (r: Placed) => void }) {
+function RankRow({ e, onPick, tip }: { e: Placed; onPick: (r: Placed) => void; tip: ReactNode }) {
   const me = e.id === ME
   /** Los duelos entre personas aún no existen (lib/duels.ts) */
   const duel = !!e.bot
@@ -189,7 +215,7 @@ function RankRow({ e, onPick }: { e: Placed; onPick: (r: Placed) => void }) {
         <img className="medal-ring" src={ring} alt="" loading="lazy" draggable={false} />
       </span>
       <span className="rank-main"><b><Name>{e.name}</Name>{me && <em>Tú</em>}</b><small>Racha: {days(e.streak)} · Nv. {e.level}</small></span>
-      <span className="rank-xp"><Xp n={e.xp} />{duel && <small aria-hidden>Retar ›</small>}</span>
+      <span className="rank-xp"><Xp n={e.xp} />{duel && <small aria-hidden>Retar ›</small>}{tip}</span>
       {duel && <button className="rank-hit" onClick={() => onPick(e)} aria-label={`Retar a ${e.name} a un duelo`} />}
     </li>
   )

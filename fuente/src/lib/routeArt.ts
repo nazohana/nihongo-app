@@ -48,7 +48,7 @@ function byDistance() {
   /** El torii va pasado el test, al final de su zona */
   const here = next?.kind === 'torii' ? i + 1 : at(i, next ? steps.findIndex((x) => x.id === next.id) : 0, steps.length)
   const tiles = zones.flatMap(({ zone }, z) => Array.from({ length: TILES }, (_, k) => ({ src: tileOf(zone.id, k), at: z + ((k + .5) * zone.tall) / TILES / stepOf(zone) })))
-  const cards = zones.flatMap(({ zone, steps }, z) => [...(toriiAfter(open[z]) ? ['./ruta/franja.webp', ...(ZONES[ZONES.indexOf(zone) + 1] ? [tileOf(ZONES[ZONES.indexOf(zone) + 1].id, -1)] : []), artOf(toriiAfter(open[z])!)].map((src) => ({ src, at: z + 1 })) : []), ...steps.map((x, k) => ({ src: artOf(x), at: at(z, k, steps.length) })), { src: `./ruta/a-${zone.animal}.webp`, at: z + zone.spot[1] / stepOf(zone) }])
+  const cards = zones.flatMap(({ zone, steps }, z) => [...(toriiAfter(open[z]) ? [`./ruta/lado-${toriiNo(toriiAfter(open[z])!.id)}.webp`, ...(ZONES[ZONES.indexOf(zone) + 1] ? [tileOf(ZONES[ZONES.indexOf(zone) + 1].id, -1)] : []), artOf(toriiAfter(open[z])!)].map((src) => ({ src, at: z + 1 })) : []), ...steps.map((x, k) => ({ src: artOf(x), at: at(z, k, steps.length) })), { src: `./ruta/a-${zone.animal}.webp`, at: z + zone.spot[1] / stepOf(zone) }])
   const sort = (l: typeof tiles) => l.map((x) => ({ src: x.src, far: Math.abs(x.at - here) })).sort((a, b) => a.far - b.far)
   const near = (l: ReturnType<typeof sort>) => l.filter((x) => x.far < VIEW).map((x) => x.src)
   return { first: [...near(sort(tiles)), ...COMMON, ...near(sort(cards))], all: sort([...tiles, ...cards]).map((x) => x.src) }

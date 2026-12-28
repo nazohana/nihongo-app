@@ -5,7 +5,7 @@ import { topicsOf } from '../data/topics'
 import { appExam, DONE_PCT, hasContent, subTest, topicTest } from './lesson'
 import { levelTopics, visibleTopics } from './modules'
 import type { State } from './store'
-import { isTorii, TORII_PCT, toriiId, toriiTest } from './torii'
+import { isTorii, TORII_PCT, toriiId, toriiNo, toriiTest } from './torii'
 import type { Subtopic, Topic } from './types'
 import { resume, unfinishedOf } from './unfinished'
 
@@ -24,7 +24,7 @@ export function stepsOf(topic: Topic, zone: Zone): Step[] {
 /** El torii que hay tras una zona, uno cada dos: el test de todo lo estudiado hasta ahí */
 export function toriiAfter(topic: Topic): Step | undefined {
   const id = toriiId(topic)
-  return id ? { id, kind: 'torii', name: `Torii de ${ZONES.find((z) => z.topic === topic.id)!.name}`, topic } : undefined
+  return id ? { id, kind: 'torii', name: `Practica los ${toriiNo(id) * 2} temas`, topic } : undefined
 }
 
 type Marks = State['completed']
