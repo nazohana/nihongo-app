@@ -5,26 +5,25 @@ import { HeroHeader, PickGrid } from '../components/ui'
 import { WordList } from '../components/WordList'
 import { UnfinishedCard } from '../components/Unfinished'
 import { WeeklyModule } from '../components/Weekly'
-import type { QuizSpec } from '../components/Quiz'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { Ja } from '../lib/furigana'
 import { buildVocabTest } from '../lib/mix'
-import { dueOf } from '../lib/lesson'
+import { catNow, catSpec, wordsOf } from '../lib/missions'
 import { testLength } from '../lib/pace'
 import { orResume } from '../lib/unfinished'
 import { shortEs } from '../lib/visual'
 import { useStore } from '../lib/store'
 
-const catWords = (id: string) => VOCAB.filter((w) => w.cat === id)
-/** El test de una categoría */
-const catTest = ({ id, title }: (typeof VOCAB_CATS)[number]): QuizSpec => ({ title, scope: 'voc-' + id, activities: buildVocabTest(catWords(id)), completes: ['voc-' + id] })
-
 /** Módulo de Home: la categoría que toca; «Ver todos» abre la página con todas */
 export function VocabSection({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
-  const cat = useStore((s) => dueOf(VOCAB_CATS.map((c) => ({ ...c, id: 'voc-' + c.id })), s.completed).id).slice(4), c = VOCAB_CATS.find((x) => x.id === cat)!
-  return <WeeklyModule place="vocabulario" title="Amplía tu vocabulario" text={`Te toca «${c.title.replace(/: .*/, '')}»: ${catWords(cat).filter((_, i) => i % 5 === 0).slice(0, 3).map((w) => shortEs(w.es)).join(', ')} y más, con su dibujo.`} onOpen={onOpen}
-    button={{ label: 'Practicar estas palabras', onClick: () => start(orResume(catTest(c))) }} />
+  const c = useStore(catNow)
+  return <WeeklyModule place="vocabulario" title="Amplía tu vocabulario" text={`Te toca «${catName(c)}»: ${someWords(c.id)} y más, con su dibujo.`} onOpen={onOpen}
+    button={{ label: 'Practicar estas palabras', onClick: () => start(orResume(catSpec(c))) }} />
 }
+/** «Países, idiomas y nacionalidades», sin las palabras que la siguen */
+export const catName = ({ title }: { title: string }) => title.replace(/: .*/, '')
+/** «Japón, español, chino» */
+export const someWords = (id: string) => wordsOf(id).filter((_, i) => i % 5 === 0).slice(0, 3).map((w) => shortEs(w.es)).join(', ')
 
 /** Página con todas las categorías */
 export function VocabView({ start, onBack }: { start: StartQuiz; onBack: () => void }) {
@@ -35,12 +34,12 @@ export function VocabView({ start, onBack }: { start: StartQuiz; onBack: () => v
 
   if (cat) {
     const c = VOCAB_CATS.find((x) => x.id === cat)!
-    const words = catWords(cat)
+    const words = wordsOf('voc-' + cat)
     return (
       <div className="page">
         <HeroHeader over="Vocabulario" title={<Ja text={c.title} />} img={`./heads/${c.img?.match(/\w+(?=\.webp)/)![0] ?? 'voc-' + c.id}.webp`} onBack={() => setCat(null)} />
         <UnfinishedCard start={start} has={(scope) => scope === 'voc-' + c.id} />
-        <button className="btn primary wide" onClick={() => start(catTest(c))}>
+        <button className="btn primary wide" onClick={() => start(catSpec({ ...c, id: 'voc-' + c.id }))}>
           Practica esta categoría ({testLength()} actividades)
         </button>
         <WordList words={words} />
@@ -56,7 +55,7 @@ export function VocabView({ start, onBack }: { start: StartQuiz; onBack: () => v
         <h2>Categorías</h2>
         <p className="muted">Entra en una categoría para ver sus palabras y practicarla, o marca varias y practica todo mezclado.</p>
         <PickGrid unit={['categoría', 'categorías']} selected={sel} setSelected={setSel}
-          items={VOCAB_CATS.map((c) => ({ id: c.id, title: c.title, desc: `${catWords(c.id).length} palabras`, img: c.img ?? `./cards/voc-${c.id}.webp`, pct: completed['voc-' + c.id] }))}
+          items={VOCAB_CATS.map((c) => ({ id: c.id, title: c.title, desc: `${wordsOf('voc-' + c.id).length} palabras`, img: c.img ?? `./cards/voc-${c.id}.webp`, pct: completed['voc-' + c.id] }))}
           onOpen={setCat}
           onStart={() => start({ title: 'Vocabulario', scope: 'vocab', activities: buildVocabTest(VOCAB.filter((w) => sel.has(w.cat))), completes: [] })} />
       </section>

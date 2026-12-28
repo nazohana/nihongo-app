@@ -22,6 +22,7 @@ import { topicsOf } from '../data/topics'
 import { ZONES } from '../data/route'
 import { nextLesson } from '../lib/lesson'
 import { giveLevelPrizes } from '../lib/levels'
+import { missionsBy } from '../lib/missions'
 import { WEEKLY_TIMES, giveDayPiece, giveGoldOmamori, giveOmamori, boostOn, doneOf, piecesOf } from '../lib/pearls'
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
@@ -70,8 +71,6 @@ export interface QuizSpec {
   mission?: { /** Falta si no es la de esta semana */ week?: string; theme: Theme; stage: number }
   /** Canción o historieta: su clave de esta semana en State.completed (weekScore, en lib/weekly.ts) */
   weekly?: string
-  /** Misión de esta semana: da la XP por WEEKLY_TIMES y un omamori dorado una vez, con esta clave (weeklyPrize, en lib/pearls.ts) */
-  prize?: string
   /** Prueba de nivel (lib/placement.ts): el tema de cada pregunta. Al terminar pone nota a los temas. */
   placement?: string[]
   /** Historieta que se lee antes del quiz (components/Comic.tsx) */
@@ -236,8 +235,8 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const boost = boostOn(getState().pearls)
     const { week: mWeek, theme } = spec.mission ?? {}
     const mission = mWeek && theme && !isMissionDone(getState().pearls, mWeek) ? missionKey(mWeek, theme) : undefined
-    // Las misiones semanales: el triple de XP y un omamori dorado la primera vez; repetirla da el premio de un test
-    const prize = spec.prize && !(spec.prize in getState().pearls) ? spec.prize : undefined
+    // Si completa una misión semanal: el triple de XP y un omamori dorado; repetirla da el premio de un test
+    const { keys: prizes, boost: prize } = missionsBy(spec, (score / total) * 100)
     recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(prize && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
     // La misión de esta semana queda apuntada con su tema
     if (mission) update((s) => { s.pearls[mission] = 0 })
@@ -262,8 +261,8 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     const count = piecesOf(getState(), week)
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
     if (count > before) giveDayPiece(count)
-    if (prize) giveGoldOmamori({ weekly: prize })
-    else if (!jlptLevel && !spec.duel) giveOmamori((score / total) * 100)
+    for (const weekly of prizes) giveGoldOmamori({ weekly })
+    if (!prizes.length && !jlptLevel && !spec.duel) giveOmamori((score / total) * 100)
     if (jlptLevel) {
       if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })
       else giveOmamori((score / total) * 100, jlptLevel)

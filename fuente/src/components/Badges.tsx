@@ -18,6 +18,7 @@ import { weakTests } from '../lib/opinion'
 import { askPearlTip, PearlTip, pearlTipWaits } from './Pearls'
 import { RankingNotice } from './Ranking'
 import { hasWrapped, lastYear } from '../lib/year'
+import { claimMissions } from '../lib/missions'
 import { challengeNow, duelNews, refreshDuels } from '../lib/duels'
 import { closeMonths } from '../lib/account'
 import { heldWelcome, levelWelcome, newFriends } from '../lib/invite'
@@ -507,7 +508,7 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   // Pone los duelos al día antes de cerrar el mes: sus puntos cuentan para el ranking
   const [checked, setChecked] = useState(0)
   // Antes de pintar, como al abrir la siguiente: entre una vista y otra no se debe ver la app de detrás
-  useLayoutEffect(() => { if (!paused) { refreshDuels(now); setChecked(now) } }, [paused, now])
+  useLayoutEffect(() => { if (!paused) { refreshDuels(now); claimMissions(); setChecked(now) } }, [paused, now])
   const news = useStore((s) => duelNews(s, now))
   const challenge = useStore((s) => (challengeNow(s, now) ? 'duelo/reto' : null))
   const weak = useStore((s) => (weakTests(s, now) ? 'daijobu' : null))
@@ -519,6 +520,7 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   useEffect(() => {
     if (!closing || syncing) return
     refreshDuels()
+    claimMissions()
     const done = () => setTried(ended)
     const t = setTimeout(done, 8000)
     void closeMonths().catch(() => {}).finally(() => { clearTimeout(t); done() })

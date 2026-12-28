@@ -72,7 +72,7 @@
   .weekly-text { position: static; width: auto; padding: 28px 20px 43px; }
   .weekly-text h2 { font-size: calc(36px + var(--fs, 0px)); }
   /* Aquí va debajo del dibujo: cada línea llega hasta el borde derecho */
-  .weekly-text p { margin-top: 24px; text-wrap: wrap; }
+  .weekly-text p { text-wrap: wrap; }
   .weekly-cards { margin-top: 0; padding: 0 16px 6px; }
   /* El premio, en vertical, en el hueco a la izquierda del dibujo, con el lazo del omamori a 4px del borde del fondo; en móviles estrechos el dibujo mengua para dejarle sitio y el título baja si no cabe */
   .weekly, .topic-grid { --art: max(100vw, min(537px, (100vw - 74px) / .595)); }
@@ -146,3 +146,7 @@
 }
 /* Aquí aún no caben dos de 340px, y una sola a lo ancho taparía las figuras */
 @media (min-width: 720px) and (max-width: 759px) { .weekly-cards:not(.row) { grid-template-columns: 1fr 1fr; } }
+/* Cuánto se lleva hecho de una misión */
+.mission-bar { display: grid; gap: 4px; margin-top: 4px; }
+.mission-bar .tc-bar { display: block; margin: 0; height: 10px; }
+.mission-bar small { font-weight: 700; font-size: max(11px, calc(13.5px + var(--fs, 0px))); line-height: 1.3; }

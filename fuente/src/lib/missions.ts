@@ -1,0 +1,151 @@
+/**
+ * Misiones semanales de Home: cada lunes, tres al azar entre siete tipos (KINDS). Lo que se lleva hecho sale de los tests y los duelos de la semana, se hagan desde la misión o desde su apartado.
+ * Completarla da el premio de lo semanal: el test que la completa vale por WEEKLY_TIMES y sale un omamori dorado, que se apunta con su clave (weeklyPrize). En el duelo, el test se multiplica al hacerlo y el omamori llega al ganar.
+ */
+import type { QuizSpec } from '../components/Quiz'
+import { ZONES } from '../data/route'
+import { KANA, KANA_GROUPS } from '../data/kana'
+import { KANJI, KANJI_GROUPS } from '../data/kanji'
+import { topicsOf } from '../data/topics'
+import { VOCAB, VOCAB_CATS } from '../data/vocab'
+import { addDays, weekOf } from './badges'
+import { aceRate } from './bots'
+import { outcome, type Duel } from './duels'
+import { buildKanaTest, buildKanjiTest } from './engine'
+import { DONE_PCT, dueOf } from './lesson'
+import { buildVocabTest } from './mix'
+import { visibleTopics } from './modules'
+import { testLength } from './pace'
+import { giveGoldOmamori, weeklyPrize } from './pearls'
+import { currentTopic, isDone, stepsOf, type Step } from './route'
+import { getState, level, studyDay, totalXp, type State } from './store'
+import type { Topic } from './types'
+import { songId, storyId, weeklySong, weeklyStories, weekScore } from './weekly'
+
+const KINDS = ['alfabeto', 'practicas', 'zona', 'duelo', 'karaoke', 'historietas', 'vocabulario'] as const
+export type Kind = (typeof KINDS)[number]
+export interface Mission {
+  kind: Kind
+  /** Lo que hay que hacer: el `scope` de su test, el tema de la ruta que hay que superar o, si no es una cosa concreta, el propio tipo */
+  id: string
+  now: number
+  goal: number
+  done: boolean
+  /** Su mejor nota de la semana, si es un solo test */
+  pct?: number
+}
+/** Cuántas hay cada semana */
+const MISSIONS = 3
+/** Prácticas de la Ruta que pide una de ellas */
+export const PRACTICES = 3
+/** Actividades de las que tienen sus propias preguntas (buildSong y comicQuiz) */
+const LENGTH: Partial<Record<Kind, number>> = { karaoke: 8, historietas: 5 }
+/** Desde qué semana hay misiones de estas */
+const SINCE = '2026-12-28'
+
+/** El orden al azar de cada semana, siempre el mismo para el mismo lunes */
+const dice = (x: string) => { let h = 2166136261; for (const c of x) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; return Math.imul(h, 2246822507) >>> 0 }
+
+const dayOf = (at: number) => studyDay(new Date(at))
+const inWeek = (at: number, week: string) => { const day = dayOf(at); return day >= week && day < addDays(week, 7) }
+const testsOf = (s: State, week: string) => s.tests.filter((t) => inWeek(t.at, week))
+const prizeKey = (id: string, week: string) => weeklyPrize(weekScore(id, week))
+/** De unas cuantas cosas, la que ya ha dado el premio esta semana: la misión no cambia hasta el lunes aunque se siga avanzando */
+const claimed = <T extends { id: string }>(s: State, week: string, list: T[]) => list.find((x) => prizeKey(x.id, week) in s.pearls)
+
+/* ---------- alfabeto y vocabulario ---------- */
+/** Los grupos de alfabeto, en orden: el katakana y después los kanji. Se empieza con dos y se abre otro cada dos niveles. */
+const SCRIPTS = [...KANA_GROUPS.filter((g) => g.id.startsWith('kata')), ...KANJI_GROUPS.map((g) => ({ id: 'kanji-' + g.id, title: 'Kanji: ' + g.title }))]
+/** El de esta semana: el primero de su nivel sin completar y, con todos completados, uno al azar */
+export function weeklyScript(s: State, week: string) {
+  const open = SCRIPTS.slice(0, 2 + Math.floor((level(totalXp(s)).lv - 1) / 2))
+  return claimed(s, week, SCRIPTS) ?? open.find((g) => (s.completed[g.id] ?? 0) < DONE_PCT) ?? open[dice(week + 'grupo') % open.length]
+}
+export const scriptSpec = ({ id, title }: { id: string; title: string }): QuizSpec => ({ title, scope: id, completes: [id],
+  activities: id.startsWith('kanji-') ? buildKanjiTest(KANJI.filter((k) => 'kanji-' + k.group === id), testLength()) : buildKanaTest(KANA.filter((k) => k.group === id), testLength()) })
+
+const CATS = VOCAB_CATS.map((c) => ({ ...c, cat: c.id, id: 'voc-' + c.id }))
+/** Las palabras de una categoría, por el id de su test («voc-casa») */
+export const wordsOf = (id: string) => VOCAB.filter((w) => 'voc-' + w.cat === id)
+export const catSpec = ({ id, title }: { id: string; title: string }): QuizSpec => ({ title, scope: id, activities: buildVocabTest(wordsOf(id)), completes: [id] })
+/** La categoría que toca */
+export const catNow = (s: Pick<State, 'completed'>) => dueOf(CATS, s.completed)
+export const weeklyCat = (s: State, week: string) => claimed(s, week, CATS) ?? catNow(s)
+
+/* ---------- la Ruta ---------- */
+const stepsIn = (topic: Topic) => stepsOf(topic, ZONES.find((z) => z.topic === topic.id)!)
+const ROUTE_IDS = new Set(ZONES.flatMap((z) => stepsIn(topicsOf('N5').find((t) => t.id === z.topic)!).map((x) => x.id)))
+/** La ruta que hay que superar: aquella en la que se está o la que ya se ha superado con la misión. No hay con todo lo abierto superado. */
+export const zoneTopic = (s: State, week: string) => claimed(s, week, topicsOf('N5')) ?? currentTopic(s)
+/** La zona que viene después, si ya está abierta */
+export function zoneAfter(s: State, topic: Topic) {
+  const next = ZONES[ZONES.findIndex((z) => z.topic === topic.id) + 1]
+  return next && visibleTopics(s, 'N5').some((t) => t.id === next.topic) ? next : undefined
+}
+/** Con toda la Ruta hecha, para repasar: la lección abierta de peor nota */
+export function worstStep(s: State): Step {
+  const all = visibleTopics(s, 'N5').flatMap(stepsIn), mark = (x: Step) => s.completed[x.id] ?? 0
+  return all.reduce((a, b) => (mark(b) < mark(a) ? b : a))
+}
+
+/* ---------- duelos ---------- */
+/** Duelos en los que he retado yo y que cuentan esta semana, del último al primero */
+export const myDuels = (s: State, week: string): Duel[] => Object.values(s.duels).filter((d) => d.by === 'yo' && inWeek(d.end?.at ?? d.at, week)).sort((a, b) => b.at - a.at)
+/** Ganado de verdad: si el rival rechaza el reto no cuenta */
+const isWon = (d: Duel) => !!d.end && !d.declined && outcome(d) > 0
+function duelSteps(list: Duel[]) {
+  if (list.some(isWon)) return 3
+  const last = list[0]
+  return last && !last.end ? (last.mine ? 2 : 1) : 0
+}
+
+/* ---------- las de la semana ---------- */
+function missionOf(kind: Kind, s: State, week: string): Mission | undefined {
+  if (kind === 'zona') {
+    const topic = zoneTopic(s, week), steps = topic && stepsIn(topic)
+    if (!steps) return
+    const done = prizeKey(topic.id, week) in s.pearls
+    return { kind, id: topic.id, now: done ? steps.length : steps.filter((x) => isDone(s.completed, x.id)).length, goal: steps.length, done }
+  }
+  const many = (id: string, now: number, goal: number): Mission => { const done = now >= goal || prizeKey(id, week) in s.pearls; return { kind, id, now: done ? goal : now, goal, done } }
+  if (kind === 'practicas') return many(kind, testsOf(s, week).filter((t) => ROUTE_IDS.has(t.scope)).length, PRACTICES)
+  if (kind === 'duelo') return many(kind, duelSteps(myDuels(s, week)), 3)
+  const id = kind === 'alfabeto' ? weeklyScript(s, week).id : kind === 'vocabulario' ? weeklyCat(s, week).id : kind === 'karaoke' ? songId(weeklySong(week)) : storyId(weeklyStories(s, week).story)
+  const marks = testsOf(s, week).filter((t) => t.scope === id).map((t) => Math.round((t.correct / t.total) * 100))
+  const one = many(id, marks.length ? 1 : 0, 1)
+  return { ...one, pct: marks.length ? Math.max(...marks) : undefined }
+}
+/** Las tres de esta semana. Las dos de la Ruta no coinciden, porque se hacen con las mismas lecciones. */
+export function missionsOf(s: State, week: string): Mission[] {
+  const out: Mission[] = []
+  for (const { kind } of KINDS.map((kind) => ({ kind, n: dice(`${week}|${kind}`) })).sort((a, b) => a.n - b.n)) {
+    if (out.length === MISSIONS) break
+    if (out.some((m) => (m.kind === 'zona' && kind === 'practicas') || (m.kind === 'practicas' && kind === 'zona'))) continue
+    const m = missionOf(kind, s, week)
+    if (m) out.push(m)
+  }
+  return out
+}
+/** Cuántos aciertan todo, en %. El número de preguntas es el que tocaba al empezar la semana, para que no cambie hasta el lunes. */
+export const aceOf = (s: State, week: string, { id, kind }: Mission) => aceRate(id, week, LENGTH[kind] ?? testLength(s, week))
+
+/* ---------- premios ---------- */
+/** Las misiones que completa este test, antes de apuntarlo. `boost`: su experiencia se multiplica. */
+export function missionsBy({ scope, duel }: Pick<QuizSpec, 'scope' | 'duel'>, pct: number): { keys: string[]; boost: boolean } {
+  const s = getState(), week = weekOf(), list = missionsOf(s, week).filter((m) => !m.done)
+  const keys = list.filter((m) => (m.kind === 'practicas' ? ROUTE_IDS.has(scope) && m.now + 1 >= m.goal : m.kind === 'zona' ? scope === m.id && pct >= DONE_PCT : m.kind !== 'duelo' && scope === m.id)).map((m) => prizeKey(m.id, week))
+  // El primero de la semana, se gane o no: al terminar el test aún no se sabe
+  const fight = !!duel && s.duels[duel]?.by === 'yo' && list.some((m) => m.kind === 'duelo') && !myDuels(s, week).some((d) => d.mine)
+  return { keys, boost: keys.length > 0 || fight }
+}
+/** Da el omamori de las completadas que aún no lo han dado: el duelo ganado mientras la app estaba cerrada, también el del domingo, o lo hecho antes de que hubiera estas misiones */
+export function claimMissions() {
+  const week = weekOf(), last = addDays(week, -7)
+  for (const [w, kinds] of [[last, ['duelo']], [week, KINDS]] as [string, readonly Kind[]][]) {
+    if (w < SINCE) continue
+    for (const m of missionsOf(getState(), w)) {
+      const key = prizeKey(m.id, w)
+      if (m.done && kinds.includes(m.kind) && !(key in getState().pearls)) giveGoldOmamori({ weekly: key })
+    }
+  }
+}

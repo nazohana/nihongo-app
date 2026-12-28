@@ -5,6 +5,7 @@ import { BAD_EXAM, GREAT_STREAK, HUNGER_MAX } from '../lib/spirits'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DUEL_DECLINED, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
+import { PRACTICES } from '../lib/missions'
 import { WEEKLY_TIMES, EXAM_CHANCE, LEVEL_PEARLS, OMAMORI, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, X2_CHANCE, type OmamoriColor } from '../lib/pearls'
 import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
 import { JLPT_LENGTH, JLPT_MIN } from '../lib/jlpt'
@@ -79,11 +80,12 @@ export function Rules() {
 
       <h4>Misiones semanales</h4>
       <ul>
-        <li>Cada lunes hay tres en Home: la lección que te toca en la Ruta y otras dos al azar entre un relato corto en japonés sobre una tradición o leyenda de esas fechas, una canción de karaoke, una historieta y un test de alfabeto. Si ya has hecho el relato, sale otra en su lugar.</li>
-        <li>El japonés del relato se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} rutas y textos más largos con el N4 abierto.</li>
-        <li>La primera vez que terminas cada una recibes por {WEEKLY_TIMES} la experiencia de tus aciertos y un omamori dorado, aciertes lo que aciertes. La lección de la Ruta tienes que hacerla desde las misiones, y es una por semana. Si repites una misión, o si es de otra semana, el premio es el de cualquier test. También cuentan como día de estudio.</li>
+        <li>Cada lunes hay tres en Home, al azar entre siete: un test de alfabeto, {PRACTICES} prácticas de la Ruta, superar una ruta, ganar un duelo, el karaoke de la semana, su historieta y un test de vocabulario. La barra dice cuánto llevas.</li>
+        <li>El test que completa una misión vale por {WEEKLY_TIMES} la experiencia de tus aciertos y trae un omamori dorado, aciertes lo que aciertes. Da igual que lo hagas desde la misión o desde su apartado. Si la repites, el premio es el de cualquier test.</li>
+        <li>Para superar una ruta hay que aprobar su test final. En la de las {PRACTICES} prácticas cuenta cualquier test de la Ruta que termines esa semana.</li>
+        <li>En la del duelo tienes que retar tú. Tu primer test de la semana contra un rival vale por {WEEKLY_TIMES}, y el omamori dorado llega al ganar. Si pierdes, o si no aceptan el reto, puedes retar a otro.</li>
+        <li>El test de alfabeto es el primer grupo que aún no tienes completado: primero los de katakana y, al subir de nivel, los de kanji. El de vocabulario es la primera categoría sin completar.</li>
         <li>«Solo el …% acierta todo» es una estimación: sale de 50 partidas simuladas de esa misión y no cambia en toda la semana. También lo es el «acierto medio estimado» de los reels de Home.</li>
-        <li>El test de alfabeto es el primer grupo que aún no tienes completado: primero los de katakana y, al subir de nivel, los de kanji. Con todos los tuyos completados, toca repasar uno al azar.</li>
         <li>En las secciones de karaoke y de historietas están las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes.</li>
       </ul>
 
@@ -92,6 +94,7 @@ export function Rules() {
         <li>Cada zona de la Ruta tiene, junto al camino, una actividad propia: un relato, una canción o una historieta. No hace falta para avanzar.</li>
         <li>Si es la que hay esa semana en Home, cuenta en los dos sitios. El premio es el de cualquier test.</li>
         <li>Lo que haces en la Ruta ya no vuelve a salir en Home mientras quede algo nuevo.</li>
+        <li>El japonés de los relatos se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} rutas y textos más largos con el N4 abierto.</li>
       </ul>
 
       <h4>Karaoke e historietas</h4>

@@ -13,6 +13,9 @@ import './reels.css'
 const Text = ({ text }: { text: string }) => (text.includes('{') ? <Ja text={text} /> : <Es text={text} />)
 const Art = ({ reel }: { reel: Reel }) => <span className={`reel-art ${reel.cut ? 'cut' : ''}`}><img src={reel.img} alt="" loading="lazy" draggable={false} /><ImgTag text={reel.tag} /></span>
 
+/** Cuántos se ven en la fila; a pantalla completa se sigue con los demás */
+const IN_ROW = 5
+
 /** Módulo de Home: una fila de reels. Al tocar uno se abren a pantalla completa, por ese. */
 export function ReelsSection({ start }: { start: StartQuiz }) {
   const [reels] = useState(() => reelsOf(getState()))
@@ -20,10 +23,10 @@ export function ReelsSection({ start }: { start: StartQuiz }) {
   return (
     <>
       <WeeklyModule place="reels" row title="¿Qué te apetece estudiar?" text="Navega a través de los reels y para donde te interese más." onOpen={() => setAt(0)}>
-        {reels.map((r, i) => (
+        {reels.slice(0, IN_ROW).map((r, i) => (
           <button key={r.id} className="weekly-card reel-card" style={patternOf(r.back)} onClick={() => setAt(i)}>
             <Art reel={r} />
-            <span className="reel-name"><Text text={r.title} /></span>
+            <span className="reel-name"><Text text={r.title.replace(/ \(.*\)$/, '')} /></span>
           </button>
         ))}
       </WeeklyModule>

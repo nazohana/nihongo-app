@@ -6,17 +6,22 @@ import { WeeklyCard, WeeklyModule } from '../components/Weekly'
 import { HeroHeader } from '../components/ui'
 import { ZONES, zoneOfTheme, type Zone } from '../data/route'
 import { addDays, dayName, weekOf } from '../lib/badges'
-import { aceOf, isMoreDone, missionKinds, missionSpec, moreSpec, moreTitle, routeMission, routeSpec, scriptSpec, songSpec, storySpec, weeklyScript, type Kind } from '../lib/extras'
+import { isMoreDone, missionSpec, moreSpec, moreTitle, songSpec, storySpec } from '../lib/extras'
+import { aceOf, catSpec, missionsOf, myDuels, scriptSpec, weeklyCat, weeklyScript, worstStep, zoneAfter, type Mission } from '../lib/missions'
+import { duelTest, liveDuel } from '../lib/duels'
+import { patternOf } from '../lib/pattern'
+import { topicsOf } from '../data/topics'
+import { catName, someWords } from './Vocab'
 import { isMissionDone, missionOnRoute, missionScore, monthThemes, stageOf, type Theme } from '../lib/mission'
 import { visibleTopics } from '../lib/modules'
-import { currentTopic, opensAt } from '../lib/route'
+import { currentTopic, opensAt, stepNow, testOf } from '../lib/route'
 import { continueLabel, orResume, useUnfinished } from '../lib/unfinished'
 import { Es } from '../lib/furigana'
 import { getState, useStore, type State } from '../lib/store'
 import type { Story } from '../lib/stories'
 import { useToday } from '../lib/today'
 import type { Song } from '../lib/types'
-import { monthStories, monthWeeks, mySongs, myStories, songId, storyId, weeklySong, weekScore } from '../lib/weekly'
+import { monthStories, monthWeeks, mySongs, myStories, songId, storyId, weeklySong, weeklyStories, weekScore } from '../lib/weekly'
 
 /** Lo que cambia cada lunes. Las dos con sección propia: `place` es su header (public/media) y su cabecera (public/heads) */
 export type WeeklyPlace = 'karaoke' | 'historietas'
@@ -31,7 +36,7 @@ const TEXT: Record<WeeklyPlace, { button: string; page: string; jp: string; lead
 }
 
 /** Las de este mes (y las compradas) de cada tipo */
-function useMonth(place: Exclude<Kind, 'alfabeto'>, start: StartQuiz): Month {
+function useMonth(place: WeeklyPlace, start: StartQuiz): Month {
   const week = weekOf(useToday()), weeks = useMemo(() => monthWeeks(week), [week])
   const pearls = useStore((s) => s.pearls), completed = useStore((s) => s.completed), review = useStore((s) => s.review), unlocked = useStore((s) => s.unlocked)
   const stage = useStore(stageOf)
@@ -60,28 +65,52 @@ const Card = ({ item, now, tag, ace, text = item.es }: { item: Item; ace?: numbe
 )
 const itemOf = ({ week, weeks }: Month) => weeks.find((x) => x.week === week)!.item
 
-const TAG: Record<Kind, string> = { cultura: 'Cultura', karaoke: 'Karaoke', historietas: 'Historieta', alfabeto: 'Alfabeto' }
-/** Las misiones de esta semana, tres como mucho: la lección de la Ruta y otras dos al azar */
-function useMissions(start: StartQuiz) {
-  const state = useStore((s) => s), week = weekOf(useToday())
-  const months = { cultura: useMonth('cultura', start), karaoke: useMonth('karaoke', start), historietas: useMonth('historietas', start) }
-  const script = weeklyScript(state, week), pct = state.completed[weekScore(script.id, week)]
-  const alphabet: Item = { key: script.id, title: script.title, es: script.id.startsWith('kanji-') ? 'Practica qué significan y cómo se leen.' : 'Practica cómo se lee cada carácter.', img: `./cards/${script.id}.webp`, done: pct !== undefined, pct, open: () => start(scriptSpec(script, week)) }
-  const ride = routeMission(state, week), list = missionKinds(state, week).map((kind) => ({ kind, item: kind === 'alfabeto' ? alphabet : itemOf(months[kind]) }))
-  const left = useUnfinished((scope) => !!ride && !ride.done && scope === ride.step.id), card = ride && cardOf(ride.step)
-  return { week, pending: !!(ride && !ride.done) || list.some((x) => !x.item.done), cards: <>
-    {ride && card && <WeeklyCard img={card.img} art={card.art} tag={ride.done ? '✓ Hecha' : 'Ruta'} title={card.title} text={<Es text={card.text} />} done={ride.done} pct={ride.done ? state.completed[ride.step.id] : undefined} week={ride.done ? week : undefined}
-      ace={aceOf(state, week, ride.step.id)} note={left && continueLabel(left.saved)} onOpen={() => start(routeSpec(ride, week))} />}
-    {list.map(({ kind, item }) => <Card key={kind} item={item} tag={TAG[kind]} ace={aceOf(state, week, item.key, kind)} now={item.done ? week : undefined} text={kind === 'karaoke' ? `${item.es}. Canta la canción y practica con sus palabras.` : undefined} />)}
-  </> }
+const THIRDS = ['Elige a tu rival', 'Reto enviado', 'Test hecho']
+/** Cómo se presenta una misión: su tarjeta y lo que hace al tocarla */
+function MissionCard({ mission, week, start, onRanking, onProfile }: { mission: Mission; week: string; start: StartQuiz; onRanking: () => void; onProfile: () => void }) {
+  const { kind, id, now, goal, done, pct } = mission, state = useStore((s) => s)
+  const left = useUnfinished((scope) => scope === id), single = goal === 1
+  const half = left && single && !done ? left.saved.results.filter(Boolean).length / left.saved.activities.length : 0
+  const card = (): Pick<Parameters<typeof WeeklyCard>[0], 'img' | 'art' | 'tag' | 'title' | 'text' | 'onOpen'> & { bar?: string } => {
+    if (kind === 'practicas') {
+      const step = stepNow(state) ?? worstStep(state), { img, art } = cardOf(step)
+      return { tag: 'Ruta', img, art, title: `Haz ${goal} prácticas de la Ruta`, text: <>Cuenta cualquier lección. Te toca «{step.kind === 'grammar' ? step.name : `${step.name}: ${step.topic.title}`}».</>, bar: `${now} de ${goal} prácticas`, onOpen: () => start(testOf(step)) }
+    }
+    if (kind === 'zona') {
+      const topic = topicsOf('N5').find((t) => t.id === id)!, after = zoneAfter(state, topic), zone = ZONES.find((z) => z.topic === (after ?? { topic: id }).topic)!
+      return { tag: 'Ruta', img: `./cards/zona-${zone.id}.webp`, title: after ? `Avanza hasta la siguiente lección en ${zone.name}` : `Supera la ruta de ${zone.name}`, text: `Aprueba el test final de la ruta «${topic.title}».`, bar: `${now} de ${goal} lecciones`, onOpen: () => start(testOf(stepNow(state) ?? worstStep(state))) }
+    }
+    if (kind === 'duelo') {
+      const live = liveDuel(state.duels), mine = live?.by === 'yo', last = myDuels(state, week)[0]
+      const text = done ? '¡Has ganado el duelo!' : live && !mine ? `Antes tienes que responder al reto de ${live.rival.name}.` : live ? (live.mine ? `Esperando el resultado de ${live.rival.name}.` : `Haz tu test contra ${live.rival.name}.`) : last?.end ? (last.declined ? `${last.rival.name} no ha aceptado. Reta a otro rival.` : `Esta vez no ha podido ser contra ${last.rival.name}. Reta a otro rival.`) : 'Elige un rival y acierta más preguntas en el test.'
+      return { tag: 'Ranking', img: './duelo/vs.webp', art: patternOf('t07'), title: '¡Reta a otro jugador en el ranking y gana!', text, bar: THIRDS[now], onOpen: () => (mine && !live.mine ? start(duelTest(live)) : live ? onProfile() : onRanking()) }
+    }
+    if (kind === 'alfabeto') {
+      const script = weeklyScript(state, week)
+      return { tag: 'Alfabeto', img: `./cards/${id}.webp`, title: script.title, text: id.startsWith('kanji-') ? 'Practica qué significan y cómo se leen.' : 'Practica cómo se lee cada carácter.', onOpen: () => start(orResume(scriptSpec(script))) }
+    }
+    if (kind === 'vocabulario') {
+      const cat = weeklyCat(state, week)
+      return { tag: 'Vocabulario', img: cat.img ?? `./cards/${id}.webp`, title: catName(cat), text: `Practica ${someWords(id)} y más.`, onOpen: () => start(orResume(catSpec(cat))) }
+    }
+    if (kind === 'karaoke') {
+      const song = weeklySong(week)
+      return { tag: 'Karaoke', img: `./media/${song.id}.webp`, title: song.title, text: `${song.es}. Canta la canción y practica con sus palabras.`, onOpen: () => start(orResume(songSpec(song, week))) }
+    }
+    const { story } = weeklyStories(state, week)
+    return { tag: 'Historieta', img: `./scenes/${story.pages[0].pic}.webp`, title: story.title, text: 'Lee la historieta y responde 5 preguntas.', onOpen: () => start(orResume(storySpec(story, week))) }
+  }
+  const { bar, tag, ...props } = card()
+  return <WeeklyCard {...props} tag={done ? '✓ Hecha' : tag} done={done} pct={pct} week={done ? week : undefined} ace={single ? aceOf(state, week, mission) : undefined}
+    bar={{ pct: Math.round((done ? 1 : single ? half : now / goal) * 100), label: done ? '¡Completada!' : bar ?? (half ? continueLabel(left!.saved) : 'Sin empezar') }} />
 }
 
-/** Módulo de Home: las misiones de la semana, lo único de Home con premio especial. */
-export function MissionsSection({ start }: { start: StartQuiz }) {
-  const { week, pending, cards } = useMissions(start)
+/** Módulo de Home: las tres misiones de la semana, lo único de Home con premio especial. */
+export function MissionsSection({ start, onRanking, onProfile }: { start: StartQuiz; onRanking: () => void; onProfile: () => void }) {
+  const week = weekOf(useToday()), state = useStore((s) => s), list = useMemo(() => missionsOf(state, week), [state, week]), pending = list.some((m) => !m.done)
   return (
-    <WeeklyModule place="misiones" prize={pending} title="Estas son tus misiones semanales" text={pending ? 'Hazlas esta semana y llévate el triple de experiencia y un omamori dorado con cada una' : '¡Las has hecho todas! El lunes llegan otras'}
-      action={<Deadline weekly last={addDays(week, 6)} />}>{cards}</WeeklyModule>
+    <WeeklyModule place="misiones" prize={pending} title="Estas son tus misiones semanales" text={pending ? 'Complétalas esta semana y llévate el triple de experiencia y un omamori dorado con cada una' : '¡Las has hecho todas! El lunes llegan otras'}
+      action={<Deadline weekly last={addDays(week, 6)} />}>{list.map((m) => <MissionCard key={m.kind} mission={m} week={week} start={start} onRanking={onRanking} onProfile={onProfile} />)}</WeeklyModule>
   )
 }
 
@@ -98,7 +127,7 @@ export function WeeklySection({ place, start, onOpen }: { place: WeeklyPlace; st
 
 /** Página con las del mes: las que ya han salido se pueden hacer y las demás dicen qué lunes se abren. Debajo, las compradas. */
 export function WeeklyView({ place, start, onBack }: { place: WeeklyPlace; start: StartQuiz; onBack: () => void }) {
-  const mission = useStore((s) => missionKinds(s, weekOf()).includes(place)), { week, weeks, mine } = useMonth(place, start), { page, jp, lead, foot } = TEXT[place]
+  const mission = useStore((s) => missionsOf(s, weekOf()).some((m) => m.kind === place)), { week, weeks, mine } = useMonth(place, start), { page, jp, lead, foot } = TEXT[place]
   return (
     <SectionPage title={page} jp={jp} img={place} lead={lead} onBack={onBack}>
       <div className="week-list">
