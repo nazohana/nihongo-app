@@ -3,6 +3,8 @@
 // permisos y prohibiciones (15 y 17), ofrecerse a ayudar (14) y unir acciones con 〜て (16).
 // El protagonista es クコさん.
 
+import { ZONE_STORIES, ZONE_TEXTS } from './zoneScenes'
+
 export interface Phrase {
   /** complemento con su partícula: «ご飯{はん}を» */
   o?: string
@@ -89,6 +91,7 @@ export interface Story {
 }
 
 export const STORIES: Story[] = [
+  ...ZONE_STORIES,
   // La rana de Nagano (t05, zona de la Ruta)
   {
     id: 'st-rana-puente', title: 'La rana en el puente', panels: ['rana-puente'], subs: ['t05s1', 't05s2'],
@@ -280,6 +283,7 @@ export const CHAINS: { id: string; when: string; whenEs: string; steps: string[]
 
 /** Textos escritos a mano: el orden de las frases no siempre es el orden de las acciones. Siempre 4 viñetas, el máximo por ejercicio. */
 export const TEXTS: { id: string; subs: string[]; jp: string; es: string; steps: string[] }[] = [
+  ...ZONE_TEXTS,
   // La rana de Nagano (t05, zona de la Ruta)
   {
     id: 'sx-rana-manana', subs: ['t05s1', 't05s2', 't05s3'], steps: ['rana-despertar', 'rana-soba', 'rana-puente', 'rana-castillo'],

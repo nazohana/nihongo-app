@@ -581,6 +581,47 @@ const SRC = `
 温泉{おんせん}|onsen, baño termal
 そば|soba, fideos de trigo sarraceno
 カエルくん|la rana (con cariño)
+ネコくん|el gato (con cariño)
+ネコさん|la gata (con cariño)
+クロさん|Kuro, el gato negro (de 黒{くろ}い)
+シロさん|Shiro, la gata blanca (de 白{しろ}い)
+ウサギさん|el conejo (con cariño)
+サルくん|el mono (con cariño)
+イヌくん|el perro (con cariño)
+クマくん|el oso (con cariño)
+ウシさん|la vaca (con cariño)
+キツネくん|el zorro (con cariño)
+カラスくん|el cuervo (con cariño)
+タコくん|el pulpo (con cariño)
+シカくん|el ciervo (con cariño)
+タヌキくん|el tanuki (con cariño)
+ウマくん|el caballo (con cariño)
+カメくん|la tortuga (con cariño)
+サル|mono
+ひよこ|pollito
+鳥居{とりい}|torii, puerta de un santuario
+滝{たき}|cascada
+日光{にっこう}|Nikkō
+秋田{あきた}|Akita
+熊野{くまの}|Kumano
+宮島{みやじま}|Miyajima
+市場{いちば}|mercado
+田{た}んぼ|arrozal
+一月一日{いちがつついたち}|uno de enero
+花火{はなび}|fuegos artificiales
+花火大会{はなびたいかい}|festival de fuegos artificiales
+夕方{ゆうがた}|atardecer; tarde
+たこ焼{や}き|takoyaki, bolitas de pulpo
+びん|botella
+おまわりさん|policía
+体操{たいそう}|gimnasia; estiramientos
+弓{ゆみ}|arco
+俳句{はいく}|haiku, poema corto
+しに|a hacer (de します)
+ねえ|oye
+何度{なんど}も|muchas veces
+かき氷{ごおり}|kakigōri, hielo picado con siropes
+三線{さんしん}|sanshin, laúd de Okinawa
 町{まち}|ciudad; barrio
 村{むら}|pueblo
 国{くに}|país
