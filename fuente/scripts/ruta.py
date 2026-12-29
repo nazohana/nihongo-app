@@ -6,7 +6,7 @@ Uso: python3 scripts/ruta.py <carpeta de los originales> [zonas]  (nihongo-app/r
 - animales.png (4x4, ya sin fondo) → public/ruta/a-castillo.webp y el icono de la pestaña; los animales y las cartas, en scripts/cartas_ruta.py
 - tejados.png (tres, de arriba abajo, sobre fondo liso) → public/ruta/t-vocab.webp, t-grammar.webp y t-test.webp: el remate de cada carta
 La Ruta se recorre de abajo arriba: el río de abajo es el que se cruza al entrar en la zona, y su test final va en el del mapa de encima.
-El camino del dibujo se borra y se vuelve a pintar, con su misma textura, en zigzag: así las cartas quedan separadas. También escribe, en src/data/route.ts, ese camino (`road`), el alto del mapa (`tall`) y los sitios del animal (`spot`) y del torii (`torii`) de cada zona."""
+El camino del dibujo se borra y se vuelve a pintar, con su misma textura, en zigzag: así las cartas quedan separadas. También escribe, en src/data/route.ts, ese camino (`road`), y el alto del mapa (`tall`) de cada zona. Los sitios del animal (`spot`) y del torii (`torii`) se ponen a mano."""
 import base64
 import io
 import json
@@ -392,8 +392,8 @@ text = data.read_text()
 for name, road in roads.items():
     text = re.sub(rf"(id: '{name}'.*?tall: )\d+", lambda m: m[1] + str(tall_of(steps_of[name]) + ROOM * (name in GATES)), text, count=1, flags=re.S)
     text = re.sub(rf"(id: '{name}'.*?road: )\[\[.*?\]\]", lambda m: m[1] + json.dumps(road), text, count=1, flags=re.S)
-    text = re.sub(rf"(id: '{name}'.*?spot: )\[.*?\]", lambda m: m[1] + json.dumps(spots[name][0]), text, count=1, flags=re.S)
-    text = re.sub(rf"(id: '{name}'.*?torii: )\[.*?\]", lambda m: m[1] + json.dumps(spots[name][1]), text, count=1, flags=re.S)
+    # El animal y el torii están puestos a mano en route.ts, sin tapar edificios: aquí solo se dice el sitio que saldría
+    print(name, 'animal y torii a mano; calculados:', spots[name])
 data.write_text(text)
 if ONLY:
     sys.exit()
