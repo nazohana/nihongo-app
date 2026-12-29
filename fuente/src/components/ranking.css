@@ -49,7 +49,7 @@
 }
 
 /* Premios explicados, en la ventana de abajo */
-.prize-intro { margin: 0 0 6px; }
+.prize-intro { margin: 0 0 16px; }
 .prize-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .prize-list li { display: flex; align-items: center; gap: 16px; padding: 12px; border: var(--border); border-radius: var(--round-row); background: var(--card); box-shadow: var(--shadow); }
 .prize-list .medal { flex: none; width: 96px; }
@@ -59,6 +59,9 @@
 .prize-list p { margin: 4px 0 6px; }
 .prize-list .basic p { margin-bottom: 0; }
 .prize-extra { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+.prize-extra + .prize-extra { margin-top: 6px; }
+.prize-xp { flex: none; width: 26px; display: grid; place-items: center; }
+.prize-xp .xp-ico { width: 24px; height: auto; margin: 0; }
 .prize-extra .prize-omamori { flex: none; position: relative; width: 26px; height: 50px; }
 .prize-extra .prize-omamori img { position: absolute; left: 0; bottom: 0; width: 100%; }
 .prize-extra .prize-omamori .prize-lace { left: 9%; bottom: auto; top: -3px; width: 82%; }

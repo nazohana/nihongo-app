@@ -18,7 +18,7 @@ import type { StartQuiz } from '../App'
 import { duelAsks, liveDuel, whyNot } from '../lib/duels'
 import { DuelSheet } from './Duels'
 import { Sheet } from './Sheet'
-import { Header, Xp } from './ui'
+import { Header, Xp, XpIcon } from './ui'
 import './ranking.css'
 
 const frameTitle = (tier: Tier) => frameName(tier).replace('m', 'M')
@@ -164,15 +164,16 @@ function PrizeSheet({ month, onClose }: { month: string; onClose: () => void }) 
   const next = monthWord(addMonths(month, 1))
   return (
     <Sheet title={`Premios de ${monthWord(month)}`} onClose={onClose}>
-      <p className="prize-intro">Tienes hasta el {dayName(lastDay(month))}. Si acabas en uno de los tres primeros puestos, al empezar {next} recibes un marco para tu foto y un omamori.</p>
+      <p className="prize-intro">Tienes hasta el {dayName(lastDay(month))}. Si acabas en uno de los tres primeros puestos, al empezar {next} recibes un marco para tu foto, un omamori y experiencia.</p>
       <ol className="prize-list">
         {PRIZES.map((f, i) => (
           <li key={f.tier}>
             <FramedPhoto tier={f.tier} />
             <div>
               <b><span>{f.place}.º</span> {frameTitle(f.tier)}</b>
-              <p>Acaba {monthWord(month)} en el {PLACES[i]} puesto y tu foto lo llevará todo {next}. En Perfil puedes cambiarlo.</p>
-              <span className="prize-extra"><OmamoriArt className="prize-omamori" color={f.omamori} />y un omamori {COLOR[f.omamori]}</span>
+              <p>Acaba {monthWord(month)} en el {PLACES[i]} puesto y tu foto lo llevará todo {next}.</p>
+              <span className="prize-extra"><OmamoriArt className="prize-omamori" color={f.omamori} />Un omamori {COLOR[f.omamori]}</span>
+              <span className="prize-extra"><span className="prize-xp"><XpIcon /></span>{f.xp} puntos de experiencia</span>
             </div>
           </li>
         ))}
@@ -180,12 +181,12 @@ function PrizeSheet({ month, onClose }: { month: string; onClose: () => void }) 
           <FramedPhoto tier="bronce" />
           <div>
             <b>{frameTitle('bronce')}</b>
-            <p>Es el que llevas si no ganas ninguno de los otros. Los que ganas te duran un mes: después vuelves a este, a no ser que ganes otro.</p>
+            <p>Es el que llevas si no ganas ninguno de los otros. Los que ganas se ponen solos y te duran un mes: después vuelves a este, a no ser que ganes otro.</p>
           </div>
         </li>
       </ol>
       <h3>Cómo se gana</h3>
-      <p>Cada acierto en un test te suma experiencia, y en los duelos ganas o pierdes puntos. Si empatas con alguien, cuenta la mejor racha del mes y después el nivel. El día 1 vuelves a empezar de cero.</p>
+      <p>Cada acierto en un test te suma experiencia, y en los duelos ganas o pierdes puntos. Si empatas con alguien, cuenta la mejor racha del mes y después el nivel. El día 1 vuelves a empezar de cero: la experiencia de los premios sube tu nivel, pero no cuenta para el ranking.</p>
     </Sheet>
   )
 }

@@ -7,6 +7,7 @@ import { clearOmamori, useOmamori, boostStart } from '../lib/pearls'
 import { EXAM_ART, omamoriImg, topicIcon, topicTitle } from './LevelPath'
 import { photoName } from './Badges'
 import { CountUp, PearlRain, START_MS } from './Pearls'
+import { Xp } from './ui'
 import { monthWord, PIECES } from '../lib/badges'
 import { SpiritButtons } from './Spirit'
 import { playPrize } from '../lib/sounds'
@@ -126,7 +127,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
       {(metal || step > 0) && !prize && <div className="metal-rays" aria-hidden />}
       {!prize ? (
         <div className={`omamori-stage is-${phase} ${small ? 'is-small' : ''} ${metal ? 'is-golden' : ''} ${step ? 'is-turned' : ''}`}>
-          {step ? <h2 key={step}><small>{step > 1 ? '¡Otra vez!' : '¡Qué suerte!'}</small> Se ha vuelto {COLOR[color]}</h2> : gift.weekly ? <h2><small>¡Misión semanal hecha!</small> Un omamori dorado</h2>  : gift.jlpt ? <h2>{gift.jlpt.pass ? <><small>¡Aprobado el {gift.jlpt.level}!</small> Un omamori dorado</> : <><small>¡No te rindas!</small> Un omamori pequeño</>}</h2> : gift.month ? <h2><small>¡{gift.place}.º en {monthWord(gift.month)}!</small> Un omamori {COLOR[color]}</h2> : <h2>{gift.level && <small>¡Nivel {gift.level}!</small>} ¡Un omamori {COLOR[color]} para ti!</h2>}
+          {step ? <h2 key={step}><small>{step > 1 ? '¡Otra vez!' : '¡Qué suerte!'}</small> Se ha vuelto {COLOR[color]}</h2> : gift.weekly ? <h2><small>¡Misión semanal hecha!</small> Un omamori dorado</h2>  : gift.jlpt ? <h2>{gift.jlpt.pass ? <><small>¡Aprobado el {gift.jlpt.level}!</small> Un omamori dorado</> : <><small>¡No te rindas!</small> Un omamori pequeño</>}</h2> : gift.month ? <h2><small>¡{gift.place}.º en {monthWord(gift.month)}!</small> Un omamori {COLOR[color]}{gift.xp && <span className="omamori-xp">y <Xp n={gift.xp} /></span>}</h2> : <h2>{gift.level && <small>¡Nivel {gift.level}!</small>} ¡Un omamori {COLOR[color]} para ti!</h2>}
           <button className="omamori" onClick={open} autoFocus aria-label="Toca para ver tu suerte" {...tilt}>
             {metal ? <GoldOmamori /> : <span className="omamori-float">
               <span className="omamori-spin">

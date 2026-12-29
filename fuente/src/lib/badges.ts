@@ -14,12 +14,12 @@ import { studyDay } from './store'
  */
 export type Tier = 'madera' | 'bronce' | 'oro' | 'diamante' | 'platino' | 'leyenda'
 
-/** Marco de la foto de perfil según el puesto final (place) en el ranking del mes anterior. Solo hay premio para los tres primeros; el resto lleva el de bronce, que se llama básico. omamori: de qué color es el que se da con él */
-export const FRAMES: { tier: Tier; place?: number; omamori?: OmamoriColor; ring: string }[] = [
+/** Marco de la foto de perfil según el puesto final (place) en el ranking del mes anterior. Solo hay premio para los tres primeros; el resto lleva el de bronce, que se llama básico. omamori: de qué color es el que se da con él. xp: la experiencia que se suma al recogerlo */
+export const FRAMES: { tier: Tier; place?: number; omamori?: OmamoriColor; xp?: number; ring: string }[] = [
   { tier: 'bronce', ring: './badges/bronce-6.webp' },
-  { tier: 'oro', place: 3, omamori: 'azul', ring: './badges/oro-6.webp' },
-  { tier: 'diamante', place: 2, omamori: 'verde', ring: './badges/diamante-6.webp' },
-  { tier: 'platino', place: 1, omamori: 'oro', ring: './badges/platino.webp' },
+  { tier: 'oro', place: 3, omamori: 'azul', xp: 150, ring: './badges/oro-6.webp' },
+  { tier: 'diamante', place: 2, omamori: 'verde', xp: 300, ring: './badges/diamante-6.webp' },
+  { tier: 'platino', place: 1, omamori: 'oro', xp: 500, ring: './badges/platino.webp' },
 ]
 /** «marco de oro», pero «marco básico» */
 export const frameName = (tier: Tier) => (tier === 'bronce' ? 'marco básico' : `marco de ${tier}`)

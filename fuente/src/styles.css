@@ -892,13 +892,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .puzzle-title { margin: 0 0 6px; font-weight: 800; font-size: max(16px, calc(22px + var(--fs, 0px))); }
 .puzzle-big { width: min(300px, 80%); margin: 12px auto; }
 .puzzle-result { width: min(360px, 80%, 68vw); margin: 6px auto; }
-.frame-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(90px, calc(90px + var(--fs, 0px) * 3)), 1fr)); gap: 12px; margin: 12px 0; text-align: center; }
-.frame { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 4px; }
-.frame b::first-letter { text-transform: uppercase; }
-.frame small { color: var(--muted); }
-.frame.off .medal { opacity: .45; filter: grayscale(.7); }
-.frame.on { background: var(--green-soft); }
-.frame .medal { max-width: 130px; }
 .badge-section { margin-top: 24px; }
 .badge-section:not(.puzzle-card) h2 { display: flex; justify-content: space-between; align-items: baseline; }
 .badge-count { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); }

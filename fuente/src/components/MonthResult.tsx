@@ -57,7 +57,7 @@ export function FrameWon({ month, onClose }: { month: string; onClose: () => voi
       <p className="party-text">{legend
         ? <>Lo verás en cuanto cambies de espíritu: te acompaña una leyenda, que tiene su propio marco. Se cambia tocando tu foto en Perfil.</>
         : <><b>Ya lo llevas puesto:</b> tu marco se ha cambiado solo.</>}</p>
-      <p className="party-text">Solo puedes usarlo en {now}. ¡Sigue mejorando cada mes para ganar otro!</p>
+      <p className="party-text">Lo llevarás todo {now}. ¡Sigue mejorando cada mes para ganar otro!</p>
     </Screen>
   )
 }

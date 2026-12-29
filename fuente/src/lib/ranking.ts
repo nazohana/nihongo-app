@@ -1,14 +1,15 @@
 /**
  * Ranking del mes: por la experiencia ganada ese mes; si hay empate, por la mejor racha del mes y después por el nivel.
  * Los rivales salen de lib/bots.ts y las demás personas, si hay cuenta, de lib/rankingCloud.ts.
- * Al acabar el mes se cierra (closeMonth): los tres primeros llevan un marco en su foto el mes siguiente y reciben un omamori (pendingResult dice qué falta por enseñar).
+ * Al acabar el mes se cierra (closeMonth): los tres primeros llevan un marco en su foto el mes siguiente y reciben un omamori y experiencia (pendingResult dice qué falta por enseñar).
  */
 import { useMemo } from 'react'
 import { addMonths, bestStreak, FRAMES, frameFor } from './badges'
 import { botsNow } from './bots'
 import { liveDuel, rivalXp } from './duels'
 import { doneOf, giveRankingOmamori, rankingKey, type OmamoriColor } from './pearls'
-import { clipName, DEFAULT_NAME, getState, level, monthXp, notifyTestRecorded, studyDay, thisMonth, update, totalXp, useStore, type State } from './store'
+import { giveLevelPrizes } from './levels'
+import { clipName, DEFAULT_NAME, getState, level, monthXp, notifyTestRecorded, PRIZE_XP, studyDay, thisMonth, update, totalXp, useStore, type State } from './store'
 import { useToday } from './today'
 
 export interface Entry {
@@ -91,10 +92,14 @@ export function pendingResult({ pearls, seen }: Pick<State, 'pearls' | 'seen'>, 
   return null
 }
 export const useResult = (month: string) => useStore((s) => resultOf(s.pearls, month)) ?? 0
-/** Da el omamori de ese mes, según el puesto */
+/** Da el omamori y la experiencia de ese mes, según el puesto, y los premios de los niveles que se suban con ella */
 export function giveMonthOmamori(month: string) {
-  const { place, omamori } = frameFor(resultOf(getState().pearls, month))
-  if (place && omamori) giveRankingOmamori(month, place, omamori)
+  const { place, omamori, xp } = frameFor(resultOf(getState().pearls, month))
+  if (!place || !omamori || !xp || rankingKey(month) in getState().pearls) return
+  const from = level(totalXp(getState())).lv
+  update((s) => { s.pearls[`${PRIZE_XP}${month}/${xp}`] = 0 })
+  giveRankingOmamori(month, place, omamori, xp)
+  giveLevelPrizes(from, level(totalXp(getState())).lv)
 }
 
 /** Marco que llevo este mes, el que gané (won) y el puesto del mes pasado que me lo dio. El ganado se pone solo y se lleva hasta que acaba el mes. */
@@ -107,4 +112,4 @@ export function useMyFrame() {
   }, [pearls, last])
 }
 /** Premios, del primer puesto al último */
-export const PRIZES = FRAMES.filter((f) => f.place).reverse() as (typeof FRAMES[number] & { place: number; omamori: OmamoriColor })[]
+export const PRIZES = FRAMES.filter((f) => f.place).reverse() as (typeof FRAMES[number] & { place: number; omamori: OmamoriColor; xp: number })[]
