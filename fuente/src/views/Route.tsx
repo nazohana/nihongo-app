@@ -17,7 +17,7 @@ import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, opensAt, part
 import { getState, useStore } from '../lib/store'
 import { artOf, loadRest, TILES, tileBox, tileOf } from '../lib/routeArt'
 import { BLUR } from '../data/routeBlur'
-import { toriiId, toriiNo } from '../lib/torii'
+import { hasTorii, toriiId, toriiNo } from '../lib/torii'
 import { useToday } from '../lib/today'
 import type { Subtopic, Topic } from '../lib/types'
 import { SubtopicView, TopicView } from './Topics'
@@ -188,7 +188,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
               })}
               {/* Al otro lado del río, ya en el mapa de encima */}
               {gift && <li id={`paso-${gift.id}`} style={spot(beyond(lands[i + 1], giftOf), zone)}><GiftCard step={gift} open={isOpen(state, gift)} ready={canOpen(state, gift)} now={gift.id === next?.id} onClick={() => claim(gift)} /></li>}
-              <li style={spot(zone.torii, zone)}><ToriiCard step={toriiIn(topic)} season={zone.season} done={isDone(completed, toriiId(topic))} pct={completed[toriiId(topic)]} onClick={() => start(testOf(toriiIn(topic)))} /></li>
+              {hasTorii(topic) && <li style={spot(zone.torii, zone)}><ToriiCard step={toriiIn(topic)} season={zone.season} done={isDone(completed, toriiId(topic))} pct={completed[toriiId(topic)]} onClick={() => start(testOf(toriiIn(topic)))} /></li>}
               <li style={spot(zone.spot, zone)}><More zone={zone} done={isMoreDone(zone, state)} onClick={() => start(moreSpec(zone, state, week))} /></li>
             </ol>
           </section>

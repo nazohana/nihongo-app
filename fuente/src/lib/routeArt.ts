@@ -6,7 +6,7 @@ import { ZONES, type Zone } from '../data/route'
 import { visibleTopics } from './modules'
 import { currentTopic, stepNow, stepsOf, toriiIn, type Step } from './route'
 import { getState } from './store'
-import { toriiImg } from './torii'
+import { hasTorii, toriiImg } from './torii'
 
 /** Trozos de cada mapa, de arriba abajo, y las filas que cada uno repite del siguiente */
 export const TILES = 3
@@ -47,7 +47,7 @@ function byDistance() {
   const i = open.indexOf(now), { steps } = zones[i], next = stepNow(s)
   const here = at(i, next ? steps.findIndex((x) => x.id === next.id) : 0, steps.length)
   const tiles = zones.flatMap(({ zone }, z) => Array.from({ length: TILES }, (_, k) => ({ src: tileOf(zone.id, k), at: z + 1 - (k + .5) / TILES })))
-  const cards = zones.flatMap(({ zone, steps }, z) => [...steps.map((x, k) => ({ src: artOf(x), at: at(z, k, steps.length) })), { src: `./ruta/a-${zone.animal}.webp`, at: z + 1 - zone.spot[1] / zone.tall }, { src: artOf(toriiIn(open[z])), at: z + 1 - zone.torii[1] / zone.tall }])
+  const cards = zones.flatMap(({ zone, steps }, z) => [...steps.map((x, k) => ({ src: artOf(x), at: at(z, k, steps.length) })), { src: `./ruta/a-${zone.animal}.webp`, at: z + 1 - zone.spot[1] / zone.tall }, ...(hasTorii(open[z]) ? [{ src: artOf(toriiIn(open[z])), at: z + 1 - zone.torii[1] / zone.tall }] : [])])
   const sort = (l: typeof tiles) => l.map((x) => ({ src: x.src, far: Math.abs(x.at - here) })).sort((a, b) => a.far - b.far)
   const near = (l: ReturnType<typeof sort>) => l.filter((x) => x.far < VIEW).map((x) => x.src)
   return { first: [...near(sort(tiles)), ...COMMON, ...near(sort(cards))], all: sort([...tiles, ...cards]).map((x) => x.src) }
