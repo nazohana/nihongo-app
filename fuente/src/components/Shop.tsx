@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
 import { EXPERIENCE_DETAILS } from '../data/experiences'
-import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES, shopAvatars, type Experience } from '../data/shop'
+import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES, PROMOS, shopAvatars, type Experience, type Promo } from '../data/shop'
 import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
@@ -82,6 +82,32 @@ function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolea
     </button>
   )
 }
+
+/** Promoción amiga: abre su página o, si aún no la tiene, dice que no está disponible */
+function PromoCard({ p }: { p: Promo }) {
+  const inside = (
+    <>
+      <span className="shop-art"><img src={`./shop/promo-${p.id}.webp`} alt="" loading="lazy" draggable={false} />{!p.url && <ImgTag text="Próximamente" />}</span>
+      <span className="shop-info">
+        <b>{p.title}</b>
+        <small>{dot(p.note)}</small>
+        {p.url && p.code && <small>Código: <strong>{p.code}</strong></small>}
+        <PriceCta off={!p.url}>{p.offer}</PriceCta>
+      </span>
+    </>
+  )
+  return p.url
+    ? <a className="shop-card" href={p.url} target="_blank" rel="noopener noreferrer">{inside}</a>
+    : <button className="shop-card" aria-disabled onClick={() => showSnack({ text: 'Esta promoción no está disponible actualmente.' })}>{inside}</button>
+}
+
+const PromoSection = () => (
+  <section className="card-section">
+    <SectionHero title="Promociones amigas" jp="お友達{ともだち}の 特典{とくてん}" img="./shop/cab-promociones.webp" />
+    <p className="muted">Ventajas para disfrutar de Japón también fuera de la app.</p>
+    <div className="shop-grid three promo-grid">{PROMOS.map((p) => <PromoCard key={p.id} p={p} />)}</div>
+  </section>
+)
 
 /** Por qué no se puede pagar ese precio, si faltan perlas */
 function useShort(price: number) {
@@ -212,6 +238,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const past = pastAvatars({ days, pearls }).filter((id) => !(avatarKey(id) in pearls))
   for (const g of EXPERIENCES) for (const e of g.items)
     if (e.id === open) return <ExperienceView e={e} group={g.title} mine={experienceKey(e.id, today) in pearls} nextMonth={nextMonth} today={today} onBack={() => setOpen('')} />
+  // Las promociones van segundas, tras el primer apartado que haya: su cabecera no puede tocar la de la tienda ni la de otro apartado
+  const promosAfter = pieces.length ? 'piezas' : !coming ? 'x' : 'examen'
   return (
     <div className="page shop">
       <HeroHeader title="Tienda" jp="おみせ" img="./shop/tienda.webp" lead="Consigue perlas con las misiones y haciendo actividades cada día." onBack={onBack} />
@@ -226,6 +254,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           </div>
         </section>
       )}
+      {promosAfter === 'piezas' && <PromoSection />}
 
       {!coming && (
         <section className="card-section">
@@ -237,12 +266,14 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           </div>
         </section>
       )}
+      {promosAfter === 'x' && <PromoSection />}
 
       <section className="card-section">
         <h2>Examen JLPT</h2>
         <p className="muted">También está al final de las rutas de cada nivel. A veces sale uno gratis en un omamori.</p>
         <div className="shop-grid"><ExamProduct level="N5" start={start} /><ExamProduct level="N4" start={start} /></div>
       </section>
+      {promosAfter === 'examen' && <PromoSection />}
 
       <section className="card-section" id={SAVER_PLACE}>
         <h2>Protector de racha</h2>

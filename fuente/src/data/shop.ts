@@ -80,6 +80,17 @@ export const EXPERIENCES: { id: string; title: string; jp: string; text: string;
 /** Mientras no se sepa quién las da y cómo se reservan, se ven con «Próximamente» y no se pueden pagar. */
 export const EXPERIENCES_OPEN: boolean = false
 
+export interface Promo { id: string; title: string; note: string; /** Lo que dice su botón */ offer: string; /** Página en la que se consigue. Sin ella, sale con «Próximamente» y no se puede usar. */ url?: string; /** Código para canjearla, si lo tiene: se enseña en la tarjeta */ code?: string }
+/**
+ * Promociones amigas: ventajas que dan otras personas o empresas. No se pagan con perlas.
+ * Para abrir una, ponle `url` y, si hace falta, `code`. Dibujos: public/shop/promo-<id>.webp y cab-promociones.webp (scripts/cortar_promociones.py), también en SHOP de public/sw.js.
+ */
+export const PROMOS: Promo[] = [
+  { id: 'viaje', title: 'Prepara tu viaje a Japón', note: 'Descuento para organizar tu viaje', offer: '5 % de descuento' },
+  { id: 'merienda', title: 'Merienda japonesa', note: 'Descuento en una merienda con sabores de Japón', offer: '5 % de descuento' },
+  { id: 'ainu', title: 'Charla sobre el pueblo ainu', note: 'Conoce al pueblo indígena de Hokkaidō, su lengua y su cultura', offer: 'Gratis' },
+]
+
 /** Avatares que solo se consiguen en el camino de niveles, en este orden. Su id de foto es «nivel/<id>». Se añaden igual que los de la tienda, siempre al final. */
 export const LEVEL_AVATARS: { id: string; es: string }[] = [
   { id: 'tanuki', es: 'Yokai de la tetera' },

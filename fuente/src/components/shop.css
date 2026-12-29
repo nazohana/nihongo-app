@@ -259,6 +259,15 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
   .shop-info { padding: 8px 10px 10px; }
 }
 
+/* Promociones amigas: tres en fila en tablet y, en móvil, una debajo de otra con el dibujo al lado, para que no quede una suelta */
+.promo-grid > a { color: inherit; text-decoration: none; }
+@media (max-width: 719px) {
+  .shop-grid.promo-grid { grid-template-columns: minmax(0, 1fr); }
+  .promo-grid > .shop-card { flex-direction: row; }
+  .promo-grid .shop-art { flex: 0 0 min(38%, 190px); }
+  .promo-grid .shop-art > img { height: 100%; }
+}
+
 /* ---------- Canciones bloqueadas en Temas ---------- */
 
 /* Tarjeta de Temas de lo que se acaba de comprar */
