@@ -1,14 +1,14 @@
 /**
  * Qué temas (módulos) de cada nivel del JLPT se ven: los primeros
  * y los demás de uno en uno al subir de nivel: cada tema es el premio de su nivel en el camino (lib/levels.ts).
- * Aprobar el Test JLPT de un nivel los enseña todos. Los ya empezados se ven siempre.
+ * Aprobar el Test JLPT de un nivel los enseña todos. Los superados se ven siempre, y los empezados también, salvo una lección suelta de más adelante en el N5.
  */
 import { topicsOf } from '../data/topics'
 import { getState, level, totalXp, update, type State } from './store'
 import type { Topic } from './types'
 
 type Jlpt = 'N5' | 'N4'
-/** Los que se ven desde el principio en cada nivel del JLPT. Los del N5 eran también 8 hasta la v408 (firstOf) */
+/** Los que se ven desde el principio en cada nivel del JLPT. */
 export const FIRST_TOPICS = { N5: 3, N4: 8 } as const
 /** Niveles que hay que subir hasta el siguiente tema, con `n` ya desbloqueados. Fórmula del usuario, hacia arriba: 1 + n/2; pero el primero sale en el nivel 3. */
 const wait = (n: number) => (n ? Math.ceil(1 + n / 2) : 2)
@@ -62,26 +62,28 @@ const started = (s: State, t: Topic) => {
   const own = t.subtopics.filter((x) => !(lessonKey(x.id) in s.pearls))
   return (s.completed[t.id] ?? 0) >= DONE || own.some((x) => x.id in s.completed) || s.tests.some((x) => x.scope === t.id || own.some((y) => y.id === x.scope))
 }
-/** Temas que ya han sido el premio de un nivel, y de cuál */
-const wonTopics = (s: State) => new Map(Object.keys(s.pearls).map((k) => LEVEL_KEY.exec(k)).filter((x) => x?.[3] === 'tema').map((x) => [x![4], +x![5]]))
-
-/** Hasta este día el N5 empezaba con 8 temas: quien ya había llegado al nivel del siguiente sigue con ese reparto, para que no se le cierre ninguno ni se le muevan los premios */
-const EIGHT_UNTIL = '2026-12-29', EIGHT = 8
-function firstOf(s: State, jlpt: Jlpt, won = wonTopics(s)): number {
-  if (jlpt === 'N4') return FIRST_TOPICS.N4
-  const next = topicsOf('N5')[EIGHT].id, at = climbsFor(1)
-  return won.get(next) === at + 1 || climbs(totalXp(s, EIGHT_UNTIL)) >= at ? EIGHT : FIRST_TOPICS.N5
+/** Los que se veían al principio en el N5 hasta la v408 */
+const EIGHT = 8
+/** El tema que dio un nivel. En el N5, los de cuando se empezaba con 8 valen por el que ahora ocupa su puesto: el primero en salir (t09) es ahora t04. Así ningún premio recogido se pierde ni se repite. */
+export function topicWon(id: string, lv: number): string {
+  const all = topicsOf('N5'), i = all.findIndex((t) => t.id === id)
+  return i >= EIGHT && lv < climbsTo(0, i, FIRST_TOPICS.N5) + 1 ? all[i - EIGHT + FIRST_TOPICS.N5].id : id
 }
+/** Temas que ya han sido el premio de un nivel, y de cuál */
+const wonTopics = (s: State) => new Map(Object.keys(s.pearls).map((k) => LEVEL_KEY.exec(k)).filter((x) => x?.[3] === 'tema').map((x) => [topicWon(x![4], +x![5]), +x![5]]))
 
 /** Cómo va cada tema de un nivel del JLPT: con cuántos niveles subidos sale, si ya se ve y si se veía sin que hiciera falta subir */
 function plan(s: State, jlpt: Jlpt) {
-  const won = wonTopics(s), from = fromOf(s, jlpt), up = levelsClimbed(s) - from, first = firstOf(s, jlpt, won), all = topicsOf(jlpt)
-  const free = first + oldTopics(s, jlpt), everything = allOpen(s, jlpt)
-  const already = all.map((t, i) => everything || i < free || openKey(jlpt, t.id) in s.pearls || started(s, t))
+  const won = wonTopics(s), from = fromOf(s, jlpt), up = levelsClimbed(s) - from, first = FIRST_TOPICS[jlpt], all = topicsOf(jlpt)
+  const n5 = jlpt === 'N5', free = first + (n5 ? 0 : oldTopics(s, jlpt)), everything = allOpen(s, jlpt)
+  const passed = (t?: Topic) => !!t && (s.completed[t.id] ?? 0) >= DONE
+  // En la Ruta, una lección suelta de más adelante no abre su zona: la abre haberla superado, o empezarla con la de antes superada
+  const mine = (t: Topic, i: number) => (n5 ? passed(t) || (passed(all[i - 1]) && started(s, t)) : started(s, t))
+  const already = all.map((t, i) => everything || i < free || openKey(jlpt, t.id) in s.pearls || mine(t, i))
   // La Ruta no tiene huecos: con una zona abierta, lo están también todas las de antes
-  const had = jlpt === 'N5' ? all.map((_, i) => already.includes(true, i)) : already
+  const had = n5 ? all.map((_, i) => already.includes(true, i)) : already
   const seen = all.map((t, i) => had[i] || won.has(t.id) || climbsTo(from, i, first) <= up)
-  const open = jlpt === 'N5' ? all.map((_, i) => seen.includes(true, i)) : seen
+  const open = n5 ? all.map((_, i) => seen.includes(true, i)) : seen
   return { from, up, first, topics: all.map((topic, i) => ({ topic, prize: i >= first, lv: won.get(topic.id) ?? from + climbsTo(from, i, first) + 1, had: had[i], open: open[i] })) }
 }
 
