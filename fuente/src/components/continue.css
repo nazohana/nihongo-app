@@ -14,5 +14,6 @@
 /* Redondeado como las tarjetas de Home */
 .save-ask { z-index: 60; }
 .save-ask .modal-card { border-radius: 24px; padding: 28px 24px 24px; }
-.save-ask h2 { margin: 0; font-size: max(18px, calc(24px + var(--fs, 0px))); line-height: 1.2; }
+:is(.save-ask, .terms, .account-modal) h2 { font: var(--font-page); }
+.save-ask h2 { margin: 0; }
 .save-ask p { margin: 12px 0 20px; line-height: 1.45; }
