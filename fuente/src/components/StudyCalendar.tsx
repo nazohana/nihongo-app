@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { StartQuiz } from '../App'
-import { sceneOf } from '../lib/animos'
 import { adherence, longestStreak } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { nextLesson } from '../lib/lesson'
@@ -8,7 +7,6 @@ import { newProtectors, protectors, seeProtectors, useDone } from '../lib/pearls
 import { streakDays, streakRun, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { monthCells, monthLabel } from '../lib/year'
-import { Animo } from './Animo'
 import { Notice } from './Notice'
 import { Sheet } from './Sheet'
 import { Header, Icon } from './ui'
@@ -68,7 +66,6 @@ export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onS
   const shields = useStore(protectors), fresh = useStore(newProtectors)
   useEffect(() => { if (fresh) seeProtectors() }, [fresh])
   const [info, setInfo] = useState(false)
-  const [scene] = useState(() => sceneOf('triste'))
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [])
 
@@ -118,8 +115,7 @@ export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onS
           <span className="cal-more" aria-hidden>›</span>
         </button>
         {!study.has(today) && (
-          <Notice icon="racha-triste" title="¿Aún no has hecho tu lección?" className="cal-cta">
-            {total === 0 && longest > 1 && <Animo scene={scene} />}
+          <Notice icon="racha-triste" title="¿Aún no has hecho tu lección?">
             <p>{total > 0 ? 'Sigue con tu racha' : longest > 1 ? 'Se ha cortado tu racha: empieza otra hoy' : 'Empieza hoy una racha'}. Te toca: <b><Ja text={lesson.title} /></b></p>
             <button className="btn primary wide" onClick={() => start(lesson.make())}>Empezar</button>
           </Notice>
