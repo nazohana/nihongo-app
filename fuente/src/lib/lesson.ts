@@ -1,4 +1,5 @@
 /** La lección que toca: el primer subtema sin aprobar, por orden de temas y solo de los que ya se ven (lib/modules.ts); con los subtemas hechos, el test del tema y, al acabar el N5, la práctica de su examen. */
+import { topicsOf } from '../data/topics'
 import type { QuizSpec } from '../components/Quiz'
 import { toPlain } from './furigana'
 import { visibleTopics } from './modules'
@@ -23,13 +24,18 @@ export function inTurn(list: Topic[], completed: Record<string, number>): Topic[
 export const hasContent = (s: Subtopic) => s.items.length > 0 || !!s.words?.length
 
 export const subTest = (sub: Subtopic): QuizSpec => ({ title: toPlain(sub.title), scope: sub.id, activities: buildSubsTest([sub]), completes: [sub.id] })
-export const topicTest = (topic: Topic, subs = topic.subtopics.filter(hasContent)): QuizSpec =>
-  ({ title: topic.title, scope: topic.id, activities: buildSubsTest(subs), completes: subs.length === topic.subtopics.filter(hasContent).length ? [topic.id] : [] })
+/** El nombre del test final de una ruta del N5, con el número de su barra en el mapa. El N4 no tiene Ruta: el de su tema */
+export const testName = (topic: Topic) => (topic.level === 'N5' ? `Test ruta ${topicsOf('N5').findIndex((t) => t.id === topic.id) + 1}` : topic.title)
+export const topicTest = (topic: Topic, subs = topic.subtopics.filter(hasContent)): QuizSpec => {
+  const whole = subs.length === topic.subtopics.filter(hasContent).length
+  return { title: whole ? testName(topic) : topic.title, scope: topic.id, activities: buildSubsTest(subs), completes: whole ? [topic.id] : [] }
+}
 /** Práctica gratis de un nivel entero. No desbloquea nada: eso es del Test JLPT. */
 export const appExam = (level: 'N5' | 'N4'): QuizSpec => ({ title: `Práctica ${level}`, scope: `exam-${level}`, activities: buildExam(level), completes: [], exam: level })
 
 /** Las actividades solo se preparan al empezar (make) */
 export interface Lesson { title: string; make: () => QuizSpec }
+const practise = (t: Topic) => (t.level === 'N5' ? testName(t) : `Practica la ruta «${t.title}»`)
 export function nextLesson(s: State): Lesson {
   const { completed, unlocked } = s
   const pct = (id: string) => completed[id] ?? 0
@@ -38,7 +44,7 @@ export function nextLesson(s: State): Lesson {
       const subs = t.subtopics.filter(hasContent)
       if (!subs.length || pct(t.id) >= DONE_PCT) continue
       const sub = subs.find((x) => pct(x.id) < DONE_PCT)
-      return sub ? { title: `${t.title} · ${sub.title.replace(/^[\d.]+\s*/, '')}`, make: () => subTest(sub) } : { title: `Practica la ruta «${t.title}»`, make: () => topicTest(t) }
+      return sub ? { title: `${t.title} · ${sub.title.replace(/^[\d.]+\s*/, '')}`, make: () => subTest(sub) } : { title: practise(t), make: () => topicTest(t) }
     }
   }
   const n5 = visibleTopics(s, 'N5'), n4 = visibleTopics(s, 'N4')
@@ -47,5 +53,5 @@ export function nextLesson(s: State): Lesson {
   if (!unlocked.N4) return { title: 'Practica para el Test JLPT N5', make: () => { const left = unfinishedOf('exam-N5'); return left ? resume(left) : appExam('N5') } }
   // Con todo hecho, el tema con la nota más baja
   const worst = [...n5, ...n4].filter((t) => t.subtopics.some(hasContent)).sort((a, b) => pct(a.id) - pct(b.id))[0]
-  return pending(inTurn(n4, completed)) ?? { title: `Practica la ruta «${worst.title}»`, make: () => topicTest(worst) }
+  return pending(inTurn(n4, completed)) ?? { title: practise(worst), make: () => topicTest(worst) }
 }

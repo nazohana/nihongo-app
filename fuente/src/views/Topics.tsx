@@ -20,7 +20,7 @@ import { ReelsSection } from '../components/Reels'
 import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
 import { DealsSection } from '../components/Deals'
-import { DONE_PCT, dueOf, isLearned, hasContent, subTest, topicTest } from '../lib/lesson'
+import { DONE_PCT, dueOf, isLearned, hasContent, subTest, testName, topicTest } from '../lib/lesson'
 import { askLesson, lessonPrices } from '../lib/locks'
 import { lessonName, pointNow, practice, testOf } from '../lib/route'
 import { testLength } from '../lib/pace'
@@ -233,7 +233,7 @@ export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub:
   return (
     <div className="page detail">
       <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} lead={descOf(sub) && <Es text={descOf(sub)} />} shut={!!price} bar onBack={onBack} />
-      {!!price && <Notice icon="lock" title="No has alcanzado este punto de tu ruta aún"><p>¡Avanza en la ruta, realiza un test de nivel de módulo o utiliza tus perlas para desbloquearlo!</p></Notice>}
+      {!!price && <Notice icon="lock" title="No has alcanzado este punto de tu ruta aún"><p>¡Avanza en la ruta, supera el {testName(topic)} o utiliza tus perlas para desbloquearlo!</p></Notice>}
       <div className={price ? 'lesson-shut' : undefined} inert={!!price}>
         {sub.words ? <WordList words={sub.words} /> : (
           <section className="card-section">
