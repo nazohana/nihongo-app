@@ -166,7 +166,7 @@ export function StreakOffer() {
   const { uid } = useAccount(), show = useStreakOffer(), started = useStore((s) => s.days.length > 0), care = useCare()
   if (!uid || !show || !started) return null
   return (
-    <Notice title="¿Te avisamos para no perder la racha?" icon="racha">
+    <Notice title="¿Te avisamos para no perder la racha?">
       <p>Si a las 20:00 aún no has practicado, tu {care?.kind ?? 'kami'} te escribirá a su manera.</p>
       <div className="btn-row">
         <button className="btn primary" onClick={() => void turnReminders(true).then((ok) => { if (ok) syncReminder() })}>Activar avisos</button>
