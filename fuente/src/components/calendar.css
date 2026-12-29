@@ -8,7 +8,7 @@
 .streak-chip:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-radius: 4px; }
 
 /* Calendario de racha (punto naranja) y de días de estudio (punto verde) */
-.cal-head { position: sticky; top: 0; z-index: 2; margin: 0 -8px; padding: 6px 8px 12px; background: var(--bg) var(--paper); }
+.cal-head { position: sticky; top: 0; z-index: 2; margin: -6px -8px 0; padding: 6px 8px 12px; background: var(--bg) var(--paper); }
 .cal-head .page-head { margin: 0 0 16px; }
 .cal-legend { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 0; list-style: none; font-size: max(13px, calc(16px + var(--fs, 0px) / 2)); }
 .cal-legend li { display: flex; align-items: center; gap: 7px; }
