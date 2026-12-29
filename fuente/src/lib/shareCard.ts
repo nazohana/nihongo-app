@@ -5,8 +5,8 @@ import { fmtHours, monthCells, monthLabel, type YearStats } from './year'
 
 const W = 1080, H = 1920, M = 84
 const C = { bg: '#ebe2d0', card: '#f3ebdb', ink: '#463226', muted: '#684331', red: '#e76d4b', off: '#dccdb2' }
-const TITLE = '"Fredoka", "Hiragino Maru Gothic ProN", sans-serif'
-const TEXT = '"Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Arial Rounded MT Bold", system-ui, sans-serif'
+const TITLE = '"Fredoka", ui-rounded, system-ui, sans-serif'
+const TEXT = 'ui-rounded, "M PLUS Rounded 1c", system-ui, "Hiragino Sans", sans-serif'
 const MAX_BADGES = 12
 
 const load = (src: string) => new Promise<HTMLImageElement | null>((ok) => {
