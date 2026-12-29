@@ -118,7 +118,7 @@ export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onS
           <span className="cal-more" aria-hidden>›</span>
         </button>
         {!study.has(today) && (
-          <Notice title="¿Aún no has hecho tu lección?" icon="racha-triste" className="cal-cta">
+          <Notice title="¿Aún no has hecho tu lección?" className="cal-cta">
             {total === 0 && longest > 1 && <Animo scene={scene} />}
             <p>{total > 0 ? 'Sigue con tu racha' : longest > 1 ? 'Se ha cortado tu racha: empieza otra hoy' : 'Empieza hoy una racha'}. Te toca: <b><Ja text={lesson.title} /></b></p>
             <button className="btn primary wide" onClick={() => start(lesson.make())}>Empezar</button>

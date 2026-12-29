@@ -427,7 +427,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .hero-cut.shut > img { filter: var(--sepia) drop-shadow(2px 0 #fff3d6) drop-shadow(-2px 0 #fff3d6) drop-shadow(0 2px #fff3d6) drop-shadow(0 -2px #fff3d6); }
 /* Más bajo, para que el aviso se lea entero sin deslizar */
 @media (max-width: 600px) { .hero-cut.shut > img { height: clamp(120px, 38vw, 160px); margin-top: 20px; } }
-.hero-head.shut + .notice { margin-top: 42px; padding-bottom: 8px; }
+.hero-head.shut + .notice { margin-top: 12px; }
 .sub-card.shut .sub-img img { filter: sepia(1) hue-rotate(-8deg) saturate(1.2) brightness(.9) contrast(.85); }
 .sub-price, .buy-label { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .sub-price { font-weight: 800; }
