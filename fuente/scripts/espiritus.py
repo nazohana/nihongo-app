@@ -1,5 +1,6 @@
 """Recorta las láminas de los espíritus, dibujadas sobre un color liso o ya sin fondo (plantilla de los textos para generarlas, en prompts.txt), y las deja en public/spirits.
   python3 scripts/espiritus.py caras    <lámina.png> <id> <#fondo del avatar>   3x3: una cara por ánimo, en el orden de MOODS
+  python3 scripts/espiritus.py contento <lámina.png> <id> <#fondo> <id> <#fondo> …  3 columnas y una fila por espíritu: las tres versiones de «contento»; «-» se salta la fila
   python3 scripts/espiritus.py cuerpos  <lámina.png> <id> <id> …                3x2: de cuerpo entero, uno por hueco, para la invocación; «-» se salta el hueco
   python3 scripts/espiritus.py piedras  <lámina.png> <id> <id>                  dos piedras, una en cada mitad, sobre azul #0000FF
   python3 scripts/espiritus.py comidas  <lámina.png>                            3x2: SHEET (las que ya no se venden, a None), sobre azul #0000FF
@@ -127,23 +128,37 @@ def figures(im, cols, rows, step=4):
 FILL = .97  # lo que ocupa el cuerpo del círculo de la foto: cabe el gesto entero
 
 
-def moods(sheet, id, bg, size=480):
+def face(im, spot, id, name, bg, size=480):
     base = np.array([int(bg[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
     grain = np.random.default_rng(7).normal(0, 5, (size, size, 1))
     back = Image.fromarray((base + grain).clip(0, 255).astype(np.uint8)).convert('RGBA')
-    for (im, (xs, ys)), name in zip(figures(Image.open(sheet), 3, 3), MOODS):
-        # Al desmayado se le escapa el alma, y tiene que verse
-        if name == 'desmayado': ys, xs = np.where(np.asarray(im)[::4, ::4, 3] > 60); xs, ys = xs * 4 + 2, ys * 4 + 2
-        cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
-        s = size * FILL / 2 / np.percentile(np.hypot(xs - cx, ys - cy), 98.5)
-        half = size / s / 2
-        layer = im.transform((size, size), Image.AFFINE, (1 / s, 0, cx - half, 0, 1 / s, cy - half), Image.BICUBIC)
-        save(Image.alpha_composite(back, layer).convert('RGB'), f'{id}/{name}', 80)
+    xs, ys = spot
+    # Al desmayado se le escapa el alma, y tiene que verse
+    if name == 'desmayado': ys, xs = np.where(np.asarray(im)[::4, ::4, 3] > 60); xs, ys = xs * 4 + 2, ys * 4 + 2
+    cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
+    s = size * FILL / 2 / np.percentile(np.hypot(xs - cx, ys - cy), 98.5)
+    half = size / s / 2
+    layer = im.transform((size, size), Image.AFFINE, (1 / s, 0, cx - half, 0, 1 / s, cy - half), Image.BICUBIC)
+    save(Image.alpha_composite(back, layer).convert('RGB'), f'{id}/{name}', 80)
+
+
+def moods(sheet, id, bg):
+    """De una lámina de nueve ánimos; el de «contento» se ha dibujado aparte, en tres versiones"""
+    for (im, spot), name in zip(figures(Image.open(sheet), 3, 3), MOODS):
+        if name != 'contento': face(im, spot, id, name, bg)
+
+
+def happy(sheet, *rows):
+    ids = list(zip(rows[::2], rows[1::2]))
+    for k, (im, spot) in enumerate(figures(Image.open(sheet), 3, len(ids))):
+        id, bg = ids[k // 3]
+        if id != '-': face(im, spot, id, f'contento-{k % 3 + 1}', bg)
 
 
 if __name__ == '__main__':
     kind, sheet, *rest = sys.argv[1:]
     if kind == 'caras': moods(sheet, *rest)
+    elif kind == 'contento': happy(sheet, *rest)
     elif kind == 'cuerpos':
         for (im, _), id in zip(figures(Image.open(sheet), 3, 2), rest):
             if id != '-': save(square(im, 640), f'{id}/cuerpo')

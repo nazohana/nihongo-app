@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { playPrize } from '../lib/sounds'
 import { clipTime, playClip, recordedRate, stopClip } from '../lib/songAudio'
 import { getSettings } from '../lib/store'
+import { moodImg } from '../data/spirits'
 import { creditOf, talkById, talkClip, talkSound, type Talk } from '../lib/talks'
 import type { Activity } from '../lib/types'
 import { usePageActive } from './Pager'
@@ -87,7 +88,7 @@ export function TalkAct({ a, result, onAnswer }: ActProps<A>) {
               {!pick && failed && <p className="muted" role="status">No se ha podido cargar el audio. Vuelve a pulsarlo o elige «No puedo escuchar ahora».</p>}
               {/* La pregunta, en una tarjeta centrada entre las dos personas; al responder, guarda dentro la respuesta */}
               <div className="talk-ask">
-                <img className="talk-cat" src="./spirits/neko/contento.webp" alt="" draggable={false} />
+                <img className="talk-cat" src={moodImg('neko')} alt="" draggable={false} />
                 <p className="talk-q">{s.q}</p>
                 {pick && <div className={`talk-reply ${ok ? 'ok' : 'bad'}`}>{pick.img && <Pic id={pick.img} />}<span>{pick.text}</span><b role="img" aria-label={ok ? 'Correcto' : 'Incorrecto'}>{ok ? '✓' : '✗'}</b></div>}
                 {pick && !ok && <p className="talk-why"><strong>{s.options.find((o) => o.correct)!.text}.</strong> <Words text={s.why} revealed /></p>}
