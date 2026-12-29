@@ -48,7 +48,7 @@ export function sureOf(asked: Asked[], done: (topic: string) => boolean): number
   return at < 0 ? all.length : at
 }
 
-/** Notas con las que la Ruta sigue en ese sitio: lo de antes, superado; lo demás, con su nota aproximada si la hay, sin superar */
-export function placeScores(known: number, scores: Record<string, number> = {}): Record<string, number> {
-  return Object.fromEntries(topicsOf('N5').flatMap(({ id }, i) => (i < known ? [[id, Math.max(DONE_PCT, scores[id] ?? 0)]] : id in scores ? [[id, Math.min(DONE_PCT - 1, scores[id])]] : [])))
+/** Notas con las que la Ruta sigue en ese sitio: lo de antes, superado; lo demás, con su nota aproximada si la hay, sin superar. `from`: zonas ya pasadas; las que se saltaron siguen pendientes */
+export function placeScores(known: number, scores: Record<string, number> = {}, from = 0): Record<string, number> {
+  return Object.fromEntries(topicsOf('N5').flatMap(({ id }, i) => (i < from ? [] : i < known ? [[id, Math.max(DONE_PCT, scores[id] ?? 0)]] : id in scores ? [[id, Math.min(DONE_PCT - 1, scores[id])]] : [])))
 }

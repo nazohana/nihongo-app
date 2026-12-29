@@ -154,7 +154,7 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
         {next !== null && (
           <li className="topic-step topic-next">
             <span className="tc-num" aria-hidden><Icon name="lock" size={20} /></span>
-            <p>Las siguientes rutas aparecerán cuando alcances el <b>nivel {lv + next} de experiencia</b> en la barra de progreso. Aunque, si te examinas del Test JLPT {name} y lo apruebas, se desbloquearán todas automáticamente.</p>
+            <p>Las siguientes rutas aparecerán cuando alcances el <b>nivel {lv + next} de experiencia</b> en la barra de progreso. Aunque, si te examinas del Test JLPT {name} y lo apruebas, se desbloquearán todas automáticamente.{name === 'N5' && ' También puedes avanzar con una nueva prueba de nivel, desde el aviso de la Ruta.'}</p>
           </li>
         )}
       </ol>

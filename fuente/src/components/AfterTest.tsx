@@ -16,7 +16,7 @@ import './welcome.css'
 /** Lo que sale después del resultado, a pantalla completa y antes de los premios. `from` y `to`, en «nivel»: la experiencia de antes y la de ahora; `scene`, el espíritu con su estado de ánimo. */
 export type AfterStep = { kind: 'nivel'; from: number; to: number; scene: Scene } | { kind: 'racha'; from: number; to: number; scene: Scene }
   | /** Qué ha parecido la práctica */ { kind: 'opinion' }
-  | /** Puestos que se han avanzado en la Ruta. `first`: es la prueba de nivel */ { kind: 'avance'; n: number; first: boolean }
+  | /** Puestos que se han avanzado en la Ruta. `first`: se estaba al principio */ { kind: 'avance'; n: number; first: boolean }
 
 export const AfterTest = ({ step, onClose, onRate, onRoute }: { step: AfterStep; onClose: () => void; /** Sin respuesta, se ha cerrado */ onRate: (answer?: Rate) => void; onRoute: () => void }) =>
   step.kind === 'opinion' ? <RateIt onRate={onRate} /> : step.kind === 'avance' ? <Moved n={step.n} first={step.first} onClose={onClose} onRoute={onRoute} /> : step.kind === 'nivel' ? <Progress from={step.from} to={step.to} scene={step.scene} onClose={onClose} /> : <StreakUp from={step.from} to={step.to} scene={step.scene} onClose={onClose} />
