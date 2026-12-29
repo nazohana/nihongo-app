@@ -25,10 +25,15 @@ ruby rt { font-size: .5em; color: var(--muted); font-weight: 400; }
 .ro::after { content: attr(data-ro); content: attr(data-ro) / ''; font-family: var(--round); font-size: max(11px, .5em); font-weight: 600; line-height: 1.15; margin-top: -.15em; padding-bottom: .25em; opacity: .8; letter-spacing: 0; text-align: center; }
 
 /* Fijada a los bordes y no con 100dvh: en Android, con la app instalada, 100dvh puede contar también la barra de estado y la de pestañas se salía por abajo */
+/* Lo que hay que dejar libre arriba: usar siempre esto, no env(). En el iPad, el sistema desenfoca lo que haya hasta 34px por debajo de su barra de estado (medido en una captura de iPadOS, 2026-12-29); los 6 que faltan los pone cada barra */
+:root { --safe-top: env(safe-area-inset-top, 0px); }
+@supports (-webkit-touch-callout: none) {
+  @media (min-width: 700px) and (min-height: 600px) { :root { --safe-top: calc(env(safe-area-inset-top, 0px) + min(28px, env(safe-area-inset-top, 0px))); } }
+}
 .app { position: fixed; inset: 0; display: flex; flex-direction: column; }
 /* position: relative, para que nada con position: absolute alargue el documento y mueva las barras */
 .content { position: relative; flex: 1; overflow: hidden auto; -webkit-overflow-scrolling: touch; }
-.page { max-width: 1040px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 20px 40px; }
+.page { max-width: 1040px; margin: 0 auto; padding: max(20px, var(--safe-top)) 20px 40px; }
 
 .tabbar { flex: none; display: flex; justify-content: space-around; background: var(--card); border-top: 1px solid var(--line); padding: 6px 0 max(6px, env(safe-area-inset-bottom)); }
 .tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: max(10px, calc(12px + var(--fs, 0px))); color: var(--muted); padding: 4px 18px; border-radius: 12px; }
@@ -131,7 +136,7 @@ input[type=range] { width: 160px; accent-color: var(--red); }
 
 /* ---- Quiz ---- */
 .quiz { position: fixed; inset: 0; background: var(--bg); z-index: 20; display: flex; flex-direction: column; }
-.quiz-head { display: flex; align-items: center; gap: 12px; padding: max(16px, env(safe-area-inset-top)) 20px 8px; max-width: 860px; width: 100%; margin: 0 auto; }
+.quiz-head { display: flex; align-items: center; gap: 12px; padding: max(16px, var(--safe-top)) 20px 8px; max-width: 860px; width: 100%; margin: 0 auto; }
 .quiz-body { flex: 1; overflow-y: auto; padding: 16px 20px 160px; max-width: 760px; width: 100%; margin: 0 auto; animation: in .25s ease; }
 @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .act-label { font-size: max(10px, calc(18px + var(--fs, 0px))); color: var(--muted); font-weight: 600; margin: 8px 0 16px; }
@@ -345,6 +350,10 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tabbar { position: relative; z-index: 5; }
 /* La carta de la pestaña activa, con su aro y su sombra, baja 10,5px más que el botón: tiene que caber */
 .tabbar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+/* La caja de la barra sube 28px, transparentes y sin tocar, y pisa la pantalla: así cabe entera la carta activa. Si la carta se sale de la caja, el iPad la dibuja por debajo de la pantalla y se corta. El fondo y la raya los pinta ::before, debajo de esos 28px */
+.tabbar { margin-top: -28px; padding-top: 36.5px; border-top: 0; background: none; pointer-events: none; will-change: transform; }
+.tabbar::before { content: ''; position: absolute; z-index: -1; inset: 28px 0 0; border-top: 2.5px solid var(--ink); background: var(--card); pointer-events: auto; }
+.tabbar button { pointer-events: auto; }
 .tabbar button { isolation: isolate; }
 .tabbar button.active::before { content: ''; position: absolute; z-index: -1; top: -18px; bottom: -1px; left: 50%; translate: -50% 0; box-sizing: border-box; width: min(66px, 100% - 2px); border: 2.5px solid var(--ink); border-radius: 14px; background: #fffdf8; box-shadow: 0 0 0 4px #ffd84d, 0 0 0 6.5px var(--ink), 3px 3px 0 6.5px var(--ink); }
 .tabbar button.active .tab-icon { translate: 0 -9px; }
@@ -896,7 +905,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .carousel { display: block; place-items: normal; padding: 0; }
 .carousel-track { display: flex; width: 100%; height: 100%; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }
 .carousel-track::-webkit-scrollbar { display: none; }
-.carousel-slide { flex: 0 0 100%; box-sizing: border-box; display: grid; align-items: safe center; justify-items: center; overflow: hidden auto; padding: calc(20px + env(safe-area-inset-top)) 20px calc(84px + env(safe-area-inset-bottom)); scroll-snap-align: center; scroll-snap-stop: always; }
+.carousel-slide { flex: 0 0 100%; box-sizing: border-box; display: grid; align-items: safe center; justify-items: center; overflow: hidden auto; padding: calc(20px + var(--safe-top)) 20px calc(84px + env(safe-area-inset-bottom)); scroll-snap-align: center; scroll-snap-stop: always; }
 .carousel-nav { position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 4px; border: var(--border); border-radius: 28px; background: var(--card); font-weight: 700; }
 .carousel-nav span { min-width: 64px; text-align: center; }
 .carousel-nav button { width: 48px; height: 44px; font-size: 28px; line-height: 1; }
@@ -979,7 +988,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .party { grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch; padding: 0; background: #1b3a66; z-index: 60; }
 .party-card { display: flex; flex-direction: column; border-radius: 4px; width: min(520px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); padding: 20px; }
 html:not(.keys) .modal .btn:focus-visible { outline: none; }
-.party > .party-card { width: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: max(20px, env(safe-area-inset-top)) max(16px, calc((100% - 560px) / 2)) max(20px, env(safe-area-inset-bottom)); }
+.party > .party-card { width: auto; max-height: none; border: 0; border-radius: 0; box-shadow: none; padding: max(20px, var(--safe-top)) max(16px, calc((100% - 560px) / 2)) max(20px, env(safe-area-inset-bottom)); }
 /* Lo que sale al acabar un test son vistas seguidas: cada una aparece en su sitio, sin animación. Solo suben desde abajo las ventanas sueltas */
 .party > :is(.join, .welcome:not(.daijobu)) { animation: sheet-up .45s cubic-bezier(.2, .7, .2, 1) both; }
 @keyframes sheet-up { from { transform: translateY(100%); } }
