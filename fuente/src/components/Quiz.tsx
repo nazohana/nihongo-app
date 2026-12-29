@@ -18,7 +18,7 @@ import { swapFor } from '../lib/swap'
 import { duelSave, playDuel } from '../lib/duels'
 import { needsSpare, placementBar, placementKnown, placementScores } from '../lib/placement'
 import { placeOf, placeScores, sureOf, topicIn } from '../lib/place'
-import { allDone, isDone, placesDone } from '../lib/route'
+import { allDone, placesDone, zonesPassed } from '../lib/route'
 import { saveOpinion, type Rate } from '../lib/opinion'
 import { openTopic } from '../lib/modules'
 import { topicsOf } from '../data/topics'
@@ -237,7 +237,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const s = getState(), before = placesDone(s)
     if (allDone(s)) return
     const hits = results.map((r) => !!r?.ok), asked = acts.map((a, i) => ({ topic: plan.topics?.[i] ?? topicIn(a), ok: hits[i], choice: a.kind === 'choice' }))
-    const known = plan.topics ? placementKnown(plan.topics, hits) : practiceN5 ? sureOf(asked, (id) => isDone(s.completed, id)) : placeOf(asked)
+    const known = plan.topics ? placementKnown(plan.topics, hits) : practiceN5 ? sureOf(asked, (id) => topicsOf('N5').findIndex((t) => t.id === id) < zonesPassed(s)) : placeOf(asked)
     recordTopics(placeScores(known, plan.topics && placementScores(plan.topics, hits)))
     const next = topicsOf('N5')[known]
     if (next && placesDone(getState()) > before) openTopic(next)

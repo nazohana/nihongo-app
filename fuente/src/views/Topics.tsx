@@ -20,7 +20,7 @@ import { ReelsSection } from '../components/Reels'
 import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
 import { DealsSection } from '../components/Deals'
-import { DONE_PCT, dueOf, hasContent, subTest, topicTest } from '../lib/lesson'
+import { DONE_PCT, dueOf, isLearned, hasContent, subTest, topicTest } from '../lib/lesson'
 import { askLesson, lessonPrices } from '../lib/locks'
 import { lessonName, pointNow, practice, testOf } from '../lib/route'
 import { orResume } from '../lib/unfinished'
@@ -118,7 +118,7 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
   const lv = levelOf(useTotalXp()).lv, next = levelsToNext(state, name), list = visibleTopics(state, name)
   const low = name.toLowerCase()
   const progress = (t: Topic) => ({
-    done: t.subtopics.filter((s) => (completed[s.id] ?? 0) >= DONE_PCT).length,
+    done: t.subtopics.filter((s) => isLearned(completed, s.id)).length,
     // Aprobar el test del tema lo completa aunque no se hayan hecho los subtemas por separado.
     complete: (completed[t.id] ?? 0) >= DONE_PCT,
   })
@@ -199,7 +199,7 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
   const begin = () => start(topicTest(topic, avail.filter((s) => sel.has(s.id))))
   const grid = (
     <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
-      items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), art: patternOf(s.id), pct: completed[s.id], disabled: !hasContent(s), price: prices.get(s.id) }))}
+      items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), art: patternOf(s.id), pct: completed[s.id], learned: isLearned(completed, s.id) && (completed[s.id] ?? 0) < DONE_PCT, disabled: !hasContent(s), price: prices.get(s.id) }))}
       onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)} />
   )
   const unfinished = <ContinueIn start={start} has={(scope) => scope === topic.id || topic.subtopics.some((s) => s.id === scope)} />
