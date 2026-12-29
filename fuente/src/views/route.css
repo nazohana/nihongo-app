@@ -87,12 +87,11 @@
 .step .grade { top: 4px; right: -20px; left: auto; scale: .62; }
 @keyframes step-ring { 50% { opacity: .65; scale: 1.06; } }
 
-/* «Conoce más de…», fuera del camino: la misma ficha, con el animal de pie en medio y sobresaliendo por arriba */
-.more:not(.done) .step-tile { background: #ffd977; }
-/* Hecha, una carta más: el animal pasa a ser su dibujo */
-.more.done .step-tile .more-animal { background: #f6ecd6; object-position: 50% 0; }
-.more:not(.done) .step-tile .more-animal { position: absolute; left: 50%; bottom: 4px; width: 122%; height: 122%; margin-left: -61%; border-radius: 0; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; animation: more-hop 3.2s ease-in-out infinite; }
-.more .step-name { max-width: none; white-space: nowrap; }
+/* «Conoce más de…», fuera del camino: como el torii, sin carta; el pergamino le pisa muy poco los pies. Hecha, en sepia y quieta */
+.step.more .step-tile { border-color: transparent; background: none; box-shadow: none; }
+.more .step-tile .more-animal { position: absolute; left: 50%; bottom: 4px; width: 122%; height: 122%; margin-left: -61%; border-radius: 0; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; animation: more-hop 3.2s ease-in-out infinite; }
+.more.done .more-animal { animation: none; }
+.more .step-name { z-index: 2; margin-top: calc(var(--coin) * -.2); max-width: none; white-space: nowrap; }
 @keyframes more-hop { 0%, 78%, 100% { transform: none; } 84% { transform: scale(1.06, .92); } 90% { transform: translateY(-9px) scale(.97, 1.04); } 96% { transform: scale(1.03, .97); } }
 @media (prefers-reduced-motion: reduce) { .step.now .step-tile::before, .more-animal { animation: none; } .trip .line-done { transition: none; } }
 /* El omamori del camino: redondo como los demás, con el amuleto girado y sobresaliendo. Listo, a color y con el aro si es lo que toca */
