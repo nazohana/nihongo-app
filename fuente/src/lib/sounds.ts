@@ -55,6 +55,8 @@ export const SOUNDS = {
   duelo: { notes: [{ f: 150, to: 52, t: .78, d: .5, v: .6 }, { f: 120, to: 46, t: 1, d: .7, v: .55 }, { f: 2350, t: 1, d: .5, v: .05, type: 'triangle' }, { f: 3180, t: 1, d: .4, v: .04, type: 'triangle' }], air: [{ t: 0, d: .8, f: 500, to: 3400, q: 1, v: .2 }, { t: .78, d: .06, f: 1500, v: .4 }, { t: 1, d: .3, f: 6500, to: 3500, q: 1.5, v: .16 }] },
   /** Actividad bien hecha: «titín», corto y flojo porque sale muchas veces y a la vez que la voz */
   acierto: { notes: [...bell(E6, 0, .22, .15), ...bell(A6, .1, .5, .18)] },
+  /** Lección desbloqueada: el candado salta y tres campanillas que suben */
+  abre: { notes: [{ f: 420, to: 780, t: 0, d: .08, v: .2, type: 'triangle' }, ...run([G5, C6, E6], .09, (f, t) => bell(f, t + .06, .6, .17))], air: [{ t: 0, d: .03, f: 3200, v: .22 }] },
   /** El ninja llega volando, cae al suelo y brilla el shuriken */
   ninja: { notes: [{ f: 150, to: 48, t: .95, d: .45, v: .6 }, { f: 2960, t: 1.5, d: .5, v: .05, type: 'triangle' }], air: [{ t: 0, d: .42, f: 500, to: 2600, q: 1.1, v: .2 }, { t: .45, d: .5, f: 2600, to: 600, q: 1.1, v: .22 }, { t: .95, d: .5, f: 900, to: 260, q: .7, v: .4 }, { t: 1.2, d: .2, f: 3000, to: 7000, q: 1.6, v: .14 }] },
   /** El samurái: llega el tronco, dos tajos y los trozos golpean el suelo */
