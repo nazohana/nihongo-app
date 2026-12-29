@@ -30,7 +30,7 @@ const SLOTS: Record<string, Record<string, string>> = {
 interface Line { jp: string; es: string }
 interface Page extends Line { pic: string }
 interface Question { q: Line; a: Line; wrong: Line[]; page: number }
-export interface Story { id: string; level: number; title: string; slot: string; not: string[]; pages: Page[]; ask: Question; quiz: Question }
+export interface Story { id: string; level: number; title: string; /** Descripción de su tarjeta */ about: string; slot: string; not: string[]; pages: Page[]; ask: Question; quiz: Question }
 
 function parse(): Story[] {
   const out: Story[] = []
@@ -38,7 +38,8 @@ function parse(): Story[] {
     if (!line.trim() || line.startsWith('//')) continue
     const f = line.replace(/^[@*?-]/, '').split('|').map((x) => x.trim())
     const st = out[out.length - 1]
-    if (line[0] === '@') out.push({ id: f[0], level: +f[1], title: f[2], slot: f[3], not: f[4] ? f[4].split(',') : [], pages: [], ask: null!, quiz: null! })
+    if (line[0] === '@') out.push({ id: f[0], level: +f[1], title: f[2], about: '', slot: f[3], not: f[4] ? f[4].split(',') : [], pages: [], ask: null!, quiz: null! })
+    else if (line[0] === '>') st.about = line.slice(1).trim()
     else if (line[0] === '*') st.ask = { q: { jp: f[0], es: f[1] }, a: { jp: f[2], es: f[3] }, wrong: [], page: st.pages.findIndex((p) => p.jp.includes(SLOT)) }
     else if (line[0] === '?') st.quiz = { page: +f[0] - 1, q: { jp: f[1], es: f[2] }, a: { jp: f[3], es: f[4] }, wrong: [] }
     else if (line[0] === '-') st.quiz.wrong.push({ jp: f[0], es: f[1] })

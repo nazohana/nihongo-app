@@ -7,7 +7,13 @@ const vite = await createServer({ server: { middlewareMode: true }, appType: 'cu
 const M = await vite.ssrLoadModule('/src/lib/stories.ts')
 const { toPlain } = await vite.ssrLoadModule('/src/lib/furigana.tsx')
 const { tokenize } = await vite.ssrLoadModule('/src/lib/words.ts')
+const { ABOUT_MAX, SONG_ABOUT, ZONE_ABOUT } = await vite.ssrLoadModule('/src/data/about.ts')
+const { SONGS } = await vite.ssrLoadModule('/src/data/songs.ts')
+const { ZONES } = await vite.ssrLoadModule('/src/data/route.ts')
 const errors = []
+const about = (id, text) => { if (!text || text.length > ABOUT_MAX) errors.push(`${id}: descripción de ${text?.length ?? 0} caracteres`) }
+for (const s of SONGS) about(s.id, SONG_ABOUT[s.id])
+for (const z of ZONES) about(z.id, ZONE_ABOUT[z.id])
 const unknown = new Map()
 const seen = new Set()
 let longest = 0
@@ -16,6 +22,7 @@ for (const st of M.stories()) {
   const bad = (m) => errors.push(`${st.id}: ${m}`)
   if (seen.has(st.id)) bad('id repetido')
   seen.add(st.id)
+  about(st.id, st.about)
   if (!(st.level >= 1 && st.level <= 23)) bad('tema no válido')
   if (st.pages.length !== 4) bad(`tiene ${st.pages.length} páginas`)
   if (new Set(st.pages.map((p) => p.pic)).size !== st.pages.length) bad('repite viñeta')
