@@ -1,8 +1,8 @@
 /* Pestaña «Ruta»: el camino por las zonas de Japón. Los puntos van colocados en % sobre el dibujo (data/route.ts). */
-.page.route { --big: max(46px, min(14.5vw, 62.4px), calc(62.4px + (min(100vw, 620px) - 430px) * .224)); --zoom: 1; --coin: var(--big); max-width: none; padding: 0; min-height: 100%; display: flex; flex-direction: column; overflow: clip; }
-.route-map { --wide: min(100vw, 620px); position: relative; width: 100%; max-width: 620px; margin: calc(var(--wide) * .235) auto 74px; isolation: isolate; }
+.page.route { --wide: min(100vw, 620px); --clouds: calc(var(--wide) * .27); --big: max(46px, min(14.5vw, 62.4px), calc(62.4px + (min(100vw, 620px) - 430px) * .224)); --zoom: 1; --coin: var(--big); max-width: none; padding: 0; min-height: 100%; display: flex; flex-direction: column; overflow: clip; }
+.route-map { position: relative; width: 100%; max-width: 620px; margin: calc(var(--wide) * .2) auto 74px; isolation: isolate; }
 /* Sin zona cerrada encima, la barra tapa lo primero: el horizonte empieza debajo */
-.route-map.is-open { margin-top: calc(var(--wide) * .235 + 84px); }
+.route-map.is-open { margin-top: calc(var(--wide) * .2 + 84px); }
 .route-map ol { list-style: none; margin: 0; padding: 0; }
 .route-map li { position: absolute; width: 0; height: 0; }
 .route-line { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -10,7 +10,7 @@
 /* En pantallas anchas las cartas crecen con el mapa, para que el hueco entre ellas no pase de 32px */
 @media (min-width: 480px) { .page.route { --zoom: 1.1; } }
 @media (min-width: 560px) { .page.route { --zoom: 1.3; } }
-@media (min-width: 620px) { .trip, .trip-foot { border-inline: var(--border); } }
+@media (min-width: 620px) { .trip, .trip-foot, .trip-clouds { border-inline: var(--border); } }
 
 /* La barra de la zona, una carta que flota sobre el mapa: no ocupa sitio. Se avanza hacia arriba: en cada río la que se va baja y la siguiente entra por encima, a la vez */
 .zone-head { position: sticky; top: 0; z-index: 3; height: 0; }
@@ -38,9 +38,11 @@
 .trip > section button { pointer-events: auto; }
 .trip [data-zone] { position: absolute; left: 0; width: 1px; pointer-events: none; }
 
-/* Los extremos (scripts/extremos_ruta.py). El de arriba pisa el mapa y tapa su corte; el de abajo es la otra orilla del río de Edo: asoma por debajo de él y sigue por detrás del botón, hasta donde llegue la página */
+/* Los extremos (scripts/extremos_ruta.py). El de arriba pisa el mapa y tapa su corte; el de abajo es la otra orilla del río de Edo: asoma por debajo de él y sigue por detrás del botón. Al final, el botón se queda donde está y debajo de él se ven las nubes, hasta la barra */
 .trip-top { position: absolute; bottom: calc(100% - var(--wide) * .08); left: 0; width: 100%; height: auto; pointer-events: none; }
 .trip-foot { position: absolute; z-index: -1; top: calc(100% - var(--wide) * .075); left: 0; width: 100%; pointer-events: none; }
+/* 160px: del final del mapa al borde de abajo del botón, con su margen, y 14 más, para que lleguen hasta la barra */
+.trip-clouds { position: absolute; top: calc(100% + 174px + var(--clouds)); left: 0; width: 100%; height: auto; translate: 0 -100%; pointer-events: none; }
 .trip-foot img { display: block; width: 100%; height: auto; }
 
 /* Punto del camino: una ficha cuadrada con canto, como la del test, y el nombre debajo */
@@ -105,8 +107,6 @@
 .is-gift.ready .gift-art { animation: more-hop 2.4s ease-in-out infinite; }
 .step.is-gift.ready .step-tile .gift-art.gift-art img { filter: none; }
 .is-gift.ready:not(.now) .step-tile::after { background: #fff3d6; }
-.gift-lock { position: absolute; z-index: 2; right: -5px; bottom: -4px; width: 21px; height: 21px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); }
-.step.is-gift .step-tile .gift-lock.gift-lock img { position: static; width: 14px; height: 14px; margin: 0; filter: none; border-radius: 0; }
 
 .zone-closed { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); max-width: 588px; margin: 16px auto; cursor: default; }
 /* Va lo primero, encima del mapa: deja sitio a la barra de la zona */
@@ -114,5 +114,5 @@
 .zone-closed > img { flex: none; width: 52px; height: 52px; object-fit: contain; }
 .zone-closed > img:first-child { filter: brightness(.35) sepia(.4); opacity: .55; }
 .zone-closed p { flex: 1; margin: 0; line-height: 1.45; text-align: left; }
-.route-go { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: 8px max(16px, calc(50% - 294px)) 30px; /* abajo, sitio para la carta de la barra */ pointer-events: none; }
+.route-go { position: sticky; bottom: 0; z-index: 3; margin: auto 0 var(--clouds); padding: 8px max(16px, calc(50% - 294px)) 30px; /* abajo, sitio para la carta de la barra */ pointer-events: none; }
 .route-go .btn { pointer-events: auto; }
