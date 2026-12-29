@@ -18,8 +18,8 @@
 .price-deal { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: .3em; }
 .price-was { color: var(--muted); font-weight: 700; font-size: max(12px, calc(13.5px + var(--fs, 0px))); line-height: 1; }
 .price-was s { text-decoration-thickness: 1.5px; }
-.card-cta .price-deal { justify-content: center; }
-.card-cta .price-was { color: inherit; }
+.price-cta .price-deal { justify-content: center; }
+.price-cta .price-was { color: inherit; }
 @media (max-width: 719px) { .weekly-cards.row { --side: 16px; --gap: 12px; } }
 /* En pantallas anchas caben las cuatro */
 @media (min-width: 1000px) {
