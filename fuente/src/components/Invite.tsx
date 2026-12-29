@@ -7,7 +7,7 @@ import { APP_URL, learnIcon, shareLink } from '../lib/shareLink'
 import { playPrize } from '../lib/sounds'
 import { getState, useStore } from '../lib/store'
 import { PearlRain } from './Pearls'
-import { ThumbsUp } from './ThumbsUp'
+import { Acting } from './Acting'
 import './invite.css'
 
 /** Por qué no se dan las perlas */
@@ -64,7 +64,7 @@ export function InviteModal({ from, onClose }: { from: Arrival; onClose: () => v
     <div className="modal party">
       <div className="modal-card party-card invite-modal" role="dialog" aria-modal="true" aria-label={title}>
         <div className="party-body">
-          {welcome ? <ThumbsUp /> : <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
+          {welcome ? <Acting animo="euforico" /> : <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
           <h2>{title}</h2>
           {!welcome && <img className="invite-art" src="./perfil/invitar.webp" alt="" draggable={false} />}
           <p className="party-text">{
