@@ -6,6 +6,7 @@ import { TopicsTab } from './views/Topics'
 import { RouteTab } from './views/Route'
 import { topicsOf } from './data/topics'
 import { ProfileTab } from './views/Profile'
+import type { PartId } from './views/ProfileParts'
 import { ReviewChip } from './views/Review'
 import { AlphabetsTab } from './views/Alphabets'
 import type { WeeklyPlace } from './views/Media'
@@ -68,6 +69,8 @@ export default function App({ ready }: { ready: boolean }) {
   const [path, setPath] = useState(false)
   const [review, setReview] = useState(false)
   const [calendar, setCalendar] = useState(false)
+  /** Apartado de Perfil abierto en su página */
+  const [part, setPart] = useState<PartId | null>(null)
   /** Al subir, Alfabetos se abre en Kanji */
   const [kanji, setKanji] = useState(0)
   /** Al subir, Ranking enseña dónde se reta */
@@ -90,9 +93,9 @@ export default function App({ ready }: { ready: boolean }) {
   // Desde la portada de otra pestaña, atrás lleva a Home
   useBack(tab !== 'temas', () => go('temas'), 'pestaña')
   /** Abre Perfil en su pantalla principal */
-  const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); go('perfil') }
+  const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); setPart(null); go('perfil') }
   const openAccount = () => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }
-  const openSettings = () => { openProfile(); requestAnimationFrame(() => document.getElementById('ajustes')?.scrollIntoView()) }
+  const openSettings = () => { openProfile(); setPart('ajustes') }
   const openKanji = () => { go('alfabetos'); setKanji((n) => n + 1) }
   const openStreak = () => { openProfile(); setCalendar(true) }
   const openReview = () => { openProfile(); setReview(true) }
@@ -145,7 +148,7 @@ export default function App({ ready }: { ready: boolean }) {
           {t.id === 'ruta' && <RouteTab start={setQuiz} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
           {t.id === 'ranking' && <RankingView start={setQuiz} dare={dare} onProfile={openProfile} onAccount={openAccount} />}
-          {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} />}
+          {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} part={part} setPart={setPart} />}
         </main>
         </BackPlace>
       ))}

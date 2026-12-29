@@ -51,7 +51,7 @@ export function InstallGuide() {
         </section>
       ))}
       <h3>Tu progreso</h3>
-      <p>En <b>iPhone y iPad</b>, la aplicación empieza de cero: lo que hayas hecho en el navegador no pasa a ella. Para llevártelo, toca «Exportar progreso» en Perfil desde el navegador y después «Importar» en la aplicación.</p>
+      <p>En <b>iPhone y iPad</b>, la aplicación empieza de cero: lo que hayas hecho en el navegador no pasa a ella. Para llevártelo, abre «Mis datos» en Perfil: toca «Exportar progreso» desde el navegador y después «Importar» en la aplicación.</p>
       <p>En <b>Android</b>, si la instalas desde Chrome, conserva el progreso que tengas en Chrome.</p>
     </>
   )
