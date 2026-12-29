@@ -65,7 +65,7 @@ function moodOf({ hunger, exam, fed, studied, streak, breaks }: { hunger: number
   return fed ? 'feliz' : breaks >= BREAKS.times ? 'receloso' : 'contento'
 }
 
-const FOOD = 'compra/comida/'
+export const FOOD = 'compra/comida/'
 export const foodKey = (id: string, at = Date.now()) => `${FOOD}${id}/${at}`
 
 type Source = Pick<State, 'days' | 'exams' | 'pearls' | 'photo'>
