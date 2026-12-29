@@ -39,7 +39,7 @@ export function ShortText({ text }: { text: string }) {
   const cut = fit !== null
   return (
     <p ref={ref} className="short-text">
-      {cut && !open ? short(text, fit) : text}{cut && ' '}
+      {cut && !open ? short(text, fit) : cut ? `${text} ` : text}
       {cut && <button className="link more-text" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'Ver menos' : 'Ver más'}</button>}
     </p>
   )
