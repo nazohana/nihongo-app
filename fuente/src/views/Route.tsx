@@ -146,7 +146,8 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
         </div>
       ))}</header>
       {closed && <Closed zone={zoneOf(closed)} level={opensAt(state, closed.id)} />}
-      <div className="route-map trip" ref={box} style={{ aspectRatio: `${WIDE} / ${height}` }}>
+      <div className={`route-map ${closed ? '' : 'is-open'}`}>
+      <div className="trip" ref={box} style={{ aspectRatio: `${WIDE} / ${height}` }}>
         {/* Cada mapa va encima del de la zona anterior, que asoma tras su río */}
         <div className="lands">{lands.map((zone, i) => (
           <div key={i} className="land" style={{ ...band(i), zIndex: i, backgroundImage: `url(${BLUR[zone.id]})`, backgroundSize: `100% ${(stepOf(zone) / zone.tall) * 100}%` }}>
@@ -188,8 +189,10 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
             </ol>
           </section>
         ))}
-        {/* Los dos extremos del camino, entre nubes */}
-        {['start', 'end'].map((x) => <div key={x} className={`trip-${x}`} aria-hidden><img className="cloud" src="./ruta/nube-1.webp" alt="" draggable={false} /><img className="cloud right" src="./ruta/nube-2.webp" alt="" draggable={false} /></div>)}
+      </div>
+        {/* Los dos extremos del mapa: arriba, el horizonte; abajo, montañas y nubes que siguen por detrás del botón hasta la barra */}
+        <img className="trip-top" src="./ruta/cima.webp" alt="" draggable={false} />
+        <img className="trip-foot" src="./ruta/pie.webp" alt="" draggable={false} />
       </div>
       {next ? <Go label={goLabel(next)} where={next.kind === 'gift' ? undefined : zoneOf(next.topic).name} onClick={() => (next.kind === 'gift' ? claim(next) : start(testOf(next)))} />
         : <Go label="Repasar todo el N5" onClick={() => start(practice())} />}

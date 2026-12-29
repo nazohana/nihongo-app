@@ -1,6 +1,8 @@
 /* Pestaña «Ruta»: el camino por las zonas de Japón. Los puntos van colocados en % sobre el dibujo (data/route.ts). */
-.page.route { --big: max(46px, min(14.5vw, 62.4px), calc(62.4px + (min(100vw, 620px) - 430px) * .224)); --zoom: 1; --coin: var(--big); max-width: none; padding: 0; min-height: 100%; display: flex; flex-direction: column; }
-.route-map { position: relative; width: 100%; max-width: 620px; margin: 0 auto; }
+.page.route { --big: max(46px, min(14.5vw, 62.4px), calc(62.4px + (min(100vw, 620px) - 430px) * .224)); --zoom: 1; --coin: var(--big); max-width: none; padding: 0; min-height: 100%; display: flex; flex-direction: column; overflow: clip; }
+.route-map { --wide: min(100vw, 620px); position: relative; width: 100%; max-width: 620px; margin: calc(var(--wide) * .2) auto 44px; }
+/* Sin zona cerrada encima, la barra tapa lo primero: el horizonte empieza debajo */
+.route-map.is-open { margin-top: calc(var(--wide) * .2 + 88px); }
 .route-map ol { list-style: none; margin: 0; padding: 0; }
 .route-map li { position: absolute; width: 0; height: 0; }
 .route-line { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -8,7 +10,7 @@
 /* En pantallas anchas las cartas crecen con el mapa, para que el hueco entre ellas no pase de 32px */
 @media (min-width: 480px) { .page.route { --zoom: 1.1; } }
 @media (min-width: 560px) { .page.route { --zoom: 1.3; } }
-@media (min-width: 620px) { .route-map { border-inline: var(--border); } }
+@media (min-width: 620px) { .trip, .trip-foot { border-inline: var(--border); } }
 
 /* La barra de la zona, una carta que flota sobre el mapa: no ocupa sitio. Se avanza hacia arriba: en cada río la que se va baja y la siguiente entra por encima, a la vez */
 .zone-head { position: sticky; top: 0; z-index: 3; height: 0; }
@@ -23,7 +25,7 @@
 
 /* El camino: las zonas, una encima de otra, la primera abajo. Los dibujos van en una capa y los puntos en otra, encima de todos. */
 /* clip: con hidden, scrollIntoView movería el mapa por dentro */
-.trip { overflow: hidden; overflow: clip; background: #a8ab45; }
+.trip { position: relative; overflow: hidden; overflow: clip; background: #a8ab45; }
 .lands { position: absolute; inset: 0; isolation: isolate; overflow: hidden; overflow: clip; }
 .land, .trip > .route-line, .trip > section { position: absolute; left: 0; width: 100%; }
 .land { background-repeat: no-repeat; }
@@ -32,16 +34,13 @@
 .trip .line-done { stroke: #58a618; stroke-width: 20; stroke-linecap: butt; stroke-dasharray: 1; transition: stroke-dashoffset 1.1s ease-in-out; }
 
 /* Dos zonas seguidas se pisan: sin esto taparía al dedo la carta de un test final */
-.trip > section { pointer-events: none; }
+.trip > section { z-index: 1; /* por encima de los extremos */ pointer-events: none; }
 .trip > section button { pointer-events: auto; }
 .trip [data-zone] { position: absolute; left: 0; width: 1px; pointer-events: none; }
 
-.cloud { position: absolute; top: 50%; left: -13%; width: 50%; height: auto; translate: 0 -58%; }
-.cloud.right { left: auto; right: -13%; translate: 0 -38%; }
-.trip-start, .trip-end { position: absolute; left: 0; right: 0; height: 2%; max-height: 60px; }
-.trip-start { bottom: 0; }
-.trip-end { top: 0; }
-.trip-start .cloud { width: 62%; }
+/* Los extremos (scripts/extremos_ruta.py) pisan el mapa y tapan su corte y el del camino. El de abajo sigue por detrás del botón, hasta donde llegue la página */
+.trip-top { position: absolute; bottom: calc(100% - var(--wide) * .08); left: 0; width: 100%; height: auto; pointer-events: none; }
+.trip-foot { position: absolute; top: calc(100% - var(--wide) * .12); left: 0; width: 100%; height: auto; pointer-events: none; }
 
 /* Punto del camino: una ficha cuadrada con canto, como la del test, y el nombre debajo */
 .step { position: absolute; left: 0; top: 0; translate: -50% calc(var(--coin) / -2); width: var(--coin); display: flex; flex-direction: column; align-items: center; }
