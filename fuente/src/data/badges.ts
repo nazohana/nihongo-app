@@ -24,6 +24,8 @@ export interface BadgeWeek {
   omamori?: true
   /** japonés con furigana | español. El badge es el 8; los otros siete, solo de las dos primeras semanas, eran los de cada día. */
   names: Record<number, string>
+  /** Nombre corto para la etiqueta de Perfil, si el suyo, hasta la coma, es largo */
+  short?: string
 }
 
 export const BADGE_WEEKS: BadgeWeek[] = [
@@ -32,6 +34,7 @@ export const BADGE_WEEKS: BadgeWeek[] = [
     theme: 'コイ|La carpa',
     promo: 'En Japón la carpa es símbolo de constancia: nada contra la corriente y, según la leyenda, la que remonta la cascada se convierte en dragón.',
     kind: 'kami', art: 'carpa', stone: { base: 'kami', flip: true, tone: 'hue-rotate(150deg) saturate(.7)' }, glow: { kanji: '鯉', color: '#2fd0b5' }, omamori: true,
+    short: 'Kami de la carpa',
     names: {
       1: '川{かわ}の 石{いし}|Piedras del río', 2: '水草{みずくさ}|Una planta acuática', 3: 'ハスの つぼみ|Capullo de loto', 4: 'ハスの 花{はな}|Flor de loto',
       5: '青{あお}い コイ|Carpa azul', 6: 'サンゴの 庭{にわ}|Jardín de coral', 7: '白{しろ}い 波{なみ}|Olas blancas', 8: '滝{たき}を 登{のぼ}る コイ|Carpa que remonta la cascada',

@@ -1,15 +1,16 @@
 import { FOODS } from '../data/shop'
 import { spiritLines } from '../data/spiritVoices'
-import { foodImg, kindName, useCare, type Care } from '../lib/spirits'
+import { foodImg, kindName, spiritTitle, useCare, type Care } from '../lib/spirits'
 import { setPhoto, useStore } from '../lib/store'
 import './stone.css'
 
-export const KindTag = ({ kind, children }: { kind: Care['kind']; children?: string }) => <span className={`kind-tag kind-${kind}`}>{kindName(kind)}{children}</span>
+export const KindTag = ({ kind, children }: { kind: Care['kind']; children?: string }) => <span className={`kind-tag kind-${kind}`}>{children ?? kindName(kind)}</span>
 
-/** Bajo el nombre, en Perfil: qué es quien acompaña */
+/** Bajo el nombre, en Perfil: qué es quien acompaña y cómo se llama */
 export function CompanionTag() {
   const care = useCare()
-  return care ? <KindTag kind={care.kind}> acompañante</KindTag> : null
+  const photo = useStore((s) => s.photo) || ''
+  return care ? <KindTag kind={care.kind}>{spiritTitle(photo)}</KindTag> : null
 }
 
 /** En Perfil: lo que cuenta quien te acompaña, con su voz, en el mismo pergamino que la piedra. Abre su comida, en la tienda. Una leyenda descansa siempre, así que no sale. */
