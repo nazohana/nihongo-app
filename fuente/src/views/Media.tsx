@@ -16,7 +16,6 @@ import { catName, someWords } from './Vocab'
 import { isMissionDone, missionOnRoute, missionScore, monthThemes, stageOf, type Theme } from '../lib/mission'
 import { visibleTopics } from '../lib/modules'
 import { currentTopic, opensAt, stepNow, testOf } from '../lib/route'
-import { orResume } from '../lib/unfinished'
 import { Es } from '../lib/furigana'
 import { getState, useStore, type State } from '../lib/store'
 import type { Story } from '../lib/stories'
@@ -85,18 +84,18 @@ function MissionCard({ mission, week, start, onRoute, onRanking }: { mission: Mi
     }
     if (kind === 'alfabeto') {
       const script = weeklyScript(state, week)
-      return { tag: 'Alfabeto', img: `./cards/${id}.webp`, title: script.title, text: id.startsWith('kanji-') ? 'Practica qué significan y cómo se leen.' : 'Practica cómo se lee cada carácter.', onOpen: () => start(orResume(scriptSpec(script))) }
+      return { tag: 'Alfabeto', img: `./cards/${id}.webp`, title: script.title, text: id.startsWith('kanji-') ? 'Practica qué significan y cómo se leen.' : 'Practica cómo se lee cada carácter.', onOpen: () => start(scriptSpec(script)) }
     }
     if (kind === 'vocabulario') {
       const cat = weeklyCat(state, week)
-      return { tag: 'Vocabulario', img: cat.img ?? `./cards/${id}.webp`, title: catName(cat), text: `Practica ${someWords(id)} y más.`, onOpen: () => start(orResume(catSpec(cat))) }
+      return { tag: 'Vocabulario', img: cat.img ?? `./cards/${id}.webp`, title: catName(cat), text: `Practica ${someWords(id)} y más.`, onOpen: () => start(catSpec(cat)) }
     }
     if (kind === 'karaoke') {
       const song = weeklySong(week)
-      return { tag: 'Karaoke', img: `./media/${song.id}.webp`, title: song.title, text: `${song.es}. Canta la canción y practica con sus palabras.`, onOpen: () => start(orResume(songSpec(song, week))) }
+      return { tag: 'Karaoke', img: `./media/${song.id}.webp`, title: song.title, text: `${song.es}. Canta la canción y practica con sus palabras.`, onOpen: () => start(songSpec(song, week)) }
     }
     const { story } = weeklyStories(state, week)
-    return { tag: 'Historieta', img: `./scenes/${story.pages[0].pic}.webp`, title: story.title, text: 'Lee la historieta y responde 5 preguntas.', onOpen: () => start(orResume(storySpec(story, week))) }
+    return { tag: 'Historieta', img: `./scenes/${story.pages[0].pic}.webp`, title: story.title, text: 'Lee la historieta y responde 5 preguntas.', onOpen: () => start(storySpec(story, week)) }
   }
   const { tag, ...props } = card(), counted = kind === 'practicas' || kind === 'zona'
   return <WeeklyCard {...props} tag={done ? '✓ Hecha' : tag} done={done} pct={pct} week={done ? week : undefined} ace={goal === 1 ? aceOf(state, week, mission) : undefined}
@@ -117,7 +116,7 @@ const dateTag = (week: string) => dayName(week).replace(/ de (...).*/, ' $1')
 
 /** Módulo de Home del karaoke o de las historietas: la de esta semana; «Ver todas las canciones» o «… historietas» abre su sección */
 export function WeeklySection({ place, start, onOpen }: { place: WeeklyPlace; start: StartQuiz; onOpen: () => void }) {
-  const now = itemOf(useMonth(place, (spec) => start(orResume(spec))))
+  const now = itemOf(useMonth(place, start))
   const song = place === 'karaoke', what = song ? now.es : now.title
   const text = now.done ? `${now.about} Ya la has hecho, con un ${now.pct ?? 0}%.` : now.about
   return <WeeklyModule all={song ? 'Ver todas las canciones' : 'Ver todas las historietas'} place={place} title={song ? `¡Canta «${what}»!` : `¡Lee «${what}»!`} text={text} onOpen={onOpen} button={{ label: TEXT[place].button, onClick: now.open }} />
@@ -151,7 +150,7 @@ const learn = (zone: Zone, start: StartQuiz) => start(moreSpec(zone, getState(),
 export function ZoneSection({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
   const zone = useStore(zoneNow)
   return <WeeklyModule all="Ver todas las zonas de Japón" place="japon" img={`zona-${zone.id}`} title={`Descubre ${zone.name}`} text={ZONE_ABOUT[zone.id]} onOpen={onOpen}
-    button={{ label: `Aprender sobre ${zone.name}`, onClick: () => start(orResume(moreSpec(zone, getState(), weekOf()))) }} />
+    button={{ label: `Aprender sobre ${zone.name}`, onClick: () => start(moreSpec(zone, getState(), weekOf())) }} />
 }
 
 /** Su página: todas las zonas, abiertas las mismas que en la Ruta */

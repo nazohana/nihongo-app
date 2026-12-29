@@ -160,7 +160,7 @@ export function jlptSwap(id: string, acts: Activity[]): Activity | null {
   return jlptActivity(next)
 }
 
-/** Test a medias, guardado en este dispositivo para seguir por la misma pregunta: el Test JLPT (id = nivel) y los duelos (id = duelo-<id>) */
+/** Test a medias, guardado en este dispositivo para seguir por la misma pregunta: el Test JLPT (id = nivel) */
 export interface TestSave<R> { activities: Activity[]; results: R[]; idx: number; score: number; parts: PartScore; seconds: number; /** Cuándo se guardó (lib/reminders.ts) */ at?: number }
 const saveKey = (id: string) => `nihongo-jlpt-${id}`
 export const loadTest = (id: string): TestSave<never> | undefined => { try { return JSON.parse(localStorage.getItem(saveKey(id)) ?? 'null') ?? undefined } catch { return undefined } }

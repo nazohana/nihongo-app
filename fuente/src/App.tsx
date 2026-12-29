@@ -27,6 +27,7 @@ import { BadgeNews } from './components/Badges'
 import { SaveAsk } from './components/SaveAsk'
 import { hasAccount, syncReminder } from './lib/account'
 import { halfTest, reminderTest } from './lib/reminders'
+import { unfinishedOf } from './lib/unfinished'
 import { Welcome } from './components/Welcome'
 import { PearlChip } from './components/Pearls'
 import { LevelPathView } from './components/LevelPath'
@@ -118,6 +119,7 @@ export default function App({ ready }: { ready: boolean }) {
     setQuiz(null)
     setAsking(false)
     if (quiz?.jlpt) syncReminder()
+    else if (quiz && unfinishedOf(quiz.scope)) showSnack({ text: 'Test guardado. Lo tienes en Home para continuar.', ms: 3000 })
     if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
   }
   /** Tema abierto desde el camino de niveles, en su pestaña: los del N5 están en Ruta. `n` cambia cada vez */

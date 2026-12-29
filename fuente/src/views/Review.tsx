@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { Header, Icon } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
-import { ContinueIn } from '../components/Continue'
 import { showSnack } from '../components/Snackbar'
 import { markLearned, refKey, toggleMark, useStore, type ReviewEntry } from '../lib/store'
 import { testLength } from '../lib/pace'
@@ -103,7 +102,6 @@ export function ReviewView({ start, onBack }: { start: StartQuiz; onBack: () => 
   return (
     <div className="page">
       <Header title="Repaso" jp="ふくしゅう" onBack={onBack} />
-      <ContinueIn start={start} has={(scope) => scope.startsWith('repaso')} />
       {all.length === 0 ? (
         <div className="empty">
           <div className="big-emoji"><Icon name="trofeo" size={96} /></div>

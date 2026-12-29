@@ -26,7 +26,6 @@ import { shuffle } from './random'
 import { stepsOf, testOf } from './route'
 import type { State } from './store'
 import type { Topic } from './types'
-import { orResume } from './unfinished'
 import { weekOf } from './badges'
 import { shortEs } from './visual'
 import { songAbout, songId, storyId, weeklySong, weeklyStories } from './weekly'
@@ -116,7 +115,7 @@ export function reelsOf(s: State): Reel[] {
 
 /** Acierto medio, en %. Es una estimación (hitRate): la app no recoge las notas de la gente. */
 export const rateOf = (r: Reel) => hitRate(r.id, 10)
-/** Su actividad; si se dejó a medias, sigue por donde iba */
+/** Su actividad */
 export function reelQuiz(r: Reel, s: State): QuizSpec {
-  return orResume(r.spec(s))
+  return r.spec(s)
 }
