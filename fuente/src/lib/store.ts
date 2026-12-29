@@ -367,14 +367,26 @@ export function importState(json: string) {
 
 /** Mes en que empezó la app */
 export const FIRST_MONTH = '2026-12'
-type XpSource = Pick<State, 'xp' | 'log' | 'duels'>
+type XpSource = Pick<State, 'xp' | 'log' | 'duels' | 'pearls'>
 /** Puntos de los duelos que terminaron en los días que cumplen `when` */
 const duelXp = (s: XpSource, when: (day: string) => boolean) => Object.values(s.duels).reduce((sum, { end }) => sum + (end && when(studyDay(new Date(end.at))) ? end.xp : 0), 0)
-/** Toda la XP, con lo ganado y perdido en duelos: con ella sale el nivel. `until`: solo hasta el final de ese mes («AAAA-MM») o año («AAAA»). */
+/** Experiencia ganada por el puesto en el ranking de un mes: experiencia/<AAAA-MM>/<n>, en State.pearls. Sube el nivel, pero no cuenta para ningún ranking ni se multiplica. */
+export const PRIZE_XP = 'experiencia/'
+/** La de los rankings de los meses que cumplen `when`, que recibe el mes en que se entrega: el siguiente. Una por mes, la mejor. */
+function prizeXp(s: XpSource, when: (month: string) => boolean) {
+  const best: Record<string, number> = {}
+  for (const k in s.pearls) if (k.startsWith(PRIZE_XP)) {
+    const [, month, n] = k.split('/'), [y, m] = month.split('-').map(Number)
+    const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`
+    if (when(next)) best[month] = Math.max(best[month] ?? 0, +n)
+  }
+  return Object.values(best).reduce((sum, n) => sum + n, 0)
+}
+/** Toda la XP, con lo ganado y perdido en duelos y los premios del ranking: con ella sale el nivel. `until`: solo hasta el final de ese mes («AAAA-MM») o año («AAAA»). */
 export function totalXp(s: XpSource, until = '9999') {
   const later = (day: string) => day.slice(0, until.length) > until
   const after = Object.entries(s.log).reduce((sum, [day, v]) => sum + (later(day) ? v[4] : 0), 0)
-  return Math.max(0, Math.max(0, s.xp - after) + duelXp(s, (day) => !later(day)))
+  return Math.max(0, Math.max(0, s.xp - after) + duelXp(s, (day) => !later(day))) + prizeXp(s, (month) => !later(month))
 }
 /** XP de un mes («AAAA-MM») o de un año («AAAA»). La del primero es el total hasta entonces, porque sus primeros días no tienen resumen. */
 function periodXp(s: XpSource, period: string) {
@@ -385,8 +397,8 @@ function periodXp(s: XpSource, period: string) {
 export const thisMonth = () => studyDay().slice(0, 7)
 /** XP de un mes: la que cuenta para el ranking (lib/ranking.ts) */
 export const monthXp = (s: XpSource, month = thisMonth()) => periodXp(s, month)
-/** XP de un año, para su resumen (lib/year.ts) */
-export const yearXp = (s: XpSource, year = studyDay().slice(0, 4)) => periodXp(s, year)
+/** XP de un año, para su resumen (lib/year.ts), con los premios del ranking. En el primero ya van en el total. */
+export const yearXp = (s: XpSource, year = studyDay().slice(0, 4)) => periodXp(s, year) + (FIRST_MONTH.startsWith(year) ? 0 : prizeXp(s, (month) => month.startsWith(year)))
 
 /** XP que hace falta para llegar a un nivel */
 export const levelXp = (lv: number) => 50 * (lv - 1) ** 2

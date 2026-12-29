@@ -124,6 +124,8 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 @keyframes metal-rays { to { transform: rotate(1turn); } }
 .omamori-stage, .is-metal .omamori-prize { position: relative; }
 .omamori-stage h2 small { display: block; font-size: 1.25em; color: #ffd84d; }
+.omamori-xp { display: block; font-size: .8em; }
+.omamori-xp .xp-ico { height: 1em; width: auto; }
 .is-metal .omamori-stage h2 small, .is-turned h2 small { color: rgb(var(--glow)); }
 .is-metal .omamori { touch-action: none; -webkit-user-select: none; user-select: none; }
 .is-metal .omamori::before { background: radial-gradient(closest-side, rgba(var(--glow), .75), rgba(var(--glow), 0)); animation: metal-halo 2.4s ease-in-out infinite; }

@@ -60,12 +60,6 @@ export function Avatar() {
 }
 
 const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
-/** Qué marco se lleva y por qué */
-function useFrameText() {
-  const { won, place, month } = useMyFrame(), mine = won !== 'bronce'
-  return `Llevas el ${frameName(won)}${mine ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}. Solo puedes usarlo en ${monthWord(addMonths(month, 1))}` : ''}. Si acabas este mes en uno de los tres primeros puestos, ganas uno nuevo.`
-}
-
 /** Tu foto con un marco, para enseñarlo al ganarlo. Una leyenda lleva el suyo, así que con ella se ve el gato. */
 export function FramedPhoto({ tier }: { tier: Tier }) {
   const photo = useStore((s) => s.photo)
@@ -310,28 +304,6 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
 }
 export const BadgesModule = ({ onMore }: { onMore: () => void }) => <WeekPuzzle onMore={onMore} />
 
-/** Los marcos de la foto y el puesto que da cada uno */
-function Frames() {
-  const text = useFrameText()
-  const mine = useMyFrame().tier
-  const photo = useStore((s) => s.photo)
-  return (
-    <section className="card-section badge-section">
-      <h2>Marcos del ranking</h2>
-      <p className="muted">{text}{photo?.startsWith('leyenda/') && ' Ahora no lo ves porque te acompaña una leyenda, que lleva su propio marco.'}</p>
-      <div className="frame-grid">
-        {FRAMES.map((f) => (
-          <div key={f.tier} className={`frame ${f.tier === mine ? 'on' : 'off'}`}>
-            <FramedPhoto tier={f.tier} />
-            <b>{f.place ? f.tier : 'básico'}</b>
-            <small>{f.place ? `puesto ${f.place}` : 'para todos'}</small>
-          </div>
-        ))}
-      </div>
-    </section>
-  )
-}
-
 export function BadgesView({ onBack }: { onBack: () => void }) {
   const done = useDone()
   const gifts = useStore((s) => s.gifts)
@@ -353,7 +325,6 @@ export function BadgesView({ onBack }: { onBack: () => void }) {
           ? <div className="badge-grid">{weeks.map((i) => <Slot key={i.id} item={i} onOpen={setOpen} />)}</div>
           : <p className="muted">Aquí irán los espíritus que invoques.</p>}
       </section>
-      <Frames />
       <section className="card-section badge-section">
         <h2>Leyendas</h2>
         <p className="muted">Una por cada año con una racha de {LEGEND_MIN} días o más. Se entrega al terminar el año.</p>
