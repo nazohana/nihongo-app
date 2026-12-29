@@ -112,7 +112,7 @@ export const t09: Topic = {
   {
    "id": "t09s2",
    "title": "9.2 Contadores",
-   "theory": "## Cada cosa se cuenta a su manera\n| contador | se usa para | ejemplos |\n|---|---|---|\n| 〜つ | cosas en general (1-10) | 一{ひと}つ, 二{ふた}つ, 三{みっ}つ |\n| 〜枚{まい} | cosas planas: papel, camisas, sellos | 一枚{いちまい} |\n| 〜台{だい} | máquinas y vehículos | 一台{いちだい} |\n| 〜本{ほん} | cosas largas: botellas, lápices | 一本{いっぽん}, 二本{にほん}, 三本{さんぼん} |\n| 〜人{にん} | personas | 一人{ひとり}, 二人{ふたり}, 三人{さんにん} |\n\n## Posición\nEl número con contador va **después** de la partícula y **antes** del verbo:\n> りんごを 三{みっ}つ 買{か}いました。 | Compré tres manzanas.\n> 切手{きって}を 二枚{にまい} ください。 | Deme dos sellos.",
+   "theory": "## Cada cosa se cuenta a su manera\n| contador | se usa para | ejemplos |\n|---|---|---|\n| 〜つ | cosas en general (1-10) | 一{ひと}つ, 二{ふた}つ, 三{みっ}つ |\n| 〜枚{まい} | cosas planas: papel, camisas, sellos | 一枚{いちまい} |\n| 〜台{だい} | máquinas y vehículos | 一台{いちだい} |\n| 〜本{ほん} | cosas largas: botellas, lápices | 一本{いっぽん}, 二本{にほん}, 三本{さんぼん} |\n| 〜個{こ} | cosas pequeñas y compactas: mandarinas, huevos | 一個{いっこ}, 二個{にこ}, 三個{さんこ} |\n| 〜人{にん} | personas | 一人{ひとり}, 二人{ふたり}, 三人{さんにん} |\n\n## Posición\nEl número con contador va **después** de la partícula y **antes** del verbo:\n> りんごを 三{みっ}つ 買{か}いました。 | Compré tres manzanas.\n> 切手{きって}を 二枚{にまい} ください。 | Deme dos sellos.\n\n## Preguntar cuántos\nCon 〜つ se pregunta **いくつ**. Con los demás, **何{なん}** + contador: 何枚{なんまい}, 何人{なんにん}, 何回{なんかい}…\n\n## Cuántas veces: [periodo] に [número] 回{かい}\n> 一週間{いっしゅうかん}に 二回{にかい} | dos veces por semana\n> 一{いっ}か月{げつ}に 一回{いっかい} | una vez al mes\n> 一年{いちねん}に 三回{さんかい} | tres veces al año\n\nSi cuentas días en lugar de veces, usa los del calendario: 一週間{いっしゅうかん}に 六日{むいか} (seis días a la semana).\n\n## だけ: solo\n> みかんを 二個{にこ}だけ 食{た}べました。 | Me comí solo dos mandarinas.\n\n## Contar con 正{せい}\nDonde aquí hacemos cuatro palitos y uno cruzado, en Japón escriben **正{せい}**, un kanji de cinco trazos: cada 正{せい} completo son cinco.",
    "items": [
     {
      "id": "g09201",
@@ -206,6 +206,44 @@ export const t09: Topic = {
       {
        "jp": "四枚{よんまい} シャツを 買{か}いました。",
        "why": "El número va detrás de を, no delante del sustantivo."
+      }
+     ]
+    },
+    {
+     "id": "g09206",
+     "jp": "一週間{いっしゅうかん}[に] 二回{にかい} 日本語{にほんご}を 勉強{べんきょう}します。",
+     "es": "Estudio japonés dos veces por semana.",
+     "blank": [
+      {
+       "t": "から",
+       "why": "から es «desde»."
+      },
+      {
+       "t": "を",
+       "why": "を marca el objeto directo."
+      },
+      {
+       "t": "と",
+       "why": "と es «con» o «y»."
+      }
+     ]
+    },
+    {
+     "id": "g09207",
+     "jp": "りんごを 一{ひと}つだけ ください。",
+     "es": "Deme solo una manzana.",
+     "esTraps": [
+      {
+       "es": "Deme una manzana más.",
+       "why": "だけ es «solo»; «una más» sería もう 一{ひと}つ."
+      },
+      {
+       "es": "Deme todas las manzanas.",
+       "why": "一{ひと}つ es una."
+      },
+      {
+       "es": "Solo quiero ver las manzanas.",
+       "why": "ください es «deme»."
       }
      ]
     }

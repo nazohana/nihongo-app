@@ -65,6 +65,9 @@ b 泳{およ}んで | んで es para み・び・に.
 2. Estado resultante: vivir en, estar casado, conocer…
 > 大阪{おおさか}に 住{す}んで います。 | Vivo en Osaka.
 > 結婚{けっこん}して います。 | Estoy casado/a.
+> 車{くるま}を 持{も}って います。 | Tengo coche.
+3. Lo que haces **de forma habitual** en esta época:
+> 日本語{にほんご}を 勉強{べんきょう}して います。 | Estudio japonés.
 = ここに 名前{なまえ}を [書{か}いて] ください。 | Escriba aquí su nombre, por favor.
 b 書{か}きます | ください necesita la forma て delante.
 b 書{か}きて | La forma て de 書{か}きます es 書{か}いて.
@@ -85,6 +88,10 @@ e El Sr. Tanaka habló por teléfono. | No es pasado.
 t 姉{あね}は 結婚{けっこん}します。 | Significa «se casará».
 t 姉{あね}は 結婚{けっこん}して ください。 | て ください es una petición.
 t 妹{いもうと}は 結婚{けっこん}して います。 | 妹{いもうと} es hermana menor.
+= 私{わたし}は 車{くるま}を [持{も}って] います。 | Tengo coche.
+b 持{も}ちて | ち cambia a って: 持{も}って.
+b 持{も}んで | んで es para み, び y に.
+b 持{も}いて | いて es para き: 書{か}いて.
 @sub 11.3 〜ても いいです / 〜ては いけません
 @theory
 ## Permiso: 〜ても いいです

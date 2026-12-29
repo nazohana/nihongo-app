@@ -190,7 +190,7 @@ export const t13: Topic = {
   {
    "id": "t13s3",
    "title": "13.3 〜く／〜に なります",
-   "theory": "## Convertirse, llegar a ser\n- Adjetivo い: い → **く** なります: 寒{さむ}い → 寒{さむ}**く** なります\n- Adjetivo な y sustantivo: **に** なります: 元気{げんき}**に** なります, 医者{いしゃ}**に** なります\n\n> 暗{くら}く なりました。 | Ha oscurecido.\n> 日本語{にほんご}が 上手{じょうず}に なりました。 | He mejorado en japonés.\n> 二十歳{はたち}に なりました。 | He cumplido 20 años.",
+   "theory": "## Convertirse, llegar a ser\n- Adjetivo い: い → **く** なります: 寒{さむ}い → 寒{さむ}**く** なります\n- Adjetivo な y sustantivo: **に** なります: 元気{げんき}**に** なります, 医者{いしゃ}**に** なります\n\n> 暗{くら}く なりました。 | Ha oscurecido.\n> 少{すこ}し よく なりました。 | Estoy un poco mejor. (いい → よく)\n> 日本語{にほんご}が 上手{じょうず}に なりました。 | He mejorado en japonés.\n> 二十歳{はたち}に なりました。 | He cumplido 20 años.\n\n## Con otros verbos: cómo haces algo\nEl mismo cambio convierte el adjetivo en adverbio:\n> 早{はや}く 起{お}きます。 | Me levanto temprano. (早{はや}い → 早{はや}く)\n> きれいに 書{か}きます。 | Escribo con buena letra. (きれい → きれいに)\n\n## Ya no: もう + negativo\n> もう 痛{いた}くないです。 | Ya no me duele.",
    "items": [
     {
      "id": "g13301",
@@ -267,13 +267,51 @@ export const t13: Topic = {
        "why": "Con なります el sujeto va con が."
       }
      ]
+    },
+    {
+     "id": "g13305",
+     "jp": "昨日{きのう}は [遅{おそ}く] 寝{ね}ました。",
+     "es": "Ayer me acosté tarde.",
+     "blank": [
+      {
+       "t": "遅{おそ}い",
+       "why": "Delante de un verbo, い cambia a く."
+      },
+      {
+       "t": "遅{おそ}いに",
+       "why": "に es para los adjetivos な; los い cambian a く."
+      },
+      {
+       "t": "遅{おそ}いく",
+       "why": "Hay que quitar la い: 遅{おそ}く."
+      }
+     ]
+    },
+    {
+     "id": "g13306",
+     "jp": "もう 頭{あたま}が 痛{いた}くないです。",
+     "es": "Ya no me duele la cabeza.",
+     "esTraps": [
+      {
+       "es": "Todavía me duele la cabeza.",
+       "why": "«Todavía» es まだ, y la frase es negativa."
+      },
+      {
+       "es": "Ayer no me dolía la cabeza.",
+       "why": "Está en presente: 痛{いた}くないです."
+      },
+      {
+       "es": "Ya me duele la cabeza otra vez.",
+       "why": "痛{いた}くない es negativo: «no duele»."
+      }
+     ]
     }
    ]
   },
   {
    "id": "t13s4",
    "title": "13.4 Estilo informal",
-   "theory": "## Hablar con amigos y familia\nEn confianza se usan las formas simples en vez de です/ます.\n\n| educado | informal |\n|---|---|\n| 行{い}きます | 行{い}く |\n| 行{い}きません | 行{い}かない |\n| 行{い}きました | 行{い}った |\n| 行{い}きませんでした | 行{い}かなかった |\n| 高{たか}いです | 高{たか}い |\n| 暇{ひま}です | 暇{ひま}だ (o 暇{ひま}) |\n| 学生{がくせい}です | 学生{がくせい}だ |\n\nLas preguntas informales terminan con entonación ascendente, sin か:\n> 明日{あした} 来{く}る？ | ¿Vienes mañana?\n> うん、行{い}く。 | Sí, voy.",
+   "theory": "## Hablar con amigos y familia\nEn confianza se usan las formas simples en vez de です/ます.\n\n| educado | informal |\n|---|---|\n| 行{い}きます | 行{い}く |\n| 行{い}きません | 行{い}かない |\n| 行{い}きました | 行{い}った |\n| 行{い}きませんでした | 行{い}かなかった |\n| 高{たか}いです | 高{たか}い |\n| 暇{ひま}です | 暇{ひま}だ (o 暇{ひま}) |\n| 学生{がくせい}です | 学生{がくせい}だ |\n\nEntre amigos, «pero» es **けど**: 高{たか}いけど、おいしい (es caro, pero está rico). Y «¿por qué?», **なんで**.\n\nLas preguntas informales terminan con entonación ascendente, sin か:\n> 明日{あした} 来{く}る？ | ¿Vienes mañana?\n> うん、行{い}く。 | Sí, voy.",
    "items": [
     {
      "id": "g13401",

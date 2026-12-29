@@ -112,7 +112,7 @@ export const t08: Topic = {
   {
    "id": "t08s2",
    "title": "8.2 Transporte で y compañía と",
-   "theory": "## Medio de transporte: で\n> バスで 学校{がっこう}へ 行{い}きます。 | Voy a la escuela en autobús.\n> 何{なん}で 来{き}ましたか。 | ¿En qué has venido?\n\nA pie es **歩{ある}いて**, sin で:\n> 駅{えき}から 歩{ある}いて 帰{かえ}りました。 | Volví andando desde la estación.\n\n## Con quién: と\n> 家族{かぞく}と 行{い}きます。 | Voy con mi familia.\n> 一人{ひとり}で 行{い}きます。 | Voy solo. (¡con で!)\n\n## Desde … hasta\n> うちから 駅{えき}まで 自転車{じてんしゃ}で 行{い}きます。 | De casa a la estación voy en bici.",
+   "theory": "## Medio de transporte: で\n> バスで 学校{がっこう}へ 行{い}きます。 | Voy a la escuela en autobús.\n> 何{なん}で 来{き}ましたか。 | ¿En qué has venido?\n\nA pie es **歩{ある}いて**, sin で:\n> 駅{えき}から 歩{ある}いて 帰{かえ}りました。 | Volví andando desde la estación.\n\n## Con quién: と\n> 家族{かぞく}と 行{い}きます。 | Voy con mi familia.\n> 一人{ひとり}で 行{い}きます。 | Voy solo. (¡con で!)\n\n## Desde … hasta\n> うちから 駅{えき}まで 自転車{じてんしゃ}で 行{い}きます。 | De casa a la estación voy en bici.\n\n## Subir y bajar: に 乗{の}ります / を 降{お}ります\nTe subes **a** un transporte con **に** y te bajas **de** él con **を**:\n> 地下鉄{ちかてつ}に 乗{の}ります。 | Subo al metro.\n> 地下鉄{ちかてつ}を 降{お}ります。 | Me bajo del metro.\n\n## ¿Cuánto se tarda? どのぐらい かかりますか\n> うちから 会社{かいしゃ}まで どのぐらい かかりますか。 | ¿Cuánto se tarda de casa al trabajo?\n> 三十分{さんじゅっぷん}ぐらい かかります。 | Se tarda unos treinta minutos.\n\n**ぐらい** (o **くらい**) detrás de una cantidad es «más o menos».",
    "items": [
     {
      "id": "g08201",
@@ -222,13 +222,89 @@ export const t08: Topic = {
        "why": "«Con quién» sería だれと."
       }
      ]
+    },
+    {
+     "id": "g08206",
+     "jp": "地下鉄{ちかてつ}[に] 乗{の}ります。",
+     "es": "Subo al metro.",
+     "blank": [
+      {
+       "t": "を",
+       "why": "を va con 降{お}ります (bajar); con 乗{の}ります se usa に."
+      },
+      {
+       "t": "の",
+       "why": "の une sustantivos."
+      },
+      {
+       "t": "が",
+       "why": "El metro no es quien sube."
+      }
+     ]
+    },
+    {
+     "id": "g08207",
+     "jp": "次{つぎ}の 駅{えき}で 電車{でんしゃ}[を] 降{お}ります。",
+     "es": "Me bajo del tren en la próxima estación.",
+     "blank": [
+      {
+       "t": "に",
+       "why": "に va con 乗{の}ります (subir); con 降{お}ります se usa を."
+      },
+      {
+       "t": "へ",
+       "why": "へ indica dirección."
+      },
+      {
+       "t": "と",
+       "why": "と es «con» (una persona)."
+      }
+     ]
+    },
+    {
+     "id": "g08208",
+     "jp": "うちから 会社{かいしゃ}まで [どのぐらい] かかりますか。",
+     "es": "¿Cuánto tiempo se tarda de casa al trabajo?",
+     "blank": [
+      {
+       "t": "いくら",
+       "why": "いくら pregunta por el dinero."
+      },
+      {
+       "t": "いつ",
+       "why": "いつ es «cuándo»."
+      },
+      {
+       "t": "どこ",
+       "why": "どこ es «dónde»."
+      }
+     ]
+    },
+    {
+     "id": "g08209",
+     "jp": "三十分{さんじゅっぷん}ぐらい かかります。",
+     "es": "Se tarda unos treinta minutos.",
+     "esTraps": [
+      {
+       "es": "Se tarda unas tres horas.",
+       "why": "三十分{さんじゅっぷん} son treinta minutos."
+      },
+      {
+       "es": "Faltan treinta minutos exactos.",
+       "why": "ぐらい es «más o menos» y かかります, «se tarda»."
+      },
+      {
+       "es": "Cuesta unos treinta yenes.",
+       "why": "分{ふん} son minutos, no yenes."
+      }
+     ]
     }
    ]
   },
   {
    "id": "t08s3",
    "title": "8.3 Situar edificios",
-   "theory": "## ¿Dónde está? 〜は どこですか / 〜は どこに ありますか\n> 郵便局{ゆうびんきょく}は どこに ありますか。 | ¿Dónde está la oficina de correos?\n> 銀行{ぎんこう}の となりに あります。 | Está al lado del banco.\n\n## Describir el barrio\n> 駅{えき}の 前{まえ}に 大{おお}きい スーパーが あります。 | Delante de la estación hay un supermercado grande.\n> この 町{まち}に 古{ふる}い お寺{てら}が あります。 | En esta ciudad hay un templo antiguo.\n\n## Recordatorio\n- **[lugar]に [edificio]が あります**: presenta algo nuevo\n- **[edificio]は [lugar]に あります**: dice dónde está algo conocido",
+   "theory": "## ¿Dónde está? 〜は どこですか / 〜は どこに ありますか\n> 郵便局{ゆうびんきょく}は どこに ありますか。 | ¿Dónde está la oficina de correos?\n> 銀行{ぎんこう}の となりに あります。 | Está al lado del banco.\n\n## Describir el barrio\n> 駅{えき}の 前{まえ}に 大{おお}きい スーパーが あります。 | Delante de la estación hay un supermercado grande.\n> この 町{まち}に 古{ふる}い お寺{てら}が あります。 | En esta ciudad hay un templo antiguo.\n\n## Los castillos\nUn castillo es **お城{しろ}**, pero en los nombres se lee **〜城{じょう}**: 大阪城{おおさかじょう} (el castillo de Osaka).\n\n## Recordatorio\n- **[lugar]に [edificio]が あります**: presenta algo nuevo\n- **[edificio]は [lugar]に あります**: dice dónde está algo conocido",
    "items": [
     {
      "id": "g08301",
@@ -330,7 +406,7 @@ export const t08: Topic = {
   {
    "id": "t08s4",
    "title": "8.4 Razones con から",
-   "theory": "## [razón] から、[resultado]\n**から** al final de una frase significa «porque»: la razón va **primero**.\n> 時間{じかん}が ありませんから、タクシーで 行{い}きます。 | Como no tengo tiempo, voy en taxi.\n\nPara responder a **どうして** (¿por qué?), termina la frase con から:\n> どうして 歩{ある}いて 行{い}きますか。 | ¿Por qué vas andando?\n> 近{ちか}いですから。 | Porque está cerca.",
+   "theory": "## [razón] から、[resultado]\n**から** al final de una frase significa «porque»: la razón va **primero**.\n> 時間{じかん}が ありませんから、タクシーで 行{い}きます。 | Como no tengo tiempo, voy en taxi.\n\nPara responder a **どうして** (¿por qué?), termina la frase con から:\n> どうして 歩{ある}いて 行{い}きますか。 | ¿Por qué vas andando?\n> 近{ちか}いですから。 | Porque está cerca.\n\n## Tres formas de preguntar por qué\n- **どうして**: la normal, vale siempre\n- **なぜ**: más seria, sobre todo por escrito\n- **なんで**: informal, entre amigos\n\n## だから: por eso\nEmpieza una frase nueva con el resultado:\n> 雨{あめ}です。だから、バスで 行{い}きます。 | Llueve. Por eso voy en autobús.\n\nNo lo confundas con **それから** («después»), que ordena acciones y no da razones.",
    "items": [
     {
      "id": "g08401",
@@ -405,6 +481,25 @@ export const t08: Topic = {
       {
        "jp": "雨{あめ}ですが、バスで 行{い}きましょう。",
        "why": "が es «pero»."
+      }
+     ]
+    },
+    {
+     "id": "g08405",
+     "jp": "明日{あした} 試験{しけん}が あります。[だから]、今晩{こんばん} 勉強{べんきょう}します。",
+     "es": "Mañana tengo un examen. Por eso estudio esta noche.",
+     "blank": [
+      {
+       "t": "それから",
+       "why": "それから es «después»: ordena acciones, no da la razón."
+      },
+      {
+       "t": "でも",
+       "why": "でも es «pero»."
+      },
+      {
+       "t": "どうして",
+       "why": "どうして es «por qué» y sirve para preguntar."
       }
      ]
     }

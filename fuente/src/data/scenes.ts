@@ -365,6 +365,7 @@ export const WORD_PICS: Record<string, string[]> = {
   カメラ: ['v-camara'], ピアノ: ['v-piano'], ソファー: ['v-sofa'], ネクタイ: ['v-corbata'], コート: ['v-abrigo'], セーター: ['v-jersey'], テーブル: ['v-mesa'], ラジオ: ['v-radio'], パソコン: ['v-ordenador'], テニス: ['v-tenis', 'tenis'], パーティー: ['fiesta'],
   手紙: ['v-carta'], 地図: ['v-mapa'], 着物: ['v-kimono'], 切符: ['v-billete'], 電話: ['v-telefono'], 船: ['v-barco'], 道: ['v-camino'], 会社: ['v-empresa'], 赤ちゃん: ['v-bebe'], 友だち: ['v-amigos'], 男の人: ['v-hombre'], 女の人: ['v-mujer'],
   勉強します: ['estudiar'], 入ります: ['entrar'],
+  人形: ['v-muneca'], 背中: ['k-espalda'], のど: ['k-garganta'],
 }
 
 /** Palabras que no deben coincidir como opciones porque la misma viñeta valdría para varias */

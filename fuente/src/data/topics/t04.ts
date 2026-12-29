@@ -131,7 +131,13 @@ Lo que se come, bebe, lee o ve va con **を** (se pronuncia «o»).
 > 肉{にく}は ぜんぜん 食{た}べません。 | No como nada de carne.
 
 ## Cantidad: たくさん・すこし
-> 野菜{やさい}を たくさん 食{た}べます。 | Como muchas verduras.`,
+> 野菜{やさい}を たくさん 食{た}べます。 | Como muchas verduras.
+
+**たくさん** va delante del verbo. Delante de un sustantivo lleva **の**:
+> たくさんの 人{ひと}が います。 | Hay mucha gente.
+
+**あまり** también sirve para el grado, no solo para la frecuencia:
+> 魚{さかな}は あまり 好{す}きじゃ ありません。 | No me gusta mucho el pescado.`,
       items: [
         { id: 'g1401', jp: 'お酒{さけ}は [あまり] 飲{の}みません。', es: 'No bebo mucho alcohol.',
           blank: [{ t: 'よく', why: 'よく («a menudo») va con verbo afirmativo.' }, { t: 'ときどき', why: 'ときどき («a veces») va con verbo afirmativo.' }, { t: 'いつも', why: 'いつも («siempre») va con verbo afirmativo.' }] },
@@ -143,6 +149,8 @@ Lo que se come, bebe, lee o ve va con **を** (se pronuncia «o»).
           traps: [{ jp: 'ときどき ラーメンを 食{た}べません。', why: 'ときどき va con verbo afirmativo.' }, { jp: 'よく ラーメンを 食{た}べます。', why: 'よく es «a menudo».' }, { jp: 'あまり ラーメンを 食{た}べます。', why: 'あまり necesita negativo.' }] },
         { id: 'g1405', jp: '野菜{やさい}を たくさん 食{た}べます。', es: 'Como muchas verduras.',
           esTraps: [{ es: 'Como verduras a menudo.', why: 'たくさん indica cantidad, no frecuencia.' }, { es: 'Como un poco de verdura.', why: '«Un poco» sería すこし.' }, { es: 'Como mucha fruta.', why: '野菜{やさい} es verdura.' }] },
+        { id: 'g1406', jp: 'レストランに [たくさんの] 人{ひと}が います。', es: 'En el restaurante hay mucha gente.',
+          blank: [{ t: 'たくさんな', why: 'たくさん no es un adjetivo な: delante de un sustantivo lleva の.' }, { t: 'よくの', why: 'よく es «a menudo» y no lleva の.' }, { t: 'とても', why: 'とても es «muy»: va con adjetivos, no con sustantivos.' }] },
       ],
     },
   ],

@@ -131,7 +131,7 @@ export const t11: Topic = {
   {
    "id": "t11s2",
    "title": "11.2 〜て ください / 〜て います",
-   "theory": "## 〜て ください: por favor, haz…\n> ここに 名前{なまえ}を 書{か}いて ください。 | Escriba aquí su nombre, por favor.\n> ちょっと 待{ま}って ください。 | Espere un momento.\n\n## 〜て います\n1. Acción en curso: **estar …ndo**\n> 今{いま} 雨{あめ}が 降{ふ}って います。 | Está lloviendo.\n2. Estado resultante: vivir en, estar casado, conocer…\n> 大阪{おおさか}に 住{す}んで います。 | Vivo en Osaka.\n> 結婚{けっこん}して います。 | Estoy casado/a.",
+   "theory": "## 〜て ください: por favor, haz…\n> ここに 名前{なまえ}を 書{か}いて ください。 | Escriba aquí su nombre, por favor.\n> ちょっと 待{ま}って ください。 | Espere un momento.\n\n## 〜て います\n1. Acción en curso: **estar …ndo**\n> 今{いま} 雨{あめ}が 降{ふ}って います。 | Está lloviendo.\n2. Estado resultante: vivir en, estar casado, conocer…\n> 大阪{おおさか}に 住{す}んで います。 | Vivo en Osaka.\n> 結婚{けっこん}して います。 | Estoy casado/a.\n> 車{くるま}を 持{も}って います。 | Tengo coche.\n3. Lo que haces **de forma habitual** en esta época:\n> 日本語{にほんご}を 勉強{べんきょう}して います。 | Estudio japonés.",
    "items": [
     {
      "id": "g11201",
@@ -225,6 +225,25 @@ export const t11: Topic = {
       {
        "jp": "妹{いもうと}は 結婚{けっこん}して います。",
        "why": "妹{いもうと} es hermana menor."
+      }
+     ]
+    },
+    {
+     "id": "g11206",
+     "jp": "私{わたし}は 車{くるま}を [持{も}って] います。",
+     "es": "Tengo coche.",
+     "blank": [
+      {
+       "t": "持{も}ちて",
+       "why": "ち cambia a って: 持{も}って."
+      },
+      {
+       "t": "持{も}んで",
+       "why": "んで es para み, び y に."
+      },
+      {
+       "t": "持{も}いて",
+       "why": "いて es para き: 書{か}いて."
       }
      ]
     }

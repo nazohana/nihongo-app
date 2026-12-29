@@ -1,6 +1,6 @@
 @topic t05|La casa|いえ
 @intro
-En este tema describes tu casa: qué hay, dónde está cada cosa y cómo es. Aprendes a distinguir **あります** (cosas) de **います** (seres vivos) y a usar los adjetivos.
+En esta ruta describes tu casa: qué hay, dónde está cada cosa y cómo es. Aprendes a distinguir **あります** (cosas) de **います** (seres vivos) y a usar los adjetivos.
 
 > 部屋{へや}に ベッドが あります。 | En la habitación hay una cama.
 > 家{いえ}に ねこが います。 | En casa hay un gato.
@@ -27,6 +27,11 @@ El lugar se marca con **に** y lo que existe con **が**.
 
 ## Tener
 あります también sirve para «tener» cosas: 車{くるま}が あります (tengo coche).
+
+## と y や: hacer listas
+- **と** lo nombra todo: 本{ほん}と ノート (un libro y un cuaderno, nada más)
+- **や** da solo algunos ejemplos: 本{ほん}や ノート (libros, cuadernos y otras cosas)
+> 冷蔵庫{れいぞうこ}に 卵{たまご}や 牛乳{ぎゅうにゅう}が あります。 | En la nevera hay huevos, leche y más cosas.
 = 部屋{へや}に テレビが [あります]。 | En la habitación hay una televisión.
 b います | います es para seres vivos; una televisión es una cosa: あります.
 b です | です no expresa existencia («hay»).
@@ -57,6 +62,10 @@ b しますか | します es «hacer».
 t 教室{きょうしつ}に だれが ありますか。 | Para personas se usa います.
 t 教室{きょうしつ}に 何{なに}が いますか。 | 何{なに} es «qué», no «quién».
 t 教室{きょうしつ}で だれが いますか。 | El lugar de existencia se marca con に.
+= つくえの 上{うえ}に 本{ほん}[や] ノートが あります。 | Encima de la mesa hay libros, cuadernos y otras cosas.
+b か | か es «o»: un libro o un cuaderno.
+b を | を marca el objeto directo; no une palabras.
+b は | は marca el tema; no une palabras.
 @sub 5.2 Posiciones: 上{うえ}・下{した}・中{なか}…
 @theory
 ## [cosa] の [posición]
@@ -71,6 +80,12 @@ La posición se expresa como un sustantivo unido con **の**:
 | 後{うし}ろ | detrás |
 | となり | al lado |
 | 近{ちか}く | cerca |
+| 横{よこ} | al lado, a un costado |
+| 間{あいだ} | entre dos cosas |
+| 真{ま}ん中{なか} | justo en medio, en el centro |
+
+**となり** y **横{よこ}** son «al lado». となり une cosas del mismo tipo (dos casas, dos personas); 横{よこ} vale para cualquiera.
+Con **間{あいだ}** se nombran las dos cosas: 銀行{ぎんこう}**と** 駅{えき}**の** 間{あいだ} (entre el banco y la estación).
 
 > つくえの 上{うえ}に 本{ほん}が あります。 | Encima de la mesa hay un libro.
 > ねこは ベッドの 下{した}に います。 | El gato está debajo de la cama.
@@ -105,6 +120,14 @@ e Mi casa está delante de la estación. | Delante sería 前{まえ}.
 t 木{き}の 前{まえ}に 男{おとこ}の 子{こ}が います。 | 前{まえ} es «delante».
 t 木{き}の 後{うし}ろに 女{おんな}の 子{こ}が います。 | 女{おんな}の 子{こ} es «niña».
 t 木{き}の 後{うし}ろに 男{おとこ}の 子{こ}が あります。 | Para personas se usa います.
+= いすは つくえの [横{よこ}]に あります。 | La silla está al lado del escritorio.
+b 上{うえ} | 上{うえ} es «encima».
+b 中{なか} | 中{なか} es «dentro».
+b 間{あいだ} | 間{あいだ} es «entre» y necesita dos cosas: AとBの 間{あいだ}.
+= テーブルは 部屋{へや}の [真{ま}ん中{なか}]に あります。 | La mesa está justo en medio de la habitación.
+b 間{あいだ} | 間{あいだ} es «entre dos cosas»; el centro de un sitio es 真{ま}ん中{なか}.
+b 外{そと} | 外{そと} es «fuera».
+b 後{うし}ろ | 後{うし}ろ es «detrás».
 @sub 5.3 Adjetivos い y な
 @theory
 ## Dos tipos de adjetivos
