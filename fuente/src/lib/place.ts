@@ -42,7 +42,7 @@ export function placeOf(asked: Asked[]): number {
   return odds.findIndex((p) => (sum += p) >= half)
 }
 
-/** Lo mismo sin dejar pasar ningún fallo: se para en el primer tema sin superar (`done`) en el que se ha fallado algo o del que no ha salido nada */
+/** Lo mismo sin dejar pasar ningún fallo: se para en el primer tema, de los que quedan por delante (no `done`), en el que se ha fallado algo o del que no ha salido nada */
 export function sureOf(asked: Asked[], done: (topic: string) => boolean): number {
   const all = ids(), at = all.findIndex((id) => { const mine = asked.filter((x) => x.topic === id); return !done(id) && (!mine.length || mine.some((x) => !x.ok)) })
   return at < 0 ? all.length : at
