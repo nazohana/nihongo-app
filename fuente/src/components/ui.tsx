@@ -1,14 +1,21 @@
-import { useEffect, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { dot, dotted } from '../lib/dot'
 import { Es, Ja } from '../lib/furigana'
 import { kanjiNumber } from '../lib/kanjiNumber'
 import { cutOf, patternOf } from '../lib/pattern'
+import { HeroBar, watchScroll } from './HeroBar'
 import { Price } from './Pearls'
 
-export function Header({ title, jp, onBack, right }: { title: string; jp?: ReactNode; onBack?: () => void; right?: ReactNode }) {
+export function Header({ title, jp, onBack, right, pinned }: { title: string; /** En las páginas de detalle: la fila se queda fija arriba, con fondo en cuanto se desliza */ pinned?: boolean; jp?: ReactNode; onBack?: () => void; right?: ReactNode }) {
   useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [title])
+  const head = useRef<HTMLElement>(null)
+  const [solid, setSolid] = useState(false)
+  useEffect(() => {
+    const el = head.current!
+    if (pinned) return watchScroll(el, () => { const box = el.closest('.content')!; setSolid(box.scrollTop > 0 && el.getBoundingClientRect().top <= box.getBoundingClientRect().top + .5) })
+  }, [pinned])
   return (
-    <header className="page-head">
+    <header className={`page-head ${pinned ? 'pinned' : ''} ${solid ? 'solid' : ''}`} ref={head}>
       {onBack && <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>}
       <div className="titles">
         {jp && <span className="jp-sub" lang="ja">{typeof jp === 'string' ? <Ja text={jp} /> : jp}</span>}
@@ -24,20 +31,23 @@ export function Header({ title, jp, onBack, right }: { title: string; jp?: React
  * Sin `onBack` va dentro de una pantalla con su propia fila de salir, como la lectura de la misión.
  * `img` tiene que verse nítida a ese tamaño: public/heads (scripts/cabeceras.py) o public/covers, nunca las tarjetas de 360 px.
  */
-export function HeroHeader({ title, over, jp, img, art, shade, lead, shut, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño, lo primero */ over?: string; /** El nombre en japonés, siempre encima del español */ jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Color del degradado, «r g b» */ shade?: string; /** Una frase bajo el título: de qué va la página */ lead?: ReactNode; /** Aún no se ha llegado: el dibujo, en sepia */ shut?: boolean; onBack?: () => void; children?: ReactNode }) {
+export function HeroHeader({ title, over, jp, img, art, shade, lead, shut, bar, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño, lo primero */ over?: string; /** El nombre en japonés, siempre encima del español */ jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Color del degradado, «r g b» */ shade?: string; /** Una frase bajo el título: de qué va la página */ lead?: ReactNode; /** Aún no se ha llegado: el dibujo, en sepia */ shut?: boolean; /** Página de detalle: el ‹ va en una barra fija (HeroBar), con esto a su derecha si no es `true` */ bar?: ReactNode; onBack?: () => void; children?: ReactNode }) {
   useEffect(() => { if (onBack) document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [img])
   return (
-    <header className={`hero-head ${art ? 'hero-cut' : ''} ${shut ? 'shut' : ''}`} style={shade ? { '--shade': shade } as CSSProperties : art}>
-      <img src={img} alt="" draggable={false} onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
-      {onBack && <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>}
-      <div className="hero-head-text">
-        {over && <span className="hero-head-over">{over}</span>}
-        {jp && <span className="hero-head-jp" lang="ja"><Ja text={jp} /></span>}
-        <h1>{title}</h1>
-        {lead && <p className="hero-lead">{dotted(lead)}</p>}
-        {children}
-      </div>
-    </header>
+    <>
+      {bar && onBack && <HeroBar key={img} onBack={onBack}>{bar !== true && bar}</HeroBar>}
+      <header className={`hero-head ${art ? 'hero-cut' : ''} ${shut ? 'shut' : ''}`} style={shade ? { '--shade': shade } as CSSProperties : art}>
+        <img src={img} alt="" draggable={false} onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
+        {onBack && !bar && <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>}
+        <div className="hero-head-text">
+          {over && <span className="hero-head-over">{over}</span>}
+          {jp && <span className="hero-head-jp" lang="ja"><Ja text={jp} /></span>}
+          <h1>{title}</h1>
+          {lead && <p className="hero-lead">{dotted(lead)}</p>}
+          {children}
+        </div>
+      </header>
+    </>
   )
 }
 

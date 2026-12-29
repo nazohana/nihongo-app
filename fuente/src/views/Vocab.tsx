@@ -35,7 +35,7 @@ export function VocabView({ start, onBack }: { start: StartQuiz; onBack: () => v
     const words = wordsOf('voc-' + cat)
     return (
       <div className="page detail">
-        <HeroHeader over="Vocabulario" title={<Ja text={c.title} />} img={`./heads/${c.img?.match(/\w+(?=\.webp)/)![0] ?? 'voc-' + c.id}.webp`} onBack={() => setCat(null)} />
+        <HeroHeader over="Vocabulario" title={<Ja text={c.title} />} img={`./heads/${c.img?.match(/\w+(?=\.webp)/)![0] ?? 'voc-' + c.id}.webp`} bar onBack={() => setCat(null)} />
         <button className="btn primary wide" onClick={() => start(catSpec({ ...c, id: 'voc-' + c.id }))}>
           Practica esta categoría ({testLength()} actividades)
         </button>

@@ -24,7 +24,7 @@ export const PARTS: { id: PartId; title: string; icon: string }[] = [
 export function ProfilePart({ id, onBack }: { id: PartId; onBack: () => void }) {
   return (
     <div className="page detail">
-      <Header title={PARTS.find((p) => p.id === id)!.title} onBack={onBack} />
+      <Header title={PARTS.find((p) => p.id === id)!.title} pinned onBack={onBack} />
       {id === 'ajustes' ? <Settings /> : id === 'cuenta' ? <AccountSection /> : id === 'datos' ? <><Data /><SyncSection /></> : <Faq />}
     </div>
   )

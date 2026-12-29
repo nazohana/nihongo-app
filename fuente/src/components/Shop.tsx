@@ -107,7 +107,7 @@ function ExperienceView({ e, group, mine, nextMonth, today, onBack }: { e: Exper
   const why = !EXPERIENCES_OPEN ? 'Esta experiencia no está disponible actualmente.' : mine ? `Ya es tuya este mes. Vuelve el 1 de ${nextMonth}.` : short
   return (
     <div className="page exp detail">
-      <HeroHeader over={group} title={e.title} jp={d.jp} img={photo(1)} onBack={onBack} />
+      <HeroHeader over={group} title={e.title} jp={d.jp} img={photo(1)} bar onBack={onBack} />
       <p className="exp-intro">{d.intro}</p>
       <div className="exp-photos">{d.photos.map((alt, i) => <img key={alt} src={photo(i + 2)} alt={alt} draggable={false} />)}</div>
       <small className="exp-ai">Fotos orientativas, hechas con IA.</small>

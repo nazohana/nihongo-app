@@ -46,42 +46,15 @@ export function usePicking() {
 }
 export type Picking = ReturnType<typeof usePicking>
 
-/** Dónde acaban los botones de la barra, y en cuántos px por debajo de ahí se desvanece el título de la cabecera */
-const FADE_FROM = 58, FADE_PX = 28
-
-/** Barra de arriba, siempre a la vista: transparente sobre el dibujo de la cabecera y con fondo cuando esta ha salido entera por arriba. Va justo antes de HeroHeader, y su ‹ sustituye al de este */
-export function PickingTop({ pick, onBack }: { pick: Picking; onBack: () => void }) {
-  const bar = useRef<HTMLDivElement>(null)
-  const [solid, setSolid] = useState(false)
-  useEffect(() => {
-    const el = bar.current!, box = el.closest('.content')!, hero = el.nextElementSibling!
-    const texts = [...hero.querySelectorAll<HTMLElement>('.hero-head-text > *')]
-    const check = () => {
-      const { top, bottom } = el.firstElementChild!.getBoundingClientRect()
-      setSolid(hero.getBoundingClientRect().bottom <= bottom + .5)
-      // El título se desvanece al llegar a los botones, para no pasar por detrás de ellos
-      const tops = texts.map((t) => t.getBoundingClientRect().top)
-      texts.forEach((t, i) => { t.style.opacity = String(Math.min(1, Math.max(0, (tops[i] - top - FADE_FROM) / FADE_PX))) })
-    }
-    check()
-    box.addEventListener('scroll', check, { passive: true })
-    window.addEventListener('resize', check)
-    return () => { box.removeEventListener('scroll', check); window.removeEventListener('resize', check) }
-  }, [])
+/** «Seleccionar», a la derecha en la barra de arriba (HeroBar) */
+export function PickingLink({ pick }: { pick: Picking }) {
   /** Si desde aquí no se ve ninguna carta, baja hasta ellas */
-  const begin = () => {
+  const begin = (el: HTMLElement) => {
     pick.begin()
-    const first = bar.current!.closest('.page')!.querySelector('.kana-cell')!
+    const first = el.closest('.page')!.querySelector('.kana-cell')!
     if (first.getBoundingClientRect().bottom > innerHeight) first.closest('section')!.scrollIntoView({ behavior: 'smooth' })
   }
-  return (
-    <div className={`picking-top ${solid ? 'solid' : ''}`} ref={bar}>
-      <div>
-        <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>
-        <button className="link" onClick={pick.on ? pick.clear : begin}>{pick.on ? 'Cancelar selección' : 'Seleccionar'}</button>
-      </div>
-    </div>
-  )
+  return <button className="link" onClick={(e) => (pick.on ? pick.clear() : begin(e.currentTarget))}>{pick.on ? 'Cancelar selección' : 'Seleccionar'}</button>
 }
 
 /** Botón de practicar, siempre fijo abajo: lo elegido, los grupos marcados o, sin nada, todo el alfabeto. Con caracteres elegidos, también añadirlos a Repaso. Va el último de la página */

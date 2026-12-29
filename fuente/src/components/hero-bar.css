@@ -1,0 +1,23 @@
+/* Barra fija de las páginas de detalle (HeroBar.tsx) */
+/* Sin alto: va encima del dibujo de la cabecera. Mide siempre lo mismo (72px), con fondo o sin él: si cambiara, los botones saltarían y el cambio parpadearía */
+.hero-bar { position: sticky; z-index: 6; top: 0; height: 0; margin: calc(-1 * var(--top, 30px)) calc(50% - 50vw) var(--top, 30px); }
+.hero-bar > div { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px max(48px, calc(50vw - 520px)); pointer-events: none; }
+/* El fondo aparece cuando ya no queda cabecera por debajo de la barra (HeroBar) */
+.hero-bar > div::before, .page-head.pinned::before { content: ''; position: absolute; z-index: -1; inset: 0; box-sizing: border-box; border-bottom: var(--border); background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .16s linear; }
+.hero-bar.solid > div::before, .page-head.pinned.solid::before { opacity: 1; }
+/* Con el fondo puesto, la cabecera desaparece: si no, se vería oscura a través de él */
+.hero-bar + .hero-head { transition: opacity .16s linear; }
+.hero-bar.solid + .hero-head { opacity: 0; }
+.hero-bar .link { transition: color .16s linear; }
+/* La sombra que deja leer los botones va dentro de la cabecera, pegada arriba y por debajo de su borde redondo: nunca mancha el contenido */
+.hero-bar + .hero-head { overflow: clip; }
+.hero-bar + .hero-head::before { content: ''; position: sticky; z-index: 1; top: 0; align-self: flex-start; flex: none; width: 100%; height: 96px; margin: 0 -100% -96px 0; background: linear-gradient(rgb(var(--shade) / .85), rgb(var(--shade) / .6) 55%, rgb(var(--shade) / 0)); pointer-events: none; }
+.hero-bar button { pointer-events: auto; }
+.hero-bar:not(.solid) .link { color: #fff; text-decoration-color: currentColor; }
+/* Al ir a un grupo, su título queda por debajo de la barra */
+.hero-bar ~ .card-section { scroll-margin-top: 88px; }
+.hero-bar.solid > div { pointer-events: auto; }
+.hero-bar .link { min-height: 44px; }
+@media (max-width: 600px) { .hero-bar > div { padding-inline: 16px; } }
+/* Sin dibujo (Header con `pinned`): se queda fija la propia fila, con su título */
+.page-head.pinned { position: sticky; z-index: 6; top: 0; margin: -14px calc(50% - 50vw) 2px; padding: 14px calc(50vw - 50%); }
