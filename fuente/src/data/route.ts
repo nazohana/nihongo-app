@@ -44,8 +44,8 @@ export const TO = OVER - 159
 /** Lo que hay del test de la zona anterior al omamori, si se entra por uno. Como GATE en scripts/ruta.py, que deja sitio para él en el mapa */
 export const GIFT_GAP = 367
 export const giftOf = (z: Zone) => fromOf(z) - GIFT_GAP
-/** Lo que se quita por debajo a la primera zona: su río no cruza a ninguna parte */
-export const FLOOR = 250
+/** Lo que se quita por debajo a la primera zona: acaba en la orilla de su río, y detrás asoma el dibujo de abajo del todo (views/Route.tsx) */
+export const FLOOR = 60
 /** Lo que asoma, arriba del todo, de la zona que viene: su río, con el último test, y un poco más */
 export const crestOf = (gift: boolean) => 159 + 330 + (gift ? GIFT_GAP : 0)
 

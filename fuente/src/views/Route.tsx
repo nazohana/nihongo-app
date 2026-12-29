@@ -64,6 +64,9 @@ const Go = ({ label, where, onClick }: { label: string; where?: string; onClick:
   </div>
 )
 
+/** El camino en el dibujo de abajo del todo (ruta/pie.webp): de las nubes al puente */
+const FROM_CLOUDS = `M${WIDE / 2} 302V0`
+
 /** Dónde está el río en el mapa de una zona, contando desde abajo: al pasarlo, o al pasar el omamori si lo hay, su barra sustituye a la de la anterior */
 const RIVER = 115
 const edge = (z: Zone, gift: boolean) => (gift ? z.tall - giftOf(z) + 110 : RIVER)
@@ -193,7 +196,11 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
       </div>
         {/* Los dos extremos del mapa: arriba, el horizonte; abajo, montañas y nubes que siguen por detrás del botón hasta la barra */}
         <img className="trip-top" src="./ruta/cima.webp" alt="" draggable={false} />
-        <img className="trip-foot" src="./ruta/pie.webp" alt="" draggable={false} />
+        <div className="trip-foot" aria-hidden>
+          <img src="./ruta/pie.webp" alt="" draggable={false} />
+          {/* El camino sale de entre las nubes y cruza el puente */}
+          <svg className="route-line" viewBox={`0 0 ${WIDE} ${WIDE}`}><path className="line-todo" d={FROM_CLOUDS} /><path className="line-done" d={FROM_CLOUDS} pathLength={1} style={{ strokeDashoffset: 0 }} /></svg>
+        </div>
       </div>
       {next ? <Go label={goLabel(next)} where={next.kind === 'gift' ? undefined : zoneOf(next.topic).name} onClick={() => (next.kind === 'gift' ? claim(next) : start(testOf(next)))} />
         : <Go label="Repasar todo el N5" onClick={() => start(practice())} />}
