@@ -2,7 +2,7 @@
 import type { QuizSpec } from '../components/Quiz'
 import { FLOOR, fromOf, giftOf, stepOf, TO, ZONES, type Point, type Zone, WIDE } from '../data/route'
 import { topicsOf } from '../data/topics'
-import { appExam, hasContent, inTurn, isLearned, subTest, topicTest } from './lesson'
+import { appExam, hasContent, inTurn, isLearned, subTest, testName, topicTest } from './lesson'
 import { levelTopics, omamoriPair, visibleTopics } from './modules'
 import type { State } from './store'
 import { isTorii, TORII_PCT, toriiId, toriiTest, toriiTopics } from './torii'
@@ -17,7 +17,7 @@ export function stepsOf(topic: Topic, zone: Zone): Step[] {
     ...topic.subtopics.filter(hasContent).map((sub): Step => (sub.words
       ? { id: sub.id, kind: 'vocab', name: 'Vocabulario', topic, sub }
       : { id: sub.id, kind: 'grammar', name: zone.steps[n++] ?? sub.title, topic, sub })),
-    { id: topic.id, kind: 'test', name: 'Test final', topic },
+    { id: topic.id, kind: 'test', name: testName(topic), topic },
   ]
 }
 
@@ -119,14 +119,4 @@ export function pointAt(line: Point[], y: number): Point {
   return [a[0] + (b[0] - a[0]) * Math.min(1, (y - a[1]) / (b[1] - a[1] || 1)), y]
 }
 
-/** Qué parte de una línea se ha recorrido al llegar a un punto suyo (de 0 a 1) */
-export function partOf(line: Point[], to: Point): number {
-  let near = 0, at = 0, total = 0, best = Infinity
-  line.forEach((p, i) => {
-    if (i) total += Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1])
-    const d = Math.hypot(p[0] - to[0], p[1] - to[1])
-    if (d < best) { best = d; near = i; at = total }
-  })
-  return near ? at / total : 0
-}
 export const toPath = (line: Point[]) => `M${line.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}`
