@@ -1,7 +1,7 @@
 /* Barra fija de las páginas de detalle (HeroBar.tsx) */
 /* Sin alto: va encima del dibujo de la cabecera. Mide siempre lo mismo (72px), con fondo o sin él: si cambiara, los botones saltarían y el cambio parpadearía */
 .hero-bar { position: sticky; z-index: 6; top: 0; height: 0; margin: calc(-1 * var(--top, 30px)) calc(50% - 50vw) var(--top, 30px); }
-.hero-bar > div { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px max(48px, calc(50vw - 520px)); pointer-events: none; }
+.hero-bar > div { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px var(--edge); pointer-events: none; }
 /* El fondo aparece cuando ya no queda cabecera por debajo de la barra (HeroBar) */
 .hero-bar > div::before, .page-head.pinned::before { content: ''; position: absolute; z-index: -1; inset: 0; box-sizing: border-box; border-bottom: var(--border); background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .16s linear; }
 .hero-bar.solid > div::before, .page-head.pinned.solid::before { opacity: 1; }

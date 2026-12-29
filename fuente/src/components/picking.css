@@ -5,7 +5,7 @@
 /* Se puede elegir: su borde, discontinuo. Elegida: como la pestaña activa de la barra inferior, con el aro dorado pegado, su trazo y su sombra, y fondo blanco (lo pidió el usuario) */
 .kana-cell.pickable { border-style: dashed; }
 .kana-cell.picked { border-style: solid; background: #fff; box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
-.picking-bar { position: sticky; z-index: 6; bottom: 0; margin: 24px calc(50% - 50vw) calc(-40px - env(safe-area-inset-bottom)); padding: 12px max(48px, calc(50vw - 380px)) max(16px, env(safe-area-inset-bottom)); background: var(--bg); border-top: var(--border); }
+.picking-bar { position: sticky; z-index: 6; bottom: 0; margin: 24px calc(50% - 50vw) calc(-40px - env(safe-area-inset-bottom)); padding: 12px var(--edge) max(16px, env(safe-area-inset-bottom)); background: var(--bg); border-top: var(--border); }
 .picking-bar .btn.primary { margin-top: 0; }
 .picking-bar .btn:disabled { opacity: .6; }
 .page:has(> .picking-bar) { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
