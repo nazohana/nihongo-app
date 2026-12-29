@@ -8,8 +8,8 @@ import { getState, level, totalXp, update, type State } from './store'
 import type { Topic } from './types'
 
 type Jlpt = 'N5' | 'N4'
-/** Los que se ven desde el principio */
-export const FIRST_TOPICS = 8
+/** Los que se ven desde el principio en cada nivel del JLPT. Los del N5 eran también 8 hasta la v408 (firstOf) */
+export const FIRST_TOPICS = { N5: 3, N4: 8 } as const
 /** Niveles que hay que subir hasta el siguiente tema, con `n` ya desbloqueados. Fórmula del usuario, hacia arriba: 1 + n/2; pero el primero sale en el nivel 3. */
 const wait = (n: number) => (n ? Math.ceil(1 + n / 2) : 2)
 /** Niveles subidos con los que sale el desbloqueo número `k` (desde 1): en los niveles 3, 5, 7, 10, 13, 17, 21… */
@@ -18,8 +18,8 @@ export const climbsFor = (k: number): number => (k < 1 ? 0 : climbsFor(k - 1) + 
 /** Cada tantos niveles, el premio es un omamori dorado (lib/levels.ts) */
 export const GOLD_EVERY = 15
 export const isGold = (lv: number) => lv % GOLD_EVERY === 0
-/** Niveles subidos desde `from` con los que sale el tema de la posición `i`. Si cae en un nivel con omamori dorado, espera al siguiente. */
-const climbsTo = (from: number, i: number) => { const n = climbsFor(i + 1 - FIRST_TOPICS); return isGold(from + n + 1) ? n + 1 : n }
+/** Niveles subidos desde `from` con los que sale el tema de la posición `i`, con `first` al principio. Si cae en un nivel con omamori dorado, espera al siguiente. */
+const climbsTo = (from: number, i: number, first: number) => { const n = climbsFor(i + 1 - first); return isGold(from + n + 1) ? n + 1 : n }
 
 /** Semilla del reparto, y parte de las claves de los premios. Es el año en que se estrenó, de cuando el nivel empezaba de nuevo cada enero: no cambiarla, o se moverían y se volverían a dar. */
 export const SEED = '2026'
@@ -62,31 +62,43 @@ const started = (s: State, t: Topic) => {
   const own = t.subtopics.filter((x) => !(lessonKey(x.id) in s.pearls))
   return (s.completed[t.id] ?? 0) >= DONE || own.some((x) => x.id in s.completed) || s.tests.some((x) => x.scope === t.id || own.some((y) => y.id === x.scope))
 }
-/** Se ve sin que haga falta subir de nivel. `i`: su posición en la lista de su nivel del JLPT */
-const already = (s: State, jlpt: Jlpt, t: Topic, i: number) => allOpen(s, jlpt) || openKey(jlpt, t.id) in s.pearls || i < FIRST_TOPICS + oldTopics(s, jlpt) || started(s, t)
-
 /** Temas que ya han sido el premio de un nivel, y de cuál */
 const wonTopics = (s: State) => new Map(Object.keys(s.pearls).map((k) => LEVEL_KEY.exec(k)).filter((x) => x?.[3] === 'tema').map((x) => [x![4], +x![5]]))
 
-export function visibleTopics(s: State, jlpt: Jlpt): Topic[] {
-  const from = fromOf(s, jlpt), up = levelsClimbed(s) - from, won = wonTopics(s)
-  return topicsOf(jlpt).filter((t, i) => already(s, jlpt, t, i) || climbsTo(from, i) <= up || won.has(t.id))
+/** Hasta este día el N5 empezaba con 8 temas: quien ya había llegado al nivel del siguiente sigue con ese reparto, para que no se le cierre ninguno ni se le muevan los premios */
+const EIGHT_UNTIL = '2026-12-29', EIGHT = 8
+function firstOf(s: State, jlpt: Jlpt, won = wonTopics(s)): number {
+  if (jlpt === 'N4') return FIRST_TOPICS.N4
+  const next = topicsOf('N5')[EIGHT].id, at = climbsFor(1)
+  return won.get(next) === at + 1 || climbs(totalXp(s, EIGHT_UNTIL)) >= at ? EIGHT : FIRST_TOPICS.N5
 }
+
+/** Cómo va cada tema de un nivel del JLPT: con cuántos niveles subidos sale, si ya se ve y si se veía sin que hiciera falta subir */
+function plan(s: State, jlpt: Jlpt) {
+  const won = wonTopics(s), from = fromOf(s, jlpt), up = levelsClimbed(s) - from, first = firstOf(s, jlpt, won), all = topicsOf(jlpt)
+  const free = first + oldTopics(s, jlpt), everything = allOpen(s, jlpt)
+  const already = all.map((t, i) => everything || i < free || openKey(jlpt, t.id) in s.pearls || started(s, t))
+  // La Ruta no tiene huecos: con una zona abierta, lo están también todas las de antes
+  const had = jlpt === 'N5' ? all.map((_, i) => already.includes(true, i)) : already
+  const seen = all.map((t, i) => had[i] || won.has(t.id) || climbsTo(from, i, first) <= up)
+  const open = jlpt === 'N5' ? all.map((_, i) => seen.includes(true, i)) : seen
+  return { from, up, first, topics: all.map((topic, i) => ({ topic, prize: i >= first, lv: won.get(topic.id) ?? from + climbsTo(from, i, first) + 1, had: had[i], open: open[i] })) }
+}
+
+export const visibleTopics = (s: State, jlpt: Jlpt): Topic[] => plan(s, jlpt).topics.filter((x) => x.open).map((x) => x.topic)
 
 /** Cuántos niveles hay que subir para que salga el siguiente módulo; null si ya se ven todos */
 export function levelsToNext(s: State, jlpt: Jlpt): number | null {
-  const seen = visibleTopics(s, jlpt), from = fromOf(s, jlpt), i = topicsOf(jlpt).findIndex((t) => !seen.includes(t))
-  return i < 0 ? null : climbsTo(from, i) - (levelsClimbed(s) - from)
+  const { from, up, topics } = plan(s, jlpt), next = topics.find((x) => !x.open)
+  return next ? next.lv - 1 - from - up : null
 }
 
 export interface LevelTopic { id: string; /** Ya se ve en Temas */ open: boolean; /** Se tenía sin llegar a ese nivel: por el Test JLPT, por haberlo empezado o por la regla de antes */ had: boolean }
 /** Los temas que son el premio de un nivel del camino */
 export function levelTopics(s: State): Map<number, LevelTopic> {
-  const out = new Map<number, LevelTopic>(), won = wonTopics(s)
-  for (const jlpt of s.unlocked.N4 ? (['N5', 'N4'] as const) : (['N5'] as const)) {
-    const seen = visibleTopics(s, jlpt), from = fromOf(s, jlpt)
-    topicsOf(jlpt).forEach((t, i) => { if (i >= FIRST_TOPICS) out.set(won.get(t.id) ?? from + climbsTo(from, i) + 1, { id: t.id, open: seen.includes(t), had: already(s, jlpt, t, i) }) })
-  }
+  const out = new Map<number, LevelTopic>()
+  for (const jlpt of s.unlocked.N4 ? (['N5', 'N4'] as const) : (['N5'] as const))
+    for (const { topic, prize, lv, had, open } of plan(s, jlpt).topics) if (prize) out.set(lv, { id: topic.id, open, had })
   return out
 }
 
