@@ -45,6 +45,7 @@ export function WeeklyModule({ place, img = place, art, over, title, text, prize
       <div className="weekly-top">
         {art ? <><span className="weekly-fill" style={art.back} />{art.figure}</> : <>
           <img src={src} alt="" />
+          {children && back && <span className="weekly-trama" style={back} />}
           {!children && <span className="weekly-fill">{back && <span className="weekly-trama" style={back} />}<img src={src} alt="" /></span>}
         </>}
         <div className="weekly-text">{prize && <WeeklyPrize />}{over && <span className="weekly-over">{over}</span>}<h2>{title}</h2>{children ? <p>{dot(text)}</p> : <ShortText key={text} text={dot(text)} />}{action}{button && <button className={`btn weekly-go ${route || button.primary ? 'primary' : 'secondary'}`} onClick={button.onClick}>{button.label}</button>}{second && <button className="btn weekly-go secondary" onClick={second.onClick}>{second.label}</button>}{button && onOpen && all && <button className="link weekly-all" onClick={onOpen}>{all}</button>}</div>
