@@ -1,0 +1,27 @@
+/* Aire arriba: al rebotar, el dibujo crece y no debe cortarse */
+.unlock { padding-top: 14px; text-align: center; }
+.unlock .unlock-art { display: block; width: min(64vw, 260px); height: min(52vw, 210px); margin: 0 auto 18px; object-fit: contain; filter: var(--sepia); --sepia: sepia(1) hue-rotate(-8deg) saturate(1.2) brightness(.9) contrast(.85); }
+.unlock .unlock-art.framed { width: auto; max-width: 100%; border: var(--border); border-radius: 12px; }
+.sheet-body .unlock h3 { margin: 0 0 8px; font-size: max(16px, calc(22px + var(--fs, 0px))); line-height: 1.3; text-align: center; }
+.sheet-body .unlock p { margin: 0 auto 12px; max-width: 34em; }
+.sheet-body .unlock .buy-have { margin-bottom: 16px; }
+.unlock .btn.primary.buy-btn.paid:disabled { opacity: 1; }
+/* Al pagar: tiembla cada vez más mientras se encoge, y crece con un pequeño rebote hasta su tamaño. El color vuelve justo antes de acabar. */
+.unlock-art.opening { animation: unlock-move 1.5s both, unlock-color .3s 1.05s ease-in-out both; }
+@keyframes unlock-move {
+  0% { transform: translateX(0) rotate(0) scale(1); animation-timing-function: ease-in-out; }
+  7% { transform: translateX(-2px) rotate(-1deg) scale(.985); }
+  14% { transform: translateX(3px) rotate(1.4deg) scale(.97); }
+  21% { transform: translateX(-3px) rotate(-1.8deg) scale(.955); }
+  28% { transform: translateX(4px) rotate(2.2deg) scale(.94); }
+  35% { transform: translateX(-4px) rotate(-2.6deg) scale(.925); }
+  42% { transform: translateX(4px) rotate(2.6deg) scale(.91); }
+  49% { transform: translateX(-3px) rotate(-1.6deg) scale(.9); }
+  56% { transform: translateX(0) rotate(0) scale(.88); animation-timing-function: ease-in-out; }
+  78% { transform: translateX(0) rotate(0) scale(1.08); animation-timing-function: ease-in-out; }
+  88% { transform: translateX(0) rotate(0) scale(.97); animation-timing-function: ease-in-out; }
+  95% { transform: translateX(0) rotate(0) scale(1.015); animation-timing-function: ease-in-out; }
+  100% { transform: translateX(0) rotate(0) scale(1); }
+}
+@keyframes unlock-color { from { filter: var(--sepia); } to { filter: sepia(0) hue-rotate(0deg) saturate(1) brightness(1) contrast(1); } }
+@media (prefers-reduced-motion: reduce) { .unlock-art.opening { animation: unlock-color .3s 1.05s both; } }
