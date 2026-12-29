@@ -14,8 +14,8 @@ export function SkipAhead({ start, onClose }: { start: StartQuiz; onClose: () =>
     <div className="modal party">
       <div className="modal-card party-card welcome welcome-hola" role="dialog" aria-modal="true" aria-labelledby="skip-title">
         <div className="party-body">
-          <Acting animo="triste" />
-          <h2 id="skip-title">¡Lo sentimos! ¿Quieres avanzar antes de tiempo?</h2>
+          <Acting animo="pensativo" />
+          <h2 id="skip-title">¿Quieres avanzar antes de tiempo?</h2>
           <p className="party-text">Sigue subiendo de nivel con actividades o realiza el examen de nivel de nuevo.</p>
         </div>
         <div className="welcome-options">
