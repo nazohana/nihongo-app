@@ -31,7 +31,8 @@
 .land { background-repeat: no-repeat; }
 .land img { position: absolute; left: 0; width: 100%; }
 .route-map .line-todo { stroke: #8a6a45; stroke-width: 9; stroke-dasharray: 1 24; opacity: .6; }
-.route-map .line-done { stroke: #58a618; stroke-width: 20; stroke-linecap: butt; stroke-dasharray: 1; transition: stroke-dashoffset 1.1s ease-in-out; }
+.route-map .line-done { stroke: #58a618; stroke-width: 20; stroke-linecap: butt; }
+.trip .route-line.is-done { transition: clip-path 1.1s ease-in-out; }
 
 /* Dos zonas seguidas se pisan: sin esto taparía al dedo la carta de un test final */
 .trip > section { z-index: 1; /* por encima de los extremos */ pointer-events: none; }
@@ -93,7 +94,7 @@
 .more.done .more-animal { animation: none; }
 .more .step-name { z-index: 2; margin-top: calc(var(--coin) * -.2); max-width: none; white-space: nowrap; }
 @keyframes more-hop { 0%, 78%, 100% { transform: none; } 84% { transform: scale(1.06, .92); } 90% { transform: translateY(-9px) scale(.97, 1.04); } 96% { transform: scale(1.03, .97); } }
-@media (prefers-reduced-motion: reduce) { .step.now .step-tile::before, .more-animal { animation: none; } .trip .line-done { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .step.now .step-tile::before, .more-animal { animation: none; } .trip .route-line.is-done { transition: none; } }
 /* El omamori del camino: redondo como los demás, con el amuleto girado y sobresaliendo. Listo, a color y con el aro si es lo que toca */
 .step.is-gift .step-tile { display: grid; place-items: center; }
 .step.is-gift.ready.ready .step-tile { background: #ffd84d; }

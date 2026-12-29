@@ -22,6 +22,7 @@ import type { Story } from '../lib/stories'
 import { useToday } from '../lib/today'
 import type { Song } from '../lib/types'
 import { monthStories, monthWeeks, mySongs, myStories, songAbout, songId, storyId, weeklySong, weeklyStories, weekScore } from '../lib/weekly'
+import { testName } from '../lib/lesson'
 
 /** Lo que cambia cada lunes. Las dos con sección propia: `place` es su header (public/media) y su cabecera (public/heads) */
 export type WeeklyPlace = 'karaoke' | 'historietas'
@@ -75,7 +76,7 @@ function MissionCard({ mission, week, start, onRoute, onRanking }: { mission: Mi
     }
     if (kind === 'zona') {
       const topic = topicsOf('N5').find((t) => t.id === id)!, after = zoneAfter(state, topic), zone = ZONES.find((z) => z.topic === (after ?? { topic: id }).topic)!
-      return { tag: 'Ruta', img: `./cards/zona-${zone.id}.webp`, title: after ? `Avanza hasta la siguiente lección en ${zone.name}` : `Supera la ruta de ${zone.name}`, text: `Aprueba el test final de la ruta «${topic.title}».`, onOpen: onRoute }
+      return { tag: 'Ruta', img: `./cards/zona-${zone.id}.webp`, title: after ? `Avanza hasta la siguiente lección en ${zone.name}` : `Supera la ruta de ${zone.name}`, text: `Aprueba el ${testName(topic)}: «${topic.title}».`, onOpen: onRoute }
     }
     if (kind === 'duelo') {
       const live = liveDuel(state.duels), mine = live?.by === 'yo', last = myDuels(state, week)[0]

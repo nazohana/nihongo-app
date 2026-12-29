@@ -12,13 +12,14 @@ import { continueLabel, useUnfinished } from '../lib/unfinished'
 import { shortEs } from '../lib/visual'
 import { StopArt, stopBack } from './StopArt'
 import { WeeklyModule } from './Weekly'
+import { testName } from '../lib/lesson'
 
 /** «42 palabras: yo, casa, comer y más» */
 export const wordsLine = (words: { es: string }[]) => `${words.length} palabras: ${words.slice(0, 3).map((w) => shortEs(w.es)).join(', ')} y más.`
 
 /** Cómo se presenta cada paso de la Ruta en su tarjeta: lo que se va a aprender */
 export const cardOf = ({ kind, id, name, topic, sub }: Step): { tag: string; img: string; art?: CSSProperties; title: string; text: string } => (
-  kind === 'test' ? { tag: 'Test final', img: './covers/exam.webp', title: topic.title, text: 'Comprueba todo lo que has aprendido en esta ruta.' }
+  kind === 'test' ? { tag: testName(topic), img: './covers/exam.webp', title: topic.title, text: 'Comprueba todo lo que has aprendido en esta ruta.' }
     : kind === 'vocab' ? { tag: 'Vocabulario', img: cutOf(topic.id), art: patternOf(id), title: topic.title, text: `Aprende ${wordsLine(sub!.words!)}` }
       : { tag: 'Gramática', img: cutOf(id), art: patternOf(id), title: name, text: SUB_DESC[id] })
 
@@ -33,7 +34,7 @@ export function NextStop({ start, onOpen }: { start: StartQuiz; onOpen: () => vo
   const level = closed && opensAt(state, closed.id)
   /** Ya se ha visitado la Ruta, o algún paso tiene nota */
   const begun = state.seen.includes(ROUTE_SEEN) || Object.keys(completed).some((id) => /^t(?!00)\d\d/.test(id))
-  if (gift?.kind === 'gift') return <WeeklyModule all="Ver toda la Ruta" place="parada" art={{ figure: <StopArt key={gift.id} step={gift} />, back: stopBack(gift) }} onOpen={onOpen} over={`${gift.topic.title} · Omamori`} title="¡Te espera un omamori!" text="Has aprobado el test final. Abre tu amuleto para seguir el camino."
+  if (gift?.kind === 'gift') return <WeeklyModule all="Ver toda la Ruta" place="parada" art={{ figure: <StopArt key={gift.id} step={gift} />, back: stopBack(gift) }} onOpen={onOpen} over={`${gift.topic.title} · Omamori`} title="¡Te espera un omamori!" text={`Has aprobado el ${testName(gift.topic)}. Abre tu amuleto para seguir el camino.`}
     button={{ label: 'Abrir el omamori', onClick: () => claimTopicOmamori(gift.topic.id) }} />
   if (step && begun) {
     const card = cardOf(step), [title, text, cta] = STOPS[step.id] ?? [card.title, card.text, 'Hacer la lección']

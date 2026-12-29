@@ -9,11 +9,11 @@ import { topicsOf } from '../data/topics'
 import { useBack } from '../lib/back'
 import { weekOf } from '../lib/badges'
 import { isMoreDone, moreSpec } from '../lib/extras'
-import { DONE_PCT } from '../lib/lesson'
+import { DONE_PCT, testName } from '../lib/lesson'
 import { visibleTopics } from '../lib/modules'
 import { claimTopicOmamori } from '../lib/pearls'
 import { colorOf } from '../lib/pattern'
-import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, opensAt, partOf, pointAt, pointNow, practice, reached, spread, stepsOf, testOf, toPath, toriiIn, wayOf, type Step } from '../lib/route'
+import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, opensAt, pointAt, pointNow, practice, spread, stepsOf, testOf, toPath, toriiIn, wayOf, type Step } from '../lib/route'
 import { getState, useStore } from '../lib/store'
 import { artOf, loadRest, TILES, tileBox, tileOf } from '../lib/routeArt'
 import { BLUR } from '../data/routeBlur'
@@ -55,7 +55,7 @@ export function RouteTab({ start, home, open, paused }: { start: StartQuiz; home
 }
 
 /** Lo que se va a estudiar, con el nombre que lleva su carta en el mapa */
-const goLabel = ({ kind, name }: Step) => ({ vocab: 'Practicar vocabulario', grammar: `Practicar «${name}»`, test: 'Hacer el test final', torii: name, gift: 'Abrir el omamori' })[kind]
+const goLabel = ({ kind, name }: Step) => ({ vocab: 'Practicar vocabulario', grammar: `Practicar «${name}»`, test: `Hacer ${name.replace('T', 't')}`, torii: name, gift: 'Abrir el omamori' })[kind]
 
 /** El botón que sigue la ruta, flotando sobre el mapa. `where`: de qué ruta es, para quien no ve */
 const Go = ({ label, where, onClick }: { label: string; where?: string; onClick: () => void }) => (
@@ -131,11 +131,15 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
   // El camino avanza al volver del test, no detrás de él
   const [marks, setMarks] = useState(completed)
   useEffect(() => { if (paused) return; const id = setTimeout(() => setMarks(completed), 350); return () => clearTimeout(id) }, [paused, completed])
-  /** De esa zona ya se ha salido: con su test aprobado y su omamori, si lo lleva, abierto o ya pasado de largo */
-  const passed = (i: number) => isDone(marks, zones[i].topic.id) && zones[i].gift?.id !== next?.id
-  /** Hasta dónde llega el camino al entrar en el mapa `i` por un omamori sin abrir */
-  const gatePart = (i: number, line: Point[]) => (isDone(marks, zones[i - 1].topic.id) ? partOf(line, pointAt(line, giftOf(lands[i]))) : 0)
-  const claim = (g: Step) => (canOpen(state, g) ? claimTopicOmamori(g.topic.id) : showSnack({ text: isOpen(state, g) ? 'Ya has abierto este omamori.' : <>Aprueba el test final de <b>«{g.topic.title}»</b> con un {DONE_PCT}% o más para abrir este omamori.</> }))
+  /** Hasta qué altura de cada mapa va en verde: seguido desde el principio de la Ruta hasta la carta que toca, y nada después. Las zonas saltadas con un test también quedan recorridas */
+  const goal = pointNow({ ...state, completed: marks }), goalZone = zones.findIndex((z) => z.topic.id === goal?.topic.id)
+  const greenTo = (i: number, line: Point[]): number | undefined => {
+    if (!goal) return line[line.length - 1][1]
+    const atGift = goal.kind === 'gift', here = atGift ? goalZone + 1 : goalZone
+    if (i !== here) return i < here ? line[line.length - 1][1] : undefined
+    return atGift ? giftOf(lands[i]) : points[i]?.[zones[i].steps.findIndex((x) => x.id === goal.id)]?.[1]
+  }
+  const claim = (g: Step) => (canOpen(state, g) ? claimTopicOmamori(g.topic.id) : showSnack({ text: isOpen(state, g) ? 'Ya has abierto este omamori.' : <>Aprueba el <b>{testName(g.topic)}</b> con un {DONE_PCT}% o más para abrir este omamori.</> }))
   const tap = (s: Step) => (s.sub ? onSub(s.topic, s.sub) : start(testOf(s)))
 
   return (
@@ -160,13 +164,9 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
           </div>
         ))}</div>
         {/* El camino, debajo de todas las cartas: el de una zona acaba en el puente de la siguiente */}
-        {zones.map(({ zone, steps }, i) => {
-          const line = ways[i], hit = reached(steps, marks), before = i > 0 && !passed(i - 1)
-          const part = hit === steps.length ? 1 : hit || !before ? partOf(line, points[i][hit]) : gate(i) ? gatePart(i, line) : 0
-          return <Road key={zone.id} line={line} part={part} zone={zone} style={band(i)} />
-        })}
+        {zones.map(({ zone }, i) => <Road key={zone.id} line={ways[i]} to={greenTo(i, ways[i])} zone={zone} style={band(i)} />)}
         {/* El del omamori de la última zona abierta sigue por el mapa que asoma */}
-        {gate(last) && (() => { const zone = lands[last], line = wayOf(zone, zone, false); return <Road line={line} part={passed(last - 1) ? 1 : gatePart(last, line)} zone={zone} style={band(last)} /> })()}
+        {gate(last) && (() => { const zone = lands[last], line = wayOf(zone, zone, false); return <Road line={line} to={greenTo(last, line)} zone={zone} style={band(last)} /> })()}
         {zones.map(({ topic, zone, steps, gift }, i) => (
           <section key={zone.id} aria-label={`Ruta ${i + 1}: ${zone.place}`} style={band(i)}>
             {/* De río a río, sin huecos: mientras está en el medio de la pantalla, se ve la barra de esa zona. La última llega hasta arriba */}
@@ -199,7 +199,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
         <div className="trip-foot" aria-hidden>
           <img src="./ruta/pie.webp" alt="" draggable={false} />
           {/* El camino sale de entre las nubes y cruza el puente */}
-          <svg className="route-line" viewBox={`0 0 ${WIDE} ${WIDE}`}><path className="line-todo" d={FROM_CLOUDS} /><path className="line-done" d={FROM_CLOUDS} pathLength={1} style={{ strokeDashoffset: 0 }} /></svg>
+          <svg className="route-line" viewBox={`0 0 ${WIDE} ${WIDE}`}><path className="line-todo" d={FROM_CLOUDS} /><path className="line-done" d={FROM_CLOUDS} /></svg>
         </div>
         <img className="trip-clouds" src="./ruta/nubes.webp" alt="" draggable={false} />
       </div>
@@ -208,13 +208,16 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
     </div>
   )
 }
-/** El camino punteado y, en verde, lo ya recorrido */
-const Road = ({ line, part, zone, style }: { line: Point[]; /** De 0 a 1 */ part: number; zone: Zone; style: CSSProperties }) => (
-  <svg className="route-line" style={style} viewBox={`0 0 ${WIDE} ${zone.tall}`} aria-hidden>
-    <path className="line-todo" d={toPath(line)} />
-    <path className="line-done" d={toPath(line)} pathLength={1} style={{ strokeDashoffset: 1 - part }} />
-  </svg>
-)
+/** El camino punteado y, en verde, lo ya recorrido: hasta la altura `to` o, sin ella, nada. Va recortado de verdad y no con guiones de línea (stroke-dasharray y pathLength): el iPad los pintaba cortados y más allá de la carta. El recorte es también lo que se mueve al avanzar */
+const Road = ({ line, to, zone, style }: { line: Point[]; to?: number; zone: Zone; style: CSSProperties }) => {
+  const box = `0 0 ${WIDE} ${zone.tall}`, done = to === undefined ? [] : [...line.filter(([, y]) => y > to), pointAt(line, to)]
+  return (
+    <>
+      <svg className="route-line" style={style} viewBox={box} preserveAspectRatio="none" aria-hidden><path className="line-todo" d={toPath(line)} /></svg>
+      <svg className="route-line is-done" style={{ ...style, clipPath: `inset(${to === undefined ? 100 : (to / zone.tall) * 100}% 0 -10% 0)` }} viewBox={box} preserveAspectRatio="none" aria-hidden>{done.length > 1 && <path className="line-done" d={toPath(done)} />}</svg>
+    </>
+  )
+}
 
 /** El torii de cada zona, fuera del camino: cuantas más rutas entran en el test, más grande y más dorado (public/ruta/torii-1…6.webp). De pie y sin carta, con el pergamino tapándole la base; superado, en sepia y quieto */
 const ToriiCard = ({ step, season, done, pct, onClick }: { step: Step; season: Season; done: boolean; pct?: number; onClick: () => void }) => (
