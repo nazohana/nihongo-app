@@ -6,7 +6,7 @@ import { PRICES } from '../data/shop'
 import { topicsOf } from '../data/topics'
 import { lessonKey, visibleTopics } from './modules'
 import { askBuy } from './pearls'
-import { currentTopic, isDone, pointNow } from './route'
+import { currentTopic, isDone, pointNow, zonesPassed } from './route'
 import type { State } from './store'
 import { unfinishedOf } from './unfinished'
 
@@ -19,7 +19,7 @@ export function lessonPrices(s: State): Map<string, number> {
     if (id !== next?.id && !(id in s.completed) && !tried.has(id) && !(lessonKey(id) in s.pearls) && !unfinishedOf(id)) out.set(id, t === here ? PRICES.lessonHere : PRICES.lesson)
   }))
   // Con el N4 abierto, el N5 ya está superado
-  if (!s.unlocked.N4) shut(n5.filter((t, i) => !isDone(s.completed, t.id) && !(open.includes(t) && here && i < n5.indexOf(here))))
+  if (!s.unlocked.N4) shut(n5.filter((t, i) => !isDone(s.completed, t.id) && !(open.includes(t) && i < Math.max(zonesPassed(s), here ? n5.indexOf(here) : 0))))
   const openN4 = s.unlocked.N4 ? visibleTopics(s, 'N4') : []
   shut(topicsOf('N4').filter((t) => !openN4.includes(t)))
   return out

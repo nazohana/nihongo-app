@@ -139,7 +139,7 @@ export function Check({ on, onChange, label }: { on: boolean; onChange: (v: bool
 /** Etiqueta de una tarjeta con dibujo: siempre dentro de su imagen, arriba a la izquierda. La letra mengua si la imagen es estrecha, para no cortar el texto. */
 export const ImgTag = ({ text }: { text: string }) => <span className="tag img-tag" style={{ '--n': text.length } as CSSProperties}>{text}</span>
 
-export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img: string; /** Trama de detrás, si el dibujo va sin fondo */ art?: CSSProperties; pct?: number; disabled?: boolean; /** Bloqueada: lo que cuesta. Se puede abrir, pero no elegir */ price?: number }
+export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img: string; /** Trama de detrás, si el dibujo va sin fondo */ art?: CSSProperties; pct?: number; /** Sin aprobar suelta, pero con el test final de su tema aprobado: cuenta como hecha, sin nota */ learned?: boolean; disabled?: boolean; /** Bloqueada: lo que cuesta. Se puede abrir, pero no elegir */ price?: number }
 
 /**
  * Rejilla de tarjetas ilustradas: tocar la tarjeta abre su contenido, donde se practica solo esa,
@@ -160,7 +160,7 @@ export function PickGrid({ items, selected, setSelected, onOpen, onStart, unit =
       <div className="sub-grid">
         {items.map((i) => (
           <div key={i.id} className={`sub-card ${i.disabled ? 'disabled' : ''} ${i.price ? 'shut' : ''}`} role="button" tabIndex={0} onClick={() => onOpen(i.id)} onKeyDown={(e) => e.key === 'Enter' && onOpen(i.id)}>
-            <span className="sub-img"><img src={i.img} style={i.art} className={i.art && 'cut'} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />{(i.disabled || i.pct === undefined) && <ImgTag text={i.disabled ? 'En preparación' : i.price ? 'Bloqueado' : 'Sin empezar'} />}</span>
+            <span className="sub-img"><img src={i.img} style={i.art} className={i.art && 'cut'} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />{(i.disabled || i.learned || i.pct === undefined) && <ImgTag text={i.disabled ? 'En preparación' : i.learned ? '✓ Hecho' : i.price ? 'Bloqueado' : 'Sin empezar'} />}</span>
             <Grade pct={i.pct} />
             <span className="sub-body">
               <span className="li-title">{i.title}</span>
