@@ -2,7 +2,7 @@
 import type { QuizSpec } from '../components/Quiz'
 import { FLOOR, fromOf, giftOf, stepOf, TO, ZONES, type Point, type Zone, WIDE } from '../data/route'
 import { topicsOf } from '../data/topics'
-import { appExam, DONE_PCT, hasContent, subTest, topicTest } from './lesson'
+import { appExam, hasContent, inTurn, isLearned, subTest, topicTest } from './lesson'
 import { levelTopics, omamoriPair, visibleTopics } from './modules'
 import type { State } from './store'
 import { isTorii, TORII_PCT, toriiId, toriiTest, toriiTopics } from './torii'
@@ -34,7 +34,7 @@ export const isOpen = (s: State, gift: Step) => gift.id in s.pearls
 export const canOpen = (s: State, gift: Step) => isDone(s.completed, gift.topic.id) && !isOpen(s, gift)
 
 type Marks = State['completed']
-export const isDone = (completed: Marks, id: string) => (completed[id] ?? 0) >= (isTorii(id) ? TORII_PCT : DONE_PCT)
+export const isDone = (completed: Marks, id: string) => (isTorii(id) ? (completed[id] ?? 0) >= TORII_PCT : isLearned(completed, id))
 /** El punto que toca en una zona: el primero sin aprobar. Con el test aprobado, la zona está superada aunque quede alguno. */
 export const nextIn = (steps: Step[], completed: Marks) => (isDone(completed, steps[steps.length - 1].id) ? undefined : steps.find((s) => !isDone(completed, s.id)))
 /** Hasta dónde llega el camino recorrido: el número de puntos seguidos */
@@ -42,22 +42,24 @@ export const reached = (steps: Step[], completed: Marks) => { const next = nextI
 
 /** Aprobar el Test JLPT N5 da la Ruta por superada entera */
 export const allDone = (s: State) => s.exams.some((e) => e.level === 'N5' && e.mode === 'jlpt' && e.pass)
-/** La zona en la que se está: la primera abierta sin superar. Con el Test JLPT N5 aprobado, ninguna: la ruta está superada entera */
-export const currentTopic = (s: State) => (allDone(s) ? undefined : visibleTopics(s, 'N5').find((t) => !isDone(s.completed, t.id)))
+/** La zona en la que se está: la primera abierta sin superar tras la última superada, o una de las saltadas si no queda otra. Con el Test JLPT N5 aprobado, ninguna: la ruta está superada entera */
+export const currentTopic = (s: State) => (allDone(s) ? undefined : inTurn(visibleTopics(s, 'N5'), s.completed).find((t) => !isDone(s.completed, t.id)))
+/** Hasta qué zona se ha llegado: el número de la última superada, contando desde 1 */
+export const zonesPassed = (s: State) => topicsOf('N5').findLastIndex((t) => isDone(s.completed, t.id)) + 1
 /** La lección que toca */
 export function stepNow(s: State): Step | undefined {
   const topic = currentTopic(s)
   return topic && nextIn(stepsOf(topic, ZONES.find((z) => z.topic === topic.id)!), s.completed)
 }
-/** Cuántos puestos de la Ruta (lecciones y tests finales) quedan por detrás de donde se está, contando enteras las zonas superadas */
+/** Cuántos puestos de la Ruta (lecciones y tests finales) quedan por detrás de donde se está, contando enteras las zonas hasta la última superada */
 export function placesDone(s: State): number {
-  const zones = topicsOf('N5').map((t) => stepsOf(t, ZONES.find((z) => z.topic === t.id)!)), at = allDone(s) ? -1 : zones.findIndex((l) => nextIn(l, s.completed))
-  return (at < 0 ? zones : zones.slice(0, at)).reduce((n, l) => n + l.length, at < 0 ? 0 : reached(zones[at], s.completed))
+  const zones = topicsOf('N5').map((t) => stepsOf(t, ZONES.find((z) => z.topic === t.id)!)), at = allDone(s) ? zones.length : zonesPassed(s)
+  return zones.slice(0, at).reduce((n, l) => n + l.length, zones[at] ? reached(zones[at], s.completed) : 0)
 }
 /** Lo que toca en el camino: el omamori sin abrir que hay antes de la zona en la que se está o, si no, la lección. No cierra el paso a quien ya había empezado esa zona */
 export function pointNow(s: State): Step | undefined {
-  const open = visibleTopics(s, 'N5'), here = currentTopic(s), before = here ? open[open.indexOf(here) - 1] : allDone(s) ? undefined : open[open.length - 1]
-  const gift = before && giftAfter(before), begun = here && (Object.keys(s.completed).some((id) => id.startsWith(here.id)) || s.tests.some((x) => x.scope?.startsWith(here.id)))
+  const n5 = topicsOf('N5'), here = currentTopic(s), before = allDone(s) ? undefined : n5[zonesPassed(s) - 1]
+  const gift = before && giftAfter(before), begun = here && n5.indexOf(here) >= zonesPassed(s) && (Object.keys(s.completed).some((id) => id.startsWith(here.id)) || s.tests.some((x) => x.scope?.startsWith(here.id)))
   return gift && !begun && canOpen(s, gift) ? gift : stepNow(s)
 }
 /** Su nombre, en una frase */
@@ -65,7 +67,7 @@ export const lessonName = ({ name }: Step) => name.replace('…', '')
 /** Las zonas a las que ya se ha llegado: las superadas y en la que se está. Con el Test JLPT N5 aprobado, todas */
 export function discovered(s: State): number {
   const now = currentTopic(s), open = visibleTopics(s, 'N5')
-  return allDone(s) ? topicsOf('N5').length : open.filter((t) => t === now || isDone(s.completed, t.id)).length
+  return allDone(s) ? topicsOf('N5').length : open.filter((t, i) => t === now || i < zonesPassed(s)).length
 }
 /** Nivel de experiencia con el que se abre una zona cerrada */
 export const opensAt = (s: State, topic: string) => [...levelTopics(s)].find(([, t]) => t.id === topic)?.[0]

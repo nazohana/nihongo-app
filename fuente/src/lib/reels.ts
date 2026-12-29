@@ -16,7 +16,7 @@ import { hitRate } from './bots'
 import { buildKanaTest, buildKanjiTest } from './engine'
 import { isMoreDone, moreSpec, songSpec, storySpec } from './extras'
 import { toKana } from './furigana'
-import { DONE_PCT, hasContent, subTest } from './lesson'
+import { hasContent, isLearned, subTest } from './lesson'
 import { themes } from './mission'
 import { catSpec, wordsOf } from './missions'
 import { lessonPrices } from './locks'
@@ -53,7 +53,7 @@ export interface Reel {
 }
 
 const LONGEST = 24
-const passed = (id: string) => (s: State) => (s.completed[id] ?? 0) >= DONE_PCT
+const passed = (id: string) => (s: State) => isLearned(s.completed, id)
 /** La primera frase */
 const first = (text: string) => text.split(/(?<=[.!?])\s+/)[0]
 
