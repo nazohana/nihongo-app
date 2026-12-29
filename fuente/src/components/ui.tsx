@@ -145,9 +145,9 @@ export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img:
  * Rejilla de tarjetas ilustradas: tocar la tarjeta abre su contenido, donde se practica solo esa,
  * y las casillas marcadas forman el test mixto del botón de abajo.
  */
-export function PickGrid({ items, selected, setSelected, onOpen, onStart, unit }: {
+export function PickGrid({ items, selected, setSelected, onOpen, onStart, unit = ['tema', 'temas'] }: {
   items: PickItem[]; selected: Set<string>; setSelected: (s: Set<string>) => void
-  onOpen: (id: string) => void; onStart: () => void; unit: [string, string]
+  onOpen: (id: string) => void; /** Sin esto no lleva botón: lo pone la página */ onStart?: () => void; unit?: [string, string]
 }) {
   const enabled = items.filter((i) => !i.disabled && !i.price)
   const all = enabled.length > 0 && enabled.every((i) => selected.has(i.id))
@@ -177,7 +177,7 @@ export function PickGrid({ items, selected, setSelected, onOpen, onStart, unit }
           </div>
         ))}
       </div>
-      {!!enabled.length && <div className="sticky-cta">
+      {!!enabled.length && onStart && <div className="sticky-cta">
         <button className="btn primary wide" disabled={!n} onClick={onStart}>Practica {n} {n === 1 ? unit[0] : unit[1]}</button>
       </div>}
     </>

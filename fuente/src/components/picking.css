@@ -18,6 +18,5 @@
 .picking-bar { position: sticky; z-index: 6; bottom: 0; margin: 24px calc(50% - 50vw) calc(-40px - env(safe-area-inset-bottom)); padding: 12px max(48px, calc(50vw - 380px)) max(16px, env(safe-area-inset-bottom)); background: var(--bg); border-top: var(--border); }
 .picking-bar .btn.primary { margin-top: 0; }
 .picking-bar .btn:disabled { opacity: .6; }
-.page:has(.pickable) .sticky-cta { visibility: hidden; }
 .page:has(> .picking-bar) { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 @media (max-width: 600px) { .picking-top > div, .picking-bar { padding-inline: 16px; } }

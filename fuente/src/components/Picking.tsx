@@ -16,7 +16,7 @@ export function usePicking() {
   const [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const begin = () => setOn(true)
   const clear = () => { setOn(false); setPicked(new Set()) }
-  const set = (ids: string[], add: boolean) => setPicked((p) => { const s = new Set(p); for (const id of ids) add ? s.add(id) : s.delete(id); return s })
+  const set = (id: string, add: boolean) => setPicked((p) => { const s = new Set(p); add ? s.add(id) : s.delete(id); return s })
   useBack(on, clear)
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number }>(undefined)
   /** Ya se ha elegido al mantenerla pulsada: el clic que llega al soltar no cuenta */
@@ -31,18 +31,18 @@ export function usePicking() {
       stop()
       held.current = false
       if (on || !e.isPrimary || e.button) return
-      hold.current = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { held.current = true; begin(); set([id], true) }, HOLD_MS) }
+      hold.current = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { held.current = true; begin(); set(id, true) }, HOLD_MS) }
     },
     onPointerMove: (e: PointerEvent) => { const h = hold.current; if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > SLOP) stop() },
     onPointerUp: stop, onPointerCancel: stop, onPointerLeave: stop,
     onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(), // el menú del móvil al mantener pulsado
     onClick: () => {
       if (held.current) held.current = false
-      else if (on) set([id], !picked.has(id))
+      else if (on) set(id, !picked.has(id))
       else tap()
     },
   })
-  return { picked, on, begin, clear, set, card }
+  return { picked, on, begin, clear, card }
 }
 export type Picking = ReturnType<typeof usePicking>
 
@@ -72,22 +72,15 @@ export function PickingTop({ pick, onBack }: { pick: Picking; onBack: () => void
   )
 }
 
-/** Botón de cada grupo: practicarlo o, mientras se elige, elegirlo entero */
-export function GroupButton({ pick, ids, onPractice }: { pick: Picking; ids: string[]; onPractice: () => void }) {
-  if (!pick.on) return <button className="btn wide" onClick={onPractice}>Practica este grupo</button>
-  const all = ids.every((id) => pick.picked.has(id))
-  return <button className="btn outline wide" onClick={() => pick.set(ids, !all)}>{all ? 'Quitar este grupo' : 'Seleccionar este grupo'}</button>
-}
-
-/** Botones de abajo desde que hay algo elegido. Va la última de la página */
-export function PickingBar({ pick, unit, src, onPractice }: { pick: Picking; unit: string; src: 'kana' | 'kanji'; onPractice: () => void }) {
+/** Botón de practicar, siempre fijo abajo: lo elegido, los grupos marcados o, sin nada, todo el alfabeto. Con caracteres elegidos, también añadirlos a Repaso. Va el último de la página */
+export function PickingBar({ pick, unit, src, groups, onPractice }: { pick: Picking; unit: string; src: 'kana' | 'kanji'; /** Cuántos hay marcados */ groups: number; onPractice: () => void }) {
   const refs = [...pick.picked].map((id): ItemRef => ({ src, id }))
   const saved = useStore((s) => s.review), missing = refs.filter((r) => !saved[refKey(r)])
   const n = refs.length
-  return n > 0 && (
+  return (
     <div className="picking-bar">
-      <button className="btn primary wide" onClick={onPractice}>Practicar {n} {unit}</button>
-      <button className="btn outline wide" disabled={!missing.length} onClick={() => toggleMark(missing, true)}>{missing.length ? `Añadir ${n} a Repaso` : `✓ ${n} en Repaso`}</button>
+      <button className="btn primary wide" onClick={onPractice}>Practicar {n ? `${n} ${unit}` : groups ? `${groups} ${groups === 1 ? 'grupo' : 'grupos'}` : unit}</button>
+      {n > 0 && <button className="btn outline wide" disabled={!missing.length} onClick={() => toggleMark(missing, true)}>{missing.length ? `Añadir ${n} a Repaso` : `✓ ${n} en Repaso`}</button>}
     </div>
   )
 }
