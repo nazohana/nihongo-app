@@ -10,9 +10,9 @@ import type { Topic } from './types'
 type Jlpt = 'N5' | 'N4'
 /** Los que se ven desde el principio en cada nivel del JLPT. */
 export const FIRST_TOPICS = { N5: 3, N4: 8 } as const
-/** Niveles que hay que subir hasta el siguiente tema, con `n` ya desbloqueados. Fórmula del usuario, hacia arriba: 1 + n/2; pero el primero sale en el nivel 3. */
-const wait = (n: number) => (n ? Math.ceil(1 + n / 2) : 2)
-/** Niveles subidos con los que sale el desbloqueo número `k` (desde 1): en los niveles 3, 5, 7, 10, 13, 17, 21… */
+/** Niveles que hay que subir hasta el siguiente tema, con `n` ya desbloqueados. Ritmo del usuario: 4 veces 2, 8 veces 3 y, desde ahí, 4. */
+const wait = (n: number) => (n < 4 ? 2 : n < 12 ? 3 : 4)
+/** Niveles subidos con los que sale el desbloqueo número `k` (desde 1): en los niveles 3, 5, 7, 9, 12, 15, 18… */
 export const climbsFor = (k: number): number => (k < 1 ? 0 : climbsFor(k - 1) + wait(k - 1))
 
 /** Cada tantos niveles, el premio es un omamori dorado (lib/levels.ts) */
@@ -20,6 +20,8 @@ export const GOLD_EVERY = 15
 export const isGold = (lv: number) => lv % GOLD_EVERY === 0
 /** Niveles subidos desde `from` con los que sale el tema de la posición `i`, con `first` al principio. Si cae en un nivel con omamori dorado, espera al siguiente. */
 const climbsTo = (from: number, i: number, first: number) => { const n = climbsFor(i + 1 - first); return isGold(from + n + 1) ? n + 1 : n }
+/** Nivel en el que sale el tema de la posición `i` del N5 */
+export const n5Level = (i: number) => climbsTo(0, i, FIRST_TOPICS.N5) + 1
 
 /** Semilla del reparto, y parte de las claves de los premios. Es el año en que se estrenó, de cuando el nivel empezaba de nuevo cada enero: no cambiarla, o se moverían y se volverían a dar. */
 export const SEED = '2026'
@@ -67,7 +69,7 @@ const EIGHT = 8
 /** El tema que dio un nivel. En el N5, los de cuando se empezaba con 8 valen por el que ahora ocupa su puesto: el primero en salir (t09) es ahora t04. Así ningún premio recogido se pierde ni se repite. */
 export function topicWon(id: string, lv: number): string {
   const all = topicsOf('N5'), i = all.findIndex((t) => t.id === id)
-  return i >= EIGHT && lv < climbsTo(0, i, FIRST_TOPICS.N5) + 1 ? all[i - EIGHT + FIRST_TOPICS.N5].id : id
+  return i >= EIGHT && lv < n5Level(i) ? all[i - EIGHT + FIRST_TOPICS.N5].id : id
 }
 /** Temas que ya han sido el premio de un nivel, y de cuál */
 const wonTopics = (s: State) => new Map(Object.keys(s.pearls).map((k) => LEVEL_KEY.exec(k)).filter((x) => x?.[3] === 'tema').map((x) => [topicWon(x![4], +x![5]), +x![5]]))
