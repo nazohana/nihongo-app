@@ -11,7 +11,7 @@ import { WEEKLY_TIMES, EXAM_CHANCE, LEVEL_PEARLS, OMAMORI, PEARL_PCT, PIECE_CHAN
 import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
 import { JLPT_LENGTH, JLPT_MIN } from '../lib/jlpt'
 import { STEPS } from '../lib/pace'
-import { climbsFor, FIRST_TOPICS } from '../lib/modules'
+import { climbsFor, FIRST_TOPICS, GOLD_EVERY } from '../lib/modules'
 import { STAGE_TOPICS } from '../lib/mission'
 import { PRACTICE_LENGTH } from '../lib/mix'
 import { KEEP_DAYS } from '../lib/unfinished'
@@ -68,7 +68,7 @@ export function Rules() {
       <Omamoris color="verde" />
 
       <h4>Omamori dorado</h4>
-      <p>Lo dan la lección de la Ruta que te propone Home, si la haces desde ahí, y aprobar el Test JLPT, en lugar del omamori del test. También lo da el primer puesto del ranking del mes.</p>
+      <p>Lo dan la lección de la Ruta que te propone Home, si la haces desde ahí, y aprobar el Test JLPT, en lugar del omamori del test. También lo dan el primer puesto del ranking del mes y, en el camino de niveles, uno de cada {GOLD_EVERY} niveles.</p>
       <Omamoris color="oro" />
 
       <h4>Si no puedes recibir un premio</h4>
@@ -115,8 +115,9 @@ export function Rules() {
         ['Espíritu exclusivo', pct(SHARE.avatar / 10)],
       ]} />
       <p>En los niveles que desbloquean una ruta, el premio es esa ruta. Si ya la tenías, por ejemplo por hacer el Test JLPT, sale como obtenida y no hay otro premio. El espíritu que tocara en uno de esos niveles pasa al siguiente.</p>
+      <p>Cada {GOLD_EVERY} niveles ({[1, 2, 3].map((n) => n * GOLD_EVERY).join(', ')}…) el premio es un omamori dorado, con los mismos premios que los demás dorados. Si en uno de esos niveles tocaba un espíritu o una ruta, pasa al siguiente.</p>
       <p>Si tienes más de tres premios por recoger en el camino, abajo sale un botón para obtenerlos todos a la vez.</p>
-      <p>El omamori de un nivel es verde, pero tiene sus propios premios:</p>
+      <p>Los demás omamoris de nivel son verdes, pero tienen sus propios premios:</p>
       <Rows head={['Premio', 'Probabilidad']} rows={[
         [`${range(LEVEL_PEARLS)} perlas`, pct(NORMAL * SHARE.omamori * (1 - PIECE_CHANCE) / IN_OMAMORI)],
         [`${range(RICH_PEARLS)} perlas`, pct(NORMAL * SHARE.perlas / IN_OMAMORI)],

@@ -17,7 +17,7 @@ import './path.css'
 
 /** Dibujo del examen JLPT, para los premios y la compra */
 export const EXAM_ART = './shop/examen-n5.webp'
-export const PRIZE_NAME: Record<PrizeKind, string> = { tema: 'una ruta nueva', pieza: 'una pieza mística', omamori: 'un omamori', perlas: 'perlas', avatar: 'un espíritu exclusivo', x2: 'X2 en experiencia', examen: 'un examen JLPT gratis' }
+export const PRIZE_NAME: Record<PrizeKind, string> = { tema: 'una ruta nueva', pieza: 'una pieza mística', omamori: 'un omamori', dorado: 'un omamori dorado', perlas: 'perlas', avatar: 'un espíritu exclusivo', x2: 'X2 en experiencia', x3: 'X3 en experiencia', protector: 'un protector de racha', examen: 'un examen JLPT gratis' }
 
 /** En el bocadillo de un nivel: la XP con la que se desbloquea, debajo de su símbolo */
 const LevelXp = ({ lv }: { lv: number }) => <><XpIcon alt="Puntos de experiencia para desbloquearlo: " /><b>{levelXp(lv).toLocaleString('es-ES', { useGrouping: true })}</b></>
@@ -39,23 +39,23 @@ export function useLevelPrizes(to: number) {
 
 /** Dibujo de un premio; en pequeño, el omamori es más sencillo para que se distinga. */
 export function PrizeArt({ prize: { kind, avatar, topic }, small }: { prize: LevelPrize; small?: boolean }) {
-  const cls = `prize-art prize-${kind}`
+  const gold = kind === 'dorado', cls = `prize-art prize-${gold ? 'omamori' : kind}`
   if (kind === 'tema') return small ? <img className={cls} src={topicIcon(topic!)} alt="" draggable={false} /> : <TopicArt id={topic!} className={cls} />
-  if (kind === 'avatar') return <img className={cls} src={photoImg(`nivel/${avatar}`)} alt="" draggable={false} />
+  if (kind === 'avatar') return <img className={cls} src={photoImg(avatar!)} alt="" draggable={false} />
   if (kind === 'perlas') return <img className={cls} src={PEARL} alt="" draggable={false} />
-  if (kind === 'x2' || kind === 'examen') return <img className={`${cls} prize-round`} src={kind === 'x2' ? './shop/x2.webp' : EXAM_ART} alt="" draggable={false} />
+  if (kind === 'x2' || kind === 'x3' || kind === 'protector' || kind === 'examen') return <img className={`${cls} prize-round`} src={kind === 'examen' ? EXAM_ART : `./shop/${kind}.webp`} alt="" draggable={false} />
   if (kind === 'pieza') return <img className={cls} src="./spirits/pieza.webp" alt="" draggable={false} />
   if (small) return (
     <svg className={cls} viewBox="0 0 28 40" aria-hidden>
       <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#4a3226" strokeWidth="4" />
       <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#e4573d" strokeWidth="1.6" />
-      <path d="M8 9.5h12l6 6.5v20.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V16Z" fill="#58a03f" stroke="#4a3226" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M5 17.5 9.3 12.6" stroke="#b9e08c" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M8 9.5h12l6 6.5v20.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V16Z" fill={gold ? '#f0b429' : '#58a03f'} stroke="#4a3226" strokeWidth="2.4" strokeLinejoin="round" />
+      <path d="M5 17.5 9.3 12.6" stroke={gold ? '#fff0b3' : '#b9e08c'} strokeWidth="1.8" strokeLinecap="round" />
       <circle cx="14" cy="25.5" r="6.6" fill="#fff3d6" stroke="#4a3226" strokeWidth="1.8" />
       <path d="m14 20.8 1.4 3.3 3.3 1.4-3.3 1.4-1.4 3.3-1.4-3.3-3.3-1.4 3.3-1.4Z" fill="#e4573d" />
     </svg>
   )
-  return <OmamoriArt className={cls} color="verde" />
+  return <OmamoriArt className={cls} color={gold ? 'oro' : 'verde'} />
 }
 
 /** Los omamoris azul y verde llevan el espíritu de una semana ya pasada; el dorado, su grulla */
@@ -81,10 +81,13 @@ export const topicTitle = (id: string) => TOPICS.find((t) => t.id === id)!.title
 
 function prizeText({ kind, pearls, avatar, topic }: LevelPrize) {
   if (kind === 'tema') return `Ruta: ${topicTitle(topic!)}`
-  if (kind === 'avatar') return photoName(`nivel/${avatar}`)
+  if (kind === 'avatar') return photoName(avatar!)
   if (kind === 'pieza') return 'Pieza mística'
   if (kind === 'perlas') return `${pearls} perlas`
   if (kind === 'x2') return 'X2 en experiencia'
+  if (kind === 'x3') return 'X3 en experiencia'
+  if (kind === 'protector') return 'Protector de racha'
+  if (kind === 'dorado') return 'Omamori dorado'
   if (kind === 'examen') return 'Examen JLPT gratis'
   return 'Omamori'
 }
@@ -122,6 +125,8 @@ function summary(prizes: LevelPrize[]) {
   if (pearls) rows.push({ prize: { lv: 0, kind: 'perlas', pearls, got: true }, text: `${pearls} perlas` })
   count('pieza', '1 pieza mística', 'piezas místicas')
   count('x2', 'X2 en experiencia', 'X2 en experiencia')
+  count('x3', 'X3 en experiencia', 'X3 en experiencia')
+  count('protector', '1 protector de racha', 'protectores de racha')
   count('examen', '1 examen JLPT', 'exámenes JLPT')
   for (const p of prizes) if (p.kind === 'avatar') rows.push({ prize: p, text: prizeText(p) })
   return rows
