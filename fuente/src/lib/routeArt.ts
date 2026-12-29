@@ -36,7 +36,7 @@ async function loadAll(list: string[], atOnce: number, now?: boolean) {
 
 /** Lo que se ve de una vez en una pantalla de móvil, en zonas */
 const VIEW = .6
-const COMMON = ['t-vocab', 't-grammar', 't-test', 'nube-1', 'nube-2'].map((n) => `./ruta/${n}.webp`)
+const COMMON = ['t-vocab', 't-grammar', 't-test', 'pie', 'cima'].map((n) => `./ruta/${n}.webp`)
 
 /** Los trozos y las cartas de todas las zonas abiertas, desde donde se está: primero lo que se ve, y ahí antes el suelo que las cartas */
 function byDistance() {
