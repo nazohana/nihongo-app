@@ -56,7 +56,7 @@ export function FrameWon({ month, onClose }: { month: string; onClose: () => voi
       <div className="medal-pop frame-prize"><FramedPhoto tier={tier} /></div>
       <p className="party-text">{legend
         ? <>Lo verás en cuanto cambies de espíritu: te acompaña una leyenda, que tiene su propio marco. Se cambia tocando tu foto en Perfil.</>
-        : <><b>Ya lo llevas puesto:</b> tu marco se ha cambiado solo. Si prefieres otro, tócalo en tu foto, en Perfil.</>}</p>
+        : <><b>Ya lo llevas puesto:</b> tu marco se ha cambiado solo.</>}</p>
       <p className="party-text">Solo puedes usarlo en {now}. ¡Sigue mejorando cada mes para ganar otro!</p>
     </Screen>
   )

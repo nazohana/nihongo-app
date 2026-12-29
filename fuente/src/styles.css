@@ -881,8 +881,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .frame.off .medal { opacity: .45; filter: grayscale(.7); }
 .frame.on { background: var(--green-soft); }
 .frame .medal { max-width: 130px; }
-.photo-frame { margin: 0 0 12px; }
-.photo-list > h3:first-child { margin-top: 0; }
 .badge-section { margin-top: 24px; }
 .badge-section:not(.puzzle-card) h2 { display: flex; justify-content: space-between; align-items: baseline; }
 .badge-count { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); }
@@ -1116,14 +1114,16 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .avatar-edit { position: absolute; right: 3%; bottom: 3%; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--card); border: 2.5px solid var(--ink); }
 .avatar-edit svg { width: 20px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
 @media (max-width: 600px) { .avatar-edit { width: 34px; height: 34px; } .avatar-edit svg { width: 17px; } }
-.photo-modal { width: min(560px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.photo-modal .avatar { width: 150px; }
-.photo-list { width: 100%; min-height: 0; overflow-y: auto; padding: 4px; text-align: left; }
-.photo-list h3 { margin: 24px 0 16px; font-size: max(12px, calc(17px + var(--fs, 0px))); }
+.photo-sheet { display: flex; flex-direction: column; align-items: center; }
+.photo-sheet .avatar { width: 150px; margin-bottom: 12px; }
+.photo-sheet h3 { width: 100%; text-align: left; margin: 24px 0 16px; font-size: max(12px, calc(17px + var(--fs, 0px))); }
+.photo-sheet .photo-grid { width: 100%; box-sizing: border-box; padding: 0 4px 6px; }
+/* «Listo» siempre a la vista, aunque haya muchos espíritus */
+.photo-done { position: sticky; bottom: 0; z-index: 1; width: 100%; padding: 14px 0 max(24px, env(safe-area-inset-bottom)); background: var(--card); }
+.sheet-body:has(> .photo-sheet) { padding-bottom: 0; }
 .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
 .photo-opt { padding: 0; aspect-ratio: 1; border-radius: 50%; border: 2.5px solid var(--ink); overflow: hidden; }
 .photo-opt:has(.medal) { border: 0; }
-.frame-opts { grid-template-columns: repeat(2, 84px); gap: 12px; }
 .photo-opt[aria-pressed=true] { box-shadow: 0 0 0 4px var(--green); }
 .photo-opt:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 

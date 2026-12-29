@@ -169,7 +169,7 @@ export function Rules() {
       </ul>
 
       <h4>Ranking del mes y marcos</h4>
-      <p>Tu puesto depende de la experiencia que ganas en el mes. Si empatas con alguien, cuenta la mejor racha y después el nivel. Si acabas en uno de los tres primeros puestos, al empezar el mes siguiente recibes un marco para tu foto y un omamori. El marco se pone solo y dura ese mes. Mientras tanto, puedes cambiarlo por el básico tocando tu foto en Perfil. Si no ganas ninguno, llevas el básico.</p>
+      <p>Tu puesto depende de la experiencia que ganas en el mes. Si empatas con alguien, cuenta la mejor racha y después el nivel. Si acabas en uno de los tres primeros puestos, al empezar el mes siguiente recibes un marco para tu foto y un omamori. El marco se pone solo y dura ese mes. Si no ganas ninguno, llevas el básico.</p>
       <p>En el ranking salen todas las personas con cuenta: tú ves a otras y ellas te ven a ti. Tu ranking tiene diez puestos como mucho: primero van tus amigos, los que invitaste y quien te invitó, y después otros participantes. Tu puesto y los premios del mes salen de ese grupo. Se entra al crear la cuenta y, después, cada mes al abrir la aplicación, aunque aún no hayas estudiado.</p>
       <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier} y omamori {COLOR[f.omamori]}</>])} />
 

@@ -48,8 +48,6 @@ export interface State {
   name?: string
   /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el gato */
   photo?: string
-  /** Mes del ranking (AAAA-MM) cuyo marco se ha cambiado por el básico; el que se gane otro mes se vuelve a poner solo */
-  plainFrame?: string
   /** Ranking del mes, donde sale toda persona con cuenta: false = pidió no salir cuando se podía y aún no ha visto que ahora sale. Ver inRanking */
   ranking?: boolean
   /** Toda la XP ganada en tests; el nivel sale de ella y de los duelos (totalXp) */
@@ -308,8 +306,6 @@ export function setName(name: string) {
   queueMicrotask(notifyTestRecorded) // sincroniza el cambio
 }
 
-/** Pone el marco ganado en el ranking de ese mes o, en su lugar, el básico */
-export const setPlainFrame = (month: string, plain: boolean) => update((s) => { s.plainFrame = plain ? month : '' })
 /** Desde cuándo acompaña un espíritu (lib/spirits.ts) */
 export const SPIRIT_KEY = 'espiritu/'
 export const spiritKey = (photo?: string, at = Date.now()) => `${SPIRIT_KEY}${at}/${photo || 'gato'}`
