@@ -16,7 +16,7 @@ import { catName, someWords } from './Vocab'
 import { isMissionDone, missionOnRoute, missionScore, monthThemes, stageOf, type Theme } from '../lib/mission'
 import { visibleTopics } from '../lib/modules'
 import { currentTopic, opensAt, stepNow, testOf } from '../lib/route'
-import { continueLabel, orResume, useUnfinished } from '../lib/unfinished'
+import { orResume } from '../lib/unfinished'
 import { Es } from '../lib/furigana'
 import { getState, useStore, type State } from '../lib/store'
 import type { Story } from '../lib/stories'
@@ -66,25 +66,22 @@ const Card = ({ item, now, tag, ace, text = item.es === item.title ? item.about 
 )
 const itemOf = ({ week, weeks }: Month) => weeks.find((x) => x.week === week)!.item
 
-const THIRDS = ['Elige a tu rival', 'Reto enviado', 'Test hecho']
-/** Cómo se presenta una misión: su tarjeta y lo que hace al tocarla */
+/** Cómo se presenta una misión: su tarjeta y lo que hace al tocarla. Solo las de varias lecciones llevan contador. */
 function MissionCard({ mission, week, start, onRoute, onRanking }: { mission: Mission; week: string; start: StartQuiz; onRoute: () => void; onRanking: () => void }) {
   const { kind, id, now, goal, done, pct } = mission, state = useStore((s) => s)
-  const left = useUnfinished((scope) => scope === id), single = goal === 1
-  const half = left && single && !done ? left.saved.results.filter(Boolean).length / left.saved.activities.length : 0
-  const card = (): Pick<Parameters<typeof WeeklyCard>[0], 'img' | 'art' | 'tag' | 'title' | 'text' | 'onOpen'> & { bar?: string } => {
+  const card = (): Pick<Parameters<typeof WeeklyCard>[0], 'img' | 'art' | 'tag' | 'title' | 'text' | 'onOpen'> => {
     if (kind === 'practicas') {
       const step = stepNow(state) ?? worstStep(state), { img, art } = cardOf(step)
-      return { tag: 'Ruta', img, art, title: `Haz ${goal} prácticas de la Ruta`, text: <>Cuenta cualquier lección. Te toca «{step.kind === 'grammar' || step.kind === 'torii' ? step.name : `${step.name}: ${step.topic.title}`}».</>, bar: `${now} de ${goal} prácticas`, onOpen: onRoute }
+      return { tag: 'Ruta', img, art, title: `Haz ${goal} prácticas de la Ruta`, text: <>Cuenta cualquier lección. Te toca «{step.kind === 'grammar' || step.kind === 'torii' ? step.name : `${step.name}: ${step.topic.title}`}».</>, onOpen: onRoute }
     }
     if (kind === 'zona') {
       const topic = topicsOf('N5').find((t) => t.id === id)!, after = zoneAfter(state, topic), zone = ZONES.find((z) => z.topic === (after ?? { topic: id }).topic)!
-      return { tag: 'Ruta', img: `./cards/zona-${zone.id}.webp`, title: after ? `Avanza hasta la siguiente lección en ${zone.name}` : `Supera la ruta de ${zone.name}`, text: `Aprueba el test final de la ruta «${topic.title}».`, bar: `${now} de ${goal} lecciones`, onOpen: onRoute }
+      return { tag: 'Ruta', img: `./cards/zona-${zone.id}.webp`, title: after ? `Avanza hasta la siguiente lección en ${zone.name}` : `Supera la ruta de ${zone.name}`, text: `Aprueba el test final de la ruta «${topic.title}».`, onOpen: onRoute }
     }
     if (kind === 'duelo') {
       const live = liveDuel(state.duels), mine = live?.by === 'yo', last = myDuels(state, week)[0]
       const text = done ? '¡Has ganado el duelo!' : live && !mine ? `Antes tienes que responder al reto de ${live.rival.name}.` : live ? (live.mine ? `Esperando el resultado de ${live.rival.name}.` : `Haz tu test contra ${live.rival.name}.`) : last?.end ? (last.declined ? `${last.rival.name} no ha aceptado. Reta a otro rival.` : `Esta vez no ha podido ser contra ${last.rival.name}. Reta a otro rival.`) : 'Elige un rival y acierta más preguntas en el test.'
-      return { tag: 'Ranking', img: './duelo/vs.webp', art: patternOf('t07'), title: '¡Reta a otro jugador en el ranking y gana!', text, bar: THIRDS[now], onOpen: () => (mine && !live.mine ? start(duelTest(live)) : onRanking()) }
+      return { tag: 'Ranking', img: './duelo/vs.webp', art: patternOf('t07'), title: '¡Reta a otro jugador en el ranking y gana!', text, onOpen: () => (mine && !live.mine ? start(duelTest(live)) : onRanking()) }
     }
     if (kind === 'alfabeto') {
       const script = weeklyScript(state, week)
@@ -101,9 +98,9 @@ function MissionCard({ mission, week, start, onRoute, onRanking }: { mission: Mi
     const { story } = weeklyStories(state, week)
     return { tag: 'Historieta', img: `./scenes/${story.pages[0].pic}.webp`, title: story.title, text: 'Lee la historieta y responde 5 preguntas.', onOpen: () => start(orResume(storySpec(story, week))) }
   }
-  const { bar, tag, ...props } = card()
-  return <WeeklyCard {...props} tag={done ? '✓ Hecha' : tag} done={done} pct={pct} week={done ? week : undefined} ace={single ? aceOf(state, week, mission) : undefined}
-    bar={{ pct: Math.round((done ? 1 : single ? half : now / goal) * 100), label: done ? '¡Completada!' : bar ?? (half ? continueLabel(left!.saved) : 'Sin empezar') }} />
+  const { tag, ...props } = card(), counted = kind === 'practicas' || kind === 'zona'
+  return <WeeklyCard {...props} tag={done ? '✓ Hecha' : tag} done={done} pct={pct} week={done ? week : undefined} ace={goal === 1 ? aceOf(state, week, mission) : undefined}
+    bar={counted ? { pct: Math.round((now / goal) * 100), label: `${now}/${goal} completadas` } : undefined} />
 }
 
 /** Módulo de Home: las tres misiones de la semana, lo único de Home con premio especial. */
