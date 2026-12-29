@@ -4,7 +4,7 @@ import { animoLines } from '../data/animoVoices'
 import type { SpiritArt } from '../data/spirits'
 import { comboOf, draw } from './pauses'
 import type { PrizeSound } from './sounds'
-import { spiritOf } from './spirits'
+import { careOf, spiritOf } from './spirits'
 import { EXAM_PASS, getState } from './store'
 
 /** Lo que se ve: la animación (id) o, si ese espíritu aún no tiene, su cara (art) con el movimiento del estado */
@@ -49,6 +49,19 @@ export function pauseAnimo(hits: boolean[], total: number, gentle = false): Anim
   if (gentle) return 'contento'
   const pct = (hits.filter(Boolean).length / hits.length) * 100
   return pct >= 67 ? 'triste' : pct >= 34 ? 'enfadado' : 'agotado'
+}
+/** Al darle de comer: lo que se ve, y el titular */
+export interface Fed { scene: Scene; title: string }
+/**
+ * Lo que pasa al comprar esa comida (su clave), según cómo estaba. Mal: Contento. Contento: Eufórico. Si ya no podía estar mejor, Eufórico también, pero la comida se guarda.
+ * Si aún le queda hambre, sigue Triste. Sin valor si quien va en la foto no come (una leyenda).
+ */
+export function fedOf(key: string): Fed | undefined {
+  const s = getState(), before = careOf(s), after = careOf({ ...s, pearls: { ...s.pearls, [key]: 0 } })
+  if (!before || !after) return
+  if (after.hunger) return { scene: sceneOf('triste'), title: `Se lo ha comido, pero aún tiene hambre de ${after.hunger === 1 ? '1 día' : `${after.hunger} días`}` }
+  if (before.mood === 'feliz' || before.mood === 'flipando') return { scene: sceneOf('euforico'), title: '¡Tu avatar ya estaba muy contento! Guardamos la comida para el día que no practiques' }
+  return { scene: sceneOf(before.mood === 'contento' ? 'euforico' : 'contento'), title: '¡Tu avatar ahora sí está contento, sigue con tus rachas para no hacerle sentir mal!' }
 }
 /** Racha: a lo grande en la primera semana, en los 30 días y cada 50 */
 export const streakAnimo = (days: number): Animo => (days === 7 || days === 30 || days % 50 === 0 ? 'euforico' : 'animado')
