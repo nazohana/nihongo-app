@@ -53,10 +53,11 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   if (review) return <ReviewView start={start} onBack={() => setReview(false)} />
   if (part && (part !== 'cuenta' || signedIn)) return <ProfilePart id={part} onBack={closePart} />
 
+  const feed = () => setShop(FOOD_PLACE)
   return (
     <div className="page profile">
-      <ProfileCard />
-      <SpiritCard onFeed={() => setShop(FOOD_PLACE)} />
+      <ProfileCard onFeed={feed} />
+      <SpiritCard onFeed={feed} />
       <LevelCard onOpen={openPath} />
       {accountsEnabled && <AccountSection top onOpen={() => setPart('cuenta')} />}
       <DuelBanner start={start} />
@@ -134,7 +135,7 @@ function NameTip() {
   return <div ref={ref} role="status">{on && <p className="name-tip">Añade tu nombre</p>}</div>
 }
 
-function ProfileCard() {
+function ProfileCard({ onFeed }: { onFeed: () => void }) {
   const name = clipName(useStore((s) => s.name) || DEFAULT_NAME)
   // Al volver de la tienda, los badges, etc., la pantalla empieza por arriba
   useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [])
@@ -144,9 +145,9 @@ function ProfileCard() {
       <div className="avatar-wrap">
         <button className="avatar-btn" onClick={() => setEdit(true)} aria-label="Cambiar tu nombre y tu espíritu">
           <Avatar />
-          <HungryBubble />
           <span className="avatar-edit" aria-hidden><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.4 4.2a1.7 1.7 0 0 1 2.4 0l1 1a1.7 1.7 0 0 1 0 2.4L8.6 18.8 4 20z" /></svg></span>
         </button>
+        <HungryBubble onFeed={onFeed} />
         <NameTip />
       </div>
       {edit && <ProfileModal onClose={() => setEdit(false)} />}

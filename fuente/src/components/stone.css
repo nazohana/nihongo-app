@@ -94,11 +94,11 @@
 @keyframes makimono { from { clip-path: inset(0 42%); opacity: 0; } 25% { opacity: 1; } to { clip-path: inset(0); } }
 @keyframes promo-rest { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .party-card:has(.party-body > .makimono) :is(.party-body > *, .party-body ~ *) { animation: none !important; } }
-/* La piedra es lo que más se ve: todo el ancho, y el pergamino le pisa el pie */
+/* En las ventanas, la piedra es lo que más se ve: todo el ancho, y el pergamino le pisa el pie */
 .party-body:has(> .makimono) { overflow-x: clip; }
 .party-body:has(> .makimono) > .stone { --room: calc(100vh - 460px); align-self: center; width: clamp(180px, var(--room), min(560px, 100vw - 12px)); margin: 0 -12px; }
 @supports (height: 1dvh) { .party-body:has(> .makimono) > .stone { --room: calc(100dvh - 460px); } }
-.puzzle-btn:has(.stone) { width: min(480px, 100%); }
+.puzzle-btn:has(.stone) { width: min(360px, 75%); }
 .is-section .puzzle-btn:has(.stone) { width: min(336px, 70%); }
 .puzzle-row > div:has(.makimono) { width: 100%; }
 .badge-modal .stone.puzzle-big { width: min(420px, 100%); margin: 0 auto 4px; }
@@ -112,7 +112,9 @@
 .spirit-card:active { transform: scale(.985); }
 .spirit-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 /* Con hambre, un bocadillo con su comida al lado de la foto */
-.avatar-hungry { position: absolute; left: -4%; bottom: 2%; display: grid; place-items: center; width: 46px; height: 46px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--card); animation: hungry 2.4s ease-in-out infinite; }
+.avatar-hungry { zoom: 1.2; padding: 0; position: absolute; left: -4%; bottom: 2%; display: grid; place-items: center; width: 46px; height: 46px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--card); animation: hungry 2.4s ease-in-out infinite; }
+.avatar-hungry:active { scale: .94; }
+.avatar-hungry:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .avatar-hungry img { width: 34px; }
 @keyframes hungry { 0%, 60%, 100% { transform: none; } 70% { transform: translateY(-4px) rotate(-6deg); } 80% { transform: rotate(6deg); } }
 @media (prefers-reduced-motion: reduce) { .avatar-hungry { animation: none; } }

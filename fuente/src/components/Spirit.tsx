@@ -15,10 +15,10 @@ export function SpiritCard({ onFeed }: { onFeed: () => void }) {
   return <button className="makimono spirit-card" onClick={onFeed}><b>{title}</b><p>{text}</p></button>
 }
 
-/** Sobre la foto, cuando tiene hambre */
-export function HungryBubble() {
+/** Sobre la foto, cuando tiene hambre: abre su comida, en la tienda. Va fuera del botón de la foto, que abre otra cosa. */
+export function HungryBubble({ onFeed }: { onFeed: () => void }) {
   const care = useCare()
-  return care?.hunger ? <span className="avatar-hungry" role="img" aria-label="Tiene hambre"><img src={foodImg(FOODS[0].id)} alt="" draggable={false} /></span> : null
+  return care?.hunger ? <button className="avatar-hungry" onClick={onFeed} aria-label="Tiene hambre: comprarle comida"><img src={foodImg(FOODS[0].id)} alt="" draggable={false} /></button> : null
 }
 
 /** Al conseguir un espíritu: guardarlo con los que descansan o cuidarlo desde ya, que lo pone en la foto */
