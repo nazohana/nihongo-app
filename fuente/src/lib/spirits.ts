@@ -8,7 +8,7 @@
  */
 import { useMemo } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
-import { ALL_SHOP_AVATARS, FOODS, LEVEL_AVATARS } from '../data/shop'
+import { FOODS } from '../data/shop'
 import { AVATAR_ART, moodImg, YOKAI, type Mood, type SpiritArt, type SpiritKind } from '../data/spirits'
 import { addDays } from './badges'
 import { doneOf, type Done } from './pearls'
