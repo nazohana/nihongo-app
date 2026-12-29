@@ -4,7 +4,7 @@
 .duel-card.is-skipped { --at: 0s; --step: .05s; }
 .duel-panel { position: absolute; z-index: 2; inset: auto 0 0; max-height: 64%; display: flex; flex-direction: column; padding: 0 max(20px, calc((100% - 560px) / 2)) max(20px, env(safe-area-inset-bottom)); text-align: center; }
 .duel-copy { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px; }
-.duel-copy h2 { margin: 0; font-family: "Fredoka", var(--round); font-stretch: 87.5%; font-variation-settings: "wdth" 87.5; font-size: max(24px, calc(34px + var(--fs, 0px))); line-height: 1.12; text-wrap: balance; }
+.duel-copy h2 { margin: 0; font: var(--font-big); letter-spacing: -.01em; text-wrap: balance; }
 .duel-copy p { margin: 12px 0 0; }
 .duel-copy p + p:not(.duel-xp) { margin-top: 8px; }
 .duel-actions-in { flex: none; display: flex; flex-direction: column; align-items: center; }
