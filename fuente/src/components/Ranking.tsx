@@ -139,7 +139,7 @@ export function RankingNotice({ onClose }: { onClose: () => void }) {
   )
 }
 
-/** Los tres marcos que se ganan este mes: el primero asoma un cuarto; el segundo, la mitad, y el tercero se ve entero */
+/** Lo que se gana este mes: asoma un cuarto del marco de platino y, delante, el omamori dorado */
 function PrizeBanner({ month, onMore }: { month: string; onMore: () => void }) {
   return (
     <section className="prize-banner" style={patternOf('t05')} aria-labelledby="prize-title">
@@ -149,7 +149,10 @@ function PrizeBanner({ month, onMore }: { month: string; onMore: () => void }) {
         <button className="btn primary" onClick={onMore}>Más información</button>
       </div>
       <img className="prize-ring big" src="./badges/platino-cuarto.webp" alt="" draggable={false} />
-      <img className="prize-ring small" src="./badges/oro-6.webp" alt="" draggable={false} />
+      <span className="banner-omamori">
+        <img src="./shop/omamori-oro.webp" alt="" draggable={false} />
+        <img src="./shop/lazo-oro.webp" alt="" draggable={false} />
+      </span>
     </section>
   )
 }
