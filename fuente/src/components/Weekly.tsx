@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'rea
 import { addDays } from '../lib/badges'
 import { dot, dotted } from '../lib/dot'
 import { Ja } from '../lib/furigana'
+import { homePattern } from '../lib/pattern'
 import { WEEKLY_TIMES } from '../lib/pearls'
 import { Deadline } from './Deadline'
 import { OmamoriArt } from './LevelPath'
@@ -38,13 +39,13 @@ export function useCut() {
 
 /** Módulo de Home: header a todo el ancho, con su dibujo (public/media/<img>.webp) y las tarjetas dentro. `prize`: enseña el omamori dorado y el X3. `action`: el tiempo que queda, debajo del texto. `button`: su botón, si no lleva tarjetas: entonces es una tarjeta redondeada, con los márgenes de la página, y toda ella va también al ejercicio que toca. `onOpen`: abre su sección, desde `all` o, si no hay `button`, al tocar el header. */
 export function WeeklyModule({ place, img = place, art, over, title, text, prize, action, button, second, all, row, onOpen, children }: { place: 'misiones' | 'reels' | 'practica-n5' | 'practica-n4' | 'parada' | 'vocabulario' | 'japon' | 'karaoke' | 'historietas' | 'ruta' | 'guerrilla' | 'examen-n5' | 'examen-n4' | 'gangas'; img?: string; /** En vez de `img`: un dibujo aparte y el fondo que lleva detrás */ art?: { figure: ReactNode; back?: CSSProperties }; /** Encima del título, en pequeño */ over?: string; title: string; text: string; prize?: boolean; action?: ReactNode; button?: { label: string; onClick: () => void; /** El principal, relleno; el de la Ruta lo es siempre */ primary?: boolean }; /** Otro botón debajo, solo con el trazo */ second?: { label: ReactNode; onClick: () => void }; /** Lo que abre, bajo el botón: «Ver todas las historietas» */ all?: string; onOpen?: () => void; /** Las tarjetas, en una fila que se desliza de lado */ row?: boolean; children?: ReactNode }) {
-  const ref = useCut(), src = `./media/${img}.webp`, route = place === 'parada' || place === 'ruta'
+  const ref = useCut(), src = `./media/${img}.webp`, route = place === 'parada' || place === 'ruta', back = homePattern(route ? 'ruta' : place, img)
   return (
     <section ref={ref} className={`weekly weekly-${place} ${children ? '' : 'weekly-solo'} ${art ? 'weekly-art' : ''}`} id={place} style={art?.back && ({ '--bg-top': art.back.backgroundColor } as CSSProperties)}>
       <div className="weekly-top">
         {art ? <><span className="weekly-fill" style={art.back} />{art.figure}</> : <>
           <img src={src} alt="" />
-          {!children && <span className="weekly-fill"><img src={src} alt="" /></span>}
+          {!children && <span className="weekly-fill">{back && <span className="weekly-trama" style={back} />}<img src={src} alt="" /></span>}
         </>}
         <div className="weekly-text">{prize && <WeeklyPrize />}{over && <span className="weekly-over">{over}</span>}<h2>{title}</h2>{children ? <p>{dot(text)}</p> : <ShortText key={text} text={dot(text)} />}{action}{button && <button className={`btn weekly-go ${route || button.primary ? 'primary' : 'secondary'}`} onClick={button.onClick}>{button.label}</button>}{second && <button className="btn weekly-go secondary" onClick={second.onClick}>{second.label}</button>}{button && onOpen && all && <button className="link weekly-all" onClick={onOpen}>{all}</button>}</div>
       </div>

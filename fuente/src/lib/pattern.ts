@@ -52,6 +52,31 @@ export function patternOf(id: string): CSSProperties | undefined {
   }
   return made.get(topic)
 }
+const tile = (w: number, h: number, inner: string) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inner}</svg>`)}")`
+const line = (d: string, color = '#fff3d6', opacity = .26) => `<path d="${d}" fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="1.6" stroke-linejoin="round"/>`
+const blot = (d: string, opacity = .13) => `<path d="${d}" fill="#fff3d6" fill-opacity="${opacity}"/>`
+const circle = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`
+/** Trama de cada header de Home con el fondo liso (la de la Ruta es la de su zona). Los dibujos con mucho detalle, solo formas sencillas en trazo; los demás, rellenos, como el ajedrezado de Edo */
+const HOME: Record<string, string> = {
+  // Lunares de mameshibori, grandes y pequeños
+  vocabulario: tile(56, 56, blot(circle(14, 14, 8) + circle(42, 42, 8) + circle(42, 14, 3) + circle(14, 42, 3), .18)),
+  // Seigaiha, las olas
+  japon: tile(54, 27, `<g transform="scale(1.5)">${waves('#34658f')}</g>`),
+  // Las ondas del sonido
+  karaoke: tile(60, 60, line(circle(30, 30, 21) + circle(30, 30, 11), '#fff3d6', .3)),
+  // Viñetas
+  historietas: tile(64, 56, line('M5 5h32v18H5zM45 5h14v18H45zM5 32h14v18H5zM27 32h32v18H27z', '#fff6e0', .55)),
+  // Yagasuri, las plumas de las flechas: volar
+  guerrilla: tile(48, 66, `<g transform="scale(1.5)">${blot('M0 0l8 8 8-8v22l-8 8-8-8zM16 22l8 8 8-8v22l-8 8-8-8zM16-22l8 8 8-8V0l-8 8-8-8z')}</g>`),
+  practica: tile(56, 56, line('M28 6l22 22-22 22L6 28z')),
+  // Kikkō, el caparazón de la tortuga
+  ruta: tile(54, 93.53, `<g transform="scale(1.5)">${line('M18 0v10.39M18 10.39L0 20.78M18 10.39l18 10.39M0 20.78v20.79M36 20.78v20.79M0 41.57l18 10.39 18-10.39M18 51.96v10.39', '#fff3d6', .2)}</g>`),
+}
+/** Trama de un header de Home. `img`: su dibujo, que si trae el fondo pintado necesita la máscara de scripts/tramas_home.py para no tapar las figuras */
+export function homePattern(place: string, img: string): CSSProperties | undefined {
+  const back = HOME[place.replace(/-n\d$/, '')]
+  return back ? { backgroundImage: back, '--flat': img.startsWith('zona-') ? 'linear-gradient(#000, #000)' : `url(./media/trama-${img}.webp)` } as CSSProperties : undefined
+}
 /** Solo el color, para las cartas pequeñas del mapa */
 export const colorOf = (topic: string) => PATTERNS[topic]?.[0]
 /** Dibujo grande, sin fondo, de un tema (el de su vocabulario) o un subtema de la Ruta */
