@@ -18,7 +18,13 @@ export const SPIRIT_ARTS = [
   'tetera', 'zorro', 'farolillo', 'armadura', 'mortero',
 ] as const
 export type SpiritArt = (typeof SPIRIT_ARTS)[number]
-export const moodImg = (art: SpiritArt, mood: Mood = 'contento') => `./spirits/${art}/${mood}.webp`
+/** «Contento», la cara que más se ve, tiene tres dibujos (contento-1 a 3) que se turnan: cada día uno, y no el mismo para todos */
+export const CONTENTO = 3
+export function moodImg(art: SpiritArt, mood: Mood = 'contento') {
+  if (mood !== 'contento') return `./spirits/${art}/${mood}.webp`
+  const now = new Date(), day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000)
+  return `./spirits/${art}/contento-${((day + SPIRIT_ARTS.indexOf(art)) % CONTENTO) + 1}.webp`
+}
 export const bodyImg = (art: SpiritArt) => `./spirits/${art}/cuerpo.webp`
 
 /** Los de la tienda y del camino de niveles que son yokais; el resto son kamis */

@@ -1,4 +1,4 @@
-import type { Mood, SpiritArt } from './spirits'
+import type { SpiritArt } from './spirits'
 
 /**
  * Dónde está la cara en cada dibujo, para ampliarla y centrarla cuando va de foto (components/Face.tsx).
@@ -53,42 +53,42 @@ export const faceOf = (id: string): Face => FACES[id] ?? (id.startsWith('spirits
 
 /** Lo que se ve del dibujo cuando el espíritu acompaña y sale en grande en Perfil: más cerca que en las listas, donde va entero */
 const NEAR = .74
-/** En ese orden van las caras de FACE_AT */
-const FACE_MOODS: Mood[] = ['flipando', 'feliz', 'contento', 'receloso', 'hambre', 'triste', 'tocado', 'enfermo', 'desmayado']
-/** Centro de la cara de cada espíritu en cada ánimo: x e y, en % del dibujo */
+/** Sus dibujos (moodImg), en el orden de FACE_AT */
+const FACE_FILES = ['flipando', 'feliz', 'contento-1', 'contento-2', 'contento-3', 'receloso', 'hambre', 'triste', 'tocado', 'enfermo', 'desmayado']
+/** Centro de la cara de cada espíritu en cada ánimo (tres para «contento»): x e y, en % del dibujo */
 export const FACE_AT: Record<SpiritArt, string> = {
-  abaco: '51 37  53 40  50 34  49 35  48 35  49 50  48 42  50 44  39 52',
-  abanico: '51 38  50 32  50 32  56 32  50 32  50 35  52 36  50 43  50 54',
-  armadura: '50 44  47 46  50 41  59 44  52 44  49 50  48 52  50 52  38 63',
-  bento: '51 47  52 53  50 56  54 56  58 53  50 60  52 60  50 62  59 70',
-  campanilla: '50 32  53 36  50 41  54 40  58 42  50 44  48 46  47 44  36 58',
-  carpa: '50 26  50 30  50 26  54 32  52 32  51 36  52 40  53 42  34 48',
-  cojin: '51 44  50 47  50 44  52 47  47 41  49 53  47 49  50 51  56 62',
-  daruma: '50 30  50 38  50 35  50 40  51 40  50 44  48 46  50 42  38 56',
-  espejo: '51 44  50 62  53 47  54 47  64 44  50 44  48 53  51 50  50 56',
-  farolillo: '50 38  50 42  45 42  59 46  50 47  51 50  47 52  50 48  39 68',
-  furoshiki: '51 47  48 52  48 47  59 48  53 50  50 54  52 58  50 59  41 68',
-  kasa: '51 32  50 41  53 31  56 32  60 34  51 44  53 47  52 42  32 50',
-  kendama: '51 28  50 32  51 32  56 35  50 38  51 41  53 47  54 41  36 59',
-  kokeshi: '47 32  52 40  50 35  52 38  50 38  50 46  48 50  49 50  39 56',
-  kotatsu: '54 44  50 47  48 52  56 50  50 47  49 50  56 53  50 52  53 59',
-  mortero: '51 53  50 56  58 53  56 56  54 52  50 53  53 59  51 59  59 56',
-  neko: '51 34  50 32  50 34  54 38  56 38  50 40  52 47  48 46  54 69',
-  peonza: '51 29  50 40  50 41  54 46  59 44  49 50  48 48  50 49  41 58',
-  pergamino: '51 35  50 44  50 36  59 41  56 40  53 47  56 53  48 52  64 59',
-  piedra: '50 53  50 56  50 56  56 56  50 53  50 62  56 60  53 58  48 70',
-  pincel: '50 30  50 41  49 38  63 40  68 41  53 53  38 41  56 44  38 59',
-  sandalia: '51 38  52 47  50 47  62 46  62 48  51 50  53 50  51 56  56 69',
-  tambor: '51 42  48 53  50 44  62 38  58 46  51 47  53 50  50 53  46 56',
-  taza: '50 53  52 58  50 54  59 53  59 47  50 56  48 56  50 59  59 56',
-  temari: '47 40  48 47  53 44  38 38  69 40  50 47  41 59  62 46  59 68',
-  tetera: '51 53  44 46  51 47  56 46  60 47  50 59  47 58  48 56  46 56',
-  zorro: '47 41  50 46  48 41  47 44  52 41  51 44  44 47  50 50  48 68',
+  abaco: '51 37  53 40  48 28  49 28  48 23  49 35  48 35  49 50  48 42  50 44  39 52',
+  abanico: '51 38  50 32  61 33  54 31  50 34  56 32  50 32  50 35  52 36  50 43  50 54',
+  armadura: '50 44  47 46  43 45  50 52  57 39  59 44  52 44  49 50  48 52  50 52  38 63',
+  bento: '51 47  52 53  34 51  50 54  50 52  54 56  58 53  50 60  52 60  50 62  59 70',
+  campanilla: '50 32  53 36  41 41  49 39  57 39  54 40  58 42  50 44  48 46  47 44  36 58',
+  carpa: '50 26  50 30  36 25  49 25  53 25  54 32  52 32  51 36  52 40  53 42  34 48',
+  cojin: '51 44  50 47  41 46  50 57  50 42  52 47  47 41  49 53  47 49  50 51  56 62',
+  daruma: '50 30  50 38  40 36  38 36  55 34  50 40  51 40  50 44  48 46  50 42  38 56',
+  espejo: '51 44  50 62  43 47  47 54  62 40  54 47  64 44  50 44  48 53  51 50  50 56',
+  farolillo: '50 38  50 42  39 29  50 45  57 34  59 46  50 47  51 50  47 52  50 48  39 68',
+  furoshiki: '51 47  48 52  34 49  50 58  62 43  59 48  53 50  50 54  52 58  50 59  41 68',
+  kasa: '51 32  50 41  48 36  51 41  57 32  56 32  60 34  51 44  53 47  52 42  32 50',
+  kendama: '51 28  50 32  52 36  50 38  46 31  56 35  50 38  51 41  53 47  54 41  36 59',
+  kokeshi: '47 32  52 40  43 37  56 35  57 28  52 38  50 38  50 46  48 50  49 50  39 56',
+  kotatsu: '54 44  50 47  32 50  50 52  57 50  56 50  50 47  49 50  56 53  50 52  53 59',
+  mortero: '51 53  50 56  41 42  49 42  57 37  56 56  54 52  50 53  53 59  51 59  59 56',
+  neko: '51 34  50 32  40 36  47 36  50 36  54 38  56 38  50 40  52 47  48 46  54 69',
+  peonza: '51 29  50 40  39 42  49 51  55 40  54 46  59 44  49 50  48 48  50 49  41 58',
+  pergamino: '51 35  50 44  52 32  54 34  50 34  59 41  56 40  53 47  56 53  48 52  64 59',
+  piedra: '50 53  50 56  32 55  58 51  55 51  56 56  50 53  50 62  56 60  53 58  48 70',
+  pincel: '50 30  50 41  50 30  51 30  50 27  63 40  68 41  53 53  38 41  56 44  38 59',
+  sandalia: '51 38  52 47  41 51  50 56  57 40  62 46  62 48  51 50  53 50  51 56  56 69',
+  tambor: '51 42  48 53  41 39  47 39  50 35  62 38  58 46  51 47  53 50  50 53  46 56',
+  taza: '50 53  52 58  32 50  50 61  57 50  59 53  59 47  50 56  48 56  50 59  59 56',
+  temari: '47 40  48 47  68 42  60 40  62 37  38 38  69 40  50 47  41 59  62 46  59 68',
+  tetera: '51 53  44 46  32 43  50 50  55 43  56 46  60 47  50 59  47 58  48 56  46 56',
+  zorro: '47 41  50 46  39 45  49 45  50 45  47 44  52 41  51 44  44 47  50 50  48 68',
 }
 /** De cerca, centrado en la cara y sin salirse del dibujo. Lo que no es un espíritu con caras se queda como en faceOf. */
 export function nearFace(id: string): Face {
-  const [, art, mood] = id.match(/^spirits\/(\w+)\/(\w+)$/) ?? []
-  const at = FACE_AT[art as SpiritArt]?.split(/ +/).map(Number), i = FACE_MOODS.indexOf(mood as Mood) * 2
+  const [, art, mood] = id.match(/^spirits\/(\w+)\/([\w-]+)$/) ?? []
+  const at = FACE_AT[art as SpiritArt]?.split(/ +/).map(Number), i = FACE_FILES.indexOf(mood) * 2
   if (!at || i < 0) return faceOf(id)
   const inside = (v: number) => Math.min(1 - NEAR / 2, Math.max(NEAR / 2, v / 100))
   return [inside(at[i]), inside(at[i + 1]), NEAR]

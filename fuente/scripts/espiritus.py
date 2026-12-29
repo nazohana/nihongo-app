@@ -1,5 +1,6 @@
 """Recorta las láminas de los espíritus, dibujadas sobre un color liso o ya sin fondo (plantilla de los textos para generarlas, en prompts.txt), y las deja en public/spirits.
   python3 scripts/espiritus.py caras    <lámina.png> <id> <#fondo del avatar>   3x3: una cara por ánimo, en el orden de MOODS
+  python3 scripts/espiritus.py contento <lámina.png> <id> <#fondo> [1 2 3]      3x2: seis poses de «contento», y las tres que se quedan; iguala su color al de feliz.webp
   python3 scripts/espiritus.py cuerpos  <lámina.png> <id> <id> …                3x2: de cuerpo entero, uno por hueco, para la invocación; «-» se salta el hueco
   python3 scripts/espiritus.py piedras  <lámina.png> <id> <id>                  dos piedras, una en cada mitad, sobre azul #0000FF
   python3 scripts/espiritus.py comidas  <lámina.png>                            3x2: SHEET (las que ya no se venden, a None), sobre azul #0000FF
@@ -8,7 +9,7 @@ El fondo es verde #00FF00 o, si el espíritu lleva algo verde, azul #0000FF. Los
 import sys
 from pathlib import Path
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 OUT = Path('public/spirits')
 SHEET = [None, 'onigiri', None, None, None, 'pieza']
@@ -127,23 +128,65 @@ def figures(im, cols, rows, step=4):
 FILL = .97  # lo que ocupa el cuerpo del círculo de la foto: cabe el gesto entero
 
 
-def moods(sheet, id, bg, size=480):
+def face(im, spot, id, name, bg, size=480, ref=None, figs=()):
     base = np.array([int(bg[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
     grain = np.random.default_rng(7).normal(0, 5, (size, size, 1))
     back = Image.fromarray((base + grain).clip(0, 255).astype(np.uint8)).convert('RGBA')
-    for (im, (xs, ys)), name in zip(figures(Image.open(sheet), 3, 3), MOODS):
-        # Al desmayado se le escapa el alma, y tiene que verse
-        if name == 'desmayado': ys, xs = np.where(np.asarray(im)[::4, ::4, 3] > 60); xs, ys = xs * 4 + 2, ys * 4 + 2
-        cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
-        s = size * FILL / 2 / np.percentile(np.hypot(xs - cx, ys - cy), 98.5)
-        half = size / s / 2
-        layer = im.transform((size, size), Image.AFFINE, (1 / s, 0, cx - half, 0, 1 / s, cy - half), Image.BICUBIC)
-        save(Image.alpha_composite(back, layer).convert('RGB'), f'{id}/{name}', 80)
+    xs, ys = spot
+    # Al desmayado se le escapa el alma, y tiene que verse
+    if name == 'desmayado': ys, xs = np.where(np.asarray(im)[::4, ::4, 3] > 60); xs, ys = xs * 4 + 2, ys * 4 + 2
+    cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
+    s = size * FILL / 2 / np.percentile(np.hypot(xs - cx, ys - cy), 98.5)
+    if ref: s = min(s, size * .985 / (xs.max() - xs.min()), size * .985 / (ys.max() - ys.min()))
+    half = size / s / 2
+    layer = im.transform((size, size), Image.AFFINE, (1 / s, 0, cx - half, 0, 1 / s, cy - half), Image.BICUBIC)
+    if ref: layer = like(layer, ref, bg, figs, id in ('espejo', 'furoshiki'))
+    save(Image.alpha_composite(back, layer).convert('RGB'), f'{id}/{name}', 80)
+
+
+def moods(sheet, id, bg):
+    """De una lámina de nueve ánimos; el de «contento» se ha dibujado aparte, en tres versiones"""
+    for (im, spot), name in zip(figures(Image.open(sheet), 3, 3), MOODS):
+        if name != 'contento': face(im, spot, id, name, bg)
+
+
+def like(im, ref, bg, figs, light=False):
+    """Lleva los colores de un dibujo a los del mismo espíritu en otro ánimo, y le engorda el contorno, que en las láminas de seis sale más fino"""
+    from skimage import color
+    a = np.asarray(im).astype(np.float32); alpha = a[..., 3] / 255
+    lab = color.rgb2lab(a[..., :3] / 255)
+    there = color.rgb2lab(np.asarray(Image.open(ref).convert('RGB').resize((480, 480))) / 255)
+    back = color.rgb2lab(np.array([[[int(bg[i:i + 2], 16) / 255 for i in (1, 3, 5)]]]))
+    # Solo el color que más ocupa va al más parecido del original: los pequeños (manos, mejillas, borlas) salen bien de la lámina
+    look = np.concatenate([np.asarray(f)[::5, ::5].reshape(-1, 4) for f in figs])  # las tres a la vez, para que queden iguales entre sí
+    look = color.rgb2lab(look[look[:, 3] > 230][:, :3] / 255)
+    from scipy.cluster.vq import kmeans2
+    tones = lambda c: kmeans2(c, 7, minit='++', seed=3)[0]
+    old = tones(there[np.linalg.norm(there - back, axis=2) > 14][::7]); new = tones(look)
+    gap = np.linalg.norm((new[:, None] - old[None]) * (.6, 1, 1), axis=2)
+    if light: gap += np.where(old[None, :, 0] < new[:, None, 0], 99, 0)  # el del original es más claro
+    shift = np.where(gap.min(1)[:, None] < 24, np.clip(old[gap.argmin(1)] - new, -11, 11), 0)
+    d = np.linalg.norm(lab[..., None, :] - new, axis=3)
+    shift[np.arange(7) != np.bincount(np.linalg.norm(look[:, None] - new, axis=2).argmin(1), minlength=7).argmax()] = 0
+    w = np.exp(-(d - d.min(2, keepdims=True)) / 5); w /= w.sum(2, keepdims=True)
+    out = lab + (w @ shift) * np.clip((lab[..., :1] - 20) / 16, 0, 1)
+    a[..., :3] = (color.lab2rgb(out) * 255).clip(0, 255)
+    top = Image.fromarray(a.astype(np.uint8), 'RGBA')
+    ring = Image.new('RGBA', im.size, (52, 33, 22, 255))
+    ring.putalpha(im.getchannel('A').resize((960, 960)).filter(ImageFilter.MaxFilter(5)).resize(im.size))
+    return Image.alpha_composite(ring, top)
+
+
+def happy(sheet, id, bg, *picks):
+    figs = figures(Image.open(sheet), 3, 2 if picks else 1)
+    three = [figs[int(k) - 1] for k in picks or '123']
+    for n, f in enumerate(three): face(*f, id, f'contento-{n + 1}', bg, ref=OUT / id / 'feliz.webp', figs=[im for im, _ in three])
 
 
 if __name__ == '__main__':
     kind, sheet, *rest = sys.argv[1:]
     if kind == 'caras': moods(sheet, *rest)
+    elif kind == 'contento': happy(sheet, *rest)
     elif kind == 'cuerpos':
         for (im, _), id in zip(figures(Image.open(sheet), 3, 2), rest):
             if id != '-': save(square(im, 640), f'{id}/cuerpo')
