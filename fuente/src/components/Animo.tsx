@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
-import { ANIMOS, FACES, FACE_MOVES, FACE_SHEET, MOVES, SHEETS, type Beat, type Fx, type FxKind } from '../data/animos'
+import { ANIMOS, FACES, FACE_MOVES, FACE_SHEET, MOVES, SHEETS, type Beat, type Fx, type FxKind, type Move } from '../data/animos'
 import { moodImg } from '../data/spirits'
 import type { Scene } from '../lib/animos'
 import './animo.css'
@@ -16,8 +16,8 @@ const STEP = 40
 const total = (beats: Beat[]) => beats.reduce((n, b) => n + b.ms, 0)
 
 /** Postura del cuerpo en el momento u (de 0 a 1) */
-function pose({ ms, x, y, r, spin, arc = 0, shake = 0, breathe = 0 }: Beat, u: number, pop: number) {
-  const mix = ([a, b]: [number, number] = [0, 0]) => a + (b - a) * u
+function pose({ ms, x, y, r, spin, arc = 0, shake = 0, breathe = 0 }: Beat, u: number, pop: number, soft?: boolean) {
+  const v = soft ? u * u * (3 - 2 * u) : u, mix = ([a, b]: [number, number] = [0, 0]) => a + (b - a) * v
   const at = u * ms
   // Al cambiar de dibujo se aplasta y vuelve, pasándose un poco
   const hit = pop * Math.cos(at / 45) * Math.exp(-at / 70)
@@ -29,14 +29,14 @@ function pose({ ms, x, y, r, spin, arc = 0, shake = 0, breathe = 0 }: Beat, u: n
   return `translate(${(mix(x) + tremble).toFixed(2)}%, ${(mix(y) - air).toFixed(2)}%) ${turn}rotate(${mix(r).toFixed(2)}deg) scale(${(1 + hit - breath * .5).toFixed(4)}, ${(1 - hit + breath).toFixed(4)})`
 }
 
-function frames(beats: Beat[], n: number, pop: number) {
+function frames(beats: Beat[], n: number, { pop, soft }: Move) {
   const end = total(beats), body: Keyframe[] = [], strip: Keyframe[] = []
   let t = 0
   for (const b of beats) {
     strip.push({ offset: t / end, transform: `translateX(${(-100 * b.f) / n}%)`, easing: 'step-end' })
     const steps = Math.max(1, Math.round(b.ms / STEP))
     // El último de cada momento se queda donde está hasta que empieza el siguiente: así no hay fundidos entre posturas
-    for (let i = 0; i < steps; i++) body.push({ offset: (t + (i * b.ms) / steps) / end, transform: pose(b, i / steps, pop), easing: i === steps - 1 ? 'step-end' : 'linear' })
+    for (let i = 0; i < steps; i++) body.push({ offset: (t + (i * b.ms) / steps) / end, transform: pose(b, i / steps, pop, soft), easing: i === steps - 1 ? 'step-end' : 'linear' })
     t += b.ms
   }
   body.push({ ...body.at(-1)!, offset: 1 })
@@ -69,6 +69,10 @@ const FX: Record<FxKind, ReactNode> = {
   suspiro: <path className="puff" d={PUFF} transform="scale(.6)" />,
   zeta: <path className="zeta" d="M-14 -16H14L-14 16H14" />,
   tronco: LOG,
+  duda: <><path className="mark" d="M-20 -22C-20 -54 30 -54 28 -20C27 0 4 2 4 24" /><circle className="ink" cx={4} cy={46} r={8} /></>,
+  // Una bombilla que se enciende
+  idea: <><path className="c2" d="M0 -84L5 -64H-5ZM58 -60L44 -44L38 -51ZM-58 -60L-38 -51L-44 -44ZM80 -8L58 -4V-13ZM-80 -8L-58 -13V-4Z" /><path className="bulb" d="M-15 26C-15 10 -34 4 -34 -18A34 34 0 1 1 34 -18C34 4 15 10 15 26Z" /><path className="cap" d="M-13 26H13V42Q0 52 -13 42Z" /><path className="wire" d="M-8 24V-2L0 8L8 -2V24" /></>,
+  puntos: [-28, 0, 28].map((x) => <circle key={x} className="ink" cx={x} cy={0} r={7} />),
 }
 /** Cómo se mueve cada uno, de principio a fin */
 const go = (...k: [number, string, number][]): Keyframe[] => k.map(([offset, transform, opacity]) => ({ offset, transform, opacity }))
@@ -83,6 +87,9 @@ const FX_MOVES: Record<FxKind, Keyframe[]> = {
   vapor: go([0, 'translateY(20px) scale(.2)', 0], [.25, 'scale(1)', 1], [1, 'translateY(-70px) scale(1.3)', 0]),
   suspiro: go([0, 'scale(.2)', 0], [.3, 'translate(14px, 4px) scale(.9)', 1], [1, 'translate(70px, 16px) scale(1.3)', 0]),
   zeta: go([0, 'scale(.3)', 0], [.2, 'translate(10px, -20px) scale(.7) rotate(-8deg)', 1], [.7, 'translate(40px, -90px) scale(1.4) rotate(10deg)', 1], [1, 'translate(60px, -130px) scale(1.7) rotate(-4deg)', 0]),
+  duda: go([0, 'translateY(16px) scale(.2) rotate(-20deg)', 0], [.18, 'scale(1.15) rotate(8deg)', 1], [.32, 'scale(1) rotate(-4deg)', 1], [.8, 'translateY(-8px) rotate(6deg)', 1], [1, 'translateY(-22px) scale(.9)', 0]),
+  idea: go([0, 'scale(0)', 1], [.16, 'scale(1.25)', 1], [.3, 'scale(1)', 1], [.85, 'scale(1.04)', 1], [1, 'scale(0)', 1]),
+  puntos: go([0, 'scale(.6)', 0], [.2, 'none', 1], [.8, 'none', 1], [1, 'translateY(6px)', 0]),
   // Llega girando por la derecha; a los 820 ms de sus 2600 lo cortan (los trozos se separan en LOG_MOVES)
   tronco: go([0, 'translate(560px, -190px) rotate(-420deg)', 1], [.315, 'none', 1], [.94, 'none', 1], [1, 'none', 0]),
 }
@@ -120,7 +127,7 @@ export function Animo({ scene }: { scene: Scene }) {
       const parts: [Beat[], KeyframeAnimationOptions][] = [[intro, { duration: delay, fill: 'both' }], [move.loop, { delay, duration, iterations: Infinity }]]
       for (const [beats, time] of parts) {
         if (!beats.length) continue
-        const k = frames(beats, n, move.pop)
+        const k = frames(beats, n, move)
         running.push(el.animate(k.body, time), strip.animate(k.strip, time))
       }
       root.querySelectorAll<SVGGElement>('.animo-fx > g > g').forEach((g, i) => {

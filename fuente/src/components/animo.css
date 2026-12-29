@@ -16,6 +16,10 @@
 .animo-fx .gloom { fill: none; stroke: #4c6272; stroke-width: 5; stroke-linecap: round; }
 .animo-fx .vein { fill: none; stroke: #d8372a; stroke-width: 9; stroke-linecap: round; }
 .animo-fx .zeta { fill: none; stroke: #3f2619; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.animo-fx .mark { fill: none; stroke: #3f2619; stroke-width: 11; stroke-linecap: round; }
+.animo-fx .bulb { fill: #ffd75e; stroke: #3f2619; stroke-width: 5; }
+.animo-fx .cap { fill: #c9b79a; stroke: #3f2619; stroke-width: 5; stroke-linejoin: round; }
+.animo-fx .wire { fill: none; stroke: #3f2619; stroke-width: 3; stroke-linejoin: round; }
 .animo-fx .bark { fill: #a56a3c; stroke: #3f2619; stroke-width: 3; }
 .animo-fx .cut { fill: #edc88f; stroke: #3f2619; stroke-width: 3; }
 .animo-fx .grain { fill: none; stroke: #6d4123; stroke-width: 2.5; stroke-linecap: round; }

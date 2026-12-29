@@ -5,8 +5,7 @@ import { accountsEnabled } from '../lib/account'
 import { PLACEMENT_LENGTH, placementTest } from '../lib/placement'
 import { unlockN4 } from '../lib/store'
 import type { StartQuiz } from '../App'
-import { CatReading } from './CatReading'
-import { ThumbsUp } from './ThumbsUp'
+import { Acting } from './Acting'
 import './welcome.css'
 
 /** Al estrenar la app: pregunta cuánto japonés se sabe. onClose la da por vista; onLevel dice si se empieza de cero. */
@@ -20,7 +19,7 @@ export function Welcome({ first = 'hola', start, onClose, onLevel, onAccount, on
     <div className="modal party">
       <div className={`modal-card party-card welcome welcome-${step}`} role="dialog" aria-modal="true" aria-label={title} key={step}>
         <div className="party-body">
-          {step === 'prueba' ? <div className="cat-up cat-still" aria-hidden><img src="./covers/gato-bandana.webp" alt="" draggable={false} /></div> : step === 'hola' ? <CatReading /> : <ThumbsUp />}
+          <Acting animo={step === 'hola' ? 'pensativo' : 'animado'} />
           {step !== 'hola' && <p className="party-jp" lang="ja"><Ja text={step === 'n3' ? 'すごい！' : 'がんばって！'} /></p>}
           <h2>{title}</h2>
           {step === 'prueba' && <p className="party-text">Haz un test de {PLACEMENT_LENGTH} preguntas del nivel N5. Con el resultado ponemos una nota aproximada a cada ruta, para que sepas por dónde seguir.</p>}
