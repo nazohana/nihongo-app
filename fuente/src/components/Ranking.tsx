@@ -5,6 +5,7 @@ import { addMonths, badgeInfo, dayName, frameFor, frameName, monthWord, type Tie
 import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed, type Row } from '../lib/ranking'
 import { loadPeople } from '../lib/rankingCloud'
 import { Name } from './Name'
+import { patternOf } from '../lib/pattern'
 import { clipName, DEFAULT_NAME, joinRanking, useStore } from '../lib/store'
 import { syncNow } from '../lib/sync'
 import { useToday } from '../lib/today'
@@ -141,14 +142,13 @@ export function RankingNotice({ onClose }: { onClose: () => void }) {
 /** Los tres marcos que se ganan este mes: el primero asoma un cuarto; el segundo, la mitad, y el tercero se ve entero */
 function PrizeBanner({ month, onMore }: { month: string; onMore: () => void }) {
   return (
-    <section className="prize-banner" aria-labelledby="prize-title">
+    <section className="prize-banner" style={patternOf('t05')} aria-labelledby="prize-title">
       <div className="prize-text">
         <p>Premios de {monthWord(month)}</p>
         <h2 id="prize-title">Gana un marco y un omamori</h2>
         <button className="btn primary" onClick={onMore}>Más información</button>
       </div>
       <img className="prize-ring big" src="./badges/platino-cuarto.webp" alt="" draggable={false} />
-      <span className="prize-ring half"><img src="./badges/diamante-6.webp" alt="" draggable={false} /></span>
       <img className="prize-ring small" src="./badges/oro-6.webp" alt="" draggable={false} />
     </section>
   )
