@@ -7,7 +7,7 @@ import { playPrize } from '../lib/sounds'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Deadline } from './Deadline'
-import { DealPrice } from './Pearls'
+import { CardCta, DealPrice } from './Pearls'
 import { ProductArt } from './Shop'
 import { showSnack } from './Snackbar'
 import { ImgTag } from './ui'
@@ -26,7 +26,7 @@ function DailyCard({ taken }: { taken: boolean }) {
       <span className="shop-art"><img src="./shop/bolsa.webp" alt="" draggable={false} /><ImgTag text={taken ? '✓ Recogidas' : 'Cada día'} /></span>
       <span className="shop-info">
         <b>{DAILY_PEARLS} perlas gratis</b>
-        <span className="deal-cta">{taken ? 'Mañana' : 'Gratis'}</span>
+        <CardCta>{taken ? 'Mañana' : 'Gratis'}</CardCta>
       </span>
     </button>
   )
@@ -42,7 +42,7 @@ function DealCard({ id, off, used, item, wait }: Deal) {
       </span>
       <span className="shop-info">
         <b>{TITLES[id]}</b>
-        {used || !item ? <span className="deal-cta">Hecho</span> : <span className="deal-cta"><DealPrice n={item.price} was={item.deal?.was} /></span>}
+        <CardCta>{used || !item ? 'Hecho' : <DealPrice n={item.price} was={item.deal?.was} />}</CardCta>
       </span>
     </button>
   )

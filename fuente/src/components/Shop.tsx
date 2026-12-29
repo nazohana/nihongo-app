@@ -21,7 +21,7 @@ import { setPhoto, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Deadline } from './Deadline'
 import { photoName } from './Badges'
-import { PEARL, DealPrice, Price } from './Pearls'
+import { CardCta, PEARL, DealPrice, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { LoosePiece, Stone } from './Stone'
 import { SpiritButtons } from './Spirit'
@@ -53,7 +53,7 @@ function Card({ p, note, kind, off, wide }: { p: Product; note?: string; kind?: 
         {kind && <span className={`kind-tag kind-${kind}`}>{kindName(kind)}</span>}
         <b><Ja text={p.title} /></b>
         {(off ?? note) && <small>{dotted(off ?? note)}</small>}
-        {!p.free && <DealPrice n={p.price} was={p.deal?.was} />}
+        <CardCta>{p.free ? 'Gratis' : <DealPrice n={p.price} was={p.deal?.was} />}</CardCta>
       </span>
     </button>
   )
@@ -72,8 +72,7 @@ function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolea
       <span className="shop-info">
         <b>{e.title}</b>
         <small>{dot(e.note)}</small>
-        {/* Parece un botón, pero toda la carta es el botón que abre el detalle: ahí se consigue */}
-        <span className={`exp-price ${mine || !EXPERIENCES_OPEN ? 'off' : ''}`}><Price n={e.price} /></span>
+        <CardCta off={mine || !EXPERIENCES_OPEN}><Price n={e.price} /></CardCta>
       </span>
     </button>
   )
@@ -111,11 +110,11 @@ function ExperienceView({ e, group, mine, nextMonth, today, onBack }: { e: Exper
 
 /** Un intento del Test JLPT: al pagarlo empieza */
 function ExamProduct({ level, start }: { level: ExamLevel; start: StartQuiz }) {
-  const { title, open, label, first } = useJlptTry(level, start)
+  const { title, open, label, first, paid } = useJlptTry(level, start)
   return (
     <button className="shop-card" onClick={open}>
       <span className="shop-art"><img src={examArt(level)} alt="" draggable={false} />{label && <ImgTag text={first ? 'Primer intento gratis' : label} />}</span>
-      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas.</small>{!label && <Price n={PRICES.jlpt[level]} />}</span>
+      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas.</small><CardCta>{paid ? 'Continuar' : label ? 'Gratis' : <Price n={PRICES.jlpt[level]} />}</CardCta></span>
     </button>
   )
 }
@@ -124,8 +123,8 @@ function OwnedAvatar({ photo }: { photo: string }) {
   const on = useStore((s) => s.photo) === photo
   return (
     <button className="shop-card" aria-pressed={on} onClick={() => setPhoto(photo)}>
-      <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /><ImgTag text={on ? '✓ Te acompaña' : 'Cuidar'} /></span>
-      <span className="shop-info"><b>{photoName(photo)}</b></span>
+      <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /><ImgTag text="✓ Tuyo" /></span>
+      <span className="shop-info"><b>{photoName(photo)}</b><CardCta off={on}>{on ? 'Te acompaña' : 'Cuidar'}</CardCta></span>
     </button>
   )
 }

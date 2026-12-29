@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { usePearls } from '../lib/pearls'
 import { useStore } from '../lib/store'
 import './shop.css'
@@ -11,6 +11,9 @@ export const Price = ({ n }: { n: number }) => <span className="price"><img src=
 
 /** El precio y, si es una ganga, detrás y entre paréntesis, el de antes tachado */
 export const DealPrice = ({ n, was }: { n: number; was?: number }) => was === undefined ? <Price n={n} /> : <span className="price-deal"><Price n={n} /><span className="price-was"><span className="sr-only">, antes </span>(<s>{fmt(was)}</s>)</span></span>
+
+/** El botón de las tarjetas de la tienda y de las gangas, con el precio o, si no se paga, un texto corto. Es solo el dibujo: se toca la tarjeta entera. `off`: aún no se puede conseguir */
+export const CardCta = ({ off, children }: { off?: boolean; children: ReactNode }) => <span className={`card-cta ${off ? 'off' : ''}`}>{children}</span>
 
 /** Contador de perlas de la barra superior. Durante un ejercicio no se enseña. */
 export function PearlChip({ onClick }: { onClick: () => void }) {

@@ -27,7 +27,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .quiz-head.ending { transform: translateY(-200vh); }
 .price { position: relative; display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: max(14px, calc(17px + var(--fs, 0px))); }
 .price img { width: 1.3em; height: 1.3em; }
-:is(.deal-cta, .exp-price) .price { line-height: 1; }
+.card-cta .price { line-height: 1; }
 @media (max-width: 600px) {
   .topbar { padding-left: 16px; padding-right: max(16px, env(safe-area-inset-right)); }
   .quiz-head { gap: 10px; }
@@ -204,18 +204,17 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-art > .loose-piece { width: 100%; }
 .loose-piece .mist-stone > img { position: absolute; inset: 10%; width: 80%; height: 80%; aspect-ratio: 1; object-fit: contain; }
 .shop-info > .kind-tag { padding: 1px 8px; font-size: max(11px, calc(13.5px + var(--fs, 0px))); }
-.shop-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 10px 12px 12px; }
+.shop-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 10px 12px 12px; container-type: inline-size; }
 .shop-info b { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.25; }
 .shop-info small { font-weight: 500; font-size: max(11px, calc(13.5px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }
-.shop-info > :is(.price, .price-deal) { margin-top: auto; }
+/* El botón de todas las tarjetas, el mismo en la tienda y en las gangas (CardCta, en Pearls.tsx). Siempre abajo, para que queden a la misma altura */
+.card-cta { box-sizing: border-box; align-self: stretch; display: flex; justify-content: center; align-items: center; min-height: 38px; margin-top: auto; padding: 4px 6px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: #fff; font-weight: 800; /* Con la letra muy grande, lo que quepa en la tarjeta */ font-size: max(12px, min(max(13px, 16px + var(--fs, 0px)), (100cqi - 26px) / 5)); text-align: center; }
+.card-cta .price { font-size: inherit; }
+:is(.card-cta.off, .shop-card:disabled .card-cta) { border-color: #a8987c; background: #e2d4b4; color: var(--muted); }
+:is(.card-cta.off, .shop-card:disabled .card-cta) img { opacity: .6; }
+.shop-card.wide .card-cta { align-self: flex-start; min-width: 150px; max-width: 100%; }
 /* Experiencias: la tarjeta abre su detalle */
-.exp-price { align-self: stretch; display: flex; justify-content: center; margin-top: auto; padding: 7px 8px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: #fff; font-weight: 800; }
-.exp-price.off { border-color: #a8987c; background: #e2d4b4; color: var(--muted); }
-.exp-price.off img { opacity: .6; }
-.shop-card.wide .exp-price { align-self: flex-start; min-width: 150px; }
 /* Con la letra muy grande, que quepan en la mitad estrecha */
-.exp-card.wide .exp-price .price { font-size: min(max(13px, calc(17px + var(--fs, 0px))), 6vw); }
-.exp-card.wide .exp-price img { width: 1.4em; height: 1.4em; }
 .exp-card.wide b { font-size: min(max(13px, calc(18px + var(--fs, 0px))), 6.4vw); }
 .page.exp { padding-bottom: 0; }
 .exp-intro { max-width: 44em; margin: 0 0 20px; font-size: max(14px, calc(18px + var(--fs, 0px))); line-height: 1.55; }
