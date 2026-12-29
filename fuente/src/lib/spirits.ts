@@ -26,19 +26,6 @@ export function spiritOf(photo = ''): Spirit | undefined {
   return week && { kind: week.kind, art: week.art }
 }
 export const kindName = (kind: SpiritKind) => (kind === 'kami' ? 'Kami' : 'Yokai')
-/** Qué es y cómo se llama, en corto: «Kami de la piedra», «Yokai Kasa-obake». Vacío si está en reposo. */
-export function spiritTitle(photo = '') {
-  const me = spiritOf(photo)
-  if (!me) return ''
-  const [group, id] = photo.split('/')
-  const week = BADGE_WEEKS.filter((w) => w.id <= group).pop()
-  const name = !photo ? 'Kami del gato'
-    : group === 'tienda' || group === 'nivel' ? (group === 'nivel' ? LEVEL_AVATARS : ALL_SHOP_AVATARS).find((a) => a.id === id)?.es ?? ''
-    : week?.short ?? week?.names[8].split('|')[1].split(',')[0] ?? ''
-  const kind = kindName(me.kind)
-  return name.startsWith(kind) ? name : `${kind} ${name}`.trim()
-}
-
 /** Hambre que puede acumular, en días: así siempre se puede recuperar en poco tiempo */
 export const HUNGER_MAX = 10
 /** Un examen con menos aciertos que estos lo deja triste */
