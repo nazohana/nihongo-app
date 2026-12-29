@@ -6,14 +6,14 @@ import { PRICES } from '../data/shop'
 import { topicsOf } from '../data/topics'
 import { lessonKey, visibleTopics } from './modules'
 import { askBuy } from './pearls'
-import { currentTopic, isDone, stepNow } from './route'
+import { currentTopic, isDone, pointNow } from './route'
 import type { State } from './store'
 import { unfinishedOf } from './unfinished'
 
 /** Las lecciones bloqueadas y lo que cuesta cada una: menos si es de la ruta en la que se está */
 export function lessonPrices(s: State): Map<string, number> {
   const out = new Map<string, number>(), tried = new Set(s.tests.map((x) => x.scope))
-  const n5 = topicsOf('N5'), open = visibleTopics(s, 'N5'), here = currentTopic(s), next = stepNow(s)
+  const n5 = topicsOf('N5'), open = visibleTopics(s, 'N5'), here = currentTopic(s), next = pointNow(s)
   const shut = (topics: typeof n5) => topics.forEach((t) => t.subtopics.forEach(({ id }) => {
     // Lo empezado alguna vez no se cierra, aunque no se aprobara
     if (id !== next?.id && !(id in s.completed) && !tried.has(id) && !(lessonKey(id) in s.pearls) && !unfinishedOf(id)) out.set(id, t === here ? PRICES.lessonHere : PRICES.lesson)

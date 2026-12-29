@@ -10,10 +10,10 @@
 @media (min-width: 560px) { .page.route { --zoom: 1.3; } }
 @media (min-width: 620px) { .route-map { border-inline: var(--border); } }
 
-/* La barra de la zona, una carta que flota sobre el mapa: no ocupa sitio. En cada río la que se va sube y la siguiente entra por debajo, a la vez */
+/* La barra de la zona, una carta que flota sobre el mapa: no ocupa sitio. Se avanza hacia arriba: en cada río la que se va baja y la siguiente entra por encima, a la vez */
 .zone-head { position: sticky; top: 0; z-index: 3; height: 0; }
-.zone-bar { display: flex; align-items: center; gap: 12px; position: absolute; top: 10px; left: 0; right: 0; width: calc(100% - 32px); max-width: 588px; margin: 0 auto; padding: 8px 8px 9px 12px; border: var(--border); border-radius: 12px; background: #fffaf0; box-shadow: var(--shadow); color: var(--ink); visibility: hidden; opacity: 0; translate: 0 100%; transition: translate .25s ease-out, opacity .25s, visibility 0s .25s; }
-.zone-bar.is-past { translate: 0 -100%; }
+.zone-bar { display: flex; align-items: center; gap: 12px; position: absolute; top: 10px; left: 0; right: 0; width: calc(100% - 32px); max-width: 588px; margin: 0 auto; padding: 8px 8px 9px 12px; border: var(--border); border-radius: 12px; background: #fffaf0; box-shadow: var(--shadow); color: var(--ink); visibility: hidden; opacity: 0; translate: 0 -100%; transition: translate .25s ease-out, opacity .25s, visibility 0s .25s; }
+.zone-bar.is-past { translate: 0 100%; }
 /* inherit y no visible: así tampoco se ve sobre la portada, que oculta toda la app */
 .zone-bar.on { visibility: inherit; opacity: 1; translate: none; transition-delay: 0s; }
 .zone-title { flex: 1; min-width: 0; }
@@ -21,33 +21,26 @@
 .zone-title h1 { margin: 1px 0 0; font-size: max(16px, calc(21px + var(--fs, 0px))); line-height: 1.15; }
 .zone-info { flex: none; width: 46px; height: 44px; display: grid; place-items: center; }
 
-/* El camino: las zonas, una debajo de otra. Los dibujos van en una capa y los puntos en otra, encima de todos. */
-.trip { overflow: hidden; background: #a8ab45; }
-.lands { position: absolute; inset: 0; isolation: isolate; overflow: hidden; }
-.land, .trip > .route-line, .trip > section, .torii-band { position: absolute; left: 0; width: 100%; }
+/* El camino: las zonas, una encima de otra, la primera abajo. Los dibujos van en una capa y los puntos en otra, encima de todos. */
+/* clip: con hidden, scrollIntoView movería el mapa por dentro */
+.trip { overflow: hidden; overflow: clip; background: #a8ab45; }
+.lands { position: absolute; inset: 0; isolation: isolate; overflow: hidden; overflow: clip; }
+.land, .trip > .route-line, .trip > section { position: absolute; left: 0; width: 100%; }
 .land { background-repeat: no-repeat; }
 .land img { position: absolute; left: 0; width: 100%; }
 .trip .line-todo { stroke: #8a6a45; stroke-width: 9; stroke-dasharray: 1 24; opacity: .6; }
 .trip .line-done { stroke: #58a618; stroke-width: 20; stroke-linecap: butt; stroke-dasharray: 1; transition: stroke-dashoffset 1.1s ease-in-out; }
 
-/* Cada zona asoma sobre la anterior: sin esto taparía al dedo la carta de su test final */
+/* Dos zonas seguidas se pisan: sin esto taparía al dedo la carta de un test final */
 .trip > section { pointer-events: none; }
 .trip > section button { pointer-events: auto; }
 .trip [data-zone] { position: absolute; left: 0; width: 1px; pointer-events: none; }
 
-/* A los lados del torii, dos dibujos de 80px que se acercan sin llegar a tocar su carta (scripts/torii.py). El de la derecha es el mismo, del revés */
-.torii-band { pointer-events: none; }
-/* El camino pasa del mapa de su zona */
-.torii-band .route-line { overflow: visible; }
-.torii-sides { --gap: calc(var(--big) * (.6 + var(--n) * .022) + 8px); position: absolute; left: 0; width: 100%; height: 80px; translate: 0 -50%; }
-.torii-sides img { position: absolute; top: 0; height: 100%; width: auto; max-width: none; right: calc(50% + var(--gap)); }
-.torii-sides .right { right: auto; left: calc(50% + var(--gap)); scale: -1 1; }
-
 .cloud { position: absolute; top: 50%; left: -13%; width: 50%; height: auto; translate: 0 -58%; }
 .cloud.right { left: auto; right: -13%; translate: 0 -38%; }
 .trip-start, .trip-end { position: absolute; left: 0; right: 0; height: 2%; max-height: 60px; }
-.trip-start { top: 0; }
-.trip-end { bottom: 0; }
+.trip-start { bottom: 0; }
+.trip-end { top: 0; }
 .trip-start .cloud { width: 62%; }
 
 /* Punto del camino: una ficha cuadrada con canto, como la del test, y el nombre debajo */
@@ -68,13 +61,12 @@
 .step.done .step-tile { background: #8cc63f; }
 /* Lo pendiente: igual que lo hecho, con el marco de madera en vez de verde */
 .step:not(.done, .is-test, .more, .now) .step-tile { background: #c79a63; }
-/* El torii, siempre centrado y entero en su carta: con --n, del 1 al 6, crecen los dos */
+/* El torii de cada zona, fuera del camino, siempre centrado y entero en su carta: con --n, del 1 al 6, crecen los dos */
 .step.is-torii { --coin: calc(var(--big) * (1 + var(--n) * .04)); }
-.step.is-torii.now { --coin: calc(var(--big) * (1.1 + var(--n) * .04)); }
 .is-torii .step-tile::after { content: ""; position: absolute; inset: 4px; border-radius: 8px; background: #ffe3dc; }
 .is-torii .step-tile img { position: absolute; z-index: 1; inset: 0; width: calc(52% + var(--n) * 6%); height: calc(52% + var(--n) * 6%); margin: auto; padding: 0; border-radius: 0; }
 .is-torii.done .step-tile::after { background: #f6ecd6; }
-.is-torii .step-name { max-width: none; white-space: nowrap; }
+.is-torii .step-name { max-width: calc(104px * var(--grow)); }
 .is-torii.done .step-tile img { background: none; }
 /* Lo hecho y lo pendiente, en sepia como las portadas de los temas completados; sin transparencia, que dejaría ver el marco. A color solo queda lo que toca. */
 .step:is(.done, :not(.is-test, .more, .now)) .step-tile img { filter: sepia(1) hue-rotate(-8deg) saturate(1.6) brightness(.96) contrast(.85); }
@@ -90,6 +82,8 @@
 .is-test .step-roof { width: 150%; bottom: calc(100% - 10px); }
 /* El nombre, en un pergamino que se alarga con el texto y pisa 4 px el canto de la ficha (scripts/pergamino_ruta.py) */
 .step-name { --grow: var(--zoom); position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: calc(150px * var(--grow)); min-height: calc(28px * var(--grow)); padding: calc(7px * var(--grow)) calc(12px * var(--grow)) calc(8px * var(--grow)) calc(15px * var(--grow)); border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--grow)); font-weight: 800; line-height: 1.15; }
+/* En las cartas en sepia, también su pergamino */
+.step:is(.done, :not(.is-test, .more, .now, .ready)) .step-name { filter: sepia(1) hue-rotate(-8deg) saturate(1.15) brightness(.98); }
 .step.now .step-name { --grow: calc(var(--zoom) * 1.1); }
 .step .grade { top: 4px; right: -20px; left: auto; scale: .62; }
 @keyframes step-ring { 50% { opacity: .65; scale: 1.06; } }
@@ -102,9 +96,21 @@
 .more .step-name { max-width: none; white-space: nowrap; }
 @keyframes more-hop { 0%, 78%, 100% { transform: none; } 84% { transform: scale(1.06, .92); } 90% { transform: translateY(-9px) scale(.97, 1.04); } 96% { transform: scale(1.03, .97); } }
 @media (prefers-reduced-motion: reduce) { .step.now .step-tile::before, .more-animal { animation: none; } .trip .line-done { transition: none; } }
-.topic-omamori.zone-omamori { left: 0; right: auto; top: 0; bottom: auto; translate: -50% -50%; }
+/* El omamori del camino: redondo como los demás, con el amuleto girado y sobresaliendo. Listo, a color y con el aro si es lo que toca */
+.step.is-gift .step-tile { display: grid; place-items: center; }
+.step.is-gift.ready.ready .step-tile { background: #ffd84d; }
+.gift-art { position: relative; z-index: 1; width: 56%; aspect-ratio: 29 / 54; margin-top: -14%; rotate: 15deg; }
+.step.is-gift .step-tile .gift-art.gift-art img { position: absolute; inset: auto auto 0 0; width: 100%; height: auto; border-radius: 0; margin: 0; translate: none; }
+.step.is-gift .step-tile .gift-art.gift-art .prize-lace { left: 9%; bottom: auto; top: -3px; width: 82%; }
+.is-gift.ready .gift-art { animation: more-hop 2.4s ease-in-out infinite; }
+.step.is-gift.ready .step-tile .gift-art.gift-art img { filter: none; }
+.is-gift.ready:not(.now) .step-tile::after { background: #fff3d6; }
+.gift-lock { position: absolute; z-index: 2; right: -5px; bottom: -4px; width: 21px; height: 21px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 50%; background: var(--card); }
+.step.is-gift .step-tile .gift-lock.gift-lock img { position: static; width: 14px; height: 14px; margin: 0; filter: none; border-radius: 0; }
 
-.zone-closed { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); max-width: 728px; margin: 16px auto; cursor: default; }
+.zone-closed { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); max-width: 588px; margin: 16px auto; cursor: default; }
+/* Va lo primero, encima del mapa: deja sitio a la barra de la zona */
+.page.route > .zone-closed { margin: 96px auto 16px; }
 .zone-closed > img { flex: none; width: 52px; height: 52px; object-fit: contain; }
 .zone-closed > img:first-child { filter: brightness(.35) sepia(.4); opacity: .55; }
 .zone-closed p { flex: 1; margin: 0; line-height: 1.45; text-align: left; }

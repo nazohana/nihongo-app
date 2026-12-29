@@ -308,7 +308,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
             ? <div className="exam-banner pass">¡Un {pct}%, muy bien! Ya puedes ir a por el Test JLPT {spec.exam}{spec.exam === 'N5' && !getState().unlocked.N4 && ', el que desbloquea el N4'}.</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Repasa y practica hasta llegar al {EXAM_PASS}% antes de hacer el Test JLPT {spec.exam}.</div>)}
           {isTorii(spec.scope) && (score / total >= TORII_PCT / 100
-            ? <div className="exam-banner pass">¡Un {pct}%! Has cruzado el torii: el camino sigue.</div>
+            ? <div className="exam-banner pass">¡Un {pct}%! Has cruzado el torii.</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Para cruzar el torii necesitas un {TORII_PCT}%: repasa y vuelve a intentarlo.</div>)}
           {gained.moved && !spec.placement && <p className="placement">Tu sitio en la Ruta avanza hasta <b>{gained.moved}</b>.</p>}
           <div className="result-cta">{spec.exam && <button className="btn" onClick={() => setSharing(true)}>Compartir</button>}<button className="btn primary" onClick={leave}>{spec.duel || after.steps.length ? 'Continuar' : '¡A por mi premio!'}</button></div>

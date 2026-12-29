@@ -5,7 +5,8 @@ Uso: python3 scripts/ruta.py <carpeta de los originales> [zonas]  (nihongo-app/r
 - nubes.png (dos nubes sin fondo, una encima de otra) → public/ruta/nube-1.webp y nube-2.webp: cierran el final del camino
 - animales.png (4x4, ya sin fondo) → public/ruta/a-castillo.webp y el icono de la pestaña; los animales y las cartas, en scripts/cartas_ruta.py
 - tejados.png (tres, de arriba abajo, sobre fondo liso) → public/ruta/t-vocab.webp, t-grammar.webp y t-test.webp: el remate de cada carta
-El camino del dibujo se borra y se vuelve a pintar, con su misma textura, en zigzag: así las cartas quedan separadas. También escribe, en src/data/route.ts, ese camino (`road`), el alto del mapa (`tall`) y el sitio del animal (`spot`) de cada zona."""
+La Ruta se recorre de abajo arriba: el río de abajo es el que se cruza al entrar en la zona, y su test final va en el del mapa de encima.
+El camino del dibujo se borra y se vuelve a pintar, con su misma textura, en zigzag: así las cartas quedan separadas. También escribe, en src/data/route.ts, ese camino (`road`), el alto del mapa (`tall`) y los sitios del animal (`spot`) y del torii (`torii`) de cada zona."""
 import base64
 import io
 import json
@@ -85,6 +86,9 @@ OVER = 200
 # PITCH es lo que deja unos 23px entre carta y carta en un móvil de 390. TALL, el alto del mapa, sale del número de cartas (tall_of) y es múltiplo de TILES
 FROM, PITCH, TEMPLE, FOOT = 366, 295, .176, 159
 TALL = TO = 0
+# Las zonas a las que se entra por un omamori llevan sitio para él pasado el río: GATE es lo que hay del test de abajo a él (GIFT_GAP en src/data/route.ts) y ROOM, lo que crece el mapa
+GATES, GATE, ROOM = {'akita', 'nagano', 'kioto', 'osaka', 'matsuyama', 'okinawa'}, 367, 285
+WIDE = 1024
 EDGE = 65  # en los bordes del dibujo solo hay suelo y camino recto: ahí se cosen las dos mitades, pisándose EDGE px
 # Cada mapa va en TILES trozos, para que lo que se ve llegue antes; cada uno repite LAP filas del siguiente, para que no asome una raya entre ellos (src/lib/routeArt.ts)
 TILES, LAP = 3, 4
@@ -178,8 +182,8 @@ def things(a):
     keep = np.array([False] + [stats[i][4] > 500 for i in range(1, n)])
     return keep[lab].astype('uint8')
 
-def zigzag(busy, n, side=165):
-    """Dónde va cada carta: de un lado a otro del camino, por donde menos tape. Devuelve sus puntos y el sitio del animal."""
+def zigzag(busy, n, side=165, gate=None, low=0):
+    """Dónde va cada carta: de un lado a otro del camino, por donde menos tape. Devuelve sus puntos y el sitio del animal y el del torii. `low`: lo que no se ve por abajo"""
     ys = [FROM + (TO - FROM) * k / (n - 1 + TEMPLE) for k in range(n - 1)]
     total = np.pad(busy.astype(np.float64), ((1, 0), (1, 0))).cumsum(0).cumsum(1)
     def box(x0, x1, y0, y1):
@@ -210,9 +214,13 @@ def zigzag(busy, n, side=165):
             best = cost[i], [int(xs[j]) for j in reversed(path)]
     points = list(zip(best[1], ys))
     # El animal, a la izquierda y lejos de las cartas
-    near = lambda y: sum(max(0, 1 - abs(y - q) / 230) * max(0, (470 - p) / 100) for p, q in points)
-    spot = min(((side, y) for y in range(900, TALL - OVER - 190, 10)), key=lambda c: 3 * box(c[0] - 85, c[0] + 85, c[1] - 90, c[1] + 70) + box(c[0] - 125, c[0] + 125, c[1] + 70, c[1] + 150) + 2 * near(c[1]))
-    return points, spot
+    near = lambda y: (99 if gate and abs(y - gate) < 230 else 0) + sum(max(0, 1 - abs(y - q) / 230) * max(0, (470 - p) / 100) for p, q in points)
+    spot = min(((side, y) for y in range(900, TALL - OVER - 190 - low, 10)), key=lambda c: 3 * box(c[0] - 85, c[0] + 85, c[1] - 90, c[1] + 70) + box(c[0] - 125, c[0] + 125, c[1] + 70, c[1] + 150) + 2 * near(c[1]))
+    # El torii, al otro lado y, si puede ser, a otra altura
+    far = lambda y: (99 if gate and abs(y - gate) < 230 else 0) + sum(max(0, 1 - abs(y - q) / 230) * max(0, (p - 554) / 100) for p, q in points)
+    over = lambda x, y: 3 * box(x - 85, x + 85, y - 90, y + 70) + box(x - 125, x + 125, y + 70, y + 150)
+    torii = min(((WIDE - 165, y) for y in range(420, TALL - OVER - 190 - low, 10)), key=lambda c: over(*c) + 2 * far(c[1]) + .4 * max(0, 1 - abs(c[1] - spot[1]) / 500))
+    return points, (spot, torii)
 
 def around(a):
     """Lo dibujado y lo que tiene cerca, también lo claro o marrón: de ahí no se copia suelo"""
@@ -266,7 +274,7 @@ def along(line):
     way /= np.hypot(*way.T)[:, None]
     return at, np.stack([way[:, 1], -way[:, 0]], 1)
 
-def repaved(a, old, points_of):
+def repaved(a, old, points_of, gate=None):
     """Borra el camino `old` (su centro en cada fila) y pinta el nuevo con su misma textura. Junto al puente se queda el de siempre."""
     h, w = a.shape[:2]
     stay = TALL - OVER // 2 - 215
@@ -291,7 +299,7 @@ def repaved(a, old, points_of):
     busy = things(clean)
     points, spot = points_of(busy)
     # De carta a carta, media onda; y del último punto al camino que llega al puente
-    marks = [(512, 0), (512, 150), *points, (old[stay + 20], stay + 20)]
+    marks = [(512, 0), (512, 150), *points, *([(512, gate)] if gate else []), (old[stay + 20], stay + 20)]
     new = old.copy()
     for (p, q), (r, t) in zip(marks, marks[1:]):
         k = np.arange(round(q), min(h, round(t) + 1))
@@ -329,6 +337,8 @@ for f in sorted(src.glob('zona-*.png')):
     name = f.stem[5:]
     TALL = tall_of(steps_of[name])
     TO = TALL - FOOT
+    TALL += ROOM * (name in GATES)
+    gate = TALL - FOOT - GATE if name in GATES else None
     a = np.asarray(centred(Image.open(f).convert('RGB')))
     h, w = a.shape[:2]
     low, bridge = river(a)
@@ -356,7 +366,7 @@ for f in sorted(src.glob('zona-*.png')):
     xs = np.r_[xs[mid:h - EDGE], xs[-EDGE // 2:], xs[:EDGE // 2], xs[EDGE:mid]][:h - EDGE]
     line = [(w / 2, 0), (w / 2, OVER // 2), *((xs[y], moved[y, round(xs[y])] + start - skip) for y in range(skip + 20, len(xs) - 30, 6)), (w / 2, TALL - OVER // 2), (w / 2, TALL)]
     old = np.interp(np.arange(TALL), *zip(*((y, x) for x, y in line)))
-    whole, new, points, spots[name], half = repaved(whole, old, lambda busy: zigzag(busy, steps_of[name], 185 if name == 'shirakawa' else 165))
+    whole, new, points, spots[name], half = repaved(whole, old, lambda busy: zigzag(busy, steps_of[name], 185 if name == 'shirakawa' else 165, gate, 230 if name == 'edo' else 0), gate)
     roads[name] = [[round(new[y]), y] for y in range(OVER // 2, TALL - OVER // 2 + 1, 57)]
     # La orilla de enfrente: una línea marrón y, debajo, nada
     y = np.arange(TALL)[:, None] - (TALL - OVER // 2 + smooth(low, 3) - mid)[None]
@@ -373,15 +383,17 @@ for f in sorted(src.glob('zona-*.png')):
     tiny = io.BytesIO()
     done.convert('RGB').crop((0, 0, w, TALL - OVER)).resize((12, 21), Image.BOX).save(tiny, 'WEBP', quality=50, method=6)
     blur[name] = 'data:image/webp;base64,' + base64.b64encode(tiny.getvalue()).decode()
-if not ONLY:
-    Path('src/data/routeBlur.ts').write_text('/** Cada mapa de la Ruta en miniatura, hasta donde empieza el siguiente: se ve borroso mientras llega el de verdad. Lo escribe scripts/ruta.py */\nexport const BLUR: Record<string, string> = {\n' + ''.join(f"  {k}: '{v}',\n" for k, v in sorted(blur.items())) + '}\n')
+small = Path('src/data/routeBlur.ts')
+blur = {**dict(re.findall(r"(\w+): '(.*?)'", small.read_text())), **blur}
+small.write_text('/** Cada mapa de la Ruta en miniatura, hasta donde empieza el siguiente: se ve borroso mientras llega el de verdad. Lo escribe scripts/ruta.py */\nexport const BLUR: Record<string, string> = {\n' + ''.join(f"  {k}: '{v}',\n" for k, v in sorted(blur.items())) + '}\n')
 # Los caminos medidos se escriben en su sitio
 data = Path('src/data/route.ts')
 text = data.read_text()
 for name, road in roads.items():
-    text = re.sub(rf"(id: '{name}'.*?tall: )\d+", lambda m: m[1] + str(tall_of(steps_of[name])), text, count=1, flags=re.S)
+    text = re.sub(rf"(id: '{name}'.*?tall: )\d+", lambda m: m[1] + str(tall_of(steps_of[name]) + ROOM * (name in GATES)), text, count=1, flags=re.S)
     text = re.sub(rf"(id: '{name}'.*?road: )\[\[.*?\]\]", lambda m: m[1] + json.dumps(road), text, count=1, flags=re.S)
-    text = re.sub(rf"(id: '{name}'.*?spot: )\[.*?\]", lambda m: m[1] + json.dumps(spots[name]).replace('(', '[').replace(')', ']'), text, count=1, flags=re.S)
+    text = re.sub(rf"(id: '{name}'.*?spot: )\[.*?\]", lambda m: m[1] + json.dumps(spots[name][0]), text, count=1, flags=re.S)
+    text = re.sub(rf"(id: '{name}'.*?torii: )\[.*?\]", lambda m: m[1] + json.dumps(spots[name][1]), text, count=1, flags=re.S)
 data.write_text(text)
 if ONLY:
     sys.exit()
