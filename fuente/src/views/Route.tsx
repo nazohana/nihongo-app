@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { StartQuiz } from '../App'
 import { OmamoriArt } from '../components/LevelPath'
+import { ToriiArt } from '../components/ToriiArt'
 import { showSnack } from '../components/Snackbar'
 import { Grade, Icon } from '../components/ui'
-import { crestOf, FLOOR, giftOf, OVER, stepOf, WIDE, ZONES, type Point, type Zone } from '../data/route'
+import { crestOf, FLOOR, giftOf, OVER, stepOf, WIDE, ZONES, type Point, type Season, type Zone } from '../data/route'
 import { topicsOf } from '../data/topics'
 import { useBack } from '../lib/back'
 import { weekOf } from '../lib/badges'
@@ -147,7 +148,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
       ))}</header>
       {closed && <Closed zone={zoneOf(closed)} level={opensAt(state, closed.id)} />}
       <div className={`route-map ${closed ? '' : 'is-open'}`}>
-      <div className="trip" ref={box} style={{ aspectRatio: `${WIDE} / ${height}` }}>
+      <div className={`trip ${paused ? 'is-paused' : ''}`} ref={box} style={{ aspectRatio: `${WIDE} / ${height}` }}>
         {/* Cada mapa va encima del de la zona anterior, que asoma tras su río */}
         <div className="lands">{lands.map((zone, i) => (
           <div key={i} className="land" style={{ ...band(i), zIndex: i, backgroundImage: `url(${BLUR[zone.id]})`, backgroundSize: `100% ${(stepOf(zone) / zone.tall) * 100}%` }}>
@@ -184,7 +185,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
               })}
               {/* Al otro lado del río, ya en el mapa de encima */}
               {gift && <li id={`paso-${gift.id}`} style={spot(beyond(lands[i + 1], giftOf), zone)}><GiftCard step={gift} open={isOpen(state, gift)} ready={canOpen(state, gift)} now={gift.id === next?.id} onClick={() => claim(gift)} /></li>}
-              <li style={spot(zone.torii, zone)}><ToriiCard step={toriiIn(topic)} done={isDone(completed, toriiId(topic))} pct={completed[toriiId(topic)]} onClick={() => start(testOf(toriiIn(topic)))} /></li>
+              <li style={spot(zone.torii, zone)}><ToriiCard step={toriiIn(topic)} season={zone.season} done={isDone(completed, toriiId(topic))} pct={completed[toriiId(topic)]} onClick={() => start(testOf(toriiIn(topic)))} /></li>
               <li style={spot(zone.spot, zone)}><More zone={zone} done={isMoreDone(zone, state)} onClick={() => start(moreSpec(zone, state, week))} /></li>
             </ol>
           </section>
@@ -207,10 +208,10 @@ const Road = ({ line, part, zone, style }: { line: Point[]; /** De 0 a 1 */ part
   </svg>
 )
 
-/** El torii de cada zona, fuera del camino: cuantas más rutas entran en el test, más grande y más dorado (public/ruta/torii-1…6.webp) */
-const ToriiCard = ({ step, done, pct, onClick }: { step: Step; done: boolean; pct?: number; onClick: () => void }) => (
+/** El torii de cada zona, fuera del camino: cuantas más rutas entran en el test, más grande y más dorado (public/ruta/torii-1…6.webp). De pie y sobresaliendo, como el animal; superado, una carta más */
+const ToriiCard = ({ step, season, done, pct, onClick }: { step: Step; season: Season; done: boolean; pct?: number; onClick: () => void }) => (
   <button className={`step is-test is-torii ${done ? 'done' : ''}`} style={{ '--n': toriiNo(step.id) } as CSSProperties} onClick={onClick} aria-label={`${step.name}, test de todo lo estudiado${done ? ', superado' : ''}`}>
-    <span className="step-tile"><img loading="lazy" src={artOf(step)} alt="" draggable={false} /></span>
+    <span className="step-tile">{done ? <img loading="lazy" src={artOf(step)} alt="" draggable={false} /> : <ToriiArt src={artOf(step)} season={season} />}</span>
     <Grade pct={pct} />
     <span className="step-name">{step.name}</span>
   </button>
