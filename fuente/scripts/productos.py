@@ -1,6 +1,6 @@
 """Productos de la tienda: recorta las dos láminas (sobre verde #00FF00) y pone a cada uno su fondo de color con una trama japonesa muy suave.
   python3 scripts/productos.py <productos.png> <pieza-y-examenes.png>
-Deja public/shop/<id>.webp con fondo, public/shop/fondo-pieza.webp (la piedra de la semana va encima, en shop.css) y, sin fondo, public/spirits/comida/<id>.webp y public/spirits/pieza.webp.
+Deja public/shop/<id>.webp con fondo, public/shop/fondo-pieza.webp (la pieza suelta va encima, en shop.css) y, sin fondo, public/spirits/comida/<id>.webp y public/spirits/pieza.webp.
 Los originales están en /mnt/project-files/nihongo-app/tienda/tinta/ y los textos para dibujar otro, en espiritus/prompts.txt."""
 import sys
 import numpy as np

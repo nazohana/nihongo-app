@@ -174,6 +174,12 @@ export function WholeStone({ week, after, className = '' }: { week: string; /** 
   return <span className={`puzzle stone ${className}`} role="img" aria-label="Una piedra sagrada"><Mist img={img} after={after}><span className="stone-look" style={look}><img className="stone-tone" src={img} alt="" draggable={false} /></span></Mist></span>
 }
 
+const LOOSE = './spirits/pieza.webp'
+/** Una pieza mística suelta, como en el camino de niveles, sin enseñar la piedra: así se vende en la tienda. También sale de la niebla. */
+export function LoosePiece() {
+  return <span className="puzzle loose-piece" role="img" aria-label="Una pieza mística"><Mist img={LOOSE}><img src={LOOSE} alt="" draggable={false} /></Mist></span>
+}
+
 /** Líneas cinéticas de manga: cuñas finas y desiguales que apuntan al espíritu. En píxeles, con el espíritu en el 0,0. */
 const LINES = (() => {
   const rnd = seeded('lineas'), count = 84
