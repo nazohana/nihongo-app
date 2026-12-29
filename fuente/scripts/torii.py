@@ -30,3 +30,27 @@ for k in range(6):
     one = trim(sheet.crop((edges[k % 3], top, edges[k % 3 + 1], bottom)))
     one.thumbnail((400, 400), Image.LANCZOS)
     one.save(out / f'torii-{k + 1}.webp', quality=84, method=6)
+
+# Lo que les cae encima según la estación (estaciones.png, sin fondo: arriba, la nieve; abajo, hojas, bola de nieve, flor y pétalo), en una tira de celdas cuadradas y la nieve aparte (src/components/ToriiArt.tsx)
+im = Image.open(src / 'estaciones.png').convert('RGBA')
+im.putalpha(im.getchannel('A').point(lambda v: max(0, min(255, (v - 60) * 255 // 150))))
+row = np.flatnonzero(np.asarray(im)[..., 3].max(1) > 100)
+split = row[np.argmax(np.diff(row))] + 5
+snow = np.asarray(trim(im.crop((0, 0, im.width, split))).resize((420, 112), Image.LANCZOS))
+# Arqueada, como el dintel
+bend = np.round(16 * (1 - (np.arange(420) / 209.5 - 1) ** 2)).astype(int)
+out_ = np.zeros((128, 420, 4), np.uint8)
+for x, d in enumerate(bend):
+    out_[d:d + 112, x] = snow[:, x]
+Image.fromarray(out_).save(out / 'nieve.webp', quality=84, method=6)
+low = im.crop((0, split, im.width, im.height))
+ink = np.asarray(low)[..., 3].max(0) > 100
+cols = np.flatnonzero(np.diff(np.r_[0, ink.astype(int), 0])).reshape(-1, 2)
+cols = [c for c in cols if c[1] - c[0] > 30]
+assert len(cols) == 6, cols
+strip = Image.new('RGBA', (72 * 6, 72))
+for k, (a, b) in enumerate(cols):
+    one = trim(low.crop((int(a), 0, int(b), low.height)))
+    one.thumbnail((68, 68), Image.LANCZOS)
+    strip.paste(one, (72 * k + (72 - one.width) // 2, (72 - one.height) // 2))
+strip.save(out / 'estaciones.webp', quality=86, method=6)

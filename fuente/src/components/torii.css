@@ -1,0 +1,72 @@
+/* Los torii del mapa de la Ruta y lo que les pasa en cada estación (ToriiArt.tsx). Las medidas van en cqw: % del ancho del torii.
+   Solo se animan translate, rotate, scale y opacity, para que el mapa siga fluido; sin .is-live, o con menos movimiento, quietos */
+.torii-art { position: absolute; z-index: 1; left: 50%; bottom: 5px; width: var(--w); margin-left: calc(var(--w) / -2); container-type: inline-size; transform-origin: 50% 100%; pointer-events: none; }
+.step.is-torii .step-tile .torii-art > img { position: static; display: block; margin: 0; padding: 0; width: 100%; height: auto; border-radius: 0; }
+.torii-art > i { position: absolute; }
+.torii-art > :is(.torii-leaf, .torii-ball, .torii-flower, .torii-petal) { --s: 19cqw; left: calc(var(--x) - var(--s) / 2); top: calc(var(--y) - var(--s) * .62); width: var(--s); height: var(--s); rotate: var(--turn); background: var(--fx) calc(var(--cell) * 20%) 0 / 600% 100%; }
+
+/* Verano: un brillo recorre la parte de arriba y, a su paso, saltan destellos */
+.torii-shine { inset: 0; overflow: hidden; mask: var(--shape) 0 0 / 100% 100% no-repeat; }
+.torii-shine::before { content: ""; position: absolute; inset: 0 auto 42% 0; width: 34%; background: linear-gradient(to right, transparent, rgb(255 252 230 / .9) 45% 60%, transparent); mask: linear-gradient(#000 55%, transparent); transform: skewX(-22deg); translate: -160% 0; }
+.torii-star { left: var(--x); top: calc(var(--y) + 2cqw); width: 17cqw; height: 17cqw; margin: -8.5cqw; background: #fffbe6; clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%); scale: 0; }
+.is-live .torii-shine::before { animation: torii-shine 5.4s linear infinite; }
+.is-live .torii-star { animation: torii-star 5.4s ease-in-out var(--wait) infinite; }
+@keyframes torii-shine { 0%, 6% { translate: -160% 0; } 60%, 100% { translate: 420% 0; } }
+@keyframes torii-star { 0%, 4% { scale: 0; rotate: 0deg; } 13% { scale: 1; } 24%, 100% { scale: 0; rotate: 60deg; } }
+
+/* Otoño: las hojas se le van posando, tiembla para quitárselas y caen despacio, en zigzag */
+.is-live.en-otono { animation: torii-shake 13s linear infinite; }
+.is-live .torii-leaf { animation: torii-leaf 13s ease-in-out var(--wait) infinite backwards; }
+@keyframes torii-leaf {
+  0% { opacity: 0; translate: calc(var(--side) * 14cqw) -58cqw; rotate: calc(var(--turn) - 120deg); }
+  4% { opacity: 1; }
+  8% { translate: calc(var(--side) * -9cqw) -36cqw; rotate: calc(var(--turn) + 30deg); }
+  14% { translate: calc(var(--side) * 7cqw) -15cqw; rotate: calc(var(--turn) - 35deg); }
+  20%, 57% { translate: 0 0; rotate: var(--turn); }
+  64% { translate: calc(var(--side) * 11cqw) 16cqw; rotate: calc(var(--turn) + 50deg); }
+  71% { translate: calc(var(--side) * -8cqw) 35cqw; rotate: calc(var(--turn) - 25deg); }
+  78% { translate: calc(var(--side) * 10cqw) 54cqw; rotate: calc(var(--turn) + 55deg); }
+  85% { opacity: 1; translate: calc(var(--side) * -5cqw) 72cqw; rotate: calc(var(--turn) - 10deg); }
+  90%, 100% { opacity: 0; translate: 0 82cqw; rotate: var(--turn); }
+}
+/* El temblor, justo antes de que se suelten */
+@keyframes torii-shake { 0%, 56%, 70%, 100% { rotate: 0deg; } 57.5%, 60.5%, 63.5%, 66.5% { rotate: -1.7deg; } 59%, 62%, 65%, 68% { rotate: 1.7deg; } }
+
+/* Invierno: con cada bola la nieve crece, hasta tapar un tercio; tiembla, el bloque resbala y vuelta a empezar */
+.torii-snow { left: -3%; top: -15cqw; width: 106%; height: 41cqw; background: var(--snow) 0 0 / 100% 100%; transform-origin: 50% 72%; }
+.torii-art > .torii-ball { --s: 15cqw; opacity: 0; }
+.is-live.en-invierno { animation: torii-shake 13s linear infinite; }
+.is-live .torii-snow { animation: torii-snow 13s ease-out infinite; }
+.is-live .torii-ball { animation: torii-ball 13s linear var(--wait) infinite; }
+@keyframes torii-ball { 0% { opacity: 0; translate: 0 -62cqw; } 1.5% { opacity: 1; } 8% { opacity: 1; translate: 0 0; scale: 1; animation-timing-function: ease-out; } 10%, 100% { opacity: 0; translate: 0 2cqw; scale: 1.7 .4; } }
+@keyframes torii-snow {
+  0%, 8% { opacity: 1; scale: .75 0; translate: 0 0; rotate: 0deg; }
+  10%, 14.9% { scale: .8 .22; } 17%, 21.8% { scale: .86 .36; } 24%, 28.7% { scale: .9 .5; } 31%, 35.6% { scale: .94 .63; } 38%, 42.5% { scale: .97 .76; } 45%, 49.5% { scale: 1 .88; }
+  52%, 64% { opacity: 1; scale: 1 1; translate: 0 0; rotate: 0deg; animation-timing-function: ease-in; }
+  67% { translate: 1cqw 3cqw; rotate: 3deg; animation-timing-function: ease-in; }
+  76% { opacity: 1; scale: 1 1; translate: 3cqw 66cqw; rotate: 7deg; animation-timing-function: ease-out; }
+  79% { opacity: 1; scale: 1.08 .5; translate: 3cqw 74cqw; rotate: 0deg; }
+  86%, 99.9% { opacity: 0; scale: 1.12 .3; translate: 3cqw 76cqw; rotate: 0deg; }
+  100% { opacity: 0; scale: .75 0; translate: 0 0; }
+}
+
+/* Primavera: le brotan flores de cerezo; llega la brisa, se mece y se lleva los pétalos */
+.torii-art > .torii-flower { --s: 21cqw; }
+.torii-art > .torii-petal { --s: 12cqw; opacity: 0; }
+.is-live.en-primavera { animation: torii-sway 11s ease-in-out infinite; }
+.is-live .torii-flower { animation: torii-flower 11s ease-out var(--wait) infinite backwards; }
+.is-live .torii-petal { animation: torii-petal 11s linear var(--wait) infinite backwards; }
+@keyframes torii-flower { 0%, 3% { scale: 0; rotate: calc(var(--turn) - 90deg); } 9% { scale: 1.2; rotate: var(--turn); } 12%, 62% { scale: 1; rotate: var(--turn); } 72%, 100% { scale: 0; rotate: calc(var(--turn) + 60deg); } }
+@keyframes torii-petal {
+  0%, 50% { opacity: 0; translate: 0 0; rotate: var(--turn); }
+  53% { opacity: 1; translate: -5cqw -6cqw; }
+  61% { translate: -24cqw 6cqw; rotate: calc(var(--turn) - 130deg); }
+  69% { translate: -38cqw 26cqw; rotate: calc(var(--turn) - 210deg); }
+  78% { opacity: 1; translate: -58cqw 40cqw; rotate: calc(var(--turn) - 330deg); }
+  85%, 100% { opacity: 0; translate: -72cqw 62cqw; rotate: calc(var(--turn) - 420deg); }
+}
+@keyframes torii-sway { 0%, 48%, 88%, 100% { rotate: 0deg; } 56% { rotate: -1.6deg; } 64% { rotate: .6deg; } 72% { rotate: -1.2deg; } 80% { rotate: .4deg; } }
+
+/* Con un test abierto encima, en pausa */
+.trip.is-paused .torii-art, .trip.is-paused .torii-art * , .trip.is-paused .torii-art *::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .torii-art, .torii-art *, .torii-art *::before { animation: none !important; } }

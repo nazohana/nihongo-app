@@ -61,9 +61,9 @@
 /* Lo pendiente: igual que lo hecho, con el marco de madera en vez de verde */
 .step:not(.done, .is-test, .more, .now) .step-tile { background: #c79a63; }
 /* El torii de cada zona, fuera del camino, siempre centrado y entero en su carta: con --n, del 1 al 6, crecen los dos */
-.step.is-torii { --coin: calc(var(--big) * (1 + var(--n) * .04)); }
+.step.is-torii { --coin: calc(var(--big) * (1 + var(--n) * .04)); --w: calc(var(--coin) * (1.33 + var(--n) * .02)); }
 .is-torii .step-tile::after { content: ""; position: absolute; inset: 4px; border-radius: 8px; background: #ffe3dc; }
-.is-torii .step-tile img { position: absolute; z-index: 1; inset: 0; width: calc(52% + var(--n) * 6%); height: calc(52% + var(--n) * 6%); margin: auto; padding: 0; border-radius: 0; }
+.is-torii .step-tile > img { position: absolute; z-index: 1; inset: 0; width: calc(52% + var(--n) * 6%); height: calc(52% + var(--n) * 6%); margin: auto; padding: 0; border-radius: 0; }
 .is-torii.done .step-tile::after { background: #f6ecd6; }
 .is-torii .step-name { max-width: calc(104px * var(--grow)); }
 .is-torii.done .step-tile img { background: none; }
