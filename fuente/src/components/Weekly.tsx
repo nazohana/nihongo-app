@@ -5,6 +5,7 @@ import { Ja } from '../lib/furigana'
 import { WEEKLY_TIMES } from '../lib/pearls'
 import { Deadline } from './Deadline'
 import { OmamoriArt } from './LevelPath'
+import { ShortText } from './ShortText'
 import { Chev, Grade, Icon, ImgTag, Progress, XpIcon } from './ui'
 import './weekly.css'
 
@@ -45,7 +46,7 @@ export function WeeklyModule({ place, img = place, art, over, title, text, prize
           <img src={src} alt="" />
           {!children && <span className="weekly-fill"><img src={src} alt="" /></span>}
         </>}
-        <div className="weekly-text">{prize && <WeeklyPrize />}{over && <span className="weekly-over">{over}</span>}<h2>{title}</h2><p>{dot(text)}</p>{action}{button && <button className={`btn weekly-go ${route || button.primary ? 'primary' : 'secondary'}`} onClick={button.onClick}>{button.label}</button>}{second && <button className="btn weekly-go secondary" onClick={second.onClick}>{second.label}</button>}{button && onOpen && all && <button className="link weekly-all" onClick={onOpen}>{all}</button>}</div>
+        <div className="weekly-text">{prize && <WeeklyPrize />}{over && <span className="weekly-over">{over}</span>}<h2>{title}</h2>{children ? <p>{dot(text)}</p> : <ShortText key={text} text={dot(text)} />}{action}{button && <button className={`btn weekly-go ${route || button.primary ? 'primary' : 'secondary'}`} onClick={button.onClick}>{button.label}</button>}{second && <button className="btn weekly-go secondary" onClick={second.onClick}>{second.label}</button>}{button && onOpen && all && <button className="link weekly-all" onClick={onOpen}>{all}</button>}</div>
       </div>
       {(button || onOpen) && <button className="weekly-open" onClick={button?.onClick ?? onOpen} aria-label={button?.label ?? `Ver ${title}`} />}
       {children && <div className={`weekly-cards ${row ? 'row' : ''}`}>{children}</div>}
