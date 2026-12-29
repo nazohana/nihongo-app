@@ -70,7 +70,7 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
       <Header title="Alfabetos" jp="もじ" />
       <p className="alpha-intro">En japonés existen tres tipos de alfabetos, que se mezclan en una misma frase: hiragana, katakana y kanji. Empieza estudiando cada uno por separado, en este orden.</p>
       <ContinueIn start={start} has={(scope) => SCRIPTS.some((s) => scope.startsWith(s.id))} />
-      <div className="sub-grid alpha-list">
+      <div className="sub-grid alpha-list alpha-row">
         {SCRIPTS.map((s) => {
           const done = s.groups.filter((g) => (completed[g] ?? 0) >= 80).length
           return (
