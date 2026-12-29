@@ -33,17 +33,17 @@ function lookOf({ scope, exam, mission }: QuizSpec): { what: string; img: string
   return { what: 'test', img: `./cards/${scope === 'vocab' ? 'voc-expresiones' : ALPHABET[scope] ?? scope}.webp` }
 }
 
-/** Tarjeta de un test empezado: se sigue tocándola entera o su botón, y «Cancelar» olvida lo respondido */
+/** Tarjeta de un test empezado, con el aspecto de las de las misiones (WeeklyCard): se sigue tocándola entera o su botón, y «Cancelar» olvida lo respondido */
 function ContinueCard({ title, saved, what, img, art, onOpen, onCancel }: { title: string; saved: UnfinishedSpec['saved']; what: string; img: string; art?: CSSProperties; onOpen: () => void; onCancel: () => void }) {
   const n = pendingOf({ saved }), name = toPlain(title)
   return (
-    <div className="list-item continue-card" onClick={onOpen}>
-      <span className="continue-img"><img src={img} style={art} alt="" draggable={false} /></span>
-      <div className="li-main">
+    <div className="sub-card continue-card" onClick={onOpen}>
+      <span className="sub-img"><img src={img} style={art} className={art && 'cut'} alt="" draggable={false} /></span>
+      <div className="sub-body">
         <span className="li-title">{name}</span>
-        <span className="li-sub">{n > 1 ? `Te quedan ${n} de ${saved.activities.length} preguntas` : n ? 'Te queda 1 pregunta' : 'Lo has respondido todo'}</span>
+        <span className="sub-desc">{n > 1 ? `Te quedan ${n} de ${saved.activities.length} preguntas` : n ? 'Te queda 1 pregunta' : 'Lo has respondido todo'}</span>
         <div className="continue-go" onClick={(e) => e.stopPropagation()}>
-          <button className="btn primary card-cta" aria-label={`${goOn(saved, what)}: ${name}`} onClick={onOpen}>{goOn(saved, what)}</button>
+          <button className="btn primary card-cta" aria-label={`${goOn(saved, what)}: ${name}`} onClick={onOpen}>{n ? 'Continuar' : 'Ver nota'}</button>
           <button className="link" aria-label={`Cancelar: ${name}`} onClick={onCancel}>Cancelar</button>
         </div>
       </div>
@@ -57,7 +57,7 @@ const cardOf = (spec: UnfinishedSpec, start: StartQuiz) => (
   <ContinueCard key={spec.scope} title={spec.title} saved={spec.saved} {...lookOf(spec)} onOpen={() => start(resume(spec))}
     onCancel={() => { dropUnfinished(spec.scope); undoable(`Has cancelado «${toPlain(spec.title)}».`, () => keepUnfinished(spec)) }} />
 )
-const List = ({ children }: { children: ReactNode[] }) => (children.length ? <section className="list continue-list" aria-label="Lo que has dejado a medias">{children.slice(0, MAX)}</section> : null)
+const List = ({ children }: { children: ReactNode[] }) => (children.length ? <section className="continue-list" aria-label="Lo que has dejado a medias">{children.slice(0, MAX)}</section> : null)
 
 /** Lo que se ha dejado a medias, en Home, encima de la Ruta: primero los Test JLPT guardados, después el duelo y lo demás, de lo más reciente a lo más antiguo */
 export function ContinueList({ start }: { start: StartQuiz }) {
