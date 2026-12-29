@@ -1,6 +1,6 @@
 /** La ruta del N5 (views/Route.tsx): los puntos de cada zona, cuál toca y por dónde pasa el camino. Qué zonas están abiertas lo decide lib/modules.ts. */
 import type { QuizSpec } from '../components/Quiz'
-import { FLOOR, fromOf, giftOf, stepOf, TO, ZONES, type Point, type Zone } from '../data/route'
+import { FLOOR, fromOf, giftOf, stepOf, TO, ZONES, type Point, type Zone, WIDE } from '../data/route'
 import { topicsOf } from '../data/topics'
 import { appExam, DONE_PCT, hasContent, subTest, topicTest } from './lesson'
 import { levelTopics, omamoriPair, visibleTopics } from './modules'
@@ -90,7 +90,8 @@ export function curve(road: Point[]): Point[] {
 /** El camino de una zona, en el orden en que se recorre: del test de la anterior (o de donde empieza la Ruta) al suyo, que está ya en el puente del mapa de encima, `above` */
 export function wayOf(zone: Zone, above: Zone, first: boolean): Point[] {
   const far = curve(above.road).filter(([, y]) => y >= fromOf(above)).map(([x, y]): Point => [x, y - stepOf(above)])
-  const line = [...far, ...curve(zone.road)].sort((a, b) => b[1] - a[1])
+  // La primera llega hasta el borde de su mapa: ahí la sigue el dibujo de abajo del todo
+  const line = [...far, ...curve(zone.road), ...(first ? [[WIDE / 2, zone.tall - FLOOR] as Point] : [])].sort((a, b) => b[1] - a[1])
   return line.filter(([, y]) => y <= (first ? zone.tall - FLOOR : fromOf(zone)))
 }
 
