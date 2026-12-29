@@ -18,6 +18,7 @@ import { getState, useStore } from '../lib/store'
 import { artOf, loadRest, TILES, tileBox, tileOf } from '../lib/routeArt'
 import { BLUR } from '../data/routeBlur'
 import { hasTorii, toriiId, toriiNo } from '../lib/torii'
+import { SkipAhead } from '../components/SkipAhead'
 import { useToday } from '../lib/today'
 import type { Subtopic, Topic } from '../lib/types'
 import { SubtopicView, TopicView } from './Topics'
@@ -105,6 +106,8 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
 
   // La carta en la que se está: una sola en toda la ruta, se mire la zona que se mire. Solo avanza con lo que se aprueba y al abrir cada omamori. El botón de abajo lleva siempre a ella
   const next = pointNow(state)
+  /** Se ha tocado el aviso de la zona cerrada */
+  const [skip, setSkip] = useState(false)
   /** Los puntos de cada zona: la carta que toca es mayor y se hace sitio */
   const points = useMemo(() => zones.map(({ zone, steps }, i) => {
     const below = zones[i - 1], under = below && (below.gift ?? below.steps[below.steps.length - 1])
@@ -153,7 +156,8 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
           <button className="zone-info" onClick={() => onInfo(topic)} aria-label="Ver la introducción y todos los subtemas de la ruta"><Icon name="temas" size={34} /></button>
         </div>
       ))}</header>
-      {closed && <Closed zone={zoneOf(closed)} level={opensAt(state, closed.id)} />}
+      {closed && <Closed zone={zoneOf(closed)} level={opensAt(state, closed.id)} onClick={() => setSkip(true)} />}
+      {skip && <SkipAhead start={start} onClose={() => setSkip(false)} />}
       <div className={`route-map ${closed ? '' : 'is-open'}`}>
       <div className={`trip ${paused ? 'is-paused' : ''}`} ref={box} style={{ aspectRatio: `${WIDE} / ${height}` }}>
         {/* Cada mapa va encima del de la zona anterior, que asoma tras su río */}
@@ -244,10 +248,10 @@ const More = ({ zone, done, onClick }: { zone: Zone; done: boolean; onClick: () 
   </button>
 )
 
-const Closed = ({ zone, level }: { zone: Zone; level?: number }) => (
-  <div className="list-item zone-closed">
+const Closed = ({ zone, level, onClick }: { zone: Zone; level?: number; onClick: () => void }) => (
+  <button className="list-item zone-closed" onClick={onClick}>
     <img src={animal(zone)} alt="" />
-    <p><b>Siguiente parada: {zone.place}</b><br />Se abre {level ? <>en el <b>nivel {level}</b></> : 'al subir de nivel'}, o al aprobar el Test JLPT N5.</p>
+    <span className="zone-closed-text"><b>Siguiente parada: {zone.place}</b><br />Se abre {level ? <>en el <b>nivel {level}</b></> : 'al subir de nivel'} o al aprobar el Test JLPT N5. También puedes desbloquearla con una nueva prueba de nivel.</span>
     <Icon name="lock" size={26} />
-  </div>
+  </button>
 )

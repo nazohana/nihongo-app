@@ -105,11 +105,11 @@
 .step.is-gift.ready .step-tile .gift-art.gift-art img { filter: none; }
 .is-gift.ready:not(.now) .step-tile::after { background: #fff3d6; }
 
-.zone-closed { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); max-width: 588px; margin: 16px auto; cursor: default; }
+.zone-closed { display: flex; align-items: center; gap: 12px; width: calc(100% - 32px); max-width: 588px; margin: 16px auto; }
 /* Va lo primero, encima del mapa: deja sitio a la barra de la zona */
 .page.route > .zone-closed { margin: 96px auto 16px; }
 .zone-closed > img { flex: none; width: 52px; height: 52px; object-fit: contain; }
 .zone-closed > img:first-child { filter: brightness(.35) sepia(.4); opacity: .55; }
-.zone-closed p { flex: 1; margin: 0; line-height: 1.45; text-align: left; }
+.zone-closed-text { flex: 1; margin: 0; line-height: 1.45; text-align: left; }
 .route-go { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: 8px max(16px, calc(50% - 294px)) 30px; /* abajo, sitio para la carta de la barra */ pointer-events: none; }
 .route-go .btn { pointer-events: auto; }

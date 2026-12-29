@@ -1,6 +1,7 @@
 /**
  * Prueba de nivel de la bienvenida (components/Welcome.tsx): los 10 primeros temas de N5, en su orden, con tres preguntas de cada uno y una cuarta si acierta dos y falla una.
  * Empieza la Ruta por el primer tema que no se sepa (placementKnown). No se le cuenta a quien la hace: ni que va por temas ni que hay preguntas de más.
+ * Se puede repetir desde la Ruta (components/SkipAhead.tsx): entonces pregunta por los 10 siguientes a los ya superados, o por los que queden, para que sirva también al final.
  */
 import type { QuizSpec } from '../components/Quiz'
 import { topicsOf } from '../data/topics'
@@ -20,8 +21,9 @@ export const PLACEMENT_KINDS = ['blank', 'gap', 'jpToEs', 'esToJp', 'listen']
 /** Estrena la app: aún no ha hecho nada */
 export const isNewcomer = (s: Pick<State, 'days' | 'answered' | 'xp'>) => !s.days.length && !s.answered && !s.xp
 
-export function placementTest(): QuizSpec {
-  const topics = topicsOf('N5').slice(0, MODULES), length = MODULES * EACH, asked = new Asked()
+/** `passed`: temas del principio por los que ya no se pregunta */
+export function placementTest(passed = 0): QuizSpec {
+  const topics = topicsOf('N5').slice(passed, passed + MODULES), length = topics.length * EACH, asked = new Asked()
   const spares: Record<string, Activity> = {}
   let pics = 0, signs = 0
   const sign = (words: Unit[]) => { const a = drawOne(words, asked, () => SIGN_KINDS.filter((k) => k !== 'signMatch')); if (a) signs++; return a }
@@ -46,9 +48,10 @@ export function needsSpare(topic: string, topics: string[], hits: (boolean | und
   const mine = answersIn(topic, topics, hits)
   return mine.length === EACH && mine.filter(Boolean).length === EACH - 1
 }
-/** Cuántos temas, desde el primero, se dan por sabidos: con tres aciertos, de tres o de cuatro */
+/** Cuántos temas, desde el primero, se dan por sabidos: los de antes de la prueba y los seguidos con tres aciertos, de tres o de cuatro */
 export function placementKnown(topics: string[], hits: boolean[]): number {
-  const all = [...new Set(topicsOf('N5').map((t) => t.id))].filter((id) => topics.includes(id)), at = all.findIndex((id) => answersIn(id, topics, hits).filter(Boolean).length < EACH)
+  const all = topicsOf('N5').map((t) => t.id), from = all.findIndex((id) => topics.includes(id))
+  const at = all.findIndex((id, i) => i >= from && answersIn(id, topics, hits).filter(Boolean).length < EACH)
   return at < 0 ? all.length : at
 }
 /** Lo que se ha llenado la barra, de 0 a 1. Cada tema ocupa lo mismo tenga tres preguntas o cuatro: así ni retrocede ni se nota la que se añade */

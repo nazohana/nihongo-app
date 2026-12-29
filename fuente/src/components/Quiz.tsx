@@ -241,7 +241,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     if (allDone(s)) return
     const hits = results.map((r) => !!r?.ok), asked = acts.map((a, i) => ({ topic: plan.topics?.[i] ?? topicIn(a), ok: hits[i], choice: a.kind === 'choice' }))
     const known = plan.topics ? placementKnown(plan.topics, hits) : practiceN5 ? sureOf(asked, (id) => topicsOf('N5').findIndex((t) => t.id === id) < zonesPassed(s)) : placeOf(asked)
-    recordTopics(placeScores(known, plan.topics && placementScores(plan.topics, hits)))
+    recordTopics(placeScores(known, plan.topics && placementScores(plan.topics, hits), zonesPassed(s)))
     const next = topicsOf('N5')[known]
     if (next && placesDone(getState()) > before) openTopic(next)
   }
@@ -286,7 +286,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
       ...(to > from ? [{ kind: 'nivel' as const, from, to, scene: goal }] : []),
       ...(days > streak ? [{ kind: 'racha' as const, from: streak, to: days, scene: sceneOf(streakAnimo(days)) }] : []),
       ...(practiceN5 && score / total >= EXAM_PASS / 100 ? [{ kind: 'opinion' as const }] : []),
-      ...(spec.placement || (jlptLevel === 'N5' && moved > 0) ? [{ kind: 'avance' as const, n: moved, first: !!spec.placement }] : []),
+      ...(spec.placement || (jlptLevel === 'N5' && moved > 0) ? [{ kind: 'avance' as const, n: moved, first: !places }] : []),
     ] })
     const count = piecesOf(getState(), week)
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
