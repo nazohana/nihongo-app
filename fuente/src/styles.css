@@ -212,7 +212,7 @@ h1, h2, h3, .btn { font-family: var(--round); font-weight: 800; }
 .cover { display: block; overflow: hidden; background: linear-gradient(135deg, var(--salmon), var(--pink)); }
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.hero { margin: 20px 0 24px; }
+.hero { margin: 0 0 24px; }
 .hero h1 { margin: 0; text-wrap: balance; }
 .hero .accent { color: var(--red); }
 
@@ -410,7 +410,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-body:has(+ .chev) { padding-right: 0; }
 
 /* Cabecera con ilustración a todo el ancho y el título en blanco encima, sobre un degradado que crece con él (HeroHeader) */
-.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: calc(min(clamp(250px, 68vw, 440px), 46vh) + 49px); --arch: 24px; margin: -10px calc(50% - 50vw) 0; border-top: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
+.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: calc(min(clamp(250px, 68vw, 440px), 46vh) + 49px); --arch: 24px; margin: calc(-1 * var(--top, 30px)) calc(50% - 50vw) 0; border-top: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
 /* La redondez la lleva el contenido, no la cabecera: sube sobre ella con las dos esquinas de arriba redondeadas */
 .hero-head:not(.hero-sec)::after { content: ''; position: absolute; z-index: 1; inset: auto -2.5px -1px; /* el borde de los lados cae fuera de la pantalla: la curva acaba justo en el filo, sin un trozo recto que la corte */ height: calc(var(--arch) + 1px); box-sizing: border-box; border: var(--border); border-bottom: 0; border-radius: var(--arch) var(--arch) 0 0; background: var(--bg) var(--paper); }
 .hero-head > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
@@ -1078,6 +1078,9 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .avatar { flex: none; width: 188px; }
 .profile-main { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .profile-hello { margin: 0; max-width: 100%; overflow-wrap: anywhere; line-height: 1.2; font-size: max(10px, calc(32px + var(--fs, 0px))); }
+/* El pergamino, a 8px a la vista del nombre: su papel empieza 19px por debajo de donde empieza su caja, que llega hasta las puntas de los rodillos. El nombre no pasa por encima de ellas */
+.profile-card:has(+ .spirit-card) { margin-bottom: -11px; }
+.profile-card:has(+ .spirit-card) .profile-hello { max-width: calc(min(100%, 420px) - 76px); }
 .name-form { width: 100%; }
 .name-form label { display: block; margin: 0 0 8px; text-align: left; font-weight: 700; font-size: max(12px, calc(17px + var(--fs, 0px))); }
 .name-form input { width: 100%; box-sizing: border-box; font: inherit; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); padding: 8px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }

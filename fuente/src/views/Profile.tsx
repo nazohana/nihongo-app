@@ -5,7 +5,7 @@ import { Under } from '../lib/furigana'
 import { Fit } from '../components/Name'
 import { clipName, DEFAULT_NAME, level, MARU, markSeen, NAME_TIP, nameTipWaits, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
-import { CompanionTag, HungryBubble, SpiritCard } from '../components/Spirit'
+import { HungryBubble, SpiritCard } from '../components/Spirit'
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
 import { StudyCalendar } from '../components/StudyCalendar'
@@ -152,7 +152,6 @@ function ProfileCard() {
       {edit && <ProfileModal onClose={() => setEdit(false)} />}
       <div className="profile-main">
         <Fit as="h1" className="profile-hello">Hola {name === DEFAULT_NAME ? <Under romaji="Nekomaru">{name}</Under> : name.endsWith(MARU) ? <>{name.slice(0, -MARU.length)} <Under romaji="maru">{MARU.trim()}</Under></> : name}</Fit>
-        <CompanionTag />
       </div>
     </section>
   )

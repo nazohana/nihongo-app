@@ -12,7 +12,9 @@
 .topbar .level-chip { min-width: 0; filter: drop-shadow(2px 2px 0 var(--ink)); }
 .topbar .level-chip:active { transform: translate(1px, 1px); filter: drop-shadow(1px 1px 0 var(--ink)); }
 .topbar .streak-chip, .topbar .review-chip { flex: none; }
-.app .page { padding-top: 10px; }
+/* Norma: entre la barra de arriba y lo primero de cada página, siempre el mismo hueco. Lo primero no lleva margen por arriba. Van pegadas a la barra solo la Ruta y las cabeceras con dibujo (.hero-head) */
+.app { --top: 30px; }
+.app .page:not(.route) { padding-top: var(--top); }
 .pearl-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 2px 12px 2px 6px; border: var(--border); border-radius: 20px; background: var(--card); font-weight: 800; font-size: 16px; line-height: 1; flex-shrink: 0; }
 .pearl-chip img, .price img, .buy-have img { filter: saturate(1.7) contrast(1.05); }
 .pearl-chip img { width: 24px; height: 24px; }
