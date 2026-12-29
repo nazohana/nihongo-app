@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { Chev, Header, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
-import { PickingBar, PickingTop, usePicking, type Picking } from '../components/Picking'
+import { PickingBar, PickingLink, usePicking, type Picking } from '../components/Picking'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { buildKanaTest, buildKanjiTest } from '../lib/engine'
@@ -44,8 +44,7 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
   }
   if (script) return (
     <div className="page detail" key={script.id}>
-      <PickingTop pick={pick} onBack={() => setMode(null)} />
-      <HeroHeader title={script.title} jp={script.jp} img={`./heads/${script.img}.webp`} onBack={() => setMode(null)} />
+      <HeroHeader title={script.title} jp={script.jp} img={`./heads/${script.img}.webp`} bar={<PickingLink pick={pick} />} onBack={() => setMode(null)} />
       {script.id === 'kanji' ? <KanjiSection start={start} pick={pick} onPicked={practice} /> : <KanaSection script={script.id} start={start} pick={pick} onPicked={practice} />}
     </div>
   )

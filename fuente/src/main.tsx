@@ -7,6 +7,8 @@ import { loadHere } from './lib/routeArt'
 import { listenReminders } from './lib/reminders'
 import { startAutoSync } from './lib/sync'
 import { startUpdates } from './lib/updates'
+import { isIpadApp } from './lib/install'
+if (isIpadApp()) document.documentElement.classList.add('ipad-app')
 startAutoSync()
 listenReminders()
 // El marco del foco de los botones de las ventanas, que lo reciben solos al abrirse, solo se ve si se usa el tabulador (html.keys, en styles.css)

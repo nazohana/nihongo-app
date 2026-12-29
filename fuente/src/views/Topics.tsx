@@ -204,13 +204,13 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
   // La de guerrilla va al grano: bajo la cabecera, una frase y las tarjetas
   if (topic.id === TRAVEL) return (
     <div className="page detail">
-      <HeroHeader title={topic.title} jp={topic.jp} img="./heads/t00.webp" lead={topic.intro} onBack={onBack} />
+      <HeroHeader title={topic.title} jp={topic.jp} img="./heads/t00.webp" lead={topic.intro} bar onBack={onBack} />
       {grid}
     </div>
   )
   return (
     <div className="page detail">
-      <HeroHeader title={topic.title} jp={topic.jp} img={patternOf(topic.id) ? cutOf(topic.id) : coverOf(topic.id)} art={patternOf(topic.id)} onBack={onBack} />
+      <HeroHeader title={topic.title} jp={topic.jp} img={patternOf(topic.id) ? cutOf(topic.id) : coverOf(topic.id)} art={patternOf(topic.id)} bar onBack={onBack} />
       <section className="card-section">
         <h2>Introducción</h2>
         <Markdown text={topic.intro} />
@@ -232,7 +232,7 @@ export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub:
   const price = held.current
   return (
     <div className="page detail">
-      <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} lead={descOf(sub) && <Es text={descOf(sub)} />} shut={!!price} onBack={onBack} />
+      <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} lead={descOf(sub) && <Es text={descOf(sub)} />} shut={!!price} bar onBack={onBack} />
       {!!price && <Notice icon="lock" title="No has alcanzado este punto de tu ruta aún"><p>¡Avanza en la ruta, realiza un test de nivel de módulo o utiliza tus perlas para desbloquearlo!</p></Notice>}
       <div className={price ? 'lesson-shut' : undefined} inert={!!price}>
         {sub.words ? <WordList words={sub.words} /> : (

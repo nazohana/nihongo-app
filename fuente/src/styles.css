@@ -25,11 +25,9 @@ ruby rt { font-size: .5em; color: var(--muted); font-weight: 400; }
 .ro::after { content: attr(data-ro); content: attr(data-ro) / ''; font-family: var(--round); font-size: max(11px, .5em); font-weight: 600; line-height: 1.15; margin-top: -.15em; padding-bottom: .25em; opacity: .8; letter-spacing: 0; text-align: center; }
 
 /* Fijada a los bordes y no con 100dvh: en Android, con la app instalada, 100dvh puede contar también la barra de estado y la de pestañas se salía por abajo */
-/* Lo que hay que dejar libre arriba: usar siempre esto, no env(). En el iPad, el sistema desenfoca lo que haya hasta 34px por debajo de su barra de estado (medido en una captura de iPadOS, 2026-12-29); los 6 que faltan los pone cada barra */
+/* Lo que hay que dejar libre arriba: usar siempre esto, no env(). En el iPad, con la app instalada, el sistema desenfoca lo que haya hasta 34px por debajo de su barra de estado (medido en una captura de iPadOS, 2026-12-29); los 6 que faltan los pone cada barra. No depende de env(): ahí la página empieza ya debajo de la barra de estado y env() puede valer 0. `ipad-app` la pone main.tsx */
 :root { --safe-top: env(safe-area-inset-top, 0px); }
-@supports (-webkit-touch-callout: none) {
-  @media (min-width: 700px) and (min-height: 600px) { :root { --safe-top: calc(env(safe-area-inset-top, 0px) + min(28px, env(safe-area-inset-top, 0px))); } }
-}
+:root.ipad-app { --safe-top: calc(env(safe-area-inset-top, 0px) + 28px); }
 .app { position: fixed; inset: 0; display: flex; flex-direction: column; }
 /* position: relative, para que nada con position: absolute alargue el documento y mueva las barras */
 .content { position: relative; flex: 1; overflow: hidden auto; -webkit-overflow-scrolling: touch; }
@@ -49,6 +47,9 @@ ruby rt { font-size: .5em; color: var(--muted); font-weight: 400; }
 .titles { flex: 1; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .titles:has(> .jp-sub:first-child) { display: flex; flex-direction: column; }
 .jp-sub { color: var(--muted); font-size: max(10px, calc(18px + var(--fs, 0px))); }
+/* Se puede tocar 8px más allá del círculo por cada lado: 60px en total */
+.icon-btn { position: relative; }
+.icon-btn::after { content: ''; position: absolute; inset: -10.5px; border-radius: 50%; }
 .icon-btn { font-size: max(10px, calc(28px + var(--fs, 0px))); width: 44px; height: 44px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow); display: grid; place-items: center; line-height: 1; }
 .muted { color: var(--muted); }
 .lead { margin-top: -6px; }
