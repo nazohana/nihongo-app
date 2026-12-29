@@ -10,16 +10,19 @@ import type { Topic } from './types'
 type Jlpt = 'N5' | 'N4'
 /** Los que se ven desde el principio en cada nivel del JLPT. */
 export const FIRST_TOPICS = { N5: 3, N4: 8 } as const
-/** Niveles que hay que subir hasta el siguiente tema, con `n` ya desbloqueados. Ritmo del usuario: 4 veces 2, 8 veces 3 y, desde ahí, 4. */
-const wait = (n: number) => (n < 4 ? 2 : n < 12 ? 3 : 4)
-/** Niveles subidos con los que sale el desbloqueo número `k` (desde 1): en los niveles 3, 5, 7, 9, 12, 15, 18… */
+/** Niveles que hay que subir hasta el siguiente tema, con `n` ya desbloqueados. Ritmo del usuario: 2 y 3 por turnos, 12 veces, y, desde ahí, 4. */
+const wait = (n: number) => (n < 12 ? 2 + n % 2 : 4)
+/** Niveles subidos con los que sale el desbloqueo número `k` (desde 1): en los niveles 3, 6, 8, 11, 13, 16, 18… */
 export const climbsFor = (k: number): number => (k < 1 ? 0 : climbsFor(k - 1) + wait(k - 1))
 
 /** Cada tantos niveles, el premio es un omamori dorado (lib/levels.ts) */
 export const GOLD_EVERY = 15
 export const isGold = (lv: number) => lv % GOLD_EVERY === 0
 /** Niveles subidos desde `from` con los que sale el tema de la posición `i`, con `first` al principio. Si cae en un nivel con omamori dorado, espera al siguiente. */
-const climbsTo = (from: number, i: number, first: number) => { const n = climbsFor(i + 1 - first); return isGold(from + n + 1) ? n + 1 : n }
+const climbsTo = (from: number, i: number, first: number, count = climbsFor) => { const n = count(i + 1 - first); return isGold(from + n + 1) ? n + 1 : n }
+/** Hasta este día los primeros salían antes, tras subir estos niveles: a quien ya los tenía no se le cierran, y siguen siendo el premio de su nivel de entonces */
+const BEFORE = '2026-12-29'
+const climbsBefore = (k: number) => [0, 2, 4, 6, 8, 11][k] ?? Infinity
 /** Nivel en el que sale el tema de la posición `i` del N5 */
 export const n5Level = (i: number) => climbsTo(0, i, FIRST_TOPICS.N5) + 1
 
@@ -78,15 +81,18 @@ const wonTopics = (s: State) => new Map(Object.keys(s.pearls).map((k) => LEVEL_K
 function plan(s: State, jlpt: Jlpt) {
   const won = wonTopics(s), from = fromOf(s, jlpt), up = levelsClimbed(s) - from, first = FIRST_TOPICS[jlpt], all = topicsOf(jlpt)
   const n5 = jlpt === 'N5', free = first + (n5 ? 0 : oldTopics(s, jlpt)), everything = allOpen(s, jlpt)
+  const then = climbs(totalXp(s, BEFORE)) - from
+  /** Niveles subidos con los que le sale */
+  const at = (i: number) => { const old = i < first ? Infinity : climbsTo(from, i, first, climbsBefore); return old <= then ? old : climbsTo(from, i, first) }
   const passed = (t?: Topic) => !!t && (s.completed[t.id] ?? 0) >= DONE
   // En la Ruta, una lección suelta de más adelante no abre su zona: la abre haberla superado, o empezarla con la de antes superada
   const mine = (t: Topic, i: number) => (n5 ? passed(t) || (passed(all[i - 1]) && started(s, t)) : started(s, t))
   const already = all.map((t, i) => everything || i < free || openKey(jlpt, t.id) in s.pearls || mine(t, i))
   // La Ruta no tiene huecos: con una zona abierta, lo están también todas las de antes
   const had = n5 ? all.map((_, i) => already.includes(true, i)) : already
-  const seen = all.map((t, i) => had[i] || won.has(t.id) || climbsTo(from, i, first) <= up)
+  const seen = all.map((t, i) => had[i] || won.has(t.id) || at(i) <= up)
   const open = n5 ? all.map((_, i) => seen.includes(true, i)) : seen
-  return { from, up, first, topics: all.map((topic, i) => ({ topic, prize: i >= first, lv: won.get(topic.id) ?? from + climbsTo(from, i, first) + 1, had: had[i], open: open[i] })) }
+  return { from, up, first, topics: all.map((topic, i) => ({ topic, prize: i >= first, lv: won.get(topic.id) ?? from + at(i) + 1, had: had[i], open: open[i] })) }
 }
 
 export const visibleTopics = (s: State, jlpt: Jlpt): Topic[] => plan(s, jlpt).topics.filter((x) => x.open).map((x) => x.topic)
