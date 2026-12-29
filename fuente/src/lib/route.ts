@@ -23,8 +23,8 @@ export function stepsOf(topic: Topic, zone: Zone): Step[] {
 
 /** El torii de una zona: el test de todo lo estudiado hasta ella */
 export function toriiIn(topic: Topic): Step {
-  const id = toriiId(topic), n = toriiTopics(id).length
-  return { id, kind: 'torii', name: n > 1 ? `Practica los ${n} temas` : 'Practica 1 tema', topic }
+  const id = toriiId(topic)
+  return { id, kind: 'torii', name: `Practica los ${toriiTopics(id).length} temas`, topic }
 }
 
 /** El omamori que hay cada dos zonas, tras el test final de la segunda: un punto más del camino, que hay que abrir para seguir. Su id es con el que se guarda en State.pearls */

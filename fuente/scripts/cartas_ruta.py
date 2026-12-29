@@ -14,7 +14,7 @@ from scipy import ndimage
 src, out = Path(sys.argv[1]), Path('public/ruta')
 # Casillas de cada dibujo: animal, vocabulario y subtemas
 ORDER = {'nagano': [5, 0, 1, 2, 3], 'akita': [0, 1, 2, 5, 4]}
-zones = re.findall(r"topic: '(t\d\d)', id: '(\w+)'.*?animal: '(\w+)', steps: \[(.*?)\]", Path('src/data/route.ts').read_text())
+zones = re.findall(r"topic: '(t\d\d)', id: '(\w+)'.*?animal: '(\w+)'.*?steps: \[(.*?)\]", Path('src/data/route.ts').read_text())
 for topic, zone, animal, steps in zones:
     a = np.array(Image.open(src / f'{zone}.png').convert('RGBA'))
     s, rows = a.shape[1] / 3, round(a.shape[0] / (a.shape[1] / 3))
