@@ -112,7 +112,7 @@ export const t06: Topic = {
   {
    "id": "t06s2",
    "title": "6.2 Verbos ます: presente, negativo y pasado",
-   "theory": "## Las cuatro formas educadas\n| | presente / futuro | pasado |\n|---|---|---|\n| afirmativo | 〜ます | 〜ました |\n| negativo | 〜ません | 〜ませんでした |\n\n> 毎日{まいにち} 勉強{べんきょう}します。 | Estudio todos los días.\n> 昨日{きのう} 勉強{べんきょう}しました。 | Ayer estudié.\n> 昨日{きのう} 勉強{べんきょう}しませんでした。 | Ayer no estudié.\n\nEl presente japonés también sirve para el **futuro**: 明日{あした} 働{はたら}きます (mañana trabajaré).",
+   "theory": "## Las cuatro formas educadas\n| | presente / futuro | pasado |\n|---|---|---|\n| afirmativo | 〜ます | 〜ました |\n| negativo | 〜ません | 〜ませんでした |\n\n> 毎日{まいにち} 勉強{べんきょう}します。 | Estudio todos los días.\n> 昨日{きのう} 勉強{べんきょう}しました。 | Ayer estudié.\n> 昨日{きのう} 勉強{べんきょう}しませんでした。 | Ayer no estudié.\n\nEl presente japonés también sirve para el **futuro**: 明日{あした} 働{はたら}きます (mañana trabajaré).\n\n## もう y まだ: ya y todavía\n> もう 晩{ばん}ご飯{はん}を 食{た}べましたか。 | ¿Ya has cenado?\n> はい、もう 食{た}べました。 | Sí, ya he cenado.\n> いいえ、まだです。 | No, todavía no.",
    "items": [
     {
      "id": "g06201",
@@ -220,6 +220,44 @@ export const t06: Topic = {
       {
        "es": "¿No trabajaste el domingo pasado?",
        "why": "No hay negación."
+      }
+     ]
+    },
+    {
+     "id": "g06206",
+     "jp": "[もう] 晩{ばん}ご飯{はん}を 食{た}べましたか。",
+     "es": "¿Ya has cenado?",
+     "blank": [
+      {
+       "t": "まだ",
+       "why": "まだ es «todavía»; «ya» es もう."
+      },
+      {
+       "t": "あまり",
+       "why": "あまり («no mucho») va con negativo."
+      },
+      {
+       "t": "いつも",
+       "why": "いつも es «siempre»."
+      }
+     ]
+    },
+    {
+     "id": "g06207",
+     "jp": "いいえ、[まだ]です。",
+     "es": "No, todavía no.",
+     "blank": [
+      {
+       "t": "もう",
+       "why": "もう es «ya»; tras いいえ se dice まだです."
+      },
+      {
+       "t": "いつも",
+       "why": "いつも es «siempre»."
+      },
+      {
+       "t": "とても",
+       "why": "とても es «muy»."
       }
      ]
     }

@@ -10,7 +10,7 @@ export const t05: Topic = {
   {
    "id": "t05s1",
    "title": "5.1 あります / います",
-   "theory": "## ¿Qué hay? 〜に 〜が あります / います\n- **あります**: para cosas y plantas (lo que no se mueve solo)\n- **います**: para personas y animales\n\nEl lugar se marca con **に** y lo que existe con **が**.\n\n> 部屋{へや}に テレビが あります。 | En la habitación hay una televisión.\n> 公園{こうえん}に 子{こ}どもが います。 | En el parque hay niños.\n\n## Preguntar\n> 何{なに}が ありますか。 | ¿Qué hay?\n> だれが いますか。 | ¿Quién hay?\n\n## Tener\nあります también sirve para «tener» cosas: 車{くるま}が あります (tengo coche).",
+   "theory": "## ¿Qué hay? 〜に 〜が あります / います\n- **あります**: para cosas y plantas (lo que no se mueve solo)\n- **います**: para personas y animales\n\nEl lugar se marca con **に** y lo que existe con **が**.\n\n> 部屋{へや}に テレビが あります。 | En la habitación hay una televisión.\n> 公園{こうえん}に 子{こ}どもが います。 | En el parque hay niños.\n\n## Preguntar\n> 何{なに}が ありますか。 | ¿Qué hay?\n> だれが いますか。 | ¿Quién hay?\n\n## Tener\nあります también sirve para «tener» cosas: 車{くるま}が あります (tengo coche).\n\n## と y や: hacer listas\n- **と** lo nombra todo: 本{ほん}と ノート (un libro y un cuaderno, nada más)\n- **や** da solo algunos ejemplos: 本{ほん}や ノート (libros, cuadernos y otras cosas)\n> 冷蔵庫{れいぞうこ}に 卵{たまご}や 牛乳{ぎゅうにゅう}が あります。 | En la nevera hay huevos, leche y más cosas.",
    "items": [
     {
      "id": "g05101",
@@ -153,13 +153,32 @@ export const t05: Topic = {
        "why": "El lugar de existencia se marca con に."
       }
      ]
+    },
+    {
+     "id": "g05107",
+     "jp": "つくえの 上{うえ}に 本{ほん}[や] ノートが あります。",
+     "es": "Encima de la mesa hay libros, cuadernos y otras cosas.",
+     "blank": [
+      {
+       "t": "か",
+       "why": "か es «o»: un libro o un cuaderno."
+      },
+      {
+       "t": "を",
+       "why": "を marca el objeto directo; no une palabras."
+      },
+      {
+       "t": "は",
+       "why": "は marca el tema; no une palabras."
+      }
+     ]
     }
    ]
   },
   {
    "id": "t05s2",
    "title": "5.2 Posiciones: 上{うえ}・下{した}・中{なか}…",
-   "theory": "## [cosa] の [posición]\nLa posición se expresa como un sustantivo unido con **の**:\n\n| japonés | significado |\n|---|---|\n| 上{うえ} | encima |\n| 下{した} | debajo |\n| 中{なか} | dentro |\n| 前{まえ} | delante |\n| 後{うし}ろ | detrás |\n| となり | al lado |\n| 近{ちか}く | cerca |\n\n> つくえの 上{うえ}に 本{ほん}が あります。 | Encima de la mesa hay un libro.\n> ねこは ベッドの 下{した}に います。 | El gato está debajo de la cama.\n\n## Dos órdenes posibles\n- **[lugar]に [cosa]が あります**: «En X hay Y» (información nueva)\n- **[cosa]は [lugar]に あります**: «Y está en X» (ya sabemos de qué hablamos)",
+   "theory": "## [cosa] の [posición]\nLa posición se expresa como un sustantivo unido con **の**:\n\n| japonés | significado |\n|---|---|\n| 上{うえ} | encima |\n| 下{した} | debajo |\n| 中{なか} | dentro |\n| 前{まえ} | delante |\n| 後{うし}ろ | detrás |\n| となり | al lado |\n| 近{ちか}く | cerca |\n| 横{よこ} | al lado, a un costado |\n| 間{あいだ} | entre dos cosas |\n| 真{ま}ん中{なか} | justo en medio, en el centro |\n\n**となり** y **横{よこ}** son «al lado». となり une cosas del mismo tipo (dos casas, dos personas); 横{よこ} vale para cualquiera.\nCon **間{あいだ}** se nombran las dos cosas: 銀行{ぎんこう}**と** 駅{えき}**の** 間{あいだ} (entre el banco y la estación).\n\n> つくえの 上{うえ}に 本{ほん}が あります。 | Encima de la mesa hay un libro.\n> ねこは ベッドの 下{した}に います。 | El gato está debajo de la cama.\n\n## Dos órdenes posibles\n- **[lugar]に [cosa]が あります**: «En X hay Y» (información nueva)\n- **[cosa]は [lugar]に あります**: «Y está en X» (ya sabemos de qué hablamos)",
    "items": [
     {
      "id": "g05201",
@@ -286,6 +305,44 @@ export const t05: Topic = {
       {
        "jp": "木{き}の 後{うし}ろに 男{おとこ}の 子{こ}が あります。",
        "why": "Para personas se usa います."
+      }
+     ]
+    },
+    {
+     "id": "g05207",
+     "jp": "いすは つくえの [横{よこ}]に あります。",
+     "es": "La silla está al lado del escritorio.",
+     "blank": [
+      {
+       "t": "上{うえ}",
+       "why": "上{うえ} es «encima»."
+      },
+      {
+       "t": "中{なか}",
+       "why": "中{なか} es «dentro»."
+      },
+      {
+       "t": "間{あいだ}",
+       "why": "間{あいだ} es «entre» y necesita dos cosas: AとBの 間{あいだ}."
+      }
+     ]
+    },
+    {
+     "id": "g05208",
+     "jp": "テーブルは 部屋{へや}の [真{ま}ん中{なか}]に あります。",
+     "es": "La mesa está justo en medio de la habitación.",
+     "blank": [
+      {
+       "t": "間{あいだ}",
+       "why": "間{あいだ} es «entre dos cosas»; el centro de un sitio es 真{ま}ん中{なか}."
+      },
+      {
+       "t": "外{そと}",
+       "why": "外{そと} es «fuera»."
+      },
+      {
+       "t": "後{うし}ろ",
+       "why": "後{うし}ろ es «detrás»."
       }
      ]
     }

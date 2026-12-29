@@ -10,7 +10,7 @@ export const t12: Topic = {
   {
    "id": "t12s1",
    "title": "12.1 〜ないで ください / 〜なければ なりません",
-   "theory": "## Cómo hacer la forma ない\n- Grupo I: la sílaba antes de ます pasa a la columna «a» + ない: 書{か}きます → 書{か}**か**ない, 飲{の}みます → 飲{の}**ま**ない. Ojo: い → **わ**: 買{か}います → 買{か}**わ**ない.\n- Grupo II: quita ます + ない: 食{た}べます → 食{た}べない\n- Grupo III: します → しない, 来{き}ます → 来{こ}ない\n\n## 〜ないで ください: por favor, no…\n> ここで 写真{しゃしん}を 撮{と}らないで ください。 | Por favor, no haga fotos aquí.\n\n## 〜なければ なりません: tener que…\n> 毎日{まいにち} 薬{くすり}を 飲{の}まなければ なりません。 | Tengo que tomar la medicina todos los días.\n\n## 〜なくても いいです: no hace falta…\n> 明日{あした}は 来{こ}なくても いいです。 | Mañana no hace falta que vengas.",
+   "theory": "## Cómo hacer la forma ない\n- Grupo I: la sílaba antes de ます pasa a la columna «a» + ない: 書{か}きます → 書{か}**か**ない, 飲{の}みます → 飲{の}**ま**ない. Ojo: い → **わ**: 買{か}います → 買{か}**わ**ない.\n- Grupo II: quita ます + ない: 食{た}べます → 食{た}べない\n- Grupo III: します → しない, 来{き}ます → 来{こ}ない\n\n## 〜ないで ください: por favor, no…\n> ここで 写真{しゃしん}を 撮{と}らないで ください。 | Por favor, no haga fotos aquí.\n\n## 〜なければ なりません: tener que…\n> 毎日{まいにち} 薬{くすり}を 飲{の}まなければ なりません。 | Tengo que tomar la medicina todos los días.\n\nAl hablar también se dice **〜なければ いけません**, con el mismo significado:\n> この 映画{えいが}を 見{み}なければ いけません。 | Tengo que ver esta película.\n\n## 〜なくても いいです: no hace falta…\n> 明日{あした}は 来{こ}なくても いいです。 | Mañana no hace falta que vengas.\n\n## En el médico: 〜が 痛{いた}いです\nLo que duele va con **が**:\n> どう しましたか。 | ¿Qué le pasa?\n> のどが 痛{いた}いです。 | Me duele la garganta.\n\nPara decir que algo es bueno o malo para la salud: **体{からだ}に いいです / 悪{わる}いです**.\n> たばこは 体{からだ}に 悪{わる}いです。 | El tabaco es malo para la salud.",
    "items": [
     {
      "id": "g12101",
@@ -118,6 +118,63 @@ export const t12: Topic = {
       {
        "es": "Mañana puedes venir.",
        "why": "Habla de no tener que venir."
+      }
+     ]
+    },
+    {
+     "id": "g12106",
+     "jp": "頭{あたま}[が] 痛{いた}いです。",
+     "es": "Me duele la cabeza.",
+     "blank": [
+      {
+       "t": "を",
+       "why": "痛{いた}い es un adjetivo: no lleva を."
+      },
+      {
+       "t": "に",
+       "why": "Lo que duele se marca con が."
+      },
+      {
+       "t": "で",
+       "why": "Lo que duele se marca con が."
+      }
+     ]
+    },
+    {
+     "id": "g12107",
+     "jp": "お酒{さけ}は 体{からだ}[に] 悪{わる}いです。",
+     "es": "El alcohol es malo para la salud.",
+     "blank": [
+      {
+       "t": "を",
+       "why": "悪{わる}い es un adjetivo: no lleva を."
+      },
+      {
+       "t": "で",
+       "why": "Aquello a lo que perjudica se marca con に."
+      },
+      {
+       "t": "から",
+       "why": "から es «desde» o «porque»."
+      }
+     ]
+    },
+    {
+     "id": "g12108",
+     "jp": "もっと 野菜{やさい}を 食{た}べ[なければ] いけません。",
+     "es": "Tengo que comer más verdura.",
+     "blank": [
+      {
+       "t": "ないで",
+       "why": "〜ないで ください es «no lo haga, por favor»."
+      },
+      {
+       "t": "なくても",
+       "why": "〜なくても いいです es «no hace falta»."
+      },
+      {
+       "t": "ては",
+       "why": "食{た}べては いけません es «no se puede comer»."
       }
      ]
     }

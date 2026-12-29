@@ -1,6 +1,6 @@
 @topic t09|Compras|かいもの
 @intro
-En este tema vas de compras: preguntas precios, cuentas cosas, pides lo que quieres y hablas de regalos.
+En esta ruta vas de compras: preguntas precios, cuentas cosas, pides lo que quieres y hablas de regalos.
 
 > この シャツは いくらですか。 | ¿Cuánto cuesta esta camisa?
 > りんごを 三{みっ}つ ください。 | Deme tres manzanas.
@@ -59,12 +59,29 @@ e En total son 5.200 yenes. | 二千五百{にせんごひゃく} = 2.500.
 | 〜枚{まい} | cosas planas: papel, camisas, sellos | 一枚{いちまい} |
 | 〜台{だい} | máquinas y vehículos | 一台{いちだい} |
 | 〜本{ほん} | cosas largas: botellas, lápices | 一本{いっぽん}, 二本{にほん}, 三本{さんぼん} |
+| 〜個{こ} | cosas pequeñas y compactas: mandarinas, huevos | 一個{いっこ}, 二個{にこ}, 三個{さんこ} |
 | 〜人{にん} | personas | 一人{ひとり}, 二人{ふたり}, 三人{さんにん} |
 
 ## Posición
 El número con contador va **después** de la partícula y **antes** del verbo:
 > りんごを 三{みっ}つ 買{か}いました。 | Compré tres manzanas.
 > 切手{きって}を 二枚{にまい} ください。 | Deme dos sellos.
+
+## Preguntar cuántos
+Con 〜つ se pregunta **いくつ**. Con los demás, **何{なん}** + contador: 何枚{なんまい}, 何人{なんにん}, 何回{なんかい}…
+
+## Cuántas veces: [periodo] に [número] 回{かい}
+> 一週間{いっしゅうかん}に 二回{にかい} | dos veces por semana
+> 一{いっ}か月{げつ}に 一回{いっかい} | una vez al mes
+> 一年{いちねん}に 三回{さんかい} | tres veces al año
+
+Si cuentas días en lugar de veces, usa los del calendario: 一週間{いっしゅうかん}に 六日{むいか} (seis días a la semana).
+
+## だけ: solo
+> みかんを 二個{にこ}だけ 食{た}べました。 | Me comí solo dos mandarinas.
+
+## Contar con 正{せい}
+Donde aquí hacemos cuatro palitos y uno cruzado, en Japón escriben **正{せい}**, un kanji de cinco trazos: cada 正{せい} completo son cinco.
 = りんごを [三{みっ}つ] 買{か}いました。 | Compré tres manzanas.
 b 三枚{さんまい} | 〜枚{まい} es para cosas planas; las manzanas se cuentan con 〜つ.
 b 三本{さんぼん} | 〜本{ほん} es para cosas largas.
@@ -85,6 +102,14 @@ e En casa hay dos personas. | 〜台{だい} cuenta máquinas y vehículos.
 t シャツを 四{よっ}つ 買{か}いました。 | Las camisas son planas: 〜枚{まい}.
 t シャツを 四本{よんほん} 買{か}いました。 | 〜本{ほん} es para cosas largas.
 t 四枚{よんまい} シャツを 買{か}いました。 | El número va detrás de を, no delante del sustantivo.
+= 一週間{いっしゅうかん}[に] 二回{にかい} 日本語{にほんご}を 勉強{べんきょう}します。 | Estudio japonés dos veces por semana.
+b から | から es «desde».
+b を | を marca el objeto directo.
+b と | と es «con» o «y».
+= りんごを 一{ひと}つだけ ください。 | Deme solo una manzana.
+e Deme una manzana más. | だけ es «solo»; «una más» sería もう 一{ひと}つ.
+e Deme todas las manzanas. | 一{ひと}つ es una.
+e Solo quiero ver las manzanas. | ください es «deme».
 @sub 9.3 ほしいです / 〜を ください
 @theory
 ## 〜が ほしいです: quiero (una cosa)

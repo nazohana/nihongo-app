@@ -1,6 +1,6 @@
 @topic t07|Aficiones e invitaciones|しゅみ
 @intro
-En este tema hablas de lo que te gusta hacer en tu tiempo libre e invitas a otras personas a hacer planes contigo.
+En esta ruta hablas de lo que te gusta hacer en tu tiempo libre e invitas a otras personas a hacer planes contigo.
 
 > 趣味{しゅみ}は 読書{どくしょ}です。 | Mi afición es la lectura.
 > いっしょに 映画{えいが}を 見{み}ませんか。 | ¿Vemos una película juntos?

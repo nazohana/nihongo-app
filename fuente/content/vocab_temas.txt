@@ -1,5 +1,6 @@
 // Vocabulario de cada tema (subtema inicial «Vocabulario de la lección») y palabras nuevas.
 // @tNN               tema al que pertenecen las líneas siguientes
+// origen: MN + lección (Minna), N5, N4 o AP (apuntes de clase del usuario)
 // + palabra palabra  palabras que ya existen (sin furigana ni espacios)
 // cat|jp|es|origen|grupo   palabra nueva. grupo solo en verbos: 1, 2, 3; con «-» si no admite deseo, propuesta, orden…; 0 = no se conjuga en ejercicios
 @t01
@@ -14,6 +15,7 @@ expresiones|失礼{しつれい}ですが|perdone, pero… (antes de preguntar)|
 paises|イタリア|Italia|MN3
 paises|スイス|Suiza|MN3
 paises|インド|India|MN1
+estudio|自己紹介{じこしょうかい}|presentación (de uno mismo)|AP
 @t02
 + 本 辞書 ノート 鉛筆 ボールペン かぎ 時計 かさ かばん テレビ 机 いす 部屋 トイレ うち 会社 国 くつ 売り場 いくら
 estudio|雑誌{ざっし}|revista|MN2
@@ -38,6 +40,12 @@ compras|ネクタイ|corbata|MN3
 comida|ワイン|vino|MN3
 casa|たばこ|tabaco; cigarrillo|MN3
 ciudad|地下{ちか}|sótano; bajo tierra|MN3
+estudio|教科書{きょうかしょ}|libro de texto|AP
+estudio|黒板{こくばん}|pizarra|AP
+estudio|質問{しつもん}|pregunta|AP
+ciudad|建物{たてもの}|edificio; construcción|AP
+casa|廊下{ろうか}|pasillo|AP
+ciudad|お手洗{てあら}い|aseo; servicio|AP
 @t03
 + 家族 父 母 兄 姉 弟 妹 お父さん お母さん お兄さん お姉さん 両親 兄弟 子ども 夫 妻 一人 二人 住みます 友だち
 familia|弟{おとうと}さん|hermano menor (de otra persona)|MN11
@@ -53,6 +61,14 @@ personas|人{ひと}|persona|MN5
 personas|みんな|todos (informal)|MN11
 naturaleza|犬{いぬ}|perro|MN10
 naturaleza|猫{ねこ}|gato|MN10
+familia|祖父{そふ}|(mi) abuelo|AP
+familia|祖母{そぼ}|(mi) abuela|AP
+familia|祖父母{そふぼ}|(mis) abuelos|AP
+familia|主人{しゅじん}|(mi) marido|AP
+familia|夫婦{ふうふ}|matrimonio (pareja casada)|AP
+familia|娘{むすめ}|(mi) hija|AP
+familia|息子{むすこ}|(mi) hijo|AP
+personas|お年寄{としよ}り|persona mayor|AP
 @t04
 + 食べます 飲みます 買います 肉 魚 野菜 果物 卵 パン ご飯 朝ご飯 昼ご飯 晩ご飯 水 お茶 コーヒー 牛乳 お酒 料理 レストラン 好き 嫌い 上手 下手
 verbosCasa|作{つく}ります|hacer; cocinar; fabricar|MN15|1
@@ -78,6 +94,11 @@ adverbios|あまり|no mucho (con negativo)|MN8
 adverbios|全然{ぜんぜん}|nada en absoluto (con negativo)|MN9
 adverbios|たくさん|mucho; muchos|MN9
 adverbios|少{すこ}し|un poco|MN9
+casa|カップ|taza|AP
+casa|コップ|vaso|AP
+casa|びん|botella (de cristal)|AP
+casa|缶{かん}|lata|AP
+verbosGente|注文{ちゅうもん}します|pedir (en un restaurante, una tienda)|AP|3
 @t05
 + あります います 家 部屋 窓 ドア 机 いす ベッド 冷蔵庫 上 下 中 前 後ろ となり 近く 大きい 小さい 新しい 古い 広い 狭い 静か きれい にぎやか 有名
 casa|テーブル|mesa|MN10
@@ -105,6 +126,14 @@ adjI|冷{つめ}たい|frío (al tacto)|MN8
 adjI|明{あか}るい|luminoso; claro|MN16
 adjI|暗{くら}い|oscuro|MN16
 adverbios|とても|muy|MN8
++ 台所
+casa|玄関{げんかん}|entrada de la casa|AP
+casa|屋根{やね}|tejado|AP
+casa|鏡{かがみ}|espejo|AP
+casa|家具{かぐ}|muebles|AP
+casa|人形{にんぎょう}|muñeca; muñeco|AP
+transporte|横{よこ}|al lado; de lado|AP
+transporte|真{ま}ん中{なか}|justo en medio; centro|AP
 @t06
 + 起きます 寝ます 働きます 休みます 勉強します 今 午前 午後 朝 昼 晩 今日 昨日 明日 毎日 月曜日 水曜日 土曜日 日曜日 誕生日
 verbosGente|終{お}わります|terminar|MN4|1-
@@ -136,6 +165,10 @@ tiempo|九日{ここのか}|día 9; nueve días|MN5
 tiempo|十日{とおか}|día 10; diez días|MN5
 tiempo|二十日{はつか}|día 20; veinte días|MN5
 numeros|番号{ばんごう}|número (de teléfono, etc.)|MN4
+tiempo|毎月{まいつき}|todos los meses|AP
+adverbios|だいたい|más o menos; en general|AP
+adverbios|もう|ya; más|AP
+adverbios|まだ|todavía|AP
 @t07
 + 見ます 聞きます 読みます 書きます 会います します わかります 映画 音楽 歌 スポーツ サッカー テニス 旅行 写真 ギター コンサート 趣味
 verbosGente|写真{しゃしん}を 撮{と}ります|hacer fotos|MN6|1
@@ -160,6 +193,8 @@ estudio|約束{やくそく}|cita; promesa|MN9
 estudio|用事{ようじ}|asunto pendiente; algo que hacer|MN9
 adverbios|いっしょに|juntos|MN6
 adverbios|ちょっと|un poco; un momento|MN6
++ 習います 暇
+verbosGente|運動{うんどう}します|hacer ejercicio|AP|3
 @t08
 + 行きます 来ます 帰ります 電車 地下鉄 新幹線 バス タクシー 自転車 飛行機 歩いて 駅 銀行 郵便局 図書館 公園 学校 右 左
 verbosMov|乗{の}ります|subir (a un transporte)|MN16|1
@@ -185,13 +220,17 @@ transporte|乗{の}り場{ば}|parada; andén|MN10
 transporte|地図{ちず}|mapa|MN14
 transporte|急行{きゅうこう}|tren rápido|MN5
 transporte|特急{とっきゅう}|tren exprés|MN5
-ciudad|ビル|edificio|MN10
+ciudad|ビル|edificio (alto, moderno)|MN10
 ciudad|本屋{ほんや}|librería|MN10
 ciudad|ポスト|buzón|MN10
 ciudad|市役所{しやくしょ}|ayuntamiento|MN13
 ciudad|大使館{たいしかん}|embajada|MN25
 adverbios|まっすぐ|todo recto|MN14
 adverbios|どうして|por qué|MN9
+ciudad|お城{しろ}|castillo|AP
+tiempo|どのぐらい|cuánto (tiempo, distancia)|AP
+adverbios|なぜ|por qué|AP
+adverbios|だから|por eso|AP
 @t09
 + 買います あげます もらいます 百 千 一万 一つ 二つ 三つ いくつ いくら 円 高い 安い 服 シャツ くつ ぼうし プレゼント りんご みかん
 contadores|〜枚{まい}|contador: cosas finas y planas (papel, camisas, sellos)|MN11
@@ -263,6 +302,11 @@ compras|サイズ|talla; tamaño|MN23
 casa|パソコン|ordenador personal|MN7
 adjI|欲{ほ}しい|querer (una cosa)|MN13
 adverbios|全部{ぜんぶ}で|en total|MN11
+tiempo|一週間{いっしゅうかん}|una semana (duración)|AP
+tiempo|一{いっ}か月{げつ}|un mes (duración)|AP
+tiempo|一年{いちねん}|un año (duración)|AP
+compras|灰色{はいいろ}|gris|AP
+compras|ピンク|rosa|AP
 @t10
 + 旅行 ホテル 空港 お土産 春 夏 秋 冬 暑い 寒い 暖かい 涼しい 楽しい おもしろい おいしい 忙しい 近い 遠い 多い 少ない 簡単
 adjI|速{はや}い|rápido|MN12
@@ -297,6 +341,10 @@ adverbios|初{はじ}めて|por primera vez|MN12
 adverbios|それから|y luego; además|MN6
 adverbios|でも|pero|MN12
 adverbios|そして|y (uniendo frases)|MN8
+adjI|つまらない|aburrido; sin interés|AP
+tiempo|昔{むかし}|antiguamente; hace mucho tiempo|AP
+adverbios|これから|a partir de ahora|AP
+adverbios|しかし|sin embargo; pero|AP
 @t11
 + 待ちます 話します 住みます 知ります 教えます 急ぎます 曲がります 止めます 乗ります 降ります 作ります
 verbosCasa|つけます|encender|MN14|2
@@ -369,6 +417,10 @@ profesiones|社長{しゃちょう}|presidente/a de una empresa|MN18
 salud|熱{ねつ}|fiebre|MN17
 salud|禁煙{きんえん}|prohibido fumar|MN17
 adverbios|早{はや}く|pronto; rápido|MN9
++ 頭 おなか 体
+adjI|痛{いた}い|que duele; doloroso|AP
+cuerpo|背中{せなか}|espalda|AP
+cuerpo|のど|garganta|AP
 @t13
 + 掃除します 洗濯します 練習します 泊まります 登ります なります 眠い 強い 弱い
 verbosMov|登{のぼ}ります|subir (una montaña)|MN19|1
@@ -399,6 +451,8 @@ expresiones|ううん|no (informal)|MN20
 compras|着物{きもの}|kimono|MN20
 compras|物価{ぶっか}|nivel de precios|MN20
 transporte|ビザ|visado|MN20
+aficiones|筋{きん}トレ|musculación; ejercicios de fuerza|AP
+adverbios|けど|pero (informal)|AP
 @t14
 verbosGente|思{おも}います|pensar; creer|MN21|1
 verbosGente|言{い}います|decir|MN21|1
@@ -442,6 +496,11 @@ comida|お菓子{かし}|dulces|MN24
 adjI|すごい|increíble; impresionante|MN21
 adjNa|同{おな}じ|mismo; igual|MN21|0
 adverbios|もし|si… (en condiciones)|MN25
+estudio|本音{ほんね}|lo que uno piensa de verdad|N4
+estudio|建前{たてまえ}|lo que se dice por quedar bien|N4
+profesiones|心理{しんり}カウンセラー|psicólogo/a (que atiende pacientes)|N4
+tiempo|以前{いぜん}|antes; en otro tiempo|N4
+cuerpo|金髪{きんぱつ}|pelo rubio|N4
 @t15
 + 手伝います 直します 送ります 見せます 調べます
 verbosN4|探{さが}します|buscar|N4|1
@@ -461,6 +520,7 @@ ciudad|ごみ|basura|N4
 naturaleza|鳥{とり}|pájaro|N4
 adverbios|はっきり|claramente|N4
 adverbios|自分{じぶん}で|por uno mismo|MN24
+salud|体調{たいちょう}|estado de salud; estado físico|N4
 @t16
 + 掃除します 忘れます なくします 捨てます
 verbosN4|拾{ひろ}います|recoger (del suelo)|N4|1
@@ -504,6 +564,7 @@ clima|星{ほし}|estrella|N4
 adjNa|無理{むり}|excesivo; imposible|N4
 salud|けが|herida|N4
 adverbios|たぶん|probablemente|MN21
+tiempo|連休{れんきゅう}|puente (días festivos seguidos)|N4
 @t18
 + 急ぎます 触ります 使います 止めます 調べます
 verbosN4|逃{に}げます|huir|N4|2
@@ -523,6 +584,9 @@ transporte|危険{きけん}|peligro|N4
 ciudad|入口{いりぐち}|entrada|N4
 ciudad|出口{でぐち}|salida|N4
 ciudad|非常口{ひじょうぐち}|salida de emergencia|N4
+verbosN4|間違{まちが}えます|equivocarse|N4|2-
+estudio|印鑑{いんかん}|sello personal (vale como firma)|N4
+casa|ロープ|cuerda|N4
 @t19
 + 練習します 貯金します 覚えます 泳ぎます 太ります やせます
 verbosN4|咲{さ}きます|florecer|N4|1-
@@ -543,6 +607,7 @@ adjNa|必要{ひつよう}|necesario|N4
 adverbios|なかなか|(no) fácilmente (con negativo)|N4
 adverbios|必{かなら}ず|sin falta|N4
 adverbios|絶対{ぜったい}に|absolutamente|N4
+adjI|正{ただ}しい|correcto|N4
 @t20
 + 呼びます 作ります 忘れます
 verbosN4|褒{ほ}めます|elogiar|N4|2
@@ -564,6 +629,10 @@ personas|警官{けいかん}|agente de policía|N4
 personas|赤{あか}ちゃん|bebé|N4
 estudio|小説{しょうせつ}|novela|N4
 estudio|世紀{せいき}|siglo|N4
+casa|一戸建{いっこだ}て|casa unifamiliar|N4
+naturaleza|土地{とち}|terreno|N4
+naturaleza|田{た}んぼ|arrozal|N4
+estudio|船便{ふなびん}|correo marítimo|N4
 @t21
 + びっくりします 安心します
 verbosN4|びっくりします|sorprenderse|N4|3-
@@ -585,6 +654,10 @@ adjI|悲{かな}しい|triste|N4
 adjI|恥{は}ずかしい|avergonzado; vergonzoso|N4
 adjNa|複雑{ふくざつ}|complicado|N4
 adjNa|変{へん}|raro; extraño|N4
+clima|震度{しんど}|intensidad de un terremoto (escala japonesa)|N4
+clima|災害{さいがい}|desastre natural; catástrofe|N4
+adjNa|穏{おだ}やか|apacible; sereno|N4
+adjNa|かわいそう|pobre; que da pena|N4
 @t22
 + あげます もらいます くれます 直します 教えます
 verbosN4|いただきます|recibir (de alguien superior)|N4|1

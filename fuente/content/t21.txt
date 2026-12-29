@@ -72,6 +72,7 @@ Ojo: いい → **よさそう**, 〜ない → **なさそう**.
 
 ## Oído: forma simple + そうです (dicen que…)
 > 天気予報{てんきよほう}に よると、明日{あした}は 雪{ゆき}だそうです。 | Según el tiempo, mañana nevará.
+> ニュースに よると、震度{しんど}は 四{よん}だそうです。 | Según las noticias, la intensidad del terremoto ha sido de 4.
 
 ## 〜ようです: por lo que veo, parece
 > 事故{じこ}が あったようです。 | Parece que ha habido un accidente.

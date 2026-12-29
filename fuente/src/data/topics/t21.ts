@@ -176,7 +176,7 @@ export const t21: Topic = {
   {
    "id": "t21s3",
    "title": "21.3 〜そうです y 〜ようです",
-   "theory": "## Aspecto: raíz + そうです (parece que…)\n> 雨{あめ}が 降{ふ}りそうです。 | Parece que va a llover.\n> この ケーキは おいしそうです。 | Este pastel tiene pinta de estar rico.\nOjo: いい → **よさそう**, 〜ない → **なさそう**.\n\n## Oído: forma simple + そうです (dicen que…)\n> 天気予報{てんきよほう}に よると、明日{あした}は 雪{ゆき}だそうです。 | Según el tiempo, mañana nevará.\n\n## 〜ようです: por lo que veo, parece\n> 事故{じこ}が あったようです。 | Parece que ha habido un accidente.",
+   "theory": "## Aspecto: raíz + そうです (parece que…)\n> 雨{あめ}が 降{ふ}りそうです。 | Parece que va a llover.\n> この ケーキは おいしそうです。 | Este pastel tiene pinta de estar rico.\nOjo: いい → **よさそう**, 〜ない → **なさそう**.\n\n## Oído: forma simple + そうです (dicen que…)\n> 天気予報{てんきよほう}に よると、明日{あした}は 雪{ゆき}だそうです。 | Según el tiempo, mañana nevará.\n> ニュースに よると、震度{しんど}は 四{よん}だそうです。 | Según las noticias, la intensidad del terremoto ha sido de 4.\n\n## 〜ようです: por lo que veo, parece\n> 事故{じこ}が あったようです。 | Parece que ha habido un accidente.",
    "items": [
     {
      "id": "g21301",

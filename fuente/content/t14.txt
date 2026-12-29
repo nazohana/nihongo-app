@@ -1,6 +1,6 @@
 @topic t14|Puente a N4|N4へ|optional
 @intro
-Estas estructuras (lecciones 21 a 25 de Minna) ya rozan el N4, pero son muy útiles y suelen aparecer en lecturas N5. Todas usan las **formas simples** del tema anterior.
+Estas estructuras (lecciones 21 a 25 de Minna) ya rozan el N4, pero son muy útiles y suelen aparecer en lecturas N5. Todas usan las **formas simples** de la ruta anterior.
 
 > 明日{あした}は 雨{あめ}が 降{ふ}ると 思{おも}います。 | Creo que mañana lloverá.
 > 雨{あめ}が 降{ふ}ったら、行{い}きません。 | Si llueve, no iré.
@@ -21,6 +21,10 @@ Con adjetivos な y sustantivos se añade だ: 静{しず}か**だ**と 思{お�
 
 ## 〜と 言{い}いました: dijo que…
 > 先生{せんせい}は 明日{あした} テストが あると 言{い}いました。 | El profesor dijo que mañana hay examen.
+
+## Lo que se piensa y lo que se dice
+En Japón se distingue entre **本音{ほんね}**, lo que uno piensa de verdad, y **建前{たてまえ}**, lo que dice para no incomodar a nadie.
+> 本音{ほんね}を 言{い}って ください。 | Dime lo que piensas de verdad.
 = 明日{あした}は 雨{あめ}が [降{ふ}る]と 思{おも}います。 | Creo que mañana lloverá.
 b 降{ふ}ります | Delante de と 思{おも}います va la forma simple.
 b 降{ふ}って | La forma て no va delante de と.
