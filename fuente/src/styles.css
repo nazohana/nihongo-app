@@ -191,7 +191,11 @@ input[type=range] { width: 160px; accent-color: var(--red); }
 .ja { font-family: var(--round); }
 h1, h2, h3, .btn { font-family: var(--round); font-weight: 800; }
 /* Título de toda carta, vertical u horizontal: 18px semibold */
-.li-title, .tc-title { font-family: var(--round); font-weight: 600; }
+.li-title, .tc-title { font-family: var(--round); font-weight: 700; }
+/* Títulos: siempre 700 o más. El 600 no se distingue del texto en los dispositivos cuya letra no trae ese grosor.
+   Los de los banners, con la letra de los headers de Home, que va con la app y se ve igual en todos */
+:is(.prize-text, .study-body, .invite-body, .card-section.puzzle-card, .card-section.account-card) h2, .shop-banner-text b { font-family: "Fredoka", var(--round); font-weight: 700; font-size: var(--card-title); line-height: 1.05; letter-spacing: -.01em; text-wrap: balance; }
+:is(.level-card-title, .duel-text > b, .review-banner-text b, .wrapped-banner-text b) { font-family: "Fredoka", var(--round); font-weight: 700; letter-spacing: -.01em; }
 .content { background: transparent; }
 .card-section, .list-item, .prompt, .card, .segmented, .modal-card, .icon-btn, .topic-card { border: var(--border); box-shadow: var(--shadow); }
 .card-section .list-item { border-width: 2px; box-shadow: none; background: var(--bg); }
@@ -288,12 +292,14 @@ h1, h2, h3, .btn { font-family: var(--round); font-weight: 800; }
 .feedback.ok .btn.primary { background: var(--olive); }
 .result-img { width: min(420px, 90%); border: var(--border); box-shadow: 5px 5px 0 var(--ink); border-radius: 12px; }
 .result .result-emoji { font-size: max(10px, calc(48px + var(--fs, 0px))); margin-top: -40px; }
-.exam-banner { border: var(--border); border-radius: 14px; padding: 12px 18px; font-weight: 700; max-width: 520px; box-shadow: var(--shadow); }
+.exam-banner { border: var(--border); border-radius: var(--round-card); padding: 12px 18px; font-weight: 700; max-width: 520px; box-shadow: var(--shadow); }
 .exam-banner.pass { background: var(--green-soft); }
 .exam-banner.fail { background: var(--bad-soft); }
 
 /* ===== Ajustes v3: esquinas 4px, fondo claro, acento anaranjado, tarjetas solo si se pulsan ===== */
-:root { --red: #e8623a; --red-soft: #fde4d7; --bad: #e0553a; --bad-soft: #fde4da; --bg: #faf6ee; --card: #fffdf8; --radius: 4px; --round-btn: 24px; --round-row: 8px; }
+:root { --red: #e8623a; --red-soft: #fde4d7; --bad: #e0553a; --bad-soft: #fde4da; --bg: #faf6ee; --card: #fffdf8; --radius: 4px; --round-btn: 24px; --round-row: 8px;
+  /* Tarjetas grandes y banners: las mismas esquinas y el mismo tamaño de título que las cabeceras de Home (weekly.css) */
+  --round-card: 24px; --card-title: max(20px, calc(clamp(36px, 5.4vw - 4px, 60px) + var(--fs, 0px))); }
 .card-section, .prompt, .card, .topic-card, .modal-card,
 .result-img, .exam-banner, .kana-cell, .write input, .tc-bar, .example, .tag, .pct,
 .level-pill, .tabbar button, .table-wrap, .bar { border-radius: 4px; }
@@ -871,8 +877,8 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .party-body:has(.piece-new, .is-falling) { overflow: visible; }
 .puzzle-row { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 12px 0; text-align: center; text-wrap: balance; }
 /* Va en una tarjeta como las demás, no en una sección abierta */
-.card-section.puzzle-card { margin: 0 0 24px; padding: 16px 18px 18px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
-.puzzle-card h2 { display: block; text-align: center; }
+.card-section.puzzle-card { margin: 0 0 24px; padding: 16px 18px 18px; border: var(--border); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); }
+.puzzle-card h2 { display: block; text-align: center; margin-bottom: 16px; }
 .puzzle-btn { width: min(240px, 68.8%); padding: 0; border-radius: 10%; }
 .puzzle-btn:has(.medal) { border-radius: 50%; }
 /* Piedra completa: el sello «Obtenido» del camino de niveles (path.css), más grande y por debajo de la cara del personaje */
@@ -1038,11 +1044,11 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 }
 /* Perfil: avatar, nombre y nivel */
 /* «Sigue con tu estudio»: como la misión semanal (mission.css), el dibujo se funde abajo con un color oscuro y el texto claro va encima */
-.card-section.study-card { --shade: #3b2417; --pic: clamp(270px, 46vw, 370px); position: relative; margin: 0 0 24px; border: var(--border); border-radius: 4px; background: var(--shade); color: #fff6e4; box-shadow: var(--shadow); overflow: hidden; }
+.card-section.study-card { --shade: #3b2417; --pic: clamp(270px, 46vw, 370px); position: relative; margin: 0 0 24px; border: var(--border); border-radius: var(--round-card); background: var(--shade); color: #fff6e4; box-shadow: var(--shadow); overflow: hidden; }
 .study-card > img { position: absolute; left: 0; top: 0; width: 100%; height: var(--pic); object-fit: cover; object-position: top; }
 .study-card::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: calc(var(--pic) + 1px); background: linear-gradient(transparent 40%, color-mix(in srgb, var(--shade) 82%, transparent) 78%, var(--shade)); }
 .study-body { position: relative; z-index: 2; padding: calc(var(--pic) - 76px) 24px 24px; }
-.study-body h2 { font-size: max(20px, calc(36px + var(--fs, 0px))); line-height: 1.1; display: block; text-align: center; }
+.study-body h2 { display: block; text-align: center; }
 .study-body h3 { margin: 0 0 16px; font-size: max(10px, calc(18px + var(--fs, 0px))); }
 /* Icono, cifra y texto en vertical, alineados arriba, por si un texto ocupa dos líneas; con letra muy grande caben menos por fila */
 .study-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(86px + var(--fs, 0px) * 5.4), 1fr)); gap: 16px 12px; text-align: center; }
@@ -1053,7 +1059,6 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .study-body .list-item { color: var(--ink); }
 @media (max-width: 600px) {
   .study-body { padding: calc(var(--pic) - 64px) 16px 20px; }
-  .study-body h2 { font-size: max(18px, calc(30px + var(--fs, 0px))); }
   .study-kpis .ico { width: 42px; height: 42px; }
   .study-kpis b { font-size: max(16px, calc(24px + var(--fs, 0px))); }
   .study-kpis small { font-size: max(10px, calc(11px + var(--fs, 0px))); }
@@ -1068,13 +1073,13 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .name-form { width: 100%; }
 .name-form label { display: block; margin: 0 0 8px; text-align: left; font-weight: 700; font-size: max(12px, calc(17px + var(--fs, 0px))); }
 .name-form input { width: 100%; box-sizing: border-box; font: inherit; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); padding: 8px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }
-.level-card { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 24px; padding: 12px 16px; text-align: left; border: var(--border); border-radius: var(--round-row); background: var(--card); box-shadow: var(--shadow); }
+.level-card { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 24px; padding: 12px 16px; text-align: left; border: var(--border); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); }
 .level-card:active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 @media (hover: hover) { .level-card:hover { background: var(--green-soft); } }
 .level-card:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .level-card .bar { flex: none; }
 /* Título y texto, como los del duelo */
-.level-card-title { font-family: var(--round); font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.2; }
+.level-card-title { font-family: var(--round); font-weight: 700; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.2; }
 /* El número y la barra forman una sola pieza, como en la barra superior */
 .level-join { display: flex; align-items: center; }
 .level-join .lv-num { position: relative; z-index: 1; flex: none; min-width: 44px; padding: 8px 10px; border-radius: 4px; font-size: max(16px, calc(22px + var(--fs, 0px))); line-height: 1; text-align: center; }

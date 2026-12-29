@@ -181,13 +181,12 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 }
 
 /* ---------- Tienda ---------- */
-.shop-banner { position: relative; display: block; width: 100%; margin: 0 0 24px; padding: 0; border: var(--border); border-radius: 4px; box-shadow: var(--shadow); overflow: hidden; text-align: left; background: #1d6f86; }
+.shop-banner { position: relative; display: block; width: 100%; margin: 0 0 24px; padding: 0; border: var(--border); border-radius: var(--round-card); box-shadow: var(--shadow); overflow: hidden; text-align: left; background: #1d6f86; }
 .shop-banner > img { display: block; width: 100%; height: clamp(150px, 24vw, 230px); object-fit: cover; object-position: 50% 25%; }
 .shop-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-.shop-banner-text { display: flex; flex-direction: column; gap: 2px; padding: 12px 16px 16px; background: var(--card); border-top: var(--border); font-size: max(12px, calc(15px + var(--fs, 0px))); }
+.shop-banner-text { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; background: var(--card); border-top: var(--border); font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .shop-banner-cta { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; padding: 11px 20px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: #fff; font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); }
 .shop-banner-cta img { width: 28px; height: 28px; filter: saturate(1.7) contrast(1.05); }
-.shop-banner-text b { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); }
 .shop-grid { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .shop-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shop-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -207,7 +206,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .loose-piece .mist-stone > img { position: absolute; inset: 10%; width: 80%; height: 80%; aspect-ratio: 1; object-fit: contain; }
 .shop-info > .kind-tag { padding: 1px 8px; font-size: max(11px, calc(13.5px + var(--fs, 0px))); }
 .shop-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 10px 12px 12px; container-type: inline-size; }
-.shop-info b { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.25; }
+.shop-info b { font-weight: 700; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.25; }
 .shop-info small { font-weight: 500; font-size: max(11px, calc(13.5px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }
 /* El botón de todas las tarjetas, el mismo en la tienda y en las gangas (PriceCta, en Pearls.tsx). Siempre abajo, para que queden a la misma altura */
 .price-cta { box-sizing: border-box; align-self: stretch; display: flex; justify-content: center; align-items: center; min-height: 38px; margin-top: auto; padding: 4px 6px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: #fff; font-weight: 800; /* Con la letra muy grande, lo que quepa en la tarjeta */ font-size: max(12px, min(max(13px, 16px + var(--fs, 0px)), (100cqi - 26px) / 5)); text-align: center; }

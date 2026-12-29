@@ -3,7 +3,7 @@
 .wrapped .wrapped-dots i { flex: 1; width: auto; height: 6px; border-radius: 3px; background: var(--bg); }
 .wrapped .wrapped-dots .on { background: var(--red); }
 .wrapped-body { animation: in .35s ease-out; }
-.wrapped-hero { display: block; width: min(380px, 100%); margin: 18px auto 4px; border: var(--border); border-radius: 4px; }
+.wrapped-hero { display: block; width: min(380px, 100%); margin: 18px auto 4px; border: var(--border); border-radius: var(--round-card); }
 .wrapped-num { display: block; font-size: max(64px, calc(104px + var(--fs, 0px))); line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
 .year-cal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; margin: 20px 0 4px; text-align: left; }
 .year-month b { font-size: max(12px, calc(13.5px + var(--fs, 0px))); }
@@ -33,12 +33,12 @@
 }
 @media (prefers-reduced-motion: reduce) { .wrapped-body, .year-days .on, .wrapped-card img { animation: none; } }
 /* Módulo de Perfil, la primera semana de enero */
-.wrapped-banner { display: flex; align-items: center; gap: 18px; width: 100%; margin: 0 0 28px; padding: 12px; text-align: left; color: #fff; background: #b8452a; border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); }
+.wrapped-banner { display: flex; align-items: center; gap: 18px; width: 100%; margin: 0 0 28px; padding: 12px; text-align: left; color: #fff; background: #b8452a; border: var(--border); border-radius: var(--round-card); box-shadow: var(--shadow); }
 .wrapped-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .wrapped-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 .wrapped-banner img { flex: none; width: 96px; height: 96px; object-fit: cover; border: var(--border); border-radius: 4px; }
 .wrapped-banner-text { flex: 1; min-width: 0; }
-.wrapped-banner-text b { display: block; font-family: "Fredoka", var(--round); font-size: max(20px, calc(24px + var(--fs, 0px))); line-height: 1.15; }
+.wrapped-banner-text b { display: block; font-size: max(18px, calc(26px + var(--fs, 0px))); line-height: 1.15; }
 .wrapped-banner-text span { display: block; margin-top: 4px; }
 .wrapped-banner-go { font-size: 34px; font-weight: 700; }
 @media (max-width: 600px) { .wrapped-banner { gap: 12px; padding: 10px; } .wrapped-banner img { width: 72px; height: 72px; } }

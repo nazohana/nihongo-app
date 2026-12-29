@@ -31,22 +31,22 @@
 .duel-no { font-weight: 700; }
 
 /* Módulo de Perfil */
-.duel-banner { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 24px; padding: 12px 16px; text-align: left; border: var(--border); border-radius: var(--round-row); background: var(--card); box-shadow: var(--shadow); }
+.duel-banner { display: flex; align-items: center; gap: 16px; width: 100%; margin: 0 0 24px; padding: 12px 16px; text-align: left; border: var(--border); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); }
 section.duel-banner:not(.asks) { box-shadow: none; }
 button.duel-banner:active { background: var(--green-soft); transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 @media (hover: hover) { button.duel-banner:hover { background: var(--green-soft); } }
 .duel-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
-.duel-cats { flex: none; align-self: stretch; position: relative; width: 190px; min-height: 124px; margin: -12px 0 -12px -16px; overflow: hidden; border-right: var(--border); }
+.duel-cats { flex: none; align-self: stretch; position: relative; width: 190px; min-height: 124px; margin: -12px 0 -12px -16px; overflow: hidden; border-right: var(--border); border-radius: 21px 0 0 21px; }
 .duel-cats .versus { position: absolute; inset: 0; }
 .duel-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.duel-text > b { font-family: var(--round); font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.2; }
+.duel-text > b { font-family: var(--round); font-weight: 700; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.2; }
 .duel-mine b { white-space: nowrap; }
 .duel-time { color: #b3261e; font-weight: 800; font-variant-numeric: tabular-nums; }
 .duel-go { font-weight: 800; }
 @media (max-width: 600px) { .duel-banner { gap: 12px; padding: 12px; } .duel-cats { width: 136px; margin: -12px 0 -12px -12px; } }
 /* Reto por responder: los botones, a lo ancho debajo */
 .duel-banner.asks { flex-wrap: wrap; row-gap: 0; padding-bottom: 0; }
-.asks .duel-cats { margin-bottom: 0; }
+.asks .duel-cats { margin-bottom: 0; border-bottom-left-radius: 0; }
 .asks .duel-text { padding-bottom: 12px; }
 .duel-actions { flex: 0 0 calc(100% + 32px); display: flex; flex-wrap: wrap; gap: 12px; margin: 0 -16px; padding: 12px 16px; border-top: var(--border); }
 .duel-actions .btn { flex: 1 1 130px; }
