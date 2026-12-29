@@ -1,6 +1,6 @@
 @topic t06|Rutina y tiempo|せいかつ
 @intro
-En este tema hablas de tu día a día: a qué hora te levantas, cuándo trabajas y qué hiciste ayer. Aprendes las horas, los días y el **pasado** de los verbos.
+En esta ruta hablas de tu día a día: a qué hora te levantas, cuándo trabajas y qué hiciste ayer. Aprendes las horas, los días y el **pasado** de los verbos.
 
 > 毎朝{まいあさ} 七時{しちじ}に 起{お}きます。 | Cada mañana me levanto a las siete.
 > 昨日{きのう}は 勉強{べんきょう}しませんでした。 | Ayer no estudié.
@@ -55,6 +55,11 @@ b 十{とお} | とお es «diez cosas».
 > 昨日{きのう} 勉強{べんきょう}しませんでした。 | Ayer no estudié.
 
 El presente japonés también sirve para el **futuro**: 明日{あした} 働{はたら}きます (mañana trabajaré).
+
+## もう y まだ: ya y todavía
+> もう 晩{ばん}ご飯{はん}を 食{た}べましたか。 | ¿Ya has cenado?
+> はい、もう 食{た}べました。 | Sí, ya he cenado.
+> いいえ、まだです。 | No, todavía no.
 = 昨日{きのう} 十一時{じゅういちじ}に [寝{ね}ました]。 | Ayer me acosté a las once.
 b 寝{ね}ます | 寝{ね}ます es presente/futuro; con 昨日{きのう} hace falta pasado: 寝{ね}ました.
 b 寝{ね}ません | Es presente negativo.
@@ -78,6 +83,14 @@ e Cada mañana me levanto a las siete. | 六時{ろくじ} son las seis.
 e ¿Trabajarás el domingo que viene? | 先週{せんしゅう} es «la semana pasada» y el verbo está en pasado.
 e El domingo pasado trabajé. | Es una pregunta (か).
 e ¿No trabajaste el domingo pasado? | No hay negación.
+= [もう] 晩{ばん}ご飯{はん}を 食{た}べましたか。 | ¿Ya has cenado?
+b まだ | まだ es «todavía»; «ya» es もう.
+b あまり | あまり («no mucho») va con negativo.
+b いつも | いつも es «siempre».
+= いいえ、[まだ]です。 | No, todavía no.
+b もう | もう es «ya»; tras いいえ se dice まだです.
+b いつも | いつも es «siempre».
+b とても | とても es «muy».
 @sub 6.3 〜から〜まで y に con tiempo
 @theory
 ## 〜から 〜まで: desde … hasta …

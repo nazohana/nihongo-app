@@ -10,7 +10,7 @@ export const t10: Topic = {
   {
    "id": "t10s1",
    "title": "10.1 Pasado de adjetivos",
-   "theory": "## Adjetivos い: い → かった\n| | presente | pasado |\n|---|---|---|\n| afirmativo | 楽{たの}しいです | 楽{たの}し**かった**です |\n| negativo | 楽{たの}しくないです | 楽{たの}しく**なかった**です |\n\nIrregular: いい → **よかった**です.\n\n## Adjetivos な y sustantivos: でした\n| | presente | pasado |\n|---|---|---|\n| afirmativo | 静{しず}かです | 静{しず}か**でした** |\n| negativo | 静{しず}かじゃ ありません | 静{しず}かじゃ ありません**でした** |\n\n> 旅行{りょこう}は どうでしたか。 | ¿Qué tal el viaje?",
+   "theory": "## Adjetivos い: い → かった\n| | presente | pasado |\n|---|---|---|\n| afirmativo | 楽{たの}しいです | 楽{たの}し**かった**です |\n| negativo | 楽{たの}しくないです | 楽{たの}しく**なかった**です |\n\nIrregular: いい → **よかった**です.\n\n**よかった** también se dice solo, cuando algo ha salido bien: «¡qué bien!», «¡menos mal!».\n> A：試験{しけん}は 簡単{かんたん}でした。 B：よかったですね。 | A: El examen fue fácil. B: ¡Qué bien!\n\n## Adjetivos な y sustantivos: でした\n| | presente | pasado |\n|---|---|---|\n| afirmativo | 静{しず}かです | 静{しず}か**でした** |\n| negativo | 静{しず}かじゃ ありません | 静{しず}かじゃ ありません**でした** |\n\n> 旅行{りょこう}は どうでしたか。 | ¿Qué tal el viaje?",
    "items": [
     {
      "id": "g10101",
@@ -242,7 +242,7 @@ export const t10: Topic = {
   {
    "id": "t10s3",
    "title": "10.3 〜たいです",
-   "theory": "## [verbo sin ます] + たいです: quiero hacer\n> 行{い}きます → 行{い}き**たい**です (quiero ir)\n> 日本{にほん}へ 行{い}きたいです。 | Quiero ir a Japón.\n\nたい se comporta como un adjetivo い:\n- negativo: 行{い}き**たくない**です\n- pasado: 行{い}き**たかった**です\n\nEl objeto puede ir con **を** o con **が**: すしを／が 食{た}べたいです.\n\n**ほしい** es para cosas (sustantivos); **〜たい** para acciones (verbos).",
+   "theory": "## [verbo sin ます] + たいです: quiero hacer\n> 行{い}きます → 行{い}き**たい**です (quiero ir)\n> 日本{にほん}へ 行{い}きたいです。 | Quiero ir a Japón.\n\nたい se comporta como un adjetivo い:\n- negativo: 行{い}き**たくない**です\n- pasado: 行{い}き**たかった**です\n- pasado negativo: 行{い}き**たくなかった**です\n\nEl objeto puede ir con **を** o con **が**: すしを／が 食{た}べたいです.\n\n**ほしい** es para cosas (sustantivos); **〜たい** para acciones (verbos).",
    "items": [
     {
      "id": "g10301",
@@ -338,13 +338,51 @@ export const t10: Topic = {
        "why": "Es afirmativo."
       }
      ]
+    },
+    {
+     "id": "g10306",
+     "jp": "昨日{きのう}は 何{なに}も [食{た}べたくなかった]です。",
+     "es": "Ayer no quería comer nada.",
+     "blank": [
+      {
+       "t": "食{た}べたくない",
+       "why": "Es presente; con 昨日{きのう} hace falta el pasado."
+      },
+      {
+       "t": "食{た}べたかった",
+       "why": "Es afirmativo, y 何{なに}も pide negativo."
+      },
+      {
+       "t": "食{た}べたいなかった",
+       "why": "Primero たい → たくない, y después たくなかった."
+      }
+     ]
+    },
+    {
+     "id": "g10307",
+     "jp": "料理{りょうり}を したくないですから、レストランへ 食{た}べに 行{い}きます。",
+     "es": "Como no quiero cocinar, voy a comer a un restaurante.",
+     "esTraps": [
+      {
+       "es": "No quiero cocinar en el restaurante.",
+       "why": "レストランへ 食{た}べに 行{い}きます es «voy a comer a un restaurante»."
+      },
+      {
+       "es": "Como quiero cocinar, no voy al restaurante.",
+       "why": "したくない es «no quiero hacer»."
+      },
+      {
+       "es": "No quiero cocinar porque voy a comer a un restaurante.",
+       "why": "La razón es la que lleva から: 料理{りょうり}を したくないです."
+      }
+     ]
     }
    ]
   },
   {
    "id": "t10s4",
    "title": "10.4 Conectores: それから・でも・そして",
-   "theory": "## Enlazar frases\n| conector | significado | uso |\n|---|---|---|\n| それから | después, luego | orden de acciones |\n| そして | y, además | añadir información |\n| でも | pero | contraste (al inicio de frase) |\n\n> お寺{てら}を 見{み}ました。それから、お土産{みやげ}を 買{か}いました。 | Vi el templo. Después compré recuerdos.\n> すしは おいしかったです。でも、高{たか}かったです。 | El sushi estaba rico. Pero era caro.\n> 歌舞伎{かぶき}は きれいでした。そして、おもしろかったです。 | El kabuki era bonito. Y además, interesante.",
+   "theory": "## Enlazar frases\n| conector | significado | uso |\n|---|---|---|\n| それから | después, luego | orden de acciones |\n| そして | y, además | añadir información |\n| でも | pero | contraste (al inicio de frase) |\n| しかし | sin embargo | como でも, pero más formal |\n| 〜が、 | pero | une dos frases en una sola |\n| 〜けど、 | pero | como が, pero informal |\n| だから | por eso | consecuencia |\n\n> お寺{てら}を 見{み}ました。それから、お土産{みやげ}を 買{か}いました。 | Vi el templo. Después compré recuerdos.\n> すしは おいしかったです。でも、高{たか}かったです。 | El sushi estaba rico. Pero era caro.\n> 歌舞伎{かぶき}は きれいでした。そして、おもしろかったです。 | El kabuki era bonito. Y además, interesante.",
    "items": [
     {
      "id": "g10401",
@@ -419,6 +457,25 @@ export const t10: Topic = {
       {
        "es": "Por la mañana paseo por el parque. Luego voy a una cafetería.",
        "why": "Está en pasado."
+      }
+     ]
+    },
+    {
+     "id": "g10405",
+     "jp": "この レストランは 安{やす}いです[が]、あまり おいしくないです。",
+     "es": "Este restaurante es barato, pero no está muy bueno.",
+     "blank": [
+      {
+       "t": "から",
+       "why": "から da una razón: «porque es barato»."
+      },
+      {
+       "t": "でも",
+       "why": "でも empieza una frase nueva; para unir dos en una se usa が."
+      },
+      {
+       "t": "まで",
+       "why": "まで es «hasta»."
       }
      ]
     }

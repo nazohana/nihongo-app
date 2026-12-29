@@ -46,7 +46,7 @@ function addKey(key: string, h: Hit) {
   if (key.length > maxLen) maxLen = key.length
 }
 /** Solo se reconocen en kanji: en kana se confunden con otra cosa (ほし|いか en ほしいか, 五つ|の). */
-const KANJI_ONLY = new Set(['以下{いか}', '角{つの}'])
+const KANJI_ONLY = new Set(['以下{いか}', '角{つの}', '缶{かん}'])
 function addForm(jp: string, entry: WordEntry, form?: string) {
   const u = unitsOf(jp)
   const plain = plainOf(u), kana = kanaOf(u)

@@ -26,6 +26,14 @@ export const t03: Topic = {
 | hermana mayor | 姉{あね} | お姉{ねえ}さん |
 | hermano menor | 弟{おとうと} | 弟{おとうと}さん |
 | hermana menor | 妹{いもうと} | 妹{いもうと}さん |
+| abuelo | 祖父{そふ} | おじいさん |
+| abuela | 祖母{そぼ} | おばあさん |
+| marido | 夫{おっと}・主人{しゅじん} | ご主人{しゅじん} |
+| mujer | 妻{つま} | 奥{おく}さん |
+| hijo | 息子{むすこ} | 息子{むすこ}さん |
+| hija | 娘{むすめ} | 娘{むすめ}さん |
+
+Y de dos en dos: 両親{りょうしん} (padres), 祖父母{そふぼ} (abuelos), 夫婦{ふうふ} (matrimonio).
 
 Dentro de casa, al **llamar** a tus padres o hermanos mayores también se usan las formas respetuosas (お母{かあ}さん！).
 
@@ -42,6 +50,10 @@ Dentro de casa, al **llamar** a tus padres o hermanos mayores también se usan l
           esTraps: [{ es: 'Tengo dos hermanas menores.', why: '姉{あね} es «hermana mayor»; menor es 妹{いもうと}.' }, { es: 'Tengo una hermana mayor.', why: '二人{ふたり} es «dos personas».' }, { es: 'Tengo dos hermanos mayores.', why: '兄{あに} sería «hermano mayor».' }] },
         { id: 'g0805', jp: '弟{おとうと}さんは 学生{がくせい}ですか。', es: '¿Tu hermano menor es estudiante?',
           traps: [{ jp: '弟{おとうと}は 学生{がくせい}ですか。', why: 'Para el hermano de otra persona se añade さん.' }, { jp: 'お兄{にい}さんは 学生{がくせい}ですか。', why: 'お兄{にい}さん es «hermano mayor».' }, { jp: '弟{おとうと}さんは 学生{がくせい}です。', why: 'Falta か: no es pregunta.' }] },
+        { id: 'g0806', jp: '[祖母{そぼ}]は 八十歳{はちじゅっさい}です。', es: 'Mi abuela tiene ochenta años.',
+          blank: [{ t: '祖父{そふ}', why: '祖父{そふ} es «mi abuelo».' }, { t: '奥{おく}さん', why: '奥{おく}さん es la mujer de otra persona.' }, { t: '娘{むすめ}', why: '娘{むすめ} es «mi hija».' }] },
+        { id: 'g0807', jp: '娘{むすめ}さんは 何歳{なんさい}ですか。', es: '¿Cuántos años tiene tu hija?',
+          traps: [{ jp: '娘{むすめ}は 何歳{なんさい}ですか。', why: 'Para la hija de otra persona se añade さん.' }, { jp: '息子{むすこ}さんは 何歳{なんさい}ですか。', why: '息子{むすこ}さん es «tu hijo».' }, { jp: '娘{むすめ}さんは 何人{なんにん}ですか。', why: '何人{なんにん} pregunta cuántas personas, no la edad.' }] },
       ],
     },
     {

@@ -10,7 +10,7 @@ export const t14: Topic = {
   {
    "id": "t14s1",
    "title": "14.1 〜と 思{おも}います / 〜と 言{い}いました",
-   "theory": "## [forma simple] と 思{おも}います: creo que…\n> 明日{あした}は 雨{あめ}が 降{ふ}ると 思{おも}います。 | Creo que mañana lloverá.\n> 田中{たなか}さんは 来{こ}ないと 思{おも}います。 | Creo que el Sr. Tanaka no vendrá.\n\nCon adjetivos な y sustantivos se añade だ: 静{しず}か**だ**と 思{おも}います.\n\n## 〜と 言{い}いました: dijo que…\n> 先生{せんせい}は 明日{あした} テストが あると 言{い}いました。 | El profesor dijo que mañana hay examen.",
+   "theory": "## [forma simple] と 思{おも}います: creo que…\n> 明日{あした}は 雨{あめ}が 降{ふ}ると 思{おも}います。 | Creo que mañana lloverá.\n> 田中{たなか}さんは 来{こ}ないと 思{おも}います。 | Creo que el Sr. Tanaka no vendrá.\n\nCon adjetivos な y sustantivos se añade だ: 静{しず}か**だ**と 思{おも}います.\n\n## 〜と 言{い}いました: dijo que…\n> 先生{せんせい}は 明日{あした} テストが あると 言{い}いました。 | El profesor dijo que mañana hay examen.\n\n## Lo que se piensa y lo que se dice\nEn Japón se distingue entre **本音{ほんね}**, lo que uno piensa de verdad, y **建前{たてまえ}**, lo que dice para no incomodar a nadie.\n> 本音{ほんね}を 言{い}って ください。 | Dime lo que piensas de verdad.",
    "items": [
     {
      "id": "g14101",

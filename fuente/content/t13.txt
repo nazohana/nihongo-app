@@ -70,8 +70,17 @@ t 週末{しゅうまつ}は 友{とも}だちに 会{あ}ったり、買{か}�
 - Adjetivo な y sustantivo: **に** なります: 元気{げんき}**に** なります, 医者{いしゃ}**に** なります
 
 > 暗{くら}く なりました。 | Ha oscurecido.
+> 少{すこ}し よく なりました。 | Estoy un poco mejor. (いい → よく)
 > 日本語{にほんご}が 上手{じょうず}に なりました。 | He mejorado en japonés.
 > 二十歳{はたち}に なりました。 | He cumplido 20 años.
+
+## Con otros verbos: cómo haces algo
+El mismo cambio convierte el adjetivo en adverbio:
+> 早{はや}く 起{お}きます。 | Me levanto temprano. (早{はや}い → 早{はや}く)
+> きれいに 書{か}きます。 | Escribo con buena letra. (きれい → きれいに)
+
+## Ya no: もう + negativo
+> もう 痛{いた}くないです。 | Ya no me duele.
 = 寒{さむ}[く] なりました。 | Ha empezado a hacer frío.
 b い | Los adjetivos い cambian い por く: 寒{さむ}く なります.
 b に | に es para adjetivos な y sustantivos.
@@ -88,6 +97,14 @@ e El año que viene seré profesor. | 医者{いしゃ} es médico.
 t 部屋{へや}が きれく なりました。 | きれい es な: きれいに.
 t 部屋{へや}が きれいく なりました。 | きれい es な: きれいに.
 t 部屋{へや}を きれいに なりました。 | Con なります el sujeto va con が.
+= 昨日{きのう}は [遅{おそ}く] 寝{ね}ました。 | Ayer me acosté tarde.
+b 遅{おそ}い | Delante de un verbo, い cambia a く.
+b 遅{おそ}いに | に es para los adjetivos な; los い cambian a く.
+b 遅{おそ}いく | Hay que quitar la い: 遅{おそ}く.
+= もう 頭{あたま}が 痛{いた}くないです。 | Ya no me duele la cabeza.
+e Todavía me duele la cabeza. | «Todavía» es まだ, y la frase es negativa.
+e Ayer no me dolía la cabeza. | Está en presente: 痛{いた}くないです.
+e Ya me duele la cabeza otra vez. | 痛{いた}くない es negativo: «no duele».
 @sub 13.4 Estilo informal
 @theory
 ## Hablar con amigos y familia
@@ -102,6 +119,8 @@ En confianza se usan las formas simples en vez de です/ます.
 | 高{たか}いです | 高{たか}い |
 | 暇{ひま}です | 暇{ひま}だ (o 暇{ひま}) |
 | 学生{がくせい}です | 学生{がくせい}だ |
+
+Entre amigos, «pero» es **けど**: 高{たか}いけど、おいしい (es caro, pero está rico). Y «¿por qué?», **なんで**.
 
 Las preguntas informales terminan con entonación ascendente, sin か:
 > 明日{あした} 来{く}る？ | ¿Vienes mañana?

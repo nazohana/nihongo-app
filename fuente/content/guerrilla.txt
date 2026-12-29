@@ -32,6 +32,7 @@ b ホテル | ホテル es «hotel».
 @sub Gracias, perdón y quedar bien | Muchas gracias, te lo agradezco, me alegro y lo siento.
 La cortesía abre todas las puertas en Japón. Si solo te aprendes una palabra, que sea すみません: sirve para pedir perdón, para llamar a alguien y hasta para dar las gracias.
 
+- En la calle oirás すいません: es すみません dicho deprisa, algo más informal.
 - Para pedir algo, señala y di お願{ねが}いします.
 - Para decir que no con educación, 大丈夫{だいじょうぶ}です con la mano levantada: «no, gracias, estoy bien».
 = ありがとうございます。 | ¡Muchas gracias! | La recepcionista te entrega la llave de tu habitación. | gracias
@@ -149,6 +150,8 @@ b えび | えび es «gamba».
 = お会計{かいけい}を お願{ねが}いします。 | La cuenta, por favor. | Habéis terminado y queréis pagar. | cuenta
 i g-cuenta
 = とても おいしかったです。 | Estaba buenísimo. | Al salir, el cocinero te pregunta qué te ha parecido la cena. | rico
+= お腹{なか}が すきました。 | Tengo hambre. | Lleváis toda la mañana de visita y quieres proponer una parada para comer. | hambre
+i k-hambre
 @sub Trenes y calles | ¿Este es mi tren?, ¿dónde está…? y ¿cuánto falta?
 Enseña el billete o el móvil mientras preguntas: aunque no entiendas la respuesta, te señalarán el camino.
 
@@ -231,6 +234,7 @@ b 足{あし} | 足{あし} es «pie» o «pierna».
 = 病院{びょういん}に 行{い}きたいです。 | Quiero ir al hospital. | Te encuentras muy mal y necesitas un médico. | dolor
 i v-hospital
 = 警察{けいさつ}を 呼{よ}んで ください。 | Llame a la policía, por favor. | Te han robado y pides en la tienda que avisen a los agentes. | ayuda
+= 気分{きぶん}が 悪{わる}いです。 | Me encuentro mal. | Te mareas en mitad de una excursión y se lo dices al guía. | dolor
 @sub Lo que te dirán a ti | Bolsa, calentar, para llevar: las preguntas de tiendas y restaurantes.
 De nada sirve preguntar si no entiendes la respuesta. Estas frases no tienes que decirlas, solo reconocerlas al oírlas.
 
@@ -250,3 +254,6 @@ i g-calentar
 = お支払{しはら}いは 現金{げんきん}ですか。 | ¿Va a pagar en efectivo?
 i v-oro
 = 申{もう}し訳{わけ}ございません。 | Lo sentimos mucho.
+= どうぞ、上{あ}がって ください。 | Pase, por favor (a una casa, ya sin zapatos).
+= 遠慮{えんりょ}しないで ください。 | No se corte, con toda confianza.
+= かしこまりました。 | Entendido (muy formal, de quien te atiende).

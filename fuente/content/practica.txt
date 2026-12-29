@@ -65,6 +65,7 @@ A：魚{さかな}を 食{た}べますか。 B：いいえ、[食{た}べます
 !ワインを [一本{いっぽん}] 買{か}いました。|Compré una botella de vino.|=一枚{いちまい};一匹{いっぴき};一冊{いっさつ}|Las botellas son alargadas: 〜本{ほん}. 1 → いっぽん.
 !この クラスに 学生{がくせい}が [四人{よにん}] います。|En esta clase hay cuatro estudiantes.|=四{よっ}つ;四台{よんだい};四匹{よんひき}|Las personas se cuentan con 〜人{にん}; 4 → よにん.
 !一週間{いっしゅうかん}に [三回{さんかい}] 泳{およ}ぎに 行{い}きます。|Voy a nadar tres veces por semana.|=三階{さんがい};三台{さんだい};三枚{さんまい}|Frecuencia: 〜回{かい}. 三階{さんがい} es «tercera planta».
+!みかんを [三個{さんこ}] 食{た}べました。|Me comí tres mandarinas.|=三枚{さんまい};三台{さんだい};三冊{さんさつ}|Lo pequeño y compacto se cuenta con 〜個{こ} (o con 〜つ: 三{みっ}つ).
 @t09s4 v masu mashita masen
 !母{はは}の 誕生日{たんじょうび}は 明日{あした}です。花{はな}を [あげます:masu]。|Mañana es el cumpleaños de mi madre. Le regalaré flores.|mashita masendeshita nakute|El cumpleaños es mañana: futuro, 〜ます.
 !この 時計{とけい}は すてきですね。だれに [もらいます:mashita]か。|Qué reloj tan bonito. ¿De quién lo recibiste?|masen mashou tai|Ya tiene el reloj: pasado.
@@ -82,6 +83,7 @@ A：魚{さかな}を 食{た}べますか。 B：いいえ、[食{た}べます
 !去年{きょねん} 沖縄{おきなわ}へ 行{い}きました。海{うみ}で たくさん [泳{およ}ぎます:mashita]。|El año pasado fui a Okinawa. Nadé mucho en el mar.|tai takunai mashou|Es algo que ya hiciste: pasado, no deseo.
 !この 映画{えいが}は おもしろくないです。もう [見{み}ます:takunai]。|Esta película no es interesante. Ya no quiero verla.|tai mashou masenka|No es interesante: no quieres verla más.
 !A：明日{あした} いっしょに ご飯{はん}を 食{た}べませんか。 B：いいですね。[食{た}べます:mashou]。|A: ¿Comemos juntos mañana? B: Buena idea. Comamos.|takunai masen mashita|Aceptas una invitación: 〜ましょう.
+!お腹{なか}が 痛{いた}いですから、何{なに}も [食{た}べます:takunai]。|Me duele la barriga, así que no quiero comer nada.|tai mashou masenka|何{なに}も pide negativo: 〜たくないです.
 @t11s1 v te
 !田中{たなか}さん、ちょっと [待{ま}ちます:te] ください。|Tanaka, espera un momento, por favor.|dict ta masu|〜て ください: ちます → って.
 !昨日{きのう} 本屋{ほんや}で この 本{ほん}を [買{か}います:mashita]。|Ayer compré este libro en la librería.|te mashou tai|昨日{きのう} y final de frase: pasado. La forma て no cierra una frase así.
@@ -120,6 +122,7 @@ A：魚{さかな}を 食{た}べますか。 B：いいえ、[食{た}べます
 !大丈夫{だいじょうぶ}ですから、[心配{しんぱい}します:naide] ください。|Está todo bien, así que no te preocupes.|te nakereba nakute|Pides que no se haga: 〜ないで ください.
 !日本{にほん}の 家{いえ}では、靴{くつ}を [脱{ぬ}ぎます:nakereba] なりません。|En las casas japonesas hay que quitarse los zapatos.|naide nakute ta|Obligación: ぎます → が + なければ.
 !大切{たいせつ}な 名前{なまえ}ですから、[忘{わす}れます:naide] ください。|Es un nombre importante, así que no lo olvides.|te nakute nakereba|Es importante: no olvidar, 〜ないで ください.
+!明日{あした} 試験{しけん}が ありますから、今晩{こんばん} [勉強{べんきょう}します:nakereba] いけません。|Mañana tengo un examen, así que tengo que estudiar esta noche.|naide nakute te|〜なければ いけません es igual que 〜なければ なりません: obligación.
 @t12s2 v dict
 !私{わたし}は 車{くるま}を [運転{うんてん}します:dict] ことが できます。|Sé conducir.|te masu ta|Delante de ことが できます va la forma diccionario.
 !趣味{しゅみ}は 古{ふる}い 切手{きって}を [集{あつ}めます:dict] ことです。|Mi afición es coleccionar sellos antiguos.|te masu nakute|趣味{しゅみ}は 〜ことです pide forma diccionario.
@@ -151,6 +154,7 @@ A：魚{さかな}を 食{た}べますか。 B：いいえ、[食{た}べます
 !薬{くすり}を 飲{の}みましたから、もう [元気{げんき}:adv] なりました。|Tomé la medicina y ya me he puesto bien.|attr pres kute|Adjetivo な + に なります.
 !髪{かみ}が 長{なが}いですね。[短{みじか}い:adv] して ください。|Llevas el pelo largo. Córtalo, por favor.|attr kute pres|Cambiar algo: い → く + します.
 !ここは 夜{よる}も [にぎやか:attr] 町{まち}です。|Esta es una ciudad animada también de noche.|adv kute pres|Delante de un sustantivo: な. No todo lleva に.
+!昨日{きのう}は 十二時{じゅうにじ}まで 働{はたら}きました。だから、[遅{おそ}い:adv] 寝{ね}ました。|Ayer trabajé hasta las doce. Por eso me acosté tarde.|attr kute pres|Delante de un verbo, い → く.
 @t13s4 v dict nai ta nakatta
 !A：明日{あした} 学校{がっこう}へ 行{い}く？ B：ううん、[行{い}きます:nai]。|A: ¿Vas mañana a clase? B: No, no voy.|dict ta nakatta|ううん es «no» informal y es futuro: forma ない.
 !A：昨日{きのう} テレビを 見{み}た？ B：うん、[見{み}ます:ta]。|A: ¿Viste la tele ayer? B: Sí, la vi.|dict nai nakatta|うん y pasado: forma た.

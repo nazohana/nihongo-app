@@ -781,6 +781,13 @@ const SRC = `
 ごめんなさい|perdón, lo siento
 ご遠慮{えんりょ}ください|por favor, absténgase
 遠慮{えんりょ}|reparo; abstenerse
+遠慮{えんりょ}します|cortarse; abstenerse
+上{あ}がります|subir; pasar (a una casa)
+かぐや姫{ひめ}|la princesa Kaguya (nombre)
+大阪城{おおさかじょう}|castillo de Osaka (nombre)
+桃色{ももいろ}|rosa
+かしこまりました|entendido (muy formal)
+すいません|perdone (informal)
 ご存{ぞん}じ|saber, conocer (con respeto)
 ボール|pelota
 店長{てんちょう}|encargado de la tienda

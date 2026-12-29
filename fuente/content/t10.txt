@@ -1,6 +1,6 @@
 @topic t10|Viajes y vacaciones|やすみのひ
 @intro
-En este tema cuentas cómo fueron tus vacaciones: qué hiciste, cómo estuvo, qué te gustó más y adónde quieres ir.
+En esta ruta cuentas cómo fueron tus vacaciones: qué hiciste, cómo estuvo, qué te gustó más y adónde quieres ir.
 
 > 京都{きょうと}は きれいでした。 | Kioto era precioso.
 > すしは おいしかったです。 | El sushi estaba buenísimo.
@@ -20,6 +20,9 @@ En este tema cuentas cómo fueron tus vacaciones: qué hiciste, cómo estuvo, qu
 | negativo | 楽{たの}しくないです | 楽{たの}しく**なかった**です |
 
 Irregular: いい → **よかった**です.
+
+**よかった** también se dice solo, cuando algo ha salido bien: «¡qué bien!», «¡menos mal!».
+> A：試験{しけん}は 簡単{かんたん}でした。 B：よかったですね。 | A: El examen fue fácil. B: ¡Qué bien!
 
 ## Adjetivos な y sustantivos: でした
 | | presente | pasado |
@@ -96,6 +99,7 @@ e ¿Quién es el más bajo de tu familia? | 高{たか}い es alto.
 たい se comporta como un adjetivo い:
 - negativo: 行{い}き**たくない**です
 - pasado: 行{い}き**たかった**です
+- pasado negativo: 行{い}き**たくなかった**です
 
 El objeto puede ir con **を** o con **が**: すしを／が 食{た}べたいです.
 
@@ -120,6 +124,14 @@ t 日本{にほん}で 何{なに}を しましたか。 | Significa «¿qué hi
 e De niño era piloto. | たかった es «quería».
 e Ahora quiero ser piloto. | Está en pasado: quería.
 e De niño no quería ser piloto. | Es afirmativo.
+= 昨日{きのう}は 何{なに}も [食{た}べたくなかった]です。 | Ayer no quería comer nada.
+b 食{た}べたくない | Es presente; con 昨日{きのう} hace falta el pasado.
+b 食{た}べたかった | Es afirmativo, y 何{なに}も pide negativo.
+b 食{た}べたいなかった | Primero たい → たくない, y después たくなかった.
+= 料理{りょうり}を したくないですから、レストランへ 食{た}べに 行{い}きます。 | Como no quiero cocinar, voy a comer a un restaurante.
+e No quiero cocinar en el restaurante. | レストランへ 食{た}べに 行{い}きます es «voy a comer a un restaurante».
+e Como quiero cocinar, no voy al restaurante. | したくない es «no quiero hacer».
+e No quiero cocinar porque voy a comer a un restaurante. | La razón es la que lleva から: 料理{りょうり}を したくないです.
 @sub 10.4 Conectores: それから・でも・そして
 @theory
 ## Enlazar frases
@@ -128,6 +140,10 @@ e De niño no quería ser piloto. | Es afirmativo.
 | それから | después, luego | orden de acciones |
 | そして | y, además | añadir información |
 | でも | pero | contraste (al inicio de frase) |
+| しかし | sin embargo | como でも, pero más formal |
+| 〜が、 | pero | une dos frases en una sola |
+| 〜けど、 | pero | como が, pero informal |
+| だから | por eso | consecuencia |
 
 > お寺{てら}を 見{み}ました。それから、お土産{みやげ}を 買{か}いました。 | Vi el templo. Después compré recuerdos.
 > すしは おいしかったです。でも、高{たか}かったです。 | El sushi estaba rico. Pero era caro.
@@ -148,3 +164,7 @@ e El kabuki era bonito. Pero interesante. | そして no es contraste.
 e Por la mañana fui a una cafetería y luego paseé. | El orden es: parque, después cafetería.
 e Por la mañana paseé por el parque. Pero fui a una cafetería. | それから no es «pero».
 e Por la mañana paseo por el parque. Luego voy a una cafetería. | Está en pasado.
+= この レストランは 安{やす}いです[が]、あまり おいしくないです。 | Este restaurante es barato, pero no está muy bueno.
+b から | から da una razón: «porque es barato».
+b でも | でも empieza una frase nueva; para unir dos en una se usa が.
+b まで | まで es «hasta».
