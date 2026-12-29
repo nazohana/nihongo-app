@@ -28,6 +28,5 @@
 .streak-duo { display: flex; align-items: flex-end; justify-content: center; width: 100%; margin-bottom: 12px; }
 .streak-duo .animo { --k: max(.24px, min(.52px, .1vw, .06vh)); margin: 0 -4% 0 0; }
 .streak-duo .flame { width: max(130px, min(250px, 46vw, 30vh)); margin: 0; }
-.cal-cta .animo { --k: .3px; margin: 4px auto 8px; }
 .daijobu .animo { --k: max(.24px, min(.5px, .12vw, .05vh)); margin-top: 12px; }
 .jlpt-end .animo { --k: max(.26px, min(.6px, .13vw, .062vh)); }
