@@ -5,14 +5,21 @@
 /* Se puede elegir: su borde, discontinuo. Elegida: como la pestaña activa de la barra inferior, con el aro dorado pegado, su trazo y su sombra, y fondo blanco (lo pidió el usuario) */
 .kana-cell.pickable { border-style: dashed; }
 .kana-cell.picked { border-style: solid; background: #fff; box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
-/* Sin alto: va encima del dibujo de la cabecera */
+/* Sin alto: va encima del dibujo de la cabecera. Mide siempre lo mismo (72px), con fondo o sin él: si cambiara, los botones saltarían y el cambio parpadearía */
 .picking-top { position: sticky; z-index: 6; top: 0; height: 0; margin: calc(-1 * var(--top, 30px)) calc(50% - 50vw) var(--top, 30px); }
-.picking-top > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px max(48px, calc(50vw - 520px)) 28px; background: linear-gradient(rgb(58 30 18 / .85), rgb(58 30 18 / .6) 55%, rgb(58 30 18 / 0)); pointer-events: none; }
+.picking-top > div { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px max(48px, calc(50vw - 520px)); pointer-events: none; }
+/* El fondo aparece cuando ya no queda cabecera por debajo de la barra (PickingTop) */
+.picking-top > div::before { content: ''; position: absolute; z-index: -1; inset: 0; box-sizing: border-box; border-bottom: var(--border); background: var(--bg) var(--paper); opacity: 0; transition: opacity .16s linear; }
+.picking-top.solid > div::before { opacity: 1; }
+.picking-top .link { transition: color .16s linear; }
+/* La sombra que deja leer los botones va dentro de la cabecera, pegada arriba y por debajo de su borde redondo: nunca mancha el contenido */
+.picking-top + .hero-head { overflow: clip; }
+.picking-top + .hero-head::before { content: ''; position: sticky; z-index: 1; top: 0; align-self: flex-start; flex: none; width: 100%; height: 96px; margin: 0 -100% -96px 0; background: linear-gradient(rgb(var(--shade) / .85), rgb(var(--shade) / .6) 55%, rgb(var(--shade) / 0)); pointer-events: none; }
 .picking-top button { pointer-events: auto; }
 .picking-top:not(.solid) .link { color: #fff; text-decoration-color: currentColor; }
 /* Al ir a un grupo, su título queda por debajo de la barra */
-.picking-top ~ .card-section { scroll-margin-top: 72px; }
-.picking-top.solid > div { padding-block: 6px; background: var(--bg); pointer-events: auto; border-bottom: var(--border); }
+.picking-top ~ .card-section { scroll-margin-top: 88px; }
+.picking-top.solid > div { pointer-events: auto; }
 .picking-top + .hero-head > .icon-btn { display: none; }
 .picking-top .link { min-height: 44px; }
 .picking-bar { position: sticky; z-index: 6; bottom: 0; margin: 24px calc(50% - 50vw) calc(-40px - env(safe-area-inset-bottom)); padding: 12px max(48px, calc(50vw - 380px)) max(16px, env(safe-area-inset-bottom)); background: var(--bg); border-top: var(--border); }

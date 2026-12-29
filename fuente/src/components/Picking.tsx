@@ -46,15 +46,27 @@ export function usePicking() {
 }
 export type Picking = ReturnType<typeof usePicking>
 
-/** Barra de arriba, siempre a la vista: transparente sobre el dibujo de la cabecera y con fondo al bajar. Va justo antes de HeroHeader, y su ‹ sustituye al de este */
+/** Dónde acaban los botones de la barra, y en cuántos px por debajo de ahí se desvanece el título de la cabecera */
+const FADE_FROM = 58, FADE_PX = 28
+
+/** Barra de arriba, siempre a la vista: transparente sobre el dibujo de la cabecera y con fondo cuando esta ha salido entera por arriba. Va justo antes de HeroHeader, y su ‹ sustituye al de este */
 export function PickingTop({ pick, onBack }: { pick: Picking; onBack: () => void }) {
   const bar = useRef<HTMLDivElement>(null)
   const [solid, setSolid] = useState(false)
   useEffect(() => {
     const el = bar.current!, box = el.closest('.content')!, hero = el.nextElementSibling!
-    const check = () => setSolid(hero.getBoundingClientRect().bottom < el.firstElementChild!.getBoundingClientRect().bottom + 24)
+    const texts = [...hero.querySelectorAll<HTMLElement>('.hero-head-text > *')]
+    const check = () => {
+      const { top, bottom } = el.firstElementChild!.getBoundingClientRect()
+      setSolid(hero.getBoundingClientRect().bottom <= bottom + .5)
+      // El título se desvanece al llegar a los botones, para no pasar por detrás de ellos
+      const tops = texts.map((t) => t.getBoundingClientRect().top)
+      texts.forEach((t, i) => { t.style.opacity = String(Math.min(1, Math.max(0, (tops[i] - top - FADE_FROM) / FADE_PX))) })
+    }
+    check()
     box.addEventListener('scroll', check, { passive: true })
-    return () => box.removeEventListener('scroll', check)
+    window.addEventListener('resize', check)
+    return () => { box.removeEventListener('scroll', check); window.removeEventListener('resize', check) }
   }, [])
   /** Si desde aquí no se ve ninguna carta, baja hasta ellas */
   const begin = () => {
