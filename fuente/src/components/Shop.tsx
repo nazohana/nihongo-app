@@ -84,7 +84,7 @@ function ExperienceView({ e, group, mine, nextMonth, today, onBack }: { e: Exper
   const d = EXPERIENCE_DETAILS[e.id]
   const photo = (n: number) => `./experiencias/${e.id}-${n}.webp`
   return (
-    <div className="page exp">
+    <div className="page detail exp">
       <HeroHeader over={group} title={e.title} jp={d.jp} img={photo(1)} onBack={onBack} />
       <p className="exp-intro">{d.intro}</p>
       <div className="exp-photos">{d.photos.map((alt, i) => <img key={alt} src={photo(i + 2)} alt={alt} draggable={false} />)}</div>

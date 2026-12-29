@@ -229,7 +229,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .exp-steps b + p { margin-top: 4px; }
 .exp-num { flex: none; display: grid; place-items: center; min-width: 1.9em; height: 1.9em; border: 2px solid var(--ink); border-radius: 50%; background: #e9d9b8; font-weight: 800; }
 /* Precio y botón, siempre a la vista sobre la barra inferior */
-.exp-buy { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 0 calc(50% - 50vw); padding: 12px max(48px, calc(50vw - 520px)); border-top: var(--border); background: var(--bg); }
+.exp-buy { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin: 0 calc(50% - 50vw); padding: 12px max(48px, calc(50vw - 520px)) max(12px, env(safe-area-inset-bottom)); border-top: var(--border); background: var(--bg); }
 .exp-buy .price { font-size: max(16px, calc(22px + var(--fs, 0px))); font-weight: 800; }
 .exp-buy .btn { flex: 0 1 320px; padding: 12px 18px; }
 .exp-buy .btn.primary:disabled { opacity: 1; background: #d8c8a6; color: var(--muted); box-shadow: none; }
