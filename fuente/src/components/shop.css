@@ -1,7 +1,7 @@
 /* ---------- Perlas: barra superior y contador ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Nivel, racha, repaso y perlas, con el mismo espacio entre ellos. Si no caben, se acorta la barra de nivel. */
-.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; max-width: 1136px; margin: 0 auto; padding: calc(6px + env(safe-area-inset-top)) max(48px, env(safe-area-inset-right)) 6px 48px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; max-width: 1136px; margin: 0 auto; padding: calc(6px + var(--safe-top)) max(48px, env(safe-area-inset-right)) 6px 48px; }
 .level-chip { position: relative; display: flex; align-items: center; gap: 0; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 13.5px; line-height: 1; white-space: nowrap; }
 .level-chip::after { content: ''; position: absolute; inset: -4px; }
 .level-chip .lv-num { flex: none; position: relative; z-index: 1; min-width: 36px; padding: 6px 8px; border-radius: 4px; font-size: 20px; line-height: 1; text-align: center; }
@@ -234,7 +234,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .buy-btn[aria-disabled='true'] .price img { opacity: .6; }
 /* El aviso, sin tapar el botón: encima de él en el detalle (--over-cta, en Shop.tsx), y arriba y por delante si hay una ventana de compra */
 .app:has(.content:not([hidden]) .page.exp) .snack-slot { bottom: var(--over-cta, 92px); }
-.app:has(.modal.buy) .snack-slot { z-index: 70; top: calc(12px + env(safe-area-inset-top)); bottom: auto; align-items: flex-start; }
+.app:has(.modal.buy) .snack-slot { z-index: 70; top: calc(12px + var(--safe-top)); bottom: auto; align-items: flex-start; }
 @media (min-width: 900px) { .exp-photos { max-width: 760px; } .exp-steps { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .exp-photos { gap: 10px; } }
 #salvador { scroll-margin-top: 12px; }

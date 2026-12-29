@@ -22,7 +22,7 @@
 /* Bajo el texto, la trama se apaga para que se lea bien */
 .reel { position: relative; isolation: isolate; }
 .reel::before { content: ''; position: absolute; z-index: -1; inset: 45% 0 0; background: linear-gradient(to top, rgb(var(--shade)) 65%, rgb(var(--shade) / 0)); }
-.reel { box-sizing: border-box; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; justify-items: center; align-items: end; padding: calc(max(14px, env(safe-area-inset-top)) + 58px) 20px calc(max(20px, env(safe-area-inset-bottom)) + 28px); }
+.reel { box-sizing: border-box; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; justify-items: center; align-items: end; padding: calc(max(14px, var(--safe-top)) + 58px) 20px calc(max(20px, env(safe-area-inset-bottom)) + 28px); }
 .reel-in { display: flex; flex-direction: column; width: min(480px, 100%); height: 100%; min-height: 0; }
 .reel-in > .reel-art { flex: 0 1 auto; min-height: 120px; max-height: 58%; margin: auto; width: auto; max-width: 100%; border-radius: 24px; }
 .reel-in > .reel-art > img { border-radius: inherit; }
@@ -33,7 +33,7 @@
 .reel .btn { flex: none; margin: 0; padding: 16px; font-size: max(15px, calc(18px + var(--fs, 0px))); }
 .reel-rate { flex: none; margin: 14px 0 0; text-align: center; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 /* Arriba, siempre a la vista: cerrar o volver, y el buscador */
-.reels-bar { position: absolute; z-index: 3; inset: max(14px, env(safe-area-inset-top)) 16px auto; display: flex; align-items: center; gap: 12px; color: var(--ink); }
+.reels-bar { position: absolute; z-index: 3; inset: max(14px, var(--safe-top)) 16px auto; display: flex; align-items: center; gap: 12px; color: var(--ink); }
 .reels-bar .icon-btn { flex: none; }
 .reels-search { flex: 1; min-width: 0; max-width: 560px; display: flex; align-items: center; height: 46px; box-sizing: border-box; padding-left: 12px; border: var(--border); border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
 .reels-search:focus-within { outline: 3px solid var(--green-mid); outline-offset: 2px; }
@@ -44,10 +44,10 @@
 .reels-search input::placeholder { color: var(--muted); opacity: 1; text-overflow: ellipsis; }
 .reels-search button { flex: none; width: 44px; height: 100%; padding: 0; border: 0; background: none; color: inherit; font-size: 15px; font-weight: 800; }
 .reels-page { position: absolute; inset: 0; }
-.reels-find { position: absolute; inset: 0; z-index: 1; overflow: hidden auto; overscroll-behavior: contain; padding: calc(max(14px, env(safe-area-inset-top)) + 46px + 20px) 16px calc(max(20px, env(safe-area-inset-bottom)) + 12px); box-sizing: border-box; background: var(--ink); }
+.reels-find { position: absolute; inset: 0; z-index: 1; overflow: hidden auto; overscroll-behavior: contain; padding: calc(max(14px, var(--safe-top)) + 46px + 20px) 16px calc(max(20px, env(safe-area-inset-bottom)) + 12px); box-sizing: border-box; background: var(--ink); }
 .reels-find + .reels-page { z-index: 2; }
 /* La barra, sobre un fondo que tapa las tarjetas al deslizar */
-.reels:has(.reels-find) .reels-bar::before { content: ''; position: absolute; z-index: -1; inset: calc(-1 * max(14px, env(safe-area-inset-top))) -16px -12px; background: linear-gradient(to top, transparent, var(--ink) 14px); }
+.reels:has(.reels-find) .reels-bar::before { content: ''; position: absolute; z-index: -1; inset: calc(-1 * max(14px, var(--safe-top))) -16px -12px; background: linear-gradient(to top, transparent, var(--ink) 14px); }
 .reels:has(.reels-find + .reels-page) .reels-bar::before { display: none; }
 .reels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr)); grid-auto-rows: max-content; gap: 14px; max-width: 1000px; margin: 0 auto; }
 .reels-grid .reel-card { width: 100%; }
