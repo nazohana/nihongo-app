@@ -1,18 +1,17 @@
 import type { ReactNode } from 'react'
 import { TORII_LENGTH, TORII_PCT } from '../lib/torii'
 import { DAILY_PEARLS, DEAL_OFF } from '../data/deals'
-import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES } from '../data/shop'
+import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, LEVEL_AVATARS, PRICES } from '../data/shop'
 import { BAD_EXAM, GREAT_STREAK, HUNGER_MAX } from '../lib/spirits'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DUEL_DECLINED, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
-import { INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
+import { DIRECT_IN, DIRECT_PEARLS, INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
 import { PRACTICES } from '../lib/missions'
 import { WEEKLY_TIMES, EXAM_CHANCE, LEVEL_PEARLS, OMAMORI, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, X2_CHANCE, type OmamoriColor } from '../lib/pearls'
 import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
 import { JLPT_LENGTH, JLPT_MIN } from '../lib/jlpt'
 import { STEPS } from '../lib/pace'
-import { FIRST_TOPICS, GOLD_EVERY, n5Level } from '../lib/modules'
-import { topicsOf } from '../data/topics'
+import { FIRST_TOPICS, GOLD_EVERY, n5Levels, SPIRIT_EVERY } from '../lib/modules'
 import { STAGE_TOPICS } from '../lib/mission'
 import { PRACTICE_LENGTH } from '../lib/mix'
 import { KEEP_DAYS } from '../lib/unfinished'
@@ -24,8 +23,8 @@ import { Price } from './Pearls'
 
 const pct = (n: number) => `${Math.round(n * 100)}%`
 const range = ([a, b]: readonly [number, number]) => `${a} a ${b}`
-/** Lo que queda para el premio normal, y cuántos niveles de cada 10 dan omamori */
-const NORMAL = 1 - X2_CHANCE - EXAM_CHANCE, IN_OMAMORI = 10 - SHARE.avatar
+/** Lo que queda para el premio normal, y cuántos omamoris de nivel se reparten a la vez */
+const NORMAL = 1 - X2_CHANCE - EXAM_CHANCE, IN_OMAMORI = SHARE.pieza + SHARE.omamori + SHARE.perlas
 const LEVELS = [2, 3, 5, 10, 15, 20, 30]
 
 const Rows = ({ head, rows }: { head: [string, string]; rows: [ReactNode, ReactNode][] }) => (
@@ -94,7 +93,7 @@ export function Rules() {
       <ul>
         <li>Cada zona de la Ruta tiene, junto al camino, una actividad propia: un relato, una canción o una historieta. No hace falta para avanzar.</li>
         <li>Si es la que hay esa semana en Home, cuenta en los dos sitios. El premio es el de cualquier test.</li>
-        <li>Desde la segunda ruta, fuera del camino, hay un torii: un test de {TORII_LENGTH} preguntas de todo lo estudiado hasta ahí. Con un {TORII_PCT}% o más lo cruzas y ganas un omamori verde; si no, puedes repetirlo. No hace falta para avanzar.</li>
+        <li>Cada zona tiene también, fuera del camino, un torii: un test de {TORII_LENGTH} preguntas de todo lo estudiado hasta ahí. Con un {TORII_PCT}% o más lo cruzas y ganas un omamori verde; si no, puedes repetirlo. No hace falta para avanzar.</li>
         <li>Las lecciones de la Ruta se abren de una en una. Si no quieres esperar, puedes desbloquear cualquiera con perlas, y será tuya para siempre. El test de cada ruta (Test ruta 1, Test ruta 2…) es siempre gratis, aunque no hayas llegado a él, y al aprobarlo se abren todas sus lecciones.</li>
         <li>Lo que haces en la Ruta ya no vuelve a salir en Home mientras quede algo nuevo.</li>
         <li>El japonés de los relatos se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} rutas y textos más largos con el N4 abierto.</li>
@@ -109,15 +108,22 @@ export function Rules() {
       </ul>
 
       <h4>Premio de cada nivel</h4>
-      <p>Cada nivel que subes tiene su premio, además del omamori del test. Los ves todos en el camino de niveles, tocando tu nivel. Se reparten al azar, y de cada 10 niveles:</p>
-      <Rows head={['Premio', 'Niveles']} rows={[
-        ['Omamori', pct(1 - SHARE.avatar / 10)],
-        ['Espíritu exclusivo', pct(SHARE.avatar / 10)],
+      <p>Cada nivel que subes tiene su premio, además del omamori del test. Los ves todos en el camino de niveles, tocando tu nivel:</p>
+      <Rows head={['Niveles', 'Premio']} rows={[
+        [`Cada ${SPIRIT_EVERY} (${[1, 2, 4, 5].map((n) => n * SPIRIT_EVERY).join(', ')}…)`, 'Un espíritu exclusivo'],
+        [`Cada ${GOLD_EVERY} (${[1, 2, 3].map((n) => n * GOLD_EVERY).join(', ')}…)`, 'Un omamori dorado, en lugar del espíritu'],
+        ['Los que desbloquean una ruta', 'Esa ruta'],
+        [`${pct(1 / DIRECT_IN)} de los demás, al azar`, `${DIRECT_PEARLS} perlas directas, sin omamori`],
+        ['El resto', 'Un omamori verde de nivel'],
       ]} />
-      <p>En los niveles que desbloquean una ruta, el premio es esa ruta. Si ya la tenías, por ejemplo por hacer el Test JLPT, sale como obtenida y no hay otro premio. El espíritu que tocara en uno de esos niveles pasa al siguiente.</p>
-      <p>Cada {GOLD_EVERY} niveles ({[1, 2, 3].map((n) => n * GOLD_EVERY).join(', ')}…) el premio es un omamori dorado, con los mismos premios que los demás dorados. Si en uno de esos niveles tocaba un espíritu o una ruta, pasa al siguiente.</p>
+      <ul>
+        <li>Si ya tenías la ruta de un nivel, por ejemplo por hacer el Test JLPT, sale como obtenida y no hay otro premio.</li>
+        <li>Si una ruta coincide con el nivel de un espíritu, sale en el nivel anterior; si coincide con el de un omamori dorado, en el siguiente.</li>
+        <li>Hay {LEVEL_AVATARS.length} espíritus de nivel. Si uno de sus niveles ya te dio otro premio, el espíritu sale en el siguiente de {SPIRIT_EVERY} en {SPIRIT_EVERY}. Cuando los tienes todos, esos niveles dan un omamori verde de nivel.</li>
+        <li>Los premios que ya has recogido no cambian.</li>
+      </ul>
       <p>Si tienes más de tres premios por recoger en el camino, abajo sale un botón para obtenerlos todos a la vez.</p>
-      <p>Los demás omamoris de nivel son verdes, pero tienen sus propios premios:</p>
+      <p>Los omamoris verdes de nivel tienen sus propios premios:</p>
       <Rows head={['Premio', 'Probabilidad']} rows={[
         [`${range(LEVEL_PEARLS)} perlas`, pct(NORMAL * SHARE.omamori * (1 - PIECE_CHANCE) / IN_OMAMORI)],
         [`${range(RICH_PEARLS)} perlas`, pct(NORMAL * SHARE.perlas / IN_OMAMORI)],
@@ -129,7 +135,7 @@ export function Rules() {
         <li>Si ya tienes un X2 o un X3 para el día siguiente, en lugar del X2 sale otro de los premios.</li>
         <li>Los omamoris de nivel no cambian de color.</li>
         <li>Cuando abres uno, el camino de niveles enseña lo que había dentro.</li>
-        <li>Si te toca una pieza mística con la piedra ya completa, el omamori trae {INSTEAD_PEARLS} perlas en su lugar. Si te toca un espíritu cuando ya los tienes todos, recibes un omamori con {INSTEAD_PEARLS} perlas.</li>
+        <li>Si te toca una pieza mística con la piedra ya completa, el omamori trae {INSTEAD_PEARLS} perlas en su lugar.</li>
         <li>Los espíritus y las perlas son tuyos para siempre.</li>
       </ul>
 
@@ -231,7 +237,7 @@ export function Rules() {
       <ul>
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
         <li>Una ruta queda completada con una A o una B (un 80% o más) en su test: todas sus lecciones cuentan como hechas, sin nota, y en la Ruta pasas al punto siguiente. Puedes hacerlas igualmente cuando quieras. La prueba de nivel del principio te coloca en la zona de la Ruta que te toca. Puedes repetirla gratis cuando quieras tocando el aviso de la zona cerrada, en la Ruta: pregunta por las rutas que te faltan y nunca te hace retroceder.</li>
-        <li>Del N5 ves al principio {FIRST_TOPICS.N5} rutas y, del N4, {FIRST_TOPICS.N4}. Las demás salen de una en una, después de la última, al subir de nivel: en los niveles {topicsOf('N5').slice(FIRST_TOPICS.N5).map((_, i) => n5Level(i + FIRST_TOPICS.N5)).join(', ')}, cada vez más separadas. Las del N4 cuentan igual desde que lo abres. Al aprobar el Test JLPT de un nivel, salen todas las suyas. Las que ya salieron no se vuelven a esconder.</li>
+        <li>Del N5 ves al principio {FIRST_TOPICS.N5} rutas y, del N4, {FIRST_TOPICS.N4}. Las demás salen de una en una, después de la última, al subir de nivel: en los niveles {n5Levels().join(', ')}. Las del N4 llevan el mismo ritmo desde el nivel en que lo abres. Al aprobar el Test JLPT de un nivel, salen todas las suyas. Las que ya salieron no se vuelven a esconder.</li>
         <li>En el camino hay un omamori azul cada dos rutas, después de un test de ruta. Cuando apruebas ese test, tócalo para abrirlo y seguir. Se abre una sola vez.</li>
         <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
         <li>«Practicar N5», con {PRACTICE_LENGTH.N5} actividades de la app, y «Practicar N4», con {PRACTICE_LENGTH.N4}, son gratis. Si en la del N5 sacas un {EXAM_PASS}% o más y dices que te ha parecido fácil, avanzas en la Ruta por las rutas en las que no hayas fallado nada. El Test JLPT N5 también te coloca en la Ruta, con cualquier resultado. Ninguno de los dos te hace retroceder. Si dejas una práctica a medias, puedes seguirla durante {KEEP_DAYS} días y, mientras tanto, no se empieza otra. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
