@@ -15,7 +15,7 @@ import { PIECES, weekOf } from '../lib/badges'
 import { flushReports, syncReminder } from '../lib/account'
 import { addReport, type ReportKind } from '../lib/reports'
 import { swapFor } from '../lib/swap'
-import { duelSave, playDuel } from '../lib/duels'
+import { playDuel } from '../lib/duels'
 import { needsSpare, placementBar, placementKnown, placementScores } from '../lib/placement'
 import { placeOf, placeScores, sureOf, topicIn } from '../lib/place'
 import { allDone, placesDone, zonesPassed } from '../lib/route'
@@ -43,6 +43,7 @@ import { ClipPlayer } from './ClipPlayer'
 import { Pager, usePageActive } from './Pager'
 import { Join } from './Join'
 import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTest'
+import { LeaveAsk } from './LeaveAsk'
 import { canKeep, dropUnfinished, keepUnfinished } from '../lib/unfinished'
 import { NoSound } from './NoSound'
 import { VoiceTip, countVoiceTip } from './VoiceHelp'
@@ -66,7 +67,7 @@ export interface QuizSpec {
   exam?: 'N5' | 'N4'
   /** Test JLPT: el resultado se da por pruebas, como en el examen */
   jlpt?: boolean
-  /** Test dejado a medias (lib/unfinished.ts; el Test JLPT y los duelos, en lib/jlpt.ts): sigue por la misma pregunta. También el que espera a que se cree la cuenta (lib/pendingTest.ts) */
+  /** Test dejado a medias (lib/unfinished.ts; el Test JLPT, en lib/jlpt.ts): sigue por la misma pregunta. También el que espera a que se cree la cuenta (lib/pendingTest.ts) */
   saved?: TestSave<Result | null>
   /** Duelo del que es el test (lib/duels.ts): su omamori llega con el resultado de los dos */
   duel?: string
@@ -98,7 +99,6 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const [after, setAfter] = useState<{ steps: AfterStep[]; at: number }>({ steps: [], at: -1 })
   /** Del resultado a esas pantallas y, tras la última, fuera del test: entonces salen los premios */
   const leave = () => { if (after.at + 1 < after.steps.length) setAfter({ ...after, at: after.at + 1 }); else onExit() }
-  useBack(true, leave)
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? spec.activities.map((x, i) => (spec.saved?.results[i] ? x : noAlt([x])[0])) : spec.activities))
   const audioOff = useAudioOff()
@@ -140,15 +140,18 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     setPause(null)
   }
   const jlptLevel = spec.jlpt ? spec.exam : undefined
-  const saveId = jlptLevel ?? (spec.duel && duelSave(spec.duel))
+  /** Se está cerrando un test que no se guarda, con algo respondido: se avisa de que se pierde */
+  const [leaving, setLeaving] = useState(false)
+  const exit = () => { if (!ending && waiting === null && !jlptLevel && !canKeep(spec) && results.some(Boolean)) setLeaving(true); else leave() }
+  useBack(true, exit)
   useEffect(() => {
-    const keep = !saveId && canKeep(spec) && results.some(Boolean)
-    if (ending || waiting !== null || !(saveId || keep)) return
+    const keep = canKeep(spec) && results.some(Boolean)
+    if (ending || waiting !== null || !(jlptLevel || keep)) return
     // Lo ya respondido se guarda como se preguntó, con audio o sin él
     const save = { activities: plan.acts.map((x, i) => (results[i] ? acts[i] : x)), results, idx, score, parts: parts.current, seconds: Math.round((Date.now() - start.current) / 1000) }
-    if (saveId) { saveTest(saveId, save); if (jlptLevel) syncReminder(jlptLevel) }
-    else keepUnfinished({ ...spec, saved: save })
-  }, [saveId, ending, waiting, results, idx, score, spec])
+    if (jlptLevel) { saveTest(jlptLevel, save); syncReminder(jlptLevel) }
+    else keepUnfinished({ ...spec, placement: plan.topics, saved: save })
+  }, [jlptLevel, ending, waiting, results, idx, score, spec])
   const cantHear = () => { setAudioOff(true); stopSpeaking(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
   /** Vuelve a poner con audio las preguntas de este test que quedan por responder. */
   const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...plan.acts.slice(from)]) }
@@ -264,7 +267,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(prize && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
     // La misión de esta semana queda apuntada con su tema
     if (mission) update((s) => { s.pearls[mission] = 0 })
-    if (saveId) saveTest(saveId, null)
+    if (jlptLevel) saveTest(jlptLevel, null)
     else if (canKeep(spec)) dropUnfinished(spec.scope)
     if (spec.duel) playDuel(spec.duel, score, total)
     if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), jlptLevel && jlptScore(jlptLevel, parts.current))
@@ -366,7 +369,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   return (
     <div className="quiz">
       <header className={`quiz-head ${ending ? 'ending' : ''}`}>
-        <button className="icon-btn" onClick={onExit} aria-label="Salir">✕</button>
+        <button className="icon-btn" onClick={ending ? onExit : exit} aria-label="Salir">✕</button>
         <div className="bar"><div style={{ width: `${(plan.topics ? placementBar(plan.topics, ending ? total : idx) : idx / total) * 100}%` }} /></div>
         <span className="muted">{view + 1}{!spec.placement && `/${total}`}</span>
       </header>
@@ -374,6 +377,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
         <Pager view={view} pages={pages} paused={!!pause || flag !== null} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
       {flag !== null && <ReportSheet onPick={(kind) => report(flag, kind)} onClose={closeFlag} />}
+      {leaving && <LeaveAsk duel={!!spec.duel} onStay={() => setLeaving(false)} onExit={onExit} />}
       {pause && <Gambare scene={pause.scene} onClose={resume} />}
       {after.at >= 0 && <AfterTest key={after.at} step={after.steps[after.at]} onClose={leave} onRate={rate} onRoute={onRoute} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}

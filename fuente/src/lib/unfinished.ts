@@ -1,11 +1,10 @@
 /**
- * Tests y actividades dejados a medias, para continuarlos desde Home o desde la portada del apartado en el que se empezaron (components/Continue.tsx).
- * Se guardan solo en este dispositivo, uno por `scope`, con sus preguntas: así una versión nueva de la app no las cambia.
- * El Test JLPT y los duelos guardan los suyos aparte (saveTest, en jlpt.ts) y también salen en Home.
+ * Prácticas de nivel y pruebas de nivel dejadas a medias, para continuarlas desde Home (components/Continue.tsx) o desde su botón.
+ * Se guardan solo en este dispositivo, una por `scope`, con sus preguntas: así una versión nueva de la app no las cambia.
+ * El Test JLPT guarda el suyo aparte (saveTest, en jlpt.ts) y también sale en Home. Los demás tests no se guardan: al cerrarlos se avisa (components/LeaveAsk.tsx).
  */
 import { useSyncExternalStore } from 'react'
 import type { QuizSpec } from '../components/Quiz'
-import { weekOf } from './badges'
 import type { Activity } from './types'
 
 export type UnfinishedSpec = QuizSpec & { saved: NonNullable<QuizSpec['saved']> }
@@ -19,14 +18,14 @@ const MAX_AGE = KEEP_DAYS * 24 * 3600 * 1000
 const MAX = 12
 const KINDS: Record<Activity['kind'], true> = { choice: true, pairs: true, write: true, order: true, match: true, sequence: true, song: true, talk: true }
 
-/** La prueba de nivel se ofrece solo al empezar: no se continúa */
-export const canKeep = (s: QuizSpec) => !s.jlpt && !s.duel && !s.placement
-/** Lo semanal cambia cada lunes: solo se continúa hasta entonces */
-const inWeek = ({ mission, weekly }: QuizSpec) => { const week = mission?.week ?? weekly?.split('@')[1]; return !week || week === weekOf() }
+/** Con estas preguntas o más, un test se guarda */
+const LONG = 30
+/** Las prácticas de N5 y N4 y los tests largos, como la prueba de nivel. Un test corto se hace de una vez. */
+export const canKeep = (s: QuizSpec) => !s.jlpt && !s.duel && (!!s.exam || s.activities.length >= LONG)
 
 const valid = ({ at, spec }: Entry) => {
   const s = spec.saved
-  return Date.now() - at < MAX_AGE && inWeek(spec) && s.idx < s.activities.length && s.activities.every((a) => a.kind in KINDS) && s.results.some(Boolean)
+  return Date.now() - at < MAX_AGE && canKeep(spec) && s.idx < s.activities.length && s.activities.every((a) => a.kind in KINDS) && s.results.some(Boolean)
 }
 function load(): Entry[] {
   try { return (JSON.parse(localStorage.getItem(KEY) ?? '[]') as Entry[]).filter(valid) } catch { return [] }
@@ -34,6 +33,8 @@ function load(): Entry[] {
 
 /** Del más reciente al más antiguo */
 let entries = load()
+// Los tests cortos que guardaban las versiones anteriores, y lo caducado, se borran
+try { if (localStorage.getItem(KEY)) localStorage.setItem(KEY, JSON.stringify(entries)) } catch { /* se quitan al guardar el siguiente */ }
 const listeners = new Set<() => void>()
 function set(next: Entry[]) {
   entries = next
@@ -66,5 +67,3 @@ export const continueLabel = (s: UnfinishedSpec['saved']) => (pendingOf({ saved:
 /** Lo mismo, donde ya se dice por qué pregunta va: «Continuar test» */
 export const goOn = (s: UnfinishedSpec['saved'], what: string) => (pendingOf({ saved: s }) ? `Continuar ${what}` : 'Ver el resultado')
 export const resume = (spec: UnfinishedSpec): QuizSpec => ({ ...spec, activities: spec.saved.activities, saved: { ...spec.saved, idx: resumeAt(spec.saved) } })
-/** Un ejercicio que se empieza desde Home: si se dejó a medias, sigue por donde iba */
-export const orResume = (spec: QuizSpec): QuizSpec => { const left = unfinishedOf(spec.scope); return left ? resume(left) : spec }

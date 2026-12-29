@@ -15,7 +15,7 @@ import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
 import { MissionsSection, SectionPage, WeeklySection, WeeklyView, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
-import { ContinueIn, ContinueList } from '../components/Continue'
+import { ContinueList } from '../components/Continue'
 import { ReelsSection } from '../components/Reels'
 import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
@@ -23,7 +23,6 @@ import { DealsSection } from '../components/Deals'
 import { DONE_PCT, dueOf, isLearned, hasContent, subTest, topicTest } from '../lib/lesson'
 import { askLesson, lessonPrices } from '../lib/locks'
 import { lessonName, pointNow, practice, testOf } from '../lib/route'
-import { orResume } from '../lib/unfinished'
 import { testLength } from '../lib/pace'
 import { AccountPromo, StreakOffer } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
@@ -189,7 +188,7 @@ function TopicOmamori({ pair: [first, last], status }: { pair: [Topic, Topic]; s
 /** Japonés de guerrilla: el grupo de frases que toca; «Ver todas las frases» abre el tema entero. */
 function TravelCard({ start, onOpen }: { start: StartQuiz; onOpen: (t: Topic) => void }) {
   const [topic] = topicsOf('viaje'), sub = useStore((s) => dueOf(topic.subtopics, s.completed))
-  return <WeeklyModule all="Ver todas las frases" place="guerrilla" title={topic.title} text={`Lo básico para viajar a Japón. Te toca «${sub.title}»: ${TRAVEL_DESC[sub.id][0].toLowerCase()}${TRAVEL_DESC[sub.id].slice(1)}`} onOpen={() => onOpen(topic)} button={{ label: 'Practicar estas frases', onClick: () => start(orResume(subTest(sub))) }} />
+  return <WeeklyModule all="Ver todas las frases" place="guerrilla" title={topic.title} text={`Lo básico para viajar a Japón. Te toca «${sub.title}»: ${TRAVEL_DESC[sub.id][0].toLowerCase()}${TRAVEL_DESC[sub.id].slice(1)}`} onOpen={() => onOpen(topic)} button={{ label: 'Practicar estas frases', onClick: () => start(subTest(sub)) }} />
 }
 
 export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: StartQuiz; onBack: () => void; onSub: (s: Subtopic) => void }) {
@@ -202,19 +201,16 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
       items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), art: patternOf(s.id), pct: completed[s.id], learned: isLearned(completed, s.id) && (completed[s.id] ?? 0) < DONE_PCT, disabled: !hasContent(s), price: prices.get(s.id) }))}
       onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)} />
   )
-  const unfinished = <ContinueIn start={start} has={(scope) => scope === topic.id || topic.subtopics.some((s) => s.id === scope)} />
   // La de guerrilla va al grano: bajo la cabecera, una frase y las tarjetas
   if (topic.id === TRAVEL) return (
     <div className="page detail">
       <HeroHeader title={topic.title} jp={topic.jp} img="./heads/t00.webp" lead={topic.intro} onBack={onBack} />
-      {unfinished}
       {grid}
     </div>
   )
   return (
     <div className="page detail">
       <HeroHeader title={topic.title} jp={topic.jp} img={patternOf(topic.id) ? cutOf(topic.id) : coverOf(topic.id)} art={patternOf(topic.id)} onBack={onBack} />
-      {unfinished}
       <section className="card-section">
         <h2>Introducción</h2>
         <Markdown text={topic.intro} />

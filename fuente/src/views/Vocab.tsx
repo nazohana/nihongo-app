@@ -3,14 +3,12 @@ import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { HeroHeader, PickGrid } from '../components/ui'
 import { WordList } from '../components/WordList'
-import { ContinueIn } from '../components/Continue'
 import { WeeklyModule } from '../components/Weekly'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { Ja } from '../lib/furigana'
 import { buildVocabTest } from '../lib/mix'
 import { catNow, catSpec, wordsOf } from '../lib/missions'
 import { testLength } from '../lib/pace'
-import { orResume } from '../lib/unfinished'
 import { shortEs } from '../lib/visual'
 import { useStore } from '../lib/store'
 
@@ -18,7 +16,7 @@ import { useStore } from '../lib/store'
 export function VocabSection({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
   const c = useStore(catNow)
   return <WeeklyModule all="Ver todas las categorías" place="vocabulario" title="Amplía tu vocabulario" text={`Te toca «${catName(c)}»: ${someWords(c.id)} y más, con su dibujo.`} onOpen={onOpen}
-    button={{ label: 'Practicar estas palabras', onClick: () => start(orResume(catSpec(c))) }} />
+    button={{ label: 'Practicar estas palabras', onClick: () => start(catSpec(c)) }} />
 }
 /** «Países, idiomas y nacionalidades», sin las palabras que la siguen */
 export const catName = ({ title }: { title: string }) => title.replace(/: .*/, '')
@@ -49,7 +47,6 @@ export function VocabView({ start, onBack }: { start: StartQuiz; onBack: () => v
   return (
     <div className="page">
       <HeroHeader title="Vocabulario" jp="ことば" img="./heads/vocabulario.webp" onBack={onBack} />
-      <ContinueIn start={start} has={(scope) => scope === 'vocab' || scope.startsWith('voc-')} />
       <section className="card-section">
         <h2>Categorías</h2>
         <p className="muted">Entra en una categoría para ver sus palabras y practicarla, o marca varias y practica todo mezclado.</p>

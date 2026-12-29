@@ -1,9 +1,8 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
-import { answerChallenge, challengeNow, deadline, DUEL_DECLINED, duelAsks, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, duelSave, duelTest, liveDuel, outcome, sendDuel, whyNot, type DuelEntry, type Rival } from '../lib/duels'
+import { answerChallenge, challengeNow, deadline, DUEL_DECLINED, duelAsks, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, duelTest, liveDuel, outcome, sendDuel, whyNot, type DuelEntry, type Rival } from '../lib/duels'
 import { BackPlace } from '../lib/back'
-import { loadTest } from '../lib/jlpt'
 import { playPrize } from '../lib/sounds'
 import { DEFAULT_NAME, getState, useStore } from '../lib/store'
 import { timeLeft, useNow } from '../lib/today'
@@ -233,7 +232,6 @@ export function DuelBanner({ start }: { start: StartQuiz }) {
   if (!duel) return null
   const { mine, theirs, accepted, rival: { name } } = duel
   const play = !mine, asks = duelAsks(duel)
-  const half = play && !!loadTest(duelSave(duel.id))
   const text = (
     <>
       <span className="duel-cats" aria-hidden><Versus size="tarjeta" mine={photo} theirs={duel.rival.photo} /></span>
@@ -245,7 +243,7 @@ export function DuelBanner({ start }: { start: StartQuiz }) {
           : theirs ? `${name} ya ha hecho su test. ¡Te toca!` : 'Cada uno hace un test de su nivel. Gana quien acierte más.'}</span>
         {mine && <span className="duel-mine">Tu resultado actual es <b>{mine.correct} de {mine.total}</b></span>}
         <span className="duel-time" role="timer">{timeLeft(deadline(duel) - now)}{mine && ' como máximo'}</span>
-        {play && !asks && <span className="duel-go">{half ? 'Sigue practicando' : 'Practica ahora'}</span>}
+        {play && !asks && <span className="duel-go">Practica ahora</span>}
       </span>
     </>
   )

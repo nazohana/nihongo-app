@@ -72,11 +72,9 @@ export function discovered(s: State): number {
 /** Nivel de experiencia con el que se abre una zona cerrada */
 export const opensAt = (s: State, topic: string) => [...levelTopics(s)].find(([, t]) => t.id === topic)?.[0]
 
-/** El test de un punto; si se dejó a medias, sigue por donde iba */
-const fresh = ({ id, kind, name, sub, topic }: Step) => (kind === 'torii' ? toriiTest(id, name) : sub ? subTest(sub) : topicTest(topic))
-/** No vale para el omamori, que no tiene test */
-export const testOf = (step: Step): QuizSpec => { const left = unfinishedOf(step.id); return left ? resume(left) : fresh(step) }
-/** Sin nada pendiente: práctica del N5 */
+/** El test de un punto. No vale para el omamori, que no tiene test */
+export const testOf = ({ id, kind, name, sub, topic }: Step): QuizSpec => (kind === 'torii' ? toriiTest(id, name) : sub ? subTest(sub) : topicTest(topic))
+/** Sin nada pendiente: práctica del N5, o la que se dejó a medias */
 export const practice = (): QuizSpec => { const left = unfinishedOf('exam-N5'); return left ? resume(left) : appExam('N5') }
 
 /** Tramos cortos entre punto y punto */
