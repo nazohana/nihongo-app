@@ -357,6 +357,11 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
   .tabbar button .tab-icon + span, .tabbar button.active .tab-icon + span { font-size: 10px; }
   .tabbar button.active::before { width: 56px; box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
 }
+/* Norma: la página de un detalle (ruta, lección, categoría, alfabeto, producto) lleva la clase `detail`, y mientras se ve no hay barra. Las listas y las portadas sí la tienen */
+.app:has(> .content:not([hidden]) > .page.detail) > .tabbar { display: none; }
+.page:where(.detail) { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+.page:where(.detail:has(.sticky-cta)) { padding-bottom: 40px; }
+.page.detail .sticky-cta { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 /* En los extremos, que el aro no se salga de la pantalla */
 .tabbar button:first-child.active { translate: 4px; }
 .tabbar button:last-child.active { translate: -4px; }

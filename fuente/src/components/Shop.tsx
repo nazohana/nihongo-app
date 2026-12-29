@@ -33,6 +33,7 @@ import type { SpiritKind } from '../data/spirits'
 import { dot, dotted } from '../lib/dot'
 import { showSnack } from './Snackbar'
 import { HeroHeader, ImgTag, SectionHero } from './ui'
+import { Unlock } from './Unlock'
 import './shop.css'
 import './deals.css'
 
@@ -310,6 +311,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
 /** Confirmación de compra. `onPlace` lleva a la sección de Home en la que está lo comprado. */
 export function BuyModal({ onPlace }: { onPlace: (id: 'karaoke' | 'historietas') => void }) {
   const p = useCart()
+  if (p?.lesson) return <Unlock key={p.key} p={p} />
   return p ? <Buy key={p.key} p={p} onPlace={onPlace} /> : null
 }
 

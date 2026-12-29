@@ -32,7 +32,7 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
   const script = SCRIPTS.find((s) => s.id === mode)
   const next = script && SCRIPTS[SCRIPTS.indexOf(script) + 1]
   if (script) return (
-    <div className="page" key={script.id}>
+    <div className="page detail" key={script.id}>
       <HeroHeader title={script.title} jp={script.jp} img={`./heads/${script.img}.webp`} onBack={() => setMode(null)} />
       {script.id === 'kanji' ? <KanjiSection start={start} /> : <KanaSection script={script.id} start={start} />}
       {next && (

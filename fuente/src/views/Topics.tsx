@@ -30,7 +30,7 @@ import { accountsEnabled } from '../lib/account'
 import { levelsToNext, markN4, omamoriPair, visibleTopics } from '../lib/modules'
 import { level as levelOf, useStore } from '../lib/store'
 import { useTotalXp } from '../lib/today'
-import { claimTopicOmamori } from '../lib/pearls'
+import { claimTopicOmamori, useCart } from '../lib/pearls'
 import { OmamoriArt } from '../components/LevelPath'
 import { showSnack } from '../components/Snackbar'
 
@@ -96,10 +96,11 @@ export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRan
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       {accountsEnabled && <StreakOffer />}
       <MissionsSection start={start} onRoute={onRouteNow} onRanking={onRanking} />
-      <ReelsSection start={start} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
       {weekly('karaoke')}
+      {/* Los headers a todo el ancho (misiones, reels y gangas) nunca van seguidos: siempre hay tarjetas entre ellos */}
+      <ReelsSection start={start} />
       {weekly('historietas')}
       <TravelCard start={start} onOpen={openTopic} />
       <DealsSection onShop={onShop} />
@@ -204,14 +205,14 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
   const unfinished = <ContinueIn start={start} has={(scope) => scope === topic.id || topic.subtopics.some((s) => s.id === scope)} />
   // La de guerrilla va al grano: bajo la cabecera, una frase y las tarjetas
   if (topic.id === TRAVEL) return (
-    <div className="page">
+    <div className="page detail">
       <HeroHeader title={topic.title} jp={topic.jp} img="./heads/t00.webp" lead={topic.intro} onBack={onBack} />
       {unfinished}
       {grid}
     </div>
   )
   return (
-    <div className="page">
+    <div className="page detail">
       <HeroHeader title={topic.title} jp={topic.jp} img={patternOf(topic.id) ? cutOf(topic.id) : coverOf(topic.id)} art={patternOf(topic.id)} onBack={onBack} />
       {unfinished}
       <section className="card-section">
@@ -228,9 +229,13 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
 }
 
 export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtopic; start: StartQuiz; onBack: () => void }) {
-  const state = useStore((s) => s), pct = state.completed[sub.id], price = useMemo(() => lessonPrices(state).get(sub.id), [state, sub])
+  const state = useStore((s) => s), pct = state.completed[sub.id], now = useMemo(() => lessonPrices(state).get(sub.id), [state, sub])
+  // Recién pagada sigue en sepia hasta que se cierra su ventana, que es la que enseña cómo se abre
+  const paying = useCart()?.lesson, held = useRef(now)
+  if (!paying) held.current = now
+  const price = held.current
   return (
-    <div className="page">
+    <div className="page detail">
       <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} lead={descOf(sub) && <Es text={descOf(sub)} />} shut={!!price} onBack={onBack} />
       {!!price && <Notice info title="No has alcanzado este punto de tu ruta aún"><p>¡Avanza en la ruta, realiza un test de nivel de módulo o utiliza tus perlas para desbloquearlo!</p></Notice>}
       <div className={price ? 'lesson-shut' : undefined} inert={!!price}>
