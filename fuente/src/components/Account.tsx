@@ -153,7 +153,7 @@ export function AccountPromo({ onOpen }: { onOpen: () => void }) {
   const [hidden, setHidden] = useState(() => localStorage.getItem(PROMO) === 'no')
   if (hidden || a.uid) return null
   return (
-    <Notice title="Guarda tu progreso">
+    <Notice icon="guardar" title="Guarda tu progreso">
       <p>Crea una cuenta gratis y síguelo en todos tus dispositivos.</p>
       <div className="btn-row">
         <button className="btn primary" onClick={onOpen}>Crear cuenta o entrar</button>
@@ -168,7 +168,7 @@ export function StreakOffer() {
   const { uid } = useAccount(), show = useStreakOffer(), started = useStore((s) => s.days.length > 0), care = useCare()
   if (!uid || !show || !started) return null
   return (
-    <Notice title="¿Te avisamos para no perder la racha?">
+    <Notice icon="racha" title="¿Te avisamos para no perder la racha?">
       <p>Si a las 20:00 aún no has practicado, tu {care?.kind ?? 'kami'} te escribirá a su manera.</p>
       <div className="btn-row">
         <button className="btn primary" onClick={() => void turnReminders(true).then((ok) => { if (ok) syncReminder() })}>Activar avisos</button>
