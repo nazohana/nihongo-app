@@ -4,7 +4,9 @@ Cada lámina trae los fotogramas de una acción, de cuerpo entero (sin piezas: a
 colocan todos sobre el mismo punto del suelo y se guardan en una tira horizontal. Al final imprime el ancho y el alto de cada fotograma y
 dónde queda ese punto: van en SHEETS, en src/data/animos.ts.
 Los demás espíritus (YOKAIS) siguen todos el mismo guion: tres láminas de 4x2, <espíritu>1 a 3, en la carpeta «yokais», con un estado de ánimo por
-fila (STATES). Su punto del suelo se calcula solo."""
+fila (STATES). Su punto del suelo se calcula solo.
+«Pensativo» lo tienen todos (THINKERS): una lámina de 4x2 por espíritu, en la carpeta «pensativo», con ocho dibujos seguidos. No se mueven del sitio: se
+encajan unos con otros por los pies."""
 import json
 import sys
 from pathlib import Path
@@ -36,6 +38,7 @@ SHEETS = {
 
 YOKAIS = 'carpa daruma tambor taza abanico sandalia kotatsu piedra peonza kokeshi espejo tetera zorro farolillo armadura mortero'.split()
 STATES = [('euforico', 'animado'), ('contento', 'triste'), ('enfadado', 'agotado')]
+THINKERS = ['neko', 'kasa', *YOKAIS, *'pincel cojin pergamino abaco bento temari campanilla kendama furoshiki'.split()]
 # El samurái corta hacia la izquierda y el tronco (Animo.tsx) llega por la derecha: del revés
 FLIP = {'armadura/euforico'}
 
@@ -74,7 +77,60 @@ def retouch(name, im):
     if name == 'kasa3':  # dormido: sin las zetas (las pone Animo.tsx) y con un solo pie
         for box in ((1395, 690, 1500, 820), (1172, 862, 1216, 918)):
             im.paste((0, 0, 0, 0), box)
+    if name == 'pensativo/campanilla':  # la brisa se lleva la tira: sobra la que cuelga, que tapaba parte de una pierna
+        big = im.crop((1240, 280, 1440, 470)).resize((800, 760), Image.LANCZOS)
+        d = ImageDraw.Draw(big)
+        for hole in ([(322, 130), (442, 130), (474, 340), (474, 590), (260, 590)], [(370, 24), (396, 24), (396, 175), (370, 175)]):
+            d.polygon(hole, fill=(0, 0, 0, 0))
+        for w, tone in ((17, (52, 36, 32, 255)), (9, (99, 78, 74, 255))):
+            d.line([(436, 92), (528, 630)], fill=tone, width=w)
+        im.paste(big.resize((200, 190), Image.LANCZOS), (1240, 280))
+    if name == 'pensativo/tetera':  # sin las rayitas del golpe en la barriga
+        a = np.asarray(im).copy()
+        for x0, y0, x1, y1 in ((1322, 322, 1372, 380), (205, 808, 252, 880)):
+            part = a[y0:y1, x0:x1]
+            light = ndimage.binary_dilation(part[..., 1] > np.median(part[..., 1]) + 6, iterations=2)
+            part[light] = np.median(part.reshape(-1, 4), 0)
+        im = Image.fromarray(a)
+    if name == 'pensativo/farolillo':  # ni las de la borla
+        im.paste((0, 0, 0, 0), (335, 796, 368, 838))
+    if name == 'pensativo/pergamino':  # la idea se ha ido: la pupila, un punto
+        d = ImageDraw.Draw(im)
+        d.ellipse((940, 621, 990, 675), fill=(243, 243, 243, 255))
+        d.ellipse((961, 644, 969, 652), fill=(48, 34, 28, 255))
+    if name == 'pensativo/sandalia':  # la paja, tan clara como en sus otras animaciones
+        from skimage import color
+        a = np.asarray(im).astype(np.float32)
+        lab = color.rgb2lab(a[..., :3] / 255)
+        lab[..., 0] += 12 * np.exp(-((lab - (65, 9, 44)) ** 2).sum(-1) / 500)
+        im = Image.fromarray(np.dstack([color.lab2rgb(lab) * 255, a[..., 3]]).clip(0, 255).astype(np.uint8))
     return im
+
+
+def feet(figs):
+    """Punto del suelo de cada dibujo de «pensativo»: el del primero y, en los demás, donde los pies caen encima de los suyos"""
+    def base(fig):
+        b = fig.getbbox()
+        return np.asarray(fig.crop((0, b[3] - 70, fig.width, b[3])).convert('RGBa')).astype(np.float32), b[3]
+    first, floor = base(figs[0])
+    x = ground(figs[0], False)[0]
+    out = [(figs[0], x, floor - 1)]
+    b0 = figs[0].getbbox()
+    first = first[:, b0[0]:b0[2]]
+    for fig in figs[1:]:
+        foot, y = base(fig)
+        b = fig.getbbox()
+        # Un margen a los lados, para poder deslizar uno sobre otro
+        wide = np.pad(foot, ((0, 0), (400, 400), (0, 0)))
+        at = min(range(b[0] - 130, b[0] + 131), key=lambda d: np.abs(wide[:, 400 + d:400 + d + first.shape[1]] - first).sum())
+        out.append((fig, x - b0[0] + at, y - 1))
+    return out
+
+
+def hang(fig):
+    a = np.asarray(fig).astype(int)
+    y, x = np.nonzero((a[..., 3] > 128) & (a[..., 0] > 150) & (a[..., 1] > 120) & (a[..., 2] < 90))
+    return round((x.min() + x.max()) / 2), round(y.mean()) + 230
 
 
 def cells(name, cols):
@@ -113,7 +169,7 @@ def save(name, figs):
         strip.paste(fig.crop(b), (i * w + left - (x - b[0]), up - (y - b[1])))
     file = Path('public/animos') / f'{name}.webp'
     file.parent.mkdir(parents=True, exist_ok=True)
-    strip.save(file, quality=80 if name.split('/')[0] in YOKAIS else 86, method=6)
+    strip.save(file, quality=74 if name.endswith('pensativo') else 80 if name.split('/')[0] in YOKAIS else 86, method=6)
     print(f"  '{name}': {json.dumps([len(figs), w, h, left, up])},", file.stat().st_size // 1024, 'KB')
 
 
@@ -133,3 +189,9 @@ for art in YOKAIS:
             if name in FLIP:
                 four = [ImageOps.mirror(f) for f in four]
             save(name, [(f, *ground(f, name.endswith('euforico') and k == 2)) for k, f in enumerate(four)])
+for art in THINKERS:
+    if not only or f'{art}/pensativo' in only:
+        figs = cells(f'pensativo/{art}', 4)
+        eight = [figs[k] for k in range(8)]
+        # El farolillo cuelga y su borla se balancea: se encaja por el centro del cuerpo
+        save(f'{art}/pensativo', [(f, *hang(f)) for f in eight] if art == 'farolillo' else feet(eight))
