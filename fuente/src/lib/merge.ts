@@ -53,7 +53,6 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     // Nombre, foto, marco y ranking: si se cambiaron aquí, gana lo de aquí
     name: L.name !== B?.name ? L.name : (R.name ?? L.name),
     photo: L.photo !== B?.photo ? L.photo : (R.photo ?? L.photo),
-    plainFrame: L.plainFrame !== B?.plainFrame ? L.plainFrame : (R.plainFrame ?? L.plainFrame),
     // Al entrar por primera vez en un dispositivo, basta con que en uno se haya pedido no salir
     ranking: !B && (R.ranking === false || L.ranking === false) ? false : L.ranking !== B?.ranking ? L.ranking : (R.ranking ?? L.ranking),
     xp: num(R.xp, L.xp, b.xp),

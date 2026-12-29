@@ -36,9 +36,10 @@ import { KindTag, SpiritButtons } from './Spirit'
 import { bodyImg, MOODS, type Mood } from '../data/spirits'
 import { spiritOf, startCare, useCare } from '../lib/spirits'
 import { tiltEvents } from './tilt'
-import { DEFAULT_NAME, markSeen, NAME_MAX, inRanking, RANKING_NOTICE, setName, setPhoto, setPlainFrame, setShowRomaji, studyDay, useStore } from '../lib/store'
+import { DEFAULT_NAME, markSeen, NAME_MAX, inRanking, RANKING_NOTICE, setName, setPhoto, setShowRomaji, studyDay, useStore } from '../lib/store'
 import type { StartQuiz } from '../App'
 import { showSnack } from './Snackbar'
+import { Sheet } from './Sheet'
 import { Header, Icon } from './ui'
 
 /** Dibujo de un badge; la leyenda, con su marco. El id dice qué badge es: ver lib/badges.ts. Con loop, el brillo se repite. */
@@ -61,9 +62,8 @@ export function Avatar() {
 const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
 /** Qué marco se lleva y por qué */
 function useFrameText() {
-  const { tier, won, place, month } = useMyFrame()
-  const why = won !== 'bronce' ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}` : ''
-  return `${tier === won ? `Llevas el ${frameName(tier)}${why}` : `Tienes el ${frameName(won)}${why}, pero ahora llevas el básico`}.${won !== 'bronce' ? ` Solo puedes usarlo en ${monthWord(addMonths(month, 1))}.` : ''} Si acabas este mes en uno de los tres primeros puestos, ganas uno nuevo.`
+  const { won, place, month } = useMyFrame(), mine = won !== 'bronce'
+  return `Llevas el ${frameName(won)}${mine ? ` por acabar en el puesto ${place} del ranking de ${monthWord(month)}. Solo puedes usarlo en ${monthWord(addMonths(month, 1))}` : ''}. Si acabas este mes en uno de los tres primeros puestos, ganas uno nuevo.`
 }
 
 /** Tu foto con un marco, para enseñarlo al ganarlo. Una leyenda lleva el suyo, así que con ella se ve el gato. */
@@ -78,12 +78,10 @@ export function photoName(id: string) {
   return b ? `${b.es}, ${b.label}` : (id.startsWith('nivel/') ? LEVEL_AVATARS : ALL_SHOP_AVATARS).find((a) => id.endsWith(`/${a.id}`))?.es ?? 'Espíritu'
 }
 
-/** Cambiar el nombre y el espíritu que acompaña: el gato o cualquiera de los conseguidos. Cambia al tocarlo y el nombre, al cerrar. */
+/** Cambiar el nombre y el espíritu que acompaña: el gato y todos los conseguidos, seguidos. Cambia al tocarlo y el nombre, al cerrar. */
 export function ProfileModal({ onClose }: { onClose: () => void }) {
   const done = useDone()
   const weeks = useWeekBadges()
-  const text = useFrameText()
-  const frame = useMyFrame()
   const pearls = useStore((s) => s.pearls)
   const photo = useStore((s) => s.photo) || ''
   const gifts = useStore((s) => s.gifts)
@@ -94,56 +92,30 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
     if (draft.trim() !== name) void redeem(draft).then((gift) => gift || setName(draft))
     onClose()
   }
-  useEscape(close)
-  const option = (id: string, label: string) => {
-    const legend = id.startsWith('leyenda/') && badgeInfo(id)
-    return <button key={id} className="photo-opt is-resting" aria-pressed={photo === id} aria-label={label} onClick={() => setPhoto(id)}>
-      {legend ? <Medal tier={legend.tier} ring={legend.ring} photo={id} label="" className="" /> : <Face photo={id} mood={photo === id ? care?.mood : undefined} />}
-    </button>
-  }
-  const won = [
-    { title: 'Invocados', ids: weeks.map((b) => b.id).reverse() },
-    { title: 'Leyendas', ids: [...yearLegends(done).reverse(), ...giftLegends(gifts)] },
-    { title: 'Del camino de niveles', ids: levelAvatars(pearls).map((id) => `nivel/${id}`) },
-    { title: 'De la tienda', ids: boughtAvatars(pearls) },
-  ]
-  // La foto puesta sigue disponible aunque sea de un badge que ya no se gana. Se fija al abrir, para poder volver a ella.
+  // El que se llevaba al abrir sigue disponible aunque ya no se gane, para poder volver a él
   const [first] = useState(photo)
-  const kept = first && !won.some((g) => g.ids.includes(first)) ? [{ title: 'El que llevabas', ids: [first] }] : []
-  const groups = [...kept, ...won].filter((g) => g.ids.length)
+  const ids = [...new Set(['', first, ...weeks.map((b) => b.id).reverse(), ...yearLegends(done).reverse(), ...giftLegends(gifts), ...levelAvatars(pearls).map((id) => `nivel/${id}`), ...boughtAvatars(pearls)])]
   return (
-    <div className="modal" onClick={close}>
-      <div className="modal-card photo-modal" role="dialog" aria-modal="true" aria-label="Tu nombre y tu espíritu" onClick={(e) => e.stopPropagation()}>
+    <Sheet title="Tu perfil" onClose={close}>
+      <div className="photo-sheet">
         <Avatar />
         <form className="name-form" onSubmit={(e) => { e.preventDefault(); close() }}>
           <label htmlFor="profile-name">Tu nombre</label>
           <input id="profile-name" value={draft} maxLength={NAME_MAX} placeholder={DEFAULT_NAME} autoComplete="off" enterKeyHint="done"
             onKeyDown={(e) => e.key === 'Escape' && e.nativeEvent.isComposing && e.stopPropagation()} onChange={(e) => setDraft(e.target.value)} />
         </form>
-        <div className="photo-list">
-          <h3>Tu marco</h3>
-          <p className="muted photo-frame">{text}{photo.startsWith('leyenda/') && ' Ahora no lo ves porque te acompaña una leyenda, que lleva su propio marco.'}</p>
-          {frame.won !== 'bronce' && !photo.startsWith('leyenda/') && (
-            <div className="photo-grid frame-opts">
-              {[frame.won, 'bronce' as const].map((t) => (
-                <button key={t} className="photo-opt" aria-pressed={frame.tier === t} aria-label={frameName(t)} onClick={() => setPlainFrame(frame.month, t === 'bronce')}><FramedPhoto tier={t} /></button>
-              ))}
-            </div>
-          )}
-          <h3>Tu espíritu</h3>
-          <p className="muted photo-frame">Solo cuidas del que te acompaña. Los demás descansan y no pasan hambre.</p>
-          <div className="photo-grid">{option('', 'Gato')}</div>
-          {groups.map((g) => (
-            <section key={g.title}>
-              <h3>{g.title}</h3>
-              <div className="photo-grid">{g.ids.map((id) => option(id, photoName(id)))}</div>
-            </section>
-          ))}
-          {!groups.length && <p className="muted">Junta las piezas místicas de la semana e invoca a otro espíritu.</p>}
+        <h3>Tus espíritus</h3>
+        <div className="photo-grid">
+          {ids.map((id) => {
+            const legend = id.startsWith('leyenda/') && badgeInfo(id)
+            return <button key={id} className="photo-opt is-resting" aria-pressed={photo === id} aria-label={id ? photoName(id) : 'Gato'} onClick={() => setPhoto(id)}>
+              {legend ? <Medal tier={legend.tier} ring={legend.ring} photo={id} label="" className="" /> : <Face photo={id} mood={photo === id ? care?.mood : undefined} />}
+            </button>
+          })}
         </div>
-        <button className="btn primary wide" autoFocus onClick={close}>Listo</button>
+        <div className="photo-done"><button className="btn primary wide" onClick={close}>Listo</button></div>
       </div>
-    </div>
+    </Sheet>
   )
 }
 

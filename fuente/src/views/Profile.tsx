@@ -1,84 +1,64 @@
-import { NoSound } from '../components/NoSound'
-import { playPrize } from '../lib/sounds'
 import { useEffect, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
-import { Chev, Switch, Icon, LevelNum, Xp } from '../components/ui'
-import { LevelSlider } from '../components/LevelSlider'
+import { Chev, Icon, LevelNum, Xp } from '../components/ui'
 import { Under } from '../lib/furigana'
 import { Fit } from '../components/Name'
-import { clipName, DEFAULT_NAME, getState, importState, level, MARU, markSeen, NAME_TIP, nameTipWaits, update, useStore } from '../lib/store'
+import { clipName, DEFAULT_NAME, level, MARU, markSeen, NAME_TIP, nameTipWaits, useStore } from '../lib/store'
 import { Avatar, BadgesModule, BadgesView, ProfileModal } from '../components/Badges'
-import { CompanionTag, HungryBubble, SpiritCard } from '../components/Spirit'
+import { HungryBubble, SpiritCard } from '../components/Spirit'
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
 import { StudyCalendar } from '../components/StudyCalendar'
 import { InviteSection } from '../components/Invite'
-import { Faq } from '../components/Faq'
 import { Terms } from '../components/Terms'
 import { FOOD_PLACE, SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
+import { PARTS, ProfilePart, type PartId } from './ProfileParts'
 import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
 import { useBoost, useTotalXp } from '../lib/today'
 import { ZONES } from '../data/route'
 import { discovered } from '../lib/route'
-import { RATES, rateLevel, speak } from '../lib/speech'
-import { AccountSection } from '../components/Account'
-import { accountsEnabled, resetProgress, syncReminder, useAccount } from '../lib/account'
-import { REMINDERS_ON, remindersBlocked, remindersSupported, turnReminders, useReminders } from '../lib/reminders'
-import { mustInstall } from '../lib/install'
-import { useSync, connect, disconnect, syncNow } from '../lib/sync'
+import { AccountSection, signedOut } from '../components/Account'
+import { accountsEnabled, useAccount } from '../lib/account'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
 
-const FONT_LEVELS = 8
-
-export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, openPath, calendar, setCalendar }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean | string; setShop: (v: boolean | string) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void }) {
+export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, openPath, calendar, setCalendar, part, setPart }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean | string; setShop: (v: boolean | string) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void; part: PartId | null; setPart: (v: PartId | null) => void }) {
   const s = useStore((x) => x)
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
-  const fileRef = useRef<HTMLInputElement>(null)
-  const [confirmReset, setConfirmReset] = useState(false)
-  const [msg, setMsg] = useState('')
-  const account = useAccount().uid
   const [terms, setTerms] = useState(false)
-  const reminders = useReminders()
-  const [refused, setRefused] = useState(false)
-  const reminderHelp = mustInstall() ? 'Para recibir notificaciones, guarda antes Nekongo como aplicación: tienes los pasos en las preguntas frecuentes'
-    : refused || remindersBlocked() ? 'Este dispositivo no da permiso a Nekongo. Cámbialo en sus ajustes de notificaciones y vuelve a probar'
-      : 'En este dispositivo: a las 20:00 si aún no has practicado, y cuando dejas a medias un Test JLPT'
-  const remind = async (v: boolean) => {
-    if (!remindersSupported()) return
-    const ok = await turnReminders(v)
-    setRefused(v && !ok)
-    syncReminder()
-  }
-  const set = (k: keyof typeof s.settings, v: any) => update((st) => { (st.settings as any)[k] = v })
+  const signedIn = accountsEnabled && !signedOut(useAccount())
+  /** Al volver de un apartado se ve la lista desde la que se abrió, no el principio de Perfil */
+  const toList = useRef(false)
+  const closePart = () => { toList.current = true; setPart(null) }
+  useEffect(() => {
+    if (part || !toList.current) return
+    toList.current = false
+    document.querySelector('.profile-parts')?.scrollIntoView({ block: 'center' })
+  }, [part])
+  // Al salir de la cuenta o borrarla se vuelve a Perfil, donde está la tarjeta para entrar
+  useEffect(() => { if (part === 'cuenta' && !signedIn) setPart(null) }, [part, signedIn])
 
   useBack(review, () => setReview(false))
   useBack(badges, () => setBadges(false))
   useBack(calendar, () => setCalendar(false))
   useBack(!!shop, () => setShop(false))
-
-  const exportData = () => {
-    const blob = new Blob([JSON.stringify(getState())], { type: 'application/json' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `nihongo-progreso-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-  }
+  useBack(!!part, closePart)
 
   if (shop) return <ShopView start={start} at={typeof shop === 'string' ? shop : undefined} onBack={() => setShop(false)} />
   if (calendar) return <StudyCalendar start={start} onShop={() => setShop(SAVER_PLACE)} onBack={() => setCalendar(false)} />
   if (badges) return <BadgesView onBack={() => setBadges(false)} />
 
   if (review) return <ReviewView start={start} onBack={() => setReview(false)} />
+  if (part && (part !== 'cuenta' || signedIn)) return <ProfilePart id={part} onBack={closePart} />
 
   return (
     <div className="page profile">
       <ProfileCard />
       <SpiritCard onFeed={() => setShop(FOOD_PLACE)} />
       <LevelCard onOpen={openPath} />
-      {accountsEnabled && <AccountSection top />}
+      {accountsEnabled && <AccountSection top onOpen={() => setPart('cuenta')} />}
       <DuelBanner start={start} />
       <ReviewBanner onOpen={() => setReview(true)} />
       <WrappedBanner />
@@ -114,48 +94,13 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
 
       <InviteSection />
 
-      <section className="card-section" id="ajustes">
-        <h2>Ajustes</h2>
-        <Switch on={s.settings.showFurigana} onChange={(v) => set('showFurigana', v)} label="Mostrar furigana" sub="Lectura en hiragana encima de los kanji" />
-        <Switch on={s.settings.showRomaji} onChange={(v) => set('showRomaji', v)} label="Mostrar rōmaji" sub="Lectura con letras latinas debajo del japonés, menos donde daría la respuesta" />
-        <Switch on={s.settings.romajiInput} onChange={(v) => set('romajiInput', v)} label="Escribir en rōmaji" sub="Convierte lo que escribes a kana (ka → か)" />
-        <Switch on={s.settings.autoSpeak} onChange={(v) => set('autoSpeak', v)} label="Reproducir audio automáticamente" sub="En las actividades de listening" />
-        <Switch on={s.settings.prizeSounds} onChange={(v) => { set('prizeSounds', v); if (v) playPrize('acierto') }} label="Sonidos de la app" sub="Al acertar una actividad, subir de nivel y conseguir premios" />
-        {account && REMINDERS_ON && (remindersSupported() || mustInstall()) && <Switch on={reminders} onChange={remind} label="Notificaciones de tu espíritu" sub={reminderHelp} />}
-        <div className="switch-row font-row">
-          <span className="switch-label">Tamaño de letra<small>Nivel {s.settings.fontLevel} de {FONT_LEVELS} · cambia todos los textos, furigana incluido.</small></span>
-          <LevelSlider count={FONT_LEVELS} value={s.settings.fontLevel} onChange={(n) => set('fontLevel', n)} label="Tamaño de letra" markLabel="Tamaño" ends={['A', 'A']} />
-        </div>
-        <div className="switch-row font-row voice-row">
-          <span className="switch-label">Velocidad de la voz</span>
-          <button className="btn small" onClick={() => speak('こんにちは。にほんごを べんきょうしましょう。')}>Probar</button>
-          <LevelSlider count={RATES.length} value={rateLevel(s.settings.speechRate)} onChange={(n) => set('speechRate', RATES[n - 1])} label="Velocidad de la voz" markLabel="Velocidad" marks={RATES.map((r) => `${r.toLocaleString('es')}×`)} ends={['−', '+']} />
-        </div>
-        <NoSound />
-      </section>
-
-      {accountsEnabled && <AccountSection />}
-
-      <SyncSection />
-
-      <section className="card-section">
-        <h2>Datos</h2>
-        <p className="muted">Tu progreso se guarda en este dispositivo{account ? ' y en tu cuenta. «Borrar progreso» lo borra en los dos sitios' : ''}. Puedes exportarlo como copia de seguridad.</p>
-        <div className="btn-row">
-          <button className="btn" onClick={exportData}>Exportar progreso</button>
-          <button className="btn" onClick={() => fileRef.current?.click()}>Importar</button>
-          {confirmReset
-            ? <button className="btn danger" onClick={() => { resetProgress(); setConfirmReset(false); setMsg('Progreso borrado.') }}>Pulsa otra vez para borrar todo</button>
-            : <button className="btn danger" onClick={() => setConfirmReset(true)}>Borrar progreso</button>}
-        </div>
-        {msg && <p className="muted">{msg}</p>}
-        <input ref={fileRef} type="file" accept="application/json" hidden onChange={async (e) => {
-          const f = e.target.files?.[0]
-          if (f) { try { importState(await f.text()); setMsg('Progreso importado.') } catch { setMsg('El archivo no es válido.') } }
-        }} />
-      </section>
-
-      <Faq />
+      <nav className="list profile-parts" aria-label="Más de tu perfil">
+        {PARTS.filter((p) => p.id !== 'cuenta' || signedIn).map((p) => (
+          <button key={p.id} className="list-item" onClick={() => setPart(p.id)}>
+            <Icon name={p.icon} size={36} /><span className="li-main"><span className="li-title">{p.title}</span></span><Chev />
+          </button>
+        ))}
+      </nav>
 
       <div className="terms-link">
         <button className="link" onClick={() => setTerms(true)}>Términos y condiciones legales</button>
@@ -207,7 +152,6 @@ function ProfileCard() {
       {edit && <ProfileModal onClose={() => setEdit(false)} />}
       <div className="profile-main">
         <Fit as="h1" className="profile-hello">Hola {name === DEFAULT_NAME ? <Under romaji="Nekomaru">{name}</Under> : name.endsWith(MARU) ? <>{name.slice(0, -MARU.length)} <Under romaji="maru">{MARU.trim()}</Under></> : name}</Fit>
-        <CompanionTag />
       </div>
     </section>
   )
@@ -231,39 +175,3 @@ function LevelCard({ onOpen }: { onOpen: () => void }) {
 }
 
 const Kpi = ({ v, l, i }: { v: string | number; l: string; i: string }) => <div><Icon name={i} size={52} /><b>{v}</b><small>{l}</small></div>
-
-function SyncSection() {
-  const c = useSync()
-  const account = useAccount().uid
-  const [tok, setTok] = useState('')
-  const when = c.lastSync ? new Date(c.lastSync).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : null
-  // Con las cuentas, el token solo se enseña a quien ya lo usaba y aún no ha entrado en la suya.
-  if (accountsEnabled && (account || !c.token)) return null
-  return (
-    <section className="card-section">
-      <h2>Sincronizar dispositivos</h2>
-      {c.token ? (
-        <>
-          <p className="muted">
-            {c.busy ? 'Sincronizando…' : when ? <>Última sincronización: <b>{when}</b>.</> : 'Conectado, aún sin sincronizar.'}{' '}
-            Se sincroniza sola al abrir la app, al volver a tener conexión y al terminar cada test.
-          </p>
-          {c.lastError && <p className="sync-error">{c.lastError}</p>}
-          <div className="btn-row">
-            <button className="btn" disabled={c.busy} onClick={() => syncNow()}>Sincronizar ahora</button>
-            <button className="btn danger" onClick={disconnect}>Desconectar este dispositivo</button>
-          </div>
-        </>
-      ) : (
-        <>
-          <p className="muted">Guarda tu progreso en un Gist privado de tu cuenta de GitHub para tenerlo igual en el iPad y en el móvil. Crea un token con permiso <b>Gists: lectura y escritura</b> y pégalo aquí en cada dispositivo.</p>
-          <div className="sync-form">
-            <input type="password" autoComplete="off" placeholder="github_pat_…" value={tok} onChange={(e) => setTok(e.target.value)} />
-            <button className="btn primary" disabled={!tok.trim()} onClick={() => { connect(tok); setTok('') }}>Conectar</button>
-          </div>
-          <a className="link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">Crear el token en GitHub</a>
-        </>
-      )}
-    </section>
-  )
-}

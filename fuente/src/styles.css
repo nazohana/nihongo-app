@@ -99,11 +99,12 @@ th { background: var(--bg); }
 .switch-row:last-of-type { border-bottom: none; }
 .switch-label { flex: 1; display: flex; flex-direction: column; font-size: max(10px, calc(16px + var(--fs, 0px))); }
 .switch-label small { color: var(--muted); font-size: max(10px, calc(13px + var(--fs, 0px))); }
-.switch-row input[type=checkbox] { display: none; }
-.switch { width: 50px; height: 30px; border-radius: 15px; background: var(--line); position: relative; transition: background .2s; flex-shrink: 0; }
-.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
+.switch { box-sizing: border-box; position: relative; flex-shrink: 0; width: 54px; height: 32px; border: 2.5px solid var(--ink); border-radius: 16px; background: #fff; box-shadow: 2px 2px 0 var(--ink); transition: background .2s; }
+.switch::after { content: ''; position: absolute; top: 2.5px; left: 2.5px; box-sizing: border-box; width: 22px; height: 22px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--ink); transition: transform .2s, background .2s; }
 input:checked + .switch { background: var(--green); }
-input:checked + .switch::after { transform: translateX(20px); }
+input:checked + .switch::after { transform: translateX(22px); background: #fff; }
+input:focus-visible + .switch { outline: 3px solid var(--green); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .switch, .switch::after { transition: none; } }
 input[type=range] { width: 160px; accent-color: var(--red); }
 
 .segmented { display: flex; background: var(--card); border-radius: 12px; padding: 4px; margin-bottom: 16px; box-shadow: var(--shadow); }
@@ -200,9 +201,6 @@ h1, h2, h3, .btn { font-family: var(--round); font-weight: 800; }
 .tabbar button.active { color: var(--red); background: var(--red-soft); }
 .tab-icon { font-size: max(10px, calc(22px + var(--fs, 0px))); }
 .badge { border: 2px solid var(--ink); }
-.switch { border: 2px solid var(--ink); }
-input:checked + .switch { background: var(--olive); }
-.switch::after { top: 2px; left: 2px; border: 2px solid var(--ink); box-shadow: none; width: 22px; height: 22px; }
 .segmented button.on { background: var(--olive); color: #fff; }
 .lv-num { background: var(--olive); border: var(--border); }
 .bar { border: 2px solid var(--ink); height: 12px; background: var(--card); }
@@ -214,7 +212,7 @@ input:checked + .switch { background: var(--olive); }
 .cover { display: block; overflow: hidden; background: linear-gradient(135deg, var(--salmon), var(--pink)); }
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-.hero { margin: 20px 0 24px; }
+.hero { margin: 0 0 24px; }
 .hero h1 { margin: 0; text-wrap: balance; }
 .hero .accent { color: var(--red); }
 
@@ -412,7 +410,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-body:has(+ .chev) { padding-right: 0; }
 
 /* Cabecera con ilustración a todo el ancho y el título en blanco encima, sobre un degradado que crece con él (HeroHeader) */
-.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: calc(min(clamp(250px, 68vw, 440px), 46vh) + 49px); --arch: 24px; margin: -10px calc(50% - 50vw) 0; border-top: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
+.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: calc(min(clamp(250px, 68vw, 440px), 46vh) + 49px); --arch: 24px; margin: calc(-1 * var(--top, 30px)) calc(50% - 50vw) 0; border-top: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
 /* La redondez la lleva el contenido, no la cabecera: sube sobre ella con las dos esquinas de arriba redondeadas */
 .hero-head:not(.hero-sec)::after { content: ''; position: absolute; z-index: 1; inset: auto -2.5px -1px; /* el borde de los lados cae fuera de la pantalla: la curva acaba justo en el filo, sin un trozo recto que la corte */ height: calc(var(--arch) + 1px); box-sizing: border-box; border: var(--border); border-bottom: 0; border-radius: var(--arch) var(--arch) 0 0; background: var(--bg) var(--paper); }
 .hero-head > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
@@ -429,7 +427,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .hero-cut.shut > img { filter: var(--sepia) drop-shadow(2px 0 #fff3d6) drop-shadow(-2px 0 #fff3d6) drop-shadow(0 2px #fff3d6) drop-shadow(0 -2px #fff3d6); }
 /* Más bajo, para que el aviso se lea entero sin deslizar */
 @media (max-width: 600px) { .hero-cut.shut > img { height: clamp(120px, 38vw, 160px); margin-top: 20px; } }
-.hero-head.shut + .notice { margin-top: 42px; padding-bottom: 8px; }
+.hero-head.shut + .notice { margin-top: 12px; }
 .sub-card.shut .sub-img img { filter: sepia(1) hue-rotate(-8deg) saturate(1.2) brightness(.9) contrast(.85); }
 .sub-price, .buy-label { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .sub-price { font-weight: 800; }
@@ -502,14 +500,16 @@ input:focus, textarea:focus { outline: none; border-color: var(--green) !importa
 .cat-item:hover { background: var(--bg) !important; }
 .cat-open:hover .li-title { text-decoration: underline; text-decoration-color: var(--green); }
 
-/* Casillas de verificación (sustituyen a los switches) */
+/* Casillas para elegir elementos de una lista. Lo que se enciende y se apaga, como los ajustes, va con Switch */
 .check { display: inline-flex; align-items: center; cursor: pointer; padding: 6px; margin: -6px; }
 .check input, .switch-row input[type=checkbox] { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
 .check-box { width: 30px; height: 30px; flex-shrink: 0; border: 2.5px solid var(--ink); border-radius: 4px; background: #fff; display: grid; place-items: center; font-size: max(10px, calc(18px + var(--fs, 0px))); font-weight: 900; color: transparent; box-shadow: 2px 2px 0 var(--ink); transition: background .12s, transform .08s; line-height: 1; }
 input:checked + .check-box { background: var(--green); color: #fff; }
-.check:active .check-box, .switch-row:active .check-box { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
-@media (hover: hover) { .check:hover .check-box, .switch-row:hover .check-box { background: var(--green-soft); } .check:hover input:checked + .check-box, .switch-row:hover input:checked + .check-box { background: var(--green); } }
+.check:active .check-box { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+@media (hover: hover) { .check:hover .check-box { background: var(--green-soft); } .check:hover input:checked + .check-box { background: var(--green); } }
 .switch-row { position: relative; }
+.profile-parts { margin: 0; }
+.profile-parts .chev { font-weight: 700; line-height: 1; }
 
 /* Tarjetas con Test + casilla */
 .sub-card[role=button] { cursor: pointer; }
@@ -881,8 +881,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .frame.off .medal { opacity: .45; filter: grayscale(.7); }
 .frame.on { background: var(--green-soft); }
 .frame .medal { max-width: 130px; }
-.photo-frame { margin: 0 0 12px; }
-.photo-list > h3:first-child { margin-top: 0; }
 .badge-section { margin-top: 24px; }
 .badge-section:not(.puzzle-card) h2 { display: flex; justify-content: space-between; align-items: baseline; }
 .badge-count { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); }
@@ -1078,6 +1076,9 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .avatar { flex: none; width: 188px; }
 .profile-main { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .profile-hello { margin: 0; max-width: 100%; overflow-wrap: anywhere; line-height: 1.2; font-size: max(10px, calc(32px + var(--fs, 0px))); }
+/* El pergamino, a 8px a la vista del nombre: su papel empieza 19px por debajo de donde empieza su caja, que llega hasta las puntas de los rodillos. El nombre no pasa por encima de ellas */
+.profile-card:has(+ .spirit-card) { margin-bottom: -11px; }
+.profile-card:has(+ .spirit-card) .profile-hello { max-width: calc(min(100%, 420px) - 76px); }
 .name-form { width: 100%; }
 .name-form label { display: block; margin: 0 0 8px; text-align: left; font-weight: 700; font-size: max(12px, calc(17px + var(--fs, 0px))); }
 .name-form input { width: 100%; box-sizing: border-box; font: inherit; font-weight: 700; font-size: max(16px, calc(20px + var(--fs, 0px))); padding: 8px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }
@@ -1113,14 +1114,16 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .avatar-edit { position: absolute; right: 3%; bottom: 3%; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--card); border: 2.5px solid var(--ink); }
 .avatar-edit svg { width: 20px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
 @media (max-width: 600px) { .avatar-edit { width: 34px; height: 34px; } .avatar-edit svg { width: 17px; } }
-.photo-modal { width: min(560px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.photo-modal .avatar { width: 150px; }
-.photo-list { width: 100%; min-height: 0; overflow-y: auto; padding: 4px; text-align: left; }
-.photo-list h3 { margin: 24px 0 16px; font-size: max(12px, calc(17px + var(--fs, 0px))); }
+.photo-sheet { display: flex; flex-direction: column; align-items: center; }
+.photo-sheet .avatar { width: 150px; margin-bottom: 12px; }
+.photo-sheet h3 { width: 100%; text-align: left; margin: 24px 0 16px; font-size: max(12px, calc(17px + var(--fs, 0px))); }
+.photo-sheet .photo-grid { width: 100%; box-sizing: border-box; padding: 0 4px 6px; }
+/* «Listo» siempre a la vista, aunque haya muchos espíritus */
+.photo-done { position: sticky; bottom: 0; z-index: 1; width: 100%; padding: 14px 0 max(24px, env(safe-area-inset-bottom)); background: var(--card); }
+.sheet-body:has(> .photo-sheet) { padding-bottom: 0; }
 .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
 .photo-opt { padding: 0; aspect-ratio: 1; border-radius: 50%; border: 2.5px solid var(--ink); overflow: hidden; }
 .photo-opt:has(.medal) { border: 0; }
-.frame-opts { grid-template-columns: repeat(2, 84px); gap: 12px; }
 .photo-opt[aria-pressed=true] { box-shadow: 0 0 0 4px var(--green); }
 .photo-opt:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 

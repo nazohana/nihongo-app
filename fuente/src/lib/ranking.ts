@@ -97,14 +97,14 @@ export function giveMonthOmamori(month: string) {
   if (place && omamori) giveRankingOmamori(month, place, omamori)
 }
 
-/** Marco que llevo este mes, el que gané (won) y el puesto del mes pasado que me lo dio. El ganado se pone solo; en la ventana de la foto se puede cambiar por el básico hasta que acabe el mes. */
+/** Marco que llevo este mes, el que gané (won) y el puesto del mes pasado que me lo dio. El ganado se pone solo y se lleva hasta que acaba el mes. */
 export function useMyFrame() {
   const last = addMonths(useToday().slice(0, 7), -1)
-  const pearls = useStore((s) => s.pearls), plain = useStore((s) => s.plainFrame) === last
+  const pearls = useStore((s) => s.pearls)
   return useMemo(() => {
     const place = resultOf(pearls, last), won = frameFor(place)
-    return { ...(plain ? frameFor() : won), won: won.tier, place, month: last }
-  }, [pearls, last, plain])
+    return { ...won, won: won.tier, place, month: last }
+  }, [pearls, last])
 }
 /** Premios, del primer puesto al último */
 export const PRIZES = FRAMES.filter((f) => f.place).reverse() as (typeof FRAMES[number] & { place: number; omamori: OmamoriColor })[]

@@ -28,6 +28,9 @@
 .weekly-text { --pad: max(24px, 50vw - 500px); --room: calc(100vw - var(--art) * .6 - var(--pad) - 14px); position: absolute; inset: var(--pop) auto 0 0; box-sizing: border-box; width: calc(var(--pad) + var(--room)); padding-left: var(--pad); display: flex; flex-direction: column; justify-content: center; }
 .weekly-text h2 { margin: 0; font-family: "Fredoka", var(--round); font-weight: 700; font-size: min(clamp(28px, 5.4vw - 4px, 60px) + var(--fs, 0px), var(--room) / 6.6); line-height: 1.02; letter-spacing: -.01em; }
 .weekly-text p { margin: 16px 0 8px; text-wrap: balance; font-weight: 400; font-size: max(14px, calc(16px + var(--fs, 0px))); line-height: 1.4; }
+/* Cortado a dos líneas (ShortText.tsx): sin equilibrar, para que «Ver más» quede al final de la segunda. El relleno agranda la zona que se toca sin mover el texto */
+.weekly-text .short-text { text-wrap: wrap; }
+.weekly-text .more-text { position: relative; z-index: 1; margin: -12px -8px; padding: 12px 8px; color: inherit; font: inherit; font-weight: 700; white-space: nowrap; text-decoration-color: currentColor; }
 /* Entre el texto y las tarjetas, siempre 24px (--air). En pantallas anchas las tarjetas suben 34px sobre el dibujo */
 .weekly:not(.weekly-solo) .weekly-text { --air: 24px; justify-content: flex-end; padding-bottom: calc(var(--air) + 34px); }
 .weekly:not(.weekly-solo) .weekly-text p:last-child { margin-bottom: 0; }
