@@ -25,7 +25,10 @@ import { PEARL, DealPrice, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { LoosePiece, Stone } from './Stone'
 import { SpiritButtons } from './Spirit'
-import { kindName, spiritOf, useCare } from '../lib/spirits'
+import { FOOD, kindName, spiritOf, useCare } from '../lib/spirits'
+import { fedOf, sceneMs } from '../lib/animos'
+import { Screen } from './AfterTest'
+import { Animo, loadScene } from './Animo'
 import type { SpiritKind } from '../data/spirits'
 import { dot, dotted } from '../lib/dot'
 import { HeroHeader, ImgTag, SectionHero } from './ui'
@@ -298,18 +301,32 @@ export function BuyModal({ onPlace }: { onPlace: (id: 'karaoke' | 'historietas')
 /** Sonido de cada clase de compra, por su clave (lib/pearls.ts). La pieza mística pone el suyo. */
 const BUY_SOUND: Record<string, PrizeSound | undefined> = { avatar: 'avatar', cancion: 'cancion', historieta: 'historieta', comida: 'comida', protector: 'racha', x2: 'x2', x3: 'x3' }
 
+/** Lo que tarda en leerse el titular de la comida, como poco */
+const FED_MS = 6500
+
 function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historietas') => void }) {
   const [bought, setBought] = useState(false)
+  /** Comida: lo que hará quien va en la foto al dársela */
+  const [fed] = useState(() => (p.key.startsWith(FOOD) ? fedOf(p.key) : undefined))
+  const eating = bought && !!fed
   const have = usePearls()
   const total = useStore((s) => balance(s.pearls))
   const close = () => askBuy(null)
-  useBack(true, close)
+  useBack(!eating, close)
+  useEffect(() => { if (fed) loadScene(fed.scene) }, [fed])
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [])
   const left = p.price - total
+  // A pantalla completa. Al cerrarla, su foto ya tiene la cara de su nuevo ánimo
+  if (eating) return (
+    <Screen label={fed.title} sound="comida" auto={{ scene: fed.scene, ms: Math.max(sceneMs(fed.scene), FED_MS) }} onClose={close}>
+      <Animo scene={fed.scene} />
+      <h2 className="fed-title">{fed.title}</h2>
+    </Screen>
+  )
   return (
     <div className={`modal buy ${bought ? 'party' : ''}`} onClick={close}>
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={toKana(p.title)} onClick={(e) => e.stopPropagation()}>
@@ -341,6 +358,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
               if (!buy(p.key, p.price, p.deal?.key)) return
               if (p.go) { close(); p.go.run(); return }
               setBought(true)
+              if (fed) return // lo pone su pantalla
               const sound = BUY_SOUND[p.key.split('/')[1]]
               if (sound) playPrize(sound)
             }}>{p.price ? <>{p.go?.label ?? 'Comprar'} por <Price n={p.price} /></> : p.go?.label ?? p.free}</button>
