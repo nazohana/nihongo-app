@@ -1,5 +1,5 @@
 /* Pestaña «Ruta»: el camino por las zonas de Japón. Los puntos van colocados en % sobre el dibujo (data/route.ts). */
-.page.route { --wide: min(100vw, 620px); --clouds: calc(var(--wide) * .27); --big: max(46px, calc(var(--wide) * .145)); --zoom: 1; --coin: var(--big); max-width: none; padding: 0; min-height: 100%; display: flex; flex-direction: column; overflow: clip; }
+.page.route { --wide: min(100vw, 620px); --big: max(46px, calc(var(--wide) * .145)); --zoom: 1; --coin: var(--big); max-width: none; padding: 0; min-height: 100%; display: flex; flex-direction: column; overflow: clip; }
 .route-map { position: relative; width: 100%; max-width: 620px; margin: calc(var(--wide) * .2) auto 74px; isolation: isolate; }
 /* Sin zona cerrada encima, la barra tapa lo primero: el horizonte empieza debajo */
 .route-map.is-open { margin-top: calc(var(--wide) * .2 + 84px); }
@@ -38,11 +38,10 @@
 .trip > section button { pointer-events: auto; }
 .trip [data-zone] { position: absolute; left: 0; width: 1px; pointer-events: none; }
 
-/* Los extremos (scripts/extremos_ruta.py). El de arriba pisa el mapa y tapa su corte; el de abajo es la otra orilla del río de Edo: asoma por debajo de él y sigue por detrás del botón. Al final, el botón se queda donde está y debajo de él se ven las nubes, hasta la barra */
+/* Los extremos (scripts/extremos_ruta.py). El de arriba pisa el mapa y tapa su corte; el de abajo es la otra orilla del río de Edo: asoma por debajo de él y sigue por detrás del botón. Las nubes asoman por encima y por debajo del botón, que no se mueve de su sitio */
 .trip-top { position: absolute; bottom: calc(100% - var(--wide) * .08); left: 0; width: 100%; height: auto; pointer-events: none; }
 .trip-foot { position: absolute; z-index: -1; top: calc(100% - var(--wide) * .075); left: 0; width: 100%; pointer-events: none; }
-/* 160px: del final del mapa al borde de abajo del botón, con su margen, y 14 más, para que lleguen hasta la barra */
-.trip-clouds { position: absolute; top: calc(100% + 174px + var(--clouds)); left: 0; width: 100%; height: auto; translate: 0 -100%; pointer-events: none; }
+.trip-clouds { position: absolute; top: calc(100% + 46px); left: 0; width: 100%; height: auto; min-height: 134px; /* hasta la barra, también en los móviles más estrechos */ object-fit: cover; object-position: 50% 0; pointer-events: none; }
 .trip-foot img { display: block; width: 100%; height: auto; }
 
 /* Punto del camino: una ficha cuadrada con canto, como la del test, y el nombre debajo */
@@ -113,5 +112,5 @@
 .zone-closed > img { flex: none; width: 52px; height: 52px; object-fit: contain; }
 .zone-closed > img:first-child { filter: brightness(.35) sepia(.4); opacity: .55; }
 .zone-closed p { flex: 1; margin: 0; line-height: 1.45; text-align: left; }
-.route-go { position: sticky; bottom: 0; z-index: 3; margin: auto 0 var(--clouds); padding: 8px max(16px, calc(50% - 294px)) 30px; /* abajo, sitio para la carta de la barra */ pointer-events: none; }
+.route-go { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: 8px max(16px, calc(50% - 294px)) 30px; /* abajo, sitio para la carta de la barra */ pointer-events: none; }
 .route-go .btn { pointer-events: auto; }

@@ -194,7 +194,7 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
           </section>
         ))}
       </div>
-        {/* Los dos extremos del mapa: arriba, el horizonte; abajo, la otra orilla, que sigue por detrás del botón, y las nubes, por debajo de él */}
+        {/* Los dos extremos del mapa: arriba, el horizonte; abajo, la otra orilla, que sigue por detrás del botón, y las nubes, que asoman alrededor */}
         <img className="trip-top" src="./ruta/cima.webp" alt="" draggable={false} />
         <div className="trip-foot" aria-hidden>
           <img src="./ruta/pie.webp" alt="" draggable={false} />
