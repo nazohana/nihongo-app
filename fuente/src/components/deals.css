@@ -21,8 +21,8 @@
 .price-cta .price-deal { justify-content: center; }
 .price-cta .price-was { color: inherit; }
 @media (max-width: 719px) { .weekly-cards.row { --side: 16px; --gap: 12px; } }
-/* En pantallas anchas caben las cuatro */
-@media (min-width: 1000px) {
-  .weekly-cards.row { --side: max(24px, calc(50vw - 500px)); }
+/* En tablet caben las cuatro */
+@media (min-width: 720px) {
+  .weekly-cards.row { --side: max(24px, calc(50vw - 384px)); }
   .deal-card { flex: 1 1 0; }
 }

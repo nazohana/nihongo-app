@@ -29,6 +29,9 @@ ruby rt { font-size: .5em; color: var(--muted); font-weight: 400; }
 /* Lo que hay que dejar libre arriba: usar siempre esto, no env(). En el iPad, con la app instalada, el sistema desenfoca lo que haya hasta 34px por debajo de su barra de estado (medido en una captura de iPadOS, 2026-12-29); los 6 que faltan los pone cada barra. No depende de env(): ahí la página empieza ya debajo de la barra de estado y env() puede valer 0. `ipad-app` la pone main.tsx */
 :root { --safe-top: env(safe-area-inset-top, 0px); }
 :root.ipad-app { --safe-top: calc(env(safe-area-inset-top, 0px) + 28px); }
+/* Tablet: el contenido mide 768px como mucho (--col) y va centrado; los fondos y las barras pueden ir a todo el ancho, pero lo de dentro no se sale.
+   --edge: margen de lo que está dentro de algo a todo el ancho. --W: la columna con sus márgenes de 48px, con la que se miden los dibujos de las cabeceras; --o: lo que queda a cada lado */
+:root { --col: 768px; --edge: max(48px, calc(50vw - 384px)); --W: min(100vw, 864px); --o: max(0px, calc(50vw - 432px)); }
 .app { position: fixed; inset: 0; display: flex; flex-direction: column; }
 /* position: relative, para que nada con position: absolute alargue el documento y mueva las barras */
 .content { position: relative; flex: 1; overflow: hidden auto; -webkit-overflow-scrolling: touch; }
@@ -171,7 +174,7 @@ input[type=range] { width: 160px; accent-color: var(--red); }
 .write input { flex: 1; font-size: max(10px, calc(22px + var(--fs, 0px))); padding: 12px 16px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink); }
 .write input:focus { outline: none; border-color: var(--blue); }
 .answer-shown { font-size: max(10px, calc(20px + var(--fs, 0px))); text-align: center; }
-.feedback { position: fixed; left: 0; right: 0; bottom: 0; padding: 18px max(20px, calc((100% - 760px) / 2)) max(18px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 16px; animation: up .2s ease; z-index: 25; }
+.feedback { position: fixed; left: 0; right: 0; bottom: 0; padding: 18px max(20px, calc((100% - 768px) / 2)) max(18px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 16px; animation: up .2s ease; z-index: 25; }
 .feedback > div { flex: 1; }
 .feedback p { margin: 4px 0 0; line-height: 1.5; }
 .feedback .why { font-weight: 600; }
@@ -305,7 +308,7 @@ h1, h2, h3, .btn { font-family: var(--round); font-weight: 800; }
 /* ===== Ajustes v3: esquinas 4px, fondo claro, acento anaranjado, tarjetas solo si se pulsan ===== */
 :root { --red: #e8623a; --red-soft: #fde4d7; --bad: #e0553a; --bad-soft: #fde4da; --bg: #faf6ee; --card: #fffdf8; --radius: 4px; --round-btn: 24px; --round-row: 8px;
   /* Tarjetas de cabecera: las mismas esquinas y el mismo tamaño de título que las cabeceras de Home (weekly.css) */
-  --round-card: 24px; --card-title: max(20px, calc(clamp(36px, 5.4vw - 4px, 60px) + var(--fs, 0px))); }
+  --round-card: 24px; --card-title: max(20px, calc(clamp(36px, var(--W) * .054 - 4px, 60px) + var(--fs, 0px))); }
 .card-section, .prompt, .card, .topic-card, .modal-card,
 .result-img, .kana-cell, .write input, .tc-bar, .example, .tag, .pct,
 .level-pill, .tabbar button, .table-wrap, .bar { border-radius: 4px; }
@@ -363,7 +366,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 /* La carta de la pestaña activa, con su aro y su sombra, baja 10,5px más que el botón: tiene que caber */
 .tabbar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 /* La caja de la barra sube 28px, transparentes y sin tocar, y pisa la pantalla: así cabe entera la carta activa. Si la carta se sale de la caja, el iPad la dibuja por debajo de la pantalla y se corta. El fondo y la raya los pinta ::before, debajo de esos 28px */
-.tabbar { margin-top: -28px; padding-top: 36.5px; border-top: 0; background: none; pointer-events: none; will-change: transform; }
+.tabbar { margin-top: -28px; padding-top: 36.5px; padding-inline: max(0px, calc(50vw - 384px)); border-top: 0; background: none; pointer-events: none; will-change: transform; }
 .tabbar::before { content: ''; position: absolute; z-index: -1; inset: 28px 0 0; border-top: 2.5px solid var(--ink); background: var(--card); pointer-events: auto; }
 .tabbar button { pointer-events: auto; }
 .tabbar button { isolation: isolate; }
@@ -455,8 +458,8 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .hero-cut > .hero-head-text { padding-top: 40px; margin-top: calc(var(--pic) / -3); background: linear-gradient(to bottom, rgb(var(--shade) / 0), rgb(var(--shade) / .72) 44px, rgb(var(--shade) / .9) calc(var(--pic) / 3 - 14px), rgb(var(--shade)) calc(var(--pic) / 3)); }
 .sub-img img.cut, .cover img.cut { padding: 6px; object-fit: contain; }
 .cover img.cut { padding: 14px; }
-.hero-head .icon-btn { position: absolute; z-index: 2; top: 14px; left: max(48px, calc(50vw - 520px)); color: var(--ink); }
-.hero-head-text { position: relative; z-index: 1; width: 100%; padding: 76px max(48px, calc(50vw - 520px)) calc(18px + var(--arch)); background: linear-gradient(to top, rgb(var(--shade) / .88), rgb(var(--shade) / .6) calc(100% - 100px), rgb(var(--shade) / 0)); display: flex; flex-direction: column; gap: 4px; }
+.hero-head .icon-btn { position: absolute; z-index: 2; top: 14px; left: var(--edge); color: var(--ink); }
+.hero-head-text { position: relative; z-index: 1; width: 100%; padding: 76px var(--edge) calc(18px + var(--arch)); background: linear-gradient(to top, rgb(var(--shade) / .88), rgb(var(--shade) / .6) calc(100% - 100px), rgb(var(--shade) / 0)); display: flex; flex-direction: column; gap: 4px; }
 .hero-head :is(h1, h2) { margin: 0; font-size: max(20px, calc(26px + var(--fs, 0px))); line-height: 1.2; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 @media (max-width: 459px) { .hero-head :is(h1, h2) { text-wrap: wrap; } }
 .hero-head h1:has(ruby) { line-height: 1.5; }
@@ -469,21 +472,23 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .hero-lead { margin: 0; font-size: max(12px, calc(16px + var(--fs, 0px))); font-weight: 600; line-height: 1.4; }
 @media (max-width: 600px) { .hero-head-text { padding: 76px 16px calc(24px + var(--arch)); } .hero-head .icon-btn { left: 16px; } }
 /* La misma cabecera dentro de un test (misión y karaoke): se desliza a todo el ancho y lo demás sigue en la columna de las actividades */
-.mission-intro, .quiz-body:has(> .hero-head) { --side: max(48px, calc(50vw - 380px)); max-width: none; padding: 0 var(--side) 160px; }
+.mission-intro, .quiz-body:has(> .hero-head) { --side: var(--edge); max-width: none; padding: 0 var(--side) 160px; }
 @media (max-width: 600px) { .mission-intro, .quiz-body:has(> .hero-head) { --side: 16px; } }
 .quiz .hero-head { margin: 0 calc(-1 * var(--side)); }
 .quiz .hero-head-text { padding-left: var(--side); padding-right: var(--side); }
 /* A partir de un móvil grande, el texto a la izquierda y el dibujo a la derecha, fundido con el color: el título no le pisa la cara a nadie */
 @media (min-width: 460px) {
-  .hero-head { min-height: calc(min(clamp(220px, 42vw, 440px), 46vh) + 49px); }
-  .hero-sec { min-height: calc(min(clamp(200px, 40vw, 380px), 46vh) + 49px); }
-  .hero-head > img { left: auto; right: 0; width: 58%; mask: linear-gradient(to right, transparent, #000 30%); }
-  .hero-head > .hero-head-text { padding-right: 53%; padding-bottom: calc(clamp(16px, 3vw, 28px) + var(--arch)); background: none; }
-  .hero-cut { min-height: calc(min(clamp(240px, 42vw, 440px), 46vh) + 49px); }
-  .hero-cut > img { position: absolute; inset: 12px 0 auto auto; width: 62%; height: 116%; margin: 0; mask: none; }
-  .hero-cut > .hero-head-text { margin: 0; flex: 1; justify-content: flex-end; background: linear-gradient(to right, rgb(var(--shade)) 30%, rgb(var(--shade) / .72) 44%, rgb(var(--shade) / 0) 60%); }
+  .hero-head { min-height: calc(min(clamp(220px, var(--W) * .42, 440px), 46vh) + 49px); }
+  .hero-sec { min-height: calc(min(clamp(200px, var(--W) * .4, 380px), 46vh) + 49px); }
+  .hero-head > img { left: auto; right: var(--o); width: calc(var(--W) * .58); mask: linear-gradient(to right, transparent, #000 30%); }
+  .hero-head > .hero-head-text { padding-right: calc(var(--o) + var(--W) * .53); padding-bottom: calc(clamp(16px, 3vw, 28px) + var(--arch)); background: none; }
+  .hero-cut { min-height: calc(min(clamp(240px, var(--W) * .42, 440px), 46vh) + 49px); }
+  .hero-cut > img { position: absolute; inset: 12px var(--o) auto auto; width: calc(var(--W) * .62); height: 116%; margin: 0; mask: none; }
+  .hero-cut > .hero-head-text { margin: 0; flex: 1; justify-content: flex-end; background: linear-gradient(to right, rgb(var(--shade)) calc(var(--o) + var(--W) * .3), rgb(var(--shade) / .72) calc(var(--o) + var(--W) * .44), rgb(var(--shade) / 0) calc(var(--o) + var(--W) * .6)); }
   .hero-head > .hero-head-text :is(h1, h2) { font-size: min(max(20px, clamp(28px, 4.6vw - 4px, 38px) + var(--fs, 0px)), 6.4vw); }
 }
+/* Con la columna más estrecha que la pantalla, el dibujo se funde también por la derecha */
+@media (min-width: 865px) { .hero-head:not(.hero-cut) > img { mask: linear-gradient(to right, transparent, #000 30%, #000 80%, transparent); } }
 .quiz:has(.hero-head) .quiz-head { padding-bottom: 12px; }
 /* El enunciado va dentro de la cabecera */
 .quiz-body:has(> .hero-head) > .act-label { display: none; }
@@ -504,10 +509,10 @@ input:focus, textarea:focus { outline: none; border-color: var(--green) !importa
 }
 
 /* Margen lateral mínimo de 48px */
-.page { padding-left: max(48px, env(safe-area-inset-left)); padding-right: max(48px, env(safe-area-inset-right)); max-width: 1136px; }
+.page { padding-left: max(48px, env(safe-area-inset-left)); padding-right: max(48px, env(safe-area-inset-right)); max-width: 864px; }
 .quiz-head, .quiz-body { padding-left: 48px; padding-right: 48px; }
-.quiz-head { max-width: 956px; } .quiz-body { max-width: 856px; }
-.feedback { padding-left: max(48px, calc((100% - 760px) / 2)); padding-right: max(48px, calc((100% - 760px) / 2)); }
+.quiz-head, .quiz-body { max-width: 864px; }
+.feedback { padding-left: max(48px, calc((100% - 768px) / 2)); padding-right: max(48px, calc((100% - 768px) / 2)); }
 .sync-form { display: flex; gap: 10px; margin: 8px 0 10px; }
 .sync-form input { flex: 1; min-width: 0; font: inherit; font-size: max(10px, calc(16px + var(--fs, 0px))); padding: 10px 12px; border: 2px solid var(--ink); border-radius: 4px; background: var(--card); color: var(--ink); }
 .sync-error { color: var(--bad); font-weight: 700; }
@@ -587,7 +592,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 @font-face { font-family: "Fredoka"; src: url("./fonts/fredoka.woff2") format("woff2"); font-weight: 300 700; font-stretch: 75% 125%; font-display: swap; }
 .write { position: relative; flex-direction: column; }
 .write input { width: 100%; min-width: 0; padding-right: 64px; }
-.quiz-action { position: fixed; left: 0; right: 0; bottom: 0; z-index: 24; padding: 12px max(20px, calc((100% - 760px) / 2)) max(16px, env(safe-area-inset-bottom)); background: var(--bg); border-top: var(--border); }
+.quiz-action { position: fixed; left: 0; right: 0; bottom: 0; z-index: 24; padding: 12px max(20px, calc((100% - 768px) / 2)) max(16px, env(safe-area-inset-bottom)); background: var(--bg); border-top: var(--border); }
 .quiz-action .btn { width: 100%; padding: 16px; font-size: max(16px, calc(18px + var(--fs, 0px))); }
 .quiz-action .btn:disabled { opacity: .55; }
 @media (max-width: 600px) { .quiz-action { padding-left: 16px; padding-right: 16px; } }
@@ -611,7 +616,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
   100% { transform: scale(1) rotate(-10deg); opacity: 1; }
 }
 .is-reviewing .card { cursor: default; }
-.reviewing { margin: 0 auto; max-width: 760px; width: 100%; padding: 0 20px; color: var(--green); font-size: max(10px, calc(13px + var(--fs, 0px))); font-weight: 700; }
+.reviewing { margin: 0 auto; max-width: 768px; width: 100%; padding: 0 20px; color: var(--green); font-size: max(10px, calc(13px + var(--fs, 0px))); font-weight: 700; }
 .quiz-body { touch-action: pan-y; }
 /* Páginas del test: la pista se mueve con el dedo y las vecinas esperan a los lados (Pager.tsx) */
 .quiz-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; overflow: clip; touch-action: pan-y; }
@@ -1042,7 +1047,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 }
 /* Perfil: avatar, nombre y nivel */
 /* «Sigue con tu estudio»: como la misión semanal (mission.css), el dibujo se funde abajo con un color oscuro y el texto claro va encima */
-.card-section.study-card { --shade: #3b2417; --pic: clamp(270px, 46vw, 370px); position: relative; margin: 0 0 24px; border: var(--border); border-radius: var(--round-card); background: var(--shade); color: #fff6e4; box-shadow: var(--shadow); overflow: hidden; }
+.card-section.study-card { --shade: #3b2417; --pic: clamp(270px, var(--W) * .46, 370px); position: relative; margin: 0 0 24px; border: var(--border); border-radius: var(--round-card); background: var(--shade); color: #fff6e4; box-shadow: var(--shadow); overflow: hidden; }
 .study-card > img { position: absolute; left: 0; top: 0; width: 100%; height: var(--pic); object-fit: cover; object-position: top; }
 .study-card::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: calc(var(--pic) + 1px); background: linear-gradient(transparent 40%, color-mix(in srgb, var(--shade) 82%, transparent) 78%, var(--shade)); }
 .study-body { position: relative; z-index: 2; padding: calc(var(--pic) - 76px) 24px 24px; }
@@ -1173,21 +1178,23 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .alpha-list { grid-template-columns: 1fr; margin-bottom: 24px; }
 .alpha-list .li-title, .alpha-list .sub-desc { padding-right: 0; }
 .alpha-jp { margin-bottom: -4px; font-weight: 600; color: var(--muted); }
-/* En vertical, tres en fila son estrechas: el dibujo va arriba */
-@media (min-width: 720px) and (max-width: 999px) {
-  .alpha-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .alpha-row .sub-card { flex-direction: column; }
-  .alpha-row .sub-img { flex: none; aspect-ratio: 4 / 3; border-right: 0; border-bottom: var(--border); }
-  .alpha-row .sub-body { padding-right: 12px; justify-content: flex-start; }
-  .alpha-row .chev { display: none; }
-}
 
-/* Tarjetas en fila (tablet): si son justo tres, las tres juntas, como las misiones de Home; y el texto, centrado en el alto de la fila.
-   Lo que va al pie (casilla, botón o nota) sigue abajo, a la misma altura en todas, y el texto se centra en el hueco de encima */
-@media (min-width: 1000px) { :is(.sub-grid, .week-list, .continue-list):has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Tarjetas en fila (tablet): si son justo tres, las tres juntas, con el dibujo arriba porque son estrechas. También las misiones de Home.
+   En las demás filas, el texto va centrado en el alto. Lo que va al pie (casilla, botón o nota) sigue abajo, a la misma altura en todas, y el texto se centra en el hueco de encima */
 @media (min-width: 720px) {
   .sub-body { justify-content: center; }
   .sub-body:has(> :is(.sub-foot, .continue-go, .card-cta)) > :first-child { margin-top: auto; }
+}
+@media (min-width: 720px) {
+  :is(.sub-grid, .week-list, .continue-list, .weekly-misiones .weekly-cards):has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    > .sub-card { flex-direction: column; }
+    .sub-img { flex: none; aspect-ratio: 4 / 3; border-right: 0; border-bottom: var(--border); }
+    .sub-body.sub-body { padding-right: 12px; justify-content: flex-start; }
+    .sub-body.sub-body > :first-child { margin-top: 0; }
+    .sub-body.sub-body :is(.li-title, .sub-desc) { padding-right: 0; }
+    .chev { display: none; }
+  }
 }
 
 /* Temas N5 con el N4 ya abierto: plegados en una tarjeta y, al desplegarlos, en tarjetas pequeñas sin barra de progreso */
