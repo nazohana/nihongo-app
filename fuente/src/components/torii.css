@@ -60,11 +60,11 @@
   6.5% { opacity: 1; translate: 0 5cqw; scale: 1.5 .45; }
   8%, 100% { opacity: 0; translate: 0 6cqw; scale: 1.7 .3; }
 }
-/* La nieve: qué forma tiene, y aparte dónde está, para que la caída sea un solo movimiento sin paradas. Se agacha, sale disparada y estirada, y llega cada vez más despacio; abajo se espachurra y se asienta */
+/* La nieve: qué forma tiene, y aparte dónde está, para que la caída sea un solo movimiento sin paradas. Se agacha, sale disparada y estirada, y llega cada vez más despacio; se espachurra y se asienta sobre el pergamino */
 @keyframes torii-snow {
   0%, 4.9% { opacity: 0; } 5%, 50% { opacity: 1; translate: 0 0; animation-timing-function: cubic-bezier(.2, .55, .25, 1); }
-  61%, 72% { opacity: 1; translate: 0 64cqw; }
-  82%, 100% { opacity: 0; translate: 0 64cqw; }
+  61%, 72% { opacity: 1; translate: 0 37cqw; }
+  82%, 100% { opacity: 0; translate: 0 37cqw; }
 }
 @keyframes torii-snow-shape {
   0%, 5% { scale: .72 0; }

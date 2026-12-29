@@ -216,10 +216,10 @@ const Road = ({ line, part, zone, style }: { line: Point[]; /** De 0 a 1 */ part
   </svg>
 )
 
-/** El torii de cada zona, fuera del camino: cuantas más rutas entran en el test, más grande y más dorado (public/ruta/torii-1…6.webp). De pie y sobresaliendo, como el animal; superado, una carta más */
+/** El torii de cada zona, fuera del camino: cuantas más rutas entran en el test, más grande y más dorado (public/ruta/torii-1…6.webp). De pie y sin carta, con el pergamino tapándole la base; superado, en sepia y quieto */
 const ToriiCard = ({ step, season, done, pct, onClick }: { step: Step; season: Season; done: boolean; pct?: number; onClick: () => void }) => (
   <button className={`step is-test is-torii ${done ? 'done' : ''}`} style={{ '--n': toriiNo(step.id) } as CSSProperties} onClick={onClick} aria-label={`${step.name}, test de todo lo estudiado${done ? ', superado' : ''}`}>
-    <span className="step-tile">{done ? <img loading="lazy" src={artOf(step)} alt="" draggable={false} /> : <ToriiArt src={artOf(step)} season={season} />}</span>
+    <span className="step-tile">{done ? <span className="torii-art"><img loading="lazy" src={artOf(step)} alt="" draggable={false} /></span> : <ToriiArt src={artOf(step)} season={season} />}</span>
     <Grade pct={pct} />
     <span className="step-name">{step.name}</span>
   </button>
