@@ -6,6 +6,7 @@ import { useStore } from '../lib/store'
 import { Screen } from './AfterTest'
 import { Animo } from './Animo'
 import { Confetti, FramedPhoto } from './Badges'
+import { Clouds } from './Clouds'
 import { Face } from './Face'
 import './month-result.css'
 
@@ -18,7 +19,7 @@ function Podium({ place }: { place: number }) {
     <div className="podium" aria-hidden>
       {[2, 1, 3].map((n) => (
         <div key={n} className={`podium-${n} ${n === place ? 'mine' : ''}`}>
-          {n === place && <span className="podium-photo"><Face photo={photo} /></span>}
+          {n === place && <span className="podium-photo"><Face photo={photo} /><Clouds photo={photo} /></span>}
           <b>{n}</b>
         </div>
       ))}

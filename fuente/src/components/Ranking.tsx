@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { accountDb, accountsEnabled, useAccount } from '../lib/account'
+import { Clouds } from './Clouds'
 import { Face } from './Face'
 import { addMonths, badgeInfo, dayName, frameFor, frameName, monthWord, type Tier } from '../lib/badges'
 import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed, type Row } from '../lib/ranking'
@@ -231,6 +232,7 @@ function RankRow({ e, onPick, tip }: { e: Placed; onPick: (r: Placed) => void; t
       <span className="medal rank-photo" aria-hidden>
         <Face photo={e.photo} tier={tier} />
         <img className="medal-ring" src={ring} alt="" loading="lazy" draggable={false} />
+        <Clouds photo={e.photo} />
       </span>
       <span className="rank-main"><b><Name>{e.name}</Name>{me && <em>Tú</em>}</b><small>Racha: {days(e.streak)} · Nv. {e.level}</small></span>
       <span className="rank-xp"><Xp n={e.xp} />{duel && <small aria-hidden>Retar ›</small>}{tip}</span>
