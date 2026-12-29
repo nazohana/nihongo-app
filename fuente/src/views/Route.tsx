@@ -64,8 +64,8 @@ const Go = ({ label, where, onClick }: { label: string; where?: string; onClick:
   </div>
 )
 
-/** El camino en el dibujo de abajo del todo (ruta/pie.webp): de las nubes al puente */
-const FROM_CLOUDS = `M${WIDE / 2} 302V0`
+/** El camino en el dibujo de abajo del todo (ruta/pie.webp): de las nubes, que tapan su principio, al puente */
+const FROM_CLOUDS = `M${WIDE / 2} ${WIDE * .72}V0`
 
 /** Dónde está el río en el mapa de una zona, contando desde abajo: al pasarlo, o al pasar el omamori si lo hay, su barra sustituye a la de la anterior */
 const RIVER = 115
@@ -194,13 +194,14 @@ function Trip({ at, start, paused, onInfo, onSub }: { at: Place; start: StartQui
           </section>
         ))}
       </div>
-        {/* Los dos extremos del mapa: arriba, el horizonte; abajo, montañas y nubes que siguen por detrás del botón hasta la barra */}
+        {/* Los dos extremos del mapa: arriba, el horizonte; abajo, la otra orilla, que sigue por detrás del botón, y las nubes, por debajo de él */}
         <img className="trip-top" src="./ruta/cima.webp" alt="" draggable={false} />
         <div className="trip-foot" aria-hidden>
           <img src="./ruta/pie.webp" alt="" draggable={false} />
           {/* El camino sale de entre las nubes y cruza el puente */}
           <svg className="route-line" viewBox={`0 0 ${WIDE} ${WIDE}`}><path className="line-todo" d={FROM_CLOUDS} /><path className="line-done" d={FROM_CLOUDS} pathLength={1} style={{ strokeDashoffset: 0 }} /></svg>
         </div>
+        <img className="trip-clouds" src="./ruta/nubes.webp" alt="" draggable={false} />
       </div>
       {next ? <Go label={goLabel(next)} where={next.kind === 'gift' ? undefined : zoneOf(next.topic).name} onClick={() => (next.kind === 'gift' ? claim(next) : start(testOf(next)))} />
         : <Go label="Repasar todo el N5" onClick={() => start(practice())} />}
@@ -227,7 +228,7 @@ const ToriiCard = ({ step, season, done, pct, onClick }: { step: Step; season: S
 /** El omamori que hay cada dos zonas: cerrado hasta aprobar el test de su zona, se abre una sola vez */
 const GiftCard = ({ step, open, ready, now, onClick }: { step: Step; open: boolean; ready: boolean; now: boolean; onClick: () => void }) => (
   <button className={`step is-gift ${open ? 'done' : ready ? 'ready' : ''} ${now ? 'now' : ''}`} onClick={onClick} aria-label={open ? 'Omamori ya abierto' : ready ? `Abrir el omamori${now ? ', te toca' : ''}` : 'Omamori cerrado'}>
-    <span className="step-tile"><OmamoriArt className="gift-art" color="azul" />{!open && !ready && <span className="gift-lock" aria-hidden><Icon name="lock" size={14} /></span>}</span>
+    <span className="step-tile"><OmamoriArt className="gift-art" color="azul" /></span>
     <span className="step-name">{step.name}</span>
   </button>
 )
