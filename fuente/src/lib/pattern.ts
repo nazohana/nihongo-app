@@ -3,6 +3,7 @@
  * Cada una tiene que ver con su zona o su animal. En la cabecera y las tarjetas va en dorado y crema sobre un tono oscuro, como el camino de niveles (path.css); en el mapa, solo un color claro.
  */
 import type { CSSProperties } from 'react'
+import { ZONES } from '../data/route'
 
 /** Color en el mapa, tono oscuro, ancho y alto de la baldosa, y sus líneas («olas», las de waves) o rellenos (con `fill`) */
 type Pattern = [color: string, dark: string, w: number, h: number, lines: string, fill?: string]
@@ -60,8 +61,6 @@ const circle = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 
 const HOME: Record<string, string> = {
   // Lunares de mameshibori, grandes y pequeños
   vocabulario: tile(56, 56, blot(circle(14, 14, 8) + circle(42, 42, 8) + circle(42, 14, 3) + circle(14, 42, 3), .18)),
-  // Seigaiha, las olas
-  japon: tile(54, 27, `<g transform="scale(1.5)">${waves('#34658f')}</g>`),
   // Las ondas del sonido
   karaoke: tile(60, 60, line(circle(30, 30, 21) + circle(30, 30, 11), '#fff3d6', .3)),
   // Viñetas
@@ -79,10 +78,15 @@ const HOME: Record<string, string> = {
   // Kikkō, el caparazón de la tortuga
   ruta: tile(54, 93.53, `<g transform="scale(1.5)">${line('M18 0v10.39M18 10.39L0 20.78M18 10.39l18 10.39M0 20.78v20.79M36 20.78v20.79M0 41.57l18 10.39 18-10.39M18 51.96v10.39', '#fff3d6', .2)}</g>`),
 }
+/** Trama de «Conoce Japón»: la de la zona, la misma que en la Ruta, sobre el azul de Home y en crema suave, porque sus dibujos ya tienen mucho detalle */
+const zoneBack = (id: string) => {
+  const [, , w, h, lines, fill] = PATTERNS[ZONES.find((z) => z.id === id)?.topic ?? 't05']
+  return tile(w * SCALE, h * SCALE, `<g transform="scale(${SCALE})">${lines === 'olas' ? waves('#34658f') : (fill ? blot(fill, .12) : '') + (lines ? line(lines, '#fff3d6', .22) : '')}</g>`)
+}
 /** Trama de un header de Home. `img`: su dibujo, que si trae el fondo pintado necesita la máscara de scripts/tramas_home.py para no tapar las figuras */
 export function homePattern(place: string, img: string): CSSProperties | undefined {
-  const back = HOME[place.replace(/-n\d$/, '')]
-  return back ? { backgroundImage: back, '--flat': img.startsWith('zona-') ? 'linear-gradient(#000, #000)' : `url(./media/trama-${img}.webp)` } as CSSProperties : undefined
+  const zone = img.startsWith('zona-'), back = zone ? zoneBack(img.slice(5)) : HOME[place.replace(/-n\d$/, '')]
+  return back ? { backgroundImage: back, '--flat': zone ? 'linear-gradient(#000, #000)' : `url(./media/trama-${img}.webp)` } as CSSProperties : undefined
 }
 /** Solo el color, para las cartas pequeñas del mapa */
 export const colorOf = (topic: string) => PATTERNS[topic]?.[0]
