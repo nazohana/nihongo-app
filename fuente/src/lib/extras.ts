@@ -58,9 +58,6 @@ function isMoreWeekly({ more }: Zone, s: State, week: string): boolean {
   return !!mine && !(weekScore(mine, week) in s.completed)
 }
 
-/** De qué trata la actividad de una zona */
-export const moreTitle = ({ more }: Zone): string => ('mission' in more ? themes().find((t) => t.id === more.mission)! : 'story' in more ? stories().find((x) => x.id === more.story)! : SONGS.find((x) => x.id === more.song)!).title
-
 /** El test de la actividad de una zona */
 export function moreSpec(zone: Zone, s: State, week: string): QuizSpec {
   const { more } = zone, w = isMoreWeekly(zone, s, week) ? week : undefined

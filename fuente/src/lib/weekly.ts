@@ -2,6 +2,7 @@
  * Lo que toca cada semana (de lunes a lunes) en el karaoke y en las historietas, y lo que se vende de ellos en la tienda.
  * La nota de la semana se guarda en State.completed con la clave <id>@<lunes>, además de la mejor de siempre.
  */
+import { SONG_ABOUT } from '../data/about'
 import { SONGS } from '../data/songs'
 import { addDays } from './badges'
 import { boughtItems } from './pearls'
@@ -11,6 +12,8 @@ import type { Song } from './types'
 
 export const weekScore = (id: string, week: string) => `${id}@${week}`
 export const songId = (s: Song) => 'song-' + s.id
+/** De dónde viene la canción, para sus tarjetas */
+export const songAbout = (s: Song) => SONG_ABOUT[s.id] ?? s.credit
 export const storyId = (s: Story) => 'story-' + s.id
 const byId = <T extends { id: string }>(list: T[], id?: string) => list.find((x) => x.id === id)
 

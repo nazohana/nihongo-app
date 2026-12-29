@@ -29,7 +29,7 @@ import type { Topic } from './types'
 import { orResume } from './unfinished'
 import { weekOf } from './badges'
 import { shortEs } from './visual'
-import { songId, storyId, weeklySong, weeklyStories } from './weekly'
+import { songAbout, songId, storyId, weeklySong, weeklyStories } from './weekly'
 
 export interface Reel {
   id: string
@@ -84,8 +84,8 @@ function weekly(s: State, week: string): Reel[][] {
   const song = weeklySong(week), { story } = weeklyStories(s, week)
   const seen = (id: string) => (x: State) => `${id}@${week}` in x.completed
   return [
-    [{ id: songId(song), tag: 'Karaoke', back: 't10', img: `./heads/${song.id}.webp`, over: 'Karaoke', title: toKana(song.title), text: `${song.es}. Escucha la canción de esta semana y practica con sus palabras.`, what: 'cantando', done: seen(songId(song)), spec: () => songSpec(song, week) }],
-    [{ id: storyId(story), tag: 'Historieta', back: 't12', img: `./scenes/${story.pages[0].pic}.webp`, over: 'Historieta', title: story.title, text: 'Lee la historieta de esta semana y responde 5 preguntas.', what: 'leyendo', done: seen(storyId(story)), spec: () => storySpec(story, week) }],
+    [{ id: songId(song), tag: 'Karaoke', back: 't10', img: `./heads/${song.id}.webp`, over: 'Karaoke', title: toKana(song.title), text: `${song.es}. ${songAbout(song)}`, what: 'cantando', done: seen(songId(song)), spec: () => songSpec(song, week) }],
+    [{ id: storyId(story), tag: 'Historieta', back: 't12', img: `./scenes/${story.pages[0].pic}.webp`, over: 'Historieta', title: story.title, text: story.about, what: 'leyendo', done: seen(storyId(story)), spec: () => storySpec(story, week) }],
   ]
 }
 
