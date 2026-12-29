@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
 import { EXPERIENCE_DETAILS } from '../data/experiences'
 import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES, shopAvatars, type Experience } from '../data/shop'
@@ -21,13 +21,14 @@ import { setPhoto, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Deadline } from './Deadline'
 import { photoName } from './Badges'
-import { PEARL, DealPrice, Price } from './Pearls'
+import { PriceCta, PEARL, DealPrice, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { LoosePiece, Stone } from './Stone'
 import { SpiritButtons } from './Spirit'
 import { kindName, spiritOf, useCare } from '../lib/spirits'
 import type { SpiritKind } from '../data/spirits'
 import { dot, dotted } from '../lib/dot'
+import { showSnack } from './Snackbar'
 import { HeroHeader, ImgTag, SectionHero } from './ui'
 import './shop.css'
 import './deals.css'
@@ -53,7 +54,7 @@ function Card({ p, note, kind, off, wide }: { p: Product; note?: string; kind?: 
         {kind && <span className={`kind-tag kind-${kind}`}>{kindName(kind)}</span>}
         <b><Ja text={p.title} /></b>
         {(off ?? note) && <small>{dotted(off ?? note)}</small>}
-        {!p.free && <DealPrice n={p.price} was={p.deal?.was} />}
+        <PriceCta>{p.free ? 'Gratis' : <DealPrice n={p.price} was={p.deal?.was} />}</PriceCta>
       </span>
     </button>
   )
@@ -72,19 +73,36 @@ function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolea
       <span className="shop-info">
         <b>{e.title}</b>
         <small>{dot(e.note)}</small>
-        {/* Parece un botón, pero toda la carta es el botón que abre el detalle: ahí se consigue */}
-        <span className={`exp-price ${mine || !EXPERIENCES_OPEN ? 'off' : ''}`}><Price n={e.price} /></span>
+        <PriceCta off={mine || !EXPERIENCES_OPEN}><Price n={e.price} /></PriceCta>
       </span>
     </button>
   )
 }
 
-/** Página de una experiencia: fotos, qué se hace y el botón, desactivado mientras no se venda */
+/** Por qué no se puede pagar ese precio, si faltan perlas */
+function useShort(price: number) {
+  const left = price - useStore((s) => balance(s.pearls))
+  return left > 0 ? `No tienes suficientes perlas: te ${left === 1 ? 'falta' : 'faltan'} ${left.toLocaleString('es-ES')}.` : undefined
+}
+/** Botón de comprar del detalle de un producto. `why`: por qué no se puede comprar; sale desactivado, y al tocarlo lo dice en un aviso */
+function BuyButton({ why, onBuy, children }: { why?: string; onBuy: () => void; children: ReactNode }) {
+  const tell = (el: HTMLElement) => {
+    // En una página, el aviso sale justo encima del botón, mida lo que mida
+    document.documentElement.style.setProperty('--over-cta', `${window.innerHeight - el.getBoundingClientRect().top + 14}px`)
+    showSnack({ text: why })
+  }
+  return <button className="btn primary wide buy-btn" aria-disabled={!!why} onClick={(e) => (why ? tell(e.currentTarget) : onBuy())}>{children}</button>
+}
+
+/** Página de una experiencia: fotos, qué se hace y el botón, fijo abajo y desactivado si no se puede conseguir */
 function ExperienceView({ e, group, mine, nextMonth, today, onBack }: { e: Experience; group: string; mine: boolean; nextMonth: string; today: string; onBack: () => void }) {
   const d = EXPERIENCE_DETAILS[e.id]
   const photo = (n: number) => `./experiencias/${e.id}-${n}.webp`
+  const p = experience(e, today)
+  const short = useShort(e.price)
+  const why = !EXPERIENCES_OPEN ? 'Esta experiencia no está disponible actualmente.' : mine ? `Ya es tuya este mes. Vuelve el 1 de ${nextMonth}.` : short
   return (
-    <div className="page detail exp">
+    <div className="page exp detail">
       <HeroHeader over={group} title={e.title} jp={d.jp} img={photo(1)} onBack={onBack} />
       <p className="exp-intro">{d.intro}</p>
       <div className="exp-photos">{d.photos.map((alt, i) => <img key={alt} src={photo(i + 2)} alt={alt} draggable={false} />)}</div>
@@ -101,21 +119,18 @@ function ExperienceView({ e, group, mine, nextMonth, today, onBack }: { e: Exper
           {[...d.notes, `Se puede conseguir una vez al mes y vuelve el día 1.${EXPERIENCES_OPEN ? '' : ' La estamos preparando, así que algún detalle puede cambiar.'}`].map((n) => <li key={n}><p>{n}</p></li>)}
         </ul>
       </section>
-      <div className="exp-buy">
-        <Price n={e.price} />
-        <button className="btn primary" disabled={!EXPERIENCES_OPEN || mine} onClick={() => askBuy(experience(e, today))}>{!EXPERIENCES_OPEN ? 'Próximamente' : mine ? `Vuelve el 1 de ${nextMonth}` : 'Obtener'}</button>
-      </div>
+      <div className="sticky-cta"><BuyButton why={why} onBuy={() => askBuy(p)}>Obtener por <Price n={e.price} /></BuyButton></div>
     </div>
   )
 }
 
 /** Un intento del Test JLPT: al pagarlo empieza */
 function ExamProduct({ level, start }: { level: ExamLevel; start: StartQuiz }) {
-  const { title, open, label, first } = useJlptTry(level, start)
+  const { title, open, label, first, paid } = useJlptTry(level, start)
   return (
     <button className="shop-card" onClick={open}>
       <span className="shop-art"><img src={examArt(level)} alt="" draggable={false} />{label && <ImgTag text={first ? 'Primer intento gratis' : label} />}</span>
-      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas.</small>{!label && <Price n={PRICES.jlpt[level]} />}</span>
+      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas.</small><PriceCta>{paid ? 'Continuar' : label ? 'Gratis' : <Price n={PRICES.jlpt[level]} />}</PriceCta></span>
     </button>
   )
 }
@@ -124,8 +139,8 @@ function OwnedAvatar({ photo }: { photo: string }) {
   const on = useStore((s) => s.photo) === photo
   return (
     <button className="shop-card" aria-pressed={on} onClick={() => setPhoto(photo)}>
-      <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /><ImgTag text={on ? '✓ Te acompaña' : 'Cuidar'} /></span>
-      <span className="shop-info"><b>{photoName(photo)}</b></span>
+      <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /><ImgTag text="✓ Tuyo" /></span>
+      <span className="shop-info"><b>{photoName(photo)}</b><PriceCta off={on}>{on ? 'Te acompaña' : 'Cuidar'}</PriceCta></span>
     </button>
   )
 }
@@ -309,7 +324,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [])
-  const left = p.price - total
+  const left = p.price - total, short = useShort(p.price)
   return (
     <div className={`modal buy ${bought ? 'party' : ''}`} onClick={close}>
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={toKana(p.title)} onClick={(e) => e.stopPropagation()}>
@@ -337,13 +352,13 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
           </>
         ) : (
           <>
-            <button className="btn primary wide buy-btn" disabled={left > 0} onClick={() => {
+            <BuyButton why={short} onBuy={() => {
               if (!buy(p.key, p.price, p.deal?.key)) return
               if (p.go) { close(); p.go.run(); return }
               setBought(true)
               const sound = BUY_SOUND[p.key.split('/')[1]]
               if (sound) playPrize(sound)
-            }}>{p.price ? <>{p.go?.label ?? 'Comprar'} por <Price n={p.price} /></> : p.go?.label ?? p.free}</button>
+            }}>{p.price ? <>{p.go?.label ?? 'Comprar'} por <Price n={p.price} /></> : p.go?.label ?? p.free}</BuyButton>
             <button className="link promo-later" onClick={close}>Ahora no</button>
           </>
         )}
