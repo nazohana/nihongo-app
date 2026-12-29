@@ -10,6 +10,6 @@
 .notice-face { position: absolute; left: 50%; bottom: -7px; box-sizing: border-box; width: 56px; height: 56px; margin-left: -28px; border: 2.5px solid #3a251b; border-radius: 50%; overflow: hidden; }
 /* Algo bloqueado: el candado, pegado a la izquierda del pergamino; el texto, a su derecha; y la cara, 16px más grande */
 .notice.is-locked { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; padding: 34px 42px 78px 36px; text-align: left; }
-.notice-lock { grid-row: 1 / span 2; align-self: center; width: 64px; height: 64px; margin: 0 -11px; object-fit: contain; }
+.notice-lock { grid-row: 1 / span 2; align-self: center; width: 64px; height: 64px; margin: 0 -11px 0 -3px; object-fit: contain; }
 .is-locked :is(h2, p) { margin-inline: 0; text-wrap: pretty; }
 .is-locked .notice-face { width: 72px; height: 72px; margin-left: -36px; bottom: -15px; }
