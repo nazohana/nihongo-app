@@ -6,7 +6,7 @@
 import { LEVEL_AVATARS } from '../data/shop'
 import { PIECES, weekOf } from './badges'
 import { addOmamori, between, giveLevelGold, levelAvatars, LEVEL_PEARLS, PIECE_CHANCE, piecesOf, quietly, specialPrize } from './pearls'
-import { isGold, LEVEL_KEY, levelTopics, SEED } from './modules'
+import { isGold, LEVEL_KEY, levelTopics, SEED, topicWon } from './modules'
 import { seeded } from './random'
 import { getState, level, notifyTestRecorded, totalXp, type State } from './store'
 
@@ -44,7 +44,7 @@ export function levelPrizes(s: State, to: number): LevelPrize[] {
   for (const [key, n] of Object.entries(pearls)) {
     const m = LEVEL_KEY.exec(key)
     if (m?.[3] === 'dorado') got.set(+m[5], { lv: +m[5], ...(m[4].includes('~') ? { kind: 'avatar', avatar: m[4].replace('~', '/') } : { kind: m[4] as PrizeKind }), pearls: n, gold: true, got: true })
-    else if (m) got.set(+m[5], { lv: +m[5], kind: (m[1] ?? m[2] ?? m[3] ?? 'perlas') as PrizeKind, pearls: n, ...(m[3] && (m[3] === 'tema' ? { topic: m[4] } : { avatar: `nivel/${m[4]}` })), got: true })
+    else if (m) got.set(+m[5], { lv: +m[5], kind: (m[1] ?? m[2] ?? m[3] ?? 'perlas') as PrizeKind, pearls: n, ...(m[3] && (m[3] === 'tema' ? { topic: topicWon(m[4], +m[5]) } : { avatar: `nivel/${m[4]}` })), got: true })
   }
   const owned = levelAvatars(pearls)
   const left = LEVEL_AVATARS.map((a) => a.id).filter((id) => !owned.includes(id))
