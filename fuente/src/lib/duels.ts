@@ -11,7 +11,7 @@ import { TOPICS, topicsOf } from '../data/topics'
 import type { QuizSpec } from '../components/Quiz'
 import { addDays, weekOf } from './badges'
 import { botScore, botsNow, chance } from './bots'
-import { loadTest, saveTest } from './jlpt'
+import { saveTest } from './jlpt'
 import { hasContent } from './lesson'
 import { giveLevelPrizes } from './levels'
 import { buildSubsTest } from './mix'
@@ -57,7 +57,8 @@ type Duels = State['duels']
 /** Un duelo y su id */
 export type DuelEntry = Duel & { id: string }
 
-export const duelSave = (id: string) => `duelo-${id}`
+/** Donde guardaban su test las versiones anteriores: se borra al acabar el duelo */
+const duelSave = (id: string) => `duelo-${id}`
 const startOf = (d: Duel) => (d.by === 'yo' ? d.at : d.later ?? d.accepted ?? d.at)
 export const deadline = (d: Duel) => startOf(d) + (startOf(d) < OLD_UNTIL ? OLD_HOURS : DUEL_HOURS) * HOUR
 /** El que está en marcha o a la espera de respuesta: solo hay uno a la vez */
@@ -146,11 +147,10 @@ export function answerChallenge({ id, ...duel }: DuelEntry, answer: 'accept' | '
 }
 
 /* ---------- jugar ---------- */
-/** Mi test de un duelo; si se dejó a medias, sigue por la misma pregunta */
+/** Mi test de un duelo. Si se cierra sin acabarlo, se empieza de nuevo con otras preguntas */
 export function duelTest({ id, rival, topics, n = MAX_LENGTH }: DuelEntry): QuizSpec {
-  const saved = loadTest(duelSave(id))
   const subs = TOPICS.filter((t) => topics.includes(t.id)).flatMap((t) => t.subtopics.filter(hasContent))
-  return { title: `Duelo con ${rival.name}`, scope: 'duelo', activities: saved?.activities ?? buildSubsTest(subs, n), completes: [], duel: id, saved }
+  return { title: `Duelo con ${rival.name}`, scope: 'duelo', activities: buildSubsTest(subs, n), completes: [], duel: id }
 }
 export function playDuel(id: string, correct: number, total: number) {
   update((s) => { const d = s.duels[id]; if (d && !d.end) d.mine ??= { correct, total, at: Date.now() } })

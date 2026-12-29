@@ -27,7 +27,7 @@ export function NextStop({ start, onOpen }: { start: StartQuiz; onOpen: () => vo
   const state = useStore((s) => s), { completed } = state
   const next = currentTopic(state), step = stepNow(state)
   const gift = pointNow(state)
-  const left = useUnfinished((scope) => scope === (step?.id ?? 'exam-N5'))
+  const left = useUnfinished((scope) => scope === 'exam-N5')
   /** Hecho todo lo abierto: qué zona viene después y con qué nivel, si queda alguna */
   const open = visibleTopics(state, 'N5'), closed = next ? undefined : topicsOf('N5').find((t) => !open.includes(t))
   const level = closed && opensAt(state, closed.id)
@@ -38,7 +38,7 @@ export function NextStop({ start, onOpen }: { start: StartQuiz; onOpen: () => vo
   if (step && begun) {
     const card = cardOf(step), [title, text, cta] = STOPS[step.id] ?? [card.title, card.text, 'Hacer la lección']
     return <WeeklyModule all="Ver toda la Ruta" place="parada" art={{ figure: <StopArt key={step.id} step={step} />, back: stopBack(step) }} onOpen={onOpen} over={[...new Set([step.topic.title, step.name])].join(' · ')} title={title} text={text}
-      button={{ label: left ? continueLabel(left.saved) : cta, onClick: () => start(testOf(step)) }} />
+      button={{ label: cta, onClick: () => start(testOf(step)) }} />
   }
   return (
     <WeeklyModule all="Ver toda la Ruta" place="parada" img="japon" onOpen={onOpen} title={step ? 'Comienza aquí tu aprendizaje' : closed ? '¡Vas al día!' : '¡Ruta completada!'}
