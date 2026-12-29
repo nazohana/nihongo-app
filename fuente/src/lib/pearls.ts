@@ -279,15 +279,15 @@ export type OmamoriColor = 'azul' | 'verde' | 'oro'
 type Kind = 'perlas' | 'mensaje' | 'x2' | 'x3' | 'protector' | 'pieza' | 'avatar' | 'examen' | 'sube'
 /** Qué trae cada uno, de cada 100 veces, y cuántas perlas. «sube»: al tocarlo pasa al color siguiente, y se sortea con la tabla de ese. */
 export const OMAMORI: Record<OmamoriColor, { share: Partial<Record<Kind, number>>; pearls: readonly [number, number]; next?: OmamoriColor }> = {
-  azul: { share: { perlas: 50, mensaje: 20, x2: 20, sube: 10 }, pearls: [5, 15], next: 'verde' },
-  verde: { share: { perlas: 60, x2: 15, x3: 10, protector: 5, pieza: 5, sube: 5 }, pearls: [15, 50], next: 'oro' },
-  oro: { share: { perlas: 65, avatar: 5, examen: 5, pieza: 5, protector: 10, x3: 10 }, pearls: [50, 100] },
+  azul: { share: { perlas: 40, mensaje: 23, x2: 23, sube: 14 }, pearls: [5, 15], next: 'verde' },
+  verde: { share: { perlas: 50, x2: 17, x3: 12, protector: 7, pieza: 7, sube: 7 }, pearls: [15, 50], next: 'oro' },
+  oro: { share: { perlas: 55, avatar: 7, examen: 7, pieza: 7, protector: 12, x3: 12 }, pearls: [50, 100] },
 }
 
 const randomPrayer = () => PRAYERS[between(0, PRAYERS.length - 1)]
 
 /** De cada omamori de nivel; el resto de las veces trae su premio normal */
-export const X2_CHANCE = 0.2, EXAM_CHANCE = 0.05
+export const X2_CHANCE = 0.23, EXAM_CHANCE = 0.08
 /** Un X2 para el próximo día, si no hay ya un X2 o X3: solo puede haber uno por día */
 function giftX2() {
   const day = nextBoost()
@@ -319,7 +319,7 @@ export function giveDayPiece(piece: number) {
 
 /** Lo que da el omamori de un nivel */
 export const LEVEL_PEARLS = [5, 30] as const
-export const PIECE_CHANCE = 0.1
+export const PIECE_CHANCE = 0.3
 /** Da premios sin abrir su ventana: `give` los guarda y no queda ninguno en la cola */
 export function quietly(give: () => void) {
   const before = queue

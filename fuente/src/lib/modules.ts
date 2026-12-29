@@ -18,13 +18,17 @@ export const climbsFor = (k: number): number => (k < 1 ? 0 : climbsFor(k - 1) + 
 /** Cada tantos niveles, el premio es un omamori dorado (lib/levels.ts) */
 export const GOLD_EVERY = 15
 export const isGold = (lv: number) => lv % GOLD_EVERY === 0
-/** Niveles subidos desde `from` con los que sale el tema de la posición `i`, con `first` al principio. Si cae en un nivel con omamori dorado, espera al siguiente. */
-const climbsTo = (from: number, i: number, first: number, count = climbsFor) => { const n = count(i + 1 - first); return isGold(from + n + 1) ? n + 1 : n }
+/** Cada tantos niveles, un espíritu exclusivo, salvo donde va el omamori dorado */
+export const SPIRIT_EVERY = 5
+export const isSpirit = (lv: number) => lv % SPIRIT_EVERY === 0 && !isGold(lv)
+/** Niveles subidos desde `from` con los que sale el tema de la posición `i`, con `first` al principio. Si cae en un nivel con omamori dorado, espera al siguiente; si cae en el de un espíritu, sale en el anterior. */
+const climbsTo = (from: number, i: number, first: number, count = climbsFor) => { const n = count(i + 1 - first), lv = from + n + 1; return isGold(lv) ? n + 1 : count === climbsFor && isSpirit(lv) ? n - 1 : n }
 /** Hasta este día los primeros salían antes, tras subir estos niveles: a quien ya los tenía no se le cierran, y siguen siendo el premio de su nivel de entonces */
 const BEFORE = '2026-12-29'
 const climbsBefore = (k: number) => [0, 2, 4, 6, 8, 11][k] ?? Infinity
 /** Nivel en el que sale el tema de la posición `i` del N5 */
 export const n5Level = (i: number) => climbsTo(0, i, FIRST_TOPICS.N5) + 1
+export const n5Levels = () => topicsOf('N5').slice(FIRST_TOPICS.N5).map((_, i) => n5Level(i + FIRST_TOPICS.N5))
 
 /** Semilla del reparto, y parte de las claves de los premios. Es el año en que se estrenó, de cuando el nivel empezaba de nuevo cada enero: no cambiarla, o se moverían y se volverían a dar. */
 export const SEED = '2026'
