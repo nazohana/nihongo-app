@@ -11,6 +11,8 @@ export function browserNow(): Browser | null {
 
 /** Abierta desde su icono, no en el navegador */
 export const isInstalled = () => !!(navigator as { standalone?: boolean }).standalone || matchMedia('(display-mode: standalone)').matches
+/** Instalada en un iPad. Solo los navegadores de Apple tienen `navigator.standalone`; el iPad dice ser un Mac, así que se distingue del iPhone por el tamaño */
+export const isIpadApp = () => 'standalone' in navigator && isInstalled() && Math.min(screen.width, screen.height) >= 700
 
 /** iPhone o iPad en el navegador: la app instalada empieza vacía, así que lo que se gane aquí no llega a ella. */
 export const mustInstall = () => isIos() && !isInstalled()
