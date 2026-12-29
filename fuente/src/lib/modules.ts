@@ -15,10 +15,16 @@ const wait = (n: number) => (n ? Math.ceil(1 + n / 2) : 2)
 /** Niveles subidos con los que sale el desbloqueo número `k` (desde 1): en los niveles 3, 5, 7, 10, 13, 17, 21… */
 export const climbsFor = (k: number): number => (k < 1 ? 0 : climbsFor(k - 1) + wait(k - 1))
 
+/** Cada tantos niveles, el premio es un omamori dorado (lib/levels.ts) */
+export const GOLD_EVERY = 15
+export const isGold = (lv: number) => lv % GOLD_EVERY === 0
+/** Niveles subidos desde `from` con los que sale el tema de la posición `i`. Si cae en un nivel con omamori dorado, espera al siguiente. */
+const climbsTo = (from: number, i: number) => { const n = climbsFor(i + 1 - FIRST_TOPICS); return isGold(from + n + 1) ? n + 1 : n }
+
 /** Semilla del reparto, y parte de las claves de los premios. Es el año en que se estrenó, de cuando el nivel empezaba de nuevo cada enero: no cambiarla, o se moverían y se volverían a dar. */
 export const SEED = '2026'
-/** nivel/2026/5, nivel/perlas/2026/5 (también x2 y examen), nivel/pieza/<lunes>/2026/5, nivel/avatar/<id>/2026/5, nivel/tema/<id>/2026/5 y, de cuando los niveles eran por mes, nivel/2026-12/5 */
-export const LEVEL_KEY = /^nivel\/(?:(perlas|x2|examen)\/|(pieza)\/[^/]+\/|(avatar|tema)\/([^/]+)\/)?\d{4}(?:-\d\d)?\/(\d+)$/
+/** nivel/2026/5, nivel/perlas/2026/5 (también x2 y examen), nivel/pieza/<lunes>/2026/5, nivel/avatar/<id>/2026/5, nivel/tema/<id>/2026/5, nivel/dorado/<qué traía>/2026/15 y, de cuando los niveles eran por mes, nivel/2026-12/5 */
+export const LEVEL_KEY = /^nivel\/(?:(perlas|x2|examen)\/|(pieza)\/[^/]+\/|(avatar|tema|dorado)\/([^/]+)\/)?\d{4}(?:-\d\d)?\/(\d+)$/
 const climbs = (xp: number) => level(xp).lv - 1
 /** Niveles subidos: no baja al perder puntos en un duelo, si ya se dio el premio */
 const levelsClimbed = (s: Pick<State, 'xp' | 'log' | 'duels' | 'pearls'>) =>
@@ -59,24 +65,27 @@ const started = (s: State, t: Topic) => {
 /** Se ve sin que haga falta subir de nivel. `i`: su posición en la lista de su nivel del JLPT */
 const already = (s: State, jlpt: Jlpt, t: Topic, i: number) => allOpen(s, jlpt) || openKey(jlpt, t.id) in s.pearls || i < FIRST_TOPICS + oldTopics(s, jlpt) || started(s, t)
 
+/** Temas que ya han sido el premio de un nivel, y de cuál */
+const wonTopics = (s: State) => new Map(Object.keys(s.pearls).map((k) => LEVEL_KEY.exec(k)).filter((x) => x?.[3] === 'tema').map((x) => [x![4], +x![5]]))
+
 export function visibleTopics(s: State, jlpt: Jlpt): Topic[] {
-  const up = levelsClimbed(s) - fromOf(s, jlpt), won = new Set(Object.keys(s.pearls).map((k) => LEVEL_KEY.exec(k)).filter((x) => x?.[3] === 'tema').map((x) => x![4]))
-  return topicsOf(jlpt).filter((t, i) => already(s, jlpt, t, i) || climbsFor(i + 1 - FIRST_TOPICS) <= up || won.has(t.id))
+  const from = fromOf(s, jlpt), up = levelsClimbed(s) - from, won = wonTopics(s)
+  return topicsOf(jlpt).filter((t, i) => already(s, jlpt, t, i) || climbsTo(from, i) <= up || won.has(t.id))
 }
 
 /** Cuántos niveles hay que subir para que salga el siguiente módulo; null si ya se ven todos */
 export function levelsToNext(s: State, jlpt: Jlpt): number | null {
-  const seen = visibleTopics(s, jlpt), i = topicsOf(jlpt).findIndex((t) => !seen.includes(t))
-  return i < 0 ? null : climbsFor(i + 1 - FIRST_TOPICS) - (levelsClimbed(s) - fromOf(s, jlpt))
+  const seen = visibleTopics(s, jlpt), from = fromOf(s, jlpt), i = topicsOf(jlpt).findIndex((t) => !seen.includes(t))
+  return i < 0 ? null : climbsTo(from, i) - (levelsClimbed(s) - from)
 }
 
 export interface LevelTopic { id: string; /** Ya se ve en Temas */ open: boolean; /** Se tenía sin llegar a ese nivel: por el Test JLPT, por haberlo empezado o por la regla de antes */ had: boolean }
 /** Los temas que son el premio de un nivel del camino */
 export function levelTopics(s: State): Map<number, LevelTopic> {
-  const out = new Map<number, LevelTopic>()
+  const out = new Map<number, LevelTopic>(), won = wonTopics(s)
   for (const jlpt of s.unlocked.N4 ? (['N5', 'N4'] as const) : (['N5'] as const)) {
     const seen = visibleTopics(s, jlpt), from = fromOf(s, jlpt)
-    topicsOf(jlpt).forEach((t, i) => { if (i >= FIRST_TOPICS) out.set(from + climbsFor(i + 1 - FIRST_TOPICS) + 1, { id: t.id, open: seen.includes(t), had: already(s, jlpt, t, i) }) })
+    topicsOf(jlpt).forEach((t, i) => { if (i >= FIRST_TOPICS) out.set(won.get(t.id) ?? from + climbsTo(from, i) + 1, { id: t.id, open: seen.includes(t), had: already(s, jlpt, t, i) }) })
   }
   return out
 }
