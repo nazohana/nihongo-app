@@ -1,8 +1,8 @@
-.invite-card { margin: 0 0 24px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
+.invite-card { margin: 0 0 24px; border: var(--border); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); overflow: hidden; }
 .invite-art { display: block; width: 100%; aspect-ratio: 7 / 3; object-fit: cover; }
 .invite-card .invite-art { border-bottom: var(--border); }
 .invite-body { padding: 16px 16px 20px; }
-.invite-body h2 { margin: 0 0 16px; font-size: max(10px, calc(22px + var(--fs, 0px))); }
+.invite-body h2 { margin: 0 0 16px; }
 .invite-body p { margin: 0; }
 .invite-body .btn.invite-cta { margin: 16px 0 12px; }
 .invite-modal .invite-art { margin-top: 16px; border: var(--border); border-radius: 4px; }

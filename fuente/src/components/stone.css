@@ -106,7 +106,7 @@
 /* Cuidado del espíritu, en Perfil (Spirit.tsx) */
 .spirit-card { display: block; padding: 40px 46px; margin-bottom: 24px; background: none; font: inherit; text-align: left; cursor: pointer; }
 /* Su texto, como el de los avisos (notice.css) */
-.spirit-card b { font-weight: 600; font-size: max(13px, calc(18px + var(--fs, 0px))); color: inherit; }
+.spirit-card b { font-weight: 700; font-size: max(13px, calc(18px + var(--fs, 0px))); color: inherit; }
 .spirit-card :is(b, p) { text-wrap: pretty; }
 .spirit-card p { margin-top: 6px; line-height: inherit; }
 .spirit-card:active { transform: scale(.985); }

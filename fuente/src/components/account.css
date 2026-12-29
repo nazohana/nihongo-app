@@ -20,7 +20,7 @@
 .btn.outline { background: none; box-shadow: none; }
 .btn.outline:active { transform: none; background: rgba(70, 50, 38, .08); }
 /* En Perfil, sin haber entrado */
-.card-section.account-card { margin: 0 0 24px; padding: 16px 18px 20px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); }
+.card-section.account-card { margin: 0 0 24px; padding: 16px 18px 20px; border: var(--border); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); }
 .account-card .account-form { margin: 0 auto; }
 .modal-card.account-modal { width: min(560px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; text-align: left; border-radius: 4px; }
 .account-modal > * { margin: 0; flex-shrink: 0; }

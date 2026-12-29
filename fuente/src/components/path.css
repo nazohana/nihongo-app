@@ -9,7 +9,7 @@
 /* Con muchos premios por recoger: un botón para todos y, al acabar, lo que traían */
 .path-left .path-all { pointer-events: auto; margin: 0 auto 12px; }
 .path-sum .prize-round { width: 34px; height: 34px; object-fit: cover; border: 2px solid var(--ink); border-radius: 50%; }
-.path-sum { pointer-events: auto; max-width: 420px; margin: 0 auto 12px; padding: 12px; border: var(--border); border-radius: 4px; background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.path-sum { pointer-events: auto; max-width: 420px; margin: 0 auto 12px; padding: 12px; border: var(--border); border-radius: var(--round-card); background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
 .path-sum ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; max-height: 32vh; overflow-y: auto; margin: 10px 0 12px; padding: 0; list-style: none; }
 .path-sum .level-prize { position: static; width: auto; height: auto; margin: 0; filter: none; }
 .path-sum li { display: flex; align-items: center; gap: 8px; font-size: min(4.2vw, max(13px, calc(15px + var(--fs, 0px)))); }
