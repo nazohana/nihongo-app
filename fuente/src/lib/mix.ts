@@ -152,7 +152,7 @@ export function buildVocabTest(words: VocabWord[], n = testLength()): Activity[]
 
 /** Actividades de «Practicar N5» y «Practicar N4» */
 export const PRACTICE_LENGTH = { N5: PLACE_LENGTH, N4: 20 } as const
-/** Práctica de un nivel entero: mezcla gramática de todos los temas y vocabulario. La del N5 sirve además para saber por dónde se va en la Ruta (lib/place.ts): lo que queda por elegir sale de los temas con menos preguntas. */
+/** Práctica de un nivel entero: mezcla gramática de todos los temas y vocabulario. La del N5, si parece fácil, sirve además para avanzar en la Ruta (lib/place.ts): lo que queda por elegir sale de los temas con menos preguntas. */
 export function buildExam(level: 'N5' | 'N4', n: number = PRACTICE_LENGTH[level]): Activity[] {
   const subs = TOPICS.filter((t) => t.level === level).flatMap((t) => t.subtopics).filter((s) => s.items.length)
   const asked = new Asked()

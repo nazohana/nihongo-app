@@ -30,7 +30,7 @@ function ExamCards({ start, level }: { start: StartQuiz; level: Level }) {
   return (
     <>
       <WeeklyCard repeat img={`./covers/${examCover(level).replace('exam', 'practica')}.webp`} tag="Práctica" title={`Practicar ${level}`} pct={app || undefined}
-        text={<>{PRACTICE_LENGTH[level]} actividades de todas las rutas. Gratis y sin límite.{level === 'N5' && ' Tu sitio en la Ruta avanza con lo que sepas.'}{at(left?.saved)}</>}
+        text={<>{PRACTICE_LENGTH[level]} actividades de todas las rutas. Gratis y sin límite.{at(left?.saved)}</>}
         cta={left ? goOn(left.saved, 'prueba') : 'Empezar prueba'} onOpen={() => start(left ? resume(left) : appExam(level))} />
       <WeeklyCard repeat img={`./covers/${examCover(level)}.webp`} tag="Test JLPT" title={jlpt.title} pct={real || undefined} disabled={jlpt.short > 0}
         text={<>{JLPT_LENGTH} preguntas en unos {jlpt.minutes} minutos. Puedes salir y seguir más tarde.{locked && <> <b>Con un {EXAM_PASS}% de aciertos desbloqueas el N4.</b></>}{jlpt.first && <> Luego, {PRICES.jlpt[level]} perlas por intento.</>}{jlpt.short > 0 && <> <b>Te faltan {jlpt.short} perlas.</b></>}{at(jlpt.saved)}</>}
