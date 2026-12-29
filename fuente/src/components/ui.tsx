@@ -57,8 +57,8 @@ export function Switch({ on, onChange, label, sub }: { on: boolean; onChange: (v
   return (
     <label className="switch-row">
       <span className="switch-label">{label}{sub && <small>{dotted(sub)}</small>}</span>
-      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
-      <span className="check-box" aria-hidden>✓</span>
+      <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      <span className="switch" aria-hidden />
     </label>
   )
 }

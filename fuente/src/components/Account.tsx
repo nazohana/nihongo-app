@@ -9,15 +9,17 @@ import { showSnack } from './Snackbar'
 import { Notice } from './Notice'
 import './account.css'
 
-/** «Tu cuenta», en Perfil: sin haber entrado, una tarjeta debajo del nivel (top); después, tras los ajustes */
-export function AccountSection({ top }: { top?: boolean }) {
+/** Al abrir la app, hasta que se sabe si la sesión sigue abierta, se da por buena */
+export const signedOut = (a: ReturnType<typeof useAccount>) => !a.uid || (!!a.checked && !a.signedIn)
+
+/** Tu cuenta: sin haber entrado, una tarjeta en Perfil, debajo del nivel (top); después, en su página, «Mi cuenta» (onOpen) */
+export function AccountSection({ top, onOpen }: { top?: boolean; onOpen?: () => void }) {
   const a = useAccount()
-  // Al abrir la app, hasta que se sabe si la sesión sigue abierta, se da por buena
-  const out = !a.uid || (!!a.checked && !a.signedIn)
+  const out = signedOut(a)
   const was = useRef(out)
   useEffect(() => {
     // La tarjeta desaparece al entrar: se dice que ha ido bien (la ventana del final del test ya lo dice ella)
-    if (top && was.current && !out && !document.querySelector('.quiz')) showSnack({ text: <b>Ya has entrado en tu cuenta.</b>, action: 'Ver', onAction: () => document.getElementById('cuenta')?.scrollIntoView() })
+    if (top && was.current && !out && !document.querySelector('.quiz')) showSnack({ text: <b>Ya has entrado en tu cuenta.</b>, action: 'Ver', onAction: onOpen })
     was.current = out
   }, [top, out])
   const [open, setOpen] = useState<'privacidad' | 'borrar' | null>(null)
@@ -25,7 +27,7 @@ export function AccountSection({ top }: { top?: boolean }) {
   if (out !== !!top) return null
   return (
     <section className={`card-section ${out ? 'account-card' : ''}`} id="cuenta">
-      <h2>Tu cuenta</h2>
+      {out && <h2>Tu cuenta</h2>}
       {!out ? (
         <>
           <p>Has entrado como <b className="account-email">{a.email}</b></p>
@@ -98,7 +100,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
     <div className="modal" onClick={onClose}>
       <form className="modal-card account-modal" role="dialog" aria-modal="true" aria-label="Borrar la cuenta" onClick={(e) => e.stopPropagation()} onSubmit={(e) => void submit(e)}>
         <h2>¿Borrar tu cuenta?</h2>
-        <p>Se borran para siempre <b>{a.email}</b>, el progreso guardado en la nube y tu entrada del ranking. El progreso de este dispositivo se queda aquí; para quitarlo también, usa «Borrar progreso».</p>
+        <p>Se borran para siempre <b>{a.email}</b>, el progreso guardado en la nube y tu entrada del ranking. El progreso de este dispositivo se queda aquí; para quitarlo también, usa «Borrar progreso», en «Mis datos».</p>
         {needsGoogle && <p>Primero tienes que confirmar con Google que eres tú.</p>}
         {!a.google && !a.canDelete && <label>Tu contraseña<input type="password" required autoFocus autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>}
         {a.error && <p className="sync-error" role="alert">{a.error}</p>}
