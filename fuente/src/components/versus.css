@@ -42,7 +42,7 @@
 @keyframes face-tense { 50% { transform: scale(1.018, .985); } }
 .versus-face img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 .1px #fff3d6) drop-shadow(1.5px 0 #fff3d6) drop-shadow(-1.5px 0 #fff3d6) drop-shadow(0 -1.5px #fff3d6); }
 .face-right > .face-tense > img { scale: -1 1; }
-.versus-medal { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border: 1.2cqw solid #fff3d6; border-radius: 50%; outline: .7cqw solid #3a2018; background: #fff3d6; }
+.versus-medal { position: relative; display: block; aspect-ratio: 1; border: 1.2cqw solid #fff3d6; border-radius: 50%; outline: .7cqw solid #3a2018; background: #fff3d6; }
 .versus-face.is-medal { width: min(46cqw, var(--stage) * .7); top: calc(var(--stage) * .46); left: 25cqw; translate: -50% -50%; }
 .face-right.is-medal { left: 75cqw; }
 /* El degradado de detrás del texto, como en las cabeceras */

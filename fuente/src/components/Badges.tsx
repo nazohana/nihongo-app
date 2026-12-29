@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Clouds } from './Clouds'
 import { Face } from './Face'
 import { useBack } from '../lib/back'
 import { Ja } from '../lib/furigana'
@@ -45,7 +46,7 @@ import { Header, Icon } from './ui'
 /** Dibujo de un badge; la leyenda, con su marco. El id dice qué badge es: ver lib/badges.ts. Con loop, el brillo se repite. */
 export function Badge({ id, className = '', loop }: { id: string; className?: string; loop?: boolean }) {
   const b = badgeInfo(id)
-  return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} whole={!!b.art} label={`${b.es}, ${b.label}`} className={className} loop={loop} /> : null
+  return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} whole={!!b.art} clouds={b.art || b.tier === 'leyenda' ? id : undefined} label={`${b.es}, ${b.label}`} className={className} loop={loop} /> : null
 }
 
 
@@ -56,7 +57,7 @@ export function Avatar() {
   const mine = useMyFrame()
   const { tier, ring } = own ?? mine
   const mood = useCare()?.mood
-  return <Medal tier={tier} ring={ring} photo={photo ?? ''} mood={mood} near label={`Tu espíritu${mood ? `, ${MOODS[mood]}` : ''}, ${frameName(tier)}`} className="avatar" />
+  return <Medal tier={tier} ring={ring} photo={photo ?? ''} mood={mood} near cloudsUp={14} label={`Tu espíritu${mood ? `, ${MOODS[mood]}` : ''}, ${frameName(tier)}`} className="avatar" />
 }
 
 const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
@@ -104,6 +105,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
             const legend = id.startsWith('leyenda/') && badgeInfo(id)
             return <button key={id} className="photo-opt is-resting" aria-pressed={photo === id} aria-label={id ? photoName(id) : 'Gato'} onClick={() => setPhoto(id)}>
               {legend ? <Medal tier={legend.tier} ring={legend.ring} photo={id} label="" className="" /> : <Face photo={id} mood={photo === id ? care?.mood : undefined} />}
+              {!legend && <Clouds photo={id} />}
             </button>
           })}
         </div>
@@ -119,7 +121,7 @@ const GLOW: Partial<Record<Tier, number>> = { oro: 3, diamante: 6, platino: 5, l
 const SPARKS = [[13, 30, 12], [86, 24, 14], [50, 9, 11], [18, 80, 13], [82, 74, 11], [60, 38, 9]]
 
 /** Con photo es la foto de alguien, con la cara centrada; con img, el dibujo entero. whole: el dibujo llega hasta el borde y se aleja para que quepa en el círculo; el fondo, liso, sigue con su propio color. */
-function Medal({ tier, ring, img, whole, photo, mood, near, label, className, loop = false }: { tier: Tier; ring?: string; img?: string; whole?: boolean; photo?: string; mood?: Mood; near?: boolean; label: string; className: string; loop?: boolean }) {
+function Medal({ tier, ring, img, whole, photo, mood, near, clouds = photo, cloudsUp, label, className, loop = false }: { tier: Tier; ring?: string; img?: string; whole?: boolean; photo?: string; mood?: Mood; near?: boolean; /** De quién son las nubes, si no es una foto */ clouds?: string; cloudsUp?: number; label: string; className: string; loop?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null)
   const glows = !!GLOW[tier]
   useEffect(() => { if (glows) return watchGlow(ref.current!, loop) }, [glows, loop])
@@ -135,6 +137,7 @@ function Medal({ tier, ring, img, whole, photo, mood, near, label, className, lo
         <span className="medal-sheen" />
         {SPARKS.slice(0, GLOW[tier]).map(([x, y, s], i) => <span key={i} className="medal-spark" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${i * 0.2}s` }} />)}
       </>}
+      {clouds !== undefined && <Clouds photo={clouds} up={cloudsUp} />}
     </span>
   )
 }

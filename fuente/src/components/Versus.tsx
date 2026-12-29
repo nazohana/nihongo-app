@@ -5,6 +5,7 @@ import type { Scene } from '../lib/animos'
 import { seeded } from '../lib/random'
 import { spiritOf } from '../lib/spirits'
 import { Animo } from './Animo'
+import { Clouds } from './Clouds'
 import { Face } from './Face'
 import './versus.css'
 
@@ -44,7 +45,7 @@ function battle(who: Fighter[], fight: string): (Scene | undefined)[] {
 }
 
 /** Quien no tiene dibujos de combate (un espíritu de la tienda sin ellos, una leyenda) sale en un medallón con su foto */
-const Medal = ({ photo }: { photo?: string }) => <span className="versus-medal"><Face photo={photo} /></span>
+const Medal = ({ photo }: { photo?: string }) => <span className="versus-medal"><Face photo={photo} /><Clouds photo={photo} /></span>
 
 function Entrance({ who, scene, side }: { who: Fighter; scene?: Scene; side: 'left' | 'right' }) {
   const ground = scene?.id && SHEETS[scene.id]
