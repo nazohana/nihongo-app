@@ -16,7 +16,7 @@ import './continue.css'
 
 /** Más llenarían Home: las demás salen al acabar estas, y siguen en su apartado (ContinueIn) */
 const MAX = 3
-const ALPHABET: Record<string, string> = { hira: 'hira-basico', kata: 'kata-basico', kanji: 'kanji-numeros' }
+const ALPHABET: Record<string, string> = { hira: 'hira-basico', kata: 'kata-basico', kanji: 'kanji-numeros', 'hira-sueltos': 'hira-basico', 'kata-sueltos': 'kata-basico', 'kanji-sueltos': 'kanji-numeros' }
 
 /** Qué se continúa, para su botón, y su dibujo. `art`: la trama de detrás, si va sin fondo */
 function lookOf({ scope, exam, mission }: QuizSpec): { what: string; img: string; art?: CSSProperties } {
