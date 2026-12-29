@@ -907,7 +907,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .badge-section { margin-top: 24px; }
 .badge-section:not(.puzzle-card) h2 { display: flex; justify-content: space-between; align-items: baseline; }
 .badge-count { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); }
-.badge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.badge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 20px; margin: 12px 0; padding: 0 6px; }
 .badge-box { aspect-ratio: 1; padding: 0; display: grid; place-items: center; border: 2px dashed var(--muted); border-radius: 50%; color: var(--muted); font-weight: 700; font-size: clamp(16px, 3vw, 26px); }
 .badge-box.won { border: 0; }
 .badge-box:not(.won):active { background: var(--green-soft); }
@@ -981,8 +981,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .medal-pop { animation: medal-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes medal-pop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .medal-pop { animation: none; } }
-@media (min-width: 768px) { .badge-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; } }
-@media (max-width: 600px) { .badge-grid { gap: 10px; } }
+@media (min-width: 768px) { .badge-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 18px; } }
 /* Especiales: el de leyenda, 1,5 veces más grande que los demás */
 .badge-special { --w: 120px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin: 12px 0; }
 .badge-special .badge-box { width: var(--w); }
@@ -1116,12 +1115,12 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .photo-sheet { display: flex; flex-direction: column; align-items: center; }
 .photo-sheet .avatar { width: 150px; margin-bottom: 12px; }
 .photo-sheet h3 { width: 100%; text-align: left; margin: 24px 0 16px; font-size: max(12px, calc(17px + var(--fs, 0px))); }
-.photo-sheet .photo-grid { width: 100%; box-sizing: border-box; padding: 0 4px 6px; }
+.photo-sheet .photo-grid { width: 100%; box-sizing: border-box; padding: 0 8px 8px; }
 /* «Listo» siempre a la vista, aunque haya muchos espíritus */
 .photo-done { position: sticky; bottom: 0; z-index: 1; width: 100%; padding: 14px 0 max(24px, env(safe-area-inset-bottom)); background: var(--card); }
 .sheet-body:has(> .photo-sheet) { padding-bottom: 0; }
-.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px; }
-.photo-opt { padding: 0; aspect-ratio: 1; border-radius: 50%; border: 2.5px solid var(--ink); overflow: hidden; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 14px 20px; }
+.photo-opt { padding: 0; aspect-ratio: 1; border-radius: 50%; border: 2.5px solid var(--ink); position: relative; }
 .photo-opt:has(.medal) { border: 0; }
 .photo-opt[aria-pressed=true] { box-shadow: 0 0 0 4px var(--green); }
 .photo-opt:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }

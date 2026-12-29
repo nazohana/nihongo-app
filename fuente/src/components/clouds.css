@@ -1,0 +1,3 @@
+/* Nubes de los avatares (Clouds.tsx). Van en un contenedor redondo sin recorte, por delante del marco, y no reciben toques. Sin z-index: el lápiz y la comida de Perfil quedan delante */
+.spirit-clouds { position: absolute; inset: 0; pointer-events: none; }
+.spirit-clouds > img { position: absolute; max-width: none; }
