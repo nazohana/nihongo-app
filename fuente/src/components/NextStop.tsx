@@ -5,9 +5,9 @@ import { SUB_DESC } from '../data/subinfo'
 import { topicsOf } from '../data/topics'
 import { visibleTopics } from '../lib/modules'
 import { cutOf, patternOf } from '../lib/pattern'
-import { currentTopic, opensAt, practice, stepNow, testOf, type Step } from '../lib/route'
+import { claimTopicOmamori } from '../lib/pearls'
+import { currentTopic, opensAt, pointNow, practice, stepNow, testOf, type Step } from '../lib/route'
 import { ROUTE_SEEN, useStore } from '../lib/store'
-import { TORII_LENGTH, TORII_PCT, toriiNo } from '../lib/torii'
 import { continueLabel, useUnfinished } from '../lib/unfinished'
 import { shortEs } from '../lib/visual'
 import { StopArt, stopBack } from './StopArt'
@@ -18,8 +18,7 @@ export const wordsLine = (words: { es: string }[]) => `${words.length} palabras:
 
 /** Cómo se presenta cada paso de la Ruta en su tarjeta: lo que se va a aprender */
 export const cardOf = ({ kind, id, name, topic, sub }: Step): { tag: string; img: string; art?: CSSProperties; title: string; text: string } => (
-  kind === 'torii' ? { tag: 'Torii', img: `./ruta/torii-${toriiNo(id)}.webp`, art: patternOf(topic.id), title: name, text: `Repasa las ${toriiNo(id) * 2} primeras rutas en ${TORII_LENGTH} preguntas. Con un ${TORII_PCT}% podrás seguir.` }
-    : kind === 'test' ? { tag: 'Test final', img: './covers/exam.webp', title: topic.title, text: 'Comprueba todo lo que has aprendido en esta ruta.' }
+  kind === 'test' ? { tag: 'Test final', img: './covers/exam.webp', title: topic.title, text: 'Comprueba todo lo que has aprendido en esta ruta.' }
     : kind === 'vocab' ? { tag: 'Vocabulario', img: cutOf(topic.id), art: patternOf(id), title: topic.title, text: `Aprende ${wordsLine(sub!.words!)}` }
       : { tag: 'Gramática', img: cutOf(id), art: patternOf(id), title: name, text: SUB_DESC[id] })
 
@@ -27,15 +26,18 @@ export const cardOf = ({ kind, id, name, topic, sub }: Step): { tag: string; img
 export function NextStop({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
   const state = useStore((s) => s), { completed } = state
   const next = currentTopic(state), step = stepNow(state)
+  const gift = pointNow(state)
   const left = useUnfinished((scope) => scope === (step?.id ?? 'exam-N5'))
   /** Hecho todo lo abierto: qué zona viene después y con qué nivel, si queda alguna */
   const open = visibleTopics(state, 'N5'), closed = next ? undefined : topicsOf('N5').find((t) => !open.includes(t))
   const level = closed && opensAt(state, closed.id)
   /** Ya se ha visitado la Ruta, o algún paso tiene nota */
   const begun = state.seen.includes(ROUTE_SEEN) || Object.keys(completed).some((id) => /^t(?!00)\d\d/.test(id))
+  if (gift?.kind === 'gift') return <WeeklyModule all="Ver toda la Ruta" place="parada" art={{ figure: <StopArt key={gift.id} step={gift} />, back: stopBack(gift) }} onOpen={onOpen} over={`${gift.topic.title} · Omamori`} title="¡Te espera un omamori!" text="Has aprobado el test final. Abre tu amuleto para seguir el camino."
+    button={{ label: 'Abrir el omamori', onClick: () => claimTopicOmamori(gift.topic.id) }} />
   if (step && begun) {
     const card = cardOf(step), [title, text, cta] = STOPS[step.id] ?? [card.title, card.text, 'Hacer la lección']
-    return <WeeklyModule all="Ver toda la Ruta" place="parada" art={{ figure: <StopArt key={step.id} step={step} />, back: stopBack(step) }} onOpen={onOpen} over={step.kind === 'torii' ? `Rutas 1 ${toriiNo(step.id) > 1 ? 'a' : 'y'} ${toriiNo(step.id) * 2} · Test acumulado` : [...new Set([step.topic.title, step.name])].join(' · ')} title={title} text={text}
+    return <WeeklyModule all="Ver toda la Ruta" place="parada" art={{ figure: <StopArt key={step.id} step={step} />, back: stopBack(step) }} onOpen={onOpen} over={[...new Set([step.topic.title, step.name])].join(' · ')} title={title} text={text}
       button={{ label: left ? continueLabel(left.saved) : cta, onClick: () => start(testOf(step)) }} />
   }
   return (

@@ -1,15 +1,15 @@
 /** La ruta del N5 (views/Route.tsx): los puntos de cada zona, cuál toca y por dónde pasa el camino. Qué zonas están abiertas lo decide lib/modules.ts. */
 import type { QuizSpec } from '../components/Quiz'
-import { ZONES, type Point, type Zone } from '../data/route'
+import { FLOOR, fromOf, giftOf, stepOf, TO, ZONES, type Point, type Zone } from '../data/route'
 import { topicsOf } from '../data/topics'
 import { appExam, DONE_PCT, hasContent, subTest, topicTest } from './lesson'
-import { levelTopics, visibleTopics } from './modules'
+import { levelTopics, omamoriPair, visibleTopics } from './modules'
 import type { State } from './store'
-import { isTorii, TORII_PCT, toriiId, toriiNo, toriiTest } from './torii'
+import { isTorii, TORII_PCT, toriiId, toriiTest, toriiTopics } from './torii'
 import type { Subtopic, Topic } from './types'
 import { resume, unfinishedOf } from './unfinished'
 
-export interface Step { /** Con lo que se guarda su nota */ id: string; kind: 'vocab' | 'grammar' | 'test' | 'torii'; name: string; topic: Topic; sub?: Subtopic }
+export interface Step { /** Con lo que se guarda su nota */ id: string; kind: 'vocab' | 'grammar' | 'test' | 'gift' | 'torii'; name: string; topic: Topic; sub?: Subtopic }
 
 export function stepsOf(topic: Topic, zone: Zone): Step[] {
   let n = 0
@@ -21,11 +21,17 @@ export function stepsOf(topic: Topic, zone: Zone): Step[] {
   ]
 }
 
-/** El torii que hay tras una zona, uno cada dos: el test de todo lo estudiado hasta ahí */
-export function toriiAfter(topic: Topic): Step | undefined {
-  const id = toriiId(topic)
-  return id ? { id, kind: 'torii', name: `Practica los ${toriiNo(id) * 2} temas`, topic } : undefined
+/** El torii de una zona: el test de todo lo estudiado hasta ella */
+export function toriiIn(topic: Topic): Step {
+  const id = toriiId(topic), n = toriiTopics(id).length
+  return { id, kind: 'torii', name: n > 1 ? `Practica los ${n} temas` : 'Practica 1 tema', topic }
 }
+
+/** El omamori que hay cada dos zonas, tras el test final de la segunda: un punto más del camino, que hay que abrir para seguir. Su id es con el que se guarda en State.pearls */
+export const giftAfter = (topic: Topic): Step | undefined => (omamoriPair(topic) ? { id: `tema/${topic.id}`, kind: 'gift', name: 'Omamori', topic } : undefined)
+export const isOpen = (s: State, gift: Step) => gift.id in s.pearls
+/** Se puede abrir: el test final de su zona está aprobado y aún no se ha abierto. Vale aunque ya se haya pasado de largo */
+export const canOpen = (s: State, gift: Step) => isDone(s.completed, gift.topic.id) && !isOpen(s, gift)
 
 type Marks = State['completed']
 export const isDone = (completed: Marks, id: string) => (completed[id] ?? 0) >= (isTorii(id) ? TORII_PCT : DONE_PCT)
@@ -34,21 +40,19 @@ export const nextIn = (steps: Step[], completed: Marks) => (isDone(completed, st
 /** Hasta dónde llega el camino recorrido: el número de puntos seguidos */
 export const reached = (steps: Step[], completed: Marks) => { const next = nextIn(steps, completed); return next ? steps.indexOf(next) : steps.length }
 
-/** El torii que hay que cruzar para salir de una zona ya superada. No cierra el paso a quien ya había completado alguna ruta de más allá. */
-function toriiDue(s: State, topic: Topic): Step | undefined {
-  const torii = toriiAfter(topic), all = topicsOf('N5')
-  return torii && isDone(s.completed, topic.id) && !isDone(s.completed, torii.id) && !all.slice(all.indexOf(topic) + 1).some((t) => isDone(s.completed, t.id)) ? torii : undefined
-}
-
 const allDone = (s: State) => s.exams.some((e) => e.level === 'N5' && e.mode === 'jlpt' && e.pass)
-/** La zona en la que se está: la primera abierta sin superar o sin cruzar su torii. Con el Test JLPT N5 aprobado, ninguna: la ruta está superada entera */
-export const currentTopic = (s: State) => (allDone(s) ? undefined : visibleTopics(s, 'N5').find((t) => !isDone(s.completed, t.id) || toriiDue(s, t)))
-/** La primera ruta abierta sin superar, haya o no un torii antes */
-export const topicToDo = (s: State) => (allDone(s) ? undefined : visibleTopics(s, 'N5').find((t) => !isDone(s.completed, t.id)))
+/** La zona en la que se está: la primera abierta sin superar. Con el Test JLPT N5 aprobado, ninguna: la ruta está superada entera */
+export const currentTopic = (s: State) => (allDone(s) ? undefined : visibleTopics(s, 'N5').find((t) => !isDone(s.completed, t.id)))
 /** La lección que toca */
 export function stepNow(s: State): Step | undefined {
   const topic = currentTopic(s)
-  return topic && (nextIn(stepsOf(topic, ZONES.find((z) => z.topic === topic.id)!), s.completed) ?? toriiDue(s, topic))
+  return topic && nextIn(stepsOf(topic, ZONES.find((z) => z.topic === topic.id)!), s.completed)
+}
+/** Lo que toca en el camino: el omamori sin abrir que hay antes de la zona en la que se está o, si no, la lección. No cierra el paso a quien ya había empezado esa zona */
+export function pointNow(s: State): Step | undefined {
+  const open = visibleTopics(s, 'N5'), here = currentTopic(s), before = here ? open[open.indexOf(here) - 1] : allDone(s) ? undefined : open[open.length - 1]
+  const gift = before && giftAfter(before), begun = here && (Object.keys(s.completed).some((id) => id.startsWith(here.id)) || s.tests.some((x) => x.scope?.startsWith(here.id)))
+  return gift && !begun && canOpen(s, gift) ? gift : stepNow(s)
 }
 /** Su nombre, en una frase */
 export const lessonName = ({ name }: Step) => name.replace('…', '')
@@ -62,6 +66,7 @@ export const opensAt = (s: State, topic: string) => [...levelTopics(s)].find(([,
 
 /** El test de un punto; si se dejó a medias, sigue por donde iba */
 const fresh = ({ id, kind, name, sub, topic }: Step) => (kind === 'torii' ? toriiTest(id, name) : sub ? subTest(sub) : topicTest(topic))
+/** No vale para el omamori, que no tiene test */
 export const testOf = (step: Step): QuizSpec => { const left = unfinishedOf(step.id); return left ? resume(left) : fresh(step) }
 /** Sin nada pendiente: práctica del N5 */
 export const practice = (): QuizSpec => { const left = unfinishedOf('exam-N5'); return left ? resume(left) : appExam('N5') }
@@ -82,22 +87,29 @@ export function curve(road: Point[]): Point[] {
   return [...out, road[road.length - 1]]
 }
 
-/** Lo que se separa de más el test, por su tejado: parte de un tramo */
-const TEMPLE = .176
-/** Lo que se aparta de sus vecinas la carta que toca, que es mayor */
-const BIG = .08
-/** Lo que baja además la primera cuando toca: su tejado queda junto al río */
-const FIRST = .07
-/** `n` puntos por el camino, con el mismo hueco entre carta y carta. `now`: la que toca */
-export function spread(line: Point[], n: number, now = -1): Point[] {
-  const top = line[0][1], tall = line[line.length - 1][1] - top
-  /** Altura de cada uno, en tramos */
-  const at = [now === 0 ? BIG + FIRST : 0]
-  for (let k = 1; k < n; k++) at.push(at[k - 1] + 1 + (k === n - 1 ? TEMPLE : 0) + (k === now || k - 1 === now ? BIG : 0))
-  return at.map((h, k) => {
-    const y = k === n - 1 ? top + tall : top + (tall * h) / at[n - 1], i = Math.max(1, line.findIndex((p) => p[1] >= y - .001)), [a, b] = [line[i - 1], line[i]]
-    return [a[0] + (b[0] - a[0]) * ((y - a[1]) / (b[1] - a[1] || 1)), y]
-  })
+/** El camino de una zona, en el orden en que se recorre: del test de la anterior (o de donde empieza la Ruta) al suyo, que está ya en el puente del mapa de encima, `above` */
+export function wayOf(zone: Zone, above: Zone, first: boolean): Point[] {
+  const far = curve(above.road).filter(([, y]) => y >= fromOf(above)).map(([x, y]): Point => [x, y - stepOf(above)])
+  const line = [...far, ...curve(zone.road)].sort((a, b) => b[1] - a[1])
+  return line.filter(([, y]) => y <= (first ? zone.tall - FLOOR : fromOf(zone)))
+}
+
+/** Lo que se separa de más la primera carta del test de abajo, por su tejado: parte de un tramo. Del omamori, que no lleva, un poco menos */
+const TEMPLE = .15
+/** Lo que se apartan de la carta que toca, que es mayor, la de abajo y la de encima, que tiene su tejado debajo */
+const UNDER = .07, OVER_ROOF = .14
+/** Los `n` puntos de una zona, de abajo arriba y con el mismo hueco entre carta y carta. `now`: el que toca; -1, el que hay justo debajo de la zona */
+export function spread(line: Point[], zone: Zone, n: number, gift: boolean, now?: number): Point[] {
+  const from = gift ? giftOf(zone) : fromOf(zone)
+  /** Distancia de cada uno al principio, en tramos */
+  const at: number[] = []
+  for (let k = 0; k < n; k++) at.push((at[k - 1] ?? (gift ? -.03 : TEMPLE)) + 1 + (k === now ? UNDER : k - 1 === now ? OVER_ROOF : 0))
+  return at.map((h) => pointAt(line, from - ((from - TO) * h) / at[n - 1]))
+}
+/** El punto del camino que está a una altura */
+export function pointAt(line: Point[], y: number): Point {
+  const at = line.findIndex((p) => p[1] <= y + .001), i = at < 0 ? line.length - 1 : Math.max(1, at), [a, b] = [line[i - 1], line[i]]
+  return [a[0] + (b[0] - a[0]) * Math.min(1, (y - a[1]) / (b[1] - a[1] || 1)), y]
 }
 
 /** Qué parte de una línea se ha recorrido al llegar a un punto suyo (de 0 a 1) */

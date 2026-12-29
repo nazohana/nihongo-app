@@ -22,7 +22,7 @@ import { WeeklyModule } from '../components/Weekly'
 import { DealsSection } from '../components/Deals'
 import { DONE_PCT, dueOf, hasContent, subTest, topicTest } from '../lib/lesson'
 import { askLesson, lessonPrices } from '../lib/locks'
-import { lessonName, practice, stepNow, testOf } from '../lib/route'
+import { lessonName, pointNow, practice, testOf } from '../lib/route'
 import { orResume } from '../lib/unfinished'
 import { testLength } from '../lib/pace'
 import { AccountPromo, StreakOffer } from '../components/Account'
@@ -128,7 +128,7 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
   /** El omamori que hay tras un tema, si le toca: uno cada dos temas. Se abre con los dos temas de antes completados. */
   const omamoriOf = (t: Topic) => {
     const pair = omamoriPair(t)
-    return pair && { pair, status: `tema/${t.id}` in state.pearls ? 'open' as const : pair.every((x) => progress(x).complete) ? 'ready' as const : 'locked' as const }
+    return pair && { pair, status: `tema/${t.id}` in state.pearls ? 'open' as const : (name === 'N5' ? [t] : pair).every((x) => progress(x).complete) ? 'ready' as const : 'locked' as const }
   }
   return (
     <SectionPage title={`Practicar ${name}`} jp={`${name}の練習{れんしゅう}`} img={`practica-${low}`} lead="Toca una ruta para ver su teoría y practicarla. Al final te espera el examen." onBack={onBack}>
@@ -166,18 +166,18 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
 
 /** Entrada a la pestaña Ruta, con los temas del N5 */
 function RouteCard({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
-  const step = stepNow(useStore((s) => s))
+  const step = pointNow(useStore((s) => s)), gift = step?.kind === 'gift' && step
   return (
-    <WeeklyModule all="Ver toda la Ruta" place="ruta" img="japon" title="¿A qué esperas? Aprende ya japonés" text={step?.kind === 'torii' ? `Te espera un torii: «${step.name}» y podrás seguir.` : step ? `Paso a paso, como recomiendan. Tu próxima lección es «${lessonName(step)}», de la ruta «${step.topic.title}».` : 'Has hecho todas las lecciones abiertas. ¡Repásalas para no olvidarlas!'} onOpen={onOpen}
-      button={{ label: step ? (step.kind === 'torii' ? 'Cruzar el torii' : 'Hacer la lección') : 'Repasar el N5', onClick: () => start(step ? testOf(step) : practice()) }} />
+    <WeeklyModule all="Ver toda la Ruta" place="ruta" img="japon" title="¿A qué esperas? Aprende ya japonés" text={gift ? `Tienes un omamori por abrir en la ruta «${gift.topic.title}». Ábrelo para seguir el camino.` : step ? `Paso a paso, como recomiendan. Tu próxima lección es «${lessonName(step)}», de la ruta «${step.topic.title}».` : 'Has hecho todas las lecciones abiertas. ¡Repásalas para no olvidarlas!'} onOpen={onOpen}
+      button={gift ? { label: 'Abrir el omamori', onClick: () => claimTopicOmamori(gift.topic.id) } : { label: step ? 'Hacer la lección' : 'Repasar el N5', onClick: () => start(step ? testOf(step) : practice()) }} />
   )
 }
 
-/** El omamori que hay en la línea cada dos temas: cerrado hasta completar los dos (`pair`), se abre una sola vez */
+/** El omamori que hay en la línea cada dos temas: cerrado hasta completar los dos (`pair`) o, en el N5, el segundo, como en la Ruta. Se abre una sola vez */
 function TopicOmamori({ pair: [first, last], status }: { pair: [Topic, Topic]; status: 'locked' | 'ready' | 'open' }) {
-  const label = status === 'open' ? 'Omamori ya abierto' : status === 'ready' ? `Abrir el omamori de «${first.title}» y «${last.title}»` : `Omamori cerrado: completa «${first.title}» y «${last.title}»`
+  const label = status === 'open' ? 'Omamori ya abierto' : status === 'ready' ? `Abrir el omamori de «${first.title}» y «${last.title}»` : `Omamori cerrado: completa ${last.level === 'N5' ? '' : `«${first.title}» y `}«${last.title}»`
   const tap = () => status === 'ready' ? claimTopicOmamori(last.id)
-    : showSnack({ text: status === 'open' ? 'Ya has abierto este omamori.' : <>Completa <b>«{first.title}»</b> y <b>«{last.title}»</b> con un {DONE_PCT}% o más para abrir este omamori.</> })
+    : showSnack({ text: status === 'open' ? 'Ya has abierto este omamori.' : <>Completa {last.level !== 'N5' && <><b>«{first.title}»</b> y </>}<b>«{last.title}»</b> con un {DONE_PCT}% o más para abrir este omamori.</> })
   return (
     <button className={`topic-omamori is-${status}`} aria-label={label} onClick={tap}>
       <OmamoriArt className="weekly-omamori" color="azul" />

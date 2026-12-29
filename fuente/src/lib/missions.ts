@@ -17,7 +17,7 @@ import { buildVocabTest } from './mix'
 import { visibleTopics } from './modules'
 import { testLength } from './pace'
 import { giveGoldOmamori, weeklyPrize } from './pearls'
-import { isDone, stepsOf, topicToDo, toriiAfter, type Step } from './route'
+import { currentTopic, isDone, stepsOf, toriiIn, type Step } from './route'
 import { getState, level, studyDay, totalXp, type State } from './store'
 import type { Topic } from './types'
 import { songId, storyId, weeklySong, weeklyStories, weekScore } from './weekly'
@@ -74,9 +74,9 @@ export const weeklyCat = (s: State, week: string) => claimed(s, week, CATS) ?? c
 
 /* ---------- la Ruta ---------- */
 const stepsIn = (topic: Topic) => stepsOf(topic, ZONES.find((z) => z.topic === topic.id)!)
-const ROUTE_IDS = new Set(topicsOf('N5').flatMap((t) => [...stepsIn(t), toriiAfter(t)].flatMap((x) => x?.id ?? [])))
+const ROUTE_IDS = new Set(topicsOf('N5').flatMap((t) => [...stepsIn(t), toriiIn(t)].map((x) => x.id)))
 /** La ruta que hay que superar: aquella en la que se está o la que ya se ha superado con la misión. No hay con todo lo abierto superado. */
-export const zoneTopic = (s: State, week: string) => claimed(s, week, topicsOf('N5')) ?? topicToDo(s)
+export const zoneTopic = (s: State, week: string) => claimed(s, week, topicsOf('N5')) ?? currentTopic(s)
 /** La zona que viene después, si ya está abierta */
 export function zoneAfter(s: State, topic: Topic) {
   const next = ZONES[ZONES.findIndex((z) => z.topic === topic.id) + 1]
