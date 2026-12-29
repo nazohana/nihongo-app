@@ -3,6 +3,7 @@ import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { Chev, Header, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
 import { ContinueIn } from '../components/Continue'
+import { GroupButton, PickingBar, PickingTop, usePicking, type Picking } from '../components/Picking'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { buildKanaTest, buildKanjiTest } from '../lib/engine'
@@ -28,13 +29,26 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
   useEffect(() => setMode(null), [home])
   useEffect(() => { if (kanji) setMode('kanji') }, [kanji])
   useBack(!!mode, () => setMode(null))
+  const pick = usePicking()
+  // Lo elegido es de una sola página
+  useEffect(pick.clear, [mode])
   const completed = useStore((s) => s.completed)
   const script = SCRIPTS.find((s) => s.id === mode)
   const next = script && SCRIPTS[SCRIPTS.indexOf(script) + 1]
+  /** Test solo de lo elegido. No completa ningún grupo */
+  const practice = () => {
+    const kanji = script!.id === 'kanji', n = pick.picked.size, len = testLength()
+    const made = kanji ? buildKanjiTest(KANJI.filter((k) => pick.picked.has(k.k)), len) : buildKanaTest(KANA.filter((k) => pick.picked.has(k.k)), len)
+    // Los letreros de relleno pueden ser de otras letras (を no sale en ninguno): fuera
+    const activities = made.filter((a) => a.refs.some((r) => pick.picked.has(r.id)))
+    start({ title: `${n} ${script!.title.toLowerCase()}`, scope: script!.id + '-sueltos', activities, completes: [] })
+    pick.clear()
+  }
   if (script) return (
     <div className="page detail" key={script.id}>
+      <PickingTop pick={pick} onBack={() => setMode(null)} />
       <HeroHeader title={script.title} jp={script.jp} img={`./heads/${script.img}.webp`} onBack={() => setMode(null)} />
-      {script.id === 'kanji' ? <KanjiSection start={start} /> : <KanaSection script={script.id} start={start} />}
+      {script.id === 'kanji' ? <KanjiSection start={start} pick={pick} /> : <KanaSection script={script.id} start={start} pick={pick} />}
       {next && (
         <div className="sub-grid alpha-list">
           <button className="sub-card" onClick={() => setMode(next.id)}>
@@ -48,6 +62,7 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
           </button>
         </div>
       )}
+      <PickingBar pick={pick} unit={script.title.toLowerCase()} src={script.id === 'kanji' ? 'kanji' : 'kana'} onPractice={practice} />
     </div>
   )
   return (
@@ -75,7 +90,7 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
   )
 }
 
-function KanaSection({ script, start }: { script: Exclude<Mode, 'kanji'>; start: StartQuiz }) {
+function KanaSection({ script, start, pick }: { script: Exclude<Mode, 'kanji'>; start: StartQuiz; pick: Picking }) {
   const groups = KANA_GROUPS.filter((g) => g.id.startsWith(script))
   const [sel, setSel] = useState(new Set([groups[0].id]))
   const completed = useStore((s) => s.completed)
@@ -87,7 +102,7 @@ function KanaSection({ script, start }: { script: Exclude<Mode, 'kanji'>; start:
     <>
       <section className="card-section">
         <h2>Practica</h2>
-        <p className="muted">Toca un grupo para ver sus caracteres y practicarlo, o marca varios y practica todo mezclado.</p>
+        <p className="muted">Toca un grupo para ver sus caracteres y practicarlo, o marca varios y practica todo mezclado. Para practicar caracteres sueltos, mantén pulsado uno o toca «Seleccionar».</p>
         <PickGrid unit={['grupo', 'grupos']} selected={sel} setSelected={setSel} onStart={begin}
           items={groups.map((g) => ({ id: g.id, title: g.title, desc: `${KANA.filter((k) => k.group === g.id).length} caracteres`, img: `./cards/${g.id}.webp`, pct: completed[g.id] }))}
           onOpen={(id) => document.getElementById('g-' + id)?.scrollIntoView({ behavior: 'smooth' })} />
@@ -97,20 +112,20 @@ function KanaSection({ script, start }: { script: Exclude<Mode, 'kanji'>; start:
           <h2>{g.title} <Progress pct={completed[g.id]} /></h2>
           <div className="kana-grid">
             {KANA.filter((k) => k.group === g.id).map((k) => (
-              <button key={k.k} className="kana-cell" onClick={() => speak(k.k)}>
+              <button key={k.k} {...pick.card(k.k, () => speak(k.k))}>
                 <span lang="ja">{k.k}</span>
                 <small>{k.r.split('/')[0]}</small>
               </button>
             ))}
           </div>
-          <button className="btn wide" onClick={() => start({ title: g.title, scope: g.id, activities: buildKanaTest(KANA.filter((k) => k.group === g.id), testLength()), completes: [g.id] })}>Practica este grupo</button>
+          <GroupButton pick={pick} ids={KANA.filter((k) => k.group === g.id).map((k) => k.k)} onPractice={() => start({ title: g.title, scope: g.id, activities: buildKanaTest(KANA.filter((k) => k.group === g.id), testLength()), completes: [g.id] })} />
         </section>
       ))}
     </>
   )
 }
 
-function KanjiSection({ start }: { start: StartQuiz }) {
+function KanjiSection({ start, pick }: { start: StartQuiz; pick: Picking }) {
   const [sel, setSel] = useState(new Set([KANJI_GROUPS[0].id]))
   const [open, setOpen] = useState<KanjiChar | null>(null)
   useBack(!!open, () => setOpen(null))
@@ -120,7 +135,7 @@ function KanjiSection({ start }: { start: StartQuiz }) {
     <>
       <section className="card-section">
         <h2>Practica</h2>
-        <p className="muted">Toca un grupo para ver sus caracteres y practicarlo, o marca varios y practica todo mezclado.</p>
+        <p className="muted">Toca un grupo para ver sus caracteres y practicarlo, o marca varios y practica todo mezclado. Para practicar caracteres sueltos, mantén pulsado uno o toca «Seleccionar».</p>
         <PickGrid unit={['grupo', 'grupos']} selected={sel} setSelected={setSel} onStart={begin}
           items={KANJI_GROUPS.map((g) => ({ id: g.id, title: g.title, desc: `${KANJI.filter((k) => k.group === g.id).length} kanji`, img: `./cards/kanji-${g.id}.webp`, pct: completed['kanji-' + g.id] }))}
           onOpen={(id) => document.getElementById('k-' + id)?.scrollIntoView({ behavior: 'smooth' })} />
@@ -130,13 +145,13 @@ function KanjiSection({ start }: { start: StartQuiz }) {
           <h2>{g.title} <Progress pct={completed['kanji-' + g.id]} /></h2>
           <div className="kana-grid kanji-grid">
             {KANJI.filter((k) => k.group === g.id).map((k) => (
-              <button key={k.k} className="kana-cell" onClick={() => setOpen(k)}>
+              <button key={k.k} {...pick.card(k.k, () => setOpen(k))}>
                 <span lang="ja">{k.k}</span>
                 <small>{k.es.split(';')[0]}</small>
               </button>
             ))}
           </div>
-          <button className="btn wide" onClick={() => start({ title: 'Kanji: ' + g.title, scope: 'kanji-' + g.id, activities: buildKanjiTest(KANJI.filter((k) => k.group === g.id), testLength()), completes: ['kanji-' + g.id] })}>Practica este grupo</button>
+          <GroupButton pick={pick} ids={KANJI.filter((k) => k.group === g.id).map((k) => k.k)} onPractice={() => start({ title: 'Kanji: ' + g.title, scope: 'kanji-' + g.id, activities: buildKanjiTest(KANJI.filter((k) => k.group === g.id), testLength()), completes: ['kanji-' + g.id] })} />
         </section>
       ))}
       {open && (
