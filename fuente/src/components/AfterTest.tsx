@@ -2,19 +2,24 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
 import { sceneMs, soundOf, type Scene } from '../lib/animos'
 import { playPrize, stopPrizes, type PrizeSound } from '../lib/sounds'
+import { RATES, type Rate } from '../lib/opinion'
 import { level } from '../lib/store'
+import { Acting } from './Acting'
 import { Animo } from './Animo'
 import { GoButton } from './GoButton'
 import { Flame } from './Flame'
 import { LevelNum, Xp } from './ui'
 import { XpBar } from './XpBar'
 import './after-test.css'
+import './welcome.css'
 
 /** Lo que sale después del resultado, a pantalla completa y antes de los premios. `from` y `to`, en «nivel»: la experiencia de antes y la de ahora; `scene`, el espíritu con su estado de ánimo. */
 export type AfterStep = { kind: 'nivel'; from: number; to: number; scene: Scene } | { kind: 'racha'; from: number; to: number; scene: Scene }
+  | /** Qué ha parecido la práctica */ { kind: 'opinion' }
+  | /** Puestos que se han avanzado en la Ruta. `first`: es la prueba de nivel */ { kind: 'avance'; n: number; first: boolean }
 
-export const AfterTest = ({ step, onClose }: { step: AfterStep; onClose: () => void }) =>
-  step.kind === 'nivel' ? <Progress from={step.from} to={step.to} scene={step.scene} onClose={onClose} /> : <StreakUp from={step.from} to={step.to} scene={step.scene} onClose={onClose} />
+export const AfterTest = ({ step, onClose, onRate, onRoute }: { step: AfterStep; onClose: () => void; /** Sin respuesta, se ha cerrado */ onRate: (answer?: Rate) => void; onRoute: () => void }) =>
+  step.kind === 'opinion' ? <RateIt onRate={onRate} /> : step.kind === 'avance' ? <Moved n={step.n} first={step.first} onClose={onClose} onRoute={onRoute} /> : step.kind === 'nivel' ? <Progress from={step.from} to={step.to} scene={step.scene} onClose={onClose} /> : <StreakUp from={step.from} to={step.to} scene={step.scene} onClose={onClose} />
 
 /** `sound`: el que suena al abrirse; `ok`, el texto del botón. Con `auto` pasa sola: el espíritu que sale y cuánto se queda, en ms (GoButton). */
 export function Screen({ label, sound, ok = 'Continuar', auto, onClose, children }: { label: string; ok?: string; sound?: PrizeSound; auto?: { scene: Scene; ms: number }; onClose: () => void; children: ReactNode }) {
@@ -83,5 +88,50 @@ function StreakUp({ from, to, scene, onClose }: { from: number; to: number; scen
       <h2>¡Esta es tu nueva racha!</h2>
       <div className="streak-num" aria-hidden>{num(from, 'old')}{num(to, 'new')}</div>
     </Screen>
+  )
+}
+
+/** Un doble toque en la pantalla anterior no debe responder ni cerrar esta antes de verla */
+function useSettled() {
+  const opened = useRef(Date.now())
+  return (run: () => void) => { if (Date.now() - opened.current > 500) run() }
+}
+
+function RateIt({ onRate }: { onRate: (answer?: Rate) => void }) {
+  const settled = useSettled()
+  useBack(true, () => settled(() => onRate()))
+  return (
+    <div className="modal party">
+      <div className="modal-card party-card welcome welcome-hola" role="dialog" aria-modal="true" aria-labelledby="rate-title">
+        <div className="party-body">
+          <Acting animo="contento" />
+          <h2 id="rate-title">¿Qué te ha parecido la práctica?</h2>
+        </div>
+        <div className="welcome-options">
+          {RATES.map((r) => <button key={r.id} className="card" onClick={() => settled(() => onRate(r.id))}>{r.label}</button>)}
+          <button className="link promo-later" onClick={() => settled(() => onRate())}>Ahora no</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Moved({ n, first, onClose, onRoute }: { n: number; first: boolean; onClose: () => void; onRoute: () => void }) {
+  const settled = useSettled()
+  useBack(true, () => settled(onClose))
+  return (
+    <div className="modal party">
+      <div className="modal-card party-card welcome welcome-hola" role="dialog" aria-modal="true" aria-labelledby="moved-title">
+        <div className="party-body">
+          <Acting animo="pensativo" />
+          <h2 id="moved-title">Gracias por realizar el test. {n ? `Has avanzado ${n} ${n === 1 ? 'puesto' : 'puestos'} en la ruta` : first ? 'Empiezas la ruta desde el principio' : 'Por ahora sigues en el mismo puesto de la ruta'}</h2>
+          <p className="party-text">La ruta te ayudará a aprender paso a paso todo aquello que necesitas. Síguela y avanza con tu japonés.</p>
+        </div>
+        <div className="welcome-options">
+          <button className="btn primary wide" onClick={() => settled(onRoute)}>Revisa tu ruta</button>
+          <button className="link promo-later" onClick={() => settled(onClose)}>Ahora no</button>
+        </div>
+      </div>
+    </div>
   )
 }

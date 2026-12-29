@@ -40,13 +40,19 @@ export const nextIn = (steps: Step[], completed: Marks) => (isDone(completed, st
 /** Hasta dónde llega el camino recorrido: el número de puntos seguidos */
 export const reached = (steps: Step[], completed: Marks) => { const next = nextIn(steps, completed); return next ? steps.indexOf(next) : steps.length }
 
-const allDone = (s: State) => s.exams.some((e) => e.level === 'N5' && e.mode === 'jlpt' && e.pass)
+/** Aprobar el Test JLPT N5 da la Ruta por superada entera */
+export const allDone = (s: State) => s.exams.some((e) => e.level === 'N5' && e.mode === 'jlpt' && e.pass)
 /** La zona en la que se está: la primera abierta sin superar. Con el Test JLPT N5 aprobado, ninguna: la ruta está superada entera */
 export const currentTopic = (s: State) => (allDone(s) ? undefined : visibleTopics(s, 'N5').find((t) => !isDone(s.completed, t.id)))
 /** La lección que toca */
 export function stepNow(s: State): Step | undefined {
   const topic = currentTopic(s)
   return topic && nextIn(stepsOf(topic, ZONES.find((z) => z.topic === topic.id)!), s.completed)
+}
+/** Cuántos puestos de la Ruta (lecciones y tests finales) quedan por detrás de donde se está, contando enteras las zonas superadas */
+export function placesDone(s: State): number {
+  const zones = topicsOf('N5').map((t) => stepsOf(t, ZONES.find((z) => z.topic === t.id)!)), at = allDone(s) ? -1 : zones.findIndex((l) => nextIn(l, s.completed))
+  return (at < 0 ? zones : zones.slice(0, at)).reduce((n, l) => n + l.length, at < 0 ? 0 : reached(zones[at], s.completed))
 }
 /** Lo que toca en el camino: el omamori sin abrir que hay antes de la zona en la que se está o, si no, la lección. No cierra el paso a quien ya había empezado esa zona */
 export function pointNow(s: State): Step | undefined {

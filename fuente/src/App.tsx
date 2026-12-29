@@ -107,6 +107,8 @@ export default function App({ ready }: { ready: boolean }) {
     else setHome((h) => ({ ...h, [id]: (h[id] ?? 0) + 1 }))
     document.querySelector('.content:not([hidden])')?.scrollTo(0, 0)
   }
+  /** La Ruta, en la carta que toca */
+  const openRoute = () => { go('ruta'); setHome((h) => ({ ...h, ruta: (h.ruta ?? 0) + 1 })) }
   /** Sección de Home en la que está lo que se acaba de comprar. `n` cambia cada vez */
   const [place, setPlace] = useState<{ id: WeeklyPlace; n: number }>()
   const openPlace = (id: WeeklyPlace) => { go('temas'); setPlace((p) => ({ id, n: (p?.n ?? 0) + 1 })) }
@@ -144,7 +146,7 @@ export default function App({ ready }: { ready: boolean }) {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topicFor('temas')} place={place} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={() => { go('ruta'); setHome((h) => ({ ...h, ruta: (h.ruta ?? 0) + 1 })) }} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topicFor('temas')} place={place} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
           {t.id === 'ruta' && <RouteTab start={setQuiz} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
           {t.id === 'ranking' && <RankingView start={setQuiz} dare={dare} onProfile={openProfile} onAccount={openAccount} />}
@@ -163,7 +165,7 @@ export default function App({ ready }: { ready: boolean }) {
       {ready && <>
       {quiz?.mission && !quiz.saved && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.comic && !quiz.saved && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
-        : quiz && <Quiz spec={quiz} onExit={() => (quiz.jlpt && quiz.exam && halfTest(quiz.exam) ? setAsking(true) : closeQuiz())} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
+        : quiz && <Quiz spec={quiz} onExit={() => (quiz.jlpt && quiz.exam && halfTest(quiz.exam) ? setAsking(true) : closeQuiz())} onRoute={() => { closeQuiz(); openRoute() }} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
       {path && <LevelPathView onClose={closePath} onTopic={openTopic} />}
       <BadgeNews start={setQuiz} onTopic={openTopic} paused={!!quiz || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go(getState().unlocked.N4 ? 'temas' : 'ruta') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
       {asking && quiz?.exam && <SaveAsk spec={quiz} level={quiz.exam} onCancel={() => setAsking(false)} onExit={closeQuiz} />}

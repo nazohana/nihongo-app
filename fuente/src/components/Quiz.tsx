@@ -16,13 +16,12 @@ import { flushReports, syncReminder } from '../lib/account'
 import { addReport, type ReportKind } from '../lib/reports'
 import { swapFor } from '../lib/swap'
 import { duelSave, playDuel } from '../lib/duels'
-import { placementScores } from '../lib/placement'
-import { PLACE_LENGTH, placeOf, placeScores, topicIn } from '../lib/place'
-import { currentTopic, isDone } from '../lib/route'
+import { needsSpare, placementBar, placementKnown, placementScores } from '../lib/placement'
+import { placeOf, placeScores, sureOf, topicIn } from '../lib/place'
+import { allDone, isDone, placesDone } from '../lib/route'
+import { saveOpinion, type Rate } from '../lib/opinion'
 import { openTopic } from '../lib/modules'
 import { topicsOf } from '../data/topics'
-import { ZONES } from '../data/route'
-import { nextLesson } from '../lib/lesson'
 import { giveLevelPrizes } from '../lib/levels'
 import { missionsBy } from '../lib/missions'
 import { isTorii, TORII_PCT } from '../lib/torii'
@@ -77,6 +76,8 @@ export interface QuizSpec {
   weekly?: string
   /** Prueba de nivel (lib/placement.ts): el tema de cada pregunta. Al terminar pone nota a los temas. */
   placement?: string[]
+  /** La pregunta de más de cada tema de la prueba de nivel, para cuando hay dudas (needsSpare) */
+  spares?: Record<string, Activity>
   /** Historieta que se lee antes del quiz (components/Comic.tsx) */
   comic?: Comic
 }
@@ -91,8 +92,8 @@ const needsEars = (a: Activity): a is Extract<Activity, { kind: 'choice' | 'orde
 export type Extra = { pick?: number; val?: string; note?: string; order?: string[] }
 export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[]; /** Lo que el fallo ha apuntado en Repaso */ missed?: Missed; /** Se ha avisado de que la respuesta era correcta: vale como acierto */ fixed?: true } & Extra
 
-/** onCancel: se ha cerrado la ventana de crear la cuenta, sin que el test cuente */
-export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () => void; onCancel: () => void }) {
+/** onRoute: sale del test y abre la Ruta en la carta que toca. onCancel: se ha cerrado la ventana de crear la cuenta, sin que el test cuente */
+export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onExit: () => void; onRoute: () => void; onCancel: () => void }) {
   /** Pantallas que salen tras el resultado (progreso del nivel y racha) y cuál se ve; -1, aún el resultado */
   const [after, setAfter] = useState<{ steps: AfterStep[]; at: number }>({ steps: [], at: -1 })
   /** Del resultado a esas pantallas y, tras la última, fuera del test: entonces salen los premios */
@@ -113,7 +114,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   const start = useRef(Date.now() - (saved?.seconds ?? 0) * 1000)
   const parts = useRef<PartScore>(saved ? structuredClone(saved.parts) : { lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } })
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
-  const [gained, setGained] = useState<{ from: number; to: number; boost?: 2 | 3; prized?: true; seconds: number; /** Zona de la Ruta a la que se ha avanzado con «Practicar N5» */ moved?: string }>({ from: 0, to: 0, seconds: 0 })
+  const [gained, setGained] = useState<{ from: number; to: number; boost?: 2 | 3; prized?: true; seconds: number }>({ from: 0, to: 0, seconds: 0 })
   /** Las preguntas con su audio y el tema de cada una en la prueba de nivel. Cambian si alguna se sustituye por otra. */
   const [plan, setPlan] = useState({ acts: spec.activities, topics: spec.placement })
   /** Pregunta de la que se está avisando */
@@ -131,7 +132,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
   const [sharing, setSharing] = useState(false)
   /** Pausa abierta, con el espíritu. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
   const [pause, setPause] = useState<{ scene: Scene; at: number } | null>(null)
-  const pauses = useMemo(() => pausesOf(total), [total])
+  const pauses = useMemo(() => pausesOf(spec.placement ? spec.activities.length : total), [total])
   /** Última pausa que ya ha salido */
   const paused = useRef(-1)
   const resume = () => {
@@ -200,10 +201,20 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     if (canKeep(spec) && !left.some(Boolean)) dropUnfinished(spec.scope)
     showSnack({ text: i < idx ? 'Gracias por avisar. La hemos cambiado por otra, que va después de esta.' : 'Gracias por avisar. Aquí tienes otra pregunta.', ms: 4000 })
   }
+  /** La pregunta de más del tema que se acaba, si hace falta en la prueba de nivel */
+  const spare = (() => {
+    const topic = plan.topics?.[idx]
+    return topic && results[idx] && plan.topics![idx + 1] !== topic && needsSpare(topic, plan.topics!, results.map((r) => r?.ok)) ? spec.spares?.[topic] : undefined
+  })()
   const next = () => {
     if (reviewing) { setView(view + 1); return }
     if (!results[idx] || ending) return
-    if (idx + 1 < total) {
+    if (spare) {
+      const add = <T,>(list: T[], x: T) => [...list.slice(0, idx + 1), x, ...list.slice(idx + 1)]
+      setActs(add(acts, isAudioOff() ? noAlt([spare])[0] : spare))
+      setPlan({ acts: add(plan.acts, spare), topics: add(plan.topics!, plan.topics![idx]) })
+    }
+    if (spare || idx + 1 < total) {
       setIdx(idx + 1); setView(idx + 1)
       const done = pauses.indexOf(idx + 1)
       if (done > paused.current) {
@@ -219,24 +230,33 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
       setWaiting(seconds)
     } else finish(seconds)
   }
-  /** Guarda el test con sus premios y pasa al resultado */
-  /** Un test de todo el N5 coloca en la Ruta. «Practicar N5» solo hace avanzar: nunca echa atrás. */
+  /** «Practicar N5»: no coloca en la Ruta salvo que se diga, con buena nota, que ha sido fácil */
+  const practiceN5 = spec.exam === 'N5' && !jlptLevel
+  /** Un test de todo el N5 coloca en la Ruta. Solo hace avanzar: nunca echa atrás. */
   const place = () => {
-    if (jlptLevel || !(spec.placement || (spec.exam === 'N5' && total >= PLACE_LENGTH))) return
-    const hits = results.map((r) => !!r?.ok), before = currentTopic(getState())
-    const known = placeOf(acts.map((a, i) => ({ topic: plan.topics?.[i] ?? topicIn(a), ok: hits[i], choice: a.kind === 'choice' })))
+    const s = getState(), before = placesDone(s)
+    if (allDone(s)) return
+    const hits = results.map((r) => !!r?.ok), asked = acts.map((a, i) => ({ topic: plan.topics?.[i] ?? topicIn(a), ok: hits[i], choice: a.kind === 'choice' }))
+    const known = plan.topics ? placementKnown(plan.topics, hits) : practiceN5 ? sureOf(asked, (id) => isDone(s.completed, id)) : placeOf(asked)
     recordTopics(placeScores(known, plan.topics && placementScores(plan.topics, hits)))
     const next = topicsOf('N5')[known]
-    if (next) openTopic(next)
-    const now = currentTopic(getState())
-    return now && before && now !== before ? ZONES.find((z) => z.topic === now.id)?.name : undefined
+    if (next && placesDone(getState()) > before) openTopic(next)
   }
+  /** Lo que ha parecido la práctica. Si ha sido fácil, avanza en la Ruta y lo cuenta en la pantalla siguiente */
+  const rate = (answer?: Rate) => {
+    saveOpinion([Math.round((score / total) * 100)], answer, 'practica')
+    if (answer !== 'facil') { leave(); return }
+    const before = placesDone(getState())
+    place()
+    setAfter({ steps: [...after.steps, { kind: 'avance', n: placesDone(getState()) - before, first: false }], at: after.at + 1 })
+  }
+  /** Guarda el test con sus premios y pasa al resultado */
   const finish = (seconds: number) => {
     const week = weekOf()
     const before = piecesOf(getState(), week)
     const from = totalXp(getState()), streak = streakOf(getState())
     const last = getState().tests.at(-1), earlier = last && (last.correct / last.total) * 100
-    const boost = boostOn(getState().pearls)
+    const boost = boostOn(getState().pearls), places = placesDone(getState())
     const { week: mWeek, theme } = spec.mission ?? {}
     const mission = mWeek && theme && !isMissionDone(getState().pearls, mWeek) ? missionKey(mWeek, theme) : undefined
     // Si completa una misión semanal: el triple de XP y un omamori dorado; repetirla da el premio de un test
@@ -248,9 +268,10 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     else if (canKeep(spec)) dropUnfinished(spec.scope)
     if (spec.duel) playDuel(spec.duel, score, total)
     if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), jlptLevel && jlptScore(jlptLevel, parts.current))
-    const moved = place()
+    if (spec.placement || jlptLevel === 'N5') place()
+    const moved = placesDone(getState()) - places
     // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
-    setGained({ moved, prized: prize ? true : undefined, boost, from, to: totalXp(getState()), seconds })
+    setGained({ prized: prize ? true : undefined, boost, from, to: totalXp(getState()), seconds })
     const to = totalXp(getState()), days = streakOf(getState())
     // En la prueba de nivel es normal no saber mucho: ahí nadie se entristece
     setScene(sceneOf(spec.placement ? 'animado' : resultAnimo((score / total) * 100, { exam: !!spec.exam, before: earlier }), pauses.length))
@@ -261,6 +282,8 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     setAfter({ at: -1, steps: [
       ...(to > from ? [{ kind: 'nivel' as const, from, to, scene: goal }] : []),
       ...(days > streak ? [{ kind: 'racha' as const, from: streak, to: days, scene: sceneOf(streakAnimo(days)) }] : []),
+      ...(practiceN5 && score / total >= EXAM_PASS / 100 ? [{ kind: 'opinion' as const }] : []),
+      ...(spec.placement || (jlptLevel === 'N5' && moved > 0) ? [{ kind: 'avance' as const, n: moved, first: !!spec.placement }] : []),
     ] })
     const count = piecesOf(getState(), week)
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
@@ -303,14 +326,12 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
             <div><b>{testTime(gained.seconds)}</b><small>Tiempo de estudio</small></div>
             <div><b className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.prized && <span className="x2-tag">X{WEEKLY_TIMES}</span>}{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</b><small>Experiencia ganada</small></div>
           </div>
-          {spec.placement && <Placement topics={spec.placement} />}
           {spec.exam && (pct >= EXAM_PASS
             ? <div className="exam-banner pass">¡Un {pct}%, muy bien! Ya puedes ir a por el Test JLPT {spec.exam}{spec.exam === 'N5' && !getState().unlocked.N4 && ', el que desbloquea el N4'}.</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Repasa y practica hasta llegar al {EXAM_PASS}% antes de hacer el Test JLPT {spec.exam}.</div>)}
           {isTorii(spec.scope) && (score / total >= TORII_PCT / 100
             ? <div className="exam-banner pass">¡Un {pct}%! Has cruzado el torii.</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Para cruzar el torii necesitas un {TORII_PCT}%: repasa y vuelve a intentarlo.</div>)}
-          {gained.moved && !spec.placement && <p className="placement">Tu sitio en la Ruta avanza hasta <b>{gained.moved}</b>.</p>}
           <div className="result-cta">{spec.exam && <button className="btn" onClick={() => setSharing(true)}>Compartir</button>}<button className="btn primary" onClick={leave}>{spec.duel || after.steps.length ? 'Continuar' : '¡A por mi premio!'}</button></div>
         </div>
     )
@@ -318,7 +339,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
 
   const page = (i: number) => {
     // Después de la última pregunta va el resultado; mientras solo asoma, aún no hay nada guardado que enseñar.
-    if (i >= total) return ending ? summary() : <div className="quiz-body result"><h2>Resultado</h2></div>
+    if (i >= total) return ending ? summary() : <div className="quiz-body result">{!spare && <h2>Resultado</h2>}</div>
     const a = acts[i], result = results[i] ?? null, past = i < idx, away = romajiGivesAway(a, !!spec.exam)
     return (
       <RomajiOn key={swaps} value={romaji && !(away === 'always' || (away && !result))}>
@@ -337,7 +358,7 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
           {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
           {needsEars(a) && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
         </div>
-        {result && <Feedback result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total ? 'Ver resultado' : 'Siguiente'} onNext={next} onFlag={() => setFlag(i)} />}
+        {result && <Feedback result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total && !spare ? 'Ver resultado' : 'Siguiente'} onNext={next} onFlag={() => setFlag(i)} />}
       </RomajiOn>
     )
   }
@@ -346,30 +367,18 @@ export function Quiz({ spec, onExit, onCancel }: { spec: QuizSpec; onExit: () =>
     <div className="quiz">
       <header className={`quiz-head ${ending ? 'ending' : ''}`}>
         <button className="icon-btn" onClick={onExit} aria-label="Salir">✕</button>
-        <div className="bar"><div style={{ width: `${(idx / total) * 100}%` }} /></div>
-        <span className="muted">{view + 1}/{total}</span>
+        <div className="bar"><div style={{ width: `${(plan.topics ? placementBar(plan.topics, ending ? total : idx) : idx / total) * 100}%` }} /></div>
+        <span className="muted">{view + 1}{!spec.placement && `/${total}`}</span>
       </header>
       <ExamHelp value={!!spec.exam}>
         <Pager view={view} pages={pages} paused={!!pause || flag !== null} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
       {flag !== null && <ReportSheet onPick={(kind) => report(flag, kind)} onClose={closeFlag} />}
       {pause && <Gambare scene={pause.scene} onClose={resume} />}
-      {after.at >= 0 && <AfterTest key={after.at} step={after.steps[after.at]} onClose={leave} />}
+      {after.at >= 0 && <AfterTest key={after.at} step={after.steps[after.at]} onClose={leave} onRate={rate} onRoute={onRoute} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
       {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
       {sharing && spec.exam && <ShareExam result={shareOf(spec.exam)} onClose={closeShare} />}
-    </div>
-  )
-}
-
-/** Lo que dice la prueba de nivel: temas ya sabidos y por dónde seguir */
-function Placement({ topics }: { topics: string[] }) {
-  const total = new Set(topics).size
-  const state = getState(), done = topicsOf('N5').filter((t) => isDone(state.completed, t.id)).length, now = currentTopic(state), zone = now && ZONES.find((z) => z.topic === now.id)
-  return (
-    <div className="placement">
-      <p>{done ? <>Parece que ya dominas <b>{done} de las {total} rutas</b> del N5.</> : <>Ya sabemos por dónde vas en las <b>{total} rutas</b> del N5.</>} En Ruta verás la nota aproximada de las que ya te suenan.</p>
-      <p>{zone ? <>Tu Ruta empieza en <b>{zone.name}</b>, por <b>{nextLesson(state).title}</b>.</> : <>Te recomendamos seguir por <b>{nextLesson(state).title}</b>.</>}</p>
     </div>
   )
 }

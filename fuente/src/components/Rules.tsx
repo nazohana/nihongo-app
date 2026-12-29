@@ -16,7 +16,6 @@ import { topicsOf } from '../data/topics'
 import { STAGE_TOPICS } from '../lib/mission'
 import { PRACTICE_LENGTH } from '../lib/mix'
 import { KEEP_DAYS } from '../lib/unfinished'
-import { PLACEMENT_LENGTH } from '../lib/placement'
 import { PRIZES } from '../lib/ranking'
 import { COLOR } from './Omamori'
 import { EXAM_PASS, levelXp, XP_HIT, XP_MIN, XP_PERFECT } from '../lib/store'
@@ -231,11 +230,11 @@ export function Rules() {
       <h4>Rutas y exámenes</h4>
       <ul>
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
-        <li>Una ruta queda completada con un 80% o más en su test. La prueba de nivel del principio, de {PLACEMENT_LENGTH} preguntas, pone una nota aproximada a cada ruta de N5 y te coloca en la zona de la Ruta que te toca.</li>
+        <li>Una ruta queda completada con un 80% o más en su test. La prueba de nivel del principio te coloca en la zona de la Ruta que te toca.</li>
         <li>Del N5 ves al principio {FIRST_TOPICS.N5} rutas y, del N4, {FIRST_TOPICS.N4}. Las demás salen de una en una, después de la última, al subir de nivel: en los niveles {Array.from({ length: topicsOf('N5').length - FIRST_TOPICS.N5 }, (_, i) => climbsFor(i + 1) + 1).join(', ')}, cada vez más separadas. Si ya usabas la app cuando empezabas con 8 y habías llegado al nivel {climbsFor(1) + 1}, sigues con las que tenías. Las del N4 cuentan igual desde que lo abres. Al aprobar el Test JLPT de un nivel, salen todas las suyas. Las que ya salieron no se vuelven a esconder.</li>
         <li>En el camino hay un omamori azul cada dos rutas, después de un test final. Cuando apruebas ese test, tócalo para abrirlo y seguir. Se abre una sola vez.</li>
         <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
-        <li>«Practicar N5», con {PRACTICE_LENGTH.N5} actividades de la app, y «Practicar N4», con {PRACTICE_LENGTH.N4}, son gratis. La del N5 puede hacer que avances en la Ruta, si demuestra que ya dominas las primeras rutas; nunca te hace retroceder. Si dejas una práctica a medias, puedes seguirla durante {KEEP_DAYS} días y, mientras tanto, no se empieza otra. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
+        <li>«Practicar N5», con {PRACTICE_LENGTH.N5} actividades de la app, y «Practicar N4», con {PRACTICE_LENGTH.N4}, son gratis. Si en la del N5 sacas un {EXAM_PASS}% o más y dices que te ha parecido fácil, avanzas en la Ruta por las rutas en las que no hayas fallado nada. El Test JLPT N5 también te coloca en la Ruta, con cualquier resultado. Ninguno de los dos te hace retroceder. Si dejas una práctica a medias, puedes seguirla durante {KEEP_DAYS} días y, mientras tanto, no se empieza otra. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca.</li>
         <li>Al cerrar un Test JLPT a medias, puedes guardarlo y seguir por la misma pregunta, o salir sin guardar: pierdes las respuestas, no el intento. En otro dispositivo se empieza de nuevo, sin pagar.</li>
         <li>Lo demás que dejes a medias se guarda solo durante {KEEP_DAYS} días y sale en Home para continuarlo. Lo de cada semana, solo hasta el lunes.</li>
       </ul>
