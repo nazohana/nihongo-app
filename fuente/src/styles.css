@@ -399,8 +399,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 
 /* Tarjetas de subtema: imagen 30% a la izquierda, texto a la derecha */
 /* Con filas en max-content: si no, Safari deja la fila con el alto de antes cuando una tarjeta crece, y la corta */
-.sub-grid { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px; }
-@media (max-width: 520px) { .sub-grid { grid-template-columns: 1fr; } }
+.sub-grid { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
 .sub-card { display: flex; align-items: stretch; text-align: left; background: var(--card); border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); overflow: hidden; min-height: 112px; padding: 0; transition: transform .08s, box-shadow .08s, background .12s; }
 .sub-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .sub-img { flex: 0 0 30%; border-right: var(--border); background: var(--green-soft); }
@@ -1188,11 +1187,27 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
   @keyframes splash-fade { to { opacity: 0; } }
 }
 
-/* Portada de Alfabetos: introducción y una tarjeta por alfabeto, a todo el ancho */
+/* Portada de Alfabetos: introducción y una tarjeta por alfabeto: una bajo otra en móvil y las tres en fila en tablet */
 .alpha-intro { font-size: max(10px, calc(17px + var(--fs, 0px))); line-height: 1.6; color: var(--muted); margin: 0 0 20px; }
 .alpha-list { grid-template-columns: 1fr; margin-bottom: 24px; }
 .alpha-list .li-title, .alpha-list .sub-desc { padding-right: 0; }
 .alpha-jp { margin-bottom: -4px; font-weight: 600; color: var(--muted); }
+/* En vertical, tres en fila son estrechas: el dibujo va arriba */
+@media (min-width: 720px) and (max-width: 999px) {
+  .alpha-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .alpha-row .sub-card { flex-direction: column; }
+  .alpha-row .sub-img { flex: none; aspect-ratio: 4 / 3; border-right: 0; border-bottom: var(--border); }
+  .alpha-row .sub-body { padding-right: 12px; justify-content: flex-start; }
+  .alpha-row .chev { display: none; }
+}
+
+/* Tarjetas en fila (tablet): si son justo tres, las tres juntas, como las misiones de Home; y el texto, centrado en el alto de la fila.
+   Lo que va al pie (casilla, botón o nota) sigue abajo, a la misma altura en todas, y el texto se centra en el hueco de encima */
+@media (min-width: 1000px) { :is(.sub-grid, .week-list, .continue-list):has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 720px) {
+  .sub-body { justify-content: center; }
+  .sub-body:has(> :is(.sub-foot, .continue-go, .card-cta)) > :first-child { margin-top: auto; }
+}
 
 /* Temas N5 con el N4 ya abierto: plegados en una tarjeta y, al desplegarlos, en tarjetas pequeñas sin barra de progreso */
 .level-fold { width: 100%; margin: 24px 0 0; flex-wrap: wrap; }
