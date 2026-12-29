@@ -425,8 +425,8 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .hero-head.shut { --sepia: sepia(1) hue-rotate(-8deg) saturate(1.2) brightness(.9) contrast(.85); }
 .hero-head.shut > img { filter: var(--sepia); }
 .hero-cut.shut > img { filter: var(--sepia) drop-shadow(2px 0 #fff3d6) drop-shadow(-2px 0 #fff3d6) drop-shadow(0 2px #fff3d6) drop-shadow(0 -2px #fff3d6); }
-/* Más bajo, para que el aviso se lea entero sin deslizar */
-@media (max-width: 600px) { .hero-cut.shut { --pic: clamp(180px, 62vw, 270px); } .hero-cut.shut > img { margin-top: 14px; } }
+/* Igual de grande que las demás; solo en pantallas bajas mengua, para que asome el aviso */
+@media (max-width: 600px) { .hero-cut.shut { --pic: clamp(200px, min(92vw, 44vh), 400px); } }
 .hero-head.shut + .notice { margin-top: 12px; }
 .sub-card.shut .sub-img img { filter: sepia(1) hue-rotate(-8deg) saturate(1.2) brightness(.9) contrast(.85); }
 .sub-price, .buy-label { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
