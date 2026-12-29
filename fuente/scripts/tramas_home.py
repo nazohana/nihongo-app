@@ -11,10 +11,10 @@ from scipy import ndimage as nd
 
 MEDIA = Path(__file__).resolve().parent.parent / 'public/media'
 # Cuánto puede alejarse un punto del color del fondo, según el grano de cada lámina
-NEAR = {'vocabulario': 26, 'karaoke': 30, 'historietas': 26, 'guerrilla': 28, 'practica-n5': 26, 'practica-n4': 26, 'japon': 24}
+NEAR = {'vocabulario': 26, 'karaoke': 30, 'historietas': 26, 'guerrilla': 28, 'practica-n5': 26, 'practica-n4': 26, 'japon': 24, 'misiones': 26, 'reels': 26, 'gangas': 26, 'examen-n5': 26, 'examen-n4': 26}
 # Puntos del fondo que quedan encerrados entre las figuras, en tanto por uno del ancho y del alto
 SHEET = [(.645, .33), (.75, .3)]
-INSIDE = {'vocabulario': [(.67, .3)], 'karaoke': [(.97, .4)], 'historietas': [(.62, .2)], 'guerrilla': [(.8, .29)], 'practica-n5': SHEET, 'practica-n4': SHEET, 'japon': [(.62, .25), (.75, .26), (.595, .3), (.6, .16), (.743, .16)]}
+INSIDE = {'vocabulario': [(.67, .3)], 'karaoke': [(.97, .4)], 'historietas': [(.62, .2)], 'guerrilla': [(.8, .29)], 'practica-n5': SHEET, 'practica-n4': SHEET, 'japon': [(.62, .25), (.75, .26), (.595, .3), (.6, .16), (.743, .16)], 'misiones': [(.79, .79)], 'reels': [(.81, .6), (.56, .63)], 'gangas': [(.525, .33), (.925, .33)], 'examen-n4': [(.73, .3)]}
 
 
 def mask(name: str) -> Image.Image:
@@ -36,8 +36,8 @@ def mask(name: str) -> Image.Image:
     flat = nd.binary_opening(alpha & (dist < NEAR[name]), iterations=1)
     # Solo lo que toca el borde izquierdo y lo señalado: la ropa o el pelo del mismo color queda encerrado por su contorno
     parts, _ = nd.label(flat)
-    spots = [np.unique(parts[int(v * h) - 6:int(v * h) + 7, int(u * w) - 6:int(u * w) + 7]) for u, v in INSIDE[name]]
-    for spot, found in zip(INSIDE[name], spots):
+    spots = [np.unique(parts[int(v * h) - 6:int(v * h) + 7, int(u * w) - 6:int(u * w) + 7]) for u, v in INSIDE.get(name, [])]
+    for spot, found in zip(INSIDE.get(name, []), spots):
         if not found.any():
             print(name, spot, 'no cae en el fondo')
     flat = np.isin(parts, np.setdiff1d(np.concatenate([np.unique(parts[:, :6]), *spots]), [0]))

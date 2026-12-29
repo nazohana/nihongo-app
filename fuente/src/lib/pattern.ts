@@ -69,6 +69,13 @@ const HOME: Record<string, string> = {
   // Yagasuri, las plumas de las flechas: volar
   guerrilla: tile(48, 66, `<g transform="scale(1.5)">${blot('M0 0l8 8 8-8v22l-8 8-8-8zM16 22l8 8 8-8v22l-8 8-8-8zM16-22l8 8 8-8V0l-8 8-8-8z')}</g>`),
   practica: tile(56, 56, line('M28 6l22 22-22 22L6 28z')),
+  // Asanoha, la hoja de cáñamo
+  misiones: tile(72, 124.7, `<g transform="scale(1.5)">${line(PATTERNS.t02[4], '#fff3d6', .24)}</g>`),
+  // Kanoko, como los fotogramas de una película
+  reels: tile(52, 52, blot('M13 2l11 11-11 11L2 13zM39 28l11 11-11 11-11-11z', .15) + line('M13 9l4 4-4 4-4-4zM39 35l4 4-4 4-4-4z', '#fff3d6', .4)),
+  // Monedas antiguas, con su agujero cuadrado
+  gangas: tile(64, 64, `<path d="${circle(16, 16, 13)}M11 11h10v10H11z${circle(48, 48, 13)}M43 43h10v10H43z" fill="#fff3d6" fill-opacity=".16" fill-rule="evenodd"/>`),
+  examen: tile(56, 56, line('M28 6l22 22-22 22L6 28z')),
   // Kikkō, el caparazón de la tortuga
   ruta: tile(54, 93.53, `<g transform="scale(1.5)">${line('M18 0v10.39M18 10.39L0 20.78M18 10.39l18 10.39M0 20.78v20.79M36 20.78v20.79M0 41.57l18 10.39 18-10.39M18 51.96v10.39', '#fff3d6', .2)}</g>`),
 }
