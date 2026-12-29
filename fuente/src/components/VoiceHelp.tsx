@@ -28,7 +28,7 @@ export function VoiceTip() {
   const [open, setOpen] = useState(() => seen() < TIMES)
   if (!open) return null
   return (
-    <Notice info title="¿Escuchas el audio robótico?">
+    <Notice icon="audio" title="¿Escuchas el audio robótico?">
       <p>Cámbialo en tus ajustes. {SHORT[deviceNow()]} Tienes más información en Perfil, en «Preguntas frecuentes».</p>
       <div className="btn-row">
         <button className="btn primary" onClick={() => { setSeen(TIMES); setOpen(false) }}>Entendido</button>

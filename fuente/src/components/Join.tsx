@@ -4,7 +4,7 @@ import { Ja } from '../lib/furigana'
 import { useAccount } from '../lib/account'
 import { googleReturn } from '../lib/google'
 import { Privacy, SignInForm } from './Account'
-import { ThumbsUp } from './ThumbsUp'
+import { Acting } from './Acting'
 import './join.css'
 
 /** Al acabar su primer test sin cuenta: la pide para enseñar el resultado y, al entrar, da la bienvenida. Con onCancel el test no cuenta. */
@@ -36,7 +36,7 @@ export function Join({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
         {close && <button className="icon-btn join-close" onClick={close} aria-label="Cerrar">✕</button>}
         {ready ? <>
           <div className="party-body">
-            <ThumbsUp />
+            <Acting animo="euforico" />
             <p className="party-jp" lang="ja"><Ja text="ようこそ！" /></p>
             <h2>{title}</h2>
             <p className="party-text">¡Ya puedes continuar disfrutando y aprendiendo en Nekongo!</p>
@@ -44,7 +44,7 @@ export function Join({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
           </div>
           <button className="btn primary wide" autoFocus onClick={onDone}>Vamoos!!</button>
         </> : <div className="party-body">
-          <img className="join-cat" src="./covers/gato-bandana.webp" alt="" draggable={false} />
+          <Acting animo="animado" />
           <h2>{title}</h2>
           {entering ? <p className="party-text" role="status">Entrando en tu cuenta…</p> : <>
             <p className="party-text">Para poder ver tus resultados y seguir aprendiendo, ¡solo estás a un paso! ¡Es un segundo!</p>

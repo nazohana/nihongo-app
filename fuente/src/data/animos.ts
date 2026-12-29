@@ -3,7 +3,7 @@
  * Cuándo sale cada estado se decide en lib/animos.ts. Cómo se mueve, aquí abajo; lo pinta components/Animo.tsx.
  * Los buenos son enérgicos y divertidos; los malos, escenas de cada día, lentas. Nadie va vestido: como mucho, dos cosas que lo distinguen (peluca, espada, abanicos…).
  */
-import type { Mood, SpiritArt } from './spirits'
+import { SPIRIT_ARTS, type Mood, type SpiritArt } from './spirits'
 
 export const ANIMOS = {
   euforico: { name: 'Eufórico', good: true },
@@ -12,11 +12,16 @@ export const ANIMOS = {
   triste: { name: 'Triste', good: false },
   enfadado: { name: 'Enfadado', good: false },
   agotado: { name: 'Agotado', good: false },
+  // Le da vueltas a una pregunta, tiene una idea y se le olvida. No sale en los tests: es de la bienvenida (components/Welcome.tsx)
+  pensativo: { name: 'Pensativo', good: true },
 } as const
 export type Animo = keyof typeof ANIMOS
+/** Los de los tests. «Pensativo» va aparte: tiene su guion (THINK) y no dice nada */
+export type TestAnimo = Exclude<Animo, 'pensativo'>
+const TEST_ANIMOS = (Object.keys(ANIMOS) as Animo[]).filter((a): a is TestAnimo => a !== 'pensativo')
 
 /** Dibujos sueltos que acompañan: qué, dónde (en px de la lámina, desde el punto del suelo; hacia arriba, negativo), tamaño y cuánto duran en ms */
-export type FxKind = 'rayos' | 'polvo' | 'brillo' | 'nota' | 'pesar' | 'vena' | 'vapor' | 'suspiro' | 'zeta' | 'golpe' | 'tronco'
+export type FxKind = 'rayos' | 'polvo' | 'brillo' | 'nota' | 'pesar' | 'vena' | 'vapor' | 'suspiro' | 'zeta' | 'golpe' | 'tronco' | 'duda' | 'idea' | 'puntos'
 export type Fx = [kind: FxKind, x: number, y: number, size: number, ms: number]
 /**
  * Un momento de la animación: qué dibujo se ve y cuánto dura. Mientras, el cuerpo entero puede ir de un sitio a otro (x, y: % del ancho; r: grados), saltar (arc: alto),
@@ -24,7 +29,7 @@ export type Fx = [kind: FxKind, x: number, y: number, size: number, ms: number]
  */
 export interface Beat { f: number; ms: number; x?: [number, number]; y?: [number, number]; r?: [number, number]; spin?: [number, number, number]; arc?: number; shake?: number; breathe?: number; fx?: Fx[] }
 /** in: entrada, solo la primera vez; loop: lo que se repite. pop: cuánto se aplasta el cuerpo en cada cambio de dibujo. still: el dibujo que se ve con «Reducir movimiento». */
-export interface Move { in?: Beat[]; loop: Beat[]; pop: number; still: number }
+export interface Move { in?: Beat[]; loop: Beat[]; pop: number; still: number; /** Arranca y frena cada giro despacio, en vez de ir siempre igual de rápido */ soft?: true }
 
 /** Las tiras de scripts/animos.py: dibujos, ancho y alto de cada uno, y dónde queda el punto del suelo */
 export const SHEETS = {
@@ -141,6 +146,33 @@ export const SHEETS = {
   'mortero/triste': [4, 366, 297, 177, 291],
   'mortero/enfadado': [4, 371, 421, 189, 415],
   'mortero/agotado': [4, 370, 425, 186, 420],
+  'neko/pensativo': [8, 364, 383, 195, 378],
+  'kasa/pensativo': [8, 339, 472, 160, 467],
+  'carpa/pensativo': [8, 349, 495, 174, 490],
+  'daruma/pensativo': [8, 404, 418, 178, 413],
+  'tambor/pensativo': [8, 352, 360, 193, 355],
+  'taza/pensativo': [8, 333, 346, 166, 341],
+  'abanico/pensativo': [8, 406, 429, 202, 424],
+  'sandalia/pensativo': [8, 306, 443, 160, 438],
+  'kotatsu/pensativo': [8, 348, 370, 174, 365],
+  'piedra/pensativo': [8, 308, 398, 174, 393],
+  'peonza/pensativo': [8, 359, 411, 176, 406],
+  'kokeshi/pensativo': [8, 308, 422, 161, 417],
+  'espejo/pensativo': [8, 353, 421, 179, 416],
+  'tetera/pensativo': [8, 347, 393, 186, 388],
+  'zorro/pensativo': [8, 367, 441, 192, 436],
+  'farolillo/pensativo': [8, 293, 423, 146, 384],
+  'armadura/pensativo': [8, 371, 446, 155, 441],
+  'mortero/pensativo': [8, 398, 438, 175, 433],
+  'pincel/pensativo': [8, 288, 494, 131, 489],
+  'cojin/pensativo': [8, 387, 393, 182, 388],
+  'pergamino/pensativo': [8, 257, 438, 129, 433],
+  'abaco/pensativo': [8, 353, 371, 177, 366],
+  'bento/pensativo': [8, 337, 432, 169, 427],
+  'temari/pensativo': [8, 346, 408, 188, 403],
+  'campanilla/pensativo': [8, 360, 461, 172, 456],
+  'kendama/pensativo': [8, 317, 418, 164, 413],
+  'furoshiki/pensativo': [8, 382, 436, 199, 431],
 } as const
 export type AnimId = keyof typeof SHEETS
 
@@ -160,7 +192,7 @@ export const euphoriaOf = (art: SpiritArt): Euphoria | undefined => YOKAIS[art a
 const yokais = Object.keys(YOKAIS) as Yokai[]
 
 /** Las de cada espíritu en cada estado; si hay varias, salen por turnos. Quien no está aquí usa las caras que ya tiene (FACES). */
-export const SETS: Partial<Record<SpiritArt, Record<Animo, readonly AnimId[]>>> = {
+const TEST_SETS: Partial<Record<SpiritArt, Record<TestAnimo, readonly AnimId[]>>> = {
   neko: {
     euforico: ['neko/ninja', 'neko/samurai', 'neko/rock'], animado: ['neko/taiko', 'neko/abanicos'], contento: ['neko/sushi', 'neko/aseo', 'neko/caja'],
     triste: ['neko/triste'], enfadado: ['neko/enfadado'], agotado: ['neko/agotado'],
@@ -169,10 +201,11 @@ export const SETS: Partial<Record<SpiritArt, Record<Animo, readonly AnimId[]>>> 
     euforico: ['kasa/rock'], animado: ['kasa/abanicos'], contento: ['kasa/dango'],
     triste: ['kasa/triste'], enfadado: ['kasa/enfadado'], agotado: ['kasa/agotado'],
   },
-  ...Object.fromEntries(yokais.map((y) => [y, Object.fromEntries((Object.keys(ANIMOS) as Animo[]).map((a) => [a, [`${y}/${a}`]]))])),
+  ...Object.fromEntries(yokais.map((y) => [y, Object.fromEntries(TEST_ANIMOS.map((a) => [a, [`${y}/${a}`]]))])),
 }
+export const SETS = Object.fromEntries(SPIRIT_ARTS.map((art) => [art, { ...TEST_SETS[art], pensativo: [`${art}/pensativo`] }])) as unknown as Record<SpiritArt, Partial<Record<Animo, readonly AnimId[]>>>
 /** Para los espíritus que aún no tienen animaciones propias: su cara de siempre, en su círculo, con el movimiento del estado (FACE_MOVES) */
-export const FACES: Record<Animo, Mood> = { euforico: 'flipando', animado: 'feliz', contento: 'contento', triste: 'triste', enfadado: 'receloso', agotado: 'enfermo' }
+export const FACES: Record<Animo, Mood> = { euforico: 'flipando', animado: 'feliz', contento: 'contento', triste: 'triste', enfadado: 'receloso', agotado: 'enfermo', pensativo: 'receloso' }
 
 const times = (n: number, beats: Beat[]) => Array.from({ length: n }, () => beats).flat()
 /** Rasgueo de la guitarra: va al compás del sonido «shamisen», que empieza a la vez (HERO_SOUND, en lib/animos.ts): golpe fuerte al principio y a los 2,11 s */
@@ -342,7 +375,7 @@ const ROCK: Move = {
   loop: [{ f: 3, ms: 1200, breathe: .025, fx: [['brillo', 40, -400, 1, 700]] }, ...times(2, [{ f: 1, ms: 200, r: [3, -3] }, { f: 0, ms: 200, r: [-3, 3] }])],
 }
 /** El guion de los YOKAIS en cada estado */
-const YOKAI_MOVES: Record<Euphoria | 'baila' | 'taiko' | Exclude<Animo, 'euforico' | 'animado'>, Move> = {
+const YOKAI_MOVES: Record<Euphoria | 'baila' | 'taiko' | Exclude<TestAnimo, 'euforico' | 'animado'>, Move> = {
   rock: ROCK,
   canta: ROCK,
   // Como el samurái del gato: el tronco llega con el sonido «tajo» y se corta 0,82 s después
@@ -419,9 +452,46 @@ const YOKAI_MOVES: Record<Euphoria | 'baila' | 'taiko' | Exclude<Animo, 'euforic
     ],
   },
 }
+/**
+ * «Pensativo», el mismo guion para todos (los ocho dibujos de scripts/animos.py): 0 y 1, mano en la barbilla, mirando a un lado y a otro; 2, se concentra; 3 y 4, se distrae
+ * con lo suyo (GAGS); 5, ¡una idea!; 6, se le ha olvidado; 7, disimula. Cada giro empieza donde acabó el anterior, para que no dé tirones.
+ */
+type Gag = 'gesto' | 'ritmo' | 'juego' | 'sueño' | 'boca' | 'mareo'
+const GAGS: Partial<Record<SpiritArt, Gag>> = {
+  neko: 'juego', farolillo: 'juego', temari: 'juego', abaco: 'mareo', peonza: 'mareo', kokeshi: 'mareo', cojin: 'mareo', piedra: 'sueño', kotatsu: 'sueño',
+  tambor: 'ritmo', tetera: 'ritmo', campanilla: 'ritmo', taza: 'boca', bento: 'boca', mortero: 'boca',
+}
+/** En el dibujo 2 no echan humo: hacen algo tranquilo (medir un paisaje, rezar, rizarse el bigote…) */
+const CALM = new Set<SpiritArt>(['pincel', 'kendama', 'zorro', 'carpa', 'tambor', 'abaco'])
+/** x, y: junto a la cabeza, donde salen los adornos */
+const gag = (kind: Gag, x: number, y: number): Beat[] => ({
+  // El gesto y su remate: se estira el bigote, se queda sin casco, saca una raspa…
+  gesto: [{ f: 3, ms: 1150, r: [0, 1.5], breathe: .015 }, { f: 4, ms: 1150, r: [1.5, 0], shake: .15 }],
+  ritmo: [...times(3, [{ f: 3, ms: 240, r: [0, -2.5], arc: 3 }, { f: 4, ms: 240, r: [-2.5, 0], arc: 3 }]).map((b, i) => (i % 3 ? b : { ...b, fx: [['nota', i ? -x : x, y, .8, 1000]] as Fx[] })), { f: 4, ms: 900, r: [0, 0], breathe: .025 }],
+  juego: [{ f: 3, ms: 950, breathe: .015 }, ...times(3, [{ f: 4, ms: 190, r: [0, -2] }, { f: 3, ms: 190, r: [-2, 0] }]), { f: 4, ms: 500, r: [0, 0] }],
+  'sueño': [{ f: 3, ms: 1700, breathe: .02, fx: [['zeta', x * .7, y, .9, 1700]] }, { f: 4, ms: 1300, r: [0, 2.5], breathe: .02 }, { f: 4, ms: 260, r: [2.5, 0] }],
+  boca: [{ f: 3, ms: 950, r: [0, -1.5] }, { f: 4, ms: 200, r: [-1.5, 1.5] }, ...times(3, [{ f: 4, ms: 200, r: [1.5, -1.5] }, { f: 4, ms: 200, r: [-1.5, 1.5] }]), { f: 4, ms: 300, r: [1.5, 0], breathe: .02 }],
+  mareo: [{ f: 3, ms: 850, r: [0, -3], shake: .2 }, { f: 4, ms: 420, r: [-3, 4] }, { f: 4, ms: 420, r: [4, -3] }, { f: 4, ms: 420, r: [-3, 0] }],
+} satisfies Record<Gag, Beat[]>)[kind]
+function think(art: SpiritArt): Move {
+  const [, w, , , up] = SHEETS[`${art}/pensativo`], x = Math.min(170, w * .42), y = -up * .86
+  return {
+    pop: .045, still: 0, soft: true,
+    loop: [
+      { f: 0, ms: 1300, r: [0, -3], breathe: .015, fx: [['duda', x, y, 1, 1500]] }, { f: 0, ms: 500, r: [-3, 0] },
+      { f: 1, ms: 1100, r: [0, 3.5], breathe: .015, fx: [['duda', -x, y, .8, 1400]] }, { f: 1, ms: 500, r: [3.5, 0] },
+      CALM.has(art) ? { f: 2, ms: 1200, breathe: .015 } : { f: 2, ms: 1100, shake: .3, breathe: .02, fx: [['vapor', x * .8, y, .8, 1100]] },
+      ...gag(GAGS[art] ?? 'gesto', x, y),
+      { f: 5, ms: 380, arc: 16, r: [0, 0], fx: [['rayos', 0, -up * .5, .8, 500]] }, { f: 5, ms: 1000, breathe: .02, fx: [['idea', x, y - 10, 1, 1000], ['polvo', 0, 0, .8, 600]] },
+      { f: 6, ms: 1500, breathe: .008, fx: [['puntos', x, y, 1, 1500]] },
+      { f: 7, ms: 900, r: [0, -2], breathe: .015 }, { f: 7, ms: 900, r: [-2, 0], breathe: .015 },
+    ],
+  }
+}
 export const MOVES = {
   ...OWN_MOVES,
-  ...Object.fromEntries(yokais.flatMap((y) => (Object.keys(ANIMOS) as Animo[]).map((a) => [`${y}/${a}`, YOKAI_MOVES[a === 'euforico' ? YOKAIS[y][0] : a === 'animado' ? YOKAIS[y][1] : a]]))),
+  ...Object.fromEntries(SPIRIT_ARTS.map((art) => [`${art}/pensativo`, think(art)])),
+  ...Object.fromEntries(yokais.flatMap((y) => TEST_ANIMOS.map((a) => [`${y}/${a}`, YOKAI_MOVES[a === 'euforico' ? YOKAIS[y][0] : a === 'animado' ? YOKAIS[y][1] : a]]))),
 } as Record<AnimId, Move>
 
 /** El movimiento de las caras: un solo dibujo, de 480 x 480 y con el suelo en el borde de abajo del círculo */
@@ -432,5 +502,6 @@ export const FACE_MOVES: Record<Animo, Move> = {
   contento: { pop: 0, still: 0, loop: [{ f: 0, ms: 1600, r: [-3, 3], breathe: .02 }, { f: 0, ms: 1600, r: [3, -3], breathe: .02 }] },
   triste: { pop: 0, still: 0, loop: [{ f: 0, ms: 2400, breathe: .02, r: [0, -3], fx: [['pesar', 0, -500, 1.1, 4600]] }, { f: 0, ms: 2400, breathe: .02, r: [-3, 0] }] },
   enfadado: { pop: 0, still: 0, loop: [{ f: 0, ms: 1500, breathe: .015, fx: [['vena', 170, -420, 1.2, 2100]] }, { f: 0, ms: 600, shake: .9 }, { f: 0, ms: 1400, breathe: .015, fx: [['vapor', -120, -490, 1, 1400]] }] },
+  pensativo: { pop: 0, still: 0, soft: true, loop: [{ f: 0, ms: 1700, r: [-4, 4], breathe: .02, fx: [['duda', 190, -420, 1, 1500]] }, { f: 0, ms: 1700, r: [4, -4], breathe: .02 }] },
   agotado: { pop: 0, still: 0, loop: [{ f: 0, ms: 2200, r: [0, 9], breathe: .02 }, { f: 0, ms: 250, r: [9, -2] }, { f: 0, ms: 900, r: [-2, 0], fx: [['suspiro', 200, -200, 1, 1500]] }] },
 }

@@ -10,11 +10,11 @@ import { EXAM_PASS, getState } from './store'
 /** Lo que se ve: la animación (id) o, si ese espíritu aún no tiene, su cara (art) con el movimiento del estado */
 export type Scene = { animo: Animo; art: SpiritArt; id?: AnimId; /** Lo que dice (data/animoVoices.ts) */ line: string }
 
-/** Una escena de ese estado para el espíritu de la foto. Los que no tienen dibujos propios, y las leyendas, usan el gato. done: cuántas acaban de salir, para no repetirlas. */
+/** Una escena de ese estado para el espíritu de la foto. Las leyendas usan el gato. done: cuántas acaban de salir, para no repetirlas. */
 export function sceneOf(animo: Animo, done = 1): Scene {
   const art = spiritOf(getState().photo)?.art ?? 'neko'
   const set = SETS[art]?.[animo]
-  const line = draw(`nihongo-dice-${art}-${animo}`, animoLines(art, animo), (x) => x, done)
+  const line = animo === 'pensativo' ? '' : draw(`nihongo-dice-${art}-${animo}`, animoLines(art, animo), (x) => x, done)
   return set ? { animo, art, line, id: draw(`nihongo-animo-${animo}`, set, (x) => x, done) } : { animo, art, line }
 }
 

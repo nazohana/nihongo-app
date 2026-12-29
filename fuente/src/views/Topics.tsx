@@ -237,7 +237,7 @@ export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub:
   return (
     <div className="page detail">
       <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} lead={descOf(sub) && <Es text={descOf(sub)} />} shut={!!price} onBack={onBack} />
-      {!!price && <Notice info locked title="No has alcanzado este punto de tu ruta aún"><p>¡Avanza en la ruta, realiza un test de nivel de módulo o utiliza tus perlas para desbloquearlo!</p></Notice>}
+      {!!price && <Notice icon="lock" title="No has alcanzado este punto de tu ruta aún"><p>¡Avanza en la ruta, realiza un test de nivel de módulo o utiliza tus perlas para desbloquearlo!</p></Notice>}
       <div className={price ? 'lesson-shut' : undefined} inert={!!price}>
         {sub.words ? <WordList words={sub.words} /> : (
           <section className="card-section">

@@ -1,4 +1,4 @@
-import type { Animo } from './animos'
+import type { Animo, TestAnimo } from './animos'
 import { voiceOf, type Voice } from './spiritVoices'
 import type { SpiritArt } from './spirits'
 
@@ -6,7 +6,7 @@ import type { SpiritArt } from './spirits'
  * Lo que dice cada espíritu en una pausa o un resultado, según su estado de ánimo: solo un titular, corto y con sus propias bromas, y el botón para seguir (GO).
  * Los malos nunca riñen a quien estudia: se quejan de lo suyo, y el botón anima.
  */
-type Lines = Record<Animo, readonly string[]>
+type Lines = Record<TestAnimo, readonly string[]>
 const LINES: Record<SpiritArt, Lines> = {
   neko: {
     euforico: ['¡Miaugnífico!', '¡Purrfecto!', '¡Miauravilloso!'], animado: ['¡Qué meoooow cuentas!', '¡Meowncanta!'], contento: ['¡Esto me ronronea!', '¡Ñam, qué racha!'],
@@ -119,7 +119,7 @@ const LINES: Record<SpiritArt, Lines> = {
 }
 
 /** El botón para no esperar, según la voz del espíritu (spiritVoices.ts) */
-const GO: Record<Voice, Record<Animo, string>> = {
+const GO: Record<Voice, Record<TestAnimo, string>> = {
   dulce: { euforico: '¡Vivaaa!', animado: '¡Vamos, vamos!', contento: '¡Vamos!', triste: '¡Tú puedes!', enfadado: '¡Otra vez!', agotado: '¡Un poquito más!' },
   gamberro: { euforico: '¡Toma ya!', animado: '¡Dale caña!', contento: '¡Tira, tira!', triste: '¡Ni caso, seguimos!', enfadado: '¡Se van a enterar!', agotado: '¡Venga, arriba!' },
   temible: { euforico: '¡Victoria!', animado: '¡Al ataque!', contento: '¡Adelante!', triste: '¡En pie!', enfadado: '¡Revancha!', agotado: '¡Un último esfuerzo!' },
@@ -129,5 +129,6 @@ const GO: Record<Voice, Record<Animo, string>> = {
   daruma: { euforico: '¡Banzai!', animado: '¡A rodar!', contento: '¡Vamos!', triste: '¡En pie!', enfadado: '¡Otra ronda!', agotado: '¡Arriba otra vez!' },
 }
 
-export const animoLines = (art: SpiritArt, animo: Animo) => LINES[art][animo]
-export const goLabel = (art: SpiritArt, animo: Animo) => GO[voiceOf(art)][animo]
+export const animoLines = (art: SpiritArt, animo: TestAnimo) => LINES[art][animo]
+/** Los de «Pensativo» no se usan: no sale en los tests */
+export const goLabel = (art: SpiritArt, animo: Animo) => (animo === 'pensativo' ? 'Seguir' : GO[voiceOf(art)][animo])
