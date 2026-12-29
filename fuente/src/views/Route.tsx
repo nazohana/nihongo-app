@@ -251,7 +251,7 @@ const More = ({ zone, done, onClick }: { zone: Zone; done: boolean; onClick: () 
 const Closed = ({ zone, level, onClick }: { zone: Zone; level?: number; onClick: () => void }) => (
   <button className="list-item zone-closed" onClick={onClick}>
     <img src={animal(zone)} alt="" />
-    <span className="zone-closed-text"><b>Siguiente parada: {zone.place}</b><br />Se abre {level ? <>en el <b>nivel {level}</b></> : 'al subir de nivel'} o al aprobar el Test JLPT N5. También puedes desbloquearla con una nueva prueba de nivel.</span>
+    <span className="zone-closed-text"><b>Siguiente parada: {zone.place}</b><br />Se abre {level ? <>en el <b>nivel {level}</b></> : 'al subir de nivel'}, al aprobar el Test JLPT N5 o superando una prueba de nivel.</span>
     <Icon name="lock" size={26} />
   </button>
 )
