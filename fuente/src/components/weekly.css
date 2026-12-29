@@ -118,9 +118,13 @@
 .weekly-solo .weekly-top > img { position: absolute; margin: 0; mask: none; --l: calc(var(--art) - 100cqw); --y: calc(var(--pop) - 3px); --b: calc(var(--pop) + 4px); /* en las esquinas acaba un poco antes, para no tapar la curva */ clip-path: polygon(var(--l) 0, 100% 0, 100% var(--y), calc(100% - 22px + var(--in, 0px)) var(--y), calc(100% - 22px + var(--in, 0px)) var(--b), calc(var(--l) + 22px + var(--in, 0px)) var(--b), calc(var(--l) + 22px + var(--in, 0px)) var(--y), var(--l) var(--y)); }
 .weekly-fill { position: absolute; inset: calc(var(--pop) + 2.5px) 2.5px 2.5px; overflow: hidden; border-radius: 21.5px; }
 .weekly-fill img { position: absolute; top: calc(-2.5px - var(--pop)); right: -2.5px; width: var(--art); max-width: none; height: auto; mask: linear-gradient(to right, transparent 10%, #000 22%), linear-gradient(to top, transparent, #000 6%); mask-composite: intersect; }
+/* La trama del fondo (homePattern), del tamaño del dibujo y con su misma posición: solo en lo liso (--flat) y fundida con el color hacia el texto */
+.weekly-trama { position: absolute; z-index: 1; top: calc(-2.5px - var(--pop)); right: -2.5px; width: var(--art); height: calc(var(--art) * var(--tall, .4286)); background-position: 100% 0; mask: var(--flat) 0 0 / 100% 100% no-repeat, linear-gradient(to right, transparent 34%, #000 58%), linear-gradient(to top, transparent, #000 40%); mask-composite: intersect; }
+.weekly-japon .weekly-trama { z-index: 0; }
+.weekly-japon .weekly-fill img { z-index: 1; }
 /* El bocadillo de la derecha llega a la esquina: el dibujo se mete un poco y se funde con el fondo */
 .weekly-vocabulario { --in: 16px; }
-.weekly-vocabulario.weekly-solo .weekly-top > img, .weekly-vocabulario .weekly-fill img { translate: calc(-1 * var(--in)); }
+.weekly-vocabulario.weekly-solo .weekly-top > img, .weekly-vocabulario .weekly-fill :is(img, .weekly-trama) { translate: calc(-1 * var(--in)); }
 .weekly-vocabulario .weekly-fill::after { content: ''; position: absolute; inset: 0 0 0 auto; width: calc(var(--in) * 2); background: linear-gradient(to left, var(--bg-top) 50%, transparent); }
 .weekly-solo .weekly-text { --pad: 24px; --room: calc(100cqw - var(--art) * .6 - var(--pad) - 14px); position: relative; inset: auto; padding-block: calc(var(--pop) + 24px) 24px; }
 .weekly-solo .weekly-text h2 { font-size: min(clamp(28px, 5.4cqw, 60px) + var(--fs, 0px), var(--room) / 6.6); }
@@ -136,6 +140,7 @@
   .weekly-solo .weekly-text { width: auto; padding: 28px 16px 43px; }
   .weekly-solo .weekly-text h2 { font-size: calc(36px + var(--fs, 0px)); }
   .weekly-fill img { mask: linear-gradient(to top, transparent, #000 6%); }
+  .weekly-trama { mask-image: var(--flat), linear-gradient(#000, #000), linear-gradient(to top, transparent, #000 40%); }
 }
 /* La Ruta en Home, con el dibujo del punto que toca (StopArt.tsx) sobre la trama de su zona, que se funde con el color hacia el texto */
 .weekly-art { --line: .085; }

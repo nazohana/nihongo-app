@@ -33,6 +33,8 @@ def bare(im):
 
 def zone(im, name):
     im = bare(im)
+    # El halo tenue de alrededor, fuera
+    im.putalpha(im.getchannel('A').point(lambda v: max(0, min(255, (v - 60) * 255 // 150))))
     im = im.crop(im.getchannel('A').point(lambda v: 255 * (v > 60)).getbbox())
     k = min(960 / im.width, 700 / im.height)
     im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
@@ -51,7 +53,8 @@ def zone(im, name):
     card.convert('RGB').resize((400, 400), Image.LANCZOS).save(f'public/cards/zona-{name}.webp', quality=80, method=6)
 
 
-for f in sorted(src.glob('zonas-*.png')):
+# Primero las láminas de dos: la de una sola zona es un dibujo rehecho y manda (zonas-edo.png, al estilo de la Ruta)
+for f in sorted(src.glob('zonas-*.png'), key=lambda f: -f.stem.count('-')):
     im, names = Image.open(f).convert('RGBA'), f.stem.split('-')[1:]
     if len(names) == 1:
         zone(im, names[0])
