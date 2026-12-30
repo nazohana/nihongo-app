@@ -28,12 +28,8 @@ const known = (ids: string[]) => { const { completed } = getState(), done = ids.
 /** De «ir; marcharse» basta lo primero */
 const short = (es: string) => es.split(/[;,]/)[0]
 
-/** Dónde está: en Home se alternan alfabetos y vocabulario; en Alfabetos, solo lo suyo; `historia` es la otra de Home; en los reels, de todo al azar */
-export type PillPlace = 'home' | 'historia' | 'alfabetos' | 'reels'
-/** Lo último que se ha respondido en Home, para que se alterne también al volver a abrir la app */
-const LAST = 'nihongo-pill-home'
-const wordsNext = () => { try { return localStorage.getItem(LAST) === 'alfabetos' } catch { return false } }
-const keepLast = (words?: boolean) => { try { localStorage.setItem(LAST, words ? 'vocabulario' : 'alfabetos') } catch { /* sin sitio: empieza otra vez por los alfabetos */ } }
+/** Dónde está: en Alfabetos, solo lo suyo; `historia`, en Home; en los reels, de todo al azar */
+export type PillPlace = 'historia' | 'alfabetos' | 'reels'
 
 /** Palabras cortas, que caben en la tarjeta. Las del N4, solo con el N4 abierto */
 const fits = (w: VocabWord) => !/[〜~…]/.test(w.jp) && toPlain(w.jp).length <= 7 && shortEs(w.es).length > 0 && shortEs(w.es).length <= 16 && (w.src !== 'N4' || getState().unlocked.N4)
@@ -54,7 +50,7 @@ function wordPill(): Pill {
 }
 
 /** Una pregunta nueva para ese sitio */
-export const newPill = (place: PillPlace) => (place === 'reels' ? pick([scriptPill, wordPill, historyPill]) : place === 'historia' ? historyPill : place === 'home' && wordsNext() ? wordPill : scriptPill)()
+export const newPill = (place: PillPlace) => (place === 'reels' ? pick([scriptPill, wordPill, historyPill]) : place === 'historia' ? historyPill : scriptPill)()
 
 /** De qué puede ser una de los reels. Se turnan */
 const KINDS = { alfabeto: scriptPill, palabra: wordPill, historia: historyPill, leccion: () => lessonPill() ?? wordPill() }
@@ -107,8 +103,7 @@ export const useXpInAir = () => air.use() ?? 0
 const setAir = (n: number) => { flying += n; air.set(flying) }
 
 /** Apunta la respuesta: un fallo va a Repaso, como en los tests (los de historia no, que no es temario), y un acierto da su experiencia en ese momento. Devuelve cómo hacerla llegar a la barra de nivel, una sola vez: volando desde un sitio de la pantalla o, sin él, ya. */
-export function answerPill({ refs, words }: Pill, ok: boolean, place: PillPlace): (from?: Element) => void {
-  if (place === 'home') keepLast(words)
+export function answerPill({ refs }: Pill, ok: boolean): (from?: Element) => void {
   const before = level(totalXp(getState())).lv
   recordAnswer(refs, ok, false)
   if (ok) setAir(PILL_XP)
