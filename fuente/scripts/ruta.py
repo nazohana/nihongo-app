@@ -63,9 +63,10 @@ def centred(im):
         out[y] = a[y, im.width - 1 - np.abs(im.width - 1 - np.abs(np.arange(im.width) - move))]  # lo que falta en un lado, en espejo
     return Image.fromarray(out)
 
-def bare(strip):
-    """Quita de una franja de suelo lo que asoma de árboles y montes, para que no salga reflejado"""
-    a = np.asarray(strip)
+def bare(near, top, plain):
+    """El suelo de una franja (los EDGE px de arriba o de abajo de `near`) sin lo que asoma de árboles y montes, para coserla a la otra. `plain`: se tapa con un difuminado y no con trozos del suelo"""
+    part = slice(0, EDGE) if top else slice(-EDGE, None)
+    a = near[part]
     light = a.mean(2)
     # Contornos marrones y copas oscuras; el musgo, verde y algo más claro, es suelo
     big = np.pad(((light < 58) | (light < 105) & (a[..., 0] >= a[..., 1])).astype('uint8'), 20)
@@ -77,7 +78,18 @@ def bare(strip):
         if area > 60 and w < 170 and x > 0 and x + w < a.shape[1] and not (x < 610 and x + w > 414):  # lo ancho es suelo oscuro; lo del centro, camino; lo que toca un lado, costa o río y sigue en la zona de al lado
             mask[label == i] = 1
             mask[:, x:x + w][cv2.morphologyEx(mask[:, x:x + w], cv2.MORPH_CLOSE, np.ones((1, w), 'uint8')) > 0] = 1
-    return Image.fromarray(cv2.inpaint(a, cv2.dilate(mask, np.ones((13, 13), 'uint8')), 5, cv2.INPAINT_TELEA))
+    hole = np.zeros(near.shape[:2], 'uint8')
+    hole[part] = cv2.dilate(mask, np.ones((13, 13), 'uint8'))
+    if plain:
+        return cv2.inpaint(a, hole[part], 5, cv2.INPAINT_TELEA).astype(np.float32)
+    # El borde del hueco, ondulado como las manchas del suelo; y del camino no se copia
+    noise = cv2.GaussianBlur(np.random.default_rng(7).random(hole.shape).astype(np.float32), (0, 0), 6)
+    hole = (cv2.distanceTransform(1 - hole, cv2.DIST_L2, 5) < np.clip((noise - .5) * 220 + 4, 0, 22)) & (np.arange(len(near))[:, None] < EDGE if top else np.arange(len(near))[:, None] >= len(near) - EDGE)
+    busy = around(near)
+    if inked(near).mean() < .3:  # en los bosques oscuros, casi todo lo parece
+        busy |= cv2.dilate(cv2.morphologyEx(inked(near), cv2.MORPH_OPEN, np.ones((3, 3), 'uint8')), np.ones((9, 9), 'uint8'))
+    busy[:, 410:615] = 1
+    return ground(near, hole, busy)[part]
 
 # El río de cada dibujo, que va por el medio, es la frontera entre dos zonas y donde está el test final. Por eso el mapa empieza justo bajo el río (la mitad de abajo del dibujo), sigue con la de arriba y acaba en el río, sin nada debajo: ahí asoma la zona siguiente.
 # OVER: lo que se pisan dos mapas; el agua acaba, de media, a mitad de ese tramo. Los mismos valores están en src/data/route.ts
@@ -100,6 +112,51 @@ def tall_of(n):
 
 # Zonas con pinos cuyas copas llegan a la costura
 TOPS = {'nikko'}
+# Lo que la costura cortaría: va entero, por delante. En cada dibujo ya centrado, de qué x a qué x y cómo se recorta: «monte», todo lo que hay bajo su contorno; «tinta», lo oscuro y lo que encierra; una lista de puntos, lo que rodean.
+# Arriba, lo que asoma en los EDGE primeros px y sigue hacia abajo; abajo, lo que llega a los EDGE últimos desde más arriba
+WHOLE_TOP = {
+    'edo': [(853, 884, 'tinta')], 'akita': [[(818, 38), (890, 38), (934, 65), (934, 80), (772, 80), (772, 65)]], 'hokkaido': [(800, 990, 'monte'), [(196, 34), (232, 20), (256, 0), (326, 0), (326, 80), (196, 80)]], 'nagano': [(765, 915, 'monte')], 'shirakawa': [(750, 930, 'monte')],
+    'kioto': [(150, 180, 'tinta')], 'osaka': [(60, 185, 'tinta')], 'miyajima': [[(716, 45), (770, 45), (776, 32), (828, 32), (828, 80), (688, 80), (688, 62)], (828, 930, 'monte'), (930, 998, 'tinta')],
+    'matsuyama': [[(54, 32), (150, 32), (160, 66), (205, 66), (215, 32), (356, 32), (356, 80), (54, 80)], [(850, 33), (880, 34), (905, 47), (922, 80), (802, 80), (815, 50), (832, 38)]], 'aso': [[(108, 14), (196, 14), (196, 56), (108, 56)], (38, 114, 'tinta'), (530, 590, 'tinta')], 'okinawa': [(730, 965, 'tinta')],
+}
+WHOLE_BOTTOM = {
+    'nikko': [(645, 695, 'tinta')], 'hokkaido': [(650, 730, 'tinta')], 'nagano': [(950, 990, 'tinta')], 'shirakawa': [(618, 690, 'tinta')], 'kioto': [(235, 310, 'tinta')], 'kumano': [(355, 432, 'tinta'), (640, 708, 'tinta')],
+    'osaka': [(985, 1024, 'tinta')], 'matsuyama': [[(42, 6), (120, 6), (184, 30), (184, 91), (42, 91)], (570, 612, 'tinta')], 'okinawa': [(565, 645, 'tinta')],
+}
+
+# Con humo o nieve alrededor, del suelo saldrían copiados trozos de otras cosas
+PLAIN = {'hokkaido', 'matsuyama'}
+# Lo que el camino nuevo dejaría a medias: fuera (x0, y0, x1, y1 en el dibujo centrado)
+GONE = {'kioto': (578, 22, 705, 112)}
+
+def inked(a):
+    """Contornos marrones y copas de árboles"""
+    b = cv2.GaussianBlur(a.astype(np.float32), (0, 0), .8)
+    light = b.mean(2)
+    return ((light < 62) | (light < 108) & (b[..., 0] >= b[..., 1]) | (b[..., 2] > b[..., 0] + 4) & (light < 92)).astype('uint8')
+
+def crossing(a, items, top):
+    """Lo que cruza la costura, entero: cuánto tapa cada punto de la franja de EDGE px"""
+    near = a[:EDGE + 60] if top else a[-EDGE - 60:]
+    ink = inked(near)
+    out = np.zeros(near.shape[:2], np.float32)
+    for item in items:
+        if isinstance(item, list):
+            out = np.maximum(out, cv2.GaussianBlur(cv2.fillPoly(np.zeros_like(out), [np.array(item)], 1), (0, 0), 2))
+            continue
+        x0, x1, kind = item
+        m = np.zeros_like(ink)
+        m[:, x0:x1] = cv2.morphologyEx(ink[:, x0:x1], cv2.MORPH_CLOSE, np.ones((5, 5), 'uint8'))
+        _, lab = cv2.connectedComponents(m)
+        row = EDGE + 8 if top else 60 - 8
+        m = np.isin(lab, np.setdiff1d(lab[row - 4:row + 4], 0)).astype('uint8')
+        if kind == 'monte':
+            m = np.maximum.accumulate(m, 0)
+        else:  # y lo que encierra: naranjas, huecos entre hojas
+            edges, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+            m = cv2.drawContours(np.zeros_like(m), edges, -1, 1, -1)
+        out = np.maximum(out, cv2.GaussianBlur(cv2.dilate(m, np.ones((3, 3), 'uint8')).astype(np.float32), (0, 0), .8))
+    return (out[:EDGE] if top else out[-EDGE:])[..., None]
 
 def smooth(v, s):
     n = 3 * s
@@ -125,10 +182,10 @@ def warp(a, dx, dy):
     y, x = np.mgrid[:h, :w].astype(np.float32)
     return cv2.remap(a, x + dx.astype(np.float32), y + dy.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
 
-def sewn(a, mid, tops=False):
+def sewn(a, mid, name):
     """El dibujo desde el río `mid` hacia abajo y, cosido a su borde, de arriba hasta un poco más allá del río. El corte va por donde menos se nota."""
     h, w = a.shape[:2]
-    top, bottom = (np.asarray(bare(Image.fromarray(x))).astype(np.float32) for x in (a[:EDGE], a[-EDGE:]))
+    top, bottom = bare(a[:300], True, name in PLAIN), bare(a[-300:], False, name in PLAIN)
     # Un corte ondulado, como el borde de cualquiera de las manchas del suelo
     noise = cv2.GaussianBlur(np.random.default_rng(3).random((EDGE, w)).astype(np.float32), (0, 0), 9)
     cost = np.abs(top - bottom).sum(2) + 5000 * np.abs(noise - .5)
@@ -147,13 +204,17 @@ def sewn(a, mid, tops=False):
     mix = np.clip((np.arange(EDGE)[:, None] - cut) / soft + .5, 0, 1)[..., None]
     seam = bottom * (1 - mix) + top * mix
     # Las copas que suben desde más abajo se quedan enteras, delante de lo cosido
-    if tops:
+    if name in TOPS:
         r, _, b = cv2.GaussianBlur(a[:EDGE + 60].astype(np.float32), (0, 0), 1).transpose(2, 0, 1)
         tree = cv2.morphologyEx(((b > r - 12) & (r < 95)).astype('uint8'), cv2.MORPH_CLOSE, np.ones((5, 5), 'uint8'))
         _, lab = cv2.connectedComponents(tree)
         tree = np.isin(lab, np.setdiff1d(lab[EDGE + 5], 0))[:EDGE]
         tree = cv2.GaussianBlur(cv2.dilate(tree.astype(np.float32), np.ones((3, 3))), (0, 0), .8)[..., None]
         seam = seam * (1 - tree) + a[:EDGE] * tree
+    for items, part, up in ((WHOLE_BOTTOM, a[-EDGE:], False), (WHOLE_TOP, a[:EDGE], True)):
+        if name in items:
+            m = crossing(a, items[name], up)
+            seam = seam * (1 - m) + part * m
     return np.concatenate([a[mid:h - EDGE], seam.astype(np.uint8), a[EDGE:mid + OVER // 2 + 60]])
 
 def stretched(a, first, tall):
@@ -229,6 +290,12 @@ def around(a):
     brown = cv2.morphologyEx(brown, cv2.MORPH_OPEN, np.ones((3, 3), 'uint8'))
     n, lab, stats, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(brown, cv2.MORPH_CLOSE, np.ones((15, 15), 'uint8')))
     keep = np.array([False] + [stats[i][4] > 60 for i in range(1, n)])
+    # El humo, salvo donde todo es claro, como la nieve
+    pale = ((r + g + b > 480) & (r - b < 62)).astype('uint8')
+    if pale.mean() < .15:
+        brown |= cv2.morphologyEx(pale, cv2.MORPH_OPEN, np.ones((5, 5), 'uint8'))
+        n, lab, stats, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(brown, cv2.MORPH_CLOSE, np.ones((15, 15), 'uint8')))
+        keep = np.array([False] + [stats[i][4] > 60 for i in range(1, n)])
     return cv2.dilate(things(a) | keep[lab].astype('uint8'), np.ones((21, 21), 'uint8'))
 
 def ground(a, hole, busy):
@@ -352,8 +419,13 @@ for f in sorted(src.glob('zona-*.png')):
     mid = round(low.mean())
     im = Image.fromarray(a)
     xs, seen = road_of(im)
+    if name in GONE:
+        x0, y0, x1, y1 = GONE[name]
+        hole = np.zeros((300, w), 'uint8')
+        hole[y0:y1, x0:x1] = 1
+        a[:300] = ground(a[:300], hole, around(a[:300]))
     skip = BANK.get(name, 24)
-    whole = sewn(a, mid, name in TOPS)
+    whole = sewn(a, mid, name)
     # Se estira solo el suelo, para que quepan todas las cartas: del río hacia abajo y, al final, hasta el río otra vez
     start = OVER // 2 + 20
     whole, moved = stretched(whole, skip, TALL - OVER // 2 - start + skip)
