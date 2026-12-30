@@ -24,8 +24,8 @@ const known = (ids: string[]) => { const { completed } = getState(), done = ids.
 /** De «ir; marcharse» basta lo primero */
 const short = (es: string) => es.split(/[;,]/)[0]
 
-/** Dónde está: en Alfabetos, solo lo suyo; `historia`, en Home; en los reels, de todo al azar */
-export type PillPlace = 'historia' | 'alfabetos' | 'reels'
+/** Dónde está: `historia`, en Home; en los reels, de todo al azar */
+export type PillPlace = 'historia' | 'reels'
 
 /** Palabras cortas, que caben en la tarjeta. Las del N4, solo con el N4 abierto */
 const fits = (w: VocabWord) => !/[〜~…]/.test(w.jp) && toPlain(w.jp).length <= 7 && shortEs(w.es).length > 0 && shortEs(w.es).length <= 16 && (w.src !== 'N4' || getState().unlocked.N4)
@@ -46,7 +46,7 @@ function wordPill(): Pill {
 }
 
 /** Una pregunta nueva para ese sitio */
-export const newPill = (place: PillPlace) => (place === 'reels' ? pick([scriptPill, wordPill, historyPill]) : place === 'historia' ? historyPill : scriptPill)()
+export const newPill = (place: PillPlace) => (place === 'reels' ? pick([scriptPill, wordPill, historyPill]) : historyPill)()
 
 function historyPill(): Pill {
   const x = pickFresh('pill-historia', [HISTORY], (y) => y.q, 50)!
