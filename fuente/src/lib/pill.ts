@@ -102,17 +102,17 @@ export function answerPill({ refs, words }: Pill, ok: boolean, place: PillPlace)
   }
 }
 
-/** «+10» que aparece encima de `from`, y encoge y se desvanece hasta la barra de nivel de arriba */
+/** «+10» que aparece encima de `from`, y encoge y se desvanece hasta la barra de nivel de arriba. En los reels no hay barra: sube y se desvanece */
 function flyXp(from: Element, n: number, land: () => void) {
-  const chip = document.querySelector('.reels .level-chip') ?? document.querySelector('.topbar .level-chip'), a = from.getBoundingClientRect(), b = chip?.querySelector('.spark-bar')?.getBoundingClientRect()
-  if (!a.width || !b?.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return land()
+  const chip = from.closest('.reels') ? null : document.querySelector('.topbar .level-chip'), a = from.getBoundingClientRect(), b = chip?.querySelector('.spark-bar')?.getBoundingClientRect()
+  if (!a.width || (chip && !b?.width) || matchMedia('(prefers-reduced-motion: reduce)').matches) return land()
   const el = document.createElement('div')
   el.className = 'xp-fly'
   el.setAttribute('aria-hidden', 'true')
   el.innerHTML = `+${n}<img src="./icons/experiencia.webp" alt="">`
   document.body.append(el)
   const at = (r: DOMRect, y = .5) => `translate(${r.x + r.width / 2}px, ${Math.max(60, r.y + r.height * y)}px) translate(-50%, -50%)`
-  const start = at(a, .12), end = `translate(${b.x + b.width / 2}px, ${b.y + b.height / 2}px) translate(-50%, -50%)`
+  const start = at(a, .12), end = b ? `translate(${b.x + b.width / 2}px, ${b.y + b.height / 2}px) translate(-50%, -50%)` : `translate(${a.x + a.width / 2}px, 40px) translate(-50%, -50%)`
   const run = el.animate([
     { offset: 0, transform: `${start} scale(.2)`, opacity: 0, easing: 'ease-out' },
     { offset: .14, transform: `${start} scale(1.25)`, opacity: 1, easing: 'ease-in-out' },
@@ -124,7 +124,7 @@ function flyXp(from: Element, n: number, land: () => void) {
   run.onfinish = run.oncancel = () => {
     run.onfinish = run.oncancel = null
     el.remove()
-    chip!.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' })
+    chip?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' })
     land()
   }
 }

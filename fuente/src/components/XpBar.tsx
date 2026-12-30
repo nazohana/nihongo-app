@@ -22,12 +22,12 @@ export function LevelBar({ lv, progress, place, goal }: { lv: number; progress: 
 }
 
 /** Nivel en pequeño, a la izquierda de la barra superior. `place`: la sección abierta. */
-export function LevelChip({ onClick, place }: { /** Sin esto no se toca: solo se ve */ onClick?: () => void; place: string }) {
+export function LevelChip({ onClick, place }: { onClick: () => void; place: string }) {
   const lv = level(Math.max(0, useTotalXp() - useXpInAir()))
   const boost = useBoost()
   return (
     <span className="level-chip-box">
-    <button className={`level-chip ${boost ? `boost-${boost}` : ''}`} disabled={!onClick} onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} puntos de experiencia para el siguiente.${boost ? ` Hoy tienes ${boost === 3 ? 'triple' : 'doble'} experiencia.` : ''} ${onClick ? 'Ver los premios de cada nivel' : ''}`}>
+    <button className={`level-chip ${boost ? `boost-${boost}` : ''}`} onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} puntos de experiencia para el siguiente.${boost ? ` Hoy tienes ${boost === 3 ? 'triple' : 'doble'} experiencia.` : ''} Ver los premios de cada nivel`}>
       <span className="lv-num"><LevelNum n={lv.lv} /></span><div className="spark-bar"><div className="bar"><div style={{ width: `${lv.progress * 100}%` }} /></div></div>
     </button>
     {boost && <BoostFx boost={boost} place={place} />}
