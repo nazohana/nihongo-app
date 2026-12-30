@@ -112,6 +112,14 @@ head(im, 'misiones', 700)
 im = Image.open(src / 'reels.png').convert('RGB')
 popped(without(np.asarray(im), (978, 93), (1476, 84), (1500, 84), (1492, 134), (1530, 124)), 95, [(1240, 85)], 14, 34).save('public/media/reels.webp', quality=86, method=6)
 
+# Alfabetos: asoma la varilla del pergamino. Un resto de dedo suelto bajo el brazo del niño se tapa con el fondo
+im = Image.open(src / 'alfabetos.png').convert('RGB')
+a = np.asarray(im).copy()
+a[450:480, 1052:1090] = np.where((a[450:480, 1052:1090].max(2) > 125)[..., None], a[450:480, 700:738], a[450:480, 1052:1090])
+im = Image.fromarray(a)
+popped(a, 110, [(1300, 100)], 12, 30).save('public/media/alfabetos.webp', quality=86, method=6)
+head(im, 'alfabetos', 700)
+
 import cv2
 from fontTools.ttLib import TTFont
 f = TTFont('public/fonts/fredoka.woff2')
