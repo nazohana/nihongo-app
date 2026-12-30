@@ -483,8 +483,8 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .hero-lead { margin: 0; font-size: max(12px, calc(16px + var(--fs, 0px))); font-weight: 600; line-height: 1.4; }
 @media (max-width: 600px) { .hero-head-text { padding: 76px 16px calc(24px + var(--arch)); } .hero-head .icon-btn { left: 16px; } }
 /* La misma cabecera dentro de un test (misión y karaoke): se desliza a todo el ancho y lo demás sigue en la columna de las actividades */
-.mission-intro, .quiz-body:has(> .hero-head) { --side: var(--edge); max-width: none; padding: 0 var(--side) 160px; }
-@media (max-width: 600px) { .mission-intro, .quiz-body:has(> .hero-head) { --side: 16px; } }
+.quiz-body:has(> .hero-head) { --side: var(--edge); max-width: none; padding: 0 var(--side) 160px; }
+@media (max-width: 600px) { .quiz-body:has(> .hero-head) { --side: 16px; } }
 .quiz .hero-head { margin: 0 calc(-1 * var(--side)); }
 .quiz .hero-head-text { padding-left: var(--side); padding-right: var(--side); }
 /* A partir de un móvil grande, el texto a la izquierda y el dibujo a la derecha, fundido con el color: el título no le pisa la cara a nadie */

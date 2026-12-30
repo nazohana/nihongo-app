@@ -4,10 +4,36 @@
 .story-inset { position: absolute; right: -14px; bottom: -14px; width: 36%; border: var(--border); border-radius: 50%; overflow: hidden; box-shadow: var(--shadow); background: var(--card); }
 /* El título va en la barra de arriba, junto a la X; si no cabe, puntos suspensivos */
 .story-title { flex: none; max-width: 120px; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: max(14px, calc(17px + var(--fs, 0px))); line-height: 1.3; }
-.story-text { text-align: left; }
 .story-nav { display: flex; gap: 12px; }
 .story-nav .btn { flex: 1; }
 .story-nav .btn.primary { flex: 2; }
 .panels-4 { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 600px) { .panels-4 { grid-template-columns: 1fr 1fr; max-width: 60vw; } }
 @media (max-width: 600px) { .story-pic { width: min(100%, 34vh); } .story-inset { right: -20px; } }
+.story .context { font-size: max(14px, calc(20px + var(--fs, 0px))); line-height: 1.45; }
+
+/* Los textos llevan un espacio entre palabras: solo se parten por ahí */
+.story .story-text { text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+
+/* Pergamino de «Conoce más sobre Japón»: los dos rodillos y, entre ellos, el papel, que se alarga con el texto. Enrollado solo se ven los rodillos.
+   Al abrirse, .story-clip baja y el papel sube lo mismo dentro de él: así se queda quieto y se destapa justo al paso del rodillo, todo con transform para que no se despeguen. */
+.story-scroll { --w: min(100vw - 12px, 600px); --rod: calc(var(--w) * .142); --shut: calc(100% - var(--rod)); position: relative; box-sizing: border-box; width: var(--w); margin: 0 calc(50% - var(--w) / 2); padding: calc(var(--rod) * .5) 0; color: var(--ink); }
+.story-clip { overflow: hidden; transform: translateY(calc(-1 * var(--shut))); }
+.story-paper { padding: calc(var(--rod) * .5 + 12px) calc(var(--w) * .105) calc(var(--rod) * .5 + 10px); background: url(./shop/pergamino-centro.webp) top / 100% auto repeat-y; transform: translateY(var(--shut)); }
+.story-rod { position: absolute; inset: 0; pointer-events: none; background: url(./shop/pergamino-arriba.webp) top / 100% auto no-repeat; }
+.story-rod.is-foot { background-image: url(./shop/pergamino-pie.webp); background-position: bottom; transform: translateY(calc(-100% + var(--rod) * 1.7)); }
+.story-in { opacity: 0; }
+/* Al irse espera a haber salido de la pantalla para enrollarse */
+.story-clip, .story-paper, .story-rod, .story-in { transition: all 0s .32s; }
+.story-scroll.is-open :is(.story-clip, .story-paper, .story-rod) { transform: none; transition: transform 1.1s cubic-bezier(.35, .1, .25, 1) .3s; }
+.story-scroll.is-open .story-in { opacity: 1; transition: opacity .6s ease .45s; }
+.story-scroll .story-pic { width: min(100%, 32vh); margin-bottom: 10px; }
+.story-scroll .story-pic > img { display: block; width: 100%; box-sizing: border-box; border: var(--border); border-radius: 4px; }
+/* Sobre el papel, sin tarjeta propia */
+.story-scroll .story-text { margin: 0 0 8px; padding: 0; border: 0; background: none; box-shadow: none; line-height: 1.85; }
+.story-scroll .context { text-align: left; margin: 0 0 12px; }
+.story-listen, .story-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; }
+.story-listen .play { background: var(--card); color: var(--ink); margin: 0; padding: 7px 14px; font-size: max(12px, calc(16px + var(--fs, 0px))); }
+.story-links { margin-top: 8px; gap: 0 20px; }
+.story-links > .link { display: inline-block; margin: 0; width: auto; }
+@media (prefers-reduced-motion: reduce) { .story-scroll.is-open :is(.story-clip, .story-paper, .story-rod, .story-in) { transition: none; } }

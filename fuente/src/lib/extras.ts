@@ -62,6 +62,9 @@ function isMoreWeekly({ more }: Zone, s: State, week: string): boolean {
 export function moreSpec(zone: Zone, s: State, week: string): QuizSpec {
   const { more } = zone, w = isMoreWeekly(zone, s, week) ? week : undefined
   if ('mission' in more) return missionSpec(themes().find((t) => t.id === more.mission)!, stageOf(s), w, true)
-  if ('story' in more) return storySpec(stories().find((x) => x.id === more.story)!, w, true)
+  if ('story' in more) {
+    const spec = storySpec(stories().find((x) => x.id === more.story)!, w, true)
+    return { ...spec, comic: { ...spec.comic!, scroll: true } }
+  }
   return songSpec(SONGS.find((x) => x.id === more.song)!, w, true)
 }

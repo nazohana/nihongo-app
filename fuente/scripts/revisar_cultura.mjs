@@ -8,6 +8,7 @@ const M = await vite.ssrLoadModule('/src/lib/mission.ts')
 const { addDays, weekOf } = await vite.ssrLoadModule('/src/lib/badges.ts')
 const { chunksOf } = await vite.ssrLoadModule('/src/lib/order.ts')
 const { tokenize } = await vite.ssrLoadModule('/src/lib/words.ts')
+const { ZONES } = await vite.ssrLoadModule('/src/data/route.ts')
 const errors = []
 const unknown = new Map()
 const seen = new Set()
@@ -18,6 +19,13 @@ for (const t of M.themes()) {
   seen.add(t.id)
   if (!existsSync(`public/mision/${t.pic}.webp`)) bad(`no existe el paisaje ${t.pic}`)
   if (!t.text || t.tales.length !== 3 || t.asks.length !== 3 || t.words.length !== 5 || t.lines.length !== 3) { bad('faltan partes'); continue }
+  if (t.pages.length) {
+    if (t.pages.length !== 3) bad('faltan páginas de algún nivel')
+    for (const p of t.pages.flat()) {
+      if (!existsSync(`public/relatos/${p.pic}.webp`)) bad(`no existe el dibujo ${p.pic}`)
+      if (!p.es) bad(`página sin traducción: ${p.jp}`)
+    }
+  } else if (ZONES.some(({ more }) => more.mission === t.id)) bad('es de una zona de la Ruta y no está por páginas')
   for (const q of t.asks) if (q.wrong.length !== 2 || new Set([q.a, ...q.wrong]).size !== 3) bad(`respuestas: ${q.q}`)
   if (new Set(t.words.map((w) => w.es)).size !== 5) bad('dos palabras con el mismo significado')
   const jps = [t.jp, ...t.words.map((w) => w.jp), ...t.lines.map((l) => l.jp)]

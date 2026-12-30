@@ -18,7 +18,9 @@ import type { Activity, ItemRef } from './types'
 import { phraseRefs, refsOf, registerGloss, tokenFor, tokenize } from './words'
 
 interface Line { jp: string; es: string }
-export interface Theme { id: string; from: string; to: string; title: string; jp: string; pic: string; /** Resumen en español */ text: string; /** El mismo relato en japonés, de más fácil a más difícil */ tales: string[]; asks: { es: string; esA: string; q: string; a: string; wrong: string[] }[]; words: Line[]; lines: Line[] }
+/** Página de un relato: `pic` es su dibujo, en public/relatos */
+export interface TalePage extends Line { pic: string }
+export interface Theme { id: string; from: string; to: string; title: string; jp: string; pic: string; /** Resumen en español */ text: string; /** El mismo relato en japonés, de más fácil a más difícil */ tales: string[]; /** Cada relato por páginas; solo en los de las zonas de la Ruta */ pages: TalePage[][]; asks: { es: string; esA: string; q: string; a: string; wrong: string[] }[]; words: Line[]; lines: Line[] }
 
 /** Otras palabras de los textos (líneas «=» del archivo) */
 const EXTRA: Line[] = []
@@ -29,9 +31,13 @@ function parse(): Theme[] {
     const f = line.slice(1).split('|').map((x) => x.trim())
     const t = out[out.length - 1]
     if (line[0] === '=') EXTRA.push({ jp: f[0], es: f[1] })
-    else if (line[0] === '@') out.push({ id: f[0], from: f[1], to: f[2], title: f[3], jp: f[4], pic: f[5], text: '', tales: [], asks: [], words: [], lines: [] })
+    else if (line[0] === '@') out.push({ id: f[0], from: f[1], to: f[2], title: f[3], jp: f[4], pic: f[5], text: '', tales: [], pages: [], asks: [], words: [], lines: [] })
     else if (line[0] === '>') t.text = f[0]
-    else if (/[123]/.test(line[0])) t.tales.push(f[0])
+    else if (/[123]/.test(line[0])) {
+      const i = +line[0] - 1
+      t.tales[i] = (t.tales[i] ?? '') + (f.length > 1 ? f[1] : f[0])
+      if (f.length > 1) (t.pages[i] ??= []).push({ pic: `${t.id}-${f[0]}`, jp: f[1], es: f[2] })
+    }
     else if (line[0] === '?') t.asks.push({ es: f[0], esA: f[1], q: '', a: '', wrong: [] })
     else if (line[0] === '!') Object.assign(t.asks[t.asks.length - 1], { q: f[0], a: f[1], wrong: f.slice(2) })
     else if (line[0] === '+') t.words.push({ jp: f[0], es: f[1] })

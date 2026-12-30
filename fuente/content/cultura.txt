@@ -5,6 +5,8 @@
 // >resumen en español, que se ve al pedirlo
 // 1texto, 2texto y 3texto: lo que se lee, en japonés, según lo estudiado (stageOf, en src/lib/mission.ts):
 //    1 frases cortas con です y ます · 2 formas て, たい, から, とき… (todo el N5) · 3 condicionales, pasiva, ように… (N4)
+//    En los temas de las zonas de la Ruta (data/route.ts), que se leen por páginas, una línea por página: 1<dibujo>|japonés|traducción,
+//    con el número de su dibujo (public/relatos/<id>-<dibujo>.webp, scripts/relatos.py). Una o dos frases por página.
 // ?pregunta en español|respuesta        3 preguntas, cada una con la misma en japonés debajo; se responden con cualquiera de los tres textos
 // !pregunta|respuesta|falsa|falsa
 // +japonés|español                      5 palabras
@@ -89,9 +91,20 @@
 *船{ふね}の 中{なか}に [宝{たから}]が あります。|Dentro del barco hay un tesoro.
 @onsen|01-14|02-20|Los baños termales|温泉{おんせん}|onsen
 >Japón tiene miles de 温泉{おんせん}, baños de agua caliente natural. Hay que lavarse bien antes de entrar, porque el agua se comparte, y se entra sin bañador. La toalla pequeña no se mete en el agua. Al baño exterior se le llama 露天風呂{ろてんぶろ}. En Nagano hay monos que se bañan en un onsen cuando hace frío.
-1日本{にほん}に 温泉{おんせん}が たくさん あります。温泉{おんせん}の 前{まえ}に 体{からだ}を 洗{あら}います。水着{みずぎ}は 着{き}ません。露天風呂{ろてんぶろ}は 外{そと}の おふろです。長野{ながの}の 温泉{おんせん}に 猿{さる}が います。猿{さる}も おふろが 好{す}きです。
-2日本{にほん}には 温泉{おんせん}が たくさん あります。みんなで 同{おな}じ お湯{ゆ}に 入{はい}るので、先{さき}に 体{からだ}を 洗{あら}って ください。水着{みずぎ}を 着{き}たり、タオルを お湯{ゆ}に 入{い}れたり しては いけません。外{そと}に ある おふろを 露天風呂{ろてんぶろ}と いいます。長野{ながの}には、寒{さむ}い 日{ひ}に 温泉{おんせん}に 入{はい}る 猿{さる}が います。
-3温泉{おんせん}に 入{はい}る 前{まえ}には、必{かなら}ず 体{からだ}を 洗{あら}わなければ なりません。同{おな}じ お湯{ゆ}を みんなで 使{つか}うからです。タオルも お湯{ゆ}に 入{い}れない ように しましょう。露天風呂{ろてんぶろ}なら、山{やま}や 雪{ゆき}を 見{み}ながら ゆっくり 入{い}れます。長野{ながの}の ある 温泉{おんせん}では、寒{さむ}く なると 猿{さる}が 山{やま}から 下{お}りて きて、気持{きも}ち よさそうに お湯{ゆ}に つかって います。
+11|日本{にほん}に 温泉{おんせん}が たくさん あります。|En Japón hay muchos onsen.
+12|温泉{おんせん}の 前{まえ}に 体{からだ}を 洗{あら}います。|Antes del onsen te lavas el cuerpo.
+13|水着{みずぎ}は 着{き}ません。|No se lleva bañador.
+14|露天風呂{ろてんぶろ}は 外{そと}の おふろです。|El rotenburo es un baño al aire libre.
+16|長野{ながの}の 温泉{おんせん}に 猿{さる}が います。猿{さる}も おふろが 好{す}きです。|En un onsen de Nagano hay monos. A los monos también les gusta el baño.
+21|日本{にほん}には 温泉{おんせん}が たくさん あります。|En Japón hay muchos onsen.
+22|みんなで 同{おな}じ お湯{ゆ}に 入{はい}るので、先{さき}に 体{からだ}を 洗{あら}って ください。|Como todos entran en la misma agua, lávate antes el cuerpo.
+23|水着{みずぎ}を 着{き}たり、タオルを お湯{ゆ}に 入{い}れたり しては いけません。|No se puede llevar bañador ni meter la toalla en el agua.
+24|外{そと}に ある おふろを 露天風呂{ろてんぶろ}と いいます。|Los baños que están fuera se llaman rotenburo.
+26|長野{ながの}には、寒{さむ}い 日{ひ}に 温泉{おんせん}に 入{はい}る 猿{さる}が います。|En Nagano hay monos que se meten en el onsen los días de frío.
+32|温泉{おんせん}に 入{はい}る 前{まえ}には、必{かなら}ず 体{からだ}を 洗{あら}わなければ なりません。同{おな}じ お湯{ゆ}を みんなで 使{つか}うからです。|Antes de entrar en un onsen hay que lavarse siempre el cuerpo. Es porque todos usan la misma agua.
+33|タオルも お湯{ゆ}に 入{い}れない ように しましょう。|Procura no meter tampoco la toalla en el agua.
+34|露天風呂{ろてんぶろ}なら、山{やま}や 雪{ゆき}を 見{み}ながら ゆっくり 入{い}れます。|En un rotenburo puedes bañarte con calma mirando las montañas y la nieve.
+36|長野{ながの}の ある 温泉{おんせん}では、寒{さむ}く なると 猿{さる}が 山{やま}から 下{お}りて きて、気持{きも}ち よさそうに お湯{ゆ}に つかって います。|En un onsen de Nagano, cuando empieza el frío, los monos bajan de la montaña y se meten tan a gusto en el agua.
 ?¿Qué hay que hacer antes de entrar en el onsen?|Lavarse bien
 !温泉{おんせん}に 入{はい}る 前{まえ}に 何{なに}を しますか。|体{からだ}を 洗{あら}います|お酒{さけ}を 飲{の}みます|水着{みずぎ}を 着{き}ます
 ?¿Qué es un 露天風呂{ろてんぶろ}?|Un baño al aire libre
@@ -146,9 +159,18 @@
 *二月{にがつ}に [節分{せつぶん}]が あります。|En febrero es Setsubun.
 @namahage|02-05|02-24|Los namahage|なまはげ|jizo
 >En la península de Oga, en el norte de Japón, los なまはげ bajan de la montaña la última noche del año. Son hombres con máscara de ogro y capa de paja que entran en las casas gritando: «¿hay algún niño llorón?». Asustan a los perezosos, pero traen salud y buenas cosechas, así que se les ofrece comida y sake. En febrero hay además un festival en la nieve, con hogueras.
-1なまはげは 日本{にほん}の 北{きた}の 行事{ぎょうじ}です。なまはげは 山{やま}から 来{き}ます。怖{こわ}い お面{めん}を かぶります。家{いえ}に 入{はい}って、「泣{な}く 子{こ}は いませんか」と 言{い}います。怠{なま}ける 人{ひと}は 怖{こわ}いです。でも、なまはげは いい ものも くれます。元気{げんき}と お米{こめ}です。
-2十二{じゅうに}月{がつ}の 最後{さいご}の 夜{よる}、秋田{あきた}の 男鹿{おが}では、なまはげが 山{やま}から 下{お}りて きます。怖{こわ}い お面{めん}を つけて、家{いえ}に 入{はい}って、「泣{な}く 子{こ}は いないか」と 大{おお}きい 声{こえ}で 言{い}います。怠{なま}けて いる 人{ひと}を しかりますが、悪{わる}い 鬼{おに}では ありません。元気{げんき}と お米{こめ}を 持{も}って きて くれるので、家{いえ}の 人{ひと}は 食{た}べ物{もの}や お酒{さけ}を 出{だ}します。
-3男鹿{おが}では、一{いち}年{ねん}の 最後{さいご}の 夜{よる}に なると、怖{こわ}い お面{めん}を かぶった なまはげが 山{やま}から 下{お}りて きて、家{いえ}を 一軒{いっけん}ずつ 回{まわ}ります。「泣{な}く 子{こ}は いないか、怠{なま}け者{もの}は いないか」と 叫{さけ}ぶので、小{ちい}さい 子{こ}どもは 泣{な}き出{だ}して しまいます。けれども、なまはげは 人々{ひとびと}が 元気{げんき}に 暮{く}らせて、お米{こめ}が たくさん とれる ように して くれる 神{かみ}様{さま}の 使{つか}いです。だから 家{いえ}の 人{ひと}は お酒{さけ}を 用意{ようい}して 待{ま}って います。
+11|なまはげは 日本{にほん}の 北{きた}の 行事{ぎょうじ}です。なまはげは 山{やま}から 来{き}ます。|Los namahage son una tradición del norte de Japón. Los namahage vienen de la montaña.
+12|怖{こわ}い お面{めん}を かぶります。家{いえ}に 入{はい}って、「泣{な}く 子{こ}は いませんか」と 言{い}います。|Llevan una máscara que da miedo. Entran en las casas y dicen: «¿Hay algún niño llorón?».
+14|怠{なま}ける 人{ひと}は 怖{こわ}いです。|A los perezosos les dan miedo.
+15|でも、なまはげは いい ものも くれます。元気{げんき}と お米{こめ}です。|Pero los namahage también traen cosas buenas: salud y arroz.
+21|十二{じゅうに}月{がつ}の 最後{さいご}の 夜{よる}、秋田{あきた}の 男鹿{おが}では、なまはげが 山{やま}から 下{お}りて きます。|La última noche de diciembre, en Oga, Akita, los namahage bajan de la montaña.
+22|怖{こわ}い お面{めん}を つけて、家{いえ}に 入{はい}って、「泣{な}く 子{こ}は いないか」と 大{おお}きい 声{こえ}で 言{い}います。|Con una máscara que da miedo, entran en las casas y dicen en voz alta: «¿Hay algún niño llorón?».
+24|怠{なま}けて いる 人{ひと}を しかりますが、悪{わる}い 鬼{おに}では ありません。|Riñen a los perezosos, pero no son ogros malos.
+26|元気{げんき}と お米{こめ}を 持{も}って きて くれるので、家{いえ}の 人{ひと}は 食{た}べ物{もの}や お酒{さけ}を 出{だ}します。|Como traen salud y arroz, la gente de la casa les ofrece comida y sake.
+31|男鹿{おが}では、一{いち}年{ねん}の 最後{さいご}の 夜{よる}に なると、怖{こわ}い お面{めん}を かぶった なまはげが 山{やま}から 下{お}りて きて、家{いえ}を 一軒{いっけん}ずつ 回{まわ}ります。|En Oga, la última noche del año, los namahage bajan de la montaña con máscaras que dan miedo y van casa por casa.
+33|「泣{な}く 子{こ}は いないか、怠{なま}け者{もの}は いないか」と 叫{さけ}ぶので、小{ちい}さい 子{こ}どもは 泣{な}き出{だ}して しまいます。|Gritan «¿Hay algún niño llorón? ¿Hay algún perezoso?», y los niños pequeños se echan a llorar.
+35|けれども、なまはげは 人々{ひとびと}が 元気{げんき}に 暮{く}らせて、お米{こめ}が たくさん とれる ように して くれる 神{かみ}様{さま}の 使{つか}いです。|Sin embargo, son mensajeros de los dioses, que hacen que la gente viva con salud y que haya mucho arroz.
+36|だから 家{いえ}の 人{ひと}は お酒{さけ}を 用意{ようい}して 待{ま}って います。|Por eso la gente de la casa los espera con sake preparado.
 ?¿De dónde bajan los なまはげ?|De la montaña
 !なまはげは どこから 来{き}ますか。|山{やま}|空{そら}|船{ふね}
 ?¿A quién asustan?|A los perezosos
@@ -184,9 +206,21 @@
 *もうすぐ [春{はる}]です。|Ya casi es primavera.
 @maneki|02-16|03-10|El gato de la suerte|招{まね}き猫{ねこ}|templo
 >El 招{まね}き猫{ねこ} es la figura de un gato que llama a la suerte con la pata. Según una leyenda, un señor se refugiaba bajo un árbol cuando un gato le hizo un gesto desde la puerta de un templo. Se acercó, y un rayo cayó en el árbol. Agradecido, ayudó al templo, que hoy está lleno de gatos blancos. Se dice que la pata derecha llama al dinero y la izquierda, a los clientes.
-1昔{むかし}、お寺{てら}の 前{まえ}に 白{しろ}い 猫{ねこ}が いました。木{き}の 下{した}に 男{おとこ}の 人{ひと}が いました。猫{ねこ}が 手{て}を 上{あ}げました。男{おとこ}の 人{ひと}は 猫{ねこ}の 所{ところ}へ 行{い}きました。その とき、木{き}に 雷{かみなり}が 落{お}ちました。猫{ねこ}の 右{みぎ}の 手{て}は お金{かね}を 呼{よ}びます。左{ひだり}の 手{て}は お客{きゃく}さんを 呼{よ}びます。
-2昔{むかし}、偉{えら}い 人{ひと}が 雨{あめ}の 日{ひ}に 大{おお}きい 木{き}の 下{した}で 休{やす}んで いました。お寺{てら}の 門{もん}に 白{しろ}い 猫{ねこ}が いて、手{て}を 上{あ}げて 呼{よ}んで いました。猫{ねこ}の 所{ところ}へ 行{い}くと、後{うし}ろの 木{き}に 雷{かみなり}が 落{お}ちました。その 人{ひと}は とても 喜{よろこ}んで、お寺{てら}を 助{たす}けました。今{いま}も 招{まね}き猫{ねこ}は 店{みせ}に あります。右{みぎ}の 手{て}は お金{かね}を、左{ひだり}の 手{て}は お客{きゃく}さんを 呼{よ}ぶと いいます。
-3雨{あめ}が 降{ふ}って きたので、ある 偉{えら}い 人{ひと}が 木{き}の 下{した}で 雨{あめ}が やむのを 待{ま}って いました。ふと 見{み}ると、お寺{てら}の 門{もん}で 猫{ねこ}が 手招{てまね}きを して います。不思議{ふしぎ}に 思{おも}って 近{ちか}づいた とたん、さっきまで いた 木{き}に 雷{かみなり}が 落{お}ちました。命{いのち}を 助{たす}けられた その 人{ひと}は、お寺{てら}に たくさんの お金{かね}を 出{だ}したそうです。招{まね}き猫{ねこ}の 右手{みぎて}は お金{かね}を、左手{ひだりて}は お客{きゃく}さんを 招{まね}くと 言{い}われて います。
+11|昔{むかし}、お寺{てら}の 前{まえ}に 白{しろ}い 猫{ねこ}が いました。木{き}の 下{した}に 男{おとこ}の 人{ひと}が いました。|Hace mucho, delante de un templo había un gato blanco. Bajo un árbol había un hombre.
+12|猫{ねこ}が 手{て}を 上{あ}げました。|El gato levantó la pata.
+13|男{おとこ}の 人{ひと}は 猫{ねこ}の 所{ところ}へ 行{い}きました。|El hombre fue hacia el gato.
+14|その とき、木{き}に 雷{かみなり}が 落{お}ちました。|En ese momento cayó un rayo en el árbol.
+16|猫{ねこ}の 右{みぎ}の 手{て}は お金{かね}を 呼{よ}びます。左{ひだり}の 手{て}は お客{きゃく}さんを 呼{よ}びます。|La pata derecha del gato llama al dinero. La izquierda llama a los clientes.
+21|昔{むかし}、偉{えら}い 人{ひと}が 雨{あめ}の 日{ひ}に 大{おお}きい 木{き}の 下{した}で 休{やす}んで いました。|Hace mucho, un día de lluvia, un señor importante descansaba bajo un gran árbol.
+22|お寺{てら}の 門{もん}に 白{しろ}い 猫{ねこ}が いて、手{て}を 上{あ}げて 呼{よ}んで いました。|En la puerta del templo había un gato blanco que levantaba la pata y lo llamaba.
+24|猫{ねこ}の 所{ところ}へ 行{い}くと、後{うし}ろの 木{き}に 雷{かみなり}が 落{お}ちました。|Cuando fue hacia el gato, cayó un rayo en el árbol que tenía detrás.
+25|その 人{ひと}は とても 喜{よろこ}んで、お寺{てら}を 助{たす}けました。|Se alegró mucho y ayudó al templo.
+26|今{いま}も 招{まね}き猫{ねこ}は 店{みせ}に あります。右{みぎ}の 手{て}は お金{かね}を、左{ひだり}の 手{て}は お客{きゃく}さんを 呼{よ}ぶと いいます。|Hoy sigue habiendo gatos de la suerte en las tiendas. Se dice que la pata derecha llama al dinero y la izquierda, a los clientes.
+31|雨{あめ}が 降{ふ}って きたので、ある 偉{えら}い 人{ひと}が 木{き}の 下{した}で 雨{あめ}が やむのを 待{ま}って いました。|Como empezó a llover, un señor importante esperaba bajo un árbol a que parase.
+32|ふと 見{み}ると、お寺{てら}の 門{もん}で 猫{ねこ}が 手招{てまね}きを して います。|De pronto vio que, en la puerta del templo, un gato le hacía señas con la pata.
+34|不思議{ふしぎ}に 思{おも}って 近{ちか}づいた とたん、さっきまで いた 木{き}に 雷{かみなり}が 落{お}ちました。|Extrañado, se acercó, y justo entonces cayó un rayo en el árbol donde había estado hasta ese momento.
+35|命{いのち}を 助{たす}けられた その 人{ひと}は、お寺{てら}に たくさんの お金{かね}を 出{だ}したそうです。|Aquel señor, que había salvado la vida, dio mucho dinero al templo, según cuentan.
+36|招{まね}き猫{ねこ}の 右手{みぎて}は お金{かね}を、左手{ひだりて}は お客{きゃく}さんを 招{まね}くと 言{い}われて います。|Se dice que la pata derecha del gato de la suerte atrae el dinero y la izquierda, a los clientes.
 ?¿Dónde estaba el gato de la leyenda?|En la puerta de un templo
 !猫{ねこ}は どこに いましたか。|お寺{てら}の 前{まえ}|船{ふね}の 中{なか}|山{やま}の 上{うえ}
 ?¿Qué cayó en el árbol?|Un rayo
@@ -203,9 +237,20 @@
 *[右{みぎ}]の 手{て}を 上{あ}げます。|Levanto la mano derecha.
 @tengu|03-02|03-28|El tengu de la montaña|天狗{てんぐ}|cedros
 >El 天狗{てんぐ} vive en lo profundo de las montañas. Tiene la cara roja, la nariz muy larga y alas para volar. Con su abanico de plumas levanta vientos enormes. Antes se le temía, pero también protege el bosque y castiga a los presumidos: de quien presume se dice que «se vuelve un tengu». En el monte Takao, cerca de Tokio, hay estatuas suyas.
-1天狗{てんぐ}は 山{やま}の 森{もり}に 住{す}んで います。顔{かお}は 赤{あか}いです。鼻{はな}は とても 長{なが}いです。大{おお}きい うちわを 持{も}って います。うちわで 強{つよ}い 風{かぜ}を 作{つく}ります。天狗{てんぐ}は 森{もり}の 友{とも}だちです。「私{わたし}は すごい」と いつも 言{い}う 人{ひと}は、天狗{てんぐ}に なります。
-2天狗{てんぐ}は 深{ふか}い 山{やま}に 住{す}んで いて、空{そら}を 飛{と}ぶ ことが できます。赤{あか}い 顔{かお}で、鼻{はな}が とても 長{なが}いです。羽{はね}の うちわを 使{つか}って、強{つよ}い 風{かぜ}を 起{お}こします。昔{むかし}の 人{ひと}は 天狗{てんぐ}を 怖{こわ}いと 思{おも}って いましたが、天狗{てんぐ}は 森{もり}を 守{まも}って います。自慢{じまん}ばかり する 人{ひと}の ことを 「天狗{てんぐ}に なって いる」と いいます。
-3天狗{てんぐ}は 深{ふか}い 山{やま}に 住{す}むと 言{い}われて いる、赤{あか}い 顔{かお}と 長{なが}い 鼻{はな}の 不思議{ふしぎ}な 生{い}き物{もの}です。羽{はね}で できた うちわを 一度{いちど} 動{うご}かすだけで、木{き}が 倒{たお}れるほどの 風{かぜ}が 吹{ふ}きます。森{もり}を 荒{あ}らす 人{ひと}には 厳{きび}しいですが、山{やま}を 大切{たいせつ}に する 人{ひと}は 守{まも}って くれます。鼻{はな}が 高{たか}い ことから、自慢{じまん}ばかり して いる 人{ひと}は 「天狗{てんぐ}に なって いる」と 言{い}われます。
+11|天狗{てんぐ}は 山{やま}の 森{もり}に 住{す}んで います。|El tengu vive en el bosque de la montaña.
+12|顔{かお}は 赤{あか}いです。鼻{はな}は とても 長{なが}いです。大{おお}きい うちわを 持{も}って います。|Tiene la cara roja. Su nariz es muy larga. Lleva un abanico grande.
+13|うちわで 強{つよ}い 風{かぜ}を 作{つく}ります。|Con el abanico hace un viento fuerte.
+14|天狗{てんぐ}は 森{もり}の 友{とも}だちです。|El tengu es amigo del bosque.
+15|「私{わたし}は すごい」と いつも 言{い}う 人{ひと}は、天狗{てんぐ}に なります。|Quien siempre dice «soy increíble» se convierte en un tengu.
+26|天狗{てんぐ}は 深{ふか}い 山{やま}に 住{す}んで いて、空{そら}を 飛{と}ぶ ことが できます。|El tengu vive en lo profundo de la montaña y puede volar por el cielo.
+22|赤{あか}い 顔{かお}で、鼻{はな}が とても 長{なが}いです。|Tiene la cara roja y la nariz muy larga.
+23|羽{はね}の うちわを 使{つか}って、強{つよ}い 風{かぜ}を 起{お}こします。|Con su abanico de plumas levanta un viento fuerte.
+24|昔{むかし}の 人{ひと}は 天狗{てんぐ}を 怖{こわ}いと 思{おも}って いましたが、天狗{てんぐ}は 森{もり}を 守{まも}って います。|La gente de antes creía que el tengu daba miedo, pero el tengu protege el bosque.
+25|自慢{じまん}ばかり する 人{ひと}の ことを 「天狗{てんぐ}に なって いる」と いいます。|De quien no para de presumir se dice que «se ha vuelto un tengu».
+32|天狗{てんぐ}は 深{ふか}い 山{やま}に 住{す}むと 言{い}われて いる、赤{あか}い 顔{かお}と 長{なが}い 鼻{はな}の 不思議{ふしぎ}な 生{い}き物{もの}です。|El tengu es una criatura misteriosa, de cara roja y nariz larga, que dicen que vive en lo profundo de la montaña.
+33|羽{はね}で できた うちわを 一度{いちど} 動{うご}かすだけで、木{き}が 倒{たお}れるほどの 風{かぜ}が 吹{ふ}きます。|Con solo mover una vez su abanico de plumas, sopla un viento que casi tumba los árboles.
+34|森{もり}を 荒{あ}らす 人{ひと}には 厳{きび}しいですが、山{やま}を 大切{たいせつ}に する 人{ひと}は 守{まも}って くれます。|Es duro con quien destroza el bosque, pero protege a quien cuida la montaña.
+35|鼻{はな}が 高{たか}い ことから、自慢{じまん}ばかり して いる 人{ひと}は 「天狗{てんぐ}に なって いる」と 言{い}われます。|Como tiene la nariz alta, de quien no para de presumir se dice que «se ha vuelto un tengu».
 ?¿Cómo es la nariz del 天狗{てんぐ}?|Muy larga
 !天狗{てんぐ}の 鼻{はな}は どうですか。|とても 長{なが}いです|とても 小{ちい}さいです|黒{くろ}いです
 ?¿Qué levanta con su abanico?|Vientos enormes
@@ -374,9 +419,19 @@
 *きれいな [お姫様{ひめさま}]に 会{あ}いました。|Conocí a una princesa hermosa.
 @yabusame|05-01|05-22|Flechas a caballo|流鏑馬{やぶさめ}|cedros
 >En el 流鏑馬{やぶさめ}, un jinete con ropa antigua galopa y dispara flechas a tres blancos de madera. Hace siglos lo practicaban los samuráis; hoy es una ceremonia que se ofrece a los dioses en los santuarios, para pedir paz y buenas cosechas. Uno de los más conocidos se celebra en mayo en Kioto. Cuando la flecha rompe la madera, el público grita de alegría.
-1流鏑馬{やぶさめ}は 古{ふる}い 行事{ぎょうじ}です。人{ひと}が 馬{うま}に 乗{の}ります。馬{うま}は 速{はや}いです。馬{うま}の 上{うえ}から 矢{や}を 打{う}ちます。的{まと}は 三{みっ}つです。神社{じんじゃ}で します。神{かみ}様{さま}に 見{み}せます。京都{きょうと}の 流鏑馬{やぶさめ}は 有名{ゆうめい}です。
-2流鏑馬{やぶさめ}では、昔{むかし}の 服{ふく}を 着{き}た 人{ひと}が 速{はや}い 馬{うま}に 乗{の}って、三{みっ}つの 的{まと}に 矢{や}を 打{う}ちます。昔{むかし}は 侍{さむらい}の 練習{れんしゅう}でしたが、今{いま}は 神社{じんじゃ}の 行事{ぎょうじ}です。神{かみ}様{さま}に 見{み}せて、平和{へいわ}と たくさんの お米{こめ}を お願{ねが}いします。矢{や}が 当{あ}たって 的{まと}が 割{わ}れると、見{み}て いる 人{ひと}は 大{おお}きい 声{こえ}を 出{だ}して 喜{よろこ}びます。
-3走{はし}って いる 馬{うま}の 上{うえ}から 弓{ゆみ}を 引{ひ}くのは、とても 難{むずか}しい 技{わざ}です。流鏑馬{やぶさめ}は もともと 侍{さむらい}が 練習{れんしゅう}の ために して いた ものですが、今{いま}では 神{かみ}様{さま}に ささげる 行事{ぎょうじ}に なりました。昔{むかし}の 服{ふく}を 着{き}た 人{ひと}が 馬{うま}を 走{はし}らせながら、三{みっ}つの 的{まと}を 次々{つぎつぎ}に ねらいます。矢{や}が 当{あ}たって 木{き}の 的{まと}が 割{わ}れると、その 年{とし}は お米{こめ}が よく とれると 言{い}われて います。
+11|流鏑馬{やぶさめ}は 古{ふる}い 行事{ぎょうじ}です。人{ひと}が 馬{うま}に 乗{の}ります。馬{うま}は 速{はや}いです。|El yabusame es una tradición antigua. Una persona monta a caballo. El caballo es rápido.
+12|馬{うま}の 上{うえ}から 矢{や}を 打{う}ちます。|Desde el caballo dispara flechas.
+13|的{まと}は 三{みっ}つです。|Los blancos son tres.
+14|神社{じんじゃ}で します。神{かみ}様{さま}に 見{み}せます。|Se hace en un santuario. Se enseña a los dioses.
+15|京都{きょうと}の 流鏑馬{やぶさめ}は 有名{ゆうめい}です。|El yabusame de Kioto es famoso.
+22|流鏑馬{やぶさめ}では、昔{むかし}の 服{ふく}を 着{き}た 人{ひと}が 速{はや}い 馬{うま}に 乗{の}って、三{みっ}つの 的{まと}に 矢{や}を 打{う}ちます。|En el yabusame, alguien con ropa antigua monta un caballo rápido y dispara flechas a tres blancos.
+26|昔{むかし}は 侍{さむらい}の 練習{れんしゅう}でしたが、今{いま}は 神社{じんじゃ}の 行事{ぎょうじ}です。|Antes era el entrenamiento de los samuráis, pero ahora es una ceremonia de los santuarios.
+24|神{かみ}様{さま}に 見{み}せて、平和{へいわ}と たくさんの お米{こめ}を お願{ねが}いします。|Se enseña a los dioses para pedirles paz y mucho arroz.
+25|矢{や}が 当{あ}たって 的{まと}が 割{わ}れると、見{み}て いる 人{ひと}は 大{おお}きい 声{こえ}を 出{だ}して 喜{よろこ}びます。|Cuando la flecha acierta y el blanco se rompe, el público grita de alegría.
+32|走{はし}って いる 馬{うま}の 上{うえ}から 弓{ゆみ}を 引{ひ}くのは、とても 難{むずか}しい 技{わざ}です。|Tensar el arco sobre un caballo que corre es una técnica muy difícil.
+36|流鏑馬{やぶさめ}は もともと 侍{さむらい}が 練習{れんしゅう}の ために して いた ものですが、今{いま}では 神{かみ}様{さま}に ささげる 行事{ぎょうじ}に なりました。|Al principio el yabusame era algo que los samuráis hacían para entrenar, pero ahora es una ceremonia que se ofrece a los dioses.
+33|昔{むかし}の 服{ふく}を 着{き}た 人{ひと}が 馬{うま}を 走{はし}らせながら、三{みっ}つの 的{まと}を 次々{つぎつぎ}に ねらいます。|Un jinete con ropa antigua hace correr al caballo y apunta a los tres blancos, uno tras otro.
+35|矢{や}が 当{あ}たって 木{き}の 的{まと}が 割{わ}れると、その 年{とし}は お米{こめ}が よく とれると 言{い}われて います。|Si la flecha acierta y el blanco de madera se rompe, se dice que ese año habrá una buena cosecha de arroz.
 ?¿Desde dónde se dispara?|Desde un caballo
 !どこから 矢{や}を 打{う}ちますか。|馬{うま}の 上{うえ}|船{ふね}の 上{うえ}|高{たか}い 建物{たてもの}
 ?¿Cuántos blancos hay?|Tres
@@ -450,9 +505,19 @@
 *あの [俳優{はいゆう}]は 有名{ゆうめい}です。|Ese actor es famoso.
 @taue|05-10|06-14|Plantar el arroz|田植{たう}え|arrozal
 >A finales de la primavera los campos se llenan de agua y reflejan el cielo. Es el momento del 田植{たう}え, plantar el arroz. Antes lo hacía todo el pueblo junto, a mano y cantando para llevar el ritmo. Todavía hay fiestas en las que se planta así, con trajes tradicionales y tambores, para pedir una buena cosecha al dios del campo. El arroz se recoge en otoño.
-1五{ご}月{がつ}に 田{た}んぼに 水{みず}を 入{い}れます。田{た}んぼに 空{そら}が 見{み}えます。それから 米{こめ}を 植{う}えます。これは 田植{たう}えです。昔{むかし}は 村{むら}の 人{ひと}が みんなで しました。歌{うた}を 歌{うた}いました。歌{うた}で 同{おな}じ 時{とき}に 手{て}を 動{うご}かしました。秋{あき}に 米{こめ}が できます。
-2春{はる}の 終{お}わりに、田{た}んぼは 水{みず}で いっぱいに なって、空{そら}が 映{うつ}ります。この ころ 田植{たう}えを します。昔{むかし}は 機械{きかい}が なかったので、村{むら}の 人{ひと}が みんなで 手{て}で 植{う}えました。同{おな}じ リズムで 仕事{しごと}を する ために、歌{うた}を 歌{うた}いました。今{いま}も 太鼓{たいこ}を たたいて、昔{むかし}の 服{ふく}で 田植{たう}えを する お祭{まつ}りが あります。お米{こめ}は 秋{あき}に とります。
-3水{みず}を 入{い}れた 田{た}んぼは、鏡{かがみ}の ように 空{そら}を 映{うつ}します。田植{たう}えは 腰{こし}が 痛{いた}く なる 大変{たいへん}な 仕事{しごと}だったので、昔{むかし}は 村{むら}じゅうの 人{ひと}が 集{あつ}まって、歌{うた}で リズムを 合{あ}わせながら 植{う}えて いきました。今{いま}では ほとんど 機械{きかい}で しますが、昔{むかし}の やり方{かた}を 残{のこ}して いる お祭{まつ}りも あります。秋{あき}に お米{こめ}が たくさん とれる ように、田{た}んぼの 神{かみ}様{さま}に お願{ねが}いするのです。
+11|五{ご}月{がつ}に 田{た}んぼに 水{みず}を 入{い}れます。田{た}んぼに 空{そら}が 見{み}えます。|En mayo se echa agua en los arrozales. En el arrozal se ve el cielo.
+12|それから 米{こめ}を 植{う}えます。これは 田植{たう}えです。|Después se planta el arroz. Esto es el taue.
+13|昔{むかし}は 村{むら}の 人{ひと}が みんなで しました。歌{うた}を 歌{うた}いました。歌{うた}で 同{おな}じ 時{とき}に 手{て}を 動{うご}かしました。|Antes lo hacía toda la gente del pueblo. Cantaban canciones. Con la canción movían las manos a la vez.
+15|秋{あき}に 米{こめ}が できます。|En otoño el arroz está listo.
+21|春{はる}の 終{お}わりに、田{た}んぼは 水{みず}で いっぱいに なって、空{そら}が 映{うつ}ります。|Al final de la primavera los arrozales se llenan de agua y reflejan el cielo.
+22|この ころ 田植{たう}えを します。昔{むかし}は 機械{きかい}が なかったので、村{むら}の 人{ひと}が みんなで 手{て}で 植{う}えました。|En esa época se planta el arroz. Antes no había máquinas, así que todo el pueblo lo plantaba a mano.
+23|同{おな}じ リズムで 仕事{しごと}を する ために、歌{うた}を 歌{うた}いました。|Cantaban para trabajar todos al mismo ritmo.
+24|今{いま}も 太鼓{たいこ}を たたいて、昔{むかし}の 服{ふく}で 田植{たう}えを する お祭{まつ}りが あります。|Todavía hay fiestas en las que se toca el tambor y se planta el arroz con ropa de antes.
+25|お米{こめ}は 秋{あき}に とります。|El arroz se recoge en otoño.
+31|水{みず}を 入{い}れた 田{た}んぼは、鏡{かがみ}の ように 空{そら}を 映{うつ}します。|Los arrozales llenos de agua reflejan el cielo como un espejo.
+33|田植{たう}えは 腰{こし}が 痛{いた}く なる 大変{たいへん}な 仕事{しごと}だったので、昔{むかし}は 村{むら}じゅうの 人{ひと}が 集{あつ}まって、歌{うた}で リズムを 合{あ}わせながら 植{う}えて いきました。|Plantar arroz era un trabajo duro que dejaba dolor de espalda, así que antes se reunía todo el pueblo y plantaba siguiendo el ritmo de una canción.
+34|今{いま}では ほとんど 機械{きかい}で しますが、昔{むかし}の やり方{かた}を 残{のこ}して いる お祭{まつ}りも あります。|Ahora casi todo se hace con máquinas, pero hay fiestas que conservan la forma de antes.
+36|秋{あき}に お米{こめ}が たくさん とれる ように、田{た}んぼの 神{かみ}様{さま}に お願{ねが}いするのです。|Se pide al dios del arrozal que en otoño haya mucho arroz.
 ?¿Con qué se llenan los campos?|Con agua
 !田{た}んぼに 何{なに}を 入{い}れますか。|水{みず}|雪{ゆき}|塩{しお}
 ?¿Por qué se cantaba al plantar?|Para llevar el ritmo
@@ -545,9 +610,23 @@
 *かっぱは [きゅうり]が 大好{だいす}きです。|Al kappa le encantan los pepinos.
 @urashima|06-20|08-02|El pescador Urashima|浦島太郎{うらしまたろう}|torii
 >浦島太郎{うらしまたろう} es un pescador que salva a una tortuga. Ella, agradecida, lo lleva al palacio del fondo del mar, donde vive una princesa. Pasa allí unos días felices y, al irse, la princesa le da una caja que no debe abrir nunca. En su pueblo ya no conoce a nadie: han pasado cientos de años. Triste, abre la caja, sale humo blanco y se convierte en un anciano.
-1浦島太郎{うらしまたろう}は 海{うみ}で 亀{かめ}を 助{たす}けました。亀{かめ}は 「ありがとう」と 言{い}いました。二人{ふたり}は 海{うみ}の 中{なか}の お城{しろ}へ 行{い}きました。そこに お姫{ひめ}様{さま}が いました。楽{たの}しい 三日{みっか}でした。お姫{ひめ}様{さま}は 箱{はこ}を くれました。「開{あ}けては いけません。」村{むら}に 帰{かえ}りました。友{とも}だちが いません。太郎{たろう}は 箱{はこ}を 開{あ}けました。おじいさんに なりました。
-2浦島太郎{うらしまたろう}は、子{こ}どもたちに いじめられて いる 亀{かめ}を 助{たす}けました。亀{かめ}は お礼{れい}に、海{うみ}の 底{そこ}の お城{しろ}へ 連{つ}れて いって くれました。きれいな お姫{ひめ}様{さま}と 何日{なんにち}も 楽{たの}しく 遊{あそ}びました。帰{かえ}る とき、お姫{ひめ}様{さま}は 「絶対{ぜったい}に 開{あ}けないで ください」と 言{い}って、箱{はこ}を くれました。村{むら}に 帰{かえ}ると、知{し}って いる 人{ひと}は だれも いません。悲{かな}しくて 箱{はこ}を 開{あ}けると、白{しろ}い 煙{けむり}が 出{で}て、太郎{たろう}は おじいさんに なりました。
-3助{たす}けた 亀{かめ}に 連{つ}れられて、浦島太郎{うらしまたろう}は 海{うみ}の 底{そこ}の お城{しろ}へ 行{い}きました。お姫{ひめ}様{さま}に もてなされ、夢{ゆめ}の ような 毎日{まいにち}を 過{す}ごしましたが、だんだん 家{いえ}が 恋{こい}しく なりました。お姫{ひめ}様{さま}は 「決{けっ}して 開{あ}けては いけません」と 言{い}いながら、箱{はこ}を 渡{わた}しました。ところが、村{むら}に 戻{もど}って みると、何百年{なんびゃくねん}も たって いたのです。寂{さび}しさの あまり 約束{やくそく}を 忘{わす}れて 箱{はこ}を 開{あ}けると、煙{けむり}が 出{で}て、太郎{たろう}は 年{とし}を とった おじいさんに なって しまいました。
+11|浦島太郎{うらしまたろう}は 海{うみ}で 亀{かめ}を 助{たす}けました。亀{かめ}は 「ありがとう」と 言{い}いました。|Urashima Taro salvó a una tortuga en el mar. La tortuga dijo «gracias».
+12|二人{ふたり}は 海{うみ}の 中{なか}の お城{しろ}へ 行{い}きました。|Los dos fueron al castillo del fondo del mar.
+13|そこに お姫{ひめ}様{さま}が いました。楽{たの}しい 三日{みっか}でした。|Allí había una princesa. Fueron tres días divertidos.
+14|お姫{ひめ}様{さま}は 箱{はこ}を くれました。「開{あ}けては いけません。」|La princesa le dio una caja. «No debes abrirla».
+15|村{むら}に 帰{かえ}りました。友{とも}だちが いません。|Volvió al pueblo. No están sus amigos.
+16|太郎{たろう}は 箱{はこ}を 開{あ}けました。おじいさんに なりました。|Taro abrió la caja. Se convirtió en un anciano.
+21|浦島太郎{うらしまたろう}は、子{こ}どもたちに いじめられて いる 亀{かめ}を 助{たす}けました。|Urashima Taro salvó a una tortuga a la que molestaban unos niños.
+22|亀{かめ}は お礼{れい}に、海{うみ}の 底{そこ}の お城{しろ}へ 連{つ}れて いって くれました。|La tortuga, para darle las gracias, lo llevó al castillo del fondo del mar.
+23|きれいな お姫{ひめ}様{さま}と 何日{なんにち}も 楽{たの}しく 遊{あそ}びました。|Se divirtió muchos días con una hermosa princesa.
+24|帰{かえ}る とき、お姫{ひめ}様{さま}は 「絶対{ぜったい}に 開{あ}けないで ください」と 言{い}って、箱{はこ}を くれました。|Al irse, la princesa le dijo «no la abras jamás, por favor» y le dio una caja.
+25|村{むら}に 帰{かえ}ると、知{し}って いる 人{ひと}は だれも いません。|Cuando volvió al pueblo, no había nadie conocido.
+26|悲{かな}しくて 箱{はこ}を 開{あ}けると、白{しろ}い 煙{けむり}が 出{で}て、太郎{たろう}は おじいさんに なりました。|Triste, abrió la caja: salió un humo blanco y Taro se convirtió en un anciano.
+32|助{たす}けた 亀{かめ}に 連{つ}れられて、浦島太郎{うらしまたろう}は 海{うみ}の 底{そこ}の お城{しろ}へ 行{い}きました。|Llevado por la tortuga que había salvado, Urashima Taro fue al castillo del fondo del mar.
+33|お姫{ひめ}様{さま}に もてなされ、夢{ゆめ}の ような 毎日{まいにち}を 過{す}ごしましたが、だんだん 家{いえ}が 恋{こい}しく なりました。|La princesa lo agasajó y pasó allí días como de ensueño, pero poco a poco empezó a echar de menos su casa.
+34|お姫{ひめ}様{さま}は 「決{けっ}して 開{あ}けては いけません」と 言{い}いながら、箱{はこ}を 渡{わた}しました。|La princesa le entregó una caja mientras le decía «no debes abrirla nunca».
+35|ところが、村{むら}に 戻{もど}って みると、何百年{なんびゃくねん}も たって いたのです。|Sin embargo, cuando volvió al pueblo, habían pasado cientos de años.
+36|寂{さび}しさの あまり 約束{やくそく}を 忘{わす}れて 箱{はこ}を 開{あ}けると、煙{けむり}が 出{で}て、太郎{たろう}は 年{とし}を とった おじいさんに なって しまいました。|Se sentía tan solo que olvidó la promesa y abrió la caja: salió humo y Taro se convirtió en un anciano de muchos años.
 ?¿A quién salva Urashima?|A una tortuga
 !太郎{たろう}は 何{なに}を 助{たす}けましたか。|亀{かめ}|猫{ねこ}|大{おお}きい くじら
 ?¿Dónde está el palacio?|En el fondo del mar
@@ -621,9 +700,21 @@
 *この [町{まち}]は とても 古{ふる}いです。|Esta ciudad es muy antigua.
 @miyajima|07-08|08-12|La puerta sobre el mar|厳島神社{いつくしまじんじゃ}|torii
 >En la isla de Miyajima, cerca de Hiroshima, hay un santuario construido sobre el agua: 厳島神社{いつくしまじんじゃ}. Delante está su enorme puerta roja, el 鳥居{とりい}. Con la marea alta parece flotar y con la baja se puede ir andando hasta ella. La isla entera se consideraba sagrada. Es uno de los tres paisajes más famosos de Japón, y los ciervos pasean por sus calles.
-1広島{ひろしま}の 近{ちか}くに 小{ちい}さい 島{しま}が あります。海{うみ}の 上{うえ}に 神社{じんじゃ}が あります。赤{あか}くて 大{おお}きい 鳥居{とりい}も あります。海{うみ}の 水{みず}が 多{おお}い とき、鳥居{とりい}は 水{みず}の 上{うえ}に 浮{う}かびます。水{みず}が 少{すく}ない とき、鳥居{とりい}まで 歩{ある}きます。島{しま}には 鹿{しか}が います。
-2宮島{みやじま}の 厳島神社{いつくしまじんじゃ}は、海{うみ}の 上{うえ}に 建{た}って いる 珍{めずら}しい 神社{じんじゃ}です。水{みず}が 多{おお}い ときは、大{おお}きい 赤{あか}い 鳥居{とりい}が 海{うみ}に 浮{う}かんで いる ように 見{み}えます。水{みず}が 少{すく}なく なると、鳥居{とりい}の 所{ところ}まで 歩{ある}いて いく ことが できます。島{しま}には 鹿{しか}が たくさん いて、道{みち}を ゆっくり 歩{ある}いて います。日本{にほん}の 三{みっ}つの 有名{ゆうめい}な 景色{けしき}の 一{ひと}つです。
-3宮島{みやじま}は、昔{むかし}から 島{しま}全体{ぜんたい}が 神{かみ}様{さま}の いる 所{ところ}だと 考{かんが}えられて きました。だから、土{つち}を 傷{きず}つけない ように、神社{じんじゃ}を 海{うみ}の 上{うえ}に 建{た}てたと 言{い}われて います。水{みず}が 満{み}ちて くると、赤{あか}い 鳥居{とりい}は まるで 海{うみ}に 浮{う}かんで いる ように 見{み}えます。水{みず}が 引{ひ}けば、すぐ 下{した}まで 歩{ある}いて いけるので、両方{りょうほう}の 景色{けしき}を 見{み}る ために 一{いち}日{にち} 過{す}ごす 人{ひと}も います。町{まち}を 歩{ある}く 鹿{しか}に お弁当{べんとう}を 取{と}られない ように 気{き}を つけましょう。
+11|広島{ひろしま}の 近{ちか}くに 小{ちい}さい 島{しま}が あります。|Cerca de Hiroshima hay una isla pequeña.
+12|海{うみ}の 上{うえ}に 神社{じんじゃ}が あります。赤{あか}くて 大{おお}きい 鳥居{とりい}も あります。|Sobre el mar hay un santuario. También hay un torii rojo y grande.
+13|海{うみ}の 水{みず}が 多{おお}い とき、鳥居{とりい}は 水{みず}の 上{うえ}に 浮{う}かびます。|Cuando hay mucha agua en el mar, el torii flota sobre ella.
+14|水{みず}が 少{すく}ない とき、鳥居{とりい}まで 歩{ある}きます。|Cuando hay poca agua, se va andando hasta el torii.
+15|島{しま}には 鹿{しか}が います。|En la isla hay ciervos.
+22|宮島{みやじま}の 厳島神社{いつくしまじんじゃ}は、海{うみ}の 上{うえ}に 建{た}って いる 珍{めずら}しい 神社{じんじゃ}です。|El santuario Itsukushima, en Miyajima, es un santuario poco común, construido sobre el mar.
+23|水{みず}が 多{おお}い ときは、大{おお}きい 赤{あか}い 鳥居{とりい}が 海{うみ}に 浮{う}かんで いる ように 見{み}えます。|Cuando hay mucha agua, el gran torii rojo parece flotar en el mar.
+24|水{みず}が 少{すく}なく なると、鳥居{とりい}の 所{ところ}まで 歩{ある}いて いく ことが できます。|Cuando el agua baja, se puede ir andando hasta el torii.
+25|島{しま}には 鹿{しか}が たくさん いて、道{みち}を ゆっくり 歩{ある}いて います。|En la isla hay muchos ciervos, que pasean despacio por las calles.
+21|日本{にほん}の 三{みっ}つの 有名{ゆうめい}な 景色{けしき}の 一{ひと}つです。|Es uno de los tres paisajes famosos de Japón.
+31|宮島{みやじま}は、昔{むかし}から 島{しま}全体{ぜんたい}が 神{かみ}様{さま}の いる 所{ところ}だと 考{かんが}えられて きました。|Desde antiguo se ha creído que toda la isla de Miyajima es un lugar donde están los dioses.
+32|だから、土{つち}を 傷{きず}つけない ように、神社{じんじゃ}を 海{うみ}の 上{うえ}に 建{た}てたと 言{い}われて います。|Por eso, según se dice, construyeron el santuario sobre el mar, para no dañar la tierra.
+33|水{みず}が 満{み}ちて くると、赤{あか}い 鳥居{とりい}は まるで 海{うみ}に 浮{う}かんで いる ように 見{み}えます。|Cuando sube la marea, el torii rojo parece flotar en el mar.
+34|水{みず}が 引{ひ}けば、すぐ 下{した}まで 歩{ある}いて いけるので、両方{りょうほう}の 景色{けしき}を 見{み}る ために 一{いち}日{にち} 過{す}ごす 人{ひと}も います。|Si el agua se retira, se puede ir andando hasta debajo, y hay quien pasa allí el día para ver los dos paisajes.
+36|町{まち}を 歩{ある}く 鹿{しか}に お弁当{べんとう}を 取{と}られない ように 気{き}を つけましょう。|Ten cuidado de que los ciervos que andan por el pueblo no te quiten el bento.
 ?¿Qué parece hacer la puerta con la marea alta?|Flotar
 !水{みず}が 多{おお}い とき、鳥居{とりい}は どう 見{み}えますか。|海{うみ}に 浮{う}かんで います|光{ひか}って います|回{まわ}って います
 ?¿Cuándo se puede ir andando hasta ella?|Con la marea baja
@@ -659,9 +750,20 @@
 *[浴衣{ゆかた}]を 着{き}て、祭{まつ}りに 行{い}きます。|Me pongo un kimono ligero y voy al festival.
 @yatai|07-20|08-31|Los puestos de festival|屋台{やたい}|festival
 >En las fiestas de verano se montan 屋台{やたい}, puestos de comida y juegos. Los clásicos son los たこ焼{や}き, bolas de masa con pulpo típicas de Osaka, los fideos やきそば y las manzanas con caramelo. En el 金魚{きんぎょ}すくい hay que pescar peces de colores con una pala de papel que se rompe al mojarse.
-1夏祭{なつまつ}りに 屋台{やたい}が たくさん あります。屋台{やたい}は 小{ちい}さい 店{みせ}です。たこ焼{や}きを 食{た}べます。中{なか}に たこが あります。大阪{おおさか}の 食{た}べ物{もの}です。金魚{きんぎょ}の ゲームも あります。紙{かみ}の 道具{どうぐ}で 金魚{きんぎょ}を 取{と}ります。紙{かみ}は 水{みず}に 弱{よわ}いです。
-2夏祭{なつまつ}りの 楽{たの}しみは 屋台{やたい}です。たこ焼{や}きは 中{なか}に たこが 入{はい}った 丸{まる}い 食{た}べ物{もの}で、大阪{おおさか}で 生{う}まれました。焼{や}きそばや りんごあめも 人気{にんき}が あります。金魚{きんぎょ}すくいは、紙{かみ}を はった 道具{どうぐ}で 金魚{きんぎょ}を 取{と}る ゲームです。紙{かみ}は ぬれると すぐ 破{やぶ}れるので、早{はや}く しなければ なりません。
-3祭{まつ}りの 夜{よる}、神社{じんじゃ}までの 道{みち}に 屋台{やたい}が 並{なら}び、いい においが して きます。大阪{おおさか}で 生{う}まれた たこ焼{や}きは、小{ちい}さく 切{き}った たこを 中{なか}に 入{い}れて、くるくる 回{まわ}しながら 丸{まる}く 焼{や}きます。子{こ}どもに 人気{にんき}なのは 金魚{きんぎょ}すくいです。道具{どうぐ}には 薄{うす}い 紙{かみ}が はって あるだけなので、水{みず}の 中{なか}で 急{きゅう}に 動{うご}かすと 破{やぶ}れて しまいます。上手{じょうず}な 人{ひと}は、紙{かみ}を なるべく ぬらさない ように して 取{と}るそうです。
+11|夏祭{なつまつ}りに 屋台{やたい}が たくさん あります。屋台{やたい}は 小{ちい}さい 店{みせ}です。|En las fiestas de verano hay muchos yatai. Los yatai son tiendas pequeñas.
+12|たこ焼{や}きを 食{た}べます。中{なか}に たこが あります。大阪{おおさか}の 食{た}べ物{もの}です。|Se come takoyaki. Dentro hay pulpo. Es una comida de Osaka.
+15|金魚{きんぎょ}の ゲームも あります。紙{かみ}の 道具{どうぐ}で 金魚{きんぎょ}を 取{と}ります。|También hay un juego con peces de colores. Se cogen con una herramienta de papel.
+16|紙{かみ}は 水{みず}に 弱{よわ}いです。|El papel es débil con el agua.
+21|夏祭{なつまつ}りの 楽{たの}しみは 屋台{やたい}です。|Lo mejor de las fiestas de verano son los yatai.
+22|たこ焼{や}きは 中{なか}に たこが 入{はい}った 丸{まる}い 食{た}べ物{もの}で、大阪{おおさか}で 生{う}まれました。|El takoyaki es una comida redonda con pulpo dentro, que nació en Osaka.
+24|焼{や}きそばや りんごあめも 人気{にんき}が あります。|Los yakisoba y las manzanas de caramelo también gustan mucho.
+25|金魚{きんぎょ}すくいは、紙{かみ}を はった 道具{どうぐ}で 金魚{きんぎょ}を 取{と}る ゲームです。|El kingyo sukui es un juego en el que se cogen peces de colores con una herramienta de papel.
+26|紙{かみ}は ぬれると すぐ 破{やぶ}れるので、早{はや}く しなければ なりません。|El papel se rompe enseguida al mojarse, así que hay que darse prisa.
+31|祭{まつ}りの 夜{よる}、神社{じんじゃ}までの 道{みち}に 屋台{やたい}が 並{なら}び、いい においが して きます。|La noche de la fiesta, los yatai se alinean en el camino al santuario y huele muy bien.
+32|大阪{おおさか}で 生{う}まれた たこ焼{や}きは、小{ちい}さく 切{き}った たこを 中{なか}に 入{い}れて、くるくる 回{まわ}しながら 丸{まる}く 焼{や}きます。|El takoyaki, nacido en Osaka, lleva dentro pulpo cortado en trocitos y se hace redondo dándole vueltas.
+35|子{こ}どもに 人気{にんき}なのは 金魚{きんぎょ}すくいです。|Lo que más les gusta a los niños es el kingyo sukui.
+36|道具{どうぐ}には 薄{うす}い 紙{かみ}が はって あるだけなので、水{みず}の 中{なか}で 急{きゅう}に 動{うご}かすと 破{やぶ}れて しまいます。|La herramienta solo lleva un papel fino, así que se rompe si la mueves de golpe dentro del agua.
+33|上手{じょうず}な 人{ひと}は、紙{かみ}を なるべく ぬらさない ように して 取{と}るそうです。|Dicen que quienes son hábiles los cogen mojando el papel lo menos posible.
 ?¿Qué llevan dentro los たこ焼{や}き?|Pulpo
 !たこ焼{や}きの 中{なか}に 何{なに}が ありますか。|たこ|チーズ|りんご
 ?¿De qué es la pala para pescar peces de colores?|De papel
@@ -811,9 +913,20 @@
 *白{しろ}い [だんご]を 作{つく}りました。|Hice bolitas de arroz blancas.
 @tanuki|09-18|10-31|El tanuki que se transforma|たぬき|luna
 >El たぬき existe de verdad: se parece a un mapache. En los cuentos se pone una hoja en la cabeza y se transforma en persona, en tetera o en lo que quiera para gastar bromas. Las noches de luna se da golpes en la barriga como si fuera un tambor. Delante de muchos restaurantes hay un たぬき de cerámica con sombrero de paja, que atrae a los clientes.
-1たぬきは 山{やま}の 動物{どうぶつ}です。昔話{むかしばなし}の たぬきは おもしろいです。頭{あたま}に 葉{は}っぱを のせます。そして、人{ひと}に なります。月{つき}の 夜{よる}、おなかを たたきます。ポンポコポン。太鼓{たいこ}の 音{おと}です。お店{みせ}の 前{まえ}にも たぬきの 人形{にんぎょう}が あります。お客{きゃく}さんを 呼{よ}びます。
-2たぬきは 本当{ほんとう}に いる 動物{どうぶつ}ですが、昔話{むかしばなし}では 不思議{ふしぎ}な 力{ちから}が あります。頭{あたま}に 葉{は}っぱを のせると、人{ひと}や お茶{ちゃ}の 道具{どうぐ}に 化{ば}ける ことが できます。いたずらが 好{す}きですが、あまり 怖{こわ}く ありません。月{つき}が きれいな 夜{よる}には、おなかを 太鼓{たいこ}の ように たたいて 遊{あそ}びます。レストランの 前{まえ}に ある かさを かぶった たぬきは、お客{きゃく}さんを 呼{よ}ぶ 人形{にんぎょう}です。
-3日本{にほん}の 昔話{むかしばなし}では、きつねと たぬきは 人{ひと}を だます 動物{どうぶつ}として 知{し}られて います。たぬきは 頭{あたま}に 葉{は}っぱを のせて 化{ば}けますが、しっぽが 出{で}て いて、すぐに 見{み}つかって しまう ことも あります。満月{まんげつ}の 夜{よる}には、仲間{なかま}と 集{あつ}まって おなかを 太鼓{たいこ}の ように たたくそうです。お店{みせ}の 前{まえ}に たぬきの 置物{おきもの}が あるのは、お客{きゃく}さんが 来{き}て、店{みせ}が うまく いく ようにと いう 願{ねが}いからです。
+11|たぬきは 山{やま}の 動物{どうぶつ}です。昔話{むかしばなし}の たぬきは おもしろいです。|El tanuki es un animal de la montaña. El tanuki de los cuentos es divertido.
+12|頭{あたま}に 葉{は}っぱを のせます。|Se pone una hoja en la cabeza.
+13|そして、人{ひと}に なります。|Y se convierte en persona.
+14|月{つき}の 夜{よる}、おなかを たたきます。ポンポコポン。太鼓{たいこ}の 音{おと}です。|Las noches de luna se da golpes en la barriga. ¡Pon, poko, pon! Suena como un tambor.
+15|お店{みせ}の 前{まえ}にも たぬきの 人形{にんぎょう}が あります。お客{きゃく}さんを 呼{よ}びます。|Delante de las tiendas también hay figuras de tanuki. Llaman a los clientes.
+21|たぬきは 本当{ほんとう}に いる 動物{どうぶつ}ですが、昔話{むかしばなし}では 不思議{ふしぎ}な 力{ちから}が あります。|El tanuki es un animal que existe de verdad, pero en los cuentos tiene poderes misteriosos.
+26|頭{あたま}に 葉{は}っぱを のせると、人{ひと}や お茶{ちゃ}の 道具{どうぐ}に 化{ば}ける ことが できます。|Cuando se pone una hoja en la cabeza, puede transformarse en persona o en utensilios de té.
+23|いたずらが 好{す}きですが、あまり 怖{こわ}く ありません。|Le gusta hacer travesuras, pero no da mucho miedo.
+24|月{つき}が きれいな 夜{よる}には、おなかを 太鼓{たいこ}の ように たたいて 遊{あそ}びます。|Las noches de luna bonita juega a golpearse la barriga como un tambor.
+25|レストランの 前{まえ}に ある かさを かぶった たぬきは、お客{きゃく}さんを 呼{よ}ぶ 人形{にんぎょう}です。|El tanuki con sombrero de paja que hay delante de los restaurantes es una figura que llama a los clientes.
+32|日本{にほん}の 昔話{むかしばなし}では、きつねと たぬきは 人{ひと}を だます 動物{どうぶつ}として 知{し}られて います。|En los cuentos japoneses, el zorro y el tanuki son conocidos como animales que engañan a la gente.
+33|たぬきは 頭{あたま}に 葉{は}っぱを のせて 化{ば}けますが、しっぽが 出{で}て いて、すぐに 見{み}つかって しまう ことも あります。|El tanuki se transforma poniéndose una hoja en la cabeza, pero a veces se le ve la cola y lo descubren enseguida.
+34|満月{まんげつ}の 夜{よる}には、仲間{なかま}と 集{あつ}まって おなかを 太鼓{たいこ}の ように たたくそうです。|Las noches de luna llena, cuentan que se junta con sus amigos y se golpean la barriga como un tambor.
+35|お店{みせ}の 前{まえ}に たぬきの 置物{おきもの}が あるのは、お客{きゃく}さんが 来{き}て、店{みせ}が うまく いく ようにと いう 願{ねが}いからです。|Si hay figuras de tanuki delante de las tiendas, es por el deseo de que vengan clientes y el negocio vaya bien.
 ?¿Qué se pone para transformarse?|Una hoja en la cabeza
 !たぬきは 化{ば}ける とき、何{なに}を しますか。|頭{あたま}に 葉{は}っぱを のせます|お面{めん}を かぶります|着物{きもの}を 着{き}ます
 ?¿Qué hace las noches de luna?|Tocarse la barriga como un tambor
@@ -849,9 +962,20 @@
 *世界{せかい}の [平和{へいわ}]は 大切{たいせつ}です。|La paz del mundo es importante.
 @inari|10-01|11-14|Los zorros de Inari|お稲荷{いなり}さん|zorros
 >お稲荷{いなり}さん es el dios del arroz y de los negocios. Sus mensajeros son los zorros, きつね, y por eso hay dos de piedra a la entrada. El santuario más famoso está en Kioto: miles de puertas rojas forman un túnel que sube por la montaña. Cada una la ha regalado alguien que pedía o agradecía un deseo. A los zorros se les ofrece tofu frito, que dicen que les encanta.
-1お稲荷{いなり}さんは 米{こめ}の 神{かみ}様{さま}です。きつねは 神{かみ}様{さま}の 手伝{てつだ}いを します。神社{じんじゃ}の 前{まえ}に 石{いし}の きつねが 二匹{にひき} います。京都{きょうと}の 神社{じんじゃ}は 有名{ゆうめい}です。赤{あか}い 鳥居{とりい}が 何千{なんぜん}も あります。トンネルと 同{おな}じです。きつねの 好{す}きな 食{た}べ物{もの}は 油揚{あぶらあ}げです。油揚{あぶらあ}げは 豆腐{とうふ}です。
-2お稲荷{いなり}さんは、お米{こめ}と 商売{しょうばい}の 神{かみ}様{さま}です。きつねは 神{かみ}様{さま}の お使{つか}いなので、入{い}り口{ぐち}に 石{いし}の きつねが 座{すわ}って います。京都{きょうと}の 伏見稲荷{ふしみいなり}には 赤{あか}い 鳥居{とりい}が 何千{なんぜん}も 並{なら}んで いて、山{やま}の 上{うえ}まで トンネルの ように 続{つづ}きます。お願{ねが}いが かなった 人{ひと}が お礼{れい}に あげた 鳥居{とりい}も あります。きつねには 油{あぶら}で 揚{あ}げた 豆腐{とうふ}を あげます。
-3日本{にほん}で いちばん 数{かず}が 多{おお}いと 言{い}われるのが、お稲荷{いなり}さんの 神社{じんじゃ}です。もともとは お米{こめ}の 神{かみ}様{さま}でしたが、今{いま}では 商売{しょうばい}を する 人{ひと}にも 信{しん}じられて います。きつねは 神{かみ}様{さま}では なく、神{かみ}様{さま}の 言葉{ことば}を 伝{つた}える お使{つか}いです。京都{きょうと}の 伏見稲荷{ふしみいなり}では、人々{ひとびと}が 贈{おく}った 何千{なんぜん}もの 赤{あか}い 鳥居{とりい}が 重{かさ}なって、山{やま}の 上{うえ}まで 続{つづ}く トンネルに なって います。きつねの 好物{こうぶつ}だと 言{い}われる 油揚{あぶらあ}げを 供{そな}える 人{ひと}も います。
+11|お稲荷{いなり}さんは 米{こめ}の 神{かみ}様{さま}です。きつねは 神{かみ}様{さま}の 手伝{てつだ}いを します。|Inari es el dios del arroz. Los zorros ayudan al dios.
+12|神社{じんじゃ}の 前{まえ}に 石{いし}の きつねが 二匹{にひき} います。|Delante del santuario hay dos zorros de piedra.
+13|京都{きょうと}の 神社{じんじゃ}は 有名{ゆうめい}です。赤{あか}い 鳥居{とりい}が 何千{なんぜん}も あります。トンネルと 同{おな}じです。|El santuario de Kioto es famoso. Hay miles de torii rojos. Es igual que un túnel.
+15|きつねの 好{す}きな 食{た}べ物{もの}は 油揚{あぶらあ}げです。油揚{あぶらあ}げは 豆腐{とうふ}です。|La comida favorita de los zorros es el aburaage. El aburaage es tofu.
+21|お稲荷{いなり}さんは、お米{こめ}と 商売{しょうばい}の 神{かみ}様{さま}です。|Inari es el dios del arroz y de los negocios.
+22|きつねは 神{かみ}様{さま}の お使{つか}いなので、入{い}り口{ぐち}に 石{いし}の きつねが 座{すわ}って います。|Los zorros son los mensajeros del dios, y por eso en la entrada hay zorros de piedra sentados.
+23|京都{きょうと}の 伏見稲荷{ふしみいなり}には 赤{あか}い 鳥居{とりい}が 何千{なんぜん}も 並{なら}んで いて、山{やま}の 上{うえ}まで トンネルの ように 続{つづ}きます。|En Fushimi Inari, en Kioto, hay miles de torii rojos en fila que siguen como un túnel hasta lo alto de la montaña.
+24|お願{ねが}いが かなった 人{ひと}が お礼{れい}に あげた 鳥居{とりい}も あります。|Algunos torii los regaló, como agradecimiento, gente a la que se le cumplió un deseo.
+25|きつねには 油{あぶら}で 揚{あ}げた 豆腐{とうふ}を あげます。|A los zorros se les ofrece tofu frito en aceite.
+31|日本{にほん}で いちばん 数{かず}が 多{おお}いと 言{い}われるのが、お稲荷{いなり}さんの 神社{じんじゃ}です。|Se dice que los santuarios de Inari son los más numerosos de Japón.
+34|もともとは お米{こめ}の 神{かみ}様{さま}でしたが、今{いま}では 商売{しょうばい}を する 人{ひと}にも 信{しん}じられて います。|Al principio era el dios del arroz, pero ahora también creen en él quienes tienen un negocio.
+36|きつねは 神{かみ}様{さま}では なく、神{かみ}様{さま}の 言葉{ことば}を 伝{つた}える お使{つか}いです。|El zorro no es un dios, sino el mensajero que transmite sus palabras.
+33|京都{きょうと}の 伏見稲荷{ふしみいなり}では、人々{ひとびと}が 贈{おく}った 何千{なんぜん}もの 赤{あか}い 鳥居{とりい}が 重{かさ}なって、山{やま}の 上{うえ}まで 続{つづ}く トンネルに なって います。|En Fushimi Inari, en Kioto, miles de torii rojos regalados por la gente se suceden y forman un túnel que llega hasta lo alto de la montaña.
+35|きつねの 好物{こうぶつ}だと 言{い}われる 油揚{あぶらあ}げを 供{そな}える 人{ひと}も います。|También hay quien ofrece aburaage, que dicen que es lo que más les gusta a los zorros.
 ?¿Quiénes son los mensajeros de Inari?|Los zorros
 !神{かみ}様{さま}の お使{つか}いは 何{なん}ですか。|きつね|うさぎ|鶴{つる}
 ?¿Qué forma un túnel en Kioto?|Miles de puertas rojas
@@ -887,9 +1011,22 @@
 *犬{いぬ}と [猿{さる}]は 友{とも}だちです。|El perro y el mono son amigos.
 @jinja|10-10|11-25|Los santuarios|神社{じんじゃ}|zorros
 >En un 神社{じんじゃ}, santuario sintoísta, se entra por una puerta llamada 鳥居{とりい}. Antes de rezar te lavas las manos y la boca con agua. Luego echas una moneda, haces dos reverencias, das dos palmadas y haces otra reverencia. La moneda de cinco yenes, 五円{ごえん}, da suerte porque suena como «buena relación».
-1神社{じんじゃ}の 入{い}り口{ぐち}に 鳥居{とりい}が あります。はじめに 手{て}と 口{くち}を 洗{あら}います。それから お金{かね}を 入{い}れます。五{ご}円{えん}が いいです。頭{あたま}を 二回{にかい} 下{さ}げます。手{て}を 二回{にかい} たたきます。お願{ねが}いを します。もう 一回{いっかい} 頭{あたま}を 下{さ}げます。
-2神社{じんじゃ}に 行{い}ったら、まず 鳥居{とりい}を 通{とお}って、水{みず}で 手{て}と 口{くち}を 洗{あら}います。神{かみ}様{さま}の 前{まえ}で 箱{はこ}に お金{かね}を 入{い}れます。五{ご}円{えん}は 「ご縁{えん}」と 同{おな}じ 音{おと}なので、いい 出会{であ}いが あると いいます。二回{にかい} おじぎを して、二回{にかい} 手{て}を たたいて、お願{ねが}いを します。最後{さいご}に もう 一度{いちど} おじぎを します。
-3鳥居{とりい}は、神{かみ}様{さま}の いる 場所{ばしょ}の 入{い}り口{ぐち}です。くぐる 前{まえ}に 軽{かる}く おじぎを すると いいでしょう。水{みず}で 手{て}と 口{くち}を 清{きよ}めたら、お金{かね}を 入{い}れて、おじぎを 二回{にかい}、手{て}を 二回{にかい} たたいて、もう 一度{いちど} おじぎを します。五円玉{ごえんだま}を 入{い}れる 人{ひと}が 多{おお}いのは、「ご縁{えん}が あります ように」と いう 願{ねが}いを 込{こ}めて いるからです。道{みち}の 真{ま}ん中{なか}は 神{かみ}様{さま}が 通{とお}る 所{ところ}なので、少{すこ}し 横{よこ}を 歩{ある}きましょう。
+11|神社{じんじゃ}の 入{い}り口{ぐち}に 鳥居{とりい}が あります。|En la entrada del santuario hay un torii.
+12|はじめに 手{て}と 口{くち}を 洗{あら}います。|Primero te lavas las manos y la boca.
+13|それから お金{かね}を 入{い}れます。|Después echas dinero.
+16|五{ご}円{えん}が いいです。|Lo mejor son cinco yenes.
+14|頭{あたま}を 二回{にかい} 下{さ}げます。|Inclinas la cabeza dos veces.
+15|手{て}を 二回{にかい} たたきます。お願{ねが}いを します。もう 一回{いっかい} 頭{あたま}を 下{さ}げます。|Das dos palmadas. Pides un deseo. Inclinas la cabeza una vez más.
+21|神社{じんじゃ}に 行{い}ったら、まず 鳥居{とりい}を 通{とお}ります。|Cuando vayas a un santuario, primero pasa por el torii.
+22|それから、水{みず}で 手{て}と 口{くち}を 洗{あら}います。|Después lávate las manos y la boca con agua.
+23|神{かみ}様{さま}の 前{まえ}で 箱{はこ}に お金{かね}を 入{い}れます。|Delante del dios, echa dinero en la caja.
+26|五{ご}円{えん}は 「ご縁{えん}」と 同{おな}じ 音{おと}なので、いい 出会{であ}いが あると いいます。|Cinco yenes, «goen», suena igual que «buena relación», así que se dice que trae buenos encuentros.
+25|二回{にかい} おじぎを して、二回{にかい} 手{て}を たたいて、お願{ねが}いを します。|Haz dos reverencias, da dos palmadas y pide un deseo.
+24|最後{さいご}に もう 一度{いちど} おじぎを します。|Al final, haz una reverencia más.
+31|鳥居{とりい}は、神{かみ}様{さま}の いる 場所{ばしょ}の 入{い}り口{ぐち}です。くぐる 前{まえ}に 軽{かる}く おじぎを すると いいでしょう。道{みち}の 真{ま}ん中{なか}は 神{かみ}様{さま}が 通{とお}る 所{ところ}なので、少{すこ}し 横{よこ}を 歩{ある}きましょう。|El torii es la entrada al lugar donde está el dios. Es bueno hacer una pequeña reverencia antes de cruzarlo. Por el centro del camino pasa el dios, así que camina un poco a un lado.
+32|水{みず}で 手{て}と 口{くち}を 清{きよ}めます。|Purifica las manos y la boca con agua.
+35|お金{かね}を 入{い}れたら、おじぎを 二回{にかい}、手{て}を 二回{にかい} たたいて、もう 一度{いちど} おじぎを します。|Después de echar el dinero, haz dos reverencias, da dos palmadas y haz otra reverencia.
+36|五円玉{ごえんだま}を 入{い}れる 人{ひと}が 多{おお}いのは、「ご縁{えん}が あります ように」と いう 願{ねが}いを 込{こ}めて いるからです。|Mucha gente echa una moneda de cinco yenes porque pone en ella el deseo de tener buenos encuentros.
 ?¿Cómo se llama la puerta de un santuario?|鳥居{とりい}
 !神社{じんじゃ}の 入{い}り口{ぐち}に 何{なに}が ありますか。|鳥居{とりい}|窓{まど}|駅{えき}
 ?¿Qué moneda da suerte?|La de cinco yenes
