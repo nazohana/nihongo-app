@@ -108,7 +108,8 @@ export function loadScene(scene: Scene) {
   loaded.decode().catch(() => {})
 }
 
-export function Animo({ scene }: { scene: Scene }) {
+/** `loops`: cuántas veces se repite como mucho; las largas, menos, para que pare hacia los 10 segundos. Al acabar se queda quieto en su postura de reposo (`still`). Sin él, no para. */
+export function Animo({ scene, loops }: { scene: Scene; loops?: number }) {
   const { animo, id } = scene
   const move = id ? MOVES[id] : FACE_MOVES[animo]
   const [n, w, h, x, y] = id ? SHEETS[id] : FACE_SHEET
@@ -123,8 +124,8 @@ export function Animo({ scene }: { scene: Scene }) {
     const running: Animation[] = []
     const start = () => {
       root.classList.add('on')
-      const delay = total(intro), duration = total(move.loop)
-      const parts: [Beat[], KeyframeAnimationOptions][] = [[intro, { duration: delay, fill: 'both' }], [move.loop, { delay, duration, iterations: Infinity }]]
+      const delay = total(intro), duration = total(move.loop), times = loops ? Math.max(1, Math.min(loops, Math.round(10000 / duration))) : Infinity
+      const parts: [Beat[], KeyframeAnimationOptions][] = [[intro, { duration: delay, fill: 'both' }], [move.loop, { delay, duration, iterations: times }]]
       for (const [beats, time] of parts) {
         if (!beats.length) continue
         const k = frames(beats, n, move)
@@ -138,7 +139,7 @@ export function Animo({ scene }: { scene: Scene }) {
           const s = (v: number) => (at + v * Math.min(ms, duration - at)) / duration
           return [{ offset: 0, opacity: 0, easing: 'step-end' }, ...k.map((f, j) => ({ ...f, offset: s(f.offset as number), ...(j === k.length - 1 && { opacity: 0, easing: 'step-end' }) })), { offset: 1, opacity: 0 }]
         }
-        const time: KeyframeAnimationOptions = loops ? { delay, duration, iterations: Infinity } : { delay: at, duration: ms }
+        const time: KeyframeAnimationOptions = loops ? { delay, duration, iterations: times } : { delay: at, duration: ms }
         running.push(g.animate(span(FX_MOVES[kind]), time))
         if (kind === 'tronco') g.querySelectorAll('[class^=log]').forEach((piece, j) => running.push(piece.animate(LOG_MOVES[j], time)))
       })

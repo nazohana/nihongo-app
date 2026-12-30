@@ -70,3 +70,19 @@
 @keyframes pill-next { to { transform: translateY(-8px); } }
 @keyframes pill-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pill-next { animation: none; } }
+/* En su tarjeta, bajo el espíritu va «Probar otra»: el dibujo deja sitio, porque el alto no cambia */
+.mini-pill:focus { outline: none; }
+.mini-pill:not(.full) .pill-end { gap: 6px; }
+.mini-pill:not(.full) .pill-end .animo { --k: min(.62px, .115cqh, .17cqw); flex: none; }
+.mini-pill:not(.full) .pill-says { width: 100%; }
+.mini-pill:not(.full) .pill-says h2 { font-size: min(var(--title-big), 8cqw); }
+.mini-pill:not(.full) .pill-says p { margin-top: 4px; line-height: 1.3; }
+.pill-says .btn { width: 100%; margin: 12px 0 0; padding-block: 10px; pointer-events: auto; }
+@media (min-width: 720px) {
+  .mini-pill:not(.full) .pill-end { gap: 24px; }
+  .mini-pill:not(.full) .pill-end .animo { --k: min(.62px, .17cqh, .09cqw); }
+  .mini-pill:not(.full) .pill-says { width: 50%; }
+  .mini-pill:not(.full) .pill-says h2 { font-size: min(var(--title-big), 5.4cqw); }
+}
+/* Una opción de dos líneas no hace más alta la tarjeta */
+.mini-pill:not(.full) .pill-options .card:not(.ja) { padding-block: 2px; line-height: 1.12; }
