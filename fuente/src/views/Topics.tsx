@@ -112,8 +112,8 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
   /** En el orden de sus módulos. Van a su sección */
   const bubbles: Bubble[] = [
     { id: 'ruta', label: 'Ruta', onOpen: onRoute },
-    { id: 'alfabetos', label: 'Alfabetos', onOpen: openSection('alfabetos') },
     { id: 'reels', label: 'Reels', onOpen: () => onReels!(reelsOf(getState())) },
+    { id: 'alfabetos', label: 'Alfabetos', onOpen: openSection('alfabetos') },
     { id: 'misiones', label: 'Misiones', onOpen: openSection('misiones') },
     { id: 'japon', label: 'Japón', img: `./cards/zona-${zone.id}.webp`, onOpen: openSection('japon') },
     { id: 'vocabulario', label: 'Vocabulario', onOpen: openSection('vocabulario') },
@@ -135,12 +135,12 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
       <Bubbles items={bubbles} />
       <ContinueList start={start} />
       <NextStop start={start} onOpen={onRoute} />
-      <AlphabetsSection onScript={(id) => openSection(id)()} onOpen={openSection('alfabetos')} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       {accountsEnabled && <StreakOffer />}
       {/* Los headers a todo el ancho (misiones, reels y gangas) nunca van seguidos: siempre hay tarjetas entre ellos */}
       <ReelsSection onOpen={onReels!} />
       <MiniPill place="historia" />
+      <AlphabetsSection onScript={(id) => openSection(id)()} onOpen={openSection('alfabetos')} />
       <MissionsSection onOpen={openSection('misiones')} start={start} onRoute={onRouteNow} onRanking={onRanking} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
