@@ -21,6 +21,10 @@ const wood = (fs: number[], start: number, gap: number, v: number): { notes: Not
   notes: fs.flatMap((f, i): Note[] => { const t = start + i * gap; return [{ f: f * 1.03, to: f, t, d: .15, v, a: .002 }, { f: f * WOOD, t, d: .1, v: v * .85, a: .002 }, { f: f * WOOD * 1.9, t, d: .035, v: v * .16, a: .001 }] }),
   air: fs.map((f, i) => ({ t: start + i * gap, d: .02, f: f * 2.2, q: .8, v: v * .7 })),
 })
+const gourd = (up: number[], chord: number[]): { notes: Note[]; air: Air[] } => ({
+  notes: [{ f: 160, to: 110, t: 0, d: .7, v: .3 }, ...up.flatMap((f, i) => bell(f, .06 + i * .09, 1, .12)), ...chord.map((f): Note => ({ f, t: .2, d: 2.6, v: .08, type: 'triangle', a: .6, hold: .6 }))],
+  air: [{ t: 0, d: 1.2, f: 3000, to: 9000, q: 1.5, v: .06 }],
+})
 const run = (fs: number[], gap: number, each: (f: number, t: number) => Note[]) => fs.flatMap((f, i) => each(f, i * gap))
 
 /** Lo que tarda en avanzar la barra de nivel (XpBar) */
@@ -57,9 +61,9 @@ export const SOUNDS = {
   marco: { notes: [{ f: 196, t: 0, d: 1.5, v: .32 }, { f: 294, t: 0, d: 1.1, v: .14 }, { f: 541, t: 0, d: .6, v: .07 }, ...bell(G5, .28, .9, .14), ...bell(D6, .42, 1, .14)] },
   /** Mensaje de suerte: campana de templo, tranquila */
   suerte: { notes: [...bell(D5, 0, 1.3, .24), ...bell(A5, .32, 1.1, .12)] },
-  /** Experiencia doble: dos subidas, la segunda más alta */
-  x3: { notes: [{ f: C5, to: G5, t: 0, d: .13, v: .1, type: 'square' }, { f: G5, to: E6, t: .15, d: .13, v: .1, type: 'square' }, { f: E6, to: E6 * 1.5, t: .3, d: .26, v: .1, type: 'square' }] },
-  x2: { notes: [{ f: C5, to: G5, t: 0, d: .13, v: .1, type: 'square' }, { f: G5, to: E6, t: .15, d: .24, v: .1, type: 'square' }] },
+  /** Bebida de experiencia, solo si la grabación de FILES no está lista: golpe suave, campanillas que suben y un acorde que queda flotando; el X3, más alto */
+  x2: gourd([C6, E6, G6, C7], [C5, G5]),
+  x3: gourd([C6, E6, G6, C7, E7], [C5, G5, E6]),
   /** Protector de racha: dos notas que se unen */
   racha: { notes: [{ f: E5, t: 0, d: .22, v: .2, type: 'triangle' }, { f: A5, t: .17, d: .5, v: .22, type: 'triangle' }, { f: E6, t: .17, d: .4, v: .06 }] },
   /** Canción desbloqueada: arpegio de koto */
@@ -90,8 +94,8 @@ export const SOUNDS = {
 } satisfies Record<string, { notes: Note[]; air?: Air[] }>
 export type PrizeSound = keyof typeof SOUNDS
 
-/** Sonidos grabados. Lección acabada: taikos a galope; scripts/taiko.py. Nivel superado: flauta, taikos y un coro que grita «so, so, so, sooo»; lo crea scripts/victoria.py. Invocación: taikos y el mismo coro, desde que sale la última pieza; scripts/invocacion.py */
-const FILES: Partial<Record<PrizeSound, string>> = { taiko: './sounds/taiko.m4a', nivel: './sounds/victoria.m4a', invoca: './sounds/invocacion.m4a' }
+/** Sonidos grabados. Lección acabada: taikos a galope; scripts/taiko.py. Nivel superado: flauta, taikos y un coro que grita «so, so, so, sooo»; lo crea scripts/victoria.py. Invocación: taikos y el mismo coro, desde que sale la última pieza; scripts/invocacion.py. Bebidas de experiencia: campanillas y un coro de luz, al compás de Gourd.tsx; scripts/calabaza_musica.py */
+const FILES: Partial<Record<PrizeSound, string>> = { taiko: './sounds/taiko.m4a', nivel: './sounds/victoria.m4a', invoca: './sounds/invocacion.m4a', x2: './sounds/calabaza-2.m4a', x3: './sounds/calabaza-3.m4a' }
 const recorded: Partial<Record<PrizeSound, AudioBuffer>> = {}
 /** Deja lista una grabación un poco antes de que haga falta */
 export async function loadPrize(name: PrizeSound) {

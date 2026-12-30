@@ -18,7 +18,7 @@ export const pieceProduct = ({ week, n, key, price }: ReturnType<typeof pieceOff
 })
 
 export const boostProduct = (n: Boost, day = nextBoost()): Item => ({
-  key: boostKey(n, day), price: PRICES[`x${n}`], img: `./shop/x${n}.webp`, title: `X${n} en experiencia durante 24 h`, note: `El ${TIMES[n]} en todos los tests`,
+  key: boostKey(n, day), price: PRICES[`x${n}`], boost: n, title: `X${n} en experiencia durante 24 h`, note: `El ${TIMES[n]} en todos los tests`,
   text: `Todos los tests te darán el ${TIMES[n]} de experiencia durante 24 horas. No empieza ahora: se activa ${boostStart(day)}.`,
   thanks: `Se activa ${boostStart(day)} y dura 24 horas.`,
 })
