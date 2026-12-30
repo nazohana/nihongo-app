@@ -19,8 +19,7 @@ import { VocabSection, VocabView } from './Vocab'
 import { Bubbles, type Bubble } from '../components/Bubbles'
 import { ContinueIn, ContinueLevel } from '../components/Continue'
 import { ReelsSection } from '../components/Reels'
-import { ReelsFeed, type FeedItem } from '../components/ReelsFeed'
-import { feedPill } from '../lib/pill'
+import { ReelsFeed, type FeedModule } from '../components/ReelsFeed'
 import { reelsOf, type Reel } from '../lib/reels'
 import { MiniPill } from '../components/MiniPill'
 import { NextStop } from '../components/NextStop'
@@ -96,20 +95,16 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
   }
 
   const weekly = (place: WeeklyPlace) => <WeeklySection place={place} start={start} onOpen={openSection(place)} />
-  /** Los primeros reels: los módulos de Home, en su orden y con preguntas entre medias. Las misiones solo están en Home */
-  const modules = (): FeedItem[] => [
+  /** Los módulos de Home que salen primero en los reels, en su orden; ReelsFeed los reparte entre las preguntas. Solo en Home: las misiones, la tienda y el segundo de la Ruta */
+  const modules = (): FeedModule[] => [
     { id: 'parada', module: () => <NextStop start={start} onOpen={onRoute} /> },
-    { id: 'pill', pill: feedPill() },
     { id: 'japon', module: () => <ZoneSection start={start} onOpen={openSection('japon')} /> },
-    { id: 'pill-2', pill: feedPill() },
     { id: 'vocabulario', module: () => <VocabSection start={start} onOpen={openSection('vocabulario')} /> },
     { id: 'karaoke', module: () => weekly('karaoke') },
     { id: 'historietas', module: () => weekly('historietas') },
     { id: 'guerrilla', module: () => <TravelCard start={start} onOpen={openTopic} /> },
-    { id: 'gangas', module: () => <DealsSection onShop={onShop} /> },
     { id: 'practica-n5', module: () => <PracticeCard start={start} level="N5" onOpen={openSection('N5')} /> },
     ...(unlocked.N4 ? [{ id: 'practica-n4', module: () => <PracticeCard start={start} level="N4" onOpen={openSection('N4')} /> }] : []),
-    { id: 'ruta', module: () => <RouteCard start={start} onOpen={onRoute} /> },
   ]
   // Los reels se quedan montados bajo sus secciones, para seguir por el mismo
   if (reels) return <>{page}<ReelsFeed start={start} modules={modules} open={from} home={home} hidden={inside} /></>
