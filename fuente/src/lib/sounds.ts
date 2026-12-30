@@ -15,6 +15,12 @@ const C4 = 261.63, G4 = 392, A4 = 440, C5 = 523.25, D5 = 587.33, E5 = 659.25, G5
 const bell = (f: number, t: number, d = .7, v = .22): Note[] => [{ f, t, d, v }, { f: f * 2.76, t, d: d * .4, v: v * .3 }]
 /** Acorde de metales: se mantiene `hold` segundos y luego se apaga */
 const brass = (fs: number[], t: number, d: number, hold: number, v: number): Note[] => fs.map((f) => ({ f, t, d, v, hold, type: 'sawtooth', a: .02, soft: 2600 }))
+/** Golpe en un bloque de madera hueco: seco, con su segundo tono y el clic de la baqueta */
+const WOOD = 1.72
+const wood = (fs: number[], start: number, gap: number, v: number): { notes: Note[]; air: Air[] } => ({
+  notes: fs.flatMap((f, i): Note[] => { const t = start + i * gap; return [{ f: f * 1.03, to: f, t, d: .15, v, a: .002 }, { f: f * WOOD, t, d: .1, v: v * .85, a: .002 }, { f: f * WOOD * 1.9, t, d: .035, v: v * .16, a: .001 }] }),
+  air: fs.map((f, i) => ({ t: start + i * gap, d: .02, f: f * 2.2, q: .8, v: v * .7 })),
+})
 const run = (fs: number[], gap: number, each: (f: number, t: number) => Note[]) => fs.flatMap((f, i) => each(f, i * gap))
 
 export const SOUNDS = {
@@ -57,6 +63,9 @@ export const SOUNDS = {
   acierto: { notes: [...bell(E6, 0, .22, .15), ...bell(A6, .1, .5, .18)] },
   /** Lección desbloqueada: el candado salta y tres campanillas que suben */
   abre: { notes: [{ f: 420, to: 780, t: 0, d: .08, v: .2, type: 'triangle' }, ...run([G5, C6, E6], .09, (f, t) => bell(f, t + .06, .6, .17))], air: [{ t: 0, d: .03, f: 3200, v: .22 }] },
+  /** Ruta: la carta hecha gira y encoge, tres toques de madera que bajan; la siguiente crece, tres que suben y el último coincide con su aro */
+  encoge: wood([E6, C6, A5], .2, .105, .19),
+  crece: wood([A5, C6, E6], .27, .115, .27),
   /** El ninja llega volando, cae al suelo y brilla el shuriken */
   ninja: { notes: [{ f: 150, to: 48, t: .95, d: .45, v: .6 }, { f: 2960, t: 1.5, d: .5, v: .05, type: 'triangle' }], air: [{ t: 0, d: .42, f: 500, to: 2600, q: 1.1, v: .2 }, { t: .45, d: .5, f: 2600, to: 600, q: 1.1, v: .22 }, { t: .95, d: .5, f: 900, to: 260, q: .7, v: .4 }, { t: 1.2, d: .2, f: 3000, to: 7000, q: 1.6, v: .14 }] },
   /** El samurái: llega el tronco, dos tajos y los trozos golpean el suelo */
