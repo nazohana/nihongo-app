@@ -19,6 +19,7 @@ import { ContinueList } from '../components/Continue'
 import { ReelsSection } from '../components/Reels'
 import { ReelsFeed, type FeedItem } from '../components/ReelsFeed'
 import { feedPill } from '../lib/pill'
+import type { Reel } from '../lib/reels'
 import { MiniPill } from '../components/MiniPill'
 import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
@@ -48,7 +49,7 @@ const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, 
 type Section = WeeklyPlace | 'japon' | 'vocabulario' | 'N5' | 'N4'
 
 /** Home y, con `reels`, la pestaña Reels: los mismos módulos a pantalla completa, que abren aquí sus secciones */
-export function TopicsTab({ start, reels, home, open, place, onRoute, onRouteNow, onRanking, onShop, onAccount }: { start: StartQuiz; reels?: boolean; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; /** Lo mismo, en la carta que toca */ onRouteNow: () => void; /** Desde la misión del duelo */ onRanking: () => void; onAccount: () => void }) {
+export function TopicsTab({ start, reels, from, onReels, home, open, place, onRoute, onRouteNow, onRanking, onShop, onAccount }: { start: StartQuiz; reels?: boolean; /** En Reels, las lecciones con las que se entra desde Home */ from?: { reels: Reel[]; n: number }; /** En Home, abre la pestaña Reels por la primera de esas lecciones */ onReels?: (reels: Reel[]) => void; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; /** Lo mismo, en la carta que toca */ onRouteNow: () => void; /** Desde la misión del duelo */ onRanking: () => void; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
   const [section, setSection] = useState<Section | null>(null)
@@ -101,7 +102,7 @@ export function TopicsTab({ start, reels, home, open, place, onRoute, onRouteNow
     { id: 'ruta', module: () => <RouteCard start={start} onOpen={onRoute} /> },
   ]
   // Los reels se quedan montados bajo sus secciones, para seguir por el mismo
-  if (reels) return <>{page}<ReelsFeed start={start} modules={modules} home={home} hidden={inside} /></>
+  if (reels) return <>{page}<ReelsFeed start={start} modules={modules} open={from} home={home} hidden={inside} /></>
   if (page) return page
   return (
     <div className="page">
@@ -122,7 +123,7 @@ export function TopicsTab({ start, reels, home, open, place, onRoute, onRouteNow
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
       {weekly('karaoke')}
       {/* Los headers a todo el ancho (misiones, reels y gangas) nunca van seguidos: siempre hay tarjetas entre ellos */}
-      <ReelsSection start={start} />
+      <ReelsSection onOpen={onReels!} />
       {weekly('historietas')}
       <TravelCard start={start} onOpen={openTopic} />
       <DealsSection onShop={onShop} />

@@ -32,17 +32,20 @@ function more(from: number, lessons: Reel[]): FeedItem[] {
   })
 }
 
+/** Con lo que se entra desde Home: la lección tocada y las que la siguen, con una mini pill entre cada dos */
+const fromHome = (reels: Reel[]) => reels.flatMap((reel, i): FeedItem[] => [...(i ? [{ id: `pill-${i}`, pill: feedPill() }] : []), { id: `home-${reel.id}`, reel }])
+
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * La pestaña Reels: ocupa toda la pantalla menos la barra de abajo, y cada gesto pasa a otro. `modules` hace los primeros; después siguen sin fin (`more`).
- * Al volver al principio con la barra, o al tocar su pestaña, todo se sortea otra vez.
+ * Al volver al principio con la barra, o al tocar su pestaña, todo se sortea otra vez. Desde la fila de Home (`open`) se entra por la lección tocada.
  */
-export function ReelsFeed({ start, modules, home, hidden }: { start: StartQuiz; modules: () => FeedItem[]; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; hidden: boolean }) {
+export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecciones con las que se entra desde Home, desde la tocada. `n` cambia cada vez */ open?: { reels: Reel[]; n: number }; start: StartQuiz; modules: () => FeedItem[]; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; hidden: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const lessons = useRef<Reel[]>([])
-  const fresh = (): FeedItem[] => { lessons.current = []; const list = modules(); return [...list, ...more(list.length, lessons.current)] }
-  const [items, setItems] = useState(fresh)
+  const fresh = (reels?: Reel[]): FeedItem[] => { lessons.current = []; const list = reels ? fromHome(reels) : modules(); return [...list, ...more(list.length, lessons.current)] }
+  const [items, setItems] = useState(() => fresh(open?.reels))
   /** Cambia al empezar de nuevo, para que las mini pills no conserven su respuesta */
   const [round, setRound] = useState(0)
   const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set())
@@ -54,10 +57,10 @@ export function ReelsFeed({ start, modules, home, hidden }: { start: StartQuiz; 
   /** Lo que mide una pantalla, con sus decimales: redondeado, tras muchos reels ya no cuadraría */
   const tall = () => box.current!.getBoundingClientRect().height
 
-  const restart = () => {
+  const restart = (reels?: Reel[]) => {
     live.current.at = 0; live.current.ups = 0
     box.current!.scrollTop = 0
-    setNow(0); setUps(0); setItems(fresh()); setAnswered(new Set()); setRound((n) => n + 1)
+    setNow(0); setUps(0); setItems(fresh(reels)); setAnswered(new Set()); setRound((n) => n + 1)
   }
   const onScroll = () => {
     const el = box.current!, s = live.current, high = tall()
@@ -86,7 +89,8 @@ export function ReelsFeed({ start, modules, home, hidden }: { start: StartQuiz; 
     return () => watch.disconnect()
   }, [])
   const once = useRef(false)
-  useLayoutEffect(() => { if (!once.current) { once.current = true; return } restart() }, [home])
+  useLayoutEffect(() => { if (once.current) restart() }, [home])
+  useLayoutEffect(() => { if (once.current) restart(open?.reels); once.current = true }, [open])
 
   /** Pasa al siguiente. Si hay una ventana delante, o se está deslizando, espera */
   const wait = useRef(0)
@@ -137,7 +141,7 @@ export function ReelsFeed({ start, modules, home, hidden }: { start: StartQuiz; 
         })}
       </div>
       {/* Igual que la de la zona en la Ruta */}
-      <button className={`zone-bar feed-bar ${back ? 'on' : ''}`} inert={!back} onClick={restart}>
+      <button className={`zone-bar feed-bar ${back ? 'on' : ''}`} inert={!back} onClick={() => restart()}>
         <img src="./icons/reels.webp" alt="" />
         <span className="zone-title"><span>Empieza otra vez</span><b>Volver al principio</b></span>
         <svg viewBox="0 0 24 24" aria-hidden><path d="M12 20V5M5 11.5 12 4.5l7 7" /></svg>

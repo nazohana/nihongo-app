@@ -37,6 +37,7 @@ import { BuyModal } from './components/Shop'
 import { ComicReader } from './components/Comic'
 import { InviteModal } from './components/Invite'
 import { arrival } from './lib/invite'
+import type { Reel } from './lib/reels'
 import { MissionIntro } from './components/Mission'
 
 const TABS = [
@@ -109,6 +110,9 @@ export default function App({ ready }: { ready: boolean }) {
     else setHome((h) => ({ ...h, [id]: (h[id] ?? 0) + 1 }))
     document.querySelector('.content:not([hidden])')?.scrollTo(0, 0)
   }
+  /** Lecciones con las que se entra en Reels desde la fila de Home. `n` cambia cada vez */
+  const [reels, setReels] = useState<{ reels: Reel[]; n: number }>()
+  const openReels = (list: Reel[]) => { go('reels'); setReels((r) => ({ reels: list, n: (r?.n ?? 0) + 1 })) }
   /** La Ruta, en la carta que toca */
   const openRoute = () => { go('ruta'); setHome((h) => ({ ...h, ruta: (h.ruta ?? 0) + 1 })) }
   /** Sección de Home en la que está lo que se acaba de comprar. `n` cambia cada vez */
@@ -149,8 +153,8 @@ export default function App({ ready }: { ready: boolean }) {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topicFor('temas')} place={place} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
-          {t.id === 'reels' && <TopicsTab reels start={setQuiz} home={home.reels} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => go('ranking')} onAccount={openAccount} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} onReels={openReels} home={home.temas} open={topicFor('temas')} place={place} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
+          {t.id === 'reels' && <TopicsTab reels from={reels} start={setQuiz} home={home.reels} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => go('ranking')} onAccount={openAccount} />}
           {t.id === 'ruta' && <RouteTab start={setQuiz} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
           {t.id === 'ranking' && <RankingView start={setQuiz} dare={dare} onProfile={openProfile} onAccount={openAccount} />}
