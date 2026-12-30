@@ -13,7 +13,7 @@ import { Notice } from '../components/Notice'
 import { Price } from '../components/Pearls'
 import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
-import { MissionsSection, SectionPage, WeeklySection, WeeklyView, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
+import { MissionsSection, MissionsView, SectionPage, WeeklySection, WeeklyView, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
 import { ContinueList } from '../components/Continue'
 import { ReelsSection } from '../components/Reels'
@@ -43,7 +43,7 @@ const headOf = (s: Subtopic) => (s.words || patternOf(s.id) ? imgOf(s) : `./head
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para la ruta.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
 
 /** Secciones que se abren desde los headers de Home */
-type Section = WeeklyPlace | 'japon' | 'vocabulario' | 'N5' | 'N4'
+type Section = WeeklyPlace | 'misiones' | 'japon' | 'vocabulario' | 'N5' | 'N4'
 
 export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRanking, onShop, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; /** Lo mismo, en la carta que toca */ onRouteNow: () => void; /** Desde la misión del duelo */ onRanking: () => void; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
@@ -78,7 +78,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRan
 
   if (section) {
     const props = { start, onBack: () => setSection(null) }
-    return section === 'vocabulario' ? <VocabView {...props} /> : section === 'japon' ? <ZonesView {...props} />
+    return section === 'misiones' ? <MissionsView onRoute={onRouteNow} onRanking={onRanking} {...props} /> : section === 'vocabulario' ? <VocabView {...props} /> : section === 'japon' ? <ZonesView {...props} />
       : section === 'N5' || section === 'N4' ? <PracticeView level={section} onTopic={openTopic} {...props} /> : <WeeklyView place={section} {...props} />
   }
 
@@ -98,7 +98,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRan
       {/* Los headers a todo el ancho (misiones, reels y gangas) nunca van seguidos: siempre hay tarjetas entre ellos */}
       <ReelsSection start={start} />
       <MiniPill place="historia" />
-      <MissionsSection start={start} onRoute={onRouteNow} onRanking={onRanking} />
+      <MissionsSection onOpen={openSection('misiones')} start={start} onRoute={onRouteNow} onRanking={onRanking} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
       {weekly('karaoke')}

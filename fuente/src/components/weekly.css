@@ -66,6 +66,12 @@
 .weekly-card.locked .sub-img img:not(.ico) { filter: grayscale(1) brightness(.7); }
 .weekly-lock { position: absolute; inset: 24px 0 0; display: grid; place-items: center; }
 .sub-img .weekly-lock .ico { position: static; width: 44px; height: 44px; object-fit: contain; }
+/* En la página de las misiones, el cambio va bajo su tarjeta */
+.missions-left { margin: 0 0 12px; }
+.mission-cell { display: flex; flex-direction: column; gap: 8px; }
+.mission-cell .sub-card { flex: 1 0 auto; width: 100%; }
+.mission-cell .btn { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.week-list:has(.mission-cell) { gap: 16px 12px; }
 /* La página de cada sección */
 .week-list { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
 .week-left { margin: 0 0 12px; }
@@ -125,7 +131,9 @@
 .weekly-trama { position: absolute; z-index: 1; top: calc(-2.5px - var(--pop)); right: -2.5px; width: var(--art); height: calc(var(--art) * var(--tall, .4286)); background-position: 100% 0; mask: var(--flat) 0 0 / 100% 100% no-repeat, linear-gradient(to right, transparent 34%, #000 58%), linear-gradient(to top, transparent, #000 40%); mask-composite: intersect; }
 /* En los headers a todo el ancho, sobre el dibujo entero */
 .weekly-top > .weekly-trama { z-index: 0; top: 0; right: var(--o); pointer-events: none; }
-.weekly-top > .weekly-trama ~ .weekly-text { z-index: 1; }
+/* El texto queda sobre la trama y también sobre .weekly-open: deja pasar el toque, menos en sus botones */
+.weekly-top > .weekly-trama ~ .weekly-text { z-index: 1; pointer-events: none; }
+.weekly-text button { pointer-events: auto; }
 .weekly-japon .weekly-trama { z-index: 0; }
 .weekly-japon .weekly-fill img { z-index: 1; }
 /* El bocadillo de la derecha llega a la esquina: el dibujo se mete un poco y se funde con el fondo */

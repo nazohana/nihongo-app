@@ -441,7 +441,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
               setBought(true)
               const sound = BUY_SOUND[p.key.split('/')[1]]
               if (sound) playPrize(sound)
-            }}>{p.price ? <>Comprar por <Price n={p.price} /></> : p.free}</BuyButton>
+            }}>{p.price ? <>{p.verb ?? 'Comprar'} por <Price n={p.price} /></> : p.free}</BuyButton>
             {p.mine && <button className="btn secondary wide" onClick={() => { close(); p.mine!.run() }}>{p.mine.label}</button>}
             <button className="link promo-later" onClick={close}>Ahora no</button>
           </>
