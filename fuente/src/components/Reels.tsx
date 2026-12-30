@@ -13,7 +13,6 @@ import { MiniPill } from './MiniPill'
 import { Price } from './Pearls'
 import { Icon, ImgTag } from './ui'
 import { WeeklyModule } from './Weekly'
-import { LevelChip } from './XpBar'
 import './reels.css'
 
 const Text = ({ text }: { text: string }) => (text.includes('{') ? <Ja text={text} /> : <Es text={text} />)
@@ -166,8 +165,6 @@ function ReelsView({ items, from, start, onAnswer, onClose }: { items: Item[]; f
             onFocus={() => { setFinding(true); setFound(null) }} onChange={(e) => setQuery(e.target.value)} />
           {query && <button type="button" onClick={() => { setQuery(''); field.current?.focus() }} aria-label="Borrar">✕</button>}
         </form>
-        {/* La de arriba queda tapada: aquí llega el +10 de las mini pills */}
-        <LevelChip place="reels" />
       </div>
     </div>, document.querySelector('.app')!)
 }
