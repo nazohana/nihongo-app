@@ -41,6 +41,7 @@ import { MissionIntro } from './components/Mission'
 
 const TABS = [
   { id: 'temas', label: 'Home', icon: 'home' },
+  { id: 'reels', label: 'Reels', icon: 'reels' },
   { id: 'alfabetos', label: 'Alfabetos', icon: 'alfabetos' },
   { id: 'ruta', label: 'Ruta', icon: 'ruta' },
   { id: 'ranking', label: 'Ranking', icon: 'trofeo' },
@@ -149,6 +150,7 @@ export default function App({ ready }: { ready: boolean }) {
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
           {t.id === 'temas' && <TopicsTab start={setQuiz} home={home.temas} open={topicFor('temas')} place={place} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
+          {t.id === 'reels' && <TopicsTab reels start={setQuiz} home={home.reels} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => go('ranking')} onAccount={openAccount} />}
           {t.id === 'ruta' && <RouteTab start={setQuiz} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
           {t.id === 'ranking' && <RankingView start={setQuiz} dare={dare} onProfile={openProfile} onAccount={openAccount} />}

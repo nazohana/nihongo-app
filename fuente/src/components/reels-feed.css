@@ -1,27 +1,15 @@
-/* La portada (HomeFeed.tsx): las misiones y, debajo, los reels, en un solo scroll que ocupa también el sitio de la barra de arriba */
-.home-feed { position: absolute; inset: 0; --bar: calc(48px + var(--safe-top)); --low: 28px; /* lo que la barra de abajo pisa, para su carta */ }
-.home-feed[hidden] { display: none; }
-.feed-box { height: 100%; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; outline: none; overflow-anchor: none; }
+/* La pestaña Reels (ReelsFeed.tsx): un reel por pantalla, también en el sitio de la barra de arriba */
+.reels-feed { position: absolute; inset: 0; --low: 28px; /* lo que la barra de abajo pisa, para su carta */ }
+.reels-feed[hidden] { display: none; }
+.feed-box { height: 100%; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; outline: none; overflow-anchor: none; scroll-snap-type: y mandatory; }
 .feed-box::-webkit-scrollbar { display: none; }
-.full > .feed-box { scroll-snap-type: y mandatory; }
-.feed-box.is-held { overflow: hidden; scroll-snap-type: none; }
-.feed-top { box-sizing: border-box; min-height: calc(50% + 40px); /* al abrir, el primer reel nunca ocupa ya media pantalla */ padding-top: var(--bar); scroll-snap-align: start; }
-.feed-top > .weekly { margin-block: 4px 24px; }
-.feed-extra { padding: 0 max(16px, calc(50vw - 384px)) 16px; }
-.feed-extra > h2 { margin: 0; font: var(--font-page); }
+.app:has(> .content:not([hidden]) > .reels-feed:not([hidden])) > .topbar { display: none; }
 
-/* Con las misiones a la vista, la barra de arriba flota encima; con los reels, sale por arriba */
-.app:has(> .content:not([hidden]) > .home-feed:not([hidden])) > .topbar { position: absolute; z-index: 4; inset: 0 0 auto; background: var(--bg); box-shadow: 0 0 0 100vw var(--bg); clip-path: inset(0 -100vw); transition: translate .3s ease-out, visibility 0s; }
-.app:has(> .content:not([hidden]) > .home-feed.full:not([hidden])) > .topbar { translate: 0 -110%; visibility: hidden; transition: translate .3s ease-in, visibility 0s .3s; }
-
-/* Cada reel. El primero asoma como una tarjeta y al ocupar la pantalla pierde los márgenes */
 .feed-item { position: relative; isolation: isolate; box-sizing: border-box; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; color: #fff6e6; background-color: var(--ink); }
 .feed-item.reel { padding: calc(max(14px, var(--safe-top)) + 58px) 20px calc(var(--low) + 36px); }
-.feed-top + .feed-item { clip-path: inset(0 round 0); transition: clip-path .3s ease-out; }
-.home-feed:not(.full) .feed-top + .feed-item { clip-path: inset(0 16px round 24px 24px 0 0); }
 .feed-in { height: 100%; }
 
-/* Un módulo de la portada hecho reel (Weekly.tsx): el dibujo arriba, en el hueco que deje el texto, que va abajo */
+/* Un módulo de Home hecho reel (Weekly.tsx): el dibujo arriba, en el hueco que deje el texto, que va abajo */
 .reel-mod { box-sizing: border-box; height: 100%; padding: calc(max(14px, var(--safe-top)) + 8px) 20px calc(var(--low) + 34px); background-color: var(--bg-top); color: var(--on, #fff6e6); isolation: isolate; position: relative; }
 .mod-in { position: relative; container-type: inline-size; display: flex; flex-direction: column; width: min(560px, 100%); height: 100%; margin: 0 auto; }
 .mod-pic { flex: 1 1 0; min-height: 0; margin: 0 -20px; container-type: size; display: grid; place-items: center; }
@@ -42,24 +30,18 @@
 .mod-in .weekly-cards { flex: none; margin: 16px -20px 0; padding-bottom: 8px; }
 .mod-in .weekly-cards.row { --side: 20px; }
 .mod-in .deal-card { flex-basis: calc((100cqw - 2 * var(--gap)) / 2.5); }
-/* El aviso de la cuenta, en su pergamino y centrado */
-.mod-notice { display: grid; place-items: center; background-color: #6d4a2f; color: var(--ink); }
-.mod-notice { padding-inline: 10px; }
-.mod-notice > .notice { width: 100%; margin: 0; }
-.mod-notice > .notice h2 { font-family: inherit; font-size: max(13px, calc(18px + var(--fs, 0px))); }
 .feed-item.on .mod-pic { animation: reel-art .5s cubic-bezier(.2, 1.3, .4, 1) both; }
 .feed-item.on .mod-in > :is(.reel-over, h2, .short-text) { animation: reel-up .4s ease-out .08s both; }
 
-/* Buscar y volver a las misiones: arriba, sobre los reels */
-.icon-btn.feed-find { position: absolute; z-index: 4; top: max(14px, var(--safe-top)); right: max(16px, calc(50vw - 384px)); color: var(--ink); opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
-.icon-btn.feed-find.on { opacity: 1; visibility: inherit; transition-delay: 0s; }
+/* Buscar y volver al principio: arriba, sobre los reels */
+.icon-btn.feed-find { position: absolute; z-index: 4; top: max(14px, var(--safe-top)); right: max(16px, calc(50vw - 384px)); color: var(--ink); }
 .feed-find svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; }
 .zone-bar.feed-bar { z-index: 3; top: max(10px, var(--safe-top)); left: max(16px, calc(50vw - 384px)); right: auto; margin: 0; width: calc(100% - 2 * max(16px, 50vw - 384px) - 56px); max-width: none; box-sizing: border-box; padding: 6px 14px 7px 10px; text-align: left; font: inherit; }
 .feed-bar > img { flex: none; width: 38px; height: 38px; object-fit: contain; }
 .feed-bar b { display: block; font-size: max(16px, calc(19px + var(--fs, 0px))); font-weight: 800; line-height: 1.15; }
 .feed-bar > svg { flex: none; width: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
-@media (prefers-reduced-motion: reduce) { .feed-top + .feed-item, .app > .topbar, .feed-find { transition: none !important; } .feed-item.on .mod-pic, .feed-item.on .mod-in > * { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .feed-item.on .mod-pic, .feed-item.on .mod-in > * { animation: none; } }
 /* Móviles muy bajos: todo más junto, y la tienda sin su dibujo */
 @media (max-height: 640px) {
   .mod-in h2 { font-size: min(var(--title-big), 9cqw); }
@@ -69,4 +51,4 @@
   .weekly-gangas .mod-in { justify-content: center; }
 }
 /* La mini pill de una lección ofrece su test al acabar */
-.full .lesson .pill-says .btn { margin-top: 18px; }
+.reels-feed .lesson .pill-says .btn { margin-top: 18px; }

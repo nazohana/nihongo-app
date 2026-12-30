@@ -21,7 +21,7 @@ export const PILL_XP = 10
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
-export interface Pill { /** Es la de la portada: su tipo se alterna con el de la siguiente */ home?: true; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** De qué es, encima del título */ script: string; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean }[]; /** La solución, para decirla al responder: el carácter y lo que es */ jp: string; note: string; refs: ItemRef[] }
+export interface Pill { /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** De qué es, encima del título */ script: string; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean }[]; /** La solución, para decirla al responder: el carácter y lo que es */ jp: string; note: string; refs: ItemRef[] }
 
 /** Los grupos que ya se han practicado o, si no hay ninguno, el primero: nadie recibe algo que aún no ha visto si puede ser otra cosa */
 const known = (ids: string[]) => { const { completed } = getState(), done = ids.filter((id) => id in completed); return done.length ? done : ids.slice(0, 1) }
@@ -58,10 +58,8 @@ export const newPill = (place: PillPlace) => (place === 'reels' ? pick([scriptPi
 
 /** De qué puede ser una de los reels. Se turnan */
 const KINDS = { alfabeto: scriptPill, palabra: wordPill, historia: historyPill, leccion: () => lessonPill() ?? wordPill() }
-/** Una para los reels de Home, de un tipo que no acabe de salir */
+/** Una para la pestaña Reels, de un tipo que no acabe de salir */
 export const feedPill = () => KINDS[pickFresh('pill-tipo', [Object.keys(KINDS) as (keyof typeof KINDS)[]], (x) => x, 2)!]()
-/** La que va tras el primer módulo de la portada */
-export const homePill = (): Pill => ({ ...newPill('home'), home: true })
 
 const plainOf = (jp: string) => toPlain(jp).replace(/\s/g, '')
 /** Una frase de gramática de una lección ya practicada o, si no hay, de la primera abierta. Solo frases y opciones cortas; undefined si no hay ninguna */
@@ -109,8 +107,8 @@ export const useXpInAir = () => air.use() ?? 0
 const setAir = (n: number) => { flying += n; air.set(flying) }
 
 /** Apunta la respuesta: un fallo va a Repaso, como en los tests (los de historia no, que no es temario), y un acierto da su experiencia en ese momento. Devuelve cómo hacerla llegar a la barra de nivel, una sola vez: volando desde un sitio de la pantalla o, sin él, ya. */
-export function answerPill({ refs, words, home }: Pill, ok: boolean, place: PillPlace): (from?: Element) => void {
-  if (place === 'home' || home) keepLast(words)
+export function answerPill({ refs, words }: Pill, ok: boolean, place: PillPlace): (from?: Element) => void {
+  if (place === 'home') keepLast(words)
   const before = level(totalXp(getState())).lv
   recordAnswer(refs, ok, false)
   if (ok) setAir(PILL_XP)
@@ -129,7 +127,7 @@ export function answerPill({ refs, words, home }: Pill, ok: boolean, place: Pill
 
 /** «+10» que aparece encima de `from`, y encoge y se desvanece hasta la barra de nivel de arriba. En los reels no hay barra: sube y se desvanece */
 function flyXp(from: Element, n: number, land: () => void) {
-  const chip = from.closest('.reels, .home-feed.full') ? null : document.querySelector('.topbar .level-chip'), a = from.getBoundingClientRect(), b = chip?.querySelector('.spark-bar')?.getBoundingClientRect()
+  const chip = from.closest('.reels, .reels-feed') ? null : document.querySelector('.topbar .level-chip'), a = from.getBoundingClientRect(), b = chip?.querySelector('.spark-bar')?.getBoundingClientRect()
   if (!a.width || (chip && !b?.width) || matchMedia('(prefers-reduced-motion: reduce)').matches) return land()
   const el = document.createElement('div')
   el.className = 'xp-fly'

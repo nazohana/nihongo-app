@@ -38,7 +38,7 @@ export function useCut() {
   return ref
 }
 
-/** El módulo es un reel de Home (HomeFeed.tsx): ocupa toda la pantalla */
+/** El módulo es un reel de la pestaña Reels (ReelsFeed.tsx): ocupa toda la pantalla */
 export const AsReel = createContext(false)
 
 /** Módulo de Home: header a todo el ancho, con su dibujo (public/media/<img>.webp) y las tarjetas dentro. `prize`: enseña el omamori dorado y el X3. `action`: el tiempo que queda, debajo del texto. `button`: su botón, si no lleva tarjetas: entonces es una tarjeta redondeada, con los márgenes de la página, y toda ella va también al ejercicio que toca. `onOpen`: abre su sección, desde `all` o, si no hay `button`, al tocar el header. */

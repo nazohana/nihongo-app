@@ -148,19 +148,16 @@ export function Privacy({ onClose }: { onClose: () => void }) {
 
 const PROMO = 'nihongo-cuenta-aviso'
 /** Invitación en Home para quien aún no tiene cuenta */
-/** Hay que ofrecer la cuenta: no la tiene ni ha dicho que no */
-export const promoWaits = (uid?: string | null) => !uid && localStorage.getItem(PROMO) !== 'no'
-export function AccountPromo({ onOpen, onSkip }: { onOpen: () => void; /** En los reels, «Ahora no» pasa al siguiente en vez de quitar el aviso */ onSkip?: () => void }) {
+export function AccountPromo({ onOpen }: { onOpen: () => void }) {
   const a = useAccount()
   const [hidden, setHidden] = useState(() => localStorage.getItem(PROMO) === 'no')
-  if (!onSkip && (hidden || a.uid)) return null
-  if (a.uid) return <Notice icon="guardar" title="Tu progreso está guardado"><p>Entra con tu cuenta en cualquier dispositivo y sigue por donde ibas.</p></Notice>
+  if (hidden || a.uid) return null
   return (
     <Notice icon="guardar" title="Guarda tu progreso">
       <p>Crea una cuenta gratis y síguelo en todos tus dispositivos.</p>
       <div className="btn-row">
         <button className="btn primary" onClick={onOpen}>Crear cuenta o entrar</button>
-        <button className="link" onClick={() => { localStorage.setItem(PROMO, 'no'); if (onSkip) onSkip(); else setHidden(true) }}>Ahora no</button>
+        <button className="link" onClick={() => { localStorage.setItem(PROMO, 'no'); setHidden(true) }}>Ahora no</button>
       </div>
     </Notice>
   )
