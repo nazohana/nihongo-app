@@ -15,11 +15,12 @@
 /* Los textos llevan un espacio entre palabras: solo se parten por ahí */
 .story .story-text { text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
 
-/* Pergamino de «Conoce más sobre Japón»: uno solo para toda la historia (StoryScroll). El rodillo de arriba va en la primera página y el de abajo en la última; por donde sigue, el papel se desvanece. */
+/* En el móvil es 12px más ancho que la pantalla: solo se salen las puntas de los rodillos. El texto va a 16px del borde del papel (--left y --right).
+   Pergamino de «Conoce más sobre Japón»: uno solo para toda la historia (StoryScroll). El rodillo de arriba va en la primera página y el de abajo en la última; por donde sigue, el papel se desvanece. */
 @property --head { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --foot { syntax: '<length>'; inherits: false; initial-value: 0px; }
 .tale-reader .quiz-action { position: relative; }
-.tale-stage { --w: min(100vw - 12px, 600px); --rod: calc(var(--w) * .142); flex: 1; min-height: 0; position: relative; overflow: hidden; container-type: size; color: var(--ink);
+.tale-stage { --w: min(100vw + 12px, 624px); --left: calc(var(--w) * .0945 + 16px); --right: calc(var(--w) * .0925 + 16px); --rod: calc(var(--w) * .142); flex: 1; min-height: 0; position: relative; overflow: hidden; container-type: size; color: var(--ink);
   -webkit-mask-image: linear-gradient(transparent, #000 var(--head), #000 calc(100% - var(--foot)), transparent); mask-image: linear-gradient(transparent, #000 var(--head), #000 calc(100% - var(--foot)), transparent); transition: --head .5s, --foot .5s; }
 .fade-head { --head: 64px; }
 .fade-foot { --foot: 84px; }
@@ -27,7 +28,7 @@
 .tale-clip { overflow: hidden; }
 .tale-view { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
 .tale-view::-webkit-scrollbar { display: none; }
-.story-scroll { position: relative; box-sizing: border-box; width: var(--w); min-height: 100cqh; margin: 0 auto; padding: 52px calc(var(--w) * .105) 76px; }
+.story-scroll { position: relative; box-sizing: border-box; width: var(--w); min-height: 100cqh; margin: 0 calc(50% - var(--w) / 2); padding: 52px var(--right) 76px var(--left); }
 .story-scroll::before { content: ''; position: absolute; inset: var(--cut, 0px) 0 0; background: url(./shop/pergamino-centro.webp) 0 calc(var(--from, 0px) - var(--cut, 0px)) / 100% auto repeat-y; }
 .story-scroll.is-first { --cut: calc(var(--rod) * .5); padding-top: calc(var(--rod) + 12px); }
 .story-scroll.is-last { min-height: 0; padding-bottom: calc(var(--rod) + 12px); }
