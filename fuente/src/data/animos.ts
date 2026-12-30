@@ -1,6 +1,6 @@
 /**
  * Animaciones por estado de ánimo. Cada estado tiene nombre, para poder hablar de él, y cada espíritu sus propias animaciones (SETS).
- * Cuándo sale cada estado se decide en lib/animos.ts. Cómo se mueve, aquí abajo; lo pinta components/Animo.tsx.
+ * Cuándo sale cada estado se decide en lib/animos.ts. Cómo se mueve, aquí abajo; lo pinta components/Animo.tsx. Su sonido va al mismo compás: si cambia un tiempo, cámbialo también en scripts/capas.py.
  * Los buenos son enérgicos y divertidos; los malos, escenas de cada día, lentas. Nadie va vestido: como mucho, dos cosas que lo distinguen (peluca, espada, abanicos…).
  */
 import { SPIRIT_ARTS, type Mood, type SpiritArt } from './spirits'
@@ -186,9 +186,10 @@ const YOKAIS = {
   zorro: ['espada', 'baila'], farolillo: ['rock', 'baila'], armadura: ['espada', 'taiko'], mortero: ['golpe', 'baila'],
 } as const
 type Yokai = keyof typeof YOKAIS
-export type Euphoria = (typeof YOKAIS)[Yokai][0]
-/** Qué hace eufórico, para saber cómo suena (lib/animos.ts) */
-export const euphoriaOf = (art: SpiritArt): Euphoria | undefined => YOKAIS[art as Yokai]?.[0]
+type Euphoria = (typeof YOKAIS)[Yokai][0]
+/** Qué hace eufórico o animado, para saber cómo suena (lib/animos.ts) */
+export type Style = (typeof YOKAIS)[Yokai][number]
+export const styleOf = (art: SpiritArt, animo: 'euforico' | 'animado'): Style | undefined => YOKAIS[art as Yokai]?.[animo === 'euforico' ? 0 : 1]
 const yokais = Object.keys(YOKAIS) as Yokai[]
 
 /** Las de cada espíritu en cada estado; si hay varias, salen por turnos. Quien no está aquí usa las caras que ya tiene (FACES). */
@@ -208,7 +209,7 @@ export const SETS = Object.fromEntries(SPIRIT_ARTS.map((art) => [art, { ...TEST_
 export const FACES: Record<Animo, Mood> = { euforico: 'flipando', animado: 'feliz', contento: 'contento', triste: 'triste', enfadado: 'receloso', agotado: 'enfermo', pensativo: 'receloso' }
 
 const times = (n: number, beats: Beat[]) => Array.from({ length: n }, () => beats).flat()
-/** Rasgueo de la guitarra: va al compás del sonido «shamisen», que empieza a la vez (HERO_SOUND, en lib/animos.ts): golpe fuerte al principio y a los 2,11 s */
+/** Cuándo da el primer golpe a la guitarra */
 const ROCK_IN = 1000
 
 const OWN_MOVES = {
@@ -237,7 +238,7 @@ const OWN_MOVES = {
     ],
     loop: [{ f: 4, ms: 2300, breathe: .015 }, { f: 5, ms: 1300, breathe: .015, fx: [['brillo', 90, -355, 1, 700]] }],
   },
-  // El tronco llega volando con el sonido «tajo» (a los 1,35 s) y se corta 0,82 s después
+  // El tronco llega volando a los 1,35 s y se corta 0,82 s después
   'neko/samurai': {
     pop: .05, still: 5,
     in: [
@@ -378,7 +379,7 @@ const ROCK: Move = {
 const YOKAI_MOVES: Record<Euphoria | 'baila' | 'taiko' | Exclude<TestAnimo, 'euforico' | 'animado'>, Move> = {
   rock: ROCK,
   canta: ROCK,
-  // Como el samurái del gato: el tronco llega con el sonido «tajo» y se corta 0,82 s después
+  // Como el samurái del gato: el tronco llega y se corta 0,82 s después
   espada: {
     pop: .05, still: 3,
     in: [

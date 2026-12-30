@@ -24,9 +24,10 @@ const wood = (fs: number[], start: number, gap: number, v: number): { notes: Not
 const run = (fs: number[], gap: number, each: (f: number, t: number) => Note[]) => fs.flatMap((f, i) => each(f, i * gap))
 
 /** Lo que tarda en avanzar la barra de nivel (XpBar) */
-export const BAR_MS = 1500
-/** Escala pentatónica de la menor, la misma de la melodía de subir de nivel: de mi4 a la7 */
-const GLASS = [0, 1, 2, 3].flatMap((o) => [329.63, G4, A4, C5, D5].map((f) => f * 2 ** o)).slice(0, 18)
+export const BAR_MS = 800
+/** Escala pentatónica de la menor, la misma de la melodía de subir de nivel, y cuándo suena cada nota (de 0 a 1): coge impulso, sube deprisa y se pasa, como la barra */
+const GLASS = [329.63, G4, A4, C5, D5, E5, G5, A5, C6, E6, A6]
+const GLASS_AT = [0, .14, .26, .35, .41, .455, .5, .54, .58, .62, .67]
 
 export const SOUNDS = {
   /** Cascabel del omamori que aparece */
@@ -73,14 +74,8 @@ export const SOUNDS = {
   crece: wood([A5, C6, E6], .27, .115, .27),
   /** Lección acabada, solo si la grabación de FILES no está lista: tres golpes de taiko, el último más grave */
   taiko: { notes: [[0, 150, .4], [.25, 150, .3], [.38, 125, .5]].flatMap(([t, f, v]): Note[] => [{ f: f * 1.5, to: f, t, d: .5, v }, { f: f * 2.3, to: f * 1.6, t, d: .2, v: v * .4 }]), air: [0, .25, .38].map((t) => ({ t, d: .04, f: 1600, v: .3 })) },
-  /** La barra de nivel avanza: gotas de cristal que suben por la escala, cada vez más juntas, como la barra, y una última que se queda sonando. Dura BAR_MS */
-  barra: { notes: GLASS.flatMap((f, i): Note[] => { const last = i === GLASS.length - 1, t = (i / (GLASS.length - 1)) ** (1 / 1.5) * BAR_MS / 1000, v = .13 - .06 * i / GLASS.length; return [{ f, t, d: last ? .9 : .26, v, a: .004 }, { f: f * 2.76, t, d: last ? .4 : .1, v: v * .22, a: .002 }, ...(i % 3 ? [] : [{ f: f * 2, t: t + .03, d: .3, v: v * .25 }])] }) },
-  /** El ninja llega volando, cae al suelo y brilla el shuriken */
-  ninja: { notes: [{ f: 150, to: 48, t: .95, d: .45, v: .6 }, { f: 2960, t: 1.5, d: .5, v: .05, type: 'triangle' }], air: [{ t: 0, d: .42, f: 500, to: 2600, q: 1.1, v: .2 }, { t: .45, d: .5, f: 2600, to: 600, q: 1.1, v: .22 }, { t: .95, d: .5, f: 900, to: 260, q: .7, v: .4 }, { t: 1.2, d: .2, f: 3000, to: 7000, q: 1.6, v: .14 }] },
-  /** El samurái: llega el tronco, dos tajos y los trozos golpean el suelo */
-  tajo: { notes: [{ f: 3300, to: 2500, t: .86, d: .3, v: .05, type: 'triangle' }, { f: 3900, to: 2900, t: .96, d: .4, v: .05, type: 'triangle' }, ...[1.6, 1.66, 1.73].flatMap((t, i): Note[] => [{ f: [210, 260, 180][i], to: 95, t, d: .12, v: .4, type: 'triangle' }])], air: [{ t: 0, d: .7, f: 400, to: 1500, q: 1.1, v: .16 }, { t: .82, d: .13, f: 2500, to: 8000, q: 1.2, v: .3 }, { t: .93, d: .16, f: 3000, to: 9000, q: 1.2, v: .3 }, ...[1.6, 1.66, 1.73].map((t) => ({ t, d: .05, f: 1100, v: .3 }))] },
-  /** El de la guitarra: golpe con todas las cuerdas, punteo a toda prisa y golpe final, con el timbre seco del shamisen. Va al compás de «rock» (MOVES, en data/animos.ts) */
-  shamisen: { notes: [...[0, 2.11].flatMap((t) => [196, 293.7, G4].flatMap((f): Note[] => [{ f, t, d: .7, v: .09, type: 'sawtooth' }, { f: f * 1.006, t, d: .5, v: .05, type: 'square' }])), ...run([G4, A4, C5, D5, C5, A4, G4, C5, D5, E5, D5, G5, E5, D5, C5, D5, E5, G5, A5], .084, (f, t) => [{ f: f * 1.02, to: f, t: t + .19, d: .2, v: .09, type: 'sawtooth' }, { f: f * 2, t: t + .19, d: .07, v: .03, type: 'square' }])], air: [0, 2.11].map((t) => ({ t, d: .06, f: 2600, v: .3 })) },
+  /** La barra de nivel avanza con rebote: gotas de cristal que suben con ella, la más aguda cuando se pasa y dos que se quedan sonando al asentarse. Dura BAR_MS */
+  barra: { notes: [...GLASS.map((f, i): [number, number, number] => [f, GLASS_AT[i], .22]), [2349.32, .74, .2] as [number, number, number], [1760, 1, .9] as [number, number, number], [2637.02, 1, .7] as [number, number, number]].flatMap(([f, at, d], i): Note[] => { const t = at * BAR_MS / 1000, v = .13 - .004 * i; return [{ f, t, d, v, a: .004 }, { f: f * 2.76, t, d: d * .4, v: v * .22, a: .002 }] }) },
   /** Nivel superado, solo si la grabación de FILES no está lista: «¡chachán!», dos golpes de metales, platillo y campanillas; unos 2 segundos */
   nivel: { notes: [...brass([G4, C5, E5], 0, .16, .07, .17), ...brass([C4, G4, C5, E5, G5], .2, 2.3, 1.05, .11), { f: 131, to: 98, t: .2, d: .5, v: .3 }, ...run([C6, E6, G6, C7], .08, (f, t) => bell(f, t + .34, .9, .1))], air: [{ t: 0, d: .1, f: 5000, v: .1 }, { t: .2, d: 1.1, f: 7000, to: 4500, q: .6, v: .16 }] },
   /** Racha: la llama prende, crece y sube el número */
@@ -103,6 +98,8 @@ export async function loadPrize(name: PrizeSound) {
 const LEAD = .02
 /** Lo que está sonando o a punto, para poder cortarlo */
 let outs: GainNode[] = []
+/** Cuántas veces se ha cortado: lo que aún estuviera cargando ya no suena */
+let cuts = 0
 /** Programa un sonido en un contexto de audio y devuelve cuándo acaba */
 export function schedule(ctx: BaseAudioContext, name: PrizeSound, at = ctx.currentTime + LEAD) {
   const { notes, air = [] }: { notes: Note[]; air?: Air[] } = SOUNDS[name]
@@ -184,8 +181,31 @@ function rest(after: number) {
 
 /** Corta lo que suena, sin chasquido */
 export function stopPrizes() {
+  cuts++
   if (ctx) for (const { gain } of outs) gain.setTargetAtTime(0, ctx.currentTime, .06)
   outs = []
+}
+
+/** Capas que suenan encima del taiko según la animación que salga (layerOf, en lib/animos.ts). Las crea scripts/capas.py, cada una con el compás de su animación, así que empiezan a la vez que ella. */
+export type Layer = 'guitarra' | 'shamisen' | 'canto' | 'ninja' | 'espada' | 'golpe' | 'mazo' | 'baila' | 'baila-neko' | 'baila-kasa' | 'palillos' | 'tamborilero' | 'comer' | 'comer-neko' | 'aseo' | 'caja'
+  | 'triste' | 'enfadado' | 'enfadado-kasa' | 'enfadado-cara' | 'enfadado-neko' | 'agotado' | 'agotado-lento' | 'agotado-cara' | 'rebote' | 'cascabel' | 'suave'
+/** Hace sonar una capa desde ya. Si tarda en cargar, entra por donde vaya la animación. */
+export async function playLayer(name: Layer) {
+  if (!ctx || !getSettings().prizeSounds || isAudioOff() || document.hidden) return
+  const c = ctx, asked = performance.now(), cut = cuts
+  try {
+    const [take] = await Promise.all([fetch(`./sounds/capas/${name}.m4a`).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b)), c.resume()])
+    const late = (performance.now() - asked) / 1000
+    if (cut !== cuts || document.hidden || late >= take.duration) return
+    const src = c.createBufferSource(), out = c.createGain()
+    src.buffer = take
+    src.connect(out).connect(c.destination)
+    if (busy < c.currentTime) outs = []
+    outs.push(out)
+    src.start(0, late)
+    busy = Math.max(busy, c.currentTime + take.duration - late)
+    rest(busy - c.currentTime)
+  } catch { /* sin conexión y sin guardar: solo suena el taiko */ }
 }
 
 /** Hace sonar un premio o un acierto. wait: segundos de espera, para que siga a otro. late: segundos que puede retrasarse; en algunos Android el audio tarda en despertar. */

@@ -34,37 +34,49 @@ export function LevelChip({ onClick, place }: { onClick: () => void; place: stri
   )
 }
 
-/** Barra de nivel que avanza nada más salir desde la experiencia anterior hasta la nueva, como mucho hasta llenarse. Al final lleva la pastilla del nivel siguiente, apagada hasta que se llega. Al parar llama a `onDone`; `children` es lo que va debajo. */
+/** Ease in-out back: coge impulso hacia atrás, se pasa y rebota hasta su sitio. Va de 0 a 1, saliéndose un poco por los dos lados. */
+const BACK = 1.70158 * 1.525
+const back = (t: number) => (t < .5 ? (2 * t) ** 2 * ((BACK + 1) * 2 * t - BACK) / 2 : ((2 * t - 2) ** 2 * ((BACK + 1) * (2 * t - 2) + BACK) + 2) / 2)
+const clamp = (n: number) => Math.min(1, Math.max(0, n))
+/** Con un avance pequeño, el rebote se hace como si fuera al menos este trozo de barra: si no, no se vería */
+const MIN_SWING = .3
+
+/** Barra de nivel que avanza con rebote nada más salir desde la experiencia anterior hasta la nueva, como mucho hasta llenarse. Al final lleva la pastilla del nivel siguiente, apagada hasta que se llega. Al parar llama a `onDone`; `children` es lo que va debajo. */
 export function XpBar({ from, to, onDone, children }: { from: number; to: number; onDone: () => void; children?: ReactNode }) {
-  const [xp, setXp] = useState(from)
+  /** Avance, de 0 a 1; por el camino se sale un poco por los dos lados */
+  const [p, setP] = useState(0)
   const done = useRef(onDone)
   useEffect(() => { done.current = onDone })
   const { lv, toNext } = level(from)
   const end = Math.min(to, from + toNext)
   useEffect(() => {
-    if (end <= from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setXp(end); done.current(); return }
-    setXp(from)
+    if (end <= from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setP(1); done.current(); return }
+    setP(0)
     playPrize('barra')
     let frame = 0
     let start: number | undefined
     const step = (now: number) => {
       start ??= now
-      const t = Math.min(1, Math.max(0, (now - start) / BAR_MS))
-      // El sonido va al mismo paso (barra, en lib/sounds.ts). Acelera hasta el final: si frenara, parecería que se para antes de los textos
-      setXp(t < 1 ? from + (end - from) * t ** 1.5 : end)
+      const t = clamp((now - start) / BAR_MS)
+      // El sonido va al mismo paso (barra, en lib/sounds.ts)
+      setP(back(t))
       if (t < 1) frame = requestAnimationFrame(step)
       else done.current()
     }
     frame = requestAnimationFrame(step)
     return () => cancelAnimationFrame(frame)
   }, [from, end])
-  const full = xp >= from + toNext
+  const up = to >= from + toNext, full = up && p === 1
+  const a = level(from).progress, b = up ? 1 : level(end).progress, on = clamp(p)
+  const at = a + (b - a) * on + (p - on) * Math.max(b - a, MIN_SWING)
+  /** Lo que se pasa del final: la barra se estira y empuja la pastilla */
+  const over = Math.max(0, at - 1)
   // La pastilla se va encendiendo en la segunda mitad del avance, solo si se llega al nivel
-  const lit = full ? 1 : to >= from + toNext ? Math.max(0, (xp - from) / toNext * 2 - 1) : 0
+  const lit = up ? Math.max(0, on * 2 - 1) : 0
   return (
-    <div className={`level xp-bar ${full ? 'leveled' : ''}`}>
+    <div className={`level xp-bar ${full ? 'leveled' : ''}`} style={{ '--over': Math.min(over, .06) } as CSSProperties}>
       <div className="xp-level">Nivel {lv}</div>
-      <LevelBar lv={lv} progress={full ? 1 : level(xp).progress} place="resultado" goal={<span className="xp-goal" style={{ '--lit': lit } as CSSProperties}><LevelNum n={Math.max(lv + 1, level(to).lv)} /></span>} />
+      <LevelBar lv={lv} progress={clamp(at)} place="resultado" goal={<span className="xp-goal" style={{ '--lit': lit } as CSSProperties}><LevelNum n={Math.max(lv + 1, level(to).lv)} /></span>} />
       {children}
     </div>
   )
