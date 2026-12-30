@@ -130,5 +130,4 @@ const GO: Record<Voice, Record<TestAnimo, string>> = {
 }
 
 export const animoLines = (art: SpiritArt, animo: TestAnimo) => LINES[art][animo]
-/** Los de «Pensativo» no se usan: no sale en los tests */
-export const goLabel = (art: SpiritArt, animo: Animo) => (animo === 'pensativo' ? 'Seguir' : GO[voiceOf(art)][animo])
+export const goLabel = (art: SpiritArt, animo: Animo) => (animo === 'pensativo' ? 'Seguir' : GO[voiceOf(art)][animo === 'comiendo' ? 'contento' : animo])

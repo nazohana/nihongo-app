@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
-import { ANIMOS, FACES, FACE_MOVES, FACE_SHEET, MOVES, SHEETS, type Beat, type Fx, type FxKind, type Move } from '../data/animos'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { ANIMOS, FACES, FACE_SHEET, moveOf, SHEETS, type Beat, type Fx, type FxKind, type Move } from '../data/animos'
 import { moodImg } from '../data/spirits'
 import type { Scene } from '../lib/animos'
 import './animo.css'
@@ -72,6 +72,7 @@ const FX: Record<FxKind, ReactNode> = {
   duda: <><path className="mark" d="M-20 -22C-20 -54 30 -54 28 -20C27 0 4 2 4 24" /><circle className="ink" cx={4} cy={46} r={8} /></>,
   // Una bombilla que se enciende
   idea: <><path className="c2" d="M0 -84L5 -64H-5ZM58 -60L44 -44L38 -51ZM-58 -60L-38 -51L-44 -44ZM80 -8L58 -4V-13ZM-80 -8L-58 -13V-4Z" /><path className="bulb" d="M-15 26C-15 10 -34 4 -34 -18A34 34 0 1 1 34 -18C34 4 15 10 15 26Z" /><path className="cap" d="M-13 26H13V42Q0 52 -13 42Z" /><path className="wire" d="M-8 24V-2L0 8L8 -2V24" /></>,
+  migas: [[-52, -20, 8], [-26, -44, 6], [8, -52, 9], [40, -30, 7], [56, 4, 6], [-44, 14, 6]].map(([x, y, r]) => <circle key={x} className="crumb" cx={x} cy={y} r={r} />),
   puntos: [-28, 0, 28].map((x) => <circle key={x} className="ink" cx={x} cy={0} r={7} />),
 }
 /** Cómo se mueve cada uno, de principio a fin */
@@ -89,6 +90,7 @@ const FX_MOVES: Record<FxKind, Keyframe[]> = {
   zeta: go([0, 'scale(.3)', 0], [.2, 'translate(10px, -20px) scale(.7) rotate(-8deg)', 1], [.7, 'translate(40px, -90px) scale(1.4) rotate(10deg)', 1], [1, 'translate(60px, -130px) scale(1.7) rotate(-4deg)', 0]),
   duda: go([0, 'translateY(16px) scale(.2) rotate(-20deg)', 0], [.18, 'scale(1.15) rotate(8deg)', 1], [.32, 'scale(1) rotate(-4deg)', 1], [.8, 'translateY(-8px) rotate(6deg)', 1], [1, 'translateY(-22px) scale(.9)', 0]),
   idea: go([0, 'scale(0)', 1], [.16, 'scale(1.25)', 1], [.3, 'scale(1)', 1], [.85, 'scale(1.04)', 1], [1, 'scale(0)', 1]),
+  migas: go([0, 'scale(.2)', 1], [.35, 'translateY(-14px) scale(1.15)', 1], [1, 'translateY(120px) scale(1.5)', 0]),
   puntos: go([0, 'scale(.6)', 0], [.2, 'none', 1], [.8, 'none', 1], [1, 'translateY(6px)', 0]),
   // Llega girando por la derecha; a los 820 ms de sus 2600 lo cortan (los trozos se separan en LOG_MOVES)
   tronco: go([0, 'translate(560px, -190px) rotate(-420deg)', 1], [.315, 'none', 1], [.94, 'none', 1], [1, 'none', 0]),
@@ -101,20 +103,59 @@ const LOG_MOVES = [[-34, -12, -70], [16, -46, 24], [78, -26, 95]].map(([x, up, r
 ])
 
 /** Deja lista la imagen mientras se ve la pantalla anterior, para que salga desde el primer instante */
-let loaded: HTMLImageElement | undefined
-export function loadScene(scene: Scene) {
-  loaded = new Image()
-  loaded.src = sceneImg(scene)
-  loaded.decode().catch(() => {})
+const ready = new Map<string, HTMLImageElement>()
+const loading = new Map<string, Promise<boolean>>()
+/** Si se corta la conexión, lo vuelve a intentar. Dice si al final está. */
+export function loadScene(scene: Scene): Promise<boolean> {
+  const src = sceneImg(scene)
+  if (ready.has(src)) return Promise.resolve(true)
+  const now = loading.get(src)
+  if (now) return now
+  const get = async () => {
+    for (const wait of [0, 600, 1500, 3000]) {
+      if (wait) await new Promise((r) => setTimeout(r, wait))
+      const img = new Image()
+      img.src = src
+      if (await img.decode().then(() => true, () => false)) {
+        // Las últimas se guardan, para que no haya que descodificarlas otra vez
+        ready.set(src, img)
+        if (ready.size > 6) ready.delete(ready.keys().next().value!)
+        return true
+      }
+    }
+    return false
+  }
+  const job = get().finally(() => loading.delete(src))
+  loading.set(src, job)
+  return job
 }
+/** Lo que se espera a un dibujo antes de poner la cara en su lugar, en ms */
+const LATE_MS = 250
 
 /** `loops`: cuántas veces se repite como mucho; las largas, menos, para que pare hacia los 10 segundos. Al acabar se queda quieto en su postura de reposo (`still`). Sin él, no para. */
-export function Animo({ scene, loops }: { scene: Scene; loops?: number }) {
+/** `stay`: ya estaba en pantalla, así que no entra desde un lado. */
+export function Animo({ scene, loops, stay }: { scene: Scene; loops?: number; stay?: boolean }) {
+  const src = sceneImg(scene)
+  /** El dibujo que tarda: mientras no llega (o si no llega), la cara del espíritu, que ya se ha visto en la app. Nunca el círculo solo. */
+  const [late, setLate] = useState('')
+  const [here, setHere] = useState(ready.has(src) ? src : '')
+  useEffect(() => {
+    let on = true
+    const timer = setTimeout(() => { if (on && !ready.has(src)) setLate(src) }, LATE_MS)
+    loadScene(scene).then((ok) => { if (on && ok) { clearTimeout(timer); setLate(''); setHere(src) } })
+    return () => { on = false; clearTimeout(timer) }
+  }, [src]) // eslint-disable-line react-hooks/exhaustive-deps
+  const face = scene.id && late === src
+  return <Acted key={face ? 'cara' : src} scene={face ? { ...scene, id: undefined } : scene} loops={loops} stay={stay} wait={!face && here !== src && !ready.has(src)} />
+}
+
+/** wait: aún sin su dibujo; ocupa su sitio, pero no se ve */
+function Acted({ scene, loops, stay, wait }: { scene: Scene; loops?: number; stay?: boolean; wait: boolean }) {
   const { animo, id } = scene
-  const move = id ? MOVES[id] : FACE_MOVES[animo]
+  const move = moveOf(scene)
   const [n, w, h, x, y] = id ? SHEETS[id] : FACE_SHEET
   const box = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), img = useRef<HTMLImageElement>(null)
-  const intro = move.in ?? []
+  const intro = (move.in ?? []).map((b) => (stay ? { ...b, x: undefined } : b))
   /** Los adornos de la entrada y los que se repiten, con el momento en que salen */
   const fx = [intro, move.loop].flatMap((beats, part) => { let t = 0; return beats.flatMap((b) => { const at = t; t += b.ms; return (b.fx ?? []).map((f) => ({ f, at, loops: part === 1 })) }) })
 
@@ -150,7 +191,7 @@ export function Animo({ scene, loops }: { scene: Scene; loops?: number }) {
   }, [scene])
 
   return (
-    <div ref={box} className={`animo ${ANIMOS[animo].good ? 'good' : 'bad'} ${id ? '' : 'disc'}`} data-animo={animo} style={{ width: `calc(var(--k) * ${w})`, aspectRatio: `${w} / ${h}` }} aria-hidden>
+    <div ref={box} className={`animo ${ANIMOS[animo].good ? 'good' : 'bad'} ${id ? '' : 'disc'} ${wait ? 'wait' : ''}`} data-animo={animo} style={{ width: `calc(var(--k) * ${w})`, aspectRatio: `${w} / ${h}` }} aria-hidden>
       <div ref={body} className="animo-body" style={{ transformOrigin: `${(x / w) * 100}% ${(y / h) * 100}%` }}>
         <div className="animo-frame"><img ref={img} src={sceneImg(scene)} alt="" draggable={false} decoding="sync" style={{ width: `${n * 100}%`, transform: `translateX(${(-100 * move.still) / n}%)` }} /></div>
       </div>

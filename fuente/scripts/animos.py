@@ -5,8 +5,8 @@ colocan todos sobre el mismo punto del suelo y se guardan en una tira horizontal
 dónde queda ese punto: van en SHEETS, en src/data/animos.ts.
 Los demás espíritus (YOKAIS) siguen todos el mismo guion: tres láminas de 4x2, <espíritu>1 a 3, en la carpeta «yokais», con un estado de ánimo por
 fila (STATES). Su punto del suelo se calcula solo.
-«Pensativo» lo tienen todos (THINKERS): una lámina de 4x2 por espíritu, en la carpeta «pensativo», con ocho dibujos seguidos. No se mueven del sitio: se
-encajan unos con otros por los pies."""
+«Pensativo» y «Comiendo» (EIGHT) los tienen todos (ALL): una lámina de 4x2 por espíritu, en la carpeta de ese estado, con ocho dibujos seguidos. No se mueven del sitio: se
+encajan unos con otros por los pies (feet, stand)."""
 import json
 import sys
 from pathlib import Path
@@ -38,7 +38,9 @@ SHEETS = {
 
 YOKAIS = 'carpa daruma tambor taza abanico sandalia kotatsu piedra peonza kokeshi espejo tetera zorro farolillo armadura mortero'.split()
 STATES = [('euforico', 'animado'), ('contento', 'triste'), ('enfadado', 'agotado')]
-THINKERS = ['neko', 'kasa', *YOKAIS, *'pincel cojin pergamino abaco bento temari campanilla kendama furoshiki'.split()]
+# Los de ocho dibujos, con el mismo guion para todos los espíritus: animos/<estado>/<espíritu>.png
+EIGHT = ('pensativo', 'comiendo')
+ALL = ['neko', 'kasa', *YOKAIS, *'pincel cojin pergamino abaco bento temari campanilla kendama furoshiki'.split()]
 # El samurái corta hacia la izquierda y el tronco (Animo.tsx) llega por la derecha: del revés
 FLIP = {'armadura/euforico'}
 
@@ -104,11 +106,20 @@ def retouch(name, im):
         lab = color.rgb2lab(a[..., :3] / 255)
         lab[..., 0] += 12 * np.exp(-((lab - (65, 9, 44)) ** 2).sum(-1) / 500)
         im = Image.fromarray(np.dstack([color.lab2rgb(lab) * 255, a[..., 3]]).clip(0, 255).astype(np.uint8))
+    # La madera de la cara, menos naranja, y la tela, más viva: como en sus otras animaciones. Color de la lámina, en Lab, y cuánto se le suma
+    tones = {'comiendo/abaco': ((69, 21, 40), (3, -10, 0)), 'comiendo/furoshiki': ((49, -10, 29), (7, -3, 8))}
+    if name in tones:
+        tone, plus = tones[name]
+        from skimage import color
+        a = np.asarray(im).astype(np.float32)
+        lab = color.rgb2lab(a[..., :3] / 255)
+        lab += np.exp(-((lab - tone) ** 2).sum(-1) / 300)[..., None] * np.float32(plus)
+        im = Image.fromarray(np.dstack([color.lab2rgb(lab) * 255, a[..., 3]]).clip(0, 255).astype(np.uint8))
     return im
 
 
 def feet(figs):
-    """Punto del suelo de cada dibujo de «pensativo»: el del primero y, en los demás, donde los pies caen encima de los suyos"""
+    """Punto del suelo de cada dibujo de los de ocho (EIGHT): el del primero y, en los demás, donde los pies caen encima de los suyos"""
     def base(fig):
         b = fig.getbbox()
         return np.asarray(fig.crop((0, b[3] - 70, fig.width, b[3])).convert('RGBa')).astype(np.float32), b[3]
@@ -125,6 +136,13 @@ def feet(figs):
         at = min(range(b[0] - 130, b[0] + 131), key=lambda d: np.abs(wide[:, 400 + d:400 + d + first.shape[1]] - first).sum())
         out.append((fig, x - b0[0] + at, y - 1))
     return out
+
+
+def stand(fig):
+    """Punto del suelo de cada dibujo de «comiendo»: en medio de los pies, que se abren y se cierran"""
+    b = fig.getbbox()
+    foot = fig.crop((0, b[3] - 40, fig.width, b[3])).getbbox()
+    return round((foot[0] + foot[2]) / 2), b[3] - 1
 
 
 def hang(fig):
@@ -169,7 +187,7 @@ def save(name, figs):
         strip.paste(fig.crop(b), (i * w + left - (x - b[0]), up - (y - b[1])))
     file = Path('public/animos') / f'{name}.webp'
     file.parent.mkdir(parents=True, exist_ok=True)
-    strip.save(file, quality=74 if name.endswith('pensativo') else 80 if name.split('/')[0] in YOKAIS else 86, method=6)
+    strip.save(file, quality=74 if name.endswith(EIGHT) else 80 if name.split('/')[0] in YOKAIS else 86, method=6)
     print(f"  '{name}': {json.dumps([len(figs), w, h, left, up])},", file.stat().st_size // 1024, 'KB')
 
 
@@ -189,9 +207,10 @@ for art in YOKAIS:
             if name in FLIP:
                 four = [ImageOps.mirror(f) for f in four]
             save(name, [(f, *ground(f, name.endswith('euforico') and k == 2)) for k, f in enumerate(four)])
-for art in THINKERS:
-    if not only or f'{art}/pensativo' in only:
-        figs = cells(f'pensativo/{art}', 4)
+for name in (f'{art}/{animo}' for animo in EIGHT for art in ALL):
+    if not only or name in only:
+        art, animo = name.split('/')
+        figs = cells(f'{animo}/{art}', 4)
         eight = [figs[k] for k in range(8)]
         # El farolillo cuelga y su borla se balancea: se encaja por el centro del cuerpo
-        save(f'{art}/pensativo', [(f, *hang(f)) for f in eight] if art == 'farolillo' else feet(eight))
+        save(name, [(f, *hang(f)) for f in eight] if art == 'farolillo' else [(f, *stand(f)) for f in eight] if animo == 'comiendo' else feet(eight))

@@ -2,6 +2,10 @@
 .animo { --k: max(.3px, min(.7px, .152vw, .088vh)); position: relative; isolation: isolate; flex: none; margin: 0 auto 24px; }
 .animo::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 54%; width: calc(var(--k) * 400); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #f2a3a5; }
 .animo.bad::before { background: #a9bcc0; }
+/* Sin su dibujo no se enseña el círculo solo */
+.animo.wait { visibility: hidden; }
+/* Al comer, el mismo alto para las dos animaciones, para que el titular no se mueva al cambiar */
+.eating { display: grid; align-items: end; min-height: calc(max(.3px, min(.7px, .152vw, .088vh)) * 495 + 24px); }
 /* La cara ya trae su círculo */
 .animo.disc::before { content: none; }
 .animo-body { position: absolute; inset: 0; will-change: transform; }
@@ -13,6 +17,7 @@
 .animo-fx .c0 { fill: #3f2619; } .animo-fx .c1 { fill: #e2502f; } .animo-fx .c2 { fill: #f3b63a; }
 .animo-fx .ink { fill: #3f2619; }
 .animo-fx .puff { fill: #fffaf0; stroke: #3f2619; stroke-width: 3; stroke-linejoin: round; }
+.animo-fx .crumb { fill: #fffaf0; stroke: #3f2619; stroke-width: 2.5; }
 .animo-fx .gloom { fill: none; stroke: #4c6272; stroke-width: 5; stroke-linecap: round; }
 .animo-fx .vein { fill: none; stroke: #d8372a; stroke-width: 9; stroke-linecap: round; }
 .animo-fx .zeta { fill: none; stroke: #3f2619; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
