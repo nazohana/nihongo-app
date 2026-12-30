@@ -156,6 +156,13 @@ export function playDuel(id: string, correct: number, total: number) {
   update((s) => { const d = s.duels[id]; if (d && !d.end) d.mine ??= { correct, total, at: Date.now() } })
 }
 
+/** Aciertos del rival tras 0, 1, 2… preguntas, para compararlos con los míos durante el test. De su test solo se guarda el total, así que en cuáles acertó se reparte al azar, siempre igual en el mismo duelo, y al final suma lo que de verdad sacó. */
+export function rivalHits(id: string, { correct, total }: Pick<Score, 'correct' | 'total'>, n = total): number[] {
+  const order = Array.from({ length: total }, (_, i) => ({ i, at: chance(`${id}|pregunta|${i}`) })).sort((a, b) => a.at - b.at)
+  const right = new Set(order.slice(0, correct).map((x) => x.i))
+  return Array.from({ length: n + 1 }, (_, k) => { const upTo = Math.round((k / n) * total); return [...right].filter((i) => i < upTo).length })
+}
+
 /** Un rival inventado rechaza uno de cada siete retos */
 const declines = (id: string) => chance(`${id}|rechaza`) < 1 / 7
 /** Cuándo responde y cuándo hace su test: casi siempre al aceptar y, si lo deja para más tarde, antes de que acabe el plazo */

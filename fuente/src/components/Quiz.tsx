@@ -16,6 +16,7 @@ import { flushReports, syncReminder } from '../lib/account'
 import { addReport, type ReportKind } from '../lib/reports'
 import { swapFor } from '../lib/swap'
 import { playDuel } from '../lib/duels'
+import { DuelBar } from './DuelBar'
 import { needsSpare, placementBar, placementKnown, placementScores } from '../lib/placement'
 import { placeOf, placeScores, sureOf, topicIn } from '../lib/place'
 import { allDone, placesDone, zonesPassed } from '../lib/route'
@@ -385,6 +386,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
         <div className="bar"><div style={{ width: `${(plan.topics ? placementBar(plan.topics, ending ? total : idx) : idx / total) * 100}%` }} /></div>
         <span className="muted">{view + 1}{!spec.placement && `/${total}`}</span>
       </header>
+      {spec.duel && !ending && <DuelBar id={spec.duel} hits={score} answered={results.filter(Boolean).length} total={total} />}
       <ExamHelp value={!!spec.exam}>
         <Pager view={view} pages={pages} paused={!!pause || flag !== null} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>

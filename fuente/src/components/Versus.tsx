@@ -26,10 +26,16 @@ const TINTS: Record<SpiritArt, [string, string]> = {
 const NO_CLOSE_UP = new Set<SpiritArt>(['pincel', 'cojin', 'pergamino', 'abaco', 'bento', 'temari', 'campanilla', 'kendama', 'furoshiki'])
 const OTHER: Record<SpiritKind, [string, string]> = { kami: ['#c8553c', '#33758a'], yokai: ['#33758a', '#dba038'] }
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-const alike = (a: string, b: string) => { const p = rgb(a), q = rgb(b); return Math.hypot(...p.map((v, i) => v - q[i])) < 95 }
+const alike = (a: string, b: string) => { const p = rgb(a), q = rgb(b); return Math.hypot(...p.map((v, i) => v - q[i])) < 110 }
 
 interface Fighter { photo?: string; art?: SpiritArt; kind: SpiritKind; /** Con primer plano */ close?: boolean }
 const fighter = (photo?: string): Fighter => { const s = spiritOf(photo); return { photo, art: s?.art, kind: s?.kind ?? 'kami', close: !!s?.art && !NO_CLOSE_UP.has(s.art) } }
+/** El color de cada uno en un duelo, según sus fotos. Si se parecen, el rival lleva el otro suyo */
+export function duelTints(mine?: string, theirs?: string): [string, string] {
+  const [a, b] = [fighter(mine), fighter(theirs)]
+  const tint = (a.art ? TINTS[a.art] : OTHER[a.kind])[0], [first, second] = b.art ? TINTS[b.art] : OTHER[b.kind]
+  return [tint, alike(tint, first) ? second : first]
+}
 /** Los que tienen la cara muy atrás se acercan al centro: cuánto, en partes de su ancho */
 const NEARER: Partial<Record<SpiritArt, number>> = { armadura: .14, sandalia: .12, espejo: .06 }
 const closeUp = (art: SpiritArt) => `./duelo/caras/${art}.webp`
@@ -76,13 +82,12 @@ interface Props {
 }
 export function Versus({ mine, theirs, left, right, won, size, fight }: Props) {
   const [a, b] = [fighter(mine), fighter(theirs)]
-  const tint = (a.art ? TINTS[a.art] : OTHER[a.kind])[0]
-  const [first, second] = b.art ? TINTS[b.art] : OTHER[b.kind]
+  const [tintL, tintR] = duelTints(mine, theirs)
   const [over, setOver] = useState(false)
   const scenes = useMemo(() => battle([fighter(mine), fighter(theirs)], fight ?? ''), [fight, mine, theirs])
   const result = won === undefined ? '' : won > 0 ? 'left-wins' : won < 0 ? 'right-wins' : ''
   return (
-    <div className={`versus versus-${size} ${result}`} style={{ '--tint-l': tint, '--tint-r': alike(tint, first) ? second : first } as CSSProperties}>
+    <div className={`versus versus-${size} ${result}`} style={{ '--tint-l': tintL, '--tint-r': tintR } as CSSProperties}>
       <span className={`versus-side side-left of-${a.kind}`} /><span className={`versus-side side-right of-${b.kind}`} />
       <span className="versus-band" />
       {fight !== undefined && !over && (
