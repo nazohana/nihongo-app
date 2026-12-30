@@ -1,7 +1,7 @@
 /* Burbujas de Home (Bubbles.tsx): de borde a borde de la pantalla, con el margen de la página dentro. Arriba y abajo, sitio para el aro, que si no se corta */
-.bubbles { --side: var(--edge); display: flex; gap: 6px; margin: -6px calc(50% - 50vw) 18px; padding: 6px calc(var(--side) - 8px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.bubbles { --side: var(--edge); display: flex; gap: var(--gap, 6px); margin: -6px calc(50% - 50vw) 18px; padding: 6px calc(var(--side) - 8px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .bubbles::-webkit-scrollbar { display: none; }
-.bubble { flex: none; display: flex; flex-direction: column; align-items: center; gap: 11px; min-width: 74px; padding: 0; border: 0; background: none; color: var(--ink); }
+.bubble { flex: none; display: flex; flex-direction: column; align-items: center; gap: 11px; width: 74px; padding: 0; border: 0; background: none; color: var(--ink); }
 /* El aro dorado de la pestaña activa */
 .bubble img { box-sizing: border-box; width: 56px; height: 56px; border: 2px solid var(--ink); border-radius: 50%; object-fit: cover; background: var(--card); box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink); transition: scale .12s; }
 .bubble:active img { scale: .93; }
