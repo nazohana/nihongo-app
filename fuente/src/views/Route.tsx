@@ -14,6 +14,7 @@ import { visibleTopics } from '../lib/modules'
 import { claimTopicOmamori } from '../lib/pearls'
 import { colorOf } from '../lib/pattern'
 import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, opensAt, pointAt, pointNow, practice, spread, stepsOf, testOf, toPath, toriiIn, wayOf, type Step } from '../lib/route'
+import { playPrize } from '../lib/sounds'
 import { getState, useStore, type State } from '../lib/store'
 import { artOf, loadRest, TILES, tileBox, tileOf } from '../lib/routeArt'
 import { BLUR } from '../data/routeBlur'
@@ -184,6 +185,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   }, [behind, paused])
   useEffect(() => { if (paused && view.phase) settle() }, [paused])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  useEffect(() => { if (view.phase === 'turn') playPrize('encoge'); else if (view.phase === 'grow') playPrize('crece') }, [view.phase])
   useEffect(() => { held.current = view.s }, [view.s])
   /** La carta que lleva el marco de «te toca» */
   const mineId = view.phase === 'turn' || view.phase === 'walk' ? undefined : next?.id
