@@ -3,8 +3,10 @@ import './bubbles.css'
 
 export interface Bubble { id: string; label: string; /** Si no es la suya, public/burbujas/<id>.webp */ img?: string; onOpen: () => void }
 
-/** Lo menos que se separan, en px */
-const MIN_GAP = 2
+/** De una burbuja a la siguiente, en px: lo que se busca. Lo menos es el ancho de cada una (bubbles.css) */
+const PITCH = 82
+/** Cuánto asoma la cortada, en tanto por uno de su dibujo */
+const PEEK = [.35, .65]
 
 /** Bajo el título de Home, los módulos en pequeño, como las historias de Instagram: una fila que se desliza de lado; cada una abre su sección */
 export function Bubbles({ items }: { items: Bubble[] }) {
@@ -13,12 +15,17 @@ export function Bubbles({ items }: { items: Bubble[] }) {
   useLayoutEffect(() => {
     const el = ref.current!
     const fit = () => {
-      const cell = el.querySelector<HTMLElement>('.bubble')!.offsetWidth
+      const first = el.querySelector<HTMLElement>('.bubble')!, cell = first.offsetWidth, art = first.querySelector('img')!.offsetWidth
       // Sin ancho, la pestaña está oculta: se mide al volver
       if (!cell) return
-      const room = el.clientWidth - parseFloat(getComputedStyle(el).paddingLeft) - cell / 2
-      const whole = Math.max(1, Math.min(items.length - 1, Math.floor(room / (cell + MIN_GAP))))
-      el.style.setProperty('--gap', `${room / whole - cell}px`)
+      const room = el.clientWidth - parseFloat(getComputedStyle(el).paddingLeft) - (cell - art) / 2
+      // Para cada número de burbujas enteras, la separación más parecida a la buscada que deja cortada la siguiente
+      const fits = items.slice(1).map((_, i) => {
+        const [low, high] = [PEEK[1], PEEK[0]].map((part) => (room - part * art) / (i + 1))
+        return high < cell ? Infinity : Math.min(high, Math.max(low, PITCH, cell))
+      })
+      const pitch = Math.min(...fits)
+      if (pitch < Infinity) el.style.setProperty('--gap', `${pitch - cell}px`)
     }
     fit()
     const watch = new ResizeObserver(fit)
