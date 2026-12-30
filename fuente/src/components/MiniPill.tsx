@@ -15,7 +15,7 @@ const CHEER = ['¡Ánimo!', '¡Casi!', '¡Tú puedes!', '¡No te rindas!']
 const SHOWN = { ok: 650, bad: 1300 }
 
 /** Cuántas letras ocupa lo que va en grande: las de su furigana miden la mitad */
-export const signLength = ({ prompt }: Pill) => Math.max(1, toPlain(prompt).length, prompt.replace(/[^{]*\{([^}]*)\}[^{]*/g, '$1').length / 2)
+const signLength = ({ prompt }: Pill) => Math.max(1, toPlain(prompt).length, prompt.replace(/[^{]*\{([^}]*)\}[^{]*/g, '$1').length / 2)
 
 type Answer = { i: number; ok: boolean; scene: Scene; title: string; send: ReturnType<typeof answerPill> }
 
