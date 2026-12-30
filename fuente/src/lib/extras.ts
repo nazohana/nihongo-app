@@ -58,6 +58,9 @@ function isMoreWeekly({ more }: Zone, s: State, week: string): boolean {
   return !!mine && !(weekScore(mine, week) in s.completed)
 }
 
+/** La clave de su test a medias (keyOf, en lib/unfinished.ts) */
+export const moreKey = ({ more }: Zone) => ('mission' in more ? `mision-${more.mission}` : 'story' in more ? `story-${more.story}@ruta` : `song-${more.song}@ruta`)
+
 /** El test de la actividad de una zona */
 export function moreSpec(zone: Zone, s: State, week: string): QuizSpec {
   const { more } = zone, w = isMoreWeekly(zone, s, week) ? week : undefined

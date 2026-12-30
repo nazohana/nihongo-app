@@ -1,54 +1,23 @@
-import { useReducer } from 'react'
+import type { CSSProperties } from 'react'
 import type { StartQuiz } from '../App'
-import { loadTest, saveTest } from '../lib/jlpt'
-import { syncReminder } from '../lib/account'
-import { dropUnfinished, goOn, keepUnfinished, pendingOf, resume, resumeAt, useAllUnfinished, type UnfinishedSpec } from '../lib/unfinished'
-import type { ExamLevel } from '../lib/pearls'
+import { keyOf, restart, resume, useAllUnfinished } from '../lib/unfinished'
 import { examCover, useJlptTry } from './jlptTry'
-import { showSnack } from './Snackbar'
+import { WeeklyCard } from './Weekly'
 import './continue.css'
 
-/** Tarjeta de un test empezado, con el aspecto de las de las misiones (WeeklyCard): se sigue tocándola entera o su botón, y «Cancelar» olvida lo respondido */
-function ContinueCard({ title, saved, placement, what, img, onOpen, onCancel }: { title: string; saved: UnfinishedSpec['saved']; /** De la prueba de nivel no se dice cuántas preguntas tiene */ placement?: boolean; what: string; img: string; onOpen: () => void; onCancel: () => void }) {
-  const n = pendingOf({ saved })
-  return (
-    <div className="sub-card continue-card" onClick={onOpen}>
-      <span className="sub-img"><img src={img} alt="" draggable={false} /></span>
-      <div className="sub-body">
-        <span className="li-title">{title}</span>
-        <span className="sub-desc">{placement ? `Vas por la pregunta ${resumeAt(saved) + 1}` : n > 1 ? `Te quedan ${n} de ${saved.activities.length} preguntas` : n ? 'Te queda 1 pregunta' : 'Lo has respondido todo'}</span>
-        <div className="continue-go" onClick={(e) => e.stopPropagation()}>
-          <button className="btn primary card-cta" aria-label={`${goOn(saved, what)}: ${title}`} onClick={onOpen}>{n || placement ? 'Continuar' : 'Ver nota'}</button>
-          <button className="link" aria-label={`Cancelar: ${title}`} onClick={onCancel}>Cancelar</button>
-        </div>
-      </div>
-    </div>
-  )
+const NAME = 'Lo que has dejado a medias'
+/** Al principio de la página de una sección, lo que está a medias y no tiene en ella su propia tarjeta: un test de varias categorías, grupos o lecciones. `has`: cuáles, por su clave (keyOf) */
+export function ContinueIn({ start, has, img, art }: { start: StartQuiz; has: (key: string) => boolean; img: string; art?: CSSProperties }) {
+  const list = useCards(start, has, img, art)
+  return list.length ? <section className="continue-list" aria-label={NAME}>{list}</section> : null
 }
+const useCards = (start: StartQuiz, has: (key: string) => boolean, img: string, art?: CSSProperties) => useAllUnfinished().filter((spec) => has(keyOf(spec))).map((spec) => (
+  <WeeklyCard key={keyOf(spec)} img={img} art={art} title={spec.title} left={{ saved: spec.saved, placement: !!spec.placement, go: () => start(resume(spec)), again: () => start(restart(spec)) }} />
+))
 
-/** Se cancela sin preguntar, con unos segundos para deshacerlo */
-const undoable = (text: string, onAction: () => void) => showSnack({ text, action: 'Deshacer', onAction })
-
-/** Los tests largos dejados a medias, en Home, encima de la Ruta: primero los Test JLPT guardados y después las prácticas y la prueba de nivel, de lo más reciente a lo más antiguo. Los cortos no se guardan. */
-export function ContinueList({ start }: { start: StartQuiz }) {
-  const jlpt = [useJlptTry('N5', start), useJlptTry('N4', start)]
-  const others = useAllUnfinished()
-  const [, redraw] = useReducer((n: number) => n + 1, 0)
-  /** El Test JLPT guarda lo suyo aparte: se olvida lo respondido, pero el intento pagado sigue abierto */
-  const cancel = (level: ExamLevel, title: string) => {
-    const saved = loadTest(level) ?? null, put = (s: typeof saved) => { saveTest(level, s); syncReminder(); redraw() }
-    put(null)
-    undoable(`Has cancelado el ${title}. Tu intento sigue abierto y puedes empezarlo de nuevo.`, () => put(saved))
-  }
-  const cards = [
-    ...(['N5', 'N4'] as const).flatMap((level, i) => {
-      const { saved, title, go } = jlpt[i]
-      return saved?.results.some(Boolean) ? [<ContinueCard key={level} title={title} saved={saved} what="test" img={`./covers/${examCover(level)}.webp`} onOpen={go} onCancel={() => cancel(level, title)} />] : []
-    }),
-    ...others.map((spec) => (
-      <ContinueCard key={spec.scope} title={spec.title} saved={spec.saved} placement={!!spec.placement} what="prueba" img={`./covers/${examCover(spec.exam ?? 'N5').replace('exam', 'practica')}.webp`} onOpen={() => start(resume(spec))}
-        onCancel={() => { dropUnfinished(spec.scope); undoable(`Has cancelado «${spec.title}».`, () => keepUnfinished(spec)) }} />
-    )),
-  ]
-  return cards.length ? <section className="continue-list" aria-label="Lo que has dejado a medias">{cards}</section> : null
+/** Lo mismo en la página de un nivel: su Test JLPT, su práctica y, en el N5, la prueba de nivel. Las tarjetas de los exámenes están al final de una página muy larga */
+export function ContinueLevel({ start, level }: { start: StartQuiz; level: 'N5' | 'N4' }) {
+  const { title, left } = useJlptTry(level, start)
+  const list = useCards(start, (key) => key === `exam-${level}` || key === `nivel-${level}`, `./covers/${examCover(level).replace('exam', 'practica')}.webp`)
+  return left || list.length ? <section className="continue-list" aria-label={NAME}>{left && <WeeklyCard img={`./covers/${examCover(level)}.webp`} title={title} left={left} />}{list}</section> : null
 }

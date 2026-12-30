@@ -3,13 +3,13 @@ import type { StartQuiz } from '../App'
 import { Deadline } from '../components/Deadline'
 import { cardOf } from '../components/NextStop'
 import { Price } from '../components/Pearls'
-import { WeeklyCard, WeeklyModule } from '../components/Weekly'
+import { WeeklyCard, WeeklyModule, type CardProps } from '../components/Weekly'
 import { HeroHeader } from '../components/ui'
 import { ZONE_ABOUT } from '../data/about'
 import { PRICES } from '../data/shop'
 import { ZONES, zoneOfTheme, type Zone } from '../data/route'
 import { addDays, dayName, weekOf } from '../lib/badges'
-import { isMoreDone, missionSpec, moreSpec, songSpec, storySpec } from '../lib/extras'
+import { isMoreDone, missionSpec, moreKey, moreSpec, songSpec, storySpec } from '../lib/extras'
 import { aceOf, catSpec, missionsOf, myDuels, REST, scriptSpec, swapFor, weeklyCat, weeklyScript, worstStep, zoneAfter, type Mission } from '../lib/missions'
 import { duelTest, liveDuel } from '../lib/duels'
 import { askBuy } from '../lib/pearls'
@@ -26,6 +26,8 @@ import { useToday } from '../lib/today'
 import type { Song } from '../lib/types'
 import { monthStories, monthWeeks, mySongs, myStories, songAbout, songId, storyId, weeklySong, weeklyStories, weekScore } from '../lib/weekly'
 import { testName } from '../lib/lesson'
+import { useLefts, type Left } from '../lib/unfinished'
+import { moduleGo } from '../components/GoOn'
 
 /** Lo que cambia cada lunes. Las dos con sección propia: `place` es su header (public/media) y su cabecera (public/heads) */
 export type WeeklyPlace = 'karaoke' | 'historietas'
@@ -64,17 +66,20 @@ function useMonth(place: WeeklyPlace, start: StartQuiz): Month {
   }, [place, week, weeks, pearls, completed, review, unlocked, stage])
 }
 
-const Card = ({ item, now, tag, ace, text = item.es === item.title ? item.about : `${item.es}. ${item.about}` }: { item: Item; ace?: number; /** La semana, si es la de ahora y se dice cuánto queda */ now?: string; tag: string; text?: string }) => (
-  <WeeklyCard img={item.img} tag={item.done ? '✓ Hecha' : tag} place={item.zone} title={item.title} text={text} done={item.done} pct={item.pct} week={now} ace={ace} onOpen={item.open} />
+const Card = ({ item, left, now, tag, ace, text = item.es === item.title ? item.about : `${item.es}. ${item.about}` }: { item: Item; left?: Left; ace?: number; /** La semana, si es la de ahora y se dice cuánto queda */ now?: string; tag: string; text?: string }) => (
+  <WeeklyCard left={left} img={item.img} tag={item.done ? '✓ Hecha' : tag} place={item.zone} title={item.title} text={text} done={item.done} pct={item.pct} week={now} ace={ace} onOpen={item.open} />
 )
 /** Sin las lecturas de los kanji */
 const plain = (x: string) => x.replace(/\{[^}]*\}/g, '')
 const itemOf = ({ week, weeks }: Month) => weeks.find((x) => x.week === week)!.item
 
+/** La clave de su test a medias */
+const keyIn = (place: WeeklyPlace, { key }: Item) => (place === 'karaoke' ? 'song-' : 'story-') + key
+
 /** A dónde llevan las misiones */
 interface MissionActs { start: StartQuiz; onRoute: () => void; onRanking: () => void }
 /** Cómo se presenta una misión: su tarjeta y lo que hace al tocarla */
-function missionCard({ kind, id, goal, done }: Mission, state: State, week: string, { start, onRoute, onRanking }: MissionActs): Pick<Parameters<typeof WeeklyCard>[0], 'img' | 'art' | 'tag' | 'title' | 'text' | 'onOpen'> {
+function missionCard({ kind, id, goal, done }: Mission, state: State, week: string, { start, onRoute, onRanking }: MissionActs): Pick<CardProps, 'img' | 'art' | 'tag' | 'title' | 'text' | 'onOpen'> {
     if (kind === 'practicas') {
       const step = stepNow(state) ?? worstStep(state), { img, art } = cardOf(step)
       return { tag: 'Ruta', img, art, title: `Haz ${goal} prácticas de la Ruta`, text: <>Cuenta cualquier lección. Te toca «{step.kind === 'grammar' ? step.name : `${step.name}: ${step.topic.title}`}».</>, onOpen: onRoute }
@@ -107,8 +112,9 @@ function missionCard({ kind, id, goal, done }: Mission, state: State, week: stri
 /** Su tarjeta. Solo las de varias lecciones llevan contador. */
 function MissionCard({ mission, week, ...acts }: { mission: Mission; week: string } & MissionActs) {
   const { kind, now, goal, done, pct } = mission, state = useStore((s) => s)
+  const left = useLefts(acts.start).of(kind === 'practicas' || kind === 'zona' ? '' : kind === 'duelo' ? 'duelo' : mission.id)
   const { tag, ...props } = missionCard(mission, state, week, acts), counted = kind === 'practicas' || kind === 'zona'
-  return <WeeklyCard {...props} tag={done ? '✓ Hecha' : tag} done={done} pct={pct} week={done ? week : undefined} ace={goal === 1 ? aceOf(state, week, mission) : undefined}
+  return <WeeklyCard {...props} left={left} tag={done ? '✓ Hecha' : tag} done={done} pct={pct} week={done ? week : undefined} ace={goal === 1 ? aceOf(state, week, mission) : undefined}
     bar={counted ? { pct: Math.round((now / goal) * 100), label: `${now}/${goal} completadas` } : undefined} />
 }
 
@@ -151,24 +157,24 @@ const dateTag = (week: string) => dayName(week).replace(/ de (...).*/, ' $1')
 
 /** Módulo de Home del karaoke o de las historietas: la de esta semana; «Ver todas las canciones» o «… historietas» abre su sección */
 export function WeeklySection({ place, start, onOpen }: { place: WeeklyPlace; start: StartQuiz; onOpen: () => void }) {
-  const now = itemOf(useMonth(place, start))
+  const now = itemOf(useMonth(place, start)), left = useLefts(start).of(keyIn(place, now))
   const song = place === 'karaoke', what = song ? now.es : now.title
   const text = now.done ? `${now.about} Ya la has hecho, con un ${now.pct ?? 0}%.` : now.about
-  return <WeeklyModule all={song ? 'Ver todas las canciones' : 'Ver todas las historietas'} place={place} title={song ? `¡Canta «${what}»!` : `¡Lee «${what}»!`} text={text} onOpen={onOpen} button={{ label: TEXT[place].button, onClick: now.open }} />
+  return <WeeklyModule all={song ? 'Ver todas las canciones' : 'Ver todas las historietas'} place={place} title={song ? `¡Canta «${what}»!` : `¡Lee «${what}»!`} text={text} onOpen={onOpen} {...moduleGo(left, { label: TEXT[place].button, onClick: now.open })} />
 }
 
 /** Página con las del mes: las que ya han salido se pueden hacer y las demás dicen qué lunes se abren. Debajo, las compradas. */
 export function WeeklyView({ place, start, onBack }: { place: WeeklyPlace; start: StartQuiz; onBack: () => void }) {
-  const mission = useStore((s) => missionsOf(s, weekOf()).some((m) => m.kind === place)), { week, weeks, mine } = useMonth(place, start), { page, jp, lead, foot } = TEXT[place]
+  const mission = useStore((s) => missionsOf(s, weekOf()).some((m) => m.kind === place)), { week, weeks, mine } = useMonth(place, start), { of } = useLefts(start), { page, jp, lead, foot } = TEXT[place]
   return (
     <SectionPage title={page} jp={jp} img={place} lead={lead} onBack={onBack}>
       <div className="week-list">
-        {weeks.map(({ week: w, item }) => (w > week ? <Locked key={w} item={item} week={w} /> : <Card key={w} item={item} now={w === week ? w : undefined} tag={w < week ? dateTag(w) : mission ? 'Misión semanal' : 'Esta semana'} />))}
+        {weeks.map(({ week: w, item }) => (w > week ? <Locked key={w} item={item} week={w} /> : <Card key={w} item={item} left={of(keyIn(place, item))} now={w === week ? w : undefined} tag={w < week ? dateTag(w) : mission ? 'Misión semanal' : 'Esta semana'} />))}
       </div>
       <p className="week-note">{foot}</p>
       {mine.length > 0 && <>
         <h2>Las que has comprado</h2>
-        <div className="week-list">{mine.map((x) => <Card key={x.key} item={x} tag="Tuya" />)}</div>
+        <div className="week-list">{mine.map((x) => <Card key={x.key} item={x} left={of(keyIn(place, x))} tag="Tuya" />)}</div>
       </>}
     </SectionPage>
   )
@@ -185,18 +191,18 @@ const learn = (zone: Zone, start: StartQuiz) => start(moreSpec(zone, getState(),
 export function ZoneSection({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
   const zone = useStore(zoneNow)
   return <WeeklyModule all="Ver todas las zonas de Japón" place="japon" img={`zona-${zone.id}`} title={`Descubre ${zone.name}`} text={ZONE_ABOUT[zone.id]} onOpen={onOpen}
-    button={{ label: `Aprender sobre ${zone.name}`, onClick: () => start(moreSpec(zone, getState(), weekOf())) }} />
+    {...moduleGo(useLefts(start).of(moreKey(zone)), { label: `Aprender sobre ${zone.name}`, onClick: () => start(moreSpec(zone, getState(), weekOf())) })} />
 }
 
 /** Su página: todas las zonas, abiertas las mismas que en la Ruta */
 export function ZonesView({ start, onBack }: { start: StartQuiz; onBack: () => void }) {
-  const state = useStore((s) => s), now = zoneNow(state), open = new Set(visibleTopics(state, 'N5').map((t) => t.id))
+  const { of } = useLefts(start), state = useStore((s) => s), now = zoneNow(state), open = new Set(visibleTopics(state, 'N5').map((t) => t.id))
   return (
     <SectionPage title="Conoce más sobre Japón" jp="日本{にほん}の文化{ぶんか}" img="japon" lead="Cada zona de tu ruta tiene una historia, una tradición o una leyenda. Léela en japonés sencillo y responde a las preguntas." onBack={onBack}>
       <div className="week-list">
         {ZONES.map((zone) => {
           const locked = !open.has(zone.topic), done = isMoreDone(zone, state), level = locked && opensAt(state, zone.topic)
-          return <WeeklyCard key={zone.id} img={`./cards/zona-${zone.id}.webp`} tag={locked ? 'Bloqueada' : zone === now ? 'Estás aquí' : done ? '✓ Hecha' : 'Abierta'} title={zone.name} locked={locked} repeat
+          return <WeeklyCard key={zone.id} left={of(moreKey(zone))} img={`./cards/zona-${zone.id}.webp`} tag={locked ? 'Bloqueada' : zone === now ? 'Estás aquí' : done ? '✓ Hecha' : 'Abierta'} title={zone.name} locked={locked} repeat
             text={locked ? (level ? <>Se abre en el <b>nivel {level}</b></> : 'Se abre al subir de nivel') : ZONE_ABOUT[zone.id]} onOpen={() => learn(zone, start)} />
         })}
       </div>

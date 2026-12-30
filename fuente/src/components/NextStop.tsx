@@ -8,7 +8,8 @@ import { cutOf, patternOf } from '../lib/pattern'
 import { claimTopicOmamori } from '../lib/pearls'
 import { currentTopic, opensAt, pointNow, practice, stepNow, testOf, type Step } from '../lib/route'
 import { ROUTE_SEEN, useStore } from '../lib/store'
-import { continueLabel, useUnfinished } from '../lib/unfinished'
+import { useLefts } from '../lib/unfinished'
+import { moduleGo } from './GoOn'
 import { shortEs } from '../lib/visual'
 import { StopArt, stopBack } from './StopArt'
 import { WeeklyModule } from './Weekly'
@@ -28,7 +29,7 @@ export function NextStop({ start, onOpen }: { start: StartQuiz; onOpen: () => vo
   const state = useStore((s) => s), { completed } = state
   const next = currentTopic(state), step = stepNow(state)
   const gift = pointNow(state)
-  const left = useUnfinished((scope) => scope === 'exam-N5')
+  const { of } = useLefts(start)
   /** Hecho todo lo abierto: qué zona viene después y con qué nivel, si queda alguna */
   const open = visibleTopics(state, 'N5'), closed = next ? undefined : topicsOf('N5').find((t) => !open.includes(t))
   const level = closed && opensAt(state, closed.id)
@@ -39,11 +40,11 @@ export function NextStop({ start, onOpen }: { start: StartQuiz; onOpen: () => vo
   if (step && begun) {
     const card = cardOf(step), [title, text, cta] = STOPS[step.id] ?? [card.title, card.text, 'Hacer la lección']
     return <WeeklyModule all="Ver toda la Ruta" place="parada" art={{ figure: <StopArt key={step.id} step={step} />, back: stopBack(step) }} onOpen={onOpen} over={[...new Set([step.topic.title, step.name])].join(' · ')} title={title} text={text}
-      button={{ label: cta, onClick: () => start(testOf(step)) }} />
+      {...moduleGo(of(step.id), { label: cta, onClick: () => start(testOf(step)) })} />
   }
   return (
     <WeeklyModule all="Ver toda la Ruta" place="parada" img="japon" onOpen={onOpen} title={step ? 'Comienza aquí tu aprendizaje' : closed ? '¡Vas al día!' : '¡Ruta completada!'}
       text={step ? 'La ruta está pensada para que vayas aprendiendo poco a poco, inspirada en Minna no Nihongo y Marugoto. ¡Empieza ya!' : closed ? `La siguiente zona se abre ${level ? `en el nivel ${level}` : 'al subir de nivel'}. Mientras, repasa lo que has visto.` : 'Has recorrido todo Japón. Repasa todas las rutas cuando quieras.'}
-      button={step ? { label: 'Comenzar japonés', onClick: () => start(testOf(step)) } : { label: left ? continueLabel(left.saved) : 'Repasar el N5', onClick: () => start(practice()) }} />
+      {...moduleGo(of(step?.id ?? 'exam-N5'), step ? { label: 'Comenzar japonés', onClick: () => start(testOf(step)) } : { label: 'Repasar el N5', onClick: () => start(practice()) })} />
   )
 }
