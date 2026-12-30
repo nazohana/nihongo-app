@@ -41,6 +41,8 @@
  *   salvador/<AAAA-MM>           protector de racha gratis de ese mes, que se suma solo; siempre 0 perlas
  *   compra/examen/<nivel>/<at>   intento del Test JLPT; 0 perlas si se usó uno gratis. Dura hasta que se termina un examen de ese nivel
  *   intento/N5/<at>              primer intento del Test JLPT N5, gratis; siempre 0 perlas. No gasta un examen gratis ganado
+ *   compra/reserva/<nivel>/<at>  intento del Test JLPT comprado en la tienda para más adelante, sin empezar
+ *   intento/<nivel>/reserva/<at> uno de esos, ya empezado; siempre 0 perlas
  *   compra/avatar/<id de foto>   avatar, también si es el dibujo de un badge que no se ganó; 0 perlas si salió en un omamori dorado
  *   compra/comida/<id>/<at>      comida para el espíritu (lib/spirits.ts)
  *   espiritu/<at>/<id de foto>   desde cuándo acompaña ese espíritu; siempre 0 perlas
@@ -217,6 +219,11 @@ export function freeExams(p: Ledger) {
   const keys = Object.keys(p)
   return Math.max(0, keys.filter((k) => k.startsWith('examen/test/') || k.startsWith('nivel/examen/')).length - keys.filter((k) => k.startsWith(EXAM) && !p[k]).length)
 }
+const KEPT = 'reserva/'
+export const keepKey = (level: ExamLevel, at = Date.now()) => `${BUY}${KEPT}${level}/${at}`
+export const spendKeptKey = (level: ExamLevel, at = Date.now()) => `intento/${level}/${KEPT}${at}`
+/** Intentos de ese nivel comprados en la tienda y sin empezar */
+export const keptTries = (p: Ledger, level: ExamLevel) => Math.max(0, bought(p, `reserva/${level}`).length - Object.keys(p).filter((k) => k.startsWith(`intento/${level}/${KEPT}`)).length)
 /** Si hay un intento de ese nivel sin terminar: al salir a medias o cerrar la app no se pierde. */
 export function openTry({ pearls, exams }: Pick<State, 'pearls' | 'exams'>, level: ExamLevel) {
   const pre = [`${EXAM}${level}/`, `intento/${level}/`]
@@ -253,7 +260,7 @@ export function slot<T>() {
 }
 
 /** Compra que se está confirmando (BuyModal, en components/Shop.tsx) */
-export interface Product { key: string; price: number; /** Si es una ganga (lib/deals.ts): su clave, el precio de antes y el descuento en % */ deal?: { key: string; was: number; off: number }; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Al comprarlo, otro dibujo y otro título */ after?: string; done?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** En lugar de dar las gracias, empieza lo comprado */ go?: { label: string; run: () => void }; /** Una lección bloqueada: con su propia ventana (components/Unlock.tsx) */ lesson?: true }
+export interface Product { key: string; price: number; /** Si es una ganga (lib/deals.ts): su clave, el precio de antes y el descuento en % */ deal?: { key: string; was: number; off: number }; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Al comprarlo, otro dibujo y otro título */ after?: string; done?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** Lo que se hace con lo comprado: su botón, al dar las gracias */ go?: { label: string; run: () => void }; /** Lo que ya se tiene de esto y se puede usar sin comprar más */ mine?: { label: string; run: () => void }; /** Una lección bloqueada: con su propia ventana (components/Unlock.tsx) */ lesson?: true }
 const cart = slot<Product>()
 export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use

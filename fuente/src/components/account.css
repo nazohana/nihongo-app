@@ -9,9 +9,16 @@
 .account-form input:focus-visible, .account-modal input:focus-visible { outline: 3px solid var(--green); outline-offset: 1px; }
 .account-form .btn { width: 100%; }
 .google-btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; }
-.account-or { display: flex; align-items: center; gap: 10px; color: var(--muted); margin: 12px 0; }
+.account-or { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 6px 0 0; padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; }
+.account-or > span { display: flex; align-items: center; gap: 10px; }
+.account-or > span::after { content: ''; flex: none; width: 8px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform .2s, margin .2s; }
+.account-or[aria-expanded=true] > span::after { margin-top: 4px; transform: rotate(-135deg); }
+.account-or:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.account-mail { padding-top: 6px; animation: account-mail .2s ease-out; }
+@keyframes account-mail { from { opacity: 0; translate: 0 -8px; } }
+@media (prefers-reduced-motion: reduce) { .account-mail { animation: none; } .account-or > span::after { transition: none; } }
 .account-or::before, .account-or::after { content: ''; flex: 1; border-top: 2px solid var(--ink); opacity: .25; }
-.account-legal { margin: 0; text-align: center; font-size: max(12px, calc(13px + var(--fs, 0px))); }
+.account-legal { margin: 14px 0 0; text-align: center; font-size: max(12px, calc(13px + var(--fs, 0px))); }
 .account-legal .link { padding: 0; }
 .account-form form + .btn { margin-top: 12px; }
 .account-forgot { display: block; margin: 12px auto 0; padding: 8px 0; }

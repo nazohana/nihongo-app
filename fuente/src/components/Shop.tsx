@@ -154,13 +154,14 @@ function ExperienceView({ e, group, mine, nextMonth, today, onBack }: { e: Exper
   )
 }
 
-/** Un intento del Test JLPT: al pagarlo empieza */
+/** Un intento del Test JLPT: siempre con su precio; el comprado queda guardado hasta que se empieza (jlptTry.ts) */
 function ExamProduct({ level, start }: { level: ExamLevel; start: StartQuiz }) {
-  const { title, open, label, first, paid } = useJlptTry(level, start)
+  const { title, open, first, gift, kept } = useJlptTry(level, start)
+  const tag = kept ? (kept > 1 ? `Tienes ${kept} guardados` : 'Tienes 1 guardado') : first ? 'Primer intento gratis' : gift ? 'Tienes uno gratis' : ''
   return (
     <button className="shop-card" onClick={open}>
-      <span className="shop-art"><img src={examArt(level)} alt="" draggable={false} />{label && <ImgTag text={first ? 'Primer intento gratis' : label} />}</span>
-      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas.</small><PriceCta>{paid ? 'Continuar' : label ? 'Gratis' : <Price n={PRICES.jlpt[level]} />}</PriceCta></span>
+      <span className="shop-art"><img src={examArt(level)} alt="" draggable={false} />{tag && <ImgTag text={tag} />}</span>
+      <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas.</small><PriceCta><Price n={PRICES.jlpt[level]} /></PriceCta></span>
     </button>
   )
 }
@@ -419,6 +420,11 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
                 <button className="btn primary wide" autoFocus onClick={() => { close(); onPlace(p.item!.place) }}>{p.item!.place === 'karaoke' ? 'Ir al karaoke' : 'Ir a las historietas'}</button>
                 <button className="link promo-later" onClick={close}>Seguir en la tienda</button>
               </>
+            ) : p.go ? (
+              <>
+                <button className="btn primary wide" autoFocus onClick={() => { close(); p.go!.run() }}>{p.go.label}</button>
+                <button className="link promo-later" onClick={close}>Guardar para después</button>
+              </>
             ) : <button className="btn primary wide" autoFocus onClick={close}>Listo</button>}
           </>
         ) : (
@@ -431,12 +437,12 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
                 Promise.race([loadScene(fed.scene), new Promise((r) => setTimeout(r, 1200))]).then(() => setBought(true))
                 return
               }
-              if (p.go) { close(); p.go.run(); return }
               summoned.current = !!last
               setBought(true)
               const sound = BUY_SOUND[p.key.split('/')[1]]
               if (sound) playPrize(sound)
-            }}>{p.price ? <>{p.go?.label ?? 'Comprar'} por <Price n={p.price} /></> : p.go?.label ?? p.free}</BuyButton>
+            }}>{p.price ? <>Comprar por <Price n={p.price} /></> : p.free}</BuyButton>
+            {p.mine && <button className="btn secondary wide" onClick={() => { close(); p.mine!.run() }}>{p.mine.label}</button>}
             <button className="link promo-later" onClick={close}>Ahora no</button>
           </>
         )}
