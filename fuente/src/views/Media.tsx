@@ -175,7 +175,7 @@ export function WeeklyView({ place, start, onBack }: { place: WeeklyPlace; start
 }
 
 /** La zona de la Ruta en la que se está; superadas todas las abiertas, la última */
-function zoneNow(s: State): Zone {
+export function zoneNow(s: State): Zone {
   const topic = currentTopic(s) ?? visibleTopics(s, 'N5').pop()!
   return ZONES.find((z) => z.topic === topic.id)!
 }
