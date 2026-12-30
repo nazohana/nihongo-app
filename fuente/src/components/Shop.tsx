@@ -23,6 +23,7 @@ import { Deadline } from './Deadline'
 import { photoName, Summon } from './Badges'
 import { PriceCta, PEARL, DealPrice, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
+import { Gourd } from './Gourd'
 import { LoosePiece, Stone } from './Stone'
 import { SpiritButtons } from './Spirit'
 import { FOOD, kindName, spiritOf, useCare } from '../lib/spirits'
@@ -47,7 +48,7 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-export const ProductArt = ({ p }: { p: Product }) => (p.puzzle ? <LoosePiece /> : <img src={p.img} alt="" loading="lazy" draggable={false} />)
+export const ProductArt = ({ p }: { p: Product }) => (p.puzzle ? <LoosePiece /> : p.boost ? <Gourd n={p.boost} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />)
 
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
 function Card({ p, note, kind, off, wide }: { p: Product; note?: string; kind?: SpiritKind; off?: string; wide?: boolean }) {
@@ -349,8 +350,8 @@ export function BuyModal({ onPlace }: { onPlace: (id: 'karaoke' | 'historietas')
   return p ? <Buy key={p.key} p={p} onPlace={onPlace} /> : null
 }
 
-/** Sonido de cada clase de compra, por su clave (lib/pearls.ts). La pieza mística pone el suyo. */
-const BUY_SOUND: Record<string, PrizeSound | undefined> = { avatar: 'avatar', cancion: 'cancion', historieta: 'historieta', comida: 'comida', protector: 'racha', x2: 'x2', x3: 'x3' }
+/** Sonido de cada clase de compra, por su clave (lib/pearls.ts). La pieza mística y las bebidas de experiencia ponen el suyo. */
+const BUY_SOUND: Record<string, PrizeSound | undefined> = { avatar: 'avatar', cancion: 'cancion', historieta: 'historieta', comida: 'comida', protector: 'racha' }
 
 /** Lo que tarda en leerse el titular de la comida, como poco */
 const FED_MS = 6500
@@ -407,7 +408,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
               <span className="sub-img"><img src={p.img} alt="" draggable={false} /><ImgTag text="Tuya" /></span>
               <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{dot(p.item.es)}</span></span>
             </span>
-          ) : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? (bought ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : <LoosePiece />) : <img src={bought && p.after ? p.after : p.img} alt="" draggable={false} />}</span>}
+          ) : p.boost ? <Gourd key={String(bought)} n={p.boost} big fresh={bought} /> : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? (bought ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : <LoosePiece />) : <img src={bought && p.after ? p.after : p.img} alt="" draggable={false} />}</span>}
           <h2>{bought ? p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!') : <Ja text={p.title} />}</h2>
           <p className="party-text">{bought ? p.thanks : p.text}</p>
           {!bought && p.deal && <p className="party-text"><b>Ganga de la semana:</b> antes, {p.deal.was} perlas. Solo una vez.</p>}

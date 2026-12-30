@@ -43,7 +43,8 @@ export function PrizeArt({ prize: { kind, avatar, topic }, small }: { prize: Lev
   if (kind === 'tema') return small ? <img className={cls} src={topicIcon(topic!)} alt="" draggable={false} /> : <TopicArt id={topic!} className={cls} />
   if (kind === 'avatar') return <img className={cls} src={photoImg(avatar!)} alt="" draggable={false} />
   if (kind === 'perlas') return <img className={cls} src={PEARL} alt="" draggable={false} />
-  if (kind === 'x2' || kind === 'x3' || kind === 'protector' || kind === 'examen') return <img className={`${cls} prize-round`} src={kind === 'examen' ? EXAM_ART : `./shop/${kind}.webp`} alt="" draggable={false} />
+  if (kind === 'x2' || kind === 'x3') return <img className={cls} src={`./shop/${kind}.webp`} alt="" draggable={false} />
+  if (kind === 'protector' || kind === 'examen') return <img className={`${cls} prize-round`} src={kind === 'examen' ? EXAM_ART : `./shop/${kind}.webp`} alt="" draggable={false} />
   if (kind === 'pieza') return <img className={cls} src="./spirits/pieza.webp" alt="" draggable={false} />
   if (small) return (
     <svg className={cls} viewBox="0 0 28 40" aria-hidden>

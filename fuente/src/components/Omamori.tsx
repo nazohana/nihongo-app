@@ -11,7 +11,8 @@ import { Xp } from './ui'
 import { monthWord, PIECES, weekBadge } from '../lib/badges'
 import { markSeen } from '../lib/store'
 import { SpiritButtons } from './Spirit'
-import { playPrize } from '../lib/sounds'
+import { loadPrize, playPrize } from '../lib/sounds'
+import { Gourd } from './Gourd'
 import { Stone } from './Stone'
 import { tiltEvents } from './tilt'
 import './shop.css'
@@ -91,13 +92,14 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
     const t = setTimeout(() => { if (next === 'born') setStep((n) => n + 1); setPhase(next) }, ms)
     return () => clearTimeout(t)
   }, [phase])
-  // Suena al aparecer, al girar, al cambiar de color y, según lo que traiga, al salir el premio. La pieza del puzzle pone su propio sonido.
+  // Suena al aparecer, al girar, al cambiar de color y, según lo que traiga, al salir el premio. La pieza del puzzle y la bebida de experiencia ponen el suyo.
   useEffect(() => {
     if (!gift) return
+    if (gift.x2 || gift.x3) loadPrize(gift.x3 ? 'x3' : 'x2')
     if (phase === 'idle') return step ? undefined : playPrize('omamori')
     if (phase === 'open' || phase === 'turn') return playPrize('giro')
     if (phase === 'born') return playPrize('dorado')
-    if (!gift.piece) playPrize(gift.avatar || gift.topic ? 'avatar' : gift.x3 ? 'x3' : gift.x2 ? 'x2' : gift.protector ? 'racha' : gift.exam ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', START_MS / 1000)
+    if (!gift.piece && !gift.x2 && !gift.x3) playPrize(gift.avatar || gift.topic ? 'avatar' : gift.protector ? 'racha' : gift.exam ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', START_MS / 1000)
   }, [phase])
   /** La pieza que completa la piedra: encaja y, sin cambiar de ventana, sale el espíritu */
   const last = phase === 'prize' && gift?.piece === PIECES ? weekBadge(gift.week) : null
@@ -170,13 +172,13 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
             ) : gift.x3 ? (
               <>
                 <h2>¡X3 en experiencia!</h2>
-                <img className="medal-pop prize-photo" src="./shop/x3.webp" alt="" draggable={false} />
+                <Gourd n={3} big fresh />
                 <p className="party-text">No empieza ahora: se activa {boostStart(gift.x3)} y dura 24 horas. Todos tus tests darán el triple.</p>
               </>
             ) : gift.x2 ? (
               <>
                 <h2>¡X2 en experiencia!</h2>
-                <img className="medal-pop prize-photo" src="./shop/x2.webp" alt="" draggable={false} />
+                <Gourd n={2} big fresh />
                 <p className="party-text">No empieza ahora: se activa {boostStart()} y dura 24 horas. Todos tus tests darán el doble.</p>
               </>
             ) : gift.protector ? (

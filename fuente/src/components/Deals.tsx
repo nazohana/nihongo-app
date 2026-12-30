@@ -7,6 +7,7 @@ import { playPrize } from '../lib/sounds'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Deadline } from './Deadline'
+import { Gourd } from './Gourd'
 import { PriceCta, DealPrice } from './Pearls'
 import { ProductArt } from './Shop'
 import { showSnack } from './Snackbar'
@@ -37,7 +38,7 @@ function DealCard({ id, off, used, item, wait }: Deal) {
   return (
     <button className={`shop-card deal-card ${used ? 'done' : ''}`} disabled={closed} onClick={() => item && askBuy(item)}>
       <span className="shop-art">
-        {item ? <ProductArt p={item} /> : <img src={ART[id] ?? `./shop/${id}.webp`} alt="" draggable={false} />}
+        {item ? <ProductArt p={item} /> : id === 'x2' || id === 'x3' ? <Gourd n={id === 'x2' ? 2 : 3} /> : <img src={ART[id] ?? `./shop/${id}.webp`} alt="" draggable={false} />}
         <ImgTag text={used ? '✓ Comprada' : wait ?? `−${off} %`} />
       </span>
       <span className="shop-info">

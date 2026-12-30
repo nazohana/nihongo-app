@@ -75,7 +75,7 @@ def tortuga(d, s, w):  # kikkō
 
 # Color, trama y si es rellena (más suave)
 GROUND = {
-    'onigiri': ('#7fa5a6', olas), 'dango': ('#efa99a', lunares), 'x2': ('#ebbb55', asanoha), 'x3': ('#e08a70', flechas), 'protector': ('#8fb3a6', circulos), 'bolsa': ('#d9775c', asanoha),
+    'onigiri': ('#7fa5a6', olas), 'dango': ('#efa99a', lunares), 'protector': ('#8fb3a6', circulos), 'bolsa': ('#d9775c', asanoha),
     'pieza': ('#9cb7c4', rombos), 'examen-n5': ('#f2c879', cuadros), 'examen-n4': ('#8fb3a6', tortuga),
 }
 SOLID = (lunares, flechas, cuadros)
@@ -107,5 +107,6 @@ if __name__ == '__main__':
     cut = [im for im, _ in figures(Image.open(sys.argv[1]), 3, 2)] + [im for im, _ in figures(Image.open(sys.argv[2]), 3, 1)]
     for im, id in zip(cut, ['onigiri', 'dango', 'x2', 'x3', 'protector', 'bolsa', 'pieza', 'examen-n5', 'examen-n4']):
         if id == 'pieza': save(square(im, 420), 'pieza'); save(ground(id).convert('RGB'), '../shop/fondo-pieza', 82); continue
+        if id in ('x2', 'x3'): continue  # ahora son calabazas sin fondo: scripts/calabazas.py
         product(im, id)
         if id in ('onigiri', 'dango'): save(square(im, 420), f'comida/{id}')
