@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { Chev, Header, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
-import { MiniPill } from '../components/MiniPill'
 import { PickingBar, PickingLink, usePicking, type Picking } from '../components/Picking'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
@@ -69,7 +68,6 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
           )
         })}
       </div>
-      <MiniPill place="alfabetos" />
     </div>
   )
 }
