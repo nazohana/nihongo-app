@@ -1,4 +1,4 @@
-"""Crea la música de las bebidas de experiencia (public/sounds/calabaza-2.m4a, X2, y calabaza-3.m4a, X3): golpe suave y campanillas al aparecer, un coro de luz que crece mientras flota y, en PEAK, el destello con más campanillas, que se apagan despacio.
+"""Crea la música de las bebidas de experiencia (public/sounds/calabaza-2.m4a, X2, y calabaza-3.m4a, X3): golpe suave y campanillas al abrirse las nubes, un coro de luz que crece mientras flota y, en PEAK, salta el tapón («pop» y el aire que se escapa) con más campanillas, que se apagan despacio.
 Todo propio, hecho aquí con ondas y ruido, sin grabaciones, en la pentatónica de la app. La del X3 lleva una voz y una octava de campanillas más.
 Antes: pip install numpy scipy soundfile mido. Uso: python3 scripts/calabaza_musica.py
 PEAK es GOURD_PEAK, en components/Gourd.tsx: si cambia uno, cambia el otro."""
@@ -9,7 +9,7 @@ from scipy.signal import butter, sosfilt
 import victoria as v
 
 OUT = Path(__file__).resolve().parents[1] / 'public/sounds'
-SR, TOTAL, PEAK = v.SR, 9.4, 4.4
+SR, TOTAL, PEAK = v.SR, 8, 3
 t = np.arange(int(TOTAL * SR)) / SR
 hz = lambda n: 440 * 2 ** ((n - 69) / 12)
 band = lambda x, lo, hi: sosfilt(butter(2, [lo, hi], 'band', fs=SR, output='sos'), x)
@@ -26,6 +26,16 @@ def boom(rng, vol):
     x = sum(g * np.sin(2 * np.pi * (f * k + f * .05 * (1 - np.exp(-k / .05)))) * np.exp(-k / d) for f, g, d in ((55, .8, .5), (110, 1, .38), (220, .5, .2), (330, .2, .12)))
     x += .5 * band(rng.standard_normal(len(k)), 300, 2400) * np.exp(-k / .16)
     return vol * x * np.minimum(1, k / .008)
+
+
+def pop(rng):
+    """El tapón que salta: chasquido, nota hueca que sube de golpe y se apaga en una décima, y el aire que se escapa"""
+    k = np.arange(int(.6 * SR)) / SR
+    f = 640 - 330 * np.exp(-k / .007)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-k / .03) + .35 * np.sin(2 * np.pi * np.cumsum(f * 1.9) / SR) * np.exp(-k / .012)
+    x += .55 * band(rng.standard_normal(len(k)), 900, 7000) * np.exp(-k / .004)
+    x += .12 * band(rng.standard_normal(len(k)), 2500, 8000) * np.exp(-k / .13) * np.clip((k - .02) / .02, 0, 1)
+    return x * np.minimum(1, k / .0008)
 
 
 def bell(n, d):
@@ -46,13 +56,14 @@ def voice(rng, n, env):
 
 def song(boost):
     rng = np.random.default_rng(20 + boost)
-    hit, bells, pad, dust = (np.zeros((2, len(t))) for _ in range(4))
-    add(hit, boom(rng, .75), 0); add(hit, boom(rng, 1), PEAK)
+    hit, bells, pad, dust, cork = (np.zeros((2, len(t))) for _ in range(5))
+    add(cork, pop(rng), PEAK)
+    add(hit, boom(rng, .75), 0); add(hit, boom(rng, .7), PEAK + .1)  # un poco después, para no tapar el «pop»
     # Campanillas: suben al aparecer, gotean mientras flota y se derraman con el destello
     scale = [84, 86, 88, 91, 93, 96, 98, 100, 103, 105]
     for i, n in enumerate(scale[:7 + (boost == 3)]): add(bells, bell(n, .5) * .5, .06 + i * .075, .2 + .6 * (i % 2))
-    for i in range(7): add(bells, bell(rng.choice(scale[2:8]), .45) * (.12 + .03 * i), 1.1 + i * .45 + rng.uniform(0, .15), rng.uniform(.1, .9))
-    for i, n in enumerate(scale[2:] + ([108, 110] if boost == 3 else [])): add(bells, bell(n, .8) * .6, PEAK + .02 + i * .06, .15 + .7 * (i % 2))
+    for i in range(4): add(bells, bell(rng.choice(scale[2:8]), .45) * (.12 + .04 * i), 1.1 + i * .45 + rng.uniform(0, .15), rng.uniform(.1, .9))
+    for i, n in enumerate(scale[2:] + ([108, 110] if boost == 3 else [])): add(bells, bell(n, .8) * .6, PEAK + .12 + i * .06, .15 + .7 * (i % 2))
     for i in range(6): add(bells, bell(scale[7 - i], .7) * (.34 - .045 * i), PEAK + .95 + i * .36, rng.uniform(.1, .9))
     # Coro: la menor que se abre a do mayor en el destello
     cross = np.clip((t - PEAK + .25) / .3, 0, 1)
@@ -67,7 +78,10 @@ def song(boost):
     n = v.norm
     mix = v.hall(n(hit), .15, 1.6) * .5 + v.hall(n(bells), .35, 2.2) * .34 + v.hall(n(pad), .5, 2.4) * .42 + n(dust) * .05
     mix = sosfilt(butter(2, 45, 'high', fs=SR, output='sos'), mix) * np.interp(t, [0, TOTAL - 1.4, TOTAL], [1, 1, 0])
-    return np.tanh(1.3 * mix / np.abs(mix).max()) / np.tanh(1.3) * .6
+    mix = np.tanh(1.3 * mix / np.abs(mix).max()) / np.tanh(1.3) * .6
+    # Todo lo demás se aparta un instante para que el «pop» se oiga limpio
+    mix *= 1 - .75 * np.exp(-((t - PEAK - .03) / .06) ** 2)
+    return mix + .8 * n(cork)
 
 
 if __name__ == '__main__':

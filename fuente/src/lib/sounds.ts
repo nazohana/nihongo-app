@@ -22,8 +22,8 @@ const wood = (fs: number[], start: number, gap: number, v: number): { notes: Not
   air: fs.map((f, i) => ({ t: start + i * gap, d: .02, f: f * 2.2, q: .8, v: v * .7 })),
 })
 const gourd = (up: number[], chord: number[]): { notes: Note[]; air: Air[] } => ({
-  notes: [{ f: 160, to: 110, t: 0, d: .7, v: .3 }, ...up.flatMap((f, i) => bell(f, .06 + i * .09, 1, .12)), ...chord.map((f): Note => ({ f, t: .2, d: 2.6, v: .08, type: 'triangle', a: .6, hold: .6 }))],
-  air: [{ t: 0, d: 1.2, f: 3000, to: 9000, q: 1.5, v: .06 }],
+  notes: [{ f: 160, to: 110, t: 0, d: .7, v: .3 }, ...up.flatMap((f, i) => bell(f, .06 + i * .09, 1, .12)), ...chord.map((f): Note => ({ f, t: .2, d: 4.6, v: .08, type: 'triangle', a: 2.4, hold: .8 })), { f: 310, to: 640, t: 3, d: .13, v: .5, a: .001 }, ...up.flatMap((f, i) => bell(f, 3.12 + i * .07, 1, .12))],
+  air: [{ t: 0, d: 1.2, f: 3000, to: 9000, q: 1.5, v: .06 }, { t: 3, d: .02, f: 2600, v: .4 }, { t: 3.02, d: .3, f: 5000, v: .07 }],
 })
 const run = (fs: number[], gap: number, each: (f: number, t: number) => Note[]) => fs.flatMap((f, i) => each(f, i * gap))
 
@@ -61,7 +61,7 @@ export const SOUNDS = {
   marco: { notes: [{ f: 196, t: 0, d: 1.5, v: .32 }, { f: 294, t: 0, d: 1.1, v: .14 }, { f: 541, t: 0, d: .6, v: .07 }, ...bell(G5, .28, .9, .14), ...bell(D6, .42, 1, .14)] },
   /** Mensaje de suerte: campana de templo, tranquila */
   suerte: { notes: [...bell(D5, 0, 1.3, .24), ...bell(A5, .32, 1.1, .12)] },
-  /** Bebida de experiencia, solo si la grabación de FILES no está lista: golpe suave, campanillas que suben y un acorde que queda flotando; el X3, más alto */
+  /** Bebida de experiencia, solo si la grabación de FILES no está lista: campanillas, un acorde que crece y, a los 3 s, el tapón que salta; el X3, más alto */
   x2: gourd([C6, E6, G6, C7], [C5, G5]),
   x3: gourd([C6, E6, G6, C7, E7], [C5, G5, E6]),
   /** Protector de racha: dos notas que se unen */

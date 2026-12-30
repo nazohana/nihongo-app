@@ -65,10 +65,10 @@ const CLOUDS = [
 const MIST_MS = 1400
 const cloudImg = (k: number) => `./ruta/nube-${k}.webp`
 /** Toda piedra aparece así, la primera vez que se ve: sale de la niebla con un fundido y un pequeño zoom mientras las nubes se abren del centro a los lados. `img`: su dibujo, para esperar a que haya cargado. onClear: cuando ya se ve entera. */
-function Mist({ img, off, after = 0, onClear, children }: { img: string; /** Espera antes de empezar, en ms */ after?: number; /** Sin niebla, si ya se estaba viendo */ off?: boolean; onClear?: () => void; children: ReactNode }) {
+export function Mist({ img, off, after = 0, onStart, onClear, children }: { img: string; /** Cuando empiezan a abrirse las nubes */ onStart?: () => void; /** Espera antes de empezar, en ms */ after?: number; /** Sin niebla, si ya se estaba viendo */ off?: boolean; onClear?: () => void; children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [step, setStep] = useState<'wait' | 'on' | 'clear'>(() => (off || reduced() ? 'clear' : 'wait'))
-  useEffect(() => { if (step === 'clear') onClear?.() }, [step])
+  useEffect(() => { if (step !== 'wait') onStart?.(); if (step === 'clear') onClear?.() }, [step])
   useEffect(() => {
     if (step !== 'wait') return
     let gone = false
