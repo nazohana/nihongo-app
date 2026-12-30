@@ -22,6 +22,7 @@ import { hasTorii, toriiId, toriiNo } from '../lib/torii'
 import { SkipAhead } from '../components/SkipAhead'
 import { useToday } from '../lib/today'
 import type { Subtopic, Topic } from '../lib/types'
+import { useLefts } from '../lib/unfinished'
 import { SubtopicView, TopicView } from './Topics'
 import './route.css'
 
@@ -206,6 +207,8 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   }
   const claim = (g: Step) => (canOpen(state, g) ? claimTopicOmamori(g.topic.id) : showSnack({ text: isOpen(state, g) ? 'Ya has abierto este omamori.' : <>Aprueba el <b>{testName(g.topic)}</b> con un {DONE_PCT}% o más para abrir este omamori.</> }))
   const tap = (s: Step) => (s.sub ? onSub(s.topic, s.sub) : start(testOf(s)))
+  /** Las cartas con su test a medias llevan un punto rojo, como las burbujas de Home */
+  const { of } = useLefts(start), dot = (key: string) => of(key) && <i className="step-left" role="img" aria-label="a medias" />
   /** El botón conserva el texto de la carta anterior hasta que acaba la animación */
   const said = view.phase ? view.from! : next
 
@@ -249,6 +252,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
                       {/* Con tejado, solo la que toca y el test; las demás, redondas */}
                       {(mine || s.kind === 'test' || move) && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
                       <Grade pct={completed[s.id]} />
+                      {dot(s.id)}
                       <span className="step-name">{s.name}</span>
                     </button>
                   </li>
@@ -271,7 +275,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
         </div>
         <img className="trip-clouds" src="./ruta/nubes.webp" alt="" draggable={false} />
       </div>
-      {said ? <Go label={goLabel(said)} where={said.kind === 'gift' ? undefined : zoneOf(said.topic).name} onClick={() => (view.phase ? settle() : said.kind === 'gift' ? claim(said) : start(testOf(said)))} />
+      {said ? <Go label={of(said.id) ? 'Continuar lección' : goLabel(said)} where={said.kind === 'gift' ? undefined : zoneOf(said.topic).name} onClick={() => (view.phase ? settle() : said.kind === 'gift' ? claim(said) : start(testOf(said)))} />
         : <Go label="Repasar todo el N5" onClick={() => start(practice())} />}
     </div>
   )

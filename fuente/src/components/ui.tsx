@@ -3,6 +3,8 @@ import { dot, dotted } from '../lib/dot'
 import { Es, Ja } from '../lib/furigana'
 import { kanjiNumber } from '../lib/kanjiNumber'
 import { cutOf, patternOf } from '../lib/pattern'
+import { leftText, type Left } from '../lib/unfinished'
+import { GoOn } from './GoOn'
 import { HeroBar, watchScroll } from './HeroBar'
 import { Price } from './Pearls'
 
@@ -149,7 +151,7 @@ export function Check({ on, onChange, label }: { on: boolean; onChange: (v: bool
 /** Etiqueta de una tarjeta con dibujo: siempre dentro de su imagen, arriba a la izquierda. La letra mengua si la imagen es estrecha, para no cortar el texto. */
 export const ImgTag = ({ text }: { text: string }) => <span className="tag img-tag" style={{ '--n': text.length } as CSSProperties}>{text}</span>
 
-export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img: string; /** Trama de detrás, si el dibujo va sin fondo */ art?: CSSProperties; pct?: number; /** Sin aprobar suelta, pero con el test final de su tema aprobado: cuenta como hecha, sin nota */ learned?: boolean; disabled?: boolean; /** Bloqueada: lo que cuesta. Se puede abrir, pero no elegir */ price?: number }
+export interface PickItem { id: string; title: ReactNode; desc?: ReactNode; img: string; /** Trama de detrás, si el dibujo va sin fondo */ art?: CSSProperties; pct?: number; /** Sin aprobar suelta, pero con el test final de su tema aprobado: cuenta como hecha, sin nota */ learned?: boolean; disabled?: boolean; /** Bloqueada: lo que cuesta. Se puede abrir, pero no elegir */ price?: number; /** Su test está a medias */ left?: Left }
 
 /**
  * Rejilla de tarjetas ilustradas: tocar la tarjeta abre su contenido, donde se practica solo esa,
@@ -170,11 +172,12 @@ export function PickGrid({ items, selected, setSelected, onOpen, onStart, unit =
       <div className="sub-grid">
         {items.map((i) => (
           <div key={i.id} className={`sub-card ${i.disabled ? 'disabled' : ''} ${i.price ? 'shut' : ''}`} role="button" tabIndex={0} onClick={() => onOpen(i.id)} onKeyDown={(e) => e.key === 'Enter' && onOpen(i.id)}>
-            <span className="sub-img"><img src={i.img} style={i.art} className={i.art && 'cut'} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />{(i.disabled || i.learned || i.pct === undefined) && <ImgTag text={i.disabled ? 'En preparación' : i.learned ? '✓ Hecho' : i.price ? 'Bloqueado' : 'Sin empezar'} />}</span>
+            <span className="sub-img"><img src={i.img} style={i.art} className={i.art && 'cut'} alt="" loading="lazy" onError={(e) => (e.currentTarget.style.visibility = 'hidden')} />{(i.left || i.disabled || i.learned || i.pct === undefined) && <ImgTag text={i.left ? 'A medias' : i.disabled ? 'En preparación' : i.learned ? '✓ Hecho' : i.price ? 'Bloqueado' : 'Sin empezar'} />}</span>
             <Grade pct={i.pct} />
             <span className="sub-body">
               <span className="li-title">{i.title}</span>
-              {i.desc && <span className="sub-desc">{typeof i.desc === 'string' ? <Es text={dot(i.desc)} /> : i.desc}</span>}
+              {i.left ? <span className="sub-desc">{leftText(i.left.saved)}</span> : i.desc && <span className="sub-desc">{typeof i.desc === 'string' ? <Es text={dot(i.desc)} /> : i.desc}</span>}
+              {i.left && <GoOn left={i.left} />}
               <span className="sub-foot">
                 {!!i.price && <span className="sub-price"><Icon name="lock" size={22} /><Price n={i.price} /></span>}
                 {!i.disabled && i.pct !== undefined && <Progress pct={i.pct} />}

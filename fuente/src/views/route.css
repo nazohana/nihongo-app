@@ -151,3 +151,5 @@
 .zone-closed-text { flex: 1; margin: 0; line-height: 1.45; text-align: left; }
 .route-go { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: 8px max(16px, calc(50% - 294px)) 30px; /* abajo, sitio para la carta de la barra */ pointer-events: none; }
 .route-go .btn { pointer-events: auto; }
+/* Su test está a medias: el badge de las burbujas de Home, abajo a la derecha de la carta */
+.step-left { position: absolute; z-index: 3; top: calc(var(--coin) - 16px); right: -5px; box-sizing: border-box; width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 50%; background: #e0291a; }

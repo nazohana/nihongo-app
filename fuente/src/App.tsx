@@ -23,10 +23,9 @@ import { BackPlace, startBack, useBack } from './lib/back'
 import { googleReturn } from './lib/google'
 import { pendingTest } from './lib/pendingTest'
 import { BadgeNews } from './components/Badges'
-import { SaveAsk } from './components/SaveAsk'
 import { hasAccount, syncReminder } from './lib/account'
-import { halfTest, reminderTest } from './lib/reminders'
-import { unfinishedOf } from './lib/unfinished'
+import { reminderTest } from './lib/reminders'
+import { orResume } from './lib/unfinished'
 import { Welcome } from './components/Welcome'
 import { PearlChip } from './components/Pearls'
 import { LevelPathView } from './components/LevelPath'
@@ -58,8 +57,6 @@ export type StartQuiz = (spec: QuizSpec) => void
 export default function App({ ready }: { ready: boolean }) {
   const [tab, setTab] = useState<TabId>(FIRST_TAB)
   const [quiz, setQuiz] = useState<QuizSpec | null>(pendingTest ?? REMINDED)
-  /** Se está saliendo de un Test JLPT a medias: se pregunta si guardarlo */
-  const [asking, setAsking] = useState(false)
   /** Prueba de nivel cerrada sin crear la cuenta: vuelve la pantalla que la ofrecía */
   const [placementAgain, setPlacementAgain] = useState(false)
   /** Se ha abierto con el enlace de un amigo */
@@ -116,13 +113,12 @@ export default function App({ ready }: { ready: boolean }) {
   /** Sección de Home en la que está lo que se acaba de comprar. `n` cambia cada vez */
   const [place, setPlace] = useState<{ id: WeeklyPlace; n: number }>()
   const openPlace = (id: WeeklyPlace) => { go('temas'); setPlace((p) => ({ id, n: (p?.n ?? 0) + 1 })) }
+  const begin: StartQuiz = (spec) => setQuiz(orResume(spec))
   /** Al salir de un test; si es el de un duelo y queda por hacer, dice dónde encontrarlo y hasta cuándo */
   const closeQuiz = () => {
     const duel = quiz?.duel && getState().duels[quiz.duel]
     setQuiz(null)
-    setAsking(false)
     if (quiz?.jlpt) syncReminder()
-    else if (quiz && unfinishedOf(quiz.scope)) showSnack({ text: 'Test guardado. Lo tienes en Home para continuar.', ms: 3000 })
     if (duel && !duel.mine && !duel.end) showSnack({ text: `Encontrarás el test del duelo en Perfil. ${timeLeft(deadline(duel) - Date.now())} para hacerlo.`, action: 'Ir a Perfil', onAction: openProfile })
   }
   /** Tema abierto desde el camino de niveles, en su pestaña: los del N5 están en Ruta. `n` cambia cada vez */
@@ -151,11 +147,11 @@ export default function App({ ready }: { ready: boolean }) {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} onReels={openReels} home={home.temas} open={topicFor('temas')} place={place} kanji={kanji} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
-          {t.id === 'reels' && <TopicsTab reels from={reels} start={setQuiz} home={home.reels} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => go('ranking')} onAccount={openAccount} />}
-          {t.id === 'ruta' && <RouteTab start={setQuiz} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
-          {t.id === 'ranking' && <RankingView start={setQuiz} dare={dare} onProfile={openProfile} onAccount={openAccount} />}
-          {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} part={part} setPart={setPart} />}
+          {t.id === 'temas' && <TopicsTab start={begin} onReels={openReels} home={home.temas} open={topicFor('temas')} place={place} kanji={kanji} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
+          {t.id === 'reels' && <TopicsTab reels from={reels} start={begin} home={home.reels} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => go('ranking')} onAccount={openAccount} />}
+          {t.id === 'ruta' && <RouteTab start={begin} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
+          {t.id === 'ranking' && <RankingView start={begin} dare={dare} onProfile={openProfile} onAccount={openAccount} />}
+          {t.id === 'perfil' && <ProfileTab start={begin} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} part={part} setPart={setPart} />}
         </main>
         </BackPlace>
       ))}
@@ -170,11 +166,10 @@ export default function App({ ready }: { ready: boolean }) {
       {ready && <>
       {quiz?.mission && !quiz.saved && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.comic && !quiz.saved && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
-        : quiz && <Quiz spec={quiz} onExit={() => (quiz.jlpt && quiz.exam && halfTest(quiz.exam) ? setAsking(true) : closeQuiz())} onRoute={() => { closeQuiz(); openRoute() }} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
+        : quiz && <Quiz spec={quiz} onExit={closeQuiz} onRoute={() => { closeQuiz(); openRoute() }} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
       {path && <LevelPathView onClose={closePath} onTopic={openTopic} />}
-      <BadgeNews start={setQuiz} onTopic={openTopic} paused={!!quiz || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go(getState().unlocked.N4 ? 'temas' : 'ruta') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
-      {asking && quiz?.exam && <SaveAsk spec={quiz} level={quiz.exam} onCancel={() => setAsking(false)} onExit={closeQuiz} />}
-      {placementAgain && <Welcome first="prueba" start={setQuiz} onClose={() => setPlacementAgain(false)} onAccount={openAccount} onKanji={openKanji} />}
+      <BadgeNews start={begin} onTopic={openTopic} paused={!!quiz || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go(getState().unlocked.N4 ? 'temas' : 'ruta') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
+      {placementAgain && <Welcome first="prueba" start={begin} onClose={() => setPlacementAgain(false)} onAccount={openAccount} onKanji={openKanji} />}
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />
       <WordTip />

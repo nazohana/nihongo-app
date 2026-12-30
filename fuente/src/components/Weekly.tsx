@@ -1,12 +1,14 @@
 import { createContext, useContext, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { addDays } from '../lib/badges'
 import { dot, dotted } from '../lib/dot'
-import { Ja } from '../lib/furigana'
+import { Ja, toPlain } from '../lib/furigana'
 import { homePattern } from '../lib/pattern'
 import { WEEKLY_TIMES } from '../lib/pearls'
 import { Deadline } from './Deadline'
 import { OmamoriArt } from './LevelPath'
 import { ShortText } from './ShortText'
+import { GoOn } from './GoOn'
+import { leftText, type Left } from '../lib/unfinished'
 import { Chev, Grade, Icon, ImgTag, Progress, XpIcon } from './ui'
 import './weekly.css'
 
@@ -78,8 +80,21 @@ export function WeeklyModule({ place, img = place, art, over, title, text, prize
   )
 }
 
+export interface CardProps { img: string; /** Trama de detrás, si el dibujo va sin fondo */ art?: CSSProperties; tag: string; title: string; text: ReactNode; place?: string; pct?: number; done?: boolean; week?: string; /** Lo que pasa al tocarla, si hay que decirlo: por qué pregunta sigue o cuánto cuesta */ note?: ReactNode; /** Lo mismo, con aspecto de botón y sin la flecha */ cta?: ReactNode; /** Qué porcentaje acierta todo */ ace?: number; /** Cuánto se lleva hecho */ bar?: { pct: number; label: string }; /** Se puede repetir siempre, como los exámenes: con nota sigue a color */ repeat?: boolean; /** Aún no ha salido */ locked?: boolean; disabled?: boolean; onOpen: () => void }
 /** Tarjeta de un ejercicio semanal o de un examen. `pct`: su nota de esta semana, si está hecho. `week`: la semana en que acaba, para enseñar el tiempo que queda. `place`: la zona de Japón a la que pertenece. */
-export function WeeklyCard({ img, art, tag, title, text, place, pct, done = pct !== undefined, week, note, cta, ace, bar, repeat, locked, disabled, onOpen }: { img: string; /** Trama de detrás, si el dibujo va sin fondo */ art?: CSSProperties; tag: string; title: string; text: ReactNode; place?: string; pct?: number; done?: boolean; week?: string; /** Lo que pasa al tocarla, si hay que decirlo: por qué pregunta sigue o cuánto cuesta */ note?: ReactNode; /** Lo mismo, con aspecto de botón y sin la flecha */ cta?: ReactNode; /** Qué porcentaje acierta todo */ ace?: number; /** Cuánto se lleva hecho */ bar?: { pct: number; label: string }; /** Se puede repetir siempre, como los exámenes: con nota sigue a color */ repeat?: boolean; /** Aún no ha salido */ locked?: boolean; disabled?: boolean; onOpen: () => void }) {
+export function WeeklyCard(props: (CardProps & { left?: Left }) | { /** Está a medias: se continúa o se repite */ left: Left; img: string; art?: CSSProperties; title: string }) {
+  const { left, img, art, title } = props
+  if (left) return (
+    <div className="sub-card weekly-card continue-card" onClick={left.go}>
+      <span className="sub-img"><img src={img} style={art} className={art && 'cut'} alt="" loading="lazy" /><ImgTag text="A medias" /></span>
+      <span className="sub-body">
+        <span className="li-title"><Ja text={title} /></span>
+        <span className="sub-desc">{leftText(left.saved, left.placement)}</span>
+        <GoOn left={left} name={toPlain(title)} />
+      </span>
+    </div>
+  )
+  const { tag, text, place, pct, done = pct !== undefined, week, note, cta, ace, bar, repeat, locked, disabled, onOpen } = props as CardProps
   const over = done && !repeat
   return (
     <button className={`sub-card weekly-card ${over ? 'done' : ''} ${locked ? 'locked' : ''}`} disabled={disabled || locked} onClick={onOpen}>
