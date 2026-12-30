@@ -3,13 +3,17 @@ import { HISTORY } from '../data/history'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
-import { Asked, drawOne, kanjiUnits } from './engine'
+import { Asked, drawOne, grammarUnits, ITEM_BY_ID, kanjiUnits } from './engine'
+import { lessonPrices } from './locks'
+import { blankOf, fillBlank } from './reading'
+import { topicsOf } from '../data/topics'
+import { visibleTopics } from './modules'
 import { giveLevelPrizes } from './levels'
 import { toPlain } from './furigana'
 import { slot } from './pearls'
 import { pick, pickFresh, shuffle } from './random'
 import { addPillXp, getState, level, recordAnswer, totalXp } from './store'
-import type { ItemRef, VocabWord } from './types'
+import type { ItemRef, Subtopic, VocabWord } from './types'
 import { shortEs } from './visual'
 
 /** Lo que da acertar una. Fija: no se multiplica con el X2 ni el X3, que son de los tests */
@@ -17,7 +21,7 @@ export const PILL_XP = 10
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
-export interface Pill { /** De qué es, encima del título */ script: string; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean }[]; /** La solución, para decirla al responder: el carácter y lo que es */ jp: string; note: string; refs: ItemRef[] }
+export interface Pill { /** Es la de la portada: su tipo se alterna con el de la siguiente */ home?: true; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** De qué es, encima del título */ script: string; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean }[]; /** La solución, para decirla al responder: el carácter y lo que es */ jp: string; note: string; refs: ItemRef[] }
 
 /** Los grupos que ya se han practicado o, si no hay ninguno, el primero: nadie recibe algo que aún no ha visto si puede ser otra cosa */
 const known = (ids: string[]) => { const { completed } = getState(), done = ids.filter((id) => id in completed); return done.length ? done : ids.slice(0, 1) }
@@ -52,6 +56,27 @@ function wordPill(): Pill {
 /** Una pregunta nueva para ese sitio */
 export const newPill = (place: PillPlace) => (place === 'reels' ? pick([scriptPill, wordPill, historyPill]) : place === 'historia' ? historyPill : place === 'home' && wordsNext() ? wordPill : scriptPill)()
 
+/** De qué puede ser una de los reels. Se turnan */
+const KINDS = { alfabeto: scriptPill, palabra: wordPill, historia: historyPill, leccion: () => lessonPill() ?? wordPill() }
+/** Una para los reels de Home, de un tipo que no acabe de salir */
+export const feedPill = () => KINDS[pickFresh('pill-tipo', [Object.keys(KINDS) as (keyof typeof KINDS)[]], (x) => x, 2)!]()
+/** La que va tras el primer módulo de la portada */
+export const homePill = (): Pill => ({ ...newPill('home'), home: true })
+
+const plainOf = (jp: string) => toPlain(jp).replace(/\s/g, '')
+/** Una frase de gramática de una lección ya practicada o, si no hay, de la primera abierta. Solo frases y opciones cortas; undefined si no hay ninguna */
+function lessonPill(): Pill | undefined {
+  const s = getState(), shut = lessonPrices(s), open = [...visibleTopics(s, 'N5'), ...(s.unlocked.N4 ? topicsOf('N4').slice(0, visibleTopics(s, 'N4').length) : [])].flatMap((t) => t.subtopics).filter((x) => !x.words && x.items.length && !shut.has(x.id))
+  const ids = known(open.map((x) => x.id)), subs = shuffle(open.filter((x) => ids.includes(x.id)))
+  for (const sub of subs) {
+    const a = drawOne(grammarUnits([sub]).filter((u) => u.src === 'grammar' && !u.item.hide && plainOf(u.item.jp).length <= 18 && u.item.es.length <= 44), new Asked(), () => ['blank'])
+    const item = a && ITEM_BY_ID.get((a.refs[0] as { id: string }).id)
+    if (a?.kind !== 'choice' || !item || a.options.length !== 4 || a.options.some((o) => toPlain(o.text).length > 9)) continue
+    const es = item.es.replace(/\.$/, '')
+    return { script: sub.title.replace(/^[\d.]+\s*/, ''), lesson: sub, title: `Completa: «${es}»`, prompt: fillBlank(item.jp, '＿＿'), ja: true, options: a.options.map((o) => ({ text: o.text, ja: true, correct: o.correct })), jp: fillBlank(item.jp, blankOf(item.jp)!), note: `significa «${es}».`, refs: a.refs }
+  }
+}
+
 function historyPill(): Pill {
   const x = pickFresh('pill-historia', [HISTORY], (y) => y.q, 50)!
   return { script: 'Historia de Japón', history: true, title: x.q, prompt: x.sign, ja: true, options: shuffle(x.options.map((text, i) => ({ text, ja: false, correct: !i }))), jp: x.jp, note: x.note, refs: [] }
@@ -84,8 +109,8 @@ export const useXpInAir = () => air.use() ?? 0
 const setAir = (n: number) => { flying += n; air.set(flying) }
 
 /** Apunta la respuesta: un fallo va a Repaso, como en los tests (los de historia no, que no es temario), y un acierto da su experiencia en ese momento. Devuelve cómo hacerla llegar a la barra de nivel, una sola vez: volando desde un sitio de la pantalla o, sin él, ya. */
-export function answerPill({ refs, words }: Pill, ok: boolean, place: PillPlace): (from?: Element) => void {
-  if (place === 'home') keepLast(words)
+export function answerPill({ refs, words, home }: Pill, ok: boolean, place: PillPlace): (from?: Element) => void {
+  if (place === 'home' || home) keepLast(words)
   const before = level(totalXp(getState())).lv
   recordAnswer(refs, ok, false)
   if (ok) setAir(PILL_XP)
@@ -104,7 +129,7 @@ export function answerPill({ refs, words }: Pill, ok: boolean, place: PillPlace)
 
 /** «+10» que aparece encima de `from`, y encoge y se desvanece hasta la barra de nivel de arriba. En los reels no hay barra: sube y se desvanece */
 function flyXp(from: Element, n: number, land: () => void) {
-  const chip = from.closest('.reels') ? null : document.querySelector('.topbar .level-chip'), a = from.getBoundingClientRect(), b = chip?.querySelector('.spark-bar')?.getBoundingClientRect()
+  const chip = from.closest('.reels, .home-feed.full') ? null : document.querySelector('.topbar .level-chip'), a = from.getBoundingClientRect(), b = chip?.querySelector('.spark-bar')?.getBoundingClientRect()
   if (!a.width || (chip && !b?.width) || matchMedia('(prefers-reduced-motion: reduce)').matches) return land()
   const el = document.createElement('div')
   el.className = 'xp-fly'
