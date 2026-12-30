@@ -90,7 +90,7 @@ export const SOUNDS = {
 } satisfies Record<string, { notes: Note[]; air?: Air[] }>
 export type PrizeSound = keyof typeof SOUNDS
 
-/** Sonidos grabados. Lección acabada: taikos a galope; scripts/taiko.py. Nivel superado: flauta, taikos y un coro que grita «so, so, so, sooo»; lo crea scripts/victoria.py. Invocación: campana, flauta, koto y voces; scripts/invocacion.py */
+/** Sonidos grabados. Lección acabada: taikos a galope; scripts/taiko.py. Nivel superado: flauta, taikos y un coro que grita «so, so, so, sooo»; lo crea scripts/victoria.py. Invocación: taikos y el mismo coro, desde que sale la última pieza; scripts/invocacion.py */
 const FILES: Partial<Record<PrizeSound, string>> = { taiko: './sounds/taiko.m4a', nivel: './sounds/victoria.m4a', invoca: './sounds/invocacion.m4a' }
 const recorded: Partial<Record<PrizeSound, AudioBuffer>> = {}
 /** Deja lista una grabación un poco antes de que haga falta */
@@ -99,6 +99,8 @@ export async function loadPrize(name: PrizeSound) {
   if (!ctx || !file || recorded[name]) return
   try { recorded[name] = await ctx.decodeAudioData(await (await fetch(file)).arrayBuffer()) } catch { /* sin conexión: suena el creado al momento */ }
 }
+/** Si la grabación ya está lista */
+export const hasPrize = (name: PrizeSound) => !!recorded[name]
 
 const LEAD = .02
 /** Lo que está sonando o a punto, para poder cortarlo */
@@ -106,7 +108,7 @@ let outs: GainNode[] = []
 /** Cuántas veces se ha cortado: lo que aún estuviera cargando ya no suena */
 let cuts = 0
 /** Programa un sonido en un contexto de audio y devuelve cuándo acaba */
-export function schedule(ctx: BaseAudioContext, name: PrizeSound, at = ctx.currentTime + LEAD) {
+export function schedule(ctx: BaseAudioContext, name: PrizeSound, at = ctx.currentTime + LEAD, /** Segundo por el que empieza, si es una grabación */ from = 0) {
   const { notes, air = [] }: { notes: Note[]; air?: Air[] } = SOUNDS[name]
   const out = ctx.createGain()
   out.gain.value = 1.2
@@ -118,8 +120,8 @@ export function schedule(ctx: BaseAudioContext, name: PrizeSound, at = ctx.curre
     src.buffer = take
     out.gain.value = .9
     src.connect(out)
-    src.start(at)
-    return at + take.duration
+    src.start(at, from)
+    return at + take.duration - from
   }
   let end = at
   /** Volumen: entra casi de golpe y se apaga poco a poco */
@@ -214,7 +216,7 @@ export async function playLayer(name: Layer) {
 }
 
 /** Hace sonar un premio o un acierto. wait: segundos de espera, para que siga a otro. late: segundos que puede retrasarse; en algunos Android el audio tarda en despertar. */
-export function playPrize(name: PrizeSound, wait = 0, late = .5) {
+export function playPrize(name: PrizeSound, wait = 0, late = .5, /** Segundo por el que empieza una grabación */ from = 0) {
   if (!ctx || !getSettings().prizeSounds || isAudioOff() || document.hidden) return
   const c = ctx, asked = performance.now()
   const go = () => {
@@ -222,7 +224,7 @@ export function playPrize(name: PrizeSound, wait = 0, late = .5) {
     const lag = (performance.now() - asked) / 1000
     if (lag > late + wait) return rest(0)
     if (busy < c.currentTime) outs = []
-    busy = Math.max(busy, schedule(c, name, c.currentTime + LEAD + Math.max(0, wait - lag)))
+    busy = Math.max(busy, schedule(c, name, c.currentTime + LEAD + Math.max(0, wait - lag), from))
     rest(busy - c.currentTime)
   }
   clearTimeout(idle)

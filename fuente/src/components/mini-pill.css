@@ -86,3 +86,44 @@
 }
 /* Una opción de dos líneas no hace más alta la tarjeta */
 .mini-pill:not(.full) .pill-options .card:not(.ja) { padding-block: 2px; line-height: 1.12; }
+/* Las de los tests (lib/pillTests.ts), solo en los reels: con viñetas, con audio, con frases y con ilustraciones para elegir */
+.test .pill-text h2 { font-size: min(var(--title-big), 7.4cqw); line-height: 1.2; }
+.test .pill-text h2 rt, .pill-context rt { color: inherit; }
+.full.test .pill-sign { min-height: 0; }
+.full.test .pill-sign.long { display: block; align-content: center; font-size: min(38px, 8.2cqw, 5vh); line-height: 1.35; text-wrap: balance; }
+.full.test .pill-sign.long:has(ruby) { line-height: 1.75; }
+.pill-context { margin: 8px 0 0; text-align: center; font-weight: 500; font-size: max(14px, calc(17px + var(--fs, 0px))); line-height: 1.35; }
+.pill-listen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.pill-listen .play:first-child { padding: 18px 28px; font-size: max(18px, calc(22px + var(--fs, 0px))); }
+.full.test .panels { flex: 1 1 0; min-height: 0; margin: 14px 0 0; }
+.full.test .panels:has(+ .pill-sign) + .pill-sign { flex: none; margin-top: 12px; }
+.full.test .panels + .pill-sign.long { font-size: min(26px, 6cqw, 3.6vh); }
+.pill-options.stack { grid-template-columns: 1fr; gap: 10px; }
+.full .pill-options.stack .card { min-height: clamp(46px, 7vh, 62px); }
+.full.test .pill-options .card { font-size: max(15px, calc(17px + var(--fs, 0px))); }
+.full.test .pill-options .card.ja { font-size: max(16px, calc(20px + var(--fs, 0px))); }
+.full .pill-options.pics .card { display: grid; justify-items: center; gap: 4px; padding: 6px; font-size: max(13px, calc(15px + var(--fs, 0px))); }
+.pill-options.pics .pic { width: auto; max-width: 100%; height: min(38cqw, 17vh); object-fit: contain; border-radius: 4px; }
+.full.test .panels { container-type: size; grid-template-columns: none; grid-auto-flow: column; place-content: center; width: 100%; max-width: none; }
+.full.test .panel-pic { width: min(100cqw, 100cqh); }
+.full.test .panels-2 .panel-pic { width: min(48cqw, 100cqh); }
+.full.test .panels-3 .panel-pic { width: min(32cqw - 4px, 100cqh); }
+.full.test .pill-ask:has(.pics) .pill-sign { font-size: min(80px, var(--fit) / var(--n), 9.5vh); }
+.full.test .panels ~ .pill-context { margin-top: 4px; }
+/* Pantallas bajas: arriba, a la misma altura que la lupa, y todo más junto */
+@media (max-height: 780px) {
+  .feed-item.reel:has(.test) { padding-top: calc(max(14px, var(--safe-top)) + 6px); padding-bottom: calc(var(--low) + 16px); }
+  .test .pill-over { margin-right: 58px; min-height: 40px; margin-bottom: 4px; }
+  .full.test .pill-ask { gap: 12px; padding-top: 0; }
+  .full.test .pill-text h2 { font-size: min(var(--title-big), 6.4cqw); }
+  .full.test .pill-sign { margin-top: 6px; font-size: min(150px, var(--fit) / var(--n), 13vh); }
+  .full.test .pill-sign.long { font-size: min(38px, 6.6cqw, 4vh); }
+  .full.test .pill-options { gap: 8px; }
+  .full.test .pill-options .card { min-height: 44px; padding-block: 4px; }
+  .full.test .pill-options.stack .card { min-height: 40px; padding-block: 2px; font-size: max(14px, calc(15px + var(--fs, 0px))); }
+  .full.test .pill-options.stack .card.ja { font-size: max(15px, calc(17px + var(--fs, 0px))); }
+  .pill-options.pics .pic { height: min(32cqw, 14vh); }
+  .pill-listen { flex-flow: row wrap; }
+  .pill-listen .play, .pill-listen .play:first-child { padding: 12px 18px; font-size: max(15px, calc(18px + var(--fs, 0px))); }
+}
+.test .pill-options .card { text-wrap: balance; }

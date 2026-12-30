@@ -1,34 +1,45 @@
 import { useEffect, useState } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
-import { Chev, Header, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
-import { MiniPill } from '../components/MiniPill'
+import { WeeklyModule } from '../components/Weekly'
+import { Chev, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
 import { PickingBar, PickingLink, usePicking, type Picking } from '../components/Picking'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { buildKanaTest, buildKanjiTest } from '../lib/engine'
+import { DONE_PCT } from '../lib/lesson'
 import { testLength } from '../lib/pace'
 import { speak } from '../lib/speech'
 import { Ja } from '../lib/furigana'
 import { kanaLine } from '../lib/romaji'
-import { useStore } from '../lib/store'
+import { useStore, type State } from '../lib/store'
 import type { KanjiChar } from '../lib/types'
 
-type Mode = 'hira' | 'kata' | 'kanji'
+export type Script = 'hira' | 'kata' | 'kanji'
 
 /** Las tres subsecciones: nombre en rōmaji y, entre paréntesis, en su propia escritura. */
-const SCRIPTS: { id: Mode; title: string; jp: string; desc: string; img: string; groups: string[] }[] = [
+const SCRIPTS: { id: Script; title: string; jp: string; desc: string; img: string; groups: string[] }[] = [
   { id: 'hira', title: 'Hiragana', jp: 'ひらがな', desc: 'El primero que se aprende. Cada carácter es una sílaba y sirve para las palabras japonesas y la gramática.', img: 'hira-basico', groups: KANA_GROUPS.filter((g) => g.id.startsWith('hira')).map((g) => g.id) },
   { id: 'kata', title: 'Katakana', jp: 'カタカナ', desc: 'Las mismas sílabas con otra forma. Se usa para palabras de otros idiomas y nombres extranjeros.', img: 'kata-extranjero', groups: KANA_GROUPS.filter((g) => g.id.startsWith('kata')).map((g) => g.id) },
   { id: 'kanji', title: 'Kanji', jp: '漢字{かんじ}', desc: 'Caracteres de origen chino. Cada uno tiene un significado y puede leerse de varias formas.', img: 'kanji-lugares', groups: KANJI_GROUPS.map((g) => 'kanji-' + g.id) },
 ]
 
-export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: number; /** Al cambiar, abre los kanji */ kanji?: number }) {
-  const [mode, setMode] = useState<Mode | null>(null)
-  // Al tocar otra vez su pestaña se cierran las pantallas interiores
-  useEffect(() => setMode(null), [home])
-  useEffect(() => { if (kanji) setMode('kanji') }, [kanji])
-  useBack(!!mode, () => setMode(null))
+const doneIn = (groups: string[], completed: Record<string, number>) => groups.filter((g) => (completed[g] ?? 0) >= DONE_PCT).length
+/** El que toca aprender: el primero con grupos por aprobar. Con el N4 abierto ya se leen los dos primeros: kanji */
+const scriptNow = (s: Pick<State, 'completed' | 'unlocked'>) => (s.unlocked.N4 ? undefined : SCRIPTS.find((x) => doneIn(x.groups, s.completed) < x.groups.length)) ?? SCRIPTS[2]
+
+/** Módulo de Home: el botón va al alfabeto que toca; «Ver todos los alfabetos», a la página con los tres */
+export function AlphabetsSection({ onScript, onOpen }: { onScript: (id: Script) => void; onOpen: () => void }) {
+  const { id, title } = useStore(scriptNow)
+  return <WeeklyModule all="Ver todos los alfabetos" place="alfabetos" title="¡Aprende los alfabetos!" text="Hiragana, katakana y kanji, poco a poco." onOpen={onOpen}
+    button={{ label: `Aprender ${title.toLowerCase()}`, onClick: () => onScript(id) }} />
+}
+
+/** Su página, con los tres. `only`: se abre directamente uno, y al volver se sale */
+export function AlphabetsView({ start, only, onBack }: { start: StartQuiz; only?: Script; onBack: () => void }) {
+  const [mode, setMode] = useState<Script | null>(only ?? null)
+  const leave = only ? onBack : () => setMode(null)
+  useBack(!!mode && !only, leave)
   const pick = usePicking()
   // Lo elegido es de una sola página
   useEffect(pick.clear, [mode])
@@ -45,17 +56,17 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
   }
   if (script) return (
     <div className="page detail" key={script.id}>
-      <HeroHeader title={script.title} jp={script.jp} img={`./heads/${script.img}.webp`} bar={<PickingLink pick={pick} />} onBack={() => setMode(null)} />
+      <HeroHeader title={script.title} jp={script.jp} img={`./heads/${script.img}.webp`} bar={<PickingLink pick={pick} />} onBack={leave} />
       {script.id === 'kanji' ? <KanjiSection start={start} pick={pick} onPicked={practice} /> : <KanaSection script={script.id} start={start} pick={pick} onPicked={practice} />}
     </div>
   )
   return (
     <div className="page" key="portada">
-      <Header title="Alfabetos" jp="もじ" />
+      <HeroHeader title="Alfabetos" jp="もじ" img="./heads/alfabetos.webp" onBack={onBack} />
       <p className="alpha-intro">En japonés existen tres tipos de alfabetos, que se mezclan en una misma frase: hiragana, katakana y kanji. Empieza estudiando cada uno por separado, en este orden.</p>
       <div className="sub-grid alpha-list">
         {SCRIPTS.map((s) => {
-          const done = s.groups.filter((g) => (completed[g] ?? 0) >= 80).length
+          const done = doneIn(s.groups, completed)
           return (
             <button key={s.id} className="sub-card" onClick={() => setMode(s.id)}>
               <span className="sub-img"><img src={`./cards/${s.img}.webp`} alt="" /><ImgTag text={done === s.groups.length ? '✓ Completado' : `${done}/${s.groups.length} grupos`} /></span>
@@ -69,12 +80,11 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
           )
         })}
       </div>
-      <MiniPill place="alfabetos" />
     </div>
   )
 }
 
-function KanaSection({ script, start, pick, onPicked }: { script: Exclude<Mode, 'kanji'>; start: StartQuiz; pick: Picking; /** Practica los caracteres elegidos */ onPicked: () => void }) {
+function KanaSection({ script, start, pick, onPicked }: { script: Exclude<Script, 'kanji'>; start: StartQuiz; pick: Picking; /** Practica los caracteres elegidos */ onPicked: () => void }) {
   const groups = KANA_GROUPS.filter((g) => g.id.startsWith(script))
   const [sel, setSel] = useState(new Set<string>())
   const completed = useStore((s) => s.completed)

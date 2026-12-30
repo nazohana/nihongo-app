@@ -8,7 +8,6 @@ import { topicsOf } from './data/topics'
 import { ProfileTab } from './views/Profile'
 import type { PartId } from './views/ProfileParts'
 import { ReviewChip } from './views/Review'
-import { AlphabetsTab } from './views/Alphabets'
 import type { WeeklyPlace } from './views/Media'
 import { RankingView } from './components/Ranking'
 import { RomajiOn } from './lib/furigana'
@@ -43,7 +42,6 @@ import { MissionIntro } from './components/Mission'
 const TABS = [
   { id: 'temas', label: 'Home', icon: 'home' },
   { id: 'reels', label: 'Reels', icon: 'reels' },
-  { id: 'alfabetos', label: 'Alfabetos', icon: 'alfabetos' },
   { id: 'ruta', label: 'Ruta', icon: 'ruta' },
   { id: 'ranking', label: 'Ranking', icon: 'trofeo' },
   { id: 'perfil', label: 'Perfil', icon: 'perfil' },
@@ -74,7 +72,7 @@ export default function App({ ready }: { ready: boolean }) {
   const [calendar, setCalendar] = useState(false)
   /** Apartado de Perfil abierto en su página */
   const [part, setPart] = useState<PartId | null>(null)
-  /** Al subir, Alfabetos se abre en Kanji */
+  /** Al subir, Home se abre en los kanji */
   const [kanji, setKanji] = useState(0)
   /** Al subir, Ranking enseña dónde se reta */
   const [dare, setDare] = useState(0)
@@ -99,7 +97,7 @@ export default function App({ ready }: { ready: boolean }) {
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); setPart(null); go('perfil') }
   const openAccount = () => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }
   const openSettings = () => { openProfile(); setPart('ajustes') }
-  const openKanji = () => { go('alfabetos'); setKanji((n) => n + 1) }
+  const openKanji = () => { go('temas'); setKanji((n) => n + 1) }
   const openStreak = () => { openProfile(); setCalendar(true) }
   const openReview = () => { openProfile(); setReview(true) }
   /** Tocar la pestaña en la que ya se está lleva a su pantalla principal, desde arriba. Desde otra pestaña se vuelve al mismo punto. */
@@ -153,10 +151,9 @@ export default function App({ ready }: { ready: boolean }) {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={setQuiz} onReels={openReels} home={home.temas} open={topicFor('temas')} place={place} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
+          {t.id === 'temas' && <TopicsTab start={setQuiz} onReels={openReels} home={home.temas} open={topicFor('temas')} place={place} kanji={kanji} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
           {t.id === 'reels' && <TopicsTab reels from={reels} start={setQuiz} home={home.reels} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => go('ranking')} onAccount={openAccount} />}
           {t.id === 'ruta' && <RouteTab start={setQuiz} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
-          {t.id === 'alfabetos' && <AlphabetsTab start={setQuiz} home={home.alfabetos} kanji={kanji} />}
           {t.id === 'ranking' && <RankingView start={setQuiz} dare={dare} onProfile={openProfile} onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={setQuiz} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} part={part} setPart={setPart} />}
         </main>

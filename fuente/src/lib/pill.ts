@@ -4,10 +4,8 @@ import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { Asked, drawOne, grammarUnits, ITEM_BY_ID, kanjiUnits } from './engine'
-import { lessonPrices } from './locks'
+import { known, knownLessons, testPill } from './pillTests'
 import { blankOf, fillBlank } from './reading'
-import { topicsOf } from '../data/topics'
-import { visibleTopics } from './modules'
 import { giveLevelPrizes } from './levels'
 import { toPlain } from './furigana'
 import { slot } from './pearls'
@@ -21,15 +19,13 @@ export const PILL_XP = 10
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
-export interface Pill { /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** De qué es, encima del título */ script: string; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean }[]; /** La solución, para decirla al responder: el carácter y lo que es */ jp: string; note: string; refs: ItemRef[] }
+export interface Pill { /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** De qué es, encima del título */ script: string; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** De los tests (lib/pillTests.ts) */ test?: true; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** Con su pronunciación, como todas las frases para viajar */ romaji?: true; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
 
-/** Los grupos que ya se han practicado o, si no hay ninguno, el primero: nadie recibe algo que aún no ha visto si puede ser otra cosa */
-const known = (ids: string[]) => { const { completed } = getState(), done = ids.filter((id) => id in completed); return done.length ? done : ids.slice(0, 1) }
 /** De «ir; marcharse» basta lo primero */
 const short = (es: string) => es.split(/[;,]/)[0]
 
-/** Dónde está: en Alfabetos, solo lo suyo; `historia`, en Home; en los reels, de todo al azar */
-export type PillPlace = 'historia' | 'alfabetos' | 'reels'
+/** Dónde está: `historia`, en Home; en los reels, de todo al azar */
+export type PillPlace = 'historia' | 'reels'
 
 /** Palabras cortas, que caben en la tarjeta. Las del N4, solo con el N4 abierto */
 const fits = (w: VocabWord) => !/[〜~…]/.test(w.jp) && toPlain(w.jp).length <= 7 && shortEs(w.es).length > 0 && shortEs(w.es).length <= 16 && (w.src !== 'N4' || getState().unlocked.N4)
@@ -50,18 +46,18 @@ function wordPill(): Pill {
 }
 
 /** Una pregunta nueva para ese sitio */
-export const newPill = (place: PillPlace) => (place === 'reels' ? pick([scriptPill, wordPill, historyPill]) : place === 'historia' ? historyPill : scriptPill)()
+export const newPill = (place: PillPlace) => (place === 'reels' ? pick([scriptPill, wordPill, historyPill]) : historyPill)()
 
 /** De qué puede ser una de los reels. Se turnan */
 const KINDS = { alfabeto: scriptPill, palabra: wordPill, historia: historyPill, leccion: () => lessonPill() ?? wordPill() }
-/** Una para la pestaña Reels, de un tipo que no acabe de salir */
-export const feedPill = () => KINDS[pickFresh('pill-tipo', [Object.keys(KINDS) as (keyof typeof KINDS)[]], (x) => x, 2)!]()
+let turns = 0
+/** Una para la pestaña Reels: una sí y otra no, de los ejercicios de los tests; las demás, de un tipo de aquí que no acabe de salir */
+export const feedPill = (): Pill => (turns++ % 2 ? testPill() : undefined) ?? KINDS[pickFresh('pill-tipo', [Object.keys(KINDS) as (keyof typeof KINDS)[]], (x) => x, 2)!]()
 
 const plainOf = (jp: string) => toPlain(jp).replace(/\s/g, '')
 /** Una frase de gramática de una lección ya practicada o, si no hay, de la primera abierta. Solo frases y opciones cortas; undefined si no hay ninguna */
 function lessonPill(): Pill | undefined {
-  const s = getState(), shut = lessonPrices(s), open = [...visibleTopics(s, 'N5'), ...(s.unlocked.N4 ? topicsOf('N4').slice(0, visibleTopics(s, 'N4').length) : [])].flatMap((t) => t.subtopics).filter((x) => !x.words && x.items.length && !shut.has(x.id))
-  const ids = known(open.map((x) => x.id)), subs = shuffle(open.filter((x) => ids.includes(x.id)))
+  const subs = shuffle(knownLessons())
   for (const sub of subs) {
     const a = drawOne(grammarUnits([sub]).filter((u) => u.src === 'grammar' && !u.item.hide && plainOf(u.item.jp).length <= 18 && u.item.es.length <= 44), new Asked(), () => ['blank'])
     const item = a && ITEM_BY_ID.get((a.refs[0] as { id: string }).id)

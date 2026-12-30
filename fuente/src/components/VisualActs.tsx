@@ -25,7 +25,7 @@ export function Panels({ images, focus, small }: { images: string[]; focus?: num
           </button>
         ))}
       </div>
-      {zoom && <div className="modal pic-zoom" onClick={() => setZoom(null)}><Pic id={zoom} /></div>}
+      {zoom && createPortal(<div className="modal pic-zoom" onClick={() => setZoom(null)}><Pic id={zoom} /></div>, document.body)}
     </>
   )
 }

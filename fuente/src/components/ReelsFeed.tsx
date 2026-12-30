@@ -19,7 +19,7 @@ const MORE = 12, AHEAD = 5
 /** Deslizamientos seguidos hacia atrás con los que sale «Volver al principio» */
 const UPS = 5
 
-/** Tras los módulos, sin fin: dos mini pills y una lección entera, de temas al azar */
+/** Tras los módulos, sin fin: dos mini pills (una de ellas, de los ejercicios de los tests) y una lección entera, de temas al azar */
 function more(from: number, lessons: Reel[]): FeedItem[] {
   return Array.from({ length: MORE }, (_, i): FeedItem => {
     const id = `${from + i}`
@@ -135,7 +135,7 @@ export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecc
           return (
             <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={pillPattern(pill)}>
               {/* La respondida sigue montada, para que esté igual al volver atrás */}
-              {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MiniPill place="reels" first={pill} onAnswer={() => setAnswered((all) => new Set(all).add(x.id))} onEnd={() => next(i)} onLesson={lesson && (() => start(subTest(lesson)))} /></div>}
+              {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MiniPill place="reels" first={pill} on={on && !hidden} onAnswer={() => setAnswered((all) => new Set(all).add(x.id))} onEnd={() => next(i)} onLesson={lesson && (() => start(subTest(lesson)))} /></div>}
             </section>
           )
         })}
