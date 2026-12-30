@@ -1,5 +1,5 @@
 /** Qué estado de ánimo sale en cada momento y con qué animación, según el espíritu que se lleva (data/animos.ts) */
-import { FACE_MOVES, MOVES, SETS, styleOf, type Animo, type AnimId, type Style, type TestAnimo } from '../data/animos'
+import { inTests, moveOf, SETS, styleOf, type Animo, type AnimId, type Food, type Style, type TestAnimo } from '../data/animos'
 import { animoLines } from '../data/animoVoices'
 import type { SpiritArt } from '../data/spirits'
 import { comboOf, draw } from './pauses'
@@ -8,19 +8,19 @@ import { careOf, spiritOf } from './spirits'
 import { EXAM_PASS, getState } from './store'
 
 /** Lo que se ve: la animación (id) o, si ese espíritu aún no tiene, su cara (art) con el movimiento del estado */
-export type Scene = { animo: Animo; art: SpiritArt; id?: AnimId; /** Lo que dice (data/animoVoices.ts) */ line: string }
+export type Scene = { animo: Animo; art: SpiritArt; id?: AnimId; /** Lo que come */ food?: Food; /** Lo que dice (data/animoVoices.ts) */ line: string }
 
 /** Una escena de ese estado para el espíritu de la foto. Las leyendas usan el gato. done: cuántas acaban de salir, para no repetirlas. */
 export function sceneOf(animo: Animo, done = 1): Scene {
   const art = spiritOf(getState().photo)?.art ?? 'neko'
   const set = SETS[art]?.[animo]
-  const line = animo === 'pensativo' ? '' : draw(`nihongo-dice-${art}-${animo}`, animoLines(art, animo), (x) => x, done)
+  const line = !inTests(animo) ? '' : draw(`nihongo-dice-${art}-${animo}`, animoLines(art, animo), (x) => x, done)
   return set ? { animo, art, line, id: draw(`nihongo-animo-${animo}`, set, (x) => x, done) } : { animo, art, line }
 }
 
 /** Lo que se queda en pantalla una escena que pasa sola, en ms: 5 segundos o, si a esa altura está a medias de un gesto, hasta que lo acabe. La entrada se ve siempre entera. */
-export function sceneMs({ animo, id }: Scene) {
-  const move = id ? MOVES[id] : FACE_MOVES[animo], intro = move.in ?? []
+export function sceneMs(scene: Scene) {
+  const move = moveOf(scene), intro = move.in ?? []
   let t = 0
   for (const [i, { ms }] of [...intro, ...move.loop, ...move.loop].entries()) {
     if (t >= 5000 && i >= intro.length) break
@@ -51,17 +51,19 @@ export function pauseAnimo(hits: boolean[], total: number, gentle = false): Anim
   return pct >= 67 ? 'triste' : pct >= 34 ? 'enfadado' : 'agotado'
 }
 /** Al darle de comer: lo que se ve, y el titular */
-export interface Fed { scene: Scene; title: string }
+export interface Fed { /** Comiéndoselo */ scene: Scene; /** Cómo se queda después, si no es relamiéndose, y a los cuántos ms */ then?: Scene; eatMs: number; title: string }
 /**
- * Lo que pasa al comprar esa comida (su clave), según cómo estaba. Mal: Contento. Contento: Eufórico. Si ya no podía estar mejor, Eufórico también, pero la comida se guarda.
- * Si aún le queda hambre, sigue Triste. Sin valor si quien va en la foto no come (una leyenda).
+ * Lo que pasa al comprar esa comida (su clave), según cómo estaba: se lo come y, si estaba mal, se queda relamiéndose; si estaba contento, Eufórico. Si ya no podía estar mejor, Eufórico también, pero la comida se guarda.
+ * Si aún le queda hambre, Triste. Sin valor si quien va en la foto no come (una leyenda).
  */
 export function fedOf(key: string): Fed | undefined {
   const s = getState(), before = careOf(s), after = careOf({ ...s, pearls: { ...s.pearls, [key]: 0 } })
   if (!before || !after) return
-  if (after.hunger) return { scene: sceneOf('triste'), title: `Se lo ha comido, pero aún tiene hambre de ${after.hunger === 1 ? '1 día' : `${after.hunger} días`}` }
-  if (before.mood === 'feliz' || before.mood === 'flipando') return { scene: sceneOf('euforico'), title: '¡Tu avatar ya estaba muy contento! Guardamos la comida para el día que no practiques' }
-  return { scene: sceneOf(before.mood === 'contento' ? 'euforico' : 'contento'), title: '¡Tu avatar ahora sí está contento, sigue con tus rachas para no hacerle sentir mal!' }
+  const scene: Scene = { ...sceneOf('comiendo'), food: key.includes('dango') ? 'dango' : 'onigiri' }
+  const eaten = { scene, eatMs: (moveOf(scene).in ?? []).reduce((t, b) => t + b.ms, 0) + 500 }
+  if (after.hunger) return { ...eaten, then: sceneOf('triste'), title: `Se lo ha comido, pero aún tiene hambre de ${after.hunger === 1 ? '1 día' : `${after.hunger} días`}` }
+  if (before.mood === 'feliz' || before.mood === 'flipando') return { ...eaten, then: sceneOf('euforico'), title: '¡Tu avatar ya estaba muy contento! Guardamos la comida para el día que no practiques' }
+  return { ...eaten, then: before.mood === 'contento' ? sceneOf('euforico') : undefined, title: '¡Tu avatar ahora sí está contento, sigue con tus rachas para no hacerle sentir mal!' }
 }
 /** Racha: a lo grande en la primera semana, en los 30 días y cada 50 */
 export const streakAnimo = (days: number): Animo => (days === 7 || days === 30 || days % 50 === 0 ? 'euforico' : 'animado')
@@ -77,7 +79,7 @@ const STYLE_LAYER: Record<Style, Layer> = { rock: 'guitarra', canta: 'canto', es
 const ANIMO_LAYER: Record<Exclude<TestAnimo, 'euforico' | 'animado'>, Layer> = { contento: 'comer', triste: 'triste', enfadado: 'enfadado', agotado: 'agotado' }
 const FACE_LAYER: Record<TestAnimo, Layer> = { euforico: 'rebote', animado: 'cascabel', contento: 'suave', triste: 'triste', enfadado: 'enfadado-cara', agotado: 'agotado-cara' }
 export function layerOf({ animo, art, id }: Scene): Layer | undefined {
-  if (animo === 'pensativo') return
+  if (!inTests(animo)) return
   if (!id) return FACE_LAYER[animo]
   if (LAYER[id]) return LAYER[id]
   if (animo === 'euforico' || animo === 'animado') { const style = styleOf(art, animo); return style && STYLE_LAYER[style] }
