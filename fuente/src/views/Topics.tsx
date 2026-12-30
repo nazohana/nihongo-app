@@ -13,8 +13,10 @@ import { Notice } from '../components/Notice'
 import { Price } from '../components/Pearls'
 import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
-import { MissionsSection, SectionPage, WeeklySection, WeeklyView, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
+import { AlphabetsSection, AlphabetsView, type Script } from './Alphabets'
+import { MissionsSection, SectionPage, WeeklySection, WeeklyView, zoneNow, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
+import { Bubbles, type Bubble } from '../components/Bubbles'
 import { ContinueList } from '../components/Continue'
 import { ReelsSection } from '../components/Reels'
 import { MiniPill } from '../components/MiniPill'
@@ -43,9 +45,9 @@ const headOf = (s: Subtopic) => (s.words || patternOf(s.id) ? imgOf(s) : `./head
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para la ruta.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
 
 /** Secciones que se abren desde los headers de Home */
-type Section = WeeklyPlace | 'japon' | 'vocabulario' | 'N5' | 'N4'
+type Section = WeeklyPlace | 'japon' | 'vocabulario' | 'alfabetos' | Script | 'N5' | 'N4'
 
-export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRanking, onShop, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; /** Lo mismo, en la carta que toca */ onRouteNow: () => void; /** Desde la misión del duelo */ onRanking: () => void; onAccount: () => void }) {
+export function TopicsTab({ start, home, open, place, kanji, onRoute, onRouteNow, onRanking, onShop, onAccount }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; /** Al cambiar, abre los kanji */ kanji?: number; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; /** Lo mismo, en la carta que toca */ onRouteNow: () => void; /** Desde la misión del duelo */ onRanking: () => void; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
   const [section, setSection] = useState<Section | null>(null)
@@ -54,6 +56,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRan
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
   useEffect(() => { spot.current = 0; setTopic(null); setSub(null); setSection(null) }, [home])
   useEffect(() => { if (place) { setTopic(null); setSub(null); setSection(place.id) } }, [place])
+  useEffect(() => { if (kanji) { inner.current = 0; setTopic(null); setSub(null); setSection('kanji') } }, [kanji])
   useEffect(() => { if (open) { inner.current = 0; setSection('N4'); setTopic(topicsOf('N4').find((t) => t.id === open.id) ?? null); setSub(null) } }, [open])
   // Al volver de una sección o de un tema, Home sigue donde estaba
   const inside = !!(topic || section)
@@ -68,6 +71,9 @@ export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRan
   const romaji = useContext(RomajiOn)
   const unlocked = useStore((s) => s.unlocked)
   useEffect(markN4, [unlocked.N4])
+  /** Al subir, se abren los reels */
+  const [reels, setReels] = useState(0)
+  const zone = useStore(zoneNow)
 
   if (topic) return (
     // Las frases para viajar llevan siempre su pronunciación
@@ -79,10 +85,26 @@ export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRan
   if (section) {
     const props = { start, onBack: () => setSection(null) }
     return section === 'vocabulario' ? <VocabView {...props} /> : section === 'japon' ? <ZonesView {...props} />
+      : section === 'alfabetos' || section === 'hira' || section === 'kata' || section === 'kanji' ? <AlphabetsView key={section} only={section === 'alfabetos' ? undefined : section} {...props} />
       : section === 'N5' || section === 'N4' ? <PracticeView level={section} onTopic={openTopic} {...props} /> : <WeeklyView place={section} {...props} />
   }
 
   const weekly = (place: WeeklyPlace) => <WeeklySection place={place} start={start} onOpen={openSection(place)} />
+  /** En el orden de sus módulos. Van a su sección; las misiones no tienen y bajan a su módulo */
+  const bubbles: Bubble[] = [
+    { id: 'ruta', label: 'Ruta', onOpen: onRoute },
+    { id: 'alfabetos', label: 'Alfabetos', onOpen: openSection('alfabetos') },
+    { id: 'reels', label: 'Reels', onOpen: () => setReels((n) => n + 1) },
+    { id: 'misiones', label: 'Misiones', onOpen: () => document.getElementById('misiones')?.scrollIntoView({ behavior: 'smooth' }) },
+    { id: 'japon', label: 'Japón', img: `./cards/zona-${zone.id}.webp`, onOpen: openSection('japon') },
+    { id: 'vocabulario', label: 'Vocabulario', onOpen: openSection('vocabulario') },
+    { id: 'karaoke', label: 'Karaoke', onOpen: openSection('karaoke') },
+    { id: 'historietas', label: 'Historietas', onOpen: openSection('historietas') },
+    { id: 'guerrilla', label: 'Viajes', onOpen: () => openTopic(topicsOf('viaje')[0]) },
+    { id: 'gangas', label: 'Tienda', onOpen: onShop },
+    { id: 'n5', label: 'N5', onOpen: openSection('N5') },
+    ...(unlocked.N4 ? [{ id: 'n4', label: 'N4', onOpen: openSection('N4') }] : []),
+  ]
   return (
     <div className="page">
       <section className="hero">
@@ -91,12 +113,14 @@ export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRan
         </div>
       </section>
 
+      <Bubbles items={bubbles} />
       <ContinueList start={start} />
       <NextStop start={start} onOpen={onRoute} />
+      <AlphabetsSection onScript={(id) => openSection(id)()} onOpen={openSection('alfabetos')} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       {accountsEnabled && <StreakOffer />}
       {/* Los headers a todo el ancho (misiones, reels y gangas) nunca van seguidos: siempre hay tarjetas entre ellos */}
-      <ReelsSection start={start} />
+      <ReelsSection start={start} open={reels} />
       <MiniPill place="historia" />
       <MissionsSection start={start} onRoute={onRouteNow} onRanking={onRanking} />
       <ZoneSection start={start} onOpen={openSection('japon')} />

@@ -36,12 +36,14 @@ const mix = (reels: Reel[]): Item[] => reels.flatMap((r, i): Item[] => (i ? [{ i
 const IN_ROW = 5
 
 /** Módulo de Home: una fila de reels. Al tocar uno se abren a pantalla completa, por ese. */
-export function ReelsSection({ start }: { start: StartQuiz }) {
+export function ReelsSection({ start, open }: { start: StartQuiz; /** Al subir, se abren por el primero */ open: number }) {
   const [items, setItems] = useState(() => mix(reelsOf(getState())))
   /** Las preguntas ya respondidas: al cerrar se cambian por otras */
   const used = useRef(new Set<string>())
   const close = () => { setAt(null); if (used.current.size) setItems((all) => all.map((x) => (used.current.has(x.id) ? { id: x.id, pill: newPill('reels') } : x))) }
   const [at, setAt] = useState<number | null>(null)
+  const last = useRef(open)
+  useEffect(() => { if (open > last.current) { last.current = open; setAt(0) } }, [open])
   return (
     <>
       <WeeklyModule place="reels" row title="¿Qué te apetece estudiar?" text="Navega a través de los reels y para donde te interese más." onOpen={() => setAt(0)}>
