@@ -98,6 +98,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRan
       {accountsEnabled && <StreakOffer />}
       <MissionsSection start={start} onRoute={onRouteNow} onRanking={onRanking} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
+      <MiniPill place="historia" />
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
       {weekly('karaoke')}
       {/* Los headers a todo el ancho (misiones, reels y gangas) nunca van seguidos: siempre hay tarjetas entre ellos */}

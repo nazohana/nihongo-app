@@ -1,4 +1,5 @@
-/** Mini pills: una pregunta suelta de alfabetos o de vocabulario con cuatro opciones (components/MiniPill.tsx) */
+/** Mini pills: una pregunta suelta de alfabetos, de vocabulario o de historia con cuatro opciones (components/MiniPill.tsx) */
+import { HISTORY } from '../data/history'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
@@ -6,7 +7,7 @@ import { Asked, drawOne, kanjiUnits } from './engine'
 import { giveLevelPrizes } from './levels'
 import { toPlain } from './furigana'
 import { slot } from './pearls'
-import { pickFresh, shuffle } from './random'
+import { pick, pickFresh, shuffle } from './random'
 import { addPillXp, getState, level, recordAnswer, totalXp } from './store'
 import type { ItemRef, VocabWord } from './types'
 import { shortEs } from './visual'
@@ -16,15 +17,15 @@ export const PILL_XP = 10
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
-export interface Pill { /** De qué es, encima del título */ script: string; /** De vocabulario */ words?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean }[]; /** La solución, para decirla al responder: el carácter y lo que es */ jp: string; note: string; refs: ItemRef[] }
+export interface Pill { /** De qué es, encima del título */ script: string; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean }[]; /** La solución, para decirla al responder: el carácter y lo que es */ jp: string; note: string; refs: ItemRef[] }
 
 /** Los grupos que ya se han practicado o, si no hay ninguno, el primero: nadie recibe algo que aún no ha visto si puede ser otra cosa */
 const known = (ids: string[]) => { const { completed } = getState(), done = ids.filter((id) => id in completed); return done.length ? done : ids.slice(0, 1) }
 /** De «ir; marcharse» basta lo primero */
 const short = (es: string) => es.split(/[;,]/)[0]
 
-/** Dónde está: en Home se alternan alfabetos y vocabulario; en Alfabetos, solo lo suyo; en los reels, al azar */
-export type PillPlace = 'home' | 'alfabetos' | 'reels'
+/** Dónde está: en Home se alternan alfabetos y vocabulario; en Alfabetos, solo lo suyo; `historia` es la otra de Home; en los reels, de todo al azar */
+export type PillPlace = 'home' | 'historia' | 'alfabetos' | 'reels'
 /** Lo último que se ha respondido en Home, para que se alterne también al volver a abrir la app */
 const LAST = 'nihongo-pill-home'
 const wordsNext = () => { try { return localStorage.getItem(LAST) === 'alfabetos' } catch { return false } }
@@ -49,7 +50,12 @@ function wordPill(): Pill {
 }
 
 /** Una pregunta nueva para ese sitio */
-export const newPill = (place: PillPlace) => ((place === 'home' ? wordsNext() : place === 'reels' && Math.random() < .5) ? wordPill() : scriptPill())
+export const newPill = (place: PillPlace) => (place === 'reels' ? pick([scriptPill, wordPill, historyPill]) : place === 'historia' ? historyPill : place === 'home' && wordsNext() ? wordPill : scriptPill)()
+
+function historyPill(): Pill {
+  const x = pickFresh('pill-historia', [HISTORY], (y) => y.q, 50)!
+  return { script: 'Historia de Japón', history: true, title: x.q, prompt: x.sign, ja: true, options: shuffle(x.options.map((text, i) => ({ text, ja: false, correct: !i }))), jp: x.jp, note: x.note, refs: [] }
+}
 
 /** Los alfabetos se turnan y no se repiten los últimos caracteres. */
 function scriptPill(): Pill {
@@ -77,7 +83,7 @@ let flying = 0
 export const useXpInAir = () => air.use() ?? 0
 const setAir = (n: number) => { flying += n; air.set(flying) }
 
-/** Apunta la respuesta: un fallo va a Repaso, como en los tests, y un acierto da su experiencia en ese momento. Devuelve cómo hacerla llegar a la barra de nivel, una sola vez: volando desde un sitio de la pantalla o, sin él, ya. */
+/** Apunta la respuesta: un fallo va a Repaso, como en los tests (los de historia no, que no es temario), y un acierto da su experiencia en ese momento. Devuelve cómo hacerla llegar a la barra de nivel, una sola vez: volando desde un sitio de la pantalla o, sin él, ya. */
 export function answerPill({ refs, words }: Pill, ok: boolean, place: PillPlace): (from?: Element) => void {
   if (place === 'home') keepLast(words)
   const before = level(totalXp(getState())).lv
