@@ -243,7 +243,7 @@ export function boostStart(day = nextBoost(), now = new Date()) {
 }
 
 /* ---------- estado de las ventanas ---------- */
-function slot<T>() {
+export function slot<T>() {
   let value: T | null = null
   const ls = new Set<() => void>()
   return {

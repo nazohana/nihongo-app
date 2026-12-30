@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { Chev, Header, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
+import { MiniPill } from '../components/MiniPill'
 import { PickingBar, PickingLink, usePicking, type Picking } from '../components/Picking'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
@@ -52,6 +53,7 @@ export function AlphabetsTab({ start, home, kanji }: { start: StartQuiz; home?: 
     <div className="page" key="portada">
       <Header title="Alfabetos" jp="もじ" />
       <p className="alpha-intro">En japonés existen tres tipos de alfabetos, que se mezclan en una misma frase: hiragana, katakana y kanji. Empieza estudiando cada uno por separado, en este orden.</p>
+      <MiniPill />
       <div className="sub-grid alpha-list">
         {SCRIPTS.map((s) => {
           const done = s.groups.filter((g) => (completed[g] ?? 0) >= 80).length

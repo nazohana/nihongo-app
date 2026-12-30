@@ -12,7 +12,7 @@ import { FOODS } from '../data/shop'
 import { careOf } from './spirits'
 import { boostProduct, foodProduct, pieceProduct, protectorProduct, type Item } from './products'
 import { entryOf, ME, standings } from './ranking'
-import { getState, notifyTestRecorded, studyDay, update, type State } from './store'
+import { daysXp, getState, notifyTestRecorded, studyDay, update, type State } from './store'
 
 /* ---------- qué necesita cada persona ---------- */
 /** Constancia de los 7 días de antes del lunes: con menos días, o menos seguidos, le cuesta mantener la racha */
@@ -25,9 +25,10 @@ export interface Needs { /** Poca constancia, o la racha cortada y aún se puede
 /** El progreso tal como estaba al empezar ese lunes */
 function before(s: State, week: string): State {
   const log = Object.fromEntries(Object.entries(s.log).filter(([d]) => d < week))
-  const later = Object.entries(s.log).reduce((n, [d, v]) => n + (d < week ? 0 : v[4]), 0)
+  const pills = Object.fromEntries(Object.entries(s.pills).filter(([d]) => d < week))
+  const later = daysXp(s, (d) => d >= week)
   const duels = Object.fromEntries(Object.entries(s.duels).filter(([, d]) => d.end && studyDay(new Date(d.end.at)) < week))
-  return { ...s, log, duels, xp: Math.max(0, s.xp - later), days: s.days.filter((d) => d < week) }
+  return { ...s, log, pills, duels, xp: Math.max(0, s.xp - later), days: s.days.filter((d) => d < week) }
 }
 
 /** Puesto en el ranking al acabar el domingo, contra los rivales de la app: el de verdad depende de la conexión */

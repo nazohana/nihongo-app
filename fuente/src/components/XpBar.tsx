@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { BAR_MS, playPrize } from '../lib/sounds'
 import { level } from '../lib/store'
 import { useBoost, useTotalXp } from '../lib/today'
+import { useXpInAir } from '../lib/pill'
 import { LevelNum } from './ui'
 import { BoostFx } from './BoostFx'
 import { PRIZE_NAME, PrizeArt, useLevelPrizes } from './LevelPath'
@@ -22,7 +23,7 @@ export function LevelBar({ lv, progress, place, goal }: { lv: number; progress: 
 
 /** Nivel en pequeño, a la izquierda de la barra superior. `place`: la sección abierta. */
 export function LevelChip({ onClick, place }: { onClick: () => void; place: string }) {
-  const lv = level(useTotalXp())
+  const lv = level(Math.max(0, useTotalXp() - useXpInAir()))
   const boost = useBoost()
   return (
     <span className="level-chip-box">

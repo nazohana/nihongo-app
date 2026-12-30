@@ -56,6 +56,8 @@ export interface State {
   tests: TestRecord[]
   /** Resumen por día de todos los tests, también de los que ya no están en `tests` (logTests) */
   log: Record<string, DayLog>
+  /** XP de cada día ganada con las mini pills (lib/pill.ts), ya sumada en `xp`. Aparte de `log`, que se rehace con los tests */
+  pills: Record<string, number>
   completed: Record<string, number> // id de subtema/categoría -> mejor % 
   review: Record<string, ReviewEntry>
   /** Quitadas de Repaso con «Aprendida»: cuándo. En negativo, cuándo se deshizo. Evita que vuelvan al sincronizar. */
@@ -86,6 +88,7 @@ const DEFAULT: State = {
   xp: 0,
   tests: [],
   log: {},
+  pills: {},
   completed: {},
   review: {},
   errors: 0,
@@ -276,6 +279,12 @@ export function recordTest(test: TestRecord, completeIds: string[]) {
   queueMicrotask(notifyTestRecorded)
 }
 
+/** Experiencia de una mini pill. No es un test ni cuenta como día de estudio */
+export function addPillXp(n: number) {
+  if (n) update((s) => { s.xp += n; const day = studyDay(); s.pills[day] = (s.pills[day] ?? 0) + n })
+  queueMicrotask(notifyTestRecorded)
+}
+
 export const DEFAULT_NAME = 'ねこまる'
 /** Lo que mide un nombre como mucho; de ahí en adelante se corta con puntos suspensivos */
 export const NAME_MAX = 40
@@ -367,7 +376,10 @@ export function importState(json: string) {
 
 /** Mes en que empezó la app */
 export const FIRST_MONTH = '2026-12'
-type XpSource = Pick<State, 'xp' | 'log' | 'duels' | 'pearls'>
+type XpSource = Pick<State, 'xp' | 'log' | 'pills' | 'duels' | 'pearls'>
+/** XP de los tests y las mini pills de los días que cumplen `when` */
+export const daysXp = (s: Pick<State, 'log' | 'pills'>, when: (day: string) => boolean) =>
+  Object.entries(s.log).reduce((sum, [day, v]) => sum + (when(day) ? v[4] : 0), 0) + Object.entries(s.pills).reduce((sum, [day, n]) => sum + (when(day) ? n : 0), 0)
 /** Puntos de los duelos que terminaron en los días que cumplen `when` */
 const duelXp = (s: XpSource, when: (day: string) => boolean) => Object.values(s.duels).reduce((sum, { end }) => sum + (end && when(studyDay(new Date(end.at))) ? end.xp : 0), 0)
 /** Experiencia ganada por el puesto en el ranking de un mes: experiencia/<AAAA-MM>/<n>, en State.pearls. Sube el nivel, pero no cuenta para ningún ranking ni se multiplica. */
@@ -385,14 +397,14 @@ function prizeXp(s: XpSource, when: (month: string) => boolean) {
 /** Toda la XP, con lo ganado y perdido en duelos y los premios del ranking: con ella sale el nivel. `until`: solo hasta el final de ese mes («AAAA-MM») o año («AAAA»). */
 export function totalXp(s: XpSource, until = '9999') {
   const later = (day: string) => day.slice(0, until.length) > until
-  const after = Object.entries(s.log).reduce((sum, [day, v]) => sum + (later(day) ? v[4] : 0), 0)
+  const after = daysXp(s, later)
   return Math.max(0, Math.max(0, s.xp - after) + duelXp(s, (day) => !later(day))) + prizeXp(s, (month) => !later(month))
 }
 /** XP de un mes («AAAA-MM») o de un año («AAAA»). La del primero es el total hasta entonces, porque sus primeros días no tienen resumen. */
 function periodXp(s: XpSource, period: string) {
   if (FIRST_MONTH.startsWith(period)) return totalXp(s, period)
   const inside = (day: string) => day.startsWith(period)
-  return Math.max(0, Object.entries(s.log).reduce((sum, [day, v]) => sum + (inside(day) ? v[4] : 0), 0) + duelXp(s, inside))
+  return Math.max(0, daysXp(s, inside) + duelXp(s, inside))
 }
 export const thisMonth = () => studyDay().slice(0, 7)
 /** XP de un mes: la que cuenta para el ranking (lib/ranking.ts) */
