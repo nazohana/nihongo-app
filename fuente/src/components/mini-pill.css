@@ -132,3 +132,4 @@
 .full .pill-over { justify-content: center; }
 .full.history .pill-text h2 { justify-content: center; }
 @media (max-height: 780px) { .full.test .pill-over { margin-inline: 54px; gap: 8px; font-size: 13.5px; } }
+@media (max-height: 780px) { .full.history .pill-sign { min-height: 60px; } }

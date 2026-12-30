@@ -11,40 +11,40 @@ import { AsReel } from './Weekly'
 import './reels.css'
 import './reels-feed.css'
 
+export type FeedModule = { id: string; module: () => ReactNode }
 /** Lo que puede ocupar una pantalla: un módulo de Home, una mini pill o una lección */
-export type FeedItem = { id: string; module: () => ReactNode } | { id: string; pill: Pill } | { id: string; reel: Reel }
+type FeedItem = FeedModule | { id: string; pill: Pill } | { id: string; reel: Reel }
 
+/** Uno de cada cinco es un módulo o una lección, empezando por el primero; los demás, preguntas: el 80% */
+const EVERY = 5
 /** Cuántos se añaden cada vez, y con cuántos por delante */
-const MORE = 12, AHEAD = 5
+const MORE = 15, AHEAD = 5
 /** Deslizamientos seguidos hacia atrás con los que sale «Volver al principio» */
 const UPS = 5
 
-/** Tras los módulos, sin fin: dos mini pills (una de ellas, de los ejercicios de los tests) y una lección entera, de temas al azar */
-function more(from: number, lessons: Reel[]): FeedItem[] {
+/** Los siguientes, sin fin. `queue`: los módulos o lecciones que esperan su turno; al acabarse, lecciones al azar */
+function more(from: number, queue: (FeedModule | Reel)[]): FeedItem[] {
   return Array.from({ length: MORE }, (_, i): FeedItem => {
     const id = `${from + i}`
-    if (i % 3 === 2) {
-      if (!lessons.length) lessons.push(...reelsOf(getState()))
-      const reel = lessons.shift()
-      if (reel) return { id, reel }
+    if ((from + i) % EVERY === 0) {
+      if (!queue.length) queue.push(...reelsOf(getState()))
+      const x = queue.shift()
+      if (x) return 'module' in x ? x : { id, reel: x }
     }
     return { id, pill: feedPill() }
   })
 }
 
-/** Con lo que se entra desde Home: la lección tocada y las que la siguen, con una mini pill entre cada dos */
-const fromHome = (reels: Reel[]) => reels.flatMap((reel, i): FeedItem[] => [...(i ? [{ id: `pill-${i}`, pill: feedPill() }] : []), { id: `home-${reel.id}`, reel }])
-
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
- * La pestaña Reels: ocupa toda la pantalla menos la barra de abajo, y cada gesto pasa a otro. `modules` hace los primeros; después siguen sin fin (`more`).
+ * La pestaña Reels: ocupa toda la pantalla menos la barra de abajo, y cada gesto pasa a otro. Cuatro preguntas por cada módulo de `modules` y, cuando se acaban, por cada lección, sin fin (`more`).
  * Al volver al principio con la barra, o al tocar su pestaña, todo se sortea otra vez. Desde la fila de Home (`open`) se entra por la lección tocada.
  */
-export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecciones con las que se entra desde Home, desde la tocada. `n` cambia cada vez */ open?: { reels: Reel[]; n: number }; start: StartQuiz; modules: () => FeedItem[]; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; hidden: boolean }) {
+export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecciones con las que se entra desde Home, desde la tocada. `n` cambia cada vez */ open?: { reels: Reel[]; n: number }; start: StartQuiz; modules: () => FeedModule[]; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; hidden: boolean }) {
   const box = useRef<HTMLDivElement>(null)
-  const lessons = useRef<Reel[]>([])
-  const fresh = (reels?: Reel[]): FeedItem[] => { lessons.current = []; const list = reels ? fromHome(reels) : modules(); return [...list, ...more(list.length, lessons.current)] }
+  const queue = useRef<(FeedModule | Reel)[]>([])
+  const fresh = (reels?: Reel[]) => { queue.current = reels ? [...reels] : modules(); return more(0, queue.current) }
   const [items, setItems] = useState(() => fresh(open?.reels))
   /** Cambia al empezar de nuevo, para que las mini pills no conserven su respuesta */
   const [round, setRound] = useState(0)
@@ -71,7 +71,7 @@ export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecc
     s.at = i
     setNow(i); setUps(s.ups)
   }
-  useEffect(() => { if (now + AHEAD >= items.length) setItems((all) => [...all, ...more(all.length, lessons.current)]) }, [now, items.length])
+  useEffect(() => { if (now + AHEAD >= items.length) setItems((all) => [...all, ...more(all.length, queue.current)]) }, [now, items.length])
 
   useEffect(() => {
     const el = box.current!, s = live.current
