@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { BAR_MS, playPrize } from '../lib/sounds'
 import { level } from '../lib/store'
 import { useBoost, useTotalXp } from '../lib/today'
 import { LevelNum } from './ui'
@@ -43,13 +44,13 @@ export function XpBar({ from, to, onDone, children }: { from: number; to: number
   useEffect(() => {
     if (end <= from || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setXp(end); done.current(); return }
     setXp(from)
-    const TIME = 1500
+    playPrize('barra')
     let frame = 0
     let start: number | undefined
     const step = (now: number) => {
       start ??= now
-      const t = Math.min(1, Math.max(0, (now - start) / TIME))
-      // Acelera hasta el final: si frenara, parecería que se para antes de los textos
+      const t = Math.min(1, Math.max(0, (now - start) / BAR_MS))
+      // El sonido va al mismo paso (barra, en lib/sounds.ts). Acelera hasta el final: si frenara, parecería que se para antes de los textos
       setXp(t < 1 ? from + (end - from) * t ** 1.5 : end)
       if (t < 1) frame = requestAnimationFrame(step)
       else done.current()
