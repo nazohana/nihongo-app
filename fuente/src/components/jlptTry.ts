@@ -24,6 +24,7 @@ export function useJlptTry(level: ExamLevel, start: StartQuiz) {
   const saved = half && { ...half, idx: resumeAt(half) }
   const title = `Test JLPT ${level}`, price = PRICES.jlpt[level]
   const begin = () => start({ title, scope: `jlpt-${level}`, activities: saved?.activities ?? buildJlpt(level), completes: [], exam: level, jlpt: true, saved })
+  const again = () => start({ title, scope: `jlpt-${level}`, activities: saved!.activities, completes: [], exam: level, jlpt: true, again: true })
   const short = useStore((s) => Math.max(0, price - balance(s.pearls)))
   const ready = paid || first || !!free || !!kept
   /** Lo que haya en ese momento: desde la tienda se llega recién comprado */
@@ -40,6 +41,8 @@ export function useJlptTry(level: ExamLevel, start: StartQuiz) {
     title, first, /** Hay un intento abierto */ paid, minutes: MINUTES[level],
     /** El que está a medias en este dispositivo */
     saved,
+    /** Lo mismo, con algo respondido, para su tarjeta */
+    left: saved?.results.some(Boolean) ? { saved, go: begin, again } : undefined,
     /** Comprados y sin empezar */
     kept,
     /** En la tienda: compra uno, que queda guardado */

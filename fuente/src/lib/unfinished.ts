@@ -1,10 +1,11 @@
 /**
- * Prácticas de nivel y pruebas de nivel dejadas a medias, para continuarlas desde Home (components/Continue.tsx) o desde su botón.
- * Se guardan solo en este dispositivo, una por `scope`, con sus preguntas: así una versión nueva de la app no las cambia.
- * El Test JLPT guarda el suyo aparte (saveTest, en jlpt.ts) y también sale en Home. Los demás tests no se guardan: al cerrarlos se avisa (components/LeaveAsk.tsx).
+ * Tests y actividades dejados a medias. Se guardan según se responden; al cerrarlos se pregunta si se quedan guardados (components/SaveAsk.tsx).
+ * Se continúan o se repiten desde la tarjeta de su sección (components/GoOn.tsx), y la burbuja de esa sección, en Home, lleva un badge rojo. Lo que no tiene tarjeta propia sale al principio de su sección (components/Continue.tsx).
+ * Solo en este dispositivo, uno por clave (keyOf), con sus preguntas: así una versión nueva de la app no las cambia. El Test JLPT guarda el suyo aparte (saveTest, en jlpt.ts).
  */
 import { useSyncExternalStore } from 'react'
 import type { QuizSpec } from '../components/Quiz'
+import { weekOf } from './badges'
 import type { Activity } from './types'
 
 export type UnfinishedSpec = QuizSpec & { saved: NonNullable<QuizSpec['saved']> }
@@ -15,17 +16,24 @@ const KEY = 'nihongo-a-medias-1'
 export const KEEP_DAYS = 7
 const MAX_AGE = KEEP_DAYS * 24 * 3600 * 1000
 /** Para no llenar el espacio del dispositivo */
-const MAX = 12
+const MAX = 24
 const KINDS: Record<Activity['kind'], true> = { choice: true, pairs: true, write: true, order: true, match: true, sequence: true, song: true, talk: true }
 
-/** Con estas preguntas o más, un test se guarda */
-const LONG = 30
-/** Las prácticas de N5 y N4 y los tests largos, como la prueba de nivel. Un test corto se hace de una vez. */
-export const canKeep = (s: QuizSpec) => !s.jlpt && !s.duel && (!!s.exam || s.activities.length >= LONG)
+/** El Test JLPT guarda el suyo aparte */
+export const canKeep = (s: QuizSpec) => !s.jlpt
+/** Lo de cada semana cuenta para ella: solo se continúa hasta el lunes */
+const inWeek = ({ mission, weekly }: QuizSpec) => { const week = mission?.week ?? weekly?.split('@')[1]; return !week || week === weekOf() }
+
+/** Con lo que se busca cada uno, casi siempre su `scope`. Lo de las zonas de Japón lleva detrás «@ruta»: una canción puede estar además en Karaoke. Un test de varias lecciones de una ruta lleva «+», para no confundirlo con el suyo */
+export function keyOf({ scope, mission, completes }: QuizSpec): string {
+  if (mission) return `mision-${mission.theme.id}`
+  if (/^(song|story)-/.test(scope) && completes.some((x) => x.endsWith('@ruta'))) return scope + '@ruta'
+  return /^t\d/.test(scope) && !completes.length ? scope + '+' : scope
+}
 
 const valid = ({ at, spec }: Entry) => {
   const s = spec.saved
-  return Date.now() - at < MAX_AGE && canKeep(spec) && s.idx < s.activities.length && s.activities.every((a) => a.kind in KINDS) && s.results.some(Boolean)
+  return Date.now() - at < MAX_AGE && inWeek(spec) && s.idx < s.activities.length && s.activities.every((a) => a.kind in KINDS) && s.results.some(Boolean)
 }
 function load(): Entry[] {
   try { return (JSON.parse(localStorage.getItem(KEY) ?? '[]') as Entry[]).filter(valid) } catch { return [] }
@@ -33,32 +41,50 @@ function load(): Entry[] {
 
 /** Del más reciente al más antiguo */
 let entries = load()
-// Los tests cortos que guardaban las versiones anteriores, y lo caducado, se borran
-try { if (localStorage.getItem(KEY)) localStorage.setItem(KEY, JSON.stringify(entries)) } catch { /* se quitan al guardar el siguiente */ }
 const listeners = new Set<() => void>()
 function set(next: Entry[]) {
   entries = next
-  try { localStorage.setItem(KEY, JSON.stringify(entries)) } catch { /* sin espacio: se podrá continuar mientras no se cierre la app */ }
+  // Sin espacio, se olvidan los más antiguos
+  for (let n = entries.length; n >= 0; n = n > 1 ? n >> 1 : n - 1) {
+    try { localStorage.setItem(KEY, JSON.stringify(entries.slice(0, n))); break } catch { /* con menos */ }
+  }
   listeners.forEach((f) => f())
 }
+/** Ha cambiado un Test JLPT guardado: quien enseña lo que está a medias se pone al día */
+export const touchUnfinished = () => { entries = [...entries]; listeners.forEach((f) => f()) }
 
-export const keepUnfinished = (spec: UnfinishedSpec) => set([{ at: Date.now(), spec }, ...entries.filter((e) => e.spec.scope !== spec.scope)].slice(0, MAX))
-export const dropUnfinished = (scope: string) => { if (entries.some((e) => e.spec.scope === scope)) set(entries.filter((e) => e.spec.scope !== scope)) }
+export const keepUnfinished = (spec: UnfinishedSpec) => set([{ at: Date.now(), spec }, ...entries.filter((e) => keyOf(e.spec) !== keyOf(spec))].slice(0, MAX))
+export const dropUnfinished = (key: string) => { if (entries.some((e) => keyOf(e.spec) === key)) set(entries.filter((e) => keyOf(e.spec) !== key)) }
 /** Al borrar el progreso o cambiar de cuenta */
-export const dropAllUnfinished = () => set([])
+export const dropAllUnfinished = () => { localStorage.removeItem(SEEN); set([]) }
 
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f) } }
-/** El test a medias con ese `scope`, fuera de los componentes */
-export const unfinishedOf = (scope: string) => entries.find((e) => e.spec.scope === scope && valid(e))?.spec
-/** El último test a medias que cumple `has` */
-export function useUnfinished(has: (scope: string) => boolean): UnfinishedSpec | undefined {
-  return useSyncExternalStore(subscribe, () => entries.find((e) => has(e.spec.scope) && valid(e))?.spec)
+/** El que está a medias con esa clave (keyOf), fuera de los componentes */
+export const unfinishedOf = (key: string) => entries.find((e) => keyOf(e.spec) === key && valid(e))?.spec
+const useEntries = () => useSyncExternalStore(subscribe, () => entries).filter(valid)
+/** Todos, del más reciente al más antiguo */
+export const useAllUnfinished = () => useEntries().map((e) => e.spec)
+
+/** Algo a medias, con lo que hacen sus dos botones */
+export interface Left { saved: UnfinishedSpec['saved']; placement?: boolean; go: () => void; again: () => void }
+/** Lo que está a medias: `of`, lo de una tarjeta, por su clave; `last`, cuándo se tocó por última vez algo de una sección */
+export function useLefts(start: (spec: QuizSpec) => void) {
+  const list = useEntries()
+  return {
+    of: (key: string): Left | undefined => { const spec = list.find((e) => keyOf(e.spec) === key)?.spec; return spec && { saved: spec.saved, go: () => start(resume(spec)), again: () => start(restart(spec)) } },
+    last: (has: (key: string) => boolean) => list.find((e) => has(keyOf(e.spec)))?.at,
+  }
 }
 
-/** Todos, del más reciente al más antiguo */
-export const useAllUnfinished = () => useSyncExternalStore(subscribe, () => entries).filter(valid).map((e) => e.spec)
+/* ---------- el orden de las burbujas de Home ---------- */
+const SEEN = 'nihongo-burbujas-1'
+/** Cuándo tuvo cada sección algo a medias por última vez, aunque ya se haya terminado */
+export const badgeTimes = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '{}') } catch { return {} } }
+export const saveBadgeTimes = (times: Record<string, number>) => { try { localStorage.setItem(SEEN, JSON.stringify(times)) } catch { /* sin espacio: vuelven a su orden */ } }
 
 export const pendingOf = ({ saved }: Pick<UnfinishedSpec, 'saved'>) => saved.activities.length - saved.results.filter(Boolean).length
+/** «Te quedan 5 de 8 preguntas». De la prueba de nivel no se dice cuántas tiene */
+export const leftText = (saved: UnfinishedSpec['saved'], placement?: boolean) => { const n = pendingOf({ saved }); return placement ? `Vas por la pregunta ${resumeAt(saved) + 1}` : n > 1 ? `Te quedan ${n} de ${saved.activities.length} preguntas` : n ? 'Te queda 1 pregunta' : 'Lo has respondido todo' }
 
 /** Por dónde se sigue: la primera pregunta sin responder. Con todas respondidas, la última, desde la que se ve el resultado. */
 export const resumeAt = ({ idx, results, activities }: Pick<UnfinishedSpec['saved'], 'idx' | 'results' | 'activities'>) => (results[idx] ? Math.min(idx + 1, activities.length - 1) : idx)
@@ -67,3 +93,10 @@ export const continueLabel = (s: UnfinishedSpec['saved']) => (pendingOf({ saved:
 /** Lo mismo, donde ya se dice por qué pregunta va: «Continuar test» */
 export const goOn = (s: UnfinishedSpec['saved'], what: string) => (pendingOf({ saved: s }) ? `Continuar ${what}` : 'Ver el resultado')
 export const resume = (spec: UnfinishedSpec): QuizSpec => ({ ...spec, activities: spec.saved.activities, saved: { ...spec.saved, idx: resumeAt(spec.saved) } })
+/** Las mismas preguntas, desde la primera. Lo guardado no se pierde hasta que se responde */
+export const restart = (spec: UnfinishedSpec): QuizSpec => ({ ...spec, activities: spec.saved.activities, saved: undefined, again: true })
+/** Lo que se empieza desde cualquier sitio: si es una lección, canción o historieta que está a medias, sigue por donde iba. Lo que se elige a mano empieza siempre de nuevo */
+export function orResume(spec: QuizSpec): QuizSpec {
+  const whole = spec.mission || spec.comic || spec.completes.includes(spec.scope), left = whole && !spec.saved && !spec.again && unfinishedOf(keyOf(spec))
+  return left ? resume(left) : spec
+}

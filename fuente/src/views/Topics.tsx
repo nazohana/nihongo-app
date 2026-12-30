@@ -17,7 +17,7 @@ import { AlphabetsSection, AlphabetsView, type Script } from './Alphabets'
 import { MissionsSection, MissionsView, SectionPage, WeeklySection, WeeklyView, zoneNow, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
 import { Bubbles, type Bubble } from '../components/Bubbles'
-import { ContinueList } from '../components/Continue'
+import { ContinueIn, ContinueLevel } from '../components/Continue'
 import { ReelsSection } from '../components/Reels'
 import { ReelsFeed, type FeedItem } from '../components/ReelsFeed'
 import { feedPill } from '../lib/pill'
@@ -25,6 +25,11 @@ import { reelsOf, type Reel } from '../lib/reels'
 import { MiniPill } from '../components/MiniPill'
 import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
+import { GoOn, moduleGo } from '../components/GoOn'
+import { halfTest } from '../lib/reminders'
+import { missionsOf } from '../lib/missions'
+import { weekOf } from '../lib/badges'
+import { useLefts } from '../lib/unfinished'
 import { DealsSection } from '../components/Deals'
 import { DONE_PCT, dueOf, isLearned, hasContent, subTest, testName, topicTest } from '../lib/lesson'
 import { askLesson, lessonPrices } from '../lib/locks'
@@ -75,7 +80,7 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
   const romaji = useContext(RomajiOn)
   const unlocked = useStore((s) => s.unlocked)
   useEffect(markN4, [unlocked.N4])
-  const zone = useStore(zoneNow)
+  const zone = useStore(zoneNow), { last } = useLefts(start)
 
   const page = topic ? (
     // Las frases para viajar llevan siempre su pronunciación
@@ -109,6 +114,21 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
   // Los reels se quedan montados bajo sus secciones, para seguir por el mismo
   if (reels) return <>{page}<ReelsFeed start={start} modules={modules} open={from} home={home} hidden={inside} /></>
   if (page) return page
+  /** Las de un nivel: su práctica, su Test JLPT y, en el N4, sus lecciones; las del N5 están en la Ruta */
+  const lastIn = (level: 'N5' | 'N4') => Math.max(last((key) => key === `exam-${level}` || key === `nivel-${level}` || (level === 'N4' && topicsOf('N4').some((t) => key.startsWith(t.id)))) ?? 0, halfTest(level)?.at ?? 0) || undefined
+  const missions = missionsOf(getState(), weekOf()).map((m) => m.kind === 'duelo' ? 'duelo' : m.id)
+  /** Cuándo se dejó algo a medias en cada sección: su burbuja lleva el badge */
+  const at: Record<string, number | undefined> = {
+    ruta: last((key) => key.startsWith('torii-') || topicsOf('N5').some((t) => key.startsWith(t.id))),
+    alfabetos: last((key) => /^(hira|kata|kanji)/.test(key)),
+    misiones: last((key) => !/^t\d/.test(key) && missions.includes(key)),
+    japon: last((key) => key.startsWith('mision-') || key.endsWith('@ruta')),
+    vocabulario: last((key) => key.startsWith('voc')),
+    karaoke: last((key) => /^song-[^@]*$/.test(key)),
+    historietas: last((key) => /^story-[^@]*$/.test(key)),
+    guerrilla: last((key) => key.startsWith(TRAVEL)),
+    n5: lastIn('N5'), n4: lastIn('N4'),
+  }
   /** En el orden de sus módulos. Van a su sección */
   const bubbles: Bubble[] = [
     { id: 'ruta', label: 'Ruta', onOpen: onRoute },
@@ -132,8 +152,7 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
         </div>
       </section>
 
-      <Bubbles items={bubbles} />
-      <ContinueList start={start} />
+      <Bubbles items={bubbles.map((b) => ({ ...b, at: at[b.id] }))} />
       <NextStop start={start} onOpen={onRoute} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       {accountsEnabled && <StreakOffer />}
@@ -160,7 +179,7 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
 function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | 'N4'; start: StartQuiz; onBack: () => void; onTopic: (t: Topic) => void }) {
   const state = useStore((s) => s), { completed } = state
   const lv = levelOf(useTotalXp()).lv, next = levelsToNext(state, name), list = visibleTopics(state, name)
-  const low = name.toLowerCase()
+  const low = name.toLowerCase(), { last } = useLefts(start)
   const progress = (t: Topic) => ({
     done: t.subtopics.filter((s) => isLearned(completed, s.id)).length,
     // Aprobar el test del tema lo completa aunque no se hayan hecho los subtemas por separado.
@@ -176,6 +195,7 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
   }
   return (
     <SectionPage title={`Practicar ${name}`} jp={`${name}の練習{れんしゅう}`} img={`practica-${low}`} lead="Toca una ruta para ver su teoría y practicarla. Al final te espera el examen." onBack={onBack}>
+      <ContinueLevel start={start} level={name} />
       <ol className="topic-grid">
         {list.map((t, i) => {
           const { done, complete } = progress(t), omamori = omamoriOf(t)
@@ -183,7 +203,7 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
             <li key={t.id} value={numOf(t)} className={`topic-step ${complete ? 'done' : ''}`}>
               <span className="tc-num" aria-hidden>{numOf(t)}</span>
               <button className={`topic-card ${complete ? 'done' : ''}`} onClick={() => ready(t) && onTopic(t)}>
-                <Cover id={t.id} tag={complete ? '✓ Completada' : undefined} />
+                <Cover id={t.id} tag={last((key) => key.startsWith(t.id)) ? 'A medias' : complete ? '✓ Completada' : undefined} />
                 <Grade pct={completed[t.id]} />
                 <span className="tc-body">
                   <span className="tc-title">{t.title}</span>
@@ -210,10 +230,10 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
 
 /** Entrada a la pestaña Ruta, con los temas del N5 */
 function RouteCard({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) {
-  const step = pointNow(useStore((s) => s)), gift = step?.kind === 'gift' && step
+  const step = pointNow(useStore((s) => s)), gift = step?.kind === 'gift' && step, left = useLefts(start).of(step?.id ?? 'exam-N5')
   return (
     <WeeklyModule all="Ver toda la Ruta" place="ruta" img="japon" title="¿A qué esperas? Aprende ya japonés" text={gift ? `Tienes un omamori por abrir en la ruta «${gift.topic.title}». Ábrelo para seguir el camino.` : step ? `Paso a paso, como recomiendan. Tu próxima lección es «${lessonName(step)}», de la ruta «${step.topic.title}».` : 'Has hecho todas las lecciones abiertas. ¡Repásalas para no olvidarlas!'} onOpen={onOpen}
-      button={gift ? { label: 'Abrir el omamori', onClick: () => claimTopicOmamori(gift.topic.id) } : { label: step ? 'Hacer la lección' : 'Repasar el N5', onClick: () => start(step ? testOf(step) : practice()) }} />
+      {...moduleGo(gift ? undefined : left, gift ? { label: 'Abrir el omamori', onClick: () => claimTopicOmamori(gift.topic.id) } : { label: step ? 'Hacer la lección' : 'Repasar el N5', onClick: () => start(step ? testOf(step) : practice()) })} />
   )
 }
 
@@ -233,29 +253,35 @@ function TopicOmamori({ pair: [first, last], status }: { pair: [Topic, Topic]; s
 /** Japonés de guerrilla: el grupo de frases que toca; «Ver todas las frases» abre el tema entero. */
 function TravelCard({ start, onOpen }: { start: StartQuiz; onOpen: (t: Topic) => void }) {
   const [topic] = topicsOf('viaje'), sub = useStore((s) => dueOf(topic.subtopics, s.completed))
-  return <WeeklyModule all="Ver todas las frases" place="guerrilla" title={topic.title} text={`Lo básico para viajar a Japón. Te toca «${sub.title}»: ${TRAVEL_DESC[sub.id][0].toLowerCase()}${TRAVEL_DESC[sub.id].slice(1)}`} onOpen={() => onOpen(topic)} button={{ label: 'Practicar estas frases', onClick: () => start(subTest(sub)) }} />
+  const left = useLefts(start).of(sub.id)
+  return <WeeklyModule all="Ver todas las frases" place="guerrilla" title={topic.title} text={`Lo básico para viajar a Japón. Te toca «${sub.title}»: ${TRAVEL_DESC[sub.id][0].toLowerCase()}${TRAVEL_DESC[sub.id].slice(1)}`} onOpen={() => onOpen(topic)} {...moduleGo(left, { label: 'Practicar estas frases', onClick: () => start(subTest(sub)) })} />
 }
 
 export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start: StartQuiz; onBack: () => void; onSub: (s: Subtopic) => void }) {
   const avail = topic.subtopics.filter(hasContent)
   const state = useStore((s) => s), { completed } = state, prices = useMemo(() => lessonPrices(state), [state])
   const [sel, setSel] = useState(() => new Set(avail.map((s) => s.id).filter((id) => !prices.has(id))))
+  const { of } = useLefts(start)
   const begin = () => start(topicTest(topic, avail.filter((s) => sel.has(s.id))))
   const grid = (
     <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
-      items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), art: patternOf(s.id), pct: completed[s.id], learned: isLearned(completed, s.id) && (completed[s.id] ?? 0) < DONE_PCT, disabled: !hasContent(s), price: prices.get(s.id) }))}
+      items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), art: patternOf(s.id), pct: completed[s.id], learned: isLearned(completed, s.id) && (completed[s.id] ?? 0) < DONE_PCT, disabled: !hasContent(s), price: prices.get(s.id), left: of(s.id) }))}
       onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)} />
   )
+  /** El test de toda la ruta, o de varias de sus lecciones */
+  const mixed = <ContinueIn start={start} has={(key) => key === topic.id || key === topic.id + '+'} img={patternOf(topic.id) ? cutOf(topic.id) : coverOf(topic.id)} art={patternOf(topic.id)} />
   // La de guerrilla va al grano: bajo la cabecera, una frase y las tarjetas
   if (topic.id === TRAVEL) return (
     <div className="page detail">
       <HeroHeader title={topic.title} jp={topic.jp} img="./heads/t00.webp" lead={topic.intro} bar onBack={onBack} />
+      {mixed}
       {grid}
     </div>
   )
   return (
     <div className="page detail">
       <HeroHeader title={topic.title} jp={topic.jp} img={patternOf(topic.id) ? cutOf(topic.id) : coverOf(topic.id)} art={patternOf(topic.id)} bar onBack={onBack} />
+      {mixed}
       <section className="card-section">
         <h2>Introducción</h2>
         <Markdown text={topic.intro} />
@@ -274,7 +300,7 @@ export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub:
   // Recién pagada sigue en sepia hasta que se cierra su ventana, que es la que enseña cómo se abre
   const paying = useCart()?.lesson, held = useRef(now)
   if (!paying) held.current = now
-  const price = held.current
+  const price = held.current, left = useLefts(start).of(sub.id)
   return (
     <div className="page detail">
       <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} lead={descOf(sub) && <Es text={descOf(sub)} />} shut={!!price} bar onBack={onBack} />
@@ -288,7 +314,7 @@ export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub:
         )}
       </div>
       <div className="sticky-cta">
-        {price ? <button className="btn primary wide" onClick={() => askLesson({ id: sub.id, title: sub.title.replace(/^[\d.]+\s*/, ''), img: imgOf(sub), price }, () => {})}><span className="buy-label">Desbloquear por <Price n={price} /></span></button> : <button className="btn primary wide" onClick={() => start(subTest(sub))}>
+        {price ? <button className="btn primary wide" onClick={() => askLesson({ id: sub.id, title: sub.title.replace(/^[\d.]+\s*/, ''), img: imgOf(sub), price }, () => {})}><span className="buy-label">Desbloquear por <Price n={price} /></span></button> : left ? <GoOn wide left={left} /> : <button className="btn primary wide" onClick={() => start(subTest(sub))}>
           Practica este subtema ({testLength()} actividades) {pct !== undefined && <small>· mejor: {pct}%</small>}
         </button>}
       </div>

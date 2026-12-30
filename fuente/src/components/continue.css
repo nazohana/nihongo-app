@@ -1,4 +1,4 @@
-/* Lo que se ha dejado a medias, en Home, y el aviso al cerrar un Test JLPT */
+/* Lo que se ha dejado a medias y el aviso al cerrar un test */
 .continue-list { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; margin: 0 0 20px; }
 .continue-card { cursor: pointer; color: var(--ink); }
 .continue-card :is(.li-title, .sub-desc) { padding-right: 0; }
@@ -17,3 +17,7 @@
 :is(.save-ask, .terms, .account-modal) h2 { font: var(--font-page); }
 .save-ask h2 { margin: 0; }
 .save-ask p { margin: 12px 0 20px; line-height: 1.45; }
+.page > .go-wide { margin: 0 0 18px; }
+.go-wide { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.go-wide .btn { padding-inline: 8px; }
+.continue-in { margin-top: 0; }

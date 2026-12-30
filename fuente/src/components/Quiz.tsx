@@ -44,8 +44,8 @@ import { ClipPlayer } from './ClipPlayer'
 import { Pager, usePageActive } from './Pager'
 import { Join } from './Join'
 import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTest'
-import { LeaveAsk } from './LeaveAsk'
-import { canKeep, dropUnfinished, keepUnfinished } from '../lib/unfinished'
+import { SaveAsk } from './SaveAsk'
+import { canKeep, dropUnfinished, keepUnfinished, keyOf } from '../lib/unfinished'
 import { NoSound } from './NoSound'
 import { VoiceTip, countVoiceTip } from './VoiceHelp'
 import { Gambare } from './Gambare'
@@ -76,6 +76,8 @@ export interface QuizSpec {
   mission?: { /** Falta si no es la de esta semana */ week?: string; theme: Theme; stage: number }
   /** Canción o historieta: su clave de esta semana en State.completed (weekScore, en lib/weekly.ts) */
   weekly?: string
+  /** «Repetir» algo a medias: empieza de nuevo en vez de seguir (orResume) */
+  again?: boolean
   /** Prueba de nivel (lib/placement.ts): el tema de cada pregunta. Al terminar pone nota a los temas. */
   placement?: string[]
   /** La pregunta de más de cada tema de la prueba de nivel, para cuando hay dudas (needsSpare) */
@@ -141,13 +143,13 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     setPause(null)
   }
   const jlptLevel = spec.jlpt ? spec.exam : undefined
-  /** Se está cerrando un test que no se guarda, con algo respondido: se avisa de que se pierde */
+  /** Se está cerrando con algo respondido: se pregunta si guardarlo */
   const [leaving, setLeaving] = useState(false)
-  const exit = () => { if (!ending && waiting === null && !jlptLevel && !canKeep(spec) && results.some(Boolean)) setLeaving(true); else leave() }
+  const exit = () => { if (!ending && waiting === null && results.some(Boolean)) setLeaving(true); else leave() }
   useBack(true, exit)
   useEffect(() => {
     const keep = canKeep(spec) && results.some(Boolean)
-    if (ending || waiting !== null || !(jlptLevel || keep)) return
+    if (ending || waiting !== null || !(jlptLevel ? !spec.again || results.some(Boolean) : keep)) return
     // Lo ya respondido se guarda como se preguntó, con audio o sin él
     const save = { activities: plan.acts.map((x, i) => (results[i] ? acts[i] : x)), results, idx, score, parts: parts.current, seconds: Math.round((Date.now() - start.current) / 1000) }
     if (jlptLevel) { saveTest(jlptLevel, save); syncReminder(jlptLevel) }
@@ -214,7 +216,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     setResults(left)
     if (i < idx) { setIdx(idx - 1); setView(idx - 1) }
     setSwaps((n) => n + 1)
-    if (canKeep(spec) && !left.some(Boolean)) dropUnfinished(spec.scope)
+    if (canKeep(spec) && !left.some(Boolean)) dropUnfinished(keyOf(spec))
     showSnack({ text: i < idx ? 'Gracias por avisar. La hemos cambiado por otra, que va después de esta.' : 'Gracias por avisar. Aquí tienes otra pregunta.', ms: 4000 })
   }
   /** La pregunta de más del tema que se acaba, si hace falta en la prueba de nivel */
@@ -242,7 +244,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const seconds = Math.round((Date.now() - start.current) / 1000)
     if (needsAccount()) {
       keepTest({ ...spec, placement: plan.topics, saved: { activities: plan.acts, results, idx, score, parts: parts.current, seconds } })
-      dropUnfinished(spec.scope)
+      dropUnfinished(keyOf(spec))
       setWaiting(seconds)
     } else finish(seconds)
   }
@@ -281,7 +283,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     // La misión de esta semana queda apuntada con su tema
     if (mission) update((s) => { s.pearls[mission] = 0 })
     if (jlptLevel) saveTest(jlptLevel, null)
-    else if (canKeep(spec)) dropUnfinished(spec.scope)
+    else if (canKeep(spec)) dropUnfinished(keyOf(spec))
     if (spec.duel) playDuel(spec.duel, score, total)
     if (spec.exam) recordExam(spec.exam, Math.round((score / total) * 100), jlptLevel && jlptScore(jlptLevel, parts.current))
     if (spec.placement || jlptLevel === 'N5') place()
@@ -391,7 +393,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
         <Pager view={view} pages={pages} paused={!!pause || flag !== null} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
       </ExamHelp>
       {flag !== null && <ReportSheet onPick={(kind) => report(flag, kind)} onClose={closeFlag} />}
-      {leaving && <LeaveAsk duel={!!spec.duel} onStay={() => setLeaving(false)} onExit={onExit} />}
+      {leaving && <SaveAsk spec={spec} done={results.filter(Boolean).length} total={total} onCancel={() => setLeaving(false)} onExit={onExit} />}
       {pause && <Gambare scene={pause.scene} onClose={resume} />}
       {after.at >= 0 && <AfterTest key={after.at} step={after.steps[after.at]} onClose={leave} onRate={rate} onRoute={onRoute} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
