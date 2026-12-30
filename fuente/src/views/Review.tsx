@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { Header, Icon } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
 import { showSnack } from '../components/Snackbar'
-import { markLearned, refKey, toggleMark, useStore, type ReviewEntry } from '../lib/store'
+import { clearReviewAdded, markLearned, reviewAdded, subscribe, refKey, toggleMark, useStore, type ReviewEntry } from '../lib/store'
 import { testLength } from '../lib/pace'
 import { buildReviewTest, ITEM_BY_ID, VOCAB_BY_ID, KANA_BY_ID, KANJI_BY_ID } from '../lib/engine'
 import { describeJlpt, jlptSkill } from '../lib/jlpt'
@@ -60,12 +60,36 @@ export function ReviewBanner({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-/** Repaso en la barra superior, junto a la llama, con el total pendiente en un globo rojo. */
+/** Lo que dura la animación de `.review-chip.is-new` (review.css) */
+const ADDED_MS = 1300
+/** Verdadero un momento cuando se añade algo a Repaso. Si algo tapa el icono (un test, una ventana), espera a que se vea. */
+function useAdded(chip: { current: HTMLElement | null }) {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    if (on) { const t = setTimeout(() => setOn(false), ADDED_MS); return () => clearTimeout(t) }
+    let timer: ReturnType<typeof setInterval> | undefined
+    const stop = () => { clearInterval(timer); timer = undefined }
+    const look = () => {
+      if (!reviewAdded()) return stop()
+      const r = chip.current?.getBoundingClientRect()
+      if (document.hidden || !r || !chip.current!.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) return
+      stop(); clearReviewAdded(); setOn(true)
+    }
+    const wait = () => { if (!timer && reviewAdded()) timer = setInterval(look, 300) }
+    wait()
+    const off = subscribe(wait)
+    return () => { off(); stop() }
+  }, [on])
+  return on
+}
+
+/** Repaso en la barra superior, junto a la llama, con el total pendiente en un globo rojo. Al añadir algo, las flechas dan una vuelta alrededor del libro y el globo bota. */
 export function ReviewChip({ onClick }: { onClick: () => void }) {
   const n = useStore((s) => Object.keys(s.review).length)
+  const chip = useRef<HTMLButtonElement>(null), added = useAdded(chip)
   return (
-    <button className="review-chip" onClick={onClick} aria-label={`Repaso: ${n ? `${n} por repasar` : 'nada pendiente'}. Abrir`}>
-      <Icon name="repaso" size={34} />{n > 0 && <span className="badge">{n > 99 ? '99+' : n}</span>}
+    <button ref={chip} className={`review-chip ${added ? 'is-new' : ''}`} onClick={onClick} aria-label={`Repaso: ${n ? `${n} por repasar` : 'nada pendiente'}. Abrir`}>
+      <span className="review-ico"><Icon name="repaso-flechas" size={34} /><Icon name="repaso-libro" size={34} /></span>{n > 0 && <span className="badge">{n > 99 ? '99+' : n}</span>}
     </button>
   )
 }

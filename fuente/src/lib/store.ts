@@ -179,6 +179,11 @@ export const getSettings = () => state.settings
 
 export const refKey = (r: ItemRef) => `${r.src}:${r.id}`
 
+/** Lo recién añadido a Repaso (fallado o marcado; no lo que llega al sincronizar), hasta que el icono de arriba lo celebra */
+const justAdded = new Set<string>()
+export const reviewAdded = () => { for (const k of justAdded) if (!state.review[k]) justAdded.delete(k); return justAdded.size > 0 }
+export const clearReviewAdded = () => justAdded.clear()
+
 export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean) {
   update((s) => {
     s.answered++
@@ -187,6 +192,7 @@ export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean) {
       const k = refKey(r)
       const e = s.review[k]
       if (!ok) {
+        if (!e) justAdded.add(k)
         s.review[k] = { ref: r, fails: (e?.fails ?? 0) + 1, streak: 0, last: Date.now(), ...(e?.marked ? { marked: true } : {}) }
       } else if (e && inReview) {
         e.streak++
@@ -222,6 +228,7 @@ export function toggleMark(refs: ItemRef[], on: boolean) {
     for (const r of refs) {
       const k = refKey(r)
       const e = s.review[k]
+      if (on && !e) justAdded.add(k)
       if (on) s.review[k] = { ref: r, fails: e?.fails ?? 0, streak: 0, last: Date.now(), marked: true }
       else if (e) {
         // El verbo se queda si hay otra forma suya marcada.
