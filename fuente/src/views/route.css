@@ -47,10 +47,10 @@
 
 /* Punto del camino: una ficha cuadrada con canto, como la del test, y el nombre debajo */
 .step { position: absolute; left: 0; top: 0; translate: -50% calc(var(--coin) / -2); width: var(--coin); display: flex; flex-direction: column; align-items: center; }
-/* Lo hecho y lo pendiente, redondo y sin tejado, para que destaque lo que toca; el test, que siempre se puede hacer, no cambia */
+/* Lo hecho y lo pendiente, redondo y sin tejado, para que destaque lo que toca; el test por hacer no cambia, y ya pasado (.is-exam) va como las demás */
 .step:is(.done, :not(.more, .now)):not(.is-test, .now) { --coin: calc(var(--big) * 1.04); --corner: 50%; }
 .step.now { --coin: calc(var(--big) * 1.1); }
-.step-tile { position: relative; width: var(--coin); height: var(--coin); padding: 4px; border: 2.5px solid var(--ink); border-radius: var(--corner, 15px); background: var(--card); box-shadow: 0 5px 0 var(--ink); }
+.step-tile { position: relative; width: var(--coin); height: var(--coin); padding: 4px; border: 2.5px solid var(--ink); border-radius: var(--corner, 15px); background: var(--card); box-shadow: 2px 2px 0 var(--ink); /* la del sistema de diseño; solo la actual lleva canto */ }
 .step-tile img { display: block; width: 100%; height: 100%; border-radius: calc(var(--corner, 15px) - 7px); object-fit: contain; }
 /* El dibujo va sin fondo (scripts/cartas_ruta.py): el color lo pone la carta, y él cabe entero */
 .step:not(.is-test, .more) .step-tile::after { content: ""; position: absolute; inset: 4px; border-radius: var(--corner, 8px); background: var(--art); }
@@ -70,16 +70,15 @@
 .step.is-torii .grade { top: -14px; right: -30px; }
 /* Lo hecho y lo pendiente, en sepia como las portadas de los temas completados; sin transparencia, que dejaría ver el marco. A color solo queda lo que toca. */
 .step:is(.done, :not(.is-test, .more, .now)) .step-tile img { filter: sepia(1) hue-rotate(-8deg) saturate(1.6) brightness(.96) contrast(.85); }
-.is-test.done:not(.is-torii) .step-tile img { background: #f6ecd6; }
 .step.now { z-index: 1; }
-.step.now .step-tile { background: #ffd84d; }
+.step.now .step-tile { background: #ffd84d; box-shadow: 0 5px 0 var(--ink); }
 /* El mismo aro dorado que el nivel actual en el camino de niveles (.now .path-node: 4px a escala 1.15), por fuera del canto */
 .step.now .step-tile::before { content: ""; position: absolute; inset: -7.1px -7.1px -12.1px; border: 4.6px solid #ffd84d; border-radius: 20px; animation: step-ring 1.6s ease-in-out infinite; }
 .step:active .step-tile { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .step:active .step-roof { transform: translateY(3px); }
 /* El remate, según lo que sea: paja para el vocabulario, tejas para la gramática y un templo, el mayor, para el test */
 .step-roof { position: absolute; z-index: 2; left: 50%; bottom: calc(100% - 9px); width: 118%; height: auto; translate: -50% 0; pointer-events: none; }
-.is-test .step-roof { width: 150%; bottom: calc(100% - 10px); }
+:is(.is-test, .is-exam) .step-roof { width: 150%; bottom: calc(100% - 10px); }
 /* El nombre, en un pergamino que se alarga con el texto y pisa 4 px el canto de la ficha (scripts/pergamino_ruta.py) */
 .step-name { --grow: var(--zoom); position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: calc(150px * var(--grow)); min-height: calc(28px * var(--grow)); padding: calc(7px * var(--grow)) calc(12px * var(--grow)) calc(8px * var(--grow)) calc(15px * var(--grow)); border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--grow)); font-weight: 800; line-height: 1.15; }
 /* En las cartas en sepia, también su pergamino */
@@ -94,21 +93,23 @@
 .step.is-turn .step-tile::after { animation: turn-art .43s step-end both; }
 .step.is-turn .step-tile img { animation: turn-img .43s step-end both; }
 .step.is-turn .step-roof { animation: turn-roof .43s ease-in both; }
-.step.is-turn.is-test .step-roof { animation: turn-tile .85s both; }
+.step.is-turn.is-exam .step-tile::after { --art: #ffd84d !important; }
+.step.is-turn.is-exam .step-tile img { animation-name: turn-exam; }
 .step.is-turn .step-name { animation: turn-name .43s step-end both; }
 .step.is-turn .grade { animation: step-pop .4s cubic-bezier(.3, 1.8, .5, 1) 1s both; }
 .step.is-turn .gift-art { animation: none; }
 .turn-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.turn-ring path { fill: none; stroke: #8cc63f; stroke-width: 9; stroke-dasharray: var(--long) 400; animation: turn-ring .75s linear .7s both; }
+.turn-ring path { fill: none; stroke: #8cc63f; stroke-width: 9; stroke-dasharray: 290 400; animation: turn-ring .75s linear .7s both; }
 @keyframes turn-tile { 0% { transform: perspective(700px) rotateY(0); animation-timing-function: cubic-bezier(.6, -.3, .8, .6); } 50% { transform: perspective(700px) rotateY(90deg); animation-timing-function: step-end; } 50.1% { transform: perspective(700px) rotateY(-90deg); animation-timing-function: cubic-bezier(.2, .6, .4, 1); } 78% { transform: perspective(700px) rotateY(16deg); animation-timing-function: ease-in-out; } 91% { transform: perspective(700px) rotateY(-7deg); animation-timing-function: ease-in-out; } 100% { transform: perspective(700px) rotateY(0); } }
 /* El margen compensa lo que falta o sobra de alto: el centro de la carta no se mueve de su punto */
-@keyframes turn-size { from { width: var(--w0); height: var(--w0); margin-top: calc((var(--coin) - var(--w0)) / 2); border-radius: 15px; } }
+@keyframes turn-size { from { width: var(--w0); height: var(--w0); margin-top: calc((var(--coin) - var(--w0)) / 2); border-radius: 15px; box-shadow: 0 5px 0 var(--ink); } }
 @keyframes turn-edge { 0% { background: #ffd84d; } 28.3%, 99% { background: var(--edge); } }
 @keyframes turn-art { from { background: var(--art, transparent); border-radius: 8px; } }
 @keyframes turn-img { from { filter: none; } }
+@keyframes turn-exam { from { width: 88%; height: 88%; filter: none; } }
 @keyframes turn-name { from { filter: none; } }
 @keyframes turn-roof { from { transform: perspective(700px) rotateY(0); opacity: 1; } 99% { opacity: 1; } to { transform: perspective(700px) rotateY(90deg); opacity: 0; } }
-@keyframes turn-ring { from { stroke-dashoffset: var(--long); } to { stroke-dashoffset: 0; } }
+@keyframes turn-ring { from { stroke-dashoffset: 290; } to { stroke-dashoffset: 0; } }
 /* 2: el camino avanza. 3: la siguiente crece, pasa de redonda a cuadrada y le nacen el tejado y el aro */
 .step.is-grow { --w0: calc(var(--big) * 1.04); --r0: 50%; --b0: #c79a63; }
 .step.is-grow.is-test { --w0: var(--big); --r0: 15px; --b0: #ffd977; }
@@ -119,7 +120,7 @@
 .step.is-grow .step-tile::before { animation: grow-ring .6s cubic-bezier(.35, 1.7, .5, 1) .5s both; }
 .step.is-grow:not(.is-test) .step-roof { animation: step-pop .5s cubic-bezier(.35, 1.7, .5, 1) .35s both; transform-origin: 50% 100%; }
 .step.is-grow .step-name { animation: grow-name .7s cubic-bezier(.68, -.55, .27, 1.7) both; }
-@keyframes grow-tile { from { width: var(--w0); height: var(--w0); margin-top: calc((var(--coin) - var(--w0)) / 2); border-radius: var(--r0); background: var(--b0); } }
+@keyframes grow-tile { from { width: var(--w0); height: var(--w0); margin-top: calc((var(--coin) - var(--w0)) / 2); border-radius: var(--r0); background: var(--b0); box-shadow: 2px 2px 0 var(--ink); } }
 @keyframes grow-art { from { background: #f0dcb4; border-radius: 50%; } }
 @keyframes grow-img { from { width: 70%; height: 70%; translate: none; filter: sepia(1) hue-rotate(-8deg) saturate(1.6) brightness(.96) contrast(.85); } }
 @keyframes grow-ring { from { scale: .4; opacity: 0; } 35% { opacity: 1; } }
