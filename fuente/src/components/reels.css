@@ -89,3 +89,5 @@
 .reels-bar .level-chip { filter: drop-shadow(2px 2px 0 var(--ink)) drop-shadow(0 0 1px #fff6e6); opacity: 1; }
 /* Al responder, la mini pill ya lo dice */
 .reel.on:has(.mini-pill.done) ~ .reels-hint, .reels-box:has(.reel.on .mini-pill.done) ~ .reels-hint { display: none; }
+/* El furigana, del color de su texto: sobre el fondo oscuro, el gris de siempre no se lee */
+.reel-card rt, .reel :is(.reel-over, .reel-text, h2) rt { color: inherit; }
