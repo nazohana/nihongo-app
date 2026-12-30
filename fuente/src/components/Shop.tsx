@@ -23,7 +23,7 @@ import { Deadline } from './Deadline'
 import { photoName, Summon } from './Badges'
 import { PriceCta, PEARL, DealPrice, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
-import { Gourd } from './Gourd'
+import { BoostPrize, Gourd } from './Gourd'
 import { LoosePiece, Stone } from './Stone'
 import { SpiritButtons } from './Spirit'
 import { FOOD, kindName, spiritOf, useCare } from '../lib/spirits'
@@ -402,14 +402,14 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
     <div className={`modal buy ${bought ? 'party' : ''}`} onClick={close}>
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={toKana(p.title)} onClick={(e) => e.stopPropagation()}>
         <div className="party-body">
-          {bought && <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
+          {bought && !p.boost && <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
           {bought && p.item ? (
             <span className="sub-card buy-card medal-pop">
               <span className="sub-img"><img src={p.img} alt="" draggable={false} /><ImgTag text="Tuya" /></span>
               <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{dot(p.item.es)}</span></span>
             </span>
-          ) : p.boost ? <Gourd key={String(bought)} n={p.boost} big fresh={bought} /> : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? (bought ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : <LoosePiece />) : <img src={bought && p.after ? p.after : p.img} alt="" draggable={false} />}</span>}
-          <h2>{bought ? p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!') : <Ja text={p.title} />}</h2>
+          ) : p.boost ? (bought ? <BoostPrize n={p.boost} /> : <Gourd n={p.boost} big />) : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? (bought ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : <LoosePiece />) : <img src={bought && p.after ? p.after : p.img} alt="" draggable={false} />}</span>}
+          {!(bought && p.boost) && <h2>{bought ? p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!') : <Ja text={p.title} />}</h2>}
           <p className="party-text">{bought ? p.thanks : p.text}</p>
           {!bought && p.deal && <p className="party-text"><b>Ganga de la semana:</b> antes, {p.deal.was} perlas. Solo una vez.</p>}
           {!bought && p.price > 0 && <p className="buy-have">Tienes <img src={PEARL} alt="" /> <b>{have}</b>{left > 0 && <> · te faltan <b>{left}</b></>}</p>}

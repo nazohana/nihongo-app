@@ -12,7 +12,7 @@ import { monthWord, PIECES, weekBadge } from '../lib/badges'
 import { markSeen } from '../lib/store'
 import { SpiritButtons } from './Spirit'
 import { loadPrize, playPrize } from '../lib/sounds'
-import { Gourd } from './Gourd'
+import { BoostPrize } from './Gourd'
 import { Stone } from './Stone'
 import { tiltEvents } from './tilt'
 import './shop.css'
@@ -171,14 +171,12 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
               </>
             ) : gift.x3 ? (
               <>
-                <h2>¡X3 en experiencia!</h2>
-                <Gourd n={3} big fresh />
+                <BoostPrize n={3} />
                 <p className="party-text">No empieza ahora: se activa {boostStart(gift.x3)} y dura 24 horas. Todos tus tests darán el triple.</p>
               </>
             ) : gift.x2 ? (
               <>
-                <h2>¡X2 en experiencia!</h2>
-                <Gourd n={2} big fresh />
+                <BoostPrize n={2} />
                 <p className="party-text">No empieza ahora: se activa {boostStart()} y dura 24 horas. Todos tus tests darán el doble.</p>
               </>
             ) : gift.protector ? (
