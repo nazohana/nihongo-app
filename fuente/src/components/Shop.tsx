@@ -171,14 +171,14 @@ function OwnedAvatar({ photo }: { photo: string }) {
   return (
     <button className="shop-card" aria-pressed={on} onClick={() => setPhoto(photo)}>
       <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /><ImgTag text="✓ Tuyo" /></span>
-      <span className="shop-info"><b>{photoName(photo)}</b><PriceCta off={on}>{on ? 'Te acompaña' : 'Cuidar'}</PriceCta></span>
+      <span className="shop-info"><b>{photoName(photo)}</b><PriceCta off={on}>{on ? 'Te acompaña' : 'Hacer acompañante'}</PriceCta></span>
     </button>
   )
 }
 
 const avatar = (photo: string): Product => ({
   key: avatarKey(photo), price: PRICES.avatar, title: photoName(photo).split(',')[0], img: photoImg(photo), photo,
-  text: `${spiritOf(photo)?.kind === 'yokai' ? 'Un yokai' : 'Un kami'} para acompañarte. Es tuyo para siempre.`, thanks: 'Cuídalo desde hoy o guárdalo: descansará hasta que lo elijas en Perfil.',
+  text: `${spiritOf(photo)?.kind === 'yokai' ? 'Un yokai' : 'Un kami'} para acompañarte. Es tuyo para siempre.`, thanks: 'Hazlo tu acompañante o déjalo descansar hasta que lo elijas en Perfil.',
 })
 
 const songProduct = (s: Song, week: string): Product => ({
