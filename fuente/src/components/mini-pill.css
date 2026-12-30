@@ -127,3 +127,8 @@
   .pill-listen .play, .pill-listen .play:first-child { padding: 12px 18px; font-size: max(15px, calc(18px + var(--fs, 0px))); }
 }
 .test .pill-options .card { text-wrap: balance; }
+/* En los reels, también lo de arriba va centrado; con pantalla baja, entre dos huecos iguales, por la lupa */
+.full .pill-text { text-align: center; }
+.full .pill-over { justify-content: center; }
+.full.history .pill-text h2 { justify-content: center; }
+@media (max-height: 780px) { .full.test .pill-over { margin-inline: 54px; gap: 8px; font-size: 13.5px; } }

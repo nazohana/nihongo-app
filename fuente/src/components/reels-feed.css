@@ -52,3 +52,8 @@
 }
 /* La mini pill de una lección ofrece su test al acabar */
 .reels-feed .lesson .pill-says .btn { margin-top: 18px; }
+/* Textos centrados, como en todos los reels */
+.mod-in > :is(.reel-over, h2, .short-text) { text-align: center; }
+.mod-in > .reel-over { justify-content: center; }
+.mod-in h2 { text-wrap: balance; }
+.mod-in .deadline { align-self: center; }
