@@ -33,12 +33,12 @@ export function Header({ title, jp, onBack, right, pinned }: { title: string; /*
  * Sin `onBack` va dentro de una pantalla con su propia fila de salir, como la lectura de la misión.
  * `img` tiene que verse nítida a ese tamaño: public/heads (scripts/cabeceras.py) o public/covers, nunca las tarjetas de 360 px.
  */
-export function HeroHeader({ title, over, jp, img, art, shade, lead, shut, bar, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño, lo primero */ over?: string; /** El nombre en japonés, siempre encima del español */ jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Color del degradado, «r g b» */ shade?: string; /** Una frase bajo el título: de qué va la página */ lead?: ReactNode; /** Aún no se ha llegado: el dibujo, en sepia */ shut?: boolean; /** Página de detalle: el ‹ va en una barra fija (HeroBar), con esto a su derecha si no es `true` */ bar?: ReactNode; onBack?: () => void; children?: ReactNode }) {
+export function HeroHeader({ title, over, jp, img, art, lead, shut, bar, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño, lo primero */ over?: string; /** El nombre en japonés, siempre encima del español */ jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Una frase bajo el título: de qué va la página */ lead?: ReactNode; /** Aún no se ha llegado: el dibujo, en sepia */ shut?: boolean; /** Página de detalle: el ‹ va en una barra fija (HeroBar), con esto a su derecha si no es `true` */ bar?: ReactNode; onBack?: () => void; children?: ReactNode }) {
   useEffect(() => { if (onBack) document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [img])
   return (
     <>
       {bar && onBack && <HeroBar key={img} onBack={onBack}>{bar !== true && bar}</HeroBar>}
-      <header className={`hero-head ${art ? 'hero-cut' : ''} ${shut ? 'shut' : ''}`} style={shade ? { '--shade': shade } as CSSProperties : art}>
+      <header className={`hero-head ${art ? 'hero-cut' : ''} ${shut ? 'shut' : ''}`} style={art}>
         <img src={img} alt="" draggable={false} onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
         {onBack && !bar && <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>}
         <div className="hero-head-text">

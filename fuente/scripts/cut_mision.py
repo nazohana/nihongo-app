@@ -1,6 +1,6 @@
 """Recorta los paisajes de la misión semanal. Desde fuente/: python3 scripts/cut_mision.py <carpeta de las láminas> <realesr-animevideov3.pth>
 Se amplían como las demás cabeceras (scripts/cabeceras.py: ahí están las instalaciones y los pesos), porque van a todo el ancho.
-Originales (rejilla 2x2) en /mnt/project-files/nihongo-app/misiones/. Al añadir uno, ponlo también en MISSION (public/sw.js) y su color en SHADE (components/Mission.tsx).
+Originales (rejilla 2x2) en /mnt/project-files/nihongo-app/misiones/. Al añadir uno, ponlo también en MISSION (public/sw.js).
 """
 import os
 import sys

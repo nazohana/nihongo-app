@@ -1,49 +1,26 @@
-import { useEffect, useState } from 'react'
-import { useBack } from '../lib/back'
 import type { Theme } from '../lib/mission'
-import { speak, stopSpeaking } from '../lib/speech'
-import { Markdown } from './Markdown'
-import { HeroHeader, Icon } from './ui'
+import { PageReader, StoryPage, StoryScroll } from './Comic'
 import { Words } from './Words'
 import './mission.css'
 
-/** Paisajes (public/mision) y el color oscuro («r g b») al que se funden para que se lea el título */
-const SHADE: Record<string, string> = {
-  jizo: '22 41 74', fuji: '59 47 77', onsen: '20 38 63', templo: '21 36 74',
-  pagoda: '74 35 54', arrozal: '31 58 44', cedros: '35 48 31', carpas: '23 58 74',
-  torii: '20 51 80', hortensias: '34 51 74', festival: '42 31 61', luciernagas: '16 40 58',
-  luna: '26 39 64', arces: '77 31 26', zorros: '51 22 28', te: '61 42 28',
-}
-
-/** El relato en japonés, a la medida de lo estudiado; al acabar se pasa al test. */
+/** El relato de una zona en japonés, a la medida de lo estudiado, por páginas en un pergamino. La última son sus palabras; al acabar se pasa al test. */
 export function MissionIntro({ theme, stage, onExit, onDone }: { theme: Theme; stage: number; onExit: () => void; onDone: () => void }) {
-  const [es, setEs] = useState(false)
-  useEffect(() => stopSpeaking, [])
-  useBack(true, onExit)
-  const tale = theme.tales[stage]
+  // Un tema que no es de ninguna zona no está partido: una sola página, con su paisaje y su resumen
+  const pages = theme.pages[stage]?.map((p) => ({ ...p, img: `./relatos/${p.pic}.webp` })) ?? [{ jp: theme.tales[stage], es: theme.text, img: `./mision/${theme.pic}.webp` }]
   return (
-    <div className="quiz">
-      <header className="quiz-head">
-        <button className="icon-btn" onClick={onExit} aria-label="Salir">✕</button>
-        <div className="bar"><div style={{ width: 0 }} /></div>
-      </header>
-      <div className="mission-intro">
-        <HeroHeader over="Lee esto antes de practicar" title={theme.title} img={`./mision/${theme.pic}.webp`} shade={SHADE[theme.pic]}>
-          <p className="mission-jp"><Words text={theme.jp} revealed ctx={{ jp: theme.jp, es: theme.title }} /> <button className="mini-play" onClick={() => speak(theme.jp)} aria-label="Escuchar"><Icon name="audio" size={22} /></button></p>
-        </HeroHeader>
-        <div className="mission-listen">
-          <button className="play" onClick={() => speak(tale)}><Icon name="audio" size={28} /> Escuchar</button>
-          <button className="play slow" onClick={() => speak(tale, 0.55)}>🐢 Lento</button>
-        </div>
-        <div className="passage mission-tale"><Markdown text={tale} tappable="revealed" /></div>
-        <button className="link" aria-expanded={es} onClick={() => setEs(!es)}>{es ? 'Ocultar el resumen en español' : 'Ver un resumen en español'}</button>
-        {es && <Markdown text={theme.text} tappable="revealed" />}
-        <h3>Palabras</h3>
-        <ul className="mission-words">
-          {theme.words.map((w) => <li key={w.jp}><span><Words text={w.jp} revealed ctx={w} /></span><span>{w.es}</span></li>)}
-        </ul>
-      </div>
-      <div className="quiz-action"><button className="btn primary wide" onClick={onDone}>Practica lo que has leído</button></div>
-    </div>
+    <PageReader title={theme.title} count={pages.length + 1} next="Continuar" last="Practicar" onExit={onExit} onDone={onDone} render={(i, active) => {
+      const p = pages[i]
+      return (
+        <StoryScroll active={active}>
+          {i === 0 && <h1 className="tale-title"><Words text={theme.jp} revealed ctx={{ jp: theme.jp, es: theme.title }} /><span>{theme.title}</span></h1>}
+          {p ? <StoryPage page={p} active={active} scroll><div className="story-pic"><img src={p.img} alt="" draggable={false} /></div></StoryPage> : <>
+            <h1 className="tale-title">Palabras</h1>
+            <ul className="mission-words">
+              {theme.words.map((w) => <li key={w.jp}><span><Words text={w.jp} revealed ctx={w} /></span><span>{w.es}</span></li>)}
+            </ul>
+          </>}
+        </StoryScroll>
+      )
+    }} />
   )
 }

@@ -113,7 +113,7 @@ export function chooseWord(story: Story, s: Progress, week: string): string {
 
 /* ---------- historieta y quiz ---------- */
 export interface ComicPage extends Page { /** Dibujo de la palabra de la ranura */ inset?: string }
-export interface Comic { title: string; pages: ComicPage[] }
+export interface Comic { title: string; pages: ComicPage[]; /** De «Conoce más sobre Japón»: se lee en un pergamino que se desenrolla */ scroll?: true }
 
 export function buildComic(story: Story, word: string): Comic {
   const pages = story.pages.map((p) => ({ pic: p.pic, ...put(p, story.slot, word), ...(p.jp.includes(SLOT) && { inset: WORD_PICS[word][0] }) }))
