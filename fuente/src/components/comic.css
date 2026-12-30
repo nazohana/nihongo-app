@@ -37,10 +37,10 @@
 .story-rod.is-foot { background-image: url(./shop/pergamino-pie.webp); background-position: bottom; }
 /* La primera vez se desenrolla: .tale-clip baja y el papel sube lo mismo dentro de él, así que se queda quieto y se destapa al paso del rodillo, que se va por abajo */
 .tale-roll { position: absolute; top: 0; left: 50%; width: var(--w); height: var(--rod); margin-left: calc(var(--w) / -2); background: url(./shop/pergamino-pie.webp) bottom / 100% auto no-repeat; }
-.is-opening :is(.tale-clip, .tale-view, .tale-roll) { animation: 1.3s cubic-bezier(.35, .1, .25, 1) .3s both; }
-.is-opening .tale-clip { animation-name: tale-clip; }
-.is-opening .tale-view { animation-name: tale-view; }
-.is-opening .tale-roll { animation-name: tale-roll; }
+/* Cada animación, escrita entera: si se da la duración común aparte, sin nombre, el compilador la convierte en `none` y solo se ve bien en desarrollo */
+.is-opening .tale-clip { animation: tale-clip 1.3s cubic-bezier(.35, .1, .25, 1) .3s both; }
+.is-opening .tale-view { animation: tale-view 1.3s cubic-bezier(.35, .1, .25, 1) .3s both; }
+.is-opening .tale-roll { animation: tale-roll 1.3s cubic-bezier(.35, .1, .25, 1) .3s both; }
 .is-opening .story-in { animation: tale-in .6s ease .45s both; }
 @keyframes tale-clip { from { transform: translateY(calc(var(--rod) * 1.1 - 100cqh)); } to { transform: none; } }
 @keyframes tale-view { from { transform: translateY(calc(100cqh - var(--rod) * 1.1)); } to { transform: none; } }
