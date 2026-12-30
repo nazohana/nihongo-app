@@ -94,7 +94,7 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
 
 const topicNum = (id: string) => +id.slice(1, 3)
 const topicOf = (s: Subtopic) => topicNum(s.id)
-function focusOf(subs: Subtopic[]): Focus {
+export function focusOf(subs: Subtopic[]): Focus {
   const topics = [...new Set(subs.map((s) => s.id.slice(0, 3)))]
   // El vocabulario de la lección vale para todo el tema
   const ids = subs.flatMap((s) => (s.words ? TOPICS.find((t) => t.id === s.id.slice(0, 3))!.subtopics.map((x) => x.id) : [s.id]))

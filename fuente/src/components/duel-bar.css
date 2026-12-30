@@ -1,0 +1,26 @@
+/* Quién va ganando en un duelo (DuelBar.tsx): los colores de cada uno son los de su ventana (Versus.tsx) */
+.duel-bar { position: relative; z-index: 27; display: flex; align-items: flex-start; width: 100%; max-width: 864px; margin: 0 auto; padding: 4px 48px 8px; animation: duel-bar-in .45s cubic-bezier(.2, .9, .3, 1.15) both; }
+@keyframes duel-bar-in { from { transform: translateY(-30px); opacity: 0; } }
+.duel-bar-who { position: relative; z-index: 2; flex: none; width: 52px; height: 52px; border: 2.5px solid var(--ink); border-radius: 50%; background: color-mix(in srgb, var(--tint-l) 45%, #fff3d6); }
+.who-right { background: color-mix(in srgb, var(--tint-r) 45%, #fff3d6); }
+.who-right .face { transform: scaleX(-1); }
+.duel-bar-mid { flex: 1; min-width: 0; margin: 3px -9px 0; }
+.duel-bar-life { position: relative; height: 28px; border: 2.5px solid var(--ink); background: var(--ink); overflow: hidden; }
+/* El corte va en diagonal, como el de la ventana del duelo. Cada lado lleva rayas que corren hacia el otro */
+.duel-bar-life > span { position: absolute; inset: 0; transition: clip-path .6s cubic-bezier(.3, 1.4, .5, 1); }
+.life-right { background: var(--tint-r); }
+.life-left { background: var(--tint-l); clip-path: polygon(0 0, calc(var(--share) + 6px) 0, calc(var(--share) - 6px) 100%, 0 100%); }
+.duel-bar-life > .life-edge { background: #fff3d6; clip-path: polygon(calc(var(--share) + 4px) 0, calc(var(--share) + 9px) 0, calc(var(--share) - 3px) 100%, calc(var(--share) - 8px) 100%); }
+.duel-bar-life i { position: absolute; inset: 0 -48px; background: repeating-linear-gradient(115deg, #fff3d6 0 7px, transparent 7px 24px); opacity: .16; }
+.duel-bar-life > span::after { content: ''; position: absolute; inset: 0 0 auto; height: 6px; background: #fff3d6; opacity: .3; }
+.left-leads .life-left i, .right-leads .life-right i { opacity: .34; animation: duel-bar-rush .7s linear infinite; }
+.right-leads .life-right i { animation-direction: reverse; }
+@keyframes duel-bar-rush { from { transform: translateX(-26.48px); } }
+.duel-bar-life b { position: absolute; top: 0; line-height: 23px; font-size: 19px; font-weight: 800; color: #fff6e4; font-variant-numeric: tabular-nums; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; animation: duel-bar-hit .35s cubic-bezier(.3, 1.6, .5, 1); }
+.hits-left { left: 16px; } .hits-right { right: 16px; }
+@keyframes duel-bar-hit { from { transform: scale(1.7); } }
+.duel-bar-names { display: flex; justify-content: space-between; gap: 16px; padding: 1px 14px 0; font-size: max(12px, min(calc(13px + var(--fs, 0px)), 18px)); line-height: 1.3; font-weight: 700; color: var(--ink); }
+.duel-bar-names bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quiz:has(> .duel-bar) .gambare { padding-top: 150px; }
+@media (max-width: 600px) { .duel-bar { padding-left: 16px; padding-right: 16px; } }
+@media (prefers-reduced-motion: reduce) { .duel-bar, .duel-bar * { animation: none !important; transition: none !important; } }

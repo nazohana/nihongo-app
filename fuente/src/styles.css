@@ -382,9 +382,14 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tabbar button.active .ico { scale: 1.55; }
 .tabbar button.active .badge { top: -14px; right: -14px; }
 .tabbar button.active .tab-icon + span { font-size: 11px; }
+/* Con seis pestañas, en el móvil la carta y su aro son más estrechos para no pisar los nombres de al lado */
+@media (max-width: 480px) {
+  .tabbar button.active::before { width: min(56px, 100% - 6px); box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
+  .tabbar button.active .ico { scale: 1.4; }
+}
+@media (max-width: 400px) { .tabbar button .tab-icon + span, .tabbar button.active .tab-icon + span { font-size: 11px; } }
 @media (max-width: 359px) {
   .tabbar button .tab-icon + span, .tabbar button.active .tab-icon + span { font-size: 10px; }
-  .tabbar button.active::before { width: 56px; box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
 }
 /* Norma: la página de un detalle (ruta, lección, categoría, alfabeto, producto) lleva la clase `detail`, y mientras se ve no hay barra. Las listas y las portadas sí la tienen */
 .app:has(> .content:not([hidden]) > .page.detail) > .tabbar { display: none; }

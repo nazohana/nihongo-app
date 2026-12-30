@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { addDays } from '../lib/badges'
 import { dot, dotted } from '../lib/dot'
 import { Ja } from '../lib/furigana'
@@ -22,7 +22,8 @@ const WeeklyPrize = () => (
 export function useCut() {
   const ref = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
-    const el = ref.current!
+    const el = ref.current
+    if (!el) return
     const measure = () => {
       const cards = el.querySelector<HTMLElement>('.weekly-cards')
       const last = cards && [...cards.querySelectorAll<HTMLElement>('.weekly-card, .deal-card')].pop()
@@ -37,9 +38,30 @@ export function useCut() {
   return ref
 }
 
+/** El módulo es un reel de la pestaña Reels (ReelsFeed.tsx): ocupa toda la pantalla */
+export const AsReel = createContext(false)
+
 /** Módulo de Home: header a todo el ancho, con su dibujo (public/media/<img>.webp) y las tarjetas dentro. `prize`: enseña el omamori dorado y el X3. `action`: el tiempo que queda, debajo del texto. `button`: su botón, si no lleva tarjetas: entonces es una tarjeta redondeada, con los márgenes de la página, y toda ella va también al ejercicio que toca. `onOpen`: abre su sección, desde `all` o, si no hay `button`, al tocar el header. */
 export function WeeklyModule({ place, img = place, art, over, title, text, prize, action, button, second, all, row, onOpen, children }: { place: 'misiones' | 'alfabetos' | 'reels' | 'practica-n5' | 'practica-n4' | 'parada' | 'vocabulario' | 'japon' | 'karaoke' | 'historietas' | 'ruta' | 'guerrilla' | 'examen-n5' | 'examen-n4' | 'gangas'; img?: string; /** En vez de `img`: un dibujo aparte y el fondo que lleva detrás */ art?: { figure: ReactNode; back?: CSSProperties }; /** Encima del título, en pequeño */ over?: string; title: string; text: string; prize?: boolean; action?: ReactNode; button?: { label: string; onClick: () => void; /** El principal, relleno; el de la Ruta lo es siempre */ primary?: boolean }; /** Otro botón debajo, solo con el trazo */ second?: { label: ReactNode; onClick: () => void }; /** Lo que abre, bajo el botón: «Ver todas las historietas» */ all?: string; onOpen?: () => void; /** Las tarjetas, en una fila que se desliza de lado */ row?: boolean; children?: ReactNode }) {
-  const ref = useCut(), src = `./media/${img}.webp`, route = place === 'parada' || place === 'ruta', back = homePattern(route ? 'ruta' : place, img)
+  const reel = useContext(AsReel), ref = useCut(), src = `./media/${img}.webp`, route = place === 'parada' || place === 'ruta', back = homePattern(route ? 'ruta' : place, img)
+  if (reel) {
+    const clear = !art && img.startsWith('zona-')
+    return (
+      <section className={`reel-mod weekly-${place} ${art ? 'mod-art' : ''}`} style={art?.back ?? (clear ? back : undefined)}>
+        <div className="mod-in">
+          <div className="mod-pic">{art?.figure ?? <span className="mod-draw"><img src={src} alt="" draggable={false} />{back && !clear && <span className="mod-trama" style={back} />}</span>}</div>
+          {over && <span className="reel-over">{over}</span>}
+          <h2>{title}</h2>
+          <ShortText key={text} text={dot(text)} />
+          {action}
+          {children && <div className={`weekly-cards ${row ? 'row' : ''}`}>{children}</div>}
+          {button && <button className={`btn weekly-go ${route || button.primary ? 'primary' : 'secondary'}`} onClick={button.onClick}>{button.label}</button>}
+          {second && <button className="btn weekly-go secondary" onClick={second.onClick}>{second.label}</button>}
+          {onOpen && (all || children) && <button className="link weekly-all" onClick={onOpen}>{all ?? 'Ver toda la tienda'}</button>}
+        </div>
+      </section>
+    )
+  }
   return (
     <section ref={ref} className={`weekly weekly-${place} ${children ? '' : 'weekly-solo'} ${art ? 'weekly-art' : ''}`} id={place} style={art?.back && ({ '--bg-top': art.back.backgroundColor } as CSSProperties)}>
       <div className="weekly-top">

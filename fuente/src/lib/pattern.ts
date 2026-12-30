@@ -81,9 +81,9 @@ const HOME: Record<string, string> = {
   ruta: tile(54, 93.53, `<g transform="scale(1.5)">${line('M18 0v10.39M18 10.39L0 20.78M18 10.39l18 10.39M0 20.78v20.79M36 20.78v20.79M0 41.57l18 10.39 18-10.39M18 51.96v10.39', '#fff3d6', .2)}</g>`),
 }
 const pillBack = (dark: string, shade: string) => ({ '--shade': shade, backgroundColor: dark, backgroundImage: `linear-gradient(rgb(${shade} / .62), rgb(${shade} / .62)), ${tile(72, 36, waves(dark))}` }) as CSSProperties
-const PILL = pillBack('#6b2c49', '107 44 73'), PILL_HISTORY = pillBack('#24483b', '36 72 59')
-/** Fondo de las mini pills: seigaiha, las olas; las de historia, en verde */
-export const pillPattern = ({ history }: { history?: true }) => (history ? PILL_HISTORY : PILL)
+const PILL = pillBack('#6b2c49', '107 44 73'), PILL_HISTORY = pillBack('#24483b', '36 72 59'), PILL_LESSON = pillBack('#1c3a63', '28 58 99'), PILL_TEST = pillBack('#3a3160', '58 49 96')
+/** Fondo de las mini pills: seigaiha, las olas; las de historia, en verde, las de una lección, en azul, y las de los tests, en morado */
+export const pillPattern = ({ history, lesson, test }: { history?: true; lesson?: unknown; test?: true }) => (test ? PILL_TEST : history ? PILL_HISTORY : lesson ? PILL_LESSON : PILL)
 /** Trama de «Conoce Japón»: la de la zona, la misma que en la Ruta, sobre el azul de Home y en crema suave, porque sus dibujos ya tienen mucho detalle */
 const zoneBack = (id: string) => {
   const [, , w, h, lines, fill] = PATTERNS[ZONES.find((z) => z.id === id)?.topic ?? 't05']
