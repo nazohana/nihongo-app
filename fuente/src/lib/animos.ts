@@ -1,9 +1,9 @@
 /** Qué estado de ánimo sale en cada momento y con qué animación, según el espíritu que se lleva (data/animos.ts) */
-import { euphoriaOf, FACE_MOVES, MOVES, SETS, type Animo, type AnimId, type Euphoria } from '../data/animos'
+import { FACE_MOVES, MOVES, SETS, styleOf, type Animo, type AnimId, type Style, type TestAnimo } from '../data/animos'
 import { animoLines } from '../data/animoVoices'
 import type { SpiritArt } from '../data/spirits'
 import { comboOf, draw } from './pauses'
-import type { PrizeSound } from './sounds'
+import type { Layer } from './sounds'
 import { careOf, spiritOf } from './spirits'
 import { EXAM_PASS, getState } from './store'
 
@@ -66,7 +66,20 @@ export function fedOf(key: string): Fed | undefined {
 /** Racha: a lo grande en la primera semana, en los 30 días y cada 50 */
 export const streakAnimo = (days: number): Animo => (days === 7 || days === 30 || days % 50 === 0 ? 'euforico' : 'animado')
 
-/** Las eufóricas que suenan al subir de nivel y cuándo empieza el sonido, en segundos: al compás de MOVES */
-const SOUND: Partial<Record<AnimId, [PrizeSound, number]>> = { 'neko/ninja': ['ninja', .2], 'neko/samurai': ['tajo', 1.35], 'neko/rock': ['shamisen', 1], 'kasa/rock': ['shamisen', 1] }
-const STYLE_SOUND: Partial<Record<Euphoria, [PrizeSound, number]>> = { rock: ['shamisen', 1], espada: ['tajo', 1.35], ninja: ['ninja', .2] }
-export const soundOf = (s: Scene) => { const style = s.animo === 'euforico' && euphoriaOf(s.art); return (s.id && SOUND[s.id]) || (style && STYLE_SOUND[style]) || undefined }
+/** La capa de sonido de cada animación: lo que se oiría al verla (scripts/capas.py). Primero, las que tienen la suya; después, las que siguen un guion; y al final, las caras. */
+const LAYER: Partial<Record<AnimId, Layer>> = {
+  'neko/rock': 'guitarra', 'neko/ninja': 'ninja', 'neko/samurai': 'espada', 'neko/abanicos': 'baila-neko', 'neko/taiko': 'tamborilero', 'neko/sushi': 'comer-neko', 'neko/aseo': 'aseo', 'neko/caja': 'caja',
+  'neko/enfadado': 'enfadado-neko', 'neko/agotado': 'agotado-lento', 'kasa/rock': 'guitarra', 'kasa/abanicos': 'baila-kasa', 'kasa/enfadado': 'enfadado-kasa', 'kasa/agotado': 'agotado-lento',
+  // Estos dos tocan el shamisen, no la guitarra
+  'abanico/euforico': 'shamisen', 'kokeshi/euforico': 'shamisen', 'mortero/euforico': 'mazo',
+}
+const STYLE_LAYER: Record<Style, Layer> = { rock: 'guitarra', canta: 'canto', espada: 'espada', ninja: 'ninja', golpe: 'golpe', baila: 'baila', taiko: 'palillos' }
+const ANIMO_LAYER: Record<Exclude<TestAnimo, 'euforico' | 'animado'>, Layer> = { contento: 'comer', triste: 'triste', enfadado: 'enfadado', agotado: 'agotado' }
+const FACE_LAYER: Record<TestAnimo, Layer> = { euforico: 'rebote', animado: 'cascabel', contento: 'suave', triste: 'triste', enfadado: 'enfadado-cara', agotado: 'agotado-cara' }
+export function layerOf({ animo, art, id }: Scene): Layer | undefined {
+  if (animo === 'pensativo') return
+  if (!id) return FACE_LAYER[animo]
+  if (LAYER[id]) return LAYER[id]
+  if (animo === 'euforico' || animo === 'animado') { const style = styleOf(art, animo); return style && STYLE_LAYER[style] }
+  return ANIMO_LAYER[animo]
+}

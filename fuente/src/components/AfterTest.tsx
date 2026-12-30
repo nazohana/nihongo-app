@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
-import { sceneMs, soundOf, type Scene } from '../lib/animos'
-import { playPrize, stopPrizes, type PrizeSound } from '../lib/sounds'
+import { layerOf, sceneMs, type Scene } from '../lib/animos'
+import { playLayer, playPrize, stopPrizes, type PrizeSound } from '../lib/sounds'
 import { RATES, type Rate } from '../lib/opinion'
 import { level } from '../lib/store'
 import { Acting } from './Acting'
@@ -61,7 +61,7 @@ function Progress({ from, to, scene, onClose }: { from: number; to: number; scen
     }
     setDone(true)
   }
-  useEffect(() => { const sound = up && soundOf(scene); if (sound) playPrize(...sound, 1) }, [up, scene])
+  useEffect(() => { const layer = up && layerOf(scene); if (layer) playLayer(layer) }, [up, scene])
   return (
     <Screen label={won ? `¡Nivel ${now.lv} completado!` : 'Tu progreso'} auto={{ scene, ms: Math.max(sceneMs(scene), up ? UP_MS : 0) }} onClose={up && !won ? () => { stopPrizes(); finish() } : onClose}>
       <Animo scene={scene} />
