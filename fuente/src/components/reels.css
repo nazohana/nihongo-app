@@ -83,3 +83,7 @@
 .reel.on:has(.mini-pill.done) ~ .reels-hint, .reels-box:has(.reel.on .mini-pill.done) ~ .reels-hint { display: none; }
 /* El furigana, del color de su texto: sobre el fondo oscuro, el gris de siempre no se lee */
 .reel-card rt, .reel :is(.reel-over, .reel-text, h2) rt { color: inherit; }
+/* A pantalla completa todos los textos van centrados (los de los módulos, en reels-feed.css, y los de las preguntas, en mini-pill.css) */
+.reel :is(.reel-over, .reel-text, h2) { text-align: center; }
+.reel h2 { text-wrap: balance; }
+.reel .reel-over { justify-content: center; }
