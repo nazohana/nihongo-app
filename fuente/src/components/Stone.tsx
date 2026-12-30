@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type AnimationEvent, type CSSProperties, type ReactNode } from 'react'
 import { PIECES, weekTheme } from '../lib/badges'
 import { seeded } from '../lib/random'
-import { loadPrize, playPrize, stopPrizes } from '../lib/sounds'
+import { hasPrize, loadPrize, playPrize, stopPrizes } from '../lib/sounds'
 import { STONE_KANJI } from '../data/stoneKanji'
 import './stone.css'
 
@@ -104,8 +104,9 @@ function useStone(week: string) {
 }
 
 /** Pieza que acaba de llegar: crece sola desde el centro hasta 2,5 veces su tamaño, la cruza un brillo y baja a su hueco mientras la piedra aparece por detrás (styles.css). Se dibuja ya en grande y se reduce, para que no se vea borrosa. */
-function NewPiece({ img, i, shape, seams, onDone }: { img: string; i: number; shape: string; /** Los dos cortes que la separan de las demás */ seams: string[]; onDone: () => void }) {
+function NewPiece({ img, i, shape, seams, onStart, onDone }: { img: string; i: number; shape: string; /** Los dos cortes que la separan de las demás */ seams: string[]; onStart?: () => void; onDone: () => void }) {
   const uid = useId()
+  useEffect(() => onStart?.(), [])
   const [x, y] = CENTERS[i]
   const start = (e: AnimationEvent) => {
     if (e.animationName === 'piece-pop') playPrize('pieza')
@@ -133,7 +134,7 @@ function NewPiece({ img, i, shape, seams, onDone }: { img: string; i: number; sh
 }
 
 /** count: piezas que se tienen. fresh: la última acaba de llegar y se coloca en su sitio; la piedra no sale de la niebla, sino detrás de ella. Las que faltan se intuyen en gris. */
-export function Stone({ week, count, fresh, still, className = '' }: { week: string; count: number; fresh?: boolean; /** Ya se estaba viendo: no vuelve a salir de la niebla */ still?: boolean; className?: string }) {
+export function Stone({ week, count, fresh, still, hold, over, onFly, onPlaced, className = '' }: { week: string; count: number; fresh?: boolean; /** Ya se estaba viendo: no vuelve a salir de la niebla */ still?: boolean; /** La pieza nueva aún no puede salir */ hold?: boolean; /** Luces que van encima, con la forma de la piedra */ over?: ReactNode; /** La pieza nueva sale, y ya está en su sitio */ onFly?: () => void; onPlaced?: () => void; className?: string }) {
   const uid = useId()
   const { img, base, cut, look } = useStone(week)
   const [flying, setFlying] = useState(() => !!fresh && !reduced())
@@ -162,7 +163,8 @@ export function Stone({ week, count, fresh, still, className = '' }: { week: str
         <svg viewBox="0 0 100 100" className={`stone-mask stone-seams ${placed >= PIECES ? 'is-joined' : ''}`} style={{ '--stone': `url(${img})` } as CSSProperties} aria-hidden>
           {cut.seams.map((d, i) => <path key={i} d={d} className={i < placed || (i + 1) % PIECES < placed ? 'stone-crack' : 'stone-crack is-faint'} />)}
         </svg>
-        {flying && ready && <NewPiece img={img} i={count - 1} shape={cut.pieces[count - 1]} seams={[cut.seams[(count + PIECES - 2) % PIECES], cut.seams[count - 1]]} onDone={() => setFlying(false)} />}
+        {flying && ready && !hold && <NewPiece img={img} i={count - 1} shape={cut.pieces[count - 1]} seams={[cut.seams[(count + PIECES - 2) % PIECES], cut.seams[count - 1]]} onStart={onFly} onDone={() => { setFlying(false); onPlaced?.() }} />}
+        {over}
       </span></Mist>
     </span>
   )
@@ -205,41 +207,53 @@ function SpeedLines() {
   )
 }
 
-/** Lo que tarda en iluminarse del todo y el momento en que el destello tapa la pantalla; los pasos están en stone.css (--glow y --flash). La música va a la vez: si cambian, cambia FLASH en scripts/invocacion.py. */
+/** Lo que tarda en iluminarse del todo y el momento en que el destello tapa la pantalla; los pasos están en stone.css (--glow y --flash). La música va a la vez: si cambian, cambian LAND y FLASH en scripts/invocacion.py. */
 const GLOW_MS = 3200, FLASH_MS = 260
+/** Segundo de la música en el que encaja la última pieza y la piedra empieza a encenderse: lo que tarda en llegar (piece-place, en styles.css) */
+const LAND = 2.9
 /** Sitio y tamaño del kanji en cada piedra */
 const KANJI_AT = { kami: 'translate(50 63) scale(.4)', yokai: 'translate(50 60) scale(.5)' }
-/** La piedra, ya entera y sin juntas, se enciende con la luz y el kanji de su espíritu; un único destello blanco la hace desaparecer y sale el espíritu (children) con un rebote. onOpen: cuando ya se ve. */
-export function StoneAwake({ week, onOpen, children }: { week: string; onOpen: () => void; children: ReactNode }) {
+/**
+ * La piedra, ya entera y sin juntas, se enciende con la luz y el kanji de su espíritu; un único destello blanco la hace desaparecer y sale el espíritu (children) con un rebote. onOpen: cuando ya se ve.
+ * last: antes llega la última pieza y, en cuanto encaja, la luz corre por las grietas y todo sigue sin cortes, en la misma piedra. Sin last, la piedra ya completa sale de la niebla.
+ */
+export function StoneAwake({ week, last, onOpen, children }: { week: string; last?: boolean; onOpen: () => void; children: ReactNode }) {
   const { img, base, look, glow } = useStone(week)
   const [open, setOpen] = useState(reduced)
   const [clear, setClear] = useState(false)
-  /** Espera a que se vaya la niebla y, un momento, a la música, que va con la animación: sin ella, la piedra se ve quieta */
+  /** La animación espera un momento a la música, que va con ella: hasta entonces, la piedra se ve quieta */
+  const [ready, setReady] = useState(false)
   const [lit, setLit] = useState(false)
+  const played = useRef(false)
   useEffect(() => {
-    if (open) { onOpen(); return stopPrizes }
-    if (!clear) { loadPrize('invoca'); return }
-    let show = 0, gone = false
-    const start = () => {
-      if (gone || show) return
-      setLit(true)
-      playPrize('invoca')
-      show = window.setTimeout(() => { setOpen(true); onOpen() }, GLOW_MS + FLASH_MS)
-    }
-    loadPrize('invoca').then(start)
-    const late = setTimeout(start, 700)
-    return () => { gone = true; clearTimeout(late); clearTimeout(show); stopPrizes() }
-  }, [clear])
+    if (open) onOpen()
+    let gone = false
+    const go = () => { if (!gone) setReady(true) }
+    loadPrize('invoca').then(go)
+    const late = setTimeout(go, 700)
+    return () => { gone = true; clearTimeout(late); stopPrizes() }
+  }, [])
+  const fly = () => { if (hasPrize('invoca')) { played.current = true; playPrize('invoca') } }
+  const light = () => { if (!played.current) playPrize('invoca', 0, .5, LAND); setLit(true) }
+  useEffect(() => { if (!last && !open && clear && ready) light() }, [clear, ready])
+  useEffect(() => {
+    if (!lit) return
+    const t = setTimeout(() => { setOpen(true); onOpen() }, GLOW_MS + FLASH_MS)
+    return () => clearTimeout(t)
+  }, [lit])
   const mask = { '--stone': `url(${img})` } as CSSProperties
+  const tint = <i className="stone-mask stone-tint" style={mask} />
   return (
-    <div className={`stone-awake ${lit || open ? '' : 'is-still'}`} style={{ '--glow': `${GLOW_MS}ms`, '--flash': `${FLASH_MS}ms`, '--light': glow.color } as CSSProperties}>
+    <div className={`stone-awake ${lit || open ? 'is-lit' : 'is-still'}`} style={{ '--glow': `${GLOW_MS}ms`, '--flash': `${FLASH_MS}ms`, '--light': glow.color } as CSSProperties}>
       {open ? <><SpeedLines /><div className="stone-spirit">{children}</div></> : (
-        <Mist img={img} onClear={() => setClear(true)}><span className="stone-glow" aria-hidden>
+        <Mist img={img} off={last} onClear={() => setClear(true)}><span className="stone-glow" aria-hidden>
           {/* El resplandor es la silueta de la piedra, de color y difuminada */}
           <span className="stone-bloom" style={look}><span className="stone-look"><i className="stone-mask" style={mask} /></span></span>
-          <span className="puzzle stone" style={look}>
-            <span className="stone-look"><span className="stone-dim"><img className="stone-tone" src={img} alt="" draggable={false} /></span><i className="stone-mask stone-tint" style={mask} /></span>
-          </span>
+          {last ? <Stone week={week} count={PIECES} fresh still hold={!ready} onFly={fly} onPlaced={light} className="stone-last" over={tint} /> : (
+            <span className="puzzle stone" style={look}>
+              <span className="stone-look"><span className="stone-dim"><img className="stone-tone" src={img} alt="" draggable={false} /></span>{tint}</span>
+            </span>
+          )}
           {/* Fuera de .stone-look, para que no salga del revés en las piedras giradas */}
           <svg viewBox="0 0 100 100" className="stone-kanji"><g transform={KANJI_AT[base]}><path className="is-carved" d={STONE_KANJI[glow.kanji]} /><path className="is-lit" d={STONE_KANJI[glow.kanji]} /></g></svg>
           <span className="puzzle stone" style={look}><span className="stone-look"><i className="stone-mask stone-white" style={mask} /></span></span>

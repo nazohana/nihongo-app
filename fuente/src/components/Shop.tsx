@@ -3,7 +3,7 @@ import { useBack } from '../lib/back'
 import { EXPERIENCE_DETAILS } from '../data/experiences'
 import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES, PROMOS, shopAvatars, type Experience, type Promo } from '../data/shop'
 import { photoImg } from '../lib/photo'
-import { addDays, addMonths, monthWord, PIECES, weekOf } from '../lib/badges'
+import { addDays, addMonths, monthWord, PIECES, weekBadge, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {
   askBuy, avatarKey, balance, brokenStreak, boostOn, boostStart, buy, experienceKey, itemKey, pastAvatars, pieceOffers, protectors, useCart, useDone, usePearls, type ExamLevel, type Product,
@@ -17,10 +17,10 @@ import type { Story } from '../lib/stories'
 import type { Song } from '../lib/types'
 import { songOffer, weeklyStories } from '../lib/weekly'
 import { lastDay } from '../lib/year'
-import { setPhoto, useStore } from '../lib/store'
+import { markSeen, setPhoto, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Deadline } from './Deadline'
-import { photoName } from './Badges'
+import { photoName, Summon } from './Badges'
 import { PriceCta, PEARL, DealPrice, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { LoosePiece, Stone } from './Stone'
@@ -375,7 +375,10 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
   const total = useStore((s) => balance(s.pearls))
   /** Comprada la comida, a falta de que llegue su animación: no se puede cerrar */
   const paid = useRef(false)
-  const close = () => { if (!paid.current || bought) askBuy(null) }
+  /** Era la última pieza de la piedra: encaja y sale el espíritu, todo seguido */
+  const last = p.puzzle?.n === PIECES ? weekBadge(p.puzzle.week) : null
+  const summoned = useRef(false)
+  const close = () => { if (summoned.current && last) markSeen(last); if (!paid.current || bought) askBuy(null) }
   useBack(!eating, close)
   // Las dos, ya: al comprar, han de salir desde el primer instante
   useEffect(() => { if (fed) { loadScene(fed.scene); if (fed.then) loadScene(fed.then) } }, [fed])
@@ -385,6 +388,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
     return () => window.removeEventListener('keydown', k)
   }, [])
   const left = p.price - total, short = useShort(p.price)
+  if (bought && last) return <Summon id={last} last onClose={close} />
   // A pantalla completa. Al cerrarla, su foto ya tiene la cara de su nuevo ánimo
   if (eating) return (
     <Screen label={fed.title} sound="comiendo" auto={{ scene: fed.scene, ms: fed.then ? fed.eatMs + sceneMs(fed.then) : FED_MS }} onClose={close}>
@@ -428,6 +432,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
                 return
               }
               if (p.go) { close(); p.go.run(); return }
+              summoned.current = !!last
               setBought(true)
               const sound = BUY_SOUND[p.key.split('/')[1]]
               if (sound) playPrize(sound)
