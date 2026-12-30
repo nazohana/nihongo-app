@@ -5,10 +5,11 @@ import { Ja } from '../lib/furigana'
 import { photoImg } from '../lib/photo'
 import { clearOmamori, useOmamori, boostStart } from '../lib/pearls'
 import { EXAM_ART, omamoriImg, topicIcon, topicTitle } from './LevelPath'
-import { photoName } from './Badges'
+import { photoName, Summon } from './Badges'
 import { CountUp, PearlRain, START_MS } from './Pearls'
 import { Xp } from './ui'
-import { monthWord, PIECES } from '../lib/badges'
+import { monthWord, PIECES, weekBadge } from '../lib/badges'
+import { markSeen } from '../lib/store'
 import { SpiritButtons } from './Spirit'
 import { playPrize } from '../lib/sounds'
 import { Stone } from './Stone'
@@ -98,7 +99,9 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
     if (phase === 'born') return playPrize('dorado')
     if (!gift.piece) playPrize(gift.avatar || gift.topic ? 'avatar' : gift.x3 ? 'x3' : gift.x2 ? 'x2' : gift.protector ? 'racha' : gift.exam ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', START_MS / 1000)
   }, [phase])
-  const close = () => { clearOmamori(); onClose() }
+  /** La pieza que completa la piedra: encaja y, sin cambiar de ventana, sale el espíritu */
+  const last = phase === 'prize' && gift?.piece === PIECES ? weekBadge(gift.week) : null
+  const close = () => { if (last) markSeen(last); clearOmamori(); onClose() }
   useBack(!!gift, close)
   const prize = phase === 'prize'
   useEffect(() => {
@@ -107,6 +110,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
     return () => window.removeEventListener('keydown', k)
   })
   if (!gift) return null
+  if (last) return <Summon id={last} last onClose={close} />
   const week = gift.week
   const open = (e: MouseEvent<HTMLButtonElement>) => {
     if (phase !== 'idle') return
@@ -161,7 +165,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
               <>
                 <h2>{gift.today && gift.level ? '¡Dos piezas místicas!' : '¡Una pieza mística!'}</h2>
                 <Stone week={gift.week} count={gift.piece} fresh className="puzzle-result" />
-                <p className="party-text">{gift.today && gift.level && 'Una por estudiar hoy y otra por subir de nivel. '}{gift.piece === PIECES ? '¡La piedra está completa! Algo brilla dentro…' : `Ya tienes ${gift.piece} de ${PIECES}.`}</p>
+                <p className="party-text">{gift.today && gift.level && 'Una por estudiar hoy y otra por subir de nivel. '}{`Ya tienes ${gift.piece} de ${PIECES}.`}</p>
               </>
             ) : gift.x3 ? (
               <>

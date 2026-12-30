@@ -345,9 +345,14 @@ export const Confetti = () => (
   </div>
 )
 
-/** Al completar la piedra de la semana: se ilumina y aparece el espíritu */
+/** La piedra completa de la semana, si su última pieza se ha visto en otro sitio o no se llegó a ver */
 function Party({ id, onClose }: { id: string; onClose: () => void }) {
   useEscape(onClose)
+  return <Summon id={id} onClose={onClose} />
+}
+
+/** Al completar la piedra de la semana: se ilumina y aparece el espíritu. last: antes llega su última pieza, todo seguido y en la misma ventana. Cerrarla con Escape o atrás es cosa de quien la abre. */
+export function Summon({ id, last, onClose }: { id: string; last?: boolean; onClose: () => void }) {
   const [out, setOut] = useState(false)
   const week = id.split('/')[0], t = weekTheme(week)
   const late = out ? 'invoke-in invoke-late' : 'invoke-wait'
@@ -357,7 +362,7 @@ function Party({ id, onClose }: { id: string; onClose: () => void }) {
         <div className="party-body">
           {out ? <p className="party-jp invoke-in" lang="ja"><Ja text={`${t.jp}、はじめまして！`} /></p> : <p className="party-jp" lang="ja"><Ja text="ピカーッ…" /></p>}
           <h2>{out ? <>¡Has invocado {t.es.startsWith('El ') ? 'al' : 'a'} <span className="invoke-name">{t.es.replace(/^El /, '').replace(/^La /, 'la ')}!</span></> : 'La piedra despierta…'}</h2>
-          <StoneAwake week={week} onOpen={() => setOut(true)}>{t.art ? <img src={bodyImg(t.art)} alt={t.es} draggable={false} /> : <Badge id={id} />}</StoneAwake>
+          <StoneAwake week={week} last={last} onOpen={() => setOut(true)}>{t.art ? <img src={bodyImg(t.art)} alt={t.es} draggable={false} /> : <Badge id={id} />}</StoneAwake>
           <div className={late} aria-hidden={!out}>
             <KindTag kind={t.kind} />
             <p className="party-text">{t.promo}</p>

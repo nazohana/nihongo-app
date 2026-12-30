@@ -883,7 +883,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 @keyframes piece-shine { from { transform: translateX(0) skewX(-20deg); } to { transform: translateX(135px) skewX(-20deg); } }
 @keyframes piece-place { from { transform: translate(var(--x), var(--y)) scale(1); } to { transform: translate(var(--home-x), var(--home-y)) scale(.4); } }
 .is-flying .stone-look:not(:has(> .piece-new)) > svg { opacity: 0; }
-.is-flying .stone-look > svg:not(.piece-new) { animation: rock-in .9s 1.95s ease-in-out both; }
+.is-flying .stone-look:has(> .piece-new) > svg:not(.piece-new) { animation: rock-in .9s 1.95s ease-in-out both; }
 @keyframes rock-in { from { opacity: 0; } }
 /* En grande ocupa el sitio del texto, que sale cuando ya se ha colocado */
 .party-body:has(.stone) > * { transition: opacity .4s ease; }
