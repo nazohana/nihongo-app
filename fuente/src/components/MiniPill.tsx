@@ -77,6 +77,7 @@ export function MiniPill({ place, first, onAnswer, onEnd }: { place: PillPlace; 
           </div>
         </>}
       </div>
+      {place === 'reels' && done && <p className="pill-next"><svg viewBox="0 0 24 14" aria-hidden><path d="M3 11l9-8 9 8" /></svg>Sigue deslizando</p>}
     </section>
   )
 }
