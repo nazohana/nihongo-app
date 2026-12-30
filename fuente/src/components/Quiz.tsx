@@ -3,7 +3,7 @@ import { useBack } from '../lib/back'
 import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef, Meaning } from '../lib/types'
 import { Es, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
-import { loadPrize, playPrize } from '../lib/sounds'
+import { loadPrize, playPrize, stopPrizes } from '../lib/sounds'
 import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { playParts, recordedRate, stopClip } from '../lib/songAudio'
 import { JLPT_AUDIO } from '../data/jlpt/audio'
@@ -157,6 +157,16 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...plan.acts.slice(from)]) }
 
   const closeFlag = useCallback(() => setFlag(null), [])
+  // Taiko al salir el espíritu en el resultado, se suba o no de nivel. El Test JLPT tiene el suyo. Se corta al seguir, para no pisar la barra ni los premios.
+  const drum = ending && !jlptLevel && after.at < 0
+  useEffect(() => {
+    if (!drum) return
+    playPrize('taiko', .1, 1)
+    return stopPrizes
+  }, [drum])
+  // Con la última pregunta a la vista, la grabación se va preparando
+  useEffect(() => { if (idx === total - 1 && !jlptLevel) loadPrize('taiko') }, [idx, total, jlptLevel])
+
   const closeShare = useCallback(() => setSharing(false), [])
 
   const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => {

@@ -1,5 +1,5 @@
 /**
- * Sonidos cortos: el de acertar una actividad y los de los premios, uno por categoría. Se crean al momento con Web Audio, sin archivos que descargar; solo el de subir de nivel es una grabación (FILES).
+ * Sonidos cortos: el de acertar una actividad y los del final de una lección y de los premios, uno por categoría. Se crean al momento con Web Audio, sin archivos que descargar; solo unos pocos son grabaciones (FILES).
  * No suenan con el ajuste apagado (Perfil), con «No puedo escuchar» ni con el iPad en modo silencio.
  */
 import { getSettings, isAudioOff } from './store'
@@ -22,6 +22,11 @@ const wood = (fs: number[], start: number, gap: number, v: number): { notes: Not
   air: fs.map((f, i) => ({ t: start + i * gap, d: .02, f: f * 2.2, q: .8, v: v * .7 })),
 })
 const run = (fs: number[], gap: number, each: (f: number, t: number) => Note[]) => fs.flatMap((f, i) => each(f, i * gap))
+
+/** Lo que tarda en avanzar la barra de nivel (XpBar) */
+export const BAR_MS = 1500
+/** Escala pentatónica de la menor, la misma de la melodía de subir de nivel: de mi4 a la7 */
+const GLASS = [0, 1, 2, 3].flatMap((o) => [329.63, G4, A4, C5, D5].map((f) => f * 2 ** o)).slice(0, 18)
 
 export const SOUNDS = {
   /** Cascabel del omamori que aparece */
@@ -66,6 +71,10 @@ export const SOUNDS = {
   /** Ruta: la carta hecha gira y encoge, tres toques de madera que bajan; la siguiente crece, tres que suben y el último coincide con su aro */
   encoge: wood([E6, C6, A5], .2, .105, .19),
   crece: wood([A5, C6, E6], .27, .115, .27),
+  /** Lección acabada, solo si la grabación de FILES no está lista: tres golpes de taiko, el último más grave */
+  taiko: { notes: [[0, 150, .4], [.25, 150, .3], [.38, 125, .5]].flatMap(([t, f, v]): Note[] => [{ f: f * 1.5, to: f, t, d: .5, v }, { f: f * 2.3, to: f * 1.6, t, d: .2, v: v * .4 }]), air: [0, .25, .38].map((t) => ({ t, d: .04, f: 1600, v: .3 })) },
+  /** La barra de nivel avanza: gotas de cristal que suben por la escala, cada vez más juntas, como la barra, y una última que se queda sonando. Dura BAR_MS */
+  barra: { notes: GLASS.flatMap((f, i): Note[] => { const last = i === GLASS.length - 1, t = (i / (GLASS.length - 1)) ** (1 / 1.5) * BAR_MS / 1000, v = .13 - .06 * i / GLASS.length; return [{ f, t, d: last ? .9 : .26, v, a: .004 }, { f: f * 2.76, t, d: last ? .4 : .1, v: v * .22, a: .002 }, ...(i % 3 ? [] : [{ f: f * 2, t: t + .03, d: .3, v: v * .25 }])] }) },
   /** El ninja llega volando, cae al suelo y brilla el shuriken */
   ninja: { notes: [{ f: 150, to: 48, t: .95, d: .45, v: .6 }, { f: 2960, t: 1.5, d: .5, v: .05, type: 'triangle' }], air: [{ t: 0, d: .42, f: 500, to: 2600, q: 1.1, v: .2 }, { t: .45, d: .5, f: 2600, to: 600, q: 1.1, v: .22 }, { t: .95, d: .5, f: 900, to: 260, q: .7, v: .4 }, { t: 1.2, d: .2, f: 3000, to: 7000, q: 1.6, v: .14 }] },
   /** El samurái: llega el tronco, dos tajos y los trozos golpean el suelo */
@@ -81,8 +90,8 @@ export const SOUNDS = {
 } satisfies Record<string, { notes: Note[]; air?: Air[] }>
 export type PrizeSound = keyof typeof SOUNDS
 
-/** Sonidos grabados. Nivel superado: flauta, taikos y un coro que grita «so, so, so, sooo»; lo crea scripts/victoria.py. Invocación: campana, flauta, koto y voces; scripts/invocacion.py */
-const FILES: Partial<Record<PrizeSound, string>> = { nivel: './sounds/victoria.m4a', invoca: './sounds/invocacion.m4a' }
+/** Sonidos grabados. Lección acabada: taikos a galope; scripts/taiko.py. Nivel superado: flauta, taikos y un coro que grita «so, so, so, sooo»; lo crea scripts/victoria.py. Invocación: campana, flauta, koto y voces; scripts/invocacion.py */
+const FILES: Partial<Record<PrizeSound, string>> = { taiko: './sounds/taiko.m4a', nivel: './sounds/victoria.m4a', invoca: './sounds/invocacion.m4a' }
 const recorded: Partial<Record<PrizeSound, AudioBuffer>> = {}
 /** Deja lista una grabación un poco antes de que haga falta */
 export async function loadPrize(name: PrizeSound) {
