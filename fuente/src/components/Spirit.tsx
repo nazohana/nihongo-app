@@ -21,10 +21,10 @@ export function HungryBubble({ onFeed }: { onFeed: () => void }) {
   return care?.hunger ? <button className="avatar-hungry" onClick={onFeed} aria-label="Tiene hambre: comprarle comida"><img src={foodImg(FOODS[0].id)} alt="" draggable={false} /></button> : null
 }
 
-/** Al conseguir un espíritu: guardarlo con los que descansan o cuidarlo desde ya, que lo pone en la foto */
+/** Al conseguir un espíritu: hacerlo acompañante, que lo pone en la foto, o dejarlo descansar con los demás */
 export const SpiritButtons = ({ photo, onDone, className = '' }: { photo: string; onDone: () => void; className?: string }) => (
   <>
-    <button className={`btn wide ${className}`} onClick={onDone}>Guardar</button>
-    <button className={`btn primary wide ${className}`} autoFocus onClick={() => { setPhoto(photo); onDone() }}>Cuidar</button>
+    <button className={`btn primary wide ${className}`} autoFocus onClick={() => { setPhoto(photo); onDone() }}>Hacer acompañante</button>
+    <button className={`btn wide ${className}`} onClick={onDone}>Dejar descansar</button>
   </>
 )

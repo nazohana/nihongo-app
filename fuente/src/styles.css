@@ -1197,7 +1197,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 @media (min-width: 720px) {
   :is(.sub-grid, .week-list, .continue-list, .weekly-misiones .weekly-cards):has(> :nth-child(3):last-child) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    > .sub-card { flex-direction: column; }
+    > .sub-card, > .mission-cell > .sub-card { flex-direction: column; }
     .sub-img { flex: none; aspect-ratio: 4 / 3; border-right: 0; border-bottom: var(--border); }
     .sub-body.sub-body { padding-right: 12px; justify-content: flex-start; }
     .sub-body.sub-body > :first-child { margin-top: 0; }

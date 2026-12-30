@@ -171,14 +171,14 @@ function OwnedAvatar({ photo }: { photo: string }) {
   return (
     <button className="shop-card" aria-pressed={on} onClick={() => setPhoto(photo)}>
       <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /><ImgTag text="✓ Tuyo" /></span>
-      <span className="shop-info"><b>{photoName(photo)}</b><PriceCta off={on}>{on ? 'Te acompaña' : 'Cuidar'}</PriceCta></span>
+      <span className="shop-info"><b>{photoName(photo)}</b><PriceCta off={on}>{on ? 'Te acompaña' : 'Hacer acompañante'}</PriceCta></span>
     </button>
   )
 }
 
 const avatar = (photo: string): Product => ({
   key: avatarKey(photo), price: PRICES.avatar, title: photoName(photo).split(',')[0], img: photoImg(photo), photo,
-  text: `${spiritOf(photo)?.kind === 'yokai' ? 'Un yokai' : 'Un kami'} para acompañarte. Es tuyo para siempre.`, thanks: 'Cuídalo desde hoy o guárdalo: descansará hasta que lo elijas en Perfil.',
+  text: `${spiritOf(photo)?.kind === 'yokai' ? 'Un yokai' : 'Un kami'} para acompañarte. Es tuyo para siempre.`, thanks: 'Hazlo tu acompañante o déjalo descansar hasta que lo elijas en Perfil.',
 })
 
 const songProduct = (s: Song, week: string): Product => ({
@@ -441,7 +441,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
               setBought(true)
               const sound = BUY_SOUND[p.key.split('/')[1]]
               if (sound) playPrize(sound)
-            }}>{p.price ? <>Comprar por <Price n={p.price} /></> : p.free}</BuyButton>
+            }}>{p.price ? <>{p.verb ?? 'Comprar'} por <Price n={p.price} /></> : p.free}</BuyButton>
             {p.mine && <button className="btn secondary wide" onClick={() => { close(); p.mine!.run() }}>{p.mine.label}</button>}
             <button className="link promo-later" onClick={close}>Ahora no</button>
           </>

@@ -1,6 +1,7 @@
 /**
  * Misiones semanales de Home: cada lunes, tres al azar entre siete tipos (KINDS). Lo que se lleva hecho sale de los tests y los duelos de la semana, se hagan desde la misión o desde su apartado.
  * Completarla da el premio de lo semanal: el test que la completa vale por WEEKLY_TIMES y sale un omamori dorado, que se apunta con su clave (weeklyPrize). En el duelo, el test se multiplica al hacerlo y el omamori llega al ganar.
+ * Una sin hacer se puede cambiar por otra al azar, con perlas (swapFor): la que se quita no vuelve a salir en las REST semanas siguientes.
  */
 import type { QuizSpec } from '../components/Quiz'
 import { ZONES } from '../data/route'
@@ -115,16 +116,51 @@ function missionOf(kind: Kind, s: State, week: string): Mission | undefined {
   const one = many(id, marks.length ? 1 : 0, 1)
   return { ...one, pct: marks.length ? Math.max(...marks) : undefined }
 }
-/** Las tres de esta semana. Las dos de la Ruta no coinciden, porque se hacen con las mismas lecciones. */
+/** Semanas en las que no vuelve a salir una misión cambiada, además de la suya */
+export const REST = 3
+const SWAP = 'compra/mision/'
+/** Los cambios de esa semana, en orden: qué tipo se quitó y cuál lo sustituye */
+const swapsOf = (s: State, week: string) => Object.keys(s.pearls).filter((k) => k.startsWith(`${SWAP}${week}/`)).sort().map((k) => k.split('/').slice(4) as [Kind, Kind])
+/** Las quitadas en las semanas anteriores que aún descansan */
+const resting = (s: State, week: string) => new Set(Array.from({ length: REST }, (_, i) => swapsOf(s, addDays(week, -7 * (i + 1)))).flat().map(([from]) => from))
+const ROUTE: readonly Kind[] = ['practicas', 'zona']
+/** Las dos de la Ruta no coinciden, porque se hacen con las mismas lecciones */
+const fits = (kind: Kind, list: Kind[]) => !list.includes(kind) && !(ROUTE.includes(kind) && list.some((k) => ROUTE.includes(k)))
+
+/** Las tres de esa semana, con los cambios hechos */
 export function missionsOf(s: State, week: string): Mission[] {
-  const out: Mission[] = []
-  for (const { kind } of KINDS.map((kind) => ({ kind, n: dice(`${week}|${kind}`) })).sort((a, b) => a.n - b.n)) {
-    if (out.length === MISSIONS) break
-    if (out.some((m) => (m.kind === 'zona' && kind === 'practicas') || (m.kind === 'practicas' && kind === 'zona'))) continue
-    const m = missionOf(kind, s, week)
-    if (m) out.push(m)
+  const order = KINDS.map((kind) => ({ kind, n: dice(`${week}|${kind}`) })).sort((a, b) => a.n - b.n).map((x) => x.kind)
+  const rest = resting(s, week), swaps = swapsOf(s, week), gone = new Set(swaps.map(([from]) => from))
+  const exists = (kind: Kind) => kind !== 'zona' || !!missionOf(kind, s, week)
+  const list: Kind[] = []
+  const fill = (ok: (kind: Kind) => boolean) => { for (const kind of order) if (list.length < MISSIONS && ok(kind) && fits(kind, list)) list.push(kind) }
+  // Las quitadas también ocupan su sitio, hasta que se cambian justo debajo
+  fill((kind) => !rest.has(kind) && (gone.has(kind) || exists(kind)))
+  // Se repiten en orden, porque uno puede partir de otro. De dos dispositivos sin conexión pueden llegar dos iguales: el segundo trae otra
+  for (let left = swaps; left.length;) {
+    const next = left.find(([from]) => list.includes(from))
+    if (!next) break
+    left = left.filter((x) => x !== next)
+    const at = list.indexOf(next[0]), others = list.filter((_, i) => i !== at), ok = (kind: Kind) => fits(kind, others) && exists(kind)
+    const to = ok(next[1]) ? next[1] : order.find((kind) => ok(kind) && !rest.has(kind) && !gone.has(kind))
+    if (to) list[at] = to
   }
-  return out
+  // Siempre tres, aunque la Ruta se haya acabado con las demás descansando
+  if (list.length < MISSIONS) fill(exists)
+  return list.flatMap((kind) => missionOf(kind, s, week) ?? [])
+}
+
+/**
+ * Por cuál se cambia esta misión, al azar entre las que no están, no descansan y no se han hecho ya. null si no queda ninguna.
+ * Siempre tienen que quedar tres para las semanas siguientes, sin contar la de superar una ruta, que se acaba con la Ruta.
+ */
+export function swapFor(s: State, week: string, kind: Kind): { mission: Mission; key: string } | null {
+  const list = missionsOf(s, week), out = new Set([...resting(s, week), ...swapsOf(s, week).map(([from]) => from), kind])
+  if (list.find((m) => m.kind === kind)?.done !== false || KINDS.filter((k) => k !== 'zona' && !out.has(k)).length < MISSIONS) return null
+  const others = list.map((m) => m.kind).filter((k) => k !== kind)
+  const pool = KINDS.filter((k) => !out.has(k) && fits(k, others)).flatMap((k) => missionOf(k, s, week) ?? []).filter((m) => !m.done)
+  const mission = pool[Math.floor(Math.random() * pool.length)]
+  return mission ? { mission, key: `${SWAP}${week}/${swapsOf(s, week).length + 1}/${kind}/${mission.kind}` } : null
 }
 /** Cuántos aciertan todo, en %. El número de preguntas es el que tocaba al empezar la semana, para que no cambie hasta el lunes. */
 export const aceOf = (s: State, week: string, { id, kind }: Mission) => aceRate(id, week, LENGTH[kind] ?? testLength(s, week))

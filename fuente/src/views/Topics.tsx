@@ -14,7 +14,7 @@ import { Price } from '../components/Pearls'
 import { WordList } from '../components/WordList'
 import { Es, Ja, RomajiOn } from '../lib/furigana'
 import { AlphabetsSection, AlphabetsView, type Script } from './Alphabets'
-import { MissionsSection, SectionPage, WeeklySection, WeeklyView, zoneNow, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
+import { MissionsSection, MissionsView, SectionPage, WeeklySection, WeeklyView, zoneNow, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
 import { Bubbles, type Bubble } from '../components/Bubbles'
 import { ContinueList } from '../components/Continue'
@@ -48,7 +48,7 @@ const headOf = (s: Subtopic) => (s.words || patternOf(s.id) ? imgOf(s) : `./head
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para la ruta.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
 
 /** Secciones que se abren desde los headers de Home */
-type Section = WeeklyPlace | 'japon' | 'vocabulario' | 'alfabetos' | Script | 'N5' | 'N4'
+type Section = WeeklyPlace | 'misiones' | 'japon' | 'vocabulario' | 'alfabetos' | Script | 'N5' | 'N4'
 
 /** Home y, con `reels`, la pestaña Reels: los mismos módulos a pantalla completa, que abren aquí sus secciones */
 export function TopicsTab({ start, reels, from, onReels, home, open, place, kanji, onRoute, onRouteNow, onRanking, onShop, onAccount }: { start: StartQuiz; reels?: boolean; /** En Reels, las lecciones con las que se entra desde Home */ from?: { reels: Reel[]; n: number }; /** En Home, abre la pestaña Reels por la primera de esas lecciones */ onReels?: (reels: Reel[]) => void; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; /** Al cambiar, abre los kanji */ kanji?: number; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; /** Lo mismo, en la carta que toca */ onRouteNow: () => void; /** Desde la misión del duelo */ onRanking: () => void; onAccount: () => void }) {
@@ -85,7 +85,7 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
   ) : section && sectionPage(section)
   function sectionPage(section: Section) {
     const props = { start, onBack: () => setSection(null) }
-    return section === 'vocabulario' ? <VocabView {...props} /> : section === 'japon' ? <ZonesView {...props} />
+    return section === 'misiones' ? <MissionsView onRoute={onRouteNow} onRanking={onRanking} {...props} /> : section === 'vocabulario' ? <VocabView {...props} /> : section === 'japon' ? <ZonesView {...props} />
       : section === 'alfabetos' || section === 'hira' || section === 'kata' || section === 'kanji' ? <AlphabetsView key={section} only={section === 'alfabetos' ? undefined : section} {...props} />
       : section === 'N5' || section === 'N4' ? <PracticeView level={section} onTopic={openTopic} {...props} /> : <WeeklyView place={section} {...props} />
   }
@@ -109,12 +109,12 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
   // Los reels se quedan montados bajo sus secciones, para seguir por el mismo
   if (reels) return <>{page}<ReelsFeed start={start} modules={modules} open={from} home={home} hidden={inside} /></>
   if (page) return page
-  /** En el orden de sus módulos. Van a su sección; las misiones no tienen y bajan a su módulo */
+  /** En el orden de sus módulos. Van a su sección */
   const bubbles: Bubble[] = [
     { id: 'ruta', label: 'Ruta', onOpen: onRoute },
     { id: 'alfabetos', label: 'Alfabetos', onOpen: openSection('alfabetos') },
     { id: 'reels', label: 'Reels', onOpen: () => onReels!(reelsOf(getState())) },
-    { id: 'misiones', label: 'Misiones', onOpen: () => document.getElementById('misiones')?.scrollIntoView({ behavior: 'smooth' }) },
+    { id: 'misiones', label: 'Misiones', onOpen: openSection('misiones') },
     { id: 'japon', label: 'Japón', img: `./cards/zona-${zone.id}.webp`, onOpen: openSection('japon') },
     { id: 'vocabulario', label: 'Vocabulario', onOpen: openSection('vocabulario') },
     { id: 'karaoke', label: 'Karaoke', onOpen: openSection('karaoke') },
@@ -141,7 +141,7 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
       {/* Los headers a todo el ancho (misiones, reels y gangas) nunca van seguidos: siempre hay tarjetas entre ellos */}
       <ReelsSection onOpen={onReels!} />
       <MiniPill place="historia" />
-      <MissionsSection start={start} onRoute={onRouteNow} onRanking={onRanking} />
+      <MissionsSection onOpen={openSection('misiones')} start={start} onRoute={onRouteNow} onRanking={onRanking} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
       {weekly('karaoke')}
