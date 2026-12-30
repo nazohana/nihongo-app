@@ -37,3 +37,4 @@
 .story-links { margin-top: 8px; gap: 0 20px; }
 .story-links > .link { display: inline-block; margin: 0; width: auto; }
 @media (prefers-reduced-motion: reduce) { .story-scroll.is-open :is(.story-clip, .story-paper, .story-rod, .story-in) { transition: none; } }
+.story-scroll .story-inset { right: -14px; bottom: 8px; width: 32%; }
