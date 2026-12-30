@@ -1,3 +1,4 @@
+import { ContinueIn } from '../components/Continue'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { Header, Icon } from '../components/ui'
@@ -126,6 +127,7 @@ export function ReviewView({ start, onBack }: { start: StartQuiz; onBack: () => 
   return (
     <div className="page">
       <Header title="Repaso" jp="ふくしゅう" onBack={onBack} />
+      <ContinueIn start={start} has={(key) => key.startsWith('repaso')} img="./covers/gato-libreta.webp" />
       {all.length === 0 ? (
         <div className="empty">
           <div className="big-emoji"><Icon name="trofeo" size={96} /></div>

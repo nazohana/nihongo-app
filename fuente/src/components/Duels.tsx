@@ -6,6 +6,7 @@ import { BackPlace } from '../lib/back'
 import { playPrize } from '../lib/sounds'
 import { DEFAULT_NAME, getState, useStore } from '../lib/store'
 import { timeLeft, useNow } from '../lib/today'
+import { useAllUnfinished } from '../lib/unfinished'
 import { Chev, Xp } from './ui'
 import { Confetti } from './Badges'
 import { Name } from './Name'
@@ -226,12 +227,12 @@ function useRing(ref: RefObject<HTMLElement | null>, on: boolean) {
 export function DuelBanner({ start }: { start: StartQuiz }) {
   const now = useNow()
   const duels = useStore((s) => s.duels), photo = useMyPhoto()
-  const duel = liveDuel(duels)
+  const duel = liveDuel(duels), lefts = useAllUnfinished()
   const card = useRef<HTMLElement>(null)
   useRing(card, !!duel && !duel.mine)
   if (!duel) return null
   const { mine, theirs, accepted, rival: { name } } = duel
-  const play = !mine, asks = duelAsks(duel)
+  const play = !mine, asks = duelAsks(duel), half = lefts.some((x) => x.duel === duel.id)
   const text = (
     <>
       <span className="duel-cats" aria-hidden><Versus size="tarjeta" mine={photo} theirs={duel.rival.photo} /></span>
@@ -243,7 +244,7 @@ export function DuelBanner({ start }: { start: StartQuiz }) {
           : theirs ? `${name} ya ha hecho su test. ¡Te toca!` : 'Cada uno hace un test de su nivel. Gana quien acierte más.'}</span>
         {mine && <span className="duel-mine">Tu resultado actual es <b>{mine.correct} de {mine.total}</b></span>}
         <span className="duel-time" role="timer">{timeLeft(deadline(duel) - now)}{mine && ' como máximo'}</span>
-        {play && !asks && <span className="duel-go">Practica ahora</span>}
+        {play && !asks && <span className="duel-go">{half ? 'Continuar test' : 'Practica ahora'}</span>}
       </span>
     </>
   )

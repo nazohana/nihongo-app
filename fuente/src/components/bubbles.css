@@ -1,10 +1,12 @@
 /* Burbujas de Home (Bubbles.tsx): de borde a borde de la pantalla, con el margen de la página dentro. Arriba y abajo, sitio para el aro, que si no se corta */
-.bubbles { --side: var(--edge); display: flex; gap: var(--gap, 6px); margin: -6px calc(50% - 50vw) 18px; padding: 6px calc(var(--side) - 8px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.bubbles { --side: var(--edge); display: flex; gap: var(--gap, 2px); margin: -2px calc(50% - 50vw) 26px; padding: 6px calc(var(--side) - 8px); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
 .bubbles::-webkit-scrollbar { display: none; }
-.bubble { flex: none; display: flex; flex-direction: column; align-items: center; gap: 11px; width: 74px; padding: 0; border: 0; background: none; color: var(--ink); }
+.bubble { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 11px; width: 80px; padding: 0; border: 0; background: none; color: var(--ink); }
 /* El aro dorado de la pestaña activa */
-.bubble img { box-sizing: border-box; width: 56px; height: 56px; border: 2px solid var(--ink); border-radius: 50%; object-fit: cover; background: var(--card); box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink); transition: scale .12s; }
+.bubble img { box-sizing: border-box; width: 64px; height: 64px; border: 2px solid var(--ink); border-radius: 50%; object-fit: cover; background: var(--card); box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink); transition: scale .12s; }
 .bubble:active img { scale: .93; }
+/* Algo a medias dentro: badge rojo sobre el aro, abajo a la derecha */
+.bubble i { position: absolute; top: 47px; right: 5px; box-sizing: border-box; width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 50%; background: #e0291a; }
 /* Como los nombres de la barra de abajo, que no cambian con el tamaño de letra */
 .bubble span { font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
 @media (max-width: 600px) { .bubbles { --side: 16px; } }

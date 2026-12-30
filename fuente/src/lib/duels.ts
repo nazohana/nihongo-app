@@ -16,6 +16,7 @@ import { hasContent } from './lesson'
 import { giveLevelPrizes } from './levels'
 import { buildSubsTest } from './mix'
 import { MAX_LENGTH, testLength } from './pace'
+import { dropUnfinished, resume, unfinishedOf } from './unfinished'
 import { giveDuelOmamori } from './pearls'
 import { entryOf, ME, standings } from './ranking'
 import { getState, level, monthXp, notifyTestRecorded, studyDay, update, totalXp, type State } from './store'
@@ -147,8 +148,10 @@ export function answerChallenge({ id, ...duel }: DuelEntry, answer: 'accept' | '
 }
 
 /* ---------- jugar ---------- */
-/** Mi test de un duelo. Si se cierra sin acabarlo, se empieza de nuevo con otras preguntas */
+/** Mi test de un duelo; si está a medias, sigue por la misma pregunta */
 export function duelTest({ id, rival, topics, n = MAX_LENGTH }: DuelEntry): QuizSpec {
+  const left = unfinishedOf('duelo')
+  if (left?.duel === id) return resume(left)
   const subs = TOPICS.filter((t) => topics.includes(t.id)).flatMap((t) => t.subtopics.filter(hasContent))
   return { title: `Duelo con ${rival.name}`, scope: 'duelo', activities: buildSubsTest(subs, n), completes: [], duel: id }
 }
@@ -210,6 +213,7 @@ export function refreshDuels(now = Date.now()) {
   update((s) => { s.duels[id] = d })
   if (d.end) {
     saveTest(duelSave(id), null)
+    dropUnfinished('duelo')
     giveLevelPrizes(level(totalXp(before)).lv, level(totalXp(getState())).lv)
     if (d.mine || d.declined) giveDuelOmamori(id)
   }
