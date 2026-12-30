@@ -26,6 +26,8 @@ export function MiniPill({ place, first, onAnswer, onEnd }: { place: PillPlace; 
   const [done, setDone] = useState(false)
   const box = useRef<HTMLElement>(null)
 
+  /** Otra pregunta en la misma tarjeta */
+  const renew = () => { setAnswer(null); setDone(false); setPill(newPill(place)) }
   const choose = (i: number) => {
     if (answer) return
     const ok = pill.options[i].correct, scene = sceneOf(ok ? pick(['contento', 'animado']) : 'triste')
@@ -48,13 +50,13 @@ export function MiniPill({ place, first, onAnswer, onEnd }: { place: PillPlace; 
   // Las pestañas siguen montadas: al ocultarse la suya, una respondida se cambia por otra
   useEffect(() => {
     if (!answer || place === 'reels') return
-    const watch = new ResizeObserver(([e]) => { if (!e.contentRect.width) { setAnswer(null); setDone(false); setPill(newPill(place)) } })
+    const watch = new ResizeObserver(([e]) => { if (!e.contentRect.width) renew() })
     watch.observe(box.current!)
     return () => watch.disconnect()
   }, [answer])
 
   return (
-    <section ref={box} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${pill.history ? 'history' : ''} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern(pill)} aria-label="Mini pill">
+    <section ref={box} tabIndex={-1} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${pill.history ? 'history' : ''} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern(pill)} aria-label="Mini pill">
       <div className="pill-ask" inert={done}>
         <div className="pill-text">
           <p className="pill-over"><span>Mini pill · {pill.script}</span><span className="pill-prize"><Xp n={PILL_XP} sign="+" /></span></p>
@@ -70,10 +72,11 @@ export function MiniPill({ place, first, onAnswer, onEnd }: { place: PillPlace; 
       </div>
       <div className="pill-end" role="status">
         {done && answer && <>
-          <Animo scene={answer.scene} />
+          <Animo scene={answer.scene} loops={3} />
           <div className="pill-says">
             <h2>{answer.title}</h2>
             <p>«<Ja text={pill.jp} />» {pill.note}{!answer.ok && !pill.history && ' Lo tienes en Repaso.'}</p>
+            {place !== 'reels' && <button className="btn secondary" onClick={() => { renew(); box.current!.focus({ preventScroll: true }) }}>Probar otra</button>}
           </div>
         </>}
       </div>
