@@ -1,27 +1,58 @@
-/** Mini pills: una pregunta suelta de hiragana, katakana o kanji con cuatro opciones (components/MiniPill.tsx) */
+/** Mini pills: una pregunta suelta de alfabetos o de vocabulario con cuatro opciones (components/MiniPill.tsx) */
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
+import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { Asked, drawOne, kanjiUnits } from './engine'
 import { giveLevelPrizes } from './levels'
+import { toPlain } from './furigana'
 import { slot } from './pearls'
-import { pickFresh } from './random'
+import { pickFresh, shuffle } from './random'
 import { addPillXp, getState, level, recordAnswer, totalXp } from './store'
-import type { ItemRef } from './types'
+import type { ItemRef, VocabWord } from './types'
+import { shortEs } from './visual'
 
 /** Lo que da acertar una. Fija: no se multiplica con el X2 ni el X3, que son de los tests */
 export const PILL_XP = 10
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
-export interface Pill { script: string; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean }[]; /** La solución, para decirla al responder: el carácter y lo que es */ jp: string; note: string; refs: ItemRef[] }
+export interface Pill { /** De qué es, encima del título */ script: string; /** De vocabulario */ words?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean }[]; /** La solución, para decirla al responder: el carácter y lo que es */ jp: string; note: string; refs: ItemRef[] }
 
 /** Los grupos que ya se han practicado o, si no hay ninguno, el primero: nadie recibe algo que aún no ha visto si puede ser otra cosa */
 const known = (ids: string[]) => { const { completed } = getState(), done = ids.filter((id) => id in completed); return done.length ? done : ids.slice(0, 1) }
 /** De «ir; marcharse» basta lo primero */
 const short = (es: string) => es.split(/[;,]/)[0]
 
-/** Una pregunta nueva. Los alfabetos se turnan y no se repiten los últimos caracteres. */
-export function newPill(): Pill {
+/** Dónde está: en Home se alternan alfabetos y vocabulario; en Alfabetos, solo lo suyo; en los reels, al azar */
+export type PillPlace = 'home' | 'alfabetos' | 'reels'
+/** Lo último que se ha respondido en Home, para que se alterne también al volver a abrir la app */
+const LAST = 'nihongo-pill-home'
+const wordsNext = () => { try { return localStorage.getItem(LAST) === 'alfabetos' } catch { return false } }
+const keepLast = (words?: boolean) => { try { localStorage.setItem(LAST, words ? 'vocabulario' : 'alfabetos') } catch { /* sin sitio: empieza otra vez por los alfabetos */ } }
+
+/** Palabras cortas, que caben en la tarjeta. Las del N4, solo con el N4 abierto */
+const fits = (w: VocabWord) => !/[〜~…]/.test(w.jp) && toPlain(w.jp).length <= 7 && shortEs(w.es).length > 0 && shortEs(w.es).length <= 16 && (w.src !== 'N4' || getState().unlocked.N4)
+let made: { n4: boolean; words: VocabWord[] } | undefined
+const fitting = () => { const n4 = getState().unlocked.N4; if (made?.n4 !== n4) made = { n4, words: VOCAB.filter(fits) }; return made.words }
+/** Una palabra de las categorías ya practicadas o, si no hay, de la primera */
+function wordPill(): Pill {
+  const cats = known(VOCAB_CATS.map((c) => 'voc-' + c.id)), words = fitting()
+  const w = pickFresh('pill-palabra', [words.filter((x) => cats.includes('voc-' + x.cat)), words], (x) => x.jp, 20)!
+  // Ninguna opción puede significar lo mismo que otra, tampoco al quitar los matices: 父 y お父さん son «padre»
+  const used = new Set([shortEs(w.es).toLowerCase()]), mates = (list: VocabWord[]) => shuffle(list).filter((x) => { const es = shortEs(x.es).toLowerCase(); return !used.has(es) && !!used.add(es) })
+  const pool = mates(words.filter((x) => x.cat === w.cat))
+  if (pool.length < 3) pool.push(...mates(words))
+  const a = drawOne([{ src: 'vocab', item: w, pool }], new Asked(), () => ['jpToEs', 'esToJp'])
+  if (a?.kind !== 'choice') throw new Error('Mini pill sin pregunta')
+  const ja = a.promptLang === 'ja', es = shortEs(w.es)
+  return { script: 'Vocabulario', words: true, title: ja ? '¿Qué significa?' : '¿Cómo se dice?', prompt: ja ? w.jp : es, ja, options: a.options.map((o) => ({ text: ja ? shortEs(o.text) : o.text, ja: !ja, correct: o.correct })), jp: w.jp, note: `significa «${es}».`, refs: a.refs }
+}
+
+/** Una pregunta nueva para ese sitio */
+export const newPill = (place: PillPlace) => ((place === 'home' ? wordsNext() : place === 'reels' && Math.random() < .5) ? wordPill() : scriptPill())
+
+/** Los alfabetos se turnan y no se repiten los últimos caracteres. */
+function scriptPill(): Pill {
   const script = pickFresh<Script>('pill', [['hira', 'kata', 'kanji']], (x) => x, 2)!
   if (script === 'kanji') {
     const groups = known(KANJI_GROUPS.map((g) => 'kanji-' + g.id)), k = pickFresh('pill-kanji', [KANJI.filter((x) => groups.includes('kanji-' + x.group))], (x) => x.k, 10)!
@@ -47,7 +78,8 @@ export const useXpInAir = () => air.use() ?? 0
 const setAir = (n: number) => { flying += n; air.set(flying) }
 
 /** Apunta la respuesta: un fallo va a Repaso, como en los tests, y un acierto da su experiencia en ese momento. Devuelve cómo hacerla llegar a la barra de nivel, una sola vez: volando desde un sitio de la pantalla o, sin él, ya. */
-export function answerPill({ refs }: Pill, ok: boolean): (from?: Element) => void {
+export function answerPill({ refs, words }: Pill, ok: boolean, place: PillPlace): (from?: Element) => void {
+  if (place === 'home') keepLast(words)
   const before = level(totalXp(getState())).lv
   recordAnswer(refs, ok, false)
   if (ok) setAir(PILL_XP)
@@ -66,7 +98,7 @@ export function answerPill({ refs }: Pill, ok: boolean): (from?: Element) => voi
 
 /** «+10» que aparece encima de `from`, y encoge y se desvanece hasta la barra de nivel de arriba */
 function flyXp(from: Element, n: number, land: () => void) {
-  const chip = document.querySelector('.topbar .level-chip'), a = from.getBoundingClientRect(), b = chip?.querySelector('.spark-bar')?.getBoundingClientRect()
+  const chip = document.querySelector('.reels .level-chip') ?? document.querySelector('.topbar .level-chip'), a = from.getBoundingClientRect(), b = chip?.querySelector('.spark-bar')?.getBoundingClientRect()
   if (!a.width || !b?.width || matchMedia('(prefers-reduced-motion: reduce)').matches) return land()
   const el = document.createElement('div')
   el.className = 'xp-fly'

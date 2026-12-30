@@ -7,10 +7,18 @@
 .pill-prize { flex: none; padding: 4px 10px; border: 2px solid var(--ink); border-radius: 999px; background: #ffedb0; color: var(--ink); font-weight: 800; }
 .mini-pill h2 { margin: 0; font: var(--font-big); font-size: min(var(--title-big), 10cqw); letter-spacing: -.01em; }
 .mini-pill { container-type: inline-size; }
-.pill-sign { margin-top: 12px; font-weight: 700; font-size: max(56px, calc(80px + var(--fs, 0px))); line-height: 1.15; text-align: center; }
+.pill-sign { margin-top: 12px; font-weight: 700; --fit: 84cqw; font-size: min(max(56px, calc(80px + var(--fs, 0px))), var(--fit) / var(--n)); line-height: 1.15; text-align: center; }
+/* Una palabra en español ocupa la mitad por letra */
+.pill-sign:not([lang]) { --fit: 150cqw; }
+/* Todas las preguntas miden lo mismo: con letra más pequeña, se centra en el hueco */
+.pill-sign { display: grid; place-items: center; min-height: max(65px, calc(92px + var(--fs, 0px) * 1.15)); }
+.pill-sign rt, .pill-options .correct rt { color: inherit; }
 .pill-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .pill-options .card { min-height: 56px; padding: 8px 10px; border: var(--border); border-radius: 8px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-weight: 700; font-size: max(15px, calc(19px + var(--fs, 0px))); line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .pill-options .card.ja { font-size: max(20px, calc(28px + var(--fs, 0px))); }
+/* Una palabra, más pequeña: con su furigana mide lo mismo que un carácter solo */
+.pill-sign:has(ruby) { font-size: min(calc(54px + var(--fs, 0px)), var(--fit) / var(--n)); }
+.pill-options .card.ja.word { font-size: max(16px, calc(20px + var(--fs, 0px))); }
 .pill-options .card:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
 .pill-options .card.correct { background: var(--green-soft); border-color: var(--green); }
 .pill-options .card.wrong { background: var(--bad-soft); border-color: var(--bad); }
@@ -29,9 +37,23 @@
 @media (min-width: 720px) {
   .pill-ask { grid-template-columns: 1fr 1fr; align-items: center; gap: 24px; padding: 24px; }
   .mini-pill h2 { font-size: min(var(--title-big), 5.4cqw); }
+  .pill-sign { --fit: 40cqw; }
+  .pill-sign:not([lang]) { --fit: 70cqw; }
   .pill-options .card { min-height: 76px; }
   .pill-end { flex-direction: row; gap: 24px; padding: 16px 24px; text-align: left; }
   .pill-end .animo { --k: min(.62px, .17cqh, .09cqw); }
   .pill-says { max-width: 50%; }
 }
 @media (prefers-reduced-motion: reduce) { .pill-ask { transition: none; } .pill-end .animo, .pill-says { animation: none; } }
+/* En los reels, a toda la pantalla, sin tarjeta y siempre en una columna */
+.mini-pill.full { height: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+.full .pill-ask { box-sizing: border-box; height: 100%; grid-template-columns: 1fr; grid-template-rows: 1fr auto; align-items: stretch; gap: 20px; padding: 12px 0 0; }
+.full h2 { font-size: min(var(--title-big), 10cqw); }
+.full .pill-sign { --fit: 88cqw; flex: 1; font-size: min(150px, var(--fit) / var(--n), 24vh); }
+.full .pill-sign:not([lang]) { --fit: 150cqw; }
+.full .pill-sign:has(ruby) { font-size: min(110px, var(--fit) / var(--n), 16vh); }
+.full .pill-options .card { min-height: clamp(56px, 10vh, 84px); }
+.full .pill-end { flex-direction: column; gap: 20px; padding: 0; text-align: center; }
+.full .pill-end .animo { --k: min(.75px, .1cqh, .18cqw); }
+.full .pill-says { max-width: none; }
+.full .pill-next { margin-top: 24px; opacity: .85; font-weight: 600; font-size: max(12px, calc(14px + var(--fs, 0px))); }

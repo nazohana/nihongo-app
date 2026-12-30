@@ -93,7 +93,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRan
 
       <ContinueList start={start} />
       <NextStop start={start} onOpen={onRoute} />
-      <MiniPill />
+      <MiniPill place="home" />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       {accountsEnabled && <StreakOffer />}
       <MissionsSection start={start} onRoute={onRouteNow} onRanking={onRanking} />
