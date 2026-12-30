@@ -63,7 +63,9 @@ export function AccountSection({ top, onOpen }: { top?: boolean; onOpen?: () => 
   )
 }
 
+/** Google a la vista y lo del correo, plegado: se abre y se cierra al tocar «o con tu correo». El aviso legal queda fuera porque vale para los dos */
 export function SignInForm({ busy, onPrivacy }: { busy: boolean; onPrivacy: () => void }) {
+  const [open, setOpen] = useState(false)
   const [mode, setMode] = useState<'crear' | 'entrar'>('crear')
   const [email, setEmail] = useState('')
   const [pass, setPass] = useState('')
@@ -71,17 +73,19 @@ export function SignInForm({ busy, onPrivacy }: { busy: boolean; onPrivacy: () =
   return (
     <div className="account-form">
       <button className="btn google-btn" disabled={busy} onClick={() => signInGoogle(mode === 'crear')}><GoogleLogo /> Entrar con Google</button>
-      <p className="account-or"><span>o con tu correo</span></p>
+      {/* Un enlace y no un botón, para que siga la línea del texto */}
+      <p className="muted account-legal">Al crear la cuenta aceptas el <a className="link" href="#privacidad" onClick={(e) => { e.preventDefault(); onPrivacy() }}>aviso de privacidad</a> y sales en el ranking con tu nombre, tu foto y tus resultados del mes.</p>
+      <button type="button" className="account-or" aria-expanded={open} onClick={() => setOpen(!open)}><span>o con tu correo</span></button>
+      {open && <div className="account-mail">
       <form onSubmit={submit}>
         <label>Correo<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Contraseña<input type="password" required minLength={mode === 'crear' ? 6 : undefined} autoComplete={mode === 'crear' ? 'new-password' : 'current-password'} value={pass} onChange={(e) => setPass(e.target.value)} />
           {mode === 'crear' && <small>6 caracteres como mínimo.</small>}</label>
-        {/* Un enlace y no un botón, para que siga la línea del texto */}
-        {mode === 'crear' && <p className="muted account-legal">Al crear la cuenta aceptas el <a className="link" href="#privacidad" onClick={(e) => { e.preventDefault(); onPrivacy() }}>aviso de privacidad</a> y sales en el ranking con tu nombre, tu foto y tus resultados del mes.</p>}
         <button type="submit" className="btn primary" disabled={busy}>{busy ? 'Un momento…' : mode === 'crear' ? 'Crear cuenta' : 'Entrar'}</button>
       </form>
       <button className="btn outline" onClick={() => setMode(mode === 'crear' ? 'entrar' : 'crear')}>{mode === 'crear' ? 'Ya tengo cuenta' : 'Crear una cuenta nueva'}</button>
       {mode === 'entrar' && <button className="link account-forgot" disabled={busy || !email.trim()} onClick={() => void resetPassword(email)}>He olvidado la contraseña</button>}
+      </div>}
     </div>
   )
 }
