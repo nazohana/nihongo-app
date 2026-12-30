@@ -1,16 +1,19 @@
-import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import type { StartQuiz } from '../App'
 import { useBack } from '../lib/back'
-import { Es, Ja } from '../lib/furigana'
+import { Es, Ja, toPlain } from '../lib/furigana'
 import { askLesson, lessonPrices } from '../lib/locks'
-import { patternOf } from '../lib/pattern'
+import { patternOf, pillPattern } from '../lib/pattern'
+import { newPill, type Pill } from '../lib/pill'
 import { rateOf, reelQuiz, reelsOf, type Reel } from '../lib/reels'
 import { finderOf, IDEAS, search, type Hit } from '../lib/reelSearch'
 import { getState, useStore } from '../lib/store'
+import { MiniPill } from './MiniPill'
 import { Price } from './Pearls'
 import { Icon, ImgTag } from './ui'
 import { WeeklyModule } from './Weekly'
+import { LevelChip } from './XpBar'
 import './reels.css'
 
 const Text = ({ text }: { text: string }) => (text.includes('{') ? <Ja text={text} /> : <Es text={text} />)
@@ -26,19 +29,33 @@ const ReelCard = ({ reel, why, price, onClick }: { reel: Reel; why?: string; /**
   </button>
 )
 
+/** Entre lección y lección va una mini pill. Su `id` no cambia aunque se ponga otra pregunta */
+type Item = Reel | { id: string; pill: Pill }
+const mix = (reels: Reel[]): Item[] => reels.flatMap((r, i): Item[] => (i ? [{ id: `pill-${i}`, pill: newPill('reels') }, r] : [r]))
+
+const PillCard = ({ pill, onClick }: { pill: Pill; onClick: () => void }) => (
+  <button className="weekly-card reel-card" style={pillPattern} onClick={onClick}>
+    <span className="reel-art cut reel-sign"><ImgTag text="Mini pill" /><span lang={pill.ja ? 'ja' : undefined} style={{ '--n': Math.max(pill.ja ? 1.4 : 2, toPlain(pill.prompt).length) } as CSSProperties}>{pill.words && pill.ja ? <Ja text={pill.prompt} /> : pill.prompt}</span></span>
+    <span className="reel-name">{pill.title}</span>
+  </button>
+)
+
 /** Cuántos se ven en la fila; a pantalla completa se sigue con los demás */
 const IN_ROW = 5
 
 /** Módulo de Home: una fila de reels. Al tocar uno se abren a pantalla completa, por ese. */
 export function ReelsSection({ start }: { start: StartQuiz }) {
-  const [reels] = useState(() => reelsOf(getState()))
+  const [items, setItems] = useState(() => mix(reelsOf(getState())))
+  /** Las preguntas ya respondidas: al cerrar se cambian por otras */
+  const used = useRef(new Set<string>())
+  const close = () => { setAt(null); if (used.current.size) setItems((all) => all.map((x) => (used.current.has(x.id) ? { id: x.id, pill: newPill('reels') } : x))) }
   const [at, setAt] = useState<number | null>(null)
   return (
     <>
       <WeeklyModule place="reels" row title="¿Qué te apetece estudiar?" text="Navega a través de los reels y para donde te interese más." onOpen={() => setAt(0)}>
-        {reels.slice(0, IN_ROW).map((r, i) => <ReelCard key={r.id} reel={r} onClick={() => setAt(i)} />)}
+        {items.slice(0, IN_ROW).map((r, i) => ('pill' in r ? <PillCard key={r.id} pill={r.pill} onClick={() => setAt(i)} /> : <ReelCard key={r.id} reel={r} onClick={() => setAt(i)} />))}
       </WeeklyModule>
-      {at !== null && <ReelsView reels={reels} from={at} start={start} onClose={() => setAt(null)} />}
+      {at !== null && <ReelsView items={items} from={at} start={start} onAnswer={(id) => used.current.add(id)} onClose={close} />}
     </>
   )
 }
@@ -47,7 +64,7 @@ export function ReelsSection({ start }: { start: StartQuiz }) {
 const unlock = (r: Reel, price: number, start: StartQuiz) => askLesson({ ...r, price }, () => start(reelQuiz(r, getState())))
 
 /** Los reels, uno por pantalla: cada gesto hacia arriba pasa al siguiente. `under`: tapado por el buscador o por sus resultados. */
-function Pager({ reels, from, start, under }: { reels: Reel[]; from: number; start: StartQuiz; under: boolean }) {
+function Pager({ items, from, start, under, onAnswer }: { items: Item[]; from: number; start: StartQuiz; under: boolean; /** Se ha respondido esa mini pill */ onAnswer?: (id: string) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [now, setNow] = useState(from)
   const state = useStore((s) => s), prices = useMemo(() => lessonPrices(state), [state])
@@ -74,7 +91,12 @@ function Pager({ reels, from, start, under }: { reels: Reel[]; from: number; sta
   return (
     <div className="reels-page" inert={under}>
       <div className="reels-box" ref={box} onScroll={onScroll} tabIndex={-1}>
-        {reels.map((r, i) => (
+        {items.map((r, i) => ('pill' in r ? (
+          // Siempre montada, para que lo respondido siga ahí al volver atrás
+          <section key={r.id} className={`reel ${i === now ? 'on' : ''}`} style={pillPattern} aria-hidden={i !== now}>
+            <div className="reel-in" inert={i !== now}><MiniPill place="reels" first={r.pill} onAnswer={() => onAnswer?.(r.id)} /></div>
+          </section>
+        ) : (
           <section key={r.id} className={`reel ${i === now ? 'on' : ''}`} style={patternOf(r.back)} aria-hidden={i !== now}>
             {/* Los de al lado ya están listos; los demás se montan al acercarse */}
             {Math.abs(i - now) < 3 && <div className="reel-in">
@@ -86,9 +108,9 @@ function Pager({ reels, from, start, under }: { reels: Reel[]; from: number; sta
               <p className="reel-rate">{prices.has(r.id) ? 'Aún no has llegado a esta lección. Puedes desbloquear solo esta.' : <>Acierto medio estimado: <b>{rateOf(r)}%</b></>}</p>
             </div>}
           </section>
-        ))}
+        )))}
       </div>
-      {now === from && now < reels.length - 1 && <span className="reels-hint" aria-hidden>Desliza hacia arriba</span>}
+      {now === from && now < items.length - 1 && <span className="reels-hint" aria-hidden>Desliza hacia arriba</span>}
     </div>
   )
 }
@@ -96,7 +118,9 @@ function Pager({ reels, from, start, under }: { reels: Reel[]; from: number; sta
 const Loupe = () => <svg viewBox="0 0 24 24" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
 
 /** El pasador: los reels a pantalla completa, con su buscador arriba. Se queda debajo del test, para seguir por ahí al acabarlo. */
-function ReelsView({ reels, from, start, onClose }: { reels: Reel[]; from: number; start: StartQuiz; onClose: () => void }) {
+function ReelsView({ items, from, start, onAnswer, onClose }: { items: Item[]; from: number; start: StartQuiz; onAnswer: (id: string) => void; onClose: () => void }) {
+  // Buscando salen solo lecciones
+  const reels = useMemo(() => items.filter((x) => 'spec' in x), [items])
   const field = useRef<HTMLInputElement>(null)
   const [finding, setFinding] = useState(false), [query, setQuery] = useState('')
   /** Los resultados, abiertos por el que se ha tocado */
@@ -117,7 +141,7 @@ function ReelsView({ reels, from, start, onClose }: { reels: Reel[]; from: numbe
   const ideas = <div className="reels-ideas">{IDEAS.map((x) => <button key={x} onClick={() => { setQuery(x); field.current?.blur() }}>{x}</button>)}</div>
   return createPortal(
     <div className="reels" role="dialog" aria-modal="true" aria-label="Reels para elegir qué estudiar">
-      <Pager reels={reels} from={from} start={start} under={finding} />
+      <Pager items={items} from={from} start={start} under={finding} onAnswer={onAnswer} />
       {finding && (
         <div className="reels-find" ref={grid} inert={!!found} onScroll={() => { if (document.activeElement === field.current && grid.current!.scrollTop > 8) field.current?.blur() }}>
           {(!typed || !hits.length) && <>
@@ -128,7 +152,7 @@ function ReelsView({ reels, from, start, onClose }: { reels: Reel[]; from: numbe
           <div className="reels-grid">{cards.map(({ reel, why }, i) => <ReelCard key={reel.id} reel={reel} why={why ?? (reel.over === reel.tag || reel.over === reel.title ? '' : reel.over)} price={prices.get(reel.id)} onClick={() => { field.current?.blur(); setFound({ reels: cards.map((x) => x.reel), at: i }) }} />)}</div>
         </div>
       )}
-      {found && <Pager reels={found.reels} from={found.at} start={start} under={false} />}
+      {found && <Pager items={found.reels} from={found.at} start={start} under={false} />}
       <div className="reels-bar">
         <button className="icon-btn" autoFocus onClick={back} aria-label={finding ? 'Atrás' : 'Cerrar'}>{finding ? '‹' : '✕'}</button>
         <form className="reels-search" role="search" onSubmit={(e) => { e.preventDefault(); field.current?.blur() }}>
@@ -137,6 +161,8 @@ function ReelsView({ reels, from, start, onClose }: { reels: Reel[]; from: numbe
             onFocus={() => { setFinding(true); setFound(null) }} onChange={(e) => setQuery(e.target.value)} />
           {query && <button type="button" onClick={() => { setQuery(''); field.current?.focus() }} aria-label="Borrar">✕</button>}
         </form>
+        {/* La de arriba queda tapada: aquí llega el +10 de las mini pills */}
+        <LevelChip place="reels" />
       </div>
     </div>, document.querySelector('.app')!)
 }

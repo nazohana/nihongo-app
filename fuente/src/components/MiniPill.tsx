@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
-import { Ja } from '../lib/furigana'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Ja, toPlain } from '../lib/furigana'
 import { sceneOf, type Scene } from '../lib/animos'
 import { pillPattern } from '../lib/pattern'
-import { answerPill, newPill, PILL_XP } from '../lib/pill'
+import { answerPill, newPill, PILL_XP, type Pill, type PillPlace } from '../lib/pill'
 import { pick } from '../lib/random'
 import { playPrize } from '../lib/sounds'
 import { Animo, loadScene } from './Animo'
@@ -16,9 +16,9 @@ const SHOWN = { ok: 650, bad: 1300 }
 
 type Answer = { i: number; ok: boolean; scene: Scene; title: string; send: ReturnType<typeof answerPill> }
 
-/** Mini pill: una pregunta rápida dentro de su tarjeta. Al responder, el espíritu ocupa el sitio de la pregunta, que sigue debajo sin verse para que la tarjeta mida lo mismo. Al volver a la pantalla hay otra. */
-export function MiniPill() {
-  const [pill, setPill] = useState(newPill)
+/** Mini pill: una pregunta rápida dentro de su tarjeta. Al responder, el espíritu ocupa el sitio de la pregunta, que sigue debajo sin verse para que la tarjeta mida lo mismo. Al volver a la pantalla hay otra. En los reels (`full`) ocupa toda la pantalla y su pregunta la pone components/Reels.tsx. */
+export function MiniPill({ place, first, onAnswer }: { place: PillPlace; /** La pregunta con la que empieza */ first?: Pill; onAnswer?: () => void }) {
+  const [pill, setPill] = useState(() => first ?? newPill(place))
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [done, setDone] = useState(false)
   const box = useRef<HTMLElement>(null)
@@ -28,7 +28,8 @@ export function MiniPill() {
     const ok = pill.options[i].correct, scene = sceneOf(ok ? pick(['contento', 'animado']) : 'triste')
     loadScene(scene)
     if (ok) playPrize('acierto')
-    setAnswer({ i, ok, scene, title: pick(ok ? PRAISE : CHEER), send: answerPill(pill, ok) })
+    onAnswer?.()
+    setAnswer({ i, ok, scene, title: pick(ok ? PRAISE : CHEER), send: answerPill(pill, ok, place) })
   }
   useEffect(() => {
     if (!answer) return
@@ -38,24 +39,24 @@ export function MiniPill() {
   }, [answer])
   // Las pestañas siguen montadas: al ocultarse la suya, una respondida se cambia por otra
   useEffect(() => {
-    if (!answer) return
-    const watch = new ResizeObserver(([e]) => { if (!e.contentRect.width) { setAnswer(null); setDone(false); setPill(newPill()) } })
+    if (!answer || place === 'reels') return
+    const watch = new ResizeObserver(([e]) => { if (!e.contentRect.width) { setAnswer(null); setDone(false); setPill(newPill(place)) } })
     watch.observe(box.current!)
     return () => watch.disconnect()
   }, [answer])
 
   return (
-    <section ref={box} className={`mini-pill ${done ? 'done' : ''}`} style={pillPattern} aria-label="Mini pill">
+    <section ref={box} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern} aria-label="Mini pill">
       <div className="pill-ask" inert={done}>
         <div className="pill-text">
           <p className="pill-over"><span>Mini pill · {pill.script}</span><span className="pill-prize"><Xp n={PILL_XP} sign="+" /></span></p>
           <h2>{pill.title}</h2>
-          <div className="pill-sign" lang={pill.ja ? 'ja' : undefined}>{pill.prompt}</div>
+          <div className="pill-sign" lang={pill.ja ? 'ja' : undefined} style={{ '--n': Math.max(1, toPlain(pill.prompt).length) } as CSSProperties}>{pill.words && pill.ja ? <Ja text={pill.prompt} /> : pill.prompt}</div>
         </div>
         <div className="pill-options">
           {pill.options.map((o, i) => {
             const mark = answer && (o.correct ? 'correct' : i === answer.i ? 'wrong' : 'dim')
-            return <button key={i} className={`card ${o.ja ? 'ja' : ''} ${mark ?? ''}`} lang={o.ja ? 'ja' : undefined} disabled={!!answer} onClick={() => choose(i)}>{o.text}</button>
+            return <button key={i} className={`card ${o.ja ? 'ja' : ''} ${pill.words ? 'word' : ''} ${mark ?? ''}`} lang={o.ja ? 'ja' : undefined} disabled={!!answer} onClick={() => choose(i)}>{pill.words && o.ja ? <Ja text={o.text} /> : o.text}</button>
           })}
         </div>
       </div>
@@ -65,6 +66,7 @@ export function MiniPill() {
           <div className="pill-says">
             <h2>{answer.title}</h2>
             <p>«<Ja text={pill.jp} />» {pill.note}{!answer.ok && ' Lo tienes en Repaso.'}</p>
+            {place === 'reels' && <p className="pill-next">Desliza hacia arriba para seguir</p>}
           </div>
         </>}
       </div>

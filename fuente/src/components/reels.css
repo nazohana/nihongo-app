@@ -79,3 +79,13 @@
   .reel .btn { padding: 12px; }
   .reel-rate { margin-top: 10px; }
 }
+/* Mini pill en la fila: su pregunta en lugar del dibujo */
+.reel-sign { display: grid; place-items: center; container-type: inline-size; font-weight: 700; color: #fff6e6; }
+.reel-sign > span:not(.tag) { font-size: min(76px, 92cqw / var(--n)); line-height: 1.2; white-space: nowrap; }
+.reel-sign > span:not(.tag):not([lang]) { font-size: min(64px, 150cqw / var(--n)); }
+.reel-sign rt { color: inherit; }
+/* El nivel, a la derecha del buscador: ahí llega la experiencia de las mini pills */
+.reels-bar .level-chip-box { flex: none; }
+.reels-bar .level-chip { filter: drop-shadow(2px 2px 0 var(--ink)) drop-shadow(0 0 1px #fff6e6); opacity: 1; }
+/* Al responder, la mini pill ya lo dice */
+.reel.on:has(.mini-pill.done) ~ .reels-hint, .reels-box:has(.reel.on .mini-pill.done) ~ .reels-hint { display: none; }
