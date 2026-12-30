@@ -1,8 +1,8 @@
 import type { StartQuiz } from '../App'
 import { PRICES } from '../data/shop'
 import { buildJlpt, JLPT_LENGTH, loadTest } from '../lib/jlpt'
-import { askBuy, balance, buy, examKey, firstTryFree, firstTryKey, freeExams, openTry, type ExamLevel } from '../lib/pearls'
-import { useStore } from '../lib/store'
+import { askBuy, balance, buy, examKey, firstTryFree, firstTryKey, freeExams, keepKey, keptTries, openTry, spendKeptKey, type ExamLevel } from '../lib/pearls'
+import { getState, useStore } from '../lib/store'
 import { continueLabel, resumeAt } from '../lib/unfinished'
 
 /** Lo que duran 75 preguntas al ritmo del examen real: 90 minutos para 67 (N5) y 115 para 85 (N4) */
@@ -12,36 +12,50 @@ export const examCover = (level: ExamLevel) => (level === 'N4' ? 'exam-n4' : 'ex
 export const examArt = (level: ExamLevel) => `./shop/examen-${level.toLowerCase()}.webp`
 
 /**
- * Intento del Test JLPT, en la tarjeta del examen y en la tienda. El primero del N5 es gratis; los demás cuestan perlas, o usan uno gratis ganado.
+ * Intento del Test JLPT, en Home, en la tarjeta del examen y en la tienda. Se gastan por este orden: el primero del N5, que es gratis, uno gratis de un omamori, uno comprado en la tienda y, si no hay, perlas.
  * El que se dejó a medias se sigue sin pagar, o se empieza de nuevo si fue en otro dispositivo.
  */
 export function useJlptTry(level: ExamLevel, start: StartQuiz) {
   const free = useStore((s) => freeExams(s.pearls))
   const first = useStore((s) => level === 'N5' && firstTryFree(s))
+  const kept = useStore((s) => keptTries(s.pearls, level))
   const paid = useStore((s) => openTry(s, level))
-  const kept = paid ? loadTest(level) : undefined
-  const saved = kept && { ...kept, idx: resumeAt(kept) }
-  const title = `Test JLPT ${level}`
+  const half = paid ? loadTest(level) : undefined
+  const saved = half && { ...half, idx: resumeAt(half) }
+  const title = `Test JLPT ${level}`, price = PRICES.jlpt[level]
   const begin = () => start({ title, scope: `jlpt-${level}`, activities: saved?.activities ?? buildJlpt(level), completes: [], exam: level, jlpt: true, saved })
-  const price = first || free ? 0 : PRICES.jlpt[level]
   const short = useStore((s) => Math.max(0, price - balance(s.pearls)))
-  const key = () => (first ? firstTryKey() : examKey(level))
-  const ask = () => askBuy({
-    key: key(), price, img: examArt(level), title,
-    text: `Un intento: ${JLPT_LENGTH} preguntas como las del examen, en unos ${MINUTES[level]} minutos. ${first ? 'Tu primer intento es gratis. ' : free > 1 ? `Usas uno de tus ${free} exámenes gratis. ` : free ? 'Usas tu examen gratis. ' : ''}Puedes salir y seguir más tarde por la misma pregunta.`,
-    thanks: '', go: { label: 'Empezar', run: begin },
-  })
+  const ready = paid || first || !!free || !!kept
+  /** Lo que haya en ese momento: desde la tienda se llega recién comprado */
+  const go = () => {
+    const s = getState()
+    if (openTry(s, level)) return begin()
+    const [key, cost] = level === 'N5' && firstTryFree(s) ? [firstTryKey(), 0] : freeExams(s.pearls) ? [examKey(level), 0] : keptTries(s.pearls, level) ? [spendKeptKey(level), 0] : [examKey(level), price]
+    if (buy(key, cost)) begin()
+  }
+  /** Con otro por hacer, el comprado espera */
+  const before = paid ? 'Primero termina el que tienes empezado' : first ? 'Tu primer intento es gratis y se usa antes' : free ? 'Primero se usa el que tienes gratis' : ''
+  const act = { label: saved ? continueLabel(saved) : 'Realizar test', run: go }
   return {
     title, first, /** Hay un intento abierto */ paid, minutes: MINUTES[level],
     /** El que está a medias en este dispositivo */
     saved,
-    /** En la tienda, con su ventana de compra */
-    open: paid ? begin : ask,
-    /** En Temas se entra directamente: el precio va en el propio botón */
-    go: paid ? begin : () => { if (buy(key(), price)) begin() },
+    /** Comprados y sin empezar */
+    kept,
+    /** En la tienda: compra uno, que queda guardado */
+    open: () => askBuy({
+      key: keepKey(level), price, img: examArt(level), title,
+      text: `Un intento: ${JLPT_LENGTH} preguntas como las del examen, en unos ${MINUTES[level]} minutos. ${before ? `${before}: este queda guardado para después.` : 'Queda guardado hasta que lo empieces.'}`,
+      thanks: before ? `${before}. Este queda guardado para la próxima vez.` : 'Queda guardado hasta que lo empieces. Puedes salir y seguir más tarde por la misma pregunta.',
+      go: act, mine: ready ? act : undefined,
+    }),
+    /** En Home se entra directamente: el precio va en el propio botón */
+    go,
     /** Perlas que faltan para el intento */
-    short: paid ? 0 : short,
-    /** Sin perlas de por medio: hay un intento a medias, es el primero del N5 o se tiene un examen gratis */
-    label: paid ? (saved ? continueLabel(saved) : 'Seguir con tu intento') : first ? 'Empezar gratis' : free ? `Usar examen gratis${free > 1 ? ` (${free})` : ''}` : undefined,
+    short: ready ? 0 : short,
+    /** Sin perlas de por medio: hay un intento a medias, es el primero del N5, se tiene un examen gratis o uno comprado */
+    label: paid ? (saved ? continueLabel(saved) : 'Seguir con tu intento') : first ? 'Empezar gratis' : free ? `Usar examen gratis${free > 1 ? ` (${free})` : ''}` : kept ? 'Realizar test' : undefined,
+    /** El gratis que se usaría ahora */
+    gift: !paid && (first || !!free),
   }
 }

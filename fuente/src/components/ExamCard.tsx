@@ -46,7 +46,7 @@ export function PracticeCard({ start, level, onOpen }: { start: StartQuiz; level
   const unlocked = useStore((s) => s.unlocked.N4), low = level.toLowerCase() as Lowercase<Level>
   const jlpt = useJlptTry(level, start), exam = `examen JLPT ${level}`
   // Sin perlas bastantes, su ventana dice cuántas faltan
-  const second = { onClick: jlpt.short ? jlpt.open : jlpt.go, label: jlpt.saved ? goOn(jlpt.saved, exam) : jlpt.paid ? `Empezar ${exam}` : <>Examen JLPT {level} {jlpt.label ? 'gratis' : <>por <Price n={PRICES.jlpt[level]} /></>}</> }
+  const second = { onClick: jlpt.short ? jlpt.open : jlpt.go, label: jlpt.saved ? goOn(jlpt.saved, exam) : jlpt.paid ? `Empezar ${exam}` : jlpt.kept && !jlpt.gift ? 'Realizar test' : <>Examen JLPT {level} {jlpt.gift ? 'gratis' : <>por <Price n={PRICES.jlpt[level]} /></>}</> }
   return <WeeklyModule second={second} all="Ver todas las lecciones" place={`practica-${low}`} title={`¡A por el ${level}!`} text={left ? `Dejaste a medias una prueba de ${PRACTICE_LENGTH[level]} preguntas: vas por la ${resumeAt(left.saved) + 1}.` : `Una prueba de ${PRACTICE_LENGTH[level]} preguntas de todas las rutas${level === 'N5' && !unlocked ? ', para llegar preparado al Test JLPT y desbloquear el N4' : ''}.`} onOpen={onOpen}
     button={{ primary: true, label: left ? goOn(left.saved, 'prueba') : `Practicar ${level}`, onClick: () => start(left ? resume(left) : appExam(level)) }} />
 }

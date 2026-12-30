@@ -287,3 +287,5 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .topic-seal { position: absolute; left: 84.2%; top: 71.7%; width: 18%; transform: translate(-50%, -50%) rotate(-6deg); mix-blend-mode: multiply; animation: topic-seal .35s ease-in 1.85s both; }
 @keyframes topic-seal { from { transform: translate(-50%, -50%) rotate(-16deg) scale(2.6); opacity: 0; } 70% { transform: translate(-50%, -50%) rotate(-6deg) scale(.9); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .topic-paper, .topic-roll, .topic-icon, .topic-seal { animation: none; } }
+/* El segundo botón de la ventana de compra, sobre crema */
+.buy .btn.secondary { --on: var(--ink); }
