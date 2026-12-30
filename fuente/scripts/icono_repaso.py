@@ -1,7 +1,8 @@
 """Icono de Repaso: dos flechas en círculo con el libro verde (el de lamina-1.png) dentro.
 Desde fuente/: python3 scripts/icono_repaso.py <carpeta con lamina-1.png>
 Las flechas se dibujan aquí, no se recortan, para que el aro sea ancho y quepa el libro. Mide lo mismo que la llama de la racha
-(unos 248 px de 256), con su contorno marrón, su filete dorado y sus olas."""
+(unos 248 px de 256), con su contorno marrón, su filete dorado y sus olas.
+Saca también las flechas y el libro por separado, para que las flechas se muevan alrededor del libro en la barra superior."""
 import sys
 import numpy as np
 from PIL import Image
@@ -57,6 +58,10 @@ w, h = sheet.size
 book = sheet.crop((0, h // 3, w // 3, 2 * h // 3))
 book = book.crop(book.getbbox())
 book = book.resize((BOOK, round(BOOK * book.height / book.width)), Image.LANCZOS)
+out.save('public/icons/repaso-flechas.webp', quality=92)
+only = Image.new('RGBA', out.size)
+only.alpha_composite(book, ((SIZE - book.width) // 2, (SIZE - book.height) // 2))
+only.save('public/icons/repaso-libro.webp', quality=92)
 out.alpha_composite(book, ((SIZE - book.width) // 2, (SIZE - book.height) // 2))
 out.save('public/icons/repaso.webp', quality=92)
 print(out.getbbox())
