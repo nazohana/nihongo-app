@@ -2,14 +2,17 @@ import { useMemo, type ReactNode } from 'react'
 import type { StartQuiz } from '../App'
 import { Deadline } from '../components/Deadline'
 import { cardOf } from '../components/NextStop'
+import { Price } from '../components/Pearls'
 import { WeeklyCard, WeeklyModule } from '../components/Weekly'
 import { HeroHeader } from '../components/ui'
 import { ZONE_ABOUT } from '../data/about'
+import { PRICES } from '../data/shop'
 import { ZONES, zoneOfTheme, type Zone } from '../data/route'
 import { addDays, dayName, weekOf } from '../lib/badges'
 import { isMoreDone, missionSpec, moreSpec, songSpec, storySpec } from '../lib/extras'
-import { aceOf, catSpec, missionsOf, myDuels, scriptSpec, weeklyCat, weeklyScript, worstStep, zoneAfter, type Mission } from '../lib/missions'
+import { aceOf, catSpec, missionsOf, myDuels, REST, scriptSpec, swapFor, weeklyCat, weeklyScript, worstStep, zoneAfter, type Mission } from '../lib/missions'
 import { duelTest, liveDuel } from '../lib/duels'
+import { askBuy } from '../lib/pearls'
 import { patternOf } from '../lib/pattern'
 import { topicsOf } from '../data/topics'
 import { catName, someWords } from './Vocab'
@@ -64,12 +67,14 @@ function useMonth(place: WeeklyPlace, start: StartQuiz): Month {
 const Card = ({ item, now, tag, ace, text = item.es === item.title ? item.about : `${item.es}. ${item.about}` }: { item: Item; ace?: number; /** La semana, si es la de ahora y se dice cuánto queda */ now?: string; tag: string; text?: string }) => (
   <WeeklyCard img={item.img} tag={item.done ? '✓ Hecha' : tag} place={item.zone} title={item.title} text={text} done={item.done} pct={item.pct} week={now} ace={ace} onOpen={item.open} />
 )
+/** Sin las lecturas de los kanji */
+const plain = (x: string) => x.replace(/\{[^}]*\}/g, '')
 const itemOf = ({ week, weeks }: Month) => weeks.find((x) => x.week === week)!.item
 
-/** Cómo se presenta una misión: su tarjeta y lo que hace al tocarla. Solo las de varias lecciones llevan contador. */
-function MissionCard({ mission, week, start, onRoute, onRanking }: { mission: Mission; week: string; start: StartQuiz; onRoute: () => void; onRanking: () => void }) {
-  const { kind, id, now, goal, done, pct } = mission, state = useStore((s) => s)
-  const card = (): Pick<Parameters<typeof WeeklyCard>[0], 'img' | 'art' | 'tag' | 'title' | 'text' | 'onOpen'> => {
+/** A dónde llevan las misiones */
+interface MissionActs { start: StartQuiz; onRoute: () => void; onRanking: () => void }
+/** Cómo se presenta una misión: su tarjeta y lo que hace al tocarla */
+function missionCard({ kind, id, goal, done }: Mission, state: State, week: string, { start, onRoute, onRanking }: MissionActs): Pick<Parameters<typeof WeeklyCard>[0], 'img' | 'art' | 'tag' | 'title' | 'text' | 'onOpen'> {
     if (kind === 'practicas') {
       const step = stepNow(state) ?? worstStep(state), { img, art } = cardOf(step)
       return { tag: 'Ruta', img, art, title: `Haz ${goal} prácticas de la Ruta`, text: <>Cuenta cualquier lección. Te toca «{step.kind === 'grammar' ? step.name : `${step.name}: ${step.topic.title}`}».</>, onOpen: onRoute }
@@ -97,18 +102,47 @@ function MissionCard({ mission, week, start, onRoute, onRanking }: { mission: Mi
     }
     const { story } = weeklyStories(state, week)
     return { tag: 'Historieta', img: `./scenes/${story.pages[0].pic}.webp`, title: story.title, text: 'Lee la historieta y responde 5 preguntas.', onOpen: () => start(storySpec(story, week)) }
-  }
-  const { tag, ...props } = card(), counted = kind === 'practicas' || kind === 'zona'
+}
+
+/** Su tarjeta. Solo las de varias lecciones llevan contador. */
+function MissionCard({ mission, week, ...acts }: { mission: Mission; week: string } & MissionActs) {
+  const { kind, now, goal, done, pct } = mission, state = useStore((s) => s)
+  const { tag, ...props } = missionCard(mission, state, week, acts), counted = kind === 'practicas' || kind === 'zona'
   return <WeeklyCard {...props} tag={done ? '✓ Hecha' : tag} done={done} pct={pct} week={done ? week : undefined} ace={goal === 1 ? aceOf(state, week, mission) : undefined}
     bar={counted ? { pct: Math.round((now / goal) * 100), label: `${now}/${goal} completadas` } : undefined} />
 }
 
-/** Módulo de Home: las tres misiones de la semana, lo único de Home con premio especial. */
-export function MissionsSection({ start, onRoute, onRanking }: { start: StartQuiz; onRoute: () => void; onRanking: () => void }) {
+/** Módulo de Home: las tres misiones de la semana, lo único de Home con premio especial. Al tocar el header se abre su página. */
+export function MissionsSection({ onOpen, ...acts }: MissionActs & { onOpen: () => void }) {
   const week = weekOf(useToday()), state = useStore((s) => s), list = useMemo(() => missionsOf(state, week), [state, week]), pending = list.some((m) => !m.done)
   return (
-    <WeeklyModule place="misiones" prize={pending} title="Estas son tus misiones semanales" text={pending ? 'Complétalas esta semana y llévate el triple de experiencia y un omamori dorado con cada una' : '¡Las has hecho todas! El lunes llegan otras'}
-      action={<Deadline weekly last={addDays(week, 6)} />}>{list.map((m) => <MissionCard key={m.kind} mission={m} week={week} start={start} onRoute={onRoute} onRanking={onRanking} />)}</WeeklyModule>
+    <WeeklyModule place="misiones" onOpen={onOpen} prize={pending} title="Estas son tus misiones semanales" text={pending ? 'Complétalas esta semana y llévate el triple de experiencia y un omamori dorado con cada una' : '¡Las has hecho todas! El lunes llegan otras'}
+      action={<Deadline weekly last={addDays(week, 6)} />}>{list.map((m) => <MissionCard key={m.kind} mission={m} week={week} {...acts} />)}</WeeklyModule>
+  )
+}
+
+/** Su página: las tres de la semana, y cada una que no esté hecha se puede cambiar por otra al azar */
+export function MissionsView({ onBack, ...acts }: MissionActs & { onBack: () => void }) {
+  const week = weekOf(useToday()), state = useStore((s) => s), list = useMemo(() => missionsOf(state, week).map((mission) => ({ mission, swap: swapFor(state, week, mission.kind) })), [state, week])
+  const pending = list.some(({ mission }) => !mission.done), some = list.some((x) => x.swap)
+  const change = (mission: Mission, { mission: next, key }: NonNullable<ReturnType<typeof swapFor>>) => {
+    const now = missionCard(mission, state, week, acts), then = missionCard(next, state, week, acts)
+    askBuy({ key, price: PRICES.swap, verb: 'Cambiar', title: 'Cambiar misión', img: now.img, after: then.img, text: `Tu misión de ${now.tag.toLowerCase()} «${plain(now.title)}» se cambia por otra al azar y no vuelve a salir en las próximas ${REST} semanas.`,
+      done: '¡Misión cambiada!', thanks: `Tu nueva misión es de ${then.tag.toLowerCase()}: «${plain(then.title)}».` })
+  }
+  return (
+    <SectionPage title="Misiones semanales" jp="今週{こんしゅう}のミッション" img="misiones" lead="Cada una te da el triple de experiencia y un omamori dorado. El lunes llegan otras tres." onBack={onBack}>
+      <div className="missions-left"><Deadline weekly last={addDays(week, 6)} /></div>
+      <div className="week-list">
+        {list.map(({ mission, swap }) => (
+          <div key={mission.kind} className="mission-cell">
+            <MissionCard mission={mission} week={week} {...acts} />
+            {swap && <button className="btn outline" onClick={() => change(mission, swap)}>Cambiar por <Price n={PRICES.swap} /></button>}
+          </div>
+        ))}
+      </div>
+      <p className="week-note">{!pending ? '¡Las has hecho todas! El lunes llegan otras.' : some ? `Si una no te convence, cámbiala por otra al azar. La que quites no volverá a salir en las próximas ${REST} semanas.` : 'Por ahora no quedan más misiones por las que cambiar las tuyas.'}</p>
+    </SectionPage>
   )
 }
 
