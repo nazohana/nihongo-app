@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Ja, toPlain } from '../lib/furigana'
-import { sceneOf, type Scene } from '../lib/animos'
+import { sceneMs, sceneOf, type Scene } from '../lib/animos'
 import { pillPattern } from '../lib/pattern'
 import { answerPill, newPill, PILL_XP, type Pill, type PillPlace } from '../lib/pill'
 import { pick } from '../lib/random'
@@ -14,10 +14,13 @@ const CHEER = ['¡Ánimo!', '¡Casi!', '¡Tú puedes!', '¡No te rindas!']
 /** Lo que se ve la corrección antes de que salga el espíritu, en ms; con un fallo, más, para ver cuál era */
 const SHOWN = { ok: 650, bad: 1300 }
 
+/** Cuántas letras ocupa lo que va en grande: las de su furigana miden la mitad */
+export const signLength = ({ prompt }: Pill) => Math.max(1, toPlain(prompt).length, prompt.replace(/[^{]*\{([^}]*)\}[^{]*/g, '$1').length / 2)
+
 type Answer = { i: number; ok: boolean; scene: Scene; title: string; send: ReturnType<typeof answerPill> }
 
 /** Mini pill: una pregunta rápida dentro de su tarjeta. Al responder, el espíritu ocupa el sitio de la pregunta, que sigue debajo sin verse para que la tarjeta mida lo mismo. Al volver a la pantalla hay otra. En los reels (`full`) ocupa toda la pantalla y su pregunta la pone components/Reels.tsx. */
-export function MiniPill({ place, first, onAnswer }: { place: PillPlace; /** La pregunta con la que empieza */ first?: Pill; onAnswer?: () => void }) {
+export function MiniPill({ place, first, onAnswer, onEnd }: { place: PillPlace; /** La pregunta con la que empieza */ first?: Pill; onAnswer?: () => void; /** Al acabar la animación del espíritu */ onEnd?: () => void }) {
   const [pill, setPill] = useState(() => first ?? newPill(place))
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [done, setDone] = useState(false)
@@ -37,6 +40,11 @@ export function MiniPill({ place, first, onAnswer }: { place: PillPlace; /** La 
     // Si se cambia de pantalla antes, la experiencia llega igual
     return () => { clearTimeout(t); answer.send() }
   }, [answer])
+  useEffect(() => {
+    if (!done || !answer || !onEnd) return
+    const t = setTimeout(onEnd, sceneMs(answer.scene))
+    return () => clearTimeout(t)
+  }, [done])
   // Las pestañas siguen montadas: al ocultarse la suya, una respondida se cambia por otra
   useEffect(() => {
     if (!answer || place === 'reels') return
@@ -46,12 +54,12 @@ export function MiniPill({ place, first, onAnswer }: { place: PillPlace; /** La 
   }, [answer])
 
   return (
-    <section ref={box} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern} aria-label="Mini pill">
+    <section ref={box} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${pill.history ? 'history' : ''} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern(pill)} aria-label="Mini pill">
       <div className="pill-ask" inert={done}>
         <div className="pill-text">
           <p className="pill-over"><span>Mini pill · {pill.script}</span><span className="pill-prize"><Xp n={PILL_XP} sign="+" /></span></p>
           <h2>{pill.title}</h2>
-          <div className="pill-sign" lang={pill.ja ? 'ja' : undefined} style={{ '--n': Math.max(1, toPlain(pill.prompt).length) } as CSSProperties}>{pill.words && pill.ja ? <Ja text={pill.prompt} /> : pill.prompt}</div>
+          <div className="pill-sign" lang={pill.ja ? 'ja' : undefined} style={{ '--n': signLength(pill) } as CSSProperties}>{pill.prompt.includes('{') ? <Ja text={pill.prompt} /> : pill.prompt}</div>
         </div>
         <div className="pill-options">
           {pill.options.map((o, i) => {
@@ -65,8 +73,7 @@ export function MiniPill({ place, first, onAnswer }: { place: PillPlace; /** La 
           <Animo scene={answer.scene} />
           <div className="pill-says">
             <h2>{answer.title}</h2>
-            <p>«<Ja text={pill.jp} />» {pill.note}{!answer.ok && ' Lo tienes en Repaso.'}</p>
-            {place === 'reels' && <p className="pill-next">Desliza hacia arriba para seguir</p>}
+            <p>«<Ja text={pill.jp} />» {pill.note}{!answer.ok && !pill.history && ' Lo tienes en Repaso.'}</p>
           </div>
         </>}
       </div>

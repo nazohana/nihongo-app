@@ -2,14 +2,14 @@ import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState
 import { createPortal } from 'react-dom'
 import type { StartQuiz } from '../App'
 import { useBack } from '../lib/back'
-import { Es, Ja, toPlain } from '../lib/furigana'
+import { Es, Ja } from '../lib/furigana'
 import { askLesson, lessonPrices } from '../lib/locks'
 import { patternOf, pillPattern } from '../lib/pattern'
 import { newPill, type Pill } from '../lib/pill'
 import { rateOf, reelQuiz, reelsOf, type Reel } from '../lib/reels'
 import { finderOf, IDEAS, search, type Hit } from '../lib/reelSearch'
 import { getState, useStore } from '../lib/store'
-import { MiniPill } from './MiniPill'
+import { MiniPill, signLength } from './MiniPill'
 import { Price } from './Pearls'
 import { Icon, ImgTag } from './ui'
 import { WeeklyModule } from './Weekly'
@@ -34,8 +34,8 @@ type Item = Reel | { id: string; pill: Pill }
 const mix = (reels: Reel[]): Item[] => reels.flatMap((r, i): Item[] => (i ? [{ id: `pill-${i}`, pill: newPill('reels') }, r] : [r]))
 
 const PillCard = ({ pill, onClick }: { pill: Pill; onClick: () => void }) => (
-  <button className="weekly-card reel-card" style={pillPattern} onClick={onClick}>
-    <span className="reel-art cut reel-sign"><ImgTag text="Mini pill" /><span lang={pill.ja ? 'ja' : undefined} style={{ '--n': Math.max(pill.ja ? 1.4 : 2, toPlain(pill.prompt).length) } as CSSProperties}>{pill.words && pill.ja ? <Ja text={pill.prompt} /> : pill.prompt}</span></span>
+  <button className="weekly-card reel-card" style={pillPattern(pill)} onClick={onClick}>
+    <span className="reel-art cut reel-sign"><ImgTag text="Mini pill" /><span lang={pill.ja ? 'ja' : undefined} style={{ '--n': Math.max(pill.ja ? 1.4 : 2, signLength(pill)) } as CSSProperties}>{pill.prompt.includes('{') ? <Ja text={pill.prompt} /> : pill.prompt}</span></span>
     <span className="reel-name">{pill.title}</span>
   </button>
 )
@@ -77,6 +77,17 @@ function Pager({ items, from, start, under, onAnswer }: { items: Item[]; from: n
     return () => watch.disconnect()
   }, [])
   const onScroll = () => { const el = box.current!, i = Math.round(el.scrollTop / el.clientHeight); if (i !== seen.current) { seen.current = i; setNow(i) } }
+  /** Respondida una mini pill, baja sola al siguiente; si hay una ventana delante o se está deslizando, espera */
+  const wait = useRef(0), hidden = useRef(under)
+  hidden.current = under
+  useEffect(() => () => clearTimeout(wait.current), [])
+  const next = (i: number) => {
+    clearTimeout(wait.current)
+    const el = box.current
+    if (!el || seen.current !== i || i + 1 >= items.length) return
+    if (hidden.current || document.querySelector('.modal, .level-path, .quiz') || Math.abs(el.scrollTop - i * el.clientHeight) > 2) { wait.current = window.setTimeout(() => next(i), 700); return }
+    el.scrollTo({ top: (i + 1) * el.clientHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
   useEffect(() => {
     if (under) return
     const onKey = (e: KeyboardEvent) => {
@@ -93,8 +104,8 @@ function Pager({ items, from, start, under, onAnswer }: { items: Item[]; from: n
       <div className="reels-box" ref={box} onScroll={onScroll} tabIndex={-1}>
         {items.map((r, i) => ('pill' in r ? (
           // Siempre montada, para que lo respondido siga ahí al volver atrás
-          <section key={r.id} className={`reel ${i === now ? 'on' : ''}`} style={pillPattern} aria-hidden={i !== now}>
-            <div className="reel-in" inert={i !== now}><MiniPill place="reels" first={r.pill} onAnswer={() => onAnswer?.(r.id)} /></div>
+          <section key={r.id} className={`reel ${i === now ? 'on' : ''}`} style={pillPattern(r.pill)} aria-hidden={i !== now}>
+            <div className="reel-in" inert={i !== now}><MiniPill place="reels" first={r.pill} onAnswer={() => onAnswer?.(r.id)} onEnd={() => next(i)} /></div>
           </section>
         ) : (
           <section key={r.id} className={`reel ${i === now ? 'on' : ''}`} style={patternOf(r.back)} aria-hidden={i !== now}>

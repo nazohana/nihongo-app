@@ -56,4 +56,11 @@
 .full .pill-end { flex-direction: column; gap: 20px; padding: 0; text-align: center; }
 .full .pill-end .animo { --k: min(.75px, .1cqh, .18cqw); }
 .full .pill-says { max-width: none; }
-.full .pill-next { margin-top: 24px; opacity: .85; font-weight: 600; font-size: max(12px, calc(14px + var(--fs, 0px))); }
+/* Las de historia llevan la pregunta en el título: más pequeño, y siempre con el sitio de tres líneas para que todas midan lo mismo */
+.history .pill-text h2 { display: flex; align-items: center; min-height: 3.6em; font-size: min(var(--title-big), 7cqw); line-height: 1.2; }
+.history .pill-sign { margin-top: 4px; font-size: min(calc(44px + var(--fs, 0px)), var(--fit) / var(--n)); }
+.history .pill-options .card { min-height: 64px; font-size: max(14px, calc(17px + var(--fs, 0px))); }
+.full.history .pill-text h2 { min-height: 0; }
+.full.history .pill-sign { font-size: min(96px, var(--fit) / var(--n), 14vh); }
+.full.history .pill-options .card { min-height: clamp(56px, 10vh, 84px); }
+@media (min-width: 720px) { .history:not(.full) .pill-text h2 { font-size: min(var(--title-big), 3.6cqw); } .history:not(.full) .pill-options .card { min-height: 76px; } }
