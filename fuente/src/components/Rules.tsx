@@ -69,7 +69,7 @@ export function Rules() {
       <Omamoris color="verde" />
 
       <h4>Omamori dorado</h4>
-      <p>Lo dan la lección de la Ruta que te propone Home, si la haces desde ahí, y aprobar el Test JLPT, en lugar del omamori del test. También lo dan el primer puesto del ranking del mes y, en el camino de niveles, uno de cada {GOLD_EVERY} niveles.</p>
+      <p>Lo dan la lección de la Ruta que te propone Temas, si la haces desde ahí, y aprobar el Test JLPT, en lugar del omamori del test. También lo dan el primer puesto del ranking del mes y, en el camino de niveles, uno de cada {GOLD_EVERY} niveles.</p>
       <Omamoris color="oro" />
 
       <h4>Si no puedes recibir un premio</h4>
@@ -82,32 +82,32 @@ export function Rules() {
 
       <h4>Misiones semanales</h4>
       <ul>
-        <li>Cada lunes hay tres en Home, al azar entre siete: un test de alfabeto, {PRACTICES} prácticas de la Ruta, superar una ruta, ganar un duelo, el karaoke de la semana, su historieta y un test de vocabulario. La barra dice cuánto llevas.</li>
+        <li>Cada lunes hay tres en Temas, al azar entre siete: un test de alfabeto, {PRACTICES} prácticas de la Ruta, superar una ruta, ganar un duelo, el karaoke de la semana, su historieta y un test de vocabulario. La barra dice cuánto llevas.</li>
         <li>El test que completa una misión vale por {WEEKLY_TIMES} la experiencia de tus aciertos y trae un omamori dorado, aciertes lo que aciertes. Da igual que lo hagas desde la misión o desde su apartado. Si la repites, el premio es el de cualquier test.</li>
         <li>Para superar una ruta hay que aprobar su test, que lleva su número: Test ruta 1, Test ruta 2… En la de las {PRACTICES} prácticas cuenta cualquier test de la Ruta que termines esa semana.</li>
         <li>En la del duelo tienes que retar tú. Tu primer test de la semana contra un rival vale por {WEEKLY_TIMES}, y el omamori dorado llega al ganar. Si pierdes, o si no aceptan el reto, puedes retar a otro.</li>
         <li>El test de alfabeto es el primer grupo que aún no tienes completado: primero los de katakana y, al subir de nivel, los de kanji. El de vocabulario es la primera categoría sin completar.</li>
-        <li>«Solo el …% acierta todo» es una estimación: sale de 50 partidas simuladas de esa misión y no cambia en toda la semana. También lo es el «acierto medio estimado» de los reels de Home.</li>
-        <li>Toca el título de las misiones en Home para abrir su página. Ahí puedes cambiar una que no hayas hecho por otra al azar, por {PRICES.swap} perlas. La que quitas no vuelve a salir en las próximas {REST} semanas; por eso, si cambias varias, puede que no queden más hasta otro lunes.</li>
+        <li>«Solo el …% acierta todo» es una estimación: sale de 50 partidas simuladas de esa misión y no cambia en toda la semana. También lo es el «acierto medio estimado» de los reels de Temas.</li>
+        <li>Toca el título de las misiones en Temas para abrir su página. Ahí puedes cambiar una que no hayas hecho por otra al azar, por {PRICES.swap} perlas. La que quitas no vuelve a salir en las próximas {REST} semanas; por eso, si cambias varias, puede que no queden más hasta otro lunes.</li>
         <li>En las secciones de karaoke y de historietas están las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes.</li>
       </ul>
 
       <h4>Conoce más de cada zona</h4>
       <ul>
         <li>Cada zona de la Ruta tiene, junto al camino, una actividad propia: un relato, una canción o una historieta. No hace falta para avanzar.</li>
-        <li>Si es la que hay esa semana en Home, cuenta en los dos sitios. El premio es el de cualquier test.</li>
+        <li>Si es la que hay esa semana en Temas, cuenta en los dos sitios. El premio es el de cualquier test.</li>
         <li>Cada zona tiene también, fuera del camino, un torii: un test de {TORII_LENGTH} preguntas de todo lo estudiado hasta ahí. Con un {TORII_PCT}% o más lo cruzas y ganas un omamori verde; si no, puedes repetirlo. No hace falta para avanzar.</li>
         <li>Las lecciones de la Ruta se abren de una en una. Si no quieres esperar, puedes desbloquear cualquiera con perlas, y será tuya para siempre. El test de cada ruta (Test ruta 1, Test ruta 2…) es siempre gratis, aunque no hayas llegado a él, y al aprobarlo se abren todas sus lecciones.</li>
-        <li>Lo que haces en la Ruta ya no vuelve a salir en Home mientras quede algo nuevo.</li>
+        <li>Lo que haces en la Ruta ya no vuelve a salir en Temas mientras quede algo nuevo.</li>
         <li>El japonés de los relatos se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} rutas y textos más largos con el N4 abierto.</li>
       </ul>
 
       <h4>Karaoke e historietas</h4>
       <ul>
-        <li>Cada lunes cambian la canción y la historieta de Home.</li>
+        <li>Cada lunes cambian la canción y la historieta de Temas.</li>
         <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla. En su sección están las del mes, como en la misión.</li>
         <li>Cada una da la experiencia y el omamori de cualquier test.</li>
-        <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan para siempre en su sección, que se abre desde el header de Home.</li>
+        <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan para siempre en su sección, que se abre desde el header de Temas.</li>
       </ul>
 
       <h4>Premio de cada nivel</h4>
@@ -209,9 +209,9 @@ export function Rules() {
 
       <h4>Gangas de la tienda</h4>
       <ul>
-        <li>Cada día puedes recoger {DAILY_PEARLS} perlas gratis en Home. Si un día no las recoges, no se guardan.</li>
+        <li>Cada día puedes recoger {DAILY_PEARLS} perlas gratis en Temas. Si un día no las recoges, no se guardan.</li>
         <li>Cada lunes hay tres productos rebajados, elegidos según tu constancia, tu piedra de la semana, tu puesto en el ranking y el hambre de tu espíritu. Lo que más falta te hace tiene más descuento: hasta un {Math.max(...Object.values(DEAL_OFF).map((o) => o.need))}%.</li>
-        <li>Cada ganga se puede comprar una vez por semana, en Home o en la tienda. Después vuelve a su precio normal.</li>
+        <li>Cada ganga se puede comprar una vez por semana, en Temas o en la tienda. Después vuelve a su precio normal.</li>
       </ul>
 
       <h4>Precios de la tienda</h4>
@@ -245,7 +245,7 @@ export function Rules() {
         <li>El N4 se desbloquea al aprobar el Test JLPT N5, con al menos un {EXAM_PASS}% de aciertos. El Test JLPT N4 se aprueba con {JLPT_MIN.total} puntos de 180 y un mínimo en cada prueba. Si al empezar dices que ya tienes un N3, lo tienes abierto desde el principio.</li>
         <li>«Practicar N5», con {PRACTICE_LENGTH.N5} actividades de la app, y «Practicar N4», con {PRACTICE_LENGTH.N4}, son gratis. Si en la del N5 sacas un {EXAM_PASS}% o más y dices que te ha parecido fácil, avanzas en la Ruta por las rutas en las que no hayas fallado nada. El Test JLPT N5 también te coloca en la Ruta, con cualquier resultado. Ninguno de los dos te hace retroceder. Si dejas una práctica a medias, puedes seguirla o repetirla durante {KEEP_DAYS} días y, mientras tanto, no se empieza otra. El Test JLPT tiene {JLPT_LENGTH} preguntas. En el N5, el primer intento es gratis y los siguientes cuestan {PRICES.jlpt.N5} perlas; en el N4, todos cuestan {PRICES.jlpt.N4}. También puedes usar un examen gratis de un omamori, que vale para N5 o N4 y no caduca. Los que compras en la tienda quedan guardados: primero se usan los gratis y después esos.</li>
         <li>Al cerrar un Test JLPT a medias, puedes guardarlo y seguir por la misma pregunta, o salir sin guardar: pierdes las respuestas, no el intento. En otro dispositivo se empieza de nuevo, sin pagar.</li>
-        <li>Con las demás actividades es igual: al cerrarlas eliges si se guardan. Lo guardado dura {KEEP_DAYS} días, o hasta el lunes si es lo de esa semana, y se continúa o se repite desde su sección. En Home, la burbuja de esa sección lleva un punto rojo hasta que lo terminas, y las que lo han tenido hace menos van primero.</li>
+        <li>Con las demás actividades es igual: al cerrarlas eliges si se guardan. Lo guardado dura {KEEP_DAYS} días, o hasta el lunes si es lo de esa semana, y se continúa o se repite desde su sección. En Temas, la burbuja de esa sección lleva un punto rojo hasta que lo terminas, y las que lo han tenido hace menos van primero.</li>
       </ul>
     </>
   )

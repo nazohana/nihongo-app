@@ -154,7 +154,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
                 <h2>¡Una ruta nueva!</h2>
                 <TopicScroll id={gift.topic} />
                 <p className="badge-es"><b>{topicTitle(gift.topic)}</b></p>
-                <p className="party-text">Es tu premio por llegar al nivel {gift.level}. Ya puedes estudiarla en {topicsOf('N5').some((t) => t.id === gift.topic) ? 'Ruta' : 'Home'}.</p>
+                <p className="party-text">Es tu premio por llegar al nivel {gift.level}. Ya puedes estudiarla en {topicsOf('N5').some((t) => t.id === gift.topic) ? 'Ruta' : 'Temas'}.</p>
               </>
             ) : gift.avatar ? (
               <>

@@ -39,7 +39,7 @@ import type { Reel } from './lib/reels'
 import { MissionIntro } from './components/Mission'
 
 const TABS = [
-  { id: 'temas', label: 'Home', icon: 'home' },
+  { id: 'temas', label: 'Temas', icon: 'home' },
   { id: 'reels', label: 'Reels', icon: 'reels' },
   { id: 'ruta', label: 'Ruta', icon: 'ruta' },
   { id: 'ranking', label: 'Ranking', icon: 'trofeo' },

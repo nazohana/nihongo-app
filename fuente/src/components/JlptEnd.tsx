@@ -42,7 +42,7 @@ export function JlptEnd({ level, parts, gained, onExit, onShare }: { level: Exam
       <p className="party-jp" lang="ja"><Ja text={r.pass ? 'おめでとう！' : 'がんばって！'} /></p>
       <h2>{r.pass ? '¡Felicidades, lo has conseguido!' : '¡Ánimo, tú puedes!'}</h2>
       <p className="jlpt-msg">{r.pass
-        ? <>Has aprobado el <b>Test JLPT {level}</b> con {ok} de {total} aciertos{min ? '' : ` (${r.pct}%)`}.{level === 'N5' && <> <b>El N4 ya está desbloqueado</b>: lo tienes en Home.</>}</>
+        ? <>Has aprobado el <b>Test JLPT {level}</b> con {ok} de {total} aciertos{min ? '' : ` (${r.pct}%)`}.{level === 'N5' && <> <b>El N4 ya está desbloqueado</b>: lo tienes en Temas.</>}</>
         : <>Esta vez no ha podido ser, pero has llegado hasta el final y eso ya es mucho. Repasa sobre todo <b>{weak}</b>: tus fallos te esperan en Repaso.</>}</p>
       {!r.pass && level === 'N5' && <p className="jlpt-msg">Has acertado un {r.pct}%. Necesitas al menos un <b>{EXAM_PASS}%</b> para aprobar{!n4 && ' y desbloquear el N4'}.</p>}
       <div className="xp-gain"><Xp n={gained.to - gained.from} sign="+" />{gained.boost && <span className="x2-tag">X{gained.boost}</span>}</div>
