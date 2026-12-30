@@ -121,11 +121,8 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
 
   /** Se ha tocado el aviso de la zona cerrada */
   const [skip, setSkip] = useState(false)
-  /** Los puntos de cada zona: la carta que toca es mayor y se hace sitio */
-  const points = useMemo(() => zones.map(({ zone, steps }, i) => {
-    const below = zones[i - 1], under = below && (below.gift ?? below.steps[below.steps.length - 1])
-    return spread(ways[i], zone, steps.length, !!below?.gift, next && (under?.id === next.id ? -1 : steps.findIndex((x) => x.id === next.id)))
-  }), [zones, next?.id])
+  /** Los puntos de cada zona */
+  const points = useMemo(() => zones.map(({ zone, steps }, i) => spread(ways[i], zone, steps.length, !!zones[i - 1]?.gift)), [zones])
   const goTo = (id: string, behavior?: ScrollBehavior) => { document.getElementById(`paso-${id}`)?.scrollIntoView({ block: 'center', behavior }) }
   /** Lleva el mapa a una carta a la vez que avanza el camino, más despacio que el scroll suave del navegador */
   const glide = (id: string, ms: number) => {
@@ -224,7 +221,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
       {closed && <Closed zone={zoneOf(closed)} level={opensAt(state, closed.id)} onClick={() => setSkip(true)} />}
       {skip && <SkipAhead start={start} onClose={() => setSkip(false)} />}
       <div className={`route-map ${closed ? '' : 'is-open'}`}>
-      <div className={`trip ${paused ? 'is-paused' : ''} ${view.phase === 'walk' ? 'is-walk' : ''}`} ref={box} style={{ aspectRatio: `${WIDE} / ${height}` }}>
+      <div className={`trip ${paused ? 'is-paused' : ''}`} ref={box} style={{ aspectRatio: `${WIDE} / ${height}` }}>
         {/* Cada mapa va encima del de la zona anterior, que asoma tras su río */}
         <div className="lands">{lands.map((zone, i) => (
           <div key={i} className="land" style={{ ...band(i), zIndex: i, backgroundImage: `url(${BLUR[zone.id]})`, backgroundSize: `100% ${(stepOf(zone) / zone.tall) * 100}%` }}>

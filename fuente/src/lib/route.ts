@@ -102,15 +102,14 @@ export function wayOf(zone: Zone, above: Zone, first: boolean): Point[] {
 }
 
 /** Lo que se separa de más la primera carta del test de abajo, por su tejado: parte de un tramo. Del omamori, que no lleva, un poco menos */
-const TEMPLE = .15
-/** Lo que se apartan de la carta que toca, que es mayor, la de abajo y la de encima, que tiene su tejado debajo */
-const UNDER = .07, OVER_ROOF = .14
-/** Los `n` puntos de una zona, de abajo arriba y con el mismo hueco entre carta y carta. `now`: el que toca; -1, el que hay justo debajo de la zona */
-export function spread(line: Point[], zone: Zone, n: number, gift: boolean, now?: number): Point[] {
+const TEMPLE = .2
+/** Lo que se separa de más la segunda: el tejado de la primera, la del vocabulario, es el más alto cuando le toca */
+const THATCH = .13
+/** Los `n` puntos de una zona, de abajo arriba y con el mismo hueco entre carta y carta. Son fijos: al avanzar, cada carta crece o encoge en su sitio */
+export function spread(line: Point[], zone: Zone, n: number, gift: boolean): Point[] {
   const from = gift ? giftOf(zone) : fromOf(zone)
   /** Distancia de cada uno al principio, en tramos */
-  const at: number[] = []
-  for (let k = 0; k < n; k++) at.push((at[k - 1] ?? (gift ? -.03 : TEMPLE)) + 1 + (k === now ? UNDER : k - 1 === now ? OVER_ROOF : 0))
+  const at = Array.from({ length: n }, (_, k) => (gift ? .02 : TEMPLE) + k + 1 + (k ? THATCH : 0))
   return at.map((h) => pointAt(line, from - ((from - TO) * h) / at[n - 1]))
 }
 /** El punto del camino que está a una altura */
