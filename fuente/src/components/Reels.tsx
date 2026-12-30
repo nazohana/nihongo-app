@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { StartQuiz } from '../App'
 import { useBack } from '../lib/back'
@@ -9,11 +9,10 @@ import { newPill, type Pill } from '../lib/pill'
 import { rateOf, reelQuiz, reelsOf, type Reel } from '../lib/reels'
 import { finderOf, IDEAS, search, type Hit } from '../lib/reelSearch'
 import { getState, useStore } from '../lib/store'
-import { MiniPill, signLength } from './MiniPill'
+import { MiniPill } from './MiniPill'
 import { Price } from './Pearls'
 import { Icon, ImgTag } from './ui'
 import { WeeklyModule } from './Weekly'
-import { LevelChip } from './XpBar'
 import './reels.css'
 
 const Text = ({ text }: { text: string }) => (text.includes('{') ? <Ja text={text} /> : <Es text={text} />)
@@ -33,13 +32,6 @@ const ReelCard = ({ reel, why, price, onClick }: { reel: Reel; why?: string; /**
 type Item = Reel | { id: string; pill: Pill }
 const mix = (reels: Reel[]): Item[] => reels.flatMap((r, i): Item[] => (i ? [{ id: `pill-${i}`, pill: newPill('reels') }, r] : [r]))
 
-const PillCard = ({ pill, onClick }: { pill: Pill; onClick: () => void }) => (
-  <button className="weekly-card reel-card" style={pillPattern(pill)} onClick={onClick}>
-    <span className="reel-art cut reel-sign"><ImgTag text="Mini pill" /><span lang={pill.ja ? 'ja' : undefined} style={{ '--n': Math.max(pill.ja ? 1.4 : 2, signLength(pill)) } as CSSProperties}>{pill.prompt.includes('{') ? <Ja text={pill.prompt} /> : pill.prompt}</span></span>
-    <span className="reel-name">{pill.title}</span>
-  </button>
-)
-
 /** Cuántos se ven en la fila; a pantalla completa se sigue con los demás */
 const IN_ROW = 5
 
@@ -53,7 +45,8 @@ export function ReelsSection({ start }: { start: StartQuiz }) {
   return (
     <>
       <WeeklyModule place="reels" row title="¿Qué te apetece estudiar?" text="Navega a través de los reels y para donde te interese más." onOpen={() => setAt(0)}>
-        {items.slice(0, IN_ROW).map((r, i) => ('pill' in r ? <PillCard key={r.id} pill={r.pill} onClick={() => setAt(i)} /> : <ReelCard key={r.id} reel={r} onClick={() => setAt(i)} />))}
+        {/* Aquí, solo lecciones: las mini pills salen al deslizar */}
+        {items.flatMap((r, i) => ('pill' in r ? [] : [<ReelCard key={r.id} reel={r} onClick={() => setAt(i)} />])).slice(0, IN_ROW)}
       </WeeklyModule>
       {at !== null && <ReelsView items={items} from={at} start={start} onAnswer={(id) => used.current.add(id)} onClose={close} />}
     </>
@@ -172,8 +165,6 @@ function ReelsView({ items, from, start, onAnswer, onClose }: { items: Item[]; f
             onFocus={() => { setFinding(true); setFound(null) }} onChange={(e) => setQuery(e.target.value)} />
           {query && <button type="button" onClick={() => { setQuery(''); field.current?.focus() }} aria-label="Borrar">✕</button>}
         </form>
-        {/* La de arriba queda tapada: aquí llega el +10 de las mini pills */}
-        <LevelChip place="reels" />
       </div>
     </div>, document.querySelector('.app')!)
 }
