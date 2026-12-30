@@ -5,7 +5,7 @@
 .after > .btn { position: sticky; bottom: 0; z-index: 1; flex: none; }
 .after h2 { text-wrap: balance; }
 /* Al darle de comer (Shop.tsx): el titular es largo */
-.after .fed-title { max-width: 16em; }
+.after .fed-title { position: relative; z-index: 1; max-width: 16em; }
 .after .party-text { text-wrap: balance; font-size: max(12px, calc(19px + var(--fs, 0px))); }
 
 /* Progreso del nivel: la barra y, si no se llena, lo que falta */

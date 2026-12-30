@@ -14,14 +14,17 @@ export const ANIMOS = {
   agotado: { name: 'Agotado', good: false },
   // Le da vueltas a una pregunta, tiene una idea y se le olvida. No sale en los tests: es de la bienvenida (components/Welcome.tsx)
   pensativo: { name: 'Pensativo', good: true },
+  // Se zampa la comida que se le ha dado (Shop.tsx). Tampoco sale en los tests
+  comiendo: { name: 'Comiendo', good: true },
 } as const
 export type Animo = keyof typeof ANIMOS
-/** Los de los tests. «Pensativo» va aparte: tiene su guion (THINK) y no dice nada */
-export type TestAnimo = Exclude<Animo, 'pensativo'>
-const TEST_ANIMOS = (Object.keys(ANIMOS) as Animo[]).filter((a): a is TestAnimo => a !== 'pensativo')
+/** Los de los tests. «Pensativo» y «Comiendo» van aparte: tienen su guion (think, eat) y no dicen nada */
+export type TestAnimo = Exclude<Animo, 'pensativo' | 'comiendo'>
+export const inTests = (a: Animo): a is TestAnimo => a !== 'pensativo' && a !== 'comiendo'
+const TEST_ANIMOS = (Object.keys(ANIMOS) as Animo[]).filter(inTests)
 
 /** Dibujos sueltos que acompañan: qué, dónde (en px de la lámina, desde el punto del suelo; hacia arriba, negativo), tamaño y cuánto duran en ms */
-export type FxKind = 'rayos' | 'polvo' | 'brillo' | 'nota' | 'pesar' | 'vena' | 'vapor' | 'suspiro' | 'zeta' | 'golpe' | 'tronco' | 'duda' | 'idea' | 'puntos'
+export type FxKind = 'rayos' | 'polvo' | 'brillo' | 'nota' | 'pesar' | 'vena' | 'vapor' | 'suspiro' | 'zeta' | 'golpe' | 'tronco' | 'duda' | 'idea' | 'puntos' | 'migas'
 export type Fx = [kind: FxKind, x: number, y: number, size: number, ms: number]
 /**
  * Un momento de la animación: qué dibujo se ve y cuánto dura. Mientras, el cuerpo entero puede ir de un sitio a otro (x, y: % del ancho; r: grados), saltar (arc: alto),
@@ -173,6 +176,33 @@ export const SHEETS = {
   'campanilla/pensativo': [8, 360, 461, 172, 456],
   'kendama/pensativo': [8, 317, 418, 164, 413],
   'furoshiki/pensativo': [8, 382, 436, 199, 431],
+  'neko/comiendo': [8, 323, 396, 156, 391],
+  'kasa/comiendo': [8, 299, 487, 143, 482],
+  'carpa/comiendo': [8, 358, 450, 175, 445],
+  'daruma/comiendo': [8, 362, 432, 183, 427],
+  'tambor/comiendo': [8, 347, 407, 179, 402],
+  'taza/comiendo': [8, 363, 358, 198, 353],
+  'abanico/comiendo': [8, 385, 407, 182, 402],
+  'sandalia/comiendo': [8, 322, 470, 157, 465],
+  'kotatsu/comiendo': [8, 373, 361, 186, 356],
+  'piedra/comiendo': [8, 341, 370, 160, 365],
+  'peonza/comiendo': [8, 379, 436, 202, 431],
+  'kokeshi/comiendo': [8, 345, 443, 189, 438],
+  'espejo/comiendo': [8, 344, 423, 178, 418],
+  'tetera/comiendo': [8, 367, 430, 197, 425],
+  'zorro/comiendo': [8, 343, 454, 185, 449],
+  'farolillo/comiendo': [8, 333, 431, 166, 404],
+  'armadura/comiendo': [8, 338, 430, 179, 425],
+  'mortero/comiendo': [8, 357, 395, 181, 390],
+  'pincel/comiendo': [8, 278, 483, 124, 478],
+  'cojin/comiendo': [8, 368, 391, 185, 386],
+  'pergamino/comiendo': [8, 295, 451, 149, 446],
+  'abaco/comiendo': [8, 363, 410, 180, 405],
+  'bento/comiendo': [8, 356, 382, 194, 377],
+  'temari/comiendo': [8, 400, 379, 209, 374],
+  'campanilla/comiendo': [8, 306, 482, 173, 477],
+  'kendama/comiendo': [8, 366, 470, 200, 465],
+  'furoshiki/comiendo': [8, 441, 452, 240, 447],
 } as const
 export type AnimId = keyof typeof SHEETS
 
@@ -204,9 +234,9 @@ const TEST_SETS: Partial<Record<SpiritArt, Record<TestAnimo, readonly AnimId[]>>
   },
   ...Object.fromEntries(yokais.map((y) => [y, Object.fromEntries(TEST_ANIMOS.map((a) => [a, [`${y}/${a}`]]))])),
 }
-export const SETS = Object.fromEntries(SPIRIT_ARTS.map((art) => [art, { ...TEST_SETS[art], pensativo: [`${art}/pensativo`] }])) as unknown as Record<SpiritArt, Partial<Record<Animo, readonly AnimId[]>>>
+export const SETS = Object.fromEntries(SPIRIT_ARTS.map((art) => [art, { ...TEST_SETS[art], pensativo: [`${art}/pensativo`], comiendo: [`${art}/comiendo`] }])) as unknown as Record<SpiritArt, Partial<Record<Animo, readonly AnimId[]>>>
 /** Para los espíritus que aún no tienen animaciones propias: su cara de siempre, en su círculo, con el movimiento del estado (FACE_MOVES) */
-export const FACES: Record<Animo, Mood> = { euforico: 'flipando', animado: 'feliz', contento: 'contento', triste: 'triste', enfadado: 'receloso', agotado: 'enfermo', pensativo: 'receloso' }
+export const FACES: Record<Animo, Mood> = { euforico: 'flipando', animado: 'feliz', contento: 'contento', triste: 'triste', enfadado: 'receloso', agotado: 'enfermo', pensativo: 'receloso', comiendo: 'feliz' }
 
 const times = (n: number, beats: Beat[]) => Array.from({ length: n }, () => beats).flat()
 /** Cuándo da el primer golpe a la guitarra */
@@ -489,9 +519,32 @@ function think(art: SpiritArt): Move {
     ],
   }
 }
+/**
+ * «Comiendo», el mismo guion para todos: 0 y 1, mira el onigiri y se lo mete entero en la boca; 2 y 3, lo mismo con el dango; 4 y 5, mastica a dos carrillos; 6, traga; 7, qué rico.
+ * El sonido «comiendo» (lib/sounds.ts) va al mismo compás.
+ */
+export type Food = 'onigiri' | 'dango'
+const eat = (food: Food): Move => {
+  const f = food === 'dango' ? 2 : 0
+  return {
+    pop: .05, still: f + 1, soft: true,
+    in: [
+      { f, ms: 850, shake: .3, breathe: .02, fx: [['brillo', 95, -330, .9, 700]] }, { f, ms: 250, r: [0, 5] },
+      { f: f + 1, ms: 420, r: [5, -5], shake: .4, fx: [['migas', -50, -270, 1, 700]] }, { f: f + 1, ms: 180, r: [-5, 0] },
+      ...([4, 5, 4, 5, 4, 5].map((f, i) => ({ f, ms: 210, r: i % 2 ? [-2, 2] : [2, -2], fx: i % 2 ? [] : [['migas', i ? 50 : -50, -260, .6, 500]] })) as Beat[]),
+      { f: 6, ms: 620, breathe: .04 },
+      { f: 7, ms: 420, arc: 16, fx: [['brillo', -165, -300, 1.1, 700], ['brillo', 165, -260, .8, 900], ['polvo', 0, 0, 1, 700]] },
+    ],
+    loop: [{ f: 7, ms: 1300, r: [0, -2.5], breathe: .03, fx: [['nota', 175, -340, .9, 1200]] }, { f: 7, ms: 1300, r: [-2.5, 0], breathe: .03, fx: [['nota', -175, -330, .8, 1200]] }],
+  }
+}
+const EAT = { onigiri: eat('onigiri'), dango: eat('dango') }
+/** Cómo se mueve una escena: su animación o, sin ella, la cara */
+export const moveOf = ({ animo, id, food }: { animo: Animo; id?: AnimId; food?: Food }): Move => (!id ? FACE_MOVES[animo] : food ? EAT[food] : MOVES[id])
+
 export const MOVES = {
   ...OWN_MOVES,
-  ...Object.fromEntries(SPIRIT_ARTS.map((art) => [`${art}/pensativo`, think(art)])),
+  ...Object.fromEntries(SPIRIT_ARTS.flatMap((art) => [[`${art}/pensativo`, think(art)], [`${art}/comiendo`, EAT.onigiri]])),
   ...Object.fromEntries(yokais.flatMap((y) => TEST_ANIMOS.map((a) => [`${y}/${a}`, YOKAI_MOVES[a === 'euforico' ? YOKAIS[y][0] : a === 'animado' ? YOKAIS[y][1] : a]]))),
 } as Record<AnimId, Move>
 
@@ -504,5 +557,6 @@ export const FACE_MOVES: Record<Animo, Move> = {
   triste: { pop: 0, still: 0, loop: [{ f: 0, ms: 2400, breathe: .02, r: [0, -3], fx: [['pesar', 0, -500, 1.1, 4600]] }, { f: 0, ms: 2400, breathe: .02, r: [-3, 0] }] },
   enfadado: { pop: 0, still: 0, loop: [{ f: 0, ms: 1500, breathe: .015, fx: [['vena', 170, -420, 1.2, 2100]] }, { f: 0, ms: 600, shake: .9 }, { f: 0, ms: 1400, breathe: .015, fx: [['vapor', -120, -490, 1, 1400]] }] },
   pensativo: { pop: 0, still: 0, soft: true, loop: [{ f: 0, ms: 1700, r: [-4, 4], breathe: .02, fx: [['duda', 190, -420, 1, 1500]] }, { f: 0, ms: 1700, r: [4, -4], breathe: .02 }] },
+  comiendo: { pop: .08, still: 0, loop: [...times(6, [{ f: 0, ms: 210, r: [-3, 3], breathe: .04 }, { f: 0, ms: 210, r: [3, -3], breathe: .04 }] as Beat[]), { f: 0, ms: 900, arc: 14, fx: [['nota', 230, -400, 1, 900]] }] },
   agotado: { pop: 0, still: 0, loop: [{ f: 0, ms: 2200, r: [0, 9], breathe: .02 }, { f: 0, ms: 250, r: [9, -2] }, { f: 0, ms: 900, r: [-2, 0], fx: [['suspiro', 200, -200, 1, 1500]] }] },
 }

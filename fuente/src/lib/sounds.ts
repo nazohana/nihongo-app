@@ -46,6 +46,11 @@ export const SOUNDS = {
   invoca: { notes: [{ f: 110, to: 330, t: 0, d: 3.4, v: .16, a: 1.6, hold: 1.4 }, ...run([C5, E5, G5, C6, E6, G6, C7], .4, (f, t) => [{ f, t: t + .35, d: .7, v: .05 + t * .02, a: .06 }]), ...run([G5, C6, E6, G6], .06, (f, t) => bell(f, t + 3.4, 1.4, .13)), { f: 180, to: 420, t: 3.85, d: .16, v: .22, type: 'triangle' }], air: [{ t: .8, d: 2.5, f: 1200, to: 9000, q: 1.5, v: .06 }, { t: 3.3, d: .6, f: 9000, to: 2500, q: .8, v: .12 }] },
   /** Comida: tres bocados y una nota contenta */
   comida: { notes: [...[0, .17, .34].map((t): Note => ({ f: 300, to: 180, t, d: .09, v: .3, type: 'triangle' })), ...bell(G5, .55, .4, .16), ...bell(C6, .66, .6, .16)], air: [0, .17, .34].map((t) => ({ t, d: .07, f: 1700, to: 900, q: 1, v: .22 })) },
+  /** Se lo come (el guion «eat» de data/animos.ts): el bocado, mastica seis veces, traga y se relame */
+  comiendo: {
+    notes: [{ f: 320, to: 150, t: 1.12, d: .14, v: .34, type: 'triangle' }, ...[0, 1, 2, 3, 4, 5].map((i): Note => ({ f: i % 2 ? 250 : 290, to: 170, t: 1.72 + i * .21, d: .08, v: .24, type: 'triangle' })), { f: 260, to: 620, t: 3.05, d: .16, v: .26 }, ...bell(G5, 3.6, .4, .16), ...bell(C6, 3.71, .4, .16), ...bell(E6, 3.82, .7, .16)],
+    air: [{ t: 1.12, d: .12, f: 1700, to: 800, q: 1, v: .26 }, ...[0, 1, 2, 3, 4, 5].map((i): Air => ({ t: 1.72 + i * .21, d: .07, f: i % 2 ? 1500 : 1800, to: 900, q: 1, v: .18 }))],
+  },
   /** Espíritu exclusivo: saludo alegre */
   avatar: { notes: run([G5, C6, E6], .11, (f, t) => [{ f, t, d: t > .2 ? .5 : .16, v: .16, type: 'triangle' }, { f: f * 2, t, d: .12, v: .04 }]) },
   /** Marco del ranking: gong y dos campanas */

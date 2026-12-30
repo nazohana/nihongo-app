@@ -26,7 +26,7 @@ import { playPrize, type PrizeSound } from '../lib/sounds'
 import { LoosePiece, Stone } from './Stone'
 import { SpiritButtons } from './Spirit'
 import { FOOD, kindName, spiritOf, useCare } from '../lib/spirits'
-import { fedOf, sceneMs } from '../lib/animos'
+import { fedOf, sceneMs, sceneOf, type Fed } from '../lib/animos'
 import { Screen } from './AfterTest'
 import { Animo, loadScene } from './Animo'
 import type { SpiritKind } from '../data/spirits'
@@ -218,6 +218,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   useEffect(() => { if (at) document.getElementById(at)?.scrollIntoView({ block: 'start' }) }, [at])
   const care = useCare()
   const state = useStore((s) => s)
+  // Lo de comer, desde que se entra: con mala conexión no da tiempo a bajarlo al comprar
+  useEffect(() => { loadScene(sceneOf('comiendo')) }, [state.photo])
   const deals = useMemo(() => dealsOf(state, today), [state, today])
   const pieces = pieceOffers({ days, pearls })
   const broken = brokenStreak(done)
@@ -352,6 +354,18 @@ const BUY_SOUND: Record<string, PrizeSound | undefined> = { avatar: 'avatar', ca
 /** Lo que tarda en leerse el titular de la comida, como poco */
 const FED_MS = 6500
 
+/** Se lo come y, si toca, después se ve cómo se ha quedado */
+function Eating({ fed }: { fed: Fed }) {
+  const [ate, setAte] = useState(false)
+  useEffect(() => {
+    const { then } = fed
+    // Si la segunda no ha llegado, sigue relamiéndose
+    const t = then && setTimeout(() => { loadScene(then).then(setAte) }, fed.eatMs)
+    return () => clearTimeout(t)
+  }, [fed])
+  return <div className="eating"><Animo scene={ate && fed.then ? fed.then : fed.scene} stay={ate} /></div>
+}
+
 function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historietas') => void }) {
   const [bought, setBought] = useState(false)
   /** Comida: lo que hará quien va en la foto al dársela */
@@ -359,9 +373,12 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
   const eating = bought && !!fed
   const have = usePearls()
   const total = useStore((s) => balance(s.pearls))
-  const close = () => askBuy(null)
+  /** Comprada la comida, a falta de que llegue su animación: no se puede cerrar */
+  const paid = useRef(false)
+  const close = () => { if (!paid.current || bought) askBuy(null) }
   useBack(!eating, close)
-  useEffect(() => { if (fed) loadScene(fed.scene) }, [fed])
+  // Las dos, ya: al comprar, han de salir desde el primer instante
+  useEffect(() => { if (fed) { loadScene(fed.scene); if (fed.then) loadScene(fed.then) } }, [fed])
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('keydown', k)
@@ -370,8 +387,8 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
   const left = p.price - total, short = useShort(p.price)
   // A pantalla completa. Al cerrarla, su foto ya tiene la cara de su nuevo ánimo
   if (eating) return (
-    <Screen label={fed.title} sound="comida" auto={{ scene: fed.scene, ms: Math.max(sceneMs(fed.scene), FED_MS) }} onClose={close}>
-      <Animo scene={fed.scene} />
+    <Screen label={fed.title} sound="comiendo" auto={{ scene: fed.scene, ms: fed.then ? fed.eatMs + sceneMs(fed.then) : FED_MS }} onClose={close}>
+      <Eating fed={fed} />
       <h2 className="fed-title">{fed.title}</h2>
     </Screen>
   )
@@ -403,10 +420,15 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
         ) : (
           <>
             <BuyButton why={short} onBuy={() => {
-              if (!buy(p.key, p.price, p.deal?.key)) return
+              if (paid.current || !buy(p.key, p.price, p.deal?.key)) return
+              if (fed) {
+                // Lo pone su pantalla. Si el dibujo aún está bajando, se le da un momento
+                paid.current = true
+                Promise.race([loadScene(fed.scene), new Promise((r) => setTimeout(r, 1200))]).then(() => setBought(true))
+                return
+              }
               if (p.go) { close(); p.go.run(); return }
               setBought(true)
-              if (fed) return // lo pone su pantalla
               const sound = BUY_SOUND[p.key.split('/')[1]]
               if (sound) playPrize(sound)
             }}>{p.price ? <>{p.go?.label ?? 'Comprar'} por <Price n={p.price} /></> : p.go?.label ?? p.free}</BuyButton>
