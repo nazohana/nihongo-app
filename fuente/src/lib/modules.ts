@@ -36,7 +36,7 @@ export const SEED = '2026'
 export const LEVEL_KEY = /^nivel\/(?:(perlas|x2|examen)\/|(pieza)\/[^/]+\/|(avatar|tema|dorado)\/([^/]+)\/)?\d{4}(?:-\d\d)?\/(\d+)$/
 const climbs = (xp: number) => level(xp).lv - 1
 /** Niveles subidos: no baja al perder puntos en un duelo, si ya se dio el premio */
-const levelsClimbed = (s: Pick<State, 'xp' | 'log' | 'duels' | 'pearls'>) =>
+const levelsClimbed = (s: Pick<State, 'xp' | 'log' | 'pills' | 'duels' | 'pearls'>) =>
   Math.max(climbs(totalXp(s)), ...Object.keys(s.pearls).map((k) => +(LEVEL_KEY.exec(k)?.[5] ?? 1) - 1))
 
 /** Con esta nota o más, un tema está completado */

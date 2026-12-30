@@ -17,6 +17,7 @@ import { MissionsSection, SectionPage, WeeklySection, WeeklyView, ZoneSection, Z
 import { VocabSection, VocabView } from './Vocab'
 import { ContinueList } from '../components/Continue'
 import { ReelsSection } from '../components/Reels'
+import { MiniPill } from '../components/MiniPill'
 import { NextStop } from '../components/NextStop'
 import { WeeklyModule } from '../components/Weekly'
 import { DealsSection } from '../components/Deals'
@@ -92,6 +93,7 @@ export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRan
 
       <ContinueList start={start} />
       <NextStop start={start} onOpen={onRoute} />
+      <MiniPill />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       {accountsEnabled && <StreakOffer />}
       <MissionsSection start={start} onRoute={onRouteNow} onRanking={onRanking} />

@@ -68,8 +68,8 @@ function resultOf(pearls: State['pearls'], month: string) {
   return places.length ? Math.min(...places) : undefined
 }
 /** Meses terminados en los que se ha estudiado y que aún no tienen puesto, del más antiguo al más reciente */
-export const monthsToClose = (s: Pick<State, 'log' | 'xp' | 'pearls' | 'duels'>, month = thisMonth()) =>
-  [...new Set(Object.keys(s.log).map((d) => d.slice(0, 7)))].sort().filter((m) => m < month && monthXp(s, m) > 0 && !resultOf(s.pearls, m))
+export const monthsToClose = (s: Pick<State, 'log' | 'pills' | 'xp' | 'pearls' | 'duels'>, month = thisMonth()) =>
+  [...new Set(Object.keys({ ...s.log, ...s.pills }).map((d) => d.slice(0, 7)))].sort().filter((m) => m < month && monthXp(s, m) > 0 && !resultOf(s.pearls, m))
 
 /** Guarda el puesto final de ese mes */
 export function closeMonth(month: string, people: Row[] = []) {

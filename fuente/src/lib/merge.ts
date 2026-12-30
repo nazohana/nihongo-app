@@ -37,6 +37,13 @@ function mergePearls(R: State['pearls'], L: State['pearls']) {
   return out
 }
 
+/** Cada día, como la XP total: lo de allí más lo ganado aquí desde la última vez */
+function mergePills(R: State['pills'] = {}, L: State['pills'] = {}, B: State['pills'] = {}) {
+  const out = { ...R }
+  for (const day in L) out[day] = num(R[day] ?? 0, L[day], B[day] ?? 0)
+  return out
+}
+
 export function merge(R: State, L: State, B: State | null | undefined): State {
   // Borrar el progreso cambia `epoch`: gana entero el borrado más reciente. Sin base, lo de aquí aún no es de la cuenta.
   const re = R.epoch ?? 0, le = L.epoch ?? 0
@@ -60,6 +67,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     answered: num(R.answered, L.answered, b.answered),
     studySeconds: num(R.studySeconds, L.studySeconds, b.studySeconds),
     tests: tests.slice(-500),
+    pills: mergePills(R.pills, L.pills, B?.pills),
     log: logTests(mergeLog(R.log, L.log), tests),
     exams: uniqBy([...(R.exams || []), ...(L.exams || [])], (e) => `${e.at}|${e.level}`).sort((x, y) => x.at - y.at),
     completed,

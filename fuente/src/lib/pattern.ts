@@ -78,6 +78,8 @@ const HOME: Record<string, string> = {
   // Kikkō, el caparazón de la tortuga
   ruta: tile(54, 93.53, `<g transform="scale(1.5)">${line('M18 0v10.39M18 10.39L0 20.78M18 10.39l18 10.39M0 20.78v20.79M36 20.78v20.79M0 41.57l18 10.39 18-10.39M18 51.96v10.39', '#fff3d6', .2)}</g>`),
 }
+/** Fondo de las mini pills: seigaiha, las olas */
+export const pillPattern: CSSProperties = { backgroundColor: '#6b2c49', backgroundImage: `linear-gradient(rgb(107 44 73 / .62), rgb(107 44 73 / .62)), ${tile(72, 36, waves('#6b2c49'))}` }
 /** Trama de «Conoce Japón»: la de la zona, la misma que en la Ruta, sobre el azul de Home y en crema suave, porque sus dibujos ya tienen mucho detalle */
 const zoneBack = (id: string) => {
   const [, , w, h, lines, fill] = PATTERNS[ZONES.find((z) => z.id === id)?.topic ?? 't05']
