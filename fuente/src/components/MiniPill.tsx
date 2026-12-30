@@ -34,7 +34,7 @@ export function MiniPill({ place, first, onAnswer, onEnd }: { place: PillPlace; 
     loadScene(scene)
     if (ok) playPrize('acierto')
     onAnswer?.()
-    setAnswer({ i, ok, scene, title: pick(ok ? PRAISE : CHEER), send: answerPill(pill, ok, place) })
+    setAnswer({ i, ok, scene, title: pick(ok ? PRAISE : CHEER), send: answerPill(pill, ok) })
   }
   useEffect(() => {
     if (!answer) return

@@ -93,16 +93,15 @@ export function TopicsTab({ start, home, open, place, onRoute, onRouteNow, onRan
 
       <ContinueList start={start} />
       <NextStop start={start} onOpen={onRoute} />
-      <MiniPill place="home" />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       {accountsEnabled && <StreakOffer />}
-      <MissionsSection start={start} onRoute={onRouteNow} onRanking={onRanking} />
-      <ZoneSection start={start} onOpen={openSection('japon')} />
-      <MiniPill place="historia" />
-      <VocabSection start={start} onOpen={openSection('vocabulario')} />
-      {weekly('karaoke')}
       {/* Los headers a todo el ancho (misiones, reels y gangas) nunca van seguidos: siempre hay tarjetas entre ellos */}
       <ReelsSection start={start} />
+      <MiniPill place="historia" />
+      <MissionsSection start={start} onRoute={onRouteNow} onRanking={onRanking} />
+      <ZoneSection start={start} onOpen={openSection('japon')} />
+      <VocabSection start={start} onOpen={openSection('vocabulario')} />
+      {weekly('karaoke')}
       {weekly('historietas')}
       <TravelCard start={start} onOpen={openTopic} />
       <DealsSection onShop={onShop} />
