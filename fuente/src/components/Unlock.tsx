@@ -10,7 +10,7 @@ import './unlock.css'
 /** Lo que dura el dibujo en abrirse (unlock.css), cuándo recupera el color y lo que se queda a la vista al acabar */
 const OPEN_MS = 1500, COLOR_MS = 1050, REST_MS = 650
 
-/** Desbloquear una lección (askLesson, en lib/locks.ts): el dibujo en sepia; al pagar tiembla, se encoge y vuelve de un salto, ya a color. Después sigue sola (`go`). */
+/** Desbloquear una lección (askLesson, en lib/locks.ts) o las otras tres misiones de la semana (UnlockMissions, en views/Media.tsx): el dibujo en sepia; al pagar tiembla, se encoge y vuelve de un salto, ya a color. Después sigue sola (`go`). */
 export function Unlock({ p }: { p: Product }) {
   const [paid, setPaid] = useState(false)
   const short = useShort(p.price)
@@ -21,18 +21,18 @@ export function Unlock({ p }: { p: Product }) {
     return () => clearTimeout(id)
   }, [paid])
   const pay = () => {
-    if (paid || !buy(p.key, p.price)) return
+    if (paid || !buy(p.key, p.price, p.mark)) return
     playPrize('abre', COLOR_MS / 1000)
     setPaid(true)
   }
   return (
-    <Sheet title="Desbloquear lección" className="buy" onClose={close}>
+    <Sheet title={`Desbloquear ${p.unlock}`} className="buy" onClose={close}>
       <div className="unlock">
-        {/* Los dibujos de la Ruta van sin fondo; los demás, con las esquinas redondas */}
-        <img className={`unlock-art ${p.img!.includes('/ruta/') ? '' : 'framed'} ${paid ? 'opening' : ''}`} src={p.img} alt="" draggable={false} />
+        {/* Los dibujos de la Ruta y el de las misiones van sin fondo; los demás, con las esquinas redondas */}
+        <img className={`unlock-art ${/\/ruta\/|suelto/.test(p.img!) ? '' : 'framed'} ${paid ? 'opening' : ''}`} src={p.img} alt="" draggable={false} />
         <h3><Ja text={p.title} /></h3>
         <p>{p.text}</p>
-        <BuyButton why={paid ? undefined : short} paid={paid} onBuy={pay}><span className="buy-label">{paid ? '¡Es tuya!' : <>Desbloquear por <Price n={p.price} /></>}</span></BuyButton>
+        <BuyButton why={paid ? undefined : short} paid={paid} onBuy={pay}><span className="buy-label">{paid ? p.unlock === 'misiones' ? '¡Son tuyas!' : '¡Es tuya!' : <>Desbloquear por <Price n={p.price} /></>}</span></BuyButton>
       </div>
     </Sheet>
   )

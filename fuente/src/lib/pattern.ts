@@ -72,6 +72,8 @@ const HOME: Record<string, string> = {
   practica: tile(56, 56, line('M28 6l22 22-22 22L6 28z')),
   // Asanoha, la hoja de cáñamo
   misiones: tile(72, 124.7, `<g transform="scale(1.5)">${line(PATTERNS.t02[4], '#fff3d6', .24)}</g>`),
+  // Uroko, las escamas que protegen
+  desbloqueo: tile(56, 48, blot('M14 0l14 24H0zM42 0l14 24H28zM0 24l14 24H-14zM28 24l14 24H14zM56 24l14 24H42z', .1)),
   // Kanoko, como los fotogramas de una película
   reels: tile(52, 52, blot('M13 2l11 11-11 11L2 13zM39 28l11 11-11 11-11-11z', .15) + line('M13 9l4 4-4 4-4-4zM39 35l4 4-4 4-4-4z', '#fff3d6', .4)),
   // Monedas antiguas, con su agujero cuadrado
@@ -92,7 +94,7 @@ const zoneBack = (id: string) => {
 /** Trama de un header de Home. `img`: su dibujo, que si trae el fondo pintado necesita la máscara de scripts/tramas_home.py para no tapar las figuras */
 export function homePattern(place: string, img: string): CSSProperties | undefined {
   const zone = img.startsWith('zona-'), back = zone ? zoneBack(img.slice(5)) : HOME[place.replace(/-n\d$/, '')]
-  return back ? { backgroundImage: back, '--flat': zone ? 'linear-gradient(#000, #000)' : `url(./media/trama-${img}.webp)` } as CSSProperties : undefined
+  return back ? { backgroundImage: back, '--flat': zone || img === 'desbloqueo' ? 'linear-gradient(#000, #000)' : `url(./media/trama-${img}.webp)` } as CSSProperties : undefined
 }
 /** Solo el color, para las cartas pequeñas del mapa */
 export const colorOf = (topic: string) => PATTERNS[topic]?.[0]
