@@ -108,7 +108,7 @@ const Ring = ({ to, hold }: { to: number; hold?: boolean }) => {
     const id = setTimeout(() => setNow(to), to === now ? 0 : 60)
     return () => clearTimeout(id)
   }, [to, hold])
-  return <svg className="step-ring" viewBox="0 0 100 100" aria-hidden>{(now > 0 || to > 0) && <path d="M50 5A45 45 0 0 1 50 95A45 45 0 0 1 50 5Z" style={{ strokeDashoffset: 283 * (1 - now) }} />}</svg>
+  return <svg className="step-ring" viewBox="0 0 100 100" aria-hidden>{(now > 0 || to > 0) && <path d="M50 4.5A45.5 45.5 0 0 1 50 95.5A45.5 45.5 0 0 1 50 4.5" style={{ strokeDashoffset: 286 * (1 - now) }} />}</svg>
 }
 
 /**

@@ -14,7 +14,7 @@
 .feed-tabs button.on { background: #fffaf0; color: var(--ink); }
 .feed-tabs small { font-size: .87em; font-weight: 800; font-variant-numeric: tabular-nums; }
 .feed-tabs svg { width: 19px; margin-left: -4px; rotate: -90deg; fill: none; stroke: #d9d2c0; stroke-width: 4; }
-.feed-tabs .ring-done { stroke: var(--green); stroke-dasharray: 1; transition: stroke-dashoffset .5s ease-out; }
+.feed-tabs .ring-done { stroke: var(--green); stroke-linecap: round; stroke-dasharray: 47.2 60; transition: stroke-dashoffset .5s ease-out; }
 
 /* Lo que falta hoy para salvar la racha: fija, arriba */
 .day-goal { z-index: 2; top: calc(8px + var(--tabs) + var(--bar-h)); display: flex; align-items: center; gap: 10px; padding: 0 14px 0 10px; }
