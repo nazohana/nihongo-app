@@ -1,13 +1,13 @@
-/* La pestaña Reels (ReelsFeed.tsx): un reel por pantalla, entre la barra de arriba y la de pestañas */
+/* La pestaña Reels (ReelsFeed.tsx): un reel por pantalla, que pasa por debajo de la barra de arriba, hasta la de pestañas */
 .reels-feed { position: absolute; inset: 0; --low: 28px; /* lo que la barra de abajo pisa, para su carta */ }
 .feed-box { height: 100%; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; outline: none; overflow-anchor: none; scroll-snap-type: y mandatory; }
 .feed-box::-webkit-scrollbar { display: none; }
 
 .feed-item { position: relative; isolation: isolate; box-sizing: border-box; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; color: #fff6e6; background-color: var(--ink); }
-.feed-item.reel { --foot: 38px; padding: 80px 20px calc(var(--low) + var(--foot)); }
+.feed-item.reel { --foot: 38px; padding: calc(80px + var(--bar-h)) 20px calc(var(--low) + var(--foot)); }
 
 /* Lo que falta hoy para salvar la racha: fija, arriba */
-.day-goal { position: absolute; z-index: 2; top: 8px; left: max(16px, calc(50vw - 384px)); right: max(16px, calc(50vw - 384px)); display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 58px; padding: 6px 14px 8px 10px; border: var(--border); border-radius: 12px; background: #fffaf0; box-shadow: var(--shadow); color: var(--ink); }
+.day-goal { position: absolute; z-index: 2; top: calc(8px + var(--bar-h)); left: max(16px, calc(50vw - 384px)); right: max(16px, calc(50vw - 384px)); display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 58px; padding: 6px 14px 8px 10px; border: var(--border); border-radius: 12px; background: #fffaf0; box-shadow: var(--shadow); color: var(--ink); }
 .day-goal > :last-child { flex: 1; min-width: 0; }
 .day-goal p { margin: 0 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: min(max(14px, calc(16px + var(--fs, 0px))), 4.3vw); font-weight: 500; line-height: 1.25; }
 .day-goal b { font-weight: 800; }
@@ -22,22 +22,22 @@
 
 /* En pantallas bajas, todo más junto */
 @media (max-height: 830px) {
-  .feed-item.reel { --foot: 32px; padding-top: 72px; }
+  .feed-item.reel { --foot: 32px; padding-top: calc(72px + var(--bar-h)); }
 }
 
 /* Y en las más bajas, la barra de hoy es más fina y ocupa el sitio de la sección */
 @media (max-height: 700px) {
   .reels-feed .full .pill-over { display: none; }
-  .feed-item.reel { --foot: 30px; padding-top: 56px; }
-  .day-goal { top: 6px; min-height: 44px; padding: 2px 12px 4px 8px; }
+  .feed-item.reel { --foot: 30px; padding-top: calc(56px + var(--bar-h)); }
+  .day-goal { top: calc(6px + var(--bar-h)); min-height: 44px; padding: 2px 12px 4px 8px; }
   .day-goal p { margin-bottom: 1px; font-size: 14px; }
   .day-goal > .ico { width: 28px; height: 28px; }
   .day-goal .bar { height: 10px; }
-  .zone-bar.feed-bar { top: 6px; }
+  .zone-bar.feed-bar { top: calc(6px + var(--bar-h)); }
 }
 
 /* Volver al principio: arriba, sobre los reels, y mientras sale tapa la de hoy */
-.zone-bar.feed-bar { z-index: 3; top: 8px; left: max(16px, calc(50vw - 384px)); right: auto; margin: 0; width: calc(100% - 2 * max(16px, 50vw - 384px)); max-width: none; box-sizing: border-box; min-height: 58px; padding: 6px 14px 7px 10px; text-align: left; font: inherit; }
+.zone-bar.feed-bar { z-index: 3; top: calc(8px + var(--bar-h)); left: max(16px, calc(50vw - 384px)); right: auto; margin: 0; width: calc(100% - 2 * max(16px, 50vw - 384px)); max-width: none; box-sizing: border-box; min-height: 58px; padding: 6px 14px 7px 10px; text-align: left; font: inherit; }
 .feed-bar > img { flex: none; width: 38px; height: 38px; object-fit: contain; }
 .feed-bar b { display: block; font-size: max(16px, calc(19px + var(--fs, 0px))); font-weight: 800; line-height: 1.15; }
 .feed-bar > svg { flex: none; width: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
