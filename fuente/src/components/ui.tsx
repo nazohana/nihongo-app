@@ -14,7 +14,7 @@ export function Header({ title, jp, onBack, right, pinned }: { title: string; /*
   const [solid, setSolid] = useState(false)
   useEffect(() => {
     const el = head.current!
-    if (pinned) return watchScroll(el, () => { const box = el.closest('.content')!; setSolid(box.scrollTop > 0 && el.getBoundingClientRect().top <= box.getBoundingClientRect().top + .5) })
+    if (pinned) return watchScroll(el, () => { const box = el.closest('.content')!; setSolid(box.scrollTop > 0 && el.getBoundingClientRect().top <= box.getBoundingClientRect().top + parseFloat(getComputedStyle(box).paddingTop) + .5) })
   }, [pinned])
   return (
     <header className={`page-head ${pinned ? 'pinned' : ''} ${solid ? 'solid' : ''}`} ref={head}>

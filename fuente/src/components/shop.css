@@ -1,7 +1,12 @@
 /* ---------- Perlas: barra superior y contador ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Nivel, racha, repaso y perlas, con el mismo espacio entre ellos. Si no caben, se acorta la barra de nivel. */
-.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; max-width: 864px; margin: 0 auto; padding: calc(6px + var(--safe-top)) max(48px, env(safe-area-inset-right)) 6px 48px; }
+/* Va por encima del contenido, que pasa por debajo desenfocado: se ve su color. El velo crema deja leer lo de la barra, en tinta, sobre cualquier fondo. --bar-h: lo que tapa */
+.app { --bar-h: calc(48px + var(--safe-top)); }
+.topbar { position: absolute; z-index: 7; inset: 0 0 auto; height: var(--bar-h); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(6px + var(--safe-top)) max(48px, 50vw - 384px, env(safe-area-inset-right)) 6px max(48px, 50vw - 384px); }
+/* El fondo va aparte y baja un poco más que la barra, desvaneciéndose, para que su límite no se vea como un corte */
+.topbar::before { --soft: linear-gradient(#000 calc(100% - 24px), rgb(0 0 0 / .8) calc(100% - 18px), rgb(0 0 0 / .5) calc(100% - 12px), rgb(0 0 0 / .2) calc(100% - 6px), transparent); content: ''; position: absolute; z-index: -1; inset: 0 0 -12px; background: rgb(236 227 209 / .55); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); -webkit-mask-image: var(--soft); mask-image: var(--soft); pointer-events: none; }
+.content { padding-top: var(--bar-h); scroll-padding-top: var(--bar-h); }
 .level-chip { position: relative; display: flex; align-items: center; gap: 0; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 13.5px; line-height: 1; white-space: nowrap; }
 .level-chip::after { content: ''; position: absolute; inset: -4px; }
 .level-chip .lv-num { flex: none; position: relative; z-index: 1; min-width: 36px; padding: 6px 8px; border-radius: 4px; font-size: 20px; line-height: 1; text-align: center; }
@@ -185,7 +190,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .shop-banner-text { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; background: var(--card); border-top: var(--border); font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .shop-banner-cta { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; padding: 11px 20px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: #fff; font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); }
-.shop-banner-cta img { width: 28px; height: 28px; filter: saturate(1.7) contrast(1.05); }
+.shop-banner-cta img { width: 28px; height: 28px; filter: saturate(1.4) contrast(1.05); }
 .shop-grid { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .shop-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .shop-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
