@@ -20,11 +20,11 @@ function DailyCard({ taken }: { taken: boolean }) {
   const take = () => {
     if (!takeDaily()) return
     playPrize('perlas')
-    showSnack({ text: <>Has recogido <b>{DAILY_PEARLS} perlas</b>. Mañana tendrás otras {DAILY_PEARLS}.</> })
+    showSnack({ text: <>Has obtenido <b>{DAILY_PEARLS} perlas</b>. Mañana tendrás otras {DAILY_PEARLS}.</> })
   }
   return (
     <button className={`shop-card deal-card ${taken ? 'done' : ''}`} disabled={taken} onClick={take}>
-      <span className="shop-art"><img src="./shop/bolsa.webp" alt="" draggable={false} /><ImgTag text={taken ? '✓ Recogidas' : 'Cada día'} /></span>
+      <span className="shop-art"><img src="./shop/bolsa.webp" alt="" draggable={false} /><ImgTag text={taken ? '✓ Obtenidas' : 'Cada día'} /></span>
       <span className="shop-info">
         <b>{DAILY_PEARLS} perlas gratis</b>
         <PriceCta>{taken ? 'Mañana' : 'Gratis'}</PriceCta>

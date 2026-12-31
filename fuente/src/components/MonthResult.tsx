@@ -38,7 +38,7 @@ export function MonthResult({ month, onClose }: { month: string; onClose: () => 
         {won ? <Podium place={place} /> : <Animo scene={scene} />}
         <h2>{title}</h2>
         {won
-          ? <p className="party-text"><b>¡Eres toda una leyenda!</b> Recoge tus premios ya mismo.</p>
+          ? <p className="party-text"><b>¡Eres toda una leyenda!</b> Obtén tus premios ya mismo.</p>
           : <p className="party-text">¡Más suerte la próxima vez! Sigue esforzándote y llegarás lejos. <b>¡¡Ganbareee!!</b></p>}
       </Screen>
       {won && <div className="result-confetti"><Confetti /></div>}
