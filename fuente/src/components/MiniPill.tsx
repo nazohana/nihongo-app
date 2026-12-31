@@ -57,6 +57,8 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
       // Antes que un titular pequeño, ilustraciones y palabra algo menores
       for (let q = .92; over() && q > .6; q -= .08) el.style.setProperty('--sq', q.toFixed(2))
       shrink(ASK_MIN)
+      // En los móviles más bajos, el último recurso son los dibujos
+      for (let q = .54; over() && q > .4; q -= .06) el.style.setProperty('--sq', q.toFixed(2))
     }
     const watch = new ResizeObserver(fit)
     watch.observe(el)
@@ -119,7 +121,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
           <Animo scene={answer.scene} loops={3} />
           <div className="pill-says">
             <h2>{answer.title}</h2>
-            <p>{pill.jp ? <>«<Ja text={pill.jp} />» {pill.note}</> : <Ja text={pill.note} />}{!answer.ok && !!pill.refs.length && ' Lo tienes en Repaso.'}</p>
+            <p>{pill.jp ? <>«<Ja text={pill.jp} />» {pill.note.includes('{') ? <Ja text={pill.note} /> : <Es text={pill.note} />}</> : <Ja text={pill.note} />}{!answer.ok && !!pill.refs.length && ' Lo tienes en Repaso.'}</p>
             {pill.lesson && onLesson && <button className="btn secondary" onClick={onLesson}>Hacer la lección entera</button>}
             {place !== 'reels' && <button className="btn secondary" onClick={() => { renew(); box.current!.focus({ preventScroll: true }) }}>Probar otra</button>}
           </div>

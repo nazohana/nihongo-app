@@ -152,9 +152,9 @@ export function answerPill({ refs }: Pill, ok: boolean): (from?: Element) => voi
   }
 }
 
-/** «+10» que aparece encima de `from`, y encoge y se desvanece hasta la barra de nivel de arriba. En los reels no hay barra: sube y se desvanece */
+/** «+10» que aparece encima de `from`, y encoge y se desvanece hasta la barra de nivel de arriba. En los reels de Home, que la tapan, sube y se desvanece */
 function flyXp(from: Element, n: number, land: () => void) {
-  const chip = from.closest('.reels, .reels-feed') ? null : document.querySelector('.topbar .level-chip'), a = from.getBoundingClientRect(), b = chip?.querySelector('.spark-bar')?.getBoundingClientRect()
+  const chip = from.closest('.reels') ? null : document.querySelector('.topbar .level-chip'), a = from.getBoundingClientRect(), b = chip?.querySelector('.spark-bar')?.getBoundingClientRect()
   if (!a.width || (chip && !b?.width) || matchMedia('(prefers-reduced-motion: reduce)').matches) return land()
   const el = document.createElement('div')
   el.className = 'xp-fly'
@@ -174,7 +174,8 @@ function flyXp(from: Element, n: number, land: () => void) {
   run.onfinish = run.oncancel = () => {
     run.onfinish = run.oncancel = null
     el.remove()
-    chip?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' })
+    chip?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' })
+    chip?.querySelector('.bar')?.animate([{ boxShadow: '0 0 0 4px #ffd84d, 0 0 18px 8px #ffd84d' }, { boxShadow: '0 0 0 0 #ffd84d00, 0 0 0 0 #ffd84d00' }], { duration: 1100, easing: 'ease-in' })
     land()
   }
 }
