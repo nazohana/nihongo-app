@@ -123,14 +123,16 @@
 .spirit-sheet h2 .ja, .spirit-sheet h2 ruby { font-family: "Nombres JP", "Hiragino Sans", var(--round); }
 .spirit-sheet h2 rt { font-family: var(--round); }
 .spirit-sheet h2:has(ruby) { line-height: 1.6; }
-.spirit-es { margin-bottom: 8px; font-weight: 700; }
+/* El nombre en rōmaji, siempre, con el mismo título que las tarjetas de cabecera */
+.spirit-ro { display: block; margin: 2px 0 8px; font: var(--font-big); word-break: normal; }
 .spirit-sheet b { margin-top: 20px; }
 .spirit-sheet p { max-width: 520px; margin: 6px auto 0; line-height: 1.5; text-wrap: pretty; }
 .spirit-sheet .spirit-from { margin-top: 16px; opacity: .75; }
 .spirit-sheet .btn { margin-top: 14px; }
 .spirit-sheet .spirit-on { margin-top: 14px; }
 .spirit-on .tag { padding: 5px 12px; font-size: max(13px, calc(16px + var(--fs, 0px))); }
-@media (max-width: 600px) { .makimono.spirit-sheet { padding-inline: 44px; } }
+/* En el móvil, el dibujo algo menor: así el botón se ve sin bajar */
+@media (max-width: 600px) { .makimono.spirit-sheet { padding: 48px 44px 46px; } .spirit-sheet .avatar { width: 180px; margin-bottom: 8px; } }
 
 /* Cuidado del espíritu, en Perfil (Spirit.tsx) */
 .spirit-card { display: block; padding: 40px 46px; margin-bottom: 24px; background: none; font: inherit; text-align: left; cursor: pointer; }
