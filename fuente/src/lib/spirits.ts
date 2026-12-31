@@ -105,7 +105,9 @@ export function useCare() {
 /** Empieza a contar desde el primer día de estudio: nadie estrena esto con un espíritu hambriento */
 export function startCare() {
   const s = getState()
-  if (!s.days.length || Object.keys(s.pearls).some((k) => k.startsWith(SPIRIT_KEY))) return
+  const last = Object.keys(s.pearls).filter((k) => k.startsWith(SPIRIT_KEY)).sort((a, b) => +a.split('/')[1] - +b.split('/')[1]).pop()
+  // También si llevaba una leyenda regalada, que ya no está: desde ahora le acompaña el gato
+  if (!s.days.length || (last && (s.photo || !last.includes('/leyenda/regalo-')))) return
   update((x) => { x.pearls[spiritKey(x.photo)] = 0 })
   queueMicrotask(notifyTestRecorded)
 }

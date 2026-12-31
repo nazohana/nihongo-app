@@ -6,7 +6,7 @@
  */
 import { collection, doc, documentId, getDocs, limit, orderBy, query, serverTimestamp, setDoc, where, type Firestore, type QueryConstraint } from 'firebase/firestore/lite'
 import { addMonths } from './badges'
-import { giftOf } from './gifts'
+import { isGiftCode } from './gifts'
 import { inviteLinks } from './invite'
 import { entryOf, FULL, type Entry, type Row } from './ranking'
 import { getState, inRanking, studyDay } from './store'
@@ -23,8 +23,8 @@ type Published = Entry & { ids?: string[] }
 export async function publishRanking(db: Firestore, uid: string, last?: string): Promise<string | undefined> {
   const s = getState(), refs = rankingRefs(db, uid)
   if (!inRanking(s)) return last
-  // Un código de regalo escrito como nombre es secreto y puede estar aún sin canjear
-  const me = s.name && (await giftOf(s.name)) ? { ...s, name: '' } : s
+  // Un código de regalo escrito como nombre es secreto
+  const me = s.name && (await isGiftCode(s.name)) ? { ...s, name: '' } : s
   const today = studyDay(), month = today.slice(0, 7)
   const before: Published[] = last ? JSON.parse(last) : []
   const entries = opened(month) ? [entryOf(me, month)] : []

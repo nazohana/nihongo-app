@@ -1,6 +1,5 @@
 import { BADGE_MONTHS, BADGE_WEEKS, LEGACY_MONTH, LEGACY_NAMES, LEGEND_NAME, ZODIAC } from '../data/badges'
 import { moodImg, type SpiritArt } from '../data/spirits'
-import { LEGENDS_GIFT } from './gifts'
 import type { OmamoriColor } from './pearls'
 import { studyDay } from './store'
 
@@ -9,7 +8,7 @@ import { studyDay } from './store'
  * Salen de lo guardado, así que no se guardan aparte. Su id (también el de la foto de perfil):
  *   2026-12-21/8          el de la semana que empieza ese lunes
  *   leyenda/2027          por una racha de LEGEND_MIN días o más dentro de ese año, cuando termina; el año da el animal del marco
- *   leyenda/regalo-tigre  leyenda regalada (lib/gifts.ts)
+ *   leyenda/regalo-tigre  leyenda de un regalo retirado (lib/gifts.ts): solo por si alguna copia antigua del ranking aún la lleva
  * Ya no se ganan, pero pueden seguir puestos de foto o comprados como avatar: 2026-12-21/1 a 7, 2026-12/3 y platino/2027-01.
  */
 export type Tier = 'madera' | 'bronce' | 'oro' | 'diamante' | 'platino' | 'leyenda'
@@ -92,8 +91,8 @@ export const yearStreak = (done: Done, year: string) => bestStreak(done, year)
 export const yearLegends = (done: Done, today = studyDay()) =>
   [...new Set(done.days.map((d) => d.slice(0, 4)))].sort().filter((y) => y < today.slice(0, 4) && yearStreak(done, y).n >= LEGEND_MIN).map((y) => `leyenda/${y}`)
 
-/** Las leyendas de regalo, una por animal del zodiaco */
-export const giftLegends = (gifts: string[]) => (gifts.includes(LEGENDS_GIFT) ? ZODIAC.map((z) => `leyenda/regalo-${z.file}`) : [])
+/** Las de los doce años que vienen, contando este: una por animal del zodiaco */
+export const nextLegends = (today = studyDay()) => ZODIAC.map((_, i) => `leyenda/${+today.slice(0, 4) + i}`)
 
 /* ---------- dibujos y nombres ---------- */
 /** Lo que toca en esa fecha o, si aún no se ha añadido, lo último que hubo antes. */

@@ -912,12 +912,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .badge-section { margin-top: 24px; }
 .badge-section:not(.puzzle-card) h2 { display: flex; justify-content: space-between; align-items: baseline; }
 .badge-count { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); }
-.badge-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 20px; margin: 12px 0; padding: 0 6px; }
-.badge-box { aspect-ratio: 1; padding: 0; display: grid; place-items: center; border: 2px dashed var(--muted); border-radius: 50%; color: var(--muted); font-weight: 700; font-size: clamp(16px, 3vw, 26px); }
-.badge-box.won { border: 0; }
-.badge-box:not(.won):active { background: var(--green-soft); }
-.badge-box.won:active { transform: scale(.94); }
-.badge-box:focus-visible { outline: 3px solid var(--green); }
 .badge-more { width: 100%; }
 .badge-modal { border-radius: 4px; }
 /* Carrusel del detalle: cada badge ocupa la pantalla entera y se pasa con el scroll del navegador */
@@ -978,7 +972,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .glow .medal-spark { animation: spark .9s ease-in-out; }
 @keyframes spark { 50% { transform: scale(1) rotate(40deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .tilt-in, .glow .medal-holo, .glow .medal-spark, .glow .medal-sheen { animation: none; } }
-.badge-empty { width: 140px; margin: 8px auto 16px; font-size: 40px; }
 .badge-jp { font-size: max(16px, calc(24px + var(--fs, 0px))); font-weight: 700; line-height: 1.9; }
 .badge-es { margin: 0; }
 .medal-result { width: min(420px, 90%); }
@@ -986,13 +979,17 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .medal-pop { animation: medal-pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes medal-pop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .medal-pop { animation: none; } }
-@media (min-width: 768px) { .badge-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 18px; } }
-/* Especiales: el de leyenda, 1,5 veces más grande que los demás */
-.badge-special { --w: 120px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin: 12px 0; }
-.badge-special .badge-box { width: var(--w); }
-.badge-special .is-legend { width: calc(var(--w) * 1.5); }
-.badge-box .ico { opacity: .55; }
-@media (max-width: 600px) { .badge-special { --w: 104px; } }
+/* Todos los espíritus: a 80 px y en columnas fijas, de borde a borde. Las nubes se recogen un poco para no pisar las del vecino. */
+.spirit-grid { display: grid; grid-template-columns: repeat(auto-fill, 80px); grid-auto-rows: 80px; justify-content: space-between; gap: 16px 10px; margin: 16px 0 12px; }
+.spirit-slot { position: relative; box-sizing: border-box; width: 80px; height: 80px; padding: 0; border: 2.5px solid var(--ink); border-radius: 50%; background: none; }
+.spirit-slot:has(.medal, .slot-stone) { border: 0; }
+.spirit-slot .spirit-clouds { inset: 0 1px; }
+.spirit-slot:not(:disabled):active { transform: scale(.94); }
+.spirit-slot:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+.spirit-slot.is-locked { filter: sepia(1) saturate(1.25); opacity: .55; }
+.is-locked :is(.medal-holo, .medal-sheen, .medal-spark) { display: none; }
+.slot-stone { display: block; width: 100%; height: 100%; object-fit: contain; }
+.spirit-big { position: relative; display: block; width: 100%; aspect-ratio: 1; box-sizing: border-box; border: 4px solid var(--ink); border-radius: 50%; }
 .medal-big { width: min(300px, 80%); margin: 12px auto; filter: drop-shadow(0 8px 7px rgba(70, 50, 38, .35)); }
 /* Leyenda: flota sobre su sombra, con ascuas que suben */
 .float { position: relative; width: min(450px, 100%); margin: 24px auto 34px; }
@@ -1025,7 +1022,6 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .party-platino .c0, .party-platino .c3 { background: #e8ecf6; } .party-platino .c2 { background: #a9a4d8; }
 .party-leyenda i { border-radius: 50%; width: 9px; height: 9px; } .party-leyenda .c2, .party-leyenda .c3 { background: #ff7a1e; } .party-leyenda .c4 { background: #e2362c; }
 @keyframes confetti { to { transform: translateY(calc(100vh + 40px)) rotate(720deg); } }
-.gift-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
 .promo-jp { display: block; line-height: 1.7; }
 .medal-promo { width: min(320px, 78%); margin: 8px auto; }
 .promo-later { margin-top: 6px; padding: 8px; }
