@@ -12,6 +12,7 @@ import { monthWord, PIECES, weekBadge } from '../lib/badges'
 import { markSeen } from '../lib/store'
 import { SpiritButtons } from './Spirit'
 import { loadPrize, playPrize } from '../lib/sounds'
+import { SHIELD_ART } from '../lib/products'
 import { BoostPrize } from './Gourd'
 import { Stone } from './Stone'
 import { tiltEvents } from './tilt'
@@ -182,7 +183,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
             ) : gift.protector ? (
               <>
                 <h2>¡Un protector de racha!</h2>
-                <img className="medal-pop prize-photo" src="./shop/protector.webp" alt="" draggable={false} />
+                <img className="medal-pop prize-photo" src={SHIELD_ART} alt="" draggable={false} />
                 <p className="party-text">Si un día no estudias, se gasta solo y tu racha sigue. No caduca.</p>
               </>
             ) : gift.exam ? (
