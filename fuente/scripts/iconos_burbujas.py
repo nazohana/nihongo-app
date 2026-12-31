@@ -1,6 +1,6 @@
-"""Burbujas de Home que llevan un icono entero: «Buscar» y «Favoritos», de una lámina sin fondo con los dos, uno al lado del otro (Figma 126:13), y «Ruta», con el torii de la barra de abajo.
+"""Burbujas de Home que llevan un icono entero: «Buscar», de la mitad izquierda de su lámina (Figma 126:13); «Favoritos», de la suya (Figma 133:2), y «Ruta», con el torii de la barra de abajo.
 Crea public/burbujas/<n>.webp, 240x240 sin fondo, con el margen ya puesto: ningún punto del dibujo pasa del 86% del radio, así que el círculo no lo corta. No darles padding en el CSS: el borde redondo recortaría el dibujo.
-Desde fuente/: python3 scripts/iconos_burbujas.py /mnt/project-files/nihongo-app/iconos/buscar-favoritos.png"""
+Desde fuente/: python3 scripts/iconos_burbujas.py /mnt/project-files/nihongo-app/iconos/buscar-favoritos.png /mnt/project-files/nihongo-app/iconos/favoritos.png"""
 import sys
 import numpy as np
 from PIL import Image
@@ -20,7 +20,6 @@ def fit(im, name):
 
 
 sheet = Image.open(sys.argv[1]).convert('RGBA')
-half = sheet.width // 2
-fit(sheet.crop((0, 0, half, sheet.height)), 'buscar')
-fit(sheet.crop((half, 0, sheet.width, sheet.height)), 'favoritos')
+fit(sheet.crop((0, 0, sheet.width // 2, sheet.height)), 'buscar')
+fit(Image.open(sys.argv[2]).convert('RGBA'), 'favoritos')
 fit(Image.open('public/icons/ruta.webp').convert('RGBA'), 'ruta')
