@@ -128,7 +128,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
           </div>
         </>}
       </div>
-      {place === 'reels' && done && <SwipeUp className="pill-next">Sigue deslizando</SwipeUp>}
+      {place === 'reels' && done && <SwipeUp />}
     </section>
     </RomajiOn>
   )
