@@ -37,7 +37,7 @@ function mergePearls(R: State['pearls'], L: State['pearls']) {
   return out
 }
 
-/** Cada día, como la XP total: lo de allí más lo ganado aquí desde la última vez */
+/** Cada día (XP de las mini pills, preguntas de los reels), como la XP total: lo de allí más lo ganado aquí desde la última vez */
 function mergePills(R: State['pills'] = {}, L: State['pills'] = {}, B: State['pills'] = {}) {
   const out = { ...R }
   for (const day in L) out[day] = num(R[day] ?? 0, L[day], B[day] ?? 0)
@@ -68,6 +68,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     studySeconds: num(R.studySeconds, L.studySeconds, b.studySeconds),
     tests: tests.slice(-500),
     pills: mergePills(R.pills, L.pills, B?.pills),
+    reels: mergePills(R.reels, L.reels, B?.reels),
     log: logTests(mergeLog(R.log, L.log), tests),
     exams: uniqBy([...(R.exams || []), ...(L.exams || [])], (e) => `${e.at}|${e.level}`).sort((x, y) => x.at - y.at),
     completed,

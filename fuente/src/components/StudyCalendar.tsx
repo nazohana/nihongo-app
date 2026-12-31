@@ -32,7 +32,7 @@ export function ProtectorBadge() {
   return n ? <span className="badge new-shields" role="img" aria-label={`${n} ${n === 1 ? 'protector de racha nuevo' : 'protectores de racha nuevos'}`}>{n}</span> : null
 }
 
-/** Racha en el centro de la barra superior: la llama está triste hasta que se termina el primer test del día. */
+/** Racha en el centro de la barra superior: la llama está triste hasta que se termina el primer test del día o las preguntas de los reels (DAY_REELS). */
 export function StreakChip({ onClick }: { onClick: () => void }) {
   const { days, saved } = useDone()
   const done = days.includes(useToday())
@@ -47,7 +47,7 @@ export function StreakChip({ onClick }: { onClick: () => void }) {
 
 /**
  * Un calendario por mes, del primero en que se estudió al actual. Se abre en el actual.
- * Punto naranja: día de la racha actual. Punto azul: día que mantuvo un protector, en esta racha o en una anterior. Punto verde: día con un test terminado. Hay tantos de cada color como dice la leyenda.
+ * Punto naranja: día de la racha actual. Punto azul: día que mantuvo un protector, en esta racha o en una anterior. Punto verde: día de estudio. Hay tantos de cada color como dice la leyenda.
  */
 export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onShop: () => void; onBack: () => void }) {
   const studied = useStore((s) => s.days)

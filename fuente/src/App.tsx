@@ -40,9 +40,9 @@ import { MissionIntro } from './components/Mission'
 
 const TABS = [
   { id: 'temas', label: 'Temas', icon: 'home' },
-  { id: 'reels', label: 'Reels', icon: 'reels' },
-  { id: 'ruta', label: 'Ruta', icon: 'ruta' },
   { id: 'ranking', label: 'Ranking', icon: 'trofeo' },
+  { id: 'ruta', label: 'Ruta', icon: 'ruta' },
+  { id: 'reels', label: 'Reels', icon: 'reels' },
   { id: 'perfil', label: 'Perfil', icon: 'perfil' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
@@ -110,6 +110,8 @@ export default function App({ ready }: { ready: boolean }) {
   /** Sección de Home en la que está lo que se acaba de comprar. `n` cambia cada vez */
   const [place, setPlace] = useState<{ id: WeeklyPlace; n: number }>()
   const openPlace = (id: WeeklyPlace) => { go('temas'); setPlace((p) => ({ id, n: (p?.n ?? 0) + 1 })) }
+  /** Se está celebrando el día en los reels: los premios esperan */
+  const [party, setParty] = useState(false)
   const begin: StartQuiz = (spec) => setQuiz(orResume(spec))
   /** Al salir de un test; si es el de un duelo y queda por hacer, dice dónde encontrarlo y hasta cuándo */
   const closeQuiz = () => {
@@ -145,7 +147,7 @@ export default function App({ ready }: { ready: boolean }) {
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
           {t.id === 'temas' && <TopicsTab start={begin} seen={tab === 'temas'} onReels={() => go('reels')} home={home.temas} open={topicFor('temas')} place={place} kanji={kanji} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
-          {t.id === 'reels' && <ReelsFeed start={begin} home={home.reels} seen={tab === 'reels' && !quiz} />}
+          {t.id === 'reels' && <ReelsFeed start={begin} home={home.reels} seen={tab === 'reels' && !quiz} onParty={setParty} />}
           {t.id === 'ruta' && <RouteTab start={begin} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'ranking' && <RankingView start={begin} dare={dare} onProfile={openProfile} onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={begin} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} part={part} setPart={setPart} />}
@@ -165,7 +167,7 @@ export default function App({ ready }: { ready: boolean }) {
         : quiz?.comic && !quiz.saved && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onRoute={() => { closeQuiz(); openRoute() }} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
       {path && <LevelPathView onClose={closePath} onTopic={openTopic} />}
-      <BadgeNews start={begin} onTopic={openTopic} paused={!!quiz || !!invited || placementAgain} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go(getState().unlocked.N4 ? 'temas' : 'ruta') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
+      <BadgeNews start={begin} onTopic={openTopic} paused={!!quiz || !!invited || placementAgain || party} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go(getState().unlocked.N4 ? 'temas' : 'ruta') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />
       {placementAgain && <Welcome first="prueba" start={begin} onClose={() => setPlacementAgain(false)} onAccount={openAccount} onKanji={openKanji} />}
       {invited && <InviteModal from={invited} onClose={() => setInvited(null)} />}
       <BuyModal onPlace={openPlace} />

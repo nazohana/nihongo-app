@@ -12,7 +12,7 @@ import { FOODS } from '../data/shop'
 import { AVATAR_ART, moodImg, YOKAI, type Mood, type SpiritArt, type SpiritKind } from '../data/spirits'
 import { addDays } from './badges'
 import { doneOf, type Done } from './pearls'
-import { getState, notifyTestRecorded, spiritKey, SPIRIT_KEY, streakDays, studyDay, update, useStore, type State } from './store'
+import { DAY_REELS, getState, notifyTestRecorded, spiritKey, SPIRIT_KEY, streakDays, studyDay, update, useStore, type State } from './store'
 import { useToday } from './today'
 
 export interface Spirit { kind: SpiritKind; art?: SpiritArt }
@@ -55,7 +55,7 @@ function moodOf({ hunger, exam, fed, studied, streak, breaks }: { hunger: number
 export const FOOD = 'compra/comida/'
 export const foodKey = (id: string, at = Date.now()) => `${FOOD}${id}/${at}`
 
-type Source = Pick<State, 'days' | 'exams' | 'pearls' | 'photo'>
+type Source = Pick<State, 'days' | 'exams' | 'pearls' | 'photo' | 'reels' | 'log'>
 export interface Care extends Spirit { mood: Mood; /** Días de hambre */ hunger: number; /** Raciones guardadas: una por día */ stock: number; /** Días seguidos */ streak: number }
 
 /** Cómo está el espíritu que se lleva. Sin valor si está en reposo (una leyenda). */
@@ -63,7 +63,8 @@ export function careOf(s: Source, today = studyDay()): Care | undefined {
   const photo = s.photo || ''
   const me = spiritOf(photo)
   if (!me) return
-  const studied = new Set(s.days)
+  // Las preguntas de los reels salvan la racha, pero no le dan de comer: un día solo con ellas no cuenta aquí
+  const studied = new Set(s.days.filter((d) => !((s.reels[d] ?? 0) >= DAY_REELS && !s.log[d]?.[0])))
   const day = (at: number) => studyDay(new Date(at))
   const log = Object.keys(s.pearls).filter((k) => k.startsWith(SPIRIT_KEY)).map((k) => { const [, at, ...id] = k.split('/'); return { at: +at, id: id.join('/').replace(/^gato$/, '') } }).sort((a, b) => a.at - b.at)
   const hunger = new Map<string, number>()
@@ -98,8 +99,8 @@ export function careOf(s: Source, today = studyDay()): Care | undefined {
 }
 export function useCare() {
   const today = useToday()
-  const days = useStore((s) => s.days), exams = useStore((s) => s.exams), pearls = useStore((s) => s.pearls), photo = useStore((s) => s.photo)
-  return useMemo(() => careOf({ days, exams, pearls, photo }, today), [days, exams, pearls, photo, today])
+  const days = useStore((s) => s.days), exams = useStore((s) => s.exams), pearls = useStore((s) => s.pearls), photo = useStore((s) => s.photo), reels = useStore((s) => s.reels), log = useStore((s) => s.log)
+  return useMemo(() => careOf({ days, exams, pearls, photo, reels, log }, today), [days, exams, pearls, photo, reels, log, today])
 }
 
 /** Empieza a contar desde el primer día de estudio: nadie estrena esto con un espíritu hambriento */

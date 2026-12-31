@@ -58,6 +58,8 @@ export interface State {
   log: Record<string, DayLog>
   /** XP de cada día ganada con las mini pills (lib/pill.ts), ya sumada en `xp`. Aparte de `log`, que se rehace con los tests */
   pills: Record<string, number>
+  /** Preguntas respondidas en los reels cada día, bien o mal. Con DAY_REELS el día es de estudio */
+  reels: Record<string, number>
   completed: Record<string, number> // id de subtema/categoría -> mejor % 
   review: Record<string, ReviewEntry>
   /** Quitadas de Repaso con «Aprendida»: cuándo. En negativo, cuándo se deshizo. Evita que vuelvan al sincronizar. */
@@ -89,6 +91,7 @@ const DEFAULT: State = {
   tests: [],
   log: {},
   pills: {},
+  reels: {},
   completed: {},
   review: {},
   errors: 0,
@@ -292,7 +295,19 @@ export function recordTest(test: TestRecord, completeIds: string[]) {
   queueMicrotask(notifyTestRecorded)
 }
 
-/** Experiencia de una mini pill. No es un test ni cuenta como día de estudio */
+/** Preguntas de los reels con las que el día cuenta como de estudio, sin hacer un test */
+export const DAY_REELS = 10
+/** Una pregunta de los reels respondida. Con la que hace DAY_REELS, el día cuenta para la racha y da su pieza; al espíritu no le da de comer (careOf) */
+export function countReel() {
+  update((s) => {
+    const day = studyDay(), n = (s.reels[day] ?? 0) + 1
+    s.reels = { ...s.reels, [day]: n }
+    if (n >= DAY_REELS && !s.days.includes(day)) s.days = [...s.days, day]
+  })
+  queueMicrotask(notifyTestRecorded)
+}
+
+/** Experiencia de una mini pill. No es un test */
 export function addPillXp(n: number) {
   if (n) update((s) => { s.xp += n; const day = studyDay(); s.pills[day] = (s.pills[day] ?? 0) + n })
   queueMicrotask(notifyTestRecorded)
