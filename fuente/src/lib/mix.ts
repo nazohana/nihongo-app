@@ -65,9 +65,8 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   }
   const own = (a: Activity | null) => (a && asked.add(a) ? a : null)
 
-  // La mitad ilustradas, contando los letreros, y el resto de estudio. Si de un tipo no sale nada, entra el siguiente.
-  // Las posiciones llevan siempre su dibujo, y solo uno: con pocas preguntas hace falta una ilustrada más para que quepan también el letrero, el minijuego y la conversación
-  const place = teachesPlace(focus), nMedia = Math.max(minPics(n), place ? minSigns(n) + 3 : 0), nStudy = Math.min(TURNS.length, n - nMedia), t = turn()
+  // La mitad ilustradas, contando los letreros, un minijuego aparte y el resto de estudio. Si de un tipo no sale nada, entra el siguiente.
+  const place = teachesPlace(focus), nMedia = minPics(n) + 1, nStudy = Math.min(TURNS.length, n - nMedia), t = turn()
   const kinds = rotate(TURNS, nStudy, t), mine = kinds.slice(0, nStudy)
 
   // Primero lo que tiene menos donde elegir; así las demás actividades evitan esas palabras
@@ -79,6 +78,7 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   }
   const missing = TURNS.filter((k) => !mine.includes(k) && DRAWN[k]).map((k) => DRAWN[k])
   const answer = () => make(ANSWER), drawn = () => make(...shuffle(missing).slice(0, 1), ALL_DRAWN)
+  // Las posiciones llevan siempre su dibujo, y solo uno
   const illustrated = [() => own(storyFor(focus, !place)), answer, () => own(sequenceFor(focus)), drawn, () => own(mangaFor(focus)), () => own(sceneFor(focus))]
   const talk = () => own(talkFor(focus))
   const media: Activity[] = []
@@ -139,7 +139,7 @@ function buildTravelTest(subs: Subtopic[], n: number): Activity[] {
   const units = grammarUnits(subs), t = turn()
   let asked = new Asked()
   // Un test sí y otro no, una de las ilustradas es una conversación
-  const talk = t % 2 ? null : travelTalk(), nPics = minPics(n)
+  const talk = t % 2 ? null : travelTalk(), nPics = minPics(n) + 1
   const pics = Array.from({ length: nPics }, (_, i) => TRAVEL_PICS[(i + t) % TRAVEL_PICS.length])
   const kinds = [...rotate(TRAVEL_TURNS, n, t), ...TRAVEL_TURNS]
   let made: { a: Activity; kind: string }[] = []
@@ -148,12 +148,15 @@ function buildTravelTest(subs: Subtopic[], n: number): Activity[] {
     if (a) made.push({ a, kind })
   }
   // Un subtema tiene pocas ilustraciones y no se repiten: si con las de cuatro viñetas no hay para todas, van de una en una; si aun así faltan, sin conversación o, si no la llevaba, con ella
-  for (const [chat, list] of [[talk, pics], [talk, []], [null, pics], [null, []], [talk ?? travelTalk(), []], [null, []], [talk ?? travelTalk(), []]] as const) {
+  const tries = [[talk, pics], [talk, []], [null, pics], [null, []], [talk ?? travelTalk(), []], [null, []], [talk ?? travelTalk(), []]] as const
+  for (const [k, [chat, list]] of tries.entries()) {
     asked = new Asked()
     made = chat && asked.add(chat) ? [{ a: chat, kind: 'talk' }] : []
-    const game = travelGame(subs.map((s) => s.id), (a) => (asked.add(a) ? a : null))
-    if (game) made.push({ a: game, kind: 'game' })
-    for (const kind of [...list.slice(made.length), ...pics.map(() => 'picSay'), 'toPic', 'picAbout', 'picTranslate', 'picHear', 'picTranslate']) if (made.length < nPics) add(kind)
+    // El minijuego, del subtema; si usa los dibujos que hacen falta para las demás, se elige al final
+    const play = () => { const game = travelGame(subs.map((s) => s.id), (a) => (asked.add(a) ? a : null)); if (game) made.push({ a: game, kind: 'game' }) }, last = k >= 5
+    if (!last) play()
+    for (const kind of [...list.slice(made.length), ...pics.map(() => 'picSay'), 'toPic', 'picAbout', 'picTranslate', 'picHear', 'picTranslate']) if (made.length < nPics - +last) add(kind)
+    if (last) play()
     if (made.length === nPics) break
   }
   // Las parejas usan cuatro frases de golpe: se preparan al final para no gastar las de los demás tipos

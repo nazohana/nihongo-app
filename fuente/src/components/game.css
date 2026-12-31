@@ -88,14 +88,16 @@
 .curtains img { width: 50%; height: 100%; object-fit: cover; object-position: center bottom; transform-origin: 0 50%; transition: transform .2s; }
 .curtains .right { transform-origin: 100% 50%; }
 .pulling .curtains img { transition: none; }
-.thing-puerta .thing-art > img { height: 100%; }
-.thing-puerta .leaf { transform-origin: 12% 50%; transition: transform .25s; }
+.door { position: relative; height: 100%; aspect-ratio: 143 / 223; max-width: 100%; }
+.door img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Solo gira la hoja, por las bisagras; el marco no se mueve */
+.door .leaf { left: 9.1%; top: 5.8%; width: 81.5%; height: 94.2%; transform-origin: 0 50%; transition: transform .25s; }
 .pulling .panes img, .pulling .leaf { transition: none !important; }
 .thing-lampara .thing-art > img { height: 88%; filter: brightness(.7) saturate(.7); transition: filter .2s; }
 .thing-lampara.on .thing-art::before { content: ''; grid-area: 1 / 1; align-self: start; width: 150%; aspect-ratio: 1; margin: -30% -25% 0; border-radius: 50%; background: radial-gradient(circle, rgba(255, 232, 120, .95), rgba(255, 232, 120, 0) 68%); pointer-events: none; }
 .thing-lampara.on .thing-art > img { filter: brightness(1.12); z-index: 1; }
 .thing-tele .thing-art { grid-template: auto / 100%; height: auto; }
-.thing-tele .thing-art > .screen { object-fit: cover; max-height: none; grid-area: 1 / 1; place-self: start; width: 53%; height: 51%; margin: 11% 0 0 11%; border-radius: 10%; opacity: 0; transition: opacity .15s; }
+.thing-tele .thing-art > .screen { object-fit: cover; max-height: none; grid-area: 1 / 1; place-self: start; width: 66%; height: 60%; margin: 10% 0 0 10%; border-radius: 9% / 11%; opacity: 0; transition: opacity .15s; }
 .thing-tele.on .thing-art > .screen { opacity: 1; }
 .thing-ventilador.on .thing-art > img { animation: fan .16s linear infinite; }
 @keyframes fan { 50% { transform: translateX(1.5px) rotate(.6deg); } }

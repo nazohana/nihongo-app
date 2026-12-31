@@ -967,8 +967,8 @@ export function buildTest(units: Unit[], n: number, only?: string[], asked = new
 const drawPics = (units: Unit[], n: number, asked: Asked, single: string[], series: string[], pics = minPics(n), more: Unit[] = []) => {
   const [first, ...others] = single, rest = shuffle(others)
   const signs = Array.from({ length: n < 10 ? 1 : 2 }, () => 'sign')
-  // Y un minijuego
-  const kinds = ['picDrag', ...signs, ...(random() < 0.5 ? [first, ...rest] : shuffle(single)).slice(0, Math.max(0, pics - 2 - signs.length)), pick(series)].slice(0, Math.max(pics, 3))
+  // Y un minijuego, aparte de las ilustradas
+  const kinds = ['picDrag', ...[...signs, ...(random() < 0.5 ? [first, ...rest] : shuffle(single)).slice(0, Math.max(0, pics - 1 - signs.length)), pick(series)].slice(0, pics)]
   return kinds.flatMap((kind) => { const k = kind === 'sign' ? SIGN_KINDS : [kind], a = drawOne(units, asked, () => k, [], true) ?? drawOne(units, asked, () => k) ?? (kind === 'picDrag' ? drawOne(more, asked, () => k) : null) ?? drawOne(units, asked, () => [...single, ...series]) ?? drawOne(more, asked, () => single); return a ? [a] : [] })
 }
 
@@ -1016,14 +1016,14 @@ export function buildReviewTest(refs: ItemRef[], n: number): Activity[] {
     const same = plain.find(({ x }) => x.refs.some((r) => a.refs.some((q) => q.src === r.src && q.id === r.id)))
     acts[(same ?? pick(plain)).i] = a
   }
-  // Y un minijuego: de algo pendiente o parecido; con el test lleno, en el sitio de otra ilustrada que no sea un letrero o, si no hay, de la última
+  // Y un minijuego: de algo pendiente o parecido; con el test lleno, en el sitio de una sin dibujo o, si no hay, de la última
   if (acts.length && ![...acts, ...added].some((a) => a.kind === 'game')) {
     sign = false
     const drag = () => ['picDrag'], a = drawOne(units, asked, drag) ?? drawOne(near(), asked, drag) ?? drawOne(words(), asked, drag)
     if (a && acts.length + added.length < n) added.push(a)
     else if (a) {
-      const from = added.length ? added : acts, i = from.findIndex((x) => isIllustrated(x) && !isSign(x))
-      from[i < 0 ? from.length - 1 : i] = a
+      const i = acts.findIndex((x) => !isIllustrated(x))
+      acts[i < 0 ? acts.length - 1 : i] = a
     }
   }
   return added.length ? spread(acts, added) : acts
@@ -1039,7 +1039,7 @@ export function buildKanaTest(chars: KanaChar[], n: number): Activity[] {
   if (!drawn.some((a) => a.kind === 'game')) {
     const near = (same: (a: string, b: string) => boolean) => kanaUnits(KANA.filter((k) => chars.some((c) => same(k.group, c.group))))
     const game = drawOne(near((a, b) => a === b), asked, () => ['picDrag']) ?? drawOne(near((a, b) => a.slice(0, 4) === b.slice(0, 4)), asked, () => ['picDrag'])
-    if (game) drawn.splice(0, drawn.length < pics ? 0 : 1, game)
+    if (game) drawn.splice(0, drawn.length <= pics ? 0 : 1, game)
   }
   // Cada palabra sale al azar: si su ilustración ya se ha visto en el test, se prueba con otra
   const one = (kinds: string[]) => { for (let i = 0; i < 8; i++) { const a = drawOne(units, asked, () => kinds); if (a) return [a] } return [] }

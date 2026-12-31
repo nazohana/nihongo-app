@@ -172,12 +172,12 @@ export function missionTest(t: Theme, stage: number): Activity[] {
   const words = [t.words.map((w) => toPlain(w.jp)).filter((jp) => jp !== toPlain(mine.jp)), inTale(t.tales[stage]), t.tales.flatMap(inTale)]
     .flatMap((l) => shuffle(l.filter(inVocab)).sort((a, b) => thing(a) - thing(b)))
   const picture = pickPicture(words[0])
-  // Otra pregunta de comprensión se ilustra con algo más del relato, que no salga en sus opciones ni en la actividad anterior
-  const used = picturesOf(picture), asked = asks[1]
-  if (asked.kind === 'choice') {
+  // Las otras preguntas de comprensión se ilustran con algo más del relato, que no salga en sus opciones ni en otra actividad
+  const used = picturesOf(picture)
+  for (const [i, asked] of asks.entries()) if (i && asked.kind === 'choice') {
     const said = toPlain(asked.options.map((o) => o.text).join())
     const pic = words.slice(1).filter((jp) => !said.includes(jp.replace(/ます$/, ''))).flatMap((jp) => WORD_PICS[jp]).find((p) => !used.includes(p))
-    if (pic) asks[1] = { ...asked, images: [pic] }
+    if (pic) { asks[i] = { ...asked, images: [pic] }; used.push(pic) }
   }
   const whole = (l: Line) => bare(l.jp)
   const base = {
