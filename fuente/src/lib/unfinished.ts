@@ -31,9 +31,12 @@ export function keyOf({ scope, mission, completes }: QuizSpec): string {
   return /^t\d/.test(scope) && !completes.length ? scope + '+' : scope
 }
 
+/** Una lección o el test de una ruta: su carta enseña lo que lleva hecho, así que no caduca ni cuenta para el tope */
+const isLesson = ({ scope, completes }: QuizSpec) => /^t(\d|orii)/.test(scope) && completes.includes(scope)
+
 const valid = ({ at, spec }: Entry) => {
   const s = spec.saved
-  return Date.now() - at < MAX_AGE && inWeek(spec) && s.idx < s.activities.length && s.activities.every((a) => a.kind in KINDS) && s.results.some(Boolean)
+  return (isLesson(spec) || Date.now() - at < MAX_AGE) && inWeek(spec) && s.idx < s.activities.length && s.activities.every((a) => a.kind in KINDS) && s.results.some(Boolean)
 }
 function load(): Entry[] {
   try { return (JSON.parse(localStorage.getItem(KEY) ?? '[]') as Entry[]).filter(valid) } catch { return [] }
@@ -53,7 +56,10 @@ function set(next: Entry[]) {
 /** Ha cambiado un Test JLPT guardado: quien enseña lo que está a medias se pone al día */
 export const touchUnfinished = () => { entries = [...entries]; listeners.forEach((f) => f()) }
 
-export const keepUnfinished = (spec: UnfinishedSpec) => set([{ at: Date.now(), spec }, ...entries.filter((e) => keyOf(e.spec) !== keyOf(spec))].slice(0, MAX))
+export const keepUnfinished = (spec: UnfinishedSpec) => {
+  let n = 0
+  set([{ at: Date.now(), spec }, ...entries.filter((e) => keyOf(e.spec) !== keyOf(spec))].filter((e) => isLesson(e.spec) || ++n <= MAX))
+}
 export const dropUnfinished = (key: string) => { if (entries.some((e) => keyOf(e.spec) === key)) set(entries.filter((e) => keyOf(e.spec) !== key)) }
 /** Al borrar el progreso o cambiar de cuenta */
 export const dropAllUnfinished = () => { localStorage.removeItem(SEEN); set([]) }
