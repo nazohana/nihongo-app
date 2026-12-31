@@ -35,8 +35,8 @@ import { playPrize } from '../lib/sounds'
 import './shop.css'
 import { Stone, StoneAwake, WholeStone } from './Stone'
 import { KindTag, SpiritButtons } from './Spirit'
-import { bodyImg, MOODS, type Mood } from '../data/spirits'
-import { spiritOf, startCare, useCare } from '../lib/spirits'
+import { bodyImg, MOODS, moodImg, type Mood } from '../data/spirits'
+import { spiritOf, startCare, useCare, useMood } from '../lib/spirits'
 import { tiltEvents } from './tilt'
 import { DEFAULT_NAME, markSeen, NAME_MAX, inRanking, RANKING_NOTICE, setName, setPhoto, setShowRomaji, studyDay, useStore } from '../lib/store'
 import type { StartQuiz } from '../App'
@@ -44,10 +44,10 @@ import { showSnack } from './Snackbar'
 import { Sheet } from './Sheet'
 import { Header, Icon } from './ui'
 
-/** Dibujo de un badge; la leyenda, con su marco. El id dice qué badge es: ver lib/badges.ts. Con loop, el brillo se repite. */
-export function Badge({ id, className = '', loop }: { id: string; className?: string; loop?: boolean }) {
+/** Dibujo de un badge; la leyenda, con su marco. El id dice qué badge es: ver lib/badges.ts. Con loop, el brillo se repite; con mood, un espíritu sale con esa cara. */
+export function Badge({ id, className = '', loop, mood }: { id: string; className?: string; loop?: boolean; mood?: Mood }) {
   const b = badgeInfo(id)
-  return b ? <Medal tier={b.tier} ring={b.ring} img={b.img} whole={!!b.art} clouds={b.art || b.tier === 'leyenda' ? id : undefined} label={`${b.es}, ${b.label}`} className={className} loop={loop} /> : null
+  return b ? <Medal tier={b.tier} ring={b.ring} img={b.art && mood ? moodImg(b.art, mood) : b.img} whole={!!b.art} clouds={b.art || b.tier === 'leyenda' ? id : undefined} label={`${b.es}, ${b.label}`} className={className} loop={loop} /> : null
 }
 
 
@@ -75,7 +75,7 @@ export function photoName(id: string) {
   return b ? `${b.es}, ${b.label}` : (id.startsWith('nivel/') ? LEVEL_AVATARS : ALL_SHOP_AVATARS).find((a) => id.endsWith(`/${a.id}`))?.es ?? 'Espíritu'
 }
 
-/** Cambiar el nombre y el espíritu que acompaña: el gato y todos los conseguidos, seguidos. Cambia al tocarlo y el nombre, al cerrar. */
+/** Cambiar el nombre y el espíritu que acompaña: el gato y todos los conseguidos, seguidos y con el ánimo que comparten. Cambia al tocarlo y el nombre, al cerrar. */
 export function ProfileModal({ onClose }: { onClose: () => void }) {
   const done = useDone()
   const weeks = useWeekBadges()
@@ -83,7 +83,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
   const photo = useStore((s) => s.photo) || ''
   const name = useStore((s) => s.name) || DEFAULT_NAME
   const [draft, setDraft] = useState(name)
-  const care = useCare()
+  const mood = useMood()
   const close = () => {
     if (draft.trim() !== name) void isGiftCode(draft).then((gift) => gift || setName(draft))
     onClose()
@@ -105,7 +105,7 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
           {ids.map((id) => {
             const legend = id.startsWith('leyenda/') && badgeInfo(id)
             return <button key={id} className="photo-opt is-resting" aria-pressed={photo === id} aria-label={id ? photoName(id) : 'Gato'} onClick={() => setPhoto(id)}>
-              {legend ? <Medal tier={legend.tier} ring={legend.ring} photo={id} label="" className="" /> : <Face photo={id} mood={photo === id ? care?.mood : undefined} />}
+              {legend ? <Medal tier={legend.tier} ring={legend.ring} photo={id} label="" className="" /> : <Face photo={id} mood={mood} />}
               {!legend && <Clouds photo={id} />}
             </button>
           })}
@@ -166,9 +166,9 @@ function Float({ children }: { children: ReactNode }) {
 }
 
 /** Badge en grande: el de la semana se inclina con el dedo, y el de leyenda flota y es 1,5 veces más grande. */
-export function BigBadge({ id }: { id: string }) {
-  if (!badgeInfo(id)) return <Tilt><span className="spirit-big"><Face photo={id} /><Clouds photo={id} /></span></Tilt>
-  return badgeInfo(id)?.tier === 'leyenda' ? <Float><Badge id={id} loop /></Float> : <Tilt><Badge id={id} loop /></Tilt>
+export function BigBadge({ id, mood }: { id: string; mood?: Mood }) {
+  if (!badgeInfo(id)) return <Tilt><span className="spirit-big"><Face photo={id} mood={mood} /><Clouds photo={id} /></span></Tilt>
+  return badgeInfo(id)?.tier === 'leyenda' ? <Float><Badge id={id} loop /></Float> : <Tilt><Badge id={id} mood={mood} loop /></Tilt>
 }
 
 export function BadgeCaption({ id }: { id: string }) {
@@ -247,6 +247,7 @@ const SpiritScroll = ({ title, children }: { title?: string; children: ReactNode
 )
 
 function BadgeCard({ item: { id, note, count }, onClose }: { item: Item; onClose: () => void }) {
+  const mood = useMood()
   return (
     <div className={`modal-card badge-modal badge-modal-${badgeInfo(id)?.tier}`} onClick={(e) => e.stopPropagation()}>
       {count !== undefined ? (
@@ -256,7 +257,7 @@ function BadgeCard({ item: { id, note, count }, onClose }: { item: Item; onClose
         </>
       ) : (
         <>
-          <BigBadge id={id} />
+          <BigBadge id={id} mood={mood} />
           <BadgeCaption id={id} />
         </>
       )}
@@ -281,7 +282,7 @@ function useThisWeek(): Item {
 
 /** La piedra, con cada pieza en su sitio. Al completarla sale el espíritu. En su sección (sin onMore) va más pequeña y sin salir de la niebla. */
 function WeekPuzzle({ onMore }: { onMore?: () => void }) {
-  const item = useThisWeek()
+  const item = useThisWeek(), mood = useMood()
   const [open, setOpen] = useState(false)
   const week = item.id.split('/')[0]
   return (
@@ -289,7 +290,7 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
       <h2>{item.count === undefined ? 'El espíritu de la semana' : 'Invoca a tu espíritu'}</h2>
       {item.count !== undefined && <p className="muted stone-lead">Desbloquea las piezas místicas para invocar a tu espíritu.</p>}
       <div className="puzzle-row">
-        <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Stone week={week} count={item.count} still={!onMore} />}</button>
+        <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} mood={mood} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Stone week={week} count={item.count} still={!onMore} />}</button>
         <div>
           <SpiritScroll title={item.count === undefined ? weekTheme(week).es : '¿Quién duerme en la piedra?'}>{item.count === undefined ? 'Ya es tuyo. El lunes aparece otra piedra.' : missing(item.count)}</SpiritScroll>
         </div>
@@ -326,7 +327,7 @@ function SpiritFace({ id, mood }: { id: string; mood?: Mood }) {
 
 export function BadgesView({ onBack }: { onBack: () => void }) {
   const [open, setOpen] = useState<string | null>(null)
-  const { own, left } = useSpirits()
+  const { own, left } = useSpirits(), mood = useMood()
   return (
     <div className="page">
       <Header title="Espíritus" jp="せいれい" onBack={onBack} />
@@ -335,7 +336,7 @@ export function BadgesView({ onBack }: { onBack: () => void }) {
         <h2>Tus espíritus <span className="badge-count">{own.length} de {own.length + left.length}</span></h2>
         <p className="muted">Se consiguen con la piedra de cada semana, en la tienda y subiendo de nivel. Las leyendas, con una racha de {LEGEND_MIN} días o más en el año: se entregan cuando termina.</p>
         <div className="spirit-grid">
-          {own.map(({ id }) => <button key={id} className="spirit-slot" onClick={() => setOpen(id)} aria-label={photoName(id)}><SpiritFace id={id} /><Clouds photo={id} /></button>)}
+          {own.map(({ id }) => <button key={id} className="spirit-slot" onClick={() => setOpen(id)} aria-label={photoName(id)}><SpiritFace id={id} mood={mood} /><Clouds photo={id} /></button>)}
           {left.map((id) => <button key={id} className="spirit-slot is-locked" disabled aria-label={`${photoName(id)}, por desbloquear`}><SpiritFace id={id} /></button>)}
         </div>
       </section>

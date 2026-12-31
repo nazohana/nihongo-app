@@ -1,5 +1,5 @@
 /**
- * Cuidado del espíritu que se lleva de foto. Los demás están en reposo: ni comen ni pasan hambre.
+ * Cuidado de los espíritus. El estado es uno para todos: el hambre, la comida guardada y el ánimo pasan a quien se elija de foto, así que cambiar ni cura ni empeora. Con una leyenda de foto, que no come, el hambre se queda como estaba.
  * Practicar lo alimenta ese día. Un día sin practicar se come una ración guardada; si no hay, pasa un día de hambre. Un mal examen también lo deja con un día de hambre.
  * Se le quita un día de hambre con cada día de práctica y con cada ración. Dársela también lo pone muy contento ese día, aunque no se practique. Nunca se muere ni se pierde: solo cambia de ánimo.
  * Nada de esto se guarda aparte: sale de los días, los exámenes y State.pearls, así que se sincroniza solo. Claves:
@@ -58,48 +58,60 @@ export const foodKey = (id: string, at = Date.now()) => `${FOOD}${id}/${at}`
 type Source = Pick<State, 'days' | 'exams' | 'pearls' | 'photo'>
 export interface Care extends Spirit { mood: Mood; /** Días de hambre */ hunger: number; /** Raciones guardadas: una por día */ stock: number; /** Días seguidos */ streak: number }
 
-/** Cómo está el espíritu que se lleva. Sin valor si está en reposo (una leyenda). */
-export function careOf(s: Source, today = studyDay()): Care | undefined {
+/** El estado que comparten todos los espíritus, sea quien sea el que acompaña */
+function stateOf(s: Source, today: string): Omit<Care, keyof Spirit> {
   const photo = s.photo || ''
-  const me = spiritOf(photo)
-  if (!me) return
   const studied = new Set(s.days)
   const day = (at: number) => studyDay(new Date(at))
   const log = Object.keys(s.pearls).filter((k) => k.startsWith(SPIRIT_KEY)).map((k) => { const [, at, ...id] = k.split('/'); return { at: +at, id: id.join('/').replace(/^gato$/, '') } }).sort((a, b) => a.at - b.at)
-  const hunger = new Map<string, number>()
-  let stock = 0, fed = false, exam = false
+  let hunger = 0, stock = 0, fed = false, exam = false
   if (log.length) {
     const first = day(log[0].at)
     const with_ = (at: number) => log.filter((l) => l.at <= at).pop()?.id ?? log[0].id
     const foods = Object.keys(s.pearls).filter((k) => k.startsWith(FOOD)).map((k) => { const [id, at] = k.slice(FOOD.length).split('/'); return { food: FOODS.some((f) => f.id === id), at: +at, day: day(+at) } }).filter((f) => f.food).sort((a, b) => a.at - b.at)
     const bad = s.exams.filter((e) => e.pct < BAD_EXAM && e.at >= log[0].at).map((e) => ({ at: e.at, day: day(e.at) }))
-    const add = (id: string, n: number) => hunger.set(id, Math.min(HUNGER_MAX, Math.max(0, (hunger.get(id) ?? 0) + n)))
+    const add = (n: number) => { hunger = Math.min(HUNGER_MAX, Math.max(0, hunger + n)) }
     for (let d = first; d <= today; d = addDays(d, 1)) {
-      const who = d === today ? photo : log.filter((l) => day(l.at) <= d).pop()!.id
-      const kind = spiritOf(who)?.kind
-      if (kind && studied.has(d)) add(who, -1)
+      // Si ese día le acompañó alguno que come, aunque luego pasara a una leyenda, el día cuenta
+      const who = [log.filter((l) => day(l.at) < d).pop()?.id, ...log.filter((l) => day(l.at) === d).map((l) => l.id), ...(d === today ? [photo] : [])]
+      const eats = who.some((id) => id !== undefined && spiritOf(id))
+      if (eats && studied.has(d)) add(-1)
       const events = [...bad.filter((b) => b.day === d).map((b) => ({ ...b, food: false })), ...foods.filter((f) => f.day === d)].sort((a, b) => a.at - b.at)
       fed = exam = false
       for (const { at, food } of events) {
-        const id = with_(at)
-        if (!spiritOf(id)) continue
-        if (!food) { add(id, 1); exam ||= id === photo }
-        else { stock++; fed ||= id === photo }
+        if (!spiritOf(with_(at))) continue
+        if (!food) { add(1); exam = true }
+        else { stock++; fed = true }
       }
-      if (!kind) continue
+      if (!eats) continue
       // El de hoy todavía no ha terminado: hay tiempo de practicar
-      if (d < today && d > first && !studied.has(d)) add(who, 1)
-      const eaten = Math.min(stock, hunger.get(who) ?? 0)
-      if (eaten) { stock -= eaten; add(who, -eaten) }
+      if (d < today && d > first && !studied.has(d)) add(1)
+      const eaten = Math.min(stock, hunger)
+      stock -= eaten; add(-eaten)
     }
   }
-  const left = hunger.get(photo) ?? 0, done = doneOf(s), streak = streakDays(done.days, done.saved, new Date(`${today}T12:00`))
-  return { ...me, hunger: left, stock, streak, mood: moodOf({ hunger: left, exam, fed, studied: studied.has(today), streak, breaks: recentBreaks(done, today) }) }
+  const done = doneOf(s), streak = streakDays(done.days, done.saved, new Date(`${today}T12:00`))
+  return { hunger, stock, streak, mood: moodOf({ hunger, exam, fed, studied: studied.has(today), streak, breaks: recentBreaks(done, today) }) }
 }
-export function useCare() {
+
+/** Cómo está el espíritu que se lleva. Sin valor si no come (una leyenda). */
+export function careOf(s: Source, today = studyDay()): Care | undefined {
+  const me = spiritOf(s.photo)
+  return me && { ...me, ...stateOf(s, today) }
+}
+function useSource() {
   const today = useToday()
   const days = useStore((s) => s.days), exams = useStore((s) => s.exams), pearls = useStore((s) => s.pearls), photo = useStore((s) => s.photo)
-  return useMemo(() => careOf({ days, exams, pearls, photo }, today), [days, exams, pearls, photo, today])
+  return useMemo(() => ({ s: { days, exams, pearls, photo }, today }), [days, exams, pearls, photo, today])
+}
+export function useCare() {
+  const { s, today } = useSource()
+  return useMemo(() => careOf(s, today), [s, today])
+}
+/** El ánimo común, para enseñar con él a cualquier espíritu que se tenga; también con una leyenda de foto */
+export function useMood() {
+  const { s, today } = useSource()
+  return useMemo(() => stateOf(s, today).mood, [s, today])
 }
 
 /** Empieza a contar desde el primer día de estudio: nadie estrena esto con un espíritu hambriento */
