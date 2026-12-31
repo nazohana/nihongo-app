@@ -36,13 +36,15 @@ export function placementTest(passed = 0): QuizSpec {
     const words = vocabUnits(TOPIC_WORDS[t.id] ?? [], +t.id.slice(1)), units = grammarUnits(t.subtopics.filter(hasContent))
     // La mitad, ilustradas y repartidas por los temas: la palabra se pregunta con su ilustración o, algunas veces, en un letrero
     const due = () => pics < Math.ceil(((i + 1) * minPics(length)) / topics.length)
-    const pic = due() ? (signs < Math.ceil(((i + 1) * minSigns(length)) / topics.length) && sign(words)) || drag(words) || drawOne(words, asked, () => PLACEMENT_PICS) : null
+    const pic = due() ? (signs < Math.ceil(((i + 1) * minSigns(length)) / topics.length) && sign(words)) || drawOne(words, asked, () => PLACEMENT_PICS) : null
     if (pic) pics++
     // Y, si aún faltan, una de las de gramática
     const drawn = due() ? drawOne(units, asked, () => PLACEMENT_PICS, [], true) : null
     if (drawn) pics++
-    const grammar = [...(drawn ? [drawn] : []), ...draw(units, EACH - (words.length ? 1 : 0) - (drawn ? 1 : 0), asked, PLACEMENT_KINDS)]
-    const own = [...grammar, ...(pic ? [pic] : []), ...draw(words, EACH - grammar.length - (pic ? 1 : 0), asked, PLACEMENT_KINDS)]
+    // El minijuego, en el primer tema con sitio, por una de gramática: no cuenta como ilustrada
+    const play = drawn || !pic ? null : drag(words), shown = [pic, play].filter((a): a is Activity => !!a)
+    const grammar = [...(drawn ? [drawn] : []), ...draw(units, EACH - (words.length ? 1 : 0) - (drawn || play ? 1 : 0), asked, PLACEMENT_KINDS)]
+    const own = [...grammar, ...shown, ...draw(words, EACH - grammar.length - shown.length, asked, PLACEMENT_KINDS)]
     const [spare] = draw(units, 1, asked, PLACEMENT_KINDS)
     if (spare) spares[t.id] = spare
     return own.map((a) => ({ a, topic: t.id }))

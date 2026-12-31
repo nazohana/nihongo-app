@@ -1,10 +1,11 @@
 import type { Activity, Focus, Song, SongFind, SongWord } from './types'
+import { WORD_PICS } from '../data/scenes'
 import { toKana, toPlain } from './furigana'
 import { pickFresh, shuffle } from './random'
 import { phraseRefs, refsOf, registerGloss, registerWords, tokenFor, tokenize } from './words'
 import { SONG_PIC, SONG_QUIZ } from '../data/songQuiz'
 import { romajiPhrase } from './romaji'
-import { pickPicture } from './visual'
+import { pickPicture, picturesOf } from './visual'
 import { MANGA, type MangaPanel } from '../data/manga'
 import { COLOQUIAL } from '../data/coloquial'
 import { CASUAL, CASUAL_GLOSS } from '../data/casual'
@@ -94,7 +95,14 @@ export function buildSong(song: Song): Activity[] {
     }
     return { ...base, label: 'Escucha la frase y ordena las tarjetas', clip: { song: song.id, t: [ws[0].t[0], ws[ws.length - 1].t[1]] }, alt: { ...base, label: 'Ordena esta frase de la canción' } }
   })
-  return [songAct(song, find, true), about, defs[0], ears[0], orders[0], pickPicture(SONG_PIC[song.id]), ears[1], orders[1]]
+  // El minijuego no cuenta como ilustrada: para llegar a una de cada tres, una de las frases por ordenar lleva el dibujo de una de sus palabras (la traducción ya está a la vista)
+  const game = pickPicture(SONG_PIC[song.id]), used = [...picturesOf(game), ...picturesOf(about)]
+  const wordsIn = (a: Activity) => (a.kind === 'order' ? all.filter((w) => a.chunks.includes(w.jp)) : [])
+  for (const [i, a] of orders.entries()) {
+    const pic = wordsIn(a).flatMap((w) => WORD_PICS[toPlain(w.dic)] ?? []).find((p) => !used.includes(p))
+    if (pic && a.kind === 'order') { orders[i] = { ...a, images: [pic] }; break }
+  }
+  return [songAct(song, find, true), about, defs[0], ears[0], orders[0], game, ears[1], orders[1]]
 }
 
 function mangaAct(m: MangaPanel): Activity {

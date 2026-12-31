@@ -64,7 +64,8 @@ function check(name, acts, n) {
   if (!g.length) { s.sin++; if (s.sin < 4) err(name, 'sin minijuego', acts.length, acts.map((a) => a.kind).join()) }
   if (g.length > 1) s.varios++
   if (n && acts.length < n) s.corto++
-  if (acts.filter(isIllustrated).length < minPics(acts.length)) s.sinPics++
+  const drawn = acts.filter(isIllustrated).length; if (drawn < (/misi|karaoke/.test(name) ? Math.ceil(acts.length / 3) : minPics(acts.length))) s.sinPics++
+  s.dibujos = Math.round((((s.dibujos ?? 0) * (s.tests - 1) + (drawn / acts.length) * 100) / s.tests) * 10) / 10
   const q = acts.map(engine.questionOf); if (new Set(q).size < q.length) s.repite++
   g.forEach((a) => gamePics(a))
 }

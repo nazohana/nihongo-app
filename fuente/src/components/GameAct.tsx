@@ -329,7 +329,7 @@ function Thing({ id, on, live, set }: { id: string; on: boolean; live: boolean; 
     <button ref={el} type="button" {...bind} disabled={!live} className={`thing thing-${id} ${on ? 'on' : ''} ${pull !== null ? 'pulling' : ''}`} aria-pressed={on} aria-label={`${es}: ${on ? yes : no}`}>
       <span key={nudge} className={`thing-art ${nudge ? 'nudge-' + (move ?? 'x') : ''}`}>
         {id === 'ventana' && <>{img('ventana-marco')}<span className="panes">{img('ventana-hoja', { transform: `translateX(${side.current > 0 ? p * 100 : 0}%)` })}{img('ventana-hoja', { transform: `translateX(${side.current < 0 ? -p * 100 : 0}%)` })}</span></>}
-        {id === 'puerta' && <>{img('puerta-abierta')}{img('puerta-cerrada', { transform: `perspective(500px) rotateY(${-p * 88}deg)`, opacity: p > .97 ? 0 : 1 }, 'leaf')}</>}
+        {id === 'puerta' && <span className="door">{img('puerta-marco')}{img('puerta-hoja', { transform: `perspective(700px) rotateY(${p * 68}deg)` }, 'leaf')}</span>}
         {id === 'cortina' && <span className="curtains">{img('cortina', { transform: `scaleX(${1 - p * .72})` })}{img('cortina', { transform: `scaleX(${1 - p * .72})` }, 'right')}</span>}
         {id === 'nevera' && swap('nevera-cerrada', 'nevera-abierta')}
         {id === 'caja' && swap('caja-cerrada', 'caja-abierta')}
