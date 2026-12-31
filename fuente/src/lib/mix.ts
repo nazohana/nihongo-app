@@ -12,6 +12,7 @@ import { mangaFor } from './media'
 import { testLength } from './pace'
 import { PLACE_LENGTH, topicIn } from './place'
 import { conjTargets } from './practice'
+import { sceneFor } from './pictured'
 import { shuffle } from './random'
 import { isSign, minSigns, SIGN_KINDS } from './signs'
 import { getState } from './store'
@@ -38,7 +39,18 @@ const PREPARE = ['order', 'blank', 'write', 'translate', 'listen', 'pairs', 'ext
 const turn = () => Object.values(getState().log).reduce((n, d) => n + d[0], 0)
 /** La lista empezando por el tipo al que le toca, si en cada test caben `n` */
 const rotate = <T,>(list: T[], n: number, t: number) => { const at = (t * n) % list.length; return [...list.slice(at), ...list.slice(0, at)] }
-const PICTURE: Kinds = { vocab: ['picToWord', 'wordToPic', 'picMatch'] }
+/** Se responde con una imagen */
+const ANSWER: Kinds = { vocab: ['wordToPic', 'picHear', 'picMatch', 'picOrder'], grammar: ['picAbout', 'picHear'] }
+/** Los ejercicios de siempre, con su dibujo. Primero, el que hace las veces del tipo que no ha cabido en el test */
+const DRAWN: Record<string, Kinds> = {
+  blank: { grammar: ['picBlank'], vocab: ['picGap'] },
+  write: { grammar: ['picWrite'], conj: ['picWrite'], vocab: ['picWrite'] },
+  order: { grammar: ['picSort'] },
+  translate: { grammar: ['picTranslate'], vocab: ['picToWord'] },
+  extra: { conj: ['picBuild', 'picForm'], grammar: ['picTranslate'] },
+}
+const ALL_DRAWN = Object.values(DRAWN).reduce<Kinds>((all, k) => { for (const src of Object.keys(k) as Unit['src'][]) all[src] = [...new Set([...(all[src] ?? []), ...k[src]!])]; return all }, {})
+const PICTURE: Kinds = { vocab: ['picToWord', 'wordToPic', 'picMatch', 'picHear', 'picOrder', 'picGap'] }
 const SIGNS: Kinds = { vocab: SIGN_KINDS }
 
 /** `units`: lo que se estudia. `support`: palabras del tema, por si con lo anterior no sale algún tipo. */
@@ -52,14 +64,20 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   }
   const own = (a: Activity | null) => (a && asked.add(a) ? a : null)
 
-  // Un 40% ilustradas, contando los letreros, y el resto de estudio. Si de un tipo no sale nada, entra el siguiente.
+  // La mitad ilustradas, contando los letreros, y el resto de estudio. Si de un tipo no sale nada, entra el siguiente.
   const nMedia = minPics(n), nStudy = Math.min(TURNS.length, n - nMedia), t = turn()
   const kinds = rotate(TURNS, nStudy, t), mine = kinds.slice(0, nStudy)
 
   // Primero lo que tiene menos donde elegir; así las demás actividades evitan esas palabras
-  const pics = (l: Unit[]) => l.filter((u) => u.src === 'vocab' && hasPic(u.item))
-  const picture = () => from(pics(units), PICTURE) ?? from(pics(support), PICTURE) ?? from(vocabUnits(VOCAB.filter((w) => hasPic(w) && w.src !== 'N4')), PICTURE)
-  const illustrated = [picture, () => own(storyFor(focus)), () => own(sequenceFor(focus)), () => own(mangaFor(focus))]
+  const pics = (l: Unit[]) => l.filter((u) => (u.src === 'vocab' ? hasPic(u.item) : u.src === 'grammar' || u.src === 'conj'))
+  const mineDrawn = pics(units), moreDrawn = pics(support)
+  const make = (...list: Kinds[]) => {
+    for (const k of list) for (const fresh of [true, false]) for (const l of [mineDrawn, moreDrawn]) { const a = from(l, k, fresh); if (a) return a }
+    return from(vocabUnits(VOCAB.filter((w) => hasPic(w) && w.src !== 'N4')), PICTURE)
+  }
+  const missing = TURNS.filter((k) => !mine.includes(k) && DRAWN[k]).map((k) => DRAWN[k])
+  const answer = () => make(ANSWER), drawn = () => make(...shuffle(missing).slice(0, 1), ALL_DRAWN)
+  const illustrated = [() => own(storyFor(focus)), answer, () => own(sequenceFor(focus)), drawn, () => own(mangaFor(focus)), () => own(sceneFor(focus))]
   const talk = () => own(talkFor(focus))
   const media: Activity[] = []
   // Leer un letrero, mejor de las palabras del tema
@@ -67,9 +85,9 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   while (media.length < minSigns(n)) { const a = from(signed(units), SIGNS) ?? from(signed(support), SIGNS) ?? from(vocabUnits(VOCAB.filter((w) => hasSign(w) && w.src !== 'N4')), SIGNS); if (!a) break; media.push(a) }
   // Todo test lleva algo que escuchar: si no toca «listen», una conversación seguro; si toca, se turna con las demás ilustradas
   const turns = mine.includes('listen') ? rotate([...illustrated, talk], nMedia - media.length, t) : [talk, ...rotate(illustrated, nMedia - media.length - 1, t)]
-  for (const make of turns) { const a = media.length < nMedia && make(); if (a) media.push(a) }
+  for (const next of turns) { const a = media.length < nMedia && next(); if (a) media.push(a) }
   // Si alguna no ha podido salir, otra palabra con su ilustración
-  while (media.length < nMedia) { const a = picture(); if (!a) break; media.push(a) }
+  while (media.length < nMedia) { const a = media.length % 2 ? answer() : drawn(); if (!a) break; media.push(a) }
 
   const conj = units.filter((u) => u.src === 'conj')
   const made = new Map<string, Activity>()
@@ -107,8 +125,8 @@ export function focusOf(subs: Subtopic[]): Focus {
 }
 
 /** Frases para viajar: solo reconocerlas, elegir la que toca y montarlas, sin escribir en japonés, con las ilustraciones de cada situación. De más fácil a más difícil. */
-const TRAVEL_KINDS = ['toPic', 'pairs', 'listen', 'jpToEs', 'picSay', 'talk', 'say', 'esToJp', 'blank', 'picOrder', 'order']
-/** Con ilustración: el 40% de las preguntas, como poco */
+const TRAVEL_KINDS = ['toPic', 'picAbout', 'pairs', 'listen', 'jpToEs', 'picSay', 'picHear', 'talk', 'say', 'picTranslate', 'esToJp', 'blank', 'picOrder', 'order']
+/** Con ilustración: la mitad de las preguntas */
 const TRAVEL_PICS = ['picSay', 'toPic', 'picOrder']
 /** Orden en el que se turnan: lo que más ayuda a hablar, primero */
 const TRAVEL_TURNS = ['say', 'listen', 'pairs', 'order', 'esToJp', 'blank', 'jpToEs']
@@ -128,7 +146,7 @@ function buildTravelTest(subs: Subtopic[], n: number): Activity[] {
   for (const [chat, list] of [[talk, pics], [talk, []], [null, pics], [null, []], [talk ?? travelTalk(), []]] as const) {
     asked = new Asked()
     made = chat && asked.add(chat) ? [{ a: chat, kind: 'talk' }] : []
-    for (const kind of [...list.slice(made.length), ...pics.map(() => 'picSay'), 'toPic']) if (made.length < nPics) add(kind)
+    for (const kind of [...list.slice(made.length), ...pics.map(() => 'picSay'), 'toPic', 'picAbout', 'picTranslate', 'picHear', 'picTranslate']) if (made.length < nPics) add(kind)
     if (made.length === nPics) break
   }
   // Las parejas usan cuatro frases de golpe: se preparan al final para no gastar las de los demás tipos
@@ -151,6 +169,8 @@ export function buildVocabTest(words: VocabWord[], n = testLength()): Activity[]
   return mix(vocabUnits(words), [], { subs: [], top: 10, words: new Set(words.map((w) => w.jp)), forms: new Set() }, n)
 }
 
+/** De vocabulario, sin ilustración */
+const PLAIN = Object.values(STUDY).flatMap((k) => k.vocab ?? [])
 /** Actividades de «Practicar N5» y «Practicar N4» */
 export const PRACTICE_LENGTH = { N5: PLACE_LENGTH, N4: 20 } as const
 /** Práctica de un nivel entero: mezcla gramática de todos los temas y vocabulario. La del N5, si parece fácil, sirve además para avanzar en la Ruta (lib/place.ts): lo que queda por elegir sale de los temas con menos preguntas. */
@@ -173,12 +193,13 @@ export function buildExam(level: 'N5' | 'N4', n: number = PRACTICE_LENGTH[level]
     g.forEach(tally)
     while (g.length < n) {
       const t = shuffle(topics).sort((a, b) => count.get(a.id)! - count.get(b.id)!)[0], own = vocabUnits(TOPIC_WORDS[t.id] ?? [], topicNum(t.id))
-      const [a] = draw(own.length ? own : grammarUnits(t.subtopics), 1, asked)
+      const [a] = draw(own.length ? own : grammarUnits(t.subtopics), 1, asked, own.length ? PLAIN : undefined)
       if (!a) break
       g.push(a)
       // También cuando sale una palabra de un tema anterior: así no se insiste en el mismo
       count.set(t.id, count.get(t.id)! + 1)
     }
   }
-  return shuffle([...g, ...draw(words, n - g.length, asked)])
+  // Las ilustradas ya están: el resto, sin dibujo
+  return shuffle([...g, ...draw(words, n - g.length, asked, PLAIN)])
 }

@@ -17,6 +17,8 @@ import { minPics } from './visual'
 const MODULES = 10, EACH = 3
 /** Solo leer, escuchar y elegir: se responde rápido y no depende de saber escribir en japonés */
 export const PLACEMENT_KINDS = ['blank', 'gap', 'jpToEs', 'esToJp', 'listen']
+/** Las mismas con ilustración */
+export const PLACEMENT_PICS = ['picToWord', 'wordToPic', 'picHear', 'picGap', 'picBlank', 'picTranslate', 'picAbout']
 
 /** Estrena la app: aún no ha hecho nada */
 export const isNewcomer = (s: Pick<State, 'days' | 'answered' | 'xp'>) => !s.days.length && !s.answered && !s.xp
@@ -29,10 +31,14 @@ export function placementTest(passed = 0): QuizSpec {
   const sign = (words: Unit[]) => { const a = drawOne(words, asked, () => SIGN_KINDS.filter((k) => k !== 'signMatch')); if (a) signs++; return a }
   const list = topics.flatMap((t, i) => {
     const words = vocabUnits(TOPIC_WORDS[t.id] ?? [], +t.id.slice(1)), units = grammarUnits(t.subtopics.filter(hasContent))
-    const grammar = draw(units, EACH - (words.length ? 1 : 0), asked, PLACEMENT_KINDS)
-    // En la mayoría de los temas, repartidos, la palabra se pregunta con su ilustración o, algunas veces, en un letrero
-    const pic = pics < Math.ceil(((i + 1) * minPics(length)) / topics.length) ? (signs < Math.ceil(((i + 1) * minSigns(length)) / topics.length) && sign(words)) || drawOne(words, asked, () => ['picToWord', 'wordToPic']) : null
+    // La mitad, ilustradas y repartidas por los temas: la palabra se pregunta con su ilustración o, algunas veces, en un letrero
+    const due = () => pics < Math.ceil(((i + 1) * minPics(length)) / topics.length)
+    const pic = due() ? (signs < Math.ceil(((i + 1) * minSigns(length)) / topics.length) && sign(words)) || drawOne(words, asked, () => PLACEMENT_PICS) : null
     if (pic) pics++
+    // Y, si aún faltan, una de las de gramática
+    const drawn = due() ? drawOne(units, asked, () => PLACEMENT_PICS, [], true) : null
+    if (drawn) pics++
+    const grammar = [...(drawn ? [drawn] : []), ...draw(units, EACH - (words.length ? 1 : 0) - (drawn ? 1 : 0), asked, PLACEMENT_KINDS)]
     const own = [...grammar, ...(pic ? [pic] : []), ...draw(words, EACH - grammar.length - (pic ? 1 : 0), asked, PLACEMENT_KINDS)]
     const [spare] = draw(units, 1, asked, PLACEMENT_KINDS)
     if (spare) spares[t.id] = spare

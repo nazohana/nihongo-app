@@ -366,6 +366,17 @@ export const WORD_PICS: Record<string, string[]> = {
   手紙: ['v-carta'], 地図: ['v-mapa'], 着物: ['v-kimono'], 切符: ['v-billete'], 電話: ['v-telefono'], 船: ['v-barco'], 道: ['v-camino'], 会社: ['v-empresa'], 赤ちゃん: ['v-bebe'], 友だち: ['v-amigos'], 男の人: ['v-hombre'], 女の人: ['v-mujer'],
   勉強します: ['estudiar'], 入ります: ['entrar'],
   人形: ['v-muneca'], 背中: ['k-espalda'], のど: ['k-garganta'],
+  スペイン: ['k-espana'], アメリカ: ['k-eeuu'], イギリス: ['k-londres'], フランス: ['k-francia'], ドイツ: ['k-alemania'], メキシコ: ['k-mexico'], ブラジル: ['k-brasil'], イタリア: ['k-italia'], スイス: ['k-suiza'], インド: ['k-india'],
+  大学: ['k-universidad'], 教室: ['nikko-clase'], 会社員: ['k-oficinista'], 家族: ['k-familia'], 兄弟: ['k-hermanos'], 子ども: ['v-nino'], 名前: ['k-nombre'], 番号: ['k-numero'],
+  アパート: ['k-apartamento'], ホテル: ['k-hotel'], デパート: ['k-almacenes'], コンビニ: ['c-konbini'], 喫茶店: ['k-cafeteria'], 美術館: ['c-museo'], お城: ['matsuyama-castillo', 'okinawa-castillo'], 神社: ['miyajima-torii'], 町: ['k-ciudad'], 橋: ['rana-puente'], 階段: ['kumano-escalera'], エレベーター: ['k-ascensor'], プール: ['nadar'],
+  地下鉄: ['k-metro'], 右: ['k-derecha'], 左: ['k-izquierda'], 荷物: ['g-equipaje'], パスポート: ['k-pasaporte'], お土産: ['c-recuerdos'],
+  辞書: ['k-diccionario'], ボールペン: ['k-boli'], ノート: ['k-cuaderno'], 雑誌: ['k-revista'], 紙: ['k-papel'], 宿題: ['estudiar'], コンピューター: ['v-ordenador'], 電気: ['v-luz'], カレンダー: ['k-calendario'], 壁: ['k-pared'],
+  てんぷら: ['k-tempura'], 動物: ['k-animales'], 桜: ['v-primavera'], 天気: ['k-tiempo'], 風: ['k-viento'], 台風: ['k-tifon'],
+  頭: ['k-cabeza'], 顔: ['k-cara'], 指: ['k-dedo'], 膝: ['k-rodilla'], 熱: ['fiebre'], 病気: ['fiebre'],
+  ゲーム: ['k-videojuego'], スキー: ['k-esqui'], ゴルフ: ['k-golf'], カラオケ: ['cantar'], ダンス: ['bailar'], 水泳: ['nadar'], 絵: ['pintar'], ニュース: ['k-noticias'], 誕生日: ['fiesta'],
+  青い: ['k-azul'], 白い: ['k-blanco'], 黒い: ['k-negro'], 長い: ['v-largo'], 多い: ['v-muchos'],
+  立ちます: ['de-pie'], 出ます: ['salir'], 'お風呂に 入ります': ['banar'], 'シャワーを 浴びます': ['k-ducha'],
+  一つ: ['n-1'], 二つ: ['n-2'], 三つ: ['n-3'], 四つ: ['n-4'], 五つ: ['n-5'], 六つ: ['n-6'], 七つ: ['n-7'], 八つ: ['n-8'], 九つ: ['n-9'], 百: ['n-100'], 千: ['n-1000'], 一万: ['n-10000'],
 }
 
 /** Palabras que no deben coincidir como opciones porque la misma viñeta valdría para varias */
@@ -379,6 +390,14 @@ export const WORD_CONFLICTS: string[][] = [
   ['肉', 'ハム', 'ハンバーガー'], ['お弁当', 'ご飯', '食べます', 'はし'], ['カメラ', '写真', '撮ります', '写真を 撮ります'], ['ピアノ', '弾きます', 'ギター'], ['ソファー', 'いす', '寝ます', '部屋'], ['コート', 'セーター', '寒い', 'シャツ'], ['テーブル', '机', 'いす'],
   ['パソコン', 'テレビ', '忙しい'], ['テニス', 'サッカー', '走ります'], ['手紙', '書きます', '郵便局'], ['電話', '話します'], ['切符', '電車', '駅'], ['船', '海', '川', '島'], ['道', '歩きます', '山', '川'], ['会社', '銀行', '病院', '学校'], ['友だち', '学生', '楽しい'],
   ['男の人', '父', 'お父さん', '医者'], ['女の人', '母', 'お母さん', '先生'], ['勉強します', '書きます', '読みます', '本', '学生', '机', '難しい', '忙しい'], ['入ります', 'ドア', '帰ります', '家', '開けます'], ['砂糖', '塩', '豆腐', 'ご飯'], ['ワイン', 'ジュース', '飲みます'],
+  ['桜', '春', '花', '木', '森', '公園'], ['プール', '水泳', '泳ぎます', 'おふろ', '海'], ['カラオケ', '歌います', 'ダンス', '踊ります', '楽しい', 'にぎやか'], ['誕生日', 'パーティー', 'ケーキ', 'プレゼント', '楽しい'], ['病気', '熱', '病院', '医者', '薬', '寝ます'],
+  ['大学', '学校', '学生', '教室'], ['教室', '先生', '机', '暇'], ['家族', '兄弟', '父', '母', 'お父さん', 'お母さん', '子ども', '赤ちゃん', '友だち'], ['アパート', '家', '部屋', 'ホテル', '町'], ['宿題', '勉強します', '辞書', '本', '読みます', '書きます', '学生', '机', '難しい', '忙しい'],
+  ['ノート', '本', '雑誌', '辞書', '紙', '手紙', 'ボールペン', '読みます'], ['デパート', 'スーパー', '会社', '銀行', 'ホテル', 'コンビニ', '美術館', '町'], ['コンビニ', '買います', '安い'], ['喫茶店', 'コーヒー', 'お茶'], ['地下鉄', '電車', '駅', '切符', '乗ります'],
+  ['黒い', '白い', '長い', '多い', '猫', 'ねこ', 'かわいい', '動物', 'にぎやか', '静か'], ['白い', '雪'], ['青い', '空', '海', '絵'], ['ゲーム', 'テレビ', '楽しい'], ['頭', '顔', '口', '目', '耳', '男の人'], ['指', '手'], ['膝', '足'], ['動物', 'ぞう', 'うさぎ', '犬', '馬', '牛'],
+  ['スキー', '雪', '冬', '寒い', '山'], ['荷物', '旅行', 'かばん', 'ホテル'], ['お城', 'お寺', '神社', '山'], ['神社', '島', '海'], ['橋', '川', '道'], ['階段', '山', '登ります', '道', '森', '歩きます'], ['ニュース', 'テレビ', '見ます'], ['風', '台風', '木', '雨', '寒い'],
+  ['立ちます', 'いす', '男の人', '待ちます'], ['出ます', 'ドア', '入ります', '帰ります', '家', '歩きます'], ['お風呂に 入ります', 'おふろ', 'シャワーを 浴びます', '泳ぎます'], ['シャワーを 浴びます', '雨', '水'], ['絵', '花', '難しい'], ['電気', '火'], ['お土産', 'プレゼント', '写真', '買います', 'あげます'],
+  ['コンピューター', 'パソコン', '忙しい', 'テレビ'], ['会社員', '会社', '歩きます', '男の人', '父', 'お父さん', '忙しい'], ['美術館', '絵', '写真'], ['天気', '雨', '雪', 'くもり', '空'], ['名前', '写真'], ['番号', 'ドア', '部屋'], ['りんご', '果物', '多い', '一つ', '九つ'],
+  ['お金', '百', '千', '一万'], ['スペイン', '踊ります', 'ダンス', '着物', '女の人'], ['スイス', '山'], ['メキシコ', 'ぼうし'], ['イギリス', '時計'], ['スポーツ', 'サッカー'],
 ]
 
 export const KANJI_PICS: Record<string, string[]> = {
@@ -388,7 +407,7 @@ export const KANJI_PICS: Record<string, string[]> = {
   食: ['comer'], 飲: ['beber'], 見: ['tele'], 聞: ['musica'], 話: ['telefono'], 読: ['leer'], 書: ['escribir'], 休: ['descansar'], 買: ['comprar'], 出: ['salir'],
   上: ['gato-encima'], 下: ['gato-debajo'], 中: ['gato-dentro'],
   一: ['n-1'], 二: ['n-2'], 三: ['n-3'], 四: ['n-4'], 五: ['n-5'], 六: ['n-6'], 七: ['n-7'], 八: ['n-8'], 九: ['n-9'], 十: ['n-10'], 百: ['n-100'], 千: ['n-1000'], 万: ['n-10000'],
-  男: ['v-hombre'], 女: ['v-mujer'], 子: ['v-nino'], 友: ['v-amigos'], 学: ['estudiar'], 生: ['v-bebe'], 社: ['v-empresa'], 道: ['v-camino'], 土: ['v-tierra'], 天: ['v-cometa'], 電: ['v-luz'], 入: ['entrar'], 立: ['de-pie'], 長: ['v-largo'], 多: ['v-muchos'],
+  男: ['v-hombre'], 女: ['v-mujer'], 子: ['v-nino'], 友: ['v-amigos'], 学: ['estudiar'], 生: ['v-bebe'], 社: ['v-empresa'], 道: ['v-camino'], 土: ['v-tierra'], 天: ['v-cometa'], 電: ['v-luz'], 入: ['entrar'], 立: ['de-pie'], 長: ['v-largo'], 多: ['v-muchos'], 右: ['k-derecha'], 左: ['k-izquierda'], 白: ['k-blanco'], 名: ['k-nombre'],
 }
 /** Frase para cada ilustración, con el kanji que falta entre corchetes */
 export const KANJI_GAPS: { k: string; pic: string; jp: string; es: string }[] = [
@@ -431,6 +450,9 @@ export const KANJI_GAPS: { k: string; pic: string; jp: string; es: string }[] = 
   { k: '古', pic: 'v-viejo', jp: 'くつは [古{ふる}]いです。', es: 'Los zapatos son viejos.' },
   { k: '長', pic: 'v-largo', jp: 'マフラーは とても [長{なが}]いです。', es: 'La bufanda es muy larga.' },
   { k: '多', pic: 'v-muchos', jp: 'ねこが [多{おお}]いです。', es: 'Hay muchos gatos.' },
+  { k: '右', pic: 'k-derecha', jp: '[右{みぎ}]へ 行{い}きます。', es: 'Voy hacia la derecha.' },
+  { k: '左', pic: 'k-izquierda', jp: '[左{ひだり}]へ 行{い}きます。', es: 'Voy hacia la izquierda.' },
+  { k: '白', pic: 'k-blanco', jp: 'ねこは [白{しろ}]いです。', es: 'El gato es blanco.' },
   { k: '食', pic: 'comer', jp: 'クコさんは ご飯{はん}を [食{た}]べます。', es: 'Cuco come arroz.' },
   { k: '飲', pic: 'beber', jp: 'クコさんは お茶{ちゃ}を [飲{の}]みます。', es: 'Cuco bebe té.' },
   { k: '見', pic: 'tele', jp: 'クコさんは テレビを [見{み}]ます。', es: 'Cuco ve la tele.' },

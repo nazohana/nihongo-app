@@ -214,6 +214,8 @@ export type Activity = { means?: Meaning[] } & (
       /** Ordenar las piezas de una frase */
       kind: 'order'
       label: string
+      /** Viñeta de lo que dice la frase */
+      images?: string[]
       prompt: string
       /** Piezas en el orden correcto */
       chunks: string[]
