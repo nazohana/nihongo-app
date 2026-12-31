@@ -110,10 +110,10 @@
 .full.test .panels-3 .panel-pic { width: min(32cqw - 4px, 100cqh); }
 .full.test .pill-ask:has(.pics) .pill-sign { font-size: min(80px, var(--fit) / var(--n), 9.5vh); }
 .full.test .panels ~ .pill-context { margin-top: 4px; }
-/* Pantallas bajas: arriba, a la misma altura que la lupa, y todo más junto */
+/* Pantallas bajas: desde más arriba y todo más junto */
 @media (max-height: 780px) {
   .feed-item.reel:has(.test) { padding-top: calc(max(14px, var(--safe-top)) + 6px); padding-bottom: calc(var(--low) + 16px); }
-  .test .pill-over { margin-right: 58px; min-height: 40px; margin-bottom: 4px; }
+  .test .pill-over { min-height: 40px; margin-bottom: 4px; }
   .full.test .pill-ask { gap: 12px; padding-top: 0; }
   .full.test .pill-text h2 { font-size: min(var(--title-big), 6.4cqw); }
   .full.test .pill-sign { margin-top: 6px; font-size: min(150px, var(--fit) / var(--n), 13vh); }
@@ -127,9 +127,9 @@
   .pill-listen .play, .pill-listen .play:first-child { padding: 12px 18px; font-size: max(15px, calc(18px + var(--fs, 0px))); }
 }
 .test .pill-options .card { text-wrap: balance; }
-/* En los reels, también lo de arriba va centrado; con pantalla baja, entre dos huecos iguales, por la lupa */
+/* En los reels, también lo de arriba va centrado */
 .full .pill-text { text-align: center; }
 .full .pill-over { justify-content: center; }
 .full.history .pill-text h2 { justify-content: center; }
-@media (max-height: 780px) { .full.test .pill-over { margin-inline: 54px; gap: 8px; font-size: 13.5px; } }
+@media (max-height: 780px) { .full.test .pill-over { gap: 8px; font-size: 13.5px; } }
 @media (max-height: 780px) { .full.history .pill-sign { min-height: 60px; } }

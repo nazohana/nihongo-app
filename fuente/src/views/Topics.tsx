@@ -18,7 +18,7 @@ import { MissionsSection, MissionsView, SectionPage, WeeklySection, WeeklyView, 
 import { VocabSection, VocabView } from './Vocab'
 import { Bubbles, type Bubble } from '../components/Bubbles'
 import { ContinueIn, ContinueLevel } from '../components/Continue'
-import { ReelsSection } from '../components/Reels'
+import { ReelsFinder, ReelsSection } from '../components/Reels'
 import { ReelsFeed, type FeedModule } from '../components/ReelsFeed'
 import { reelsOf, type Reel } from '../lib/reels'
 import { MiniPill } from '../components/MiniPill'
@@ -55,10 +55,13 @@ const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, 
 type Section = WeeklyPlace | 'misiones' | 'japon' | 'vocabulario' | 'alfabetos' | Script | 'N5' | 'N4'
 
 /** Home y, con `reels`, la pestaña Reels: los mismos módulos a pantalla completa, que abren aquí sus secciones */
-export function TopicsTab({ start, reels, from, onReels, home, open, place, kanji, onRoute, onRouteNow, onRanking, onShop, onAccount }: { start: StartQuiz; reels?: boolean; /** En Reels, las lecciones con las que se entra desde Home */ from?: { reels: Reel[]; n: number }; /** En Home, abre la pestaña Reels por la primera de esas lecciones */ onReels?: (reels: Reel[]) => void; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; /** Al cambiar, abre los kanji */ kanji?: number; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; /** Lo mismo, en la carta que toca */ onRouteNow: () => void; /** Desde la misión del duelo */ onRanking: () => void; onAccount: () => void }) {
+export function TopicsTab({ start, seen = true, reels, from, onReels, home, open, place, kanji, onRoute, onRouteNow, onRanking, onShop, onAccount }: { start: StartQuiz; /** Es la pestaña que se ve */ seen?: boolean; reels?: boolean; /** En Reels, las lecciones con las que se entra desde Home */ from?: { reels: Reel[]; n: number }; /** En Home, abre la pestaña Reels por la primera de esas lecciones */ onReels?: (reels: Reel[]) => void; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; /** Al cambiar, abre los kanji */ kanji?: number; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; /** Lo mismo, en la carta que toca */ onRouteNow: () => void; /** Desde la misión del duelo */ onRanking: () => void; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
   const [sub, setSub] = useState<Subtopic | null>(null)
   const [section, setSection] = useState<Section | null>(null)
+  /** El buscador está abierto. Al ir a otra pestaña se cierra, porque la taparía */
+  const [finding, setFinding] = useState(false)
+  useEffect(() => { if (!seen) setFinding(false) }, [seen])
   /** Por dónde iba Home y, dentro, la sección desde la que se abre un tema */
   const spot = useRef(0), inner = useRef(0)
   // Al tocar otra vez su pestaña se cierran las pantallas interiores
@@ -124,14 +127,15 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
     guerrilla: last((key) => key.startsWith(TRAVEL)),
     n5: lastIn('N5'), n4: lastIn('N4'),
   }
-  /** En el orden de sus módulos. Van a su sección */
+  /** El buscador, siempre la primera; las demás, en el orden de sus módulos. Van a su sección */
   const bubbles: Bubble[] = [
+    { id: 'buscar', label: 'Buscar', first: true, onOpen: () => setFinding(true) },
     { id: 'ruta', label: 'Ruta', onOpen: onRoute },
-    { id: 'reels', label: 'Reels', onOpen: () => onReels!(reelsOf(getState())) },
     { id: 'alfabetos', label: 'Alfabetos', onOpen: openSection('alfabetos') },
     { id: 'misiones', label: 'Misiones', onOpen: openSection('misiones') },
     { id: 'japon', label: 'Japón', img: `./cards/zona-${zone.id}.webp`, onOpen: openSection('japon') },
     { id: 'vocabulario', label: 'Vocabulario', onOpen: openSection('vocabulario') },
+    { id: 'reels', label: 'Reels', onOpen: () => onReels!(reelsOf(getState())) },
     { id: 'karaoke', label: 'Karaoke', onOpen: openSection('karaoke') },
     { id: 'historietas', label: 'Historietas', onOpen: openSection('historietas') },
     { id: 'guerrilla', label: 'Viajes', onOpen: () => openTopic(topicsOf('viaje')[0]) },
@@ -151,13 +155,14 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
       <NextStop start={start} onOpen={onRoute} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       {accountsEnabled && <StreakOffer />}
-      {/* Los headers a todo el ancho (misiones, reels y gangas) nunca van seguidos: siempre hay tarjetas entre ellos */}
-      <ReelsSection onOpen={onReels!} />
       <MiniPill place="historia" />
+      {/* Los headers a todo el ancho (misiones, reels y gangas) nunca van seguidos: siempre hay tarjetas entre ellos */}
       <AlphabetsSection onScript={(id) => openSection(id)()} onOpen={openSection('alfabetos')} />
       <MissionsSection onOpen={openSection('misiones')} start={start} onRoute={onRouteNow} onRanking={onRanking} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
+      {/* Por la mitad de la página */}
+      <ReelsSection onOpen={onReels!} />
       {weekly('karaoke')}
       {weekly('historietas')}
       <TravelCard start={start} onOpen={openTopic} />
@@ -166,6 +171,7 @@ export function TopicsTab({ start, reels, from, onReels, home, open, place, kanj
       <PracticeCard start={start} level="N5" onOpen={openSection('N5')} />
       {unlocked.N4 && <PracticeCard start={start} level="N4" onOpen={openSection('N4')} />}
       <RouteCard start={start} onOpen={onRoute} />
+      {finding && <ReelsFinder start={start} onClose={() => setFinding(false)} />}
     </div>
   )
 }

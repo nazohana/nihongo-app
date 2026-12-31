@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { badgeTimes, saveBadgeTimes } from '../lib/unfinished'
 import './bubbles.css'
 
-export interface Bubble { id: string; label: string; /** Si no es la suya, public/burbujas/<id>.webp */ img?: string; onOpen: () => void; /** Cuándo se dejó en ella algo a medias, si sigue así: lleva un badge */ at?: number }
+export interface Bubble { id: string; label: string; /** Si no es la suya, public/burbujas/<id>.webp */ img?: string; onOpen: () => void; /** Cuándo se dejó en ella algo a medias, si sigue así: lleva un badge */ at?: number; /** Siempre delante, aunque otras se adelanten */ first?: true }
 
 /** De una burbuja a la siguiente, en px: lo que se busca. Lo menos es el ancho de cada una (bubbles.css) */
 const PITCH = 82
@@ -13,7 +13,7 @@ const PEEK = [.35, .65]
 export function Bubbles({ items: all }: { items: Bubble[] }) {
   // Primero, las que han tenido un badge hace menos, aunque ya no lo tengan; detrás, las demás en su orden
   const times = badgeTimes(), when = ({ id, at }: Bubble) => at ?? times[id] ?? 0
-  const items = [...all].sort((a, b) => when(b) - when(a)), order = items.map((b) => b.id).join()
+  const items = [...all].sort((a, b) => Number(!!b.first) - Number(!!a.first) || when(b) - when(a)), order = items.map((b) => b.id).join()
   useEffect(() => {
     const fresh = all.filter((b) => b.at && b.at !== times[b.id])
     if (fresh.length) saveBadgeTimes({ ...times, ...Object.fromEntries(fresh.map((b) => [b.id, b.at!])) })
