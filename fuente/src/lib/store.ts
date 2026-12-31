@@ -67,6 +67,8 @@ export interface State {
   review: Record<string, ReviewEntry>
   /** Quitadas de Repaso con «Aprendida»: cuándo. En negativo, cuándo se deshizo. Evita que vuelvan al sincronizar. */
   learned?: Record<string, number>
+  /** Lecciones guardadas en Favoritos, por id de reel (lib/reels.ts): cuándo. En negativo, cuándo se quitaron, para que no vuelvan al sincronizar */
+  saved: Record<string, number>
   errors: number
   answered: number
   studySeconds: number
@@ -98,6 +100,7 @@ const DEFAULT: State = {
   skills: {},
   completed: {},
   review: {},
+  saved: {},
   errors: 0,
   answered: 0,
   studySeconds: 0,
@@ -265,6 +268,16 @@ export function markLearned(ref: ItemRef): () => void {
     update((s) => { s.learned = { ...s.learned, [k]: -Date.now() }; if (entry) s.review[k] ??= entry })
     syncSoon()
   }
+}
+/** Guarda una lección en Favoritos o la quita */
+export function setSaved(id: string, on: boolean) {
+  update((s) => { s.saved = { ...s.saved, [id]: on ? Date.now() : -Date.now() } })
+  syncSoon()
+}
+/** Vuelve a dejarla donde estaba: con la fecha de antes */
+export function restoreSaved(id: string, at: number) {
+  update((s) => { s.saved = { ...s.saved, [id]: at } })
+  syncSoon()
 }
 /** Borra del todo entradas de Repaso (también las falladas). */
 export function dropReview(refs: ItemRef[]) {

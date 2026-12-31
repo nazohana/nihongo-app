@@ -22,14 +22,14 @@
 /* Bajo el texto, la trama se apaga para que se lea bien */
 .reel { position: relative; isolation: isolate; }
 .reel::before { content: ''; position: absolute; z-index: -1; inset: 45% 0 0; background: linear-gradient(to top, rgb(var(--shade)) 65%, rgb(var(--shade) / 0)); }
-.reel { box-sizing: border-box; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; justify-items: center; align-items: end; padding: calc(max(14px, var(--safe-top)) + 58px) 20px calc(max(20px, env(safe-area-inset-bottom)) + 28px); }
+.reel { box-sizing: border-box; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; justify-items: center; align-items: end; padding: calc(max(14px, var(--safe-top)) + 58px) 20px calc(max(20px, env(safe-area-inset-bottom)) + 40px); }
 .reel-in { display: flex; flex-direction: column; width: min(480px, 100%); height: 100%; min-height: 0; }
-.reel-in > .reel-art { flex: 0 1 auto; min-height: 120px; max-height: 58%; margin: auto; width: auto; max-width: 100%; border-radius: 24px; }
+.reel-in > .reel-art { flex: 0 9 auto; min-height: 120px; max-height: 58%; margin: auto; width: auto; max-width: 100%; border-radius: 24px; }
 .reel-in > .reel-art > img { border-radius: inherit; }
 .reel-over { display: flex; align-items: center; gap: 10px; margin-top: 20px; font-weight: 700; font-size: max(13px, calc(16px + var(--fs, 0px))); color: #ffd84d; }
 .reel-over b { padding: 3px 10px; border-radius: 999px; background: var(--green-soft); color: #40590f; font-size: .85em; }
 .reel h2 { margin: 6px 0 0; font: var(--font-big); font-size: min(var(--title-big), 10.5vw); letter-spacing: -.01em; }
-.reel-text { margin: 10px 0 18px; font-size: max(14px, calc(17px + var(--fs, 0px))); line-height: 1.4; overflow-y: auto; flex: 0 1 auto; min-height: 2.8em; }
+.reel-text { margin: 10px 0 6px; font-size: max(14px, calc(17px + var(--fs, 0px))); line-height: 1.4; overflow-y: auto; flex: 0 1 auto; min-height: 2.8em; }
 .reel .btn { flex: none; margin: 0; padding: 16px; font-size: max(15px, calc(18px + var(--fs, 0px))); }
 .reel-rate { flex: none; margin: 14px 0 0; text-align: center; font-size: max(12px, calc(15px + var(--fs, 0px))); }
 /* Arriba, siempre a la vista: cerrar o volver, y el buscador */
@@ -52,6 +52,20 @@
 .reels-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 44%), 1fr)); grid-auto-rows: max-content; gap: 14px; max-width: var(--col); margin: 0 auto; }
 .reels-grid .reel-card { width: 100%; }
 .reel-why { margin-top: -6px; font-weight: 500; font-size: max(12px, calc(13.5px + var(--fs, 0px))); line-height: 1.3; color: #ffe08a; overflow-wrap: anywhere; }
+/* Marcapáginas de Favoritos: 44px para tocarlo; el dibujo, en su esquina. Guardada, en verde */
+.reel-cell { position: relative; display: grid; }
+.reel-save { position: absolute; z-index: 2; right: 0; bottom: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; }
+.reel-save svg { width: 24px; overflow: visible; fill: rgb(48 28 18 / .55); stroke: #fff6e6; stroke-width: 2.6; stroke-linejoin: round; filter: drop-shadow(0 0 1px var(--ink)) drop-shadow(0 0 1px var(--ink)); transition: scale .12s; }
+.reel-save[aria-pressed=true] svg { fill: var(--green-mid); animation: reel-save .35s cubic-bezier(.2, 1.6, .4, 1); }
+.reel-save:active svg { scale: .88; }
+@keyframes reel-save { from { transform: scale(.7); } }
+/* Sin precio debajo, el texto le deja sitio */
+.reel-cell .reel-card:not(.shut) :is(.reel-name, .reel-why) { padding-right: 32px; }
+.reel-in .reel-save { inset: 6px 6px auto auto; width: 56px; height: 56px; }
+.reel-in .cut .reel-save { inset: -14px -6px auto auto; }
+.reel-in .reel-save svg { width: 34px; }
+.saved-none { display: grid; justify-items: center; gap: 18px; padding: 24px 0; text-align: center; line-height: 1.4; }
+.saved-none p { margin: 0; max-width: 34ch; }
 /* De una ruta sin abrir: el dibujo, apagado, y lo que cuesta */
 .reel-card.shut .reel-art > img { filter: grayscale(1) brightness(.75); }
 .reel-price { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -68,14 +82,14 @@
 .reel.on :is(.reel-over, h2, .reel-text) { animation: reel-up .4s ease-out .08s both; }
 @keyframes reel-art { from { transform: scale(.92); } }
 @keyframes reel-up { from { opacity: 0; transform: translateY(14px); } }
-@media (prefers-reduced-motion: reduce) { .reels-hint, .reel.on .reel-art, .reel.on :is(.reel-over, h2, .reel-text) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .reel-save svg, .reels-hint, .reel.on .reel-art, .reel.on :is(.reel-over, h2, .reel-text) { animation: none; } }
 /* Las cinco, enteras en la columna */
 @media (min-width: 720px) { .weekly-cards.row > .reel-card { flex: 1 1 0; min-width: 0; } }
 /* Móviles muy bajos: letra y márgenes menores, para que el texto quepa entero */
 @media (max-height: 640px) {
-  .reel-in > .reel-art { min-height: 90px; flex-shrink: 9; }
+  .reel-in > .reel-art { min-height: 90px; }
   .reel h2 { font-size: min(var(--title-big), 9vw); }
-  .reel-text { margin: 6px 0 12px; font-size: max(14px, calc(15px + var(--fs, 0px))); }
+  .reel-text { margin: 6px 0 4px; font-size: max(14px, calc(15px + var(--fs, 0px))); }
   .reel .btn { padding: 12px; }
   .reel-rate { margin-top: 10px; }
 }
