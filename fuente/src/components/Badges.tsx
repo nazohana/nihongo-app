@@ -305,7 +305,7 @@ function SpiritSheet({ id, note }: { id: string; note?: string }) {
     <div className="makimono spirit-sheet">
       <Avatar key={id} of={id} />
       <h2 aria-live="polite" aria-label={photoName(id)}>
-        {jp ? <RomajiOn.Provider value={false}><Ja text={jp} /><span className="spirit-ro">{romajiName(jp)}</span></RomajiOn.Provider> : photoName(id)}
+        {jp ? <RomajiOn.Provider value={false}><small><Ja text={jp} /></small>{romajiName(jp)}</RomajiOn.Provider> : photoName(id)}
       </h2>
       {who && <p>{who}</p>}
       {on ? <p className="spirit-on"><span className="tag">Te acompaña</span></p> : <button className="btn primary" onClick={() => setPhoto(id)}>Pedir que me acompañe</button>}
