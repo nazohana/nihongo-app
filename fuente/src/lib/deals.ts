@@ -73,7 +73,7 @@ const PRODUCTS: Record<DealId, Kind> = {
   comida: { need: (_, s) => !!careOf(s)?.hunger, item: (s, today) => (careOf(s, today) ? foodProduct(FOODS[0], s, today) : null) },
   x2: { usual: true, need: (n) => n.rank, item: (_, today) => boostProduct(2, addDays(today, 1)), off: boosted },
   x3: { need: (n) => n.rank, item: (_, today) => boostProduct(3, addDays(today, 1)), off: boosted },
-  pieza: { usual: true, need: (n) => n.puzzle, item: (s, today) => { const [first] = pieceOffers(s, weekOf(today)); return first ? pieceProduct(first) : null } },
+  pieza: { usual: true, need: (n) => n.puzzle, item: (s, today) => { const first = pieceOffers(s, weekOf(today)).find((o) => !o.sold); return first ? pieceProduct(first) : null } },
   protector: { usual: true, need: (n) => n.streak, item: () => protectorProduct() },
 }
 const IDS = Object.keys(PRODUCTS) as DealId[]
