@@ -1,7 +1,7 @@
-"""Protector de racha: la llama con su escudo, con el fuego subiendo arremolinado.
+"""Protector de racha: la llama del icono (icons/protector.webp), de frente y sencilla, con su escudo verde y el fuego subiendo arremolinado.
   python3 scripts/protector.py /mnt/project-files/nihongo-app/tienda/protector/protector.png
 Deja en public/shop, con el fondo de los demás productos (productos.py), protector.webp (quieto) y protector-fuego.webp (animado, en bucle).
-El dibujo es uno solo. La cara, el cuerpo y el escudo (STILL) no se deforman; el fuego ondula con olas que suben, más cuanto más lejos está de ellos, y de las puntas se sueltan llamitas que giran y se apagan.
+El dibujo es uno solo. La cara, la base y el escudo (STILL) no se deforman; el fuego ondula con olas que suben, más cuanto más lejos está de ellos, y de las puntas se sueltan llamitas que giran y se apagan.
 Todo da un número entero de vueltas en el bucle, así que no se nota el corte. Necesita opencv-python-headless."""
 import sys
 import cv2
@@ -11,30 +11,30 @@ from espiritus import box, nobg, save
 from productos import SIZE, ground
 
 FRAMES, MS = 40, 75  # 3 s
-FILL, DOWN, RIGHT = .77, .055, .035  # alto del dibujo en la tarjeta, y un poco abajo y a la derecha, para que la etiqueta de la esquina no lo tape
+FILL, DOWN, RIGHT = .67, .07, .01  # alto del dibujo en la tarjeta, y un poco abajo: encima van las llamitas y la etiqueta de la esquina
 PAD = 120  # sitio por encima del dibujo
 # Lo que no se mueve, en puntos del dibujo original (1024 x 1024)
-STILL = [(480, 480), (560, 470), (690, 490), (720, 590), (830, 640), (840, 960), (320, 960), (350, 890), (440, 760), (500, 690), (460, 600)]
+STILL = [(505, 560), (610, 580), (720, 600), (830, 640), (830, 860), (200, 860), (225, 700), (330, 590), (400, 570)]
 # Llamitas: de qué punta salen, cuándo (vueltas), cuánto suben, tamaño y hacia dónde giran
-WISPS = [((490, 75), 0, 105, 24, 1), ((345, 215), .36, 150, 22, -1), ((672, 240), .62, 170, 23, 1), ((262, 345), .82, 140, 18, -1), ((752, 405), .18, 150, 17, 1)]
-INK, RED, ORANGE, YELLOW = (58, 32, 21), (216, 66, 32), (243, 135, 32), (255, 216, 98)
+WISPS = [((505, 150), .1, 70, 27, 1), ((300, 330), .43, 170, 28, -1), ((735, 330), .77, 180, 28, 1)]
+INK, GOLD, RED = (64, 30, 6), (251, 184, 36), (228, 78, 41)
 TAU = 2 * np.pi
 
 
 def reach(h, w):
-    """Cuánto se mueve cada punto: 0 en la cara, el cuerpo y el escudo; 1 en las puntas"""
+    """Cuánto se mueve cada punto: 0 en la cara, la base y el escudo; 1 en las puntas"""
     m = np.full((h, w), 255, np.uint8); cv2.fillPoly(m, [np.array(STILL) + (0, PAD)], 0)
-    d = np.clip(cv2.distanceTransform(m, cv2.DIST_L2, 5) / 330, 0, 1)
+    d = np.clip(cv2.distanceTransform(m, cv2.DIST_L2, 5) / 340, 0, 1)
     return cv2.GaussianBlur((d * d * (3 - 2 * d)).astype(np.float32), (0, 0), 14)
 
 
 def wave(a, k, t):
     """El dibujo en el momento t (0 a 1). Se mira de dónde viene cada punto."""
     h, w = a.shape[:2]; y, x = np.mgrid[:h, :w].astype(np.float32)
-    p = TAU * (y / 330 + t) + x / 150         # la ola grande, que sube una vez por bucle
-    q = TAU * (y / 170 + 2 * t) - x / 95      # y otra más corta, que riza las puntas
-    dx = k * (25 * np.sin(p) + 8 * np.sin(q))
-    dy = k * (13 * np.cos(p) + 6 * np.cos(q) + 6 * np.sin(TAU * t))
+    p = TAU * (y / 560 + t) + x / 420         # la ola grande, que sube una vez por bucle
+    q = TAU * (y / 300 + 2 * t) - x / 300      # y otra más corta, que riza las puntas
+    dx = k * (36 * np.sin(p) + 9 * np.sin(q))
+    dy = k * (12 * np.cos(p) + 4 * np.cos(q) + 12 * np.sin(TAU * t))
     return cv2.remap(a, np.float32(x + dx), np.float32(y + dy), cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT)
 
 
@@ -53,15 +53,15 @@ def wisps(shape_of, t):
     for (x, y), at, up, size, turn in WISPS:
         u = (t - at) % 1
         if u > .8: continue
-        u /= .8; s = size * np.sin(np.pi * min(1, u * .86 + .14)) ** .7
+        u /= .8; s = size * np.sin(np.pi * min(1, u * .93 + .07)) ** .8
         if s < 3: continue
-        c = np.array([x + turn * 20 * np.sin(TAU * u * .9), PAD + y + 30 - (up + 30) * u])
+        c = np.array([x + turn * 20 * np.sin(TAU * u * .9), PAD + y - up * u])
         r = -turn * .4 + turn * .4 * np.sin(TAU * u * .9 + .8); rot = np.array([[np.cos(r), np.sin(r)], [-np.sin(r), np.cos(r)]])
         shape = lambda k: [np.round((drop(s * k, turn) @ rot + c + (0, s * (k - 1) * .35)) * 16).astype(np.int32)]
-        cv2.fillPoly(a, shape(1), (*RED, 255), cv2.LINE_AA, 4)
-        cv2.fillPoly(a, shape(.66), (*ORANGE, 255), cv2.LINE_AA, 4)
-        cv2.fillPoly(a, shape(.34), (*YELLOW, 255), cv2.LINE_AA, 4)
-        cv2.polylines(a, shape(1), True, (*INK, 255), 2, cv2.LINE_AA, 4)
+        # Como la llama: contorno grueso, línea dorada y rojo
+        cv2.polylines(a, shape(1), True, (*INK, 255), 24, cv2.LINE_AA, 4)
+        cv2.fillPoly(a, shape(1), (*GOLD, 255), cv2.LINE_AA, 4)
+        cv2.fillPoly(a, shape(.6), (*RED, 255), cv2.LINE_AA, 4)
     return a
 
 
@@ -83,7 +83,7 @@ if __name__ == '__main__':
     ims = [frame(a, k, i / FRAMES, b, back) for i in range(FRAMES)]
     save(ims[0], '../shop/protector', 86)
     path = 'public/shop/protector-fuego.webp'
-    ims[0].save(path, save_all=True, append_images=ims[1:], duration=MS, loop=0, quality=76, method=6)
+    ims[0].save(path, save_all=True, append_images=ims[1:], duration=MS, loop=0, quality=76, method=4)
     print(path, len(ims))
     if len(sys.argv) > 2:  # muestra para revisar
         sheet = Image.new('RGB', (SIZE * 4, SIZE * 2))
