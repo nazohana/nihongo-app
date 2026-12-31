@@ -10,11 +10,11 @@ const SIZE = 24
 
 type Rgba = [number, number, number, number]
 const lin = (v: number) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
-/** El velo blanco de la barra (.topbar, en shop.css) */
+/** El velo beige de la barra (.topbar, en shop.css) */
 const VEIL = .2
-const veiled = (v: number) => lin(v + (255 - v) * VEIL)
+const veiled = (v: number, i: number) => lin(v + (PAPER[i] - v) * VEIL)
 /** Luminosidad de un color visto a través de la barra */
-const light = ([r, g, b]: Rgba) => .2126 * veiled(r) + .7152 * veiled(g) + .0722 * veiled(b)
+const light = ([r, g, b]: Rgba) => .2126 * veiled(r, 0) + .7152 * veiled(g, 1) + .0722 * veiled(b, 2)
 
 const colors = new Map<string, Rgba>()
 /** Un color de getComputedStyle: rgb(), rgba() o color(srgb …) */
