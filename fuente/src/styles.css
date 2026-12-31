@@ -929,16 +929,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .badge-count { font-size: max(10px, calc(17px + var(--fs, 0px))); color: var(--muted); }
 .badge-more { width: 100%; }
 .badge-modal { border-radius: 4px; }
-/* Carrusel del detalle: cada badge ocupa la pantalla entera y se pasa con el scroll del navegador */
-.carousel { display: block; place-items: normal; padding: 0; }
-.carousel-track { display: flex; width: 100%; height: 100%; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }
-.carousel-track::-webkit-scrollbar { display: none; }
-.carousel-slide { flex: 0 0 100%; box-sizing: border-box; display: grid; align-items: safe center; justify-items: center; overflow: hidden auto; padding: calc(20px + var(--safe-top)) 20px calc(84px + env(safe-area-inset-bottom)); scroll-snap-align: center; scroll-snap-stop: always; }
-.carousel-nav { position: absolute; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 4px; border: var(--border); border-radius: 28px; background: var(--card); font-weight: 700; }
-.carousel-nav span { min-width: 64px; text-align: center; }
-.carousel-nav button { width: 48px; height: 44px; font-size: 28px; line-height: 1; }
-.carousel-nav button:active { background: var(--green-soft); }
-.carousel-nav button:disabled { opacity: .3; }
 /* Detalle: --tx y --ty van de -1 a 1 según dónde esté el dedo */
 .tilt { width: min(300px, 80%); margin: 12px auto; perspective: 800px; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .tilt-in { position: relative; transform: rotateX(calc(var(--ty, 0) * -24deg)) rotateY(calc(var(--tx, 0) * 24deg)); filter: drop-shadow(calc(var(--tx, 0) * -12px) calc(8px - var(--ty, 0) * 10px) 7px rgba(70, 50, 38, .35)); transition: transform .5s cubic-bezier(.3, 1.5, .5, 1), filter .5s; animation: tilt-hello 1.4s ease-in-out .15s; }
@@ -998,6 +988,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .spirit-grid { display: grid; grid-template-columns: repeat(auto-fill, 80px); grid-auto-rows: 80px; justify-content: space-between; gap: 16px 10px; margin: 16px 0 12px; }
 .spirit-slot { position: relative; box-sizing: border-box; width: 80px; height: 80px; padding: 0; border: 2.5px solid var(--ink); border-radius: 50%; background: none; }
 .spirit-slot:has(.medal) { border: 0; }
+.spirit-slot[aria-pressed=true] { box-shadow: 0 0 0 4px var(--green); }
 .spirit-slot .spirit-clouds { inset: 0 1px; }
 .spirit-slot:not(:disabled):active { transform: scale(.94); }
 .spirit-slot:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }

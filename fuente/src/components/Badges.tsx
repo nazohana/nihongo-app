@@ -36,7 +36,8 @@ import './shop.css'
 import { Stone, StoneAwake, WholeStone } from './Stone'
 import { KindTag, SpiritButtons } from './Spirit'
 import { bodyImg, MOODS, type Mood } from '../data/spirits'
-import { spiritOf, startCare, useCare, useMood } from '../lib/spirits'
+import { spiritStory } from '../data/spiritStories'
+import { spiritOf, startCare, useMood } from '../lib/spirits'
 import { tiltEvents } from './tilt'
 import { DEFAULT_NAME, markSeen, NAME_MAX, inRanking, RANKING_NOTICE, setName, setPhoto, setShowRomaji, studyDay, useStore } from '../lib/store'
 import type { StartQuiz } from '../App'
@@ -52,13 +53,13 @@ export function Badge({ id, className = '', loop, mood }: { id: string; classNam
 
 
 /** Imagen de perfil: el espíritu que acompaña, de cerca, con la cara de cómo está y con el marco ganado en el ranking del mes pasado. Una leyenda lleva siempre el suyo. */
-export function Avatar() {
-  const photo = useStore((s) => s.photo)
+export function Avatar({ of }: { /** Otro que se tiene, para verlo como si acompañara */ of?: string }) {
+  const worn = useStore((s) => s.photo), photo = of ?? worn
   const own = photo?.startsWith('leyenda/') ? badgeInfo(photo) : undefined
   const mine = useMyFrame()
   const { tier, ring } = own ?? mine
-  const mood = useCare()?.mood
-  return <Medal tier={tier} ring={ring} photo={photo ?? ''} mood={mood} cloudsUp={14} label={`Tu espíritu${mood ? `, ${MOODS[mood]}` : ''}, ${frameName(tier)}`} className="avatar" />
+  const shared = useMood(), mood = spiritOf(photo) ? shared : undefined
+  return <Medal tier={tier} ring={ring} photo={photo ?? ''} mood={mood} cloudsUp={14} label={`${of === undefined ? 'Tu espíritu' : photoName(of)}${mood ? `, ${MOODS[mood]}` : ''}, ${frameName(tier)}`} className="avatar" />
 }
 
 const daysText = (n: number) => `${n} ${n === 1 ? 'día' : 'días'}`
@@ -203,68 +204,33 @@ function useEscape(onClose: () => void) {
 /** Un espíritu que se tiene (note dice de dónde ha salido) o la piedra de la semana */
 interface Item { id: string; note: string; /** Piezas que se tienen */ count?: number }
 
-/** Detalle de los badges de la pantalla: se pasa de uno a otro deslizando, con las flechas de abajo o con las del teclado. */
-function Carousel({ items, start, onClose }: { items: Item[]; start: string; onClose: () => void }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [at, setAt] = useState(() => Math.max(0, items.findIndex((i) => i.id === start)))
-  const first = useRef(at)
-  const close = () => { replayGlow(); onClose() }
-  useEscape(close)
-  useLayoutEffect(() => { ref.current!.scrollLeft = first.current * ref.current!.clientWidth }, [])
-  const go = (step: number) => {
-    const el = ref.current!, to = Math.round(el.scrollLeft / el.clientWidth) + step
-    el.scrollTo({ left: to * el.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-  }
-  useEffect(() => {
-    const k = (e: KeyboardEvent) => {
-      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
-      if (step) { e.preventDefault(); go(step) }
-    }
-    window.addEventListener('keydown', k)
-    return () => window.removeEventListener('keydown', k)
-  }, [])
-  return (
-    <div className="modal carousel" role="dialog" aria-modal="true" aria-label="Detalle del espíritu">
-      <div ref={ref} className="carousel-track" onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
-        {items.map((item, i) => (
-          <div key={item.id} className="carousel-slide" inert={i !== at} onClick={close}>
-            {Math.abs(i - at) < 2 && <BadgeCard item={item} onClose={close} />}
-          </div>
-        ))}
-      </div>
-      {items.length > 1 && (
-        <div className="carousel-nav">
-          <button onClick={() => go(-1)} disabled={at === 0} aria-label="Espíritu anterior">‹</button>
-          <span aria-live="polite">{at + 1} / {items.length}</span>
-          <button onClick={() => go(1)} disabled={at === items.length - 1} aria-label="Espíritu siguiente">›</button>
-        </div>
-      )}
-    </div>
-  )
-}
-
 /** Pergamino tumbado (makimono) de la piedra: beige, gastado y con el marco rojo, igual para kamis y yokais */
 const SpiritScroll = ({ title, children }: { title?: string; children: ReactNode }) => (
   <div className="makimono">{title && <b>{title}</b>}<p>{children}</p></div>
 )
 
-function BadgeCard({ item: { id, note, count }, onClose }: { item: Item; onClose: () => void }) {
+/** Detalle de lo que hay en el módulo de Perfil */
+function BadgeDetail({ item: { id, note, count }, onClose }: { item: Item; onClose: () => void }) {
   const mood = useMood()
+  const close = () => { replayGlow(); onClose() }
+  useEscape(close)
   return (
-    <div className={`modal-card badge-modal badge-modal-${badgeInfo(id)?.tier}`} onClick={(e) => e.stopPropagation()}>
-      {count !== undefined ? (
-        <>
-          <Stone week={id.split('/')[0]} count={count} className="puzzle-big" />
-          <p className="badge-es"><b>{count} de {PIECES} piezas místicas</b></p>
-        </>
-      ) : (
-        <>
-          <BigBadge id={id} mood={mood} />
-          <BadgeCaption id={id} />
-        </>
-      )}
-      <p className="muted">{note}</p>
-      <button className="btn primary wide" onClick={onClose}>Cerrar</button>
+    <div className="modal" role="dialog" aria-modal="true" aria-label="Detalle del espíritu" onClick={close}>
+      <div className={`modal-card badge-modal badge-modal-${badgeInfo(id)?.tier}`} onClick={(e) => e.stopPropagation()}>
+        {count !== undefined ? (
+          <>
+            <Stone week={id.split('/')[0]} count={count} className="puzzle-big" />
+            <p className="badge-es"><b>{count} de {PIECES} piezas místicas</b></p>
+          </>
+        ) : (
+          <>
+            <BigBadge id={id} mood={mood} />
+            <BadgeCaption id={id} />
+          </>
+        )}
+        <p className="muted">{note}</p>
+        <button className="btn primary wide" onClick={close}>Cerrar</button>
+      </div>
     </div>
   )
 }
@@ -282,27 +248,26 @@ function useThisWeek(): Item {
   return won ? { id: won.id, note: `Invocado el ${dayName(won.day)}` } : { id: weekBadge(week), count, note: 'Cada día de estudio de esta semana te da una.' }
 }
 
-/** La piedra, con cada pieza en su sitio. Al completarla sale el espíritu. En su sección (sin onMore) va más pequeña y sin salir de la niebla. */
-function WeekPuzzle({ onMore }: { onMore?: () => void }) {
+/** En Perfil: la piedra, con cada pieza en su sitio. Al completarla sale el espíritu. */
+export function BadgesModule({ onMore }: { onMore: () => void }) {
   const item = useThisWeek(), mood = useMood()
   const [open, setOpen] = useState(false)
   const week = item.id.split('/')[0]
   return (
-    <section className={`card-section badge-section puzzle-card ${onMore ? '' : 'is-section'}`}>
+    <section className="card-section badge-section puzzle-card">
       <h2>{item.count === undefined ? 'El espíritu de la semana' : 'Invoca a tu espíritu'}</h2>
       {item.count !== undefined && <p className="muted stone-lead">Desbloquea las piezas místicas para invocar a tu espíritu.</p>}
       <div className="puzzle-row">
-        <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} mood={mood} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Stone week={week} count={item.count} still={!onMore} />}</button>
+        <button className="puzzle-btn" onClick={() => setOpen(true)}>{item.count === undefined ? <><Badge id={item.id} mood={mood} /><span className="stamp stamp-ok"><span>Obtenido</span></span></> : <Stone week={week} count={item.count} />}</button>
         <div>
           <SpiritScroll title={item.count === undefined ? weekTheme(week).es : '¿Quién duerme en la piedra?'}>{item.count === undefined ? 'Ya es tuyo. El lunes aparece otra piedra.' : missing(item.count)}</SpiritScroll>
         </div>
       </div>
-      {onMore && <button className="btn badge-more" onClick={onMore}>Ver espíritus</button>}
-      {open && <Carousel items={[item]} start={item.id} onClose={() => setOpen(false)} />}
+      <button className="btn badge-more" onClick={onMore}>Ver espíritus</button>
+      {open && <BadgeDetail item={item} onClose={() => setOpen(false)} />}
     </section>
   )
 }
-export const BadgesModule = ({ onMore }: { onMore: () => void }) => <WeekPuzzle onMore={onMore} />
 
 /** Los espíritus que se tienen, el gato el primero, y los que se pueden conseguir, del más fácil al más difícil. Los de las piedras de esta semana y las siguientes son una sorpresa: ni salen ni cuentan hasta que se invocan o pasa su semana. */
 function useSpirits() {
@@ -327,22 +292,46 @@ function SpiritFace({ id, mood }: { id: string; mood?: Mood }) {
   return legend ? <Medal tier={legend.tier} ring={legend.ring} photo={id} clouds={null} label="" className="" /> : <Face photo={id} mood={mood} />
 }
 
+/** El espíritu elegido abajo, en un pergamino: cómo es, su historia y, si no es quien acompaña, el botón para pedírselo */
+function SpiritSheet({ id, note }: { id: string; note?: string }) {
+  const on = useStore((s) => s.photo || '') === id
+  const b = badgeInfo(id), jp = b?.jp ?? ALL_SHOP_AVATARS.find((a) => id === `tienda/${a.id}`)?.jp
+  const [who, story] = spiritStory(id, spiritOf(id)?.art) ?? []
+  return (
+    <div className="makimono spirit-sheet">
+      <Avatar key={id} of={id} />
+      <h2 aria-live="polite">{b ? b.es : photoName(id)}</h2>
+      {jp && <div className="spirit-jp"><Ja text={jp} /></div>}
+      {who && <p>{who}</p>}
+      {on ? <p className="spirit-on">✓ Te acompaña</p> : <button className="btn primary" onClick={() => setPhoto(id)}>Pedir que me acompañe</button>}
+      {story && <><b>Su historia</b><p>{story}</p></>}
+      {note && <p className="spirit-from">{note}</p>}
+    </div>
+  )
+}
+
 export function BadgesView({ onBack }: { onBack: () => void }) {
-  const [open, setOpen] = useState<string | null>(null)
+  const photo = useStore((s) => s.photo) || ''
+  const [id, setId] = useState(photo)
+  const top = useRef<HTMLDivElement>(null)
   const { own, left } = useSpirits(), mood = useMood()
+  /** Abajo se elige y arriba se lee, así que se sube a verlo */
+  const pick = (to: string) => {
+    setId(to)
+    top.current!.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
   return (
     <div className="page">
       <Header title="Espíritus" jp="せいれい" onBack={onBack} />
-      <WeekPuzzle />
+      <div ref={top} className="spirit-top"><SpiritSheet id={id} note={own.find((i) => i.id === id)?.note} /></div>
       <section className="card-section badge-section">
         <h2>Tus espíritus <span className="badge-count">{own.length} de {own.length + left.length}</span></h2>
         <p className="muted">Se consiguen con la piedra de cada semana, en la tienda y subiendo de nivel. Las leyendas, con una racha de {LEGEND_MIN} días o más en el año: se entregan cuando termina.</p>
         <div className="spirit-grid">
-          {own.map(({ id }) => <button key={id} className="spirit-slot" onClick={() => setOpen(id)} aria-label={photoName(id)}><SpiritFace id={id} mood={mood} /><Clouds photo={id} /></button>)}
+          {own.map((i) => <button key={i.id} className="spirit-slot" onClick={() => pick(i.id)} aria-pressed={i.id === id} aria-label={photoName(i.id)}><SpiritFace id={i.id} mood={mood} /><Clouds photo={i.id} /></button>)}
           {left.map((id) => <button key={id} className="spirit-slot is-locked" disabled aria-label={`${photoName(id)}, por desbloquear`}><SpiritFace id={id} /></button>)}
         </div>
       </section>
-      {open !== null && <Carousel items={own} start={open} onClose={() => setOpen(null)} />}
     </div>
   )
 }

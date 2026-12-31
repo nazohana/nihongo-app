@@ -109,9 +109,21 @@
 .party-body:has(> .makimono) > .stone { --room: calc(100vh - 460px); align-self: center; width: clamp(180px, var(--room), min(560px, 100vw - 12px)); margin: 0 -12px; }
 @supports (height: 1dvh) { .party-body:has(> .makimono) > .stone { --room: calc(100dvh - 460px); } }
 .puzzle-btn:has(.stone) { width: min(360px, 75%); }
-.is-section .puzzle-btn:has(.stone) { width: min(336px, 70%); }
 .puzzle-row > div:has(.makimono) { width: 100%; }
 .badge-modal .stone.puzzle-big { width: min(420px, 100%); margin: 0 auto 4px; }
+
+/* La página Espíritus: el elegido, todo dentro de un pergamino a lo ancho (SpiritSheet, en Badges.tsx) */
+.spirit-top { scroll-margin-top: 90px; margin-bottom: 28px; }
+.makimono.spirit-sheet { width: 100%; padding: 58px 56px 46px; }
+.spirit-sheet .avatar { width: min(230px, 80%); margin: 0 auto 14px; }
+.spirit-sheet h2 { margin: 0; font: var(--font-big); color: #a32818; text-wrap: balance; }
+.spirit-jp { font-weight: 700; line-height: 1.9; }
+.spirit-sheet b { margin-top: 20px; }
+.spirit-sheet p { max-width: 520px; margin: 6px auto 0; line-height: 1.5; text-wrap: pretty; }
+.spirit-sheet .spirit-from { margin-top: 16px; opacity: .75; }
+.spirit-sheet .btn { margin-top: 14px; }
+.spirit-sheet .spirit-on { margin-top: 14px; font-weight: 700; color: #3f6212; }
+@media (max-width: 600px) { .makimono.spirit-sheet { padding-inline: 44px; } }
 
 /* Cuidado del espíritu, en Perfil (Spirit.tsx) */
 .spirit-card { display: block; padding: 40px 46px; margin-bottom: 24px; background: none; font: inherit; text-align: left; cursor: pointer; }
