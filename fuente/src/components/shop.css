@@ -207,21 +207,14 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-art > img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 /* La pieza mística, en su ventana de compra */
 .shop-art > .puzzle { width: 80%; }
-/* Todos los productos, como los espíritus: un círculo que levita sobre su color (Medal.tsx) */
+/* Todos los productos, como los espíritus: un círculo sobre su color, siempre quieto (Medal.tsx) */
 .shop-medal { display: grid; place-items: center; width: 100%; aspect-ratio: 1; overflow: hidden; background: color-mix(in srgb, var(--c) 42%, #fff3d6); }
 .shop-medal > span { position: relative; box-sizing: border-box; width: 62%; aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 50%; background: var(--c); }
 .shop-medal.is-pic > span { width: 74%; overflow: hidden; }
 .shop-medal.is-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .medal-loose { position: absolute; left: -11%; top: -11%; width: 122%; height: 122%; max-width: none; object-fit: contain; }
-.shop-medal > span, .buy-sheet .spirit-big { animation: shop-float 4s ease-in-out infinite; }
-.shop-card:disabled .shop-medal > span { animation: none; }
 /* Con etiqueta, un poco más abajo para que no tape el dibujo */
 .shop-art:has(> .img-tag) .shop-medal { box-sizing: border-box; padding-top: 13%; }
-@keyframes shop-float { 0%, 100% { transform: translateY(3.4%); } 50% { transform: translateY(-3.4%); } }
-@media (prefers-reduced-motion: reduce) { .shop-medal > span, .buy-sheet .spirit-big { animation: none; } }
-/* A todo el ancho, para que las nubes también lo ocupen */
-.shop-art > .loose-piece { width: 100%; }
-.loose-piece .mist-stone > img { position: absolute; inset: 10%; width: 80%; height: 80%; aspect-ratio: 1; object-fit: contain; }
 .shop-info > .kind-tag { padding: 1px 8px; font-size: max(11px, calc(13.5px + var(--fs, 0px))); }
 .shop-info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; flex: 1; padding: 10px 12px 12px; container-type: inline-size; }
 .shop-info b { font-weight: 700; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.25; }
@@ -323,7 +316,6 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .buy-sheet { text-align: center; }
 .buy-sheet > p { max-width: 460px; margin: 12px auto 20px; font-size: max(14px, calc(18px + var(--fs, 0px))); line-height: 1.5; }
 .buy-sheet > p:last-child { margin-bottom: 8px; }
-.buy-sheet > .gourd.is-big { margin: 14px auto 10px; width: min(250px, 70%, 34vh); }
 .sheet-foot { text-align: center; }
 .sheet-foot .btn.wide + .btn.wide { margin-top: 12px; }
 .exp-over [lang] { display: inline-block; }

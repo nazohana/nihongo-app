@@ -1,5 +1,5 @@
 """Protector de racha: la llama del icono (icons/protector.webp), de frente y sencilla, con su escudo verde y el fuego subiendo arremolinado.
-  python3 scripts/protector.py /mnt/project-files/nihongo-app/tienda/protector/protector.png
+  python3 scripts/protector.py /mnt/project-files/nihongo-app/tienda/chicle/protector.png
 Deja en public/shop, con el fondo de los demás productos (productos.py), protector.webp (quieto) y protector-fuego.webp (animado, en bucle), y sin fondo protector-suelto.webp.
 El dibujo es uno solo. La cara, la base y el escudo (STILL) no se deforman; el fuego ondula con olas que suben, más cuanto más lejos está de ellos, y de las puntas se sueltan llamitas que giran y se apagan.
 Todo da un número entero de vueltas en el bucle, así que no se nota el corte. Necesita opencv-python-headless."""
@@ -14,10 +14,10 @@ FRAMES, MS = 40, 75  # 3 s
 FILL, DOWN, RIGHT = .67, .07, .01  # alto del dibujo en la tarjeta, y un poco abajo: encima van las llamitas y la etiqueta de la esquina
 PAD = 120  # sitio por encima del dibujo
 # Lo que no se mueve, en puntos del dibujo original (1024 x 1024)
-STILL = [(505, 560), (610, 580), (720, 600), (830, 640), (830, 860), (200, 860), (225, 700), (330, 590), (400, 570)]
+STILL = [(480, 505), (620, 510), (720, 600), (830, 640), (830, 860), (200, 860), (225, 700), (320, 560), (370, 520)]
 # Llamitas: de qué punta salen, cuándo (vueltas), cuánto suben, tamaño y hacia dónde giran
-WISPS = [((505, 150), .1, 70, 27, 1), ((300, 330), .43, 170, 28, -1), ((735, 330), .77, 180, 28, 1)]
-INK, GOLD, RED = (64, 30, 6), (251, 184, 36), (228, 78, 41)
+WISPS = [((545, 165), .1, 70, 27, 1), ((405, 295), .43, 170, 28, -1), ((690, 350), .77, 180, 28, 1)]
+INK, RED, GOLD = (53, 32, 26), (216, 74, 32), (232, 138, 48)
 TAU = 2 * np.pi
 
 
@@ -58,10 +58,10 @@ def wisps(shape_of, t):
         c = np.array([x + turn * 20 * np.sin(TAU * u * .9), PAD + y - up * u])
         r = -turn * .4 + turn * .4 * np.sin(TAU * u * .9 + .8); rot = np.array([[np.cos(r), np.sin(r)], [-np.sin(r), np.cos(r)]])
         shape = lambda k: [np.round((drop(s * k, turn) @ rot + c + (0, s * (k - 1) * .35)) * 16).astype(np.int32)]
-        # Como la llama: contorno grueso, línea dorada y rojo
-        cv2.polylines(a, shape(1), True, (*INK, 255), 24, cv2.LINE_AA, 4)
-        cv2.fillPoly(a, shape(1), (*GOLD, 255), cv2.LINE_AA, 4)
-        cv2.fillPoly(a, shape(.6), (*RED, 255), cv2.LINE_AA, 4)
+        # Como la llama: contorno y rojo, con el corazón naranja
+        cv2.polylines(a, shape(1), True, (*INK, 255), 15, cv2.LINE_AA, 4)
+        cv2.fillPoly(a, shape(1), (*RED, 255), cv2.LINE_AA, 4)
+        cv2.fillPoly(a, shape(.5), (*GOLD, 255), cv2.LINE_AA, 4)
     return a
 
 

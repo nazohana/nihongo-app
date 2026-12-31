@@ -1,6 +1,6 @@
-"""Bebidas de experiencia: corta las dos calabazas-cantimplora (X2, azul; X3, lila), dibujadas como las animaciones de los espíritus (cel de anime).
+"""Bebidas de experiencia: corta las dos calabazas-cantimplora (X2, azul; X3, lila), con el trazo, la forma y el relleno de los espíritus.
 Cada lámina, de 3x2, trae las seis poses del destape: cerrada, hinchada, salta el tapón (estirada), aplastada, rebote y abierta.
-  python3 scripts/calabazas.py /mnt/project-files/nihongo-app/tienda/calabazas
+  python3 scripts/calabazas.py /mnt/project-files/nihongo-app/tienda/chicle   (la del X2, ya pasada por scripts/tapon_x2.py)
 Deja en public/shop, sin fondo, la cerrada (x2.webp y x3.webp, cuadradas) y las seis en una tira (x2-destape.webp y x3-destape.webp), todas sobre el mismo punto del suelo.
 Imprime lo que mide cada casilla y la calabaza cerrada: van en CELL y REST, en components/Gourd.tsx."""
 import sys

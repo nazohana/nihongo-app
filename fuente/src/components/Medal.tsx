@@ -9,7 +9,7 @@ const LOOSE = {
 } as const
 export type LooseId = keyof typeof LOOSE
 
-/** Lo que llevan todas las tarjetas de la tienda, igual para espíritus y productos: un círculo que levita sobre su color. Es su única animación. */
+/** Lo que llevan todas las tarjetas de la tienda, igual para espíritus y productos: un círculo sobre su color. Nunca se animan (usuario, 2026-12-31). */
 export const Medal = ({ color, pic, children }: { color: string; /** Una ilustración con su fondo: recortada en el círculo */ pic?: boolean; children: ReactNode }) => (
   <span className={`shop-medal ${pic ? 'is-pic' : ''}`} style={{ '--c': color } as CSSProperties}><span>{children}</span></span>
 )
