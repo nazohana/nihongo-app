@@ -160,7 +160,7 @@ export function Rules() {
       <ul>
         <li>Hay dos tipos: los kamis, que son divinos, y los yokais, que son traviesos.</li>
         <li>Solo cuidas del que te acompaña en tu foto. Los demás descansan y no pasan hambre. Se cambia tocando la foto en Perfil.</li>
-        <li>Come cada día que terminas un test. Las preguntas de los Reels no lo alimentan. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa un día de hambre y se pone triste. Como mucho acumula {HUNGER_MAX}.</li>
+        <li>Come cada día que terminas un test o respondes {DAY_REELS} preguntas en los Reels. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa un día de hambre y se pone triste. Como mucho acumula {HUNGER_MAX}.</li>
         <li>Su cara y lo que te cuenta en Perfil cambian con el hambre, los exámenes y tu racha: con {GREAT_STREAK} días seguidos está entusiasmado, y si la cortas muchas veces se vuelve receloso.</li>
         <li>Un examen con menos del {BAD_EXAM}% de aciertos también lo pone triste, como un día de hambre.</li>
         <li>Se recupera de un día de hambre con cada día que practicas y con cada onigiri o dango. El onigiri es el favorito de los kamis y el dango, el de los yokais, pero los dos valen para cualquiera y alimentan un día. El día que se lo das está más feliz, aunque no practiques.</li>

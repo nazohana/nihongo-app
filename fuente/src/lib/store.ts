@@ -297,7 +297,7 @@ export function recordTest(test: TestRecord, completeIds: string[]) {
 
 /** Preguntas de los reels con las que el día cuenta como de estudio, sin hacer un test */
 export const DAY_REELS = 10
-/** Una pregunta de los reels respondida. Con la que hace DAY_REELS, el día cuenta para la racha y da su pieza; al espíritu no le da de comer (careOf) */
+/** Una pregunta de los reels respondida. Con la que hace DAY_REELS, el día cuenta para la racha da su pieza y da de comer al espíritu, como con un test */
 export function countReel() {
   update((s) => {
     const day = studyDay(), n = (s.reels[day] ?? 0) + 1
