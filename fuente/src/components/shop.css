@@ -203,6 +203,13 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-card:focus-visible, .shop-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .shop-card:disabled { box-shadow: none; cursor: default; }
 .shop-card:disabled .shop-art { filter: grayscale(.8); opacity: .6; }
+/* X2 y X3 con uno activo: en beige, no en gris */
+.shop-card.resting { background: #e9d9b8; }
+.shop-card.resting .shop-art { filter: none; opacity: 1; }
+.shop-card.resting .shop-medal { background: #dfcca4; }
+.shop-card.resting .shop-medal > span { border-color: #a08a66; background: #ecdcb8; }
+.shop-card.resting .shop-medal img { filter: grayscale(1) sepia(1) hue-rotate(-6deg) saturate(1.2) brightness(1.15); opacity: .8; }
+.shop-card.resting .price-cta { color: var(--ink); font-size: max(12px, calc(15px + var(--fs, 0px))); }
 .shop-art { display: block; }
 .shop-art > img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 /* La pieza mística, en su ventana de compra */

@@ -6,7 +6,7 @@ import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekBadge, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {
-  askBuy, avatarKey, balance, brokenStreak, boostTaken, buy, experienceKey, itemKey, pastAvatars, pieceOffers, protectors, useCart, useDone, type ExamLevel, type Product,
+  askBuy, avatarKey, balance, brokenStreak, boostTaken, buy, experienceKey, itemKey, pastAvatars, pieceOffers, protectors, useCart, useDone, type Boost, type ExamLevel, type Product,
 } from '../lib/pearls'
 import { dealsOf, withDeal } from '../lib/deals'
 import { boostProduct, foodProduct, pieceProduct, protectorProduct, type Item } from '../lib/products'
@@ -18,7 +18,7 @@ import type { Song } from '../lib/types'
 import { songOffer, weeklyStories } from '../lib/weekly'
 import { lastDay } from '../lib/year'
 import { markSeen, setPhoto, useStore } from '../lib/store'
-import { useToday } from '../lib/today'
+import { timeLeft, useBoost, useBoostEnd, useToday } from '../lib/today'
 import { Deadline } from './Deadline'
 import { photoName, Summon } from './Badges'
 import { BuyButton, useShort } from './BuyButton'
@@ -75,6 +75,21 @@ function Card({ p, note, kind, off, sold, wide }: { p: Product; note?: string; k
 }
 
 const ItemCard = ({ p, off, sold, wide }: { p: Item; off?: string; sold?: boolean; wide?: boolean }) => <Card p={p} note={p.note} kind={p.kind} off={off} sold={sold} wide={wide} />
+
+/** El X2 y el X3 mientras hay uno activo: en beige, sin poder comprarse y con el tiempo que le queda al activo */
+function RestingBoost({ n }: { n: Boost }) {
+  const active = useBoost(), until = useBoostEnd(), p = boostProduct(n)
+  return (
+    <button className="shop-card resting" disabled>
+      <span className="shop-art"><ProductArt p={p} />{active === n && <ImgTag text="Activo" />}</span>
+      <span className="shop-info">
+        <b><Ja text={p.title} /></b>
+        <small>{dotted(p.note)}</small>
+        <PriceCta off>{active ? timeLeft(until - Date.now()) : 'Mañana'}</PriceCta>
+      </span>
+    </button>
+  )
+}
 
 /** Experiencia: abre su detalle, también si aún no se vende o ya se tiene este mes */
 function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolean; wide: boolean; onOpen: () => void }) {
@@ -276,6 +291,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const need = (broken?.gap.length ?? 0) - shields
   const month = monthWord(today.slice(0, 7))
   const nextMonth = monthWord(addMonths(today.slice(0, 7), 1))
+  useBoost() // al acabarse, el X2 y el X3 vuelven a venderse sin salir de aquí
   const boosted = boostTaken(pearls)
   const week = weekOf(today)
   const completed = useStore((s) => s.completed)
@@ -287,7 +303,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const kamis = shopAvatars(today.slice(0, 7)).map(({ id }) => `tienda/${id}`)
   const past = pastAvatars({ days, pearls }).filter((id) => !(avatarKey(id) in pearls))
   // Las promociones van segundas, tras el primer apartado que haya: su cabecera no puede tocar la de la tienda ni la de otro apartado
-  const promosAfter = selling ? 'piezas' : !boosted ? 'x' : 'examen'
+  const promosAfter = selling ? 'piezas' : 'x'
   if (soon) return <SoonView today={today} onBack={() => setSoon(false)} />
   return (
     <div className="page shop">
@@ -305,15 +321,13 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
       )}
       {promosAfter === 'piezas' && <PromoSection list={PROMOS.filter((p) => p.url)} />}
 
-      {!boosted && (
-        <section className="card-section">
-          <h2>Más experiencia</h2>
-          <p className="muted">Empieza al comprarlo y dura 24 horas. Solo puede haber uno a la vez.</p>
-          <div className="shop-grid">
-            {([2, 3] as const).map((n) => <ItemCard key={n} p={withDeal(boostProduct(n), `x${n}`, deals)} />)}
-          </div>
-        </section>
-      )}
+      <section className="card-section">
+        <h2>Más experiencia</h2>
+        <p className="muted">Empieza al comprarlo y dura 24 horas. Solo puede haber uno a la vez.</p>
+        <div className="shop-grid">
+          {([2, 3] as const).map((n) => (boosted ? <RestingBoost key={n} n={n} /> : <ItemCard key={n} p={withDeal(boostProduct(n), `x${n}`, deals)} />))}
+        </div>
+      </section>
       {promosAfter === 'x' && <PromoSection list={PROMOS.filter((p) => p.url)} />}
 
       <section className="card-section">
@@ -321,7 +335,6 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         <p className="muted">También está al final de las rutas de cada nivel. A veces sale uno gratis en un omamori.</p>
         <div className="shop-grid"><ExamProduct level="N5" start={start} /><ExamProduct level="N4" start={start} /></div>
       </section>
-      {promosAfter === 'examen' && <PromoSection list={PROMOS.filter((p) => p.url)} />}
 
       <section className="card-section" id={SAVER_PLACE}>
         <h2>Protector de racha</h2>
