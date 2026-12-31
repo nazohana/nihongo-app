@@ -5,11 +5,11 @@ import { useBack } from '../lib/back'
 import { giftAfter, pointAt, spread, stepsOf, toPath, wayOf, type Step } from '../lib/route'
 import { TILES, tileBox, tileOf } from '../lib/routeArt'
 import { playPrize, stopPrizes } from '../lib/sounds'
-import { StepCard } from '../views/Route'
+import { BOUNCE, StepCard, TURN } from '../views/Route'
 import { OmamoriArt } from './LevelPath'
 import './way-sheet.css'
 
-/** Lo que dura cada paso, en ms, a la par que way-sheet.css: se acerca el mapa, sale cada patita, avanza el verde y crece la carta */
+/** Lo que dura cada paso, en ms, a la par que way-sheet.css: se acerca el mapa, se cierra la carta hecha (TURN, el de la Ruta), sale cada patita, avanza el verde y crece la carta */
 const ZOOM = 1200, PAW = 150, GREEN = 900
 /** Lo más que se espera a los dibujos */
 const LOAD_MAX = 3000
@@ -17,6 +17,9 @@ const LOAD_MAX = 3000
 const CARD = 88, GAP = .36
 /** Entre patita y patita, y lo que se aparta cada una del camino, en el mapa */
 const STRIDE = 27, ASIDE = 11
+
+/** El último paso de la hoja */
+const OPEN = 5
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -59,9 +62,12 @@ function walkOf(from: Step, to: Step) {
 /** Huella de gato, con los dedos hacia arriba */
 const PAW_ART = 'M0 -1C4.2 -1 8 3.4 8 6.8C8 9.8 5 10 0 10S-8 9.8 -8 6.8C-8 3.4 -4.2 -1 0 -1ZM-9.2 -1.6a2.5 3.3 -25 1 0 .1 0ZM-3.6 -5.4a2.7 3.6 -8 1 0 .1 0ZM3.6 -5.4a2.7 3.6 8 1 0 .1 0ZM9.2 -1.6a2.5 3.3 25 1 0 .1 0Z'
 
-/** Una carta, la misma que en la Ruta. Aquí no se toca */
-function Card({ step, at, look }: { step: Step; at: Point; look: 'done' | 'shut' | 'open' }) {
-  const open = look === 'open'
+/** Lo que se ve lleno del marco de la carta hecha antes de cerrarse: todo menos la última actividad */
+const LAST = { done: 7, total: 8 }
+
+/** Una carta, la misma que en la Ruta, sin su nota. Aquí no se toca */
+function Card({ step, at, look }: { step: Step; at: Point; look: 'last' | 'turn' | 'done' | 'shut' | 'open' }) {
+  const open = look === 'open', past = look === 'done' || look === 'turn'
   return (
     <div className={`way-card ${look === 'shut' ? 'is-wait' : ''}`} style={{ left: at[0], top: at[1] }} inert aria-hidden>
       {step.kind === 'gift' ? (
@@ -69,23 +75,23 @@ function Card({ step, at, look }: { step: Step; at: Point; look: 'done' | 'shut'
           <span className="step-tile"><OmamoriArt className="gift-art" color="azul" /></span>
           <span className="step-name">{step.name}</span>
         </div>
-      ) : <StepCard step={step} ok={look === 'done'} past={look === 'done'} now={open} move={open ? 'is-grow' : ''} />}
+      ) : <StepCard step={step} ok={past} past={past} now={open || look === 'last'} part={look === 'last' || look === 'turn' ? LAST : undefined} move={open ? 'is-grow' : look === 'turn' ? 'is-turn' : ''} />}
     </div>
   )
 }
 
 /**
- * «En ruta», en los Reels: al superar una carta, el mapa se acerca al tramo entre ella y la siguiente. Unas patitas de gato lo recorren, detrás avanza el verde y la carta nueva pasa de sepia a color.
+ * «En ruta», en los Reels: al superar una carta, el mapa se acerca al tramo entre ella y la siguiente. Su marco se cierra igual que en la Ruta, pero sin nota. Unas patitas de gato lo recorren, detrás avanza el verde y la carta nueva pasa de sepia a color.
  * El mapa de la Ruta hace luego su propia animación, sin patitas. Un toque antes de acabar lleva al final.
  */
 export function PathSheet({ from, to, onClose }: { from: Step; to: Step; onClose: () => void }) {
   const { a, b, line, paws } = useMemo(() => walkOf(from, to), [])
-  /** 0: el mapa de lejos; 1: se acerca y salen las patitas; 2: avanza el verde; 3: desbloqueada */
-  const [phase, setPhase] = useState(calm() ? 3 : 0)
+  /** 0: el mapa de lejos; 1: se acerca; 2: se cierra la carta hecha; 3: salen las patitas; 4: avanza el verde; 5: desbloqueada */
+  const [phase, setPhase] = useState(calm() ? OPEN : 0)
   const box = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null)
   // Los dibujos de las cartas: sin la marca, route.css los da por no llegados
   useEffect(() => world.current!.querySelectorAll<HTMLElement>('img').forEach((x) => { x.dataset.in = '' }), [])
-  const timers = useRef<number[]>([]), opened = useRef(Date.now()), done = phase === 3
+  const timers = useRef<number[]>([]), opened = useRef(Date.now()), done = phase === OPEN
   const [size, setSize] = useState(() => ({ w: innerWidth, h: innerHeight }))
   useEffect(() => { const on = () => setSize({ w: innerWidth, h: innerHeight }); addEventListener('resize', on); return () => removeEventListener('resize', on) }, [])
 
@@ -105,10 +111,13 @@ export function PathSheet({ from, to, onClose }: { from: Step; to: Step; onClose
     const go = () => {
       if (!on) return
       on = false
-      const walk = ZOOM * .7 + paws.length * PAW + 350
+      const turn = 250 + ZOOM * .85, walk = turn + TURN, green = walk + paws.length * PAW + 350
       wait(250, () => setPhase(1))
-      if (line.length) wait(250 + walk, () => setPhase(2))
-      wait(250 + (line.length ? walk + GREEN : ZOOM), () => setPhase(3))
+      wait(turn, () => setPhase(2))
+      // Suena al rebotar, como en la Ruta
+      wait(turn + BOUNCE, () => playPrize('encoge'))
+      if (line.length) { wait(walk, () => setPhase(3)); wait(green, () => setPhase(4)) }
+      wait(line.length ? green + GREEN : walk, () => setPhase(OPEN))
     }
     void Promise.all([...world.current!.querySelectorAll('img')].map((img) => img.decode().catch(() => undefined))).then(go)
     wait(LOAD_MAX, go)
@@ -119,7 +128,7 @@ export function PathSheet({ from, to, onClose }: { from: Step; to: Step; onClose
   const next = useCallback(() => {
     if (Date.now() - opened.current < 500) return
     if (done) onClose()
-    else { timers.current.forEach(clearTimeout); setPhase(3) }
+    else { timers.current.forEach(clearTimeout); setPhase(OPEN) }
   }, [done, onClose])
   useBack(true, next)
 
@@ -133,9 +142,9 @@ export function PathSheet({ from, to, onClose }: { from: Step; to: Step; onClose
           return mine.length > 0 && <div key={z.id} className="way-land" style={{ top: SHIFT[i], height: z.tall }}>{mine.map(({ k }) => <img key={k} style={tileBox(k, z)} src={tileOf(z.id, k)} alt="" />)}</div>
         })}
         {[...new Set(tiles.map((t) => t.i))].map((i) => { const l = lineOf(i), ys = l.map((p) => p[1]), t0 = Math.min(...ys), t1 = Math.max(...ys); return <svg key={i} className="way-line" style={{ top: t0, height: t1 - t0 }} viewBox={`0 ${t0} ${WIDE} ${t1 - t0}`} aria-hidden><path className="todo" d={toPath(l)} />{t1 > a[1] && <path className="green" d={toPath([...l.filter((p) => p[1] > a[1]), ...(t0 < a[1] ? [a] : [])])} />}</svg> })}
-        {line.length > 0 && svg(paws.map(({ at, turn }, k) => <g key={k} transform={`translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) rotate(${turn.toFixed(1)})`}><path className="paw" d={PAW_ART} style={{ animationDelay: `${ZOOM * .7 + k * PAW}ms` }} /></g>), 'paws')}
+        {line.length > 0 && svg(paws.map(({ at, turn }, k) => <g key={k} transform={`translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) rotate(${turn.toFixed(1)})`}><path className="paw" d={PAW_ART} style={{ animationDelay: `${k * PAW}ms` }} /></g>), 'paws')}
         {line.length > 0 && svg(<path className="green" d={toPath(line)} />, 'advance')}
-        <Card step={from} at={a} look="done" />
+        <Card step={from} at={a} look={phase < 2 ? 'last' : phase === 2 ? 'turn' : 'done'} />
         <Card step={to} at={b} look={done ? 'open' : 'shut'} />
       </div>
       <div className="way-end">

@@ -1016,6 +1016,18 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .party > .party-card > .party-body > * { flex: none; }
 .party > .party-card > .party-body::before, .party > .party-card > .party-body::after { content: ''; margin: auto; }
 @media (prefers-reduced-motion: reduce) { .party > .party-card.party-card { animation: none; } }
+/* Premios: color propio y trama japonesa (prizeBack, en lib/pattern.ts), que abajo se funde en el color para que se lea el texto */
+.prize-back { isolation: isolate; --light-text: #fff6e4; }
+.prize-back::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, rgb(var(--shade)) 32%, rgb(var(--shade) / .25) 55%); pointer-events: none; }
+.prize-back > .party-card { background: none; color: var(--light-text); }
+.prize-back .link { color: var(--light-text); text-decoration-color: currentColor; }
+.prize-back :is(.party-jp, .badge-new) { color: #ffd84d; }
+/* Un halo del color del fondo aparta la trama de las letras */
+.prize-back :is(h2, .party-jp, .badge-new, .badge-es, .party-text) { text-shadow: 0 0 3px rgb(var(--shade)), 0 0 6px rgb(var(--shade)), 0 0 12px rgb(var(--shade)); }
+.prize-back .scroll-text :is(.party-jp, .party-text) { text-shadow: none; }
+.prize-back .btn:not(.primary) { color: var(--ink); }
+.prize-back .scroll-text .party-jp { color: var(--red); }
+.prize-back .speed-lines path { fill: var(--light-text); }
 .party-body h2 { margin: 0; font: var(--font-big); letter-spacing: -.01em; text-wrap: balance; }
 .party-jp { margin: 0; font-weight: 800; font-size: max(16px, calc(22px + var(--fs, 0px))); color: var(--red); }
 .party-text { margin: 12px 0 0; }

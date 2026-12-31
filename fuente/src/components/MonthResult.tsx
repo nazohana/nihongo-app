@@ -34,7 +34,7 @@ export function MonthResult({ month, onClose }: { month: string; onClose: () => 
   const title = `Quedaste ${place}.º en el ranking de ${monthWord(month)}`
   return (
     <>
-      <Screen label={title} sound={won ? 'badge' : 'suerte'} ok={won ? '¡Soy lo más!' : '¡A por ello!'} onClose={onClose}>
+      <Screen label={title} prize={won ? 'marco' : undefined} sound={won ? 'badge' : 'suerte'} ok={won ? '¡Soy lo más!' : '¡A por ello!'} onClose={onClose}>
         {won ? <Podium place={place} /> : <Animo scene={scene} />}
         <h2>{title}</h2>
         {won
@@ -52,7 +52,7 @@ export function FrameWon({ month, onClose }: { month: string; onClose: () => voi
   const legend = useStore((s) => s.photo?.startsWith('leyenda/'))
   const now = monthWord(addMonths(month, 1))
   return (
-    <Screen label={`¡Marco de ${tier}!`} sound="marco" ok="¡Me encanta!" onClose={onClose}>
+    <Screen label={`¡Marco de ${tier}!`} prize="marco" sound="marco" ok="¡Me encanta!" onClose={onClose}>
       <h2>¡Marco de {tier}!</h2>
       <div className="medal-pop frame-prize"><FramedPhoto tier={tier} /></div>
       <p className="party-text">{legend

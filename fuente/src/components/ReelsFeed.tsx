@@ -77,8 +77,10 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
   /** Lo que mide una pantalla, con sus decimales: redondeado, tras muchos reels ya no cuadraría */
   const tall = () => box.current!.getBoundingClientRect().height
 
+  /** Respondida la última de la carta, a punto de abrir su resultado */
+  const ended = useRef(false)
   const restart = (m = mode) => {
-    live.current.at = 0; live.current.ups = 0
+    live.current.at = 0; live.current.ups = 0; ended.current = false
     box.current!.scrollTop = 0
     setNow(0); setUps(0); setItems(fresh(m)); setAnswered(new Set()); setRound((n) => n + 1)
   }
@@ -123,6 +125,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
     if (!el || s.at !== i) return
     const y = i * tall()
     if (!el.clientHeight || s.touching || document.querySelector('[aria-modal=true], .modal, .level-path, .quiz') || Math.abs(el.scrollTop - y) > 2) { wait.current = window.setTimeout(() => next(i), 700); return }
+    if (ended.current) return openCard()
     el.scrollTo({ top: y + tall(), behavior: calm() ? 'auto' : 'smooth' })
   }
   useEffect(() => {
@@ -170,9 +173,10 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
   /** Cuándo empezó la pregunta que se ve: su tiempo cuenta en el de la carta */
   const since = useRef(0)
   useEffect(() => { since.current = Date.now() }, [now, seen, round])
-  /** Se ha respondido la última: al llegar a su final, se abre solo el resultado */
-  const [ended, setEnded] = useState(false)
-  const openCard = () => { setEnded(false); start({ ...cardTest(card.current.step!), ended: true }) }
+  /** Respondida la última, se pasa directo al resultado: al acabar el espíritu, al deslizar o al volver a la pestaña. `tried`: ya se ha abierto; si se sale sin verlo (al no crear la cuenta), se queda el botón */
+  const [tried, setTried] = useState(false)
+  const openCard = () => { ended.current = false; setTried(true); start({ ...cardTest(card.current.step!), ended: true }) }
+  useEffect(() => { if (seen && !tried && items[now]?.stop === 'hecha') openCard() }, [seen, tried, items, now])
 
   /** El mismo de la Ruta: al abrirlo ya toca la carta siguiente */
   const openGift = () => { claimTopicOmamori(card.current.step!.topic.id); restart() }
@@ -185,7 +189,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
       setProgress({ done: c.done, total: c.total })
       setAnswered((all) => new Set(all).add(x.id))
       // Detrás de la última ya no hay más de esta carta
-      if (last) { setEnded(true); setItems((all) => [...all.slice(0, all.indexOf(x) + 1), stop('hecha')]) }
+      if (last) { ended.current = true; setTried(false); setItems((all) => [...all.slice(0, all.indexOf(x) + 1), stop('hecha')]) }
       return
     }
     setAnswered((all) => new Set(all).add(x.id))
@@ -206,7 +210,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
           const on = i === now, near = Math.abs(i - now) < 3, key = `${round}-${x.id}`, props = { 'aria-hidden': !on, 'data-feed': x.id }
           if (x.stop) return (
             <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={(mode === 'ruta' && card.current.step && patternOf(card.current.step.id)) || pillPattern({ lesson: true })}>
-              <div className="reel-in" inert={!on}><RouteStop kind={x.stop} on={on && seen} auto={ended} onGo={x.stop === 'hecha' ? openCard : x.stop === 'omamori' ? openGift : onRoute} onFree={() => choose('libre')} /></div>
+              {(x.stop !== 'hecha' || tried) && <div className="reel-in" inert={!on}><RouteStop kind={x.stop} onGo={x.stop === 'hecha' ? openCard : x.stop === 'omamori' ? openGift : onRoute} onFree={() => choose('libre')} /></div>}
             </section>
           )
           if (x.ask) return (

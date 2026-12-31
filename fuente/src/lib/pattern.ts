@@ -44,14 +44,15 @@ const made = new Map<string, CSSProperties>()
 /** Fondo de los dibujos de un tema o subtema de la Ruta; undefined si no es de ella */
 export function patternOf(id: string): CSSProperties | undefined {
   const topic = id.slice(0, 3), p = PATTERNS[topic]
-  if (!p) return
-  if (!made.has(topic)) {
-    const [, dark, w, h, lines, fill] = p
+  return p && backOf(topic, p, p[1])
+}
+function backOf(key: string, [, , w, h, lines, fill]: Pattern, dark: string) {
+  if (!made.has(key)) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * SCALE}" height="${h * SCALE}" viewBox="0 0 ${w} ${h}">${fill ? `<path d="${fill}" fill="#fff3d6" fill-opacity=".13"/>` : ''}${lines === 'olas' ? waves(dark) : lines ? `<path d="${lines}" fill="none" stroke="#e9b949" stroke-opacity=".5" stroke-width="1.3"/>` : ''}</svg>`
     const shade = [1, 3, 5].map((i) => parseInt(dark.slice(i, i + 2), 16)).join(' ')
-    made.set(topic, { '--shade': shade, backgroundColor: dark, backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, backgroundPosition: '50% 0' } as CSSProperties)
+    made.set(key, { '--shade': shade, backgroundColor: dark, backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, backgroundPosition: '50% 0' } as CSSProperties)
   }
-  return made.get(topic)
+  return made.get(key)!
 }
 const tile = (w: number, h: number, inner: string) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inner}</svg>`)}")`
 const line = (d: string, color = '#fff3d6', opacity = .26) => `<path d="${d}" fill="none" stroke="${color}" stroke-opacity="${opacity}" stroke-width="1.6" stroke-linejoin="round"/>`
@@ -95,6 +96,32 @@ const zoneBack = (id: string) => {
 export function homePattern(place: string, img: string): CSSProperties | undefined {
   const zone = img.startsWith('zona-'), back = zone ? zoneBack(img.slice(5)) : HOME[place.replace(/-n\d$/, '')]
   return back ? { backgroundImage: back, '--flat': zone || img === 'desbloqueo' ? 'linear-gradient(#000, #000)' : `url(./media/trama-${img}.webp)` } as CSSProperties : undefined
+}
+/** Fondo de las ventanas de premio (.prize-back, en styles.css): un color para cada uno y una trama que va con él. El omamori conserva su azul */
+const PRIZES = {
+  // Kikkō, el caparazón de la tortuga: larga vida y suerte
+  omamori: ['t13', '#1b3a66'],
+  // Shippō, los siete tesoros
+  perlas: ['t07', '#1b4f5e'],
+  // Yagasuri, las plumas de las flechas: deprisa
+  bebida: ['t12', '#7a2e24'],
+  // Asanoha, la hoja de cáñamo, que protege
+  protector: ['t02', '#24483b'],
+  // Igeta, el tejido de los pozos
+  examen: ['t11', '#5a3a1c'],
+  // Hishi, los rombos
+  piedra: ['t04', '#3a3160'],
+  // Tatewaku, el vapor que sube
+  espiritu: ['t06', '#5b2750'],
+  // Seigaiha, las olas
+  mensaje: ['t05', '#6b2c49'],
+  // Ichimatsu, el ajedrezado de Edo
+  marco: ['t01', '#6b3a14'],
+} as const
+export type Prize = keyof typeof PRIZES
+export const prizeBack = (prize: Prize) => {
+  const [from, dark] = PRIZES[prize]
+  return backOf(`premio-${prize}`, PATTERNS[from], dark)
 }
 /** Solo el color, para las cartas pequeñas del mapa */
 export const colorOf = (topic: string) => PATTERNS[topic]?.[0]

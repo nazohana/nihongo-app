@@ -1,3 +1,4 @@
+import { prizeBack } from '../lib/pattern'
 import { useEffect, useState } from 'react'
 import { useBack } from '../lib/back'
 import { Ja } from '../lib/furigana'
@@ -85,7 +86,7 @@ export function WelcomePearls({ onClose }: { onClose: () => void }) {
   useBack(true, onClose)
   const offer = `¡${zero ? 'Empieza' : 'Continúa'} tu japonés con ${INVITE_PEARLS} perlas de regalo!`
   return (
-    <div className="modal party">
+    <div className="modal party prize-back" style={prizeBack('perlas')}>
       <div className="modal-card party-card invite-modal invite-pearls" role="dialog" aria-modal="true" aria-label={`¡Irasshaimase! ${offer}`}>
         <div className="party-body">
           <PearlRain count={6} />
@@ -107,7 +108,7 @@ export function FriendModal({ onClose }: { onClose: () => void }) {
   useBack(true, close)
   const title = `¡${pearls} perlas para ti!`
   return (
-    <div className="modal party">
+    <div className="modal party prize-back" style={prizeBack('perlas')}>
       <div className="modal-card party-card invite-modal" role="dialog" aria-modal="true" aria-label={title}>
         <div className="party-body">
           <PearlRain count={6} />

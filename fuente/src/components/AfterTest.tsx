@@ -6,6 +6,7 @@ import { RATES, type Rate } from '../lib/opinion'
 import { level } from '../lib/store'
 import { Acting } from './Acting'
 import { Animo } from './Animo'
+import { prizeBack, type Prize } from '../lib/pattern'
 import type { Step } from '../lib/route'
 import { PathSheet } from './PathSheet'
 import { GoButton } from './GoButton'
@@ -24,8 +25,8 @@ export type AfterStep = { kind: 'nivel'; from: number; to: number; scene: Scene 
 export const AfterTest = ({ step, onClose, onRate, onRoute }: { step: AfterStep; onClose: () => void; /** Sin respuesta, se ha cerrado */ onRate: (answer?: Rate) => void; onRoute: () => void }) =>
   step.kind === 'camino' ? <PathSheet from={step.from} to={step.to} onClose={onClose} /> : step.kind === 'opinion' ? <RateIt onRate={onRate} /> : step.kind === 'avance' ? <Moved n={step.n} first={step.first} onClose={onClose} onRoute={onRoute} /> : step.kind === 'nivel' ? <Progress from={step.from} to={step.to} scene={step.scene} onClose={onClose} /> : <StreakUp from={step.from} to={step.to} scene={step.scene} onClose={onClose} />
 
-/** `sound`: el que suena al abrirse; `ok`, el texto del botón. Con `auto` pasa sola: el espíritu que sale y cuánto se queda, en ms (GoButton). */
-export function Screen({ label, sound, ok = 'Continuar', auto, onClose, children }: { label: string; ok?: string; sound?: PrizeSound; auto?: { scene: Scene; ms: number }; onClose: () => void; children: ReactNode }) {
+/** `sound`: el que suena al abrirse; `ok`, el texto del botón; `prize`, si es un premio, su fondo. Con `auto` pasa sola: el espíritu que sale y cuánto se queda, en ms (GoButton). */
+export function Screen({ label, sound, ok = 'Continuar', auto, prize, onClose, children }: { label: string; prize?: Prize; ok?: string; sound?: PrizeSound; auto?: { scene: Scene; ms: number }; onClose: () => void; children: ReactNode }) {
   const btn = useRef<HTMLButtonElement>(null)
   const opened = useRef(0)
   useEffect(() => { if (sound) playPrize(sound, .1) }, [sound])
@@ -36,7 +37,7 @@ export function Screen({ label, sound, ok = 'Continuar', auto, onClose, children
   const close = useCallback(() => { if (Date.now() - opened.current > 500) onClose() }, [onClose])
   useBack(true, close)
   return (
-    <div className="modal party">
+    <div className={`modal party ${prize ? 'prize-back' : ''}`} style={prize && prizeBack(prize)}>
       <div className="modal-card party-card after" role="dialog" aria-modal="true" aria-label={label}>
         <div className="party-body">{children}</div>
         {auto ? <GoButton {...auto} onGo={close} /> : <button ref={btn} className="btn primary wide" onClick={close}>{ok}</button>}
