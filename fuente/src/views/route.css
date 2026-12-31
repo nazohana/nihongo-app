@@ -27,9 +27,8 @@
 .trip { position: relative; overflow: hidden; overflow: visible clip; /* por los lados, el paisaje llega al borde de la pantalla */ }
 .lands { position: absolute; inset: 0; isolation: isolate; overflow: hidden; overflow: visible clip; }
 .land, .trip > .route-line, .trip > section { position: absolute; left: 0; width: 100%; }
-.land { background-repeat: no-repeat; }
 .land img { position: absolute; left: 0; width: 100%; }
-.land .side { top: 0; height: 100%; background: inherit; }
+.land .side { top: 0; height: 100%; }
 .trip-foot .side { position: absolute; top: 0; }
 .route-map .line-todo { stroke: #8a6a45; stroke-width: 9; stroke-dasharray: 1 24; opacity: .6; }
 .route-map .line-done { stroke: #58a618; stroke-width: 20; stroke-linecap: butt; }
@@ -45,6 +44,18 @@
 .trip-foot { position: absolute; z-index: -1; top: calc(100% - var(--wide) * .075); left: 0; width: 100%; pointer-events: none; }
 .trip-clouds { position: absolute; top: calc(100% - var(--wide) * .058 + 34px); left: 0; width: 100%; height: auto; min-height: 134px; /* hasta la barra, también en los móviles más estrechos */ object-fit: cover; object-position: 50% 0; pointer-events: none; }
 .trip-foot img { display: block; width: 100%; height: auto; }
+
+/* Mientras llegan los dibujos: el mapa, un solo fondo gris de lado a lado; las cartas y sus nombres, en gris (los grises de skeleton.css). Las que faltan al moverse por el mapa, igual */
+.page.route, .route-map > :is(img, .trip-foot), .lands, .route-line, .land img { transition: background-color .3s, opacity .3s; }
+.page.route.is-loading { background-color: #d8d5cf; animation: map-beat 1.5s ease-in-out infinite; }
+.is-loading :is(.lands, .trip-top, .trip-foot, .trip-clouds, .route-line), .land img:not([data-in]) { opacity: 0; }
+.land-wait { position: absolute; top: 0; left: -100vw; right: -100vw; background: #d8d5cf; }
+.land:not(:has(img:not([data-in]))) .land-wait { display: none; }
+.step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-tile { border-color: #aca8a1 !important; border-radius: var(--corner, 15px) !important; background: #bdb9b2 !important; box-shadow: none !important; }
+.step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-tile::before, .step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-tile.step-tile.step-tile::after { display: none; }
+.step:is(.is-loading *, :has(.step-tile img:not([data-in]))) :is(.step-tile > *, .step-roof, .grade) { visibility: hidden; }
+.step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-name { border-image-source: none !important; border-radius: 6px; background: #bdb9b2 !important; color: transparent; filter: none !important; }
+@keyframes map-beat { 50% { background-color: #e2dfd9; } }
 
 /* Punto del camino: una ficha cuadrada con canto, como la del test, y el nombre debajo */
 .step { position: absolute; left: 0; top: 0; translate: -50% calc(var(--coin) / -2); width: var(--coin); display: flex; flex-direction: column; align-items: center; }
@@ -145,7 +156,7 @@
 .more.done .more-animal { animation: none; }
 .more .step-name { z-index: 2; margin-top: calc(var(--coin) * -.2); max-width: none; white-space: nowrap; }
 @keyframes more-hop { 0%, 78%, 100% { transform: none; } 84% { transform: scale(1.06, .92); } 90% { transform: translateY(-9px) scale(.97, 1.04); } 96% { transform: scale(1.03, .97); } }
-@media (prefers-reduced-motion: reduce) { .step.now .step-tile::before, .more-animal { animation: none; } .trip .route-line.is-done { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .step.now .step-tile::before, .more-animal, .page.route.is-loading { animation: none; } .trip .route-line.is-done { transition: none; } }
 /* El omamori del camino: redondo como los demás, con el amuleto girado y sobresaliendo. Listo, a color y con el aro si es lo que toca */
 .step.is-gift .step-tile { display: grid; place-items: center; }
 .step.is-gift.ready.ready .step-tile { background: #ffd84d; }

@@ -1,7 +1,7 @@
 /**
  * Los módulos de una pantalla que aún no tienen sus dibujos se ven como su silueta en gris (components/skeleton.css).
  * Salen uno a uno (STEP) y cada vez más tenues; cada cual pasa a ser el de verdad en cuanto llegan sus dibujos.
- * Se mira cada módulo una sola vez, al entrar en la pantalla. La Ruta no lo usa: su mapa llega borroso y se va aclarando.
+ * Se mira cada módulo una sola vez, al entrar en la pantalla. La Ruta no lo usa: tiene el suyo (route.css).
  */
 const MODULES = '.bubbles, .weekly, .hero-head, .sub-card, .topic-card, .shop-card, .continue-card, .prize-banner, .profile-card, .duel-banner, .shop-banner, .invite-card'
 /** Como mucho, esto (ms): sin conexión no se queda en gris */
