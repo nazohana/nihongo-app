@@ -90,7 +90,7 @@
 .test .pill-text h2 { font-size: min(var(--title-big), 7.4cqw); line-height: 1.2; }
 .test .pill-text h2 rt, .pill-context rt { color: inherit; }
 .full.test .pill-sign { min-height: 0; }
-.full.test .pill-sign.long { display: block; align-content: center; font-size: min(38px, 8.2cqw, 5vh); line-height: 1.35; text-wrap: balance; }
+.full.test .pill-sign.long { display: block; align-content: center; font-size: min(42px, 9.4cqw, 5.2vh); line-height: 1.35; text-wrap: balance; }
 .full.test .pill-sign.long:has(ruby) { line-height: 1.75; }
 .pill-context { margin: 8px 0 0; text-align: center; font-weight: 500; font-size: max(14px, calc(17px + var(--fs, 0px))); line-height: 1.35; }
 .pill-listen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
@@ -113,7 +113,6 @@
 /* Pantallas bajas: desde más arriba y todo más junto */
 @media (max-height: 780px) {
   .full.test .pill-ask { gap: 12px; padding-top: 0; }
-  .full.test .pill-text h2 { font-size: min(var(--title-big), 6.4cqw); }
   .full.test .pill-sign { margin-top: 6px; font-size: min(150px, var(--fit) / var(--n), 13vh); }
   .full.test .pill-sign.long { font-size: min(38px, 6.6cqw, 4vh); }
   .full.test .pill-options { gap: 8px; }
@@ -130,3 +129,21 @@
 .full .pill-over { justify-content: center; }
 .full.history .pill-text h2 { justify-content: center; }
 @media (max-height: 780px) { .full.history .pill-sign { min-height: 60px; } }
+/* En los reels la pregunta entera va en el titular, tan grande como quepa: MiniPill.tsx baja --ask solo si algo no cabe */
+.mini-pill.full .pill-text h2 { font-size: var(--ask, var(--title-big)); line-height: 1.14; text-wrap: balance; }
+.mini-pill.full .pill-text h2[lang] { line-height: 1.5; font-size: var(--ask, min(var(--title-big), 9cqw)); }
+.mini-pill.full .pill-text h2:has(.ro) { line-height: 1.9; }
+.full .pill-over { flex: none; }
+.full .pill-over > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Sin nada debajo del titular, va en medio */
+.full.solo .pill-text h2 { margin-block: auto; }
+.mini-pill.full .panels { min-height: calc(min(26vh, 60cqw) * var(--sq, 1)); }
+.mini-pill.full .panels-3 { min-height: 31cqw; }
+.mini-pill.full .pill-options.pics .pic { height: calc(min(38cqw, 17vh) * var(--sq, 1)); }
+.mini-pill.full .pill-ask:has(.pics) .pill-sign:not(.long) { font-size: calc(min(80px, var(--fit) / var(--n), 9.5vh) * var(--sq, 1)); }
+.mini-pill.full.history .pill-sign:not(.long) { font-size: calc(min(96px, var(--fit) / var(--n), 14vh) * var(--sq, 1)); }
+.mini-pill.full.history .pill-sign:not(.long):has(.ro) { font-size: calc(min(80px, .8 * var(--fit) / var(--n), 12vh) * var(--sq, 1)); }
+.mini-pill.full .pill-listen { margin-top: 12px; }
+/* Una frase de una lección, en varias líneas y grande */
+.mini-pill.full.lesson .pill-sign.long { display: block; align-content: center; font-size: min(42px, 9.4cqw, 5.2vh); line-height: 1.75; text-wrap: balance; }
+.mini-pill.full .pill-sign.long:has(.ro) { line-height: 2; }

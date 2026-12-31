@@ -52,7 +52,7 @@ export function Rules() {
       <ul>
         <li>Cada acierto da <Xp n={XP_HIT} />. Si no fallas ninguna, <Xp n={XP_PERFECT} /> más.</li>
         <li>Terminar un test da siempre al menos <Xp n={XP_MIN} />, aunque falles casi todo.</li>
-        <li>Acertar una mini pill da <Xp n={PILL_XP} />, sin multiplicar.</li>
+        <li>Acertar una pregunta rápida, en los Reels o en Temas, da <Xp n={PILL_XP} />, sin multiplicar.</li>
         <li>El nivel sale de toda la experiencia que has ganado y no se reinicia nunca.</li>
       </ul>
       <Rows head={['Nivel', 'XP en total']} rows={LEVELS.map((n) => [n, <Xp n={levelXp(n)} />])} />

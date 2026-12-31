@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Es, Ja, RomajiOn, toPlain } from '../lib/furigana'
 import { sceneMs, sceneOf, type Scene } from '../lib/animos'
 import { pillPattern } from '../lib/pattern'
@@ -16,6 +16,9 @@ const PRAISE = ['¡Muy bien!', '¡Eso es!', '¡Bravo!', '¡Así se hace!', '¡Ge
 const CHEER = ['¡Ánimo!', '¡Casi!', '¡Tú puedes!', '¡No te rindas!']
 /** Lo que se ve la corrección antes de que salga el espíritu, en ms; con un fallo, más, para ver cuál era */
 const SHOWN = { ok: 650, bad: 1300 }
+
+/** Lo más pequeño que puede ser el titular en los reels, en px, y hasta dónde baja antes de encoger lo demás */
+const ASK_MIN = 20, ASK_GOOD = 28
 
 /** Cuántas letras ocupa lo que va en grande: las de su furigana miden la mitad */
 const signLength = ({ prompt }: Pill) => Math.max(1, toPlain(prompt).length, prompt.replace(/[^{]*\{([^}]*)\}[^{]*/g, '$1').length / 2)
@@ -38,6 +41,29 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
   }, [listen])
   // Al pasar de reel o al responder se calla
   useEffect(() => (listen ? stopSpeaking : undefined), [listen])
+
+  // En los reels, el titular va lo más grande que quepa, hasta el título grande del sistema
+  useLayoutEffect(() => {
+    const el = box.current!
+    if (place !== 'reels') return
+    const ask = el.querySelector<HTMLElement>('.pill-ask')!, text = el.querySelector<HTMLElement>('.pill-text')!, h2 = text.querySelector('h2')!
+    const over = () => ask.scrollHeight > ask.clientHeight + 1 || text.scrollHeight > text.clientHeight + 1 || h2.scrollWidth > h2.clientWidth + 1
+    const fit = () => {
+      if (!el.clientHeight) return
+      el.style.removeProperty('--ask'); el.style.removeProperty('--sq')
+      let size = parseFloat(getComputedStyle(h2).fontSize)
+      const shrink = (min: number) => { while (over() && size > min) el.style.setProperty('--ask', `${size = Math.max(min, size - 2)}px`) }
+      shrink(ASK_GOOD)
+      // Antes que un titular pequeño, ilustraciones y palabra algo menores
+      for (let q = .92; over() && q > .6; q -= .08) el.style.setProperty('--sq', q.toFixed(2))
+      shrink(ASK_MIN)
+    }
+    const watch = new ResizeObserver(fit)
+    watch.observe(el)
+    let on = true
+    document.fonts?.ready.then(() => on && fit())
+    return () => { on = false; watch.disconnect() }
+  }, [pill, romaji])
 
   /** Otra pregunta en la misma tarjeta */
   const renew = () => { setAnswer(null); setDone(false); setPill(newPill(place)) }
@@ -68,14 +94,14 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
     return () => watch.disconnect()
   }, [answer])
 
-  const { test, images } = pill, long = test && toPlain(pill.prompt).length > (pill.ja ? 7 : 12), pics = !!pill.options[0].img, rich = pill.words || pill.lesson || test
+  const { test, images } = pill, long = !!pill.lesson || (test && toPlain(pill.prompt).length > (pill.ja ? 7 : 12)), pics = !!pill.options[0].img, rich = pill.words || pill.lesson || test
   return (
     <RomajiOn value={romaji || !!pill.romaji}>
-    <section ref={box} tabIndex={-1} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${test ? 'test' : pill.history || pill.lesson ? 'history' : ''} ${pill.lesson ? 'lesson' : ''} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern(pill)} aria-label="Mini pill">
+    <section ref={box} tabIndex={-1} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${test ? 'test' : pill.history || pill.lesson ? 'history' : ''} ${pill.lesson ? 'lesson' : ''} ${pill.prompt || images || pill.speak ? '' : 'solo'} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern(pill)} aria-label="Pregunta rápida">
       <div className="pill-ask" inert={done}>
         <div className="pill-text">
-          <p className="pill-over"><span>Mini pill · {pill.script}</span><span className="pill-prize"><Xp n={PILL_XP} sign="+" /></span></p>
-          <h2>{pill.lesson || test ? <Es text={pill.title} /> : pill.title}</h2>
+          <p className="pill-over"><span>{pill.script}</span><span className="pill-prize"><Xp n={PILL_XP} sign="+" /></span></p>
+          <h2 lang={pill.titleJa ? 'ja' : undefined}>{pill.titleJa ? <Ja text={pill.title} /> : pill.lesson || test ? <Es text={pill.title} /> : pill.title}</h2>
           {images && <Panels images={images} focus={pill.focus} />}
           {pill.speak && <div className="pill-listen"><button className="play" onClick={() => speak(pill.speak!)}><Icon name="audio" size={34} /> Escuchar</button><button className="play slow" onClick={() => speak(pill.speak!, .55)}>🐢 Lento</button></div>}
           {pill.prompt && <div className={`pill-sign ${long ? 'long' : ''}`} lang={pill.ja ? 'ja' : undefined} style={{ '--n': signLength(pill) } as CSSProperties}>{pill.prompt.includes('{') || (test && pill.ja) ? <Ja text={pill.prompt} /> : pill.prompt}</div>}

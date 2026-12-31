@@ -20,7 +20,7 @@ export function DayGoal() {
   }, [full, today])
   const run = streak > 1 ? `Llevas ${streak} días` : 'Empieza hoy'
   const text = full ? <><b>¡Racha a salvo!</b> {run}</>
-    : safe ? <><b>¡Completa {DAY_REELS}!</b> Hoy ya estás a salvo</>
+    : safe ? <><b>¡Completa {DAY_REELS}!</b> Racha a salvo</>
       : streak ? <b>¡Completa {DAY_REELS} y salva la racha!</b> : <b>¡Completa {DAY_REELS} y empieza tu racha!</b>
   return (
     <div className={`day-goal ${full ? 'goal-done' : ''} ${party ? 'goal-party' : ''}`}>
