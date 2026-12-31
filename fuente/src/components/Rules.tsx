@@ -5,7 +5,7 @@ import { DAILY_PEARLS, DEAL_OFF } from '../data/deals'
 import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, LEVEL_AVATARS, PRICES } from '../data/shop'
 import { BAD_EXAM, GREAT_STREAK, HUNGER_MAX } from '../lib/spirits'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
-import { DUEL_DECLINED, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
+import { DUEL_DECLINED, DUEL_DRAW, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { DIRECT_IN, DIRECT_PEARLS, INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
 import { PRACTICES } from '../lib/missions'
 import { WEEKLY_TIMES, EXAM_CHANCE, LEVEL_PEARLS, OMAMORI, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, X2_CHANCE, type OmamoriColor } from '../lib/pearls'
@@ -152,7 +152,7 @@ export function Rules() {
       <h4>La piedra de la semana</h4>
       <ul>
         <li>Cada lunes aparece una piedra sagrada que guarda a un espíritu. No se sabe quién es hasta que la completas.</li>
-        <li>Se rompió en {PIECES} piezas místicas. El primer test de cada día da una, que sale después del resultado. Si aún no has hecho ninguno, también la dan {DAY_REELS} preguntas de los Reels. También salen en algunos omamoris y se venden en la tienda.</li>
+        <li>Se rompió en {PIECES} piezas místicas. El primer test de cada día da una, que sale después del resultado y de los demás premios. Si aún no has hecho ninguno, también la dan {DAY_REELS} preguntas de los Reels. También salen en algunos omamoris y se venden en la tienda.</li>
         <li>Al juntarlas, la piedra se ilumina e invocas a su espíritu, que es tuyo para siempre. El lunes aparece otra.</li>
       </ul>
 
@@ -188,7 +188,7 @@ export function Rules() {
       <ul>
         <li>Toca a un rival del ranking para retarle. Solo se puede con los que llevan «Retar» al lado. Los rivales a los que superes también pueden retarte a ti: una vez por semana cada uno y {WEEK_CALLS} entre todos. El último de la clasificación puede hacerlo dos veces y, con esa segunda, son {WEEK_CALLS + 1} como máximo. Si no superas a nadie, nadie te reta.</li>
         <li>Cada uno hace un test de su nivel, con las rutas que ya ha empezado y el mismo número de preguntas. Quien reta puede hacerlo al momento, sin esperar respuesta, y el otro al aceptar. También podéis dejarlo para más tarde: el plazo es de {DUEL_HOURS} horas desde que envías el reto o respondes al que recibes. El resultado sale en cuanto termináis los dos. Solo se puede acabar una vez: si sales a medias y lo guardas, sigues por la misma pregunta.</li>
-        <li>Gana quien acierte más: se lleva <Xp n={DUEL_WIN} />, el triple de los <Xp n={DUEL_LOSS} /> que pierde el otro. Quien pierde nunca baja de cero en el mes, y el premio de quien gana no cambia por eso. Con el mismo resultado hay empate y nadie gana ni pierde puntos.</li>
+        <li>Gana quien acierte más: se lleva <Xp n={DUEL_WIN} />, el triple de los <Xp n={DUEL_LOSS} /> que pierde el otro. Quien pierde nunca baja de cero en el mes, y el premio de quien gana no cambia por eso. Con el mismo resultado hay empate y os lleváis <Xp n={DUEL_DRAW} /> cada uno.</li>
         <li>Si a las {DUEL_HOURS} horas solo uno ha hecho el test, gana ese, sea quien sea. Si no lo ha hecho nadie, nadie gana ni pierde puntos.</li>
         <li>Quien rechaza un reto no pierde nada, pero quien lo envió gana <Xp n={DUEL_DECLINED} /> y un omamori, haya hecho ya su test o no.</li>
         <li>Si a un reto respondes «Ahora no», te espera en Perfil: tienes {DUEL_HOURS} horas desde ese momento para aceptarlo y hacer el test. Si no respondes, cuenta como rechazado.</li>

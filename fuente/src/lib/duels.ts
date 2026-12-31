@@ -23,6 +23,8 @@ import { getState, level, monthXp, notifyTestRecorded, studyDay, update, totalXp
 
 /** Puntos que pierde quien pierde, y los que se lleva quien gana: el triple, aunque el otro tuviera menos que perder */
 export const DUEL_LOSS = 100, DUEL_WIN = 3 * DUEL_LOSS
+/** Puntos de cada uno si empatan. Si nadie ha hecho el test, no hay empate que premiar */
+export const DUEL_DRAW = 100
 /** Puntos de quien reta si el otro rechaza el duelo */
 export const DUEL_DECLINED = 100
 /** Horas para hacer el test: quien reta, desde que envía el reto; el retado, desde que acepta o dice «Ahora no» */
@@ -201,11 +203,12 @@ export function refreshDuels(now = Date.now()) {
       const won = outcome(d), month = studyDay(new Date(done)).slice(0, 7)
       // Nadie baja de cero en el mes: se quita lo que haya. Quien gana recibe siempre lo mismo.
       const lose = (xp: number) => 0 - Math.min(DUEL_LOSS, Math.max(0, xp))
+      const draw = d.mine && d.theirs ? DUEL_DRAW : 0
       const bot = botsNow(new Date(done)).find((b) => b.id === d.rival.id)
       d.end = {
         at: done,
-        xp: won > 0 ? DUEL_WIN : won < 0 ? lose(monthXp(before, month)) : 0,
-        rivalXp: won < 0 ? DUEL_WIN : won > 0 ? lose((bot?.xp ?? 0) + rivalXp(before.duels, d.rival.id, month)) : 0,
+        xp: won > 0 ? DUEL_WIN : won < 0 ? lose(monthXp(before, month)) : draw,
+        rivalXp: won < 0 ? DUEL_WIN : won > 0 ? lose((bot?.xp ?? 0) + rivalXp(before.duels, d.rival.id, month)) : draw,
       }
     }
   }

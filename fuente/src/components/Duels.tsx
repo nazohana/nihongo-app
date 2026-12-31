@@ -1,7 +1,7 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
-import { answerChallenge, challengeNow, deadline, DUEL_DECLINED, duelAsks, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, duelTest, liveDuel, outcome, sendDuel, whyNot, type DuelEntry, type Rival } from '../lib/duels'
+import { answerChallenge, challengeNow, deadline, DUEL_DECLINED, DUEL_DRAW, duelAsks, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, duelTest, liveDuel, outcome, sendDuel, whyNot, type DuelEntry, type Rival } from '../lib/duels'
 import { BackPlace } from '../lib/back'
 import { playPrize } from '../lib/sounds'
 import { DEFAULT_NAME, getState, useStore } from '../lib/store'
@@ -41,6 +41,7 @@ export function DuelSheet({ rival, onClose, onProfile, start }: { rival: Rival; 
           <ul className="duel-rules">
             <li>Cada uno hace un test de su nivel. Gana quien acierte más.</li>
             <li>Haz el tuyo ahora o en las próximas {DUEL_HOURS} horas.</li>
+            <li>Si empatáis, os lleváis <Xp n={DUEL_DRAW} /> cada uno.</li>
             <li>Si {rival.name} rechaza el duelo, te llevas <Xp n={DUEL_DECLINED} /> y un omamori.</li>
           </ul>
         </>
@@ -179,7 +180,7 @@ function DuelEnd({ duel, onClose }: { duel: DuelEntry; onClose: () => void }) {
       <p>{declined ? <>{name} no se ha atrevido. Por retarle te llevas <Xp n={xp} /> y un omamori.</>
         : won > 0 ? <>{!theirs && `${name} no ha hecho el test a tiempo. `}Te llevas <Xp n={xp} />, y {name} pierde <Xp n={-duel.end!.rivalXp} />.</>
         : won < 0 ? <>{mine ? 'Has acertado menos' : `No has hecho el test a tiempo y ${name} sí`}{xp ? <>: pierdes <Xp n={-xp} />.</> : '. No tenías puntos este mes, así que no pierdes nada.'}</>
-        : mine ? 'Habéis acertado lo mismo: nadie gana ni pierde puntos.' : 'Ninguno ha hecho el test: nadie gana ni pierde puntos.'}</p>
+        : mine ? (xp ? <>Habéis acertado lo mismo: os lleváis <Xp n={xp} /> cada uno.</> : 'Habéis acertado lo mismo: nadie gana ni pierde puntos.') : 'Ninguno ha hecho el test: nadie gana ni pierde puntos.'}</p>
       {mine && !declined && <p>Por participar, te llevas un omamori.</p>}
       {won > 0 && <Confetti />}
     </DuelFrame>
