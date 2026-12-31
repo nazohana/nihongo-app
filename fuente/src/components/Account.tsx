@@ -12,7 +12,7 @@ import './account.css'
 /** Al abrir la app, hasta que se sabe si la sesión sigue abierta, se da por buena */
 export const signedOut = (a: ReturnType<typeof useAccount>) => !a.uid || (!!a.checked && !a.signedIn)
 
-/** Tu cuenta: sin haber entrado, una tarjeta en Perfil, debajo del nivel (top); después, en su página, «Mi cuenta» (onOpen) */
+/** Tu cuenta, en su página, «Mi cuenta» (onOpen). Sin haber entrado sale además en Perfil, debajo del nivel (top) */
 export function AccountSection({ top, onOpen }: { top?: boolean; onOpen?: () => void }) {
   const a = useAccount()
   const out = signedOut(a)
@@ -20,14 +20,16 @@ export function AccountSection({ top, onOpen }: { top?: boolean; onOpen?: () => 
   useEffect(() => {
     // La tarjeta desaparece al entrar: se dice que ha ido bien (la ventana del final del test ya lo dice ella)
     if (top && was.current && !out && !document.querySelector('.quiz')) showSnack({ text: <b>Ya has entrado en tu cuenta.</b>, action: 'Ver', onAction: onOpen })
+    // En su página, lo de la cuenta sustituye al formulario: se ve desde arriba
+    if (!top && was.current !== out) document.querySelector('.content:not([hidden])')?.scrollTo(0, 0)
     was.current = out
   }, [top, out])
   const [open, setOpen] = useState<'privacidad' | 'borrar' | null>(null)
   const when = a.lastSync ? new Date(a.lastSync).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' }) : null
-  if (out !== !!top) return null
+  if (top && !out) return null
   return (
     <section className={`card-section ${out ? 'account-card' : ''}`} id="cuenta">
-      {out && <h2>Tu cuenta</h2>}
+      {top && <h2>Tu cuenta</h2>}
       {!out ? (
         <>
           <p>Has entrado como <b className="account-email">{a.email}</b></p>

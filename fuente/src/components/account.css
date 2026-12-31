@@ -32,3 +32,4 @@
 .modal-card.account-modal { width: min(560px, 100%); max-height: calc(100dvh - 40px); overflow-y: auto; text-align: left; border-radius: 4px; }
 .account-modal > * { margin: 0; flex-shrink: 0; }
 .account-modal ul { padding-left: 20px; }
+.account-card > p:first-child { margin-top: 0; }

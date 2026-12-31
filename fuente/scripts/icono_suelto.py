@@ -1,4 +1,4 @@
-"""Recorta un icono suelto con fondo verde, como iconos_reportar.py: «Mis datos» (datos) y «Guarda tu progreso» (guardar).
+"""Recorta un icono suelto con fondo verde, como iconos_reportar.py, como «Guarda tu progreso» (guardar).
 Desde fuente/: python3 scripts/icono_suelto.py /mnt/project-files/nihongo-app/iconos/<nombre>.png"""
 import pathlib
 import sys
