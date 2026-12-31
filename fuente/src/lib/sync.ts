@@ -120,6 +120,8 @@ export function disconnect() { set({ token: undefined, gistId: undefined, base: 
 /** Arranque: sincroniza al abrir, al volver a tener red, al volver a la app y tras cada test o al marcar palabras. */
 export function startAutoSync() {
   reloadOnStorage()
+  // Que el navegador no borre lo guardado aquí si hace días que no se abre o falta espacio. Firefox lo preguntaría en una ventana.
+  if (!/firefox/i.test(navigator.userAgent)) void navigator.storage?.persist?.().catch(() => {})
   startAccount()
   syncNow()
   window.addEventListener('online', () => syncNow())

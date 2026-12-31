@@ -6,7 +6,7 @@ import { Rules } from './Rules'
 import './terms.css'
 
 /** Al cambiar el texto, cambia también la fecha */
-const UPDATED = '30 de diciembre de 2026'
+const UPDATED = '31 de diciembre de 2026'
 
 /** Términos y condiciones, desde el enlace del final de Perfil. Lo que dice de los datos tiene que coincidir con lo que hacen store.ts, sync.ts y account.ts, y con el aviso de privacidad (Account.tsx). */
 export function Terms({ onClose }: { onClose: () => void }) {
@@ -47,7 +47,7 @@ export function Terms({ onClose }: { onClose: () => void }) {
 
           <h3>6. Tratamiento de datos</h3>
           <h4>Qué datos se guardan</h4>
-          <p>El nombre y la foto que elijas para tu perfil, tus ajustes y tu progreso: tests, aciertos, días y tiempo de estudio, repaso, duelos, perlas y premios, y lo que respondas si la aplicación te pregunta por su dificultad, con la fecha y la nota de esos tests. Todo se guarda en tu dispositivo. Para ver el resultado de tu primer test hace falta una cuenta gratuita. Si la creas, se guardan también en ella, junto con tu correo; sin cuenta, Nekongo no recibe estos datos. La aplicación no lleva publicidad ni herramientas de seguimiento.</p>
+          <p>El nombre y la foto que elijas para tu perfil, tus ajustes y tu progreso: tests, aciertos, días y tiempo de estudio, repaso, duelos, perlas y premios, y lo que respondas si la aplicación te pregunta por su dificultad, con la fecha y la nota de esos tests. Todo se guarda en tu dispositivo. Para ver el resultado de tu primer test hace falta una cuenta gratuita. Si la creas, se guardan también en ella, junto con tu correo y un número al azar por cada dispositivo, para no contar dos veces lo mismo; sin cuenta, Nekongo no recibe estos datos. La aplicación no lleva publicidad ni herramientas de seguimiento.</p>
           <h4>Para qué se utilizan</h4>
           <p>En tu dispositivo sirven para que la aplicación funcione y para mostrarte tus propias estadísticas. La aplicación también analiza en él tus días de estudio para adaptar el número de preguntas de los tests a tu ritmo: ese cálculo se hace en tu dispositivo y no se envía a Nekongo ni a nadie. También mira en él la nota de tus últimos tests, para darte ánimos y preguntarte por la dificultad si no han ido bien. Los datos de tu cuenta se utilizan solo de forma interna: para prestarte el servicio, obtener estadísticas y mejorar la aplicación a partir de ellas.</p>
           <h4>Con quién se comparten</h4>
