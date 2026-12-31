@@ -11,9 +11,9 @@ import { visibleTopics } from './modules'
 import type { Pill } from './pill'
 import { pickFresh, shuffle } from './random'
 import { SIGN_KINDS } from './signs'
-import { getState, isAudioOff } from './store'
+import { getSettings, getState, isAudioOff } from './store'
 import type { Activity, Subtopic } from './types'
-import { hasPic, storyFor } from './visual'
+import { hasPic, shortEs, storyFor } from './visual'
 
 /** Los grupos que ya se han practicado o, si no hay ninguno, el primero: nadie recibe algo que aún no ha visto si puede ser otra cosa */
 export const known = (ids: string[]) => { const { completed } = getState(), done = ids.filter((id) => id in completed); return done.length ? done : ids.slice(0, 1) }
@@ -31,20 +31,54 @@ const knownWords = (ok: (w: (typeof VOCAB)[number]) => boolean) => {
 
 /** Llevan rōmaji debajo, que ocupa más */
 const TRAVEL_NAME = 'Frases para viajar'
+const STORIES = 'Viñetas'
 const size = (text: string) => toPlain(text).replace(/\s/g, '').length
 /** Lo que ocupa: una letra japonesa, el doble que una española */
 const wide = (text: string, lang: string) => size(text) * (lang === 'ja' ? 2 : 1)
+/** Lo más largo que cabe encima del título, junto a su experiencia */
+const SECTION_MAX = 28
+/** Lo que va encima del título: siempre su sección, y de qué parte. Nunca el patrón de la lección ni nada en japonés, que daría la respuesta */
+export function sectionName(section: string, part = ''): string {
+  // «Contadores: まい, だい…» y «Adjetivos い»; lo largo se queda en lo primero: «La ciudad y el transporte»
+  const clean = part.split(/[:,]/)[0].replace(/[\u3040-\u30ff\u4e00-\u9fff〜]+/g, '').trim(), all = `${section} · ${clean}`
+  return !clean ? section : all.length > SECTION_MAX ? `${section} · ${clean.split(/ [ye] /)[0]}` : all
+}
+/** Los temas que se llaman como lo que se habla; los demás llevan el nombre de su gramática («Forma て», «Pasiva…») */
+const THEMES = topicsOf('N5').slice(0, 10)
+export const lessonSection = (sub: Subtopic) => sectionName('Gramática', THEMES.find((t) => t.subtopics.some((x) => x.id === sub.id))?.title ?? (topicsOf('N4').some((t) => t.subtopics.some((x) => x.id === sub.id)) ? 'N4' : 'N5'))
+
+/** Toda la pregunta en el titular. `prompt` y `context`, solo lo que sigue haciendo falta debajo */
+function headline(label: string, prompt: string, ja: boolean, context?: string, panels?: boolean): { title: string; titleJa?: true; prompt: string; context?: string } {
+  const quote = (t: string) => `«${t.trim().replace(/([^.])\.$/, '$1')}»`
+  if (prompt && !ja) {
+    if (label === '¿Qué dices?') return { title: `${prompt} ${label}`, prompt: '' }
+    // «¡Bienvenido/a! (al entrar en una tienda)»
+    if (label === '¿Qué te dicen?') { const [, said, when] = /^(.*?)(?: \((.*)\))?$/.exec(prompt)!; return { title: `¿Cómo te dicen ${quote(said)}${when ? ' ' + when : ''}?`, prompt: '' } }
+    if (label === '¿En qué cartel lo pone?') return { title: `¿En qué cartel pone ${quote(prompt)}?`, prompt: '' }
+    if (label === 'Elige la traducción correcta') return { title: `¿Cómo se dice ${quote(prompt)}?`, prompt: '' }
+  }
+  // Una historieta: lo que se pregunta es la frase, y su nombre puede dar la respuesta
+  if (panels && ja && prompt) return { title: prompt, titleJa: true, prompt: '' }
+  if (/^Lectura|^¿Cómo se lee «/.test(label)) return { title: '¿Cómo se lee?', prompt, context }
+  const from = /^Viene de (\S+) \((.*)\)$/.exec(context ?? '')
+  if (from) return { title: `Viene de ${from[1]}, «${shortEs(from[2].replace(/ \(.*$/, ''))}». ${label}`, prompt }
+  if (context && /^(Conjuga: |Elige la )/.test(label)) return { title: `${label.replace('Conjuga: ', 'Elige la ')} de «${shortEs(context)}»`, prompt }
+  return { title: label, prompt, context }
+}
+
 /** La actividad hecha mini pill; undefined si no es de elegir o no cabe en una pantalla */
 function toPill(a: Activity | null | undefined, script: string, lesson?: Subtopic): Pill | undefined {
   if (a?.kind !== 'choice' || a.lines || a.clip || a.panel || a.passage || a.options.length < 3 || a.options.length > 4) return
-  const prompt = a.hidePrompt ? '' : a.prompt, pics = !!a.options[0].img
+  const prompt = a.hidePrompt ? '' : a.prompt, pics = !!a.options[0].img, ja = a.promptLang === 'ja' || /^[一-龯]/.test(prompt)
   if (wide(prompt, a.promptLang) > 56 || (!pics && a.options.some((o) => wide(o.text, o.lang) > 40))) return
+  // Con rōmaji, cuatro frases largas y una ilustración no caben en una pantalla
+  if (a.images && getSettings().showRomaji && a.options.some((o) => o.lang === 'ja' && size(o.text) > 13)) return
   // «Repasa: …» es para el test; ahí lo dice el botón de la lección
   // La lectura de un kanji y su ficha dicen dos veces lo que significa
   const note = a.explanation.replace(/ Repasa: .*$/, '').replace(/( y significa «([^»]*)»\.) «[^»]*» significa «\2» .*$/, '$1').replace(/([.。?？!！])»\./g, '$1»')
   if (size(note) > 170) return
   return {
-    test: true, script, lesson, title: a.label.replace(/: mira la historieta y responde$/, ''), prompt, ja: a.promptLang === 'ja' || /^[一-龯]/.test(prompt), context: a.context ?? a.hint, speak: a.speak, images: a.images, focus: a.focus,
+    test: true, script, lesson, ja, ...headline(a.label.replace(/: mira la historieta y responde$/, ''), prompt, ja, a.context ?? a.hint, !!a.images && script === STORIES), speak: a.speak, images: a.images, focus: a.focus,
     stack: !pics && a.options.some((o) => wide(o.text, o.lang) > (script === TRAVEL_NAME ? 14 : a.images ? 26 : 18)),
     options: a.options.map((o) => ({ text: o.text, ja: o.lang === 'ja', correct: o.correct, img: o.img, caption: o.caption })), jp: '', note, refs: a.refs,
   }
@@ -60,22 +94,22 @@ function first(units: Unit[], kinds: string[], script: string, lesson?: Subtopic
     if (p) return p
   }
 }
-const inLesson = (src: Unit['src'], kinds: string[], script: string) => {
+const inLesson = (src: Unit['src'], kinds: string[]) => {
   for (const sub of shuffle(knownLessons())) {
-    const p = first(grammarUnits([sub]).filter((u) => u.src === src && !(u.src === 'grammar' && u.item.hide)), kinds, script, sub)
+    const p = first(grammarUnits([sub]).filter((u) => u.src === src && !(u.src === 'grammar' && u.item.hide)), kinds, lessonSection(sub), sub)
     if (p) return p
   }
 }
 
 const TESTS: Record<string, () => Pill | undefined> = {
-  frase: () => inLesson('grammar', ['jpToEs', 'esToJp'], 'Traducción'),
-  verbo: () => inLesson('conj', ['build', 'form', 'name', 'base'], 'Conjugación'),
-  lectura: () => { const groups = known(KANJI_GROUPS.map((g) => 'kanji-' + g.id)); return first(kanjiUnits(KANJI.filter((k) => groups.includes('kanji-' + k.group))), ['reading'], 'Lectura de kanji') },
-  letrero: () => first(vocabUnits(knownWords(hasSign)), SIGN_KINDS.filter((k) => k !== 'signMatch'), 'Carteles'),
-  dibujo: () => first(vocabUnits(knownWords(hasPic)), ['picToWord', 'wordToPic'], 'Ilustraciones'),
-  escucha: () => (isAudioOff() ? undefined : Math.random() < .5 ? inLesson('grammar', ['listen'], 'Escucha') : first(vocabUnits(knownWords((w) => size(w.jp) <= 9)), ['listen'], 'Escucha')),
+  frase: () => inLesson('grammar', ['jpToEs', 'esToJp']),
+  verbo: () => inLesson('conj', ['build', 'form', 'name', 'base']),
+  lectura: () => { const groups = known(KANJI_GROUPS.map((g) => 'kanji-' + g.id)); return first(kanjiUnits(KANJI.filter((k) => groups.includes('kanji-' + k.group))), ['reading'], 'Kanji') },
+  letrero: () => first(vocabUnits(knownWords(hasSign)), SIGN_KINDS.filter((k) => k !== 'signMatch'), 'Vocabulario'),
+  dibujo: () => first(vocabUnits(knownWords(hasPic)), ['picToWord', 'wordToPic'], 'Vocabulario'),
+  escucha: () => (isAudioOff() ? undefined : Math.random() < .5 ? inLesson('grammar', ['listen']) : first(vocabUnits(knownWords((w) => size(w.jp) <= 9)), ['listen'], 'Vocabulario')),
   // Unas veces toca escribir en vez de elegir: entonces, otra
-  vineta: () => { const subs = knownLessons(); for (let i = 0; i < TRIES; i++) { const p = subs.length ? toPill(storyFor(focusOf(subs)), 'Viñetas') : undefined; if (p) return p } },
+  vineta: () => { const subs = knownLessons(); for (let i = 0; i < TRIES; i++) { const p = subs.length ? toPill(storyFor(focusOf(subs)), STORIES) : undefined; if (p) return p } },
   viaje: () => { const p = first(grammarUnits(topicsOf('viaje').flatMap((t) => t.subtopics).filter((s) => s.id.startsWith(TRAVEL))), ['picSay', 'toPic', 'say'], TRAVEL_NAME); return p && { ...p, romaji: true } },
 }
 /** Una pregunta de los tests. Los tipos se turnan: ninguno vuelve hasta que han salido otros cinco */
