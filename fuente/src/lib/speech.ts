@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { gapParts, toKana } from './furigana'
+import { wakeAudio } from './audioSession'
 import { isIos } from './install'
 import { getSettings } from './store'
 import type { SpokenLine } from './types'
@@ -65,6 +66,7 @@ function reset() {
 function start(pieces: Piece[], rate: number, retry: boolean, next?: Piece[]) {
   if (!synth) return
   if (!hasJapanese) pickVoice()
+  wakeAudio()
   if (synth.paused) synth.resume()
   const mine = pieces.map(({ text, pitch }) => {
     const u = new SpeechSynthesisUtterance(text)
@@ -77,6 +79,8 @@ function start(pieces: Piece[], rate: number, retry: boolean, next?: Piece[]) {
   })
   current = mine
   mine[0].onstart = () => { if (current === mine) { clearTimeout(timer); setFailed(false) } }
+  // Sin ningún toque todavía, Safari no deja hablar: no es un fallo, y reintentarlo no sirve
+  mine[0].onerror = (e) => { if (current === mine && e.error === 'not-allowed') { clearTimeout(timer); current = [] } }
   mine[mine.length - 1].onend = () => {
     if (current !== mine) return
     if (!next) { current = []; return }
@@ -129,3 +133,15 @@ export function stopSpeaking() {
 
 // Al salir de la app a mitad de una frase, la voz de Safari puede quedarse atascada: se corta antes.
 document.addEventListener('visibilitychange', () => { if (document.hidden) reset() })
+
+/** Safari pide que la primera frase se diga dentro de un toque. Con el primero se dice una sin volumen, y así las que se leen solas (reels, escucha) ya suenan. */
+function unlockVoice() {
+  document.removeEventListener('click', unlockVoice)
+  if (!synth || current.length || synth.speaking || synth.pending) return
+  const u = new SpeechSynthesisUtterance('あ')
+  u.lang = 'ja-JP'
+  u.volume = 0
+  u.rate = 2
+  synth.speak(u)
+}
+if (synth && isIos()) document.addEventListener('click', unlockVoice)

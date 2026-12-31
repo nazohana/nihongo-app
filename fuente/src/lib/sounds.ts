@@ -1,7 +1,9 @@
 /**
  * Sonidos cortos: el de acertar una actividad y los del final de una lección y de los premios, uno por categoría. Se crean al momento con Web Audio, sin archivos que descargar; solo unos pocos son grabaciones (FILES).
- * No suenan con el ajuste apagado (Perfil), con «No puedo escuchar» ni con el iPad en modo silencio.
+ * No suenan con el ajuste apagado (Perfil) ni con «No puedo escuchar». En modo silencio sí suenan (audioSession.ts).
  */
+import { wakeAudio } from './audioSession'
+import { isIos } from './install'
 import { getSettings, isAudioOff } from './store'
 
 interface Note { /** Frecuencia, en Hz */ f: number; /** Cuándo empieza y cuánto dura, en segundos */ t: number; d: number; v?: number; type?: OscillatorType; /** Frecuencia a la que llega */ to?: number; /** Entrada, en segundos */ a?: number; /** Cuánto se mantiene antes de apagarse, en segundos */ hold?: number; /** Quita brillo por encima de esta frecuencia, en Hz */ soft?: number }
@@ -175,14 +177,29 @@ let ctx: AudioContext | null = null
 let idle = 0
 /** Cuándo acaba lo último que se ha pedido, en el reloj del contexto */
 let busy = 0
-/** Safari solo deja sonar si el audio se ha activado dentro de un toque: se hace con el primero, y luego se deja en pausa. */
+/** Ya ha sonado con un toque: desde entonces Safari le deja despertar solo */
+let ready = false
+/** Al volver de otra app, Safari puede dejar el audio mudo aunque diga que suena: se cambia por uno nuevo en el siguiente toque */
+let stale = false
+/** Ya se ha intentado despertar tras una interrupción (la voz, una llamada, Siri) */
+let tried = false
+/** Safari solo deja sonar si el audio se ha activado dentro de un toque: se hace con el primero, y luego se deja en pausa. Sigue atento por si se interrumpe. */
 function unlock() {
   if (!('AudioContext' in window)) return
-  ctx ??= new AudioContext()
-  if (ctx.state === 'running') { document.removeEventListener('click', unlock, true); rest(1) }
-  else ctx.resume().catch(() => {})
+  const state = ctx?.state as string | undefined
+  if (ctx && (stale || (state === 'interrupted' && tried))) {
+    ctx.close().catch(() => {})
+    ctx = null; outs = []; busy = 0; ready = false
+  }
+  stale = false
+  if (ready && state !== 'interrupted') { tried = false; return }
+  if (!ready) wakeAudio()
+  tried = state === 'interrupted'
+  const c = (ctx ??= new AudioContext())
+  c.resume().then(() => { if (c === ctx) { ready = true; rest(Math.max(0, busy - c.currentTime)) } }).catch(() => {})
 }
 document.addEventListener('click', unlock, true)
+if (isIos()) document.addEventListener('visibilitychange', () => { if (document.hidden && ctx) stale = true })
 
 /** Pausa el audio cuando ya no suena nada, para no gastar batería ni estorbar a la voz. */
 function rest(after: number) {
@@ -212,6 +229,7 @@ export const levelMusicMs = (layer?: Layer) => Math.max(BAR_MS + VICTORY_MS, lay
 /** Hace sonar una capa desde ya. Si tarda en cargar, entra por donde vaya la animación. */
 export async function playLayer(name: Layer) {
   if (!ctx || !getSettings().prizeSounds || isAudioOff() || document.hidden) return
+  wakeAudio()
   const c = ctx, asked = performance.now(), cut = cuts
   try {
     const [take] = await Promise.all([fetch(`./sounds/capas/${name}.m4a`).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b)), c.resume()])
@@ -231,6 +249,7 @@ export async function playLayer(name: Layer) {
 /** Hace sonar un premio o un acierto. wait: segundos de espera, para que siga a otro. late: segundos que puede retrasarse; en algunos Android el audio tarda en despertar. */
 export function playPrize(name: PrizeSound, wait = 0, late = .5, /** Segundo por el que empieza una grabación */ from = 0) {
   if (!ctx || !getSettings().prizeSounds || isAudioOff() || document.hidden) return
+  wakeAudio()
   const c = ctx, asked = performance.now()
   const go = () => {
     // Si el navegador ha tardado en dejar sonar, ya no viene a cuento
