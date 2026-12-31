@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
+import { Face } from './Face'
 import { useBack } from '../lib/back'
 import { topicsOf } from '../data/topics'
 import { Ja } from '../lib/furigana'
-import { photoImg } from '../lib/photo'
 import { clearOmamori, useOmamori, boostJoy } from '../lib/pearls'
 import { EXAM_ART, omamoriImg, topicIcon, topicTitle } from './LevelPath'
 import { photoName, Summon } from './Badges'
@@ -160,7 +160,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
             ) : gift.avatar ? (
               <>
                 <h2>¡Un espíritu exclusivo!</h2>
-                <img className="medal-pop prize-photo" src={photoImg(gift.avatar)} alt="" draggable={false} />
+                <span className="medal-pop prize-spirit"><span className="spirit-big"><Face photo={gift.avatar} /></span></span>
                 <p className="badge-es"><b>{photoName(gift.avatar)}</b></p>
                 <p className="party-text">{!gift.avatar.startsWith('nivel/') ? 'De la tienda, sin gastar perlas.' : !gift.level ? 'Es de los del camino de niveles, que no se venden.' : 'Solo se consigue subiendo de nivel.'} Es tuyo para siempre: descansa hasta que lo elijas en Perfil.</p>
               </>

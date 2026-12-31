@@ -1,6 +1,7 @@
 import { faceOf } from '../data/faces'
+import { looseImg, SPIRIT_BG } from '../data/spirits'
 import { photoImg } from './photo'
-import { careOf, faceImg } from './spirits'
+import { careOf } from './spirits'
 import { getState } from './store'
 
 /** Desde que aparece el avatar hasta que gira: un momento, para que se vea su ánimo */
@@ -21,10 +22,12 @@ const takeSkip = () => {
 /** Pone el avatar que se lleva, y nada más, con la cara de su ánimo y encuadrado como en la foto (components/Face.tsx). Dice si su dibujo ha llegado. */
 function addAvatar(el: Element) {
   const { photo } = getState(), care = careOf(getState())
-  const src = (care && faceImg(photo, care.mood)) || photoImg(photo)
-  const [x, y, d] = faceOf(src.slice(2, -5))
+  const art = care?.art, src = art ? looseImg(art, care.mood) : photoImg(photo)
+  const [x, y, d] = art ? [.5, .5, .55] : faceOf(src.slice(2, -5))
   el.innerHTML = '<div class="splash-turn"><div class="splash-avatar"><img alt="" draggable="false"></div></div>'
-  const img = el.querySelector('img')!
+  const img = el.querySelector('img')!, circle = img.parentElement!
+  if (art) Object.assign(circle.style, { background: SPIRIT_BG[art], boxShadow: '0 0 0 6px var(--ink)' })
+  else circle.classList.add('is-flat')
   Object.assign(img.style, { width: `${100 / d}%`, left: `${50 - (x * 100) / d}%`, top: `${50 - (y * 100) / d}%` })
   img.src = src
   return img.decode().then(() => true, () => false)
