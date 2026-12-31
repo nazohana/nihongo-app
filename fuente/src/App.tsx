@@ -157,7 +157,7 @@ export default function App({ ready }: { ready: boolean }) {
       <nav className="tabbar">
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => pressTab(t.id)}>
-            <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'perfil' && duel && <Badge n={1} label="un duelo por hacer" />}</span>
+            <span className="tab-icon"><span className="tab-art"><Icon name={t.icon} size={30} />{t.id === 'perfil' && duel && <Badge n={1} label="un duelo por hacer" />}</span></span>
             <span>{t.label}</span>
           </button>
         ))}

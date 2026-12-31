@@ -90,7 +90,7 @@ export function ReviewChip({ onClick }: { onClick: () => void }) {
   const chip = useRef<HTMLButtonElement>(null), added = useAdded(chip)
   return (
     <button ref={chip} className={`review-chip ${added ? 'is-new' : ''}`} onClick={onClick} aria-label={`Repaso: ${n ? `${n} por repasar` : 'nada pendiente'}. Abrir`}>
-      <span className="review-ico"><Icon name="repaso-flechas" size={34} /><Icon name="repaso-libro" size={34} /></span>{n > 0 && <Badge n={n} />}
+      <span className="review-ico"><Icon name="repaso-flechas" size={34} /><Icon name="repaso-libro" size={34} />{n > 0 && <Badge n={n} />}</span>
     </button>
   )
 }

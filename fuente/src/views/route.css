@@ -164,5 +164,5 @@
 .route-back.on { visibility: inherit; opacity: 1; scale: 1; pointer-events: auto; transition-delay: 0s; }
 .route-back::after { content: ""; position: absolute; inset: -6px; }
 .route-back i { width: 15px; height: 15px; border: 2.5px solid var(--ink); border-radius: 50%; background: #ffd84d; box-shadow: 0 0 0 6px #ffecab; }
-/* Su test está a medias: el badge de las burbujas de Home, abajo a la derecha de la carta */
-.step-left { top: calc(var(--coin) - 16px); right: -5px; }
+/* Su test está a medias: el badge de las burbujas de Home, sobre el borde de la carta; en las cuadradas, en la esquina */
+.step:is(.now, .is-test:not(.done)) .badge { --badge-at: 100% - 4px; }

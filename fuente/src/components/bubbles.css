@@ -6,7 +6,7 @@
 .bubble img { box-sizing: border-box; width: 64px; height: 64px; border: 2px solid var(--ink); border-radius: 50%; object-fit: cover; background: var(--card); box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink); transition: scale .12s; }
 .bubble:active img { scale: .93; }
 /* Algo a medias dentro: badge rojo sobre el aro, abajo a la derecha */
-.bubble .badge { top: 47px; right: 5px; }
+.bubble-art { --art-scale: 1.156; /* con el aro: 74 de 64px */ position: relative; display: grid; }
 /* Como los nombres de la barra de abajo, que no cambian con el tamaño de letra */
 .bubble span { font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
 @media (max-width: 600px) { .bubbles { --side: 16px; } }
