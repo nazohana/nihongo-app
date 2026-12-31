@@ -47,7 +47,7 @@ export function Bubbles({ items: all }: { items: Bubble[] }) {
   return (
     <nav className="bubbles" aria-label="Secciones" ref={ref}>
       {items.map(({ id, label, img = `./burbujas/${id}.webp`, at, onOpen }) => (
-        <button key={id} className="bubble" onClick={onOpen}><img src={img} alt="" draggable={false} />{at && <Badge label="Tienes algo a medias" />}<span>{label}</span></button>
+        <button key={id} className="bubble" onClick={onOpen}><div className="bubble-art"><img src={img} alt="" draggable={false} />{at && <Badge label="Tienes algo a medias" />}</div><span>{label}</span></button>
       ))}
     </nav>
   )

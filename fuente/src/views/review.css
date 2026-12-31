@@ -28,12 +28,11 @@
 .review-chip::after { content: ''; position: absolute; inset: -4px -8px; }
 .review-chip:active .review-ico { transform: scale(.94); }
 /* Las flechas y el libro van en dos dibujos superpuestos. Al añadir algo (useAdded, en Review.tsx), las flechas dan una vuelta alrededor del libro, que no se mueve, y el globo crece, bota y vuelve a su tamaño */
-.review-ico { display: grid; }
+.review-ico { position: relative; display: grid; }
 .review-ico .ico { grid-area: 1 / 1; }
 .review-chip.is-new .ico:first-child { animation: review-arrows .9s cubic-bezier(.45, 0, .2, 1); }
-.review-chip.is-new .badge { transform-origin: 50% 5%; /* crece hacia abajo: arriba, en el móvil, se saldría de la pantalla */ animation: review-badge .8s .35s ease-out; }
+.review-chip.is-new .badge { animation: review-badge .8s .35s ease-out; }
 @keyframes review-arrows { to { transform: rotate(360deg); } }
 @keyframes review-badge { 0%, 100% { transform: none; } 30% { transform: scale(1.55); } 52% { transform: scale(.85); } 70% { transform: scale(1.22); } 86% { transform: scale(.95); } }
 @media (prefers-reduced-motion: reduce) { .review-chip.is-new :is(.ico, .badge) { animation: none; } }
 .review-chip:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-radius: 4px; }
-.review-chip .badge { top: -5px; right: -9px; }

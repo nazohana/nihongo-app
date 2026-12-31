@@ -86,9 +86,9 @@ export function Icon({ name, size = 24, className = '' }: { name: string; size?:
   return <img className={`ico ${className}`} src={`./icons/${name}.webp`} width={size} height={size} alt="" draggable={false} />
 }
 
-/** Aviso rojo de que hay algo pendiente: un punto o, con `n`, cuántas cosas. Es el único de la app (.badge, en styles.css); en cada sitio solo se dice dónde va. Sin `label`, lo cuenta ya el botón que lo lleva */
-export const Badge = ({ n, label, className = '' }: { n?: number; label?: string; className?: string }) =>
-  <i className={`badge ${className}`} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>{n && n > 99 ? '99+' : n}</i>
+/** Aviso rojo de que hay algo pendiente: un punto o, con `n`, cuántas cosas. Es el único de la app (.badge, en styles.css); va dentro del dibujo que lo lleva. Sin `label`, lo cuenta ya el botón que lo lleva */
+export const Badge = ({ n, label }: { n?: number; label?: string }) =>
+  <i className="badge" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>{n && n > 99 ? '99+' : n}</i>
 
 /** Símbolo de la XP */
 export const XpIcon = ({ alt = '' }: { alt?: string }) => <img className="xp-ico" src="./icons/experiencia.webp" width={224} height={256} alt={alt} draggable={false} />

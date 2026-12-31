@@ -222,7 +222,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   const claim = (g: Step) => (canOpen(state, g) ? claimTopicOmamori(g.topic.id) : showSnack({ text: isOpen(state, g) ? 'Ya has abierto este omamori.' : <>Aprueba el <b>{testName(g.topic)}</b> con un {DONE_PCT}% o más para abrir este omamori.</> }))
   const tap = (s: Step) => (s.sub ? onSub(s.topic, s.sub) : start(testOf(s)))
   /** Las cartas con su test a medias llevan un punto rojo, como las burbujas de Home */
-  const { of } = useLefts(start), dot = (key: string) => of(key) && <Badge className="step-left" label="a medias" />
+  const { of } = useLefts(start), dot = (key: string) => of(key) && <Badge label="a medias" />
   /** El botón conserva el texto de la carta anterior hasta que acaba la animación */
   const said = view.phase ? view.from! : next
 
@@ -262,11 +262,10 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
                 return (
                   <li key={s.id} id={`paso-${s.id}`} style={spot(points[i][k], zone)}>
                     <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${mine ? 'now' : ''} ${move}`} onClick={() => tap(s)} aria-label={`${s.name}${ok ? ', superado' : mine ? ', te toca' : past ? ', sin hacer' : ''}`}>
-                      <span className="step-tile" style={{ '--art': colorOf(topic.id) } as CSSProperties}>{move === 'is-turn' && <Ring />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} /></span>
+                      <span className="step-tile" style={{ '--art': colorOf(topic.id) } as CSSProperties}>{move === 'is-turn' && <Ring />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{dot(s.id)}</span>
                       {/* Con tejado, solo la que toca y los tests por hacer; las demás, redondas */}
                       {(mine || (s.kind === 'test' && !past) || move) && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
                       <Grade pct={completed[s.id]} />
-                      {dot(s.id)}
                       <span className="step-name">{s.name}</span>
                     </button>
                   </li>

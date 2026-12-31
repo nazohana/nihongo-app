@@ -55,4 +55,4 @@ button.duel-banner:active { background: var(--green-soft); transform: translate(
   :is(.duel-copy, .duel-actions-in) > :not(.confetti) { animation: none !important; opacity: 1 !important; }
 }
 .duel-banner { position: relative; }
-.duel-banner .badge { top: -10px; right: -8px; }
+.duel-banner .badge { --badge-at: 100% - 2px; }
