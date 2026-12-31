@@ -17,10 +17,13 @@ export interface Settings {
   fontLevel: number
 }
 
+/** Aciertos seguidos en Repaso para que algo salga de la lista */
+export const REVIEW_HITS = 3
+
 export interface ReviewEntry {
   ref: ItemRef
   fails: number
-  /** aciertos seguidos en Repaso; con 2 sale de la cola */
+  /** aciertos seguidos en Repaso; con REVIEW_HITS sale de la cola */
   streak: number
   last: number
   /** palabra marcada a mano desde un enunciado */
@@ -59,7 +62,7 @@ export interface State {
   log: Record<string, DayLog>
   /** XP de cada día ganada con las mini pills (lib/pill.ts), ya sumada en `xp`. Aparte de `log`, que se rehace con los tests */
   pills: Record<string, number>
-  /** Preguntas respondidas en los reels cada día, bien o mal. Con DAY_REELS el día es de estudio */
+  /** Preguntas respondidas en los reels cada día, bien o mal. Con las que tocan (reelGoal, en lib/pace.ts) el día es de estudio */
   reels: Record<string, number>
   /** Últimas respuestas de cada área, para que los reels insistan en lo que más se falla (lib/skills.ts) */
   skills: Partial<Record<Area, Skill>>
@@ -215,7 +218,7 @@ export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean, ar
       } else if (e && inReview) {
         e.streak++
         e.last = Date.now()
-        if (e.streak >= 2) delete s.review[k]
+        if (e.streak >= REVIEW_HITS) delete s.review[k]
       }
     }
   })
@@ -233,7 +236,7 @@ export function forgive(missed: Missed, ok: boolean, inReview: boolean) {
       const e = s.review[k]
       if (!e) continue
       const fails = e.fails - 1, now = streak + (ok && inReview ? 1 : 0)
-      if ((fails <= 0 && !e.marked) || now >= 2) delete s.review[k]
+      if ((fails <= 0 && !e.marked) || now >= REVIEW_HITS) delete s.review[k]
       else s.review[k] = { ...e, fails: Math.max(0, fails), streak: now, last: Date.now() }
     }
   })
@@ -314,14 +317,12 @@ export function recordTest(test: TestRecord, completeIds: string[]) {
   queueMicrotask(notifyTestRecorded)
 }
 
-/** Preguntas de los reels con las que el día cuenta como de estudio, sin hacer un test */
-export const DAY_REELS = 10
-/** Una pregunta de los reels respondida. Con la que hace DAY_REELS, el día cuenta para la racha da su pieza y da de comer al espíritu, como con un test */
-export function countReel() {
+/** Una pregunta de los reels respondida. Con la que hace `goal` (reelGoal, en lib/pace.ts), el día cuenta para la racha, da su pieza y da de comer al espíritu, como con un test */
+export function countReel(goal: number) {
   update((s) => {
     const day = studyDay(), n = (s.reels[day] ?? 0) + 1
     s.reels = { ...s.reels, [day]: n }
-    if (n >= DAY_REELS && !s.days.includes(day)) s.days = [...s.days, day]
+    if (n >= goal && !s.days.includes(day)) s.days = [...s.days, day]
   })
   queueMicrotask(notifyTestRecorded)
 }
