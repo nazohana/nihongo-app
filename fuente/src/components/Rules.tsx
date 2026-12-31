@@ -1,3 +1,4 @@
+import { REEL_START, REEL_STEPS, reelGoal, UP } from '../lib/pace'
 import { PILL_XP, REEL_XP, RUN, RUN_XP } from '../lib/pill'
 import type { ReactNode } from 'react'
 import { TORII_LENGTH, TORII_PCT } from '../lib/torii'
@@ -18,7 +19,7 @@ import { PRACTICE_LENGTH } from '../lib/mix'
 import { KEEP_DAYS } from '../lib/unfinished'
 import { PRIZES } from '../lib/ranking'
 import { COLOR } from './Omamori'
-import { DAY_REELS, EXAM_PASS, levelXp, XP_HIT, XP_MIN, XP_PERFECT } from '../lib/store'
+import { EXAM_PASS, levelXp, XP_HIT, XP_MIN, XP_PERFECT } from '../lib/store'
 import { Xp } from './ui'
 import { Price } from './Pearls'
 
@@ -152,7 +153,7 @@ export function Rules() {
       <h4>La piedra de la semana</h4>
       <ul>
         <li>Cada lunes aparece una piedra sagrada que guarda a un espíritu. No se sabe quién es hasta que la completas.</li>
-        <li>Se rompió en {PIECES} piezas místicas. El primer test de cada día da una, que sale después del resultado. Si aún no has hecho ninguno, también la dan {DAY_REELS} preguntas de los Reels. También salen en algunos omamoris y se venden en la tienda.</li>
+        <li>Se rompió en {PIECES} piezas místicas. El primer test de cada día da una, que sale después del resultado. Si aún no has hecho ninguno, también la dan {reelGoal()} preguntas de los Reels. También salen en algunos omamoris y se venden en la tienda.</li>
         <li>Al juntarlas, la piedra se ilumina e invocas a su espíritu, que es tuyo para siempre. El lunes aparece otra.</li>
       </ul>
 
@@ -160,7 +161,7 @@ export function Rules() {
       <ul>
         <li>Hay dos tipos: los kamis, que son divinos, y los yokais, que son traviesos.</li>
         <li>Cuidas del que te acompaña en tu foto. Se cambia tocando la foto en Perfil.</li>
-        <li>Come cada día que terminas un test o respondes {DAY_REELS} preguntas en los Reels. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa un día de hambre y se pone triste. Como mucho acumula {HUNGER_MAX}.</li>
+        <li>Come cada día que terminas un test o respondes {reelGoal()} preguntas en los Reels. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa un día de hambre y se pone triste. Como mucho acumula {HUNGER_MAX}.</li>
         <li>Su cara y lo que te cuenta en Perfil cambian con el hambre, los exámenes y tu racha: con {GREAT_STREAK} días seguidos está entusiasmado, y si la cortas muchas veces se vuelve receloso.</li>
         <li>Un examen con menos del {BAD_EXAM}% de aciertos también lo pone triste, como un día de hambre.</li>
         <li>Se recupera de un día de hambre con cada día que practicas y con cada onigiri o dango. El onigiri es el favorito de los kamis y el dango, el de los yokais, pero los dos valen para cualquiera y alimentan un día. El día que se lo das está más feliz, aunque no practiques.</li>
@@ -172,11 +173,12 @@ export function Rules() {
 
       <h4>Racha</h4>
       <ul>
-        <li>Suma un día por cada día seguido con al menos un test terminado o {DAY_REELS} preguntas respondidas en los Reels, aciertes o no. La cuenta de los Reels empieza de cero cada día.</li>
+        <li>Suma un día por cada día seguido con al menos un test terminado o {reelGoal()} preguntas respondidas en los Reels, aciertes o no. La cuenta de los Reels empieza de cero cada día.</li>
+        <li>Las preguntas de los Reels dependen de tu constancia: empiezas con {REEL_START} y cada 7 días se revisan. Si has estudiado {UP.days} días o más, con {UP.run} seguidos, son 2 más. Si has estudiado poco, 2 menos. Siempre entre {REEL_STEPS[0]} y {REEL_STEPS[REEL_STEPS.length - 1]}.</li>
         <li>Un protector de racha la mantiene un día que no estudies. Se gasta solo, uno por cada día, y vale para rachas de 2 días o más. Los días protegidos no la cortan, pero tampoco suman.</li>
         <li>Si faltas más días que protectores tienes, la racha se corta y no se gasta ninguno. Tienes {SAVE_DAYS} días para conseguir los que faltan: en cuanto los tengas, se recupera sola.</li>
         <li>Cada mes que abres la app recibes un protector gratis, desde tu primer día de estudio. En la tienda puedes comprar más, y también salen en los omamoris verdes y dorados. Todos se guardan sin caducar.</li>
-        <li>La llama de arriba está triste y congelada hasta que terminas el primer test del día o las {DAY_REELS} preguntas de los Reels. Al tocarla se abre el calendario: punto naranja en los días de tu racha actual, punto azul en los que salvó un protector y punto verde en cada día de estudio.</li>
+        <li>La llama de arriba está triste y congelada hasta que terminas el primer test del día o las {reelGoal()} preguntas de los Reels. Al tocarla se abre el calendario: punto naranja en los días de tu racha actual, punto azul en los que salvó un protector y punto verde en cada día de estudio.</li>
       </ul>
 
       <h4>Ranking del mes y marcos</h4>

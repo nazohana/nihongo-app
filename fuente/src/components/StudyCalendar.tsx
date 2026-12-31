@@ -26,7 +26,7 @@ function monthsBetween(from: string, to: string) {
   return out
 }
 
-/** Racha en el centro de la barra superior: la llama está triste hasta que se termina el primer test del día o las preguntas de los reels (DAY_REELS). Nunca lleva badge, tampoco por un protector nuevo. */
+/** Racha en el centro de la barra superior: la llama está triste hasta que se termina el primer test del día o las preguntas de los reels (reelGoal). Nunca lleva badge, tampoco por un protector nuevo. */
 export function StreakChip({ onClick }: { onClick: () => void }) {
   const { days, saved } = useDone()
   const done = days.includes(useToday())

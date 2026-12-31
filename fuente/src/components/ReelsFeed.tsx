@@ -5,6 +5,7 @@ import { pillPattern } from '../lib/pattern'
 import { feedPill, type Pill } from '../lib/pill'
 import { giveDayPiece, piecesOf } from '../lib/pearls'
 import { shouldAsk, type Area } from '../lib/skills'
+import { reelGoal } from '../lib/pace'
 import { countReel, getState } from '../lib/store'
 import { DayGoal } from './DayGoal'
 import { MiniPill } from './MiniPill'
@@ -124,7 +125,7 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
   useEffect(() => () => clearTimeout(party.current), [])
   const count = () => {
     const before = piecesOf(getState()), days = getState().days.length
-    countReel()
+    countReel(reelGoal())
     if (getState().days.length === days) return
     onParty(true)
     party.current = window.setTimeout(() => {
