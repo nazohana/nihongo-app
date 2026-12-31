@@ -19,6 +19,15 @@ import { shortEs } from './visual'
 
 /** Lo que da acertar una. Fija: no se multiplica con el X2 ni el X3, que son de los tests */
 export const PILL_XP = 10
+/** En los Reels, menos, porque salen sin fin; y un extra por cada tantos aciertos seguidos */
+export const REEL_XP = 5, RUN = 5, RUN_XP = 10
+/** Aciertos seguidos en los Reels. En este dispositivo: siguen al cerrar la app o al cambiar de día, y un fallo los pone a cero */
+const RUN_KEY = 'nihongo-reels-run'
+const hits = (ok: boolean) => {
+  let n = 0
+  try { n = ok ? (+localStorage.getItem(RUN_KEY)! || 0) + 1 : 0; localStorage.setItem(RUN_KEY, `${n}`) } catch { /* sin almacenamiento, no hay racha */ }
+  return n
+}
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
@@ -176,21 +185,22 @@ export const useXpInAir = () => air.use() ?? 0
 const setAir = (n: number) => { flying += n; air.set(flying) }
 
 /** Apunta la respuesta: un fallo va a Repaso, como en los tests (los de historia no, que no es temario), y un acierto da su experiencia en ese momento. Devuelve cómo hacerla llegar a la barra de nivel, una sola vez: volando desde un sitio de la pantalla o, sin él, ya. */
-export function answerPill({ refs, area }: Pill, ok: boolean): (from?: Element) => void {
+export function answerPill({ refs, area }: Pill, ok: boolean, place: PillPlace): { /** Aciertos seguidos en los Reels, contando este */ run: number; send: (from?: Element) => void } {
   const before = level(totalXp(getState())).lv
   recordAnswer(refs, ok, false, [...new Set([...(area ? [area] : []), ...areasOf(refs)])], area)
-  if (ok) setAir(PILL_XP)
-  addPillXp(ok ? PILL_XP : 0)
+  const run = place === 'reels' ? hits(ok) : 0, xp = !ok ? 0 : place === 'reels' ? REEL_XP + (run && run % RUN === 0 ? RUN_XP : 0) : PILL_XP
+  if (ok) setAir(xp)
+  addPillXp(xp)
   const after = level(totalXp(getState())).lv
   let left = ok
   // Los premios de nivel salen al llegar, para que su ventana no tape la felicitación
-  const land = () => { setAir(-PILL_XP); giveLevelPrizes(before, after) }
-  return (from) => {
+  const land = () => { setAir(-xp); giveLevelPrizes(before, after) }
+  return { run, send: (from) => {
     if (!left) return
     left = false
-    if (from) flyXp(from, PILL_XP, land)
+    if (from) flyXp(from, xp, land)
     else land()
-  }
+  } }
 }
 
 /** «+10» que aparece encima de `from`, y encoge y se desvanece hasta la barra de nivel de arriba. En los reels de Home, que la tapan, sube y se desvanece */
