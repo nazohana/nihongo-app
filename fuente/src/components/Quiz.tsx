@@ -32,7 +32,7 @@ import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { AfterTest, type AfterStep } from './AfterTest'
 import { Animo, loadScene } from './Animo'
-import { Icon, Xp } from './ui'
+import { Icon, TranslateBtn, Xp } from './ui'
 import { JlptEnd, JlptParty } from './JlptEnd'
 import { ShareExam } from './ShareExam'
 import { Markdown } from './Markdown'
@@ -410,7 +410,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   )
 }
 
-/** Lo que significa la pregunta: su traducción o la que se podía pedir con «Ver traducción» */
+/** Lo que significa la pregunta: su traducción o la que se podía pedir con el botón de traducir */
 const meaningOf = (a: Activity): Meaning[] => a.means ?? (a.kind === 'choice' && a.hint ? [{ es: a.hint }] : [])
 
 function Feedback({ result, means, label, onNext, onFlag }: { result: Result; means: Meaning[]; label: string; onNext: () => void; onFlag: () => void }) {
@@ -527,7 +527,8 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
         </div>
       )}
       {a.context && <p className="context">{a.context}</p>}
-      {a.hint && (showHint ? <p className="context">{a.hint}</p> : !result && <button className="link hint-btn" onClick={() => setShowHint(true)}>Ver traducción</button>)}
+      {a.hint && !result && <TranslateBtn on={showHint} onToggle={() => setShowHint(!showHint)} />}
+      {a.hint && showHint && <p className="context">{a.hint}</p>}
       {!named && <p className="answers-label">Elige la respuesta</p>}
       <div className={`options ${named ? `named ${result ? 'done ' : ''}` : ''}${a.hideOptions && !result ? 'grid4 grid3' : a.options[0].img ? 'pics' : a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
         {a.options.map((o, i) => {
