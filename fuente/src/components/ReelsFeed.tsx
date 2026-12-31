@@ -1,8 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { StartQuiz } from '../App'
+import { answerCard, cardNow, cardTest } from '../lib/cardProgress'
 import { subTest } from '../lib/lesson'
-import { pillPattern } from '../lib/pattern'
-import { feedPill, type Pill } from '../lib/pill'
+import { patternOf, pillPattern } from '../lib/pattern'
+import { feedPill, REEL_XP, type Pill } from '../lib/pill'
+import { pointNow, type Step } from '../lib/route'
+import { cardPills, reelsMode, saveReelsMode, type ReelsMode } from '../lib/routeReels'
 import { giveDayPiece, piecesOf } from '../lib/pearls'
 import { shouldAsk, type Area } from '../lib/skills'
 import { reelGoal } from '../lib/pace'
@@ -10,11 +13,14 @@ import { countReel, getState } from '../lib/store'
 import { DayGoal } from './DayGoal'
 import { MiniPill } from './MiniPill'
 import { MoreLike } from './MoreLike'
+import type { Result } from './Quiz'
+import { ReelsTabs } from './ReelsTabs'
+import { RouteStop, type StopKind } from './RouteStop'
 import './reels.css'
 import './reels-feed.css'
 
-/** Una pregunta o, sin ella, si se quieren más de esa área */
-type FeedItem = { id: string; pill: Pill; ask?: undefined } | { id: string; pill?: undefined; ask: Area }
+/** Una pregunta; si se quieren más de esa área (`ask`); o el final de «En ruta», del que no se pasa (`stop`) */
+type FeedItem = { id: string } & ({ pill: Pill; ask?: undefined; stop?: undefined } | { ask: Area; pill?: undefined; stop?: undefined } | { stop: StopKind; pill?: undefined; ask?: undefined })
 
 /** Cuántos se añaden cada vez, y con cuántos por delante: pocos, para que se note pronto lo que se va fallando */
 const MORE = 6, AHEAD = 3
@@ -28,16 +34,39 @@ const IDLE_MS = 5000
 /** Los siguientes, sin fin */
 let made = 0
 const more = () => Array.from({ length: MORE }, (): FeedItem => ({ id: `${made++}`, pill: feedPill() }))
+const stop = (kind: StopKind): FeedItem => ({ id: `${made++}`, stop: kind })
+
+/** Lo que se está viendo de la Ruta: la carta que toca, cuántas lleva hechas y de dónde salen sus preguntas */
+interface Card { step?: Step; done: number; total: number; draw?: () => Pill | undefined }
+function cardOf(): Card {
+  const step = pointNow(getState())
+  if (!step || step.kind === 'gift') return { step, done: 0, total: 0 }
+  const { done, total } = cardNow(step)
+  return { step, done, total, draw: cardPills(step) }
+}
+const same = (a: Card, b: Card) => a.step?.id === b.step?.id && a.done === b.done
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * La pestaña Reels: ocupa todo el hueco entre la barra de arriba y la de abajo, y cada gesto pasa a otro. Solo preguntas, sin fin: las lecciones y los módulos están en Home.
+ * Arriba se elige entre «En ruta», solo con preguntas de la carta de la Ruta que toca, hasta terminarla (lib/routeReels.ts), y «Libre», con las de cualquier parte (lib/skills.ts).
  * Al volver al principio con la barra, o al tocar su pestaña, todo se sortea otra vez.
  */
-export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; /** Es la pestaña que se ve, sin un test encima */ seen: boolean; /** Empieza o acaba la celebración del día */ onParty: (on: boolean) => void }) {
+export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: StartQuiz; /** Abre la Ruta en la carta que toca */ onRoute: () => void; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; /** Es la pestaña que se ve, sin un test encima */ seen: boolean; /** Empieza o acaba la celebración del día */ onParty: (on: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null)
-  const [items, setItems] = useState(more)
+  const [mode, setMode] = useState(reelsMode)
+  const card = useRef<Card>(null!)
+  const [progress, setProgress] = useState({ done: 0, total: 0 })
+  /** Los primeros de una pestaña: en «En ruta», los de la carta que toca ahora */
+  const fresh = (m: ReelsMode): FeedItem[] => {
+    if (m === 'libre') return more()
+    const c = card.current = cardOf()
+    setProgress({ done: c.done, total: c.total })
+    return !c.step ? [stop('fin')] : c.step.kind === 'gift' ? [stop('omamori')] : c.done >= c.total ? [stop('hecha')] : rest(m)
+  }
+  const rest = (m: ReelsMode): FeedItem[] => (m === 'libre' ? more() : Array.from({ length: MORE }, () => card.current.draw?.()).flatMap((pill) => (pill ? [{ id: `${made++}`, pill }] : [])))
+  const [items, setItems] = useState<FeedItem[]>([])
   /** Cambia al empezar de nuevo, para que las mini pills no conserven su respuesta */
   const [round, setRound] = useState(0)
   const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set())
@@ -48,10 +77,10 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
   /** Lo que mide una pantalla, con sus decimales: redondeado, tras muchos reels ya no cuadraría */
   const tall = () => box.current!.getBoundingClientRect().height
 
-  const restart = () => {
+  const restart = (m = mode) => {
     live.current.at = 0; live.current.ups = 0
     box.current!.scrollTop = 0
-    setNow(0); setUps(0); setItems(more()); setAnswered(new Set()); setRound((n) => n + 1)
+    setNow(0); setUps(0); setItems(fresh(m)); setAnswered(new Set()); setRound((n) => n + 1)
   }
   const onScroll = () => {
     const el = box.current!, s = live.current, high = tall()
@@ -62,7 +91,10 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
     s.at = i
     setNow(i); setUps(s.ups)
   }
-  useEffect(() => { if (now + AHEAD >= items.length) setItems((all) => [...all, ...more()]) }, [now, items.length])
+  useEffect(() => { if (items.length && now + AHEAD >= items.length && !items[items.length - 1].stop) { const add = rest(mode); if (add.length) setItems((all) => [...all, ...add]) } }, [now, items.length])
+  // Los primeros. Y al volver a la pestaña, si la carta ha avanzado en la Ruta, los que tocan ahora
+  useLayoutEffect(() => { if (!items.length || (seen && mode === 'ruta' && !same(card.current, cardOf()))) restart() }, [seen])
+  const choose = (m: ReelsMode) => { if (m === mode) return; saveReelsMode(m); setMode(m); restart(m) }
 
   useEffect(() => {
     const el = box.current!, s = live.current
@@ -135,8 +167,24 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
     }, PARTY_MS)
   }
 
-  const answer = (x: FeedItem, area?: Area) => {
+  /** Cuándo empezó la pregunta que se ve: su tiempo cuenta en el de la carta */
+  const since = useRef(0)
+  useEffect(() => { since.current = Date.now() }, [now, seen, round])
+  /** Se ha respondido la última: al llegar a su final, se abre solo el resultado */
+  const [ended, setEnded] = useState(false)
+  const openCard = () => { setEnded(false); start({ ...cardTest(card.current.step!), ended: true }) }
+
+  const answer = (x: FeedItem, result: Result, area?: Area) => {
     count()
+    if (mode === 'ruta') {
+      const c = card.current, last = answerCard(c.step!, { ...result, ...(result.ok && { paid: REEL_XP }) }, Math.min(120, Math.round((Date.now() - since.current) / 1000)), x.pill!.act)
+      c.done++
+      setProgress({ done: c.done, total: c.total })
+      setAnswered((all) => new Set(all).add(x.id))
+      // Detrás de la última ya no hay más de esta carta
+      if (last) { setEnded(true); setItems((all) => [...all.slice(0, all.indexOf(x) + 1), stop('hecha')]) }
+      return
+    }
     setAnswered((all) => new Set(all).add(x.id))
     // La respuesta se apunta justo después de esto (choose, en MiniPill.tsx)
     setTimeout(() => {
@@ -153,23 +201,29 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
       <div className="feed-box" ref={box} onScroll={onScroll} tabIndex={-1}>
         {items.map((x, i) => {
           const on = i === now, near = Math.abs(i - now) < 3, key = `${round}-${x.id}`, props = { 'aria-hidden': !on, 'data-feed': x.id }
+          if (x.stop) return (
+            <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={(mode === 'ruta' && card.current.step && patternOf(card.current.step.id)) || pillPattern({ lesson: true })}>
+              <div className="reel-in" inert={!on}><RouteStop kind={x.stop} on={on && seen} auto={ended} onGo={x.stop === 'hecha' ? openCard : onRoute} onFree={() => choose('libre')} /></div>
+            </section>
+          )
           if (x.ask) return (
             <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={pillPattern({ lesson: true })}>
               {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MoreLike area={x.ask} on={on && seen} onTaste={() => redraw(x)} onEnd={() => next(i)} /></div>}
             </section>
           )
-          const { pill } = x, { lesson } = pill
+          const { pill } = x, { lesson } = pill, own = mode === 'ruta' && patternOf(card.current.step!.id)
           return (
-            <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={pillPattern(pill)}>
+            <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={own || pillPattern(pill)}>
               {/* La respondida sigue montada, para que esté igual al volver atrás */}
-              {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MiniPill place="reels" first={pill} on={on && seen} onAnswer={() => answer(x, pill.area)} onEnd={() => next(i)} onLesson={lesson && (() => start(subTest(lesson)))} /></div>}
+              {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MiniPill place="reels" first={pill} on={on && seen} onAnswer={(result) => answer(x, result, pill.area)} onEnd={() => next(i)} onLesson={lesson && (() => start(subTest(lesson)))} /></div>}
             </section>
           )
         })}
       </div>
+      <ReelsTabs mode={mode} onChoose={choose} {...progress} />
       <DayGoal />
       {/* Ya respondida, su «Sigue deslizando» lo dice */}
-      {idle && !answered.has(items[now]?.id) && <p className="feed-hint">Desliza para pasar al siguiente</p>}
+      {idle && !items[now]?.stop && !answered.has(items[now]?.id) && <p className="feed-hint">Desliza para pasar al siguiente</p>}
       {/* Igual que la de la zona en la Ruta */}
       <button className={`zone-bar feed-bar ${back ? 'on' : ''}`} inert={!back} onClick={() => restart()}>
         <img src="./icons/reels.webp" alt="" />

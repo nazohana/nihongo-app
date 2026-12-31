@@ -73,10 +73,10 @@ function headline(label: string, prompt: string, ja: boolean, context?: string, 
 const GAME_TEXT = 40
 function gamePill(a: Extract<Activity, { kind: 'game' }>, script: string, lesson?: Subtopic): Pill | undefined {
   if (!a.list && size(a.prompt) > GAME_TEXT) return
-  return { test: true, game: a, script, lesson, ja: true, ...(a.list ? { title: a.label } : { title: a.prompt, titleJa: true as const }), prompt: '', options: [], jp: '', note: a.explanation, refs: a.refs }
+  return { act: a, test: true, game: a, script, lesson, ja: true, ...(a.list ? { title: a.label } : { title: a.prompt, titleJa: true as const }), prompt: '', options: [], jp: '', note: a.explanation, refs: a.refs }
 }
 /** La actividad hecha mini pill; undefined si no es de elegir o no cabe en una pantalla */
-function toPill(a: Activity | null | undefined, script: string, lesson?: Subtopic): Pill | undefined {
+export function toPill(a: Activity | null | undefined, script: string, lesson?: Subtopic): Pill | undefined {
   if (a?.kind === 'game') return gamePill(a, script, lesson)
   if (a?.kind !== 'choice' || a.lines || a.clip || a.panel || a.passage || a.options.length < 3 || a.options.length > 4) return
   const prompt = a.hidePrompt ? '' : a.prompt, pics = !!a.options[0].img, ja = a.promptLang === 'ja' || /^[一-龯]/.test(prompt)
@@ -88,7 +88,7 @@ function toPill(a: Activity | null | undefined, script: string, lesson?: Subtopi
   const note = a.explanation.replace(/ Repasa: .*$/, '').replace(/( y significa «([^»]*)»\.) «[^»]*» significa «\2» .*$/, '$1').replace(/([.。?？!！])»\./g, '$1»')
   if (size(note) > 170) return
   return {
-    test: true, script, lesson, ja, ...headline(a.label.replace(/: mira la historieta y responde$/, ''), prompt, ja, a.context ?? a.hint, !!a.images && script === STORIES), speak: a.speak, images: a.images, focus: a.focus,
+    act: a, test: true, script, lesson, ja, ...headline(a.label.replace(/: mira la historieta y responde$/, ''), prompt, ja, a.context ?? a.hint, !!a.images && script === STORIES), speak: a.speak, images: a.images, focus: a.focus,
     stack: !pics && a.options.some((o) => wide(o.text, o.lang) > (script === TRAVEL_NAME ? 14 : a.images ? 26 : 18)),
     options: a.options.map((o) => ({ text: o.text, ja: o.lang === 'ja', correct: o.correct, img: o.img, caption: o.caption })), jp: '', note, refs: a.refs,
   }

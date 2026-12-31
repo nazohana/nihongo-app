@@ -37,7 +37,7 @@ function Run({ n }: { n: number }) {
 }
 
 /** Mini pill: una pregunta rápida dentro de su tarjeta. Al responder, el espíritu ocupa el sitio de la pregunta, que sigue debajo sin verse para que la tarjeta mida lo mismo. Al volver a la pantalla hay otra. En los reels (`full`) ocupa toda la pantalla y su pregunta la pone components/Reels.tsx. */
-export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** Es el reel que se ve: suena lo que hay que escuchar */ on?: boolean; /** Abre el test entero de la lección de la que era la pregunta */ onLesson?: () => void;  place: PillPlace; /** La pregunta con la que empieza */ first?: Pill; onAnswer?: () => void; /** Al acabar la animación del espíritu */ onEnd?: () => void }) {
+export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** Es el reel que se ve: suena lo que hay que escuchar */ on?: boolean; /** Abre el test entero de la lección de la que era la pregunta */ onLesson?: () => void;  place: PillPlace; /** La pregunta con la que empieza */ first?: Pill; onAnswer?: (result: Result) => void; /** Al acabar la animación del espíritu */ onEnd?: () => void }) {
   const [pill, setPill] = useState(() => first ?? newPill(place))
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [done, setDone] = useState(false)
@@ -108,7 +108,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
     const ok = game ? game.ok : pill.options[i].correct, scene = sceneOf(ok ? pick(['contento', 'animado']) : 'triste')
     loadScene(scene)
     if (ok) playPrize('acierto')
-    onAnswer?.()
+    onAnswer?.(game ?? { ok, pick: i, explanation: ok ? undefined : pill.act?.explanation })
     setAnswer({ i, game, ok, scene, title: pick(ok ? PRAISE : CHEER), ...answerPill(pill, ok, place) })
   }
   useEffect(() => {
