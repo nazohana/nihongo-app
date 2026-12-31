@@ -7,6 +7,7 @@
  *
  * Hace falta una cuenta, y que la persona lo active en ese dispositivo.
  */
+import { appIcon } from './appIcon'
 import { useSyncExternalStore } from 'react'
 import type { FirebaseApp } from 'firebase/app'
 import { deleteDoc, doc, setDoc, Timestamp, updateDoc, type Firestore } from 'firebase/firestore/lite'
@@ -100,6 +101,7 @@ async function leaveNote() {
     // El primer día sin practicar aún se puede salvar; los demás, si quedan protectores
     viva: run.length ? addDays(run[0], 1 + protectors(s)) : '',
     tests: LEVELS.filter(halfTest),
+    icono: `${appIcon()}.webp`,
     voces: reminderLines(art, me?.kind ?? 'kami').map(({ face, says }) => ({ cara: moodImg(art, face), says })),
   })
   if (note === left) return

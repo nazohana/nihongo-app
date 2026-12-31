@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import './styles.css'
 import { playSplash } from './lib/splash'
+import { keepAppIcon } from './lib/appIcon'
 import { addStartupImages } from './lib/startupImage'
 import { loadHere } from './lib/routeArt'
 import { listenReminders } from './lib/reminders'
@@ -9,6 +10,7 @@ import { startAutoSync } from './lib/sync'
 import { startUpdates } from './lib/updates'
 import { isIpadApp } from './lib/install'
 if (isIpadApp()) document.documentElement.classList.add('ipad-app')
+keepAppIcon()
 startAutoSync()
 listenReminders()
 // El marco del foco de los botones de las ventanas, que lo reciben solos al abrirse, solo se ve si se usa el tabulador (html.keys, en styles.css)
