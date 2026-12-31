@@ -36,6 +36,10 @@ interface Account {
   /** Último progreso que se sabe que está en la nube */
   base?: State | null
   lastSync?: number
+  /** Este dispositivo, en `acks` */
+  device?: string
+  /** Lo último que se ha enviado y aún no consta que llegara: qué número lleva y el progreso de aquí que iba dentro */
+  sending?: { n: number; state: State }
   /** Lo que ya ha pasado del Gist a la cuenta y falta anotar en el Gist */
   fromGist?: { state: State | null }
   /** Lo que este dispositivo ha publicado en el ranking y sigue ahí */
@@ -70,7 +74,7 @@ let deleting = false
 /* ---------- de quién es el progreso de este dispositivo ---------- */
 function stashCurrent() {
   if (!account.uid) return
-  localStorage.setItem(STASH + account.uid, JSON.stringify({ state: getState(), base: account.base ?? null, fromGist: account.fromGist, ranking: account.ranking }))
+  localStorage.setItem(STASH + account.uid, JSON.stringify({ state: getState(), base: account.base ?? null, fromGist: account.fromGist, ranking: account.ranking, device: account.device, sending: account.sending }))
   replaceState({ ...blankState(), settings: getState().settings })
   dropAllUnfinished()
   invitesAt = 0
@@ -85,9 +89,9 @@ function adopt(user: User) {
   if (account.uid === user.uid) return setAccount({ ...account, email })
   stashCurrent()
   const raw = localStorage.getItem(STASH + user.uid)
-  const st: { state: State; base: State | null; fromGist?: Account['fromGist']; ranking?: string } | null = raw ? JSON.parse(raw) : null
+  const st: { state: State; base: State | null; fromGist?: Account['fromGist']; ranking?: string; device?: string; sending?: Account['sending'] } | null = raw ? JSON.parse(raw) : null
   if (st) replaceState(merge(normalizeState(st.state), getState(), null))
-  setAccount({ uid: user.uid, email, base: st?.base ?? null, fromGist: st?.fromGist, ranking: st?.ranking })
+  setAccount({ uid: user.uid, email, base: st?.base ?? null, fromGist: st?.fromGist, ranking: st?.ranking, device: st?.device, sending: st?.sending })
   localStorage.removeItem(STASH + user.uid)
 }
 
@@ -104,6 +108,17 @@ export function syncAccount(): Promise<void> {
 let told = false
 const givenName = (user: User) => googleReturn?.given ?? user.providerData.find((p) => p.providerId === 'google.com')?.displayName
 
+/**
+ * Con mala conexión, lo enviado puede llegar a la nube y perderse su respuesta. Para no sumar otra vez esa XP, cada
+ * dispositivo deja en `acks` el número de su último envío: si es el que estaba pendiente, sí llegó.
+ */
+type Saved = State & { acks?: Record<string, number> }
+
+/** Si falla el guardado con la app abierta, se repite solo, cada vez más tarde */
+const RETRY_MS = 30_000, RETRY_MAX = 10 * 60_000
+let retryIn = RETRY_MS
+let retry: ReturnType<typeof setTimeout> | undefined
+
 /** Había datos en la nube y ya no están */
 class Missing extends Error {}
 
@@ -113,18 +128,26 @@ async function doSync(user: User) {
     // Quien usaba el Gist: se recoge por última vez lo que haya ahí antes de pasarlo a la cuenta.
     const gist = account.fromGist ? null : await startMigration(user.uid)
     const local = getState()
-    const base = gist ? gist.base : account.base
     const save = (create: boolean) => runTransaction(db, async (tx) => {
       const snap = await tx.get(doc(db, 'users', user.uid))
       if (!snap.exists() && !create) throw new Missing()
-      const remote = snap.exists() ? normalizeState(JSON.parse(snap.data().data)) : null
+      const { acks, ...saved }: Partial<Saved> = snap.exists() ? JSON.parse(snap.data().data) : {}
+      const remote = snap.exists() ? normalizeState(saved) : null
+      const { sending } = account, device = account.device ?? crypto.randomUUID().slice(0, 8)
+      const arrived = !!sending && acks?.[device] === sending.n
+      const base = arrived ? sending.state : gist ? gist.base : account.base
       const all = remote ? merge(remote, local, base) : told && !local.seen.includes(RANKING_NOTICE) ? { ...local, seen: [...local.seen, RANKING_NOTICE] } : local
       // Quien no ha elegido nombre lleva el de Google, solo después de ver que tampoco lo eligió en otro dispositivo
       const given = givenName(user)
       const out = { ...all, name: all.name === undefined || all.name === oldMaruName(given) ? maruName(given) : all.name }
       // Las opiniones van las primeras para poder leerlas en la consola de Firebase, en `data`
-      const data = JSON.stringify({ ...(out.opinions.length && { opinions: out.opinions }), ...out, settings: undefined })
-      if (!remote || data !== snap.data()!.data) tx.set(snap.ref, { data, updatedAt: serverTimestamp() })
+      const pack = (acks: Saved['acks']) => JSON.stringify({ ...(out.opinions.length && { opinions: out.opinions }), ...out, settings: undefined, acks })
+      if (!remote || pack(acks) !== snap.data()!.data) {
+        const n = Math.max(Date.now(), (acks?.[device] ?? 0) + 1)
+        // Se apunta antes de enviar: la app puede cerrarse sin saber si llegó
+        if (account.uid === user.uid) setAccount({ ...account, device, ...(arrived && { base }), sending: { n, state: local } })
+        tx.set(snap.ref, { data: pack({ ...acks, [device]: n }), updatedAt: serverTimestamp() })
+      }
       return out
     })
     const merged = await save(!account.base).catch(async (e) => {
@@ -136,17 +159,23 @@ async function doSync(user: User) {
     // Si mientras tanto se respondió algo, no lo pisamos: se fusiona en la próxima.
     const now = getState()
     replaceState(now === local ? merged : merge(merged, now, local))
-    setAccount({ ...account, base: merged, lastSync: Date.now(), ...(gist ? { fromGist: { state: gist.moved } } : {}) })
+    setAccount({ ...account, base: merged, sending: undefined, lastSync: Date.now(), ...(gist ? { fromGist: { state: gist.moved } } : {}) })
     if (account.fromGist) {
       await finishMigration(user.uid, account.fromGist.state)
       setAccount({ ...account, fromGist: undefined })
     }
+    retryIn = RETRY_MS
     await syncRanking(user)
     void syncReminders(app, db, user.uid)
     void sendReports(db)
     await syncInvites(user).catch(() => {}) // se reintenta en la próxima
   } catch (e) {
-    if (navigator.onLine !== false) setLive({ error: message(e) })
+    if (navigator.onLine !== false) {
+      setLive({ error: message(e) })
+      clearTimeout(retry)
+      retry = setTimeout(() => { if (document.visibilityState === 'visible') void syncAccount() }, retryIn)
+      retryIn = Math.min(RETRY_MAX, retryIn * 2)
+    }
   } finally {
     setLive({ busy: false })
   }
@@ -253,7 +282,7 @@ export async function closeMonths() {
 export function resetProgress() {
   resetAll(account.uid ? Date.now() : undefined)
   dropAllUnfinished()
-  if (account.uid) { setAccount({ ...account, base: getState() }); void syncAccount() }
+  if (account.uid) { setAccount({ ...account, base: getState(), sending: undefined }); void syncAccount() }
 }
 
 /* ---------- acceso ---------- */
@@ -270,6 +299,7 @@ const MESSAGES: Record<string, string> = {
   'auth/user-mismatch': 'Has elegido otra cuenta de Google. Usa la misma con la que entraste.',
   'auth/user-token-expired': 'Tu sesión ha caducado. Vuelve a entrar.',
   'auth/user-disabled': 'Esta cuenta está desactivada.',
+  'unavailable': 'La conexión falla. Tu progreso está guardado en este dispositivo y se subirá solo a tu cuenta.',
   'permission-denied': 'No se ha podido guardar en tu cuenta. Tu progreso sigue en este dispositivo.',
   'resource-exhausted': 'Hoy se ha llegado al límite de guardados. Tu progreso sigue en este dispositivo y se guardará mañana.',
 }
