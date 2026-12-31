@@ -3,7 +3,7 @@ import { badgeTimes, saveBadgeTimes } from '../lib/unfinished'
 import { Badge } from './ui'
 import './bubbles.css'
 
-export interface Bubble { id: string; label: string; /** Si no es la suya, public/burbujas/<id>.webp */ img?: string; onOpen: () => void; /** Cuándo se dejó en ella algo a medias, si sigue así: lleva un badge */ at?: number; /** Siempre delante, aunque otras se adelanten */ first?: true }
+export interface Bubble { id: string; label: string; /** Si no es la suya, public/burbujas/<id>.webp */ img?: string; /** Lleva un icono de la interfaz (public/icons/<icon>.webp), entero y sobre crema */ icon?: string; onOpen: () => void; /** Cuándo se dejó en ella algo a medias, si sigue así: lleva un badge */ at?: number; /** Siempre delante, aunque otras se adelanten */ first?: true }
 
 /** De una burbuja a la siguiente, en px: lo que se busca. Lo menos es el ancho de cada una (bubbles.css) */
 const PITCH = 82
@@ -46,8 +46,8 @@ export function Bubbles({ items: all }: { items: Bubble[] }) {
   }, [items.length])
   return (
     <nav className="bubbles" aria-label="Secciones" ref={ref}>
-      {items.map(({ id, label, img = `./burbujas/${id}.webp`, at, onOpen }) => (
-        <button key={id} className="bubble" onClick={onOpen}><div className="bubble-art"><img src={img} alt="" draggable={false} />{at && <Badge label="Tienes algo a medias" />}</div><span>{label}</span></button>
+      {items.map(({ id, label, icon, img = icon ? `./icons/${icon}.webp` : `./burbujas/${id}.webp`, at, onOpen }) => (
+        <button key={id} className="bubble" onClick={onOpen}><div className="bubble-art"><img className={icon && 'icon'} src={img} alt="" draggable={false} />{at && <Badge label="Tienes algo a medias" />}</div><span>{label}</span></button>
       ))}
     </nav>
   )
