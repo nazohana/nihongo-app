@@ -25,9 +25,9 @@ import { BuyButton, useShort } from './BuyButton'
 import { Sheet } from './Sheet'
 import { LooseBig, LooseMedal, Medal, PicMedal } from './Medal'
 import { PriceCta, DealPrice, Price } from './Pearls'
-import { playPrize, type PrizeSound } from '../lib/sounds'
-import { BoostPrize, Gourd } from './Gourd'
-import { LoosePiece, Stone } from './Stone'
+import { loadPrize, playPrize, type PrizeSound } from '../lib/sounds'
+import { BoostPrize, gourdImg } from './Gourd'
+import { Stone } from './Stone'
 import { SpiritButtons } from './Spirit'
 import { FOOD, kindName, spiritOf, useCare, useMood } from '../lib/spirits'
 import { fedOf, sceneMs, sceneOf, type Fed } from '../lib/animos'
@@ -418,6 +418,8 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
   }, [bought])
+  // La bebida se destapa nada más comprarla: su dibujo y su música, ya
+  useEffect(() => { if (p.boost) { loadPrize(`x${p.boost}`); new Image().src = gourdImg(p.boost, '-destape') } }, [])
   const short = useShort(p.price)
   if (bought && last) return <Summon id={last} last onClose={close} />
   // A pantalla completa. Al cerrarla, su foto ya tiene la cara de su nuevo ánimo
@@ -448,7 +450,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
       </>
     }>
       <div className="buy-sheet">
-        {p.boost ? <Gourd n={p.boost} big /> : <span className="shop-art big">{p.puzzle ? <LoosePiece /> : p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : p.loose ? <LooseBig id={p.loose} /> : <img src={p.img} alt="" draggable={false} />}</span>}
+        <span className="shop-art big">{p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : p.loose ? <LooseBig id={p.loose} /> : <img src={p.img} alt="" draggable={false} />}</span>
         <p>{p.text}</p>
       </div>
     </Sheet>
@@ -463,7 +465,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
               <span className="sub-img"><img src={p.img} alt="" draggable={false} /><ImgTag text="Tuya" /></span>
               <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{dot(p.item.es)}</span></span>
             </span>
-          ) : p.boost ? <BoostPrize n={p.boost} /> : <span className={`shop-art big ${p.puzzle ? '' : 'medal-pop'}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : <img src={p.after ?? p.img} alt="" draggable={false} />}</span>}
+          ) : p.boost ? <BoostPrize n={p.boost} /> : <span className={`shop-art big ${p.puzzle ? '' : 'medal-pop'}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : p.loose && !p.after ? <LooseBig id={p.loose} /> : <img src={p.after ?? p.img} alt="" draggable={false} />}</span>}
           {!p.boost && <h2>{p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!')}</h2>}
           <p className="party-text">{p.thanks}</p>
         </div>

@@ -1,7 +1,7 @@
 """Productos de la tienda: recorta las dos láminas (sobre verde #00FF00) y pone a cada uno su fondo de color con una trama japonesa muy suave.
-  python3 scripts/productos.py <productos.png> <pieza-y-examenes.png>
+  python3 scripts/productos.py <comida-bolsa-piedra.png> <examenes-y-protector.png>
 Deja public/shop/<id>.webp con fondo y, sin él, public/shop/<id>-suelto.webp, public/spirits/comida/<id>.webp y public/spirits/pieza.webp: los sueltos son los de las tarjetas de la tienda (components/Medal.tsx).
-Los originales están en /mnt/project-files/nihongo-app/tienda/tinta/ y los textos para dibujar otro, en espiritus/prompts.txt."""
+Los originales, con el trazo, la forma y el relleno de los espíritus, están en /mnt/project-files/nihongo-app/tienda/chicle/, con el texto para dibujar otro (prompts.txt)."""
 import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -75,8 +75,8 @@ def tortuga(d, s, w):  # kikkō
 
 # Color, trama y si es rellena (más suave)
 GROUND = {
-    'onigiri': ('#7fa5a6', olas), 'dango': ('#efa99a', lunares), 'protector': ('#8fb3a6', circulos), 'bolsa': ('#d9775c', asanoha),
-    'pieza': ('#9cb7c4', rombos), 'examen-n5': ('#f2c879', cuadros), 'examen-n4': ('#8fb3a6', tortuga),
+    'onigiri': ('#7fa5a6', olas), 'dango': ('#efa99a', lunares), 'protector': ('#8fb3a6', circulos),
+    'examen-n5': ('#f2c879', cuadros), 'examen-n4': ('#8fb3a6', tortuga),
 }
 SOLID = (lunares, flechas, cuadros)
 
@@ -104,10 +104,9 @@ def product(im, id):
 
 
 if __name__ == '__main__':
-    cut = [im for im, _ in figures(Image.open(sys.argv[1]), 3, 2)] + [im for im, _ in figures(Image.open(sys.argv[2]), 3, 1)]
-    for im, id in zip(cut, ['onigiri', 'dango', 'x2', 'x3', 'protector', 'bolsa', 'pieza', 'examen-n5', 'examen-n4']):
+    cut = [im for im, _ in figures(Image.open(sys.argv[1]), 2, 2)] + [im for im, _ in figures(Image.open(sys.argv[2]), 3, 1)]
+    for im, id in zip(cut, ['onigiri', 'dango', 'bolsa', 'pieza', 'examen-n5', 'examen-n4']):  # el séptimo, el protector, va en scripts/protector.py
         if id == 'pieza': save(square(im, 420), 'pieza'); continue
-        if id in ('x2', 'x3', 'protector'): continue  # se rehicieron: scripts/calabazas.py y scripts/protector.py
+        if id == 'bolsa': save(square(im, 420), '../shop/bolsa-suelto'); continue
         product(im, id)
-        if id not in ('onigiri', 'dango'): save(square(im, 420), f'../shop/{id}-suelto')  # para el círculo de la tienda (components/Medal.tsx)
-        if id in ('onigiri', 'dango'): save(square(im, 420), f'comida/{id}')
+        save(square(im, 420), f'comida/{id}' if id in ('onigiri', 'dango') else f'../shop/{id}-suelto')  # para el círculo de la tienda (components/Medal.tsx)

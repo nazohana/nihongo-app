@@ -14,7 +14,7 @@ const FIZZ = [[-44, -14, 9], [-30, -34, 6, 1], [-22, -44, 10], [-9, -56, 6, 1], 
 /** Las rayas del estallido, alrededor de la boca: ángulo y largo */
 const RAYS = [[-100, 15], [-72, 21], [-44, 17], [-18, 23], [18, 22], [44, 17], [72, 22], [100, 15]]
 /** Las poses del destape, en su tira (scripts/calabazas.py): lo que mide cada casilla y, en ella, la calabaza cerrada */
-const POSES = 6, CELL = [468, 540], REST = 387
+const POSES = 6, CELL = [458, 498], REST = 420
 
 /**
  * La bebida de experiencia: una calabaza-cantimplora que flota, sin fondo, con su luz (azul el X2, lila el X3). Sube y baja, pero no gira.
@@ -36,7 +36,7 @@ export function Gourd({ n, big, fresh }: { n: Boost; big?: boolean; fresh?: bool
       {fresh && <span className="gourd-burst" />}
       <span className="gourd-float">
         <span className="gourd-press">
-          {big ? <span className="gourd-pose"><img src={strip} alt="" draggable={false} /></span> : <img className="gourd-whole" src={gourdImg(n)} alt="" draggable={false} />}
+          <span className="gourd-pose"><img src={strip} alt="" draggable={false} /></span>
         </span>
         {fresh && RAYS.map(([a, l]) => <i key={a} className="gourd-ray" style={{ '--a': `${a}deg`, height: `${l}%` } as CSSProperties} />)}
         {fresh && FIZZ.map(([x, y, s, drop]) => <i key={x} className={drop ? 'gourd-fizz is-drop' : 'gourd-fizz'} style={{ '--x': `${x * 100 / s}%`, '--y': `${y * 100 / s}%`, width: `${s}%` } as CSSProperties} />)}
