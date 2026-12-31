@@ -4,6 +4,7 @@ import { sceneMs, sceneOf, type Scene } from '../lib/animos'
 import { pillPattern } from '../lib/pattern'
 import { answerPill, newPill, PILL_XP, REEL_XP, RUN, RUN_XP, type Pill, type PillPlace } from '../lib/pill'
 import { pick } from '../lib/random'
+import { romajiGivesAway } from '../lib/romaji'
 import { playPrize } from '../lib/sounds'
 import { speak, stopSpeaking } from '../lib/speech'
 import { getSettings, isAudioOff } from '../lib/store'
@@ -130,9 +131,11 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
     return () => watch.disconnect()
   }, [answer])
 
+  /** Como en los tests: el rōmaji no puede dar la respuesta */
+  const away = pill.act ? romajiGivesAway(pill.act, false) : null
   const { test, images, game } = pill, long = !!pill.lesson || (test && toPlain(pill.prompt).length > (pill.ja ? 7 : 12)), pics = !!pill.options[0]?.img, rich = pill.words || pill.lesson || test
   return (
-    <RomajiOn value={romaji || !!pill.romaji}>
+    <RomajiOn value={(romaji || !!pill.romaji) && !(away === 'always' || (away && !answer))}>
     <section ref={box} tabIndex={-1} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${test ? 'test' : pill.history || pill.lesson ? 'history' : ''} ${pill.lesson ? 'lesson' : ''} ${pill.phrase ? 'phrase' : ''} ${game ? 'gaming' : pill.prompt || images || pill.speak ? '' : 'solo'} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern(pill)} aria-label="Pregunta rápida">
       <div className="pill-ask" inert={done}>
         <div className="pill-text">
