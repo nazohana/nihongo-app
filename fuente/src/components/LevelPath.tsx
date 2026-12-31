@@ -218,7 +218,7 @@ export function LevelPathView({ onClose, onTopic }: { onClose: () => void; /** A
                   <span className="path-art"><PrizeArt prize={p} />{p.got && <span className={`stamp stamp-ok ${at >= 0 ? 'stamping' : ''}`}><span>Obtenido</span></span>}</span>
                   <b>{prizeText(p)}</b>
                   {p.got ? p.topic && <button className="link" onClick={() => onTopic(p.topic!)}>Ver ruta</button>
-                    : claim ? <button className="btn primary small" disabled={running} onClick={() => claimLevel(p.lv)} aria-label={`Recoger el premio del nivel ${p.lv}`}>Recoger</button>
+                    : claim ? <button className="btn primary small" disabled={running} onClick={() => claimLevel(p.lv)} aria-label={`Obtener el premio del nivel ${p.lv}`}>Obtener</button>
                     : <small><Xp n={levelXp(p.lv) - xp} /> más</small>}
                 </div>
               </li>
@@ -233,7 +233,7 @@ export function LevelPathView({ onClose, onTopic }: { onClose: () => void; /** A
       <div className="path-left">
         {run && !running ? (
           <div className="path-sum" role="status">
-            <b>Has recogido {run.got.length} premios</b>
+            <b>Has obtenido {run.got.length} premios</b>
             <ul>{summary(run.got).map(({ prize, text }) => <li key={text} className="level-prize"><PrizeArt prize={prize} small />{text}</li>)}</ul>
             <button className="btn small" onClick={() => setRun(null)}>Cerrar</button>
           </div>

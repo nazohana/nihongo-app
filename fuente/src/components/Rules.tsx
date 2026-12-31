@@ -123,9 +123,9 @@ export function Rules() {
         <li>Si ya tenías la ruta de un nivel, por ejemplo por hacer el Test JLPT, sale como obtenida y no hay otro premio.</li>
         <li>Si una ruta coincide con el nivel de un espíritu, sale en el nivel anterior; si coincide con el de un omamori dorado, en el siguiente.</li>
         <li>Hay {LEVEL_AVATARS.length} espíritus de nivel. Si uno de sus niveles ya te dio otro premio, el espíritu sale en el siguiente de {SPIRIT_EVERY} en {SPIRIT_EVERY}. Cuando los tienes todos, esos niveles dan un omamori verde de nivel.</li>
-        <li>Los premios que ya has recogido no cambian.</li>
+        <li>Los premios que ya has obtenido no cambian.</li>
       </ul>
-      <p>Si tienes más de tres premios por recoger en el camino, abajo sale un botón para obtenerlos todos a la vez.</p>
+      <p>Si tienes más de tres premios por obtener en el camino, abajo sale un botón para conseguirlos todos a la vez.</p>
       <p>Los omamoris verdes de nivel tienen sus propios premios:</p>
       <Rows head={['Premio', 'Probabilidad']} rows={[
         [`${range(LEVEL_PEARLS)} perlas`, pct(NORMAL * SHARE.omamori * (1 - PIECE_CHANCE) / IN_OMAMORI)],
@@ -210,7 +210,7 @@ export function Rules() {
 
       <h4>Gangas de la tienda</h4>
       <ul>
-        <li>Cada día puedes recoger {DAILY_PEARLS} perlas gratis en Temas. Si un día no las recoges, no se guardan.</li>
+        <li>Cada día puedes obtener {DAILY_PEARLS} perlas gratis en Temas. Si un día no las obtienes, no se guardan.</li>
         <li>Cada lunes hay tres productos rebajados, elegidos según tu constancia, tu piedra de la semana, tu puesto en el ranking y el hambre de tu espíritu. Lo que más falta te hace tiene más descuento: hasta un {Math.max(...Object.values(DEAL_OFF).map((o) => o.need))}%.</li>
         <li>Cada ganga se puede comprar una vez por semana, en Temas o en la tienda. Después vuelve a su precio normal.</li>
       </ul>
