@@ -260,6 +260,21 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
   .promo-grid .shop-art > img { height: 100%; }
 }
 
+/* Banner del final de la tienda: el mostrador del dibujo se funde con el fondo del texto. En tablet, el texto a la izquierda y el dibujo a la derecha */
+.soon-banner { --wood: 72 40 28; position: relative; display: block; width: 100%; margin: 32px 0 0; padding: 0; border: var(--border); border-radius: var(--round-card); box-shadow: var(--shadow); overflow: hidden; text-align: left; background: rgb(var(--wood)); color: #fff; }
+.soon-banner > img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.soon-text { position: relative; display: flex; flex-direction: column; gap: 8px; margin-top: -22%; padding: 48px 16px 16px; background: linear-gradient(rgb(var(--wood) / 0), rgb(var(--wood)) 56px); font-size: max(13px, calc(16px + var(--fs, 0px))); line-height: 1.4; }
+.soon-text > b { font: var(--font-big); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.soon-text > .price-cta { min-height: 44px; margin-top: 8px; font-size: max(13px, calc(18px + var(--fs, 0px))); }
+.soon-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.soon-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+@media (min-width: 720px) {
+  .soon-banner { display: flex; align-items: center; min-height: 340px; }
+  .soon-banner > img { position: absolute; right: 0; top: 0; width: 62%; height: 100%; mask: linear-gradient(to right, transparent, #000 35%); }
+  .soon-text { width: 50%; margin: 0; padding: 24px 0 24px 24px; background: none; }
+  .soon-text > .price-cta { align-self: flex-start; min-width: 180px; }
+}
+
 /* ---------- Canciones bloqueadas en Temas ---------- */
 
 /* Tarjeta de Temas de lo que se acaba de comprar */
