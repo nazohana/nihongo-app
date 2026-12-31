@@ -83,6 +83,8 @@
 .step-name { --grow: var(--zoom); position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: calc(150px * var(--grow)); min-height: calc(28px * var(--grow)); padding: calc(7px * var(--grow)) calc(12px * var(--grow)) calc(8px * var(--grow)) calc(15px * var(--grow)); border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--grow)); font-weight: 800; line-height: 1.15; }
 /* En las cartas en sepia, también su pergamino */
 .step:is(.done, :not(.is-test, .more, .now, .ready)) .step-name { filter: sepia(1) hue-rotate(-8deg) saturate(1.15) brightness(.98); }
+/* El test de ruta aprobado, con el pergamino en verde, a juego con el aro */
+.step.is-exam.is-passed .step-name { border-image-source: url(./pergamino-verde.svg); filter: none; }
 .step.now .step-name { --grow: calc(var(--zoom) * 1.1); }
 .step .grade { top: 4px; right: -20px; left: auto; scale: .62; }
 @keyframes step-ring { 50% { opacity: .65; scale: 1.06; } }
@@ -96,6 +98,7 @@
 .step.is-turn.is-exam .step-tile::after { --art: #ffd84d !important; }
 .step.is-turn.is-exam .step-tile img { animation-name: turn-exam; }
 .step.is-turn .step-name { animation: turn-name .43s step-end both; }
+.step.is-turn.is-passed .step-name { animation-name: turn-passed; }
 .step.is-turn .grade { animation: step-pop .4s cubic-bezier(.3, 1.8, .5, 1) 1s both; }
 .step.is-turn .gift-art { animation: none; }
 .turn-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -107,6 +110,7 @@
 @keyframes turn-art { from { background: var(--art, transparent); border-radius: 8px; } }
 @keyframes turn-img { from { filter: none; } }
 @keyframes turn-exam { from { width: 88%; height: 88%; filter: none; } }
+@keyframes turn-passed { from { border-image-source: url(./pergamino.svg); } }
 @keyframes turn-name { from { filter: none; } }
 @keyframes turn-roof { from { transform: perspective(700px) rotateY(0); opacity: 1; } 99% { opacity: 1; } to { transform: perspective(700px) rotateY(90deg); opacity: 0; } }
 @keyframes turn-ring { from { stroke-dashoffset: 290; } to { stroke-dashoffset: 0; } }
@@ -155,5 +159,10 @@
 .zone-closed-head img { flex: none; width: 52px; height: 52px; object-fit: contain; filter: brightness(.35) sepia(.4); opacity: .55; }
 .route-go { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: 8px max(16px, calc(50% - 294px)) 30px; /* abajo, sitio para la carta de la barra */ pointer-events: none; }
 .route-go .btn { pointer-events: auto; }
+/* Volver a la carta que toca, como «mi ubicación» en un mapa: sale encima del botón, a la derecha, cuando la carta no se ve. El punto lleva su mismo dorado */
+.route-back { position: absolute; right: max(16px, calc(50% - 294px)); bottom: calc(100% + 4px); width: 44px; height: 44px; display: grid; place-items: center; border: var(--border); border-radius: 12px; background: #fffaf0; box-shadow: var(--shadow); visibility: hidden; opacity: 0; scale: .6; transition: scale .25s cubic-bezier(.35, 1.7, .5, 1), opacity .2s, visibility 0s .2s; }
+.route-back.on { visibility: inherit; opacity: 1; scale: 1; pointer-events: auto; transition-delay: 0s; }
+.route-back::after { content: ""; position: absolute; inset: -6px; }
+.route-back i { width: 15px; height: 15px; border: 2.5px solid var(--ink); border-radius: 50%; background: #ffd84d; box-shadow: 0 0 0 6px #ffecab; }
 /* Su test está a medias: el badge de las burbujas de Home, abajo a la derecha de la carta */
 .step-left { position: absolute; z-index: 3; top: calc(var(--coin) - 16px); right: -5px; box-sizing: border-box; width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 50%; background: #e0291a; }

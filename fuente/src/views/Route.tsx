@@ -62,9 +62,10 @@ export function RouteTab({ start, home, open, paused }: { start: StartQuiz; home
 /** Lo que se va a estudiar, con el nombre que lleva su carta en el mapa */
 const goLabel = ({ kind, name }: Step) => ({ vocab: 'Practicar vocabulario', grammar: `Practicar «${name}»`, test: `Hacer ${name.replace('T', 't')}`, torii: name, gift: 'Abrir el omamori' })[kind]
 
-/** El botón que sigue la ruta, flotando sobre el mapa. `where`: de qué ruta es, para quien no ve */
-const Go = ({ label, where, onClick }: { label: string; where?: string; onClick: () => void }) => (
+/** El botón que sigue la ruta, flotando sobre el mapa. `where`: de qué ruta es, para quien no ve. `lost`: la carta que toca no se ve, y sale encima un botón pequeño que lleva a ella */
+const Go = ({ label, where, onClick, lost, onBack }: { label: string; where?: string; onClick: () => void; lost?: boolean; onBack?: () => void }) => (
   <div className="route-go">
+    {onBack && <button className={`route-back ${lost ? 'on' : ''}`} onClick={onBack} aria-label="Volver a donde vas en la Ruta"><i /></button>}
     <button className="btn primary wide" onClick={onClick} aria-label={where && `${label}, ${where}`}>{label}</button>
   </div>
 )
@@ -188,6 +189,16 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   useEffect(() => { if (view.phase === 'turn') playPrize('encoge'); else if (view.phase === 'grow') playPrize('crece') }, [view.phase])
   useEffect(() => { held.current = view.s }, [view.s])
+  /** Se ha perdido de vista la carta que toca, al deslizar el mapa: ni asoma entre la barra de arriba y el botón */
+  const [lost, setLost] = useState(false)
+  useEffect(() => {
+    const card = next && document.querySelector(`#paso-${next.id} .step-tile`)
+    if (!card || paused) return setLost(false)
+    const eye = new IntersectionObserver((l) => { const e = l[l.length - 1]; setLost(!e.isIntersecting && !!e.rootBounds?.height) }, { root: box.current!.closest('main'), rootMargin: '-80px 0px -100px 0px' })
+    eye.observe(card)
+    return () => eye.disconnect()
+  }, [next?.id, paused, zones.length])
+  const back = () => next && (matchMedia('(prefers-reduced-motion: reduce)').matches ? goTo(next.id) : glide(next.id, 700))
   /** La carta que lleva el marco de «te toca» */
   const mineId = view.phase === 'turn' || view.phase === 'walk' ? undefined : next?.id
   /** El puesto de una carta en toda la Ruta. Las que quedan antes de la actual se ven todas igual, como pasadas, se hayan hecho o las haya saltado un test; mientras avanza el camino, solo hasta la que se deja */
@@ -250,7 +261,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
                 const ok = isDone(completed, s.id), mine = s.id === mineId, move = moving(s.id), past = !mine && (ok || rank(s) < upTo)
                 return (
                   <li key={s.id} id={`paso-${s.id}`} style={spot(points[i][k], zone)}>
-                    <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${mine ? 'now' : ''} ${move}`} onClick={() => tap(s)} aria-label={`${s.name}${ok ? ', superado' : mine ? ', te toca' : past ? ', sin hacer' : ''}`}>
+                    <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${mine ? 'now' : ''} ${move}`} onClick={() => tap(s)} aria-label={`${s.name}${ok ? ', superado' : mine ? ', te toca' : past ? ', sin hacer' : ''}`}>
                       <span className="step-tile" style={{ '--art': colorOf(topic.id) } as CSSProperties}>{move === 'is-turn' && <Ring />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} /></span>
                       {/* Con tejado, solo la que toca y los tests por hacer; las demás, redondas */}
                       {(mine || (s.kind === 'test' && !past) || move) && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
@@ -278,7 +289,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
         </div>
         <img className="trip-clouds" src="./ruta/nubes.webp" alt="" draggable={false} />
       </div>
-      {said ? <Go label={of(said.id) ? 'Continuar lección' : goLabel(said)} where={said.kind === 'gift' ? undefined : zoneOf(said.topic).name} onClick={() => (view.phase ? settle() : said.kind === 'gift' ? claim(said) : start(testOf(said)))} />
+      {said ? <Go label={of(said.id) ? 'Continuar lección' : goLabel(said)} where={said.kind === 'gift' ? undefined : zoneOf(said.topic).name} onClick={() => (view.phase ? settle() : said.kind === 'gift' ? claim(said) : start(testOf(said)))} lost={lost && !view.phase} onBack={back} />
         : <Go label="Repasar todo el N5" onClick={() => start(practice())} />}
     </div>
   )
