@@ -25,6 +25,7 @@ import { clearReminders, reminderIsOld, syncReminders } from './reminders'
 import { sendReports } from './reports'
 import { finishMigration, startMigration } from './sync'
 import { blankState, getState, maruName, oldMaruName, normalizeState, reloadState, RANKING_NOTICE, replaceState, resetAll, thisMonth, type State } from './store'
+import { forgetSearches } from './recentSearch'
 import { dropAllUnfinished } from './unfinished'
 
 const KEY = 'nihongo-cuenta-v1'
@@ -77,6 +78,7 @@ function stashCurrent() {
   localStorage.setItem(STASH + account.uid, JSON.stringify({ state: getState(), base: account.base ?? null, fromGist: account.fromGist, ranking: account.ranking, device: account.device, sending: account.sending }))
   replaceState({ ...blankState(), settings: getState().settings })
   dropAllUnfinished()
+  forgetSearches()
   invitesAt = 0
   setAccount({})
 }
@@ -282,6 +284,7 @@ export async function closeMonths() {
 export function resetProgress() {
   resetAll(account.uid ? Date.now() : undefined)
   dropAllUnfinished()
+  forgetSearches()
   if (account.uid) { setAccount({ ...account, base: getState(), sending: undefined }); void syncAccount() }
 }
 

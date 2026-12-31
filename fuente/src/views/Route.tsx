@@ -16,7 +16,7 @@ import { colorOf } from '../lib/pattern'
 import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, opensAt, pointAt, pointNow, practice, spread, stepsOf, testOf, toPath, toriiIn, wayOf, type Step } from '../lib/route'
 import { playPrize } from '../lib/sounds'
 import { getState, useStore, type State } from '../lib/store'
-import { artOf, loadRest, TILES, tileBox, tileOf } from '../lib/routeArt'
+import { artOf, loadRest, TILES, sideOf, tileBox, tileOf } from '../lib/routeArt'
 import { BLUR } from '../data/routeBlur'
 import { hasTorii, toriiId, toriiNo } from '../lib/torii'
 import { SkipAhead } from '../components/SkipAhead'
@@ -62,6 +62,21 @@ export function RouteTab({ start, home, open, paused }: { start: StartQuiz; home
 /** Lo que se va a estudiar, con el nombre que lleva su carta en el mapa */
 const goLabel = ({ kind, name }: Step) => ({ vocab: 'Practicar vocabulario', grammar: `Practicar «${name}»`, test: `Hacer ${name.replace('T', 't')}`, torii: name, gift: 'Abrir el omamori' })[kind]
 
+/** Cuántos mapas caben a cada lado del mapa, contando el que se corta: ninguno en el móvil. 620: su ancho máximo (route.css) */
+const sidesNow = () => Math.max(0, Math.ceil((innerWidth - 620) / 1240))
+function useSides() {
+  const [n, setN] = useState(sidesNow)
+  useEffect(() => { const on = () => setN(sidesNow()); addEventListener('resize', on); return () => removeEventListener('resize', on) }, [])
+  return n
+}
+/** El paisaje a los lados de un dibujo, hasta el borde de la pantalla: a partir del segundo, el mismo en espejo, uno sí y otro no. `same`: el dibujo no tiene lados propios y se repite él */
+const Sides = ({ n, of, same, className = '' }: { n: number; of: string; same?: boolean; className?: string }) => (
+  <>{(['izq', 'der'] as const).flatMap((side) => Array.from({ length: n }, (_, k) => (
+    <img key={side + k} className={`side ${className}`} loading="lazy" src={same ? `./ruta/${of}.webp` : sideOf(of, side)} alt="" draggable={false}
+      style={{ left: `calc(${side === 'izq' ? '-' : ''}${(k + 1) * 100}% ${side === 'izq' ? '+' : '-'} ${k + 1}px)`, transform: (k % 2 === 1) !== !!same ? 'scaleX(-1)' : undefined }} />
+  )))}</>
+)
+
 /** El botón que sigue la ruta, flotando sobre el mapa. `where`: de qué ruta es, para quien no ve. `lost`: la carta que toca no se ve, y sale encima un botón pequeño que lleva a ella */
 const Go = ({ label, where, onClick, lost, onBack }: { label: string; where?: string; onClick: () => void; lost?: boolean; onBack?: () => void }) => (
   <div className="route-go">
@@ -101,6 +116,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   const zones = useMemo(() => open.map((topic) => { const zone = zoneOf(topic), steps = stepsOf(topic, zone), gift = giftAfter(topic); return { topic, zone, steps, gift } }), [open.length])
   /** Los mapas, de abajo arriba. Tras el último río asoma la zona cerrada que viene o, si no queda ninguna, la misma */
   const lands = [...zones.map((z) => z.zone), closed ? zoneOf(closed) : zones[zones.length - 1].zone]
+  const sides = useSides()
   const last = zones.length, crest = crestOf(!!zones[last - 1].gift)
   /** Dónde empieza cada mapa, con el último arriba del todo, y lo que ocupa todo el camino */
   const tops = lands.map((_, i) => crest - lands[last].tall + lands.slice(i + 1).reduce((n, z) => n + stepOf(z), 0))
@@ -244,6 +260,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
         {/* Cada mapa va encima del de la zona anterior, que asoma tras su río */}
         <div className="lands">{lands.map((zone, i) => (
           <div key={i} className="land" style={{ ...band(i), zIndex: i, backgroundImage: `url(${BLUR[zone.id]})`, backgroundSize: `100% ${(stepOf(zone) / zone.tall) * 100}%` }}>
+            <Sides n={sides} of={zone.id} />
             {/* Del de arriba del todo, solo los trozos que asoman */}
             {Array.from({ length: TILES }, (_, k) => (i < last || ((k + 1) / TILES) * zone.tall > zone.tall - crest) && <img key={k} loading="lazy" style={tileBox(k, zone)} src={tileOf(zone.id, k)} onLoad={() => setReady(true)} onError={() => setReady(true)} alt="" draggable={false} />)}
           </div>
@@ -280,12 +297,15 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
         ))}
       </div>
         {/* Los dos extremos del mapa: arriba, el horizonte; abajo, la otra orilla, que sigue por detrás del botón, y las nubes, que asoman alrededor */}
+        <Sides n={sides} of="cima" className="trip-top" />
         <img className="trip-top" src="./ruta/cima.webp" alt="" draggable={false} />
         <div className="trip-foot" aria-hidden>
+          <Sides n={sides} of="pie" />
           <img src="./ruta/pie.webp" alt="" draggable={false} />
           {/* El camino sale de entre las nubes y cruza el puente */}
           <svg className="route-line" viewBox={`0 0 ${WIDE} ${WIDE}`}><path className="line-todo" d={FROM_CLOUDS} /><path className="line-done" d={FROM_CLOUDS} /></svg>
         </div>
+        <Sides n={sides} of="nubes" same className="trip-clouds" />
         <img className="trip-clouds" src="./ruta/nubes.webp" alt="" draggable={false} />
       </div>
       {said ? <Go label={of(said.id) ? 'Continuar lección' : goLabel(said)} where={said.kind === 'gift' ? undefined : zoneOf(said.topic).name} onClick={() => (view.phase ? settle() : said.kind === 'gift' ? claim(said) : start(testOf(said)))} lost={lost && !view.phase} onBack={back} />

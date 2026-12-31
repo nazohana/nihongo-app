@@ -157,6 +157,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .omamori-stage.is-born .omamori::before { animation-name: gold-settle; }
 @keyframes gold-settle { 0% { transform: translate(-50%, -50%) scale(.4); } 30% { transform: translate(-50%, -50%) scale(1.7); } 100% { transform: translate(-50%, -50%); } }
 
+.prize-spirit { display: block; width: min(300px, 80%, 40vh); margin: 0 auto; }
 .prize-photo { display: block; aspect-ratio: 1; object-fit: cover; width: min(230px, 62%, 30vh); margin: 10px auto 12px; border: var(--border); border-radius: 50%; }
 
 /* Experiencia doble */
@@ -204,6 +205,8 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 /* La pieza mística va suelta sobre su fondo de color, como los demás productos (scripts/productos.py) */
 .shop-art:not(.big):has(> .puzzle) { display: grid; place-items: center; aspect-ratio: 1; background: url(./shop/fondo-pieza.webp) center / cover; }
 .shop-art > .puzzle { width: 80%; }
+.spirit-art { display: grid; place-items: center; width: 100%; aspect-ratio: 1; overflow: hidden; background: color-mix(in srgb, var(--c) 42%, #fff3d6); }
+.spirit-art > span { position: relative; box-sizing: border-box; width: 62%; aspect-ratio: 1; border: 3px solid var(--ink); border-radius: 50%; }
 /* A todo el ancho, para que las nubes también lo ocupen */
 .shop-art > .loose-piece { width: 100%; }
 .loose-piece .mist-stone > img { position: absolute; inset: 10%; width: 80%; height: 80%; aspect-ratio: 1; object-fit: contain; }
@@ -244,6 +247,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-card.wide .shop-info { padding: 12px 18px; }
 .shop-art.big { width: min(230px, 62%); margin: 8px auto 12px; }
 .shop-art.big > .puzzle { width: 100%; margin: 0; }
+.shop-art.big > .spirit-big { width: 78%; }
 .shop-art.big > img { border: var(--border); border-radius: 50%; }
 .modal.buy { z-index: 65; }
 .buy .btn-row { justify-content: center; }

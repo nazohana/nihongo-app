@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
 import { EXPERIENCE_DETAILS } from '../data/experiences'
 import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES, PROMOS, shopAvatars, type Experience, type Promo } from '../data/shop'
@@ -28,11 +28,12 @@ import { playPrize, type PrizeSound } from '../lib/sounds'
 import { BoostPrize, Gourd } from './Gourd'
 import { LoosePiece, Stone } from './Stone'
 import { SpiritButtons } from './Spirit'
-import { faceImg, FOOD, kindName, spiritOf, useCare, useMood } from '../lib/spirits'
+import { FOOD, kindName, spiritOf, useCare, useMood } from '../lib/spirits'
 import { fedOf, sceneMs, sceneOf, type Fed } from '../lib/animos'
 import { Screen } from './AfterTest'
 import { Animo, loadScene } from './Animo'
-import type { SpiritKind } from '../data/spirits'
+import { SPIRIT_BG, type Mood, type SpiritKind } from '../data/spirits'
+import { Face } from './Face'
 import { dot, dotted } from '../lib/dot'
 import { showSnack } from './Snackbar'
 import { HeroHeader, ImgTag, SectionHero } from './ui'
@@ -50,7 +51,12 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
   )
 }
 
-export const ProductArt = ({ p }: { p: Product }) => (p.puzzle ? <LoosePiece /> : p.boost ? <Gourd n={p.boost} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />)
+/** Un espíritu en la tienda: en su círculo, sobre su color */
+const SpiritArt = ({ photo, mood }: { photo: string; mood?: Mood }) => {
+  const art = spiritOf(photo)?.art
+  return art ? <span className="spirit-art" style={{ '--c': SPIRIT_BG[art] } as CSSProperties}><span><Face photo={photo} mood={mood} /></span></span> : <img src={photoImg(photo)} alt="" draggable={false} />
+}
+export const ProductArt = ({ p }: { p: Product }) => (p.photo ? <SpiritArt photo={p.photo} /> : p.puzzle ? <LoosePiece /> : p.boost ? <Gourd n={p.boost} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />)
 
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
 function Card({ p, note, kind, off, sold, wide }: { p: Product; note?: string; kind?: SpiritKind; off?: string; /** Ya comprado esta semana: vuelve el lunes */ sold?: boolean; wide?: boolean }) {
@@ -209,7 +215,7 @@ function OwnedAvatar({ photo }: { photo: string }) {
   const on = useStore((s) => s.photo) === photo
   return (
     <button className="shop-card" aria-pressed={on} onClick={() => setPhoto(photo)}>
-      <span className="shop-art"><img src={faceImg(photo, mood) ?? photoImg(photo)} alt="" draggable={false} /><ImgTag text="✓ Tuyo" /></span>
+      <span className="shop-art"><SpiritArt photo={photo} mood={mood} /><ImgTag text="✓ Tuyo" /></span>
       <span className="shop-info"><b>{photoName(photo)}</b><PriceCta off={on}>{on ? 'Te acompaña' : 'Hacer acompañante'}</PriceCta></span>
     </button>
   )
@@ -448,7 +454,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
       </>
     }>
       <div className="buy-sheet">
-        {p.boost ? <Gourd n={p.boost} big /> : <span className="shop-art big">{p.puzzle ? <LoosePiece /> : <img src={p.img} alt="" draggable={false} />}</span>}
+        {p.boost ? <Gourd n={p.boost} big /> : <span className="shop-art big">{p.puzzle ? <LoosePiece /> : p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : <img src={p.img} alt="" draggable={false} />}</span>}
         <p>{p.text}</p>
       </div>
     </Sheet>
@@ -463,7 +469,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
               <span className="sub-img"><img src={p.img} alt="" draggable={false} /><ImgTag text="Tuya" /></span>
               <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{dot(p.item.es)}</span></span>
             </span>
-          ) : p.boost ? <BoostPrize n={p.boost} /> : <span className={`shop-art big ${p.puzzle ? '' : 'medal-pop'}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : <img src={p.after ?? p.img} alt="" draggable={false} />}</span>}
+          ) : p.boost ? <BoostPrize n={p.boost} /> : <span className={`shop-art big ${p.puzzle ? '' : 'medal-pop'}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : <img src={p.after ?? p.img} alt="" draggable={false} />}</span>}
           {!p.boost && <h2>{p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!')}</h2>}
           <p className="party-text">{p.thanks}</p>
         </div>

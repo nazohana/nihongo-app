@@ -14,7 +14,7 @@ const swHashes = (): Plugin => ({
   closeBundle() {
     const sw = readFileSync('dist/sw.js', 'utf8'), mark = 'const HASHES = {}'
     if (!sw.includes(mark)) throw new Error('No está HASHES en sw.js')
-    const files: string[] = new Function(`${sw.split("self.addEventListener('install'")[0]}; return FILES`)()
+    const files: string[] = new Function(`${sw.split("self.addEventListener('install'")[0]}; return [...FILES, ...SIDES]`)()
     const hashes = files.map((f) => [f, createHash('sha256').update(readFileSync(`dist/${f === './' ? 'index.html' : f}`)).digest('hex').slice(0, 16)])
     writeFileSync('dist/sw.js', sw.replace(mark, () => `const HASHES = ${JSON.stringify(Object.fromEntries(hashes))}`))
     writeFileSync('dist/version.txt', VERSION)

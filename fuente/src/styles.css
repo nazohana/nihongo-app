@@ -877,13 +877,15 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .face { display: block; overflow: hidden; border-radius: 50%; }
 .face:not(.medal-art) { position: relative; width: 100%; height: 100%; }
 .face img { position: absolute; max-width: none; height: auto; }
+.face.is-loose { overflow: visible; }
+/* Un espíritu se sale del círculo: va por encima del marco y de las nubes, y quien lo contiene lo aísla para no tapar nada más */
+.face-loose { position: absolute; z-index: 1; max-width: none; height: auto; aspect-ratio: 1; pointer-events: none; }
+:is(.photo-opt, .spirit-slot, .spirit-big, .splash-avatar) { isolation: isolate; }
 .medal-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Sin marco: el dibujo se acerca para no enseñar el borde, que es relleno para los marcos */
-.medal-whole { display: grid; place-items: center; background-size: 700%; }
-.medal-whole img { width: 88%; }
-.medal-bare .medal-whole img { width: 69%; }
 .medal-bare .medal-art { left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; clip-path: circle(38.6%); transform: scale(1.27); }
 .tilt .medal-bare .medal-art { transform: translate(calc(var(--tx, 0) * -1.6%), calc(var(--ty, 0) * -1.6%)) scale(1.27); }
+.medal-bare .face.medal-art, .tilt .medal-bare .face.medal-art { box-sizing: border-box; clip-path: none; transform: none; border-radius: 50%; border: 4px solid var(--ink); }
 .medal.medal-bare .medal-holo { -webkit-mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .2) 45%, rgba(0, 0, 0, .75) 100%); mask-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .2) 45%, rgba(0, 0, 0, .75) 100%); }
 /* Piedra de la semana (components/Stone.tsx y stone.css): su tamaño y la llegada de una pieza */
 .puzzle { position: relative; display: block; width: 100%; aspect-ratio: 1; }
@@ -1001,7 +1003,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .spirit-slot:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 .spirit-slot.is-locked { filter: sepia(1) saturate(1.25); opacity: .55; }
 .is-locked :is(.medal-holo, .medal-sheen, .medal-spark) { display: none; }
-.spirit-big { position: relative; display: block; width: 100%; aspect-ratio: 1; box-sizing: border-box; border: 4px solid var(--ink); border-radius: 50%; }
+.spirit-big { position: relative; display: block; width: 66%; margin: 11% auto 19%; aspect-ratio: 1; box-sizing: border-box; border: 4px solid var(--ink); border-radius: 50%; }
 .medal-big { width: min(300px, 80%); margin: 12px auto; filter: drop-shadow(0 8px 7px rgba(70, 50, 38, .35)); }
 /* Leyenda: flota sobre su sombra, con ascuas que suben */
 .float { position: relative; width: min(450px, 100%); margin: 24px auto 34px; }
@@ -1168,8 +1170,9 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 
 /* Portada al abrir la app (lib/splash.ts): solo el avatar que se lleva; aparece (.in), gira, se encoge y desaparece (.out) */
 #splash { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; perspective: 1100px; }
-.splash-avatar { position: relative; width: max(192px, min(62vw, 42vh, 320px)); aspect-ratio: 1; border-radius: 50%; overflow: hidden; visibility: hidden; }
-.splash-avatar img { position: absolute; }
+.splash-avatar { position: relative; width: max(192px, min(62vw, 42vh, 320px)); aspect-ratio: 1; border-radius: 50%; visibility: hidden; }
+.splash-avatar img { position: absolute; max-width: none; }
+.splash-avatar.is-flat { overflow: hidden; }
 #splash.in .splash-avatar { visibility: visible; animation: splash-in .4s both; }
 #splash.out .splash-turn { animation: splash-out .9s cubic-bezier(.45, 0, .55, 1) both; }
 @keyframes splash-in { 0% { opacity: 0; transform: scale(.8); } 60% { opacity: 1; transform: scale(1.04); } 100% { transform: none; } }

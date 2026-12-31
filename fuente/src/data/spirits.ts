@@ -1,6 +1,6 @@
 /**
  * Espíritus: quien acompaña en la foto de perfil. Unos son kamis (divinos) y otros yokais (traviesos). Comen lo mismo (FOODS, en data/shop.ts).
- * Con dibujos propios (`art`): public/spirits/<art>/ una cara por cada ánimo (MOODS) y, si se invoca con la piedra, cuerpo (sin fondo); los crea scripts/espiritus.py. Los demás siguen con su dibujo de siempre hasta que se dibujen.
+ * Con dibujos propios (`art`): public/spirits/<art>/ dos dibujos por cada ánimo (MOODS), uno suelto y otro con fondo (scripts/espiritus_sueltos.py), y, si se invoca con la piedra, cuerpo (sin fondo); el cuerpo lo crea scripts/espiritus.py. Los demás siguen con su dibujo de siempre hasta que se dibujen.
  */
 export type SpiritKind = 'kami' | 'yokai'
 /** Cómo puede estar, de peor a mejor, y cómo se dice. Cuándo le toca cada uno está en moodOf (lib/spirits.ts); lo que cuenta en su carta, en spiritVoices.ts */
@@ -18,13 +18,17 @@ export const SPIRIT_ARTS = [
   'tetera', 'zorro', 'farolillo', 'armadura', 'mortero',
 ] as const
 export type SpiritArt = (typeof SPIRIT_ARTS)[number]
-/** «Contento», la cara que más se ve, tiene tres dibujos (contento-1 a 3) que se turnan: cada día uno, y no el mismo para todos */
-export const CONTENTO = 3
-export function moodImg(art: SpiritArt, mood: Mood = 'contento') {
-  if (mood !== 'contento') return `./spirits/${art}/${mood}.webp`
-  const now = new Date(), day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000)
-  return `./spirits/${art}/contento-${((day + SPIRIT_ARTS.indexOf(art)) % CONTENTO) + 1}.webp`
+/** El fondo de su círculo: el mismo en todos sus ánimos */
+export const SPIRIT_BG: Record<SpiritArt, string> = {
+  neko: '#c4604c', carpa: '#628f94', daruma: '#88a694', kasa: '#ceaa68', tambor: '#cfa54b', taza: '#7e9e92', abanico: '#709192',
+  sandalia: '#c57963', kotatsu: '#709192', piedra: '#d29588', peonza: '#cfa54b', kokeshi: '#7e9e92', espejo: '#d3b177',
+  pincel: '#d3b177', cojin: '#7e9e92', pergamino: '#709192', abaco: '#7e9e92', bento: '#d29588', temari: '#709192', campanilla: '#cfa54b', kendama: '#628f94', furoshiki: '#c57963',
+  tetera: '#b2a470', zorro: '#bf6951', farolillo: '#547981', armadura: '#d29588', mortero: '#709192',
 }
+/** Lo que se ve de un ánimo dentro del círculo, cuadrado y con su fondo: para avisos, premios y demás sitios sin marco */
+export const moodImg = (art: SpiritArt, mood: Mood = 'contento') => `./spirits/${art}/${mood}.webp`
+/** El mismo ánimo sin fondo y entero, con lo que se sale del círculo (components/Face.tsx) */
+export const looseImg = (art: SpiritArt, mood: Mood = 'contento') => `./spirits/${art}/suelto/${mood}.webp`
 export const bodyImg = (art: SpiritArt) => `./spirits/${art}/cuerpo.webp`
 
 /** Los de la tienda y del camino de niveles que son yokais; el resto son kamis */
