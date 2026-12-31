@@ -107,6 +107,6 @@ if __name__ == '__main__':
     cut = [im for im, _ in figures(Image.open(sys.argv[1]), 3, 2)] + [im for im, _ in figures(Image.open(sys.argv[2]), 3, 1)]
     for im, id in zip(cut, ['onigiri', 'dango', 'x2', 'x3', 'protector', 'bolsa', 'pieza', 'examen-n5', 'examen-n4']):
         if id == 'pieza': save(square(im, 420), 'pieza'); save(ground(id).convert('RGB'), '../shop/fondo-pieza', 82); continue
-        if id in ('x2', 'x3'): continue  # ahora son calabazas sin fondo: scripts/calabazas.py
+        if id in ('x2', 'x3', 'protector'): continue  # se rehicieron: scripts/calabazas.py y scripts/protector.py
         product(im, id)
         if id in ('onigiri', 'dango'): save(square(im, 420), f'comida/{id}')
