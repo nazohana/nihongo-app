@@ -80,7 +80,7 @@ export const SOUNDS = {
   acierto: { notes: [...bell(E6, 0, .22, .15), ...bell(A6, .1, .5, .18)] },
   /** Lección desbloqueada: el candado salta y tres campanillas que suben */
   abre: { notes: [{ f: 420, to: 780, t: 0, d: .08, v: .2, type: 'triangle' }, ...run([G5, C6, E6], .09, (f, t) => bell(f, t + .06, .6, .17))], air: [{ t: 0, d: .03, f: 3200, v: .22 }] },
-  /** Ruta: la carta hecha gira y encoge, tres toques de madera que bajan; la siguiente crece, tres que suben y el último coincide con su aro */
+  /** Ruta: la carta hecha rebota y encoge, tres toques de madera que bajan; la siguiente crece, tres que suben y el último coincide con su aro */
   encoge: wood([E6, C6, A5], .2, .105, .19),
   crece: wood([A5, C6, E6], .27, .115, .27),
   /** Lección acabada, solo si la grabación de FILES no está lista: tres golpes de taiko, el último más grave */
