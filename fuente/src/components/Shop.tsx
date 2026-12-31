@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
 import { EXPERIENCE_DETAILS } from '../data/experiences'
 import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES, PROMOS, shopAvatars, type Experience, type Promo } from '../data/shop'
@@ -12,7 +12,7 @@ import { dealsOf, withDeal } from '../lib/deals'
 import { boostProduct, foodProduct, pieceProduct, protectorProduct, type Item } from '../lib/products'
 import type { StartQuiz } from '../App'
 import { JLPT_LENGTH } from '../lib/jlpt'
-import { examArt, useJlptTry } from './jlptTry'
+import { examLoose, useJlptTry } from './jlptTry'
 import type { Story } from '../lib/stories'
 import type { Song } from '../lib/types'
 import { songOffer, weeklyStories } from '../lib/weekly'
@@ -23,6 +23,7 @@ import { Deadline } from './Deadline'
 import { photoName, Summon } from './Badges'
 import { BuyButton, useShort } from './BuyButton'
 import { Sheet } from './Sheet'
+import { LooseBig, LooseMedal, Medal, PicMedal } from './Medal'
 import { PriceCta, DealPrice, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { BoostPrize, Gourd } from './Gourd'
@@ -54,9 +55,9 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
 /** Un espíritu en la tienda: en su círculo, sobre su color */
 const SpiritArt = ({ photo, mood }: { photo: string; mood?: Mood }) => {
   const art = spiritOf(photo)?.art
-  return art ? <span className="spirit-art" style={{ '--c': SPIRIT_BG[art] } as CSSProperties}><span><Face photo={photo} mood={mood} /></span></span> : <img src={photoImg(photo)} alt="" draggable={false} />
+  return art ? <Medal color={SPIRIT_BG[art]}><Face photo={photo} mood={mood} /></Medal> : <PicMedal img={photoImg(photo)} />
 }
-export const ProductArt = ({ p }: { p: Product }) => (p.photo ? <SpiritArt photo={p.photo} /> : p.puzzle ? <LoosePiece /> : p.boost ? <Gourd n={p.boost} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />)
+export const ProductArt = ({ p }: { p: Product }) => (p.photo ? <SpiritArt photo={p.photo} /> : p.loose ? <LooseMedal id={p.loose} /> : <PicMedal img={p.img!} />)
 
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
 function Card({ p, note, kind, off, sold, wide }: { p: Product; note?: string; kind?: SpiritKind; off?: string; /** Ya comprado esta semana: vuelve el lunes */ sold?: boolean; wide?: boolean }) {
@@ -80,7 +81,7 @@ function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolea
   return (
     <button id={`exp-${e.id}`} className={`shop-card exp-card ${wide ? 'wide' : ''}`} onClick={onOpen}>
       <span className={`shop-art ${EXPERIENCES_OPEN ? '' : 'soon'}`}>
-        <img src={`./shop/exp-${e.id}.webp`} alt="" loading="lazy" draggable={false} />
+        <PicMedal img={`./shop/exp-${e.id}.webp`} />
         {(mine || !EXPERIENCES_OPEN) && <ImgTag text={mine ? 'Tuya este mes' : 'Próximamente'} />}
       </span>
       <span className="shop-info">
@@ -96,7 +97,7 @@ function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolea
 function PromoCard({ p }: { p: Promo }) {
   const inside = (
     <>
-      <span className={`shop-art ${p.url ? '' : 'soon'}`}><img src={`./shop/promo-${p.id}.webp`} alt="" loading="lazy" draggable={false} />{!p.url && <ImgTag text="Próximamente" />}</span>
+      <span className={`shop-art ${p.url ? '' : 'soon'}`}><PicMedal img={`./shop/promo-${p.id}.webp`} />{!p.url && <ImgTag text="Próximamente" />}</span>
       <span className="shop-info">
         <b>{p.title}</b>
         <small>{dot(p.note)}</small>
@@ -203,7 +204,7 @@ function ExamProduct({ level, start }: { level: ExamLevel; start: StartQuiz }) {
   const tag = kept ? (kept > 1 ? `Tienes ${kept} guardados` : 'Tienes 1 guardado') : first ? 'Primer intento gratis' : gift ? 'Tienes uno gratis' : ''
   return (
     <button className="shop-card" onClick={open}>
-      <span className="shop-art"><img src={examArt(level)} alt="" draggable={false} />{tag && <ImgTag text={tag} />}</span>
+      <span className="shop-art"><LooseMedal id={examLoose(level)} />{tag && <ImgTag text={tag} />}</span>
       <span className="shop-info"><b>{title}</b><small>Un intento de {JLPT_LENGTH} preguntas.</small><PriceCta><Price n={PRICES.jlpt[level]} /></PriceCta></span>
     </button>
   )
@@ -343,16 +344,18 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         </section>
       )}
 
-      {kamis.some((photo) => !(avatarKey(photo) in pearls)) && (
+      {(past.length > 0 || kamis.some((photo) => !(avatarKey(photo) in pearls))) && (
         <section className="card-section">
-          <SectionHero title="Espíritus únicos" jp="せいれいたち" img="./shop/cab-avatares.webp">
+          <SectionHero title={`Acompañantes de ${month}`} jp="なかまたち" img="./shop/cab-avatares.webp">
             <span className="hero-head-sub">Kamis y yokais exclusivos de este mes</span>
           </SectionHero>
           <Deadline last={lastDay(today.slice(0, 7))} />
-          <p className="muted">El 1 de {nextMonth} llegan otros. Los que compras son tuyos para siempre.</p>
+          <p className="muted">El 1 de {nextMonth} llegan otros. Los que compras son tuyos para siempre.{past.length > 0 && ' También puedes despertar a los que se quedaron dormidos porque no completaste su piedra.'}</p>
           <div className={`shop-grid ${kamis.length === 4 ? 'four' : 'three'}`}>
             {kamis.map((photo) => (avatarKey(photo) in pearls ? <OwnedAvatar key={photo} photo={photo} /> : <Card key={photo} p={avatar(photo)} />))}
+            {(all ? past : past.slice(0, FEW)).map((id) => <Card key={id} p={avatar(id)} note="De otra semana" />)}
           </div>
+          {past.length > FEW && !all && <button className="btn badge-more" onClick={() => setAll(true)}>Ver los {past.length} de otras semanas</button>}
         </section>
       )}
 
@@ -361,15 +364,6 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           <SectionHero title="Alimentos para tu espíritu" img="./shop/cab-alimentos.webp" />
           <p className="muted">Cada alimento hará un poco más feliz a tu espíritu si no has hecho las actividades de hoy.</p>
           <div className="shop-grid">{FOODS.map((f) => <ItemCard key={f.id} p={withDeal(foodProduct(f, state, today), 'comida', deals)} />)}</div>
-        </section>
-      )}
-
-      {past.length > 0 && (
-        <section className="card-section">
-          <h2>Espíritus de otras semanas</h2>
-          <p className="muted">Los que se quedaron dormidos porque no completaste su piedra.</p>
-          <div className="shop-grid three">{(all ? past : past.slice(0, FEW)).map((id) => <Card key={id} p={avatar(id)} />)}</div>
-          {past.length > FEW && !all && <button className="btn badge-more" onClick={() => setAll(true)}>Ver los {past.length}</button>}
         </section>
       )}
 
@@ -454,7 +448,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
       </>
     }>
       <div className="buy-sheet">
-        {p.boost ? <Gourd n={p.boost} big /> : <span className="shop-art big">{p.puzzle ? <LoosePiece /> : p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : <img src={p.img} alt="" draggable={false} />}</span>}
+        {p.boost ? <Gourd n={p.boost} big /> : <span className="shop-art big">{p.puzzle ? <LoosePiece /> : p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : p.loose ? <LooseBig id={p.loose} /> : <img src={p.img} alt="" draggable={false} />}</span>}
         <p>{p.text}</p>
       </div>
     </Sheet>

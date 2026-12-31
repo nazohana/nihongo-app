@@ -12,8 +12,7 @@
 .deal-card:disabled .shop-art { filter: none; opacity: 1; }
 /* Comprada o recogida: sepia, como el resto de lo hecho */
 .deal-card.done { background: #e9d9b8; }
-.deal-card.done .shop-art { background-image: none; }
-.deal-card.done .shop-art > :is(img, .puzzle) { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
+.deal-card.done .shop-medal { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
 /* Precio rebajado, en Home y en la tienda: 5 (10), con el de antes tachado */
 .price-deal { display: inline-flex; flex-wrap: wrap; align-items: center; column-gap: .3em; }
 .price-was { color: var(--muted); font-weight: 700; font-size: max(12px, calc(13.5px + var(--fs, 0px))); line-height: 1; }

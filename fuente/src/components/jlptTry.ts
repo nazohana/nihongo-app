@@ -8,6 +8,7 @@ import { continueLabel, resumeAt } from '../lib/unfinished'
 /** Lo que duran 75 preguntas al ritmo del examen real: 90 minutos para 67 (N5) y 115 para 85 (N4) */
 const MINUTES: Record<ExamLevel, number> = { N5: 100, N4: 100 }
 export const examCover = (level: ExamLevel) => (level === 'N4' ? 'exam-n4' : 'exam')
+export const examLoose = (level: ExamLevel) => (level === 'N4' ? 'examen-n4' : 'examen-n5')
 /** Su dibujo como producto de la tienda (scripts/productos.py) */
 export const examArt = (level: ExamLevel) => `./shop/examen-${level.toLowerCase()}.webp`
 
@@ -47,7 +48,7 @@ export function useJlptTry(level: ExamLevel, start: StartQuiz) {
     kept,
     /** En la tienda: compra uno, que queda guardado */
     open: () => askBuy({
-      key: keepKey(level), price, img: examArt(level), title,
+      key: keepKey(level), price, img: examArt(level), loose: examLoose(level), title,
       text: `Un intento: ${JLPT_LENGTH} preguntas como las del examen, en unos ${MINUTES[level]} minutos. ${before ? `${before}: este queda guardado para después.` : ''}`.trim(),
       thanks: before ? `${before}. Este queda guardado para la próxima vez.` : 'Queda guardado hasta que lo empieces. Puedes salir y seguir más tarde por la misma pregunta.',
       go: act, mine: ready ? act : undefined,

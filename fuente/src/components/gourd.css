@@ -7,12 +7,6 @@
 .gourd-float { animation: gourd-float 4s ease-in-out infinite; }
 @keyframes gourd-float { 0%, 100% { transform: translateY(2.5%); } 50% { transform: translateY(-2.5%); } }
 
-/* En las tarjetas de la tienda y de las gangas, sobre el papel de la tarjeta */
-.shop-art > .gourd { width: 84%; margin: 12% 8% 4%; }
-.shop-card.wide .shop-art > .gourd { height: auto; }
-.deal-card.done .shop-art > .gourd { filter: brightness(.72) sepia(1) hue-rotate(-8deg) saturate(1.15); opacity: .7; }
-.shop-card:disabled .gourd-float { animation: none; }
-
 /* En las ventanas: más grande y sin círculo */
 .gourd.is-big { width: min(330px, 88%, 42vh); margin: 40px auto 26px; }
 .is-big .gourd-aura { inset: -12%; animation: gourd-aura 4s ease-in-out infinite; }

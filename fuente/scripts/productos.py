@@ -1,6 +1,6 @@
 """Productos de la tienda: recorta las dos láminas (sobre verde #00FF00) y pone a cada uno su fondo de color con una trama japonesa muy suave.
   python3 scripts/productos.py <productos.png> <pieza-y-examenes.png>
-Deja public/shop/<id>.webp con fondo, public/shop/fondo-pieza.webp (la pieza suelta va encima, en shop.css) y, sin fondo, public/spirits/comida/<id>.webp y public/spirits/pieza.webp.
+Deja public/shop/<id>.webp con fondo y, sin él, public/shop/<id>-suelto.webp, public/spirits/comida/<id>.webp y public/spirits/pieza.webp: los sueltos son los de las tarjetas de la tienda (components/Medal.tsx).
 Los originales están en /mnt/project-files/nihongo-app/tienda/tinta/ y los textos para dibujar otro, en espiritus/prompts.txt."""
 import sys
 import numpy as np
@@ -106,7 +106,8 @@ def product(im, id):
 if __name__ == '__main__':
     cut = [im for im, _ in figures(Image.open(sys.argv[1]), 3, 2)] + [im for im, _ in figures(Image.open(sys.argv[2]), 3, 1)]
     for im, id in zip(cut, ['onigiri', 'dango', 'x2', 'x3', 'protector', 'bolsa', 'pieza', 'examen-n5', 'examen-n4']):
-        if id == 'pieza': save(square(im, 420), 'pieza'); save(ground(id).convert('RGB'), '../shop/fondo-pieza', 82); continue
+        if id == 'pieza': save(square(im, 420), 'pieza'); continue
         if id in ('x2', 'x3', 'protector'): continue  # se rehicieron: scripts/calabazas.py y scripts/protector.py
         product(im, id)
+        if id not in ('onigiri', 'dango'): save(square(im, 420), f'../shop/{id}-suelto')  # para el círculo de la tienda (components/Medal.tsx)
         if id in ('onigiri', 'dango'): save(square(im, 420), f'comida/{id}')
