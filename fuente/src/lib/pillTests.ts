@@ -79,8 +79,8 @@ function gamePill(a: Extract<Activity, { kind: 'game' }>, script: string, lesson
 export function toPill(a: Activity | null | undefined, script: string, lesson?: Subtopic): Pill | undefined {
   if (a?.kind === 'game') return gamePill(a, script, lesson)
   if (a?.kind !== 'choice' || a.lines || a.clip || a.panel || a.passage || a.options.length < 3 || a.options.length > 4) return
-  // La frase de completar trae la respuesta entre corchetes
-  const prompt = a.hidePrompt ? '' : a.prompt.replace(/\[[^\]]*\]/g, '＿＿'), pics = !!a.options[0].img, ja = a.promptLang === 'ja' || /^[一-龯]/.test(prompt)
+  // La frase de completar trae la respuesta entre corchetes. El hueco no se parte entre dos líneas
+  const prompt = a.hidePrompt ? '' : a.prompt.replace(/\[[^\]]*\]/g, '＿\u2060＿'), pics = !!a.options[0].img, ja = a.promptLang === 'ja' || /^[一-龯]/.test(prompt)
   if (wide(prompt, a.promptLang) > 56 || (!pics && a.options.some((o) => wide(o.text, o.lang) > 40))) return
   // Con rōmaji, cuatro frases largas y una ilustración no caben en una pantalla
   if (a.images && getSettings().showRomaji && a.options.some((o) => o.lang === 'ja' && size(o.text) > 13)) return
