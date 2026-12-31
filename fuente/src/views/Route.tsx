@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { StartQuiz } from '../App'
 import { OmamoriArt } from '../components/LevelPath'
 import { ToriiArt } from '../components/ToriiArt'
@@ -16,6 +16,7 @@ import { colorOf } from '../lib/pattern'
 import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, opensAt, pointAt, pointNow, practice, spread, stepsOf, testOf, toPath, toriiIn, wayOf, type Step } from '../lib/route'
 import { playPrize } from '../lib/sounds'
 import { getState, useStore, type State } from '../lib/store'
+import { shareOf } from '../lib/cardProgress'
 import { artOf, loadRest, TILES, sideOf, tileBox, tileOf } from '../lib/routeArt'
 import { hasTorii, toriiId, toriiNo } from '../lib/torii'
 import { SkipAhead } from '../components/SkipAhead'
@@ -99,9 +100,29 @@ interface View { s: State; at?: Step; phase?: 'turn' | 'walk' | 'grow'; from?: S
 /** Lo que dura cada paso, en ms, a la par que route.css */
 const TURN = 1500, WALK = 1100, GROW = 1150
 
-/** El borde verde que rodea la carta recién hecha, desde arriba y siguiendo su contorno. En línea recta por tramos conocidos, sin pathLength, que en el iPad fallaba */
-const Ring = () => (
-  <svg className="turn-ring" viewBox="0 0 100 100" aria-hidden><path d="M50 4A46 46 0 0 1 50 96A46 46 0 0 1 50 4Z" /></svg>
+/** El marco verde de una carta, que la rodea desde arriba según las actividades hechas de su test: `to`, de 0 a 1. Con `hold` se queda como estaba, para que se vea avanzar al volver al mapa. Largo del círculo conocido, sin pathLength, que en el iPad fallaba */
+const Ring = ({ to, hold }: { to: number; hold?: boolean }) => {
+  const [now, setNow] = useState(to)
+  useEffect(() => {
+    if (hold) return
+    const id = setTimeout(() => setNow(to), to === now ? 0 : 60)
+    return () => clearTimeout(id)
+  }, [to, hold])
+  return <svg className="step-ring" viewBox="0 0 100 100" aria-hidden>{(now > 0 || to > 0) && <path d="M50 5A45 45 0 0 1 50 95A45 45 0 0 1 50 5Z" style={{ strokeDashoffset: 283 * (1 - now) }} />}</svg>
+}
+
+/**
+ * Una carta del camino: su dibujo, su marco y su nombre. Va dentro de algo con la clase `page route`, que le da su tamaño (--big).
+ * `ok`: aprobada. `past`: queda atrás, en sepia y con el marco verde. `now`: la que toca, a color. `own`: desbloqueada con perlas. `move`: 'is-turn' al superarla o 'is-grow' al llegar a ella. `part`: lo que lleva hecho; con `hold`, el marco espera para moverse
+ */
+export const StepCard = ({ step: s, ok, past, now, own, move = '', part, hold, pct, onClick, children }: { step: Step; ok?: boolean; past?: boolean; now?: boolean; own?: boolean; move?: string; part?: { done: number; total: number }; hold?: boolean; pct?: number; onClick?: () => void; children?: ReactNode }) => (
+  <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${own ? 'is-own' : ''} ${now ? 'now' : ''} ${move}`} onClick={onClick} aria-label={`${s.name}${ok ? ', superado' : now ? ', te toca' : past ? ', sin hacer' : own ? ', desbloqueada' : ''}${part ? `, llevas ${part.done} de ${part.total} actividades` : ''}`}>
+    <span className="step-tile" style={{ '--art': colorOf(s.topic.id) } as CSSProperties}>{(!past || move === 'is-turn') && <Ring to={move === 'is-turn' ? 1 : part ? part.done / part.total : 0} hold={hold} />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{children}</span>
+    {/* Con tejado, solo la que toca y los tests por hacer */}
+    {(now || (s.kind === 'test' && !past) || move) && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
+    <Grade pct={pct} />
+    <span className="step-name">{s.name}</span>
+  </button>
 )
 
 /** Todas las zonas abiertas, una encima de otra y unidas por el camino: la primera, abajo del todo; al llegar al test de una ya se ve la siguiente. */
@@ -251,8 +272,9 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   }
   const claim = (g: Step) => (canOpen(state, g) ? claimTopicOmamori(g.topic.id) : showSnack({ text: isOpen(state, g) ? 'Ya has abierto este omamori.' : <>Aprueba el <b>{testName(g.topic)}</b> con un {DONE_PCT}% o más para abrir este omamori.</> }))
   const tap = (s: Step) => (s.sub ? onSub(s.topic, s.sub) : start(testOf(s)))
-  /** Las cartas con su test a medias llevan un punto rojo, como las burbujas de Home */
+  /** Lo hecho de cada carta a medias llena su marco. Las ya pasadas, con el marco entero, llevan un punto rojo, como las burbujas de Home */
   const { of } = useLefts(start), dot = (key: string) => of(key) && <Badge label="a medias" />
+  const share = (key: string) => { const left = of(key); return left && shareOf(left.saved) }
   /** El botón conserva el texto de la carta anterior hasta que acaba la animación */
   const said = view.phase ? view.from! : next
 
@@ -291,16 +313,10 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
             <i data-zone={i} style={{ top: `${((i < last - 1 ? OVER - edge(lands[i + 1], !!gift) : -stepOf(lands[last])) / zone.tall) * 100}%`, bottom: i ? `${(edge(zone, !!gate(i)) / zone.tall) * 100}%` : 0 }} />
             <ol>
               {steps.map((s, k) => {
-                const ok = isDone(completed, s.id), mine = s.id === mineId, move = moving(s.id), past = !mine && (ok || rank(s) < upTo), own = !past && lessonKey(s.id) in view.s.pearls
+                const ok = isDone(completed, s.id), mine = s.id === mineId, move = moving(s.id), past = !mine && (ok || rank(s) < upTo), own = !past && lessonKey(s.id) in view.s.pearls, part = past ? undefined : share(s.id)
                 return (
                   <li key={s.id} id={`paso-${s.id}`} style={spot(points[i][k], zone)}>
-                    <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${own ? 'is-own' : ''} ${mine ? 'now' : ''} ${move}`} onClick={() => tap(s)} aria-label={`${s.name}${ok ? ', superado' : mine ? ', te toca' : past ? ', sin hacer' : own ? ', desbloqueada' : ''}`}>
-                      <span className="step-tile" style={{ '--art': colorOf(topic.id) } as CSSProperties}>{move === 'is-turn' && <Ring />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{dot(s.id)}</span>
-                      {/* Con tejado, solo la que toca y los tests por hacer; las demás, redondas */}
-                      {(mine || (s.kind === 'test' && !past) || move) && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
-                      <Grade pct={completed[s.id]} />
-                      <span className="step-name">{s.name}</span>
-                    </button>
+                    <StepCard step={s} ok={ok} past={past} now={mine} own={own} move={move} part={part} hold={!move && (paused || behind)} pct={completed[s.id]} onClick={() => tap(s)}>{past && dot(s.id)}</StepCard>
                   </li>
                 )
               })}
@@ -324,7 +340,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
         <Sides n={sides} of="nubes" same className="trip-clouds" />
         <img className="trip-clouds" src="./ruta/nubes.webp" alt="" draggable={false} />
       </div>
-      {said ? <Go label={of(said.id) ? 'Continuar lección' : goLabel(said)} where={said.kind === 'gift' ? undefined : zoneOf(said.topic).name} onClick={() => (view.phase ? settle() : said.kind === 'gift' ? claim(said) : start(testOf(said)))} lost={lost && !view.phase} onBack={back} />
+      {said ? <Go label={of(said.id) ? (said.kind === 'test' ? 'Continuar test' : 'Continuar lección') : goLabel(said)} where={said.kind === 'gift' ? undefined : zoneOf(said.topic).name} onClick={() => (view.phase ? settle() : said.kind === 'gift' ? claim(said) : start(testOf(said)))} lost={lost && !view.phase} onBack={back} />
         : <Go label="Repasar todo el N5" onClick={() => start(practice())} />}
     </div>
   )
@@ -352,7 +368,7 @@ const ToriiCard = ({ step, season, done, pct, onClick }: { step: Step; season: S
 /** El omamori que hay cada dos zonas: cerrado hasta aprobar el test de su zona, se abre una sola vez */
 const GiftCard = ({ step, open, ready, past, now, move, onClick }: { step: Step; open: boolean; ready: boolean; past: boolean; now: boolean; move: string; onClick: () => void }) => (
   <button className={`step is-gift ${open || (past && !ready) ? 'done' : ready ? 'ready' : ''} ${now ? 'now' : ''} ${move}`} onClick={onClick} aria-label={open ? 'Omamori ya abierto' : ready ? `Abrir el omamori${now ? ', te toca' : ''}` : 'Omamori cerrado'}>
-    <span className="step-tile">{move === 'is-turn' && <Ring />}<OmamoriArt className="gift-art" color="azul" /></span>
+    <span className="step-tile">{(now || move === 'is-turn') && <Ring to={move === 'is-turn' ? 1 : 0} />}<OmamoriArt className="gift-art" color="azul" /></span>
     <span className="step-name">{step.name}</span>
   </button>
 )
