@@ -26,16 +26,25 @@ const ReelCard = ({ reel, why, price, onClick }: { reel: Reel; why?: string; /**
   </button>
 )
 
-/** Cuántos se ven en la fila; en la pestaña se sigue con los demás */
+/** Cuántos se ven en la fila; a pantalla completa se sigue con los demás */
 const IN_ROW = 5
 
-/** Módulo de Home: una fila de reels. Al tocar uno se va a la pestaña Reels, que empieza por ese y sigue con los demás. */
-export function ReelsSection({ onOpen }: { onOpen: (reels: Reel[]) => void }) {
+/** Módulo de Home: una fila de lecciones. Al tocar una se ve a pantalla completa, encima de Home, y deslizando salen las demás. No tiene que ver con la pestaña Reels, que es solo de preguntas */
+export function ReelsSection({ start }: { start: StartQuiz }) {
   const [reels] = useState(() => reelsOf(getState()))
+  const [at, setAt] = useState<number | null>(null), close = () => setAt(null)
+  useBack(at !== null, close)
   return (
-    <WeeklyModule place="reels" img="estudiar" row title="¿Qué te apetece estudiar?" text="Gramática, vocabulario, cultura, canciones… Elige la categoría que más te guste y empieza por ahí." onOpen={() => onOpen(reels)}>
-      {reels.slice(0, IN_ROW).map((r, i) => <ReelCard key={r.id} reel={r} onClick={() => onOpen(reels.slice(i))} />)}
-    </WeeklyModule>
+    <>
+      <WeeklyModule place="reels" img="estudiar" row title="¿Qué te apetece estudiar?" text="Gramática, vocabulario, cultura, canciones… Elige la categoría que más te guste y empieza por ahí." onOpen={() => setAt(0)}>
+        {reels.slice(0, IN_ROW).map((r, i) => <ReelCard key={r.id} reel={r} onClick={() => setAt(i)} />)}
+      </WeeklyModule>
+      {at !== null && createPortal(
+        <div className="reels" role="dialog" aria-modal="true" aria-label="Lecciones">
+          <Pager items={reels} from={at} start={start} />
+          <div className="reels-bar"><button className="icon-btn" onClick={close} aria-label="Atrás">‹</button></div>
+        </div>, document.querySelector('.app')!)}
+    </>
   )
 }
 
@@ -43,7 +52,7 @@ export function ReelsSection({ onOpen }: { onOpen: (reels: Reel[]) => void }) {
 const unlock = (r: Reel, price: number, start: StartQuiz) => askLesson({ ...r, price }, () => start(reelQuiz(r, getState())))
 
 /** Un reel de una lección: dibujo, título, texto y su test */
-export function LessonReel({ reel: r, on, start }: { reel: Reel; /** Es el que se ve */ on: boolean; start: StartQuiz }) {
+function LessonReel({ reel: r, on, start }: { reel: Reel; /** Es el que se ve */ on: boolean; start: StartQuiz }) {
   const state = useStore((s) => s), prices = useMemo(() => lessonPrices(state), [state]), price = prices.get(r.id)
   return (
     <div className="reel-in">
@@ -57,7 +66,7 @@ export function LessonReel({ reel: r, on, start }: { reel: Reel; /** Es el que s
   )
 }
 
-/** Los resultados del buscador, uno por pantalla: cada gesto hacia arriba pasa al siguiente. */
+/** Las lecciones de la fila o los resultados del buscador, una por pantalla: cada gesto hacia arriba pasa al siguiente. */
 function Pager({ items, from, start }: { items: Reel[]; from: number; start: StartQuiz }) {
   const box = useRef<HTMLDivElement>(null)
   const [now, setNow] = useState(from)

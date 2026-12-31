@@ -1,51 +1,31 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { subTest } from '../lib/lesson'
-import { patternOf, pillPattern } from '../lib/pattern'
+import { pillPattern } from '../lib/pattern'
 import { feedPill, type Pill } from '../lib/pill'
-import { reelsOf, type Reel } from '../lib/reels'
-import { getState } from '../lib/store'
 import { MiniPill } from './MiniPill'
-import { LessonReel } from './Reels'
-import { AsReel } from './Weekly'
 import './reels.css'
 import './reels-feed.css'
 
-export type FeedModule = { id: string; module: () => ReactNode }
-/** Lo que puede ocupar una pantalla: un módulo de Home, una mini pill o una lección */
-type FeedItem = FeedModule | { id: string; pill: Pill } | { id: string; reel: Reel }
+type FeedItem = { id: string; pill: Pill }
 
-/** Uno de cada cinco es un módulo o una lección, empezando por el primero; los demás, preguntas: el 80% */
-const EVERY = 5
 /** Cuántos se añaden cada vez, y con cuántos por delante */
 const MORE = 15, AHEAD = 5
 /** Deslizamientos seguidos hacia atrás con los que sale «Volver al principio» */
 const UPS = 5
 
-/** Los siguientes, sin fin. `queue`: los módulos o lecciones que esperan su turno; al acabarse, lecciones al azar */
-function more(from: number, queue: (FeedModule | Reel)[]): FeedItem[] {
-  return Array.from({ length: MORE }, (_, i): FeedItem => {
-    const id = `${from + i}`
-    if ((from + i) % EVERY === 0) {
-      if (!queue.length) queue.push(...reelsOf(getState()))
-      const x = queue.shift()
-      if (x) return 'module' in x ? x : { id, reel: x }
-    }
-    return { id, pill: feedPill() }
-  })
-}
+/** Los siguientes, sin fin */
+const more = (from: number) => Array.from({ length: MORE }, (_, i): FeedItem => ({ id: `${from + i}`, pill: feedPill() }))
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
- * La pestaña Reels: ocupa toda la pantalla menos la barra de abajo, y cada gesto pasa a otro. Cuatro preguntas por cada módulo de `modules` y, cuando se acaban, por cada lección, sin fin (`more`).
- * Al volver al principio con la barra, o al tocar su pestaña, todo se sortea otra vez. Desde la fila de Home (`open`) se entra por la lección tocada.
+ * La pestaña Reels: ocupa toda la pantalla menos la barra de abajo, y cada gesto pasa a otro. Solo preguntas, sin fin: las lecciones y los módulos están en Home.
+ * Al volver al principio con la barra, o al tocar su pestaña, todo se sortea otra vez.
  */
-export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecciones con las que se entra desde Home, desde la tocada. `n` cambia cada vez */ open?: { reels: Reel[]; n: number }; start: StartQuiz; modules: () => FeedModule[]; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; hidden: boolean }) {
+export function ReelsFeed({ start, home, seen }: { start: StartQuiz; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; /** Es la pestaña que se ve, sin un test encima */ seen: boolean }) {
   const box = useRef<HTMLDivElement>(null)
-  const queue = useRef<(FeedModule | Reel)[]>([])
-  const fresh = (reels?: Reel[]) => { queue.current = reels ? [...reels] : modules(); return more(0, queue.current) }
-  const [items, setItems] = useState(() => fresh(open?.reels))
+  const [items, setItems] = useState(() => more(0))
   /** Cambia al empezar de nuevo, para que las mini pills no conserven su respuesta */
   const [round, setRound] = useState(0)
   const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set())
@@ -56,10 +36,10 @@ export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecc
   /** Lo que mide una pantalla, con sus decimales: redondeado, tras muchos reels ya no cuadraría */
   const tall = () => box.current!.getBoundingClientRect().height
 
-  const restart = (reels?: Reel[]) => {
+  const restart = () => {
     live.current.at = 0; live.current.ups = 0
     box.current!.scrollTop = 0
-    setNow(0); setUps(0); setItems(fresh(reels)); setAnswered(new Set()); setRound((n) => n + 1)
+    setNow(0); setUps(0); setItems(more(0)); setAnswered(new Set()); setRound((n) => n + 1)
   }
   const onScroll = () => {
     const el = box.current!, s = live.current, high = tall()
@@ -70,7 +50,7 @@ export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecc
     s.at = i
     setNow(i); setUps(s.ups)
   }
-  useEffect(() => { if (now + AHEAD >= items.length) setItems((all) => [...all, ...more(all.length, queue.current)]) }, [now, items.length])
+  useEffect(() => { if (now + AHEAD >= items.length) setItems((all) => [...all, ...more(all.length)]) }, [now, items.length])
 
   useEffect(() => {
     const el = box.current!, s = live.current
@@ -88,8 +68,7 @@ export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecc
     return () => watch.disconnect()
   }, [])
   const once = useRef(false)
-  useLayoutEffect(() => { if (once.current) restart() }, [home])
-  useLayoutEffect(() => { if (once.current) restart(open?.reels); once.current = true }, [open])
+  useLayoutEffect(() => { if (once.current) restart(); once.current = true }, [home])
 
   /** Pasa al siguiente. Si hay una ventana delante, o se está deslizando, espera */
   const wait = useRef(0)
@@ -103,7 +82,7 @@ export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecc
     el.scrollTo({ top: y + tall(), behavior: calm() ? 'auto' : 'smooth' })
   }
   useEffect(() => {
-    if (hidden) return
+    if (!seen) return
     const onKey = (e: KeyboardEvent) => {
       const dir = e.key === 'ArrowDown' || e.key === 'PageDown' ? 1 : e.key === 'ArrowUp' || e.key === 'PageUp' ? -1 : 0, el = box.current!
       if (!dir || !el.clientHeight || document.querySelector('[aria-modal=true], .modal, .level-path, .quiz')) return
@@ -112,29 +91,19 @@ export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecc
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
-  }, [hidden])
+  }, [seen])
 
   const back = ups >= UPS
   return (
-    <div className="reels-feed" hidden={hidden}>
+    <div className="reels-feed">
       <div className="feed-box" ref={box} onScroll={onScroll} tabIndex={-1}>
         {items.map((x, i) => {
           const on = i === now, near = Math.abs(i - now) < 3, key = `${round}-${x.id}`, props = { 'aria-hidden': !on, 'data-feed': x.id }
-          if ('module' in x) return (
-            <section key={key} {...props} className={`feed-item ${on ? 'on' : ''}`}>
-              {near && <div className="feed-in" inert={!on}><AsReel value>{x.module()}</AsReel></div>}
-            </section>
-          )
-          if ('reel' in x) return (
-            <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={patternOf(x.reel.back)}>
-              {near && <LessonReel reel={x.reel} on={on} start={start} />}
-            </section>
-          )
           const { pill } = x, { lesson } = pill
           return (
             <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={pillPattern(pill)}>
               {/* La respondida sigue montada, para que esté igual al volver atrás */}
-              {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MiniPill place="reels" first={pill} on={on && !hidden} onAnswer={() => setAnswered((all) => new Set(all).add(x.id))} onEnd={() => next(i)} onLesson={lesson && (() => start(subTest(lesson)))} /></div>}
+              {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MiniPill place="reels" first={pill} on={on && seen} onAnswer={() => setAnswered((all) => new Set(all).add(x.id))} onEnd={() => next(i)} onLesson={lesson && (() => start(subTest(lesson)))} /></div>}
             </section>
           )
         })}
