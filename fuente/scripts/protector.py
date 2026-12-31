@@ -11,7 +11,7 @@ from espiritus import box, nobg, save
 from productos import SIZE, ground
 
 FRAMES, MS = 40, 75  # 3 s
-FILL, DOWN = .82, .035  # alto del dibujo en la tarjeta, y un poco abajo: encima van las llamitas
+FILL, DOWN, RIGHT = .77, .055, .035  # alto del dibujo en la tarjeta, y un poco abajo y a la derecha, para que la etiqueta de la esquina no lo tape
 PAD = 120  # sitio por encima del dibujo
 # Lo que no se mueve, en puntos del dibujo original (1024 x 1024)
 STILL = [(480, 480), (560, 470), (690, 490), (720, 590), (830, 640), (840, 960), (320, 960), (350, 890), (440, 760), (500, 690), (460, 600)]
@@ -70,7 +70,7 @@ def frame(a, k, t, b, back):
     f, w = np.clip(wave(a, k, t), 0, 255), wisps(a.shape, t)
     f = (f + w * (1 - f[..., 3:] / 255)).astype(np.uint8)  # las llamitas salen de detrás
     s = SIZE * FILL / (b[3] - b[1]); breath = 1 + .008 * np.sin(TAU * t)
-    m = np.float32([[s / breath, 0, SIZE / 2 - s / breath * (b[0] + b[2]) / 2], [0, s * breath, SIZE * (1 + FILL) / 2 + DOWN * SIZE - s * breath * b[3]]])
+    m = np.float32([[s / breath, 0, SIZE * (.5 + RIGHT) - s / breath * (b[0] + b[2]) / 2], [0, s * breath, SIZE * (1 + FILL) / 2 + DOWN * SIZE - s * breath * b[3]]])
     f = cv2.warpAffine(cv2.GaussianBlur(f, (0, 0), .7), m, (SIZE, SIZE), flags=cv2.INTER_AREA).astype(np.float32)
     return Image.fromarray((back * (1 - f[..., 3:] / 255) + f[..., :3]).clip(0, 255).astype(np.uint8))
 
