@@ -44,6 +44,20 @@ function frames(beats: Beat[], n: number, { pop, soft }: Move) {
   return { body, strip }
 }
 
+/** Una postura que dura al menos esto ya es de reposo: se puede acabar en ella */
+const HOLD_MS = 900
+/** La animación sin repetición: la entrada entera y los momentos que empiecen antes de `ms`. Si el último no era de reposo, acaba en su postura quieta. */
+function endAt(move: Move, ms: number): Move {
+  const beats = [...(move.in ?? [])]
+  for (let t = total(beats), i = 0; t < ms; i++) {
+    const b = move.loop[i % move.loop.length]
+    beats.push(b)
+    t += b.ms
+  }
+  if (beats.at(-1)!.ms < HOLD_MS) beats.push({ f: move.still, ms: 400 })
+  return { ...move, in: beats, loop: [] }
+}
+
 /** Triángulos finos alrededor: líneas de velocidad del manga */
 const spikes = (n: number, near: number, far: number, from = 0, to = 360) => Array.from({ length: n }, (_, i) => {
   const a = ((from + ((to - from) * i) / (to - from === 360 ? n : n - 1)) * Math.PI) / 180, k = 1 + ((i * 7) % 5) * .07, w = .024
@@ -133,8 +147,9 @@ export function loadScene(scene: Scene): Promise<boolean> {
 const LATE_MS = 250
 
 /** `loops`: cuántas veces se repite como mucho; las largas, menos, para que pare hacia los 10 segundos. Al acabar se queda quieto en su postura de reposo (`still`). Sin él, no para. */
+/** `until`: cuándo se acaba la música, en ms. No empieza ningún gesto más después: acaba el que esté haciendo y se queda quieto. */
 /** `stay`: ya estaba en pantalla, así que no entra desde un lado. */
-export function Animo({ scene, loops, stay }: { scene: Scene; loops?: number; stay?: boolean }) {
+export function Animo({ scene, loops, until, stay }: { scene: Scene; loops?: number; until?: number; stay?: boolean }) {
   const src = sceneImg(scene)
   /** El dibujo que tarda: mientras no llega (o si no llega), la cara del espíritu, que ya se ha visto en la app. Nunca el círculo solo. */
   const [late, setLate] = useState('')
@@ -146,13 +161,13 @@ export function Animo({ scene, loops, stay }: { scene: Scene; loops?: number; st
     return () => { on = false; clearTimeout(timer) }
   }, [src]) // eslint-disable-line react-hooks/exhaustive-deps
   const face = scene.id && late === src
-  return <Acted key={face ? 'cara' : src} scene={face ? { ...scene, id: undefined } : scene} loops={loops} stay={stay} wait={!face && here !== src && !ready.has(src)} />
+  return <Acted key={face ? 'cara' : src} scene={face ? { ...scene, id: undefined } : scene} loops={loops} until={until} stay={stay} wait={!face && here !== src && !ready.has(src)} />
 }
 
 /** wait: aún sin su dibujo; ocupa su sitio, pero no se ve */
-function Acted({ scene, loops, stay, wait }: { scene: Scene; loops?: number; stay?: boolean; wait: boolean }) {
+function Acted({ scene, loops, until, stay, wait }: { scene: Scene; loops?: number; until?: number; stay?: boolean; wait: boolean }) {
   const { animo, id } = scene
-  const move = moveOf(scene)
+  const own = moveOf(scene), move = until ? endAt(own, until) : own
   const [n, w, h, x, y] = id ? SHEETS[id] : FACE_SHEET
   const box = useRef<HTMLDivElement>(null), body = useRef<HTMLDivElement>(null), img = useRef<HTMLImageElement>(null)
   const intro = (move.in ?? []).map((b) => (stay ? { ...b, x: undefined } : b))
