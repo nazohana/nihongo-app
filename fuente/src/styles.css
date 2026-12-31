@@ -704,6 +704,17 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .pic { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .panels { display: grid; gap: 10px; margin: 0 auto 16px; }
 .panels-1 { max-width: min(300px, 70vw); }
+/* Un dibujo con varios elementos (pos-*): todo lo grande que se pueda sin que las opciones se salgan de la pantalla */
+.panels-1.panels-scene { max-width: clamp(210px, calc((100dvh - 455px) * 1.16), min(400px, 82vw)); }
+.panels-scene .pic { aspect-ratio: auto; }
+/* Sus opciones son cortas («いすの 上»): de dos en dos, para verlas a la vez que el dibujo */
+.panels-scene ~ .options { grid-template-columns: 1fr 1fr; }
+.panels-scene ~ .answers-label { margin-top: 12px; }
+@media (max-width: 560px) {
+  .panels-scene ~ .options .card { padding: 10px 8px; }
+  .panels-scene ~ .prompt { padding: 14px 36px; }
+  .panels-scene ~ .options .stamp { width: 36px; height: 36px; margin-top: 0; font-size: 20px; top: -8px; right: -4px; }
+}
 .panels-2 { grid-template-columns: 1fr 1fr; max-width: 560px; }
 .panels-3 { grid-template-columns: repeat(3, 1fr); }
 .panel-pic { position: relative; padding: 0; border: var(--border); border-radius: 4px; overflow: hidden; }

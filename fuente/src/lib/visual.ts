@@ -1,5 +1,5 @@
 // Actividades con ilustraciones: historietas, secuencias y palabras o kanji con viñeta.
-import { CHAINS, KANJI_CONFLICTS, KANJI_GAPS, KANJI_PICS, SCENES, STORIES, TEXTS, WORD_CONFLICTS, WORD_PICS, type Phrase, type Scene, type Story } from '../data/scenes'
+import { CHAINS, KANJI_CONFLICTS, KANJI_GAPS, KANJI_PICS, PLACE_STORIES, SCENES, STORIES, TEXTS, WORD_CONFLICTS, WORD_PICS, type Phrase, type Scene, type Story } from '../data/scenes'
 import { VOCAB } from '../data/vocab'
 import { toKana, toPlain } from './furigana'
 import { pick, pickFresh, random, shuffle } from './random'
@@ -47,14 +47,15 @@ function sceneAct(s: Scene, form: Form, write: boolean): Activity {
 
 function storyAct(st: Story, write: boolean): Activity {
   const pool = write ? st.questions.filter((q) => q.write) : st.questions
-  const q = pick(pool.length ? pool : st.questions)
+  const from = pool.length ? pool : st.questions
+  const q = pickFresh('story-' + st.id, [from], (x) => x.q, from.length - 1)!
   const explanation = `«${q.q}» = «${q.qEs}» → «${q.a}» = «${q.aEs}»`
   const means = [{ jp: q.q, es: q.qEs }, { jp: q.a, es: q.aEs }]
   const base = { images: st.panels, focus: st.panels.length > 1 ? q.focus : undefined, prompt: q.q, promptLang: 'ja' as const, explanation, means, refs: [sref(st.id)] }
   if (write && q.write)
     return { kind: 'write', label: `${st.title}: responde en japonés`, ...base, context: `Pista: ${q.write.hint}`, answerLang: 'ja', answers: q.write.answers, shown: q.a }
   return {
-    kind: 'choice', label: `${st.title}: mira la historieta y responde`, ...base,
+    kind: 'choice', label: st.label ?? `${st.title}: mira la historieta y responde`, ...base,
     options: shuffle([{ text: q.a, lang: 'ja' as const, correct: true }, ...q.wrong.map((w) => ({ text: w.jp, lang: 'ja' as const, correct: false, why: w.why }))]),
   }
 }
@@ -107,17 +108,22 @@ function forSubs(subs: string[], kind: 'story' | 'order', used: Set<string>): Ac
 const sceneHits = (s: Scene, f: Focus) => f.words.has(`${s.m}ます`) || (!!s.o && s.o.split(' ').some((o) => f.words.has(o.replace(/[をにでへ]$/, ''))))
 const textHits = (jp: string, f: Focus) => tokenize(jp).some((t) => t.entry && f.words.has(t.entry.jp))
 
-/** Historieta o viñeta con pregunta: la del subtema, una con sus palabras o una de su nivel. */
-export function storyFor(f: Focus): Activity | null {
+/** Historieta o viñeta con pregunta: la del subtema, una con sus palabras o una de su nivel. `places`: también los dibujos de posiciones. */
+export function storyFor(f: Focus, places = true): Activity | null {
   const form: Form = f.top >= 11 ? 'teiru' : 'masu'
-  const level = STORIES.filter((x) => x.subs.some((s) => topicOf(s) <= f.top))
+  const all = places ? STORIES : STORIES.filter((x) => !PLACE_STORIES.includes(x))
+  const level = all.filter((x) => x.subs.some((s) => topicOf(s) <= f.top))
   const write = f.top > 3 && random() < 0.3
   type Item = { id: string; make: () => Activity }
   const st = (l: Story[]) => l.map((x): Item => ({ id: x.id, make: () => storyAct(x, write) }))
   const sc = (l: Scene[]) => l.map((x): Item => ({ id: x.id, make: () => sceneAct(x, form, write) }))
   const hits = [...st(level.filter((x) => x.questions.some((q) => textHits(`${q.q}${q.a}`, f)))), ...sc(SCENES.filter((x) => sceneHits(x, f)))]
-  return pickFresh('story', [st(STORIES.filter((x) => x.subs.some((s) => f.subs.includes(s)))), hits, [...st(level), ...sc(SCENES)]], (x) => x.id, 8)?.make() ?? null
+  return pickFresh('story', [st(all.filter((x) => x.subs.some((s) => f.subs.includes(s)))), hits, [...st(level), ...sc(SCENES)]], (x) => x.id, 8)?.make() ?? null
 }
+
+/** El tema 5 enseña las posiciones: sus tests llevan siempre un dibujo con varios elementos en el que hay que decir dónde está uno. */
+export const teachesPlace = (f: Focus) => f.top === 5 && f.subs.includes('t05s2')
+export const placeStory = (): Activity => storyAct(pickFresh('place', [PLACE_STORIES], (x) => x.id, PLACE_STORIES.length - 1)!, false)
 
 /** Secuencia: un texto del subtema o un tramo de acciones, mejor si sale alguna palabra del test. */
 export function sequenceFor(f: Focus): Activity | null {

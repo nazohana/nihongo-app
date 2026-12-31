@@ -128,6 +128,10 @@ if __name__ == '__main__':
         for sid, cx, cy in (('v-montana', .8286, .250), ('v-pez', .8286, .735)):
             s = .285 * W
             im.crop((int(cx * W - s / 2), int(cy * H - s / 2), int(cx * W + s / 2), int(cy * H + s / 2))).resize((300, 300), Image.LANCZOS).save(f'{out}/{sid}.webp', quality=72, method=6)
+    # Los dibujos con varios elementos (¿dónde está?), sin el suelo que sobra: uno por archivo y al doble de tamaño, porque se ven más grandes
+    for sid, top in (('salon', 100), ('cuarto', 0), ('parque', 0), ('cocina', 0)):
+        if os.path.exists(f'{src}/posiciones/{sid}.png'):
+            Image.open(f'{src}/posiciones/{sid}.png').convert('RGB').crop((0, top, 1024, top + 880)).resize((640, 550), Image.LANCZOS).save(f'{out}/pos-{sid}.webp', quality=76, method=6)
     # La farmacia se repitió en una lámina propia; al reloj del pasillo se le tapa la hora, que daría la respuesta
     if os.path.exists(f'{src}/c5-farmacia.png'):
         im = Image.open(f'{src}/c5-farmacia.png').convert('RGB')

@@ -17,7 +17,7 @@ export function Panels({ images, focus, small }: { images: string[]; focus?: num
   useBack(!!zoom, () => setZoom(null))
   return (
     <>
-      <div className={`panels panels-${images.length} ${small ? 'panels-small' : ''}`}>
+      <div className={`panels panels-${images.length} ${small ? 'panels-small' : ''} ${images[0].startsWith('pos-') ? 'panels-scene' : ''}`}>
         {images.map((id, i) => (
           <button key={id} type="button" className={`panel-pic ${focus === i ? 'focus' : ''}`} onClick={() => setZoom(id)} aria-label={`Ampliar viñeta ${i + 1}`}>
             <Pic id={id} />

@@ -88,10 +88,65 @@ export interface Story {
   /** subtemas en los que aparece */
   subs: string[]
   questions: StoryQuestion[]
+  /** Lo que se pide, si no es «mira la historieta y responde» */
+  label?: string
 }
+
+// ---------- ¿Dónde está? ----------
+type Place = [jp: string, es: string]
+const POS = {
+  sobre: ['上{うえ}', 'encima'], bajo: ['下{した}', 'debajo'], en: ['中{なか}', 'dentro'], ante: ['前{まえ}', 'delante'], tras: ['後{うし}ろ', 'detrás'], junto: ['横{よこ}', 'al lado'], entre: ['間{あいだ}', 'entre'],
+} as const
+type Pos = keyof typeof POS
+const THING = {
+  mesa: ['テーブル', 'la mesa'], silla: ['いす', 'la silla'], caja: ['箱{はこ}', 'la caja'], cama: ['ベッド', 'la cama'], puerta: ['ドア', 'la puerta'], arbol: ['木{き}', 'el árbol'], coche: ['車{くるま}', 'el coche'], nevera: ['冷蔵庫{れいぞうこ}', 'la nevera'],
+  sillaCaja: ['いすと 箱{はこ}', 'la silla y la caja'], arbolCoche: ['木{き}と 車{くるま}', 'el árbol y el coche'], tazaPlatano: ['カップと バナナ', 'la taza y el plátano'],
+} as const satisfies Record<string, Place>
+type At = [Pos, keyof typeof THING]
+const at = ([pos, thing]: At) => `${THING[thing][0]}の ${POS[pos][0]}`
+const atEs = ([pos, thing]: At) => (pos === 'entre' ? `entre ${THING[thing][1]}` : `${POS[pos][1]} de ${THING[thing][1]}`).replace(/ de el /, ' del ')
+/** Un dibujo con varios elementos (pos-<id>.webp): de cada uno, dónde está y tres sitios en los que no está. Al añadir, ninguna de las falsas puede valer también a la vista: la manzana está entre la taza y el plátano, pero también encima de la mesa. */
+const PLACES: Record<string, [jp: string, es: string, alive: boolean, right: At, wrong: [At, At, At]][]> = {
+  salon: [
+    ['ねこ', 'el gato', true, ['bajo', 'mesa'], [['sobre', 'mesa'], ['bajo', 'silla'], ['en', 'caja']]],
+    ['犬{いぬ}', 'el perro', true, ['en', 'caja'], [['bajo', 'mesa'], ['sobre', 'caja'], ['sobre', 'silla']]],
+    ['本{ほん}', 'el libro', false, ['sobre', 'mesa'], [['bajo', 'mesa'], ['sobre', 'silla'], ['en', 'caja']]],
+    ['帽子{ぼうし}', 'el sombrero', false, ['sobre', 'silla'], [['bajo', 'silla'], ['sobre', 'mesa'], ['en', 'caja']]],
+    ['テーブル', 'la mesa', false, ['entre', 'sillaCaja'], [['sobre', 'silla'], ['en', 'caja'], ['bajo', 'silla']]],
+  ],
+  cuarto: [
+    ['ねこ', 'el gato', true, ['sobre', 'cama'], [['bajo', 'cama'], ['junto', 'cama'], ['ante', 'puerta']]],
+    ['ボール', 'la pelota', false, ['bajo', 'cama'], [['sobre', 'cama'], ['junto', 'cama'], ['ante', 'puerta']]],
+    ['かさ', 'el paraguas', false, ['junto', 'cama'], [['sobre', 'cama'], ['bajo', 'cama'], ['ante', 'puerta']]],
+    ['犬{いぬ}', 'el perro', true, ['ante', 'puerta'], [['tras', 'puerta'], ['sobre', 'cama'], ['bajo', 'cama']]],
+  ],
+  parque: [
+    ['男{おとこ}の 子{こ}', 'el niño', true, ['tras', 'arbol'], [['ante', 'arbol'], ['sobre', 'arbol'], ['en', 'coche']]],
+    ['鳥{とり}', 'el pájaro', true, ['sobre', 'arbol'], [['bajo', 'arbol'], ['tras', 'arbol'], ['sobre', 'coche']]],
+    ['ねこ', 'el gato', true, ['sobre', 'coche'], [['bajo', 'coche'], ['en', 'coche'], ['sobre', 'arbol']]],
+    ['犬{いぬ}', 'el perro', true, ['bajo', 'coche'], [['sobre', 'coche'], ['en', 'coche'], ['tras', 'arbol']]],
+    ['自転車{じてんしゃ}', 'la bicicleta', false, ['entre', 'arbolCoche'], [['sobre', 'coche'], ['bajo', 'coche'], ['tras', 'arbol']]],
+  ],
+  cocina: [
+    ['ねこ', 'el gato', true, ['sobre', 'nevera'], [['en', 'nevera'], ['sobre', 'mesa'], ['bajo', 'mesa']]],
+    ['牛乳{ぎゅうにゅう}', 'la leche', false, ['en', 'nevera'], [['sobre', 'nevera'], ['sobre', 'mesa'], ['bajo', 'mesa']]],
+    ['りんご', 'la manzana', false, ['entre', 'tazaPlatano'], [['bajo', 'mesa'], ['en', 'nevera'], ['sobre', 'nevera']]],
+    ['袋{ふくろ}', 'la bolsa', false, ['bajo', 'mesa'], [['sobre', 'mesa'], ['en', 'nevera'], ['sobre', 'nevera']]],
+  ],
+}
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+/** Se mira un dibujo con varios elementos y se elige dónde está uno: «テーブルの 下», «いすの 上»… Una pregunta por elemento */
+export const PLACE_STORIES: Story[] = Object.entries(PLACES).map(([id, list]) => ({
+  id: 'st-pos-' + id, title: '¿Dónde está?', label: 'Mira el dibujo y elige dónde está', panels: ['pos-' + id], subs: ['t05s2'],
+  questions: list.map(([jp, es, alive, right, wrong]) => ({
+    q: `${jp}は どこに ${alive ? 'います' : 'あります'}か。`, qEs: `¿Dónde está ${es}?`, a: at(right), aEs: cap(atEs(right)),
+    wrong: wrong.map((w) => ({ jp: at(w), why: `«${at(w)}» es «${atEs(w)}»; ${es} está ${atEs(right)}: ${at(right)}.` })),
+  })),
+}))
 
 export const STORIES: Story[] = [
   ...ZONE_STORIES,
+  ...PLACE_STORIES,
   // La rana de Nagano (t05, zona de la Ruta)
   {
     id: 'st-rana-puente', title: 'La rana en el puente', panels: ['rana-puente'], subs: ['t05s1', 't05s2'],
