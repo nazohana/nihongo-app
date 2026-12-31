@@ -10,7 +10,7 @@ import { useBack } from '../lib/back'
 import { weekOf } from '../lib/badges'
 import { isMoreDone, moreSpec } from '../lib/extras'
 import { DONE_PCT, testName } from '../lib/lesson'
-import { visibleTopics } from '../lib/modules'
+import { lessonKey, visibleTopics } from '../lib/modules'
 import { claimTopicOmamori } from '../lib/pearls'
 import { colorOf } from '../lib/pattern'
 import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, opensAt, pointAt, pointNow, practice, spread, stepsOf, testOf, toPath, toriiIn, wayOf, type Step } from '../lib/route'
@@ -258,10 +258,10 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
             <i data-zone={i} style={{ top: `${((i < last - 1 ? OVER - edge(lands[i + 1], !!gift) : -stepOf(lands[last])) / zone.tall) * 100}%`, bottom: i ? `${(edge(zone, !!gate(i)) / zone.tall) * 100}%` : 0 }} />
             <ol>
               {steps.map((s, k) => {
-                const ok = isDone(completed, s.id), mine = s.id === mineId, move = moving(s.id), past = !mine && (ok || rank(s) < upTo)
+                const ok = isDone(completed, s.id), mine = s.id === mineId, move = moving(s.id), past = !mine && (ok || rank(s) < upTo), own = !past && lessonKey(s.id) in view.s.pearls
                 return (
                   <li key={s.id} id={`paso-${s.id}`} style={spot(points[i][k], zone)}>
-                    <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${mine ? 'now' : ''} ${move}`} onClick={() => tap(s)} aria-label={`${s.name}${ok ? ', superado' : mine ? ', te toca' : past ? ', sin hacer' : ''}`}>
+                    <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${own ? 'is-own' : ''} ${mine ? 'now' : ''} ${move}`} onClick={() => tap(s)} aria-label={`${s.name}${ok ? ', superado' : mine ? ', te toca' : past ? ', sin hacer' : own ? ', desbloqueada' : ''}`}>
                       <span className="step-tile" style={{ '--art': colorOf(topic.id) } as CSSProperties}>{move === 'is-turn' && <Ring />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{dot(s.id)}</span>
                       {/* Con tejado, solo la que toca y los tests por hacer; las demás, redondas */}
                       {(mine || (s.kind === 'test' && !past) || move) && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}

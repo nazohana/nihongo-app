@@ -83,6 +83,9 @@
 .step-name { --grow: var(--zoom); position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: calc(150px * var(--grow)); min-height: calc(28px * var(--grow)); padding: calc(7px * var(--grow)) calc(12px * var(--grow)) calc(8px * var(--grow)) calc(15px * var(--grow)); border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--grow)); font-weight: 800; line-height: 1.15; }
 /* En las cartas en sepia, también su pergamino */
 .step:is(.done, :not(.is-test, .more, .now, .ready)) .step-name { filter: sepia(1) hue-rotate(-8deg) saturate(1.15) brightness(.98); }
+/* La desbloqueada con perlas, a color hasta que se pasa; el marco sigue siendo el de lo pendiente */
+.step.is-own .step-tile img, .step.is-own .step-name { filter: none; }
+.step.is-own .step-tile.step-tile::after { background: var(--art); }
 /* El test de ruta aprobado, con el pergamino en verde, a juego con el aro */
 .step.is-exam.is-passed .step-name { border-image-source: url(./pergamino-verde.svg); filter: none; }
 .step.now .step-name { --grow: calc(var(--zoom) * 1.1); }
@@ -124,6 +127,10 @@
 .step.is-grow .step-tile::before { animation: grow-ring .6s cubic-bezier(.35, 1.7, .5, 1) .5s both; }
 .step.is-grow:not(.is-test) .step-roof { animation: step-pop .5s cubic-bezier(.35, 1.7, .5, 1) .35s both; transform-origin: 50% 100%; }
 .step.is-grow .step-name { animation: grow-name .7s cubic-bezier(.68, -.55, .27, 1.7) both; }
+.step.is-grow.is-own:not(.is-gift) .step-tile::after { animation-name: grow-own-art; }
+.step.is-grow.is-own:not(.is-gift, .is-test) .step-tile img { animation-name: grow-own; }
+@keyframes grow-own-art { from { border-radius: 50%; } }
+@keyframes grow-own { from { width: 70%; height: 70%; translate: none; } }
 @keyframes grow-tile { from { width: var(--w0); height: var(--w0); margin-top: calc((var(--coin) - var(--w0)) / 2); border-radius: var(--r0); background: var(--b0); box-shadow: 2px 2px 0 var(--ink); } }
 @keyframes grow-art { from { background: #f0dcb4; border-radius: 50%; } }
 @keyframes grow-img { from { width: 70%; height: 70%; translate: none; filter: sepia(1) hue-rotate(-8deg) saturate(1.6) brightness(.96) contrast(.85); } }
