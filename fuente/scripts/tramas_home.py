@@ -11,10 +11,10 @@ from scipy import ndimage as nd
 
 MEDIA = Path(__file__).resolve().parent.parent / 'public/media'
 # Cuánto puede alejarse un punto del color del fondo, según el grano de cada lámina
-NEAR = {'vocabulario': 26, 'karaoke': 30, 'historietas': 26, 'guerrilla': 28, 'practica-n5': 26, 'practica-n4': 26, 'japon': 24, 'misiones': 26, 'reels': 26, 'gangas': 26, 'examen-n5': 26, 'examen-n4': 26, 'alfabetos': 26}
+NEAR = {'vocabulario': 26, 'karaoke': 30, 'historietas': 26, 'guerrilla': 28, 'practica-n5': 26, 'practica-n4': 26, 'japon': 24, 'misiones': 26, 'estudiar': 26, 'gangas': 26, 'examen-n5': 26, 'examen-n4': 26, 'alfabetos': 26}
 # Puntos del fondo que quedan encerrados entre las figuras, en tanto por uno del ancho y del alto
 SHEET = [(.645, .33), (.75, .3)]
-INSIDE = {'alfabetos': [(.835, .6)], 'vocabulario': [(.67, .3)], 'karaoke': [(.97, .4)], 'historietas': [(.62, .2)], 'guerrilla': [(.8, .29)], 'practica-n5': SHEET, 'practica-n4': SHEET, 'japon': [(.62, .25), (.75, .26), (.595, .3), (.6, .16), (.743, .16)], 'misiones': [(.79, .79)], 'reels': [(.81, .6), (.56, .63)], 'gangas': [(.525, .33), (.925, .33)], 'examen-n4': [(.73, .3)]}
+INSIDE = {'alfabetos': [(.835, .6)], 'vocabulario': [(.67, .3)], 'karaoke': [(.97, .4)], 'historietas': [(.62, .2)], 'guerrilla': [(.8, .29)], 'practica-n5': SHEET, 'practica-n4': SHEET, 'japon': [(.62, .25), (.75, .26), (.595, .3), (.6, .16), (.743, .16)], 'misiones': [(.79, .79)], 'gangas': [(.525, .33), (.925, .33)], 'examen-n4': [(.73, .3)]}
 
 
 def mask(name: str) -> Image.Image:

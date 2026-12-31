@@ -36,7 +36,7 @@ export function ReelsSection({ start }: { start: StartQuiz }) {
   useBack(at !== null, close)
   return (
     <>
-      <WeeklyModule place="reels" row title="¿Qué te apetece estudiar?" text="Navega a través de los reels y para donde te interese más." onOpen={() => setAt(0)}>
+      <WeeklyModule place="reels" img="estudiar" row title="¿Qué te apetece estudiar?" text="Gramática, vocabulario, cultura, canciones… Elige la categoría que más te guste y empieza por ahí." onOpen={() => setAt(0)}>
         {reels.slice(0, IN_ROW).map((r, i) => <ReelCard key={r.id} reel={r} onClick={() => setAt(i)} />)}
       </WeeklyModule>
       {at !== null && createPortal(
