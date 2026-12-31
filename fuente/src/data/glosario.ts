@@ -1015,6 +1015,32 @@ const SRC = `
 ジャケット|chaqueta
 ベンチ|banco (para sentarse)
 ご自由{じゆう}に どうぞ|sírvase usted mismo
+いかが|qué tal, qué le parece (formal)
+ございます|haber, tener; ser (muy formal)
+お預{あず}かりします|cojo, guardo (formal)
+お返{かえ}し|el cambio; devolución
+お待{ま}たせしました|gracias por esperar
+お越{こ}しくださいませ|venga, vuelva (muy formal)
+まもなく|dentro de poco
+よかったら|si te apetece
+お久{ひさ}しぶり|cuánto tiempo sin vernos
+しょうがない|no hay más remedio
+お下{さ}がりください|échese atrás (formal)
+お下{さ}げしても|aunque retire (formal)
+お付{つ}けします|le pongo, le añado (formal)
+申{もう}し訳{わけ}|disculpa, excusa
+売{う}り切{き}れ|agotado
+ごゆっくり|sin prisa (formal)
+お持{も}ち帰{かえ}り|para llevar
+お脱{ぬ}ぎください|quítese (formal)
+ご試着{しちゃく}|prueba de ropa (formal)
+ご自宅用{じたくよう}|para su casa
+ご予約{よやく}|reserva (formal)
+ご一緒{いっしょ}|juntos (formal)
+ご記入{きにゅう}ください|rellene, escriba (formal)
+ご注意{ちゅうい}ください|tenga cuidado (formal)
+ご遠慮{えんりょ}ください|absténgase (formal)
+ご案内{あんない}します|le acompaño, le guío (formal)
 `
 
 export const GLOSSARY: { jp: string; es: string }[] = SRC.trim().split('\n').map((l) => {

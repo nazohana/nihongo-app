@@ -1,4 +1,5 @@
 /** Mini pills: una pregunta suelta de alfabetos, de vocabulario o de historia con cuatro opciones (components/MiniPill.tsx) */
+import { ALIKE, EXPRESSIONS, GAPS, type Expression } from '../data/expressions'
 import { HISTORY } from '../data/history'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
@@ -10,7 +11,7 @@ import { giveLevelPrizes } from './levels'
 import { toPlain } from './furigana'
 import { slot } from './pearls'
 import { pick, pickFresh, shuffle } from './random'
-import { addPillXp, getState, level, recordAnswer, totalXp } from './store'
+import { addPillXp, getState, isAudioOff, level, recordAnswer, totalXp } from './store'
 import type { ItemRef, Subtopic, VocabWord } from './types'
 import { shortEs } from './visual'
 
@@ -19,7 +20,7 @@ export const PILL_XP = 10
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
-export interface Pill { /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** De los tests (lib/pillTests.ts) */ test?: true; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** Con su pronunciación, como todas las frases para viajar */ romaji?: true; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
+export interface Pill { /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** Con su pronunciación, como todas las frases para viajar */ romaji?: true; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
 
 /** De «ir; marcharse» basta lo primero */
 const short = (es: string) => es.split(/[;,]/)[0]
@@ -51,10 +52,10 @@ function wordPill(): Pill {
 export const newPill = (place: PillPlace) => (place === 'reels' ? pick([scriptPill, wordPill, historyPill]) : historyPill)()
 
 /** De qué puede ser una de los reels. Se turnan */
-const KINDS = { alfabeto: scriptPill, palabra: wordPill, historia: historyPill, leccion: () => lessonPill() ?? wordPill() }
+const KINDS = { alfabeto: scriptPill, palabra: wordPill, historia: historyPill, expresion: phrasePill, leccion: () => lessonPill() ?? wordPill() }
 let turns = 0
 /** Una para la pestaña Reels: una sí y otra no, de los ejercicios de los tests; las demás, de un tipo de aquí que no acabe de salir */
-export const feedPill = (): Pill => (turns++ % 2 ? testPill() : undefined) ?? KINDS[pickFresh('pill-tipo', [Object.keys(KINDS) as (keyof typeof KINDS)[]], (x) => x, 2)!]()
+export const feedPill = (): Pill => (turns++ % 2 ? testPill() : undefined) ?? KINDS[pickFresh('pill-tipo', [Object.keys(KINDS) as (keyof typeof KINDS)[]], (x) => x, 3)!]()
 
 const plainOf = (jp: string) => toPlain(jp).replace(/\s/g, '')
 /** Una frase de gramática de una lección ya practicada o, si no hay, de la primera abierta. Solo frases y opciones cortas; undefined si no hay ninguna */
@@ -67,6 +68,39 @@ function lessonPill(): Pill | undefined {
     const es = item.es.replace(/\.$/, '')
     return { script: lessonSection(sub), lesson: sub, title: `Completa: «${es}»`, prompt: fillBlank(item.jp, '＿＿'), ja: true, options: a.options.map((o) => ({ text: o.text, ja: true, correct: o.correct })), jp: fillBlank(item.jp, blankOf(item.jp)!), note: `significa «${es}».`, refs: a.refs }
   }
+}
+
+/** Lo que falta en cada expresión que se puede completar */
+const gapOf = (jp: string) => GAPS.find(([word]) => jp.includes(word) && EXPRESSIONS.find((x) => x.jp.includes(word))?.jp === jp)
+/** Ejercicios con las expresiones habituales: del japonés al español y al revés. Se turnan */
+const PHRASES = {
+  significa: () => true,
+  dice: ({ jp }: Expression) => toPlain(jp).length <= 18,
+  escucha: () => !isAudioOff(),
+  responde: ({ reply }: Expression) => !!reply,
+  completa: ({ jp }: Expression) => !!gapOf(jp),
+}
+function phrasePill(): Pill {
+  const kind = pickFresh('pill-expresion-tipo', [(Object.keys(PHRASES) as (keyof typeof PHRASES)[]).filter((k) => EXPRESSIONS.some(PHRASES[k]))], (k) => k, 3)!
+  const x = pickFresh('pill-expresion', [EXPRESSIONS.filter(PHRASES[kind])], (y) => y.jp, 40)!, { jp, es, where, wrong, reply } = x
+  const said = `«${es.replace(/([^.])\.$/, '$1')}»`, note = `es ${said}.${kind === 'responde' ? ` Se responde «${reply![0]}»` : x.note ? ' ' + x.note : ''}`
+  const make = (title: string, texts: string[], more: Partial<Pill>): Pill => {
+    const ja = kind !== 'significa' && kind !== 'escucha'
+    return {
+      script: 'Expresiones habituales', test: true, phrase: true, romaji: true, title, prompt: '', ja: true, stack: texts.some((t) => (ja ? toPlain(t).length > 10 : t.length > 32)),
+      options: shuffle(texts.map((text, i) => ({ text, ja, correct: !i }))), jp, note, refs: [], ...more,
+    }
+  }
+  if (kind === 'escucha') return make(`Escucha. ¿Qué ${where}?`, [es, ...wrong], { speak: jp })
+  if (kind === 'responde') return make(`¿Qué ${where.replace(/^te dicen? /, 'respondes ').replace('respondes alguien', 'respondes a alguien')}?`, reply!, { prompt: jp, speak: jp })
+  if (kind === 'completa') { const gap = gapOf(jp)!; return make(`Completa: ${said}`, gap, { prompt: jp.replace(gap[0], '＿＿') }) }
+  if (kind === 'dice') {
+    // Mejor las que se oyen en el mismo sitio: así no basta con reconocer una palabra
+    const others = EXPRESSIONS.filter((y) => y !== x && PHRASES.dice(y) && y.es !== es && !ALIKE.some((two) => two.includes(jp) && two.includes(y.jp)))
+    const near = shuffle(others.filter((y) => y.where === where)), rest = shuffle(others.filter((y) => y.where !== where && /[?¿]/.test(y.es) === /[?¿]/.test(es)))
+    return make(`¿Cómo se dice ${said}?`, [jp, ...[...near, ...rest].slice(0, 3).map((y) => y.jp)], {})
+  }
+  return make(`¿Qué ${where}?`, [es, ...wrong], { prompt: jp, speak: jp })
 }
 
 function historyPill(): Pill {

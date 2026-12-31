@@ -147,3 +147,9 @@
 /* Una frase de una lección, en varias líneas y grande */
 .mini-pill.full.lesson .pill-sign.long { display: block; align-content: center; font-size: min(42px, 9.4cqw, 5.2vh); line-height: 1.75; text-wrap: balance; }
 .mini-pill.full .pill-sign.long:has(.ro) { line-height: 2; }
+/* Expresiones habituales: la frase manda, y debajo se puede volver a oír */
+.phrase .pill-text { gap: 0; }
+.phrase:has(.pill-sign) .pill-listen { order: 1; flex: none; flex-flow: row wrap; gap: 12px; }
+.phrase:has(.pill-sign) .pill-listen .play, .phrase:has(.pill-sign) .pill-listen .play:first-child { padding: 8px 16px; font-size: max(15px, calc(17px + var(--fs, 0px))); }
+.phrase:has(.pill-sign) .pill-listen .ico { width: 26px; height: 26px; }
+.mini-pill.full.phrase .pill-sign.long { font-size: calc(min(42px, 9.4cqw, 5.2vh) * var(--sq, 1)); }

@@ -97,7 +97,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
   const { test, images } = pill, long = !!pill.lesson || (test && toPlain(pill.prompt).length > (pill.ja ? 7 : 12)), pics = !!pill.options[0].img, rich = pill.words || pill.lesson || test
   return (
     <RomajiOn value={romaji || !!pill.romaji}>
-    <section ref={box} tabIndex={-1} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${test ? 'test' : pill.history || pill.lesson ? 'history' : ''} ${pill.lesson ? 'lesson' : ''} ${pill.prompt || images || pill.speak ? '' : 'solo'} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern(pill)} aria-label="Pregunta rápida">
+    <section ref={box} tabIndex={-1} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${test ? 'test' : pill.history || pill.lesson ? 'history' : ''} ${pill.lesson ? 'lesson' : ''} ${pill.phrase ? 'phrase' : ''} ${pill.prompt || images || pill.speak ? '' : 'solo'} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern(pill)} aria-label="Pregunta rápida">
       <div className="pill-ask" inert={done}>
         <div className="pill-text">
           <p className="pill-over"><span>{pill.script}</span><span className="pill-prize"><Xp n={PILL_XP} sign="+" /></span></p>
@@ -119,7 +119,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
           <Animo scene={answer.scene} loops={3} />
           <div className="pill-says">
             <h2>{answer.title}</h2>
-            <p>{pill.jp ? <>«<Ja text={pill.jp} />» {pill.note}</> : <Ja text={pill.note} />}{!answer.ok && !pill.history && ' Lo tienes en Repaso.'}</p>
+            <p>{pill.jp ? <>«<Ja text={pill.jp} />» {pill.note}</> : <Ja text={pill.note} />}{!answer.ok && !!pill.refs.length && ' Lo tienes en Repaso.'}</p>
             {pill.lesson && onLesson && <button className="btn secondary" onClick={onLesson}>Hacer la lección entera</button>}
             {place !== 'reels' && <button className="btn secondary" onClick={() => { renew(); box.current!.focus({ preventScroll: true }) }}>Probar otra</button>}
           </div>
