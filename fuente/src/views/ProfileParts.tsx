@@ -12,12 +12,11 @@ import { RATES, rateLevel, speak } from '../lib/speech'
 import { getState, importState, update, useStore } from '../lib/store'
 import { connect, disconnect, syncNow, useSync } from '../lib/sync'
 
-export type PartId = 'ajustes' | 'cuenta' | 'datos' | 'faqs'
-/** Apartados del final de Perfil, cada uno con su página. «Mi cuenta» solo sale con la sesión iniciada: sin ella, la tarjeta para entrar está en Perfil, debajo del nivel. */
+export type PartId = 'ajustes' | 'cuenta' | 'faqs'
+/** Apartados del final de Perfil, cada uno con su página. En «Mi cuenta» van también los datos, tenga cuenta o no; sin ella, se puede entrar ahí o en la tarjeta de Perfil, debajo del nivel. */
 export const PARTS: { id: PartId; title: string; icon: string }[] = [
   { id: 'ajustes', title: 'Ajustes', icon: 'ajustes' },
   { id: 'cuenta', title: 'Mi cuenta', icon: 'perfil' },
-  { id: 'datos', title: 'Mis datos', icon: 'datos' },
   { id: 'faqs', title: 'Preguntas frecuentes', icon: 'entender' },
 ]
 
@@ -25,7 +24,7 @@ export function ProfilePart({ id, onBack }: { id: PartId; onBack: () => void }) 
   return (
     <div className="page detail">
       <Header title={PARTS.find((p) => p.id === id)!.title} pinned onBack={onBack} />
-      {id === 'ajustes' ? <Settings /> : id === 'cuenta' ? <AccountSection /> : id === 'datos' ? <><Data /><SyncSection /></> : <Faq />}
+      {id === 'ajustes' ? <Settings /> : id === 'cuenta' ? <>{accountsEnabled && <AccountSection />}<Data /><SyncSection /></> : <Faq />}
     </div>
   )
 }
@@ -83,6 +82,7 @@ function Data() {
   }
   return (
     <section className="card-section">
+      <h2>Mis datos</h2>
       <p className="muted">Tu progreso se guarda en este dispositivo{account ? ' y en tu cuenta. «Borrar progreso» lo borra en los dos sitios' : ''}. Puedes exportarlo como copia de seguridad.</p>
       <div className="btn-row">
         <button className="btn" onClick={exportData}>Exportar progreso</button>

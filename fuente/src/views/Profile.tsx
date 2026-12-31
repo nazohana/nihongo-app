@@ -19,8 +19,8 @@ import { WrappedBanner } from '../components/Wrapped'
 import { useBoost, useTotalXp } from '../lib/today'
 import { ZONES } from '../data/route'
 import { discovered } from '../lib/route'
-import { AccountSection, signedOut } from '../components/Account'
-import { accountsEnabled, useAccount } from '../lib/account'
+import { AccountSection } from '../components/Account'
+import { accountsEnabled } from '../lib/account'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
 
@@ -28,7 +28,6 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   const s = useStore((x) => x)
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
   const [terms, setTerms] = useState(false)
-  const signedIn = accountsEnabled && !signedOut(useAccount())
   /** Al volver de un apartado se ve la lista desde la que se abrió, no el principio de Perfil */
   const toList = useRef(false)
   const closePart = () => { toList.current = true; setPart(null) }
@@ -37,8 +36,6 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
     toList.current = false
     document.querySelector('.profile-parts')?.scrollIntoView({ block: 'center' })
   }, [part])
-  // Al salir de la cuenta o borrarla se vuelve a Perfil, donde está la tarjeta para entrar
-  useEffect(() => { if (part === 'cuenta' && !signedIn) setPart(null) }, [part, signedIn])
 
   useBack(review, () => setReview(false))
   useBack(badges, () => setBadges(false))
@@ -51,7 +48,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
   if (badges) return <BadgesView onBack={() => setBadges(false)} />
 
   if (review) return <ReviewView start={start} onBack={() => setReview(false)} />
-  if (part && (part !== 'cuenta' || signedIn)) return <ProfilePart id={part} onBack={closePart} />
+  if (part) return <ProfilePart id={part} onBack={closePart} />
 
   const feed = () => setShop(FOOD_PLACE)
   return (
@@ -96,7 +93,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
       <InviteSection />
 
       <nav className="list profile-parts" aria-label="Más de tu perfil">
-        {PARTS.filter((p) => p.id !== 'cuenta' || signedIn).map((p) => (
+        {PARTS.map((p) => (
           <button key={p.id} className="list-item" onClick={() => setPart(p.id)}>
             <Icon name={p.icon} size={36} /><span className="li-main"><span className="li-title">{p.title}</span></span><Chev />
           </button>
