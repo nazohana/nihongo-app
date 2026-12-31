@@ -6,7 +6,7 @@ import { ZODIAC_ART } from '../data/zodiaco'
 import { omamoriWeek, weekOf, zodiacOf } from '../lib/badges'
 import { claimLevel, claimLevels, levelPrizes, type LevelPrize, type PrizeKind } from '../lib/levels'
 import { level, levelXp, notifyTestRecorded, useStore } from '../lib/store'
-import { useBoost, useNow, useToday, useTotalXp } from '../lib/today'
+import { useBoost, useBoostEnd, useNow, useToday, useTotalXp } from '../lib/today'
 import type { OmamoriColor } from '../lib/pearls'
 import { playPrize } from '../lib/sounds'
 import { Xp, XpIcon } from './ui'
@@ -22,11 +22,12 @@ export const PRIZE_NAME: Record<PrizeKind, string> = { tema: 'una ruta nueva', p
 /** En el bocadillo de un nivel: la XP con la que se desbloquea, debajo de su símbolo */
 const LevelXp = ({ lv }: { lv: number }) => <><XpIcon alt="Puntos de experiencia para desbloquearlo: " /><b>{levelXp(lv).toLocaleString('es-ES', { useGrouping: true })}</b></>
 
-/** Con un X2 o un X3 activo, lo que le queda hasta las 24:00: en horas y, en la última, en minutos */
+/** Con un X2 o un X3 activo, lo que le queda: en horas y, en la última, en minutos */
 function BoostLeft() {
-  const boost = useBoost(), now = new Date(useNow())
+  const boost = useBoost(), until = useBoostEnd()
+  useNow()
   if (!boost) return null
-  const left = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime()
+  const left = until - Date.now()
   const hours = Math.ceil(left / 3_600_000), minutes = Math.ceil(left / 60_000)
   return <small className={`boost-left boost-${boost}`}><b>X{boost}</b> de experiencia {hours > 1 ? `las siguientes ${hours} horas` : minutes > 1 ? `los siguientes ${minutes} minutos` : 'el siguiente minuto'}</small>
 }

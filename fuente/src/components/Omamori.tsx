@@ -173,7 +173,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
             ) : gift.x3 ? (
               <>
                 <BoostPrize n={3} />
-                <p className="party-text">{boostJoy(3, gift.x3)}</p>
+                <p className="party-text">{boostJoy(3)}</p>
               </>
             ) : gift.x2 ? (
               <>

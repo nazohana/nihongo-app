@@ -48,7 +48,7 @@ export function useJlptTry(level: ExamLevel, start: StartQuiz) {
     /** En la tienda: compra uno, que queda guardado */
     open: () => askBuy({
       key: keepKey(level), price, img: examArt(level), title,
-      text: `Un intento: ${JLPT_LENGTH} preguntas como las del examen, en unos ${MINUTES[level]} minutos. ${before ? `${before}: este queda guardado para después.` : 'Queda guardado hasta que lo empieces.'}`,
+      text: `Un intento: ${JLPT_LENGTH} preguntas como las del examen, en unos ${MINUTES[level]} minutos. ${before ? `${before}: este queda guardado para después.` : ''}`.trim(),
       thanks: before ? `${before}. Este queda guardado para la próxima vez.` : 'Queda guardado hasta que lo empieces. Puedes salir y seguir más tarde por la misma pregunta.',
       go: act, mine: ready ? act : undefined,
     }),

@@ -74,7 +74,7 @@ export function Rules() {
 
       <h4>Si no puedes recibir un premio</h4>
       <ul>
-        <li>Si toca un X2 o un X3 y ya tienes uno para el día siguiente, el omamori trae perlas de su color. El X3 de uno dorado no se cambia: vale para el primer día libre.</li>
+        <li>Si toca un X2 o un X3 y ya tienes uno activo, el omamori trae perlas de su color, y el dorado, las {OMAMORI.oro.pearls[1]}.</li>
         <li>Si toca una pieza mística y la piedra ya está completa, trae el máximo de perlas de su color: {OMAMORI.verde.pearls[1]} en el verde y {OMAMORI.oro.pearls[1]} en el dorado.</li>
         <li>El espíritu es siempre uno que no tienes: primero los del camino de niveles y después los que ya hayan salido en la tienda. Si los tienes todos, trae {OMAMORI.oro.pearls[1]} perlas.</li>
       </ul>
@@ -135,7 +135,7 @@ export function Rules() {
         ['Examen JLPT gratis', pct(EXAM_CHANCE)],
       ]} />
       <ul>
-        <li>Si ya tienes un X2 o un X3 para el día siguiente, en lugar del X2 sale otro de los premios.</li>
+        <li>Si ya tienes un X2 o un X3 activo, en lugar del X2 sale otro de los premios.</li>
         <li>Los omamoris de nivel no cambian de color.</li>
         <li>Cuando abres uno, el camino de niveles enseña lo que había dentro.</li>
         <li>Si te toca una pieza mística con la piedra ya completa, el omamori trae {INSTEAD_PEARLS} perlas en su lugar.</li>
@@ -145,7 +145,7 @@ export function Rules() {
       <h4>X2 y X3 en experiencia</h4>
       <ul>
         <li>El X2 da el doble y sale en los omamoris azules y verdes. El X3 da el triple y sale en los verdes y dorados. Los dos se compran en la tienda.</li>
-        <li>Se activan al día siguiente, a las 0:00, y duran 24 horas. No se acumulan: solo puede haber uno, X2 o X3, para cada día. Si el X3 de un omamori dorado coincide con otro, pasa al primer día libre.</li>
+        <li>Empiezan en el momento en que los consigues, comprados o en un omamori, y duran 24 horas. No se acumulan: hasta que acaba uno, X2 o X3, no puedes conseguir otro.</li>
         <li>Cuentan para el nivel y para el ranking, y multiplican también el x{WEEKLY_TIMES} de las misiones semanales: por {WEEKLY_TIMES * 2} con un X2 y por {WEEKLY_TIMES * 3} con un X3.</li>
       </ul>
 

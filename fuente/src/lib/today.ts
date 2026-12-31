@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { boostOn } from './pearls'
+import { useBoostNow } from './pearls'
 import { studyDay, totalXp, useStore } from './store'
 
 /** Día de estudio actual; se actualiza al volver a la app y si cambia con ella abierta. */
@@ -36,8 +36,10 @@ export function timeLeft(ms: number) {
 /** Toda la XP: la que cuenta para el nivel */
 export const useTotalXp = () => useStore((s) => totalXp(s))
 
-/** X2 o X3 activo hoy, si lo hay */
+/** X2 o X3 activo ahora, si lo hay */
 export function useBoost() {
-  const today = useToday()
-  return useStore((s) => boostOn(s.pearls, today))
+  useNow()
+  return useBoostNow().n
 }
+/** Cuándo acaba */
+export const useBoostEnd = () => useBoostNow().until

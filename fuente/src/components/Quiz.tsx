@@ -26,7 +26,7 @@ import { topicsOf } from '../data/topics'
 import { giveLevelPrizes } from '../lib/levels'
 import { missionsBy } from '../lib/missions'
 import { isTorii, TORII_PCT } from '../lib/torii'
-import { WEEKLY_TIMES, giveDayPiece, giveGoldOmamori, giveOmamori, giveToriiOmamori, boostOn, doneOf, piecesOf } from '../lib/pearls'
+import { WEEKLY_TIMES, giveDayPiece, giveGoldOmamori, giveOmamori, giveToriiOmamori, boostNow, doneOf, piecesOf } from '../lib/pearls'
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
 import type { Comic } from '../lib/stories'
 import { AfterTest, type AfterStep } from './AfterTest'
@@ -274,7 +274,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const before = piecesOf(getState(), week)
     const from = totalXp(getState()), streak = streakOf(getState())
     const last = getState().tests.at(-1), earlier = last && (last.correct / last.total) * 100
-    const boost = boostOn(getState().pearls), places = placesDone(getState())
+    const boost = boostNow(getState().pearls)?.n, places = placesDone(getState())
     const { week: mWeek, theme } = spec.mission ?? {}
     const mission = mWeek && theme && !isMissionDone(getState().pearls, mWeek) ? missionKey(mWeek, theme) : undefined
     // Si completa una misión semanal: el triple de XP y un omamori dorado; repetirla da el premio de un test
