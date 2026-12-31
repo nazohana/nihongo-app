@@ -1,5 +1,5 @@
 /**
- * Buscador de los reels: por tema, lección, palabra (en español, kana, kanji o rōmaji) o por lo que explica su teoría.
+ * Buscador de Home: por tema, lección, palabra (en español, kana, kanji o rōmaji) o por lo que explica su teoría.
  * Es flexible: da igual con tildes o sin ellas, en singular o en plural, a medio escribir o con una errata, y entiende algunas palabras parecidas (ALIKE).
  */
 import * as wanakana from 'wanakana'

@@ -147,7 +147,7 @@ export default function App({ ready }: { ready: boolean }) {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={begin} onReels={openReels} home={home.temas} open={topicFor('temas')} place={place} kanji={kanji} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
+          {t.id === 'temas' && <TopicsTab start={begin} seen={tab === 'temas'} onReels={openReels} home={home.temas} open={topicFor('temas')} place={place} kanji={kanji} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
           {t.id === 'reels' && <TopicsTab reels from={reels} start={begin} home={home.reels} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => go('ranking')} onAccount={openAccount} />}
           {t.id === 'ruta' && <RouteTab start={begin} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'ranking' && <RankingView start={begin} dare={dare} onProfile={openProfile} onAccount={openAccount} />}

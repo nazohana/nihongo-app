@@ -6,7 +6,7 @@ import { feedPill, type Pill } from '../lib/pill'
 import { reelsOf, type Reel } from '../lib/reels'
 import { getState } from '../lib/store'
 import { MiniPill } from './MiniPill'
-import { LessonReel, Loupe, ReelsFinder } from './Reels'
+import { LessonReel } from './Reels'
 import { AsReel } from './Weekly'
 import './reels.css'
 import './reels-feed.css'
@@ -50,7 +50,6 @@ export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecc
   const [round, setRound] = useState(0)
   const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set())
   const [now, setNow] = useState(0), [ups, setUps] = useState(0)
-  const [finding, setFinding] = useState(false)
 
   /** Lo mismo que se pinta, al día dentro de los gestos. `at`: el reel que se ve */
   const live = useRef({ at: 0, ups: 0, touching: false })
@@ -146,8 +145,6 @@ export function ReelsFeed({ start, modules, open, home, hidden }: { /** Las lecc
         <span className="zone-title"><span>Empieza otra vez</span><b>Volver al principio</b></span>
         <svg viewBox="0 0 24 24" aria-hidden><path d="M12 20V5M5 11.5 12 4.5l7 7" /></svg>
       </button>
-      <button className="feed-find icon-btn" onClick={() => setFinding(true)} aria-label="Buscar un tema o una palabra"><Loupe /></button>
-      {finding && <ReelsFinder start={start} onClose={() => setFinding(false)} />}
     </div>
   )
 }

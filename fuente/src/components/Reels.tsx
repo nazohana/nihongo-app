@@ -95,9 +95,9 @@ function Pager({ items, from, start }: { items: Reel[]; from: number; start: Sta
   )
 }
 
-export const Loupe = () => <svg viewBox="0 0 24 24" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+const Loupe = () => <svg viewBox="0 0 24 24" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
 
-/** El buscador de los reels, a pantalla completa. Se queda debajo del test, para seguir por ahí al acabarlo. */
+/** El buscador, a pantalla completa: se abre con la primera burbuja de Home y enseña las lecciones como reels. Se queda debajo del test, para seguir por ahí al acabarlo. */
 export function ReelsFinder({ start, onClose }: { start: StartQuiz; onClose: () => void }) {
   const [reels] = useState(() => reelsOf(getState()))
   const field = useRef<HTMLInputElement>(null)
