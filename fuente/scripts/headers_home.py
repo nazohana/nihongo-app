@@ -1,4 +1,4 @@
-"""Dibujos de los headers de Home que no salen de una lámina entera: el animal de cada zona de la Ruta, las misiones semanales, los reels y la práctica del N5 y del N4.
+"""Dibujos de los headers de Home que no salen de una lámina entera: el animal de cada zona de la Ruta, las misiones semanales, «¿Qué te apetece estudiar?» y la práctica del N5 y del N4.
 Uso: python3 scripts/headers_home.py <carpeta de los originales>  (necesita opencv-python-headless, scipy y fonttools; la letra es la Fredoka de public/fonts)
 Salen en public/media (header, con la parte de arriba sin fondo) y en public/heads (cabecera de su página, 1200x900)."""
 import sys
@@ -108,9 +108,10 @@ im = Image.open(src / 'misiones.png').convert('RGB')
 popped(without(np.asarray(im), (846, 110)), 105, MISIONES).save('public/media/misiones.webp', quality=86, method=6)
 head(im, 'misiones', 700)
 
-# Reels: asoma el móvil. La estrella y los trazos que cortaría la línea se quitan
-im = Image.open(src / 'reels.png').convert('RGB')
-popped(without(np.asarray(im), (978, 93), (1476, 84), (1500, 84), (1492, 134), (1530, 124)), 95, [(1240, 85)], 14, 34).save('public/media/reels.webp', quality=86, method=6)
+# «¿Qué te apetece estudiar?»: asoma la torre de libros. Al fondo se le da el color del módulo (--bg-top, en reels.css)
+a = np.asarray(Image.open(src / 'estudiar.png').convert('RGB')).astype(int)
+a = np.clip(a + np.array([123, 31, 56]) - np.median(a[:, :600], axis=(0, 1)).astype(int), 0, 255).astype(np.uint8)
+popped(a, 95, [(1230, 60)], 14, 34).save('public/media/estudiar.webp', quality=86, method=6)
 
 # Alfabetos: asoma la varilla del pergamino. Un resto de dedo suelto bajo el brazo del niño se tapa con el fondo
 im = Image.open(src / 'alfabetos.png').convert('RGB')

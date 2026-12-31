@@ -33,7 +33,7 @@ const IN_ROW = 5
 export function ReelsSection({ onOpen }: { onOpen: (reels: Reel[]) => void }) {
   const [reels] = useState(() => reelsOf(getState()))
   return (
-    <WeeklyModule place="reels" row title="¿Qué te apetece estudiar?" text="Navega a través de los reels y para donde te interese más." onOpen={() => onOpen(reels)}>
+    <WeeklyModule place="reels" img="estudiar" row title="¿Qué te apetece estudiar?" text="Gramática, vocabulario, cultura, canciones… Elige la categoría que más te guste y empieza por ahí." onOpen={() => onOpen(reels)}>
       {reels.slice(0, IN_ROW).map((r, i) => <ReelCard key={r.id} reel={r} onClick={() => onOpen(reels.slice(i))} />)}
     </WeeklyModule>
   )
