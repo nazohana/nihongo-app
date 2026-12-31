@@ -1,15 +1,26 @@
-"""Iconos de las burbujas «Buscar» y «Favoritos» de Home, de una lámina sin fondo con los dos, uno al lado del otro (Figma 126:13).
+"""Burbujas de Home que llevan un icono entero: «Buscar» y «Favoritos», de una lámina sin fondo con los dos, uno al lado del otro (Figma 126:13), y «Ruta», con el torii de la barra de abajo.
+Crea public/burbujas/<n>.webp, 240x240 sin fondo, con el margen ya puesto: ningún punto del dibujo pasa del 86% del radio, así que el círculo no lo corta. No darles padding en el CSS: el borde redondo recortaría el dibujo.
 Desde fuente/: python3 scripts/iconos_burbujas.py /mnt/project-files/nihongo-app/iconos/buscar-favoritos.png"""
 import sys
+import numpy as np
 from PIL import Image
 
-SIZE, MARGIN = 256, 4
+SIZE, REACH = 240, .86
+
+
+def fit(im, name):
+    ys, xs = np.nonzero(np.asarray(im.getchannel('A')) > 40)
+    # Centro del círculo más pequeño que lo contiene, acercándose al punto más lejano
+    c = np.array([xs.mean(), ys.mean()])
+    for i in range(1, 3000):
+        far = np.hypot(xs - c[0], ys - c[1]).argmax()
+        c += (np.array([xs[far], ys[far]]) - c) / (i + 1)
+    r = np.hypot(xs - c[0], ys - c[1]).max() / REACH
+    im.transform((SIZE * 4,) * 2, Image.AFFINE, (r / SIZE / 2, 0, c[0] - r, 0, r / SIZE / 2, c[1] - r), Image.BICUBIC).resize((SIZE,) * 2, Image.LANCZOS).save(f'public/burbujas/{name}.webp', quality=92)
+
+
 sheet = Image.open(sys.argv[1]).convert('RGBA')
 half = sheet.width // 2
-for name, left in (('buscar', 0), ('favoritos', half)):
-    im = sheet.crop((left, 0, left + half, sheet.height))
-    im = im.crop(im.getchannel('A').point(lambda a: 255 if a > 60 else 0).getbbox())
-    im.thumbnail((SIZE - 2 * MARGIN,) * 2, Image.LANCZOS)
-    out = Image.new('RGBA', (SIZE, SIZE))
-    out.paste(im, ((SIZE - im.width) // 2, (SIZE - im.height) // 2))
-    out.save(f'public/icons/{name}.webp', quality=92)
+fit(sheet.crop((0, 0, half, sheet.height)), 'buscar')
+fit(sheet.crop((half, 0, sheet.width, sheet.height)), 'favoritos')
+fit(Image.open('public/icons/ruta.webp').convert('RGBA'), 'ruta')

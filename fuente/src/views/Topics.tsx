@@ -113,9 +113,9 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
   }
   /** El buscador, siempre la primera; las demás, en el orden de sus módulos. Van a su sección */
   const bubbles: Bubble[] = [
-    { id: 'buscar', label: 'Buscar', icon: 'buscar', first: true, onOpen: () => setFinding(true) },
-    { id: 'favoritos', label: 'Favoritos', icon: 'favoritos', onOpen: openSection('favoritos') },
-    { id: 'ruta', label: 'Ruta', icon: 'ruta', onOpen: onRoute },
+    { id: 'buscar', label: 'Buscar', first: true, onOpen: () => setFinding(true) },
+    { id: 'favoritos', label: 'Favoritos', onOpen: openSection('favoritos') },
+    { id: 'ruta', label: 'Ruta', onOpen: onRoute },
     { id: 'alfabetos', label: 'Alfabetos', onOpen: openSection('alfabetos') },
     { id: 'misiones', label: 'Misiones', onOpen: openSection('misiones') },
     { id: 'japon', label: 'Japón', img: `./cards/zona-${zone.id}.webp`, onOpen: openSection('japon') },
