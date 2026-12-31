@@ -3,7 +3,7 @@ import { useBack } from '../lib/back'
 import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef, Meaning } from '../lib/types'
 import { Es, gapParts, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
-import { loadPrize, playLayer, playPrize, stopPrizes } from '../lib/sounds'
+import { loadPrize, playLayer, playPrize, resultMusicMs, stopPrizes } from '../lib/sounds'
 import { speak, speakGap, speakLines, stopSpeaking } from '../lib/speech'
 import { playParts, recordedRate, stopClip } from '../lib/songAudio'
 import { JLPT_AUDIO } from '../data/jlpt/audio'
@@ -343,7 +343,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
-          {scene && <><Animo scene={scene} /><p className="result-line">{scene.line}</p></>}
+          {scene && <><Animo scene={scene} until={resultMusicMs(layerOf(scene))} /><p className="result-line">{scene.line}</p></>}
           <h2>{score} / {total} correctas</h2>
           <div className="result-kpis">
             <div><b>{testTime(gained.seconds)}</b><small>Tiempo de estudio</small></div>

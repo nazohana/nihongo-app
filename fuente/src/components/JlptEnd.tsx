@@ -38,7 +38,7 @@ export function JlptEnd({ level, parts, gained, onExit, onShare }: { level: Exam
   const weak = r.escucha / 60 < r.lengua / 120 ? 'la escucha' : 'la lengua y la lectura'
   return (
     <div className={`quiz-body result jlpt-end ${r.pass ? 'is-pass' : 'is-fail'}`}>
-      <Animo scene={scene} />
+      <Animo scene={scene} loops={1} />
       <p className="party-jp" lang="ja"><Ja text={r.pass ? 'おめでとう！' : 'がんばって！'} /></p>
       <h2>{r.pass ? '¡Felicidades, lo has conseguido!' : '¡Ánimo, tú puedes!'}</h2>
       <p className="jlpt-msg">{r.pass
