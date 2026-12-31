@@ -72,6 +72,13 @@ function under(x: number, y: number, bar: Element) {
       // En pantallas anchas, el lado izquierdo del dibujo se funde con el color de la cabecera
       if (el.matches('.hero-head > img') && innerWidth >= 460) { const pic = el.getBoundingClientRect(); if (x < pic.left + pic.width * .2) continue }
     }
+    // Los módulos de Temas llevan su color en ::before, que empieza algo más abajo; sus dibujos se funden con él por la izquierda
+    if (el.matches('.weekly')) {
+      const back = getComputedStyle(el, '::before'), color = back.backgroundColor === 'rgba(0, 0, 0, 0)' ? back.getPropertyValue('--bg-top') : back.backgroundColor
+      if (y > el.getBoundingClientRect().top + parseFloat(back.top) && color) return light(parse(color))
+      continue
+    }
+    if (innerWidth >= 460 && el.matches('.weekly-top > img, .weekly-fill img')) { const pic = el.getBoundingClientRect(); if (x < pic.left + pic.width * .18) continue }
     const color = el instanceof HTMLImageElement ? pixel(el, x, y) : parse(getComputedStyle(el).backgroundColor)
     if (color && color[3] > .5) return light(color)
   }
@@ -87,7 +94,8 @@ export function watchTopTone(bar: HTMLElement) {
     for (const chip of bar.querySelectorAll<HTMLElement>('.level-chip, .streak-chip, .review-chip, .pearl-chip')) {
       const box = chip.getBoundingClientRect(), y = box.top + box.height / 2
       if (!box.width) continue
-      const tone = [.1, .5, .9].reduce((sum, at) => sum + under(box.left + box.width * at, y, bar), 0) / 3
+      // El de en medio de tres puntos: un detalle suelto no cuenta
+      const tone = [.1, .5, .9].map((at) => under(box.left + box.width * at, y, bar)).sort((a, b) => a - b)[1]
       const dark = chip.dataset.tone === 'dark', next = tone < EVEN + (dark ? SLACK : -SLACK)
       if (next !== dark) { if (next) chip.dataset.tone = 'dark'; else delete chip.dataset.tone }
     }
