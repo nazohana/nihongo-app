@@ -2,7 +2,7 @@ import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSPrope
 import { Es, Ja, RomajiOn, toPlain } from '../lib/furigana'
 import { sceneMs, sceneOf, type Scene } from '../lib/animos'
 import { pillPattern } from '../lib/pattern'
-import { answerPill, newPill, PILL_XP, type Pill, type PillPlace } from '../lib/pill'
+import { answerPill, newPill, PILL_XP, REEL_XP, RUN, RUN_XP, type Pill, type PillPlace } from '../lib/pill'
 import { pick } from '../lib/random'
 import { playPrize } from '../lib/sounds'
 import { speak, stopSpeaking } from '../lib/speech'
@@ -28,7 +28,13 @@ const ASK_MIN = 20, ASK_GOOD = 28
 /** Cuántas letras ocupa lo que va en grande: las de su furigana miden la mitad */
 const signLength = ({ prompt }: Pill) => Math.max(1, toPlain(prompt).length, prompt.replace(/[^{]*\{([^}]*)\}[^{]*/g, '$1').length / 2)
 
-type Answer = { /** Minijuego: cómo se ha dejado, y el fallo */ game?: Result; i: number; ok: boolean; scene: Scene; title: string; send: ReturnType<typeof answerPill> }
+type Answer = { /** Minijuego: cómo se ha dejado, y el fallo */ game?: Result; i: number; ok: boolean; scene: Scene; title: string; } & ReturnType<typeof answerPill>
+
+/** Aciertos seguidos en los Reels: un punto por cada uno y, con el último, el extra */
+function Run({ n }: { n: number }) {
+  const on = (n - 1) % RUN + 1, full = on === RUN
+  return <p className={`pill-run ${full ? 'full' : ''}`}><span className="run-dots" aria-hidden>{Array.from({ length: RUN }, (_, i) => <i key={i} className={i < on ? 'on' : ''} />)}</span>{full ? <><b>¡{n} seguidas!</b> <Xp n={RUN_XP} sign="+" /></> : `${on} de ${RUN} seguidas`}</p>
+}
 
 /** Mini pill: una pregunta rápida dentro de su tarjeta. Al responder, el espíritu ocupa el sitio de la pregunta, que sigue debajo sin verse para que la tarjeta mida lo mismo. Al volver a la pantalla hay otra. En los reels (`full`) ocupa toda la pantalla y su pregunta la pone components/Reels.tsx. */
 export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** Es el reel que se ve: suena lo que hay que escuchar */ on?: boolean; /** Abre el test entero de la lección de la que era la pregunta */ onLesson?: () => void;  place: PillPlace; /** La pregunta con la que empieza */ first?: Pill; onAnswer?: () => void; /** Al acabar la animación del espíritu */ onEnd?: () => void }) {
@@ -103,7 +109,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
     loadScene(scene)
     if (ok) playPrize('acierto')
     onAnswer?.()
-    setAnswer({ i, game, ok, scene, title: pick(ok ? PRAISE : CHEER), send: answerPill(pill, ok) })
+    setAnswer({ i, game, ok, scene, title: pick(ok ? PRAISE : CHEER), ...answerPill(pill, ok, place) })
   }
   useEffect(() => {
     if (!answer) return
@@ -130,7 +136,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
     <section ref={box} tabIndex={-1} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${test ? 'test' : pill.history || pill.lesson ? 'history' : ''} ${pill.lesson ? 'lesson' : ''} ${pill.phrase ? 'phrase' : ''} ${game ? 'gaming' : pill.prompt || images || pill.speak ? '' : 'solo'} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern(pill)} aria-label="Pregunta rápida">
       <div className="pill-ask" inert={done}>
         <div className="pill-text">
-          <p className="pill-over"><span>{pill.script}</span><span className="pill-prize"><Xp n={PILL_XP} sign="+" /></span></p>
+          <p className="pill-over"><span>{pill.script}</span><span className="pill-prize"><Xp n={place === 'reels' ? REEL_XP : PILL_XP} sign="+" /></span></p>
           <h2 lang={pill.titleJa ? 'ja' : undefined}>{pill.titleJa ? <><Ja text={pill.title} />{game && <button className="mini-play" onClick={() => speak(pill.title)} aria-label="Escuchar"><Icon name="audio" size={20} /></button>}</> : pill.lesson || test ? <Es text={pill.title} /> : pill.title}</h2>
           {game && <div className="pill-game"><div className="pill-paper"><GameFoot value={foot}>
             {foot && <GameAct a={game} bare result={answer?.game ?? null} onAnswer={(ok, _refs, _text, wrong, _remind, extra) => choose(-1, { ok, explanation: wrong, ...extra })} />}
@@ -152,6 +158,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
           <Animo scene={answer.scene} loops={3} />
           <div className="pill-says">
             <h2>{answer.title}</h2>
+            {!!answer.run && <Run n={answer.run} />}
             <p>{answer.game?.explanation && <><Ja text={answer.game.explanation} /> </>}{pill.jp ? <>«<Ja text={pill.jp} />» {pill.note.includes('{') ? <Ja text={pill.note} /> : <Es text={pill.note} />}</> : <Ja text={pill.note} />}{!answer.ok && !!pill.refs.length && ' Lo tienes en Repaso.'}</p>
             {pill.lesson && onLesson && <button className="btn secondary" onClick={onLesson}>Hacer la lección entera</button>}
             {place !== 'reels' && <button className="btn secondary" onClick={() => { renew(); box.current!.focus({ preventScroll: true }) }}>Probar otra</button>}
