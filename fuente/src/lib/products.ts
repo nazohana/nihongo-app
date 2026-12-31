@@ -12,8 +12,8 @@ export type Item = Product & { note?: string; /** Etiqueta encima del título */
 export const TIMES: Record<Boost, string> = { 2: 'doble', 3: 'triple' }
 
 export const pieceProduct = ({ week, n, key, price }: ReturnType<typeof pieceOffers>[number]): Item => ({
-  key, price, puzzle: { week, n }, title: `Pieza mística ${n} de ${PIECES}`, note: n === PIECES ? 'Completa la piedra' : `Te quedas con ${n} de ${PIECES}`,
-  text: n === PIECES ? 'La última pieza mística de esta semana. Con ella invocas a tu espíritu.' : 'La siguiente pieza mística de esta semana. No cuenta como día de estudio.',
+  key, price, puzzle: { week, n }, title: 'Parte de piedra mística', note: 'Completa parte de tu piedra',
+  text: n === PIECES ? 'La última pieza mística de esta semana. Con ella invocas a tu espíritu.' : 'Una pieza más para la piedra de esta semana. No cuenta como día de estudio.',
   thanks: n === PIECES ? '¡La piedra está completa! Algo brilla dentro…' : `Ya tienes ${n} de las ${PIECES} piezas místicas.`,
 })
 

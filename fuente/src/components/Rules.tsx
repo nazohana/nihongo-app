@@ -219,8 +219,8 @@ export function Rules() {
         ['X2 en experiencia durante 24 h', <Price n={PRICES.x2} />],
         ['X3 en experiencia durante 24 h', <Price n={PRICES.x3} />],
         ...FOODS.map((f): [string, ReactNode] => [`${f.name}, para tu espíritu`, <Price n={f.price} />]),
-        ['Primera pieza mística que compras en la semana', <Price n={PRICES.firstPiece} />],
-        ['Cada pieza siguiente', <Price n={PRICES.nextPiece} />],
+        ['Parte de piedra mística, una a la semana', <Price n={PRICES.firstPiece} />],
+        ['Otra parte de piedra mística, una a la semana', <Price n={PRICES.nextPiece} />],
         ['Canción de la semana', <Price n={PRICES.song} />],
         ['Historieta de la semana', <Price n={PRICES.story} />],
         ['Lección a la que aún no has llegado, de tu ruta actual', <Price n={PRICES.lessonHere} />],
@@ -234,7 +234,7 @@ export function Rules() {
       ]} />
       <p>Cada mes, el día 1, llegan a la tienda espíritus exclusivos nuevos y se van los del mes anterior. Los que compras son tuyos para siempre.</p>
       <p>Cada actividad gastronómica o cultural y la clase de japonés se pueden conseguir una vez al mes. El día 1 vuelven a estar disponibles.{!EXPERIENCES_OPEN && ' Todavía no están a la venta.'}</p>
-      <p>Una pieza comprada o regalada no cuenta como día de estudio.</p>
+      <p>Cada semana hay a la venta dos partes de la piedra mística, que puedes comprar en cualquier orden. El lunes se renuevan, junto con la piedra. Una pieza comprada o regalada no cuenta como día de estudio.</p>
 
       <h4>Rutas y exámenes</h4>
       <ul>

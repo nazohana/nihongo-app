@@ -51,21 +51,21 @@ export function ShopBanner({ onOpen }: { onOpen: () => void }) {
 export const ProductArt = ({ p }: { p: Product }) => (p.puzzle ? <LoosePiece /> : p.boost ? <Gourd n={p.boost} /> : <img src={p.img} alt="" loading="lazy" draggable={false} />)
 
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
-function Card({ p, note, kind, off, wide }: { p: Product; note?: string; kind?: SpiritKind; off?: string; wide?: boolean }) {
+function Card({ p, note, kind, off, sold, wide }: { p: Product; note?: string; kind?: SpiritKind; off?: string; /** Ya comprado esta semana: vuelve el lunes */ sold?: boolean; wide?: boolean }) {
   return (
-    <button className={`shop-card ${wide ? 'wide' : ''}`} disabled={!!off} onClick={() => askBuy(p)}>
-      <span className="shop-art"><ProductArt p={p} />{p.free ? <ImgTag text={p.free} /> : p.deal && <ImgTag text={`Ganga −${p.deal.off} %`} />}</span>
+    <button className={`shop-card ${wide ? 'wide' : ''}`} disabled={!!off || sold} onClick={() => askBuy(p)}>
+      <span className="shop-art"><ProductArt p={p} />{sold ? <ImgTag text="✓ Comprada" /> : p.free ? <ImgTag text={p.free} /> : p.deal && <ImgTag text={`Ganga −${p.deal.off} %`} />}</span>
       <span className="shop-info">
         {kind && <span className={`kind-tag kind-${kind}`}>{kindName(kind)}</span>}
         <b><Ja text={p.title} /></b>
         {(off ?? note) && <small>{dotted(off ?? note)}</small>}
-        <PriceCta>{p.free ? 'Gratis' : <DealPrice n={p.price} was={p.deal?.was} />}</PriceCta>
+        <PriceCta>{sold ? 'El lunes' : p.free ? 'Gratis' : <DealPrice n={p.price} was={p.deal?.was} />}</PriceCta>
       </span>
     </button>
   )
 }
 
-const ItemCard = ({ p, off, wide }: { p: Item; off?: string; wide?: boolean }) => <Card p={p} note={p.note} kind={p.kind} off={off} wide={wide} />
+const ItemCard = ({ p, off, sold, wide }: { p: Item; off?: string; sold?: boolean; wide?: boolean }) => <Card p={p} note={p.note} kind={p.kind} off={off} sold={sold} wide={wide} />
 
 /** Experiencia: abre su detalle, también si aún no se vende o ya se tiene este mes */
 function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolean; wide: boolean; onOpen: () => void }) {
@@ -223,7 +223,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   // Lo de comer, desde que se entra: con mala conexión no da tiempo a bajarlo al comprar
   useEffect(() => { loadScene(sceneOf('comiendo')) }, [state.photo])
   const deals = useMemo(() => dealsOf(state, today), [state, today])
-  const pieces = pieceOffers({ days, pearls })
+  const pieces = pieceOffers({ days, pearls }), selling = pieces.some((o) => !o.sold)
   const broken = brokenStreak(done)
   const shields = protectors({ days, pearls })
   const need = (broken?.gap.length ?? 0) - shields
@@ -243,18 +243,18 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   for (const g of EXPERIENCES) for (const e of g.items)
     if (e.id === open) return <ExperienceView e={e} group={g.title} mine={experienceKey(e.id, today) in pearls} nextMonth={nextMonth} today={today} onBack={() => setOpen('')} />
   // Las promociones van segundas, tras el primer apartado que haya: su cabecera no puede tocar la de la tienda ni la de otro apartado
-  const promosAfter = pieces.length ? 'piezas' : !coming ? 'x' : 'examen'
+  const promosAfter = selling ? 'piezas' : !coming ? 'x' : 'examen'
   return (
     <div className="page shop">
       <HeroHeader title="Tienda" jp="おみせ" img="./shop/tienda.webp" lead="Consigue perlas con las misiones y haciendo actividades cada día." onBack={onBack} />
 
       {/* Un apartado sin nada disponible ni «Próximamente» no se enseña */}
-      {pieces.length > 0 && (
+      {selling && (
         <section className="card-section">
           <h2>Piezas místicas</h2>
-          <p className="muted">Completa antes la piedra de esta semana e invoca a su espíritu. Una pieza comprada no cuenta como día de estudio ni para tu racha.</p>
+          <p className="muted">Completa antes la piedra de esta semana e invoca a su espíritu. Una pieza comprada no cuenta como día de estudio ni para tu racha. Cada lunes llegan otras dos, con la piedra nueva.</p>
           <div className="shop-grid">
-            {pieces.map((o, i) => <ItemCard key={o.key} p={i ? pieceProduct(o) : withDeal(pieceProduct(o), 'pieza', deals)} off={i ? 'Primero consigue la anterior' : undefined} />)}
+            {pieces.map((o) => <ItemCard key={o.key} p={withDeal(pieceProduct(o), 'pieza', deals)} sold={o.sold} />)}
           </div>
         </section>
       )}

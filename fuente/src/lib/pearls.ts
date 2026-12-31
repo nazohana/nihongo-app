@@ -29,7 +29,7 @@
  *   examen/test/tema-<id>        examen JLPT gratis de ese omamori; siempre 0 perlas
  *   temas/N5/<tema>              zona de la Ruta abierta por un test de todo el N5 (lib/modules.ts); siempre 0 perlas
  *   temas/N4/<n>                 niveles que se habían subido al abrir el N4 (lib/modules.ts); siempre 0 perlas
- *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana; no cuenta como día de estudio
+ *   compra/pieza/<lunes>/<n>     n-ésima pieza comprada del puzzle de esa semana (1 y 2, las dos que se venden; antes, seguidas y sin tope); no cuenta como día de estudio
  *   compra/dia/<AAAA-MM-DD>      de antes de los puzzles: ese día cuenta como cumplido, y da su pieza
  *   compra/racha/<desde>~<hasta> de cuando la racha se recuperaba a mano: esos días sin estudiar ya no la cortan, pero no suman; con 0 perlas se gastó un protector gratis
  *   protegido/<AAAA-MM-DD>       día sin estudiar en el que se gastó solo un protector: no corta la racha, pero no suma; siempre 0 perlas
@@ -118,11 +118,10 @@ export function useWeekBadges() {
 }
 
 /* ---------- lo que se puede comprar ---------- */
-/** Las dos piezas siguientes del puzzle de la semana: n es cuántas se tendrán con ella */
+/** Las dos piezas que se venden cada semana, en cualquier orden y una vez cada una: el lunes vuelven, con la piedra nueva. n es cuántas se tendrán con ella. Con la piedra completa no hay nada que vender. */
 export function pieceOffers(s: Progress, week = weekOf()) {
-  const have = piecesOf(s, week), mine = boughtPieces(s.pearls, week)
-  const first = mine || bought(s.pearls, 'dia').some((d) => weekOf(d) === week) ? PRICES.nextPiece : PRICES.firstPiece
-  return [1, 2].filter((i) => have + i <= PIECES).map((i) => ({ week, n: have + i, key: `${BUY}pieza/${week}/${mine + i}`, price: i > 1 ? PRICES.nextPiece : first }))
+  const n = piecesOf(s, week) + 1
+  return n > PIECES ? [] : [PRICES.firstPiece, PRICES.nextPiece].map((price, i) => ({ week, n, key: `${BUY}pieza/${week}/${i + 1}`, price })).map((o) => ({ ...o, sold: o.key in s.pearls }))
 }
 
 /** Días que hay para salvar una racha desde el último sin estudiar */
