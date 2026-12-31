@@ -414,7 +414,7 @@ function useSyncing(wait: boolean) {
 const ROMAJI_HINT = 'nihongo-aviso-romaji'
 
 /**
- * Al empezar un mes cierra el ranking del anterior. Enseña el puesto y, a los tres primeros, su marco y su omamori (pendingResult); después los premios de los niveles, la felicitación del badge de la semana recién ganado, después el omamori del test, al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
+ * Al empezar un mes cierra el ranking del anterior. Enseña el puesto y, a los tres primeros, su marco y su omamori (pendingResult); después los premios de los niveles, el omamori del test, la pieza del día y la felicitación del badge de la semana recién ganado; al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
  * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta y, tras varios tests flojos, ánimos y qué tal la dificultad (Daijobu).
  * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado. Suma el protector de racha gratis de cada mes y gasta los que hagan falta.
  */
@@ -439,7 +439,8 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   // Pone los duelos al día antes de cerrar el mes: sus puntos cuentan para el ranking
   const [checked, setChecked] = useState(0)
   // Antes de pintar, como al abrir la siguiente: entre una vista y otra no se debe ver la app de detrás
-  useLayoutEffect(() => { if (!paused) { refreshDuels(now); claimMissions(); setChecked(now) } }, [paused, now])
+  // Al salir de un test se vuelve a mirar antes de elegir ventana: si acaba un duelo, su resultado va antes que su omamori
+  useLayoutEffect(() => { if (paused) setChecked(0); else { refreshDuels(now); claimMissions(); setChecked(now) } }, [paused, now])
   const news = useStore((s) => duelNews(s, now))
   const challenge = useStore((s) => (challengeNow(s, now) ? 'duelo/reto' : null))
   const weak = useStore((s) => (weakTests(s, now) ? 'daijobu' : null))
@@ -471,15 +472,14 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   const unaware = useStore((s) => !inRanking(s)) && !!account.lastSync && account.signedIn && !paused
   const entering = useSyncing(unaware)
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
-  // El omamori del Test JLPT, la pieza del día y los premios de nivel van los primeros: la pieza puede completar la piedra.
+  // Los omamoris y demás regalos van antes que la pieza del día, que cierra la cola (inOrder, en pearls.ts) y puede completar la piedra: por eso el espíritu espera a todos.
   const next = closing || checked !== now || (newcomer && arriving) ? null : (newcomer ? 'bienvenida' : heldWelcome() ? 'invitado' : null)
     ?? news
     ?? (omamori?.month ? 'omamori' : null)
     ?? result
-    ?? (omamori?.jlpt || omamori?.level || omamori?.piece ? 'omamori' : null)
+    ?? (omamori ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
     ?? (friend ? 'amigo' : null)
-    ?? (omamori ? 'omamori' : null)
     ?? (showWrapped ? (syncing ? null : wrapped) : null)
     ?? (!showWrapped && unaware && !entering ? RANKING_NOTICE : null)
     ?? (!showWrapped && settled && !seen.includes(promo) ? promo : null)
