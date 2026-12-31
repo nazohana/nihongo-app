@@ -4,7 +4,7 @@ import { speak, stopSpeaking } from '../lib/speech'
 import type { Comic } from '../lib/stories'
 import { NoSound } from './NoSound'
 import { Pager } from './Pager'
-import { Icon } from './ui'
+import { Icon, TranslateBtn } from './ui'
 import { Pic } from './VisualActs'
 import { hideWordTip, Words } from './Words'
 import './comic.css'
@@ -42,8 +42,11 @@ export function PageReader({ title, count, next, last, scroll, onExit, onDone, r
 /** Dibujo, texto con su altavoz y traducción de una página. Al salir de ella, la traducción se vuelve a esconder. */
 export function StoryPage({ page, active, scroll, children }: { page: { jp: string; es: string }; active: boolean; /** En el pergamino: los botones de escuchar van debajo, y también despacio */ scroll?: boolean; /** El dibujo */ children: ReactNode }) {
   const [es, setEs] = useState(false)
+  const said = useRef<HTMLParagraphElement>(null)
   useEffect(() => { if (!active) setEs(false) }, [active])
-  const show = <button className="link hint-btn" onClick={() => setEs(true)}>Ver traducción</button>
+  // Si queda por debajo de lo que se ve, sube hasta leerse
+  useEffect(() => { if (es) said.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [es])
+  const translate = <TranslateBtn on={es} onToggle={() => setEs(!es)} />, meaning = es && <p ref={said} className="context">{page.es}</p>
   return (
     <>
       {children}
@@ -52,15 +55,18 @@ export function StoryPage({ page, active, scroll, children }: { page: { jp: stri
         {!scroll && <button className="mini-play" onClick={() => speak(page.jp)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
       </div>
       {scroll ? <>
-        {es && <p className="context">{page.es}</p>}
         <div className="story-listen">
           <button className="play" onClick={() => speak(page.jp)}><Icon name="audio" size={22} /> Escuchar</button>
           <button className="play slow" onClick={() => speak(page.jp, 0.55)}>🐢 Lento</button>
+          {translate}
         </div>
-        <div className="story-links">{!es && show}<NoSound /></div>
+        {/* Debajo de los botones, para que no se muevan al enseñarla */}
+        {meaning}
+        <div className="story-links"><NoSound /></div>
       </> : <>
-        {active && <NoSound />}
-        {es ? <p className="context">{page.es}</p> : show}
+        {translate}
+        {meaning}
+        <div className="story-links">{active && <NoSound />}</div>
       </>}
     </>
   )

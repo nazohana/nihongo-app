@@ -10,10 +10,10 @@
 .panels-4 { grid-template-columns: repeat(4, 1fr); }
 @media (max-width: 600px) { .panels-4 { grid-template-columns: 1fr 1fr; max-width: 60vw; } }
 @media (max-width: 600px) { .story-pic { width: min(100%, 34vh); } .story-inset { right: -20px; } }
-.story .context { font-size: max(14px, calc(20px + var(--fs, 0px))); line-height: 1.45; }
+.story .context { scroll-margin-bottom: 120px; font-size: max(14px, calc(20px + var(--fs, 0px))); line-height: 1.45; }
 
 /* Los textos llevan un espacio entre palabras: solo se parten por ahí */
-.story .story-text { text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+.story .story-text { text-align: center; text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 
 /* En el móvil es 12px más ancho que la pantalla: solo se salen las puntas de los rodillos. El texto va a 16px del borde del papel (--left y --right).
    Pergamino de «Conoce más sobre Japón»: uno solo para toda la historia (StoryScroll). El rodillo de arriba va en la primera página y el de abajo en la última; por donde sigue, el papel se desvanece. */
@@ -52,9 +52,13 @@
 .story-scroll.is-first .story-pic { width: min(100%, 27vh); }
 /* Sobre el papel, sin tarjeta propia */
 .story-scroll .story-text { margin: 0 0 8px; padding: 0; border: 0; background: none; box-shadow: none; line-height: 1.85; }
-.story-scroll .context { text-align: left; margin: 0 0 12px; }
+.story-scroll .context { margin: 14px 0 0; scroll-margin-bottom: 72px; }
 .story-listen, .story-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; }
-.story-listen .play { background: var(--card); color: var(--ink); margin: 0; padding: 7px 14px; font-size: max(12px, calc(16px + var(--fs, 0px))); }
+.story-listen { --h: calc(42px + max(0px, var(--fs, 0px))); }
+.story-listen .translate-btn { margin: 0; }
+.story-listen .play { background: var(--card); color: var(--ink); margin: 0; height: var(--h); padding: 0 14px; font-size: max(12px, calc(16px + var(--fs, 0px))); }
+/* En el móvil, los tres botones caben en una fila */
+@media (max-width: 600px) { .story-listen { margin: 0 -14px; gap: 6px; } .story-listen .play { padding: 0 10px; gap: 5px; font-size: max(12px, calc(15px + var(--fs, 0px))); } }
 .story-links { margin-top: 8px; gap: 0 20px; }
 .story-links > .link { display: inline-block; margin: 0; width: auto; }
 @media (prefers-reduced-motion: reduce) { .is-opening :is(.tale-clip, .tale-view, .story-in) { animation: none; } .tale-roll { display: none; } }

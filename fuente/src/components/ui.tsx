@@ -86,6 +86,10 @@ export function Icon({ name, size = 24, className = '' }: { name: string; size?:
   return <img className={`ico ${className}`} src={`./icons/${name}.webp`} width={size} height={size} alt="" draggable={false} />
 }
 
+/** Enseña y esconde la traducción. Es el único botón de traducir de la app: redondo, solo con el icono y, si hay botones de escuchar, en su fila y con su misma altura */
+export const TranslateBtn = ({ on, onToggle }: { on: boolean; onToggle: () => void }) =>
+  <button className={`translate-btn ${on ? 'on' : ''}`} aria-label="Traducción" aria-pressed={on} onClick={onToggle}><Icon name="traducir" size={26} /></button>
+
 /** Aviso rojo de que hay algo pendiente: un punto o, con `n`, cuántas cosas. Es el único de la app (.badge, en styles.css); va dentro del dibujo que lo lleva. Sin `label`, lo cuenta ya el botón que lo lleva */
 export const Badge = ({ n, label }: { n?: number; label?: string }) =>
   <i className="badge" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>{n && n > 99 ? '99+' : n}</i>
