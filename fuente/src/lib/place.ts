@@ -10,6 +10,7 @@ import { topicsOf } from '../data/topics'
 import { TOPIC_WORDS } from '../data/vocab'
 import { SUB_BY_ITEM, VOCAB_BY_ID } from './engine'
 import { DONE_PCT } from './lesson'
+import { gameTopic } from './games'
 import type { Activity } from './types'
 
 /** Preguntas de «Practicar N5», para que salgan de todos los temas */
@@ -26,7 +27,7 @@ let firstTopic: Map<string, string> | undefined
 /** El tema del N5 que hace falta para responder: el más alto de lo que sale. Nada si no se sabe. */
 export function topicIn(a: Activity): string | undefined {
   firstTopic ??= new Map(ids().flatMap((id) => (TOPIC_WORDS[id] ?? []).map((w): [string, string] => [w.jp, id])).reverse())
-  return a.refs.flatMap((r) => (r.src === 'grammar' ? SUB_BY_ITEM.get(r.id)?.id.slice(0, 3) : r.src === 'vocab' ? firstTopic!.get(VOCAB_BY_ID.get(r.id)?.jp ?? '') : r.src === 'jlpt' ? jlptTopic(r.id) : undefined) ?? []).filter((id) => ids().includes(id)).sort().pop()
+  return a.refs.flatMap((r) => (r.src === 'grammar' ? SUB_BY_ITEM.get(r.id)?.id.slice(0, 3) : r.src === 'vocab' ? firstTopic!.get(VOCAB_BY_ID.get(r.id)?.jp ?? '') : r.src === 'jlpt' ? jlptTopic(r.id) : r.src === 'scene' ? gameTopic(r.id) : undefined) ?? []).filter((id) => ids().includes(id)).sort().pop()
 }
 
 /** Aciertos de quien se sabe el tema, y de quien no: al elegir entre opciones, por suerte; al escribir u ordenar, casi ninguno */

@@ -1041,6 +1041,31 @@ const SRC = `
 ご注意{ちゅうい}ください|tenga cuidado (formal)
 ご遠慮{えんりょ}ください|absténgase (formal)
 ご案内{あんない}します|le acompaño, le guío (formal)
+林{はやし}|Hayashi (apellido)
+リン|Lin (nombre)
+ルイ|Louis (nombre)
+ドイツ語{ご}|alemán (idioma)
+ロンドン|Londres
+とうもろこし|maíz
+三時半{さんじはん}|las tres y media
+八時半{はちじはん}|las ocho y media
+九時半{くじはん}|las nueve y media
+サングラス|gafas de sol
+ティッシュ|pañuelos de papel
+まず|primero, para empezar
+チャーシュー|cerdo asado (del ramen)
+最後{さいご}|lo último, el final
+ねぎ|cebolleta
+タオル|toalla
+扇風機{せんぷうき}|ventilador
+ペン|bolígrafo
+渡{わた}します|entregar, dar
+カーテン|cortina
+キャンプ|acampada
+スーツケース|maleta
+マスク|mascarilla
+行{おこな}われます|celebrarse, tener lugar
+さしあげました|di, regalé (humilde)
 `
 
 export const GLOSSARY: { jp: string; es: string }[] = SRC.trim().split('\n').map((l) => {

@@ -29,11 +29,14 @@ export function placementTest(passed = 0): QuizSpec {
   const spares: Record<string, Activity> = {}
   let pics = 0, signs = 0
   const sign = (words: Unit[]) => { const a = drawOne(words, asked, () => SIGN_KINDS.filter((k) => k !== 'signMatch')); if (a) signs++; return a }
+  // Y un minijuego
+  let game = false
+  const drag = (words: Unit[]) => { const a = game ? null : drawOne(words, asked, () => ['picDrag']); if (a) game = true; return a }
   const list = topics.flatMap((t, i) => {
     const words = vocabUnits(TOPIC_WORDS[t.id] ?? [], +t.id.slice(1)), units = grammarUnits(t.subtopics.filter(hasContent))
     // La mitad, ilustradas y repartidas por los temas: la palabra se pregunta con su ilustración o, algunas veces, en un letrero
     const due = () => pics < Math.ceil(((i + 1) * minPics(length)) / topics.length)
-    const pic = due() ? (signs < Math.ceil(((i + 1) * minSigns(length)) / topics.length) && sign(words)) || drawOne(words, asked, () => PLACEMENT_PICS) : null
+    const pic = due() ? (signs < Math.ceil(((i + 1) * minSigns(length)) / topics.length) && sign(words)) || drag(words) || drawOne(words, asked, () => PLACEMENT_PICS) : null
     if (pic) pics++
     // Y, si aún faltan, una de las de gramática
     const drawn = due() ? drawOne(units, asked, () => PLACEMENT_PICS, [], true) : null

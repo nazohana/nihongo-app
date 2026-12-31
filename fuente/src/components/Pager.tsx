@@ -63,8 +63,8 @@ export function Pager({ view, pages, paused, canPrev, canNext, onMove, render }:
 
   const down = (e: React.PointerEvent) => {
     if (drag.current || e.button !== 0 || !e.isPrimary) return
-    // Las viñetas de una secuencia tienen su propio arrastre, y en un campo de texto se mueve el cursor.
-    if ((e.target as HTMLElement).closest('.order-pool, .order-slots.live, .modal, input:not(:disabled)')) return
+    // Los minijuegos y las viñetas de una secuencia tienen su propio arrastre, y en un campo de texto se mueve el cursor.
+    if ((e.target as HTMLElement).closest('.order-pool, .order-slots.live, .game-live, .modal, input:not(:disabled)')) return
     drag.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, base: 0, on: false, last: [] }
   }
   const move = (e: React.PointerEvent) => {

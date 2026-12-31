@@ -16,6 +16,7 @@ import { lookalikes, textsWith, typedForm, type KanaText } from './kanaWords'
 import { gapsWith, listWith, othersFor, picsWith, recipeWith, type KanaPic } from './kanaPics'
 import { clash, drawnWords, otherPics, sentencePic } from './pictured'
 import { pick, random, shuffle } from './random'
+import { sortGame } from './games'
 import { isSign, minSigns, readableSigns, SIGN_KINDS, signActs, signs, signsOf, signsWithKana, type Sign } from './signs'
 import { addVisuals, hasPic, isIllustrated, kanjiGap, kanjiVisuals, minPics, PICK_PIC, picturesOf, sceneById, shortEs, wordVisuals } from './visual'
 
@@ -467,6 +468,7 @@ const gVocab: Record<string, Gen> = {
     }
   },
   picToWord: ({ item }: Unit & { src: 'vocab' }) => wordVisuals(item, VOCAB, vref, vnote)?.acts.picToWord() ?? null,
+  picDrag: ({ item }: Unit & { src: 'vocab' }) => wordVisuals(item, VOCAB, vref, vnote)?.acts.picDrag() ?? null,
   wordToPic: ({ item }: Unit & { src: 'vocab' }) => wordVisuals(item, VOCAB, vref, vnote)?.acts.wordToPic() ?? null,
   picMatch: ({ item }: Unit & { src: 'vocab' }) => wordVisuals(item, VOCAB, vref, vnote)?.acts.picMatch() ?? null,
   picHear: ({ item }: Unit & { src: 'vocab' }) => wordVisuals(item, VOCAB, vref, vnote)?.acts.picHear() ?? null,
@@ -632,6 +634,13 @@ const gKanaPic: Record<string, Gen> = {
     const l = listWith(item.k)
     return l && kanaMatch(item, l.items, l.shop ? 'Pon la lista de la compra en orden' : 'Pon las palabras en el orden de las ilustraciones')
   },
+  /** Minijuego: meter en la cesta lo que pone en la lista */
+  picDrag({ item }: Unit & { src: 'kana' }) {
+    const t = picsWith(item.k)[0], others = t ? othersFor([t], item.k, 4) : []
+    if (others.length < 4) return null
+    const pic = (x: KanaPic) => ({ text: x.kana, img: x.imgs[0], es: x.es, note: tnote(x) }), mine = [t, others[0]]
+    return sortGame(mine.map(pic), [t, ...others].map(pic), 'ja', { means: mine.map(tmeans), refs: [kref(item)] })
+  },
   /** Lista escrita → sus ilustraciones en orden */
   picOrder({ item }: Unit & { src: 'kana' }) {
     const t = picsWith(item.k)[0], others = t ? othersFor([t], item.k, 3) : []
@@ -702,6 +711,7 @@ const gKanji: Record<string, Gen> = {
     }
   },
   picToWord: ({ item }: Unit & { src: 'kanji' }) => kanjiVisuals(item, KANJI, jref, jnote)?.picToWord() ?? null,
+  picDrag: ({ item }: Unit & { src: 'kanji' }) => kanjiVisuals(item, KANJI, jref, jnote)?.picDrag() ?? null,
   wordToPic: ({ item }: Unit & { src: 'kanji' }) => kanjiVisuals(item, KANJI, jref, jnote)?.wordToPic() ?? null,
   picMatch: ({ item }: Unit & { src: 'kanji' }) => kanjiVisuals(item, KANJI, jref, jnote)?.picMatch() ?? null,
   picHear: ({ item }: Unit & { src: 'kanji' }) => kanjiVisuals(item, KANJI, jref, jnote)?.picHear() ?? null,
@@ -836,8 +846,8 @@ for (const kind of SIGN_KINDS) {
 }
 
 const GENS = { grammar: gGrammar, vocab: gVocab, kana: gKana, kanji: gKanji, conj: gConj, loose: gLoose, scene: gScene, jlpt: gJlpt, text: gText }
-/** Los letreros salen los justos: los pone cada test (minSigns) */
-const FEW = Object.fromEntries(SIGN_KINDS.map((k) => [k, 0.1]))
+/** Los letreros y los minijuegos salen los justos: los pone cada test */
+const FEW = Object.fromEntries([...SIGN_KINDS, 'picDrag'].map((k) => [k, 0.1]))
 /** Gramática y formas con ilustración: también las pone cada test, hasta la mitad (minPics) */
 const DRAWN = Object.fromEntries(['picBlank', 'picTranslate', 'picSort', 'picWrite', 'picAbout', 'picHear', 'picBuild', 'picForm'].map((k) => [k, 0.3]))
 /** Cuánto sale cada tipo de actividad: en gramática mandan conjugar y hacer frases, no traducir. */
@@ -901,7 +911,7 @@ function keyOfRef(r: ItemRef): string {
 const keyOfUnit = (u: Unit): string =>
   u.src === 'grammar' || u.src === 'vocab' ? sentenceKey(u.item.jp) : u.src === 'kana' || u.src === 'kanji' ? u.item.k : u.src === 'scene' ? u.item.id : u.src === 'jlpt' || u.src === 'text' ? u.id : keyOfRef(u.ref)
 /** Dos actividades con la misma clave preguntan lo mismo. */
-function questionOf(a: Activity): string {
+export function questionOf(a: Activity): string {
   switch (a.kind) {
     case 'pairs': return 'pairs:' + a.pairs.map((p) => sentenceKey(p.left)).sort().join('|')
     case 'match': return 'match:' + a.items.map((x) => x.answer).sort().join('|')
@@ -909,6 +919,7 @@ function questionOf(a: Activity): string {
     case 'order': return 'order:' + a.chunks.join('|')
     case 'song': return `song:${a.song.id}:${a.find.by}:${a.find.key}`
     case 'talk': return `talk:${a.talk}`
+    case 'game': return `game:${a.refs[0]?.src === 'scene' ? a.refs[0].id : a.prompt}`
     default: return [a.kind, a.label, a.prompt, (a.images ?? []).join()].join(':')
   }
 }
@@ -956,8 +967,9 @@ export function buildTest(units: Unit[], n: number, only?: string[], asked = new
 const drawPics = (units: Unit[], n: number, asked: Asked, single: string[], series: string[], pics = minPics(n), more: Unit[] = []) => {
   const [first, ...others] = single, rest = shuffle(others)
   const signs = Array.from({ length: n < 10 ? 1 : 2 }, () => 'sign')
-  const kinds = [...signs, ...(random() < 0.5 ? [first, ...rest] : shuffle(single)).slice(0, pics - 1 - signs.length), pick(series)]
-  return kinds.flatMap((kind) => { const k = kind === 'sign' ? SIGN_KINDS : [kind], a = drawOne(units, asked, () => k, [], true) ?? drawOne(units, asked, () => k) ?? drawOne(units, asked, () => [...single, ...series]) ?? drawOne(more, asked, () => single); return a ? [a] : [] })
+  // Y un minijuego
+  const kinds = ['picDrag', ...signs, ...(random() < 0.5 ? [first, ...rest] : shuffle(single)).slice(0, Math.max(0, pics - 2 - signs.length)), pick(series)].slice(0, Math.max(pics, 3))
+  return kinds.flatMap((kind) => { const k = kind === 'sign' ? SIGN_KINDS : [kind], a = drawOne(units, asked, () => k, [], true) ?? drawOne(units, asked, () => k) ?? (kind === 'picDrag' ? drawOne(more, asked, () => k) : null) ?? drawOne(units, asked, () => [...single, ...series]) ?? drawOne(more, asked, () => single); return a ? [a] : [] })
 }
 
 /** Test de kanji: siempre lleva imágenes y una secuencia, repartidas entre las demás preguntas. */
@@ -975,7 +987,7 @@ function spread(rest: Activity[], pics: Activity[]): Activity[] {
 }
 
 /** Tipos de actividad con ilustración */
-export const PIC_KINDS = [...Object.keys(gKanaPic), ...Object.keys(DRAWN), 'picToWord', 'wordToPic', 'picMatch', 'picSay', 'toPic', ...SIGN_KINDS]
+export const PIC_KINDS = [...Object.keys(gKanaPic), ...Object.keys(DRAWN), 'picToWord', 'wordToPic', 'picMatch', 'picDrag', 'picSay', 'toPic', ...SIGN_KINDS]
 
 /** Test de lo pendiente en Repaso. Si no llega al mínimo de ilustradas, se completa: con lo pendiente que tenga ilustración y, si no hay, con algo parecido de su nivel. */
 export function buildReviewTest(refs: ItemRef[], n: number): Activity[] {
@@ -1004,6 +1016,16 @@ export function buildReviewTest(refs: ItemRef[], n: number): Activity[] {
     const same = plain.find(({ x }) => x.refs.some((r) => a.refs.some((q) => q.src === r.src && q.id === r.id)))
     acts[(same ?? pick(plain)).i] = a
   }
+  // Y un minijuego: de algo pendiente o parecido; con el test lleno, en el sitio de otra ilustrada que no sea un letrero o, si no hay, de la última
+  if (acts.length && ![...acts, ...added].some((a) => a.kind === 'game')) {
+    sign = false
+    const drag = () => ['picDrag'], a = drawOne(units, asked, drag) ?? drawOne(near(), asked, drag) ?? drawOne(words(), asked, drag)
+    if (a && acts.length + added.length < n) added.push(a)
+    else if (a) {
+      const from = added.length ? added : acts, i = from.findIndex((x) => isIllustrated(x) && !isSign(x))
+      from[i < 0 ? from.length - 1 : i] = a
+    }
+  }
   return added.length ? spread(acts, added) : acts
 }
 
@@ -1013,6 +1035,12 @@ export function buildKanaTest(chars: KanaChar[], n: number): Activity[] {
   const sentences = n < 10 ? 1 : 2, pics = Math.ceil(n * 0.4), some = Math.floor((n - sentences - pics) / 2)
   const words = shuffle(KANA_KINDS.word).slice(0, some)
   const drawn = drawPics(units, n, asked, ['picRead', 'picFind', 'picGap', 'picSpell'], ['picRecipe', 'picList', 'picOrder'], pics)
+  // Hay caracteres sin palabra ilustrada: el minijuego sale entonces de otros de su grupo o de su alfabeto
+  if (!drawn.some((a) => a.kind === 'game')) {
+    const near = (same: (a: string, b: string) => boolean) => kanaUnits(KANA.filter((k) => chars.some((c) => same(k.group, c.group))))
+    const game = drawOne(near((a, b) => a === b), asked, () => ['picDrag']) ?? drawOne(near((a, b) => a.slice(0, 4) === b.slice(0, 4)), asked, () => ['picDrag'])
+    if (game) drawn.splice(0, drawn.length < pics ? 0 : 1, game)
+  }
   // Cada palabra sale al azar: si su ilustración ya se ha visto en el test, se prueba con otra
   const one = (kinds: string[]) => { for (let i = 0; i < 8; i++) { const a = drawOne(units, asked, () => kinds); if (a) return [a] } return [] }
   const chosen = KANA_KINDS.word.filter((k) => words.includes(k)).flatMap((k) => one([k]))
