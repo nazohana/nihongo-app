@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
 import { EXPERIENCE_DETAILS } from '../data/experiences'
-import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PRICES, PROMOS, shopAvatars, type Experience, type Promo } from '../data/shop'
+import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, PACKS, PRICES, PROMOS, shopAvatars, type Experience, type Promo } from '../data/shop'
 import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekBadge, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
@@ -75,6 +75,25 @@ function Card({ p, note, kind, off, sold, wide }: { p: Product; note?: string; k
 }
 
 const ItemCard = ({ p, off, sold, wide }: { p: Item; off?: string; sold?: boolean; wide?: boolean }) => <Card p={p} note={p.note} kind={p.kind} off={off} sold={sold} wide={wide} />
+
+/** Perlas con dinero real. Aún no se cobra nada: al tocar un pack solo sale un aviso, y no da perlas */
+const PearlPacks = () => (
+  <section className="card-section">
+    <h2>Comprar perlas</h2>
+    <p className="muted">Si no quieres esperar, llévate un puñado. O un cofre entero.</p>
+    <div className="shop-grid four">
+      {PACKS.map(({ n, eur }) => (
+        <button key={n} className="shop-card" onClick={() => showSnack({ text: 'La compra de perlas aún no está disponible.' })}>
+          <span className="shop-art"><LooseMedal id={`perlas-${n}`} /></span>
+          <span className="shop-info">
+            <b>{n} perlas</b>
+            <PriceCta>{eur.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}</PriceCta>
+          </span>
+        </button>
+      ))}
+    </div>
+  </section>
+)
 
 /** El X2 y el X3 mientras hay uno activo: en beige, sin poder comprarse y con el tiempo que le queda al activo */
 function RestingBoost({ n }: { n: Boost }) {
@@ -380,6 +399,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         </section>
       )}
 
+      <PearlPacks />
       {EXPERIENCES_OPEN && <Experiences today={today} />}
       {hasSoon && <SoonBanner onOpen={() => setSoon(true)} />}
     </div>

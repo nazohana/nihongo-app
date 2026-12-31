@@ -3,6 +3,9 @@ import type { SpiritKind } from './spirits'
 
 export const PRICES = { firstPiece: 300, nextPiece: 500, streak: 500, avatar: 800, x2: 100, x3: 300, song: 200, story: 200, /** Otras tres misiones semanales (lib/missions.ts) */ missions: 100, /** Una lección suelta a la que aún no se ha llegado (lib/locks.ts) */ lesson: 25, /** Si es de la ruta en la que se está */ lessonHere: 10, /** El primer intento del N5 es gratis (firstTryFree, en lib/pearls.ts) */ jlpt: { N5: 200, N4: 500 } }
 
+/** Packs de perlas con dinero real (usuario, 2026-12-31). Aún no se cobran: el botón solo avisa (PearlPacks, en Shop.tsx). Dibujo: public/shop/perlas-<n>.webp (scripts/productos.py) */
+export const PACKS = [{ n: 50, eur: .99 }, { n: 150, eur: 2.59 }, { n: 500, eur: 4.89 }, { n: 2000, eur: 14.99 }] as const
+
 export interface Food { id: string; name: string; price: number; /** De quién es la comida favorita: solo es la etiqueta de su carta */ kind: SpiritKind }
 /** Comida de los espíritus (lib/spirits.ts): cualquiera vale para todos y alimenta un día. Dibujo: public/shop/<id>.webp y, sin fondo, public/spirits/comida/<id>.webp (scripts/productos.py). No cambiar los ids: la compra se guarda con ellos. */
 export const FOODS: Food[] = [
