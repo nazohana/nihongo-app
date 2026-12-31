@@ -6,10 +6,10 @@ from PIL import Image
 
 PUBLIC = Path(__file__).resolve().parent.parent / 'public'
 # Header, color de su fondo (--bg-top, en weekly.css), y centro y lado del trozo en px del dibujo
+# La de Reels salió del header anterior (el móvil), que ya no está en la app: no se rehace
 CUTS = {
     'ruta': ('japon', '#132c4c', 1235, 345, 480),
     'alfabetos': ('alfabetos', '#58304f', 1325, 205, 300),
-    'reels': ('reels', '#7b1f38', 1240, 260, 330),
     'misiones': ('misiones', '#b94a14', 1260, 330, 440),
     'vocabulario': ('vocabulario', '#5d5f20', 1062, 145, 340),
     'karaoke': ('karaoke', '#e33d23', 1300, 190, 380),
@@ -28,9 +28,5 @@ for name, (head, back, x, y, side) in CUTS.items():
     out.convert('RGB').resize((216, 216), Image.LANCZOS).save(PUBLIC / f'burbujas/{name}.webp', quality=84, method=6)
 
 if len(sys.argv) > 1:
-    # Con la lupa entera, también el mango: el dibujo se alarga por los bordes para que quepa en el círculo
-    import numpy as np
-    art = Image.open(sys.argv[1]).convert('RGB').resize((1024, 1024), Image.LANCZOS)
-    wide = Image.fromarray(np.pad(np.asarray(art), ((120, 120), (120, 120), (0, 0)), 'edge'))
-    x, y, half = 120 + 545, 120 + 545, 560
-    wide.crop((x - half, y - half, x + half, y + half)).resize((216, 216), Image.LANCZOS).save(PUBLIC / 'burbujas/buscar.webp', quality=84, method=6)
+    # La lupa sola, entera dentro del círculo
+    Image.open(sys.argv[1]).convert('RGB').resize((216, 216), Image.LANCZOS).save(PUBLIC / 'burbujas/buscar.webp', quality=84, method=6)
