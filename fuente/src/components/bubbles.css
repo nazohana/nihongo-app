@@ -4,6 +4,7 @@
 .bubble { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: 11px; width: 80px; padding: 0; border: 0; background: none; color: var(--ink); }
 /* El aro dorado de la pestaña activa */
 .bubble img { box-sizing: border-box; width: 64px; height: 64px; border: 2px solid var(--ink); border-radius: 50%; object-fit: cover; background: var(--card); box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink); transition: scale .12s; }
+.bubble img.icon { padding: 9px; object-fit: contain; }
 .bubble:active img { scale: .93; }
 /* Algo a medias dentro: badge rojo sobre el aro, abajo a la derecha */
 .bubble-art { --art-scale: 1.156; /* con el aro: 74 de 64px */ position: relative; display: grid; }

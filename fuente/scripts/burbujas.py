@@ -1,6 +1,5 @@
 """Dibujos redondos de las burbujas de Home (components/Bubbles.tsx): un trozo representativo del header de cada módulo, sobre su mismo color.
-Uso: python3 scripts/burbujas.py   Lee public/media/<header>.webp y crea public/burbujas/<n>.webp (216x216). La de Japón es la carta de su zona. La del buscador tiene su propia lámina: python3 scripts/burbujas.py <burbuja-buscar.png> Rehacerlas si cambia un header."""
-import sys
+Uso: python3 scripts/burbujas.py   Lee public/media/<header>.webp y crea public/burbujas/<n>.webp (216x216). La de Japón es la carta de su zona. Buscar, Favoritos y Ruta llevan un icono (scripts/iconos_burbujas.py). Rehacerlas si cambia un header."""
 from pathlib import Path
 from PIL import Image
 
@@ -8,7 +7,6 @@ PUBLIC = Path(__file__).resolve().parent.parent / 'public'
 # Header, color de su fondo (--bg-top, en weekly.css), y centro y lado del trozo en px del dibujo
 # La de Reels salió del header anterior (el móvil), que ya no está en la app: no se rehace
 CUTS = {
-    'ruta': ('japon', '#132c4c', 1235, 345, 480),
     'alfabetos': ('alfabetos', '#58304f', 1325, 205, 300),
     'misiones': ('misiones', '#b94a14', 1260, 330, 440),
     'vocabulario': ('vocabulario', '#5d5f20', 1062, 145, 340),
@@ -26,7 +24,3 @@ for name, (head, back, x, y, side) in CUTS.items():
     out = Image.new('RGBA', (side, side), back)
     out.alpha_composite(art.crop((x - side // 2, y - side // 2, x - side // 2 + side, y - side // 2 + side)))
     out.convert('RGB').resize((216, 216), Image.LANCZOS).save(PUBLIC / f'burbujas/{name}.webp', quality=84, method=6)
-
-if len(sys.argv) > 1:
-    # La lupa sola, entera dentro del círculo
-    Image.open(sys.argv[1]).convert('RGB').resize((216, 216), Image.LANCZOS).save(PUBLIC / 'burbujas/buscar.webp', quality=84, method=6)
