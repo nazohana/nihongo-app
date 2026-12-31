@@ -281,7 +281,18 @@ export const useCart = cart.use
 export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking */ month?: string; place?: number; /** Los puntos de experiencia que da, además, ese puesto */ xp?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble o triple, que ya ha empezado */ x2?: true; x3?: true; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Tema que desbloquea */ topic?: string; /** Por terminar el Test JLPT: si no se aprueba, es pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Por una misión semanal */ weekly?: true; /** Trae un protector de racha */ protector?: true; /** De qué color es y, si cambia al tocarlo, en cuáles se va convirtiendo. Sin él (niveles, menos cada 15), verde */ colors?: OmamoriColor[]; /** El de la línea de Temas, por completar dos temas */ pair?: true; /** Por cruzar un torii de la Ruta */ torii?: true; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
-const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
+const setQueue = (q: Omamori[]) => { queue = inOrder(q); pending.set(queue) }
+/** La pieza de estudiar hoy va siempre la última, tras los omamoris y demás regalos. Las piezas se cuentan en el orden en que se ven: la última de cada semana lleva el total. */
+function inOrder(q: Omamori[]): Omamori[] {
+  const total: Record<string, number> = {}
+  for (const { week, piece } of q) if (piece) total[week] = Math.max(total[week] ?? 0, piece)
+  return [...q.filter((o) => !(o.piece && o.today)), ...q.filter((o) => o.piece && o.today)].reverse().map((o) => {
+    if (!o.piece) return o
+    const piece = total[o.week]
+    total[o.week] -= o.today && o.level ? 2 : 1
+    return { ...o, piece }
+  }).reverse()
+}
 export const useOmamori = () => pending.use()?.[0] ?? null
 export const clearOmamori = () => setQueue(queue.slice(1))
 export function usePearls() {
@@ -335,11 +346,11 @@ export function giveOmamori(pct: number, jlpt?: ExamLevel) {
   else setQueue([...queue, gift])
 }
 
-/** Enseña la pieza del primer test del día, que ya está guardada, antes que los demás premios. Si un nivel trae otra, salen juntas: solo hay una ventana de pieza por test. */
+/** Enseña la pieza del primer test del día, que ya está guardada, después de los demás premios (inOrder). Si un nivel trae otra, salen juntas: solo hay una ventana de pieza por test. */
 export function giveDayPiece(piece: number) {
   const other = queue.find((o) => o.piece && o.level)
   if (other) setQueue(queue.map((o) => (o === other ? { ...o, today: true } : o)))
-  else setQueue([{ week: weekOf(), pearls: 0, prayer: '', piece, today: true, direct: true }, ...queue])
+  else setQueue([...queue, { week: weekOf(), pearls: 0, prayer: '', piece, today: true, direct: true }])
 }
 
 /** Lo que da el omamori de un nivel */
@@ -440,18 +451,14 @@ function draw(color: OmamoriColor, key: string): Omamori {
   return { ...o, pearls }
 }
 
-/** Lo pone el primero o, si trae una pieza, tras las otras que haya: así salen en orden */
-function setFirst(o: Omamori) {
-  const first = o.piece ? queue.reduce((n, q, i) => (q.piece ? i + 1 : n), 0) : 0
-  setQueue([...queue.slice(0, first), o, ...queue.slice(first)])
-}
+const setFirst = (o: Omamori) => setQueue([o, ...queue])
 
 /** Por cuánto se multiplica la XP de los aciertos en las misiones semanales */
 export const WEEKLY_TIMES = 3
 /** Clave del premio de una misión de la semana, por la de su nota */
 export const weeklyPrize = (score: string) => `semanal/${score}`
 
-/** Premio por aprobar el Test JLPT o por una misión semanal, en lugar del omamori de un test. El del Test JLPT se abre el primero, o tras la pieza del día si trae otra; el de la misión, el último. Hay que darlo después de la pieza del día. `weekly`: la clave con la que se guarda. */
+/** Premio por aprobar el Test JLPT o por una misión semanal, en lugar del omamori de un test. El del Test JLPT se abre el primero; el de la misión, el último, antes de la pieza del día. Hay que darlo después de la pieza del día. `weekly`: la clave con la que se guarda. */
 export function giveGoldOmamori({ level, weekly }: { level?: ExamLevel; weekly?: string }) {
   if (weekly) update((s) => { s.pearls[weekly] = 0 })
   const o: Omamori = { ...draw('oro', weekly ?? `aprobado/${level}/${Date.now()}`), ...(level ? { jlpt: { level, pass: true } } : { weekly: true }) }
