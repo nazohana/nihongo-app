@@ -17,6 +17,7 @@ function make({ id, game }: { id: string; game: Game }): GameAct {
 }
 export const gameById = (id: string): Activity | null => { const x = BY_ID.get(id); return x ? make(x) : null }
 export const describeGame = (id: string) => { const x = BY_ID.get(id); return x ? { jp: x.game.jp, es: x.game.es } : null }
+export const gameSub = (id: string) => BY_ID.get(id)?.sub
 export const gameTopic = (id: string) => BY_ID.get(id)?.sub.slice(0, 3)
 
 const KEEP = 10

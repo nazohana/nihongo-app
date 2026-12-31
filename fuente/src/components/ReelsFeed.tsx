@@ -96,7 +96,7 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
     if (!seen) return
     const onKey = (e: KeyboardEvent) => {
       const dir = e.key === 'ArrowDown' || e.key === 'PageDown' ? 1 : e.key === 'ArrowUp' || e.key === 'PageUp' ? -1 : 0, el = box.current!
-      if (!dir || !el.clientHeight || document.querySelector('[aria-modal=true], .modal, .level-path, .quiz')) return
+      if (!dir || e.defaultPrevented || !el.clientHeight || document.querySelector('[aria-modal=true], .modal, .level-path, .quiz')) return
       e.preventDefault()
       el.scrollTo({ top: (live.current.at + dir) * tall(), behavior: calm() ? 'auto' : 'smooth' })
     }
@@ -113,9 +113,10 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
     const again = () => { clearTimeout(t); setIdle(false); t = window.setTimeout(() => setIdle(true), IDLE_MS) }
     again()
     el.addEventListener('scroll', again, { passive: true })
-    addEventListener('pointerdown', again)
+    // Las piezas de los minijuegos no dejan pasar el toque: se escucha antes que ellas
+    addEventListener('pointerdown', again, true)
     addEventListener('keydown', again)
-    return () => { clearTimeout(t); setIdle(false); el.removeEventListener('scroll', again); removeEventListener('pointerdown', again); removeEventListener('keydown', again) }
+    return () => { clearTimeout(t); setIdle(false); el.removeEventListener('scroll', again); removeEventListener('pointerdown', again, true); removeEventListener('keydown', again) }
   }, [seen])
 
   /** La respuesta que completa el día lo celebra en la barra de arriba, y la pieza sale después */
