@@ -7,7 +7,8 @@ import { askLesson, lessonPrices } from '../lib/locks'
 import { patternOf } from '../lib/pattern'
 import { toPlain } from '../lib/reading'
 import { rateOf, reelQuiz, reelsOf, savedReels, type Reel } from '../lib/reels'
-import { finderOf, IDEAS, search, type Hit } from '../lib/reelSearch'
+import { finderOf, search, type Hit } from '../lib/reelSearch'
+import { FAVS, isOwn, rememberSearch, searchChips } from '../lib/recentSearch'
 import { getState, restoreSaved, setSaved, useStore } from '../lib/store'
 import { Price } from './Pearls'
 import { showSnack } from './Snackbar'
@@ -18,12 +19,14 @@ import './reels.css'
 const Text = ({ text }: { text: string }) => (text.includes('{') ? <Ja text={text} /> : <Es text={text} />)
 const Art = ({ reel, children }: { reel: Reel; children?: ReactNode }) => <span className={`reel-art ${reel.cut ? 'cut' : ''}`}><img src={reel.img} alt="" loading="lazy" draggable={false} /><ImgTag text={reel.tag} />{children}</span>
 
+const SaveMark = () => <svg viewBox="0 0 24 30" aria-hidden><path d="M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v21.5L12 20.5 3.5 26.5V5A1.5 1.5 0 0 1 5 3.5z" /></svg>
+
 /** Marcapáginas: guarda la lección en Favoritos o la quita */
 function SaveBtn({ reel: { id, title }, on = true, onRemove }: { reel: Reel; /** Se ve: si no, el tabulador se la salta */ on?: boolean; onRemove?: () => void }) {
   const saved = useStore((s) => s.saved[id] > 0)
   return (
     <button className="reel-save" aria-pressed={saved} aria-label={`Guardar «${toPlain(title)}» en Favoritos`} tabIndex={on ? 0 : -1} onClick={() => { if (saved && onRemove) onRemove(); else setSaved(id, !saved) }}>
-      <svg viewBox="0 0 24 30" aria-hidden><path d="M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v21.5L12 20.5 3.5 26.5V5A1.5 1.5 0 0 1 5 3.5z" /></svg>
+      <SaveMark />
     </button>
   )
 }
@@ -141,6 +144,8 @@ function Pager({ items, from, start }: { items: Reel[]; from: number; start: Sta
   )
 }
 
+/** Una búsqueda de antes */
+const Clock = () => <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="9" /><path d="M12 7v5.5l3.5 2" /></svg>
 const Loupe = () => <svg viewBox="0 0 24 24" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
 
 /** El buscador, a pantalla completa: se abre con la primera burbuja de Home y enseña las lecciones como reels. Se queda debajo del test, para seguir por ahí al acabarlo. */
@@ -154,13 +159,27 @@ export function ReelsFinder({ start, onClose }: { start: StartQuiz; onClose: () 
   const typed = useDeferredValue(query.trim().replace(/^[a-z]$/i, ''))
   const hits = useMemo(() => (typed ? search(finder, typed) : []), [finder, typed])
   const state = useStore((s) => s), prices = useMemo(() => lessonPrices(state), [state])
-  const cards: Hit[] = typed ? hits : reels.map((reel) => ({ reel }))
-  useBack(true, onClose)
+  /** Tocado el chip de Favoritos: lo que había guardado entonces, para que al quitar una no se muevan las demás */
+  const [favs, setFavs] = useState<Reel[] | null>(null)
+  const cards: Hit[] = typed ? hits : (favs ?? reels).map((reel) => ({ reel }))
+  const hasSaved = useMemo(() => Object.values(state.saved).some((at) => at > 0), [state.saved])
+  // El orden no cambia mientras se ven los chips: al volver a ellos
+  const chips = useMemo(() => searchChips(hasSaved || !!favs), [typed, !!found, hasSaved, !!favs && !hasSaved])
+  /** Se apunta la búsqueda al usarla, no a cada letra */
+  const keep = () => { if (typed && hits.length) rememberSearch(query) }
+  const tapChip = (x: string) => {
+    rememberSearch(x)
+    if (x === FAVS) setFavs(favs ? null : savedReels(getState()))
+    else { setFavs(null); setQuery(x) }
+    field.current?.blur()
+  }
+  const leave = () => { keep(); onClose() }
+  useBack(true, leave)
   useBack(!!found, () => setFound(null))
-  const back = found ? () => setFound(null) : onClose
+  const back = found ? () => setFound(null) : leave
   const grid = useRef<HTMLDivElement>(null)
-  useEffect(() => { grid.current?.scrollTo(0, 0) }, [typed])
-  const ideas = <div className="reels-ideas">{IDEAS.map((x) => <button key={x} onClick={() => { setQuery(x); field.current?.blur() }}>{x}</button>)}</div>
+  useEffect(() => { grid.current?.scrollTo(0, 0) }, [typed, favs])
+  const ideas = <div className="reels-ideas">{chips.map((x) => <button key={x} aria-pressed={x === FAVS ? !!favs : undefined} onClick={() => tapChip(x)}>{x === FAVS ? <SaveMark /> : isOwn(x) && <Clock />}<span>{x === FAVS ? 'Favoritos' : x}</span></button>)}</div>
   return createPortal(
     <div className="reels" role="dialog" aria-modal="true" aria-label="Buscar qué estudiar">
       <div className="reels-find" ref={grid} inert={!!found} onScroll={() => { if (document.activeElement === field.current && grid.current!.scrollTop > 8) field.current?.blur() }}>
@@ -169,16 +188,16 @@ export function ReelsFinder({ start, onClose }: { start: StartQuiz; onClose: () 
             {ideas}
           </>}
           <p className="sr-only" role="status">{typed ? `${hits.length} ${hits.length === 1 ? 'resultado' : 'resultados'}` : ''}</p>
-          <div className="reels-grid">{cards.map(({ reel, why }, i) => <SaveCard key={reel.id} reel={reel} why={why ?? (reel.over === reel.tag || reel.over === reel.title ? '' : reel.over)} price={prices.get(reel.id)} onClick={() => { field.current?.blur(); setFound({ reels: cards.map((x) => x.reel), at: i }) }} />)}</div>
+          <div className="reels-grid">{cards.map(({ reel, why }, i) => <SaveCard key={reel.id} reel={reel} why={why ?? (reel.over === reel.tag || reel.over === reel.title ? '' : reel.over)} price={prices.get(reel.id)} onClick={() => { keep(); field.current?.blur(); setFound({ reels: cards.map((x) => x.reel), at: i }) }} />)}</div>
         </div>
       {found && <Pager items={found.reels} from={found.at} start={start} />}
       <div className="reels-bar">
         <button className="icon-btn" onClick={back} aria-label="Atrás">‹</button>
-        <form className="reels-search" role="search" onSubmit={(e) => { e.preventDefault(); field.current?.blur() }}>
+        <form className="reels-search" role="search" onSubmit={(e) => { e.preventDefault(); keep(); field.current?.blur() }}>
           <Loupe />
           <input ref={field} autoFocus value={query} placeholder="Busca tema o palabra" aria-label="Busca un tema, una lección o una palabra" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="search"
-            onFocus={() => setFound(null)} onChange={(e) => setQuery(e.target.value)} />
-          {query && <button type="button" onClick={() => { setQuery(''); field.current?.focus() }} aria-label="Borrar">✕</button>}
+            onFocus={() => setFound(null)} onChange={(e) => { setFavs(null); setQuery(e.target.value) }} />
+          {query && <button type="button" onClick={() => { keep(); setQuery(''); field.current?.focus() }} aria-label="Borrar">✕</button>}
         </form>
       </div>
     </div>, document.querySelector('.app')!)

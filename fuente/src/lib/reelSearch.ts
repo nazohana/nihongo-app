@@ -114,6 +114,3 @@ export function search(finder: Finder, query: string): Hit[] {
   // Si algo lo lleva en el título, sobran los que solo lo nombran
   return hits.filter((x) => x.score >= hits[0].score * 0.2).slice(0, LONGEST)
 }
-
-/** Para empezar, y cuando no sale nada */
-export const IDEAS = ['La hora', 'Comida', 'Familia', 'Números', 'Partículas', 'Verbos', 'Viajar', 'Kanji']

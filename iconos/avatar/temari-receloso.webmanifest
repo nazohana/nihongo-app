@@ -1,0 +1,1 @@
+{"name": "Nekongo", "short_name": "Nekongo", "start_url": "../../index.html", "display": "standalone", "background_color": "#ebe2d0", "theme_color": "#ebe2d0", "icons": [{"src": "temari-receloso.webp", "sizes": "332x332", "type": "image/webp", "purpose": "any"}, {"src": "temari-receloso.webp", "sizes": "332x332", "type": "image/webp", "purpose": "maskable"}]}
