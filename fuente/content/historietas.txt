@@ -5,6 +5,7 @@
 // *q|qEs|a|aEs                 pregunta por la palabra de la ranura; las respuestas falsas salen solas
 // ?página|q|qEs|a|aEs          pregunta de comprensión; debajo, sus respuestas falsas: -japonés|español
 // ＊ es la ranura: la app pone ahí una palabra que la persona ha fallado o aprendido, y su dibujo en la esquina.
+// Cada una necesita su dibujo para la tienda, public/shop/marcas/<id>.webp (scripts/marcas_tienda.py)
 // No cambies los id ni los reutilices: con ellos se sabe qué historias ya se han leído. Al terminar: node scripts/revisar_historietas.mjs
 @manana|4|La mañana de Cuco|comida|ご飯
 >Cuco se despierta con sueño y tiene que ir a la escuela. Al salir dice «ittekimasu», «me voy y vuelvo», y quien se queda en casa contesta «itterasshai».
