@@ -161,7 +161,7 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
   )
 }
 
-/** Página de un nivel: todos sus módulos seguidos, unidos por la línea de puntos, con un omamori cada dos, y al final su examen */
+/** Página de un nivel: todos sus módulos seguidos, unidos por la línea de puntos, y al final su examen. En el N4, con un omamori cada dos; los del N5 se abren en la Ruta */
 function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | 'N4'; start: StartQuiz; onBack: () => void; onTopic: (t: Topic) => void }) {
   const state = useStore((s) => s), { completed } = state
   const lv = levelOf(useTotalXp()).lv, next = levelsToNext(state, name), list = visibleTopics(state, name)
@@ -174,10 +174,10 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
   /** Número de cada tema, aunque entre medias haya alguno que aún no se ve */
   const all = [...topicsOf('N5'), ...topicsOf('N4')]
   const numOf = (t: Topic) => all.indexOf(t) + 1
-  /** El omamori que hay tras un tema, si le toca: uno cada dos temas. Se abre con los dos temas de antes completados. */
+  /** El omamori que hay tras un tema del N4, si le toca: uno cada dos temas. Se abre con los dos temas de antes completados. */
   const omamoriOf = (t: Topic) => {
-    const pair = omamoriPair(t)
-    return pair && { pair, status: `tema/${t.id}` in state.pearls ? 'open' as const : (name === 'N5' ? [t] : pair).every((x) => progress(x).complete) ? 'ready' as const : 'locked' as const }
+    const pair = name === 'N4' && omamoriPair(t)
+    return pair ? { pair, status: `tema/${t.id}` in state.pearls ? 'open' as const : pair.every((x) => progress(x).complete) ? 'ready' as const : 'locked' as const } : null
   }
   return (
     <SectionPage title={`Practicar ${name}`} jp={`${name}の練習{れんしゅう}`} img={`practica-${low}`} lead="Toca una ruta para ver su teoría y practicarla. Al final te espera el examen." onBack={onBack}>
@@ -222,11 +222,11 @@ function RouteCard({ start, onOpen }: { start: StartQuiz; onOpen: () => void }) 
   )
 }
 
-/** El omamori que hay en la línea cada dos temas: cerrado hasta completar los dos (`pair`) o, en el N5, el segundo, como en la Ruta. Se abre una sola vez */
+/** El omamori que hay en la línea cada dos temas: cerrado hasta completar los dos (`pair`). Se abre una sola vez */
 function TopicOmamori({ pair: [first, last], status }: { pair: [Topic, Topic]; status: 'locked' | 'ready' | 'open' }) {
-  const label = status === 'open' ? 'Omamori ya abierto' : status === 'ready' ? `Abrir el omamori de «${first.title}» y «${last.title}»` : `Omamori cerrado: completa ${last.level === 'N5' ? '' : `«${first.title}» y `}«${last.title}»`
+  const label = status === 'open' ? 'Omamori ya abierto' : status === 'ready' ? `Abrir el omamori de «${first.title}» y «${last.title}»` : `Omamori cerrado: completa «${first.title}» y «${last.title}»`
   const tap = () => status === 'ready' ? claimTopicOmamori(last.id)
-    : showSnack({ text: status === 'open' ? 'Ya has abierto este omamori.' : <>Completa {last.level !== 'N5' && <><b>«{first.title}»</b> y </>}<b>«{last.title}»</b> con un {DONE_PCT}% o más para abrir este omamori.</> })
+    : showSnack({ text: status === 'open' ? 'Ya has abierto este omamori.' : <>Completa <b>«{first.title}»</b> y <b>«{last.title}»</b> con un {DONE_PCT}% o más para abrir este omamori.</> })
   return (
     <button className={`topic-omamori is-${status}`} aria-label={label} onClick={tap}>
       <OmamoriArt className="weekly-omamori" color="azul" />
