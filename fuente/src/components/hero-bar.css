@@ -21,3 +21,7 @@
 @media (max-width: 600px) { .hero-bar > div { padding-inline: 16px; } }
 /* Sin dibujo (Header con `pinned`): se queda fija la propia fila, con su título */
 .page-head.pinned { position: sticky; z-index: 6; top: 0; margin: -14px calc(50% - 50vw) 2px; padding: 14px calc(50vw - 50%); }
+/* La cabecera con dibujo empieza en el borde de la pantalla, por debajo de la barra de arriba (.topbar) */
+.content .hero-head:not(.hero-sec) { --under: var(--bar-h); margin-top: calc(-1 * var(--top, 30px) - var(--bar-h)); border-top: 0; }
+.content .hero-head:not(.hero-sec) > .icon-btn { top: calc(14px + var(--bar-h)); }
+.content .hero-bar + .hero-head::before { height: calc(96px + var(--bar-h)); margin-bottom: calc(-96px - var(--bar-h)); }

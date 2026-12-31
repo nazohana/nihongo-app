@@ -446,7 +446,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .sub-body:has(+ .chev) { padding-right: 0; }
 
 /* Cabecera con ilustración a todo el ancho y el título en blanco encima, sobre un degradado que crece con él (HeroHeader) */
-.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: calc(min(clamp(250px, 68vw, 440px), 46vh) + 49px); --arch: 24px; margin: calc(-1 * var(--top, 30px)) calc(50% - 50vw) 0; border-top: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
+.hero-head { --shade: 58 30 18; position: relative; display: flex; align-items: flex-end; min-height: calc(min(clamp(250px, 68vw, 440px), 46vh) + 49px + var(--under, 0px)); --arch: 24px; margin: calc(-1 * var(--top, 30px)) calc(50% - 50vw) 0; border-top: var(--border); background: rgb(var(--shade)); color: #fff; overflow: hidden; }
 /* La redondez la lleva el contenido, no la cabecera: sube sobre ella con las dos esquinas de arriba redondeadas */
 .hero-head:not(.hero-sec)::after { content: ''; position: absolute; z-index: 1; inset: auto -2.5px -1px; /* el borde de los lados cae fuera de la pantalla: la curva acaba justo en el filo, sin un trozo recto que la corte */ height: calc(var(--arch) + 1px); box-sizing: border-box; border: var(--border); border-bottom: 0; border-radius: var(--arch) var(--arch) 0 0; background: var(--bg) var(--paper); }
 .hero-head > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
@@ -490,7 +490,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .quiz .hero-head-text { padding-left: var(--side); padding-right: var(--side); }
 /* A partir de un móvil grande, el texto a la izquierda y el dibujo a la derecha, fundido con el color: el título no le pisa la cara a nadie */
 @media (min-width: 460px) {
-  .hero-head { min-height: calc(min(clamp(220px, var(--W) * .42, 440px), 46vh) + 49px); }
+  .hero-head { min-height: calc(min(clamp(220px, var(--W) * .42, 440px), 46vh) + 49px + var(--under, 0px)); }
   .hero-sec { min-height: calc(min(clamp(200px, var(--W) * .4, 380px), 46vh) + 49px); }
   .hero-head > img { left: auto; right: var(--o); width: calc(var(--W) * .58); mask: linear-gradient(to right, transparent, #000 30%); }
   .hero-head > .hero-head-text { padding-right: calc(var(--o) + var(--W) * .53); padding-bottom: calc(clamp(16px, 3vw, 28px) + var(--arch)); background: none; }
