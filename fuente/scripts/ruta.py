@@ -7,8 +7,6 @@ Uso: python3 scripts/ruta.py <carpeta de los originales> [zonas]  (nihongo-app/r
 - tejados.png (tres, de arriba abajo, sobre fondo liso) → public/ruta/t-vocab.webp, t-grammar.webp y t-test.webp: el remate de cada carta
 La Ruta se recorre de abajo arriba: el río de abajo es el que se cruza al entrar en la zona, y su test final va en el del mapa de encima.
 El camino del dibujo se borra y se vuelve a pintar, con su misma textura, en zigzag: así las cartas quedan separadas. También escribe, en src/data/route.ts, ese camino (`road`), y el alto del mapa (`tall`) de cada zona. Los sitios del animal (`spot`) y del torii (`torii`) se ponen a mano."""
-import base64
-import io
 import json
 import re
 import sys
@@ -337,7 +335,7 @@ def repaved(a, old, points_of, gate=None):
     clean[inside] = clean[inside] * (1 - mix) + paint * mix
     return clean, new, points, spot, half
 
-blur, roads, spots = {}, {}, {}
+roads, spots = {}, {}
 steps_of = {z: len(re.findall(r"'[^']+'", names)) + 2 for z, names in re.findall(r"id: '(\w+)'.*?steps: \[(.*?)\]", Path('src/data/route.ts').read_text(), re.S)}
 ONLY = sys.argv[2:]  # para probar con algunas zonas
 for f in sorted(src.glob('zona-*.png')):
@@ -394,12 +392,6 @@ for f in sorted(src.glob('zona-*.png')):
     for k in range(TILES):
         part = done.crop((0, k * step, w, TALL if k == TILES - 1 else (k + 1) * step + LAP))
         (part if k == TILES - 1 else part.convert('RGB')).save(out / f'{name}-{k + 1}.webp', quality=62, method=6)
-    tiny = io.BytesIO()
-    done.convert('RGB').crop((0, 0, w, TALL - OVER)).resize((12, 21), Image.BOX).save(tiny, 'WEBP', quality=50, method=6)
-    blur[name] = 'data:image/webp;base64,' + base64.b64encode(tiny.getvalue()).decode()
-small = Path('src/data/routeBlur.ts')
-blur = {**dict(re.findall(r"(\w+): '(.*?)'", small.read_text())), **blur}
-small.write_text('/** Cada mapa de la Ruta en miniatura, hasta donde empieza el siguiente: se ve borroso mientras llega el de verdad. Lo escribe scripts/ruta.py */\nexport const BLUR: Record<string, string> = {\n' + ''.join(f"  {k}: '{v}',\n" for k, v in sorted(blur.items())) + '}\n')
 # Los caminos medidos se escriben en su sitio
 data = Path('src/data/route.ts')
 text = data.read_text()

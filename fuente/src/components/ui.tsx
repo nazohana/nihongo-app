@@ -81,9 +81,9 @@ export function LevelNum({ n }: { n: number }) {
   return <><span className="sr-only">Nivel {n}</span><span className={`knum ${text.length > 2 ? 'long' : ''}`} lang="ja" aria-hidden>{text}</span></>
 }
 
-/** Icono ilustrado (public/icons/<name>.webp). */
+/** Icono ilustrado (public/icons/<name>.webp). Pesan poco: se piden antes que los dibujos, para que las barras no salgan vacías */
 export function Icon({ name, size = 24, className = '' }: { name: string; size?: number; className?: string }) {
-  return <img className={`ico ${className}`} src={`./icons/${name}.webp`} width={size} height={size} alt="" draggable={false} />
+  return <img className={`ico ${className}`} src={`./icons/${name}.webp`} width={size} height={size} alt="" draggable={false} fetchPriority="high" />
 }
 
 /** Enseña y esconde la traducción. Es el único botón de traducir de la app: redondo, solo con el icono y, si hay botones de escuchar, en su fila y con su misma altura */

@@ -17,7 +17,6 @@ import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, opensAt, poin
 import { playPrize } from '../lib/sounds'
 import { getState, useStore, type State } from '../lib/store'
 import { artOf, loadRest, TILES, sideOf, tileBox, tileOf } from '../lib/routeArt'
-import { BLUR } from '../data/routeBlur'
 import { hasTorii, toriiId, toriiNo } from '../lib/torii'
 import { SkipAhead } from '../components/SkipAhead'
 import { useToday } from '../lib/today'
@@ -130,7 +129,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   /** Zona de la barra de arriba, que siempre está: cambia cuando el río pasa por el medio de la pantalla, donde queda la carta que toca, y a la vez que una se va entra la otra */
   const [seen, setSeen] = useState(() => Math.max(0, open.indexOf(at.topic)))
   const box = useRef<HTMLDivElement>(null)
-  /** Ha llegado ya un trozo del mapa (o ha fallado): hasta entonces no sale la barra */
+  /** Han llegado ya todos los dibujos que se ven al entrar: hasta entonces, un solo fondo gris con las cartas en gris encima (route.css), y no sale la barra */
   const [ready, setReady] = useState(false)
   useEffect(() => {
     const eye = new IntersectionObserver((l) => { const on = l.find((e) => e.isIntersecting); if (on) setSeen(+(on.target as HTMLElement).dataset.zone!) }, { root: box.current!.closest('main'), rootMargin: '-50% 0px -50% 0px' })
@@ -171,6 +170,21 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   useLayoutEffect(() => { if (count.current !== zones.length && next) goTo(next.id); count.current = zones.length }, [zones.length])
 
   useEffect(loadRest, [])
+  // Después de colocar el mapa y antes de pintar: si ya estaba todo, no se ve nada en gris. Cada dibujo que llega (o falla) queda marcado con data-in
+  useLayoutEffect(() => {
+    const map = box.current!.parentElement!, mark = (img: HTMLElement) => { img.dataset.in = '' }
+    const wait = new Set([...map.querySelectorAll('img')].filter((img) => {
+      if (img.complete) return mark(img)
+      const r = img.getBoundingClientRect()
+      return r.right > 0 && r.left < innerWidth && r.top < innerHeight && r.bottom > 0
+    }))
+    const show = () => setReady(true), limit = setTimeout(show, 8000)
+    const on = (e: Event) => { const img = e.target as HTMLImageElement; mark(img); if (wait.delete(img) && !wait.size) show() }
+    if (!wait.size) show()
+    map.addEventListener('load', on, true)
+    map.addEventListener('error', on, true)
+    return () => { clearTimeout(limit); map.removeEventListener('load', on, true); map.removeEventListener('error', on, true) }
+  }, [])
 
   // Al volver al mapa, ya sin ninguna ventana (nota, nivel, racha, omamori…), se avanza por pasos: la carta hecha se da la vuelta, el camino llega a la siguiente, esta crece y, por último, cambia el botón
   const live = useRef(state), timers = useRef<number[]>([])
@@ -243,7 +257,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   const said = view.phase ? view.from! : next
 
   return (
-    <div className="page route">
+    <div className={`page route ${ready ? '' : 'is-loading'}`}>
       <header className="zone-head">{zones.map(({ topic, zone }, i) => (
         <div key={zone.id} className={`zone-bar ${ready && i === seen ? 'on' : i < seen ? 'is-past' : ''}`}>
           <div className="zone-title">
@@ -259,10 +273,12 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
       <div className={`trip ${paused ? 'is-paused' : ''}`} ref={box} style={{ aspectRatio: `${WIDE} / ${height}` }}>
         {/* Cada mapa va encima del de la zona anterior, que asoma tras su río */}
         <div className="lands">{lands.map((zone, i) => (
-          <div key={i} className="land" style={{ ...band(i), zIndex: i, backgroundImage: `url(${BLUR[zone.id]})`, backgroundSize: `100% ${(stepOf(zone) / zone.tall) * 100}%` }}>
+          <div key={i} className="land" style={{ ...band(i), zIndex: i }}>
+            {/* Gris, de punta a punta, hasta que llega */}
+            <i className="land-wait" style={{ height: `${(stepOf(zone) / zone.tall) * 100}%` }} />
             <Sides n={sides} of={zone.id} />
             {/* Del de arriba del todo, solo los trozos que asoman */}
-            {Array.from({ length: TILES }, (_, k) => (i < last || ((k + 1) / TILES) * zone.tall > zone.tall - crest) && <img key={k} loading="lazy" style={tileBox(k, zone)} src={tileOf(zone.id, k)} onLoad={() => setReady(true)} onError={() => setReady(true)} alt="" draggable={false} />)}
+            {Array.from({ length: TILES }, (_, k) => (i < last || ((k + 1) / TILES) * zone.tall > zone.tall - crest) && <img key={k} loading="lazy" style={tileBox(k, zone)} src={tileOf(zone.id, k)} alt="" draggable={false} />)}
           </div>
         ))}</div>
         {/* El camino, debajo de todas las cartas: el de una zona acaba en el puente de la siguiente */}
