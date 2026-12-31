@@ -5,7 +5,7 @@ import { topicsOf, coverOf } from '../data/topics'
 import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
 import type { Topic, Subtopic } from '../lib/types'
 import { cutOf, patternOf } from '../lib/pattern'
-import { HeroHeader, Icon, Progress, Cover, PickGrid, Grade, ImgTag } from '../components/ui'
+import { Named, HeroHeader, Icon, Progress, Cover, PickGrid, Grade, ImgTag } from '../components/ui'
 import { SUB_DESC } from '../data/subinfo'
 import { ExamSection, PracticeCard } from '../components/ExamCard'
 import { Markdown } from '../components/Markdown'
@@ -192,8 +192,7 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
                 <Cover id={t.id} tag={last((key) => key.startsWith(t.id)) ? 'A medias' : complete ? '✓ Completada' : undefined} />
                 <Grade pct={completed[t.id]} />
                 <span className="tc-body">
-                  <span className="tc-title">{t.title}</span>
-                  <span className="tc-jp" lang="ja"><Ja text={t.jp} /></span>
+                  <span className="tc-title"><Named title={t.title} jp={t.jp} /></span>
                   <span className="tc-bar"><span style={{ width: `${complete ? 100 : (done / t.subtopics.length) * 100}%` }} /></span>
                   {!complete && <span className="tc-meta">{done}/{t.subtopics.length} subtemas</span>}
                 </span>

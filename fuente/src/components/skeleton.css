@@ -9,7 +9,7 @@
 /* El dibujo, un bloque; el texto, una barra por línea */
 [data-sk] :is(.sub-img, .cover, .shop-art, .reel-art, .rank-photo, .rank-place) { background-color: var(--bone) !important; }
 [data-sk] .weekly-cards :is(.sub-card, .shop-card, .reel-card) { background-color: #e2dfd9 !important; border-color: #aca8a1 !important; }
-[data-sk] :is(h1, h2, h3, p, .li-title, .sub-desc, .li-sub, .tc-title, .tc-jp, .tc-meta, .shop-info b, .shop-info small, .rank-main b, .rank-main small, .rank-xp b, .weekly-over) { width: fit-content; max-width: 100%; border-radius: 6px; background: repeating-linear-gradient(var(--bone) 0 calc(1lh - 5px), transparent calc(1lh - 5px) 1lh) !important; }
+[data-sk] :is(h1, h2, h3, p, .li-title, .sub-desc, .li-sub, .tc-title, .tc-meta, .shop-info b, .shop-info small, .rank-main b, .rank-main small, .rank-xp b, .weekly-over) { width: fit-content; max-width: 100%; border-radius: 6px; background: repeating-linear-gradient(var(--bone) 0 calc(1lh - 5px), transparent calc(1lh - 5px) 1lh) !important; }
 [data-sk] .rank-photo { border-radius: 50%; }
 [data-sk] .btn { background-color: var(--bone) !important; }
 [data-sk] :is(.link, .deadline, .tag, .bubble span, .mission-bar, .tc-bar) { background-color: transparent !important; text-decoration-color: transparent !important; }

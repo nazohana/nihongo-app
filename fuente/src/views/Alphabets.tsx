@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { WeeklyModule } from '../components/Weekly'
-import { Chev, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
+import { Named, Chev, HeroHeader, Progress, Icon, PickGrid, ImgTag } from '../components/ui'
 import { PickingBar, PickingLink, usePicking, type Picking } from '../components/Picking'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
@@ -74,8 +74,7 @@ export function AlphabetsView({ start, only, onBack }: { start: StartQuiz; only?
             <button key={s.id} className="sub-card" onClick={() => setMode(s.id)}>
               <span className="sub-img"><img src={`./cards/${s.img}.webp`} alt="" /><ImgTag text={last((key) => key.startsWith(s.id)) ? 'A medias' : done === s.groups.length ? '✓ Completado' : `${done}/${s.groups.length} grupos`} /></span>
               <span className="sub-body">
-                <span className="alpha-jp" lang="ja"><Ja text={s.jp} /></span>
-                <span className="li-title">{s.title}</span>
+                <span className="li-title"><Named title={s.title} jp={s.jp} /></span>
                 <span className="sub-desc">{s.desc}</span>
               </span>
               <Chev />
