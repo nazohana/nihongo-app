@@ -13,11 +13,13 @@ const STRIPE = 8, STEP_MS = 220
 const FRAME_MS = 32
 /** Cada cuánto se mira si algo tapa la barra (una ventana, un test o la pantalla de inicio) */
 const LOOK_MS = 300
-/** Cerca del verde de siempre (--xp-bar, #58a618): el X2 tira un poco a azulado y el X3, a lima */
+/** Cerca del verde de siempre (--xp-bar, #58a618): el X2 tira un poco a azulado y el X3, a lima. `dots`: los dos tonos de sus franjas sueltas, azules o lilas, como su bebida */
 const COLORS = {
-  2: { glow: '52, 178, 110', core: '232, 255, 236', from: [122, 196, 88], to: [48, 144, 70] },
-  3: { glow: '178, 214, 48', core: '252, 255, 224', from: [166, 208, 66], to: [76, 152, 24] },
+  2: { glow: '52, 178, 110', core: '232, 255, 236', from: [122, 196, 88], to: [48, 144, 70], dots: ['#5fb0d2', '#8accdf'] },
+  3: { glow: '178, 214, 48', core: '252, 255, 224', from: [166, 208, 66], to: [76, 152, 24], dots: ['#a98bd3', '#c6b0e2'] },
 }
+/** Dónde van las franjas sueltas en cada onda, de 0 a 1: cambia de una a la siguiente, para que no parezcan un patrón */
+const DOTS = [[.2, .65], [.35, .85], [.1, .5, .75]]
 /** Secciones en las que ya han salido los rayos desde que se abrió la app */
 const shown = new Set<string>()
 
@@ -56,13 +58,14 @@ function slice(line: Point[], from: number, to: number): Point[] {
   return [at(from), ...line.filter((_, i) => i / n > from && i / n < to), at(to)]
 }
 
-/** Tinta plana de cada franja de una onda: se oscurece poco a poco hacia la derecha y vuelve al claro en unas pocas */
-function makeInks({ from, to }: { from: number[]; to: number[] }, n: number): string[] {
+/** Tinta plana de cada franja de tres ondas seguidas: cada una se oscurece poco a poco hacia la derecha y vuelve al claro en unas pocas, con alguna franja suelta de otro color */
+function makeInks({ from, to, dots }: { from: number[]; to: number[]; dots: string[] }, n: number): string[] {
   const back = Math.round(n / 5), top = n - 1 - back
-  return Array.from({ length: n }, (_, i) => {
+  const wave = Array.from({ length: n }, (_, i) => {
     const t = i <= top ? i / top : 1 - (i - top) / (back + 1)
     return `rgb(${from.map((v, k) => Math.round(v + (to[k] - v) * t)).join(', ')})`
   })
+  return DOTS.flatMap((at, w) => { const inks = [...wave]; at.forEach((a, i) => { inks[Math.floor(a * n)] = dots[(w + i) % 2] }); return inks })
 }
 
 /**
