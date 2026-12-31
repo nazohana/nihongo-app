@@ -1,9 +1,9 @@
 /* ---------- Perlas: barra superior y contador ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Nivel, racha, repaso y perlas, con el mismo espacio entre ellos. Si no caben, se acorta la barra de nivel. */
-/* Sin fondo: va por encima del contenido, que pasa por debajo. --bar-h: lo que tapa */
+/* Va por encima del contenido, que pasa por debajo desenfocado, con un velo blanco (el mismo que VEIL, en lib/topTone.ts). --bar-h: lo que tapa */
 .app { --bar-h: calc(48px + var(--safe-top)); }
-.topbar { position: absolute; z-index: 7; inset: 0 0 auto; height: var(--bar-h); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(6px + var(--safe-top)) max(48px, 50vw - 384px, env(safe-area-inset-right)) 6px max(48px, 50vw - 384px); }
+.topbar { position: absolute; z-index: 7; inset: 0 0 auto; height: var(--bar-h); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(6px + var(--safe-top)) max(48px, 50vw - 384px, env(safe-area-inset-right)) 6px max(48px, 50vw - 384px); background: rgb(255 255 255 / .2); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 /* Sobre un fondo oscuro (lib/topTone.ts): trazos, sombras y textos en blanco, y rellenos oscuros */
 .topbar [data-tone='dark'] { --ink: #fff; --border: 2.5px solid #fff; --card: #2a1d16; color: #fff; }
 .topbar [data-tone='dark'] .bar { background: #2a1d16 !important; }

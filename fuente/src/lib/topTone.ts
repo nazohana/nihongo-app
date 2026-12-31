@@ -1,5 +1,5 @@
 /**
- * La barra de arriba no lleva fondo: cada elemento mira lo que tiene debajo y, si es oscuro, se pone en claro (data-tone="dark", en shop.css).
+ * La barra de arriba deja ver lo que pasa por debajo: cada elemento mira lo que tiene debajo y, si es oscuro, se pone en claro (data-tone="dark", en shop.css).
  * Se mira al deslizar y, por si ha cambiado otra cosa (pestaña, página, una imagen que llega), dos veces por segundo.
  */
 const EVERY = 500
@@ -10,7 +10,11 @@ const SIZE = 24
 
 type Rgba = [number, number, number, number]
 const lin = (v: number) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
-const light = ([r, g, b]: Rgba) => .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b)
+/** El velo blanco de la barra (.topbar, en shop.css) */
+const VEIL = .2
+const veiled = (v: number) => lin(v + (255 - v) * VEIL)
+/** Luminosidad de un color visto a través de la barra */
+const light = ([r, g, b]: Rgba) => .2126 * veiled(r) + .7152 * veiled(g) + .0722 * veiled(b)
 
 const colors = new Map<string, Rgba>()
 /** Un color de getComputedStyle: rgb(), rgba() o color(srgb …) */
