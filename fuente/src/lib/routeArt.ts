@@ -12,6 +12,8 @@ import { hasTorii, toriiImg } from './torii'
 export const TILES = 3
 const LAP = 4
 export const tileOf = (zone: string, k: number) => `./ruta/${zone}-${k + 1}.webp`
+/** Lo que sigue a cada dibujo por los lados, en pantallas más anchas que el mapa (scripts/lados_ruta.py) */
+export const sideOf = (name: string, side: 'izq' | 'der') => `./ruta/${name}-${side}.webp`
 /** Sitio de un trozo dentro de su mapa, en % */
 export const tileBox = (k: number, { tall }: Zone) => ({ top: `${(k / TILES) * 100}%`, height: `${(1 / TILES + (k < TILES - 1 ? LAP / tall : 0)) * 100}%` })
 export const artOf = (s: Step) => (s.kind === 'torii' ? toriiImg(s.id) : s.kind === 'test' ? './ruta/a-castillo.webp' : `./ruta/c-${s.kind === 'vocab' ? s.topic.id : s.id}.webp`)
