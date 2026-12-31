@@ -3,6 +3,9 @@ import type { StartQuiz } from '../App'
 import { subTest } from '../lib/lesson'
 import { pillPattern } from '../lib/pattern'
 import { feedPill, type Pill } from '../lib/pill'
+import { giveDayPiece, piecesOf } from '../lib/pearls'
+import { countReel, getState } from '../lib/store'
+import { DayGoal } from './DayGoal'
 import { MiniPill } from './MiniPill'
 import './reels.css'
 import './reels-feed.css'
@@ -13,6 +16,8 @@ type FeedItem = { id: string; pill: Pill }
 const MORE = 15, AHEAD = 5
 /** Deslizamientos seguidos hacia atrás con los que sale «Volver al principio» */
 const UPS = 5
+/** Lo que se ve la celebración del día antes de que salga su pieza */
+const PARTY_MS = 4500
 
 /** Los siguientes, sin fin */
 const more = (from: number) => Array.from({ length: MORE }, (_, i): FeedItem => ({ id: `${from + i}`, pill: feedPill() }))
@@ -23,7 +28,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
  * La pestaña Reels: ocupa toda la pantalla menos la barra de abajo, y cada gesto pasa a otro. Solo preguntas, sin fin: las lecciones y los módulos están en Home.
  * Al volver al principio con la barra, o al tocar su pestaña, todo se sortea otra vez.
  */
-export function ReelsFeed({ start, home, seen }: { start: StartQuiz; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; /** Es la pestaña que se ve, sin un test encima */ seen: boolean }) {
+export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; /** Es la pestaña que se ve, sin un test encima */ seen: boolean; /** Empieza o acaba la celebración del día */ onParty: (on: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [items, setItems] = useState(() => more(0))
   /** Cambia al empezar de nuevo, para que las mini pills no conserven su respuesta */
@@ -93,6 +98,21 @@ export function ReelsFeed({ start, home, seen }: { start: StartQuiz; /** Cambia 
     return () => removeEventListener('keydown', onKey)
   }, [seen])
 
+  /** La respuesta que completa el día lo celebra en la barra de arriba, y la pieza sale después */
+  const party = useRef(0)
+  useEffect(() => () => clearTimeout(party.current), [])
+  const count = () => {
+    const before = piecesOf(getState()), days = getState().days.length
+    countReel()
+    if (getState().days.length === days) return
+    onParty(true)
+    party.current = window.setTimeout(() => {
+      const pieces = piecesOf(getState())
+      if (pieces > before) giveDayPiece(pieces)
+      onParty(false)
+    }, PARTY_MS)
+  }
+
   const back = ups >= UPS
   return (
     <div className="reels-feed">
@@ -103,11 +123,12 @@ export function ReelsFeed({ start, home, seen }: { start: StartQuiz; /** Cambia 
           return (
             <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={pillPattern(pill)}>
               {/* La respondida sigue montada, para que esté igual al volver atrás */}
-              {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MiniPill place="reels" first={pill} on={on && seen} onAnswer={() => setAnswered((all) => new Set(all).add(x.id))} onEnd={() => next(i)} onLesson={lesson && (() => start(subTest(lesson)))} /></div>}
+              {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MiniPill place="reels" first={pill} on={on && seen} onAnswer={() => { count(); setAnswered((all) => new Set(all).add(x.id)) }} onEnd={() => next(i)} onLesson={lesson && (() => start(subTest(lesson)))} /></div>}
             </section>
           )
         })}
       </div>
+      <DayGoal />
       {/* Igual que la de la zona en la Ruta */}
       <button className={`zone-bar feed-bar ${back ? 'on' : ''}`} inert={!back} onClick={() => restart()}>
         <img src="./icons/reels.webp" alt="" />
