@@ -48,14 +48,16 @@
 /* Mientras llegan los dibujos: el mapa, un solo paisaje gris de lado a lado (scripts/mapa_gris.py), que se repite cada dos anchos del mapa; las cartas y sus nombres, en gris (los grises de skeleton.css). Las que faltan al moverse por el mapa, igual */
 .page.route.is-loading, .land-wait { background: #d8d5cf url(./mapa-gris.svg) 50% 0 / calc(var(--wide) * 2) auto; }
 .page.route.is-loading { animation: map-beat 1.5s ease-in-out infinite; }
-.is-loading :is(.lands, .trip-top, .trip-foot, .trip-clouds, .route-line), .land img:not([data-in]) { opacity: 0; }
+/* El camino, el de verdad pero entero y en gris */
+.is-loading .route-line .line-todo { stroke: #efece7; stroke-width: 44; stroke-dasharray: none; opacity: 1; }
+.is-loading :is(.lands, .trip-top, .trip-foot img, .trip-clouds, .line-done), .land img:not([data-in]) { opacity: 0; }
 .land-wait { position: absolute; top: 0; left: -100vw; right: -100vw; }
 .land:not(:has(img:not([data-in]))) .land-wait { display: none; }
 .step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-tile { border-color: #98938a !important; border-radius: var(--corner, 15px) !important; background: #aeaaa2 !important; box-shadow: none !important; }
 .step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-tile::before, .step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-tile.step-tile.step-tile::after { display: none; }
 .step:is(.is-loading *, :has(.step-tile img:not([data-in]))) :is(.step-tile > *, .step-roof, .grade) { visibility: hidden; }
 .step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-name { border-image-source: none !important; border-radius: 6px; background: #aeaaa2 !important; color: transparent; filter: none !important; }
-@keyframes map-beat { 50% { background-color: #e2dfd9; } }
+@keyframes map-beat { 50% { background-color: #dedbd5; } }
 
 /* Punto del camino: una ficha cuadrada con canto, como la del test, y el nombre debajo */
 .step { position: absolute; left: 0; top: 0; translate: -50% calc(var(--coin) / -2); width: var(--coin); display: flex; flex-direction: column; align-items: center; }
