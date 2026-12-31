@@ -197,9 +197,18 @@ export function stopPrizes() {
   outs = []
 }
 
-/** Capas que suenan encima del taiko según la animación que salga (layerOf, en lib/animos.ts). Las crea scripts/capas.py, cada una con el compás de su animación, así que empiezan a la vez que ella. */
-export type Layer = 'guitarra' | 'shamisen' | 'canto' | 'ninja' | 'espada' | 'golpe' | 'mazo' | 'baila' | 'baila-neko' | 'baila-kasa' | 'palillos' | 'tamborilero' | 'comer' | 'comer-neko' | 'aseo' | 'caja'
-  | 'triste' | 'enfadado' | 'enfadado-kasa' | 'enfadado-cara' | 'enfadado-neko' | 'agotado' | 'agotado-lento' | 'agotado-cara' | 'rebote' | 'cascabel' | 'suave'
+/** Capas que suenan encima del taiko según la animación que salga (layerOf, en lib/animos.ts). Las crea scripts/capas.py, cada una con el compás de su animación, así que empiezan a la vez que ella. Al lado, lo que dura cada una, en ms. */
+const LAYER_MS = {
+  guitarra: 4900, shamisen: 4600, canto: 4500, ninja: 3300, espada: 4500, golpe: 3700, mazo: 3600, baila: 4540, 'baila-neko': 4380,
+  'baila-kasa': 3980, palillos: 3500, tamborilero: 3900, comer: 4200, 'comer-neko': 4460, aseo: 3100, caja: 5000, triste: 3900, enfadado: 4350,
+  'enfadado-kasa': 3550, 'enfadado-cara': 2850, 'enfadado-neko': 6000, agotado: 5800, 'agotado-lento': 7300, 'agotado-cara': 3500, rebote: 3300, cascabel: 3500, suave: 3700,
+}
+export type Layer = keyof typeof LAYER_MS
+/** Lo que duran las grabaciones, en ms (con los .1 s que tarda en entrar el taiko): al acabar la música, el espíritu deja de repetirse (`until`, en Animo.tsx) */
+const TAIKO_MS = 4300, VICTORY_MS = 5800
+/** Cuándo se acaba la música del resultado y la de subir de nivel, que empieza al parar la barra */
+export const resultMusicMs = (layer?: Layer) => Math.max(TAIKO_MS, layer ? LAYER_MS[layer] : 0)
+export const levelMusicMs = (layer?: Layer) => Math.max(BAR_MS + VICTORY_MS, layer ? LAYER_MS[layer] : 0)
 /** Hace sonar una capa desde ya. Si tarda en cargar, entra por donde vaya la animación. */
 export async function playLayer(name: Layer) {
   if (!ctx || !getSettings().prizeSounds || isAudioOff() || document.hidden) return

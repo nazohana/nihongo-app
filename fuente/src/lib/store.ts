@@ -17,10 +17,13 @@ export interface Settings {
   fontLevel: number
 }
 
+/** Aciertos seguidos en Repaso para que algo salga de la lista */
+export const REVIEW_HITS = 3
+
 export interface ReviewEntry {
   ref: ItemRef
   fails: number
-  /** aciertos seguidos en Repaso; con 2 sale de la cola */
+  /** aciertos seguidos en Repaso; con REVIEW_HITS sale de la cola */
   streak: number
   last: number
   /** palabra marcada a mano desde un enunciado */
@@ -215,7 +218,7 @@ export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean, ar
       } else if (e && inReview) {
         e.streak++
         e.last = Date.now()
-        if (e.streak >= 2) delete s.review[k]
+        if (e.streak >= REVIEW_HITS) delete s.review[k]
       }
     }
   })
@@ -233,7 +236,7 @@ export function forgive(missed: Missed, ok: boolean, inReview: boolean) {
       const e = s.review[k]
       if (!e) continue
       const fails = e.fails - 1, now = streak + (ok && inReview ? 1 : 0)
-      if ((fails <= 0 && !e.marked) || now >= 2) delete s.review[k]
+      if ((fails <= 0 && !e.marked) || now >= REVIEW_HITS) delete s.review[k]
       else s.review[k] = { ...e, fails: Math.max(0, fails), streak: now, last: Date.now() }
     }
   })
