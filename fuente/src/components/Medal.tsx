@@ -6,6 +6,7 @@ const LOOSE = {
   pieza: ['./spirits/pieza.webp', '#628f94'], onigiri: ['./spirits/comida/onigiri.webp', '#709192'], dango: ['./spirits/comida/dango.webp', '#d29588'],
   x2: ['./shop/x2.webp', '#d3b177'], x3: ['./shop/x3.webp', '#cfa54b'], protector: ['./shop/protector-suelto.webp', '#7e9e92'], bolsa: ['./shop/bolsa-suelto.webp', '#7e9e92'],
   'examen-n5': ['./shop/examen-n5-suelto.webp', '#c57963'], 'examen-n4': ['./shop/examen-n4-suelto.webp', '#cfa54b'],
+  'perlas-50': ['./shop/perlas-50.webp', '#709192'], 'perlas-150': ['./shop/perlas-150.webp', '#88a694'], 'perlas-500': ['./shop/perlas-500.webp', '#d29588'], 'perlas-2000': ['./shop/perlas-2000.webp', '#cfa54b'],
   pergamino: ['./shop/pergamino.webp', '#88a694'], microfono: ['./shop/microfono.webp', '#d29588'],
 } as const
 export type LooseId = keyof typeof LOOSE
