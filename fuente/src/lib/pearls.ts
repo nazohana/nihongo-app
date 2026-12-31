@@ -248,6 +248,12 @@ export function boostStart(day = nextBoost(), now = new Date()) {
   const left = Math.round((at.getTime() - new Date(now).setHours(12, 0, 0, 0)) / 864e5)
   return `${left <= 1 ? 'mañana' : `el ${at.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}`} a las 0:00`
 }
+/** Lo que se dice al conseguirla. La de un omamori dorado puede ser para otro día */
+export function boostJoy(n: Boost, day = nextBoost(), now = new Date()) {
+  const at = new Date(day + 'T12:00'), left = Math.round((at.getTime() - new Date(now).setHours(12, 0, 0, 0)) / 864e5)
+  const what = `¡Disfruta del ${n === 3 ? 'triple' : 'doble'} de experiencia`
+  return left === 1 ? `${what} a partir de mañana durante todo el día!` : left < 1 ? `${what} durante todo el día de hoy!` : `${what} durante todo el ${at.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}!`
+}
 
 /* ---------- estado de las ventanas ---------- */
 export function slot<T>() {
