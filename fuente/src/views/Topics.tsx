@@ -283,7 +283,7 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
 export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub: Subtopic; start: StartQuiz; onBack: () => void }) {
   const state = useStore((s) => s), pct = state.completed[sub.id], now = useMemo(() => lessonPrices(state).get(sub.id), [state, sub])
   // Recién pagada sigue en sepia hasta que se cierra su ventana, que es la que enseña cómo se abre
-  const paying = useCart()?.lesson, held = useRef(now)
+  const paying = useCart()?.unlock, held = useRef(now)
   if (!paying) held.current = now
   const price = held.current, left = useLefts(start).of(sub.id)
   return (

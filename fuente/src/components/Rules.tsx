@@ -7,7 +7,7 @@ import { BAD_EXAM, GREAT_STREAK, HUNGER_MAX } from '../lib/spirits'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DUEL_DECLINED, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { DIRECT_IN, DIRECT_PEARLS, INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
-import { PRACTICES, REST } from '../lib/missions'
+import { PRACTICES } from '../lib/missions'
 import { WEEKLY_TIMES, EXAM_CHANCE, LEVEL_PEARLS, OMAMORI, PEARL_PCT, PIECE_CHANCE, SAVE_DAYS, X2_CHANCE, type OmamoriColor } from '../lib/pearls'
 import { INVITE_MAX, INVITE_PEARLS } from '../lib/invite'
 import { JLPT_LENGTH, JLPT_MIN } from '../lib/jlpt'
@@ -88,7 +88,7 @@ export function Rules() {
         <li>En la del duelo tienes que retar tú. Tu primer test de la semana contra un rival vale por {WEEKLY_TIMES}, y el omamori dorado llega al ganar. Si pierdes, o si no aceptan el reto, puedes retar a otro.</li>
         <li>El test de alfabeto es el primer grupo que aún no tienes completado: primero los de katakana y, al subir de nivel, los de kanji. El de vocabulario es la primera categoría sin completar.</li>
         <li>«Solo el …% acierta todo» es una estimación: sale de 50 partidas simuladas de esa misión y no cambia en toda la semana. También lo es el «acierto medio estimado» de los reels de Temas.</li>
-        <li>Toca el título de las misiones en Temas para abrir su página. Ahí puedes cambiar una que no hayas hecho por otra al azar, por {PRICES.swap} perlas. La que quitas no vuelve a salir en las próximas {REST} semanas; por eso, si cambias varias, puede que no queden más hasta otro lunes.</li>
+        <li>Toca el título de las misiones en Temas para abrir su página. Ahí puedes desbloquear, una vez por semana, otras tres por {PRICES.missions} perlas. Se suman a las primeras, dan los mismos premios y tienen la misma duración: acaban el lunes, las desbloquees el día que las desbloquees. Solo cuenta lo que hagas desde ese momento.</li>
         <li>En las secciones de karaoke y de historietas están las de todo el mes, hasta cuatro. Las que faltan dicen qué lunes se abren. Una de otra semana la puedes hacer durante ese mes.</li>
       </ul>
 

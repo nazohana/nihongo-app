@@ -325,7 +325,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
 /** Compra de un producto: una hoja desde abajo con lo justo para decidir y, al pagar, su ventana de premio. `onPlace` lleva a la sección de Home en la que está lo comprado. */
 export function BuyModal({ onPlace }: { onPlace: (id: 'karaoke' | 'historietas') => void }) {
   const p = useCart()
-  if (p?.lesson) return <Unlock key={p.key} p={p} />
+  if (p?.unlock) return <Unlock key={p.key} p={p} />
   return p ? <Buy key={p.key} p={p} onPlace={onPlace} /> : null
 }
 

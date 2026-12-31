@@ -49,7 +49,9 @@
  *   compra/cancion/<id>/<lunes>  canción desbloqueada y la semana en que se compró (las de antes de la v71, sin ella)
  *   compra/historieta/<id>/<lunes>  ídem, historieta
  *   compra/leccion/<id>          lección suelta de una ruta sin abrir, desde el buscador de los reels (lib/modules.ts)
- *   compra/mision/<lunes>/<n>/<tipo>/<otro>  n-ésima misión semanal cambiada esa semana, y por cuál (lib/missions.ts)
+ *   compra/misiones/<lunes>     otras tres misiones para esa semana (lib/missions.ts)
+ *   misiones/<lunes>/<at>        cuándo se desbloquearon: solo cuenta lo hecho desde entonces; siempre 0 perlas
+ *   compra/mision/<lunes>/<n>/<tipo>/<otro>  de cuando se podía cambiar una misión por otra, hasta la v499: n-ésima cambiada esa semana, y por cuál
  *   compra/experiencia/<id>/<AAAA-MM>  experiencia (EXPERIENCES, en data/shop.ts) conseguida ese mes: una vez al mes cada una
  *   parada/<id del paso>         omamori dorado de una lección de la Ruta hecha desde la tarjeta de Home, con sus perlas; 0 si trajo otra cosa
  *   regalo/<AAAA-MM-DD>          perlas gratis de ese día, en las gangas de la portada (lib/deals.ts)
@@ -192,7 +194,7 @@ const EXPERIENCE = `${BUY}experiencia/`
 /** Una experiencia en el mes de ese día: el día 1 es otra clave, así que se puede volver a conseguir */
 export const experienceKey = (id: string, day = studyDay()) => `${EXPERIENCE}${id}/${day.slice(0, 7)}`
 
-/** Compra si no se tiene ya y hay perlas suficientes. `deal`: clave de su ganga, que solo vale una vez. */
+/** Compra si no se tiene ya y hay perlas suficientes. `deal`: clave de su ganga, u otra que se apunta a la vez, que solo vale una vez. */
 export function buy(key: string, price: number, deal?: string): boolean {
   const { pearls } = getState()
   // Cuenta desde que se paga, no desde que se vio en la tienda
@@ -269,7 +271,7 @@ export function slot<T>() {
 }
 
 /** Compra que se está confirmando (BuyModal, en components/Shop.tsx) */
-export interface Product { key: string; price: number; /** Si es una ganga (lib/deals.ts): su clave, el precio de antes y el descuento en % */ deal?: { key: string; was: number; off: number }; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Bebida de experiencia (components/Gourd.tsx) */ boost?: Boost; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Al comprarlo, otro dibujo y otro título */ after?: string; done?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** Lo que dice el botón antes del precio, si no es «Comprar» */ verb?: string; /** Lo que se hace con lo comprado: su botón, al dar las gracias */ go?: { label: string; run: () => void }; /** Lo que ya se tiene de esto y se puede usar sin comprar más */ mine?: { label: string; run: () => void }; /** Una lección bloqueada: con su propia ventana (components/Unlock.tsx) */ lesson?: true }
+export interface Product { key: string; price: number; /** Si es una ganga (lib/deals.ts): su clave, el precio de antes y el descuento en % */ deal?: { key: string; was: number; off: number }; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Bebida de experiencia (components/Gourd.tsx) */ boost?: Boost; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Al comprarlo, otro dibujo y otro título */ after?: string; done?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** Lo que dice el botón antes del precio, si no es «Comprar» */ verb?: string; /** Lo que se hace con lo comprado: su botón, al dar las gracias */ go?: { label: string; run: () => void }; /** Lo que ya se tiene de esto y se puede usar sin comprar más */ mine?: { label: string; run: () => void }; /** Una lección o unas misiones bloqueadas: con su propia ventana (components/Unlock.tsx) */ unlock?: 'lección' | 'misiones'; /** Otra clave que se apunta al pagar, siempre con 0 perlas */ mark?: string }
 const cart = slot<Product>()
 export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use

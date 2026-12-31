@@ -66,6 +66,28 @@ for f in sorted(src.glob('zonas-*.png'), key=lambda f: -f.stem.count('-')):
     zone(im.crop((mid, 0, im.width, im.height)), names[1])
 
 
+def unlocking():
+    """«Desbloquea nuevas misiones»: el gato y la misión que levita (desbloqueo.png, ya sin fondo), sobre el suelo; y suelto, para la ventana de pago."""
+    im = Image.open(src / 'desbloqueo.png').convert('RGBA')
+    im = im.crop(im.getchannel('A').point(lambda v: 255 * (v > 60)).getbbox())
+    small = im.copy()
+    small.thumbnail((720, 720), Image.LANCZOS)
+    small.save('public/media/desbloqueo-suelto.webp', quality=86, method=6)
+    k = min(980 / im.width, 722 / im.height)
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    out, big = Image.new('RGBA', (1792, 768)), Image.new('L', (1792 * 2, 768 * 2))
+    ImageDraw.Draw(big).ellipse([720 * 2, 676 * 2, 1752 * 2, 760 * 2], fill=255)
+    floor = Image.new('RGBA', out.size, (49, 37, 84, 255))
+    floor.putalpha(big.resize(out.size, Image.LANCZOS))
+    out.alpha_composite(floor)
+    out.alpha_composite(im, (1236 - im.width // 2, 728 - im.height))
+    out.save('public/media/desbloqueo.webp', quality=86, method=6)
+
+
+if (src / 'desbloqueo.png').exists():
+    unlocking()
+
+
 def popped(a, line, keep, low=26, high=60):
     """La lámina con la parte de encima de la línea sin fondo: ahí solo quedan las piezas que pasan por los puntos `keep`."""
     a = a.astype(np.float32)
