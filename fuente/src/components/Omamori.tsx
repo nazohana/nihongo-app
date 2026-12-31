@@ -3,7 +3,7 @@ import { useBack } from '../lib/back'
 import { topicsOf } from '../data/topics'
 import { Ja } from '../lib/furigana'
 import { photoImg } from '../lib/photo'
-import { clearOmamori, useOmamori, boostStart } from '../lib/pearls'
+import { clearOmamori, useOmamori, boostJoy } from '../lib/pearls'
 import { EXAM_ART, omamoriImg, topicIcon, topicTitle } from './LevelPath'
 import { photoName, Summon } from './Badges'
 import { CountUp, PearlRain, START_MS } from './Pearls'
@@ -172,12 +172,12 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
             ) : gift.x3 ? (
               <>
                 <BoostPrize n={3} />
-                <p className="party-text">No empieza ahora: se activa {boostStart(gift.x3)} y dura 24 horas. Todos tus tests darán el triple.</p>
+                <p className="party-text">{boostJoy(3, gift.x3)}</p>
               </>
             ) : gift.x2 ? (
               <>
                 <BoostPrize n={2} />
-                <p className="party-text">No empieza ahora: se activa {boostStart()} y dura 24 horas. Todos tus tests darán el doble.</p>
+                <p className="party-text">{boostJoy(2)}</p>
               </>
             ) : gift.protector ? (
               <>
