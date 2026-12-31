@@ -1,6 +1,6 @@
 /* Hoja de «En ruta» al superar una carta (PathSheet.tsx): el mapa ocupa toda la pantalla y el texto va abajo, sobre un velo */
-.way-sheet { position: fixed; z-index: 60; inset: 0; overflow: hidden; background: #a9bd72; color: var(--ink); animation: pill-fade .3s ease-out both; }
-.way-world { position: absolute; top: 0; left: 0; height: 0; transform-origin: 0 0; transition: transform 1.2s cubic-bezier(.5, 0, .2, 1); }
+.way-sheet { position: fixed; z-index: 60; inset: 0; overflow: hidden; background: var(--bg); color: var(--ink); }
+.way-world { position: absolute; top: 0; left: 0; height: 0; transform-origin: 0 0; transition: transform 1.2s cubic-bezier(.5, 0, .2, 1); animation: pill-fade .3s ease-out both; }
 .way-land, .way-line { position: absolute; left: 0; width: 100%; }
 .way-land img { position: absolute; left: 0; width: 100%; }
 .way-line { overflow: visible; }
