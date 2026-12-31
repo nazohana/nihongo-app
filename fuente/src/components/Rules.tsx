@@ -175,7 +175,7 @@ export function Rules() {
         <li>Un protector de racha la mantiene un día que no estudies. Se gasta solo, uno por cada día, y vale para rachas de 2 días o más. Los días protegidos no la cortan, pero tampoco suman.</li>
         <li>Si faltas más días que protectores tienes, la racha se corta y no se gasta ninguno. Tienes {SAVE_DAYS} días para conseguir los que faltan: en cuanto los tengas, se recupera sola.</li>
         <li>Cada mes que abres la app recibes un protector gratis, desde tu primer día de estudio. En la tienda puedes comprar más, y también salen en los omamoris verdes y dorados. Todos se guardan sin caducar.</li>
-        <li>La llama de arriba está triste hasta que terminas el primer test del día. Al tocarla se abre el calendario: punto naranja en los días de tu racha actual y punto verde en cada día de estudio.</li>
+        <li>La llama de arriba está triste hasta que terminas el primer test del día. Al tocarla se abre el calendario: punto naranja en los días de tu racha actual, punto azul en los que salvó un protector y punto verde en cada día de estudio.</li>
       </ul>
 
       <h4>Ranking del mes y marcos</h4>

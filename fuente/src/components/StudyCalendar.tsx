@@ -4,7 +4,7 @@ import { adherence, longestStreak } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { nextLesson } from '../lib/lesson'
 import { newProtectors, protectors, seeProtectors, useDone } from '../lib/pearls'
-import { streakDays, streakRun, useStore } from '../lib/store'
+import { CHANGE_DAY, streakDays, streakRun, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { monthCells, monthLabel } from '../lib/year'
 import { Notice } from './Notice'
@@ -47,7 +47,7 @@ export function StreakChip({ onClick }: { onClick: () => void }) {
 
 /**
  * Un calendario por mes, del primero en que se estudió al actual. Se abre en el actual.
- * Punto naranja: día de la racha actual, hueco si la mantuvo un protector. Punto verde: día con un test terminado. Hay tantos de cada color como dice la leyenda.
+ * Punto naranja: día de la racha actual. Punto azul: día que mantuvo un protector, en esta racha o en una anterior. Punto verde: día con un test terminado. Hay tantos de cada color como dice la leyenda.
  */
 export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onShop: () => void; onBack: () => void }) {
   const studied = useStore((s) => s.days)
@@ -56,7 +56,8 @@ export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onS
   const study = useMemo(() => new Set(studied), [studied])
   const { counted, streak } = useMemo(() => ({ counted: new Set(done), streak: new Set(streakRun(done, saved)) }), [done, saved, today])
   const total = streakDays(done, saved)
-  const protectedDays = [...streak].some((d) => !counted.has(d))
+  // Los que gastaron un protector siguen en azul aunque la racha se corte después; el día del cambio de hora, solo dentro de la racha
+  const shielded = useMemo(() => new Set([...saved, ...streak].filter((d) => !counted.has(d) && (streak.has(d) || d !== CHANGE_DAY))), [saved, streak, counted])
   const first = [...studied, ...done].reduce((a, b) => (b < a ? b : a), today)
   const months = monthsBetween(first, today)
   const adh = useMemo(() => adherence(studied, today), [studied, today])
@@ -76,7 +77,7 @@ export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onS
         <ul className="cal-legend">
           <li><i className="cal-dot streak" aria-hidden />Racha <b>{plural(total)}</b></li>
           <li><i className="cal-dot" aria-hidden />Día de estudio <b>{plural(study.size)}</b></li>
-          {protectedDays && <li><i className="cal-dot saved" aria-hidden />Protegido</li>}
+          {shielded.size > 0 && <li><i className="cal-dot saved" aria-hidden />Protegido</li>}
         </ul>
       </div>
       {months.map((month) => {
@@ -92,7 +93,9 @@ export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onS
                   <li key={d} className={`${d === today ? 'today' : ''} ${d > today || d < first ? 'out' : ''}`} aria-current={d === today ? 'date' : undefined}>
                     {+d.slice(8)}
                     <span className="cal-dots">
-                      {streak.has(d) && <i className={`cal-dot ${counted.has(d) ? 'streak' : 'saved'}`}><span className="sr-only">{counted.has(d) ? ', racha' : ', protegido'}</span></i>}
+                      {shielded.has(d)
+                        ? <i className="cal-dot saved"><span className="sr-only">, protegido</span></i>
+                        : streak.has(d) && <i className="cal-dot streak"><span className="sr-only">, racha</span></i>}
                       {study.has(d) && <i className="cal-dot"><span className="sr-only">, estudiado</span></i>}
                     </span>
                   </li>
@@ -126,9 +129,7 @@ export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onS
           <div className="shield-info">
             <Icon name="protector" size={132} />
             <p><b>Protege tu racha un día, automáticamente.</b></p>
-            <p>Si un día no estudias, se gasta uno solo y tu racha sigue. Ese día sale en el calendario con un círculo naranja y no suma.</p>
-            <p>Se gasta uno por cada día que faltes, y vale para rachas de 2 días o más. No caducan.</p>
-            <p className="shield-have">{shields ? <>Tienes <b>{shields}</b>.</> : 'Ahora no tienes ninguno.'} Cada mes recibes uno gratis y en la tienda puedes conseguir más.</p>
+            <p>Si un día no estudias, se gasta uno solo y tu racha sigue. Ese día sale en el calendario con un punto azul y no suma.</p>
             <button className="btn primary wide" onClick={() => { setInfo(false); onShop() }}>Ir a la tienda</button>
           </div>
         </Sheet>
