@@ -1,7 +1,7 @@
 """Letreros para leer: cada palabra de content/letreros.txt, escrita a pincel, a mano o como un rótulo, sobre una foto en blanco.
 
 Uso: python3 scripts/letreros.py <carpeta de originales> [public/scenes] [palabra…]
-La carpeta lleva fondos-1.png a fondos-3.png (rejillas de 3x2) y letras/ (Google Fonts, licencia OFL).
+La carpeta lleva fondos-1.png a fondos-4.png (rejillas de 3x2) y letras/ (Google Fonts, licencia OFL).
 El sitio y la letra de cada palabra salen de su posición en la lista: añade las nuevas al final de su grupo.
 """
 import re, sys, zlib
@@ -16,6 +16,8 @@ BRUSH = ['YujiBoku', 'YujiSyuku', 'YujiMai', 'NewTegomin']
 FAT = ['PottaOne', 'ReggaeOne', 'RocknRollOne', 'ZenAntique', 'KaiseiDecol']
 HAND = ['YuseiMagic', 'Stick', 'HachiMaruPop', 'ZenKurenaido', 'Yomogi', 'SlacksideOne', 'DarumadropOne']
 SIGN = ['DelaGothicOne', 'MochiyPopOne', 'RampartOne', 'ReggaeOne', 'CherryBombOne', 'MonomaniacOne', 'TsukimiRounded', 'Chokokutai', 'RocknRollOne', 'DotGothic16']
+WIDE = ['DelaGothicOne', 'MochiyPopOne', 'RocknRollOne', 'MonomaniacOne', 'TsukimiRounded']
+GREEN = (0, 118, 62)
 BLACK, WHITE, RED, BLUE, BROWN = (24, 20, 18), (247, 243, 232), (178, 32, 26), (24, 52, 112), (66, 34, 18)
 # Lámina, columna, fila; recorte; esquinas donde se escribe (de arriba a la izquierda, en el sentido del reloj); sentido; letras; colores; tinta; máximo de letras
 PLACES = {
@@ -36,11 +38,19 @@ PLACES = {
   'esmalte':   (3, 2, 0, (10, 0, 500), [(88, 112), (432, 112), (432, 362), (88, 362)], 'h', SIGN, [BLUE, RED, BLACK], 'gastada', 6),
   'toldo':     (3, 0, 1, (4, 4, 490), [(84, 66), (414, 80), (446, 212), (80, 200)], 'h', SIGN + BRUSH[:2], [WHITE], 'tela', 6),
   'neon':      (3, 1, 1, (8, 8, 490), [(44, 120), (468, 120), (468, 400), (44, 400)], 'h', ['KiwiMaru', 'MochiyPopOne', 'YuseiMagic', 'TrainOne'], [(255, 92, 160), (96, 220, 255), (255, 214, 96)], 'neon', 6),
+  # Fachadas: el letrero ocupa casi todo el ancho y caben palabras largas
+  'tira':      (4, 0, 0, (4, 0, 500), [(40, 124), (470, 124), (470, 200), (40, 200)], 'h', WIDE, [GREEN, RED, BLUE], 'plana', 11),
+  'rojo':      (4, 1, 0, (8, 0, 498), [(46, 108), (477, 108), (477, 200), (46, 200)], 'h', WIDE, [WHITE, (255, 226, 64)], 'plana', 11),
+  'acrilico':  (4, 2, 0, (8, 0, 500), [(42, 154), (478, 154), (478, 270), (42, 270)], 'h', WIDE, [WHITE], 'plana', 11),
+  'poste':     (4, 0, 1, (0, 8, 500), [(64, 150), (444, 150), (444, 266), (64, 266)], 'h', WIDE, [BLACK, RED, BLUE], 'plana', 11),
+  'focos':     (4, 1, 1, (8, 8, 498), [(54, 158), (458, 158), (458, 284), (54, 284)], 'h', WIDE + ['KaiseiDecol'], [(250, 236, 200), WHITE], 'plana', 11),
+  'galeria':   (4, 2, 1, (8, 8, 498), [(58, 148), (452, 148), (452, 270), (58, 270)], 'h', WIDE + ['KaiseiDecol', 'ReggaeOne'], [BROWN, RED, BLACK], 'gastada', 11),
   'plato':     (3, 2, 1, (10, 0, 490), [(82, 108), (438, 108), (438, 366), (82, 366)], 'h', BRUSH + ['Stick'], [BLACK, BROWN], 'pincel', 5),
 }
 WHERE = {
   'comida': ['bolsa', 'papel', 'farol', 'etiqueta', 'pizarra', 'nobori', 'amarilla', 'noren', 'plato', 'madera'],
   'tienda': ['madera', 'luminoso', 'noren', 'tabla', 'neon', 'esmalte', 'blanco', 'azul', 'toldo', 'cipres'],
+  'sitios': ['acrilico', 'rojo', 'poste', 'focos', 'galeria'],
   'otros': ['tabla', 'pizarra', 'cipres', 'plato', 'esmalte', 'madera', 'papel', 'blanco', 'neon'],
 }
 # Lo que se ve alrededor no debe llevar a otra palabra: las galletas, los dulces y las verduras, solo con lo que les va
@@ -48,6 +58,7 @@ ONLY = {
   'bolsa': 'おかし あまい からい おいしい さとう しお クッキー チョコレート チーズ バター 一つ 二つ 三つ 四つ 五つ 六つ 七つ 八つ 百円 千円 三百 半分 大きい 小さい 新しい 安い 多い 少し 有名 今日'.split(),
   'amarilla': 'やさい みかん りんご くだもの じゃがいも トマト レモン メロン キウイ バナナ キャベツ サラダ おいしい 一つ 二つ 三つ 四つ 五つ 六つ 七つ 八つ 百円 千円 三百 半分 大きい 小さい 新しい 高い 安い 多い 少し 今日'.split(),
 }
+ONLY['tira'] = 'コンビニ ドラッグストア ペットショップ ホームセンター リサイクルショップ'.split()  # se ven sus estantes
 ONLY['etiqueta'] = ONLY['bolsa'] + ['キャラメル', 'キャンディー', 'デザート', '白い', '長い', '古い']
 SMALL = 'ゃゅょっャュョッァィゥェォ'
 
@@ -152,8 +163,8 @@ def cmap(folder, name):
 
 def place_of(word, pool, i, start):
   # Las que van bien en una bolsa o entre verduras, una de cada dos veces ahí
-  fits = [p for p in ('amarilla', 'bolsa', 'etiqueta') if p in pool and word in ONLY[p] and len(word) <= PLACES[p][9]]
-  if fits and i % 2: return fits[(i // 2) % len(fits)]
+  fits = [p for p in ('amarilla', 'bolsa', 'etiqueta', 'tira') if (p in pool or p == 'tira') and word in ONLY[p] and len(word) <= PLACES[p][9]]
+  if fits and (i % 2 or fits == ['tira']): return fits[(i // 2) % len(fits)]
   return next(p for k in range(len(pool)) if (p := pool[(start + k) % len(pool)]) not in ONLY and len(word) <= PLACES[p][9])
 
 def one(job):

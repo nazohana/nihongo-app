@@ -4,16 +4,20 @@ import { subTest } from '../lib/lesson'
 import { pillPattern } from '../lib/pattern'
 import { feedPill, type Pill } from '../lib/pill'
 import { giveDayPiece, piecesOf } from '../lib/pearls'
+import { shouldAsk, type Area } from '../lib/skills'
 import { countReel, getState } from '../lib/store'
 import { DayGoal } from './DayGoal'
 import { MiniPill } from './MiniPill'
+import { MoreLike } from './MoreLike'
+import { SwipeUp } from './SwipeUp'
 import './reels.css'
 import './reels-feed.css'
 
-type FeedItem = { id: string; pill: Pill }
+/** Una pregunta o, sin ella, si se quieren más de esa área */
+type FeedItem = { id: string; pill: Pill; ask?: undefined } | { id: string; pill?: undefined; ask: Area }
 
-/** Cuántos se añaden cada vez, y con cuántos por delante */
-const MORE = 15, AHEAD = 5
+/** Cuántos se añaden cada vez, y con cuántos por delante: pocos, para que se note pronto lo que se va fallando */
+const MORE = 6, AHEAD = 3
 /** Deslizamientos seguidos hacia atrás con los que sale «Volver al principio» */
 const UPS = 5
 /** Lo que se ve la celebración del día antes de que salga su pieza */
@@ -22,7 +26,8 @@ const PARTY_MS = 4500
 const IDLE_MS = 5000
 
 /** Los siguientes, sin fin */
-const more = (from: number) => Array.from({ length: MORE }, (_, i): FeedItem => ({ id: `${from + i}`, pill: feedPill() }))
+let made = 0
+const more = () => Array.from({ length: MORE }, (): FeedItem => ({ id: `${made++}`, pill: feedPill() }))
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -32,7 +37,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
  */
 export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; /** Es la pestaña que se ve, sin un test encima */ seen: boolean; /** Empieza o acaba la celebración del día */ onParty: (on: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null)
-  const [items, setItems] = useState(() => more(0))
+  const [items, setItems] = useState(more)
   /** Cambia al empezar de nuevo, para que las mini pills no conserven su respuesta */
   const [round, setRound] = useState(0)
   const [answered, setAnswered] = useState<ReadonlySet<string>>(new Set())
@@ -46,7 +51,7 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
   const restart = () => {
     live.current.at = 0; live.current.ups = 0
     box.current!.scrollTop = 0
-    setNow(0); setUps(0); setItems(more(0)); setAnswered(new Set()); setRound((n) => n + 1)
+    setNow(0); setUps(0); setItems(more()); setAnswered(new Set()); setRound((n) => n + 1)
   }
   const onScroll = () => {
     const el = box.current!, s = live.current, high = tall()
@@ -57,7 +62,7 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
     s.at = i
     setNow(i); setUps(s.ups)
   }
-  useEffect(() => { if (now + AHEAD >= items.length) setItems((all) => [...all, ...more(all.length)]) }, [now, items.length])
+  useEffect(() => { if (now + AHEAD >= items.length) setItems((all) => [...all, ...more()]) }, [now, items.length])
 
   useEffect(() => {
     const el = box.current!, s = live.current
@@ -129,24 +134,41 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
     }, PARTY_MS)
   }
 
+  const answer = (x: FeedItem, area?: Area) => {
+    count()
+    setAnswered((all) => new Set(all).add(x.id))
+    // La respuesta se apunta justo después de esto (choose, en MiniPill.tsx)
+    setTimeout(() => {
+      if (!area || !shouldAsk(getState(), area)) return
+      setItems((all) => { const i = all.indexOf(x); return i < 0 || all[i + 1]?.ask ? all : [...all.slice(0, i + 1), { id: `${made++}`, ask: area }, ...all.slice(i + 1)] })
+    })
+  }
+  /** Lo que venía detrás se vuelve a sortear, ya con lo que se ha pedido */
+  const redraw = (x: FeedItem) => { setAnswered((all) => new Set(all).add(x.id)); setItems((all) => [...all.slice(0, all.indexOf(x) + 1), ...more()]) }
+
   const back = ups >= UPS
   return (
     <div className="reels-feed">
       <div className="feed-box" ref={box} onScroll={onScroll} tabIndex={-1}>
         {items.map((x, i) => {
           const on = i === now, near = Math.abs(i - now) < 3, key = `${round}-${x.id}`, props = { 'aria-hidden': !on, 'data-feed': x.id }
+          if (x.ask) return (
+            <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={pillPattern({ lesson: true })}>
+              {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MoreLike area={x.ask} on={on && seen} onTaste={() => redraw(x)} onEnd={() => next(i)} /></div>}
+            </section>
+          )
           const { pill } = x, { lesson } = pill
           return (
             <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={pillPattern(pill)}>
               {/* La respondida sigue montada, para que esté igual al volver atrás */}
-              {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MiniPill place="reels" first={pill} on={on && seen} onAnswer={() => { count(); setAnswered((all) => new Set(all).add(x.id)) }} onEnd={() => next(i)} onLesson={lesson && (() => start(subTest(lesson)))} /></div>}
+              {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MiniPill place="reels" first={pill} on={on && seen} onAnswer={() => answer(x, pill.area)} onEnd={() => next(i)} onLesson={lesson && (() => start(subTest(lesson)))} /></div>}
             </section>
           )
         })}
       </div>
       <DayGoal />
       {/* Ya respondida, su «Sigue deslizando» lo dice */}
-      {idle && !answered.has(items[now]?.id) && <p className="feed-hint"><svg viewBox="0 0 24 14" aria-hidden><path d="M3 11l9-8 9 8" /></svg>Desliza para pasar al siguiente</p>}
+      {idle && !answered.has(items[now]?.id) && <SwipeUp className="feed-hint">Desliza para pasar al siguiente</SwipeUp>}
       {/* Igual que la de la zona en la Ruta */}
       <button className={`zone-bar feed-bar ${back ? 'on' : ''}`} inert={!back} onClick={() => restart()}>
         <img src="./icons/reels.webp" alt="" />

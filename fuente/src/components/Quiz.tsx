@@ -8,6 +8,7 @@ import { speak, speakLines, stopSpeaking } from '../lib/speech'
 import { playParts, recordedRate, stopClip } from '../lib/songAudio'
 import { JLPT_AUDIO } from '../data/jlpt/audio'
 import { jlptCredit, jlptParts, jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
+import { areasOf } from '../lib/skills'
 import { forgive, getSettings, missedOf, type Missed, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, totalXp, streakDays, update, type State } from '../lib/store'
 import { shuffle } from '../lib/engine'
 import type { ExamShare } from '../lib/shareCard'
@@ -177,7 +178,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => {
     if (results[idx] || view !== idx) return
     const missed = ok ? undefined : missedOf(refs)
-    recordAnswer(refs, ok, !!spec.review)
+    recordAnswer(refs, ok, !!spec.review, areasOf(refs, a.kind === 'choice' && !!(a.speak || a.lines) && !!a.hidePrompt))
     if (ok) { setScore((s) => s + 1); playPrize('acierto') }
     if (a.kind === 'choice' && a.section) {
       const p = parts.current[a.section.part]

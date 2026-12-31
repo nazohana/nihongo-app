@@ -5,12 +5,13 @@ import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { Asked, drawOne, grammarUnits, ITEM_BY_ID, kanjiUnits } from './engine'
-import { known, knownLessons, lessonSection, sectionName, testPill } from './pillTests'
+import { known, knownLessons, lessonSection, sectionName, TESTS } from './pillTests'
 import { blankOf, fillBlank } from './reading'
 import { giveLevelPrizes } from './levels'
 import { toPlain } from './furigana'
 import { slot } from './pearls'
 import { pick, pickFresh, shuffle } from './random'
+import { areasOf, nextArea, type Area } from './skills'
 import { addPillXp, getState, isAudioOff, level, recordAnswer, totalXp } from './store'
 import type { ItemRef, Subtopic, VocabWord } from './types'
 import { shortEs } from './visual'
@@ -20,7 +21,7 @@ export const PILL_XP = 10
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
-export interface Pill { /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** Con su pronunciación, como todas las frases para viajar */ romaji?: true; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
+export interface Pill { /** De qué área cuenta (lib/skills.ts) */ area?: Area; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** Con su pronunciación, como todas las frases para viajar */ romaji?: true; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
 
 /** De «ir; marcharse» basta lo primero */
 const short = (es: string) => es.split(/[;,]/)[0]
@@ -49,13 +50,28 @@ function wordPill(): Pill {
 }
 
 /** Una pregunta nueva para ese sitio */
-export const newPill = (place: PillPlace) => (place === 'reels' ? pick([scriptPill, wordPill, historyPill]) : historyPill)()
+export const newPill = (place: PillPlace) => (place === 'reels' ? pick([() => scriptPill(), wordPill, historyPill]) : historyPill)()
 
-/** De qué puede ser una de los reels. Se turnan */
-const KINDS = { alfabeto: scriptPill, palabra: wordPill, historia: historyPill, expresion: phrasePill, leccion: () => lessonPill() ?? wordPill() }
-let turns = 0
-/** Una para la pestaña Reels: una sí y otra no, de los ejercicios de los tests; las demás, de un tipo de aquí que no acabe de salir */
-export const feedPill = (): Pill => (turns++ % 2 ? testPill() : undefined) ?? KINDS[pickFresh('pill-tipo', [Object.keys(KINDS) as (keyof typeof KINDS)[]], (x) => x, 3)!]()
+/** De qué puede ser un reel, por áreas: las preguntas sueltas de aquí y las de los ejercicios de los tests (TESTS, en lib/pillTests.ts) */
+const KINDS: Record<Area, Record<string, () => Pill | undefined>> = {
+  hira: { letra: () => scriptPill('hira'), letrero: TESTS.letreroHira, portada: TESTS.portadaHira },
+  kata: { letra: () => scriptPill('kata'), letrero: TESTS.letreroKata, sitio: TESTS.sitio, portada: TESTS.portadaKata },
+  kanji: { letra: () => scriptPill('kanji'), lectura: TESTS.lectura, portada: TESTS.portadaKanji },
+  palabra: { palabra: wordPill, letrero: TESTS.letrero, dibujo: TESTS.dibujo },
+  gramatica: { leccion: lessonPill, frase: TESTS.frase, verbo: TESTS.verbo, vineta: TESTS.vineta },
+  escucha: { oido: TESTS.escucha },
+  expresion: { expresion: phrasePill, viaje: TESTS.viaje },
+  historia: { historia: historyPill },
+}
+/** Una para la pestaña Reels: el área, según lo que se falla y lo que se ha pedido (lib/skills.ts); dentro de ella, sus ejercicios se turnan */
+export function feedPill(): Pill {
+  for (let i = 0; i < 12; i++) {
+    const area = nextArea(getState()), kinds = Object.keys(KINDS[area])
+    const pill = KINDS[area][pickFresh('pill-' + area, [kinds], (x) => x, kinds.length - 1)!]()
+    if (pill) return { ...pill, area }
+  }
+  return { ...wordPill(), area: 'palabra' }
+}
 
 const plainOf = (jp: string) => toPlain(jp).replace(/\s/g, '')
 /** Una frase de gramática de una lección ya practicada o, si no hay, de la primera abierta. Solo frases y opciones cortas; undefined si no hay ninguna */
@@ -108,11 +124,13 @@ function historyPill(): Pill {
   return { script: 'Historia de Japón', history: true, title: x.q, prompt: x.sign, ja: true, options: shuffle(x.options.map((text, i) => ({ text, ja: false, correct: !i }))), jp: x.jp, note: x.note, refs: [] }
 }
 
+/** Unas veces, primero lo que está en Repaso, que es lo que se ha fallado */
+const again = <T extends { k: string }>(list: T[], src: 'kana' | 'kanji') => (Math.random() < .4 ? [list.filter((x) => getState().review[`${src}:${x.k}`]), list] : [list])
 /** Los alfabetos se turnan y no se repiten los últimos caracteres. */
-function scriptPill(): Pill {
-  const script = pickFresh<Script>('pill', [['hira', 'kata', 'kanji']], (x) => x, 2)!
+function scriptPill(only?: Script): Pill {
+  const script = only ?? pickFresh<Script>('pill', [['hira', 'kata', 'kanji']], (x) => x, 2)!
   if (script === 'kanji') {
-    const groups = known(KANJI_GROUPS.map((g) => 'kanji-' + g.id)), k = pickFresh('pill-kanji', [KANJI.filter((x) => groups.includes('kanji-' + x.group))], (x) => x.k, 10)!
+    const groups = known(KANJI_GROUPS.map((g) => 'kanji-' + g.id)), k = pickFresh('pill-kanji', again(KANJI.filter((x) => groups.includes('kanji-' + x.group)), 'kanji'), (x) => x.k, 10)!
     const a = drawOne(kanjiUnits([k]), new Asked(), () => ['meaning'])
     if (a?.kind !== 'choice') throw new Error('Mini pill sin pregunta')
     // Con su furigana: la del ejemplo en el que sale solo o, si no hay, su primera lectura
@@ -120,7 +138,7 @@ function scriptPill(): Pill {
     const read = (k.on || k.kun).split(/[・(]/)[0].replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96))
     return { script: NAMES.kanji, title: '¿Qué significa?', prompt: k.k, ja: true, options: a.options.map((o) => ({ text: short(o.text), ja: false, correct: o.correct })), jp: alone ?? `${k.k}{${read}}`, note: `significa «${short(k.es)}».`, refs: a.refs }
   }
-  const groups = known(KANA_GROUPS.map((g) => g.id).filter((id) => id.startsWith(script))), k = pickFresh('pill-' + script, [KANA.filter((x) => groups.includes(x.group))], (x) => x.k, 20)!
+  const groups = known(KANA_GROUPS.map((g) => g.id).filter((id) => id.startsWith(script))), k = pickFresh('pill-' + script, again(KANA.filter((x) => groups.includes(x.group)), 'kana'), (x) => x.k, 20)!
   // Las otras opciones, de su mismo grupo: junto a «ja», «kyo» se descartaría sin leer
   const a = drawOne([{ src: 'kana', item: k, pool: KANA.filter((x) => x.group === k.group) }], new Asked(), () => ['read', 'find'])
   if (a?.kind !== 'choice') throw new Error('Mini pill sin pregunta')
@@ -135,9 +153,9 @@ export const useXpInAir = () => air.use() ?? 0
 const setAir = (n: number) => { flying += n; air.set(flying) }
 
 /** Apunta la respuesta: un fallo va a Repaso, como en los tests (los de historia no, que no es temario), y un acierto da su experiencia en ese momento. Devuelve cómo hacerla llegar a la barra de nivel, una sola vez: volando desde un sitio de la pantalla o, sin él, ya. */
-export function answerPill({ refs }: Pill, ok: boolean): (from?: Element) => void {
+export function answerPill({ refs, area }: Pill, ok: boolean): (from?: Element) => void {
   const before = level(totalXp(getState())).lv
-  recordAnswer(refs, ok, false)
+  recordAnswer(refs, ok, false, [...new Set([...(area ? [area] : []), ...areasOf(refs)])], area)
   if (ok) setAir(PILL_XP)
   addPillXp(ok ? PILL_XP : 0)
   const after = level(totalXp(getState())).lv

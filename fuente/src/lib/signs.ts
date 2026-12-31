@@ -5,7 +5,7 @@
 import raw from '../../content/letreros.txt?raw'
 import { toKana, toPlain } from './furigana'
 import { kanaLevel, lookalikes, make, type KanaText, type Script } from './kanaWords'
-import { shuffle } from './random'
+import { pickFresh, shuffle } from './random'
 import type { Activity, ItemRef } from './types'
 
 export interface Sign { id: string; /** Tal como está escrita */ word: string; /** Con sus lecturas */ jp: string; es: string; kana: KanaText; kanji: boolean }
@@ -108,3 +108,10 @@ export const SIGN_KINDS = Object.keys(signActs)
 export const isSign = (a: Activity) => (a.kind === 'match' && a.items[0].img.startsWith('l-')) || (a.kind === 'choice' && !!(a.images?.[0] ?? a.options[0].img)?.startsWith('l-'))
 /** Letreros que lleva como poco cada test: de un 7% a un 10% de las preguntas, dentro de las ilustradas */
 export const minSigns = (n: number) => Math.max(1, Math.round(n * 0.09))
+
+/** Letrero de un sitio de la calle (@kata sitios), para los reels: qué pone, cómo se lee o cuál es */
+export function placeSign(): Activity | null {
+  const kata = signs().filter((s) => s.kana.script === 'kata' && !s.kanji), me = pickFresh('letrero-sitio', [kata.filter((s) => s.id.startsWith('l-kata-sitios'))], (s) => s.id, 15)!
+  const at = kata.filter((s) => s.id.startsWith('l-kata-sitios') || s.id.startsWith('l-kata-tienda'))
+  return signActs[pickFresh('letrero-sitio-tipo', [['signEs', 'signRead', 'signFind', 'signPick']], (k) => k, 2)!]({ me, pool: at, ref: (s) => ({ src: 'kana', id: s.kana.units.find((u) => !u.fixed && u.k !== 'ー' && u.k !== 'ッ')!.k }) })
+}

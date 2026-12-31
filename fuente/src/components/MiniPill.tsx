@@ -8,6 +8,7 @@ import { playPrize } from '../lib/sounds'
 import { speak, stopSpeaking } from '../lib/speech'
 import { getSettings, isAudioOff } from '../lib/store'
 import { Animo, loadScene } from './Animo'
+import { SwipeUp } from './SwipeUp'
 import { Icon, Xp } from './ui'
 import { Panels, Pic } from './VisualActs'
 import './mini-pill.css'
@@ -127,7 +128,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
           </div>
         </>}
       </div>
-      {place === 'reels' && done && <p className="pill-next"><svg viewBox="0 0 24 14" aria-hidden><path d="M3 11l9-8 9 8" /></svg>Sigue deslizando</p>}
+      {place === 'reels' && done && <SwipeUp className="pill-next">Sigue deslizando</SwipeUp>}
     </section>
     </RomajiOn>
   )
