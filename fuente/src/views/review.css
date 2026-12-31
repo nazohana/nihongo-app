@@ -10,18 +10,22 @@
   .review-banner .ico { width: 56px; height: 56px; }
 }
 
-/* Filtros de Repaso: se pueden marcar varios a la vez */
-.review-filters { display: flex; flex-wrap: wrap; gap: 10px 8px; margin: 0 0 16px; }
-.review-filter { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border: 2px solid #a09383; border-radius: var(--round-btn); background: none; color: #75695d; font-weight: 700; font-size: max(13px, calc(16px + var(--fs, 0px))); line-height: 1.1; }
-.review-filter small { font-size: .85em; }
-/* En el móvil caben los tres en una fila */
+/* Filtros de Repaso: tres cards en fila, y se pueden marcar varias a la vez. La marcada lleva el mismo marco interior verde que las opciones de un test (styles.css): va encima, así que la card no cambia de tamaño. */
+.review-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 24px; }
+.review-filter { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 12px 8px; border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); background: var(--card); color: var(--ink); text-align: center; font-weight: 700; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.2; overflow-wrap: anywhere; }
+.review-filter small { color: var(--muted); font-size: max(12px, calc(15px + var(--fs, 0px))); font-weight: 700; }
 @media (max-width: 600px) {
-  .review-filters { gap: 8px 5px; }
-  .review-filter { gap: 3px; padding: 6px 8px; font-size: max(12px, calc(13.5px + var(--fs, 0px) * .7)); }
+  .review-filters { gap: 8px; }
+  /* El tope con vw es para que «Vocabulario» no se parta en móviles estrechos ni con la letra grande */
+  .review-filter { padding: 12px 8px; font-size: min(calc(15px + var(--fs, 0px)), 3.7vw); }
 }
-/* Un naranja más oscuro que --red, que como texto no se lee bien sobre el fondo */
-.review-filter[aria-pressed="true"] { border-color: currentColor; box-shadow: inset 0 0 0 .5px currentColor; color: #bd3f0e; }
+.review-filter[aria-pressed="true"]::after { content: ''; position: absolute; inset: 4px; border: 2px solid var(--green); border-radius: 4px; pointer-events: none; }
+.review-filter:active { transform: scale(.98); }
 .review-filter:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+/* A la derecha de cada elemento: veces fallado y, debajo, los aciertos seguidos que lleva */
+.review-count { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; white-space: nowrap; }
+.review-hits { color: var(--green); font-weight: 700; font-size: max(12px, calc(13.5px + var(--fs, 0px))); }
 
 /* Repaso en la barra superior */
 .review-chip { position: relative; display: flex; align-items: center; min-height: 36px; padding: 0; }

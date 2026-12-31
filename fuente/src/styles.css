@@ -96,7 +96,6 @@ th { background: var(--bg); }
 .pct { font-size: max(10px, calc(13px + var(--fs, 0px))); font-weight: 700; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 2px 8px; }
 .pct.good { color: var(--green); background: var(--green-soft); }
 .fails { color: var(--bad); font-weight: 600; font-size: max(10px, calc(13.5px + var(--fs, 0px))); }
-.streak { color: var(--green); letter-spacing: 2px; }
 
 .btn { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; font-weight: 600; font-size: max(10px, calc(16px + var(--fs, 0px))); }
 .btn.primary { background: var(--red); color: #fff; border-color: var(--red); }
