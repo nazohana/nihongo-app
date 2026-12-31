@@ -303,7 +303,7 @@ function SpiritSheet({ id, note }: { id: string; note?: string }) {
       <h2 aria-live="polite">{b ? b.es : photoName(id)}</h2>
       {jp && <div className="spirit-jp"><Ja text={jp} /></div>}
       {who && <p>{who}</p>}
-      {on ? <p className="spirit-on">✓ Te acompaña</p> : <button className="btn primary" onClick={() => setPhoto(id)}>Pedir que me acompañe</button>}
+      {on ? <p className="spirit-on"><span className="tag">✓ Te acompaña</span></p> : <button className="btn primary" onClick={() => setPhoto(id)}>Pedir que me acompañe</button>}
       {story && <><b>Su historia</b><p>{story}</p></>}
       {note && <p className="spirit-from">{note}</p>}
     </div>
