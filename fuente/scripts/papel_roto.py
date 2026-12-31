@@ -1,15 +1,14 @@
-"""Papel antiguo con los bordes rotos y quemados, con un sello rojo de firma a la derecha. Va detrás del icono de los temas en el camino de niveles.
-Usa la textura y el sello del pergamino de los omamoris. Escribe public/shop/papel-roto.webp y papel-liso.webp (sin el sello).
+"""Mapa antiguo con los bordes rotos y quemados: un camino y, a los lados, montañitas, pinos y olas, muy suaves. Va detrás del icono de las rutas en el camino de niveles y en la ventana que las desbloquea; el torii rojo de la esquina se pone encima en la app (icons/ruta.webp).
+Usa la textura del pergamino de los omamoris. Escribe public/shop/papel-mapa.webp.
 Uso: python3 scripts/papel_roto.py"""
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 SHOP = Path(__file__).resolve().parent.parent / 'public/shop'
 W, H, S = 480, 360, 2  # tamaño final, y a qué escala se dibuja
 w, h = W * S, H * S
-SEAL, SEAL_AT = 86, (404, 258)  # tamaño y centro del sello
 rng = np.random.default_rng(12)
 
 
@@ -42,6 +41,71 @@ paper = paper * np.array([.95, .88, .76], 'float32')  # más viejo que el de los
 paper = paper * (1 + .05 * noise(5, 4)[..., None])
 burn = (np.exp(-np.clip(edge, 0, None) / 38) * (.75 + .25 * noise(12, 9)))[..., None]
 paper = paper * (1 - .7 * burn) + BURN * .7 * burn
+
+
+# El dibujo del mapa, en píxeles del tamaño final y con tinta aguada. El icono tapa el centro (de 100 a 380 a lo ancho y de 45 a 315 a lo alto)
+Z = S * 2
+art = Image.new('RGBA', (W * Z, H * Z), (118, 78, 46, 0))
+pen = ImageDraw.Draw(art)
+SEPIA, WASH, SNOW, ROAD = (104, 66, 38, 150), (150, 108, 66, 70), (250, 238, 208, 150), (248, 231, 190, 175)
+
+
+def curve(points: list, n: int = 40) -> list:
+    """Curva suave (Catmull-Rom) que pasa por todos los puntos"""
+    q = [np.array(p, 'float32') for p in [points[0], *points, points[-1]]]
+    return [tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+            for a, b, c, d in zip(q, q[1:], q[2:], q[3:]) for t in np.linspace(0, 1, n)]
+
+
+def stroke(points: list, width: float, color: tuple):
+    layer = Image.new('L', art.size)
+    d = ImageDraw.Draw(layer)
+    r = width * Z / 2
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        for t in np.linspace(0, 1, 2 + int(np.hypot(x1 - x0, y1 - y0) * 2)):
+            cx, cy = (x0 + (x1 - x0) * t) * Z, (y0 + (y1 - y0) * t) * Z
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+    art.paste(color, mask=layer)
+
+
+def fill(points: list, color: tuple):
+    pen.polygon([(px * Z, py * Z) for px, py in points], fill=color)
+
+
+def mountain(cx: float, base: float, wide: float, tall: float):
+    top, l, r = (cx, base - tall), (cx - wide / 2, base), (cx + wide / 2, base)
+    side = curve([l, (cx - wide * .2, base - tall * .5), top], 12), curve([top, (cx + wide * .2, base - tall * .5), r], 12)
+    fill([*side[0], *side[1]], WASH)
+    cap = [(cx - wide * .13, base - tall * .66), (cx - wide * .04, base - tall * .58), (cx + wide * .04, base - tall * .67), (cx + wide * .13, base - tall * .62)]
+    fill([top, *cap], SNOW)
+    stroke([*side[0], *side[1]], 3.4, SEPIA)
+
+
+def pine(cx: float, base: float, tall: float):
+    stroke([(cx, base), (cx, base - tall * .3)], 3, SEPIA)
+    tree = [(cx - tall * .3, base - tall * .25), (cx, base - tall), (cx + tall * .3, base - tall * .25)]
+    fill(tree, WASH)
+    stroke([*tree, tree[0]], 3, SEPIA)
+
+
+def wave(cx: float, cy: float, wide: float):
+    stroke(curve([(cx - wide / 2, cy), (cx - wide / 4, cy - 5), (cx, cy), (cx + wide / 4, cy - 5), (cx + wide / 2, cy)], 10), 3, SEPIA)
+
+
+road = curve([(150, -10), (168, 40), (240, 90), (250, 170), (190, 235), (215, 300), (290, 330), (300, 380)])
+stroke(road, 30, SEPIA)
+stroke(road, 24, ROAD)
+mountain(84, 112, 46, 38)
+mountain(56, 122, 40, 30)
+mountain(404, 94, 46, 38)
+pine(60, 262, 30)
+pine(80, 272, 24)
+wave(70, 306, 34)
+wave(392, 148, 30)
+mountain(431, 101, 28, 20)
+art = np.asarray(art.filter(ImageFilter.GaussianBlur(1.5)).resize((w, h), Image.LANCZOS), 'float32')
+wet = art[..., 3:] / 255 * (.85 + .15 * noise(60, 45)[..., None])  # la tinta, algo gastada
+paper = paper * (1 - wet) + art[..., :3] * wet
 line = np.clip((19 - edge) / 3, 0, 1)[..., None]  # el contorno marrón de los demás dibujos
 paper = paper * (1 - line) + INK * line
 alpha = np.clip(edge / 2 + .5, 0, 1) * 255
@@ -56,16 +120,4 @@ for _ in range(400):
         break
     grown = g
 out.putalpha(Image.fromarray(np.where(np.asarray(grown.filter(ImageFilter.MaxFilter(3))) > 0, a, 0).astype('uint8')))
-out.save(SHOP / 'papel-liso.webp', quality=82, method=6)  # sin sello: en la ventana del premio se estampa aparte
-# El sello, como tinta: se multiplica con el papel. A un lado, donde no llega el icono
-seal = Image.open(SHOP / 'sello.webp').convert('RGBA')
-seal = seal.crop(seal.getbbox())
-seal.thumbnail((SEAL, SEAL), Image.LANCZOS)
-seal = seal.rotate(6, Image.BICUBIC, expand=True)
-ink = Image.new('RGBA', (W, H), (255, 255, 255, 0))
-ink.paste(seal, (SEAL_AT[0] - seal.width // 2, SEAL_AT[1] - seal.height // 2))
-ink_px, px = np.asarray(ink, 'float32'), np.asarray(out, 'float32').copy()
-k = ink_px[..., 3:] / 255
-px[..., :3] *= 1 - k + k * ink_px[..., :3] / 255
-out = Image.fromarray(px.clip(0, 255).astype('uint8'), 'RGBA')
-out.save(SHOP / 'papel-roto.webp', quality=82, method=6)
+out.save(SHOP / 'papel-mapa.webp', quality=82, method=6)

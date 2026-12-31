@@ -18,9 +18,10 @@
 .path-left .boost-left { margin-top: 8px; font-size: min(3.9vw, max(12px, calc(15px + var(--fs, 0px)))); }
 .boost-left b { display: inline-block; margin-right: 3px; padding: 1px 9px; border-radius: 999px; background: var(--boost); font-weight: 800; }
 .prize-art { display: block; }
-/* Icono de un tema sobre papel antiguo roto (scripts/papel_roto.py) */
-.topic-art { position: relative; aspect-ratio: 4 / 3; background: url(./shop/papel-roto.webp) center / 100% 100% no-repeat; }
+/* Icono de una ruta sobre un mapa antiguo (scripts/papel_roto.py), con el torii de la barra de abajo en la esquina, algo salido del papel */
+.topic-art { position: relative; aspect-ratio: 4 / 3; background: url(./shop/papel-mapa.webp) center / 100% 100% no-repeat; }
 .topic-art img { position: absolute; left: 12%; top: 12%; width: 76%; height: 76%; object-fit: contain; }
+.topic-art .topic-torii { left: auto; right: -5%; top: auto; bottom: -5%; width: 29%; height: auto; }
 .level-prize .prize-art { max-width: 34px; max-height: 40px; }
 .level-prize .prize-omamori { height: 39px; width: 27px; overflow: visible; }
 /* Tema que se desbloquea */
