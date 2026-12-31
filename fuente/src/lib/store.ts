@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Duel } from './duels'
 import type { Opinion } from './opinion'
+import { addSkill, type Area, type Skill } from './skills'
 import type { ItemRef } from './types'
 
 export interface Settings {
@@ -60,6 +61,8 @@ export interface State {
   pills: Record<string, number>
   /** Preguntas respondidas en los reels cada día, bien o mal. Con DAY_REELS el día es de estudio */
   reels: Record<string, number>
+  /** Últimas respuestas de cada área, para que los reels insistan en lo que más se falla (lib/skills.ts) */
+  skills: Partial<Record<Area, Skill>>
   completed: Record<string, number> // id de subtema/categoría -> mejor % 
   review: Record<string, ReviewEntry>
   /** Quitadas de Repaso con «Aprendida»: cuándo. En negativo, cuándo se deshizo. Evita que vuelvan al sincronizar. */
@@ -92,6 +95,7 @@ const DEFAULT: State = {
   log: {},
   pills: {},
   reels: {},
+  skills: {},
   completed: {},
   review: {},
   errors: 0,
@@ -193,8 +197,10 @@ const justAdded = new Set<string>()
 export const reviewAdded = () => { for (const k of justAdded) if (!state.review[k]) justAdded.delete(k); return justAdded.size > 0 }
 export const clearReviewAdded = () => justAdded.clear()
 
-export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean) {
+/** `areas`: de qué áreas era la pregunta (lib/skills.ts); `reel`, el área del reel en el que ha salido */
+export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean, areas: readonly Area[], reel?: Area) {
   update((s) => {
+    s.skills = addSkill(s.skills, areas, ok, reel)
     s.answered++
     if (!ok) s.errors++
     for (const r of refs) {

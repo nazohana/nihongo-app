@@ -44,6 +44,17 @@ function mergePills(R: State['pills'] = {}, L: State['pills'] = {}, B: State['pi
   return out
 }
 
+/** De cada área, las respuestas del dispositivo en el que se practicó por última vez, y lo último que se contestó sobre si se quieren más */
+function mergeSkills(R: State['skills'] = {}, L: State['skills'] = {}) {
+  const out = { ...R }
+  for (const a of Object.keys(L) as (keyof typeof L)[]) {
+    const l = L[a]!, r = R[a]
+    const { asked, taste } = (l.asked ?? 0) >= (r?.asked ?? 0) ? l : r!
+    out[a] = { ...(l.at >= (r?.at ?? 0) ? l : r!), asked, taste }
+  }
+  return out
+}
+
 export function merge(R: State, L: State, B: State | null | undefined): State {
   // Borrar el progreso cambia `epoch`: gana entero el borrado más reciente. Sin base, lo de aquí aún no es de la cuenta.
   const re = R.epoch ?? 0, le = L.epoch ?? 0
@@ -69,6 +80,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     tests: tests.slice(-500),
     pills: mergePills(R.pills, L.pills, B?.pills),
     reels: mergePills(R.reels, L.reels, B?.reels),
+    skills: mergeSkills(R.skills, L.skills),
     log: logTests(mergeLog(R.log, L.log), tests),
     exams: uniqBy([...(R.exams || []), ...(L.exams || [])], (e) => `${e.at}|${e.level}`).sort((x, y) => x.at - y.at),
     completed,

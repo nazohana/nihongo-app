@@ -1,5 +1,5 @@
 // Letreros con letra a pincel, a mano o de rótulo (public/scenes/l-….webp). Entrada: palabra=español, separadas con «;».
-// @<alfabeto> <sitio>: comida (menús, envases, faroles), tienda (rótulos, cortinas, luminosos) u otros (carteles).
+// @<alfabeto> <sitio>: comida (menús, envases, faroles), tienda (rótulos, cortinas, luminosos), sitios (fachadas, para palabras largas) u otros (carteles).
 // Se dibujan con scripts/letreros.py, que reparte los fondos y las letras. En @kanji, la palabra debe ser un ejemplo de data/kanji.ts.
 // Al añadir palabras, siempre al final de su grupo: el nombre de cada imagen sale de su posición.
 
@@ -38,6 +38,9 @@
 アメリカ=Estados Unidos; フランス=Francia; イタリア=Italia; ハワイ=Hawái; ロシア=Rusia; ヌードル=fideos; メキシコ=México
 スペイン=España; ドイツ=Alemania; ポスト=buzón; ドア=puerta; ラジオ=radio
 ゼロ=cero; チューリップ=tulipán
+
+@kata sitios
+コンビニ=tienda 24 horas; ドラッグストア=parafarmacia; ガソリンスタンド=gasolinera; コインランドリー=lavandería; コインロッカー=consigna; ゲームセンター=salón de juegos; ショッピングモール=centro comercial; カプセルホテル=hotel cápsula; ビジネスホテル=hotel de negocios; クリーニング=tintorería; ペットショップ=tienda de mascotas; バスターミナル=estación de autobuses; エレベーター=ascensor; エスカレーター=escaleras mecánicas; レンタカー=alquiler de coches; ファミリーレストラン=restaurante familiar; ビアガーデン=terraza de cerveza; ボウリング=bolera; クリニック=clínica; パーキング=aparcamiento; フードコート=zona de comidas; スタジアム=estadio; ヘアサロン=peluquería; マッサージ=masaje; パチンコ=pachinko; ホームセンター=tienda de bricolaje; リサイクルショップ=tienda de segunda mano; シアター=teatro; ベーカリー=panadería; マンガカフェ=cafetería de manga; サウナ=sauna; タワー=torre; チケット=entrada; セール=rebajas; オープン=abierto
 
 @kanji tienda
 男{おとこ}の人{ひと}=hombre; 女{おんな}の人{ひと}=mujer; 入口{いりぐち}=entrada; 出口{でぐち}=salida; 西口{にしぐち}=salida oeste; 南口{みなみぐち}=salida sur; 北口{きたぐち}=salida norte; 東京{とうきょう}=Tokio; 駅{えき}=estación; 書店{しょてん}=librería; 銀行{ぎんこう}=banco; 食堂{しょくどう}=comedor; 図書館{としょかん}=biblioteca; 大学{だいがく}=universidad; 高校{こうこう}=instituto; 学校{がっこう}=escuela; 会社{かいしゃ}=empresa; 地下鉄{ちかてつ}=metro; 電車{でんしゃ}=tren; 国立{こくりつ}=nacional; 中古{ちゅうこ}=de segunda mano; 店{みせ}=tienda; 車{くるま}=coche; 本{ほん}=libro; 耳{みみ}=oreja; 目{め}=ojo; 手{て}=mano; 足{あし}=pie

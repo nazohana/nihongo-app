@@ -1,0 +1,32 @@
+// Títulos reales de películas y discos japoneses, para leerlos en portadas propias (public/scenes/p-….webp): ni la imagen ni las letras son las originales.
+// Solo entran los que en su cartel o en su portada llevan el título japonés en grande (comprobado mirándolos el 2026-12-31).
+// id | título, con lecturas y «/» donde cambia de línea | cómo se conoce en España, o lo que significa un disco | de quién, año | fondo | letra | color
+// Al añadir uno: scripts/portadas.py con su id, y el id en TITLES, en public/sw.js.
+
+@cine
+gojira | ゴジラ | Godzilla | Ishirō Honda, 1954 | 1-8 | DelaGothicOne | blanco
+shingojira | シン・/ゴジラ | Shin Godzilla | Hideaki Anno y Shinji Higuchi, 2016 | 2-4 | DelaGothicOne | negro
+shinultraman | シン・/ウルトラ/マン | Shin Ultraman | Shinji Higuchi, 2022 | 2-1 | DelaGothicOne | blanco
+battle | バトル・/ロワイアル | Battle Royale | Kinji Fukasaku, 2000 | 1-6 | RocknRollOne | blanco
+paprika | パプリカ | Paprika, detective de los sueños | Satoshi Kon, 2006 | 1-5 | MochiyPopOne | blanco
+ring | リング | The Ring (El círculo) | Hideo Nakata, 1998 | 1-2 | NewTegomin | blanco
+summer | サマー/ウォーズ | Summer Wars | Mamoru Hosoda, 2009 | 2-8 | TsukimiRounded | blanco
+lookback | ルック/バック | Look Back | Kiyotaka Oshiyama, 2024 | 2-6 | YuseiMagic | negro
+totoro | となりの/トトロ | Mi vecino Totoro | Hayao Miyazaki, 1988 | 1-3 | MochiyPopOne | azul
+okuribito | おくり/びと | Despedidas | Yōjirō Takita, 2008 | 2-2 | YujiSyuku | blanco
+bakemono | バケモノの/子{こ} | El niño y la bestia | Mamoru Hosoda, 2015 | 1-1 | RocknRollOne | negro
+mononoke | もののけ/姫{ひめ} | La princesa Mononoke | Hayao Miyazaki, 1997 | 2-7 | YujiBoku | negro
+chihiro | 千{せん}と千尋{ちひろ}の/神隠{かみかく}し | El viaje de Chihiro | Hayao Miyazaki, 2001 | 2-5 | KaiseiDecol | blanco
+hachiko | ハチ公{こう}/物語{ものがたり} | Hachikō (la original) | Seijirō Kōyama, 1987 | 2-6 | ZenAntique | rojo
+kaguya | かぐや姫{ひめ}の/物語{ものがたり} | El cuento de la princesa Kaguya | Isao Takahata, 2013 | 1-7 | YujiMai | blanco
+kazetachinu | 風立{かぜた}ちぬ | El viento se levanta | Hayao Miyazaki, 2013 | 1-8 | ZenAntique | blanco
+majo | 魔女{まじょ}の/宅急便{たっきゅうびん} | Nicky, la aprendiz de bruja | Hayao Miyazaki, 1989 | 2-3 | KaiseiDecol | blanco
+kiminona | 君{きみ}の/名{な}は。 | Your Name | Makoto Shinkai, 2016 | 1-3 | ZenAntique | azul
+mimi | 耳{みみ}を/すませば | Susurros del corazón | Yoshifumi Kondō, 1995 | 2-2 | YuseiMagic | blanco
+ponyo | 崖{がけ}の上{うえ}の/ポニョ | Ponyo en el acantilado | Hayao Miyazaki, 2008 | 1-4 | PottaOne | blanco
+kurenai | 紅{くれない}の豚{ぶた} | Porco Rosso | Hayao Miyazaki, 1992 | 2-8 | ReggaeOne | blanco
+shichinin | 七人{しちにん}の/侍{さむらい} | Los siete samuráis | Akira Kurosawa, 1954 | 1-6 | YujiBoku | blanco
+tokikake | 時{とき}を/かける/少女{しょうじょ} | La chica que saltaba a través del tiempo | Mamoru Hosoda, 2006 | 1-3 | RocknRollOne | azul
+tenki | 天気{てんき}の子{こ} | El tiempo contigo | Makoto Shinkai, 2019 | 1-2 | ZenAntique | blanco
+howl | ハウルの/動{うご}く城{しろ} | El castillo ambulante | Hayao Miyazaki, 2004 | 1-6 | ReggaeOne | blanco
+suzume | すずめの/戸締{とじ}まり | Suzume | Makoto Shinkai, 2022 | 2-1 | ZenAntique | blanco

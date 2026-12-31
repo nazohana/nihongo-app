@@ -4,7 +4,7 @@
 .feed-box::-webkit-scrollbar { display: none; }
 
 .feed-item { position: relative; isolation: isolate; box-sizing: border-box; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; color: #fff6e6; background-color: var(--ink); }
-.feed-item.reel { padding: 80px 20px calc(var(--low) + 38px); }
+.feed-item.reel { --foot: 50px; padding: 80px 20px calc(var(--low) + var(--foot)); }
 
 /* Lo que falta hoy para salvar la racha: fija, arriba */
 .day-goal { position: absolute; z-index: 2; top: 8px; left: max(16px, calc(50vw - 384px)); right: max(16px, calc(50vw - 384px)); display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 58px; padding: 6px 14px 8px 10px; border: var(--border); border-radius: 12px; background: #fffaf0; box-shadow: var(--shadow); color: var(--ink); }
@@ -22,13 +22,13 @@
 
 /* En pantallas bajas, todo más junto */
 @media (max-height: 830px) {
-  .feed-item.reel { padding-top: 72px; padding-bottom: calc(var(--low) + 30px); }
+  .feed-item.reel { --foot: 46px; padding-top: 72px; }
 }
 
 /* Y en las más bajas, la barra de hoy es más fina y ocupa el sitio de la sección */
 @media (max-height: 700px) {
   .reels-feed .full .pill-over { display: none; }
-  .feed-item.reel { padding-top: 56px; padding-bottom: calc(var(--low) + 28px); }
+  .feed-item.reel { --foot: 45px; padding-top: 56px; }
   .day-goal { top: 6px; min-height: 44px; padding: 2px 12px 4px 8px; }
   .day-goal p { margin-bottom: 1px; font-size: 14px; }
   .day-goal > .ico { width: 28px; height: 28px; }
@@ -43,14 +43,19 @@
 .feed-bar > svg { flex: none; width: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Tras un rato parado: en el hueco de debajo de las respuestas, sin taparlas */
-.feed-hint { position: absolute; z-index: 1; inset: auto 0 calc(var(--low) + 3px); display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0; color: #fff6e6; font-weight: 700; font-size: min(max(14px, calc(16px + var(--fs, 0px))), 4.4vw); line-height: 22px; white-space: nowrap; pointer-events: none; animation: feed-hint .7s ease-in-out infinite alternate, pill-fade .4s ease-out both; }
+.feed-hint, .reels-feed .pill-next { font-size: min(max(14px, calc(16px + var(--fs, 0px))), 4.4vw); }
+.feed-hint { position: absolute; z-index: 1; inset: auto 0 calc(var(--low) + 3px); }
 /* El de una ya respondida, en el mismo sitio: así no pisa el botón de su lección */
-.reels-feed .pill-next { inset: auto 0 -34px; display: flex; justify-content: center; align-items: center; gap: 8px; line-height: 22px; font-size: min(max(14px, calc(16px + var(--fs, 0px))), 4.4vw); animation-name: feed-hint, pill-fade; }
-.reels-feed .pill-next svg { width: 20px; }
-@media (max-height: 830px) { .reels-feed .pill-next { bottom: -26px; } }
-.feed-hint svg { flex: none; width: 20px; fill: none; stroke: #ffd84d; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-@keyframes feed-hint { to { transform: translateY(-4px); } }
-@media (prefers-reduced-motion: reduce) { .feed-hint { animation: none; } }
+.reels-feed .pill-next { bottom: calc(3px - var(--foot)); }
 
 /* La mini pill de una lección ofrece su test al acabar */
 .reels-feed .lesson .pill-says .btn { margin-top: 18px; }
+
+/* «¿Quieres seguir viendo preguntas como esta?» (MoreLike.tsx) */
+.more-like { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: clamp(14px, 3vh, 26px); box-sizing: border-box; width: 100%; height: 100%; padding-top: 8px; text-align: center; container-type: size; }
+.more-like .animo { --k: min(.75px, .1cqh, .18cqw); align-self: center; margin: 0; }
+.more-like h2 { margin: 0; min-height: 2.28em; font: var(--font-big); font-size: min(var(--title-big), 9.4cqw); line-height: 1.14; letter-spacing: -.01em; text-wrap: balance; }
+.more-like-btns { display: grid; gap: 12px; width: 100%; max-width: 480px; }
+.more-like-btns .btn { width: 100%; margin: 0; }
+.more-like-btns .btn:not(.secondary) { color: var(--ink); }
+.more-like .pill-over { justify-content: center; }

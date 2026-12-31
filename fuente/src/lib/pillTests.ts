@@ -1,16 +1,18 @@
 /** Preguntas de los tests que caben en un reel (lib/pill.ts): las hacen los mismos generadores (lib/engine.ts), con lo ya practicado. Solo las de elegir una respuesta, y con textos cortos */
+import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { topicsOf } from '../data/topics'
 import { TRAVEL } from '../data/topics/t00'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
-import { Asked, drawOne, grammarUnits, hasSign, kanjiUnits, vocabUnits, type Unit } from './engine'
+import { Asked, drawOne, grammarUnits, hasSign, kanaUnits, kanjiUnits, vocabUnits, type Unit } from './engine'
+import { coverAct, coverKind } from './covers'
 import { toPlain } from './furigana'
 import { lessonPrices } from './locks'
 import { focusOf } from './mix'
 import { visibleTopics } from './modules'
 import type { Pill } from './pill'
 import { pickFresh, shuffle } from './random'
-import { SIGN_KINDS } from './signs'
+import { placeSign, SIGN_KINDS } from './signs'
 import { getSettings, getState, isAudioOff } from './store'
 import type { Activity, Subtopic } from './types'
 import { hasPic, shortEs, storyFor } from './visual'
@@ -101,18 +103,27 @@ const inLesson = (src: Unit['src'], kinds: string[]) => {
   }
 }
 
-const TESTS: Record<string, () => Pill | undefined> = {
+/** Los kana ya practicados de ese alfabeto */
+const knownKana = (script: 'hira' | 'kata') => { const groups = known(KANA_GROUPS.map((g) => g.id).filter((id) => id.startsWith(script))); return KANA.filter((k) => groups.includes(k.group)) }
+const signKana = (script: 'hira' | 'kata', name: string) => () => first(kanaUnits(knownKana(script)), ONE_SIGN, name)
+const ONE_SIGN = SIGN_KINDS.filter((k) => k !== 'signMatch')
+
+const cover = (script: 'hira' | 'kata' | 'kanji', name: string) => () => { const a = coverAct(script); return a ? toPill(a, `${name} · ${coverKind(a)}`) : undefined }
+
+export const TESTS = {
+  portadaHira: cover('hira', 'Hiragana'),
+  portadaKata: cover('kata', 'Katakana'),
+  portadaKanji: cover('kanji', 'Kanji'),
+  letreroHira: signKana('hira', 'Hiragana'),
+  letreroKata: signKana('kata', 'Katakana'),
+  sitio: () => toPill(placeSign(), 'Katakana · Sitios'),
   frase: () => inLesson('grammar', ['jpToEs', 'esToJp']),
   verbo: () => inLesson('conj', ['build', 'form', 'name', 'base']),
   lectura: () => { const groups = known(KANJI_GROUPS.map((g) => 'kanji-' + g.id)); return first(kanjiUnits(KANJI.filter((k) => groups.includes('kanji-' + k.group))), ['reading'], 'Kanji') },
-  letrero: () => first(vocabUnits(knownWords(hasSign)), SIGN_KINDS.filter((k) => k !== 'signMatch'), 'Vocabulario'),
+  letrero: () => first(vocabUnits(knownWords(hasSign)), ONE_SIGN, 'Vocabulario'),
   dibujo: () => first(vocabUnits(knownWords(hasPic)), ['picToWord', 'wordToPic'], 'Vocabulario'),
   escucha: () => (isAudioOff() ? undefined : Math.random() < .5 ? inLesson('grammar', ['listen']) : first(vocabUnits(knownWords((w) => size(w.jp) <= 9)), ['listen'], 'Vocabulario')),
   // Unas veces toca escribir en vez de elegir: entonces, otra
   vineta: () => { const subs = knownLessons(); for (let i = 0; i < TRIES; i++) { const p = subs.length ? toPill(storyFor(focusOf(subs)), STORIES) : undefined; if (p) return p } },
-  viaje: () => { const p = first(grammarUnits(topicsOf('viaje').flatMap((t) => t.subtopics).filter((s) => s.id.startsWith(TRAVEL))), ['picSay', 'toPic', 'say'], TRAVEL_NAME); return p && { ...p, romaji: true } },
-}
-/** Una pregunta de los tests. Los tipos se turnan: ninguno vuelve hasta que han salido otros cinco */
-export function testPill(): Pill | undefined {
-  for (let i = 0; i < TRIES; i++) { const p = TESTS[pickFresh('pill-test', [Object.keys(TESTS)], (x) => x, 5)!](); if (p) return p }
+  viaje: () => { const p = first(grammarUnits(topicsOf('viaje').flatMap((t) => t.subtopics).filter((s) => s.id.startsWith(TRAVEL))), ['picSay', 'toPic', 'say'], TRAVEL_NAME); return p && { ...p, romaji: true as const } },
 }
