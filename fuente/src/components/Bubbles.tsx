@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { badgeTimes, saveBadgeTimes } from '../lib/unfinished'
+import { Badge } from './ui'
 import './bubbles.css'
 
 export interface Bubble { id: string; label: string; /** Si no es la suya, public/burbujas/<id>.webp */ img?: string; onOpen: () => void; /** Cuándo se dejó en ella algo a medias, si sigue así: lleva un badge */ at?: number; /** Siempre delante, aunque otras se adelanten */ first?: true }
@@ -46,7 +47,7 @@ export function Bubbles({ items: all }: { items: Bubble[] }) {
   return (
     <nav className="bubbles" aria-label="Secciones" ref={ref}>
       {items.map(({ id, label, img = `./burbujas/${id}.webp`, at, onOpen }) => (
-        <button key={id} className="bubble" onClick={onOpen}><img src={img} alt="" draggable={false} />{at && <i role="img" aria-label="Tienes algo a medias" />}<span>{label}</span></button>
+        <button key={id} className="bubble" onClick={onOpen}><img src={img} alt="" draggable={false} />{at && <Badge label="Tienes algo a medias" />}<span>{label}</span></button>
       ))}
     </nav>
   )

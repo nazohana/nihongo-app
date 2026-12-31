@@ -9,7 +9,7 @@ import { useToday } from '../lib/today'
 import { monthCells, monthLabel } from '../lib/year'
 import { Notice } from './Notice'
 import { Sheet } from './Sheet'
-import { Header, Icon } from './ui'
+import { Badge, Header, Icon } from './ui'
 import './calendar.css'
 
 const WEEK = [['L', 'lunes'], ['M', 'martes'], ['X', 'miércoles'], ['J', 'jueves'], ['V', 'viernes'], ['S', 'sábado'], ['D', 'domingo']]
@@ -29,7 +29,7 @@ function monthsBetween(from: string, to: string) {
 /** Globo rojo con los protectores de racha nuevos, hasta que se abre esta sección */
 export function ProtectorBadge() {
   const n = useStore(newProtectors)
-  return n ? <span className="badge new-shields" role="img" aria-label={`${n} ${n === 1 ? 'protector de racha nuevo' : 'protectores de racha nuevos'}`}>{n}</span> : null
+  return n ? <Badge n={n} label={`${n} ${n === 1 ? 'protector de racha nuevo' : 'protectores de racha nuevos'}`} /> : null
 }
 
 /** Racha en el centro de la barra superior: la llama está triste hasta que se termina el primer test del día o las preguntas de los reels (DAY_REELS). */
