@@ -4,7 +4,7 @@ import { useBack } from '../lib/back'
 import { topicsOf } from '../data/topics'
 import { Ja } from '../lib/furigana'
 import { clearOmamori, useOmamori, boostJoy } from '../lib/pearls'
-import { EXAM_ART, omamoriImg, topicIcon, topicTitle } from './LevelPath'
+import { EXAM_ART, omamoriImg, TORII_ICON, topicIcon, topicTitle } from './LevelPath'
 import { photoName, Summon } from './Badges'
 import { CountUp, PearlRain, START_MS } from './Pearls'
 import { Xp } from './ui'
@@ -63,13 +63,13 @@ function GoldOmamori() {
   )
 }
 
-/** El papel de un tema nuevo: se desenrolla hacia los lados, aparece su icono y se estampa el sello */
+/** El papel de un tema nuevo: se desenrolla hacia los lados, aparece su icono y cae el torii */
 function TopicScroll({ id }: { id: string }) {
   return (
     <div className="prize-topic" aria-hidden>
       <i className="topic-paper" /><i className="topic-roll" /><i className="topic-roll is-right" />
       <img className="topic-icon" src={topicIcon(id)} alt="" draggable={false} />
-      <img className="topic-seal" src="./shop/sello.webp" alt="" draggable={false} />
+      <img className="topic-torii" src={TORII_ICON} alt="" draggable={false} />
     </div>
   )
 }
