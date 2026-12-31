@@ -57,7 +57,7 @@ const SpiritArt = ({ photo, mood }: { photo: string; mood?: Mood }) => {
   const art = spiritOf(photo)?.art
   return art ? <Medal color={SPIRIT_BG[art]}><Face photo={photo} mood={mood} /></Medal> : <PicMedal img={photoImg(photo)} />
 }
-export const ProductArt = ({ p }: { p: Product }) => (p.photo ? <SpiritArt photo={p.photo} /> : p.loose ? <LooseMedal id={p.loose} /> : <PicMedal img={p.img!} />)
+export const ProductArt = ({ p }: { p: Product }) => (p.photo ? <SpiritArt photo={p.photo} /> : p.loose ? <LooseMedal id={p.loose} mark={p.sign} /> : <PicMedal img={p.img!} />)
 
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
 function Card({ p, note, kind, off, sold, wide }: { p: Product; note?: string; kind?: SpiritKind; off?: string; /** Ya comprado esta semana: vuelve el lunes */ sold?: boolean; wide?: boolean }) {
@@ -223,16 +223,16 @@ function OwnedAvatar({ photo }: { photo: string }) {
 }
 
 const avatar = (photo: string): Product => ({
-  key: avatarKey(photo), price: PRICES.avatar, title: photoName(photo).split(',')[0], img: photoImg(photo), photo,
+  key: avatarKey(photo), price: PRICES.avatar, title: photoName(photo).split(',')[0], img: photoImg(photo), photo, verb: 'Te acompañará',
   text: `${spiritOf(photo)?.kind === 'yokai' ? 'Un yokai' : 'Un kami'} para acompañarte. Es tuyo para siempre.`, thanks: 'Hazlo tu acompañante o déjalo descansar hasta que lo elijas en Perfil.',
 })
 
 const songProduct = (s: Song, week: string): Product => ({
-  key: itemKey('cancion', s.id, week), price: PRICES.song, title: s.title, img: `./media/${s.id}.webp`, item: { es: s.es, place: 'karaoke' },
+  key: itemKey('cancion', s.id, week), price: PRICES.song, title: s.title, img: `./media/${s.id}.webp`, loose: 'microfono', sign: s.id, item: { es: s.es, place: 'karaoke' },
   text: `${s.es}. Desbloquea su karaoke y sus actividades para siempre.`, thanks: 'Ábrela cuando quieras: está en la sección Karaoke de Temas.',
 })
 const storyProduct = (s: Story, week: string): Product => ({
-  key: itemKey('historieta', s.id, week), price: PRICES.story, title: s.title, img: `./scenes/${s.pages[0].pic}.webp`, item: { es: 'Historieta con su quiz', place: 'historietas' },
+  key: itemKey('historieta', s.id, week), price: PRICES.story, title: s.title, img: `./scenes/${s.pages[0].pic}.webp`, loose: 'pergamino', sign: s.id, item: { es: 'Historieta con su quiz', place: 'historietas' },
   text: `Una historieta de ${s.pages.length} páginas con su quiz de 5 preguntas, para siempre.`, thanks: 'Ábrela cuando quieras: está en la sección Historietas de Temas.',
 })
 
@@ -444,13 +444,13 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
           setBought(true)
           const sound = BUY_SOUND[p.key.split('/')[1]]
           if (sound) playPrize(sound)
-        }}>{p.price ? <>{p.verb ?? 'Comprar'} por <Price n={p.price} /></> : p.free}</BuyButton>
+        }}>{p.price ? <>{p.verb ?? 'Comprar'} por {p.photo ? `${p.price} perlas` : <Price n={p.price} />}</> : p.free}</BuyButton>
         {p.mine && <button className="btn secondary wide" onClick={() => { close(); p.mine!.run() }}>{p.mine.label}</button>}
         <button className="link promo-later" onClick={close}>Ahora no</button>
       </>
     }>
       <div className="buy-sheet">
-        <span className="shop-art big">{p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : p.loose ? <LooseBig id={p.loose} /> : <img src={p.img} alt="" draggable={false} />}</span>
+        <span className="shop-art big">{p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : p.loose ? <LooseBig id={p.loose} mark={p.sign} /> : <img src={p.img} alt="" draggable={false} />}</span>
         <p>{p.text}</p>
       </div>
     </Sheet>
@@ -465,7 +465,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
               <span className="sub-img"><img src={p.img} alt="" draggable={false} /><ImgTag text="Tuya" /></span>
               <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{dot(p.item.es)}</span></span>
             </span>
-          ) : p.boost ? <BoostPrize n={p.boost} /> : <span className={`shop-art big ${p.puzzle ? '' : 'medal-pop'}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : p.loose && !p.after ? <LooseBig id={p.loose} /> : <img src={p.after ?? p.img} alt="" draggable={false} />}</span>}
+          ) : p.boost ? <BoostPrize n={p.boost} /> : <span className={`shop-art big ${p.puzzle ? '' : 'medal-pop'}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : p.loose && !p.after ? <LooseBig id={p.loose} mark={p.sign} /> : <img src={p.after ?? p.img} alt="" draggable={false} />}</span>}
           {!p.boost && <h2>{p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!')}</h2>}
           <p className="party-text">{p.thanks}</p>
         </div>

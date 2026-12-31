@@ -213,6 +213,10 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-medal.is-pic > span { width: 74%; overflow: hidden; }
 .shop-medal.is-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .medal-loose { position: absolute; left: -11%; top: -11%; width: 122%; height: 122%; max-width: none; object-fit: contain; }
+/* Lo propio de cada historieta, en el centro de su pergamino; lo de cada canción, junto a la cabeza del micrófono */
+.medal-mark { position: absolute; width: 56%; height: 56%; max-width: none; object-fit: contain; }
+.medal-mark.on-pergamino { left: 23%; top: 20%; }
+.medal-mark.on-microfono { left: -6%; top: 46%; width: 60%; height: 60%; }
 /* Con etiqueta, un poco más abajo para que no tape el dibujo */
 .shop-art:has(> .img-tag) .shop-medal { box-sizing: border-box; padding-top: 13%; }
 .shop-info > .kind-tag { padding: 1px 8px; font-size: max(11px, calc(13.5px + var(--fs, 0px))); }
