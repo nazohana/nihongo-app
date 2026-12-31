@@ -1,5 +1,5 @@
 // Generado por scripts/vinetas.py: no editar a mano.
-export interface MangaPanel { id: string; credit: string; who: string; alt: string; jp: string; es: string; wrong: { es: string; why: string }[]; note: string; words: { jp: string; es: string }[] }
+export interface MangaPanel { id: string; /** Obligatorio en las de otros autores. Sale en los términos (components/Terms.tsx), no en el ejercicio */ credit?: string; who: string; alt: string; jp: string; es: string; wrong: { es: string; why: string }[]; note: string; words: { jp: string; es: string }[] }
 
 export const MANGA: MangaPanel[] = [
  {

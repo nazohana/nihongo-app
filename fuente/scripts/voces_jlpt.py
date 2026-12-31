@@ -8,7 +8,7 @@ import numpy as np, soundfile as sf
 from conversaciones import ROOT, SR, VOICES, say
 
 GAP = .45
-#        quien narra, mujer, hombre: se turnan de una pregunta a la siguiente. lib/jlpt.ts calcula igual el crédito
+#        quien narra, mujer, hombre: se turnan de una pregunta a la siguiente. Su crédito está en components/Terms.tsx
 CASTS = [dict(n='m2', f='f2', m='m1'), dict(n='f2', f='f1', m='m2')]
 NUMBERS = ['一{いち}。', '二{に}。', '三{さん}。']
 

@@ -155,7 +155,6 @@ input[type=range] { width: 160px; accent-color: var(--red); }
 .mini-play { position: absolute; right: 10px; top: 10px; opacity: .6; font-size: max(10px, calc(18px + var(--fs, 0px))); }
 .blank { display: inline-block; min-width: 2.4em; border-bottom: 3px solid var(--red); margin: 0 .15em; color: var(--red); text-align: center; }
 .context { text-align: center; color: var(--muted); font-size: max(10px, calc(17px + var(--fs, 0px))); margin: 0 0 16px; }
-.listen + .listen-credit { margin: -8px 0 18px; }
 .listen { display: flex; gap: 12px; justify-content: center; margin: 10px 0 18px; }
 .play { background: var(--red); color: #fff; border-radius: 40px; padding: 18px 30px; font-size: max(10px, calc(20px + var(--fs, 0px))); font-weight: 700; box-shadow: var(--shadow); }
 .play.slow { background: var(--card); color: var(--ink); }
@@ -836,7 +835,6 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .lyric.hit { background: var(--green-soft); outline: 2.5px solid var(--green); border-radius: 4px; }
 .lyric.missed { outline: 2.5px dashed var(--green); border-radius: 4px; }
 .lyric.extra { background: var(--bad-soft); outline: 2.5px solid var(--bad); border-radius: 4px; }
-.media-credit { color: var(--muted); font-size: max(10px, calc(12px + var(--fs, 0px))); line-height: 1.5; text-align: center; margin: 18px 0 0; }
 /* Selecciona la imagen correcta: la palabra con su audio y cuatro cards en 2x2 que caben en la pantalla */
 .word-line { display: flex; align-items: center; gap: 16px; max-width: 640px; margin: 0 auto 16px; font-size: max(10px, calc(38px + var(--fs, 0px))); font-weight: 700; line-height: 1.4; }
 .word-line .play { flex: none; width: 60px; height: 60px; padding: 0; margin: 0; display: grid; place-items: center; }
@@ -868,7 +866,6 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .panel-fig { margin: 0 0 16px; }
 .panel-fig img { display: block; margin: 0 auto; max-width: 100%; max-height: 52vh; border: var(--border); border-radius: 4px; background: #fff; }
 .panel-fig:not(:has(figcaption)) img { max-height: 30vh; }
-.panel-fig .media-credit { margin-top: 8px; }
 button.sub-card { font: inherit; color: inherit; width: 100%; }
 
 /* ---------- Badges ---------- */

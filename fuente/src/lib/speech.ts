@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { toKana } from './furigana'
+import { gapParts, toKana } from './furigana'
 import { isIos } from './install'
 import { getSettings } from './store'
 import type { SpokenLine } from './types'
@@ -49,6 +49,8 @@ const AFTER_CANCEL = 120
 const START_LIMIT = 2500
 
 type Piece = { text: string; pitch: number }
+/** Silencio que se deja donde va la palabra que falta */
+const GAP = 700
 /** Se guardan mientras suenan: Safari puede descartar las frases en cola si nadie las referencia (WebKit 241678). */
 let current: SpeechSynthesisUtterance[] = []
 let timer = 0
@@ -59,7 +61,8 @@ function reset() {
   synth?.cancel()
 }
 
-function start(pieces: Piece[], rate: number, retry: boolean) {
+/** next: lo que se lee después, tras una pausa. Se encadena en vez de ponerlo en la cola, que lo diría todo seguido. */
+function start(pieces: Piece[], rate: number, retry: boolean, next?: Piece[]) {
   if (!synth) return
   if (!hasJapanese) pickVoice()
   if (synth.paused) synth.resume()
@@ -74,11 +77,16 @@ function start(pieces: Piece[], rate: number, retry: boolean) {
   })
   current = mine
   mine[0].onstart = () => { if (current === mine) { clearTimeout(timer); setFailed(false) } }
-  mine[mine.length - 1].onend = () => { if (current === mine) current = [] }
+  mine[mine.length - 1].onend = () => {
+    if (current !== mine) return
+    if (!next) { current = []; return }
+    clearTimeout(timer)
+    timer = window.setTimeout(() => start(next, rate, false), GAP)
+  }
   timer = window.setTimeout(() => {
     reset()
     if (retry) setFailed(true)
-    else timer = window.setTimeout(() => start(pieces, rate, true), AFTER_CANCEL)
+    else timer = window.setTimeout(() => start(pieces, rate, true, next), AFTER_CANCEL)
   }, START_LIMIT)
   mine.forEach((u) => synth.speak(u))
 }
@@ -88,18 +96,24 @@ export const RATES = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
 /** Nivel, desde 1, de una velocidad. Las guardadas de antes que caen entre dos (0,85) pasan a la más cercana, que es la que suena y la que se ve */
 export const rateLevel = (r: number) => RATES.reduce((best, v, i) => (Math.abs(v - r) <= Math.abs(RATES[best] - r) + 1e-9 ? i : best), 0) + 1
 
-function say(pieces: Piece[], rate = RATES[rateLevel(getSettings().speechRate) - 1]) {
+function say(pieces: Piece[], rate = RATES[rateLevel(getSettings().speechRate) - 1], next?: Piece[]) {
   if (!synth || !pieces.length) return
   const busy = current.length > 0 || synth.speaking || synth.pending
   clearTimeout(timer)
   // Sin nada sonando se habla en el acto: Safari exige que la primera vez sea dentro del toque.
-  if (!busy) { start(pieces, rate, false); return }
+  if (!busy) { start(pieces, rate, false, next); return }
   reset()
-  timer = window.setTimeout(() => start(pieces, rate, false), AFTER_CANCEL)
+  timer = window.setTimeout(() => start(pieces, rate, false, next), AFTER_CANCEL)
 }
 
 export function speak(text: string, rate?: number) {
   say([{ text: toKana(text).replace(/[〜~＿]/g, ''), pitch: 1 }], rate)
+}
+
+/** Lee una frase con hueco («冷たい[水]が 飲みたいです») sin decir la palabra que falta, que es la respuesta: en su lugar hay una pausa. */
+export function speakGap(text: string, rate?: number) {
+  const [first, second] = gapParts(text).map((t) => [{ text: t, pitch: 1 }])
+  if (first) say(first, rate, second)
 }
 
 const TONE = { n: 1, f: 1.25, m: 0.75 }

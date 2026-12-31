@@ -11,7 +11,7 @@ export const MANGA_OWN: LeveledPanel[] = raw.split(/^# /m).slice(1).map((b) => {
   const wrong = rest.filter((l) => l.startsWith('- ')).map((l) => { const [es, why] = l.slice(2).split('|'); return { es, why } })
   const note = rest.find((l) => l.startsWith('! '))?.slice(2)
   if (wrong.length !== 3 || !note) throw new Error(`vinetas_propias.txt: revisa ${id}`)
-  return { id: `p-${id}`, credit: 'Viñeta propia, dibujada con IA.', who, alt, jp, es, wrong, note, words: [], sub: id.slice(0, 5), level: +id.slice(1, 3) }
+  return { id: `p-${id}`, who, alt, jp, es, wrong, note, words: [], sub: id.slice(0, 5), level: +id.slice(1, 3) }
 })
 
 /**

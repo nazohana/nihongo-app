@@ -131,7 +131,7 @@ export type Activity = { means?: Meaning[] } & (
       clip?: SongClip
       hidePrompt?: boolean
       /** Viñeta de manga que se enseña encima del texto */
-      panel?: { src: string; alt: string; credit: string }
+      panel?: { src: string; alt: string }
       /** Diálogo que se escucha línea a línea (n = narración, f = mujer, m = hombre); sustituye a `speak` al reproducir */
       lines?: SpokenLine[]
       /** El mismo diálogo grabado (data/jlpt/audio.ts), con una voz por persona: qué partes suenan y en qué orden. `lines` queda por si no se puede cargar */
@@ -288,7 +288,7 @@ export interface TalkStep { to: number; q: string; options: TalkOption[]; why: s
 
 /** Palabra cantada: t = [inicio, fin] en segundos; dic = palabra base (verbos en forma ます). */
 export interface SongWord { jp: string; dic: string; es: string; t: number[] }
-export interface Song { id: string; title: string; es: string; credit: string; meaning: string; /** Crédito obligatorio de la voz */ voice: string; dur: number; lines: SongWord[][]; /** Hay que comprarla en la tienda (lib/weekly.ts) */ locked?: boolean }
+export interface Song { id: string; title: string; es: string; /** Autores. Sale en los términos, no en el ejercicio */ credit: string; meaning: string; /** Crédito obligatorio de la voz, también en los términos */ voice: string; dur: number; lines: SongWord[][]; /** Hay que comprarla en la tienda (lib/weekly.ts) */ locked?: boolean }
 /** Fragmento de una canción que se escucha, en segundos. Con carpeta (talks/cafe), otro audio */
 export interface SongClip { song: string; t: [number, number] }
 /** Lo que se busca: la palabra tal como suena, o todas las formas de un verbo. */

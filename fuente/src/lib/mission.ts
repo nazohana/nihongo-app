@@ -149,7 +149,7 @@ const inVocab = (plain: string) => VOCAB.some((w) => toPlain(w.jp) === plain && 
 /** 8 actividades: 3 preguntas de comprensión con el texto delante, parejas, completar, una palabra con su ilustración, escuchar y ordenar. */
 export function missionTest(t: Theme, stage: number): Activity[] {
   // La primera pregunta lleva delante el paisaje de la semana
-  const asks = shuffle(t.asks.map((_, i) => missionAsk(t, stage, i))).map((a, i) => (i || a.kind !== 'choice' ? a : { ...a, panel: { src: `./mision/${t.pic}.webp`, alt: '', credit: '' } }))
+  const asks = shuffle(t.asks.map((_, i) => missionAsk(t, stage, i))).map((a, i) => (i || a.kind !== 'choice' ? a : { ...a, panel: { src: `./mision/${t.pic}.webp`, alt: '' } }))
   const note = (w: Line) => `«${w.jp}» significa «${w.es}».`
   const pairs: Activity = {
     kind: 'pairs', label: 'Une cada palabra con su significado',
