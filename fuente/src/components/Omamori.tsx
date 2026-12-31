@@ -1,3 +1,4 @@
+import { prizeBack } from '../lib/pattern'
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
 import { Face } from './Face'
 import { useBack } from '../lib/back'
@@ -125,12 +126,13 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
   const colors = gift.colors ?? ['verde'], color = colors[step], next = colors[step + 1] ?? color
   /** Solo trae el mensaje de suerte */
   const message = !(n > 0 || gift.avatar || gift.piece || gift.x2 || gift.x3 || gift.protector || gift.exam || gift.topic)
+  const back = phase !== 'prize' ? 'omamori' : gift.avatar ? 'espiritu' : gift.piece ? 'piedra' : gift.x2 || gift.x3 ? 'bebida' : gift.protector ? 'protector' : gift.exam || gift.topic ? 'examen' : n > 0 ? 'perlas' : 'mensaje'
   /** El dorado es de metal; los demás, de tela */
   const metal = color === 'oro'
   const small = gift.jlpt && !gift.jlpt.pass && !step
   const tilt = metal && phase === 'idle' ? { ...tiltEvents, onPointerDown: (e: PointerEvent<HTMLElement>) => { down.current = [e.clientX, e.clientY]; tiltEvents.onPointerDown(e) } } : {}
   return (
-    <div className={`modal party omamori-modal ${metal ? 'is-metal' : ''} color-${color} next-${phase === 'turn' ? next : color}`} role="dialog" aria-modal="true" aria-label={prize ? 'Tu premio' : `Un omamori ${COLOR[color]} para ti`}>
+    <div style={prizeBack(back)} className={`modal party prize-back omamori-modal ${metal ? 'is-metal' : ''} color-${color} next-${phase === 'turn' ? next : color}`} role="dialog" aria-modal="true" aria-label={prize ? 'Tu premio' : `Un omamori ${COLOR[color]} para ti`}>
       {(metal || step > 0) && !prize && <div className="metal-rays" aria-hidden />}
       {!prize ? (
         <div className={`omamori-stage is-${phase} ${small ? 'is-small' : ''} ${metal ? 'is-golden' : ''} ${step ? 'is-turned' : ''}`}>

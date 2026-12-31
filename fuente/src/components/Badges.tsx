@@ -7,6 +7,7 @@ import { romajiName } from '../lib/romaji'
 import {
   addDays, addMonths, badgeInfo, dayName, frameName, FRAMES, LEGEND_MIN, monthWord, nextLegends, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
 } from '../lib/badges'
+import { prizeBack } from '../lib/pattern'
 import { isGiftCode } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
 import { boughtAvatars, giveMonthProtector, levelAvatars, protectStreak, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
@@ -360,7 +361,7 @@ export function Summon({ id, last, onClose }: { id: string; last?: boolean; onCl
   const week = id.split('/')[0], t = weekTheme(week)
   const late = out ? 'invoke-in invoke-late' : 'invoke-wait'
   return (
-    <div className="modal party party-diamante">
+    <div className="modal party party-diamante prize-back" style={prizeBack(out ? 'espiritu' : 'piedra')}>
       <div className="modal-card party-card badge-modal-diamante" role="dialog" aria-modal="true" aria-label="La piedra despierta">
         <div className="party-body">
           {out ? <p className="party-jp invoke-in" lang="ja"><Ja text={`${t.jp}、はじめまして！`} /></p> : <p className="party-jp" lang="ja"><Ja text="ピカーッ…" /></p>}
@@ -381,7 +382,7 @@ export function Summon({ id, last, onClose }: { id: string; last?: boolean; onCl
 function WeekPromo({ week, onClose, onStart }: { week: string; onClose: () => void; onStart: () => void }) {
   useEscape(onClose)
   return (
-    <div className="modal party">
+    <div className="modal party prize-back" style={prizeBack('piedra')}>
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label="La piedra de la semana">
         <div className="party-body">
           <p className="badge-new">La piedra de la semana</p>
