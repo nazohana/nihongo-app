@@ -17,7 +17,7 @@ import { isNameRef, knownRefsOf } from './lib/words'
 import { dropReview, getState, markSeen, ROUTE_SEEN, replaceReview, useStore, setName } from './lib/store'
 import { deadline, duelWaits } from './lib/duels'
 import { timeLeft } from './lib/today'
-import { redeem } from './lib/gifts'
+import { isGiftCode } from './lib/gifts'
 import { Icon } from './components/ui'
 import { BackPlace, startBack, useBack } from './lib/back'
 import { googleReturn } from './lib/google'
@@ -134,9 +134,9 @@ export default function App({ ready }: { ready: boolean }) {
     dropReview(refs.filter(isNameRef))
     replaceReview(refs.flatMap((from) => { const to = isNameRef(from) ? null : knownRefsOf(from); return to ? [{ from, to }] : [] }))
   }, [])
-  // Si un código de regalo se guardó como nombre (con una versión anterior de la app), se canjea y vuelve el nombre por defecto.
+  // Si un código de regalo se guardó como nombre, vuelve el nombre por defecto.
   const name = useStore((s) => s.name)
-  useEffect(() => { if (name) void redeem(name).then((gift) => gift && setName('')) }, [name])
+  useEffect(() => { if (name) void isGiftCode(name).then((gift) => gift && setName('')) }, [name])
   useEffect(() => { document.documentElement.style.setProperty('--fs', `${(fontLevel - 3) * 4}px`) }, [fontLevel])
 
   return (

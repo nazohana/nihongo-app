@@ -1,14 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Clouds } from './Clouds'
 import { Face } from './Face'
 import { useBack } from '../lib/back'
 import { Ja } from '../lib/furigana'
 import {
-  addDays, addMonths, badgeInfo, dayName, frameName, FRAMES, giftLegends, LEGEND_MIN, monthWord, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
+  addDays, addMonths, badgeInfo, dayName, frameName, FRAMES, LEGEND_MIN, monthWord, nextLegends, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
 } from '../lib/badges'
-import { LEGENDS_GIFT, redeem } from '../lib/gifts'
+import { isGiftCode } from '../lib/gifts'
 import { replayGlow, watchGlow } from '../lib/glow'
 import { boughtAvatars, giveMonthProtector, levelAvatars, protectStreak, useCart, useDone, useOmamori, usePieces, useWeekBadges } from '../lib/pearls'
+import { BADGE_WEEKS } from '../data/badges'
 import { ALL_SHOP_AVATARS, LEVEL_AVATARS } from '../data/shop'
 import { useAccount } from '../lib/account'
 import { useSync } from '../lib/sync'
@@ -69,6 +70,7 @@ export function FramedPhoto({ tier }: { tier: Tier }) {
 
 /** Nombre de una foto: un espíritu de una semana o uno exclusivo */
 export function photoName(id: string) {
+  if (!id) return 'Gato'
   const b = badgeInfo(id)
   return b ? `${b.es}, ${b.label}` : (id.startsWith('nivel/') ? LEVEL_AVATARS : ALL_SHOP_AVATARS).find((a) => id.endsWith(`/${a.id}`))?.es ?? 'Espíritu'
 }
@@ -79,17 +81,16 @@ export function ProfileModal({ onClose }: { onClose: () => void }) {
   const weeks = useWeekBadges()
   const pearls = useStore((s) => s.pearls)
   const photo = useStore((s) => s.photo) || ''
-  const gifts = useStore((s) => s.gifts)
   const name = useStore((s) => s.name) || DEFAULT_NAME
   const [draft, setDraft] = useState(name)
   const care = useCare()
   const close = () => {
-    if (draft.trim() !== name) void redeem(draft).then((gift) => gift || setName(draft))
+    if (draft.trim() !== name) void isGiftCode(draft).then((gift) => gift || setName(draft))
     onClose()
   }
   // El que se llevaba al abrir sigue disponible aunque ya no se gane, para poder volver a él
   const [first] = useState(photo)
-  const ids = [...new Set(['', first, ...weeks.map((b) => b.id).reverse(), ...yearLegends(done).reverse(), ...giftLegends(gifts), ...levelAvatars(pearls).map((id) => `nivel/${id}`), ...boughtAvatars(pearls)])]
+  const ids = [...new Set(['', first, ...weeks.map((b) => b.id).reverse(), ...yearLegends(done).reverse(), ...levelAvatars(pearls).map((id) => `nivel/${id}`), ...boughtAvatars(pearls)])]
   return (
     <Sheet title="Tu perfil" onClose={close}>
       <div className="photo-sheet">
@@ -121,7 +122,7 @@ const GLOW: Partial<Record<Tier, number>> = { oro: 3, diamante: 6, platino: 5, l
 const SPARKS = [[13, 30, 12], [86, 24, 14], [50, 9, 11], [18, 80, 13], [82, 74, 11], [60, 38, 9]]
 
 /** Con photo es la foto de alguien, con la cara centrada; con img, el dibujo entero. whole: el dibujo llega hasta el borde y se aleja para que quepa en el círculo; el fondo, liso, sigue con su propio color. */
-function Medal({ tier, ring, img, whole, photo, mood, near, clouds = photo, cloudsUp, label, className, loop = false }: { tier: Tier; ring?: string; img?: string; whole?: boolean; photo?: string; mood?: Mood; near?: boolean; /** De quién son las nubes, si no es una foto */ clouds?: string; cloudsUp?: number; label: string; className: string; loop?: boolean }) {
+function Medal({ tier, ring, img, whole, photo, mood, near, clouds = photo, cloudsUp, label, className, loop = false }: { tier: Tier; ring?: string; img?: string; whole?: boolean; photo?: string; mood?: Mood; near?: boolean; /** De quién son las nubes, si no es una foto */ clouds?: string | null; cloudsUp?: number; label: string; className: string; loop?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null)
   const glows = !!GLOW[tier]
   useEffect(() => { if (glows) return watchGlow(ref.current!, loop) }, [glows, loop])
@@ -137,7 +138,7 @@ function Medal({ tier, ring, img, whole, photo, mood, near, clouds = photo, clou
         <span className="medal-sheen" />
         {SPARKS.slice(0, GLOW[tier]).map(([x, y, s], i) => <span key={i} className="medal-spark" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%`, animationDelay: `${i * 0.2}s` }} />)}
       </>}
-      {clouds !== undefined && <Clouds photo={clouds} up={cloudsUp} />}
+      {clouds != null && <Clouds photo={clouds} up={cloudsUp} />}
     </span>
   )
 }
@@ -166,18 +167,25 @@ function Float({ children }: { children: ReactNode }) {
 
 /** Badge en grande: el de la semana se inclina con el dedo, y el de leyenda flota y es 1,5 veces más grande. */
 export function BigBadge({ id }: { id: string }) {
+  if (!badgeInfo(id)) return <Tilt><span className="spirit-big"><Face photo={id} /><Clouds photo={id} /></span></Tilt>
   return badgeInfo(id)?.tier === 'leyenda' ? <Float><Badge id={id} loop /></Float> : <Tilt><Badge id={id} loop /></Tilt>
 }
 
 export function BadgeCaption({ id }: { id: string }) {
-  const b = badgeInfo(id)
+  const b = badgeInfo(id), jp = ALL_SHOP_AVATARS.find((a) => id === `tienda/${a.id}`)?.jp
   return b ? (
     <>
       <div className="badge-jp"><Ja text={b.jp} /></div>
       <p className="badge-es"><b>{b.es}</b> · {b.label}</p>
       {spiritOf(id) && <p className="badge-es"><KindTag kind={spiritOf(id)!.kind} /></p>}
     </>
-  ) : null
+  ) : (
+    <>
+      {jp && <div className="badge-jp"><Ja text={jp} /></div>}
+      <p className="badge-es"><b>{photoName(id)}</b></p>
+      <p className="badge-es"><KindTag kind={spiritOf(id)!.kind} /></p>
+    </>
+  )
 }
 
 /** Ventana que se cierra con Escape y al ir atrás */
@@ -190,17 +198,8 @@ function useEscape(onClose: () => void) {
   }, [onClose])
 }
 
-/** Un espíritu invocado (note dice cuándo), la piedra de la semana o una leyenda por ganar */
-interface Item { id: string; note: string; /** Piezas que se tienen */ count?: number; locked?: boolean }
-
-const Lock = () => <Icon name="lock" size={40} />
-
-/** Badge redondo que abre su detalle. */
-function Slot({ item: { id, locked }, onOpen, className = '' }: { item: Item; onOpen: (id: string) => void; className?: string }) {
-  return locked
-    ? <button className={`badge-box ${className}`} onClick={() => onOpen(id)} aria-label="Leyenda de este año, sin conseguir"><Lock /></button>
-    : <button className={`badge-box won ${className}`} onClick={() => onOpen(id)}><Badge id={id} /></button>
-}
+/** Un espíritu que se tiene (note dice de dónde ha salido) o la piedra de la semana */
+interface Item { id: string; note: string; /** Piezas que se tienen */ count?: number }
 
 /** Detalle de los badges de la pantalla: se pasa de uno a otro deslizando, con las flechas de abajo o con las del teclado. */
 function Carousel({ items, start, onClose }: { items: Item[]; start: string; onClose: () => void }) {
@@ -247,18 +246,13 @@ const SpiritScroll = ({ title, children }: { title?: string; children: ReactNode
   <div className="makimono">{title && <b>{title}</b>}<p>{children}</p></div>
 )
 
-function BadgeCard({ item: { id, note, count, locked }, onClose }: { item: Item; onClose: () => void }) {
+function BadgeCard({ item: { id, note, count }, onClose }: { item: Item; onClose: () => void }) {
   return (
     <div className={`modal-card badge-modal badge-modal-${badgeInfo(id)?.tier}`} onClick={(e) => e.stopPropagation()}>
       {count !== undefined ? (
         <>
           <Stone week={id.split('/')[0]} count={count} className="puzzle-big" />
           <p className="badge-es"><b>{count} de {PIECES} piezas místicas</b></p>
-        </>
-      ) : locked ? (
-        <>
-          <span className="badge-box badge-empty"><Lock /></span>
-          <p className="badge-es"><b>Leyenda de {id.split('/')[1]}</b></p>
         </>
       ) : (
         <>
@@ -307,33 +301,56 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
 }
 export const BadgesModule = ({ onMore }: { onMore: () => void }) => <WeekPuzzle onMore={onMore} />
 
+/** Los espíritus que se tienen, el gato el primero, y los que se pueden conseguir, del más fácil al más difícil. Los de las piedras por completar no se descubren: se ve su piedra. */
+function useSpirits() {
+  const done = useDone(), weeks = useWeekBadges(), pearls = useStore((s) => s.pearls)
+  return useMemo(() => {
+    const own: Item[] = [
+      { id: '', note: 'Te acompaña desde el primer día.' },
+      ...weeks.map((b) => ({ id: b.id, note: `Invocado el ${dayName(b.day)}` })).reverse(),
+      ...yearLegends(done).reverse().map((id) => ({ id, note: `${yearStreak(done, id.split('/')[1]).n} días seguidos en ${id.split('/')[1]}` })),
+      ...levelAvatars(pearls).map((id) => ({ id: `nivel/${id}`, note: 'Del camino de niveles.' })),
+      ...boughtAvatars(pearls).map((id) => ({ id, note: 'De la tienda.' })),
+    ]
+    const mine = new Set(own.map((i) => i.id))
+    const rest = [...BADGE_WEEKS.map((w) => weekBadge(w.id)), ...ALL_SHOP_AVATARS.map((a) => `tienda/${a.id}`), ...LEVEL_AVATARS.map((a) => `nivel/${a.id}`), ...nextLegends()]
+    return { own: own.filter((i, n) => own.findIndex((x) => x.id === i.id) === n), left: rest.filter((id) => !mine.has(id)) }
+  }, [done, weeks, pearls])
+}
+
+/** Por desbloquear: en sepia y sin poder tocarse */
+function Locked({ id }: { id: string }) {
+  const week = /^\d/.test(id) && id.split('/')[0]
+  const secret = week && week >= weekOf()
+  return (
+    <button className="spirit-slot is-locked" disabled aria-label={secret ? 'Un espíritu por descubrir' : `${photoName(id)}, por desbloquear`}>
+      {secret ? <img className="slot-stone" src={`./spirits/piedras/${weekTheme(week).stone.base}.webp`} alt="" loading="lazy" draggable={false} /> : <SpiritFace id={id} />}
+    </button>
+  )
+}
+
+/** Un espíritu en un círculo; las leyendas, con su marco */
+function SpiritFace({ id, mood }: { id: string; mood?: Mood }) {
+  const legend = id.startsWith('leyenda/') && badgeInfo(id)
+  return legend ? <Medal tier={legend.tier} ring={legend.ring} photo={id} clouds={null} label="" className="" /> : <Face photo={id} mood={mood} />
+}
+
 export function BadgesView({ onBack }: { onBack: () => void }) {
-  const done = useDone()
-  const gifts = useStore((s) => s.gifts)
   const [open, setOpen] = useState<string | null>(null)
-  const year = studyDay().slice(0, 4)
-  const weeks: Item[] = useWeekBadges().map((b) => ({ id: b.id, note: `Invocado el ${dayName(b.day)}` })).reverse()
-  const legends: Item[] = [
-    ...yearLegends(done).reverse().map((id) => ({ id, note: `${yearStreak(done, id.split('/')[1]).n} días seguidos en ${id.split('/')[1]}` })),
-    { id: `leyenda/${year}`, locked: true, note: `Se gana con una racha de ${LEGEND_MIN} días seguidos o más dentro del año, y se entrega cuando termina. Tu mejor racha de ${year} es de ${daysText(yearStreak(done, year).n)}. Su marco llevará ${zodiacOf(year).pair}, porque es el ${zodiacOf(year).es}.` },
-    ...giftLegends(gifts).map((id) => ({ id, note: 'Un regalo para ti' })),
-  ]
+  const { own, left } = useSpirits()
   return (
     <div className="page">
       <Header title="Espíritus" jp="せいれい" onBack={onBack} />
       <WeekPuzzle />
       <section className="card-section badge-section">
-        <h2>Espíritus invocados{weeks.length > 0 && <span className="badge-count">{weeks.length}</span>}</h2>
-        {weeks.length
-          ? <div className="badge-grid">{weeks.map((i) => <Slot key={i.id} item={i} onOpen={setOpen} />)}</div>
-          : <p className="muted">Aquí irán los espíritus que invoques.</p>}
+        <h2>Tus espíritus <span className="badge-count">{own.length} de {own.length + left.length}</span></h2>
+        <p className="muted">Se consiguen con la piedra de cada semana, en la tienda y subiendo de nivel. Las leyendas, con una racha de {LEGEND_MIN} días o más en el año: se entregan cuando termina.</p>
+        <div className="spirit-grid">
+          {own.map(({ id }) => <button key={id} className="spirit-slot" onClick={() => setOpen(id)} aria-label={photoName(id)}><SpiritFace id={id} /><Clouds photo={id} /></button>)}
+          {left.map((id) => <Locked key={id} id={id} />)}
+        </div>
       </section>
-      <section className="card-section badge-section">
-        <h2>Leyendas</h2>
-        <p className="muted">Una por cada año con una racha de {LEGEND_MIN} días o más. Se entrega al terminar el año.</p>
-        <div className="badge-special">{legends.map((i) => <Slot key={i.id} item={i} onOpen={setOpen} className="is-legend" />)}</div>
-      </section>
-      {open && <Carousel items={[...weeks, ...legends]} start={open} onClose={() => setOpen(null)} />}
+      {open !== null && <Carousel items={own} start={open} onClose={() => setOpen(null)} />}
     </div>
   )
 }
@@ -369,27 +386,6 @@ export function Summon({ id, last, onClose }: { id: string; last?: boolean; onCl
           </div>
         </div>
         <SpiritButtons photo={id} onDone={onClose} className={late} />
-      </div>
-    </div>
-  )
-}
-
-/** Al activar el regalo de las leyendas */
-function GiftParty({ onClose }: { onClose: () => void }) {
-  useEscape(onClose)
-  useEffect(() => playPrize('leyenda'), [])
-  return (
-    <div className="modal party party-leyenda">
-      <Confetti />
-      <div className="modal-card party-card badge-modal-leyenda" role="dialog" aria-modal="true" aria-label="¡Las 12 leyendas son tuyas!">
-        <div className="party-body">
-          <p className="party-jp" lang="ja"><Ja text="おめでとう！" /></p>
-          <h2>¡Las 12 leyendas son tuyas!</h2>
-          <div className="gift-grid medal-pop">{giftLegends([LEGENDS_GIFT]).map((id) => <Badge key={id} id={id} />)}</div>
-          <p className="party-text">Un regalo solo para ti: la llama legendaria con los 12 animales del zodiaco japonés. Las tienes en «Ver espíritus», en Perfil, y cualquiera puede acompañarte. Las leyendas no pasan hambre.</p>
-          <p className="party-text">La leyenda de este año te la puedes ganar tú estudiando.</p>
-        </div>
-        <button className="btn primary wide" autoFocus onClick={onClose}>¡Qué pasada!</button>
       </div>
     </div>
   )
@@ -444,9 +440,7 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   const seen = useStore((s) => s.seen)
   const today = useToday()
   const [open, setOpen] = useState<string | null>(null)
-  const gifts = useStore((s) => s.gifts)
   const promo = `semana/${weekOf(today)}`
-  const gift = `regalo/${LEGENDS_GIFT}`
   const studied = useStore((s) => s.days)
   const year = lastYear(today)
   const wrapped = `wrapped/${year}`
@@ -498,7 +492,6 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
     ?? result
     ?? (omamori?.jlpt || omamori?.level || omamori?.piece ? 'omamori' : null)
     ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
-    ?? (gifts.includes(LEGENDS_GIFT) && !seen.includes(gift) ? gift : null)
     ?? (friend ? 'amigo' : null)
     ?? (omamori ? 'omamori' : null)
     ?? (showWrapped ? (syncing ? null : wrapped) : null)
@@ -556,7 +549,6 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   if (kind === 'marco') return <FrameWon key={open} month={week} onClose={close} />
   if (kind === 'duelo') return <DuelModal key={open} news={open} onClose={() => { if (week !== 'reto') markSeen(open); setOpen(null) }} start={start} />
   if (kind === 'wrapped') return <Wrapped year={week} onClose={close} />
-  if (kind === 'regalo') return <GiftParty onClose={close} />
   return kind === 'semana'
     ? <WeekPromo week={week} onClose={close} onStart={() => { close(); onStart() }} />
     : <Party key={open} id={open} onClose={close} />
