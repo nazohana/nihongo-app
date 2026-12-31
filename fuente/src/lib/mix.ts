@@ -6,6 +6,7 @@
 import { TOPICS } from '../data/topics'
 import { TRAVEL } from '../data/topics/t00'
 import { TOPIC_WORDS, VOCAB } from '../data/vocab'
+import { CASUAL_CAT } from '../data/casual'
 import { Asked, draw, drawOne, grammarUnits, hasSign, vocabUnits, type Unit } from './engine'
 import { mangaFor } from './media'
 import { testLength } from './pace'
@@ -157,7 +158,7 @@ export function buildExam(level: 'N5' | 'N4', n: number = PRACTICE_LENGTH[level]
   const subs = TOPICS.filter((t) => t.level === level).flatMap((t) => t.subtopics).filter((s) => s.items.length)
   const asked = new Asked()
   const g = buildSubsTest(subs, Math.round(n * 0.7), asked)
-  const words = vocabUnits(level === 'N4' ? VOCAB : VOCAB.filter((w) => w.src !== 'N4')), withPic = words.filter((u) => u.src === 'vocab' && hasPic(u.item))
+  const words = vocabUnits(VOCAB.filter((w) => w.cat !== CASUAL_CAT && (level === 'N4' || w.src !== 'N4'))), withPic = words.filter((u) => u.src === 'vocab' && hasPic(u.item))
   // De las de vocabulario, primero las ilustradas que falten para llegar al mínimo
   const withSign = words.filter((u) => u.src === 'vocab' && hasSign(u.item))
   while (g.length < n && g.filter(isIllustrated).length < minPics(n)) {

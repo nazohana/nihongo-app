@@ -4,6 +4,7 @@ import { HISTORY } from '../data/history'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
+import { CASUAL } from '../data/casual'
 import { Asked, drawOne, grammarUnits, ITEM_BY_ID, kanjiUnits } from './engine'
 import { known, knownLessons, lessonSection, sectionName, TESTS } from './pillTests'
 import { blankOf, fillBlank } from './reading'
@@ -34,9 +35,9 @@ const fits = (w: VocabWord) => !/[〜~…]/.test(w.jp) && toPlain(w.jp).length <
 let made: { n4: boolean; words: VocabWord[] } | undefined
 const fitting = () => { const n4 = getState().unlocked.N4; if (made?.n4 !== n4) made = { n4, words: VOCAB.filter(fits) }; return made.words }
 /** Una palabra de las categorías ya practicadas o, si no hay, de la primera */
-function wordPill(): Pill {
+function wordPill(only?: VocabWord[]): Pill {
   const cats = known(VOCAB_CATS.map((c) => 'voc-' + c.id)), words = fitting()
-  const w = pickFresh('pill-palabra', [words.filter((x) => cats.includes('voc-' + x.cat)), words], (x) => x.jp, 20)!
+  const w = only ? pickFresh('pill-coloquial', [only.filter(fits)], (x) => x.jp, 20)! : pickFresh('pill-palabra', [words.filter((x) => cats.includes('voc-' + x.cat)), words], (x) => x.jp, 20)!
   // Ninguna opción puede significar lo mismo que otra, tampoco al quitar los matices: 父 y お父さん son «padre»
   const used = new Set([shortEs(w.es).toLowerCase()]), mates = (list: VocabWord[]) => shuffle(list).filter((x) => { const es = shortEs(x.es).toLowerCase(); return !used.has(es) && !!used.add(es) })
   const pool = mates(words.filter((x) => x.cat === w.cat))
@@ -50,17 +51,17 @@ function wordPill(): Pill {
 }
 
 /** Una pregunta nueva para ese sitio */
-export const newPill = (place: PillPlace) => (place === 'reels' ? pick([() => scriptPill(), wordPill, historyPill]) : historyPill)()
+export const newPill = (place: PillPlace) => (place === 'reels' ? pick([() => scriptPill(), () => wordPill(), historyPill]) : historyPill)()
 
 /** De qué puede ser un reel, por áreas: las preguntas sueltas de aquí y las de los ejercicios de los tests (TESTS, en lib/pillTests.ts) */
 const KINDS: Record<Area, Record<string, () => Pill | undefined>> = {
   hira: { letra: () => scriptPill('hira'), letrero: TESTS.letreroHira, portada: TESTS.portadaHira },
   kata: { letra: () => scriptPill('kata'), letrero: TESTS.letreroKata, sitio: TESTS.sitio, portada: TESTS.portadaKata },
   kanji: { letra: () => scriptPill('kanji'), lectura: TESTS.lectura, portada: TESTS.portadaKanji },
-  palabra: { palabra: wordPill, letrero: TESTS.letrero, dibujo: TESTS.dibujo },
+  palabra: { palabra: () => wordPill(), letrero: TESTS.letrero, dibujo: TESTS.dibujo },
   gramatica: { leccion: lessonPill, frase: TESTS.frase, verbo: TESTS.verbo, vineta: TESTS.vineta },
   escucha: { oido: TESTS.escucha },
-  expresion: { expresion: phrasePill, viaje: TESTS.viaje },
+  expresion: { expresion: phrasePill, coloquial: casualPill, viaje: TESTS.viaje },
   historia: { historia: historyPill },
 }
 /** Una para la pestaña Reels: el área, según lo que se falla y lo que se ha pedido (lib/skills.ts); dentro de ella, sus ejercicios se turnan */
@@ -95,6 +96,22 @@ const PHRASES = {
   escucha: () => !isAudioOff(),
   responde: ({ reply }: Expression) => !!reply,
   completa: ({ jp }: Expression) => !!gapOf(jp),
+}
+/** Las coloquiales: la palabra suelta o su frase, también en los dos sentidos. A diferencia de las otras, sus fallos van a Repaso, porque son de Vocabulario */
+function casualPill(): Pill {
+  const kind = pickFresh('pill-coloquial-tipo', [['palabra', 'significa', 'dice', 'escucha', 'completa'].filter((k) => k !== 'escucha' || !isAudioOff())], (k) => k, 3)!
+  if (kind === 'palabra') return { ...wordPill(CASUAL.map((x) => x.word)), script: 'Expresiones coloquiales', test: true, phrase: true, romaji: true }
+  const x = pickFresh('pill-coloquial', [CASUAL], (y) => y.word.jp, 20)!, { word, phrase: { jp, es, where, wrong } } = x
+  // Ni parecidas ni que puedan valer en su sitio: las que comparten un significado, fuera
+  const means = (w: VocabWord) => w.es.toLowerCase().split('; '), others = shuffle(CASUAL.filter((y) => !means(y.word).some((m) => means(word).includes(m)))).slice(0, 3)
+  const ja = kind === 'dice' || kind === 'completa', said = es.replace(/([^.])\.$/, '$1')
+  const texts = kind === 'dice' ? [jp, ...others.map((y) => y.phrase.jp)] : kind === 'completa' ? [word.jp, ...others.map((y) => y.word.jp)] : [es, ...wrong]
+  return {
+    script: 'Expresiones coloquiales', test: true, phrase: true, romaji: true, ja: true, stack: texts.some((t) => (ja ? toPlain(t).length > 10 : t.length > 32)),
+    ...(kind === 'dice' ? { title: `¿Cómo se dice «${said}»?`, prompt: '' } : kind === 'completa' ? { title: `Completa: «${said}»`, prompt: jp.replace(word.jp, '＿＿') } : kind === 'escucha' ? { title: `Escucha. ¿Qué ${where}?`, prompt: '', speak: jp } : { title: `¿Qué ${where}?`, prompt: jp, speak: jp }),
+    options: shuffle(texts.map((text, i) => ({ text, ja, correct: !i }))), jp, refs: [{ src: 'vocab', id: word.id }],
+    note: `es «${said}». «${word.jp}»${word.src ? ', informal,' : ''} es «${short(word.es)}».`,
+  }
 }
 function phrasePill(): Pill {
   const kind = pickFresh('pill-expresion-tipo', [(Object.keys(PHRASES) as (keyof typeof PHRASES)[]).filter((k) => EXPRESSIONS.some(PHRASES[k]))], (k) => k, 3)!

@@ -355,7 +355,10 @@ function sentenceWith(w: VocabWord, top = 13, ok: (s: Sentence) => boolean = () 
   // Parte que no cambia al conjugar, para no analizar todas las frases
   const stem = kindOf(jp) && plain.length > 2 ? plain.replace(/(.ます|い)$/, '') : plain
   const near = shuffle(sentences().filter((s) => s.plain.includes(stem) && s.plain !== plain && ok(s))).sort((a, b) => +(a.topic > top) - +(b.topic > top))
+  // Las coloquiales traen la suya, que no sale con otras palabras
+  if (w.ex) near.unshift({ ...w.ex, plain: toPlain(w.ex.jp), topic: 0 })
   for (const s of near) {
+    if (!ok(s)) continue
     const t = tokenize(s.jp).find((x) => x.entry?.jp === jp)
     if (t) return { s, t }
   }

@@ -31,4 +31,5 @@ export const VOCAB_CATS: { id: string; title: string; img?: string }[] = [
   {"id": "adjNa", "title": "Adjetivos な"},
   {"id": "adverbios", "title": "Adverbios y conectores", "img": "./subs/t04s4.webp"},
   {"id": "expresiones", "title": "Saludos y expresiones"},
+  {"id": "coloquial", "title": "Expresiones coloquiales", "img": "./subs/t13s4.webp"},
 ]

@@ -7,12 +7,14 @@ import { romajiPhrase } from './romaji'
 import { pickPicture } from './visual'
 import { MANGA, type MangaPanel } from '../data/manga'
 import { COLOQUIAL } from '../data/coloquial'
+import { CASUAL, CASUAL_GLOSS } from '../data/casual'
 import { MANGA2 } from '../data/manga2'
 import { MANGA_OWN, PANEL_LEVEL, type LeveledPanel } from '../data/mangaPropio'
 
 // Así, al tocar una palabra de una viñeta, se guarda con su significado.
 registerWords([...MANGA2, ...MANGA].flatMap((m) => m.words))
 registerGloss([...MANGA2, ...MANGA].map((m) => m.jp), COLOQUIAL)
+registerGloss(CASUAL.map((x) => x.phrase.jp), CASUAL_GLOSS)
 
 export const wordsOf = (song: Song) => song.lines.flatMap((l, i) => l.map((w, j) => ({ ...w, id: `${i}-${j}` })))
 /** Frase en la que aparece una palabra, para guardarla con contexto. */

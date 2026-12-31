@@ -5,6 +5,7 @@
 import raw from '../../content/vocab_temas.txt?raw'
 import type { VocabWord } from '../lib/types'
 import { BASE_VOCAB } from './vocabBase'
+import { CASUAL } from './casual'
 import { toKana, toPlain } from '../lib/reading'
 
 const key = (jp: string) => toPlain(jp).replace(/\s/g, '')
@@ -49,4 +50,9 @@ export const TOPIC_WORDS: Record<string, VocabWord[]> = {}
     if (!w) throw new Error(`vocab_temas.txt: «${k}» (${t}) no existe`)
     if (!TOPIC_WORDS[t].includes(w)) TOPIC_WORDS[t].unshift(w)
   }
+}
+// Las coloquiales, las últimas: no son de ningún tema
+for (const { word } of CASUAL) {
+  if (byKey.has(key(word.jp))) throw new Error(`coloquial.txt: «${word.jp}» ya está en el vocabulario`)
+  VOCAB.push(word)
 }
