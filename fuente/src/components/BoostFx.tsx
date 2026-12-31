@@ -8,14 +8,15 @@ const BOLTS_MS = 3000
 /** Lo que vive cada rayo y lo que tarda en salir el siguiente (ms). Nunca hay más de MAX a la vez. */
 const LIFE = [420, 620] as const, NEXT = [220, 480] as const, MAX = 2
 /** Ancho de cada franja (px) y cada cuánto avanzan todas un puesto (ms): a saltos, como una animación impresa */
-const STRIPE = 4, STEP_MS = 110
+const STRIPE = 8, STEP_MS = 220
 /** El lienzo se repinta como mucho a este ritmo (ms) */
 const FRAME_MS = 32
 /** Cada cuánto se mira si algo tapa la barra (una ventana, un test o la pantalla de inicio) */
 const LOOK_MS = 300
+/** Cerca del verde de siempre (--xp-bar, #58a618): el X2 tira un poco a azulado y el X3, a lima */
 const COLORS = {
-  2: { glow: '38, 132, 255', core: '214, 246, 255', from: [140, 226, 240], to: [22, 84, 184] },
-  3: { glow: '150, 62, 255', core: '246, 228, 255', from: [226, 178, 247], to: [92, 42, 176] },
+  2: { glow: '52, 178, 110', core: '232, 255, 236', from: [122, 196, 88], to: [48, 144, 70] },
+  3: { glow: '178, 214, 48', core: '252, 255, 224', from: [166, 208, 66], to: [76, 152, 24] },
 }
 /** Secciones en las que ya han salido los rayos desde que se abrió la app */
 const shown = new Set<string>()
