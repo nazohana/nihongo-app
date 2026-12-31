@@ -18,6 +18,8 @@ const MORE = 15, AHEAD = 5
 const UPS = 5
 /** Lo que se ve la celebración del día antes de que salga su pieza */
 const PARTY_MS = 4500
+/** Parado este tiempo en un reel sin responder, sale el aviso de deslizar */
+const IDLE_MS = 5000
 
 /** Los siguientes, sin fin */
 const more = (from: number) => Array.from({ length: MORE }, (_, i): FeedItem => ({ id: `${from + i}`, pill: feedPill() }))
@@ -25,7 +27,7 @@ const more = (from: number) => Array.from({ length: MORE }, (_, i): FeedItem => 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
- * La pestaña Reels: ocupa toda la pantalla menos la barra de abajo, y cada gesto pasa a otro. Solo preguntas, sin fin: las lecciones y los módulos están en Home.
+ * La pestaña Reels: ocupa todo el hueco entre la barra de arriba y la de abajo, y cada gesto pasa a otro. Solo preguntas, sin fin: las lecciones y los módulos están en Home.
  * Al volver al principio con la barra, o al tocar su pestaña, todo se sortea otra vez.
  */
 export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; /** Es la pestaña que se ve, sin un test encima */ seen: boolean; /** Empieza o acaba la celebración del día */ onParty: (on: boolean) => void }) {
@@ -98,6 +100,20 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
     return () => removeEventListener('keydown', onKey)
   }, [seen])
 
+  /** Quien se queda parado ve cómo seguir. Deslizar, tocar o una tecla lo quitan y vuelven a contar */
+  const [idle, setIdle] = useState(false)
+  useEffect(() => {
+    if (!seen) return
+    const el = box.current!
+    let t = 0
+    const again = () => { clearTimeout(t); setIdle(false); t = window.setTimeout(() => setIdle(true), IDLE_MS) }
+    again()
+    el.addEventListener('scroll', again, { passive: true })
+    addEventListener('pointerdown', again)
+    addEventListener('keydown', again)
+    return () => { clearTimeout(t); setIdle(false); el.removeEventListener('scroll', again); removeEventListener('pointerdown', again); removeEventListener('keydown', again) }
+  }, [seen])
+
   /** La respuesta que completa el día lo celebra en la barra de arriba, y la pieza sale después */
   const party = useRef(0)
   useEffect(() => () => clearTimeout(party.current), [])
@@ -129,6 +145,8 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
         })}
       </div>
       <DayGoal />
+      {/* Ya respondida, su «Sigue deslizando» lo dice */}
+      {idle && !answered.has(items[now]?.id) && <p className="feed-hint"><svg viewBox="0 0 24 14" aria-hidden><path d="M3 11l9-8 9 8" /></svg>Desliza para pasar al siguiente</p>}
       {/* Igual que la de la zona en la Ruta */}
       <button className={`zone-bar feed-bar ${back ? 'on' : ''}`} inert={!back} onClick={() => restart()}>
         <img src="./icons/reels.webp" alt="" />
