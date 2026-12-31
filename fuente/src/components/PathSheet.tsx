@@ -2,15 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import { FLOOR, giftOf, stepOf, WIDE, ZONES, type Point } from '../data/route'
 import { topicsOf } from '../data/topics'
 import { useBack } from '../lib/back'
-import { colorOf } from '../lib/pattern'
 import { giftAfter, pointAt, spread, stepsOf, toPath, wayOf, type Step } from '../lib/route'
-import { artOf, TILES, tileBox, tileOf } from '../lib/routeArt'
+import { TILES, tileBox, tileOf } from '../lib/routeArt'
 import { playPrize, stopPrizes } from '../lib/sounds'
+import { StepCard } from '../views/Route'
 import { OmamoriArt } from './LevelPath'
-import '../views/route.css'
-import './path-sheet.css'
+import './way-sheet.css'
 
-/** Lo que dura cada paso, en ms, a la par que path-sheet.css: se acerca el mapa, sale cada patita, avanza el verde y crece la carta */
+/** Lo que dura cada paso, en ms, a la par que way-sheet.css: se acerca el mapa, sale cada patita, avanza el verde y crece la carta */
 const ZOOM = 1200, PAW = 150, GREEN = 900
 /** Lo más que se espera a los dibujos */
 const LOAD_MAX = 3000
@@ -60,15 +59,17 @@ function walkOf(from: Step, to: Step) {
 /** Huella de gato, con los dedos hacia arriba */
 const PAW_ART = 'M0 -1C4.2 -1 8 3.4 8 6.8C8 9.8 5 10 0 10S-8 9.8 -8 6.8C-8 3.4 -4.2 -1 0 -1ZM-9.2 -1.6a2.5 3.3 -25 1 0 .1 0ZM-3.6 -5.4a2.7 3.6 -8 1 0 .1 0ZM3.6 -5.4a2.7 3.6 8 1 0 .1 0ZM9.2 -1.6a2.5 3.3 25 1 0 .1 0Z'
 
-/** Una carta, con el aspecto que tiene en la Ruta (route.css) */
+/** Una carta, la misma que en la Ruta. Aquí no se toca */
 function Card({ step, at, look }: { step: Step; at: Point; look: 'done' | 'shut' | 'open' }) {
   const open = look === 'open'
   return (
-    <div className="path-card" style={{ left: at[0], top: at[1] }}>
-      <div className={`step is-${look === 'done' && step.kind === 'test' ? 'exam' : step.kind} ${look === 'done' ? 'done' : ''} ${look === 'shut' ? 'is-shut' : ''} ${open ? `now is-grow ${step.kind === 'gift' ? 'ready' : ''}` : ''}`}>
-        <span className="step-tile" style={{ '--art': colorOf(step.topic.id) } as CSSProperties}>{step.kind === 'gift' ? <OmamoriArt className="gift-art" color="azul" /> : <img data-in="" src={artOf(step)} alt="" />}</span>
-        <span className="step-name">{step.name}</span>
-      </div>
+    <div className={`way-card ${look === 'shut' ? 'is-wait' : ''}`} style={{ left: at[0], top: at[1] }} inert aria-hidden>
+      {step.kind === 'gift' ? (
+        <div className={`step is-gift ${open ? 'ready now is-grow' : ''}`}>
+          <span className="step-tile"><OmamoriArt className="gift-art" color="azul" /></span>
+          <span className="step-name">{step.name}</span>
+        </div>
+      ) : <StepCard step={step} ok={look === 'done'} past={look === 'done'} now={open} move={open ? 'is-grow' : ''} />}
     </div>
   )
 }
@@ -82,7 +83,7 @@ export function PathSheet({ from, to, onClose }: { from: Step; to: Step; onClose
   /** 0: el mapa de lejos; 1: se acerca y salen las patitas; 2: avanza el verde; 3: desbloqueada */
   const [phase, setPhase] = useState(calm() ? 3 : 0)
   const box = useRef<HTMLDivElement>(null), world = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null)
-  // Los dibujos del omamori: sin la marca, route.css los da por no llegados
+  // Los dibujos de las cartas: sin la marca, route.css los da por no llegados
   useEffect(() => world.current!.querySelectorAll<HTMLElement>('img').forEach((x) => { x.dataset.in = '' }), [])
   const timers = useRef<number[]>([]), opened = useRef(Date.now()), done = phase === 3
   const [size, setSize] = useState(() => ({ w: innerWidth, h: innerHeight }))
@@ -123,21 +124,21 @@ export function PathSheet({ from, to, onClose }: { from: Step; to: Step; onClose
   useBack(true, next)
 
   const zone = ZONES[zoneAt(to)], gift = to.kind === 'gift', top = line.length ? b[1] : 0, tall = line.length ? a[1] - b[1] : 0
-  const svg = (inside: ReactNode, className: string) => <svg className={`path-line ${className}`} style={{ top, height: tall }} viewBox={`0 ${top} ${WIDE} ${tall}`} aria-hidden>{inside}</svg>
+  const svg = (inside: ReactNode, className: string) => <svg className={`way-line ${className}`} style={{ top, height: tall }} viewBox={`0 ${top} ${WIDE} ${tall}`} aria-hidden>{inside}</svg>
   return (
-    <div className={`path-sheet phase-${phase}`} role="dialog" aria-modal="true" aria-label={done ? 'Módulo desbloqueado' : 'Avanzas en la Ruta'} ref={box} onClick={done ? undefined : next}>
-      <div className="path-world" ref={world} style={{ width: WIDE, transform: `scale(${s}) translate(${-x}px, ${-y}px)`, '--big': `${CARD / near}px`, '--zoom': 1.12 / near } as CSSProperties}>
+    <div className={`way-sheet phase-${phase}`} role="dialog" aria-modal="true" aria-label={done ? 'Módulo desbloqueado' : 'Avanzas en la Ruta'} ref={box} onClick={done ? undefined : next}>
+      <div className="way-world" ref={world} style={{ width: WIDE, transform: `scale(${s}) translate(${-x}px, ${-y}px)`, '--big': `${CARD / near}px`, '--zoom': 1.12 / near } as CSSProperties}>
         {ZONES.map((z, i) => {
           const mine = tiles.filter((t) => t.i === i)
-          return mine.length > 0 && <div key={z.id} className="path-land" style={{ top: SHIFT[i], height: z.tall }}>{mine.map(({ k }) => <img key={k} style={tileBox(k, z)} src={tileOf(z.id, k)} alt="" />)}</div>
+          return mine.length > 0 && <div key={z.id} className="way-land" style={{ top: SHIFT[i], height: z.tall }}>{mine.map(({ k }) => <img key={k} style={tileBox(k, z)} src={tileOf(z.id, k)} alt="" />)}</div>
         })}
-        {[...new Set(tiles.map((t) => t.i))].map((i) => { const l = lineOf(i), ys = l.map((p) => p[1]), t0 = Math.min(...ys), t1 = Math.max(...ys); return <svg key={i} className="path-line" style={{ top: t0, height: t1 - t0 }} viewBox={`0 ${t0} ${WIDE} ${t1 - t0}`} aria-hidden><path className="todo" d={toPath(l)} />{t1 > a[1] && <path className="green" d={toPath([...l.filter((p) => p[1] > a[1]), ...(t0 < a[1] ? [a] : [])])} />}</svg> })}
+        {[...new Set(tiles.map((t) => t.i))].map((i) => { const l = lineOf(i), ys = l.map((p) => p[1]), t0 = Math.min(...ys), t1 = Math.max(...ys); return <svg key={i} className="way-line" style={{ top: t0, height: t1 - t0 }} viewBox={`0 ${t0} ${WIDE} ${t1 - t0}`} aria-hidden><path className="todo" d={toPath(l)} />{t1 > a[1] && <path className="green" d={toPath([...l.filter((p) => p[1] > a[1]), ...(t0 < a[1] ? [a] : [])])} />}</svg> })}
         {line.length > 0 && svg(paws.map(({ at, turn }, k) => <g key={k} transform={`translate(${at[0].toFixed(1)} ${at[1].toFixed(1)}) rotate(${turn.toFixed(1)})`}><path className="paw" d={PAW_ART} style={{ animationDelay: `${ZOOM * .7 + k * PAW}ms` }} /></g>), 'paws')}
         {line.length > 0 && svg(<path className="green" d={toPath(line)} />, 'advance')}
         <Card step={from} at={a} look="done" />
         <Card step={to} at={b} look={done ? 'open' : 'shut'} />
       </div>
-      <div className="path-end">
+      <div className="way-end">
         <div role="status">{done && <><h2>{gift ? '¡Omamori desbloqueado!' : '¡Módulo desbloqueado!'}</h2><p>{gift ? zone.name : `${zone.name} · ${to.name}`}</p></>}</div>
         <button ref={btn} className="btn primary wide" inert={!done} onClick={next}>Continúa tu camino</button>
       </div>
