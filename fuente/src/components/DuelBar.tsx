@@ -28,7 +28,7 @@ export function DuelBar({ id, hits, answered, total }: { id: string; hits: numbe
   return (
     <div className={`duel-bar ${lead > 0 ? 'left-leads' : lead < 0 ? 'right-leads' : ''}`} role="img" aria-label={`${state}: ${hits} a ${his}`}
       style={{ '--tint-l': left, '--tint-r': right, '--share': `${share}%` } as CSSProperties}>
-      <span className="duel-bar-who who-left"><Face photo={photo} near /><Clouds photo={photo} /></span>
+      <span className="duel-bar-who who-left"><Face photo={photo} /><Clouds photo={photo} /></span>
       <div className="duel-bar-mid">
         <div className="duel-bar-life">
           <span className="life-right"><i /></span>
@@ -38,7 +38,7 @@ export function DuelBar({ id, hits, answered, total }: { id: string; hits: numbe
         </div>
         <div className="duel-bar-names"><bdi>{me}</bdi><bdi>{rival.name}</bdi></div>
       </div>
-      <span className="duel-bar-who who-right"><Face photo={rival.photo} near /><Clouds photo={rival.photo} /></span>
+      <span className="duel-bar-who who-right"><Face photo={rival.photo} /><Clouds photo={rival.photo} /></span>
     </div>
   )
 }

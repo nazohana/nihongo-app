@@ -9,7 +9,7 @@
 import { useMemo } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
 import { FOODS } from '../data/shop'
-import { AVATAR_ART, moodImg, YOKAI, type Mood, type SpiritArt, type SpiritKind } from '../data/spirits'
+import { AVATAR_ART, YOKAI, type Mood, type SpiritArt, type SpiritKind } from '../data/spirits'
 import { addDays } from './badges'
 import { doneOf, type Done } from './pearls'
 import { getState, notifyTestRecorded, spiritKey, SPIRIT_KEY, streakDays, studyDay, update, useStore, type State } from './store'
@@ -128,5 +128,3 @@ export function startCare() {
 export const careAfter = (s: Source, id: string, today = studyDay()) => careOf({ ...s, pearls: { ...s.pearls, [foodKey(id)]: 0 } }, today)
 export const foodImg = (id: string) => `./spirits/comida/${id}.webp`
 
-/** Su cara con ese ánimo, si tiene dibujos propios */
-export const faceImg = (photo: string | undefined, mood: Mood) => { const art = spiritOf(photo)?.art; return art && moodImg(art, mood) }
