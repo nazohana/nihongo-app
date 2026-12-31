@@ -7,6 +7,7 @@ import type { QuizSpec } from '../components/Quiz'
 import { cardOf } from '../components/NextStop'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
+import { SONGS } from '../data/songs'
 import { ZONES, type Zone } from '../data/route'
 import { SUB_DESC } from '../data/subinfo'
 import { TOPICS, topicsOf } from '../data/topics'
@@ -25,8 +26,9 @@ import { testLength } from './pace'
 import { shuffle } from './random'
 import { stepsOf, testOf } from './route'
 import type { State } from './store'
-import type { Topic } from './types'
+import type { Song, Topic } from './types'
 import { weekOf } from './badges'
+import { stories, type Story } from './stories'
 import { shortEs } from './visual'
 import { songAbout, songId, storyId, weeklySong, weeklyStories } from './weekly'
 
@@ -79,14 +81,13 @@ const culture = (zones: Zone[], week: string): Reel[] => zones.flatMap((zone) =>
   const { more } = zone, theme = 'mission' in more && themes().find((t) => t.id === more.mission)
   return theme ? [{ id: 'cultura-' + zone.id, tag: 'Cultura', back: zone.topic, img: `./mision/${theme.pic}.webp`, over: zone.name, title: theme.title, text: first(theme.text), what: `sobre ${zone.name}`, route: true, done: (s: State) => isMoreDone(zone, s), spec: (s: State) => moreSpec(zone, s, week) }] : []
 })
-function weekly(s: State, week: string): Reel[][] {
-  const song = weeklySong(week), { story } = weeklyStories(s, week)
-  const seen = (id: string) => (x: State) => `${id}@${week}` in x.completed
-  return [
-    [{ id: songId(song), tag: 'Karaoke', back: 't10', img: `./heads/${song.id}.webp`, over: 'Karaoke', title: toKana(song.title), text: `${song.es}. ${songAbout(song)}`, what: 'cantando', done: seen(songId(song)), spec: () => songSpec(song, week) }],
-    [{ id: storyId(story), tag: 'Historieta', back: 't12', img: `./scenes/${story.pages[0].pic}.webp`, over: 'Historieta', title: story.title, text: story.about, what: 'leyendo', done: seen(storyId(story)), spec: () => storySpec(story, week) }],
-  ]
-}
+/** Una canción o una historieta. `week`: la de esta semana; sin ella, repetirla no cuenta como lo semanal */
+const seen = (id: string, week?: string) => (x: State) => (week ? `${id}@${week}` in x.completed : Object.keys(x.completed).some((k) => k === id || k.startsWith(id + '@')))
+const songReel = (song: Song, week?: string): Reel => (
+  { id: songId(song), tag: 'Karaoke', back: 't10', img: `./heads/${song.id}.webp`, over: 'Karaoke', title: toKana(song.title), text: `${song.es}. ${songAbout(song)}`, what: 'cantando', done: seen(songId(song), week), spec: () => songSpec(song, week) })
+const storyReel = (story: Story, week?: string): Reel => (
+  { id: storyId(story), tag: 'Historieta', back: 't12', img: `./scenes/${story.pages[0].pic}.webp`, over: 'Historieta', title: story.title, text: story.about, what: 'leyendo', done: seen(storyId(story), week), spec: () => storySpec(story, week) })
+const weekly = (s: State, week: string): Reel[][] => [[songReel(weeklySong(week), week)], [storyReel(weeklyStories(s, week).story, week)]]
 
 /** Las categorías de vocabulario: solo se llega a ellas con el buscador */
 const words = (): Reel[] => VOCAB_CATS.map((c) => {
@@ -111,6 +112,14 @@ export function reelsOf(s: State): Reel[] {
   const out: Reel[] = []
   while (out.length < LONGEST && left.some((l) => l.length)) for (const l of left) { const x = l.shift(); if (x) out.push(x) }
   return out.slice(0, LONGEST)
+}
+
+/** Favoritos: lo guardado, primero lo último. Las canciones, las historietas y las zonas siguen ahí aunque ya no salgan en el buscador */
+export function savedReels(s: State): Reel[] {
+  const ids = Object.keys(s.saved).filter((id) => s.saved[id] > 0).sort((a, b) => s.saved[b] - s.saved[a])
+  if (!ids.length) return []
+  const all = new Map([...SONGS.map((x) => songReel(x)), ...stories().map((x) => storyReel(x)), ...culture(ZONES, weekOf()), ...allReels(s)].map((r) => [r.id, r]))
+  return ids.flatMap((id) => all.get(id) ?? [])
 }
 
 /** Acierto medio, en %. Es una estimación (hitRate): la app no recoge las notas de la gente. */

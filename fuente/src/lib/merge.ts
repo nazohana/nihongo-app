@@ -19,8 +19,8 @@ function mergeReview(R: State['review'], L: State['review'], B: State['review'])
   }
   return out
 }
-/** De cada elemento cuenta lo último que se hizo: marcarlo como aprendido (+) o deshacerlo (−). */
-function mergeLearned(R: State['learned'], L: State['learned']) {
+/** De cada elemento cuenta lo último que se hizo: marcarlo como aprendido o guardarlo en Favoritos (+) o deshacerlo (−). */
+function mergeMarks(R?: Record<string, number>, L?: Record<string, number>) {
   const out: Record<string, number> = { ...R }
   for (const [k, t] of Object.entries(L ?? {})) if (Math.abs(t) >= Math.abs(out[k] ?? 0)) out[k] = t
   return out
@@ -63,7 +63,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
   const b = B ?? { ...L, xp: 0, errors: 0, answered: 0, studySeconds: 0, review: {} }
   const completed = { ...R.completed }
   for (const [k, v] of Object.entries(L.completed)) completed[k] = Math.max(completed[k] ?? 0, v)
-  const learned = mergeLearned(R.learned, L.learned)
+  const learned = mergeMarks(R.learned, L.learned)
   const tests = uniqBy([...R.tests, ...L.tests], (t) => `${t.at}|${t.scope}`).sort((x, y) => x.at - y.at)
   return {
     ...L,
@@ -86,6 +86,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     completed,
     review: dropLearned(mergeReview(R.review, L.review, B?.review ?? {}), learned),
     learned,
+    saved: mergeMarks(R.saved, L.saved),
     days: [...new Set([...R.days, ...L.days])].sort(),
     seen: [...new Set([...R.seen, ...L.seen])],
     gifts: [...new Set([...R.gifts, ...L.gifts])],

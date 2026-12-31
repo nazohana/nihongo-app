@@ -1,20 +1,32 @@
-import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { StartQuiz } from '../App'
 import { useBack } from '../lib/back'
 import { Es, Ja } from '../lib/furigana'
 import { askLesson, lessonPrices } from '../lib/locks'
 import { patternOf } from '../lib/pattern'
-import { rateOf, reelQuiz, reelsOf, type Reel } from '../lib/reels'
+import { toPlain } from '../lib/reading'
+import { rateOf, reelQuiz, reelsOf, savedReels, type Reel } from '../lib/reels'
 import { finderOf, IDEAS, search, type Hit } from '../lib/reelSearch'
-import { getState, useStore } from '../lib/store'
+import { getState, restoreSaved, setSaved, useStore } from '../lib/store'
 import { Price } from './Pearls'
-import { Icon, ImgTag } from './ui'
+import { showSnack } from './Snackbar'
+import { HeroHeader, Icon, ImgTag } from './ui'
 import { WeeklyModule } from './Weekly'
 import './reels.css'
 
 const Text = ({ text }: { text: string }) => (text.includes('{') ? <Ja text={text} /> : <Es text={text} />)
-const Art = ({ reel }: { reel: Reel }) => <span className={`reel-art ${reel.cut ? 'cut' : ''}`}><img src={reel.img} alt="" loading="lazy" draggable={false} /><ImgTag text={reel.tag} /></span>
+const Art = ({ reel, children }: { reel: Reel; children?: ReactNode }) => <span className={`reel-art ${reel.cut ? 'cut' : ''}`}><img src={reel.img} alt="" loading="lazy" draggable={false} /><ImgTag text={reel.tag} />{children}</span>
+
+/** Marcapáginas: guarda la lección en Favoritos o la quita */
+function SaveBtn({ reel: { id, title }, on = true, onRemove }: { reel: Reel; /** Se ve: si no, el tabulador se la salta */ on?: boolean; onRemove?: () => void }) {
+  const saved = useStore((s) => s.saved[id] > 0)
+  return (
+    <button className="reel-save" aria-pressed={saved} aria-label={`Guardar «${toPlain(title)}» en Favoritos`} tabIndex={on ? 0 : -1} onClick={() => { if (saved && onRemove) onRemove(); else setSaved(id, !saved) }}>
+      <svg viewBox="0 0 24 30" aria-hidden><path d="M5 3.5h14a1.5 1.5 0 0 1 1.5 1.5v21.5L12 20.5 3.5 26.5V5A1.5 1.5 0 0 1 5 3.5z" /></svg>
+    </button>
+  )
+}
 
 /** Un reel como tarjeta: en la fila de Home y en los resultados del buscador. `why`: por qué sale. */
 const ReelCard = ({ reel, why, price, onClick }: { reel: Reel; why?: string; /** Si está bloqueada, lo que cuesta */ price?: number; onClick: () => void }) => (
@@ -24,6 +36,11 @@ const ReelCard = ({ reel, why, price, onClick }: { reel: Reel; why?: string; /**
     {why && <span className="reel-why"><Text text={why} /></span>}
     {!!price && <span className="reel-price"><Icon name="lock" size={22} /><span className="sr-only">Bloqueada: </span><Price n={price} /></span>}
   </button>
+)
+
+/** La tarjeta con su marcapáginas, abajo a la derecha */
+const SaveCard = ({ onRemove, ...card }: Parameters<typeof ReelCard>[0] & { onRemove?: () => void }) => (
+  <div className="reel-cell"><ReelCard {...card} /><SaveBtn reel={card.reel} onRemove={onRemove} /></div>
 )
 
 /** Cuántos se ven en la fila; a pantalla completa se sigue con los demás */
@@ -39,12 +56,32 @@ export function ReelsSection({ start }: { start: StartQuiz }) {
       <WeeklyModule place="reels" img="estudiar" row title="¿Qué te apetece estudiar?" text="Gramática, vocabulario, cultura, canciones… Elige la categoría que más te guste y empieza por ahí." onOpen={() => setAt(0)}>
         {reels.slice(0, IN_ROW).map((r, i) => <ReelCard key={r.id} reel={r} onClick={() => setAt(i)} />)}
       </WeeklyModule>
-      {at !== null && createPortal(
-        <div className="reels" role="dialog" aria-modal="true" aria-label="Lecciones">
-          <Pager items={reels} from={at} start={start} />
-          <div className="reels-bar"><button className="icon-btn" onClick={close} aria-label="Atrás">‹</button></div>
-        </div>, document.querySelector('.app')!)}
+      {at !== null && <Lessons items={reels} from={at} start={start} onClose={close} />}
     </>
+  )
+}
+
+/** Unas lecciones a pantalla completa, encima de su página */
+const Lessons = ({ items, from, start, onClose }: { items: Reel[]; from: number; start: StartQuiz; onClose: () => void }) => createPortal(
+  <div className="reels" role="dialog" aria-modal="true" aria-label="Lecciones">
+    <Pager items={items} from={from} start={start} />
+    <div className="reels-bar"><button className="icon-btn" onClick={onClose} aria-label="Atrás">‹</button></div>
+  </div>, document.querySelector('.app')!)
+
+/** Sección Favoritos: lo guardado con el marcapáginas, primero lo último. Al tocar una se ve a pantalla completa, como en el buscador */
+export function FavoritesView({ start, onBack, onFind }: { start: StartQuiz; onBack: () => void; /** Abre el buscador */ onFind: () => void }) {
+  const state = useStore((s) => s), reels = useMemo(() => savedReels(state), [state]), prices = useMemo(() => lessonPrices(state), [state])
+  /** Las que había al abrir una: quitarla ahí no mueve las demás */
+  const [open, setOpen] = useState<{ reels: Reel[]; at: number } | null>(null), close = () => setOpen(null)
+  useBack(!!open, close)
+  const remove = ({ id }: Reel) => { const at = state.saved[id]; setSaved(id, false); showSnack({ text: 'Quitada de Favoritos.', action: 'Deshacer', onAction: () => restoreSaved(id, at) }) }
+  return (
+    <div className="page">
+      <HeroHeader title="Favoritos" jp="お気{き}に入{い}り" img="./heads/favoritos.webp" lead="Lo que has guardado para estudiar cuando quieras." onBack={onBack} />
+      {reels.length ? <div className="reels-grid">{reels.map((r, i) => <SaveCard key={r.id} reel={r} why={r.over === r.tag || r.over === r.title ? '' : r.over} price={prices.get(r.id)} onRemove={() => remove(r)} onClick={() => setOpen({ reels, at: i })} />)}</div>
+        : <div className="saved-none"><p>Aún no has guardado nada. Busca un tema y toca su marcapáginas para tenerlo aquí.</p><button className="btn primary" onClick={onFind}>Buscar qué estudiar</button></div>}
+      {open && <Lessons items={open.reels} from={open.at} start={start} onClose={close} />}
+    </div>
   )
 }
 
@@ -56,7 +93,7 @@ function LessonReel({ reel: r, on, start }: { reel: Reel; /** Es el que se ve */
   const state = useStore((s) => s), prices = useMemo(() => lessonPrices(state), [state]), price = prices.get(r.id)
   return (
     <div className="reel-in">
-      <Art reel={r} />
+      <Art reel={r}><SaveBtn reel={r} on={on} /></Art>
       <span className="reel-over">{r.over}{r.done(state) && <b>✓ Hecha</b>}</span>
       <h2><Text text={r.title} /></h2>
       <p className="reel-text"><Text text={r.text} /></p>
@@ -132,7 +169,7 @@ export function ReelsFinder({ start, onClose }: { start: StartQuiz; onClose: () 
             {ideas}
           </>}
           <p className="sr-only" role="status">{typed ? `${hits.length} ${hits.length === 1 ? 'resultado' : 'resultados'}` : ''}</p>
-          <div className="reels-grid">{cards.map(({ reel, why }, i) => <ReelCard key={reel.id} reel={reel} why={why ?? (reel.over === reel.tag || reel.over === reel.title ? '' : reel.over)} price={prices.get(reel.id)} onClick={() => { field.current?.blur(); setFound({ reels: cards.map((x) => x.reel), at: i }) }} />)}</div>
+          <div className="reels-grid">{cards.map(({ reel, why }, i) => <SaveCard key={reel.id} reel={reel} why={why ?? (reel.over === reel.tag || reel.over === reel.title ? '' : reel.over)} price={prices.get(reel.id)} onClick={() => { field.current?.blur(); setFound({ reels: cards.map((x) => x.reel), at: i }) }} />)}</div>
         </div>
       {found && <Pager items={found.reels} from={found.at} start={start} />}
       <div className="reels-bar">
