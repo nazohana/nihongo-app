@@ -28,7 +28,7 @@ import { playPrize, type PrizeSound } from '../lib/sounds'
 import { BoostPrize, Gourd } from './Gourd'
 import { LoosePiece, Stone } from './Stone'
 import { SpiritButtons } from './Spirit'
-import { FOOD, kindName, spiritOf, useCare } from '../lib/spirits'
+import { faceImg, FOOD, kindName, spiritOf, useCare, useMood } from '../lib/spirits'
 import { fedOf, sceneMs, sceneOf, type Fed } from '../lib/animos'
 import { Screen } from './AfterTest'
 import { Animo, loadScene } from './Animo'
@@ -154,11 +154,13 @@ function ExamProduct({ level, start }: { level: ExamLevel; start: StartQuiz }) {
   )
 }
 
+/** Uno que ya se tiene, con el ánimo que comparten todos */
 function OwnedAvatar({ photo }: { photo: string }) {
+  const mood = useMood()
   const on = useStore((s) => s.photo) === photo
   return (
     <button className="shop-card" aria-pressed={on} onClick={() => setPhoto(photo)}>
-      <span className="shop-art"><img src={photoImg(photo)} alt="" draggable={false} /><ImgTag text="✓ Tuyo" /></span>
+      <span className="shop-art"><img src={faceImg(photo, mood) ?? photoImg(photo)} alt="" draggable={false} /><ImgTag text="✓ Tuyo" /></span>
       <span className="shop-info"><b>{photoName(photo)}</b><PriceCta off={on}>{on ? 'Te acompaña' : 'Hacer acompañante'}</PriceCta></span>
     </button>
   )
