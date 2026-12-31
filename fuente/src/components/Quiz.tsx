@@ -59,6 +59,9 @@ import { romajiGivesAway } from '../lib/romaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
 
+/** El dibujo solo acompaña a una frase o una palabra: en el móvil, más pequeño, para que se vean las respuestas. Las viñetas (`scene`) y las situaciones de viaje (g-…) hay que mirarlas bien */
+const smallPic = (a: Extract<Activity, { kind: 'choice' | 'write' }>) => !!a.prompt && (a.refs[0]?.src === 'kana' || (['grammar', 'vocab', 'conj'].includes(a.refs[0]?.src) && !a.images?.[0].startsWith('g-')))
+
 export interface QuizSpec {
   title: string
   scope: string
@@ -374,6 +377,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
           {a.kind === 'match' && <MatchAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'sequence' && <SequenceAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'order' && a.images && <Panels images={a.images} small />}
           {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
           {needsEars(a) && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
         </div>
@@ -508,7 +512,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       {a.speak && !result && <><NoSound />{!rec && <VoiceTip />}</>}
       {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} />{a.panel.credit && <figcaption className="media-credit">{a.panel.credit}</figcaption>}</figure>}
       {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} tappable={result ? 'revealed' : 'hidden'} /></div>}
-      {a.images && <Panels images={a.images} focus={a.focus} small={a.refs[0]?.src === 'kana' && !!a.prompt} />}
+      {a.images && <Panels images={a.images} focus={a.focus} small={smallPic(a)} />}
       {named ? (
         <div className="word-line">
           <button className="play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={28} /></button>
@@ -639,7 +643,7 @@ function WriteAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'w
   }
   return (
     <>
-      {a.images && <Panels images={a.images} focus={a.focus} small={a.refs[0]?.src === 'kana' && !!a.prompt} />}
+      {a.images && <Panels images={a.images} focus={a.focus} small={smallPic(a)} />}
       {a.prompt && <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
         {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={contextOf(a)} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank="" /> : a.prompt}
       </div>}

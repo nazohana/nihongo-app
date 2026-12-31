@@ -206,6 +206,12 @@ function picActs(me: Pic, all: Pic[], sets: string[][], cardLang: 'ja' | 'romaji
         explanation: me.note, refs: [me.ref],
       }
     },
+    /** Lo mismo de oído y sin el nombre en español: lo dice el dibujo */
+    picHear() {
+      const a = this.wordToPic()
+      if (a?.kind !== 'choice') return null
+      return { ...a, label: 'Escucha y elige la imagen', speak: a.prompt, hidePrompt: true, options: a.options.map((o) => ({ ...o, caption: undefined })), means: [meansOf(me)], alt: a }
+    },
     picMatch() {
       const m = mates(me, all, sets, 4)
       if (m.length < 4) return null
@@ -260,9 +266,9 @@ export function kanjiGap(k: KanjiChar, all: KanjiChar[], ref: (k: KanjiChar) => 
 }
 /** ¿Lleva alguna ilustración o viñeta? El karaoke se escucha con el dibujo de la canción en la cabecera. */
 export const isIllustrated = (a: Activity) =>
-  a.kind === 'match' || a.kind === 'sequence' || a.kind === 'talk' || (a.kind === 'song' && a.listenFirst) || (a.kind === 'write' && !!a.images) || (a.kind === 'choice' && !!(a.images || a.panel || a.options.some((o) => o.img)))
-/** Ilustradas que lleva como poco todo test: el 40%, contando los letreros (lib/signs.ts). En el Test JLPT, una de cada tres, y las reparte PIC_PLAN (data/jlpt/pics.ts). */
-export const minPics = (n: number) => Math.ceil(n * 0.4)
+  a.kind === 'match' || a.kind === 'sequence' || a.kind === 'talk' || (a.kind === 'song' && a.listenFirst) || ((a.kind === 'write' || a.kind === 'order') && !!a.images) || (a.kind === 'choice' && !!(a.images || a.panel || a.options.some((o) => o.img)))
+/** Ilustradas que lleva todo test: la mitad, contando los letreros (lib/signs.ts). En el Test JLPT, una de cada tres, y las reparte PIC_PLAN (data/jlpt/pics.ts). */
+export const minPics = (n: number) => Math.ceil(n * 0.5)
 /** Viñetas que se ven en una actividad, con las de las opciones */
 export const picturesOf = (a: Activity): string[] => [...new Set([
   ...('images' in a && a.images ? a.images : []), ...(a.kind === 'match' ? a.items.map((x) => x.img) : []), ...(a.kind === 'talk' ? [a.pic, ...a.steps.flatMap((s) => s.options.map((o) => o.img))] : []), ...(a.kind === 'choice' ? [a.panel?.src, ...a.options.map((o) => o.img)] : []),

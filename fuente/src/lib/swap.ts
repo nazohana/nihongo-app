@@ -7,7 +7,7 @@ import { TOPICS } from '../data/topics'
 import { TRAVEL } from '../data/topics/t00'
 import { Asked, drawOne, grammarUnits, kanaUnits, kanjiUnits, PIC_KINDS, SUB_BY_ITEM, unitsFromRefs, vocabUnits, VOCAB_BY_ID, type Unit } from './engine'
 import { jlptSwap } from './jlpt'
-import { PLACEMENT_KINDS } from './placement'
+import { PLACEMENT_KINDS, PLACEMENT_PICS } from './placement'
 import { conjTargets } from './practice'
 import { getState } from './store'
 import { swapTalk, talkById } from './talks'
@@ -64,7 +64,7 @@ export function swapFor(a: Activity, acts: Activity[], { scope, review, topic }:
   for (const { units, repeat } of lists) {
     const others = units.filter((u) => !same.has(idOf(u)))
     // Si llevaba ilustración, la nueva también, si se puede
-    const made = (isIllustrated(a) ? drawOne(others, asked, () => (topic ? ['picToWord', 'wordToPic'] : PIC_KINDS), [], !repeat) : null) ?? drawOne(others, asked, () => kinds, [], !repeat)
+    const made = (isIllustrated(a) ? drawOne(others, asked, () => (topic ? PLACEMENT_PICS : PIC_KINDS), [], !repeat) : null) ?? drawOne(others, asked, () => kinds, [], !repeat)
     if (made) return made
   }
   return null

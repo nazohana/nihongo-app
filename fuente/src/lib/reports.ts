@@ -55,7 +55,7 @@ function detailOf(a: Activity, r: Result, test: string): string {
     ['Conversación', talkById(a.talk)?.lines.map((l) => flat(l.jp)).join(' / ')],
     ...a.steps.flatMap((s, i): [string, string][] => { const o = s.options[+(r.order?.[i] ?? -1)]; return !o || o.correct ? [] : [[s.q, `se respondió «${o.text}»; la app da por buena «${s.options.find((x) => x.correct)!.text}»`]] }),
   )
-  const images = a.kind === 'choice' || a.kind === 'write' ? a.images : undefined
+  const images = a.kind === 'choice' || a.kind === 'write' || a.kind === 'order' ? a.images : undefined
   lines.push(['Ilustraciones', images?.join(', ')], ['Explicación de la app', flat(a.explanation)], ['Referencia', a.refs.map(refKey).join(', ')])
   return lines.flatMap(([k, v]) => (v ? [`${k}: ${v}`] : [])).join('\n')
 }
