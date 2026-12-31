@@ -30,3 +30,16 @@ tokikake | 時{とき}を/かける/少女{しょうじょ} | La chica que salta
 tenki | 天気{てんき}の子{こ} | El tiempo contigo | Makoto Shinkai, 2019 | 1-2 | ZenAntique | blanco
 howl | ハウルの/動{うご}く城{しろ} | El castillo ambulante | Hayao Miyazaki, 2004 | 1-6 | ReggaeOne | blanco
 suzume | すずめの/戸締{とじ}まり | Suzume | Makoto Shinkai, 2022 | 2-1 | ZenAntique | blanco
+
+@musica
+nanda | なんだ/これ/くしょん | Colección: ¿pero qué es esto? | Kyary Pamyu Pamyu, 2013 | 3-6 | MochiyPopOne | azul
+mottai | もったい/ないと/らんど | El país del derroche | Kyary Pamyu Pamyu, 2013 | 3-1 | TsukimiRounded | rosa
+ninja | にんじゃり/ばんばん | ¡Ninja, bang, bang! | Kyary Pamyu Pamyu, 2013 | 3-12 | PottaOne | rojo
+tsukema | つけま/つける | Ponerse pestañas postizas | Kyary Pamyu Pamyu, 2012 | 3-8 | MochiyPopOne | negro
+fashion | ファッション/モンスター | Monstruo de la moda | Kyary Pamyu Pamyu, 2012 | 3-10 | DelaGothicOne | negro
+readymade | レディ/メイド | Ya hecho, de confección | Ado, 2020 | 3-15 | RocknRollOne | negro
+idol | アイドル | Ídolo | YOASOBI, 2023 | 3-2 | ReggaeOne | amarillo
+harujion | ハル/ジオン | Margarita silvestre | YOASOBI, 2020 | 3-3 | KaiseiDecol | blanco
+yoru | 夜{よる}に/駆{か}ける | Correr hacia la noche | YOASOBI, 2019 | 3-9 | ZenAntique | blanco
+kyogen | 狂言{きょうげん} | Teatro cómico antiguo | Ado, 2022 | 3-14 | YujiBoku | negro
+muzai | 無罪{むざい}/モラトリアム | Moratoria de la inocencia | Ringo Sheena, 1999 | 3-7 | YujiSyuku | blanco
