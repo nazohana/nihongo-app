@@ -14,6 +14,7 @@
 .day-goal-row { display: flex; align-items: center; gap: 10px; }
 .day-goal-row span { flex: none; min-width: 2.6em; font-size: 14px; font-weight: 800; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
 .day-goal.goal-done { --xp-bar: #ffc21a; }
+.day-goal.goal-done p { font-size: min(max(14px, calc(16px + var(--fs, 0px))), 3.55vw); }
 .day-goal.goal-party { animation: goal-pop .6s .3s cubic-bezier(.3, 1.6, .5, 1); }
 .day-goal.goal-party > :first-child { animation: goal-flame .7s .3s cubic-bezier(.3, 1.6, .5, 1) 3; }
 @keyframes goal-pop { 40% { transform: scale(1.05); box-shadow: 0 0 0 6px #ffd84d; } }
