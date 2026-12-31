@@ -92,12 +92,12 @@ export const PROMOS: Promo[] = [
 ]
 
 /** Avatares que solo se consiguen en el camino de niveles, en este orden. Su id de foto es «nivel/<id>». Se añaden igual que los de la tienda, siempre al final. */
-export const LEVEL_AVATARS: { id: string; es: string }[] = [
-  { id: 'tanuki', es: 'Yokai de la tetera' },
-  { id: 'kitsune', es: 'Kami de la máscara de zorro' },
-  { id: 'maneki', es: 'Yokai del farolillo' },
-  { id: 'samurai', es: 'Yokai de la armadura' },
-  { id: 'usagi', es: 'Kami del mortero de mochi' },
+export const LEVEL_AVATARS: { id: string; jp: string; es: string }[] = [
+  { id: 'tanuki', jp: '茶釜{ちゃがま}の おばけ', es: 'Yokai de la tetera' },
+  { id: 'kitsune', jp: 'きつね面{めん}の 神{かみ}さま', es: 'Kami de la máscara de zorro' },
+  { id: 'maneki', jp: '提灯{ちょうちん}の おばけ', es: 'Yokai del farolillo' },
+  { id: 'samurai', jp: '鎧{よろい}の おばけ', es: 'Yokai de la armadura' },
+  { id: 'usagi', jp: '臼{うす}の 神{かみ}さま', es: 'Kami del mortero de mochi' },
 ]
 
 /** Oraciones del omamori: japonés con furigana | español */

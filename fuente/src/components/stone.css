@@ -117,7 +117,9 @@
 .makimono.spirit-sheet { width: 100%; padding: 58px 56px 46px; }
 .spirit-sheet .avatar { width: min(230px, 80%); margin: 0 auto 14px; }
 .spirit-sheet h2 { margin: 0; font: var(--font-big); color: #a32818; text-wrap: balance; }
-.spirit-jp { font-weight: 700; line-height: 1.9; }
+.spirit-sheet h2 { word-break: keep-all; }
+.spirit-sheet h2:has(ruby) { line-height: 1.6; }
+.spirit-es { margin-bottom: 8px; font-weight: 700; }
 .spirit-sheet b { margin-top: 20px; }
 .spirit-sheet p { max-width: 520px; margin: 6px auto 0; line-height: 1.5; text-wrap: pretty; }
 .spirit-sheet .spirit-from { margin-top: 16px; opacity: .75; }
