@@ -68,7 +68,7 @@ export interface State {
   days: string[]
   /** Felicitaciones y presentaciones de badges ya vistas: id del badge o «semana/<lunes>» */
   seen: string[]
-  /** Regalos activados con un código (lib/gifts.ts) */
+  /** Regalos activados con un código. El único que hubo está retirado (withoutGift) */
   gifts: string[]
   /** Cuándo se borró el progreso de la cuenta (lib/merge.ts) */
   epoch?: number
@@ -137,12 +137,18 @@ export const EXAM_PASS = 75
 /** Quien ya tenía el N4 abierto lo conserva; los demás lo abren con el Test JLPT N5 */
 const openN4 = (s: Pick<State, 'unlocked' | 'exams'>) => ({ N4: !!s.unlocked?.N4 || (s.exams ?? []).some((e) => e.level === 'N5' && e.mode === 'jlpt' && e.pct >= EXAM_PASS) })
 
+/** Quita las leyendas regaladas con un código, y de la foto si llevaba una. Se hace con todo lo que entra (dispositivo, nube y copias), para que otro dispositivo sin actualizar no las devuelva. */
+function withoutGift<T extends { gifts?: string[]; photo?: string }>(s: T): T {
+  const photo = s.photo?.startsWith('leyenda/regalo-')
+  return photo || s.gifts?.includes('leyendas') ? { ...s, gifts: (s.gifts ?? []).filter((g) => g !== 'leyendas'), ...(photo && { photo: '' }) } : s
+}
+
 function load(): State {
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       const s = JSON.parse(raw)
-      return { ...DEFAULT, ...s, unlocked: openN4(s), log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
+      return { ...DEFAULT, ...withoutGift(s), unlocked: openN4(s), log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
     }
   } catch {}
   return structuredClone(DEFAULT)
@@ -349,11 +355,6 @@ export function markSeen(id: string) {
   queueMicrotask(notifyTestRecorded)
 }
 
-export function addGift(id: string) {
-  update((s) => { if (!s.gifts.includes(id)) s.gifts.push(id) })
-  queueMicrotask(notifyTestRecorded)
-}
-
 /** Notas aproximadas de los temas, de la prueba de nivel; nunca bajan la que ya hubiera */
 export function recordTopics(scores: Record<string, number>) {
   update((s) => { for (const [id, pct] of Object.entries(scores)) s.completed[id] = Math.max(s.completed[id] ?? 0, pct) })
@@ -377,7 +378,7 @@ export function resetAll(epoch?: number) {
 
 export function importState(json: string) {
   const s = JSON.parse(json)
-  state = { ...DEFAULT, ...s, epoch: state.epoch, ranking: state.ranking, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
+  state = { ...DEFAULT, ...withoutGift(s), epoch: state.epoch, ranking: state.ranking, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
   save()
 }
 
@@ -484,7 +485,7 @@ export function useAudioOff() {
 
 /** Sustituye el estado entero (lo usa la sincronización). */
 export function replaceState(s: State) {
-  state = { ...DEFAULT, ...s, unlocked: openN4(s), log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
+  state = { ...DEFAULT, ...withoutGift(s), unlocked: openN4(s), log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
   save()
 }
 
@@ -496,4 +497,4 @@ export function reloadOnStorage() { window.addEventListener('storage', (e) => { 
 const testListeners = new Set<() => void>()
 export const onTestRecorded = (l: () => void) => { testListeners.add(l); return () => testListeners.delete(l) }
 export const notifyTestRecorded = () => testListeners.forEach((l) => l())
-export const normalizeState = (s: Partial<State>): State => ({ ...structuredClone(DEFAULT), ...s, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...(s.settings || {}) } })
+export const normalizeState = (s: Partial<State>): State => ({ ...structuredClone(DEFAULT), ...withoutGift(s), log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...(s.settings || {}) } })
