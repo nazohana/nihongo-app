@@ -8,7 +8,11 @@ import { GoOn } from './GoOn'
 import { HeroBar, watchScroll } from './HeroBar'
 import { Price } from './Pearls'
 
-export function Header({ title, jp, onBack, right, pinned }: { title: string; /** En las páginas de detalle: la fila se queda fija arriba, con fondo en cuanto se desliza */ pinned?: boolean; jp?: ReactNode; onBack?: () => void; right?: ReactNode }) {
+/** Nombre de una sección: primero en español y, a su derecha, el japonés pequeño entre paréntesis; si no cabe, baja entero a la línea siguiente. Va dentro del título */
+export const Named = ({ title, jp }: { title: ReactNode; jp?: string }) =>
+  jp ? <span className="named"><span>{title}</span> <span className="named-jp" lang="ja">(<Ja text={jp} />)</span></span> : title
+
+export function Header({ title, jp, onBack, right, pinned }: { title: string; /** En las páginas de detalle: la fila se queda fija arriba, con fondo en cuanto se desliza */ pinned?: boolean; jp?: string; onBack?: () => void; right?: ReactNode }) {
   useEffect(() => { document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [title])
   const head = useRef<HTMLElement>(null)
   const [solid, setSolid] = useState(false)
@@ -20,8 +24,7 @@ export function Header({ title, jp, onBack, right, pinned }: { title: string; /*
     <header className={`page-head ${pinned ? 'pinned' : ''} ${solid ? 'solid' : ''}`} ref={head}>
       {onBack && <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>}
       <div className="titles">
-        {jp && <span className="jp-sub" lang="ja">{typeof jp === 'string' ? <Ja text={jp} /> : jp}</span>}
-        <h1>{title}</h1>
+        <h1><Named title={title} jp={jp} /></h1>
       </div>
       {right}
     </header>
@@ -33,7 +36,7 @@ export function Header({ title, jp, onBack, right, pinned }: { title: string; /*
  * Sin `onBack` va dentro de una pantalla con su propia fila de salir, como la lectura de la misión.
  * `img` tiene que verse nítida a ese tamaño: public/heads (scripts/cabeceras.py) o public/covers, nunca las tarjetas de 360 px.
  */
-export function HeroHeader({ title, over, jp, img, art, lead, shut, bar, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño, lo primero */ over?: string; /** El nombre en japonés, siempre encima del español */ jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Una frase bajo el título: de qué va la página */ lead?: ReactNode; /** Aún no se ha llegado: el dibujo, en sepia */ shut?: boolean; /** Página de detalle: el ‹ va en una barra fija (HeroBar), con esto a su derecha si no es `true` */ bar?: ReactNode; onBack?: () => void; children?: ReactNode }) {
+export function HeroHeader({ title, over, jp, img, art, lead, shut, bar, onBack, children }: { title: ReactNode; /** Sección a la que pertenece, en pequeño, lo primero */ over?: string; /** El nombre en japonés, detrás del español (Named) */ jp?: string; img: string; /** Trama de detrás (lib/pattern.ts): el dibujo va sin fondo, entero y centrado */ art?: CSSProperties; /** Una frase bajo el título: de qué va la página */ lead?: ReactNode; /** Aún no se ha llegado: el dibujo, en sepia */ shut?: boolean; /** Página de detalle: el ‹ va en una barra fija (HeroBar), con esto a su derecha si no es `true` */ bar?: ReactNode; onBack?: () => void; children?: ReactNode }) {
   useEffect(() => { if (onBack) document.querySelector('.content:not([hidden])')?.scrollTo(0, 0) }, [img])
   return (
     <>
@@ -43,8 +46,7 @@ export function HeroHeader({ title, over, jp, img, art, lead, shut, bar, onBack,
         {onBack && !bar && <button className="icon-btn" onClick={onBack} aria-label="Atrás">‹</button>}
         <div className="hero-head-text">
           {over && <span className="hero-head-over">{over}</span>}
-          {jp && <span className="hero-head-jp" lang="ja"><Ja text={jp} /></span>}
-          <h1>{title}</h1>
+          <h1><Named title={title} jp={jp} /></h1>
           {lead && <p className="hero-lead">{dotted(lead)}</p>}
           {children}
         </div>
@@ -58,8 +60,7 @@ export const SectionHero = ({ title, jp, img, children }: { title: string; jp?: 
   <header className="hero-head hero-sec">
     <img src={img} alt="" loading="lazy" draggable={false} />
     <div className="hero-head-text">
-      {jp && <span className="hero-head-jp" lang="ja"><Ja text={jp} /></span>}
-      <h2>{title}</h2>
+      <h2><Named title={title} jp={jp} /></h2>
       {children}
     </div>
   </header>

@@ -14,16 +14,17 @@ import { connect, disconnect, syncNow, useSync } from '../lib/sync'
 
 export type PartId = 'ajustes' | 'cuenta' | 'faqs'
 /** Apartados del final de Perfil, cada uno con su página. En «Mi cuenta» van también los datos, tenga cuenta o no; sin ella, se puede entrar ahí o en la tarjeta de Perfil, debajo del nivel. */
-export const PARTS: { id: PartId; title: string; icon: string }[] = [
-  { id: 'ajustes', title: 'Ajustes', icon: 'ajustes' },
-  { id: 'cuenta', title: 'Mi cuenta', icon: 'perfil' },
-  { id: 'faqs', title: 'Preguntas frecuentes', icon: 'entender' },
+export const PARTS: { id: PartId; title: string; jp: string; icon: string }[] = [
+  { id: 'ajustes', title: 'Ajustes', jp: '設定{せってい}', icon: 'ajustes' },
+  { id: 'cuenta', title: 'Mi cuenta', jp: 'アカウント', icon: 'perfil' },
+  { id: 'faqs', title: 'Preguntas frecuentes', jp: 'よくある質問{しつもん}', icon: 'entender' },
 ]
 
 export function ProfilePart({ id, onBack }: { id: PartId; onBack: () => void }) {
+  const { title, jp } = PARTS.find((p) => p.id === id)!
   return (
     <div className="page detail">
-      <Header title={PARTS.find((p) => p.id === id)!.title} pinned onBack={onBack} />
+      <Header title={title} jp={jp} pinned onBack={onBack} />
       {id === 'ajustes' ? <Settings /> : id === 'cuenta' ? <>{accountsEnabled && <AccountSection />}<Data /><SyncSection /></> : <Faq />}
     </div>
   )
