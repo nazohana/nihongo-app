@@ -7,6 +7,7 @@ import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { Asked, drawOne, grammarUnits, hasSign, kanaUnits, kanjiUnits, vocabUnits, type Unit } from './engine'
 import { coverAct, coverKind } from './covers'
 import { toPlain } from './furigana'
+import { gameFor, gameSub, travelGame } from './games'
 import { lessonPrices } from './locks'
 import { focusOf } from './mix'
 import { visibleTopics } from './modules'
@@ -68,8 +69,15 @@ function headline(label: string, prompt: string, ja: boolean, context?: string, 
   return { title: label, prompt, context }
 }
 
+/** Un minijuego: la instrucción, en japonés, es el titular. Las que no dejarían sitio al dibujo no salen */
+const GAME_TEXT = 40
+function gamePill(a: Extract<Activity, { kind: 'game' }>, script: string, lesson?: Subtopic): Pill | undefined {
+  if (!a.list && size(a.prompt) > GAME_TEXT) return
+  return { test: true, game: a, script, lesson, ja: true, ...(a.list ? { title: a.label } : { title: a.prompt, titleJa: true as const }), prompt: '', options: [], jp: '', note: a.explanation, refs: a.refs }
+}
 /** La actividad hecha mini pill; undefined si no es de elegir o no cabe en una pantalla */
 function toPill(a: Activity | null | undefined, script: string, lesson?: Subtopic): Pill | undefined {
+  if (a?.kind === 'game') return gamePill(a, script, lesson)
   if (a?.kind !== 'choice' || a.lines || a.clip || a.panel || a.passage || a.options.length < 3 || a.options.length > 4) return
   const prompt = a.hidePrompt ? '' : a.prompt, pics = !!a.options[0].img, ja = a.promptLang === 'ja' || /^[一-龯]/.test(prompt)
   if (wide(prompt, a.promptLang) > 56 || (!pics && a.options.some((o) => wide(o.text, o.lang) > 40))) return
@@ -110,7 +118,28 @@ const ONE_SIGN = SIGN_KINDS.filter((k) => k !== 'signMatch')
 
 const cover = (script: 'hira' | 'kata' | 'kanji', name: string) => () => { const a = coverAct(script); return a ? toPill(a, `${name} · ${coverKind(a)}`) : undefined }
 
+const DRAG = ['picDrag']
+const kanaGame = (script: 'hira' | 'kata', name: string) => () => first(kanaUnits(knownKana(script)), DRAG, name)
+const knownKanji = () => { const groups = known(KANJI_GROUPS.map((g) => 'kanji-' + g.id)); return kanjiUnits(KANJI.filter((k) => groups.includes('kanji-' + k.group))) }
+/** Uno de los escritos a mano, de lo ya practicado */
+function lessonGame() {
+  const subs = knownLessons()
+  if (!subs.length) return
+  const a = gameFor(focusOf(subs), (x) => (gamePillOf(x) ? x : null))
+  return a ? gamePillOf(a) : undefined
+}
+function gamePillOf(a: Activity) {
+  const sub = [...topicsOf('N5'), ...topicsOf('N4')].flatMap((t) => t.subtopics).find((x) => x.id === gameSub(a.refs[0].id))
+  return toPill(a, sub ? lessonSection(sub) : 'Gramática', sub)
+}
+
 export const TESTS = {
+  juegoHira: kanaGame('hira', 'Hiragana'),
+  juegoKata: kanaGame('kata', 'Katakana'),
+  juegoKanji: () => first(knownKanji(), DRAG, 'Kanji'),
+  juegoPalabra: () => first(vocabUnits(knownWords(hasPic)), DRAG, 'Vocabulario'),
+  juego: lessonGame,
+  juegoViaje: () => { const p = toPill(travelGame([], (x) => (toPill(x, TRAVEL_NAME) ? x : null)), TRAVEL_NAME); return p && { ...p, romaji: true as const } },
   portadaHira: cover('hira', 'Hiragana'),
   portadaKata: cover('kata', 'Katakana'),
   portadaKanji: cover('kanji', 'Kanji'),
@@ -119,7 +148,7 @@ export const TESTS = {
   sitio: () => toPill(placeSign(), 'Katakana · Sitios'),
   frase: () => inLesson('grammar', ['jpToEs', 'esToJp']),
   verbo: () => inLesson('conj', ['build', 'form', 'name', 'base']),
-  lectura: () => { const groups = known(KANJI_GROUPS.map((g) => 'kanji-' + g.id)); return first(kanjiUnits(KANJI.filter((k) => groups.includes('kanji-' + k.group))), ['reading'], 'Kanji') },
+  lectura: () => first(knownKanji(), ['reading'], 'Kanji'),
   letrero: () => first(vocabUnits(knownWords(hasSign)), ONE_SIGN, 'Vocabulario'),
   dibujo: () => first(vocabUnits(knownWords(hasPic)), ['picToWord', 'wordToPic'], 'Vocabulario'),
   escucha: () => (isAudioOff() ? undefined : Math.random() < .5 ? inLesson('grammar', ['listen']) : first(vocabUnits(knownWords((w) => size(w.jp) <= 9)), ['listen'], 'Vocabulario')),

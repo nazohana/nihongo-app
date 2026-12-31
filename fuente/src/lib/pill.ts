@@ -14,7 +14,7 @@ import { slot } from './pearls'
 import { pick, pickFresh, shuffle } from './random'
 import { areasOf, nextArea, type Area } from './skills'
 import { addPillXp, getState, isAudioOff, level, recordAnswer, totalXp } from './store'
-import type { ItemRef, Subtopic, VocabWord } from './types'
+import type { Activity, ItemRef, Subtopic, VocabWord } from './types'
 import { shortEs } from './visual'
 
 /** Lo que da acertar una. Fija: no se multiplica con el X2 ni el X3, que son de los tests */
@@ -22,7 +22,7 @@ export const PILL_XP = 10
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
-export interface Pill { /** De qué área cuenta (lib/skills.ts) */ area?: Area; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** Con su pronunciación, como todas las frases para viajar */ romaji?: true; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
+export interface Pill { /** De qué área cuenta (lib/skills.ts) */ area?: Area; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Un minijuego en vez de opciones (components/GameAct.tsx) */ game?: Extract<Activity, { kind: 'game' }>; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** Con su pronunciación, como todas las frases para viajar */ romaji?: true; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
 
 /** De «ir; marcharse» basta lo primero */
 const short = (es: string) => es.split(/[;,]/)[0]
@@ -55,21 +55,27 @@ export const newPill = (place: PillPlace) => (place === 'reels' ? pick([() => sc
 
 /** De qué puede ser un reel, por áreas: las preguntas sueltas de aquí y las de los ejercicios de los tests (TESTS, en lib/pillTests.ts) */
 const KINDS: Record<Area, Record<string, () => Pill | undefined>> = {
-  hira: { letra: () => scriptPill('hira'), letrero: TESTS.letreroHira, portada: TESTS.portadaHira },
-  kata: { letra: () => scriptPill('kata'), letrero: TESTS.letreroKata, sitio: TESTS.sitio, portada: TESTS.portadaKata },
-  kanji: { letra: () => scriptPill('kanji'), lectura: TESTS.lectura, portada: TESTS.portadaKanji },
-  palabra: { palabra: () => wordPill(), letrero: TESTS.letrero, dibujo: TESTS.dibujo },
-  gramatica: { leccion: lessonPill, frase: TESTS.frase, verbo: TESTS.verbo, vineta: TESTS.vineta },
+  hira: { letra: () => scriptPill('hira'), letrero: TESTS.letreroHira, portada: TESTS.portadaHira, juego: TESTS.juegoHira },
+  kata: { letra: () => scriptPill('kata'), letrero: TESTS.letreroKata, sitio: TESTS.sitio, portada: TESTS.portadaKata, juego: TESTS.juegoKata },
+  kanji: { letra: () => scriptPill('kanji'), lectura: TESTS.lectura, portada: TESTS.portadaKanji, juego: TESTS.juegoKanji },
+  palabra: { palabra: () => wordPill(), letrero: TESTS.letrero, dibujo: TESTS.dibujo, juego: TESTS.juegoPalabra },
+  gramatica: { leccion: lessonPill, frase: TESTS.frase, verbo: TESTS.verbo, vineta: TESTS.vineta, juego: TESTS.juego },
   escucha: { oido: TESTS.escucha },
-  expresion: { expresion: phrasePill, coloquial: casualPill, viaje: TESTS.viaje },
+  expresion: { expresion: phrasePill, coloquial: casualPill, viaje: TESTS.viaje, juego: TESTS.juegoViaje },
   historia: { historia: historyPill },
 }
+/** Un minijuego cada cuántos reels: nunca antes de los primeros ni después de los segundos, si el área tiene. `since`: los que han pasado desde el último */
+const GAME_MIN = 3, GAME_MAX = 5
+let since = GAME_MIN - 1
 /** Una para la pestaña Reels: el área, según lo que se falla y lo que se ha pedido (lib/skills.ts); dentro de ella, sus ejercicios se turnan */
 export function feedPill(): Pill {
   for (let i = 0; i < 12; i++) {
-    const area = nextArea(getState()), kinds = Object.keys(KINDS[area])
-    const pill = KINDS[area][pickFresh('pill-' + area, [kinds], (x) => x, kinds.length - 1)!]()
-    if (pill) return { ...pill, area }
+    const area = nextArea(getState()), all = Object.keys(KINDS[area]), kinds = since >= GAME_MIN - 1 ? all : all.filter((x) => x !== 'juego')
+    const due = since >= GAME_MAX - 1 && all.includes('juego')
+    const pill = KINDS[area][due ? 'juego' : pickFresh('pill-' + area, [kinds], (x) => x, kinds.length - 1)!]()
+    if (!pill) continue
+    since = pill.game ? 0 : since + 1
+    return { ...pill, area }
   }
   return { ...wordPill(), area: 'palabra' }
 }
