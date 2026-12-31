@@ -6,10 +6,10 @@ import { photoImg } from '../lib/photo'
 import { addDays, addMonths, monthWord, PIECES, weekBadge, weekOf } from '../lib/badges'
 import { Ja, toKana } from '../lib/furigana'
 import {
-  askBuy, avatarKey, balance, brokenStreak, boostOn, boostStart, buy, experienceKey, itemKey, pastAvatars, pieceOffers, protectors, useCart, useDone, usePearls, type ExamLevel, type Product,
+  askBuy, avatarKey, balance, brokenStreak, boostTaken, buy, experienceKey, itemKey, pastAvatars, pieceOffers, protectors, useCart, useDone, type ExamLevel, type Product,
 } from '../lib/pearls'
 import { dealsOf, withDeal } from '../lib/deals'
-import { boostProduct, foodProduct, pieceProduct, protectorProduct, TIMES, type Item } from '../lib/products'
+import { boostProduct, foodProduct, pieceProduct, protectorProduct, type Item } from '../lib/products'
 import type { StartQuiz } from '../App'
 import { JLPT_LENGTH } from '../lib/jlpt'
 import { examArt, useJlptTry } from './jlptTry'
@@ -21,7 +21,9 @@ import { markSeen, setPhoto, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Deadline } from './Deadline'
 import { photoName, Summon } from './Badges'
-import { PriceCta, PEARL, DealPrice, Price } from './Pearls'
+import { BuyButton, useShort } from './BuyButton'
+import { Sheet } from './Sheet'
+import { PriceCta, DealPrice, Price } from './Pearls'
 import { playPrize, type PrizeSound } from '../lib/sounds'
 import { BoostPrize, Gourd } from './Gourd'
 import { LoosePiece, Stone } from './Stone'
@@ -71,7 +73,7 @@ const ItemCard = ({ p, off, sold, wide }: { p: Item; off?: string; sold?: boolea
 function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolean; wide: boolean; onOpen: () => void }) {
   return (
     <button id={`exp-${e.id}`} className={`shop-card exp-card ${wide ? 'wide' : ''}`} onClick={onOpen}>
-      <span className="shop-art">
+      <span className={`shop-art ${EXPERIENCES_OPEN ? '' : 'soon'}`}>
         <img src={`./shop/exp-${e.id}.webp`} alt="" loading="lazy" draggable={false} />
         {(mine || !EXPERIENCES_OPEN) && <ImgTag text={mine ? 'Tuya este mes' : 'Próximamente'} />}
       </span>
@@ -88,7 +90,7 @@ function ExperienceCard({ e, mine, wide, onOpen }: { e: Experience; mine: boolea
 function PromoCard({ p }: { p: Promo }) {
   const inside = (
     <>
-      <span className="shop-art"><img src={`./shop/promo-${p.id}.webp`} alt="" loading="lazy" draggable={false} />{!p.url && <ImgTag text="Próximamente" />}</span>
+      <span className={`shop-art ${p.url ? '' : 'soon'}`}><img src={`./shop/promo-${p.id}.webp`} alt="" loading="lazy" draggable={false} />{!p.url && <ImgTag text="Próximamente" />}</span>
       <span className="shop-info">
         <b>{p.title}</b>
         <small>{dot(p.note)}</small>
@@ -110,31 +112,17 @@ const PromoSection = () => (
   </section>
 )
 
-/** Por qué no se puede pagar ese precio, si faltan perlas */
-function useShort(price: number) {
-  const left = price - useStore((s) => balance(s.pearls))
-  return left > 0 ? `No tienes suficientes perlas: te ${left === 1 ? 'falta' : 'faltan'} ${left.toLocaleString('es-ES')}.` : undefined
-}
-/** Botón de comprar del detalle de un producto. `why`: por qué no se puede comprar; sale desactivado, y al tocarlo lo dice en un aviso */
-function BuyButton({ why, onBuy, children }: { why?: string; onBuy: () => void; children: ReactNode }) {
-  const tell = (el: HTMLElement) => {
-    // En una página, el aviso sale justo encima del botón, mida lo que mida
-    document.documentElement.style.setProperty('--over-cta', `${window.innerHeight - el.getBoundingClientRect().top + 14}px`)
-    showSnack({ text: why })
-  }
-  return <button className="btn primary wide buy-btn" aria-disabled={!!why} onClick={(e) => (why ? tell(e.currentTarget) : onBuy())}>{children}</button>
-}
-
-/** Página de una experiencia: fotos, qué se hace y el botón, fijo abajo y desactivado si no se puede conseguir */
-function ExperienceView({ e, group, mine, nextMonth, today, onBack }: { e: Experience; group: string; mine: boolean; nextMonth: string; today: string; onBack: () => void }) {
+/** Una experiencia, en una hoja a pantalla completa: fotos, qué se hace y el botón, fijo abajo y desactivado si no se puede conseguir */
+function ExperienceView({ e, group, mine, nextMonth, today, onClose }: { e: Experience; group: string; mine: boolean; nextMonth: string; today: string; onClose: () => void }) {
   const d = EXPERIENCE_DETAILS[e.id]
   const photo = (n: number) => `./experiencias/${e.id}-${n}.webp`
   const p = experience(e, today)
   const short = useShort(e.price)
   const why = !EXPERIENCES_OPEN ? 'Esta experiencia no está disponible actualmente.' : mine ? `Ya es tuya este mes. Vuelve el 1 de ${nextMonth}.` : short
   return (
-    <div className="page exp detail">
-      <HeroHeader over={group} title={e.title} jp={d.jp} img={photo(1)} bar onBack={onBack} />
+    <Sheet title={e.title} full className="buy exp" onClose={onClose} foot={<BuyButton why={why} onBuy={() => askBuy(p)}>Obtener por <Price n={e.price} /></BuyButton>}>
+      <img className="exp-cover" src={photo(1)} alt="" draggable={false} />
+      <p className="exp-over"><b>{group}</b> <span lang="ja"><Ja text={d.jp} /></span></p>
       <p className="exp-intro">{d.intro}</p>
       <div className="exp-photos">{d.photos.map((alt, i) => <img key={alt} src={photo(i + 2)} alt={alt} draggable={false} />)}</div>
       <small className="exp-ai">Fotos orientativas, hechas con IA.</small>
@@ -150,8 +138,7 @@ function ExperienceView({ e, group, mine, nextMonth, today, onBack }: { e: Exper
           {[...d.notes, `Se puede conseguir una vez al mes y vuelve el día 1.${EXPERIENCES_OPEN ? '' : ' La estamos preparando, así que algún detalle puede cambiar.'}`].map((n) => <li key={n}><p>{n}</p></li>)}
         </ul>
       </section>
-      <div className="sticky-cta"><BuyButton why={why} onBuy={() => askBuy(p)}>Obtener por <Price n={e.price} /></BuyButton></div>
-    </div>
+    </Sheet>
   )
 }
 
@@ -193,7 +180,7 @@ const storyProduct = (s: Story, week: string): Product => ({
 
 const experience = (e: Experience, today: string): Product => ({
   key: experienceKey(e.id, today), price: e.price, title: e.title, img: `./shop/exp-${e.id}.webp`,
-  text: `${e.note}. Puedes conseguirla una vez al mes.`, thanks: 'Ya es tuya este mes.',
+  text: dot(e.note), thanks: 'Ya es tuya este mes.',
 })
 
 const FEW = 6
@@ -208,14 +195,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const days = useStore((s) => s.days)
   const pearls = useStore((s) => s.pearls)
   const [all, setAll] = useState(false)
-  /** Experiencia abierta; al volver, la tienda queda en su tarjeta */
+  /** Experiencia abierta */
   const [open, setOpen] = useState('')
-  const last = useRef('')
-  useBack(!!open, () => setOpen(''))
-  useEffect(() => {
-    if (!open && last.current) document.getElementById(`exp-${last.current}`)?.scrollIntoView({ block: 'center' })
-    last.current = open
-  }, [open])
   // Después de que la cabecera ponga la pantalla arriba
   useEffect(() => { if (at) document.getElementById(at)?.scrollIntoView({ block: 'start' }) }, [at])
   const care = useCare()
@@ -229,8 +210,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const need = (broken?.gap.length ?? 0) - shields
   const month = monthWord(today.slice(0, 7))
   const nextMonth = monthWord(addMonths(today.slice(0, 7), 1))
-  const tomorrow = addDays(today, 1)
-  const active = boostOn(pearls, today), coming = boostOn(pearls, tomorrow)
+  const boosted = boostTaken(pearls)
   const week = weekOf(today)
   const completed = useStore((s) => s.completed)
   const review = useStore((s) => s.review)
@@ -240,10 +220,9 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const mine = 'Ya es tuya: está en su sección de Temas. El lunes llega otra.'
   const kamis = shopAvatars(today.slice(0, 7)).map(({ id }) => `tienda/${id}`)
   const past = pastAvatars({ days, pearls }).filter((id) => !(avatarKey(id) in pearls))
-  for (const g of EXPERIENCES) for (const e of g.items)
-    if (e.id === open) return <ExperienceView e={e} group={g.title} mine={experienceKey(e.id, today) in pearls} nextMonth={nextMonth} today={today} onBack={() => setOpen('')} />
+  const shown = EXPERIENCES.flatMap((g) => g.items.map((e) => ({ e, group: g.title }))).find(({ e }) => e.id === open)
   // Las promociones van segundas, tras el primer apartado que haya: su cabecera no puede tocar la de la tienda ni la de otro apartado
-  const promosAfter = selling ? 'piezas' : !coming ? 'x' : 'examen'
+  const promosAfter = selling ? 'piezas' : !boosted ? 'x' : 'examen'
   return (
     <div className="page shop">
       <HeroHeader title="Tienda" jp="おみせ" img="./shop/tienda.webp" lead="Consigue perlas con las misiones y haciendo actividades cada día." onBack={onBack} />
@@ -260,13 +239,12 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
       )}
       {promosAfter === 'piezas' && <PromoSection />}
 
-      {!coming && (
+      {!boosted && (
         <section className="card-section">
           <h2>Más experiencia</h2>
-          {active && <p className="x2-now"><span className="x2-tag">X{active}</span> Ahora está activo: cada test da el {TIMES[active]} de experiencia hasta las 24:00.</p>}
-          <p className="muted">Dura 24 horas y se activa {boostStart(tomorrow)}, no al comprarlo. Solo puede haber uno por día.</p>
+          <p className="muted">Empieza al comprarlo y dura 24 horas. Solo puede haber uno a la vez.</p>
           <div className="shop-grid">
-            {([2, 3] as const).map((n) => <ItemCard key={n} p={withDeal(boostProduct(n, tomorrow), `x${n}`, deals)} />)}
+            {([2, 3] as const).map((n) => <ItemCard key={n} p={withDeal(boostProduct(n), `x${n}`, deals)} />)}
           </div>
         </section>
       )}
@@ -339,11 +317,12 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           </div>
         </section>
       ))}
+      {shown && <ExperienceView {...shown} mine={experienceKey(shown.e.id, today) in pearls} nextMonth={nextMonth} today={today} onClose={() => setOpen('')} />}
     </div>
   )
 }
 
-/** Confirmación de compra. `onPlace` lleva a la sección de Home en la que está lo comprado. */
+/** Compra de un producto: una hoja desde abajo con lo justo para decidir y, al pagar, su ventana de premio. `onPlace` lleva a la sección de Home en la que está lo comprado. */
 export function BuyModal({ onPlace }: { onPlace: (id: 'karaoke' | 'historietas') => void }) {
   const p = useCart()
   if (p?.lesson) return <Unlock key={p.key} p={p} />
@@ -373,23 +352,22 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
   /** Comida: lo que hará quien va en la foto al dársela */
   const [fed] = useState(() => (p.key.startsWith(FOOD) ? fedOf(p.key) : undefined))
   const eating = bought && !!fed
-  const have = usePearls()
-  const total = useStore((s) => balance(s.pearls))
   /** Comprada la comida, a falta de que llegue su animación: no se puede cerrar */
   const paid = useRef(false)
   /** Era la última pieza de la piedra: encaja y sale el espíritu, todo seguido */
   const last = p.puzzle?.n === PIECES ? weekBadge(p.puzzle.week) : null
   const summoned = useRef(false)
   const close = () => { if (summoned.current && last) markSeen(last); if (!paid.current || bought) askBuy(null) }
-  useBack(!eating, close)
+  useBack(bought && !eating, close)
   // Las dos, ya: al comprar, han de salir desde el primer instante
   useEffect(() => { if (fed) { loadScene(fed.scene); if (fed.then) loadScene(fed.then) } }, [fed])
   useEffect(() => {
+    if (!bought) return
     const k = (e: KeyboardEvent) => e.key === 'Escape' && close()
     window.addEventListener('keydown', k)
     return () => window.removeEventListener('keydown', k)
-  }, [])
-  const left = p.price - total, short = useShort(p.price)
+  }, [bought])
+  const short = useShort(p.price)
   if (bought && last) return <Summon id={last} last onClose={close} />
   // A pantalla completa. Al cerrarla, su foto ya tiene la cara de su nuevo ánimo
   if (eating) return (
@@ -398,55 +376,57 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
       <h2 className="fed-title">{fed.title}</h2>
     </Screen>
   )
+  if (!bought) return (
+    <Sheet title={p.title} className="buy" onClose={close} foot={
+      <>
+        <BuyButton why={short} onBuy={() => {
+          if (paid.current || !buy(p.key, p.price, p.deal?.key)) return
+          if (fed) {
+            // Lo pone su pantalla. Si el dibujo aún está bajando, se le da un momento
+            paid.current = true
+            Promise.race([loadScene(fed.scene), new Promise((r) => setTimeout(r, 1200))]).then(() => setBought(true))
+            return
+          }
+          summoned.current = !!last
+          setBought(true)
+          const sound = BUY_SOUND[p.key.split('/')[1]]
+          if (sound) playPrize(sound)
+        }}>{p.price ? <>{p.verb ?? 'Comprar'} por <Price n={p.price} /></> : p.free}</BuyButton>
+        {p.mine && <button className="btn secondary wide" onClick={() => { close(); p.mine!.run() }}>{p.mine.label}</button>}
+        <button className="link promo-later" onClick={close}>Ahora no</button>
+      </>
+    }>
+      <div className="buy-sheet">
+        {p.boost ? <Gourd n={p.boost} big /> : <span className="shop-art big">{p.puzzle ? <LoosePiece /> : <img src={p.img} alt="" draggable={false} />}</span>}
+        <p>{p.text}</p>
+      </div>
+    </Sheet>
+  )
   return (
-    <div className={`modal buy ${bought ? 'party' : ''}`} onClick={close}>
+    <div className="modal buy party" onClick={close}>
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={toKana(p.title)} onClick={(e) => e.stopPropagation()}>
         <div className="party-body">
-          {bought && !p.boost && <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
-          {bought && p.item ? (
+          {!p.boost && <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
+          {p.item ? (
             <span className="sub-card buy-card medal-pop">
               <span className="sub-img"><img src={p.img} alt="" draggable={false} /><ImgTag text="Tuya" /></span>
               <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{dot(p.item.es)}</span></span>
             </span>
-          ) : p.boost ? (bought ? <BoostPrize n={p.boost} /> : <Gourd n={p.boost} big />) : <span key={String(bought)} className={`shop-art big ${bought && !p.puzzle ? 'medal-pop' : ''}`}>{p.puzzle ? (bought ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : <LoosePiece />) : <img src={bought && p.after ? p.after : p.img} alt="" draggable={false} />}</span>}
-          {!(bought && p.boost) && <h2>{bought ? p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!') : <Ja text={p.title} />}</h2>}
-          <p className="party-text">{bought ? p.thanks : p.text}</p>
-          {!bought && p.deal && <p className="party-text"><b>Ganga de la semana:</b> antes, {p.deal.was} perlas. Solo una vez.</p>}
-          {!bought && p.price > 0 && <p className="buy-have">Tienes <img src={PEARL} alt="" /> <b>{have}</b>{left > 0 && <> · te faltan <b>{left}</b></>}</p>}
+          ) : p.boost ? <BoostPrize n={p.boost} /> : <span className={`shop-art big ${p.puzzle ? '' : 'medal-pop'}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : <img src={p.after ?? p.img} alt="" draggable={false} />}</span>}
+          {!p.boost && <h2>{p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!')}</h2>}
+          <p className="party-text">{p.thanks}</p>
         </div>
-        {bought ? (
+        {p.photo ? <SpiritButtons photo={p.photo} onDone={close} /> : p.item ? (
           <>
-            {p.photo ? <SpiritButtons photo={p.photo} onDone={close} /> : p.item ? (
-              <>
-                <button className="btn primary wide" autoFocus onClick={() => { close(); onPlace(p.item!.place) }}>{p.item!.place === 'karaoke' ? 'Ir al karaoke' : 'Ir a las historietas'}</button>
-                <button className="link promo-later" onClick={close}>Seguir en la tienda</button>
-              </>
-            ) : p.go ? (
-              <>
-                <button className="btn primary wide" autoFocus onClick={() => { close(); p.go!.run() }}>{p.go.label}</button>
-                <button className="link promo-later" onClick={close}>Guardar para después</button>
-              </>
-            ) : <button className="btn primary wide" autoFocus onClick={close}>Listo</button>}
+            <button className="btn primary wide" autoFocus onClick={() => { close(); onPlace(p.item!.place) }}>{p.item!.place === 'karaoke' ? 'Ir al karaoke' : 'Ir a las historietas'}</button>
+            <button className="link promo-later" onClick={close}>Seguir en la tienda</button>
           </>
-        ) : (
+        ) : p.go ? (
           <>
-            <BuyButton why={short} onBuy={() => {
-              if (paid.current || !buy(p.key, p.price, p.deal?.key)) return
-              if (fed) {
-                // Lo pone su pantalla. Si el dibujo aún está bajando, se le da un momento
-                paid.current = true
-                Promise.race([loadScene(fed.scene), new Promise((r) => setTimeout(r, 1200))]).then(() => setBought(true))
-                return
-              }
-              summoned.current = !!last
-              setBought(true)
-              const sound = BUY_SOUND[p.key.split('/')[1]]
-              if (sound) playPrize(sound)
-            }}>{p.price ? <>{p.verb ?? 'Comprar'} por <Price n={p.price} /></> : p.free}</BuyButton>
-            {p.mine && <button className="btn secondary wide" onClick={() => { close(); p.mine!.run() }}>{p.mine.label}</button>}
-            <button className="link promo-later" onClick={close}>Ahora no</button>
+            <button className="btn primary wide" autoFocus onClick={() => { close(); p.go!.run() }}>{p.go.label}</button>
+            <button className="link promo-later" onClick={close}>Guardar para después</button>
           </>
-        )}
+        ) : <button className="btn primary wide" autoFocus onClick={close}>Listo</button>}
       </div>
     </div>
   )

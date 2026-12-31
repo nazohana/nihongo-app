@@ -34,10 +34,10 @@
  *   compra/racha/<desde>~<hasta> de cuando la racha se recuperaba a mano: esos días sin estudiar ya no la cortan, pero no suman; con 0 perlas se gastó un protector gratis
  *   protegido/<AAAA-MM-DD>       día sin estudiar en el que se gastó solo un protector: no corta la racha, pero no suma; siempre 0 perlas
  *   compra/protector/<at>        protector de racha comprado; 0 perlas si salió en un omamori
- *   compra/x2/<AAAA-MM-DD>       experiencia doble comprada para ese día
- *   x2/<AAAA-MM-DD>              ídem, regalada en un omamori; siempre 0 perlas
- *   compra/x3/<AAAA-MM-DD>       experiencia triple comprada para ese día
- *   x3/<AAAA-MM-DD>              ídem, regalada en un omamori; siempre 0 perlas
+ *   compra/x2/<at>               experiencia doble comprada: 24 horas desde ese momento. Hasta el 2026-12-30, <AAAA-MM-DD>: ese día entero
+ *   x2/<at>                      ídem, regalada en un omamori; siempre 0 perlas
+ *   compra/x3/<at>               experiencia triple comprada, igual que el X2
+ *   x3/<at>                      ídem, regalada en un omamori; siempre 0 perlas
  *   salvador/<AAAA-MM>           protector de racha gratis de ese mes, que se suma solo; siempre 0 perlas
  *   compra/examen/<nivel>/<at>   intento del Test JLPT; 0 perlas si se usó uno gratis. Dura hasta que se termina un examen de ese nivel
  *   intento/N5/<at>              primer intento del Test JLPT N5, gratis; siempre 0 perlas. No gasta un examen gratis ganado
@@ -198,6 +198,11 @@ export const experienceKey = (id: string, day = studyDay()) => `${EXPERIENCE}${i
 /** Compra si no se tiene ya y hay perlas suficientes. `deal`: clave de su ganga, que solo vale una vez. */
 export function buy(key: string, price: number, deal?: string): boolean {
   const { pearls } = getState()
+  // Cuenta desde que se paga, no desde que se vio en la tienda
+  if (BOOST.test(key)) {
+    if (boostTaken(pearls)) return false
+    key = key.replace(/\d+$/, `${Date.now()}`)
+  }
   if (key.startsWith(EXPERIENCE) && !EXPERIENCES_OPEN) return false
   if (key in pearls || (deal && deal in pearls) || balance(pearls) < price) return false
   update((s) => { s.pearls[key] = 0 - price; if (deal) s.pearls[deal] = 0 })
@@ -233,27 +238,28 @@ export function openTry({ pearls, exams }: Pick<State, 'pearls' | 'exams'>, leve
 
 /* ---------- experiencia doble y triple ---------- */
 export type Boost = 2 | 3
-const giftBoost = (n: Boost, day: string) => `x${n}/${day}`
-export const boostKey = (n: Boost, day: string) => `${BUY}x${n}/${day}`
-/** Por cuánto se multiplica la experiencia ese día. No se acumulan: si dos dispositivos sin conexión consiguieron uno cada uno, vale el mayor. */
-export const boostOn = (p: Ledger, day = studyDay()): Boost | undefined =>
-  ([3, 2] as const).find((n) => giftBoost(n, day) in p || boostKey(n, day) in p)
-  // Los del día del cambio de hora se dieron hasta las 4:00
-  ?? (day === addDays(CHANGE_DAY, 1) && new Date().getHours() < 4 ? boostOn(p, CHANGE_DAY) : undefined)
-/** El día para el que se consigue ahora: siempre el siguiente */
-export const nextBoost = () => addDays(studyDay(), 1)
-/** Cuándo empieza la de ese día */
-export function boostStart(day = nextBoost(), now = new Date()) {
-  const at = new Date(day + 'T12:00')
-  const left = Math.round((at.getTime() - new Date(now).setHours(12, 0, 0, 0)) / 864e5)
-  return `${left <= 1 ? 'mañana' : `el ${at.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}`} a las 0:00`
+/** Empieza al conseguirla y dura 24 horas, comprada o de regalo */
+const BOOST_MS = 864e5
+const giftBoost = (n: Boost, at = Date.now()) => `x${n}/${at}`
+export const boostKey = (n: Boost, at = Date.now()) => `${BUY}x${n}/${at}`
+const BOOST = /^(?:compra\/)?x([23])\/(?:(\d{4}-\d\d-\d\d)|(\d+))$/
+/** La experiencia extra de ahora y hasta cuándo dura. No se acumulan: si dos dispositivos sin conexión consiguieron una cada uno, vale la mayor. */
+export function boostNow(p: Ledger, now = Date.now()): { n: Boost; until: number } | undefined {
+  let best: { n: Boost; until: number } | undefined
+  for (const k of Object.keys(p)) {
+    const m = BOOST.exec(k)
+    if (!m) continue
+    // Las de antes del 2026-12-31 llevan un día: valen ese día entero
+    const from = m[2] ? new Date(`${m[2]}T00:00`).getTime() : +m[3], until = m[2] ? new Date(`${addDays(m[2], 1)}T00:00`).getTime() : from + BOOST_MS
+    const n = +m[1] as Boost
+    if (from <= now && now < until && (!best || n > best.n || (n === best.n && until > best.until))) best = { n, until }
+  }
+  return best
 }
-/** Lo que se dice al conseguirla. La de un omamori dorado puede ser para otro día */
-export function boostJoy(n: Boost, day = nextBoost(), now = new Date()) {
-  const at = new Date(day + 'T12:00'), left = Math.round((at.getTime() - new Date(now).setHours(12, 0, 0, 0)) / 864e5)
-  const what = `¡Disfruta del ${n === 3 ? 'triple' : 'doble'} de experiencia`
-  return left === 1 ? `${what} a partir de mañana durante todo el día!` : left < 1 ? `${what} durante todo el día de hoy!` : `${what} durante todo el ${at.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}!`
-}
+/** La que impide conseguir otra: la de ahora o, de las que llevan un día, la de mañana, que empezaría antes de acabar la nueva */
+export const boostTaken = (p: Ledger): Boost | undefined => boostNow(p)?.n ?? ([3, 2] as const).find((n) => [`x${n}/`, `${BUY}x${n}/`].some((k) => k + addDays(studyDay(), 1) in p))
+/** Lo que se dice al conseguirla */
+export const boostJoy = (n: Boost) => `¡Disfruta del ${n === 3 ? 'triple' : 'doble'} de experiencia durante las próximas 24 horas!`
 
 /* ---------- estado de las ventanas ---------- */
 export function slot<T>() {
@@ -272,7 +278,7 @@ export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
 
 /** Omamoris sin abrir, en el orden en que salen. Sus perlas ya están guardadas, así que no se pierden si se cierra la app; el contador las suma al abrirlo. */
-export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking */ month?: string; place?: number; /** Los puntos de experiencia que da, además, ese puesto */ xp?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble para el día siguiente */ x2?: true; /** Trae experiencia triple para ese día */ x3?: string; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Tema que desbloquea */ topic?: string; /** Por terminar el Test JLPT: si no se aprueba, es pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Por una misión semanal */ weekly?: true; /** Trae un protector de racha */ protector?: true; /** De qué color es y, si cambia al tocarlo, en cuáles se va convirtiendo. Sin él (niveles, menos cada 15), verde */ colors?: OmamoriColor[]; /** El de la línea de Temas, por completar dos temas */ pair?: true; /** Por cruzar un torii de la Ruta */ torii?: true; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
+export interface Omamori { week: string; pearls: number; prayer: string; /** Por subir a este nivel */ level?: number; /** Por acabar el mes (AAAA-MM) en ese puesto del ranking */ month?: string; place?: number; /** Los puntos de experiencia que da, además, ese puesto */ xp?: number; /** Trae una pieza del puzzle: cuántas se tienen con ella */ piece?: number; /** La pieza de estudiar hoy; con nivel, la suya y la de hoy a la vez */ today?: boolean; /** Trae experiencia doble o triple, que ya ha empezado */ x2?: true; x3?: true; /** Trae un examen JLPT gratis */ exam?: true; /** Avatar que trae: su id de foto */ avatar?: string; /** Tema que desbloquea */ topic?: string; /** Por terminar el Test JLPT: si no se aprueba, es pequeño */ jlpt?: { level: ExamLevel; pass: boolean }; /** Por una misión semanal */ weekly?: true; /** Trae un protector de racha */ protector?: true; /** De qué color es y, si cambia al tocarlo, en cuáles se va convirtiendo. Sin él (niveles, menos cada 15), verde */ colors?: OmamoriColor[]; /** El de la línea de Temas, por completar dos temas */ pair?: true; /** Por cruzar un torii de la Ruta */ torii?: true; /** Se da sin omamori: se abre ya en el premio */ direct?: boolean }
 const pending = slot<Omamori[]>()
 let queue: Omamori[] = []
 const setQueue = (q: Omamori[]) => { queue = q; pending.set(q) }
@@ -281,6 +287,13 @@ export const clearOmamori = () => setQueue(queue.slice(1))
 export function usePearls() {
   const total = useStore((s) => balance(s.pearls))
   return Math.max(0, total - (pending.use() ?? []).reduce((n, o) => n + o.pearls, 0))
+}
+
+/** La experiencia extra de ahora, menos la que trae un omamori sin abrir: la barra de nivel no lo descubre antes */
+export function useBoostNow() {
+  const shut = pending.use()?.some((o) => o.x2 || o.x3)
+  const n = useStore((s) => boostNow(s.pearls)?.n), until = useStore((s) => boostNow(s.pearls)?.until ?? 0)
+  return shut ? { until: 0 } : { n, until }
 }
 
 /* ---------- premio ---------- */
@@ -301,14 +314,13 @@ const randomPrayer = () => PRAYERS[between(0, PRAYERS.length - 1)]
 
 /** De cada omamori de nivel; el resto de las veces trae su premio normal */
 export const X2_CHANCE = 0.23, EXAM_CHANCE = 0.08
-/** Un X2 para el próximo día, si no hay ya un X2 o X3: solo puede haber uno por día */
+/** Un X2, si no hay ya un X2 o X3: solo puede haber uno a la vez */
 function giftX2() {
-  const day = nextBoost()
-  if (boostOn(getState().pearls, day)) return null
-  update((s) => { s.pearls[giftBoost(2, day)] = 0 })
+  if (boostTaken(getState().pearls)) return null
+  update((s) => { s.pearls[giftBoost(2)] = 0 })
   return 'x2' as const
 }
-/** Si el omamori de un nivel trae uno de los premios especiales en lugar del normal. Solo hay un X2 o X3 por día: si el de mañana ya está, sale el normal. */
+/** Si el omamori de un nivel trae uno de los premios especiales en lugar del normal. Solo hay un X2 o X3 a la vez: si ya hay uno, sale el normal. */
 export function specialPrize(): 'x2' | 'examen' | null {
   const r = Math.random()
   if (r < EXAM_CHANCE) return 'examen'
@@ -394,11 +406,8 @@ type Gift = Pick<Omamori, 'pearls' | 'x2' | 'x3' | 'protector' | 'piece' | 'exam
 function special(kind: Kind, color: OmamoriColor, from: string): { key: string; gift: Omit<Gift, 'pearls'> } | null {
   const { pearls: p } = getState(), at = Date.now(), week = weekOf()
   if (kind === 'x2' || kind === 'x3') {
-    // Solo hay un X2 o X3 por día. El X3 de un dorado no se pierde: vale para el primer día libre.
-    let day = nextBoost()
-    if (color === 'oro') while (boostOn(p, day)) day = addDays(day, 1)
-    if (boostOn(p, day)) return null
-    return kind === 'x2' ? { key: giftBoost(2, day), gift: { x2: true } } : { key: giftBoost(3, day), gift: { x3: day } }
+    if (boostTaken(p)) return null
+    return kind === 'x2' ? { key: giftBoost(2, at), gift: { x2: true } } : { key: giftBoost(3, at), gift: { x3: true } }
   }
   if (kind === 'protector') return { key: protectorKey(at), gift: { protector: true } }
   if (kind === 'examen') return { key: `examen/test/${from.replace(/^test\//, '').replace(/\//g, '-')}`, gift: { exam: true } }
@@ -416,7 +425,7 @@ function special(kind: Kind, color: OmamoriColor, from: string): { key: string; 
   return null
 }
 
-/** Sortea lo que trae un omamori de ese color y lo guarda ya, aunque no se haya abierto. `key`: la clave de sus perlas; lo demás tiene la suya. Si toca algo que no se puede dar, trae perlas de su color; en lugar de un avatar o de una pieza, el máximo. */
+/** Sortea lo que trae un omamori de ese color y lo guarda ya, aunque no se haya abierto. `key`: la clave de sus perlas; lo demás tiene la suya. Si toca algo que no se puede dar, trae perlas de su color; en lugar de un avatar, de una pieza o del X3 de uno dorado, el máximo. */
 function draw(color: OmamoriColor, key: string): Omamori {
   const { share, pearls: range, next } = OMAMORI[color]
   let left = Math.random() * 100
@@ -426,7 +435,7 @@ function draw(color: OmamoriColor, key: string): Omamori {
   if (kind === 'mensaje') return o
   const prize = special(kind, color, key)
   if (prize) { update((s) => { s.pearls[prize.key] = 0 }); return { ...o, ...prize.gift } }
-  const pearls = kind === 'avatar' || kind === 'pieza' ? range[1] : between(...range)
+  const pearls = kind === 'avatar' || kind === 'pieza' || (kind === 'x3' && color === 'oro') ? range[1] : between(...range)
   update((s) => { s.pearls[key] = pearls })
   return { ...o, pearls }
 }

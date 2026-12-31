@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { askBuy, balance, buy, usePearls, type Product } from '../lib/pearls'
+import { askBuy, buy, type Product } from '../lib/pearls'
 import { Ja } from '../lib/furigana'
 import { playPrize } from '../lib/sounds'
-import { useStore } from '../lib/store'
-import { PEARL, Price } from './Pearls'
+import { BuyButton, useShort } from './BuyButton'
+import { Price } from './Pearls'
 import { Sheet } from './Sheet'
 import './unlock.css'
 
@@ -13,7 +13,7 @@ const OPEN_MS = 1500, COLOR_MS = 1050, REST_MS = 650
 /** Desbloquear una lección (askLesson, en lib/locks.ts): el dibujo en sepia; al pagar tiembla, se encoge y vuelve de un salto, ya a color. Después sigue sola (`go`). */
 export function Unlock({ p }: { p: Product }) {
   const [paid, setPaid] = useState(false)
-  const have = usePearls(), left = p.price - useStore((s) => balance(s.pearls))
+  const short = useShort(p.price)
   const close = () => askBuy(null)
   useEffect(() => {
     if (!paid) return
@@ -26,14 +26,13 @@ export function Unlock({ p }: { p: Product }) {
     setPaid(true)
   }
   return (
-    <Sheet title="Desbloquear lección" onClose={close}>
+    <Sheet title="Desbloquear lección" className="buy" onClose={close}>
       <div className="unlock">
         {/* Los dibujos de la Ruta van sin fondo; los demás, con las esquinas redondas */}
         <img className={`unlock-art ${p.img!.includes('/ruta/') ? '' : 'framed'} ${paid ? 'opening' : ''}`} src={p.img} alt="" draggable={false} />
         <h3><Ja text={p.title} /></h3>
         <p>{p.text}</p>
-        <p className="buy-have">Tienes <img src={PEARL} alt="" /> <b>{have}</b>{!paid && left > 0 && <> · te faltan <b>{left}</b></>}</p>
-        <button className={`btn primary wide buy-btn ${paid ? 'paid' : ''}`} disabled={paid || left > 0} onClick={pay}><span className="buy-label">{paid ? '¡Es tuya!' : <>Desbloquear por <Price n={p.price} /></>}</span></button>
+        <BuyButton why={paid ? undefined : short} paid={paid} onBuy={pay}><span className="buy-label">{paid ? '¡Es tuya!' : <>Desbloquear por <Price n={p.price} /></>}</span></BuyButton>
       </div>
     </Sheet>
   )

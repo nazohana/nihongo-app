@@ -7,7 +7,7 @@
  */
 import { DAILY_PEARLS, DEAL_OFF, DEALS, WEEK_DEALS, type DealId } from '../data/deals'
 import { addDays, longestStreak, piecesIn, weekOf } from './badges'
-import { boostOn, brokenStreak, doneOf, pieceOffers, piecesOf, type Product } from './pearls'
+import { boostTaken, brokenStreak, doneOf, pieceOffers, piecesOf, type Product } from './pearls'
 import { FOODS } from '../data/shop'
 import { careOf } from './spirits'
 import { boostProduct, foodProduct, pieceProduct, protectorProduct, type Item } from './products'
@@ -66,13 +66,13 @@ interface Kind {
   /** Por qué no se puede comprar todavía, en 14 letras como mucho: va sobre el dibujo */
   off?: (s: State, today: string) => string | undefined
 }
-const boosted = (s: State, today: string) => { const n = boostOn(s.pearls, addDays(today, 1)); return n && `Ya tienes X${n}` }
+const boosted = (s: State) => { const n = boostTaken(s.pearls); return n && `Ya tienes X${n}` }
 /** Van en este orden. Uno nuevo se añade aquí, en DealId y en DEAL_OFF; si `need` se cumple, entra solo en el lugar del que menos falta hace. */
 const PRODUCTS: Record<DealId, Kind> = {
   // Comida para quien te acompaña, solo cuando tiene hambre
   comida: { need: (_, s) => !!careOf(s)?.hunger, item: (s, today) => (careOf(s, today) ? foodProduct(FOODS[0], s, today) : null) },
-  x2: { usual: true, need: (n) => n.rank, item: (_, today) => boostProduct(2, addDays(today, 1)), off: boosted },
-  x3: { need: (n) => n.rank, item: (_, today) => boostProduct(3, addDays(today, 1)), off: boosted },
+  x2: { usual: true, need: (n) => n.rank, item: () => boostProduct(2), off: boosted },
+  x3: { need: (n) => n.rank, item: () => boostProduct(3), off: boosted },
   pieza: { usual: true, need: (n) => n.puzzle, item: (s, today) => { const first = pieceOffers(s, weekOf(today)).find((o) => !o.sold); return first ? pieceProduct(first) : null } },
   protector: { usual: true, need: (n) => n.streak, item: () => protectorProduct() },
 }
