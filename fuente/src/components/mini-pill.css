@@ -28,6 +28,13 @@
 .pill-end .animo { --k: min(.62px, .135cqh, .17cqw); margin: 0; animation: pill-in .45s cubic-bezier(.2, 1.5, .4, 1) both; }
 .pill-says { animation: pill-in .35s .12s ease-out both; }
 .pill-says p { margin: 8px 0 0; font-weight: 500; font-size: max(14px, calc(16px + var(--fs, 0px))); line-height: 1.4; }
+/* Aciertos seguidos en los Reels */
+.pill-says .pill-run { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 2px; color: #ffe08a; font-size: max(12px, calc(14px + var(--fs, 0px))); font-weight: 700; line-height: 1.2; }
+.run-dots { display: flex; gap: 5px; }
+.run-dots i { width: 12px; height: 12px; box-sizing: border-box; border: 2px solid #ffd84d; border-radius: 50%; }
+.run-dots i.on { background: #ffd84d; }
+.pill-run.full .run-dots { display: none; }
+.pill-says .pill-run.full { width: max-content; margin-inline: auto; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 999px; background: #ffd84d; color: var(--ink); font-size: max(14px, calc(17px + var(--fs, 0px))); animation: goal-pop .6s .4s cubic-bezier(.3, 1.6, .5, 1); }
 .pill-says rt { color: inherit; }
 @keyframes pill-in { from { opacity: 0; transform: scale(.7); } }
 /* La experiencia que vuela hasta la barra de nivel (flyXp, en lib/pill.ts) */
@@ -156,3 +163,16 @@
 .phrase:has(.pill-sign) .pill-listen .play, .phrase:has(.pill-sign) .pill-listen .play:first-child { padding: 8px 16px; font-size: max(15px, calc(17px + var(--fs, 0px))); }
 .phrase:has(.pill-sign) .pill-listen .ico { width: 26px; height: 26px; }
 .mini-pill.full.phrase .pill-sign.long { font-size: calc(min(42px, 9.4cqw, 5.2vh) * var(--sq, 1)); }
+/* Minijuegos (GameAct.tsx): el dibujo va sobre papel, encogido por MiniPill.tsx hasta caber, y el botón donde las respuestas */
+.gaming .pill-text { gap: 0; }
+.gaming h2 .mini-play { position: static; box-sizing: border-box; width: 36px; height: 36px; margin: 0 0 0 8px; padding: 0; vertical-align: middle; opacity: 1; border: 2px solid var(--ink); border-radius: 50%; background: #ffedb0; }
+.pill-game { position: relative; flex: 1; min-height: 0; margin-top: 12px; }
+.pill-paper { position: absolute; top: 0; left: 0; box-sizing: border-box; width: 100%; padding: 14px; transform-origin: 0 0; border: var(--border); border-radius: 12px; background: var(--bg); box-shadow: var(--shadow); color: var(--ink); text-align: center; }
+.pill-paper .game { margin-top: 0; }
+.pill-paper .game-list { grid-template-columns: repeat(2, 1fr); margin-bottom: 14px; }
+.pill-paper .answers-label { margin: 14px 0 10px; text-align: left; }
+.pill-check { min-height: 56px; }
+.pill-check .btn { width: 100%; margin: 0; }
+.pill-check .btn:disabled { opacity: .55; }
+/* Se parte por los espacios, nunca en medio de una palabra */
+.mini-pill.full.gaming .pill-text h2[lang] { word-break: keep-all; overflow-wrap: anywhere; }

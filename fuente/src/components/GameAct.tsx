@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { BOXES, itemOf, SCENES } from '../data/games'
 import { Txt } from '../lib/furigana'
@@ -16,10 +16,15 @@ interface PlayProps<T extends Play['type']> { play: Extract<Play, { type: T }>; 
 
 const langOf = (text: string) => (/[\u3041-\u30fa\u4e00-\u9fff]/.test(text) ? 'ja' : 'es')
 const nameOf = (x: GameItem) => (x.es ? `«${x.jp}» (${x.es})` : `«${x.jp}»`)
-const Check = ({ off, onClick }: { off: boolean; onClick: () => void }) => <div className="quiz-action"><button className="btn primary" disabled={off} onClick={onClick}>Comprobar</button></div>
+/** En los reels, dónde va el botón: fuera del dibujo, que ahí se encoge hasta caber */
+export const GameFoot = createContext<HTMLElement | null>(null)
+function Check({ off, onClick }: { off: boolean; onClick: () => void }) {
+  const foot = useContext(GameFoot), button = <button className="btn primary" disabled={off} onClick={onClick}>Comprobar</button>
+  return foot ? createPortal(button, foot) : <div className="quiz-action">{button}</div>
+}
 
 /** Minijuego: una instrucción en japonés y un dibujo con el que hacer lo que dice */
-export function GameAct({ a, result, onAnswer }: ActProps<A>) {
+export function GameAct({ a, result, onAnswer, bare }: ActProps<A> & { /** La instrucción ya está en el titular */ bare?: boolean }) {
   const { play } = a, kana = a.refs[0]?.src === 'kana'
   const done: Done = (ok, order, wrong) => onAnswer(ok, a.refs, a.explanation, ok ? undefined : wrong, undefined, { order })
   const own = { result, done }
@@ -29,7 +34,7 @@ export function GameAct({ a, result, onAnswer }: ActProps<A>) {
     <>
       {a.list
         ? <ul className="word-list game-list">{a.list.map((x) => <li key={x}><Txt text={x} lang={a.listLang ?? 'ja'} /></li>)}</ul>
-        : <div className={`prompt prompt-ja order-text game-text ${long}`}>
+        : !bare && <div className={`prompt prompt-ja order-text game-text ${long}`}>
           <Words text={a.prompt} revealed={!!result} ctx={{ jp: a.prompt, es: a.means?.[0].es ?? '' }} />
           {!kana && <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
         </div>}
@@ -304,7 +309,7 @@ function Thing({ id, on, live, set }: { id: string; on: boolean; live: boolean; 
       if (h?.pointer !== e.pointerId || !move) return
       const d = at(e) - h.at
       if (!h.moved) { if (Math.abs(d) < 6) return; h.moved = true; if (!on) side.current = d > 0 ? 1 : -1 }
-      const size = (move === 'y' ? el.current!.clientHeight : el.current!.clientWidth) * .5
+      const size = el.current!.getBoundingClientRect()[move === 'y' ? 'height' : 'width'] * .5
       // La ventana se cierra por donde se abrió; lo demás, hacia cualquier lado
       const go = on ? (id === 'ventana' ? -d * side.current : Math.abs(d)) : d * side.current
       const k = Math.min(1, Math.max(0, go / size))
