@@ -17,7 +17,7 @@ import { isSign, minSigns, SIGN_KINDS } from './signs'
 import { getState } from './store'
 import { talkFor, travelTalk } from './talks'
 import type { Activity, Focus, Subtopic, VocabWord } from './types'
-import { hasPic, isIllustrated, minPics, sequenceFor, storyFor } from './visual'
+import { hasPic, isIllustrated, minPics, placeStory, sequenceFor, storyFor, teachesPlace } from './visual'
 
 type Kinds = Partial<Record<Unit['src'], string[]>>
 /** De más fácil a más difícil: reconocer, elegir y producir. */
@@ -59,7 +59,9 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   // Primero lo que tiene menos donde elegir; así las demás actividades evitan esas palabras
   const pics = (l: Unit[]) => l.filter((u) => u.src === 'vocab' && hasPic(u.item))
   const picture = () => from(pics(units), PICTURE) ?? from(pics(support), PICTURE) ?? from(vocabUnits(VOCAB.filter((w) => hasPic(w) && w.src !== 'N4')), PICTURE)
-  const illustrated = [picture, () => own(storyFor(focus)), () => own(sequenceFor(focus)), () => own(mangaFor(focus))]
+  // Las posiciones llevan siempre su dibujo, y solo uno
+  const place = teachesPlace(focus)
+  const illustrated = [picture, () => own(storyFor(focus, !place)), () => own(sequenceFor(focus)), () => own(mangaFor(focus))]
   const talk = () => own(talkFor(focus))
   const media: Activity[] = []
   // Leer un letrero, mejor de las palabras del tema
@@ -67,6 +69,7 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   while (media.length < minSigns(n)) { const a = from(signed(units), SIGNS) ?? from(signed(support), SIGNS) ?? from(vocabUnits(VOCAB.filter((w) => hasSign(w) && w.src !== 'N4')), SIGNS); if (!a) break; media.push(a) }
   // Todo test lleva algo que escuchar: si no toca «listen», una conversación seguro; si toca, se turna con las demás ilustradas
   const turns = mine.includes('listen') ? rotate([...illustrated, talk], nMedia - media.length, t) : [talk, ...rotate(illustrated, nMedia - media.length - 1, t)]
+  if (place) turns.unshift(() => own(placeStory()))
   for (const make of turns) { const a = media.length < nMedia && make(); if (a) media.push(a) }
   // Si alguna no ha podido salir, otra palabra con su ilustración
   while (media.length < nMedia) { const a = picture(); if (!a) break; media.push(a) }
