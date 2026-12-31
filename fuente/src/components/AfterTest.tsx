@@ -6,6 +6,8 @@ import { RATES, type Rate } from '../lib/opinion'
 import { level } from '../lib/store'
 import { Acting } from './Acting'
 import { Animo } from './Animo'
+import type { Step } from '../lib/route'
+import { PathSheet } from './PathSheet'
 import { GoButton } from './GoButton'
 import { Flame } from './Flame'
 import { LevelNum, Xp } from './ui'
@@ -17,9 +19,10 @@ import './welcome.css'
 export type AfterStep = { kind: 'nivel'; from: number; to: number; scene: Scene } | { kind: 'racha'; from: number; to: number; scene: Scene }
   | /** Qué ha parecido la práctica */ { kind: 'opinion' }
   | /** Puestos que se han avanzado en la Ruta. `first`: se estaba al principio */ { kind: 'avance'; n: number; first: boolean }
+  | /** La carta de la Ruta superada en los Reels y la que ha desbloqueado */ { kind: 'camino'; from: Step; to: Step }
 
 export const AfterTest = ({ step, onClose, onRate, onRoute }: { step: AfterStep; onClose: () => void; /** Sin respuesta, se ha cerrado */ onRate: (answer?: Rate) => void; onRoute: () => void }) =>
-  step.kind === 'opinion' ? <RateIt onRate={onRate} /> : step.kind === 'avance' ? <Moved n={step.n} first={step.first} onClose={onClose} onRoute={onRoute} /> : step.kind === 'nivel' ? <Progress from={step.from} to={step.to} scene={step.scene} onClose={onClose} /> : <StreakUp from={step.from} to={step.to} scene={step.scene} onClose={onClose} />
+  step.kind === 'camino' ? <PathSheet from={step.from} to={step.to} onClose={onClose} /> : step.kind === 'opinion' ? <RateIt onRate={onRate} /> : step.kind === 'avance' ? <Moved n={step.n} first={step.first} onClose={onClose} onRoute={onRoute} /> : step.kind === 'nivel' ? <Progress from={step.from} to={step.to} scene={step.scene} onClose={onClose} /> : <StreakUp from={step.from} to={step.to} scene={step.scene} onClose={onClose} />
 
 /** `sound`: el que suena al abrirse; `ok`, el texto del botón. Con `auto` pasa sola: el espíritu que sale y cuánto se queda, en ms (GoButton). */
 export function Screen({ label, sound, ok = 'Continuar', auto, onClose, children }: { label: string; ok?: string; sound?: PrizeSound; auto?: { scene: Scene; ms: number }; onClose: () => void; children: ReactNode }) {

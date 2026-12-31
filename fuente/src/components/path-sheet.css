@@ -1,0 +1,29 @@
+/* Hoja de «En ruta» al superar una carta (PathSheet.tsx): el mapa ocupa toda la pantalla y el texto va abajo, sobre un velo */
+.path-sheet { position: fixed; z-index: 60; inset: 0; overflow: hidden; background: #a9bd72; color: var(--ink); animation: pill-fade .3s ease-out both; }
+.path-world { position: absolute; top: 0; left: 0; height: 0; transform-origin: 0 0; transition: transform 1.2s cubic-bezier(.5, 0, .2, 1); }
+.path-land, .path-line { position: absolute; left: 0; width: 100%; }
+.path-land img { position: absolute; left: 0; width: 100%; }
+.path-line { overflow: visible; }
+.path-line path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.path-line .todo { stroke: #8a6a45; stroke-width: 9; stroke-dasharray: 1 24; opacity: .6; }
+.path-line .green { stroke: #58a618; stroke-width: 18; stroke-linecap: butt; }
+/* El recorte se mueve, como en la Ruta: con guiones de línea el iPad lo pintaba mal */
+.path-line.advance { clip-path: inset(100% 0 0 0); }
+:is(.phase-2, .phase-3) .path-line.advance { clip-path: inset(0); transition: clip-path .9s ease-in-out; }
+.path-line .paw { fill: #4a2f1d; opacity: 0; }
+.phase-1 .paw { animation: paw-in .28s cubic-bezier(.3, 1.6, .5, 1) both; }
+:is(.phase-2, .phase-3) .paw { opacity: .62; }
+@keyframes paw-in { from { opacity: 0; transform: scale(1.7); } to { opacity: .62; transform: none; } }
+
+.path-card { position: absolute; }
+.path-card .step { --coin: var(--big); }
+/* La que aún no se ha desbloqueado, siempre en sepia, también un test */
+.path-card .is-shut :is(.step-tile, .step-name) { filter: sepia(1) hue-rotate(-8deg) saturate(.8) brightness(.94) contrast(.9); }
+
+.path-end { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: 18px; padding: 90px 16px calc(24px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(#faf6ee00, #faf6eee8 34%, #faf6ee 60%); text-align: center; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.phase-3 .path-end { opacity: 1; pointer-events: auto; }
+.path-end h2 { margin: 0; font: var(--font-big); font-size: min(var(--title-big), 8.4vw); line-height: 1.14; text-wrap: balance; }
+.path-end p { margin: 8px 0 0; font-size: max(15px, calc(19px + var(--fs, 0px))); font-weight: 600; }
+.path-end .btn { max-width: 480px; margin: 0; }
+.phase-3 .path-end h2 { animation: step-pop .5s .25s cubic-bezier(.35, 1.7, .5, 1) both; }
+@media (prefers-reduced-motion: reduce) { .path-sheet, .path-sheet *, .path-sheet *::before, .path-sheet *::after { animation: none !important; transition: none !important; } }

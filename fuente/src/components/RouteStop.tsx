@@ -5,7 +5,7 @@ import { Animo } from './Animo'
 export type StopKind = 'hecha' | 'omamori' | 'fin'
 const TEXT: Record<StopKind, { title: string; text: string; go: string }> = {
   hecha: { title: '¡Has terminado la carta!', text: 'Mira el resultado para seguir con la siguiente.', go: 'Ver el resultado' },
-  omamori: { title: 'Te espera un omamori', text: 'Ábrelo en la Ruta para seguir con la siguiente carta.', go: 'Ir a la Ruta' },
+  omamori: { title: 'Te espera un omamori', text: 'Ábrelo para seguir con la siguiente carta.', go: 'Abrir el omamori' },
   fin: { title: '¡Has hecho todo lo que tienes abierto!', text: 'En la Ruta puedes ver lo recorrido y lo que falta por abrir.', go: 'Ir a la Ruta' },
 }
 /** Lo que se ve el espíritu antes de abrir solo el resultado, en ms */

@@ -6,7 +6,7 @@ import { patternOf, pillPattern } from '../lib/pattern'
 import { feedPill, REEL_XP, type Pill } from '../lib/pill'
 import { pointNow, type Step } from '../lib/route'
 import { cardPills, reelsMode, saveReelsMode, type ReelsMode } from '../lib/routeReels'
-import { giveDayPiece, piecesOf } from '../lib/pearls'
+import { claimTopicOmamori, giveDayPiece, piecesOf } from '../lib/pearls'
 import { shouldAsk, type Area } from '../lib/skills'
 import { reelGoal } from '../lib/pace'
 import { countReel, getState } from '../lib/store'
@@ -174,6 +174,9 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
   const [ended, setEnded] = useState(false)
   const openCard = () => { setEnded(false); start({ ...cardTest(card.current.step!), ended: true }) }
 
+  /** El mismo de la Ruta: al abrirlo ya toca la carta siguiente */
+  const openGift = () => { claimTopicOmamori(card.current.step!.topic.id); restart() }
+
   const answer = (x: FeedItem, result: Result, area?: Area) => {
     count()
     if (mode === 'ruta') {
@@ -203,7 +206,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
           const on = i === now, near = Math.abs(i - now) < 3, key = `${round}-${x.id}`, props = { 'aria-hidden': !on, 'data-feed': x.id }
           if (x.stop) return (
             <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={(mode === 'ruta' && card.current.step && patternOf(card.current.step.id)) || pillPattern({ lesson: true })}>
-              <div className="reel-in" inert={!on}><RouteStop kind={x.stop} on={on && seen} auto={ended} onGo={x.stop === 'hecha' ? openCard : onRoute} onFree={() => choose('libre')} /></div>
+              <div className="reel-in" inert={!on}><RouteStop kind={x.stop} on={on && seen} auto={ended} onGo={x.stop === 'hecha' ? openCard : x.stop === 'omamori' ? openGift : onRoute} onFree={() => choose('libre')} /></div>
             </section>
           )
           if (x.ask) return (

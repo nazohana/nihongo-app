@@ -20,7 +20,7 @@ import { playDuel } from '../lib/duels'
 import { DuelBar } from './DuelBar'
 import { needsSpare, placementBar, placementKnown, placementScores } from '../lib/placement'
 import { placeOf, placeScores, sureOf, topicIn } from '../lib/place'
-import { allDone, placesDone, zonesPassed } from '../lib/route'
+import { allDone, placesDone, pointNow, zonesPassed } from '../lib/route'
 import { saveOpinion, type Rate } from '../lib/opinion'
 import { openTopic } from '../lib/modules'
 import { topicsOf } from '../data/topics'
@@ -288,6 +288,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const from = totalXp(getState()), streak = streakOf(getState())
     const last = getState().tests.at(-1), earlier = last && (last.correct / last.total) * 100
     const boost = boostNow(getState().pearls)?.n, places = placesDone(getState())
+    const here = spec.ended ? pointNow(getState()) : undefined
     const { week: mWeek, theme } = spec.mission ?? {}
     const mission = mWeek && theme && !isMissionDone(getState().pearls, mWeek) ? missionKey(mWeek, theme) : undefined
     // Si completa una misión semanal: el triple de XP y un omamori dorado; repetirla da el premio de un test
@@ -304,6 +305,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const moved = placesDone(getState()) - places
     // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
     setGained({ prized: prize ? true : undefined, boost, from, to: totalXp(getState()), seconds })
+    const there = here?.id === spec.scope ? pointNow(getState()) : undefined
     const to = totalXp(getState()), days = streakOf(getState())
     // En la prueba de nivel es normal no saber mucho: ahí nadie se entristece
     setScene(sceneOf(spec.placement ? 'animado' : resultAnimo((score / total) * 100, { exam: !!spec.exam, before: earlier }), pauses.length))
@@ -316,6 +318,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
       ...(days > streak ? [{ kind: 'racha' as const, from: streak, to: days, scene: sceneOf(streakAnimo(days)) }] : []),
       ...(practiceN5 && score / total >= EXAM_PASS / 100 ? [{ kind: 'opinion' as const }] : []),
       ...(spec.placement || (jlptLevel === 'N5' && moved > 0) ? [{ kind: 'avance' as const, n: moved, first: !places }] : []),
+      ...(here && there && there.id !== here.id ? [{ kind: 'camino' as const, from: here, to: there }] : []),
     ] })
     const count = piecesOf(getState(), week)
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
