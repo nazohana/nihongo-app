@@ -51,6 +51,7 @@ function detailOf(a: Activity, r: Result, test: string): string {
   else if (a.kind === 'pairs') lines.push(['Parejas', a.pairs.map((p) => `${flat(p.left)} = ${flat(p.right)}`).join(' / ')])
   else if (a.kind === 'match') lines.push(['Se respondió', r.order?.map(flat).join(' / ')], ['La app da por buena', a.items.map((x) => flat(x.answer)).join(' / ')])
   else if (a.kind === 'sequence') lines.push(['Se respondió', r.order?.join(' / ')], ['La app da por buena', a.steps.join(' / ')])
+  else if (a.kind === 'game') lines.push(['Se respondió', r.order?.join(' / ')], ['La app da por buena', JSON.stringify('goal' in a.play ? a.play.goal : '')])
   else if (a.kind === 'talk') lines.push(
     ['Conversación', talkById(a.talk)?.lines.map((l) => flat(l.jp)).join(' / ')],
     ...a.steps.flatMap((s, i): [string, string][] => { const o = s.options[+(r.order?.[i] ?? -1)]; return !o || o.correct ? [] : [[s.q, `se respondió «${o.text}»; la app da por buena «${s.options.find((x) => x.correct)!.text}»`]] }),

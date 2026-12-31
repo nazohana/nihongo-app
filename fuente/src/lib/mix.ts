@@ -8,6 +8,7 @@ import { TRAVEL } from '../data/topics/t00'
 import { TOPIC_WORDS, VOCAB } from '../data/vocab'
 import { CASUAL_CAT } from '../data/casual'
 import { Asked, draw, drawOne, grammarUnits, hasSign, vocabUnits, type Unit } from './engine'
+import { gameFor, travelGame } from './games'
 import { mangaFor } from './media'
 import { testLength } from './pace'
 import { PLACE_LENGTH, topicIn } from './place'
@@ -65,7 +66,8 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   const own = (a: Activity | null) => (a && asked.add(a) ? a : null)
 
   // La mitad ilustradas, contando los letreros, y el resto de estudio. Si de un tipo no sale nada, entra el siguiente.
-  const nMedia = minPics(n), nStudy = Math.min(TURNS.length, n - nMedia), t = turn()
+  // Las posiciones llevan siempre su dibujo, y solo uno: con pocas preguntas hace falta una ilustrada más para que quepan también el letrero, el minijuego y la conversación
+  const place = teachesPlace(focus), nMedia = Math.max(minPics(n), place ? minSigns(n) + 3 : 0), nStudy = Math.min(TURNS.length, n - nMedia), t = turn()
   const kinds = rotate(TURNS, nStudy, t), mine = kinds.slice(0, nStudy)
 
   // Primero lo que tiene menos donde elegir; así las demás actividades evitan esas palabras
@@ -77,8 +79,6 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   }
   const missing = TURNS.filter((k) => !mine.includes(k) && DRAWN[k]).map((k) => DRAWN[k])
   const answer = () => make(ANSWER), drawn = () => make(...shuffle(missing).slice(0, 1), ALL_DRAWN)
-  // Las posiciones llevan siempre su dibujo, y solo uno
-  const place = teachesPlace(focus)
   const illustrated = [() => own(storyFor(focus, !place)), answer, () => own(sequenceFor(focus)), drawn, () => own(mangaFor(focus)), () => own(sceneFor(focus))]
   const talk = () => own(talkFor(focus))
   const media: Activity[] = []
@@ -87,6 +87,8 @@ function mix(units: Unit[], support: Unit[], focus: Focus, n: number, asked = ne
   while (media.length < minSigns(n)) { const a = from(signed(units), SIGNS) ?? from(signed(support), SIGNS) ?? from(vocabUnits(VOCAB.filter((w) => hasSign(w) && w.src !== 'N4')), SIGNS); if (!a) break; media.push(a) }
   // Todo test lleva algo que escuchar: si no toca «listen», una conversación seguro; si toca, se turna con las demás ilustradas
   const turns = mine.includes('listen') ? rotate([...illustrated, talk], nMedia - media.length, t) : [talk, ...rotate(illustrated, nMedia - media.length - 1, t)]
+  // Y, siempre, un minijuego; detrás de la conversación, que tiene menos donde elegir
+  turns.splice(mine.includes('listen') ? 0 : 1, 0, () => gameFor(focus, own) ?? from(vocabUnits(VOCAB.filter((w) => hasPic(w) && w.src !== 'N4')), { vocab: ['picDrag'] }))
   if (place) turns.unshift(() => own(placeStory()))
   for (const next of turns) { const a = media.length < nMedia && next(); if (a) media.push(a) }
   // Si alguna no ha podido salir, otra palabra con su ilustración
@@ -128,7 +130,7 @@ export function focusOf(subs: Subtopic[]): Focus {
 }
 
 /** Frases para viajar: solo reconocerlas, elegir la que toca y montarlas, sin escribir en japonés, con las ilustraciones de cada situación. De más fácil a más difícil. */
-const TRAVEL_KINDS = ['toPic', 'picAbout', 'pairs', 'listen', 'jpToEs', 'picSay', 'picHear', 'talk', 'say', 'picTranslate', 'esToJp', 'blank', 'picOrder', 'order']
+const TRAVEL_KINDS = ['toPic', 'picAbout', 'pairs', 'listen', 'jpToEs', 'picSay', 'picHear', 'talk', 'game', 'say', 'picTranslate', 'esToJp', 'blank', 'picOrder', 'order']
 /** Con ilustración: la mitad de las preguntas */
 const TRAVEL_PICS = ['picSay', 'toPic', 'picOrder']
 /** Orden en el que se turnan: lo que más ayuda a hablar, primero */
@@ -146,9 +148,11 @@ function buildTravelTest(subs: Subtopic[], n: number): Activity[] {
     if (a) made.push({ a, kind })
   }
   // Un subtema tiene pocas ilustraciones y no se repiten: si con las de cuatro viñetas no hay para todas, van de una en una; si aun así faltan, sin conversación o, si no la llevaba, con ella
-  for (const [chat, list] of [[talk, pics], [talk, []], [null, pics], [null, []], [talk ?? travelTalk(), []]] as const) {
+  for (const [chat, list] of [[talk, pics], [talk, []], [null, pics], [null, []], [talk ?? travelTalk(), []], [null, []], [talk ?? travelTalk(), []]] as const) {
     asked = new Asked()
     made = chat && asked.add(chat) ? [{ a: chat, kind: 'talk' }] : []
+    const game = travelGame(subs.map((s) => s.id), (a) => (asked.add(a) ? a : null))
+    if (game) made.push({ a: game, kind: 'game' })
     for (const kind of [...list.slice(made.length), ...pics.map(() => 'picSay'), 'toPic', 'picAbout', 'picTranslate', 'picHear', 'picTranslate']) if (made.length < nPics) add(kind)
     if (made.length === nPics) break
   }

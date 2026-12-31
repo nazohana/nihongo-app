@@ -6,6 +6,7 @@ import { KANJI } from '../data/kanji'
 import { TOPICS } from '../data/topics'
 import { TRAVEL } from '../data/topics/t00'
 import { Asked, drawOne, grammarUnits, kanaUnits, kanjiUnits, PIC_KINDS, SUB_BY_ITEM, unitsFromRefs, vocabUnits, VOCAB_BY_ID, type Unit } from './engine'
+import { swapGame } from './games'
 import { jlptSwap } from './jlpt'
 import { PLACEMENT_KINDS, PLACEMENT_PICS } from './placement'
 import { conjTargets } from './practice'
@@ -50,6 +51,7 @@ export function swapFor(a: Activity, acts: Activity[], { scope, review, topic }:
   if (a.kind === 'talk') { const other = swapTalk(a.talk, acts, scope.startsWith(TRAVEL)); if (other) return other }
   const asked = new Asked()
   for (const x of acts) asked.add(x)
+  if (a.kind === 'game' && !topic) { const other = swapGame(a, (x) => (asked.add(x) ? x : null)); if (other) return other }
   const home = topic ?? scope.match(/^t\d\d/)?.[0]
   const lists: { units: Unit[]; repeat: boolean }[] = []
   // Primero con frases o palabras que no hayan salido y, si no quedan, otra pregunta sobre las del test

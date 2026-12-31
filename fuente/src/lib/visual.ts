@@ -1,6 +1,7 @@
 // Actividades con ilustraciones: historietas, secuencias y palabras o kanji con viñeta.
 import { CHAINS, KANJI_CONFLICTS, KANJI_GAPS, KANJI_PICS, PLACE_STORIES, SCENES, STORIES, TEXTS, WORD_CONFLICTS, WORD_PICS, type Phrase, type Scene, type Story } from '../data/scenes'
 import { VOCAB } from '../data/vocab'
+import { describeGame, gamePics, gameById, sortGame } from './games'
 import { toKana, toPlain } from './furigana'
 import { pick, pickFresh, random, shuffle } from './random'
 import { tokenize } from './words'
@@ -148,6 +149,8 @@ export function addVisuals(acts: Activity[], subs: string[], isNew: (a: Activity
 
 /** Actividad de repaso a partir de una viñeta, historieta o secuencia fallada. */
 export function sceneById(id: string): Activity | null {
+  const game = gameById(id)
+  if (game) return game
   const s = SCENE_BY_ID.get(id)
   if (s) return sceneAct(s, 'teiru', random() < 0.4)
   const st = STORIES.find((x) => x.id === id)
@@ -158,6 +161,8 @@ export function sceneById(id: string): Activity | null {
   return t ? orderAct(t.id, t.jp, t.es, t.steps) : null
 }
 export function describeScene(id: string): { jp: string; es: string } {
+  const game = describeGame(id)
+  if (game) return game
   const s = SCENE_BY_ID.get(id)
   if (s) return { jp: say(s, 'teiru'), es: cap(s.ger) }
   const st = STORIES.find((x) => x.id === id)
@@ -222,6 +227,11 @@ function picActs(me: Pic, all: Pic[], sets: string[][], cardLang: 'ja' | 'romaji
         cards: shuffle([me, ...m].map((x) => x.text)), cardLang, explanation: '', means: items.map(meansOf), refs: items.map((x) => x.ref),
       }
     },
+    /** Minijuego: meter en la cesta los dibujos de dos palabras */
+    picDrag() {
+      const m = mates(me, all, sets, 4), mine = [me, m[0]]
+      return m.length < 4 ? null : sortGame(mine, [me, ...m], cardLang, { means: mine.map(meansOf), refs: mine.map((x) => x.ref) })
+    },
     picOrder() {
       const m = mates(me, all, sets, 3)
       if (m.length < 3) return null
@@ -266,17 +276,17 @@ export function kanjiGap(k: KanjiChar, all: KanjiChar[], ref: (k: KanjiChar) => 
 }
 /** ¿Lleva alguna ilustración o viñeta? El karaoke se escucha con el dibujo de la canción en la cabecera. */
 export const isIllustrated = (a: Activity) =>
-  a.kind === 'match' || a.kind === 'sequence' || a.kind === 'talk' || (a.kind === 'song' && a.listenFirst) || ((a.kind === 'write' || a.kind === 'order') && !!a.images) || (a.kind === 'choice' && !!(a.images || a.panel || a.options.some((o) => o.img)))
+  a.kind === 'game' || a.kind === 'match' || a.kind === 'sequence' || a.kind === 'talk' || (a.kind === 'song' && a.listenFirst) || ((a.kind === 'write' || a.kind === 'order') && !!a.images) || (a.kind === 'choice' && !!(a.images || a.panel || a.options.some((o) => o.img)))
 /** Ilustradas que lleva todo test: la mitad, contando los letreros (lib/signs.ts). En el Test JLPT, una de cada tres, y las reparte PIC_PLAN (data/jlpt/pics.ts). */
 export const minPics = (n: number) => Math.ceil(n * 0.5)
 /** Viñetas que se ven en una actividad, con las de las opciones */
 export const picturesOf = (a: Activity): string[] => [...new Set([
-  ...('images' in a && a.images ? a.images : []), ...(a.kind === 'match' ? a.items.map((x) => x.img) : []), ...(a.kind === 'talk' ? [a.pic, ...a.steps.flatMap((s) => s.options.map((o) => o.img))] : []), ...(a.kind === 'choice' ? [a.panel?.src, ...a.options.map((o) => o.img)] : []),
+  ...('images' in a && a.images ? a.images : []), ...(a.kind === 'game' ? gamePics(a) : []), ...(a.kind === 'match' ? a.items.map((x) => x.img) : []), ...(a.kind === 'talk' ? [a.pic, ...a.steps.flatMap((s) => s.options.map((o) => o.img))] : []), ...(a.kind === 'choice' ? [a.panel?.src, ...a.options.map((o) => o.img)] : []),
 ].filter((x): x is string => !!x))]
-/** «Selecciona la imagen correcta» de una palabra del vocabulario, escrita sin lecturas: para la misión y el karaoke */
+/** Minijuego de meter en la cesta el dibujo de una palabra del vocabulario, escrita sin lecturas, y el de otra: para la misión y el karaoke */
 export function pickPicture(plain: string): Activity {
   const w = VOCAB.find((x) => toPlain(x.jp) === plain)
-  const a = w && wordVisuals(w, VOCAB, (x) => ({ src: 'vocab', id: x.id }), (x) => `«${x.jp}» significa «${x.es}».`)?.acts.wordToPic()
+  const a = w && wordVisuals(w, VOCAB, (x) => ({ src: 'vocab', id: x.id }), (x) => `«${x.jp}» significa «${x.es}».`)?.acts.picDrag()
   if (!a) throw new Error(`Sin ilustración: ${plain}`)
   return a
 }

@@ -240,6 +240,19 @@ export type Activity = { means?: Meaning[] } & (
       refs: ItemRef[]
     }
   | {
+      /** Minijuego: hacer con gestos lo que dice la instrucción (data/games.ts, components/GameAct.tsx) */
+      kind: 'game'
+      label: string
+      /** La instrucción, en japonés */
+      prompt: string
+      /** Palabras sueltas en vez de una instrucción (kanji: sin su lectura) */
+      list?: string[]
+      listLang?: 'ja' | 'romaji'
+      play: Play
+      explanation: string
+      refs: ItemRef[]
+    }
+  | {
       /** Conversación en un chat con notas de voz y varias preguntas (lib/talks.ts) */
       kind: 'talk'
       label: string
@@ -255,6 +268,19 @@ export type Activity = { means?: Meaning[] } & (
       refs: ItemRef[]
     }
 )
+
+/** Algo que se arrastra: un dibujo (public/…), un texto o una moneda */
+export interface GameItem { key: string; img?: string; text?: string; yen?: number; jp: string; es: string; size?: '+' | '-'; /** Giro de color, en grados */ hue?: number }
+export type Play =
+  /** Meter cosas en un recipiente (`box`, de BOXES) o repartirlas entre varios sitios (`spots`). `goal`: qué va en cada uno; lo demás sobra. `yen`: basta con que sume eso */
+  | { type: 'board'; box?: string; spots: { key: string; img?: string; text?: string; es: string }[]; items: GameItem[]; goal: Record<string, string[]>; ordered?: true; yen?: number }
+  /** Tocar algo dentro de un dibujo con varias cosas (SCENES de data/games.ts) */
+  | { type: 'find'; scene: string; goal: string }
+  /** Cosas que se abren, se cierran, se encienden o se apagan: 1, abierta o encendida */
+  | { type: 'room'; start: Record<string, 0 | 1>; goal: Record<string, 0 | 1> }
+  /** Minutos desde las 12 */
+  | { type: 'clock'; start: number; goal: number }
+  | { type: 'day'; month: number; first: number; days: number; goal: number }
 
 export interface TalkOption { text: string; /** Ilustración (public/scenes), con `text` debajo */ img?: string; correct: boolean }
 /** Pregunta del chat, tras oír las notas de voz anteriores a `to` */

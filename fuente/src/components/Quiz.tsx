@@ -37,6 +37,7 @@ import { JlptEnd, JlptParty } from './JlptEnd'
 import { ShareExam } from './ShareExam'
 import { Markdown } from './Markdown'
 import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
+import { GameAct } from './GameAct'
 import { OrderAct } from './OrderAct'
 import { Words, ExamHelp, hasJa } from './Words'
 import { SongAct } from './SongAct'
@@ -376,6 +377,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
           {a.kind === 'talk' && <TalkAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'match' && <MatchAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'sequence' && <SequenceAct a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'game' && <GameAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'order' && a.images && <Panels images={a.images} small />}
           {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}

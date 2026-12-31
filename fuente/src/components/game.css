@@ -1,0 +1,171 @@
+/* Minijuegos de los tests (GameAct.tsx) */
+.game { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; margin-top: 20px; }
+.game img { pointer-events: none; }
+.game-list { grid-template-columns: repeat(2, 1fr); }
+.game-piece { position: relative; display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--ink); }
+.game-live .game-piece { touch-action: none; cursor: grab; }
+.game-piece:disabled { opacity: 1; color: var(--ink); }
+.game-pic { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(1px 2px 0 rgba(70, 50, 38, .28)); }
+.game-piece > .game-pic:not(.token), .game-ghost > .game-pic:not(.token) { position: absolute; inset: 0; margin: auto; }
+.game-pic.small { width: 56%; height: 56%; }
+.game-pic.token { border-radius: 50%; border: 2.5px solid var(--ink); box-sizing: border-box; object-fit: cover; aspect-ratio: 1; height: auto; background: var(--card); filter: none; }
+.game-word { padding: 8px 12px; background: var(--card); border: var(--border); border-radius: 4px; box-shadow: 2px 2px 0 var(--ink); font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.6; font-weight: 600; }
+.game-num { position: absolute; z-index: 1; right: -4px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: var(--ink); color: var(--card); font-size: 12.5px; font-weight: 800; line-height: 20px; text-align: center; }
+.coin { width: 58px; height: 58px; display: grid; place-items: center; box-sizing: border-box; border: 2.5px solid var(--ink); border-radius: 50%; background: #d9d2bd; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .45), 1px 2px 0 rgba(70, 50, 38, .35); font-size: 17px; font-weight: 800; color: var(--ink); }
+.coin.c500 { width: 64px; height: 64px; background: #e2b647; }
+.coin.c50 { width: 52px; height: 52px; }
+.coin.c10 { width: 54px; height: 54px; background: #c9804e; }
+.coin.bill { width: 104px; height: 56px; border-radius: 4px; background: #a9bfa5; }
+
+/* Las cosas por colocar */
+.game-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 18px; }
+.game-tray .game-piece { width: 92px; height: 92px; border-radius: 4px; transition: transform .12s; }
+.game-tray .game-piece:has(.coin), .game-tray .game-piece.is-word { width: auto; height: auto; }
+.game-tray .game-piece.gone { visibility: hidden; }
+.game-tray .game-piece.selected { box-shadow: 0 0 0 4px var(--green); }
+.game-piece.held { opacity: .22; }
+.game-ghost { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; display: grid; place-items: center; will-change: transform; filter: drop-shadow(5px 8px 0 rgba(70, 50, 38, .3)); white-space: nowrap; }
+
+/* El recipiente */
+.game-box { position: relative; width: min(320px, 78%); margin: 0 auto; }
+.game-box-art { position: relative; transition: transform .15s; }
+.game-box-art > img { width: 100%; display: block; }
+.game-box.box-nevera, .game-box.box-mochila, .game-box.box-caja { width: min(250px, 62%); }
+.game-box.over .game-box-art { transform: scale(1.05); }
+.game-mouth { position: absolute; }
+.game-piece.free { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; animation: game-land .28s cubic-bezier(.3, 1.6, .5, 1); }
+.game-piece.free:has(.coin) { width: auto; height: auto; margin: 0; translate: -50% -50%; }
+@keyframes game-land { from { transform: scale(1.35); } }
+.game-box .stamp { right: -6px; background: var(--card); }
+.game-total { margin: 10px 0 0; text-align: center; font-size: max(16px, calc(24px + var(--fs, 0px))); font-weight: 800; }
+
+/* Varios sitios */
+.game-spots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.game-spots.n1 { grid-template-columns: min(300px, 80%); justify-content: center; }
+.game-spots.n2 { grid-template-columns: repeat(2, minmax(0, 260px)); justify-content: center; }
+.game-spots.n4 { grid-template-columns: repeat(4, 1fr); }
+.game-spot { position: relative; display: flex; flex-direction: column; min-width: 0; border: var(--border); border-radius: 4px; background: var(--card); transition: background .12s; }
+.game-spot > img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-bottom: var(--border); border-radius: 2px 2px 0 0; box-sizing: border-box; }
+.game-spot > img.cut { object-fit: contain; padding: 8px; }
+.game-spot-text { display: grid; place-items: center; min-height: 56px; padding: 6px; border-bottom: var(--border); font-size: max(13px, calc(19px + var(--fs, 0px))); line-height: 1.4; text-align: center; }
+.game-spot-in { flex: 1; min-height: 84px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 8px 4px; }
+.game-spot-in .game-piece { width: 68px; height: 68px; animation: game-land .28s cubic-bezier(.3, 1.6, .5, 1); }
+.game-spot-in .game-piece.is-word { width: auto; height: auto; max-width: 100%; }
+.game-spot-in .game-word { padding: 5px 7px; font-size: max(12px, calc(16px + var(--fs, 0px))); }
+.game-spot.empty { border-style: dashed; justify-content: center; }
+.game-spot.over { background: var(--green-soft); box-shadow: 0 0 0 3px var(--green); }
+.game-spot.ready { cursor: pointer; background: var(--green-soft); }
+.game-spot.correct { border-color: var(--green); background: var(--green-soft); }
+.game-spot.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.game-spot .stamp { top: 6px; right: 6px; margin: 0; width: 36px; height: 36px; font-size: 20px; background: var(--card); }
+
+/* La solución */
+.game-answer { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.game-answer li { display: flex; align-items: center; gap: 14px; padding: 8px 12px; border: 2px solid var(--green); border-radius: 4px; background: var(--green-soft); }
+.game-answer li > img { flex: none; width: 60px; height: 60px; object-fit: cover; border-radius: 4px; }
+.game-answer li > img.cut { object-fit: contain; }
+.game-answer li > b { flex: none; min-width: 60px; max-width: 40%; }
+.game-answer li > span { display: flex; flex-wrap: wrap; gap: 10px; }
+.game-answer .game-piece { width: 54px; height: 54px; }
+.game-answer .game-piece:has(.game-word) { width: auto; height: auto; }
+
+/* La habitación */
+.game-room { position: relative; display: flex; align-items: flex-end; justify-content: space-evenly; gap: 10px; padding: 24px 12px 20px; border: var(--border); border-radius: 4px; background: linear-gradient(#f3e3c3 0 76%, var(--ink) 76% calc(76% + 2.5px), #e39a86 calc(76% + 2.5px)); transition: filter .3s; }
+.game-room.dark { background: linear-gradient(#cdb996 0 76%, var(--ink) 76% calc(76% + 2.5px), #b9796a calc(76% + 2.5px)); }
+.room-item { position: relative; flex: 1 1 0; max-width: 200px; display: flex; justify-content: center; }
+.room-item .stamp { top: -14px; right: -4px; margin: 0; width: 36px; height: 36px; font-size: 20px; background: var(--card); }
+.thing { position: relative; width: 100%; padding: 0 0 30px; background: none; border: 0; touch-action: none; }
+.thing:not(:disabled) { cursor: grab; }
+.thing:disabled { opacity: 1; padding-bottom: 0; }
+.thing-art { position: relative; display: grid; grid-template: 100% / 100%; place-items: end center; height: clamp(130px, 25vw, 200px); }
+.thing-art > img { grid-area: 1 / 1; max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+.thing-hint { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 800; line-height: 1; }
+.thing-ventana .thing-art { place-items: center; align-content: center; }
+.thing-ventana .thing-art > img, .thing-ventana .panes { grid-area: 1 / 1; width: 100%; aspect-ratio: 1; max-height: none; }
+.thing-ventana .panes { position: relative; display: flex; box-sizing: border-box; padding: 9%; overflow: hidden; }
+.thing-ventana .panes img { width: 50%; height: 100%; object-fit: fill; transition: transform .2s; }
+.curtains { grid-area: 1 / 1; display: flex; width: 100%; height: 100%; border-top: 5px solid var(--ink); box-sizing: border-box; background: linear-gradient(#8fc3dc, #d5e9e4) center / 86% 78% no-repeat; }
+.curtains img { width: 50%; height: 100%; object-fit: cover; object-position: center bottom; transform-origin: 0 50%; transition: transform .2s; }
+.curtains .right { transform-origin: 100% 50%; }
+.pulling .curtains img { transition: none; }
+.thing-puerta .thing-art > img { height: 100%; }
+.thing-puerta .leaf { transform-origin: 12% 50%; transition: transform .25s; }
+.pulling .panes img, .pulling .leaf { transition: none !important; }
+.thing-lampara .thing-art > img { height: 88%; filter: brightness(.7) saturate(.7); transition: filter .2s; }
+.thing-lampara.on .thing-art::before { content: ''; grid-area: 1 / 1; align-self: start; width: 150%; aspect-ratio: 1; margin: -30% -25% 0; border-radius: 50%; background: radial-gradient(circle, rgba(255, 232, 120, .95), rgba(255, 232, 120, 0) 68%); pointer-events: none; }
+.thing-lampara.on .thing-art > img { filter: brightness(1.12); z-index: 1; }
+.thing-tele .thing-art { grid-template: auto / 100%; height: auto; }
+.thing-tele .thing-art > .screen { object-fit: cover; max-height: none; grid-area: 1 / 1; place-self: start; width: 53%; height: 51%; margin: 11% 0 0 11%; border-radius: 10%; opacity: 0; transition: opacity .15s; }
+.thing-tele.on .thing-art > .screen { opacity: 1; }
+.thing-ventilador.on .thing-art > img { animation: fan .16s linear infinite; }
+@keyframes fan { 50% { transform: translateX(1.5px) rotate(.6deg); } }
+.wind { grid-area: 1 / 1; place-self: start end; width: 34%; height: 40%; margin: 12% -14% 0 0; opacity: 0; background: repeating-linear-gradient(transparent 0 9px, #5f8fb0 9px 12px, transparent 12px 20px); border-radius: 8px; -webkit-mask: linear-gradient(90deg, #000, transparent); mask: linear-gradient(90deg, #000, transparent); }
+.on .wind { opacity: 1; animation: wind .7s linear infinite; }
+@keyframes wind { from { transform: translateX(-8px); } to { transform: translateX(10px); opacity: 0; } }
+.nudge-x { animation: nudge-x .4s; }
+.nudge-y { animation: nudge-y .4s; }
+@keyframes nudge-x { 25% { transform: translateX(-9px); } 70% { transform: translateX(7px); } }
+@keyframes nudge-y { 30% { transform: translateY(-10px); } }
+
+/* El dibujo con cosas que se tocan */
+.game-scene { position: relative; max-width: 560px; margin: 0 auto; border: var(--border); border-radius: 4px; }
+.game-scene > img { width: 100%; display: block; border-radius: 2px; }
+.game-scene button { position: absolute; padding: 0; background: none; border: 0; border-radius: 10px; }
+.game-scene button:disabled { opacity: 1; }
+.game-scene .on, .game-scene .correct { box-shadow: 0 0 0 4px var(--green), 0 0 0 7px var(--card); z-index: 1; }
+.game-scene .wrong { box-shadow: 0 0 0 4px var(--bad), 0 0 0 7px var(--card); }
+.game-scene .stamp { top: -20px; right: -20px; z-index: 2; margin: 0; width: 34px; height: 34px; font-size: 18px; background: var(--card); }
+
+/* El reloj */
+.clock-face { position: relative; width: min(300px, 76vw); aspect-ratio: 1; margin: 0 auto; touch-action: none; border-radius: 50%; }
+.game-live .clock-face { cursor: grab; }
+.clock-face > img { width: 100%; height: 100%; display: block; }
+.clock-n { position: absolute; translate: -50% -50%; font-size: 22px; font-weight: 800; }
+.clock-n.n12 { left: 50%; top: 24%; } .clock-n.n6 { left: 50%; top: 76%; } .clock-n.n3 { left: 76%; top: 50%; } .clock-n.n9 { left: 24%; top: 50%; }
+.hand { position: absolute; left: 50%; bottom: 50%; transform-origin: 50% 100%; border-radius: 6px; background: var(--ink); }
+.hand.hour { width: 11px; height: 22%; margin-left: -5.5px; }
+.hand.minute { width: 7px; height: 35%; margin-left: -3.5px; background: var(--red); border: 2px solid var(--ink); box-sizing: content-box; margin-left: -5.5px; }
+.pin { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; translate: -50% -50%; border-radius: 50%; background: var(--ink); }
+.clock-face .stamp { background: var(--card); right: -6px; }
+
+/* El calendario */
+.game-cal { max-width: 420px; margin: 0 auto; border: var(--border); border-radius: 4px; background: var(--card); overflow: hidden; }
+.game-cal > p { margin: 0; padding: 6px; background: var(--red); color: #fff; font-size: 24px; font-weight: 800; text-align: center; border-bottom: var(--border); }
+.game-cal > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 10px; }
+.game-cal b { text-align: center; font-size: 15px; line-height: 1.9; }
+.game-cal button { aspect-ratio: 1; padding: 0; display: grid; place-items: center; background: none; border: 2.5px solid transparent; border-radius: 50%; font-size: 18px; font-weight: 600; color: var(--ink); }
+.game-cal button.on { border-color: var(--green); background: var(--green-soft); }
+.game-cal button.correct { border-color: var(--green); background: var(--green); color: #fff; opacity: 1; }
+.game-cal button.wrong { border-color: var(--bad); background: var(--bad-soft); }
+
+@media (max-width: 600px) {
+  /* Lo que se arrastra y su sitio tienen que verse a la vez */
+  .game { margin-top: 14px; }
+  .game .answers-label { margin: 12px 0 8px; }
+  .game-box { width: min(66%, 34vh); }
+  .game-box.box-nevera, .game-box.box-mochila, .game-box.box-caja { width: min(50%, 24vh); }
+  .game-tray { gap: 8px; }
+  .game-tray .game-piece { width: 62px; height: 62px; }
+  .game-piece.free { width: 54px; height: 54px; margin: -27px 0 0 -27px; }
+  .coin { width: 50px; height: 50px; }
+  .coin.c500 { width: 56px; height: 56px; }
+  .coin.c10 { width: 47px; height: 47px; }
+  .coin.c50 { width: 45px; height: 45px; }
+  .coin.bill { width: 92px; height: 48px; }
+  .game-total { margin-top: 4px; }
+  .game-spots { gap: 8px; }
+  .game-spots.n1 { grid-template-columns: min(190px, 60%); }
+  .game-spots.n2 { grid-template-columns: repeat(2, minmax(0, 150px)); }
+  .game-spots.n4 { gap: 5px; }
+  .game-spot > img { aspect-ratio: 1.15; }
+  .game-spot-in { min-height: 62px; padding: 6px 2px; }
+  .game-spot-in .game-piece { width: 48px; height: 48px; }
+  .game-spots.n4 .game-word { padding: 4px 3px; font-size: 13px; }
+  .game-text.long { font-size: max(10px, calc(17px + var(--fs, 0px))); }
+  .game.long .game-box { width: min(48%, 25vh); }
+  .game.long .game-box.box-nevera, .game.long .game-box.box-mochila, .game.long .game-box.box-caja { width: min(38%, 19vh); }
+  .game.long .answers-label { margin: 8px 0 6px; }
+  .clock-face { width: min(300px, 76vw, 40vh); }
+  .game-text { font-size: max(10px, calc(20px + var(--fs, 0px))); }
+}
+@media (prefers-reduced-motion: reduce) { .game-piece, .thing-art, .thing-art > img, .wind { animation: none !important; } }
