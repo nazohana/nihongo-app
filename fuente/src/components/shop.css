@@ -3,7 +3,9 @@
 /* Nivel, racha, repaso y perlas, con el mismo espacio entre ellos. Si no caben, se acorta la barra de nivel. */
 /* Va por encima del contenido, que pasa por debajo desenfocado: se ve su color. El velo crema deja leer lo de la barra, en tinta, sobre cualquier fondo. --bar-h: lo que tapa */
 .app { --bar-h: calc(48px + var(--safe-top)); }
-.topbar { position: absolute; z-index: 7; inset: 0 0 auto; height: var(--bar-h); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(6px + var(--safe-top)) max(48px, 50vw - 384px, env(safe-area-inset-right)) 6px max(48px, 50vw - 384px); background: rgb(236 227 209 / .55); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
+.topbar { position: absolute; z-index: 7; inset: 0 0 auto; height: var(--bar-h); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(6px + var(--safe-top)) max(48px, 50vw - 384px, env(safe-area-inset-right)) 6px max(48px, 50vw - 384px); }
+/* El fondo va aparte y baja un poco más que la barra, desvaneciéndose, para que su límite no se vea como un corte */
+.topbar::before { --soft: linear-gradient(#000 calc(100% - 24px), rgb(0 0 0 / .8) calc(100% - 18px), rgb(0 0 0 / .5) calc(100% - 12px), rgb(0 0 0 / .2) calc(100% - 6px), transparent); content: ''; position: absolute; z-index: -1; inset: 0 0 -12px; background: rgb(236 227 209 / .55); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); -webkit-mask-image: var(--soft); mask-image: var(--soft); pointer-events: none; }
 .content { padding-top: var(--bar-h); scroll-padding-top: var(--bar-h); }
 .level-chip { position: relative; display: flex; align-items: center; gap: 0; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 13.5px; line-height: 1; white-space: nowrap; }
 .level-chip::after { content: ''; position: absolute; inset: -4px; }
