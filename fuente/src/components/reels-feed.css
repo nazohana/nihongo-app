@@ -4,7 +4,7 @@
 .feed-box::-webkit-scrollbar { display: none; }
 
 .feed-item { position: relative; isolation: isolate; box-sizing: border-box; height: 100%; overflow: hidden; scroll-snap-align: start; scroll-snap-stop: always; color: #fff6e6; background-color: var(--ink); }
-.feed-item.reel { --foot: 50px; padding: 80px 20px calc(var(--low) + var(--foot)); }
+.feed-item.reel { --foot: 38px; padding: 80px 20px calc(var(--low) + var(--foot)); }
 
 /* Lo que falta hoy para salvar la racha: fija, arriba */
 .day-goal { position: absolute; z-index: 2; top: 8px; left: max(16px, calc(50vw - 384px)); right: max(16px, calc(50vw - 384px)); display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 58px; padding: 6px 14px 8px 10px; border: var(--border); border-radius: 12px; background: #fffaf0; box-shadow: var(--shadow); color: var(--ink); }
@@ -22,13 +22,13 @@
 
 /* En pantallas bajas, todo más junto */
 @media (max-height: 830px) {
-  .feed-item.reel { --foot: 46px; padding-top: 72px; }
+  .feed-item.reel { --foot: 32px; padding-top: 72px; }
 }
 
 /* Y en las más bajas, la barra de hoy es más fina y ocupa el sitio de la sección */
 @media (max-height: 700px) {
   .reels-feed .full .pill-over { display: none; }
-  .feed-item.reel { --foot: 45px; padding-top: 56px; }
+  .feed-item.reel { --foot: 30px; padding-top: 56px; }
   .day-goal { top: 6px; min-height: 44px; padding: 2px 12px 4px 8px; }
   .day-goal p { margin-bottom: 1px; font-size: 14px; }
   .day-goal > .ico { width: 28px; height: 28px; }
@@ -43,10 +43,10 @@
 .feed-bar > svg { flex: none; width: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Tras un rato parado: en el hueco de debajo de las respuestas, sin taparlas */
-.feed-hint, .reels-feed .pill-next { font-size: min(max(14px, calc(16px + var(--fs, 0px))), 4.4vw); }
-.feed-hint { position: absolute; z-index: 1; inset: auto 0 calc(var(--low) + 3px); }
-/* El de una ya respondida, en el mismo sitio: así no pisa el botón de su lección */
-.reels-feed .pill-next { bottom: calc(3px - var(--foot)); }
+.feed-hint { position: absolute; z-index: 1; inset: auto 0 calc(var(--low) + 6px); margin: 0; color: #fff; text-align: center; font-weight: 500; font-size: max(12px, calc(13.5px + var(--fs, 0px))); line-height: 18px; pointer-events: none; animation: pill-fade .4s ease-out both; }
+/* El de una ya respondida, en el mismo sitio, y con hueco para sus flechas bajo el botón de la lección */
+.reels-feed .pill-next { bottom: calc(6px - var(--foot)); }
+.reels-feed .full .pill-end { bottom: 26px; }
 
 /* La mini pill de una lección ofrece su test al acabar */
 .reels-feed .lesson .pill-says .btn { margin-top: 18px; }

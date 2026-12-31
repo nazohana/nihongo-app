@@ -9,7 +9,6 @@ import { countReel, getState } from '../lib/store'
 import { DayGoal } from './DayGoal'
 import { MiniPill } from './MiniPill'
 import { MoreLike } from './MoreLike'
-import { SwipeUp } from './SwipeUp'
 import './reels.css'
 import './reels-feed.css'
 
@@ -168,7 +167,7 @@ export function ReelsFeed({ start, home, seen, onParty }: { start: StartQuiz; /*
       </div>
       <DayGoal />
       {/* Ya respondida, su «Sigue deslizando» lo dice */}
-      {idle && !answered.has(items[now]?.id) && <SwipeUp className="feed-hint">Desliza para pasar al siguiente</SwipeUp>}
+      {idle && !answered.has(items[now]?.id) && <p className="feed-hint">Desliza para pasar al siguiente</p>}
       {/* Igual que la de la zona en la Ruta */}
       <button className={`zone-bar feed-bar ${back ? 'on' : ''}`} inert={!back} onClick={() => restart()}>
         <img src="./icons/reels.webp" alt="" />
