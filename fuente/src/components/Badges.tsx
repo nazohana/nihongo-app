@@ -69,11 +69,14 @@ export function FramedPhoto({ tier }: { tier: Tier }) {
   return <Medal tier={tier} ring={FRAMES.find((f) => f.tier === tier)!.ring} photo={photo?.startsWith('leyenda/') ? '' : photo ?? ''} label={frameName(tier)} className="" loop />
 }
 
+const avatarOf = (id: string) => (id.startsWith('nivel/') ? LEVEL_AVATARS : ALL_SHOP_AVATARS).find((a) => id.endsWith(`/${a.id}`))
+/** El nombre en japonés, con furigana */
+const nameJp = (id: string) => (id ? badgeInfo(id)?.jp ?? avatarOf(id)?.jp : '招{まね}き 猫{ねこ}')
 /** Nombre de una foto: un espíritu de una semana o uno exclusivo */
 export function photoName(id: string) {
   if (!id) return 'Gato'
   const b = badgeInfo(id)
-  return b ? `${b.es}, ${b.label}` : (id.startsWith('nivel/') ? LEVEL_AVATARS : ALL_SHOP_AVATARS).find((a) => id.endsWith(`/${a.id}`))?.es ?? 'Espíritu'
+  return b ? `${b.es}, ${b.label}` : avatarOf(id)?.es ?? 'Espíritu'
 }
 
 /** Cambiar el nombre y el espíritu que acompaña: el gato y todos los conseguidos, seguidos y con el ánimo que comparten. Cambia al tocarlo y el nombre, al cerrar. */
@@ -175,7 +178,7 @@ export function BigBadge({ id, mood }: { id: string; mood?: Mood }) {
 }
 
 export function BadgeCaption({ id }: { id: string }) {
-  const b = badgeInfo(id), jp = ALL_SHOP_AVATARS.find((a) => id === `tienda/${a.id}`)?.jp
+  const b = badgeInfo(id), jp = nameJp(id)
   return b ? (
     <>
       <div className="badge-jp"><Ja text={b.jp} /></div>
@@ -295,13 +298,13 @@ function SpiritFace({ id, mood }: { id: string; mood?: Mood }) {
 /** El espíritu elegido abajo, en un pergamino: cómo es, su historia y, si no es quien acompaña, el botón para pedírselo */
 function SpiritSheet({ id, note }: { id: string; note?: string }) {
   const on = useStore((s) => s.photo || '') === id
-  const b = badgeInfo(id), jp = b?.jp ?? ALL_SHOP_AVATARS.find((a) => id === `tienda/${a.id}`)?.jp
+  const es = badgeInfo(id)?.es ?? photoName(id), jp = nameJp(id)
   const [who, story] = spiritStory(id, spiritOf(id)?.art) ?? []
   return (
     <div className="makimono spirit-sheet">
       <Avatar key={id} of={id} />
-      <h2 aria-live="polite">{b ? b.es : photoName(id)}</h2>
-      {jp && <div className="spirit-jp"><Ja text={jp} /></div>}
+      <h2 aria-live="polite">{jp ? <Ja text={jp} /> : es}</h2>
+      {jp && <div className="spirit-es">{es}</div>}
       {who && <p>{who}</p>}
       {on ? <p className="spirit-on"><span className="tag">Te acompaña</span></p> : <button className="btn primary" onClick={() => setPhoto(id)}>Pedir que me acompañe</button>}
       {story && <><b>Su historia</b><p>{story}</p></>}
