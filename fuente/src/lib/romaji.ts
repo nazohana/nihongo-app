@@ -27,6 +27,12 @@ export function romajiPhrase(text: string, base: string) {
   return kana.length > 1 && PARTICLE[end] && !toKana(base).trim().endsWith(end) ? `${wanakana.toRomaji(kana.slice(0, -1))} ${PARTICLE[end]}` : romajiOf(text.trim())
 }
 
+/** Un nombre con las palabras separadas por espacios, cada una con su partícula pegada: «太鼓{たいこ}の 神{かみ}さま» se lee «Taiko no kamisama» */
+export function romajiName(text: string) {
+  const all = text.split(' ').map((w) => { const [, base, end] = /^(.+)([のを])$/.exec(w) ?? [, w]; return romajiOf(base!) + (end ? ` ${romajiOf(end)}` : '') }).join(' ')
+  return all[0].toUpperCase() + all.slice(1)
+}
+
 /** Lecturas sueltas de un kanji («ひと、-り»): aquí は no es partícula. */
 export const kanaLine = (s: string) => wanakana.toRomaji(s)
 

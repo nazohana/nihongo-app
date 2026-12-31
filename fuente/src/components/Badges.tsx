@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { Clouds } from './Clouds'
 import { Face } from './Face'
 import { useBack } from '../lib/back'
-import { Ja } from '../lib/furigana'
+import { Ja, RomajiOn } from '../lib/furigana'
+import { romajiName } from '../lib/romaji'
 import {
   addDays, addMonths, badgeInfo, dayName, frameName, FRAMES, LEGEND_MIN, monthWord, nextLegends, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
 } from '../lib/badges'
@@ -298,13 +299,14 @@ function SpiritFace({ id, mood }: { id: string; mood?: Mood }) {
 /** El espíritu elegido abajo, en un pergamino: cómo es, su historia y, si no es quien acompaña, el botón para pedírselo */
 function SpiritSheet({ id, note }: { id: string; note?: string }) {
   const on = useStore((s) => s.photo || '') === id
-  const es = badgeInfo(id)?.es ?? photoName(id), jp = nameJp(id)
+  const jp = nameJp(id)
   const [who, story] = spiritStory(id, spiritOf(id)?.art) ?? []
   return (
     <div className="makimono spirit-sheet">
       <Avatar key={id} of={id} />
-      <h2 aria-live="polite">{jp ? <Ja text={jp} /> : es}</h2>
-      {jp && <div className="spirit-es">{es}</div>}
+      <h2 aria-live="polite" aria-label={photoName(id)}>
+        {jp ? <RomajiOn.Provider value={false}><Ja text={jp} /><span className="spirit-ro">{romajiName(jp)}</span></RomajiOn.Provider> : photoName(id)}
+      </h2>
       {who && <p>{who}</p>}
       {on ? <p className="spirit-on"><span className="tag">Te acompaña</span></p> : <button className="btn primary" onClick={() => setPhoto(id)}>Pedir que me acompañe</button>}
       {story && <><b>Su historia</b><p>{story}</p></>}
