@@ -141,6 +141,12 @@
 .weekly-vocabulario.weekly-solo .weekly-top > img, .weekly-vocabulario .weekly-fill :is(img, .weekly-trama) { translate: calc(-1 * var(--in)); }
 .weekly-vocabulario .weekly-fill::after { content: ''; position: absolute; inset: 0 0 0 auto; width: calc(var(--in) * 2); background: linear-gradient(to left, var(--bg-top) 50%, transparent); }
 .weekly-solo .weekly-text { --pad: 24px; --room: calc(100cqw - var(--art) * .6 - var(--pad) - 14px); position: relative; inset: auto; padding-block: calc(var(--pop) + 24px) 24px; }
+/* Tablet: el texto, centrado sobre los botones, que ocupan toda su columna */
+@media (min-width: 720px) {
+  .weekly-solo .weekly-text { text-align: center; }
+  .weekly-solo .weekly-text :is(h2, .short-text:not(:has(.more-text))) { text-wrap: balance; }
+  .weekly-solo .weekly-text .deadline { align-self: center; }
+}
 .weekly-go { width: 100%; margin-top: 12px; }
 .weekly-go:has(.price) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px; }
 /* Botón secundario sobre un color: solo el trazo y el texto, en blanco o, si el texto del header es oscuro, en su mismo marrón (--on) */
