@@ -18,7 +18,7 @@ import { dropReview, getState, markSeen, ROUTE_SEEN, replaceReview, useStore, se
 import { deadline, duelWaits } from './lib/duels'
 import { timeLeft } from './lib/today'
 import { isGiftCode } from './lib/gifts'
-import { Icon } from './components/ui'
+import { Badge, Icon } from './components/ui'
 import { BackPlace, startBack, useBack } from './lib/back'
 import { googleReturn } from './lib/google'
 import { pendingTest } from './lib/pendingTest'
@@ -157,7 +157,7 @@ export default function App({ ready }: { ready: boolean }) {
       <nav className="tabbar">
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => pressTab(t.id)}>
-            <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'perfil' && duel && <span className="badge" aria-label="un duelo por hacer">1</span>}</span>
+            <span className="tab-icon"><Icon name={t.icon} size={30} />{t.id === 'perfil' && duel && <Badge n={1} label="un duelo por hacer" />}</span>
             <span>{t.label}</span>
           </button>
         ))}

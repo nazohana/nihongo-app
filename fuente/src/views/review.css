@@ -36,4 +36,4 @@
 @keyframes review-badge { 0%, 100% { transform: none; } 30% { transform: scale(1.55); } 52% { transform: scale(.85); } 70% { transform: scale(1.22); } 86% { transform: scale(.95); } }
 @media (prefers-reduced-motion: reduce) { .review-chip.is-new :is(.ico, .badge) { animation: none; } }
 .review-chip:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; border-radius: 4px; }
-.review-chip .badge { top: -5px; right: -9px; min-width: 20px; height: 20px; padding: 0 5px; border: 2px solid var(--card); border-radius: 10px; display: grid; place-items: center; font-size: 11px; font-weight: 800; line-height: 1; }
+.review-chip .badge { top: -5px; right: -9px; }

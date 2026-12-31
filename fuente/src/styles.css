@@ -41,7 +41,6 @@ ruby rt { font-size: .5em; color: var(--muted); font-weight: 400; }
 .tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: max(10px, calc(12px + var(--fs, 0px))); color: var(--muted); padding: 4px 18px; border-radius: 12px; }
 .tabbar button.active { color: var(--red); }
 .tab-icon { font-size: max(10px, calc(22px + var(--fs, 0px))); line-height: 1.2; font-weight: 700; }
-.badge { position: absolute; top: 0; right: 8px; background: var(--red); color: #fff; font-size: max(10px, calc(11px + var(--fs, 0px))); border-radius: 9px; padding: 1px 6px; font-weight: 600; }
 
 /* Norma: en las filas de botón y título, el botón va arriba, junto a la primera línea del título, y nunca centrado con todo el bloque */
 .page-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
@@ -218,7 +217,6 @@ h1, h2, h3, .btn { font-family: var(--round); font-weight: 800; }
 .tabbar { border-top: var(--border); background: var(--card); }
 .tabbar button.active { color: var(--red); background: var(--red-soft); }
 .tab-icon { font-size: max(10px, calc(22px + var(--fs, 0px))); }
-.badge { border: 2px solid var(--ink); }
 .segmented button.on { background: var(--olive); color: #fff; }
 .lv-num { background: var(--olive); border: var(--border); }
 .bar { border: 2px solid var(--ink); height: 12px; background: var(--card); }
@@ -570,9 +568,10 @@ input:checked + .check-box { background: var(--green); color: #fff; }
   .tabbar button { padding: 4px 2px 2px; flex: 1; min-width: 0; font-size: max(10px, calc(11px + var(--fs, 0px))); }
 }
 
-/* Badge de Repaso arriba a la derecha del icono */
 .tab-icon { position: relative; }
-.tabbar .badge { position: absolute; top: -6px; right: -8px; left: auto; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; display: grid; place-items: center; font-size: 11px; font-weight: 800; line-height: 1; background: var(--red); color: #fff; border: 2px solid var(--card); }
+/* Todos los avisos de la app (Badge, en ui.tsx): rojo con borde marrón. Sin número, un punto; con número, el mismo punto, que se alarga si no cabe. Aquí va su aspecto; en cada sitio, solo dónde se pone */
+.badge { position: absolute; z-index: 3; box-sizing: border-box; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border: 2px solid var(--ink); border-radius: 10px; background: #e0291a; color: #fff; font-size: 11px; font-style: normal; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.tabbar .badge { top: -6px; right: -8px; }
 
 /* Nota estilo sello en la esquina superior derecha */
 .topic-card, .sub-card { position: relative; }

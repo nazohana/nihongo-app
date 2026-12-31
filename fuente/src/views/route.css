@@ -165,4 +165,4 @@
 .route-back::after { content: ""; position: absolute; inset: -6px; }
 .route-back i { width: 15px; height: 15px; border: 2.5px solid var(--ink); border-radius: 50%; background: #ffd84d; box-shadow: 0 0 0 6px #ffecab; }
 /* Su test está a medias: el badge de las burbujas de Home, abajo a la derecha de la carta */
-.step-left { position: absolute; z-index: 3; top: calc(var(--coin) - 16px); right: -5px; box-sizing: border-box; width: 20px; height: 20px; border: 2px solid var(--ink); border-radius: 50%; background: #e0291a; }
+.step-left { top: calc(var(--coin) - 16px); right: -5px; }

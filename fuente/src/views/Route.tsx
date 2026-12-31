@@ -3,7 +3,7 @@ import type { StartQuiz } from '../App'
 import { OmamoriArt } from '../components/LevelPath'
 import { ToriiArt } from '../components/ToriiArt'
 import { showSnack } from '../components/Snackbar'
-import { Grade, Icon } from '../components/ui'
+import { Badge, Grade, Icon } from '../components/ui'
 import { crestOf, FLOOR, giftOf, OVER, stepOf, WIDE, ZONES, type Point, type Season, type Zone } from '../data/route'
 import { topicsOf } from '../data/topics'
 import { useBack } from '../lib/back'
@@ -222,7 +222,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   const claim = (g: Step) => (canOpen(state, g) ? claimTopicOmamori(g.topic.id) : showSnack({ text: isOpen(state, g) ? 'Ya has abierto este omamori.' : <>Aprueba el <b>{testName(g.topic)}</b> con un {DONE_PCT}% o más para abrir este omamori.</> }))
   const tap = (s: Step) => (s.sub ? onSub(s.topic, s.sub) : start(testOf(s)))
   /** Las cartas con su test a medias llevan un punto rojo, como las burbujas de Home */
-  const { of } = useLefts(start), dot = (key: string) => of(key) && <i className="step-left" role="img" aria-label="a medias" />
+  const { of } = useLefts(start), dot = (key: string) => of(key) && <Badge className="step-left" label="a medias" />
   /** El botón conserva el texto de la carta anterior hasta que acaba la animación */
   const said = view.phase ? view.from! : next
 

@@ -1,7 +1,7 @@
 import { ContinueIn } from '../components/Continue'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { StartQuiz } from '../App'
-import { Header, Icon } from '../components/ui'
+import { Badge, Header, Icon } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
 import { showSnack } from '../components/Snackbar'
 import { clearReviewAdded, markLearned, reviewAdded, subscribe, refKey, toggleMark, useStore, type ReviewEntry } from '../lib/store'
@@ -90,7 +90,7 @@ export function ReviewChip({ onClick }: { onClick: () => void }) {
   const chip = useRef<HTMLButtonElement>(null), added = useAdded(chip)
   return (
     <button ref={chip} className={`review-chip ${added ? 'is-new' : ''}`} onClick={onClick} aria-label={`Repaso: ${n ? `${n} por repasar` : 'nada pendiente'}. Abrir`}>
-      <span className="review-ico"><Icon name="repaso-flechas" size={34} /><Icon name="repaso-libro" size={34} /></span>{n > 0 && <span className="badge">{n > 99 ? '99+' : n}</span>}
+      <span className="review-ico"><Icon name="repaso-flechas" size={34} /><Icon name="repaso-libro" size={34} /></span>{n > 0 && <Badge n={n} />}
     </button>
   )
 }
