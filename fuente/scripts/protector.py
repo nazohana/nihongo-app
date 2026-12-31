@@ -1,13 +1,13 @@
 """Protector de racha: la llama del icono (icons/protector.webp), de frente y sencilla, con su escudo verde y el fuego subiendo arremolinado.
   python3 scripts/protector.py /mnt/project-files/nihongo-app/tienda/protector/protector.png
-Deja en public/shop, con el fondo de los demás productos (productos.py), protector.webp (quieto) y protector-fuego.webp (animado, en bucle).
+Deja en public/shop, con el fondo de los demás productos (productos.py), protector.webp (quieto) y protector-fuego.webp (animado, en bucle), y sin fondo protector-suelto.webp.
 El dibujo es uno solo. La cara, la base y el escudo (STILL) no se deforman; el fuego ondula con olas que suben, más cuanto más lejos está de ellos, y de las puntas se sueltan llamitas que giran y se apagan.
 Todo da un número entero de vueltas en el bucle, así que no se nota el corte. Necesita opencv-python-headless."""
 import sys
 import cv2
 import numpy as np
 from PIL import Image
-from espiritus import box, nobg, save
+from espiritus import box, nobg, save, square
 from productos import SIZE, ground
 
 FRAMES, MS = 40, 75  # 3 s
@@ -77,6 +77,7 @@ def frame(a, k, t, b, back):
 
 if __name__ == '__main__':
     im = nobg(Image.open(sys.argv[1])); b = box(im)
+    save(square(im, 420), '../shop/protector-suelto')  # quieto y sin fondo, para la tienda (components/Medal.tsx)
     a = np.asarray(im).astype(np.float32).copy(); a[..., :3] *= a[..., 3:] / 255
     a = np.pad(a, ((PAD, 0), (0, 0), (0, 0))); b = (b[0], b[1] + PAD, b[2], b[3] + PAD)
     k, back = reach(*a.shape[:2]), np.asarray(ground('protector').convert('RGB')).astype(np.float32)

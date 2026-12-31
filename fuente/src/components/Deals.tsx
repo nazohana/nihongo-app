@@ -7,7 +7,7 @@ import { playPrize } from '../lib/sounds'
 import { useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Deadline } from './Deadline'
-import { Gourd } from './Gourd'
+import { LooseMedal } from './Medal'
 import { PriceCta, DealPrice } from './Pearls'
 import { ProductArt } from './Shop'
 import { showSnack } from './Snackbar'
@@ -24,7 +24,7 @@ function DailyCard({ taken }: { taken: boolean }) {
   }
   return (
     <button className={`shop-card deal-card ${taken ? 'done' : ''}`} disabled={taken} onClick={take}>
-      <span className="shop-art"><img src="./shop/bolsa.webp" alt="" draggable={false} /><ImgTag text={taken ? '✓ Obtenidas' : 'Cada día'} /></span>
+      <span className="shop-art"><LooseMedal id="bolsa" /><ImgTag text={taken ? '✓ Obtenidas' : 'Cada día'} /></span>
       <span className="shop-info">
         <b>{DAILY_PEARLS} perlas gratis</b>
         <PriceCta>{taken ? 'Mañana' : 'Gratis'}</PriceCta>
@@ -38,7 +38,7 @@ function DealCard({ id, off, used, item, wait }: Deal) {
   return (
     <button className={`shop-card deal-card ${used ? 'done' : ''}`} disabled={closed} onClick={() => item && askBuy(item)}>
       <span className="shop-art">
-        {item ? <ProductArt p={item} /> : id === 'x2' || id === 'x3' ? <Gourd n={id === 'x2' ? 2 : 3} /> : <img src={ART[id] ?? `./shop/${id}.webp`} alt="" draggable={false} />}
+        {item ? <ProductArt p={item} /> : <LooseMedal id={id === 'comida' ? 'onigiri' : id} />}
         <ImgTag text={used ? '✓ Comprada' : wait ?? `−${off} %`} />
       </span>
       <span className="shop-info">
@@ -48,8 +48,6 @@ function DealCard({ id, off, used, item, wait }: Deal) {
     </button>
   )
 }
-/** Dibujo de una ganga que ya no tiene ficha, como la última pieza comprada; los demás están en public/shop */
-const ART: Partial<Record<Deal['id'], string>> = { pieza: './spirits/pieza.webp', comida: './shop/onigiri.webp' }
 /** Cortos, para que quepan en una tarjeta estrecha; el nombre completo sale al tocarla */
 const TITLES: Record<Deal['id'], string> = { comida: 'Comida para tu espíritu', x2: 'X2 en experiencia', x3: 'X3 en experiencia', pieza: 'Pieza mística', protector: 'Protector de racha' }
 

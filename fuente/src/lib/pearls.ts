@@ -65,6 +65,7 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
 import { EXPERIENCES_OPEN, LEVEL_AVATARS, PRAYERS, PRICES, releasedAvatars } from '../data/shop'
 import { addDays, PIECES, piecesIn, weekBadge, weekDays, weekOf } from './badges'
+import type { LooseId } from '../components/Medal'
 import { CHANGE_DAY, getState, notifyTestRecorded, streakDays, studyDay, update, useStore, type State } from './store'
 
 type Ledger = State['pearls']
@@ -271,7 +272,7 @@ export function slot<T>() {
 }
 
 /** Compra que se está confirmando (BuyModal, en components/Shop.tsx) */
-export interface Product { key: string; price: number; /** Si es una ganga (lib/deals.ts): su clave, el precio de antes y el descuento en % */ deal?: { key: string; was: number; off: number }; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; puzzle?: { week: string; n: number }; /** Bebida de experiencia (components/Gourd.tsx) */ boost?: Boost; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Al comprarlo, otro dibujo y otro título */ after?: string; done?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** Lo que dice el botón antes del precio, si no es «Comprar» */ verb?: string; /** Lo que se hace con lo comprado: su botón, al dar las gracias */ go?: { label: string; run: () => void }; /** Lo que ya se tiene de esto y se puede usar sin comprar más */ mine?: { label: string; run: () => void }; /** Una lección o unas misiones bloqueadas: con su propia ventana (components/Unlock.tsx) */ unlock?: 'lección' | 'misiones'; /** Otra clave que se apunta al pagar, siempre con 0 perlas */ mark?: string }
+export interface Product { key: string; price: number; /** Si es una ganga (lib/deals.ts): su clave, el precio de antes y el descuento en % */ deal?: { key: string; was: number; off: number }; title: string; text: string; /** Dibujo cuadrado, o puzzle con sus piezas */ img?: string; /** Su dibujo sin fondo, para la tarjeta (components/Medal.tsx) */ loose?: LooseId; puzzle?: { week: string; n: number }; /** Bebida de experiencia (components/Gourd.tsx) */ boost?: Boost; /** Al comprarlo */ thanks: string; /** Se puede poner de foto */ photo?: string; /** Al comprarlo, otro dibujo y otro título */ after?: string; done?: string; /** Canción o historieta: qué es y la sección de Temas en la que está */ item?: { es: string; place: 'karaoke' | 'historietas' }; /** Texto del botón de lo que es gratis */ free?: string; /** Lo que dice el botón antes del precio, si no es «Comprar» */ verb?: string; /** Lo que se hace con lo comprado: su botón, al dar las gracias */ go?: { label: string; run: () => void }; /** Lo que ya se tiene de esto y se puede usar sin comprar más */ mine?: { label: string; run: () => void }; /** Una lección o unas misiones bloqueadas: con su propia ventana (components/Unlock.tsx) */ unlock?: 'lección' | 'misiones'; /** Otra clave que se apunta al pagar, siempre con 0 perlas */ mark?: string }
 const cart = slot<Product>()
 export const askBuy = (p: Product | null) => cart.set(p)
 export const useCart = cart.use
