@@ -53,7 +53,7 @@ export function Rules() {
       <ul>
         <li>Cada acierto da <Xp n={XP_HIT} />. Si no fallas ninguna, <Xp n={XP_PERFECT} /> más.</li>
         <li>Terminar un test da siempre al menos <Xp n={XP_MIN} />, aunque falles casi todo.</li>
-        <li>Acertar en los Reels da <Xp n={REEL_XP} />, y por cada {RUN} aciertos seguidos, <Xp n={RUN_XP} /> más. La pregunta rápida de Temas da <Xp n={PILL_XP} />. Nada de esto se multiplica.</li>
+        <li>Acertar en los Reels da <Xp n={REEL_XP} />, y por cada {RUN} aciertos seguidos, <Xp n={RUN_XP} /> más. La pregunta rápida de Temas da <Xp n={PILL_XP} />. Nada de esto se multiplica. En la pestaña «En ruta», lo que ya te han dado los Reels se descuenta al terminar la carta.</li>
         <li>El nivel sale de toda la experiencia que has ganado y no se reinicia nunca.</li>
       </ul>
       <Rows head={['Nivel', 'XP en total']} rows={LEVELS.map((n) => [n, <Xp n={levelXp(n)} />])} />

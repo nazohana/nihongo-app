@@ -20,7 +20,7 @@ import { playDuel } from '../lib/duels'
 import { DuelBar } from './DuelBar'
 import { needsSpare, placementBar, placementKnown, placementScores } from '../lib/placement'
 import { placeOf, placeScores, sureOf, topicIn } from '../lib/place'
-import { allDone, placesDone, zonesPassed } from '../lib/route'
+import { allDone, placesDone, pointNow, zonesPassed } from '../lib/route'
 import { saveOpinion, type Rate } from '../lib/opinion'
 import { openTopic } from '../lib/modules'
 import { topicsOf } from '../data/topics'
@@ -81,6 +81,8 @@ export interface QuizSpec {
   mission?: { /** Falta si no es la de esta semana */ week?: string; theme: Theme; stage: number }
   /** Canción o historieta: su clave de esta semana en State.completed (weekScore, en lib/weekly.ts) */
   weekly?: string
+  /** Ya está todo respondido, en los Reels: se abre en su resultado */
+  ended?: boolean
   /** «Repetir» algo a medias: empieza de nuevo en vez de seguir (orResume) */
   again?: boolean
   /** Prueba de nivel (lib/placement.ts): el tema de cada pregunta. Al terminar pone nota a los temas. */
@@ -99,7 +101,7 @@ const testTime = (s: number) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s 
 const needsEars = (a: Activity): a is Extract<Activity, { kind: 'choice' | 'order' | 'talk' }> => (a.kind === 'talk' && !a.read) || (a.kind === 'choice' && !!(a.speak || a.clip)) || (a.kind === 'order' && !!a.clip)
 
 export type Extra = { pick?: number; val?: string; note?: string; order?: string[] }
-export type Result = { ok: boolean; explanation?: string; picked?: string; remind?: string[]; /** Lo que el fallo ha apuntado en Repaso */ missed?: Missed; /** Se ha avisado de que la respuesta era correcta: vale como acierto */ fixed?: true } & Extra
+export type Result = { /** Experiencia que ya dio al responderla en los Reels: al terminar se descuenta */ paid?: number; ok: boolean; explanation?: string; picked?: string; remind?: string[]; /** Lo que el fallo ha apuntado en Repaso */ missed?: Missed; /** Se ha avisado de que la respuesta era correcta: vale como acierto */ fixed?: true } & Extra
 
 /** onRoute: sale del test y abre la Ruta en la carta que toca. onCancel: se ha cerrado la ventana de crear la cuenta, sin que el test cuente */
 export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onExit: () => void; onRoute: () => void; onCancel: () => void }) {
@@ -257,6 +259,8 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
       setWaiting(seconds)
     } else finish(seconds)
   }
+  const closed = useRef(false)
+  useEffect(() => { if (spec.ended && waiting === null && !closed.current) { closed.current = true; next() } }, [])
   /** «Practicar N5»: no coloca en la Ruta salvo que se diga, con buena nota, que ha sido fácil */
   const practiceN5 = spec.exam === 'N5' && !jlptLevel
   /** Un test de todo el N5 coloca en la Ruta. Solo hace avanzar: nunca echa atrás. */
@@ -284,11 +288,13 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const from = totalXp(getState()), streak = streakOf(getState())
     const last = getState().tests.at(-1), earlier = last && (last.correct / last.total) * 100
     const boost = boostNow(getState().pearls)?.n, places = placesDone(getState())
+    const here = spec.ended ? pointNow(getState()) : undefined
     const { week: mWeek, theme } = spec.mission ?? {}
     const mission = mWeek && theme && !isMissionDone(getState().pearls, mWeek) ? missionKey(mWeek, theme) : undefined
     // Si completa una misión semanal: el triple de XP y un omamori dorado; repetirla da el premio de un test
     const { keys: prizes, boost: prize } = missionsBy(spec, (score / total) * 100)
-    recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...(prize && { xp: testXp({ correct: score, total }) * WEEKLY_TIMES }) }, spec.completes)
+    const paid = results.reduce((n, r) => n + (r?.paid ?? 0), 0)
+    recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...((prize || paid > 0) && { xp: (testXp({ correct: score, total }) - paid) * (prize ? WEEKLY_TIMES : 1) }) }, spec.completes)
     // La misión de esta semana queda apuntada con su tema
     if (mission) update((s) => { s.pearls[mission] = 0 })
     if (jlptLevel) saveTest(jlptLevel, null)
@@ -299,6 +305,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const moved = placesDone(getState()) - places
     // Todo está ya guardado: la pantalla final es solo un resumen y se puede cerrar la app en ella. Al aceptarla salen los premios, uno tras otro (BadgeNews).
     setGained({ prized: prize ? true : undefined, boost, from, to: totalXp(getState()), seconds })
+    const there = here?.id === spec.scope ? pointNow(getState()) : undefined
     const to = totalXp(getState()), days = streakOf(getState())
     // En la prueba de nivel es normal no saber mucho: ahí nadie se entristece
     setScene(sceneOf(spec.placement ? 'animado' : resultAnimo((score / total) * 100, { exam: !!spec.exam, before: earlier }), pauses.length))
@@ -311,6 +318,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
       ...(days > streak ? [{ kind: 'racha' as const, from: streak, to: days, scene: sceneOf(streakAnimo(days)) }] : []),
       ...(practiceN5 && score / total >= EXAM_PASS / 100 ? [{ kind: 'opinion' as const }] : []),
       ...(spec.placement || (jlptLevel === 'N5' && moved > 0) ? [{ kind: 'avance' as const, n: moved, first: !places }] : []),
+      ...(here && there && there.id !== here.id ? [{ kind: 'camino' as const, from: here, to: there }] : []),
     ] })
     const count = piecesOf(getState(), week)
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
