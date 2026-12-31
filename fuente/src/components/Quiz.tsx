@@ -2,12 +2,12 @@ import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'r
 import { useBack } from '../lib/back'
 import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef, Meaning } from '../lib/types'
-import { Es, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
+import { Es, gapParts, Ja, RomajiOn, Txt, toKana } from '../lib/furigana'
 import { loadPrize, playLayer, playPrize, stopPrizes } from '../lib/sounds'
-import { speak, speakLines, stopSpeaking } from '../lib/speech'
+import { speak, speakGap, speakLines, stopSpeaking } from '../lib/speech'
 import { playParts, recordedRate, stopClip } from '../lib/songAudio'
 import { JLPT_AUDIO } from '../data/jlpt/audio'
-import { jlptCredit, jlptParts, jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
+import { jlptParts, jlptScore, saveTest, type TestSave, type PartScore } from '../lib/jlpt'
 import { areasOf } from '../lib/skills'
 import { forgive, getSettings, missedOf, type Missed, recordAnswer, recordTest, testXp, recordExam, recordTopics, getState, level, EXAM_PASS, isAudioOff, setAudioOff, useAudioOff, totalXp, streakDays, update, type State } from '../lib/store'
 import { shuffle } from '../lib/engine'
@@ -490,6 +490,8 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
   /** Palabra arriba y cuatro cards con ilustración y nombre en español */
   const named = !!a.options[0].caption
   const whole = !!a.clip || a.refs[0]?.src === 'conj' || a.prompt.includes('[')
+  /** Frase con hueco: hasta responder, la voz se salta la palabra que falta */
+  const gapped = a.prompt.includes('[')
   const checking = useRef(false)
   const choose = (o: ChoiceOption, i: number) => {
     if (result || checking.current) return
@@ -510,9 +512,8 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
         </div>
       )}
       {a.clip && <ClipPlayer clip={a.clip} done={!!result} />}
-      {rec && <p className="media-credit listen-credit">Voces: {jlptCredit(rec.id)}.</p>}
       {a.speak && !result && <><NoSound />{!rec && <VoiceTip />}</>}
-      {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} />{a.panel.credit && <figcaption className="media-credit">{a.panel.credit}</figcaption>}</figure>}
+      {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} /></figure>}
       {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} tappable={result ? 'revealed' : 'hidden'} /></div>}
       {a.images && <Panels images={a.images} focus={a.focus} small={smallPic(a)} />}
       {named ? (
@@ -523,7 +524,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       ) : a.prompt && (!a.hidePrompt || result) && (
         <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
           {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={ctx} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}
-          {a.promptLang === 'ja' && !a.speak && !a.clip && !a.muted && <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
+          {a.promptLang === 'ja' && !a.speak && !a.clip && !a.muted && (!!result || !gapped || gapParts(a.prompt).length > 0) && <button className="mini-play" onClick={() => (gapped && !result ? speakGap : speak)(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
         </div>
       )}
       {a.context && <p className="context">{a.context}</p>}

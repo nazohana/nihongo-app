@@ -51,7 +51,7 @@ function songAct(song: Song, find: SongFind, listenFirst: boolean): Activity {
 export function aboutSong(song: Song, lyrics = false): Activity {
   const { about } = SONG_QUIZ[song.id]
   return {
-    kind: 'choice', label: '¿De qué trata la canción?', prompt: song.title, promptLang: 'ja', muted: true, panel: { src: `./media/${song.id}.webp`, alt: '', credit: '' }, ...(lyrics && { passage: song.lines.map(lineText).join('\n\n') }),
+    kind: 'choice', label: '¿De qué trata la canción?', prompt: song.title, promptLang: 'ja', muted: true, panel: { src: `./media/${song.id}.webp`, alt: '' }, ...(lyrics && { passage: song.lines.map(lineText).join('\n\n') }),
     options: shuffle([{ text: about.es, lang: 'es' as const, correct: true }, ...about.wrong.map((w) => ({ text: w.es, lang: 'es' as const, correct: false, why: w.why }))]),
     explanation: song.meaning, refs: [{ src: 'text', id: `cancion:${song.id}` }],
   }
@@ -108,7 +108,7 @@ export function buildSong(song: Song): Activity[] {
 function mangaAct(m: MangaPanel): Activity {
   return {
     kind: 'choice', label: `¿Qué ha dicho ${m.who}?`, prompt: m.jp, promptLang: 'ja',
-    panel: { src: `./manga/${m.id}.webp`, alt: m.alt, credit: m.credit },
+    panel: { src: `./manga/${m.id}.webp`, alt: m.alt },
     options: shuffle([{ text: m.es, lang: 'es' as const, correct: true }, ...m.wrong.map((w) => ({ text: w.es, lang: 'es' as const, correct: false, why: w.why }))]),
     explanation: `Dice «${m.es}». ${m.note}`,
     refs: m.words.length ? m.words.flatMap((w) => refsOf(tokenFor(w.jp, w.jp, w.es))).filter((r) => r.src !== 'conj') : phraseRefs(tokenize(m.jp)),

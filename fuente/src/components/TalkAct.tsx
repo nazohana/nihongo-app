@@ -3,7 +3,7 @@ import { playPrize } from '../lib/sounds'
 import { clipTime, playClip, recordedRate, stopClip } from '../lib/songAudio'
 import { getSettings } from '../lib/store'
 import { moodImg } from '../data/spirits'
-import { creditOf, talkById, talkClip, talkSound, type Talk } from '../lib/talks'
+import { talkById, talkClip, talkSound, type Talk } from '../lib/talks'
 import type { Activity } from '../lib/types'
 import { usePageActive } from './Pager'
 import { SELECT_MS, type ActProps } from './Quiz'
@@ -104,7 +104,6 @@ export function TalkAct({ a, result, onAnswer }: ActProps<A>) {
           )
         })}
       </div>
-      {!a.read && <p className="media-credit">Voces: {creditOf(t)}.</p>}
     </>
   )
 }

@@ -2,7 +2,7 @@
 dónde empieza y acaba cada nota de voz, su onda y la huella de su texto (para saber si hay que volver a grabarla).
 Antes hay que tener VOICEVOX ENGINE en marcha en el puerto 50021 (github.com/VOICEVOX/voicevox_engine).
 Uso: pip install soundfile numpy; python3 scripts/conversaciones.py [id…]   (sin ids, solo las nuevas o cambiadas)
-Las voces se pueden usar gratis citando su crédito, «VOICEVOX:nombre», que la app enseña en cada conversación (lib/talks.ts)."""
+Las voces se pueden usar gratis citando su crédito, «VOICEVOX:nombre», que la app enseña en los términos (components/Terms.tsx)."""
 import hashlib, io, json, re, subprocess, sys, tempfile, unicodedata
 from pathlib import Path
 from urllib.parse import quote

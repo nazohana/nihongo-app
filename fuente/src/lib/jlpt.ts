@@ -8,7 +8,6 @@ import { JLPT_PICS, PIC_PLAN } from '../data/jlpt/pics'
 import { JLPT_AUDIO } from '../data/jlpt/audio'
 import { shuffle } from './random'
 import { EXAM_PASS } from './store'
-import { VOICE } from './talks'
 
 type Choice = Extract<Activity, { kind: 'choice' }>
 
@@ -48,11 +47,6 @@ const WHO = { n: '', f: '女{おんな}：', m: '男{おとこ}：' }
 /** Voces grabadas de cada pregunta de escucha: quien narra, la mujer y el hombre. Se turnan, igual que en scripts/voces_jlpt.py */
 export const JLPT_CASTS = [{ n: 'm2', f: 'f2', m: 'm1' }, { n: 'f2', f: 'f1', m: 'm2' }]
 export const jlptParts = (rec: { id: string; parts: number[] }) => rec.parts.map((i) => JLPT_AUDIO[rec.id].t[i])
-/** Crédito obligatorio de las voces */
-export function jlptCredit(id: string) {
-  const [, mondai, i] = id.split('-'), c = JLPT_CASTS[+i % 2]
-  return (mondai === 'hatsuwa' ? [c.m, c.n] : [c.f, c.m, c.n]).map((v) => `VOICEVOX:${VOICE[v]}`).join(', ').replace(/, (?=[^,]*$)/, ' y ')
-}
 
 /** Pregunta a partir de su id: «N5-kanji-3», o «N5-tanbun-1-0» en los textos (texto 1, pregunta 0). */
 export function jlptActivity(id: string): Choice | null {

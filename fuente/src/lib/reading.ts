@@ -20,3 +20,11 @@ export function blankOf(text: string): string | null {
 export function fillBlank(text: string, value: string): string {
   return text.replace(/\[[^\]]*\]/, value)
 }
+
+/** Lo que se puede leer en voz alta de una frase con hueco sin dar la respuesta: lo de antes y lo de después. Una partícula suelta al principio se escribe como suena. */
+export function gapParts(text: string): string[] {
+  return text.split(/\[[^\]]*\]/)
+    .map((p) => toKana(p).replace(/[〜~＿]/g, '').trim())
+    .filter((p) => /[\p{L}\p{N}]/u.test(p))
+    .map((p, i) => (i || text.startsWith('[') ? p.replace(/^([にでと]?)は(?=[\s、])/, '$1わ').replace(/^へ(?=[\s、])/, 'え') : p))
+}
