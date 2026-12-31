@@ -1,5 +1,6 @@
 /** Otra pregunta en lugar de una que no se entiende o está mal (components/Report.tsx): de lo mismo que se practica y sin repetir nada del test. */
 import { TOPIC_WORDS, VOCAB } from '../data/vocab'
+import { CASUAL_CAT } from '../data/casual'
 import { KANA } from '../data/kana'
 import { KANJI } from '../data/kanji'
 import { TOPICS } from '../data/topics'
@@ -57,7 +58,7 @@ export function swapFor(a: Activity, acts: Activity[], { scope, review, topic }:
   if (review && first) use(unitsFromRefs(Object.values(getState().review).map((e) => e.ref).filter((r) => r.src === first.src)))
   if (first) use(...near(first, home, scope.startsWith('voc')))
   use(...(home ? [topicWords(home)] : []), wordsIn(acts))
-  use(vocabUnits(VOCAB.filter((w) => w.src !== 'N4')))
+  use(vocabUnits(VOCAB.filter((w) => w.src !== 'N4' && w.cat !== CASUAL_CAT)))
   const same = new Set<string>(a.refs.map((r) => r.id))
   const kinds = topic ? PLACEMENT_KINDS : undefined
   for (const { units, repeat } of lists) {

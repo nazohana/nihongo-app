@@ -62,6 +62,8 @@ export interface VocabWord {
   /** origen: MN1 = Minna lección 1, M3 = Marugoto lección 3 */
   src?: string
   note?: string
+  /** Frase de ejemplo (las coloquiales) */
+  ex?: { jp: string; es: string }
   /** Grupo del verbo */
   g?: 1 | 2 | 3
   /** Verbo sin voluntad (llover, terminar…): no admite deseo, propuesta, orden… */

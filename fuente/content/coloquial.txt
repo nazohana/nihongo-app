@@ -1,0 +1,42 @@
+// Expresiones coloquiales: categoría de Vocabulario y ejercicios de los Reels (data/casual.ts).
+// japonés | español | I (informal) o N (vale con cualquiera) | matiz, sin punto final | dónde se oye: completa «¿Qué…?» | frase | su traducción | tres falsas, separadas por « / »
+// Dos que se puedan confundir deben compartir un significado entero («muy» en めっちゃ y 超): así nunca salen juntas como opciones.
+めっちゃ|muy; un montón|I|viene de Kansai, pero hoy se dice en todo Japón|te dice un amigo al probar un plato|めっちゃ おいしい！|¡Está buenísimo!|¡Quema mucho! / ¡Le falta sal! / ¡Qué poco hay!
+超{ちょう}|súper; muy|I|va siempre delante: 超{ちょう} かわいい, «súper mono»|te dice un amigo en un parque de atracciones|超{ちょう} 楽{たの}しい！|¡Es súper divertido!|¡Es muy caro! / ¡Hay mucha cola! / ¡Me da mucho miedo!
+気持{きも}ち|sentimiento; sensación|N|también es «intención» o «detalle»: 気持{きも}ちだけで うれしい es «con la intención me basta»|te dice un amigo cuando le cuentas algo|気持{きも}ちは わかる。|Entiendo cómo te sientes.|Eso no es verdad. / No sé qué hacer. / Cuéntamelo mañana.
+気持{きも}ちいい|agradable; qué gusto|N|lo contrario es 気持{きも}ち悪{わる}い: tener náuseas o dar asco|te dice un amigo en un onsen|温泉{おんせん}、気持{きも}ちいい！|¡Qué gusto de onsen!|¡Qué lleno está el onsen! / ¡Qué lejos está el onsen! / ¡Cómo quema el onsen!
+確{たし}かに|es verdad; tienes razón|N|con un jefe es mejor おっしゃる 通{とお}りです|te dice un amigo cuando das tu opinión|確{たし}かに、そうだね。|Es verdad, tienes razón.|No estoy nada de acuerdo. / No te he oído bien. / Prefiero no opinar.
+本当{ほんとう}|verdad; en serio; de verdad|N|al hablar se acorta mucho: ほんと|te dice un amigo cuando le das una noticia|え、本当{ほんとう}？|¿De verdad?|¿Quién? / ¿Otra vez? / ¿Cuándo?
+本当{ほんとう}に|de verdad; realmente|N||te dice un amigo cuando le ayudas|本当{ほんとう}に ありがとう。|Gracias, de verdad.|Perdona, de verdad. / Gracias, pero no. / De nada, hombre.
+マジで|en serio; de verdad|I|solo entre amigos|te dice un amigo cuando le das una noticia|え、マジで？|¿En serio?|¿Dónde? / ¿Quién? / ¿Otra vez?
+ガチで|de verdad; a tope|I|más fuerte y más juvenil que マジで|te dice un amigo después del gimnasio|ガチで 疲{つか}れた。|De verdad que no puedo más.|De verdad que me ha gustado. / De verdad que tengo prisa. / De verdad que tengo hambre.
+なるほど|ya veo; claro|N|a un jefe o a un cliente puede sonarle a que le das el visto bueno: mejor そうなんですね|te dice un amigo cuando le explicas algo|なるほど、そういうことか。|Ah, claro, ya lo entiendo.|No he entendido nada. / Eso no puede ser. / Explícamelo otra vez.
+そっか|vale; ya veo|I|es そうか dicho rápido|te dice un amigo cuando no puedes ir a su fiesta|そっか、残念{ざんねん}だね。|Vaya, qué pena.|Vaya, qué bien. / Vaya, qué tarde es. / Vaya, qué susto.
+そうなんだ|no lo sabía; ya veo|I|con desconocidos o en el trabajo, そうなんですね|te dice un amigo cuando le cuentas una curiosidad|へえ、そうなんだ。|Anda, no lo sabía.|Eso ya lo sabía. / Eso es mentira. / Eso no me interesa.
+うそ|¡no me digas!; mentira|I|entre amigos es sorpresa, no te llaman mentiroso|te dice una amiga cuando te ha tocado la lotería|うそ！信{しん}じられない。|¡No me digas! No me lo creo.|¡Qué envidia! Invítame. / ¡Enhorabuena! Me alegro. / ¡Cuidado! No lo pierdas.
+まさか|no puede ser; ¡no me digas!|N||te dice un amigo cuando le cuentas algo increíble|まさか！冗談{じょうだん}でしょ？|¡No puede ser! Es broma, ¿no?|¡Ya lo sabía! Era fácil, ¿no? / ¡Qué bien! Es gratis, ¿no? / ¡Qué pena! Es tarde, ¿no?
+やばい|tremendo; qué fuerte|I|vale para lo malo y para lo buenísimo: según el tono|te dice un amigo mirando el reloj|やばい、遅刻{ちこく}する！|¡Ay, que llego tarde!|¡Bien, aún hay tiempo! / ¡Anda, se ha parado! / ¡Mira, es nuevo!
+最高{さいこう}|genial; lo mejor|N||te dice un amigo en un restaurante|この 店{みせ}、最高{さいこう}！|¡Este sitio es genial!|¡Este sitio es carísimo! / ¡Este sitio está vacío! / ¡Este sitio es muy pequeño!
+最悪{さいあく}|horrible; lo peor|I||te dice un amigo mirando por la ventana|また 雨{あめ}？最悪{さいあく}！|¿Otra vez llueve? ¡Qué horror!|¿Ya no llueve? ¡Qué bien! / ¿Está nevando? ¡Qué bonito! / ¿Hace sol? ¡Vámonos!
+微妙{びみょう}|regular; no me convence|I|en el diccionario es «sutil»; al hablar, una forma suave de decir que algo no gusta|te dice un amigo al salir del cine|映画{えいが}、ちょっと 微妙{びみょう}。|La película no me convence.|La película me ha encantado. / La película ya la había visto. / La película es muy corta.
+まあまあ|así así; ni bien ni mal|N||te dice un amigo después de un examen|テスト、まあまあだった。|El examen me ha ido así así.|El examen me ha ido genial. / El examen es mañana. / El examen lo he suspendido.
+別{べつ}に|nada en especial; me da igual|I|dicho solo y sin más, suena seco|te dice un amigo cuando le pides perdón por algo pequeño|別{べつ}に いいよ。|No pasa nada, me da igual.|Que no se repita. / Me ha dolido mucho. / Ya hablaremos mañana.
+やっぱり|al final; ya me lo imaginaba|N|más corto e informal: やっぱ|te dice un amigo mirando la carta|やっぱり、これに する。|Al final me quedo con este.|Lo que tú quieras. / Aún no lo he decidido. / Este ya lo he probado.
+とりあえず|de momento; para empezar|N||te dice un amigo al sentaros en una izakaya|とりあえず、ビール！|¡Para empezar, cerveza!|¡Otra ronda de cerveza! / ¡Nada de cerveza! / ¡La última cerveza!
+なんか|como que…; no sé…|I|muletilla: quita fuerza a lo que se dice|te dice un amigo después de comer|なんか、眠{ねむ}い。|No sé, como que tengo sueño.|No sé, como que me duele. / No sé, como que tengo sed. / No sé, como que hace frío.
+なんとなく|más o menos; sin saber por qué|N||te dice un amigo cuando le explicas algo difícil|なんとなく わかる。|Más o menos lo pillo.|Lo entiendo perfectamente. / No entiendo ni una palabra. / Ya me lo habías contado.
+えっと|a ver…; eh…|N|para ganar tiempo mientras se piensa|te dice un amigo buscando el restaurante|えっと、どこだっけ？|A ver… ¿dónde era?|A ver… ¿cuánto era? / A ver… ¿quién era? / A ver… ¿a qué hora era?
+もちろん|por supuesto; claro|N||te dice un amigo cuando le invitas|もちろん、行{い}くよ！|¡Claro que voy!|¡No puedo ir! / ¡Ya veremos! / ¡Me voy ya!
+楽{たの}しみ|ganas; ilusión|N|más educado: 楽{たの}しみに して います|te dice un amigo la noche antes de un viaje|明日{あした}が 楽{たの}しみ！|¡Qué ganas de que sea mañana!|¡Mañana no puedo ir! / ¡Mañana hay que madrugar! / ¡Hasta mañana!
+うらやましい|qué envidia|N|es envidia sana|te dice un amigo cuando te vas de vacaciones|いいな、うらやましい！|¡Qué bien, qué envidia!|¡Qué pena, no te vayas! / ¡Qué caro, no puedo! / ¡Qué lejos, ten cuidado!
+ずるい|no es justo; tramposo|I||te dice tu hermana cuando te comes el último pastel|一人{ひとり}だけ ずるい！|¡Solo para ti no es justo!|¡Buen provecho! / ¡Te va a sentar mal! / ¡Ese lo he hecho yo!
+さすが|se nota quién eres; cómo no|N|elogio para alguien de quien ya se espera lo mejor|te dice un amigo cuando te sale muy bien algo|さすが！上手{じょうず}だね。|¡Cómo se nota que sabes!|¡La próxima vez saldrá mejor! / ¡Déjame probar a mí! / ¡Hazlo más despacio!
+意外{いがい}と|más de lo que parece; sorprendentemente|N||te dice un amigo mirando un precio|意外{いがい}と 安{やす}いね。|Es más barato de lo que pensaba.|Es más caro de lo que pensaba. / Es más grande de lo que pensaba. / Aquí no pone el precio.
+いい感{かん}じ|buena pinta; genial|I||te dice un amigo al ver tu dibujo|いい感{かん}じだね。|Tiene muy buena pinta.|No entiendo qué es. / Le falta color. / ¿Me lo regalas?
+面倒{めんどう}くさい|qué pereza; pesado|I|más corto: めんどくさい|te dice un amigo a la hora de cenar|料理{りょうり}、面倒{めんどう}くさい。|Qué pereza cocinar.|Me encanta cocinar. / Hoy cocinas tú. / No sé cocinar.
+だるい|sin fuerzas; qué pereza|I|también cuando se está incubando algo|te dice un amigo un lunes por la mañana|今日{きょう}は だるい。|Hoy estoy sin fuerzas.|Hoy estoy muy contento. / Hoy no trabajo. / Hoy llego tarde.
+むかつく|dar rabia; cabrear|I|es fuerte: solo con gente de confianza|te dice un amigo cuando pierde una partida|ああ、むかつく！|¡Ah, qué rabia!|¡Ah, qué risa! / ¡Ah, qué sueño! / ¡Ah, qué alivio!
+ウケる|qué risa; hacer gracia|I||te dice una amiga al ver un vídeo de gatos|それ、ウケる！|¡Eso es para partirse!|¡Eso me da pena! / ¡Eso ya lo he visto! / ¡Eso está trucado!
+ダサい|hortera; cutre|I|puede ofender|te dice tu hermana cuando te ve la camisa|その 服{ふく}、ダサい。|Esa ropa es hortera.|Esa ropa te queda grande. / Esa ropa es muy cara. / Esa ropa está sucia.
+お疲{つか}れ|buen trabajo; hasta luego|I|a un superior, お疲{つか}れ様{さま}です|te dice un compañero al salir del trabajo|お疲{つか}れ！また 明日{あした}。|¡Buen trabajo! Hasta mañana.|¡Date prisa! Es tarde. / ¡Espérame! Ya voy. / ¡Ven aquí! Hay más.
+ドンマイ|no pasa nada; ánimo|I|del inglés «don’t mind», pero es japonés: en inglés no se dice así|te dice un amigo cuando fallas un gol|ドンマイ！次{つぎ}が あるよ。|¡No pasa nada! Habrá más.|¡Qué golazo! Otro más. / ¡Eso ha sido trampa! Repite. / ¡Se acabó! Me voy a casa.

@@ -84,6 +84,8 @@ th { background: var(--bg); }
 .li-title { font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.25; }
 .li-title.word { font-size: max(10px, calc(22px + var(--fs, 0px))); font-weight: 500; }
 .li-sub { color: var(--muted); font-weight: 500; font-size: max(10px, calc(13.5px + var(--fs, 0px))); }
+.li-ex { margin-top: 6px; font-size: max(14px, calc(17px + var(--fs, 0px))); }
+.li-ex small { display: block; color: var(--muted); font-weight: 500; font-size: max(10px, calc(13.5px + var(--fs, 0px))); }
 .li-meta { color: var(--muted); font-weight: 500; font-size: max(10px, calc(13.5px + var(--fs, 0px))); }
 .num { width: 36px; height: 36px; border-radius: 18px; background: var(--red-soft); color: var(--red); display: grid; place-items: center; font-weight: 700; }
 .chev { color: var(--muted); font-size: max(10px, calc(26px + var(--fs, 0px))); }
