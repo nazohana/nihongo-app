@@ -161,8 +161,12 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     else keepUnfinished({ ...spec, placement: plan.topics, saved: save })
   }, [jlptLevel, ending, waiting, results, idx, score, spec])
   const cantHear = () => { setAudioOff(true); stopSpeaking(); setActs((l) => [...l.slice(0, idx), ...noAlt(l.slice(idx))]) }
-  /** Vuelve a poner con audio las preguntas de este test que quedan por responder. */
-  const hearAgain = () => { setAudioOff(false); const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...plan.acts.slice(from)]) }
+  /** Al volver el audio, con «Reactivar» o al volver a la app, las preguntas de este test que quedan por responder lo recuperan. */
+  const wasOff = useRef(audioOff)
+  useEffect(() => {
+    if (wasOff.current && !audioOff) { const from = results[idx] ? idx + 1 : idx; setActs((l) => [...l.slice(0, from), ...plan.acts.slice(from)]) }
+    wasOff.current = audioOff
+  }, [audioOff])
 
   const closeFlag = useCallback(() => setFlag(null), [])
   // Taiko al salir el espíritu en el resultado, se suba o no de nivel, y encima la capa de lo que esté haciendo (layerOf). El Test JLPT tiene el suyo. Se corta al seguir, para no pisar la barra ni los premios.
@@ -371,7 +375,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
           {a.kind === 'choice' && a.section && <p className="jlpt-section"><Ja text={a.section.title} /></p>}
           <h2 className="act-label"><Es text={a.label} /></h2>
           {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} result={result} onAnswer={answer} />}
-          {audioOff && <p className="muted audio-off">Audio desactivado hasta que cierres la app. <button className="link" onClick={hearAgain}>Reactivar</button></p>}
+          {audioOff && <p className="muted audio-off">Audio desactivado hasta que salgas de la app. <button className="link" onClick={() => setAudioOff(false)}>Reactivar</button></p>}
           {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'song' && <SongAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'talk' && <TalkAct a={a} result={result} onAnswer={answer} />}

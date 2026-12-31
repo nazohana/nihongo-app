@@ -509,11 +509,12 @@ export function recordExam(level: 'N5' | 'N4', pct: number, jlpt?: { pass: boole
   })
 }
 
-/** «No puedo escuchar»: desactiva el audio hasta que se cierre la app. */
+/** «No puedo escuchar»: desactiva el audio hasta que se cierre la app o se vuelva a ella desde otra. */
 let audioOff = false
 const audioListeners = new Set<() => void>()
 export const isAudioOff = () => audioOff
 export function setAudioOff(v: boolean) { audioOff = v; audioListeners.forEach((l) => l()) }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && audioOff) setAudioOff(false) })
 export function useAudioOff() {
   return useSyncExternalStore((l) => { audioListeners.add(l); return () => audioListeners.delete(l) }, () => audioOff)
 }
