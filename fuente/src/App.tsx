@@ -35,7 +35,7 @@ import { BuyModal } from './components/Shop'
 import { ComicReader } from './components/Comic'
 import { InviteModal } from './components/Invite'
 import { arrival } from './lib/invite'
-import type { Reel } from './lib/reels'
+import { ReelsFeed } from './components/ReelsFeed'
 import { MissionIntro } from './components/Mission'
 
 const TABS = [
@@ -105,9 +105,6 @@ export default function App({ ready }: { ready: boolean }) {
     else setHome((h) => ({ ...h, [id]: (h[id] ?? 0) + 1 }))
     document.querySelector('.content:not([hidden])')?.scrollTo(0, 0)
   }
-  /** Lecciones con las que se entra en Reels desde la fila de Home. `n` cambia cada vez */
-  const [reels, setReels] = useState<{ reels: Reel[]; n: number }>()
-  const openReels = (list: Reel[]) => { go('reels'); setReels((r) => ({ reels: list, n: (r?.n ?? 0) + 1 })) }
   /** La Ruta, en la carta que toca */
   const openRoute = () => { go('ruta'); setHome((h) => ({ ...h, ruta: (h.ruta ?? 0) + 1 })) }
   /** Sección de Home en la que está lo que se acaba de comprar. `n` cambia cada vez */
@@ -147,8 +144,8 @@ export default function App({ ready }: { ready: boolean }) {
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
-          {t.id === 'temas' && <TopicsTab start={begin} seen={tab === 'temas'} onReels={openReels} home={home.temas} open={topicFor('temas')} place={place} kanji={kanji} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
-          {t.id === 'reels' && <TopicsTab reels from={reels} start={begin} home={home.reels} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => go('ranking')} onAccount={openAccount} />}
+          {t.id === 'temas' && <TopicsTab start={begin} seen={tab === 'temas'} onReels={() => go('reels')} home={home.temas} open={topicFor('temas')} place={place} kanji={kanji} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
+          {t.id === 'reels' && <ReelsFeed start={begin} home={home.reels} seen={tab === 'reels' && !quiz} />}
           {t.id === 'ruta' && <RouteTab start={begin} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'ranking' && <RankingView start={begin} dare={dare} onProfile={openProfile} onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={begin} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} part={part} setPart={setPart} />}
