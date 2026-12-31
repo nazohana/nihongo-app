@@ -45,16 +45,16 @@
 .trip-clouds { position: absolute; top: calc(100% - var(--wide) * .058 + 34px); left: 0; width: 100%; height: auto; min-height: 134px; /* hasta la barra, también en los móviles más estrechos */ object-fit: cover; object-position: 50% 0; pointer-events: none; }
 .trip-foot img { display: block; width: 100%; height: auto; }
 
-/* Mientras llegan los dibujos: el mapa, un solo fondo gris de lado a lado; las cartas y sus nombres, en gris (los grises de skeleton.css). Las que faltan al moverse por el mapa, igual */
-.page.route, .route-map > :is(img, .trip-foot), .lands, .route-line, .land img { transition: background-color .3s, opacity .3s; }
-.page.route.is-loading { background-color: #d8d5cf; animation: map-beat 1.5s ease-in-out infinite; }
+/* Mientras llegan los dibujos: el mapa, un solo paisaje gris de lado a lado (scripts/mapa_gris.py), que se repite cada dos anchos del mapa; las cartas y sus nombres, en gris (los grises de skeleton.css). Las que faltan al moverse por el mapa, igual */
+.page.route.is-loading, .land-wait { background: #d8d5cf url(./mapa-gris.svg) 50% 0 / calc(var(--wide) * 2) auto; }
+.page.route.is-loading { animation: map-beat 1.5s ease-in-out infinite; }
 .is-loading :is(.lands, .trip-top, .trip-foot, .trip-clouds, .route-line), .land img:not([data-in]) { opacity: 0; }
-.land-wait { position: absolute; top: 0; left: -100vw; right: -100vw; background: #d8d5cf; }
+.land-wait { position: absolute; top: 0; left: -100vw; right: -100vw; }
 .land:not(:has(img:not([data-in]))) .land-wait { display: none; }
-.step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-tile { border-color: #aca8a1 !important; border-radius: var(--corner, 15px) !important; background: #bdb9b2 !important; box-shadow: none !important; }
+.step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-tile { border-color: #98938a !important; border-radius: var(--corner, 15px) !important; background: #aeaaa2 !important; box-shadow: none !important; }
 .step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-tile::before, .step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-tile.step-tile.step-tile::after { display: none; }
 .step:is(.is-loading *, :has(.step-tile img:not([data-in]))) :is(.step-tile > *, .step-roof, .grade) { visibility: hidden; }
-.step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-name { border-image-source: none !important; border-radius: 6px; background: #bdb9b2 !important; color: transparent; filter: none !important; }
+.step:is(.is-loading *, :has(.step-tile img:not([data-in]))) .step-name { border-image-source: none !important; border-radius: 6px; background: #aeaaa2 !important; color: transparent; filter: none !important; }
 @keyframes map-beat { 50% { background-color: #e2dfd9; } }
 
 /* Punto del camino: una ficha cuadrada con canto, como la del test, y el nombre debajo */
