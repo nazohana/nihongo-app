@@ -23,8 +23,11 @@ export const boostProduct = (n: Boost, day = nextBoost()): Item => ({
   thanks: boostJoy(n, day),
 })
 
+/** El protector de racha con el fuego en movimiento (scripts/protector.py); quieto, para quien pide menos animaciones */
+export const SHIELD_ART = `./shop/protector${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : '-fuego'}.webp`
+
 export const protectorProduct = (): Item => ({
-  key: protectorKey(), price: PRICES.streak, img: './shop/protector.webp', title: 'Protector de racha', note: 'Puedes guardar varios',
+  key: protectorKey(), price: PRICES.streak, img: SHIELD_ART, title: 'Protector de racha', note: 'Puedes guardar varios',
   text: 'Mantiene tu racha un día que no estudies. Se gasta solo y no caduca.', thanks: 'Se usará solo el día que no estudies. Lo verás en tu calendario de racha.',
 })
 
