@@ -63,7 +63,7 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { BADGE_WEEKS } from '../data/badges'
 import { EXPERIENCES_OPEN, LEVEL_AVATARS, PRAYERS, PRICES, releasedAvatars } from '../data/shop'
 import { addDays, PIECES, piecesIn, weekBadge, weekDays, weekOf } from './badges'
-import { CHANGE_DAY, getState, markSeen, notifyTestRecorded, streakDays, studyDay, update, useStore, type State } from './store'
+import { CHANGE_DAY, getState, notifyTestRecorded, streakDays, studyDay, update, useStore, type State } from './store'
 
 type Ledger = State['pearls']
 const BUY = 'compra/'
@@ -146,7 +146,7 @@ const PROTECTOR = `${BUY}protector/`
 export const protectorKey = (at = Date.now()) => `${PROTECTOR}${at}`
 /** El gratis de este mes */
 const saverKey = (day = studyDay()) => `${SAVER}${day.slice(0, 7)}`
-/** Suma el gratis de este mes, sin avisar: lo cuenta el globo rojo. La clave es la del mes, así que con varios dispositivos sigue siendo uno. Quien estrena la app lo recibe con su primer día de estudio. */
+/** Suma el gratis de este mes, sin avisar. La clave es la del mes, así que con varios dispositivos sigue siendo uno. Quien estrena la app lo recibe con su primer día de estudio. */
 export function giveMonthProtector() {
   const s = getState(), key = saverKey()
   if (!s.days.length || key in s.pearls) return
@@ -159,9 +159,6 @@ export function protectors({ days, pearls: p }: Progress) {
   const used = Object.keys(p).filter((k) => (k.startsWith(SHIELD) ? !days.includes(k.slice(SHIELD.length)) : k.startsWith(`${BUY}racha/`) && !p[k]))
   return Math.max(0, got(p).length - used.length)
 }
-/** Los conseguidos desde la última vez que se abrió la sección de la racha y que siguen sin gastar: los avisa un globo rojo */
-export const newProtectors = (s: Progress & Pick<State, 'seen'>) => Math.min(protectors(s), got(s.pearls).filter((k) => !s.seen.includes(k)).length)
-export const seeProtectors = () => { const s = getState(); got(s.pearls).filter((k) => !s.seen.includes(k)).forEach(markSeen) }
 
 /** Si la racha se ha cortado y hay protectores para todos los días que faltan, los gasta y dice cuántos y con qué racha se queda. Si no llegan, no gasta ninguno. */
 export function protectStreak(): { used: number; streak: number } | null {

@@ -3,13 +3,13 @@ import type { StartQuiz } from '../App'
 import { adherence, longestStreak } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { nextLesson } from '../lib/lesson'
-import { newProtectors, protectors, seeProtectors, useDone } from '../lib/pearls'
+import { protectors, useDone } from '../lib/pearls'
 import { CHANGE_DAY, streakDays, streakRun, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { monthCells, monthLabel } from '../lib/year'
 import { Notice } from './Notice'
 import { Sheet } from './Sheet'
-import { Badge, Header, Icon } from './ui'
+import { Header, Icon } from './ui'
 import './calendar.css'
 
 const WEEK = [['L', 'lunes'], ['M', 'martes'], ['X', 'miércoles'], ['J', 'jueves'], ['V', 'viernes'], ['S', 'sábado'], ['D', 'domingo']]
@@ -26,21 +26,14 @@ function monthsBetween(from: string, to: string) {
   return out
 }
 
-/** Globo rojo con los protectores de racha nuevos, hasta que se abre esta sección */
-export function ProtectorBadge() {
-  const n = useStore(newProtectors)
-  return n ? <Badge n={n} label={`${n} ${n === 1 ? 'protector de racha nuevo' : 'protectores de racha nuevos'}`} /> : null
-}
-
-/** Racha en el centro de la barra superior: la llama está triste hasta que se termina el primer test del día o las preguntas de los reels (DAY_REELS). */
+/** Racha en el centro de la barra superior: la llama está triste hasta que se termina el primer test del día o las preguntas de los reels (DAY_REELS). Nunca lleva badge, tampoco por un protector nuevo. */
 export function StreakChip({ onClick }: { onClick: () => void }) {
   const { days, saved } = useDone()
   const done = days.includes(useToday())
   const n = streakDays(days, saved)
-  const fresh = useStore(newProtectors)
   return (
-    <button className="streak-chip" onClick={onClick} aria-label={`Racha de ${plural(n)}. ${fresh ? 'Tienes un protector de racha nuevo. ' : ''}${done ? 'Hoy ya has estudiado' : 'Hoy aún no has estudiado'}. Ver el calendario`}>
-      <Icon key={String(done)} name={done ? 'racha' : 'racha-triste'} size={34} /><span>{n}</span><ProtectorBadge />
+    <button className="streak-chip" onClick={onClick} aria-label={`Racha de ${plural(n)}. ${done ? 'Hoy ya has estudiado' : 'Hoy aún no has estudiado'}. Ver el calendario`}>
+      <Icon key={String(done)} name={done ? 'racha' : 'racha-triste'} size={34} /><span>{n}</span>
     </button>
   )
 }
@@ -64,8 +57,7 @@ export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onS
   const longest = useMemo(() => longestStreak({ days: done, saved }), [done, saved])
   const state = useStore((s) => s)
   const lesson = useMemo(() => nextLesson(state), [state])
-  const shields = useStore(protectors), fresh = useStore(newProtectors)
-  useEffect(() => { if (fresh) seeProtectors() }, [fresh])
+  const shields = useStore(protectors)
   const [info, setInfo] = useState(false)
   const end = useRef<HTMLDivElement>(null)
   useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [])

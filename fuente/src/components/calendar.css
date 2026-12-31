@@ -42,8 +42,6 @@
 .shield-info { text-align: center; line-height: 1.5; }
 .shield-info p { max-width: 460px; margin: 12px auto 0; }
 .shield-info .btn.wide { margin-top: 24px; }
-/* Sobre la llama: a la derecha del número está el icono de repaso */
-.streak-chip .badge { top: -5px; left: 20px; }
 @media (max-width: 600px) {
   .cal-month { padding: 12px 10px 10px; }
   .cal-head .jp-sub { display: none; }
