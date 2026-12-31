@@ -7,6 +7,8 @@
 .weekly-karaoke .weekly-top { height: calc(var(--art) * .4732 + 83px); }
 .topic-grid:has(+ .weekly-karaoke) { --line: .0446; }
 .weekly-karaoke { --tall: .4732; --line: .0446; --bg-top: #e33d23; color: #fff6e6; }
+/* Para desbloquear otras tres. Su dibujo tampoco lleva fondo */
+.weekly-desbloqueo { --line: .0725; --bg-top: #46366f; color: #fff6e6; }
 .weekly-misiones { --line: .0586; --bg-top: #b94a14; color: #fff6e6; }
 /* El animal de la zona de la Ruta en la que se está: su dibujo no lleva fondo */
 .weekly-japon { --line: .07; --bg-top: #34658f; color: #fff6e6; }
@@ -67,12 +69,9 @@
 .weekly-card.locked .sub-img img:not(.ico) { filter: grayscale(1) brightness(.7); }
 .weekly-lock { position: absolute; inset: 24px 0 0; display: grid; place-items: center; }
 .sub-img .weekly-lock .ico { position: static; width: 44px; height: 44px; object-fit: contain; }
-/* En la página de las misiones, el cambio va bajo su tarjeta */
+/* La página de las misiones */
 .missions-left { margin: 0 0 12px; }
-.mission-cell { display: flex; flex-direction: column; gap: 8px; }
-.mission-cell .sub-card { flex: 1 0 auto; width: 100%; }
-.mission-cell .btn { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.week-list:has(.mission-cell) { gap: 16px 12px; }
+.missions-new { margin: 28px 0 12px; scroll-margin-top: 80px; }
 /* La página de cada sección */
 .week-list { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
 .week-left { margin: 0 0 12px; }
@@ -135,8 +134,8 @@
 /* El texto queda sobre la trama y también sobre .weekly-open: deja pasar el toque, menos en sus botones */
 .weekly-top > .weekly-trama ~ .weekly-text { z-index: 1; pointer-events: none; }
 .weekly-text button { pointer-events: auto; }
-.weekly-japon .weekly-trama { z-index: 0; }
-.weekly-japon .weekly-fill img { z-index: 1; }
+:is(.weekly-japon, .weekly-desbloqueo) .weekly-trama { z-index: 0; }
+:is(.weekly-japon, .weekly-desbloqueo) .weekly-fill img { z-index: 1; }
 /* El bocadillo de la derecha llega a la esquina: el dibujo se mete un poco y se funde con el fondo */
 .weekly-vocabulario { --in: 16px; }
 .weekly-vocabulario.weekly-solo .weekly-top > img, .weekly-vocabulario .weekly-fill :is(img, .weekly-trama) { translate: calc(-1 * var(--in)); }

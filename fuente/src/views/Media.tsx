@@ -1,8 +1,7 @@
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, useRef, type ReactNode } from 'react'
 import type { StartQuiz } from '../App'
 import { Deadline } from '../components/Deadline'
 import { cardOf } from '../components/NextStop'
-import { Price } from '../components/Pearls'
 import { WeeklyCard, WeeklyModule, type CardProps } from '../components/Weekly'
 import { HeroHeader } from '../components/ui'
 import { ZONE_ABOUT } from '../data/about'
@@ -10,7 +9,7 @@ import { PRICES } from '../data/shop'
 import { ZONES, zoneOfTheme, type Zone } from '../data/route'
 import { addDays, dayName, weekOf } from '../lib/badges'
 import { isMoreDone, missionSpec, moreKey, moreSpec, songSpec, storySpec } from '../lib/extras'
-import { aceOf, catSpec, missionsOf, myDuels, REST, scriptSpec, swapFor, weeklyCat, weeklyScript, worstStep, zoneAfter, type Mission } from '../lib/missions'
+import { aceOf, catSpec, missionsOf, myDuels, scriptSpec, unlockKeys, weeklyCat, weeklyScript, worstStep, zoneAfter, type Mission } from '../lib/missions'
 import { duelTest, liveDuel } from '../lib/duels'
 import { askBuy } from '../lib/pearls'
 import { patternOf } from '../lib/pattern'
@@ -69,8 +68,6 @@ function useMonth(place: WeeklyPlace, start: StartQuiz): Month {
 const Card = ({ item, left, now, tag, ace, text = item.es === item.title ? item.about : `${item.es}. ${item.about}` }: { item: Item; left?: Left; ace?: number; /** La semana, si es la de ahora y se dice cuánto queda */ now?: string; tag: string; text?: string }) => (
   <WeeklyCard left={left} img={item.img} tag={item.done ? '✓ Hecha' : tag} place={item.zone} title={item.title} text={text} done={item.done} pct={item.pct} week={now} ace={ace} onOpen={item.open} />
 )
-/** Sin las lecturas de los kanji */
-const plain = (x: string) => x.replace(/\{[^}]*\}/g, '')
 const itemOf = ({ week, weeks }: Month) => weeks.find((x) => x.week === week)!.item
 
 /** La clave de su test a medias */
@@ -79,7 +76,7 @@ const keyIn = (place: WeeklyPlace, { key }: Item) => (place === 'karaoke' ? 'son
 /** A dónde llevan las misiones */
 interface MissionActs { start: StartQuiz; onRoute: () => void; onRanking: () => void }
 /** Cómo se presenta una misión: su tarjeta y lo que hace al tocarla */
-function missionCard({ kind, id, goal, done }: Mission, state: State, week: string, { start, onRoute, onRanking }: MissionActs): Pick<CardProps, 'img' | 'art' | 'tag' | 'title' | 'text' | 'onOpen'> {
+function missionCard({ kind, id, goal, done, since }: Mission, state: State, week: string, { start, onRoute, onRanking }: MissionActs): Pick<CardProps, 'img' | 'art' | 'tag' | 'title' | 'text' | 'onOpen'> {
     if (kind === 'practicas') {
       const step = stepNow(state) ?? worstStep(state), { img, art } = cardOf(step)
       return { tag: 'Ruta', img, art, title: `Haz ${goal} prácticas de la Ruta`, text: <>Cuenta cualquier lección. Te toca «{step.kind === 'grammar' ? step.name : `${step.name}: ${step.topic.title}`}».</>, onOpen: onRoute }
@@ -89,7 +86,7 @@ function missionCard({ kind, id, goal, done }: Mission, state: State, week: stri
       return { tag: 'Ruta', img: `./cards/zona-${zone.id}.webp`, title: after ? `Avanza hasta la siguiente lección en ${zone.name}` : `Supera la ruta de ${zone.name}`, text: `Aprueba el ${testName(topic)}: «${topic.title}».`, onOpen: onRoute }
     }
     if (kind === 'duelo') {
-      const live = liveDuel(state.duels), mine = live?.by === 'yo', last = myDuels(state, week)[0]
+      const live = liveDuel(state.duels), mine = live?.by === 'yo', last = myDuels(state, week, since)[0]
       const text = done ? '¡Has ganado el duelo!' : live && !mine ? `Antes tienes que responder al reto de ${live.rival.name}.` : live ? (live.mine ? `Esperando el resultado de ${live.rival.name}.` : `Haz tu test contra ${live.rival.name}.`) : last?.end ? (last.declined ? `${last.rival.name} no ha aceptado. Reta a otro rival.` : `Esta vez no ha podido ser contra ${last.rival.name}. Reta a otro rival.`) : 'Elige un rival y acierta más preguntas en el test.'
       return { tag: 'Ranking', img: './duelo/vs.webp', art: patternOf('t07'), title: '¡Reta a otro jugador en el ranking y gana!', text, onOpen: () => (mine && !live.mine ? start(duelTest(live)) : onRanking()) }
     }
@@ -127,27 +124,21 @@ export function MissionsSection({ onOpen, ...acts }: MissionActs & { onOpen: () 
   )
 }
 
-/** Su página: las tres de la semana, y cada una que no esté hecha se puede cambiar por otra al azar */
+/** Su página: las tres de la semana y, debajo, otras tres por perlas. Las nuevas se suman a las primeras. */
 export function MissionsView({ onBack, ...acts }: MissionActs & { onBack: () => void }) {
-  const week = weekOf(useToday()), state = useStore((s) => s), list = useMemo(() => missionsOf(state, week).map((mission) => ({ mission, swap: swapFor(state, week, mission.kind) })), [state, week])
-  const pending = list.some(({ mission }) => !mission.done), some = list.some((x) => x.swap)
-  const change = (mission: Mission, { mission: next, key }: NonNullable<ReturnType<typeof swapFor>>) => {
-    const now = missionCard(mission, state, week, acts), then = missionCard(next, state, week, acts)
-    askBuy({ key, price: PRICES.swap, verb: 'Cambiar', title: 'Cambiar misión', img: now.img, after: then.img, text: `Tu misión de ${now.tag.toLowerCase()} «${plain(now.title)}» se cambia por otra al azar y no vuelve a salir en las próximas ${REST} semanas.`,
-      done: '¡Misión cambiada!', thanks: `Tu nueva misión es de ${then.tag.toLowerCase()}: «${plain(then.title)}».` })
-  }
+  const week = weekOf(useToday()), state = useStore((s) => s), list = useMemo(() => missionsOf(state, week), [state, week])
+  const first = list.filter((m) => m.since === undefined), more = list.filter((m) => m.since !== undefined), fresh = useRef<HTMLHeadingElement>(null)
+  const cards = (some: Mission[]) => <div className="week-list">{some.map((m) => <MissionCard key={m.kind} mission={m} week={week} {...acts} />)}</div>
+  const unlock = () => askBuy({ ...unlockKeys(week), unlock: 'misiones', price: PRICES.missions, img: './media/desbloqueo-suelto.webp', title: 'Tres misiones nuevas', thanks: '',
+    text: 'Se suman a las que ya tienes y dan los mismos premios. Tienen la misma duración que las previas: acaban el lunes a las 0:00.',
+    go: { label: '', run: () => fresh.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }) } })
   return (
     <SectionPage title="Misiones semanales" jp="今週{こんしゅう}のミッション" img="misiones" lead="Cada una te da el triple de experiencia y un omamori dorado. El lunes llegan otras tres." onBack={onBack}>
       <div className="missions-left"><Deadline weekly last={addDays(week, 6)} /></div>
-      <div className="week-list">
-        {list.map(({ mission, swap }) => (
-          <div key={mission.kind} className="mission-cell">
-            <MissionCard mission={mission} week={week} {...acts} />
-            {swap && <button className="btn outline" onClick={() => change(mission, swap)}>Cambiar por <Price n={PRICES.swap} /></button>}
-          </div>
-        ))}
-      </div>
-      <p className="week-note">{!pending ? '¡Las has hecho todas! El lunes llegan otras.' : some ? `Si una no te convence, cámbiala por otra al azar. La que quites no volverá a salir en las próximas ${REST} semanas.` : 'Por ahora no quedan más misiones por las que cambiar las tuyas.'}</p>
+      {cards(first)}
+      {more.length ? <><h2 ref={fresh} className="missions-new">Nuevas misiones</h2>{cards(more)}</>
+        : <WeeklyModule place="desbloqueo" full title="Desbloquea nuevas misiones" text="Consigue ya otras tres, con los mismos premios. Tienen la misma duración que las previas: acaban el lunes." button={{ label: 'Desbloquear', price: PRICES.missions, primary: true, onClick: unlock }} />}
+      {list.every((m) => m.done) && more.length > 0 && <p className="week-note">¡Las has hecho todas! El lunes llegan otras.</p>}
     </SectionPage>
   )
 }

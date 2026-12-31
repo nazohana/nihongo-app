@@ -27,6 +27,6 @@ export function lessonPrices(s: State): Map<string, number> {
 
 /** Pregunta si se compra esa lección. `go`: lo que pasa al comprarla */
 export const askLesson = ({ id, title, img, price }: { id: string; title: string; img: string; price: number }, go: () => void) => askBuy({
-  lesson: true, key: lessonKey(id), price, img, title, thanks: '',
+  unlock: 'lección', key: lessonKey(id), price, img, title, thanks: '',
   text: 'Será tuya para siempre y podrás repetirla cuando quieras.', go: { label: 'Desbloquear', run: go },
 })
