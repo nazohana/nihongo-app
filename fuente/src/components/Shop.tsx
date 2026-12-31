@@ -104,11 +104,11 @@ function PromoCard({ p }: { p: Promo }) {
     : <button className="shop-card" aria-disabled onClick={() => showSnack({ text: 'Esta promoción no está disponible actualmente.' })}>{inside}</button>
 }
 
-const PromoSection = () => (
+const PromoSection = ({ list }: { list: Promo[] }) => list.length > 0 && (
   <section className="card-section">
     <SectionHero title="Promociones amigas" jp="お友達{ともだち}の 特典{とくてん}" img="./shop/cab-promociones.webp" />
     <p className="muted">Ventajas para disfrutar de Japón también fuera de la app.</p>
-    <div className="shop-grid three promo-grid">{PROMOS.map((p) => <PromoCard key={p.id} p={p} />)}</div>
+    <div className="shop-grid three promo-grid">{list.map((p) => <PromoCard key={p.id} p={p} />)}</div>
   </section>
 )
 
@@ -139,6 +139,55 @@ function ExperienceView({ e, group, mine, nextMonth, today, onClose }: { e: Expe
         </ul>
       </section>
     </Sheet>
+  )
+}
+
+/** Los grupos de experiencias, cada uno con su cabecera, y el detalle de la que se toca */
+function Experiences({ today }: { today: string }) {
+  const [open, setOpen] = useState('')
+  const pearls = useStore((s) => s.pearls)
+  const mine = (e: Experience) => experienceKey(e.id, today) in pearls
+  const shown = EXPERIENCES.flatMap((g) => g.items.map((e) => ({ e, group: g.title }))).find(({ e }) => e.id === open)
+  return (
+    <>
+      {EXPERIENCES.filter((g) => !EXPERIENCES_OPEN || g.items.some((e) => !mine(e))).map((g) => (
+        <section key={g.id} className="card-section">
+          <SectionHero title={g.title} jp={g.jp} img={`./shop/cab-${g.id}.webp`} />
+          <p className="muted">{g.text} {g.items.length > 1 ? 'Cada una se puede conseguir' : 'Se puede conseguir'} una vez al mes y vuelve el día 1.</p>
+          <div className={g.items.length > 1 ? 'shop-grid four' : 'shop-stack'}>
+            {g.items.map((e) => <ExperienceCard key={e.id} e={e} mine={mine(e)} wide={g.items.length === 1} onOpen={() => setOpen(e.id)} />)}
+          </div>
+        </section>
+      ))}
+      {shown && <ExperienceView {...shown} mine={mine(shown.e)} nextMonth={monthWord(addMonths(today.slice(0, 7), 1))} today={today} onClose={() => setOpen('')} />}
+    </>
+  )
+}
+
+/** Lo que aún no se puede conseguir. Al abrirse (`url` en PROMOS, EXPERIENCES_OPEN) pasa solo a la tienda; sin nada pendiente, no hay banner. */
+const soonPromos = PROMOS.filter((p) => !p.url)
+const hasSoon = soonPromos.length > 0 || !EXPERIENCES_OPEN
+
+/** Final de la tienda: lleva a todo lo de «Próximamente» */
+const SoonBanner = ({ onOpen }: { onOpen: () => void }) => (
+  <button id={SOON_PLACE} className="soon-banner" onClick={onOpen}>
+    <img src="./shop/proximamente.webp" alt="" loading="lazy" draggable={false} />
+    <span className="soon-text">
+      <b>¿Buscas más? ¡Mira próximamente!</b>
+      <span>{dot(EXPERIENCES_OPEN ? 'Las promociones que estamos preparando' : 'Talleres, clases de japonés, cultura y promociones que estamos preparando')}</span>
+      <span className="price-cta">Descubrir</span>
+    </span>
+  </button>
+)
+
+function SoonView({ today, onBack }: { today: string; onBack: () => void }) {
+  return (
+    <div className="page shop detail">
+      <HeroHeader bar title="Próximamente" jp="もうすぐ" img="./shop/proximamente.webp" lead="Lo que estamos preparando para la tienda." onBack={onBack} />
+      <p className="muted">Todavía no se puede conseguir, pero ya puedes ver qué habrá.</p>
+      <PromoSection list={soonPromos} />
+      {!EXPERIENCES_OPEN && <Experiences today={today} />}
+    </div>
   )
 }
 
@@ -189,6 +238,7 @@ const FEW = 6
 
 /** Secciones a las que se puede llegar directamente: su id en la página */
 export const SAVER_PLACE = 'salvador', FOOD_PLACE = 'comida'
+const SOON_PLACE = 'proximamente'
 
 /** `at`: sección en la que se abre, en lugar de arriba */
 export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string; onBack: () => void }) {
@@ -197,8 +247,15 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const days = useStore((s) => s.days)
   const pearls = useStore((s) => s.pearls)
   const [all, setAll] = useState(false)
-  /** Experiencia abierta */
-  const [open, setOpen] = useState('')
+  /** Se está viendo lo que aún no se puede conseguir */
+  const [soon, setSoon] = useState(false)
+  useBack(soon, () => setSoon(false))
+  /** Al volver de ahí se ve su banner, no el principio de la tienda */
+  const toBanner = useRef(false)
+  useEffect(() => {
+    if (soon) toBanner.current = true
+    else if (toBanner.current) { toBanner.current = false; document.getElementById(SOON_PLACE)?.scrollIntoView({ block: 'center' }) }
+  }, [soon])
   // Después de que la cabecera ponga la pantalla arriba
   useEffect(() => { if (at) document.getElementById(at)?.scrollIntoView({ block: 'start' }) }, [at])
   const care = useCare()
@@ -222,14 +279,14 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const mine = 'Ya es tuya: está en su sección de Temas. El lunes llega otra.'
   const kamis = shopAvatars(today.slice(0, 7)).map(({ id }) => `tienda/${id}`)
   const past = pastAvatars({ days, pearls }).filter((id) => !(avatarKey(id) in pearls))
-  const shown = EXPERIENCES.flatMap((g) => g.items.map((e) => ({ e, group: g.title }))).find(({ e }) => e.id === open)
   // Las promociones van segundas, tras el primer apartado que haya: su cabecera no puede tocar la de la tienda ni la de otro apartado
   const promosAfter = selling ? 'piezas' : !boosted ? 'x' : 'examen'
+  if (soon) return <SoonView today={today} onBack={() => setSoon(false)} />
   return (
     <div className="page shop">
       <HeroHeader title="Tienda" jp="おみせ" img="./shop/tienda.webp" lead="Consigue perlas con las misiones y haciendo actividades cada día." onBack={onBack} />
 
-      {/* Un apartado sin nada disponible ni «Próximamente» no se enseña */}
+      {/* Un apartado sin nada disponible no se enseña. Lo de «Próximamente» va aparte, tras el banner del final (SoonView) */}
       {selling && (
         <section className="card-section">
           <h2>Piezas místicas</h2>
@@ -239,7 +296,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           </div>
         </section>
       )}
-      {promosAfter === 'piezas' && <PromoSection />}
+      {promosAfter === 'piezas' && <PromoSection list={PROMOS.filter((p) => p.url)} />}
 
       {!boosted && (
         <section className="card-section">
@@ -250,14 +307,14 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           </div>
         </section>
       )}
-      {promosAfter === 'x' && <PromoSection />}
+      {promosAfter === 'x' && <PromoSection list={PROMOS.filter((p) => p.url)} />}
 
       <section className="card-section">
         <h2>Examen JLPT</h2>
         <p className="muted">También está al final de las rutas de cada nivel. A veces sale uno gratis en un omamori.</p>
         <div className="shop-grid"><ExamProduct level="N5" start={start} /><ExamProduct level="N4" start={start} /></div>
       </section>
-      {promosAfter === 'examen' && <PromoSection />}
+      {promosAfter === 'examen' && <PromoSection list={PROMOS.filter((p) => p.url)} />}
 
       <section className="card-section" id={SAVER_PLACE}>
         <h2>Protector de racha</h2>
@@ -310,16 +367,8 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         </section>
       )}
 
-      {EXPERIENCES.filter((g) => !EXPERIENCES_OPEN || g.items.some((e) => !(experienceKey(e.id, today) in pearls))).map((g) => (
-        <section key={g.id} className="card-section">
-          <SectionHero title={g.title} jp={g.jp} img={`./shop/cab-${g.id}.webp`} />
-          <p className="muted">{g.text} {g.items.length > 1 ? 'Cada una se puede conseguir' : 'Se puede conseguir'} una vez al mes y vuelve el día 1.</p>
-          <div className={g.items.length > 1 ? 'shop-grid four' : 'shop-stack'}>
-            {g.items.map((e) => <ExperienceCard key={e.id} e={e} mine={experienceKey(e.id, today) in pearls} wide={g.items.length === 1} onOpen={() => setOpen(e.id)} />)}
-          </div>
-        </section>
-      ))}
-      {shown && <ExperienceView {...shown} mine={experienceKey(shown.e.id, today) in pearls} nextMonth={nextMonth} today={today} onClose={() => setOpen('')} />}
+      {EXPERIENCES_OPEN && <Experiences today={today} />}
+      {hasSoon && <SoonBanner onOpen={() => setSoon(true)} />}
     </div>
   )
 }

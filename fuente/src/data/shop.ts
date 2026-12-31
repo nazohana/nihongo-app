@@ -77,7 +77,7 @@ export const EXPERIENCES: { id: string; title: string; jp: string; text: string;
     { id: 'te', title: 'Ceremonia del té', note: 'Prepara y sirve matcha en un tatami', price: 20000 },
   ] },
 ]
-/** Mientras no se sepa quién las da y cómo se reservan, se ven con «Próximamente» y no se pueden pagar. */
+/** Mientras no se sepa quién las da y cómo se reservan, se ven con «Próximamente», tras el banner del final de la tienda, y no se pueden pagar. */
 export const EXPERIENCES_OPEN: boolean = false
 
 export interface Promo { id: string; title: string; note: string; /** Lo que dice su botón */ offer: string; /** Página en la que se consigue. Sin ella, sale con «Próximamente» y no se puede usar. */ url?: string; /** Código para canjearla, si lo tiene: se enseña en la tarjeta */ code?: string }
