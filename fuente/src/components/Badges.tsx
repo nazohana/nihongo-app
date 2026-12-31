@@ -301,9 +301,9 @@ function WeekPuzzle({ onMore }: { onMore?: () => void }) {
 }
 export const BadgesModule = ({ onMore }: { onMore: () => void }) => <WeekPuzzle onMore={onMore} />
 
-/** Los espíritus que se tienen, el gato el primero, y los que se pueden conseguir, del más fácil al más difícil. Los de las piedras por completar no se descubren: se ve su piedra. */
+/** Los espíritus que se tienen, el gato el primero, y los que se pueden conseguir, del más fácil al más difícil. Los de las piedras de esta semana y las siguientes son una sorpresa: ni salen ni cuentan hasta que se invocan o pasa su semana. */
 function useSpirits() {
-  const done = useDone(), weeks = useWeekBadges(), pearls = useStore((s) => s.pearls)
+  const done = useDone(), weeks = useWeekBadges(), pearls = useStore((s) => s.pearls), week = weekOf(useToday())
   return useMemo(() => {
     const own: Item[] = [
       { id: '', note: 'Te acompaña desde el primer día.' },
@@ -313,20 +313,9 @@ function useSpirits() {
       ...boughtAvatars(pearls).map((id) => ({ id, note: 'De la tienda.' })),
     ]
     const mine = new Set(own.map((i) => i.id))
-    const rest = [...BADGE_WEEKS.map((w) => weekBadge(w.id)), ...ALL_SHOP_AVATARS.map((a) => `tienda/${a.id}`), ...LEVEL_AVATARS.map((a) => `nivel/${a.id}`), ...nextLegends()]
+    const rest = [...BADGE_WEEKS.filter((w) => w.id < week).map((w) => weekBadge(w.id)), ...ALL_SHOP_AVATARS.map((a) => `tienda/${a.id}`), ...LEVEL_AVATARS.map((a) => `nivel/${a.id}`), ...nextLegends()]
     return { own: own.filter((i, n) => own.findIndex((x) => x.id === i.id) === n), left: rest.filter((id) => !mine.has(id)) }
-  }, [done, weeks, pearls])
-}
-
-/** Por desbloquear: en sepia y sin poder tocarse */
-function Locked({ id }: { id: string }) {
-  const week = /^\d/.test(id) && id.split('/')[0]
-  const secret = week && week >= weekOf()
-  return (
-    <button className="spirit-slot is-locked" disabled aria-label={secret ? 'Un espíritu por descubrir' : `${photoName(id)}, por desbloquear`}>
-      {secret ? <img className="slot-stone" src={`./spirits/piedras/${weekTheme(week).stone.base}.webp`} alt="" loading="lazy" draggable={false} /> : <SpiritFace id={id} />}
-    </button>
-  )
+  }, [done, weeks, pearls, week])
 }
 
 /** Un espíritu en un círculo; las leyendas, con su marco */
@@ -347,7 +336,7 @@ export function BadgesView({ onBack }: { onBack: () => void }) {
         <p className="muted">Se consiguen con la piedra de cada semana, en la tienda y subiendo de nivel. Las leyendas, con una racha de {LEGEND_MIN} días o más en el año: se entregan cuando termina.</p>
         <div className="spirit-grid">
           {own.map(({ id }) => <button key={id} className="spirit-slot" onClick={() => setOpen(id)} aria-label={photoName(id)}><SpiritFace id={id} /><Clouds photo={id} /></button>)}
-          {left.map((id) => <Locked key={id} id={id} />)}
+          {left.map((id) => <button key={id} className="spirit-slot is-locked" disabled aria-label={`${photoName(id)}, por desbloquear`}><SpiritFace id={id} /></button>)}
         </div>
       </section>
       {open !== null && <Carousel items={own} start={open} onClose={() => setOpen(null)} />}
