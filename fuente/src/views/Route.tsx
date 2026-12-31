@@ -97,12 +97,13 @@ const beyond = (above: Zone, at: (z: Zone) => number): Point => { const [x, y] =
 
 /** Lo que enseña el mapa: con qué progreso, en qué carta se está y, mientras se avanza, por qué paso va y de qué carta se sale. `first`, `lands` y `ms`: desde qué mapa, cuántos cruza el camino y en cuánto */
 interface View { s: State; at?: Step; phase?: 'turn' | 'walk' | 'grow'; from?: Step; first?: number; lands?: number; ms?: number }
-/** Lo que dura cada paso, en ms, a la par que route.css */
-const TURN = 1500, WALK = 1100, GROW = 1150
+/** Lo que dura cada paso, en ms, a la par que route.css: BOUNCE es cuándo rebota la carta dentro de TURN */
+export const TURN = 2050, BOUNCE = 1200
+const WALK = 1100, GROW = 1150
 
-/** El marco verde de una carta, que la rodea desde arriba según las actividades hechas de su test: `to`, de 0 a 1. Con `hold` se queda como estaba, para que se vea avanzar al volver al mapa. Largo del círculo conocido, sin pathLength, que en el iPad fallaba */
-const Ring = ({ to, hold }: { to: number; hold?: boolean }) => {
-  const [now, setNow] = useState(to)
+/** El marco verde de una carta, que la rodea desde arriba según las actividades hechas de su test: `to`, de 0 a 1. Con `hold` se queda como estaba, para que se vea avanzar al volver al mapa; `from`, por dónde va al montarse. Largo del círculo conocido, sin pathLength, que en el iPad fallaba */
+const Ring = ({ to, hold, from = to }: { to: number; hold?: boolean; from?: number }) => {
+  const [now, setNow] = useState(from)
   useEffect(() => {
     if (hold) return
     const id = setTimeout(() => setNow(to), to === now ? 0 : 60)
@@ -113,11 +114,11 @@ const Ring = ({ to, hold }: { to: number; hold?: boolean }) => {
 
 /**
  * Una carta del camino: su dibujo, su marco y su nombre. Va dentro de algo con la clase `page route`, que le da su tamaño (--big).
- * `ok`: aprobada. `past`: queda atrás, en sepia y con el marco verde. `now`: la que toca, a color. `own`: desbloqueada con perlas. `move`: 'is-turn' al superarla o 'is-grow' al llegar a ella. `part`: lo que lleva hecho; con `hold`, el marco espera para moverse
+ * `ok`: aprobada. `past`: queda atrás, en sepia y con el marco verde. `now`: la que toca, a color. `own`: desbloqueada con perlas. `move`: 'is-turn' al superarla o 'is-grow' al llegar a ella. `part`: lo que lleva hecho; con `hold`, el marco espera para moverse. Sin `pct` no sale la nota
  */
 export const StepCard = ({ step: s, ok, past, now, own, move = '', part, hold, pct, onClick, children }: { step: Step; ok?: boolean; past?: boolean; now?: boolean; own?: boolean; move?: string; part?: { done: number; total: number }; hold?: boolean; pct?: number; onClick?: () => void; children?: ReactNode }) => (
   <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${own ? 'is-own' : ''} ${now ? 'now' : ''} ${move}`} onClick={onClick} aria-label={`${s.name}${ok ? ', superado' : now ? ', te toca' : past ? ', sin hacer' : own ? ', desbloqueada' : ''}${part ? `, llevas ${part.done} de ${part.total} actividades` : ''}`}>
-    <span className="step-tile" style={{ '--art': colorOf(s.topic.id) } as CSSProperties}>{(!past || move === 'is-turn') && <Ring to={move === 'is-turn' ? 1 : part ? part.done / part.total : 0} hold={hold} />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{children}</span>
+    <span className="step-tile" style={{ '--art': colorOf(s.topic.id) } as CSSProperties}>{(!past || move === 'is-turn') && <Ring from={part && part.done / part.total} to={move === 'is-turn' ? 1 : part ? part.done / part.total : 0} hold={hold} />}{move === 'is-turn' && <i className="step-spin" />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{children}</span>
     {/* Con tejado, solo la que toca y los tests por hacer */}
     {(now || (s.kind === 'test' && !past) || move) && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
     <Grade pct={pct} />
@@ -207,7 +208,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
     return () => { clearTimeout(limit); map.removeEventListener('load', on, true); map.removeEventListener('error', on, true) }
   }, [])
 
-  // Al volver al mapa, ya sin ninguna ventana (nota, nivel, racha, omamori…), se avanza por pasos: la carta hecha se da la vuelta, el camino llega a la siguiente, esta crece y, por último, cambia el botón
+  // Al volver al mapa, ya sin ninguna ventana (nota, nivel, racha, omamori…), se avanza por pasos: la carta hecha cierra su aro y rebota, el camino llega a la siguiente, esta crece y, por último, cambia el botón
   const live = useRef(state), timers = useRef<number[]>([])
   live.current = state
   const settle = () => { timers.current.forEach(clearTimeout); timers.current = []; setView({ s: live.current, at: pointNow(live.current) }) }
@@ -238,7 +239,10 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   }, [behind, paused])
   useEffect(() => { if (paused && view.phase) settle() }, [paused])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
-  useEffect(() => { if (view.phase === 'turn') playPrize('encoge'); else if (view.phase === 'grow') playPrize('crece') }, [view.phase])
+  useEffect(() => {
+    if (view.phase === 'turn') { const id = setTimeout(() => playPrize('encoge'), BOUNCE); return () => clearTimeout(id) }
+    if (view.phase === 'grow') playPrize('crece')
+  }, [view.phase])
   useEffect(() => { held.current = view.s }, [view.s])
   /** Se ha perdido de vista la carta que toca, al deslizar el mapa: ni asoma entre la barra de arriba y el botón */
   const [lost, setLost] = useState(false)
@@ -368,7 +372,7 @@ const ToriiCard = ({ step, season, done, pct, onClick }: { step: Step; season: S
 /** El omamori que hay cada dos zonas: cerrado hasta aprobar el test de su zona, se abre una sola vez */
 const GiftCard = ({ step, open, ready, past, now, move, onClick }: { step: Step; open: boolean; ready: boolean; past: boolean; now: boolean; move: string; onClick: () => void }) => (
   <button className={`step is-gift ${open || (past && !ready) ? 'done' : ready ? 'ready' : ''} ${now ? 'now' : ''} ${move}`} onClick={onClick} aria-label={open ? 'Omamori ya abierto' : ready ? `Abrir el omamori${now ? ', te toca' : ''}` : 'Omamori cerrado'}>
-    <span className="step-tile">{(now || move === 'is-turn') && <Ring to={move === 'is-turn' ? 1 : 0} />}<OmamoriArt className="gift-art" color="azul" /></span>
+    <span className="step-tile">{(now || move === 'is-turn') && <Ring to={move === 'is-turn' ? 1 : 0} />}{move === 'is-turn' && <i className="step-spin" />}<OmamoriArt className="gift-art" color="azul" /></span>
     <span className="step-name">{step.name}</span>
   </button>
 )

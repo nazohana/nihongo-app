@@ -121,30 +121,34 @@
 .step .grade { top: 4px; right: -20px; left: auto; scale: .62; }
 @keyframes step-ring { 50% { opacity: .65; scale: 1.06; } }
 
-/* Avanzar en la Ruta (Trip, en Route.tsx). 1: la carta hecha, que ya es la redonda, sale del aspecto que tenía, da media vuelta y a mitad, de canto, cambia de cara; luego el verde la rodea desde arriba */
-.step.is-turn { --edge: #c79a63; z-index: 1; --w0: calc(var(--big) * 1.16); }
-.step.is-turn .step-tile { animation: turn-tile .85s both, turn-size .85s cubic-bezier(.68, -.4, .27, 1.55) both, turn-edge 1.5s step-end both; }
-.step.is-turn .step-tile::after { animation: turn-art .43s step-end both; }
-.step.is-turn .step-tile img { animation: turn-img .43s step-end both; }
-.step.is-turn .step-roof { animation: turn-roof .43s ease-in both; }
+/* Avanzar en la Ruta (Trip, en Route.tsx) y en la hoja de los Reels (PathSheet). 1: la carta hecha cierra su aro verde, un brillo da dos vueltas por él y, a los 1,2 s (BOUNCE), rebota: ahí toma el aspecto de las pasadas y sale la nota */
+.step.is-turn { --at: 1.2s; z-index: 1; --w0: calc(var(--big) * 1.16); }
+.step.is-turn .step-tile { animation: turn-size .5s ease-in-out var(--at) both, turn-edge var(--at) step-end both, turn-bounce .75s var(--at) both; }
+.step.is-turn .step-tile::after { animation: turn-art .4s ease-in-out var(--at) both; }
+.step.is-turn .step-tile img { animation: turn-img .4s ease-in-out var(--at) both; }
+.step.is-turn .step-roof { animation: turn-roof .22s ease-in var(--at) both; transform-origin: 50% 100%; }
 .step.is-turn.is-exam .step-tile::after { --art: #ffd84d !important; }
 .step.is-turn.is-exam .step-tile img { animation-name: turn-exam; }
-.step.is-turn .step-name { animation: turn-name .43s step-end both; }
-.step.is-turn.is-passed .step-name { animation-name: turn-passed; }
-.step.is-turn .grade { animation: step-pop .4s cubic-bezier(.3, 1.8, .5, 1) 1s both; }
-.step.is-turn .gift-art { animation: none; }
-.step.is-turn .step-ring { z-index: 0; }
-.step.is-turn .step-ring path { stroke: #8cc63f; transition: stroke-dashoffset .75s linear .64s, stroke .3s 1.1s; }
-@keyframes turn-tile { 0% { transform: perspective(700px) rotateY(0); animation-timing-function: cubic-bezier(.6, -.3, .8, .6); } 50% { transform: perspective(700px) rotateY(90deg); animation-timing-function: step-end; } 50.1% { transform: perspective(700px) rotateY(-90deg); animation-timing-function: cubic-bezier(.2, .6, .4, 1); } 78% { transform: perspective(700px) rotateY(16deg); animation-timing-function: ease-in-out; } 91% { transform: perspective(700px) rotateY(-7deg); animation-timing-function: ease-in-out; } 100% { transform: perspective(700px) rotateY(0); } }
+.step.is-turn .step-name { transform-origin: 50% 0; animation: turn-name .4s ease-in-out var(--at) both; }
+.step.is-turn.is-passed .step-name { animation: turn-name .4s ease-in-out var(--at) both, turn-passed var(--at) step-end both; }
+.step.is-turn .grade { animation: step-pop .45s cubic-bezier(.3, 1.8, .5, 1) calc(var(--at) + .22s) both; }
+.step.is-turn .step-tile .gift-art.gift-art, .step.is-turn .step-tile .gift-art.gift-art img { animation: none; }
+.step.is-turn .step-ring { animation: turn-fade .25s calc(var(--at) + .1s) both; }
+.step.is-turn .step-ring path { transition: stroke-dashoffset .6s ease-in-out; }
+/* El degradado va en un aro aparte: un trazo de SVG no puede llevarlo alrededor */
+.step-spin { position: absolute; z-index: 3; inset: 0; border-radius: 50%; background: conic-gradient(#d9f59a00 30%, #c9ef6e 72%, #fffde6 97%, #fffde600); -webkit-mask: radial-gradient(closest-side, #0000 81%, #000 82%); mask: radial-gradient(closest-side, #0000 81%, #000 82%); animation: turn-spin 1.15s .15s cubic-bezier(.45, .1, .4, .95) both; }
+@keyframes turn-spin { from { rotate: 0deg; opacity: 0; } 20%, 78% { opacity: 1; } to { rotate: 720deg; opacity: 0; } }
+@keyframes turn-bounce { 0% { transform: none; } 18% { transform: scale(.86); } 45% { transform: scale(1.2); } 66% { transform: scale(.95); } 84% { transform: scale(1.04); } 100% { transform: none; } }
+@keyframes turn-fade { to { opacity: 0; } }
 /* El margen compensa lo que falta o sobra de alto: el centro de la carta no se mueve de su punto */
 @keyframes turn-size { from { width: var(--w0); height: var(--w0); margin-top: calc((var(--coin) - var(--w0)) / 2); box-shadow: 0 5px 0 var(--ink); } }
-@keyframes turn-edge { 0% { background: #ffd84d; } 28.3%, 99% { background: var(--edge); } }
+@keyframes turn-edge { from { background: #ffd84d; } }
 @keyframes turn-art { from { inset: 9%; background: var(--art, transparent); } }
-@keyframes turn-img { from { filter: none; } }
+@keyframes turn-img { from { width: 76%; height: 76%; translate: 0 2px; filter: none; } }
 @keyframes turn-exam { from { width: 88%; height: 88%; filter: none; } }
 @keyframes turn-passed { from { border-image-source: url(./pergamino.svg); } }
-@keyframes turn-name { from { filter: none; } }
-@keyframes turn-roof { from { transform: perspective(700px) rotateY(0); opacity: 1; } 99% { opacity: 1; } to { transform: perspective(700px) rotateY(90deg); opacity: 0; } }
+@keyframes turn-name { from { scale: 1.1; filter: none; } }
+@keyframes turn-roof { to { transform: scale(0); } }
 /* 2: el camino avanza. 3: la siguiente crece y le nacen el tejado y el aro */
 .step.is-grow { --w0: calc(var(--big) * 1.04); --b0: #c79a63; }
 .step.is-grow.is-test { --w0: var(--big); --b0: #ffd977; }
