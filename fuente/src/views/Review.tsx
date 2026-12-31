@@ -4,7 +4,7 @@ import type { StartQuiz } from '../App'
 import { Badge, Header, Icon } from '../components/ui'
 import { SwipeRow } from '../components/SwipeRow'
 import { showSnack } from '../components/Snackbar'
-import { clearReviewAdded, markLearned, reviewAdded, subscribe, refKey, toggleMark, useStore, type ReviewEntry } from '../lib/store'
+import { clearReviewAdded, markLearned, REVIEW_HITS, reviewAdded, subscribe, refKey, toggleMark, useStore, type ReviewEntry } from '../lib/store'
 import { testLength } from '../lib/pace'
 import { buildReviewTest, ITEM_BY_ID, VOCAB_BY_ID, KANA_BY_ID, KANJI_BY_ID } from '../lib/engine'
 import { describeJlpt, jlptSkill } from '../lib/jlpt'
@@ -138,7 +138,7 @@ export function ReviewView({ start, onBack }: { start: StartQuiz; onBack: () => 
           <div className="review-filters" role="group" aria-label="Qué repasar">
             {GROUPS.map((g) => (
               <button key={g.id} className="review-filter" aria-pressed={groups.includes(g.id)} onClick={() => toggle(g.id)}>
-                {g.label} <small>{all.filter((e) => groupOf(e.ref) === g.id).length}</small>
+                <span>{g.label}</span> <small>{all.filter((e) => groupOf(e.ref) === g.id).length}</small>
               </button>
             ))}
           </div>
@@ -146,7 +146,7 @@ export function ReviewView({ start, onBack }: { start: StartQuiz; onBack: () => 
             <p className="muted review-none">{on.length ? `No tienes nada pendiente de ${names}.` : 'Elige arriba qué quieres repasar.'}</p>
           ) : (
             <>
-              <p className="muted">Cada elemento sale de la lista cuando lo aciertas 2 veces seguidas en Repaso. Si ya te lo sabes, desliza su fila hacia un lado y márcalo como aprendido.</p>
+              <p className="muted">Cada elemento sale de la lista cuando lo aciertas {REVIEW_HITS} veces seguidas en Repaso. Si ya te lo sabes, desliza su fila hacia un lado y márcalo como aprendido.</p>
               <button className="btn primary wide" onClick={begin}>{every ? 'Repasar todo' : `Repasar ${names}`} (hasta {testLength()} actividades)</button>
               <div className="list review-list">
                 {entries.map((e, i) => {
@@ -163,8 +163,10 @@ export function ReviewView({ start, onBack }: { start: StartQuiz; onBack: () => 
                           {e.marked && <button className="link" onClick={() => toggleMark([e.ref], false)}>Quitar marca</button>}
                         </span>
                       </span>
-                      {e.fails > 0 && <span className="fails" title="Veces fallado">✕{e.fails}</span>}
-                      <span className="streak">{'●'.repeat(e.streak)}{'○'.repeat(2 - e.streak)}</span>
+                      <span className="review-count">
+                        {e.fails > 0 && <span className="fails" title="Veces fallado">✕{e.fails}</span>}
+                        <span className="review-hits">{e.streak} de {REVIEW_HITS} aciertos</span>
+                      </span>
                     </div>
                     </SwipeRow>
                   )
