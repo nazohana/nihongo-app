@@ -42,7 +42,6 @@
 .as-reel .context { color: inherit; font-weight: 500; text-wrap: balance; }
 .as-reel .blank { border-color: #ffd84d; color: #ffd84d; }
 .as-reel .asked { text-decoration-color: #ffd84d; }
-.as-reel .word-tap.marked { color: var(--ink); }
 @media (hover: hover) { .as-reel .word-tap:hover { color: var(--ink); } }
 .as-reel .answers-label { margin: 20px 0 10px; }
 .as-reel .prompt ~ .answers-label:has(+ .options:not(.match-cards)), .as-reel .answers-label:has(+ .options:not(.match-cards)) { display: none; }
