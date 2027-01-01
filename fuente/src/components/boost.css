@@ -4,20 +4,10 @@
 .spark-bar { position: relative; }
 .level-card .level-join { margin-top: 6px; }
 
-/* Brillo (BoostFx.tsx): cuatro grupos de dos o tres franjas, a 20 grados como las del aro de la Ruta. Cada uno tarda 600 ms en cruzar y el siguiente sale unos 500 ms después. --u es la escala: en la barra de arriba, más pequeña, son más finas */
+/* Flechas (BoostFx.tsx), dentro de lo lleno: del principio al final pasan de no verse a una opacidad de 0,4. --p es lo que ocupa cada una y lo que avanzan en cada vuelta */
 .bar > div:has(> .boost-fx) { position: relative; }
-.boost-fx { --wait: .8s; --u: .7px; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-:is(.level-join, .xp-bar) .boost-fx { --u: 1px; }
-/* Al acabar un test, cuando la barra ya ha avanzado */
-.xp-bar .boost-fx { --wait: 1.6s; }
-.boost-fx b { position: absolute; inset: 0; animation: boost-shine 4.4s calc(var(--wait) + var(--at, 0s)) infinite both; }
-.boost-fx b::before, .boost-fx b::after { content: ""; position: absolute; top: -50%; height: 200%; left: 0; width: calc(var(--a) * var(--u)); background: #fff; rotate: 20deg; }
-/* La segunda y, con --c, la tercera, que es su sombra y mide lo mismo que ella */
-.boost-fx b::after { left: calc((var(--a) + 4) * var(--u)); width: calc(var(--b) * var(--u)); }
-.boost-fx b:nth-child(1) { --a: 3; --b: 7; }
-.boost-fx b:nth-child(2) { --a: 7; --b: 3; --at: 1.1s; }
-.boost-fx b:nth-child(3) { --a: 6; --b: 2; --at: 2.15s; }
-.boost-fx b:nth-child(4) { --a: 2; --b: 5; --at: 3.3s; }
-.boost-fx b:nth-child(2n)::after { box-shadow: calc((var(--b) + 4) * var(--u)) 0 #fff; }
-@keyframes boost-shine { 0% { transform: translateX(-32px); animation-timing-function: ease-out; } 13.6%, 100% { transform: translateX(calc(100% + 8px)); } }
-@media (prefers-reduced-motion: reduce) { .boost-fx { display: none; } }
+.boost-fx { --p: 10px; position: absolute; inset: 0; overflow: hidden; pointer-events: none; -webkit-mask: linear-gradient(90deg, transparent, rgba(0, 0, 0, .4)); mask: linear-gradient(90deg, transparent, rgba(0, 0, 0, .4)); }
+:is(.level-join, .xp-bar) .boost-fx { --p: 16px; }
+.boost-fx i { position: absolute; inset: 0 0 0 calc(var(--p) * -1); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' preserveAspectRatio='none'%3E%3Cpath d='M1 0h7l7 8-7 8H1l7-8z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / var(--p) 100%; animation: boost-go .8s linear infinite; }
+@keyframes boost-go { to { transform: translateX(var(--p)); } }
+@media (prefers-reduced-motion: reduce) { .boost-fx i { animation: none; } }
