@@ -96,7 +96,7 @@ export function toPill(a: Activity | null | undefined, script: string, lesson?: 
 }
 /** La primera que quepa, de lecciones o palabras al azar */
 const TRIES = 12
-function first(units: Unit[], kinds: string[], script: string, lesson?: Subtopic) {
+export function first(units: Unit[], kinds: string[], script: string, lesson?: Subtopic) {
   const asked = new Asked()
   for (let i = 0; i < TRIES; i++) {
     const a = drawOne(units, asked, () => kinds, [], true)
