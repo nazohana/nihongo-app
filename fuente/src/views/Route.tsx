@@ -28,6 +28,7 @@ import { useLefts } from '../lib/unfinished'
 import { SubtopicView, TopicView } from './Topics'
 import { lessonPrices } from '../lib/locks'
 import { firstHop, hopped } from '../lib/windows'
+import { useView } from '../lib/usage'
 import './route.css'
 
 const zoneOf = (t: Topic) => ZONES.find((z) => z.topic === t.id)!
@@ -54,6 +55,8 @@ export function RouteTab({ start, home, open, paused }: { start: StartQuiz; home
   // Al tocar otra vez su pestaña se vuelve a donde toca
   useEffect(() => { if (home) show() }, [home])
   useEffect(() => { if (open) show(topics.find((t) => t.id === open.id)) }, [open])
+  useView(info, 'Ruta', 'Tema')
+  useView(!!sub, 'Ruta', 'Lección')
   useBack(info, () => setInfo(false))
   useBack(!!sub, () => setSub(null))
   /** Al salir del test se vuelve al camino, para ver cómo avanza */

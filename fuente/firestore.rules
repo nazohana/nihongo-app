@@ -86,6 +86,15 @@ service cloud.firestore {
         && request.resource.data.at is int;
     }
 
+    // Uso de la app (src/lib/usage.ts): paquetes con totales, sin nada que diga de quién son. Se pueden mandar, no leer. Repetir el mismo, si se cortó
+    // la conexión, vale. Los suma y los borra fuente/scripts/uso.gs, que no pasa por estas reglas.
+    match /uso/{id} {
+      allow create, update: if id.matches('[a-z2-7]{20}')
+        && (resource == null || resource.data == request.resource.data)
+        && request.resource.data.keys().hasOnly(['data'])
+        && request.resource.data.data is string && request.resource.data.data.size() <= 30000;
+    }
+
     // Invitaciones: el invitado apunta una sola vez quién le invitó y ocupa una de sus 10 plazas. Solo lleva identificadores al azar.
     match /invitados/{uid} {
       allow get, delete: if me(uid);

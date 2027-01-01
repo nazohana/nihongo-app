@@ -40,6 +40,7 @@ import { endNews, firstHop, shown } from './lib/windows'
 import { MissionIntro } from './components/Mission'
 import { LegendReader } from './components/Legend'
 import { hopTab } from './lib/tabHop'
+import { setUsageTab, useView } from './lib/usage'
 import { lastTab, PASSING_MS, saveTab } from './lib/lastTab'
 
 const TABS = [
@@ -50,6 +51,9 @@ const TABS = [
   { id: 'perfil', label: 'Perfil', icon: 'perfil' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
+/** Cómo se llama cada pestaña en el dashboard de uso */
+const USAGE = { temas: 'Home', ruta: 'Ruta', reels: 'Reels', ranking: 'Ranking', perfil: 'Perfil' } as const
+const testKind = (q: QuizSpec) => (q.jlpt ? 'Test JLPT' : q.placement ? 'Prueba de nivel' : q.duel ? 'Duelo' : q.mission ? 'Conoce Japón' : q.legend ? 'Mitología e historia' : q.comic ? 'Historieta' : q.scope.startsWith('song-') ? 'Karaoke' : q.review ? 'Repaso' : 'Test de lección')
 /** La app se ha abierto tocando el aviso de un test a medias */
 const REMINDED = pendingTest ? null : reminderTest()
 /** La app se abre en la última sección que se visitó; la primera vez, en Temas. Al volver de Google se abre Perfil, donde se ve si se ha entrado; si se entró para ver el resultado de un test, sale ese test. */
@@ -92,6 +96,9 @@ export default function App({ ready }: { ready: boolean }) {
   useEffect(() => { if (ready) return startSkeletons() }, [ready])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   useEffect(() => { if (tab === 'ruta') markSeen(ROUTE_SEEN) }, [tab])
+  useEffect(() => setUsageTab(USAGE[tab]), [tab])
+  useView(!!quiz, 'Tests', quiz ? testKind(quiz) : '')
+  useView(path, USAGE[tab], 'Camino de niveles')
   const backed = useRef(false)
   useEffect(() => {
     if (!backed.current) return saveTab(tab)

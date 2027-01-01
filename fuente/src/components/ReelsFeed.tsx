@@ -1,3 +1,4 @@
+import { useView } from '../lib/usage'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { answerCard, cardNow, cardTest } from '../lib/cardProgress'
@@ -73,6 +74,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: StartQuiz; /** Abre la Ruta en la carta que toca */ onRoute: () => void; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; /** Es la pestaña que se ve, sin un test encima */ seen: boolean; /** Empieza o acaba la celebración del día */ onParty: (on: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [mode, setMode] = useState(reelsMode)
+  useView(mode === 'libre', 'Reels', 'Libre')
   /** Los chips elegidos, solo en «Libre» y mientras no se cierre la app */
   const [picked, setPicked] = useState<ReelFilter[]>([])
   const card = useRef<Card>(null!)

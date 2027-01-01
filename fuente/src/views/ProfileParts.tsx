@@ -7,6 +7,8 @@ import { Header, Switch } from '../components/ui'
 import { accountsEnabled, resetProgress, syncReminder, useAccount } from '../lib/account'
 import { mustInstall } from '../lib/install'
 import { REMINDERS_ON, remindersBlocked, remindersSupported, turnReminders, useReminders } from '../lib/reminders'
+import { USAGE_ON } from '../lib/cloudConfig'
+import { setUsage, useUsage } from '../lib/usage'
 import { playPrize } from '../lib/sounds'
 import { RATES, rateLevel, speak } from '../lib/speech'
 import { getState, importState, update, useStore } from '../lib/store'
@@ -36,6 +38,7 @@ function Settings() {
   const s = useStore((x) => x)
   const account = useAccount().uid
   const reminders = useReminders()
+  const usage = useUsage()
   const [refused, setRefused] = useState(false)
   const reminderHelp = mustInstall() ? 'Para recibir notificaciones, guarda antes Nekongo como aplicación: tienes los pasos en las preguntas frecuentes'
     : refused || remindersBlocked() ? 'Este dispositivo no da permiso a Nekongo. Cámbialo en sus ajustes de notificaciones y vuelve a probar'
@@ -64,6 +67,7 @@ function Settings() {
         <button className="btn small" onClick={() => speak('こんにちは。にほんごを べんきょうしましょう。')}>Probar</button>
         <LevelSlider count={RATES.length} value={rateLevel(s.settings.speechRate)} onChange={(n) => set('speechRate', RATES[n - 1])} label="Velocidad de la voz" markLabel="Velocidad" marks={RATES.map((r) => `${r.toLocaleString('es')}×`)} ends={['−', '+']} />
       </div>
+      {USAGE_ON && <Switch on={usage} onChange={setUsage} label="Contar mi uso" sub="Suma tus visitas a los totales, sin saber que son tuyas" />}
       <NoSound />
     </section>
   )

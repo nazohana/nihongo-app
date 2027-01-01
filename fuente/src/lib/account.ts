@@ -67,6 +67,12 @@ export const hasAccount = () => !!account.uid
 /** La base de datos, para quien ha entrado en su cuenta */
 export const accountDb = () => (auth?.currentUser ? db : undefined)
 
+/** Para medir el uso (usage.ts), que también se hace sin cuenta: la base de datos, quién ha entrado y cuándo cambia */
+export const cloudDb = (): Firestore | undefined => db
+export const cloudUid = () => auth?.currentUser?.uid
+const userListeners = new Set<(uid?: string) => void>()
+export const onCloudUser = (fn: (uid?: string) => void) => { userListeners.add(fn) }
+
 let app: FirebaseApp
 let auth: Auth
 let db: Firestore
@@ -367,6 +373,7 @@ export function startAccount() {
   onAuthStateChanged(auth, (user) => {
     if (user) adopt(user)
     setLive({ checked: true, signedIn: !!user, google: !!user && !user.providerData.some((p) => p.providerId === 'password') })
+    userListeners.forEach((l) => l(user?.uid))
     void syncAccount()
   })
   const g = googleReturn

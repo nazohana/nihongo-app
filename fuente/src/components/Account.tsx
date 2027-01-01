@@ -1,4 +1,5 @@
 import { OWNER, OWNER_EMAIL } from '../lib/owner'
+import { USAGE_ON } from '../lib/cloudConfig'
 import { REMINDERS_ON, refuseStreakOffer, turnReminders, useStreakOffer } from '../lib/reminders'
 import { useCare } from '../lib/spirits'
 import { useStore } from '../lib/store'
@@ -126,7 +127,7 @@ export function Privacy({ onClose }: { onClose: () => void }) {
     <div className="modal" onClick={onClose}>
       <div className="modal-card account-modal" role="dialog" aria-modal="true" aria-label="Aviso de privacidad" onClick={(e) => e.stopPropagation()}>
         <h2 tabIndex={-1} ref={focusOnOpen}>Aviso de privacidad</h2>
-        <p>Nekongo es una app personal, gratuita y sin publicidad de <b>{OWNER}</b>, que es responsable de estos datos. Para ver el resultado de tu primer test hace falta una cuenta. Mientras no la tengas, tu progreso no sale de tu dispositivo.</p>
+        <p>Nekongo es una app personal, gratuita y sin publicidad de <b>{OWNER}</b>, que es responsable de estos datos. Para ver el resultado de tu primer test hace falta una cuenta. Mientras no la tengas, tu progreso no sale de tu dispositivo{USAGE_ON && ', salvo los totales anónimos de uso que se explican abajo'}.</p>
         <h3>Qué se guarda si creas una cuenta</h3>
         <ul>
           <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>
@@ -136,6 +137,7 @@ export function Privacy({ onClose }: { onClose: () => void }) {
           <li>Para el ranking, una copia de tu nombre y tu foto del perfil, tu nivel, tu experiencia y tu mejor racha del mes, y los identificadores al azar de tus enlaces de invitación, para que tus amigos y tú os veáis primero.</li>
           <li>Si entraste con la invitación de un amigo, un identificador al azar tuyo, otro suyo y la fecha.</li>
           {REMINDERS_ON && <li>Si activas las notificaciones, un identificador de tu dispositivo para enviártelas y a qué hora toca la siguiente: la de las 20:00, si no has practicado, y la de un Test JLPT a medias, con la pregunta por la que vas. La del test se borra tras el tercer recordatorio o al terminarlo o cancelarlo; la de las 20:00, si pasas dos semanas sin abrir la app; y las dos, al desactivarlas.</li>}
+          {USAGE_ON && <li>Con cuenta o sin ella, el uso de la app en totales anónimos: visitas, sesiones, pantallas, botones y tiempo. No llevan tu nombre, tu correo, tus respuestas ni ningún identificador. Se guardan 25 meses como máximo en un archivo privado de Google Drive, y puedes dejar de contar en Ajustes.</li>}
           <li>Si avisas de un problema con una pregunta de un test, la pregunta, lo que respondiste, el nombre del test y la fecha, sin nada que diga de quién es. Pasa a un documento privado de Google Docs para corregirla, y no se borra con la cuenta.</li>
           <li>Datos técnicos de acceso, como la fecha y la dirección IP, que Google usa para proteger las cuentas.</li>
         </ul>
