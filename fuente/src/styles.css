@@ -1026,10 +1026,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 /* Un halo del color del fondo aparta la trama de las letras */
 .prize-back :is(h2, .party-jp, .badge-new, .badge-es, .party-text) { text-shadow: 0 0 3px rgb(var(--shade)), 0 0 6px rgb(var(--shade)), 0 0 12px rgb(var(--shade)); }
 .prize-back :is(.party-jp, .party-text) rt { color: inherit; }
-.prize-back .scroll-text rt { color: var(--muted); }
-.prize-back .scroll-text :is(.party-jp, .party-text) { text-shadow: none; }
 .prize-back .btn:not(.primary) { color: var(--ink); }
-.prize-back .scroll-text .party-jp { color: var(--red); }
 .prize-back .speed-lines path { fill: var(--light-text); }
 .party-body h2 { margin: 0; font: var(--font-big); letter-spacing: -.01em; text-wrap: balance; }
 .party-jp { margin: 0; font-weight: 800; font-size: max(16px, calc(22px + var(--fs, 0px))); color: var(--red); }

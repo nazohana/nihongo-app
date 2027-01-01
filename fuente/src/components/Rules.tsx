@@ -36,7 +36,7 @@ const Rows = ({ head, rows }: { head: [string, string]; rows: [ReactNode, ReactN
   </table>
 )
 
-const GIFT = { mensaje: 'Solo un mensaje de suerte', x2: 'X2 en experiencia', x3: 'X3 en experiencia', protector: 'Protector de racha', pieza: 'Pieza mística', avatar: 'Espíritu exclusivo', examen: 'Examen JLPT gratis' }
+const GIFT = { mensaje: 'Solo un omikuji, con un mensaje de suerte', x2: 'X2 en experiencia', x3: 'X3 en experiencia', protector: 'Protector de racha', pieza: 'Pieza mística', avatar: 'Espíritu exclusivo', examen: 'Examen JLPT gratis' }
 /** Lo que trae un omamori de ese color */
 const Omamoris = ({ color }: { color: OmamoriColor }) => {
   const { share, pearls, next } = OMAMORI[color]
