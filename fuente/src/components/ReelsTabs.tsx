@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { reelFilters, type ReelFilter } from '../lib/reelFilters'
 import { saveTip, tipSeen, type ReelsMode } from '../lib/routeReels'
 
 const NAMES: [ReelsMode, string][] = [['ruta', 'En ruta'], ['libre', 'Libre']]
@@ -16,9 +17,20 @@ function ReelsTip() {
   return <div role="status">{on && !over && <p className="feed-tip">Estás en ruta. Cambia a <b>Libre</b> si quieres ver de todo</p>}</div>
 }
 
-/** Las dos pestañas de los Reels. La de la Ruta lleva lo que se ha hecho de la carta que toca, con el mismo círculo verde que su marco en el mapa */
-export function ReelsTabs({ mode, seen, onChoose, done, total }: { mode: ReelsMode; /** Se están viendo */ seen: boolean; onChoose: (mode: ReelsMode) => void; done: number; total: number }) {
-  return (
+/** Las dos pestañas de los Reels. La de la Ruta lleva lo que se ha hecho de la carta que toca, con el mismo círculo verde que su marco en el mapa. Al lado, los chips que filtran «Libre»; toda la fila se desliza en horizontal */
+export function ReelsTabs({ mode, seen, onChoose, picked, onPick, done, total }: { /** Chips elegidos */ picked: ReelFilter[]; onPick: (id: ReelFilter) => void; mode: ReelsMode; /** Se están viendo */ seen: boolean; onChoose: (mode: ReelsMode) => void; done: number; total: number }) {
+  const row = useRef<HTMLDivElement>(null), touched = useRef<ReelFilter>(undefined)
+  // Al pasar a «Libre» las pestañas encogen: el chip que se ha tocado se queda a la vista. Y al volver a «En ruta», la fila vuelve al principio
+  useLayoutEffect(() => {
+    const el = row.current!, chip = touched.current && el.querySelector<HTMLElement>(`[data-chip=${touched.current}]`)
+    touched.current = undefined
+    if (!chip) { if (mode === 'ruta') el.scrollTo({ left: 0, behavior: 'smooth' }); return }
+    const a = chip.getBoundingClientRect(), b = el.getBoundingClientRect(), room = 56
+    const by = a.left < b.left + room ? a.left - b.left - room : a.right > b.right - room ? a.right - b.right + room : 0
+    if (by) el.scrollBy({ left: by, behavior: 'smooth' })
+  }, [mode, picked])
+  return (<>
+    <div className="feed-top" ref={row}>
     <div className="feed-tabs" role="group" aria-label="Qué reels ver">
       {NAMES.map(([id, name]) => {
         const on = id === mode, ring = on && id === 'ruta' && total > 0
@@ -29,7 +41,11 @@ export function ReelsTabs({ mode, seen, onChoose, done, total }: { mode: ReelsMo
           </button>
         )
       })}
-      {seen && mode === 'ruta' && <ReelsTip />}
     </div>
-  )
+    <div className="feed-chips" role="group" aria-label="Ver solo">
+      {reelFilters().map(({ id, name }) => <button key={id} data-chip={id} className={picked.includes(id) ? 'on' : ''} aria-pressed={picked.includes(id)} onClick={() => { touched.current = id; onPick(id) }}>{name}</button>)}
+    </div>
+    </div>
+    {seen && mode === 'ruta' && <ReelsTip />}
+  </>)
 }

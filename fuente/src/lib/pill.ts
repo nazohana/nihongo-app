@@ -12,6 +12,7 @@ import { giveLevelPrizes } from './levels'
 import { toPlain } from './furigana'
 import { slot } from './pearls'
 import { pick, pickFresh, shuffle } from './random'
+import { isWordFilter, wordKinds, type ReelFilter } from './reelFilters'
 import { areasOf, nextArea, type Area } from './skills'
 import { addPillXp, getState, isAudioOff, level, recordAnswer, totalXp } from './store'
 import type { Activity, ItemRef, Subtopic, VocabWord } from './types'
@@ -76,10 +77,16 @@ const KINDS: Record<Area, Record<string, () => Pill | undefined>> = {
 /** Un minijuego cada cuántos reels: nunca antes de los primeros ni después de los segundos, si el área tiene. `since`: los que han pasado desde el último */
 const GAME_MIN = 3, GAME_MAX = 5
 let since = GAME_MIN - 1
-/** Una para la pestaña Reels: el área, según lo que se falla y lo que se ha pedido (lib/skills.ts); dentro de ella, sus ejercicios se turnan */
-export function feedPill(): Pill {
-  for (let i = 0; i < 12; i++) {
-    const area = nextArea(getState()), all = Object.keys(KINDS[area]), kinds = since >= GAME_MIN - 1 ? all : all.filter((x) => x !== 'juego')
+/** Una para la pestaña Reels: el área, según lo que se falla y lo que se ha pedido (lib/skills.ts); dentro de ella, sus ejercicios se turnan. Con filtros, solo de lo elegido, por turnos */
+export function feedPill(picked: ReelFilter[] = []): Pill {
+  for (let i = 0; i < 24; i++) {
+    const filter = picked.length ? pickFresh('pill-filtro', [picked], (x) => x, picked.length - 1)! : nextArea(getState())
+    if (isWordFilter(filter)) {
+      const kinds = wordKinds(filter), kind = pickFresh('pill-' + filter, [Object.keys(kinds)], (x) => x, Object.keys(kinds).length - 2)!, pill = kinds[kind]()
+      if (pill) return { ...pill, area: kind === 'conjuga' || kind === 'frase' ? 'gramatica' : 'palabra' }
+      continue
+    }
+    const area = filter, all = Object.keys(KINDS[area]), kinds = since >= GAME_MIN - 1 ? all : all.filter((x) => x !== 'juego')
     const due = since >= GAME_MAX - 1 && all.includes('juego')
     const pill = KINDS[area][due ? 'juego' : pickFresh('pill-' + area, [kinds], (x) => x, kinds.length - 1)!]()
     if (!pill) continue

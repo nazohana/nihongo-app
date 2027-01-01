@@ -5,6 +5,7 @@ import { subTest } from '../lib/lesson'
 import { patternOf, pillPattern } from '../lib/pattern'
 import { feedPill, REEL_XP, type Pill } from '../lib/pill'
 import { pointNow, type Step } from '../lib/route'
+import type { ReelFilter } from '../lib/reelFilters'
 import { cardPills, reelsMode, saveReelsMode, type ReelsMode } from '../lib/routeReels'
 import { claimTopicOmamori, giveDayPiece, piecesOf } from '../lib/pearls'
 import { shouldAsk, type Area } from '../lib/skills'
@@ -33,7 +34,7 @@ const IDLE_MS = 5000
 
 /** Los siguientes, sin fin */
 let made = 0
-const more = () => Array.from({ length: MORE }, (): FeedItem => ({ id: `${made++}`, pill: feedPill() }))
+const more = (picked: ReelFilter[]) => Array.from({ length: MORE }, (): FeedItem => ({ id: `${made++}`, pill: feedPill(picked) }))
 const stop = (kind: StopKind): FeedItem => ({ id: `${made++}`, stop: kind })
 
 /** Lo que se está viendo de la Ruta: la carta que toca, cuántas lleva hechas y de dónde salen sus preguntas */
@@ -50,22 +51,24 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * La pestaña Reels: ocupa todo el hueco entre la barra de arriba y la de abajo, y cada gesto pasa a otro. Solo preguntas, sin fin: las lecciones y los módulos están en Home.
- * Arriba se elige entre «En ruta», solo con preguntas de la carta de la Ruta que toca, hasta terminarla (lib/routeReels.ts), y «Libre», con las de cualquier parte (lib/skills.ts).
+ * Arriba se elige entre «En ruta», solo con preguntas de la carta de la Ruta que toca, hasta terminarla (lib/routeReels.ts), y «Libre», con las de cualquier parte (lib/skills.ts) o, con los chips de al lado, solo de lo elegido (lib/reelFilters.ts).
  * Al volver al principio con la barra, o al tocar su pestaña, todo se sortea otra vez.
  */
 export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: StartQuiz; /** Abre la Ruta en la carta que toca */ onRoute: () => void; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; /** Es la pestaña que se ve, sin un test encima */ seen: boolean; /** Empieza o acaba la celebración del día */ onParty: (on: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [mode, setMode] = useState(reelsMode)
+  /** Los chips elegidos, solo en «Libre» y mientras no se cierre la app */
+  const [picked, setPicked] = useState<ReelFilter[]>([])
   const card = useRef<Card>(null!)
   const [progress, setProgress] = useState({ done: 0, total: 0 })
   /** Los primeros de una pestaña: en «En ruta», los de la carta que toca ahora */
-  const fresh = (m: ReelsMode): FeedItem[] => {
-    if (m === 'libre') return more()
+  const fresh = (m: ReelsMode, chips: ReelFilter[]): FeedItem[] => {
+    if (m === 'libre') return more(chips)
     const c = card.current = cardOf()
     setProgress({ done: c.done, total: c.total })
     return !c.step ? [stop('fin')] : c.step.kind === 'gift' ? [stop('omamori')] : c.done >= c.total ? [stop('hecha')] : rest(m)
   }
-  const rest = (m: ReelsMode): FeedItem[] => (m === 'libre' ? more() : Array.from({ length: MORE }, () => card.current.draw?.()).flatMap((pill) => (pill ? [{ id: `${made++}`, pill }] : [])))
+  const rest = (m: ReelsMode): FeedItem[] => (m === 'libre' ? more(picked) : Array.from({ length: MORE }, () => card.current.draw?.()).flatMap((pill) => (pill ? [{ id: `${made++}`, pill }] : [])))
   const [items, setItems] = useState<FeedItem[]>([])
   /** Cambia al empezar de nuevo, para que las mini pills no conserven su respuesta */
   const [round, setRound] = useState(0)
@@ -79,10 +82,10 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
 
   /** Respondida la última de la carta, a punto de abrir su resultado */
   const ended = useRef(false)
-  const restart = (m = mode) => {
+  const restart = (m = mode, chips = picked) => {
     live.current.at = 0; live.current.ups = 0; ended.current = false
     box.current!.scrollTop = 0
-    setNow(0); setUps(0); setItems(fresh(m)); setAnswered(new Set()); setRound((n) => n + 1)
+    setNow(0); setUps(0); setItems(fresh(m, chips)); setAnswered(new Set()); setRound((n) => n + 1)
   }
   const onScroll = () => {
     const el = box.current!, s = live.current, high = tall()
@@ -96,7 +99,13 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
   useEffect(() => { if (items.length && now + AHEAD >= items.length && !items[items.length - 1].stop) { const add = rest(mode); if (add.length) setItems((all) => [...all, ...add]) } }, [now, items.length])
   // Los primeros. Y al volver a la pestaña, si la carta ha avanzado en la Ruta, los que tocan ahora
   useLayoutEffect(() => { if (!items.length || (seen && mode === 'ruta' && !same(card.current, cardOf()))) restart() }, [seen])
-  const choose = (m: ReelsMode) => { if (m === mode) return; saveReelsMode(m); setMode(m); restart(m) }
+  /** Los chips son de «Libre»: al elegir uno se pasa a ella, y al tocar una pestaña se quitan todos */
+  const choose = (m: ReelsMode, chips: ReelFilter[] = []) => {
+    if (m === mode && !chips.length && !picked.length) return
+    if (m !== mode) { saveReelsMode(m); setMode(m) }
+    setPicked(chips); restart(m, chips)
+  }
+  const toggle = (id: ReelFilter) => choose('libre', picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])
 
   useEffect(() => {
     const el = box.current!, s = live.current
@@ -195,12 +204,12 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
     setAnswered((all) => new Set(all).add(x.id))
     // La respuesta se apunta justo después de esto (choose, en MiniPill.tsx)
     setTimeout(() => {
-      if (!area || !shouldAsk(getState(), area)) return
+      if (!area || picked.length || !shouldAsk(getState(), area)) return
       setItems((all) => { const i = all.indexOf(x); return i < 0 || all[i + 1]?.ask ? all : [...all.slice(0, i + 1), { id: `${made++}`, ask: area }, ...all.slice(i + 1)] })
     })
   }
   /** Lo que venía detrás se vuelve a sortear, ya con lo que se ha pedido */
-  const redraw = (x: FeedItem) => { setAnswered((all) => new Set(all).add(x.id)); setItems((all) => [...all.slice(0, all.indexOf(x) + 1), ...more()]) }
+  const redraw = (x: FeedItem) => { setAnswered((all) => new Set(all).add(x.id)); setItems((all) => [...all.slice(0, all.indexOf(x) + 1), ...more(picked)]) }
 
   const back = ups >= UPS
   return (
@@ -227,7 +236,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
           )
         })}
       </div>
-      <ReelsTabs mode={mode} seen={seen} onChoose={choose} {...progress} />
+      <ReelsTabs mode={mode} seen={seen} onChoose={(m) => choose(m)} picked={picked} onPick={toggle} {...progress} />
       <DayGoal seen={seen} />
       {/* Ya respondida, su «Sigue deslizando» lo dice */}
       {idle && !items[now]?.stop && !answered.has(items[now]?.id) && <p className="feed-hint">Desliza para pasar al siguiente</p>}
