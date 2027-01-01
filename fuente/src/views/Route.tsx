@@ -110,13 +110,13 @@ const WALK = 1100, GROW = 1150
 const loop = (r: number) => ({ d: `M50 ${50 - r}A${r} ${r} 0 0 1 50 ${50 + r}A${r} ${r} 0 0 1 50 ${50 - r}`, long: 2 * Math.PI * r })
 const IN = loop(44.75), OUT = loop(46.4)
 /** Lo que dura el llenado de la entrada, en ms, a la par que route.css */
-const FILL = 900, FILLED = 'ruta/progreso'
+const FILL = 2000, FILLED = 'ruta/progreso'
 /** Si ya se ha visto llenarse desde que se abrió la app */
 let filled = false
 const wasFilled = () => filled && hopped(FILLED)
 /**
  * El progreso de una carta, en verde, que la rodea desde arriba según las actividades hechas de su test: `to`, de 0 a 1. Con `hold` se queda como estaba, para que se vea avanzar al volver al mapa; `from`, por dónde va al montarse.
- * `shine`: cada 10 segundos le pasa por encima un brillo de dos franjas, recortado con el propio trazo. `fill`: al cambiar, se vacía y se vuelve a llenar; con -1, espera vacío. `out`: el de la que toca, por fuera y encima del aro naranja, que late con él
+ * `shine`: cada 10 segundos lo recorre, siguiendo la curva, un brillo de dos franjas recortado con el propio trazo. `fill`: al cambiar, se vacía y se vuelve a llenar; con -1, espera vacío. `out`: el de la que toca, por fuera y encima del aro naranja, que late con él
  */
 const Ring = ({ to, hold, from = to, shine, fill, out }: { to: number; hold?: boolean; from?: number; shine?: boolean; fill?: number; out?: boolean }) => {
   const line = out ? OUT : IN
@@ -133,11 +133,11 @@ const Ring = ({ to, hold, from = to, shine, fill, out }: { to: number; hold?: bo
     const go = setTimeout(() => { setNow(to); setMode('is-fill') }, 250), end = setTimeout(() => { filling.current = false; setMode('') }, 250 + FILL)
     return () => { clearTimeout(go); clearTimeout(end); filling.current = false; setNow(to); setMode('') }
   }, [fill])
-  const path = <path d={line.d} style={{ strokeDasharray: `${line.long} 400`, strokeDashoffset: line.long * (1 - (fill === -1 ? 0 : now)) }} />
+  const path = <path d={line.d} style={{ strokeDasharray: `${line.long} 400`, strokeDashoffset: line.long * (1 - (fill === -1 ? 0 : now)), '--to': `${line.long * (1 - to)}px` } as CSSProperties} />
   return (
-    <svg className={`step-ring ${out ? 'is-out' : ''} ${mode}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>{out && <path className="ring-track" d={line.d} />}{(now > 0 || to > 0) && <>
+    <svg className={`step-ring ${out ? 'is-out' : ''} ${mode}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>{out && <><path className="ring-track is-shade" d={line.d} /><path className="ring-track" d={line.d} /></>}{(now > 0 || to > 0) && <>
       {path}
-      {shine && <><mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">{path}</mask><g mask={`url(#${id})`}><g transform="rotate(20 50 50)"><g className="ring-shine"><path d="M43 -40V140" /><path className="wide" d="M54 -40V140" /></g></g></g></>}
+      {shine && <><mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">{path}</mask><g mask={`url(#${id})`}><g className="ring-shine"><g transform="rotate(20 50 3.6)"><path d="M44 -6V13" /><path className="wide" d="M53 -6V13" /></g></g></g></>}
     </>}</svg>
   )
 }
