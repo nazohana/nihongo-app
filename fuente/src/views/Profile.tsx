@@ -16,6 +16,7 @@ import type { StartQuiz } from '../App'
 import { PARTS, ProfilePart, type PartId } from './ProfileParts'
 import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
+import { MINE } from '../lib/updates'
 import { useBoost, useTotalXp } from '../lib/today'
 import { ZONES } from '../data/route'
 import { discovered } from '../lib/route'
@@ -103,6 +104,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
       <div className="terms-link">
         <button className="link" onClick={() => setTerms(true)}>Términos y condiciones legales</button>
       </div>
+      <p className="app-version">Versión {MINE}</p>
       {terms && <Terms onClose={() => setTerms(false)} />}
     </div>
   )
