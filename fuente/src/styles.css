@@ -566,8 +566,9 @@ input:checked + .check-box { background: var(--green); color: var(--cream); }
 }
 
 .tab-icon { position: relative; }
-/* Todos los avisos de la app (Badge, en ui.tsx): rojo con borde marrón. Sin número, un punto; con número, el mismo punto, que se alarga si no cabe. Siempre abajo a la derecha, con el centro sobre el borde del dibujo que lo lleva (su padre, con position: relative); el número lo alarga hacia fuera. En un dibujo redondo, el borde está a 45°; si su aro o su escala lo agrandan, --art-scale. En una tarjeta es la esquina: --badge-at */
-.badge { position: absolute; z-index: 3; top: calc(var(--badge-at, 50% + 35.4% * var(--art-scale, 1)) - 10px); left: calc(var(--badge-at, 50% + 35.4% * var(--art-scale, 1)) - 10px); box-sizing: border-box; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border: 2px solid var(--ink); border-radius: 10px; background: #e0291a; color: var(--cream); font-size: 11px; font-style: normal; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+/* Todos los avisos de la app (Badge, en ui.tsx): rojo con borde marrón. Sin número, un punto; con número, el mismo punto, que se alarga si no cabe. Siempre abajo a la derecha, con el centro sobre el borde del dibujo que lo lleva (su padre, con position: relative); el número lo alarga hacia fuera. En un dibujo redondo, el borde está a 45°; si su aro o su escala lo agrandan, --art-scale. En una tarjeta o pieza grande con texto (card), vez y media más grande y en la esquina de arriba a la derecha */
+.badge { position: absolute; z-index: 3; top: calc(50% + 35.4% * var(--art-scale, 1) - 10px); left: calc(50% + 35.4% * var(--art-scale, 1) - 10px); box-sizing: border-box; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border: 2px solid var(--ink); border-radius: 10px; background: #e0291a; color: var(--cream); font-size: 11px; font-style: normal; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.badge.on-card { top: -13px; left: calc(100% - 17px); min-width: 30px; height: 30px; padding: 0 6px; border-width: 3px; border-radius: 15px; font-size: 16.5px; }
 .tab-art { position: relative; display: grid; transform-origin: 50% 125%; /* los pies del icono, para su salto (lib/tabHop.ts) */ }
 
 /* Nota estilo sello en la esquina superior derecha */
