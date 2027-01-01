@@ -11,7 +11,7 @@ import type { Activity } from './types'
 
 /** La trama de todo el test: la de su zona de la Ruta o, si no es de ella, las olas del color de su sección, los mismos de los Reels */
 export const quizPattern = (scope: string): CSSProperties =>
-  patternOf(scope) ?? pillPattern(/^t\d\d/.test(scope) ? { lesson: true } : /^(voc|hira|kata|kanji|leyenda)/.test(scope) ? {} : /^(exam|jlpt|nivel|repaso|duelo|torii)/.test(scope) ? { test: true } : { history: true })
+  patternOf(scope) ?? pillPattern(/^t\d\d/.test(scope) ? { lesson: true } : /^(voc|hira|kata|kanji)/.test(scope) ? {} : /^(exam|jlpt|nivel|repaso|duelo|torii)/.test(scope) ? { test: true } : { history: true })
 
 /** Encima del titular, de qué es la pregunta, como en los Reels: nunca algo que dé la respuesta */
 export function quizSection(a: Activity, scope: string): string | undefined {
