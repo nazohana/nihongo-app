@@ -8,7 +8,7 @@ import { DEFAULT_NAME, getState, useStore } from '../lib/store'
 import { timeLeft, useNow } from '../lib/today'
 import { useAllUnfinished } from '../lib/unfinished'
 import { Badge, Chev, Xp } from './ui'
-import { Confetti } from './Badges'
+import { Confetti } from './Confetti'
 import { Name } from './Name'
 import { Sheet } from './Sheet'
 import { showSnack } from './Snackbar'
@@ -237,7 +237,7 @@ export function DuelBanner({ start }: { start: StartQuiz }) {
   const text = (
     <>
       <span className="duel-cats" aria-hidden><Versus size="tarjeta" mine={photo} theirs={duel.rival.photo} /></span>
-      {play && <Badge n={1} />}
+      {play && <Badge n={1} card />}
       <span className="duel-text">
         <b>{asks ? <><bdi>{name}</bdi> te ha retado a un duelo</> : !accepted ? 'Reto enviado' : mine ? 'Duelo en marcha' : 'Duelo aceptado'}</b>
         <span>{asks ? 'Acéptalo y haz tu test antes de que se acabe el tiempo.' : !accepted ? (mine ? `A la espera de que ${name} responda a tu duelo.` : `${name} aún no ha respondido, pero ya puedes hacer tu test.`)

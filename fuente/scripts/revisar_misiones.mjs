@@ -1,6 +1,7 @@
 // Simula semanas de misiones y comprueba que salen tres, que al desbloquear se suman otras tres distintas y sin hacer, y que lo cambiado hasta la v499 se conserva. Desde fuente/: node scripts/revisar_misiones.mjs
 import { createServer } from 'vite'
 globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} }
+globalThis.document ??= { addEventListener() {}, visibilityState: 'visible' }; globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {}
 const vite = await createServer({ server: { middlewareMode: true }, logLevel: 'error' })
 const load = (f) => vite.ssrLoadModule(f)
 const { missionsOf, unlockKeys } = await load('/src/lib/missions.ts')

@@ -4,6 +4,7 @@
  * Una vez por semana se pueden sumar otras tres, con perlas (unlockKeys): son de los demás tipos, dan los mismos premios y acaban también el lunes. Solo cuenta lo hecho desde que se desbloquean.
  */
 import type { QuizSpec } from '../components/Quiz'
+import type { CardProps } from '../components/Weekly'
 import { ZONES } from '../data/route'
 import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
@@ -176,14 +177,34 @@ export function missionsBy({ scope, duel }: Pick<QuizSpec, 'scope' | 'duel'>, pc
   const fight = !!duel && s.duels[duel]?.by === 'yo' && list.some((m) => m.kind === 'duelo' && s.duels[duel].at >= (m.since ?? 0) && !myDuels(s, week, m.since).some((d) => d.mine))
   return { keys, boost: keys.length > 0 || fight }
 }
+
+/* ---------- lo que se celebra ---------- */
+/** Su dibujo y su título, para celebrarla fuera de Home. Los pone views/Media.tsx, donde se decide cómo se presenta cada una: importarlo desde las pantallas del test cambiaría el orden de los estilos de toda la app. */
+export const looks = {} as { card: (mission: Mission, week: string) => Pick<CardProps, 'img' | 'art' | 'tag' | 'title' | 'text'> }
+/** Una misión que ha avanzado o se ha completado, con lo que llevaba antes (`from`) y cuántas van hechas de las de la semana, o todas las de una tanda ya completadas (`left`, las que quedan de la otra) */
+export type MissionNews = { week: string } & ({ mission: Mission; from: number; done: number; total: number } | { all: Mission[]; left: number })
+/** `party`: también la celebración de la tanda, si con esto se completa: las tres primeras, las tres desbloqueadas o, con todo hecho, las seis */
+function newsOf(week: string, moved: { mission: Mission; from: number }[], party = true): MissionNews[] {
+  const list = missionsOf(getState(), week), done = list.filter((m) => m.done).length, last = moved.find((x) => x.mission.done)?.mission
+  const batch = last && list.filter((m) => (m.since === undefined) === (last.since === undefined))
+  return [...moved.map((x) => ({ week, ...x, done, total: list.length })),
+    ...(party && batch?.every((m) => m.done) ? [{ week, all: done === list.length ? list : batch, left: list.length - done }] : [])]
+}
+/** Lo que ha cambiado en las misiones con un test. `before`: cómo estaban. Hay que llamarla con el test y sus premios ya apuntados. El duelo no avanza aquí: se celebra al ganarlo (claimMissions). */
+export function missionNews(before: Mission[], week: string): MissionNews[] {
+  const moved = missionsOf(getState(), week).flatMap((mission) => {
+    const old = before.find((m) => m.kind === mission.kind && m.id === mission.id)
+    return old && !old.done && mission.kind !== 'duelo' && (mission.done || mission.now > old.now) ? [{ mission, from: old.now }] : []
+  })
+  return newsOf(week, moved)
+}
+
 /** Da el omamori de las completadas que aún no lo han dado: el duelo ganado mientras la app estaba cerrada, también el del domingo, o lo hecho antes de que hubiera estas misiones */
 export function claimMissions() {
   const week = weekOf(), last = addDays(week, -7)
   for (const [w, kinds] of [[last, ['duelo']], [week, KINDS]] as [string, readonly Kind[]][]) {
     if (w < SINCE) continue
-    for (const m of missionsOf(getState(), w)) {
-      const key = prizeKey(m.id, w)
-      if (m.done && kinds.includes(m.kind) && !(key in getState().pearls)) giveGoldOmamori({ weekly: key })
-    }
+    const list = missionsOf(getState(), w).filter((m) => m.done && kinds.includes(m.kind) && !(prizeKey(m.id, w) in getState().pearls))
+    list.forEach((m, i) => giveGoldOmamori({ weekly: prizeKey(m.id, w), news: newsOf(w, [{ mission: m, from: m.now }], i === list.length - 1) }))
   }
 }

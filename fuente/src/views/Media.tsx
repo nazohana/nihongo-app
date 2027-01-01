@@ -9,7 +9,7 @@ import { PRICES } from '../data/shop'
 import { ZONES, zoneOfTheme, type Zone } from '../data/route'
 import { addDays, dayName, weekOf } from '../lib/badges'
 import { isMoreDone, missionSpec, moreKey, moreSpec, songSpec, storySpec } from '../lib/extras'
-import { aceOf, catSpec, missionsOf, myDuels, scriptSpec, unlockKeys, weeklyCat, weeklyScript, worstStep, zoneAfter, type Mission } from '../lib/missions'
+import { aceOf, catSpec, looks, missionsOf, myDuels, scriptSpec, unlockKeys, weeklyCat, weeklyScript, worstStep, zoneAfter, type Mission } from '../lib/missions'
 import { duelTest, liveDuel } from '../lib/duels'
 import { askBuy } from '../lib/pearls'
 import { patternOf } from '../lib/pattern'
@@ -105,6 +105,7 @@ function missionCard({ kind, id, goal, done, since }: Mission, state: State, wee
     const { story } = weeklyStories(state, week)
     return { tag: 'Historieta', img: `./scenes/${story.pages[0].pic}.webp`, title: story.title, text: 'Lee la historieta y responde 5 preguntas.', onOpen: () => start(storySpec(story, week)) }
 }
+looks.card = (mission, week) => missionCard(mission, getState(), week, { start: () => {}, onRoute: () => {}, onRanking: () => {} })
 
 /** Su tarjeta. Solo las de varias lecciones llevan contador. */
 function MissionCard({ mission, week, ...acts }: { mission: Mission; week: string } & MissionActs) {
