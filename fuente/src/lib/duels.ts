@@ -77,6 +77,10 @@ export const duelAsks = (d: Duel) => d.by === 'rival' && !d.accepted && !d.decli
 export const rivalXp = (duels: Duels, id: string, month: string) =>
   Object.values(duels).reduce((n, d) => n + (d.rival.id === id && d.end && studyDay(new Date(d.end.at)).startsWith(month) ? d.end.rivalXp : 0), 0)
 
+/** Días en los que un rival ha hecho el test de un duelo conmigo: le cuentan para la racha, como cualquier otro test */
+export const rivalDays = (duels: Duels, id: string, now = Date.now()) =>
+  Object.values(duels).flatMap((d) => (d.rival.id === id && d.theirs && d.theirs.at <= now ? [studyDay(new Date(d.theirs.at))] : []))
+
 /** Los temas de N5 y N4 que se han empezado; si no hay ninguno, el primero */
 function studiedTopics({ completed }: State) {
   const ids = Object.keys(completed)
@@ -173,7 +177,7 @@ const declines = (id: string) => chance(`${id}|rechaza`) < 1 / 7
 /** Cuándo responde y cuándo hace su test: casi siempre al aceptar y, si lo deja para más tarde, antes de que acabe el plazo */
 const answersAt = (id: string, d: Duel) => d.at + chance(`${id}|acepta`) * 20 * MIN
 const playsAt = (id: string, d: Duel) => d.accepted! + (chance(`${id}|pronto`) < .7 ? 4 + chance(`${id}|tarda`) * 8 : 120 + chance(`${id}|tarda`) * 18 * 60) * MIN
-const botPlays = (rival: string, id: string, at: number, total: number): Score => ({ correct: botScore(rival, id, studyDay(new Date(at)), total), total, at })
+const botPlays = (rival: string, id: string, at: number, total: number): Score => ({ correct: botScore(rival, id, total), total, at })
 
 /** 1 si gano, -1 si pierdo y 0 si hay empate. Si al acabar el plazo solo lo ha hecho uno, gana ese; si no lo ha hecho nadie, nadie gana ni pierde. Si el retado rechaza, gana quien reta. */
 export const outcome = ({ by, declined, mine, theirs }: Duel) => declined ? (by === 'yo' ? 1 : -1) : Math.sign((mine?.correct ?? -1) - (theirs?.correct ?? -1))
