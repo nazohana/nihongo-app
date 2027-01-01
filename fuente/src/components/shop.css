@@ -38,7 +38,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 
 /* ---------- Omamori ---------- */
 .omamori-modal { overflow: hidden; }
-.omamori-stage { place-self: center; display: flex; flex-direction: column; align-items: center; gap: 18px; color: #fff6e4; text-align: center; }
+.omamori-stage { place-self: center; display: flex; flex-direction: column; align-items: center; gap: 18px; color: var(--cream); text-align: center; }
 .omamori-stage h2 { margin: 0; padding-inline: 16px; text-wrap: balance; font: var(--font-big); font-size: min(var(--title-big), 10.5vw); letter-spacing: -.01em; animation: in .4s ease both; }
 .omamori-hint { margin: 0; font-weight: 700; animation: hint 1.6s ease-in-out infinite; }
 @keyframes hint { 50% { opacity: .55; } }
@@ -199,7 +199,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-banner > img { display: block; width: 100%; height: clamp(150px, 24vw, 230px); object-fit: cover; object-position: 50% 25%; }
 .shop-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .shop-banner-text { display: flex; flex-direction: column; gap: 8px; padding: 12px 16px 16px; background: var(--card); border-top: var(--border); font-size: max(12px, calc(15px + var(--fs, 0px))); }
-.shop-banner-cta { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; padding: 11px 20px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: #fff; font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); }
+.shop-banner-cta { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; padding: 11px 20px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: var(--cream); font-weight: 800; font-size: max(13px, calc(18px + var(--fs, 0px))); }
 .shop-banner-cta img { width: 28px; height: 28px; filter: saturate(1.4) contrast(1.05); }
 .shop-grid { display: grid; grid-auto-rows: max-content; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
 .shop-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -238,7 +238,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 .shop-info b { font-weight: 700; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.25; }
 .shop-info small { font-weight: 500; font-size: max(11px, calc(13.5px + var(--fs, 0px))); color: var(--muted); line-height: 1.35; }
 /* El botón de todas las tarjetas, el mismo en la tienda y en las gangas (PriceCta, en Pearls.tsx). Siempre abajo, para que queden a la misma altura */
-.price-cta { box-sizing: border-box; align-self: stretch; display: flex; justify-content: center; align-items: center; min-height: 38px; margin-top: auto; padding: 4px 6px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: #fff; font-weight: 800; /* Con la letra muy grande, lo que quepa en la tarjeta */ font-size: max(12px, min(max(13px, 16px + var(--fs, 0px)), (100cqi - 26px) / 5)); text-align: center; }
+.price-cta { box-sizing: border-box; align-self: stretch; display: flex; justify-content: center; align-items: center; min-height: 38px; margin-top: auto; padding: 4px 6px; border: 2px solid var(--ink); border-radius: var(--round-btn); background: var(--red); color: var(--cream); font-weight: 800; /* Con la letra muy grande, lo que quepa en la tarjeta */ font-size: max(12px, min(max(13px, 16px + var(--fs, 0px)), (100cqi - 26px) / 5)); text-align: center; }
 .price-cta .price { font-size: inherit; }
 :is(.price-cta.off, .shop-card:disabled .price-cta) { border-color: #a8987c; background: #e2d4b4; color: var(--muted); }
 :is(.price-cta.off, .shop-card:disabled .price-cta) img { opacity: .6; }
@@ -293,7 +293,7 @@ button.pearl-chip:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0
 }
 
 /* Banner del final de la tienda: el mostrador del dibujo se funde con el fondo del texto. En tablet, el texto a la izquierda y el dibujo a la derecha */
-.soon-banner { --wood: 72 40 28; position: relative; display: block; width: 100%; margin: 32px 0 0; padding: 0; border: var(--border); border-radius: var(--round-card); box-shadow: var(--shadow); overflow: hidden; text-align: left; background: rgb(var(--wood)); color: #fff; }
+.soon-banner { --wood: 72 40 28; position: relative; display: block; width: 100%; margin: 32px 0 0; padding: 0; border: var(--border); border-radius: var(--round-card); box-shadow: var(--shadow); overflow: hidden; text-align: left; background: rgb(var(--wood)); color: var(--cream); }
 .soon-banner > img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
 .soon-text { position: relative; display: flex; flex-direction: column; gap: 8px; margin-top: -22%; padding: 48px 16px 16px; background: linear-gradient(rgb(var(--wood) / 0), rgb(var(--wood)) 56px); font-size: max(13px, calc(16px + var(--fs, 0px))); line-height: 1.4; }
 .soon-text > b { font: var(--font-big); letter-spacing: -.01em; overflow-wrap: anywhere; }

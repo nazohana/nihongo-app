@@ -1,5 +1,5 @@
 /* Mini pill (MiniPill.tsx): tarjeta de cabecera con una pregunta dentro. .pill-end va encima de la pregunta y nunca cambia el alto */
-.mini-pill { position: relative; isolation: isolate; overflow: hidden; margin: 0 0 24px; border: var(--border); border-radius: var(--round-card); box-shadow: var(--shadow); color: #fff6e6; }
+.mini-pill { position: relative; isolation: isolate; overflow: hidden; margin: 0 0 24px; border: var(--border); border-radius: var(--round-card); box-shadow: var(--shadow); color: var(--cream); }
 .pill-ask { display: grid; gap: 16px; padding: 20px 16px 16px; transition: opacity .25s, visibility .25s; }
 .mini-pill.done .pill-ask { opacity: 0; visibility: hidden; }
 .pill-text { display: flex; flex-direction: column; min-width: 0; }
@@ -72,7 +72,7 @@
 .full.history .pill-options .card { min-height: clamp(56px, 10vh, 84px); }
 @media (min-width: 720px) { .history:not(.full) .pill-text h2 { font-size: min(var(--title-big), 3.6cqw); } .history:not(.full) .pill-options .card { min-height: 76px; } }
 /* En los reels, ya respondida: hay más debajo */
-.pill-next { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: 4px; margin: 0; color: #fff; font-weight: 500; font-size: max(12px, calc(13.5px + var(--fs, 0px))); line-height: 18px; white-space: nowrap; pointer-events: none; animation: pill-fade .4s ease-out both; }
+.pill-next { position: absolute; inset: auto 0 0; display: grid; justify-items: center; gap: 4px; margin: 0; color: var(--cream); font-weight: 500; font-size: max(12px, calc(13.5px + var(--fs, 0px))); line-height: 18px; white-space: nowrap; pointer-events: none; animation: pill-fade .4s ease-out both; }
 .pill-next svg { width: 28px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .pill-next path { animation: swipe-up 2.4s ease-in-out infinite; }
 .pill-next path:last-child { animation-delay: -1.2s; }
@@ -155,8 +155,8 @@
 .mini-pill.full .pill-sign.long:has(.ro) { line-height: 2; }
 /* Expresiones habituales: la frase manda, y debajo se puede volver a oír */
 .phrase .pill-text { gap: 0; }
-.phrase:has(.pill-sign) .listen { --d: clamp(100px, 14dvh, 116px); order: 1; flex: none; margin: 12px 0 0; }
-@media (max-height: 700px) { .phrase:has(.pill-sign) .listen { --d: 88px; margin-top: 8px; } .phrase:has(.pill-sign) .listen-play { font-size: 12px; } }
+.phrase:has(.pill-sign) .listen { --d: clamp(106px, 15dvh, 124px); order: 1; flex: none; margin: 12px 0 0; }
+@media (max-height: 700px) { .phrase:has(.pill-sign) .listen { --d: 96px; margin-top: 4px; } .phrase:has(.pill-sign) .listen-play { font-size: 12px; } }
 .mini-pill.full.phrase .pill-sign.long { font-size: calc(min(42px, 9.4cqw, 5.2vh) * var(--sq, 1)); }
 /* Minijuegos (GameAct.tsx): el dibujo va sobre papel, encogido por MiniPill.tsx hasta caber, y el botón donde las respuestas */
 .gaming .pill-text { gap: 0; }

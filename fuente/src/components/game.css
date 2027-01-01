@@ -132,12 +132,12 @@
 
 /* El calendario */
 .game-cal { max-width: 420px; margin: 0 auto; border: var(--border); border-radius: 4px; background: var(--card); overflow: hidden; }
-.game-cal > p { margin: 0; padding: 6px; background: var(--red); color: #fff; font-size: 24px; font-weight: 800; text-align: center; border-bottom: var(--border); }
+.game-cal > p { margin: 0; padding: 6px; background: var(--red); color: var(--cream); font-size: 24px; font-weight: 800; text-align: center; border-bottom: var(--border); }
 .game-cal > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 10px; }
 .game-cal b { text-align: center; font-size: 15px; line-height: 1.9; }
 .game-cal button { aspect-ratio: 1; padding: 0; display: grid; place-items: center; background: none; border: 2.5px solid transparent; border-radius: 50%; font-size: 18px; font-weight: 600; color: var(--ink); }
 .game-cal button.on { border-color: var(--green); background: var(--green-soft); }
-.game-cal button.correct { border-color: var(--green); background: var(--green); color: #fff; opacity: 1; }
+.game-cal button.correct { border-color: var(--green); background: var(--green); color: var(--cream); opacity: 1; }
 .game-cal button.wrong { border-color: var(--bad); background: var(--bad-soft); }
 
 @media (max-width: 600px) {

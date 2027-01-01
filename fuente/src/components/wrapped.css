@@ -33,7 +33,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .wrapped-body, .year-days .on, .wrapped-card img { animation: none; } }
 /* Módulo de Perfil, la primera semana de enero */
-.wrapped-banner { display: flex; align-items: center; gap: 18px; width: 100%; margin: 0 0 28px; padding: 12px; text-align: left; color: #fff; background: #b8452a; border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); }
+.wrapped-banner { display: flex; align-items: center; gap: 18px; width: 100%; margin: 0 0 28px; padding: 12px; text-align: left; color: var(--cream); background: #b8452a; border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); }
 .wrapped-banner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 .wrapped-banner:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
 .wrapped-banner img { flex: none; width: 96px; height: 96px; object-fit: cover; border: var(--border); border-radius: 4px; }

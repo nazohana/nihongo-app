@@ -13,7 +13,7 @@ export function Listen({ of, onPlay, onSlow, children }: { of: unknown[]; onPlay
     <div className="listen">
       <div className="listen-duo">
         <button className={`listen-btn listen-play ${on && !slow ? 'down' : ''}`} onClick={() => { setSlow(false); onPlay() }}><span className="listen-cap"><Icon name="audio-amarillo" size={34} /><span>Escuchar</span></span></button>
-        <button className={`listen-btn listen-slow ${on && slow ? 'down' : ''}`} onClick={() => { setSlow(true); onSlow() }} aria-label="Escuchar lento"><span className="listen-cap" aria-hidden>🐢</span></button>
+        <button className={`listen-btn listen-slow ${on && slow ? 'down' : ''}`} onClick={() => { setSlow(true); onSlow() }} aria-label="Escuchar lento"><span className="listen-cap"><img src="./icons/tortuga.webp" alt="" draggable={false} /></span></button>
       </div>
       {children && <div className="listen-links">{children}</div>}
     </div>
