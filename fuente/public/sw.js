@@ -1,5 +1,5 @@
 // Cache-first: la app entera vive en index.html, así que funciona sin conexión.
-const CACHE = 'nihongo-n5-v605'
+const CACHE = 'nihongo-n5-v606'
 const COVERS = ['t00', ...Array.from({ length: 10 }, (_, i) => 't' + (i + 14)), 'home', 'gato-pulgar', 'gato-banzai', 'gato-bandana', 'gato-libreta', 'exam', 'exam-n4', 'practica', 'practica-n4'].map((c) => './covers/' + c + '.webp')
 const ICONS = ["ajustes", "alfabetos", "audio", "bandera", "entender", "error", "examen", "experiencia", "guardar", "home", "lock", "mute", "perfil", "pregunta-mal", "protector", "racha", "racha-triste", "reels", "repaso", "repaso-flechas", "repaso-libro", "respuesta-bien", "ruta", "t04", "t05", "t06", "t07", "t08", "t09", "t10", "t11", "t12", "t13", "t22", "t23", "temas", "teoria", "tiempo", "traducir", "trofeo", "vocab", "xp"].map((n) => './icons/' + n + '.webp')
 const SUBS = ["t00s1", "t00s2", "t00s3", "t00s4", "t00s5", "t00s6", "t00s7", "t00s8", "t00s9", "t00s10", "t01s1", "t01s2", "t01s3", "t01s4", "t02s1", "t02s2", "t02s3", "t03s1", "t03s2", "t03s3", "t04s1", "t04s2", "t04s3", "t04s4", "t05s1", "t05s2", "t05s3", "t06s1", "t06s2", "t06s3", "t06s4", "t07s1", "t07s2", "t07s3", "t07s4", "t08s1", "t08s2", "t08s3", "t08s4", "t09s1", "t09s2", "t09s3", "t09s4", "t10s1", "t10s2", "t10s3", "t10s4", "t11s1", "t11s2", "t11s3", "t11s4", "t12s1", "t12s2", "t12s3", "t13s1", "t13s2", "t13s3", "t13s4", "t14s1", "t14s2", "t14s3", "t14s4", "t14s5", "t15s1", "t15s2", "t15s3", "t16s1", "t16s2", "t16s3", "t17s1", "t17s2", "t17s3", "t18s1", "t18s2", "t18s3", "t19s1", "t19s2", "t19s3", "t20s1", "t20s2", "t20s3", "t21s1", "t21s2", "t21s3", "t22s1", "t22s2", "t23s1", "t23s2", "t23s3"].map((n) => './subs/' + n + '.webp')
@@ -55,55 +55,95 @@ const SIDES = ['edo', 'nikko', 'akita', 'hokkaido', 'nagano', 'shirakawa', 'kiot
 /** Huella de cada archivo de esta versión; la escribe vite.config.ts al compilar */
 const HASHES = {}
 const PAGE = ['./', './index.html', './manifest.webmanifest']
-const hash = async (res) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await res.arrayBuffer()))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('')
-/**
- * Baja lo que falte. Al actualizar (update) aprovecha de las versiones anteriores lo que no ha cambiado, así que solo se descarga lo nuevo.
- * Si falla una imagen, la versión nueva entra igual: esa se pide por red al usarla, o la próxima vez que se abra la app. Si se corta a medias, lo ya bajado se conserva.
- */
-async function fill(update) {
+const hash = async (body) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', body))].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('')
+const inOlds = async () => Promise.all((await caches.keys()).filter((k) => k !== CACHE && k !== NOTES).reverse().map((k) => caches.open(k)))
+/** La respuesta, leída entera, si es la de esta versión. Se lee una sola vez */
+const exact = async (res, f) => {
+  if (!res) return
+  const body = await res.arrayBuffer()
+  if ((await hash(body)) === HASHES[f]) return new Response(body, { headers: { 'content-type': res.headers.get('content-type') ?? '' } })
+}
+/** Solo la página: con ella la versión nueva ya puede entrar. Los dibujos se guardan después (fill) */
+async function fillPage() {
   const mine = await caches.open(CACHE)
+  // Si se para a medias, se deja: se vuelve a intentar al buscar versión
+  const get = async (f) => { const res = await fetch(new Request(f, { cache: 'no-cache' }), { signal: AbortSignal.timeout(90_000) }); if (!res.ok) throw new Error(`${f}: ${res.status}`); return res }
+  const body = await (await get('./')).arrayBuffer(), page = () => new Response(body, { headers: { 'content-type': 'text/html; charset=utf-8' } })
+  await Promise.all([mine.put('./index.html', page()), mine.put('./', page()), get('./manifest.webmanifest').then((res) => mine.put('./manifest.webmanifest', res))])
+}
+/**
+ * Guarda lo que falte, con la app ya abierta. Aprovecha de las versiones anteriores lo que no ha cambiado, así que solo se descarga lo nuevo, y al acabar las borra.
+ * Si falla una imagen, se pide por red al usarla, o la próxima vez que se abra la app. Si se corta a medias, lo ya guardado se conserva.
+ */
+async function fill() {
+  const mine = await caches.open(CACHE), olds = await inOlds()
   const have = new Set((await mine.keys()).map((r) => r.url))
-  const same = async (res, f) => !!res && (await hash(res.clone())) === HASHES[f]
-  const olds = update ? await Promise.all((await caches.keys()).filter((k) => k !== CACHE).map((k) => caches.open(k))) : []
   const get = async (f) => {
-    if (have.has(new URL(f, self.location).href) && (!update || (await same(await mine.match(f), f)))) return
-    for (const c of olds) { const hit = await c.match(f); if (await same(hit, f)) return mine.put(f, hit) }
+    if (have.has(new URL(f, self.location).href)) return
+    for (const c of olds) { const hit = await exact(await c.match(f), f); if (hit) return mine.put(f, hit) }
     const res = await fetch(new Request(f, { cache: 'no-cache' }))
     // Una imagen que no coincide es de otra versión, aún en la red de GitHub: no se guarda
-    if (res.ok && (PAGE.includes(f) || (await same(res, f)))) return mine.put(f, res)
-    if (PAGE.includes(f)) throw new Error(`${f}: ${res.status}`)
+    const good = res.ok && (await exact(res, f))
+    if (good) return mine.put(f, good)
+    throw new Error(f)
   }
-  if (update) await Promise.all(PAGE.map(get))
-  const wide = await Promise.all(SIDES.map(async (f) => (await Promise.all([mine, ...olds].map((c) => c.match(f)))).some(Boolean)))
-  const todo = [...FILES.filter((f) => !PAGE.includes(f)), ...SIDES.filter((_, i) => wide[i])]
-  await Promise.all(Array.from({ length: 8 }, async () => { for (let f; (f = todo.shift()); ) await get(f).catch(() => {}) }))
+  const had = new Set((await Promise.all(olds.map((c) => c.keys()))).flat().map((r) => r.url))
+  const todo = [...FILES.filter((f) => !PAGE.includes(f)), ...SIDES.filter((f) => had.has(new URL(f, self.location).href))]
+  let failed = 0
+  await Promise.all(Array.from({ length: 4 }, async () => { for (let f; !other() && (f = todo.shift()); ) await get(f).catch(() => { failed++ }) }))
+  // Las anteriores hacen falta mientras quede mucho por guardar: sin conexión, sus dibujos sirven
+  if (other()) return false
+  if (failed < 20) await Promise.all((await caches.keys()).filter((k) => k !== CACHE && k !== NOTES).map((k) => caches.delete(k)))
 }
-self.addEventListener('install', (e) => { e.waitUntil(fill(true).then(() => self.skipWaiting())) })
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== NOTES).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
-  )
-})
+/** Hay otra versión en camino: lo que falte lo guarda ella */
+const other = () => self.registration.installing || self.registration.waiting
+let filling, filled = false
+/** Con la app ya abierta, un rato después, y una sola vez aunque se pida muchas. */
+const fillLater = () => filled ? undefined : (filling ??= new Promise((ok) => setTimeout(ok, 5000))
+  .then(() => (other() ? undefined : fill().then((done) => { filled = done !== false }))).catch(() => {}).finally(() => { filling = undefined }))
+// La versión nueva entra en cuanto tiene su página, sin esperar a los dibujos. Mientras se activa, la app no puede abrirse: ahí no se hace nada más
+self.addEventListener('install', (e) => { e.waitUntil(fillPage().then(() => self.skipWaiting())) })
+self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()) })
+/** Lo guardado: primero lo de esta versión; si aún no está, lo de las anteriores */
+const kept = async (req) => {
+  const hit = await (await caches.open(CACHE)).match(req)
+  if (hit) return hit
+  for (const c of await inOlds()) { const old = await c.match(req); if (old) return old }
+}
 /** Con mala conexión, lo que se espera a la red antes de abrir la app con lo guardado */
 const PAGE_MS = 3000
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return
   const url = new URL(e.request.url)
   if (url.origin !== self.location.origin) return // Cuentas y sincronización siempre por red
+  e.waitUntil(fillLater())
   if (url.pathname.endsWith('/version.txt')) return // Qué versión hay publicada (lib/updates.ts)
-  const put = (res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)) } return res }
   // La página (index.html) va primero por red para recibir actualizaciones; sin red o si GitHub falla, desde caché.
   if (e.request.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/')) {
-    e.waitUntil(fill(false))
     // no-cache: GitHub Pages deja guardar la página 10 minutos y, sin esto, al reabrir la app podía salir la versión anterior.
-    const kept = () => caches.match(e.request).then((hit) => hit || caches.match('./index.html'))
-    const net = fetch(e.request, { cache: 'no-cache' }).then((res) => (res.ok ? put(res) : Promise.reject(res)))
-    const slow = new Promise((ok) => setTimeout(ok, PAGE_MS)).then(kept).then((hit) => hit || net)
-    e.respondWith(Promise.race([net, slow]).catch(kept))
+    // Se espera a tenerla entera: si empezara a llegar y se parase, la app no se abriría ni recurriría a lo guardado.
+    const net = fetch(e.request, { cache: 'no-cache' }).then(async (res) => {
+      if (!res.ok) throw new Error(res.status)
+      const body = await res.arrayBuffer(), copy = () => new Response(body, { headers: { 'content-type': res.headers.get('content-type') ?? 'text/html; charset=utf-8' } })
+      e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy())).catch(() => {}))
+      return copy()
+    })
+    const saved = () => kept(e.request).then((hit) => hit || kept('./index.html')).catch(() => undefined)
+    const slow = new Promise((ok) => setTimeout(ok, PAGE_MS)).then(saved).then((hit) => hit || net)
+    const page = Promise.race([net, slow]).catch(() => saved().then((hit) => hit || Response.error()))
+    e.respondWith(page)
+    e.waitUntil(net.catch(() => {}))
     return
   }
-  // Imágenes y demás: caché primero.
-  e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request, { cache: 'no-cache' }).then(put)))
+  // Imágenes y demás: caché primero. Las de una versión anterior solo valen si no han cambiado o no hay red.
+  e.respondWith((async () => {
+    const mine = await caches.open(CACHE), hit = await mine.match(e.request)
+    if (hit) return hit
+    const f = '.' + url.pathname.slice(new URL('./', self.location).pathname.length - 1)
+    for (const c of await inOlds()) { const old = await c.match(e.request); if (old) { const good = HASHES[f] ? await exact(old, f) : old; if (good) return good } }
+    return fetch(e.request, { cache: 'no-cache' }).then((res) => { if (res.ok) e.waitUntil(mine.put(e.request, res.clone()).catch(() => {})); return res })
+      .catch(async (err) => { const old = await kept(e.request); if (old) return old; throw err })
+  })())
 })
 // Avisos (lib/reminders.ts). El dispositivo pide enseñar siempre algo al recibirlos: solo se callan los pocos que llegan cuando ya no tocan.
 /** Lo que la app deja escrito para ellos: qué dice el espíritu, hasta cuándo vive la racha y qué tests siguen a medias */
