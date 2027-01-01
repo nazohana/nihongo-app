@@ -1,7 +1,7 @@
 import { zodiacOf } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { Screen } from './AfterTest'
-import { Confetti } from './Badges'
+import { Confetti } from './Confetti'
 import { EASE, Scene, type Script } from './Scene'
 import './new-year.css'
 

@@ -25,7 +25,7 @@ import { saveOpinion, type Rate } from '../lib/opinion'
 import { openTopic } from '../lib/modules'
 import { topicsOf } from '../data/topics'
 import { giveLevelPrizes } from '../lib/levels'
-import { missionsBy } from '../lib/missions'
+import { missionNews, missionsBy, missionsOf } from '../lib/missions'
 import { isTorii, TORII_PCT } from '../lib/torii'
 import { WEEKLY_TIMES, giveDayPiece, giveGoldOmamori, giveOmamori, giveToriiOmamori, boostNow, doneOf, piecesOf } from '../lib/pearls'
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
@@ -302,7 +302,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   /** Guarda el test con sus premios y pasa al resultado */
   const finish = (seconds: number) => {
     const week = weekOf()
-    const before = piecesOf(getState(), week)
+    const before = piecesOf(getState(), week), missions = missionsOf(getState(), week)
     const from = totalXp(getState()), streak = streakOf(getState())
     const last = getState().tests.at(-1), earlier = last && (last.correct / last.total) * 100
     const boost = boostNow(getState().pearls)?.n, places = placesDone(getState())
@@ -331,13 +331,13 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const up = level(to).lv > level(from).lv, goal = sceneOf(up ? 'euforico' : 'contento', pauses.length + 1)
     if (to > from) loadScene(goal)
     if (up) loadPrize('nivel')
-    setAfter({ at: -1, steps: [
+    const steps: AfterStep[] = [
       ...(to > from ? [{ kind: 'nivel' as const, from, to, scene: goal }] : []),
       ...(days > streak ? [{ kind: 'racha' as const, from: streak, to: days, scene: sceneOf(streakAnimo(days)) }] : []),
       ...(practiceN5 && score / total >= EXAM_PASS / 100 ? [{ kind: 'opinion' as const }] : []),
       ...(spec.placement || (jlptLevel === 'N5' && moved > 0) ? [{ kind: 'avance' as const, n: moved, first: !places }] : []),
       ...(here && there && there.id !== here.id ? [{ kind: 'camino' as const, from: here, to: there }] : []),
-    ] })
+    ]
     const count = piecesOf(getState(), week)
     giveLevelPrizes(level(from).lv, level(totalXp(getState())).lv)
     if (count > before) giveDayPiece(count)
@@ -351,6 +351,9 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
       if (jlptScore(jlptLevel, parts.current).pass) giveGoldOmamori({ level: jlptLevel })
       else giveOmamori((score / total) * 100, jlptLevel)
     }
+    // Con los premios ya dados: la misión completada no cambia. Van las últimas, justo antes del omamori
+    const news = missionNews(missions, week)
+    setAfter({ at: -1, steps: [...steps, ...news.map((x, i) => ({ kind: 'mision' as const, news: x, last: i === news.length - 1 }))] })
     setEnding(true)
     setView(total)
   }
