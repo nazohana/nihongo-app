@@ -120,3 +120,6 @@ export const PRAYERS = [
   'なくした 物{もの}は、忘{わす}れた ころに 見{み}つかります。 見{み}つからない 時{とき}は、新{あたら}しい 物{もの}が 入{はい}る 場所{ばしょ}が できたのです。 失{うしな}った 後{あと}に、よい ことが ありますように。|Lo perdido aparece cuando ya lo habías olvidado. Y si no aparece, ha dejado sitio para algo nuevo. Que después de la pérdida llegue algo bueno.',
   '千里{せんり}の 道{みち}も 一歩{いっぽ}から。 遠{とお}くを 見{み}て 疲{つか}れたら、足元{あしもと}を 見{み}てください。 今日{きょう}の 一歩{いっぽ}が、あなたを 遠{とお}くまで 運{はこ}びますように。|Un viaje de mil leguas empieza con un paso. Si te cansa mirar tan lejos, mira tus pies. Que el paso de hoy te lleve lejos.',
 ]
+/** La suerte que da cada mensaje en su omikuji, en el mismo orden que PRAYERS. Solo buenas: es un regalo */
+const DAI = ['大吉{だいきち}', 'Gran fortuna'], KICHI = ['吉{きち}', 'Buena fortuna'], CHU = ['中吉{ちゅうきち}', 'Fortuna media'], SHO = ['小吉{しょうきち}', 'Pequeña fortuna'], SUE = ['末吉{すえきち}', 'Fortuna por llegar']
+export const LUCK = [KICHI, SHO, SUE, SUE, CHU, KICHI, DAI, KICHI, DAI, CHU, SUE, CHU, SHO, DAI]
