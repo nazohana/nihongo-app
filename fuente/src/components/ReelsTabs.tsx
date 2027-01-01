@@ -25,8 +25,7 @@ export function ReelsTabs({ mode, seen, onChoose, done, total }: { mode: ReelsMo
         return (
           <button key={id} className={on ? 'on' : ''} aria-pressed={on} onClick={() => onChoose(id)}>
             {ring && <svg viewBox="0 0 20 20" aria-hidden><circle cx="10" cy="10" r="7.5" />{done > 0 && <circle className="ring-done" cx="10" cy="10" r="7.5" style={{ strokeDashoffset: 47.2 * (1 - done / total) }} />}</svg>}
-            {name}
-            {ring && <small aria-label={`${done} de ${total} hechas`}>{done}/{total}</small>}
+            <span>{name}{ring && <small aria-label={`${done} de ${total} hechas`}>{done}/{total}</small>}</span>
           </button>
         )
       })}
