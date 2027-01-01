@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type 
 import { SpiritBody } from './Face'
 import { useBack } from '../lib/back'
 import { topicsOf } from '../data/topics'
-import { Ja } from '../lib/furigana'
 import { clearOmamori, useOmamori, boostJoy } from '../lib/pearls'
 import { EXAM_LOOSE, omamoriImg, TORII_ICON, topicIcon, topicTitle } from './LevelPath'
 import { photoName, Summon } from './Badges'
@@ -16,6 +15,7 @@ import { loadPrize, playPrize } from '../lib/sounds'
 import { Daruma } from './Daruma'
 import { ExamScene, SpiritScene } from './Scene'
 import { BoostPrize } from './Gourd'
+import { Omikuji } from './Omikuji'
 import { Stone } from './Stone'
 import { tiltEvents } from './tilt'
 import './shop.css'
@@ -122,7 +122,6 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
     if (metal && e.detail && Math.hypot(e.clientX - down.current[0], e.clientY - down.current[1]) > 12) return
     setPhase(step < colors.length - 1 ? 'turn' : 'open')
   }
-  const [jp, es] = gift.prayer.split('|')
   const n = gift.pearls
   const colors = gift.colors ?? ['verde'], color = colors[step], next = colors[step + 1] ?? color
   /** Solo trae el mensaje de suerte */
@@ -151,7 +150,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
         </div>
       ) : (
         <div className="modal-card party-card omamori-prize">
-          <div className={`party-body ${message ? 'has-scroll' : ''}`}>
+          <div className="party-body">
             {gift.direct && <p className="badge-new">{gift.level ? `¡Nivel ${gift.level}!` : '¡Por estudiar hoy!'}</p>}
             {gift.topic ? (
               <>
@@ -202,15 +201,10 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
                 <p className="party-text">{gift.month ? `Es tu premio por acabar ${gift.place}.º en el ranking de ${monthWord(gift.month)}. Úsalas en la tienda.` : gift.jlpt?.pass ? `Es tu premio por aprobar el Test JLPT ${gift.jlpt.level}. Úsalas en la tienda.` : gift.weekly ? 'Es tu premio por la misión semanal. Úsalas en la tienda.'  : gift.level ? `Es tu premio por llegar al nivel ${gift.level}. Úsalas en la tienda.` : step ? `Tu omamori se ha vuelto ${COLOR[color]}. Úsalas en la tienda.` : gift.torii ? 'Es tu premio por cruzar el torii. Úsalas en la tienda.' : gift.pair ? 'Es tu premio por avanzar en la Ruta. Úsalas en la tienda.' : color === 'verde' ? '¡Qué buen trabajo! Úsalas en la tienda para conseguir piezas místicas, espíritus y canciones.' : 'Esta vez ha costado, pero el esfuerzo también tiene premio.'}</p>
               </>
             ) : (
-              <div className="scroll">
-                <i className="scroll-mid" aria-hidden /><i className="scroll-top" aria-hidden /><i className="scroll-foot" aria-hidden />
-                <div className="scroll-text">
-                  <p className="party-jp" lang="ja"><Ja text="おいのり" /></p>
-                  <div className="prayer">{jp.split(/(?<=。) /).map((t) => <p key={t}><Ja text={t} /></p>)}</div>
-                  <p className="party-text prayer-es">{es}</p>
-                  <img className="scroll-seal" src="./shop/sello.webp" alt="" draggable={false} />
-                </div>
-              </div>
+              <>
+                <h2>Omikuji</h2>
+                <Omikuji prayer={gift.prayer} />
+              </>
             )}
           </div>
           {gift.avatar ? <SpiritButtons photo={gift.avatar} onDone={close} /> : <button className="btn primary wide" autoFocus onClick={close}>{message ? '¡Gracias!' : '¡Genial!'}</button>}
