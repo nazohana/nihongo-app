@@ -1,6 +1,7 @@
 /** «En ruta», en los Reels: solo preguntas de la carta de la Ruta que toca. Lo respondido se apunta en el test de esa carta (lib/cardProgress.ts), así que en la Ruta sigue por donde se dejó aquí, y al revés. */
 import { ZONES } from '../data/route'
 import { cardLeft } from './cardProgress'
+import { letterName } from './letters'
 import type { Pill } from './pill'
 import { toPill } from './pillTests'
 import { testOf, type Step } from './route'
@@ -28,7 +29,7 @@ export function cardPills(step: Step): () => Pill | undefined {
   let queue: Pill[] = []
   const add = (list: Activity[]) => {
     for (const a of list) {
-      const p = toPill(a, script), key = p && keyOf(p)
+      const letter = letterName(a), p = toPill(a, letter ? script.replace(/[^·]*$/, ` ${letter}`) : script), key = p && keyOf(p)
       if (!p || seen.has(key!)) continue
       seen.add(key!)
       queue.push(p)

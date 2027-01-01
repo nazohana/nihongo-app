@@ -242,6 +242,7 @@ export function Rules() {
       <h4>Rutas y exámenes</h4>
       <ul>
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
+        <li>Cada lección y cada test de la Ruta llevan alguna actividad de hiragana, katakana o kanji, con letras de las palabras de esa ruta.</li>
         <li>Una ruta queda completada con una A o una B (un 80% o más) en su test: todas sus lecciones cuentan como hechas, sin nota, y en la Ruta pasas al punto siguiente. Puedes hacerlas igualmente cuando quieras. La prueba de nivel del principio te coloca en la zona de la Ruta que te toca. Puedes repetirla gratis cuando quieras tocando el aviso de la zona cerrada, en la Ruta: pregunta por las rutas que te faltan y nunca te hace retroceder.</li>
         <li>Del N5 ves al principio {FIRST_TOPICS.N5} rutas y, del N4, {FIRST_TOPICS.N4}. Las demás salen de una en una, después de la última, al subir de nivel: en los niveles {n5Levels().join(', ')}. Las del N4 llevan el mismo ritmo desde el nivel en que lo abres. Al aprobar el Test JLPT de un nivel, salen todas las suyas. Las que ya salieron no se vuelven a esconder.</li>
         <li>En el camino hay un omamori azul cada dos rutas, después de un test de ruta. Cuando apruebas ese test, tócalo para abrirlo y seguir. Se abre una sola vez.</li>
