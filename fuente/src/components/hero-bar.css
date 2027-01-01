@@ -21,11 +21,3 @@
 @media (max-width: 600px) { .hero-bar > div { padding-inline: 16px; } }
 /* Sin dibujo (Header con `pinned`): se queda fija la propia fila, con su título */
 .page-head.pinned { position: sticky; z-index: 6; top: 0; margin: -14px calc(50% - 50vw) 2px; padding: 14px calc(50vw - 50%); }
-/* La cabecera con dibujo empieza en el borde de la pantalla, por debajo de la barra de arriba (.topbar) */
-.content .hero-head:not(.hero-sec) { --under: var(--bar-h); margin-top: calc(-1 * var(--top, 30px) - var(--bar-h)); border-top: 0; }
-.content .hero-head:not(.hero-sec) > .icon-btn { top: calc(14px + var(--bar-h)); }
-.content .hero-bar + .hero-head::before { height: calc(96px + var(--bar-h)); margin-bottom: calc(-96px - var(--bar-h)); }
-/* Al deslizar, la sombra sigue pegada al borde de la pantalla, no al de la barra de arriba: se vería una línea */
-.content .hero-bar + .hero-head::before { top: calc(-1 * var(--bar-h)); background: linear-gradient(rgb(var(--shade) / .8), rgb(var(--shade) / .75) var(--bar-h), rgb(var(--shade) / .6) calc(var(--bar-h) + 53px), rgb(var(--shade) / 0)); }
-/* El fondo sube hasta el borde de la pantalla: la barra de arriba no lleva, y asomaría la página entre las dos */
-.content .hero-bar > div::before, .content .page-head.pinned::before { top: calc(-1 * var(--bar-h)); }
