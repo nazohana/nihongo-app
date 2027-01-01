@@ -52,7 +52,7 @@ type TabId = (typeof TABS)[number]['id']
 /** La app se ha abierto tocando el aviso de un test a medias */
 const REMINDED = pendingTest ? null : reminderTest()
 /** La app se abre en Home hasta que se entra en la Ruta; desde la siguiente vez, en la Ruta. Al volver de Google se abre Perfil, donde se ve si se ha entrado; si se entró para ver el resultado de un test, sale ese test. */
-const FIRST_TAB: TabId = googleReturn && !pendingTest ? 'perfil' : getState().seen.includes(ROUTE_SEEN) ? 'ruta' : 'temas'
+export const FIRST_TAB: TabId = googleReturn && !pendingTest ? 'perfil' : getState().seen.includes(ROUTE_SEEN) ? 'ruta' : 'temas'
 
 export type StartQuiz = (spec: QuizSpec) => void
 

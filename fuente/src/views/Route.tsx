@@ -1,3 +1,4 @@
+import { isSlow } from '../lib/net'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { StartQuiz } from '../App'
 import { OmamoriArt } from '../components/LevelPath'
@@ -158,6 +159,8 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   const [ready, setReady] = useState(false)
   /** Hay que esperar: al entrar o al llegar a una parte del mapa que aún no ha bajado */
   const [slow, setSlow] = useState(false)
+  /** Con mala conexión, los nombres de las cartas no esperan a sus dibujos */
+  const [text] = useState(isSlow)
   useEffect(() => {
     const eye = new IntersectionObserver((l) => { const on = l.find((e) => e.isIntersecting); if (on) setSeen(+(on.target as HTMLElement).dataset.zone!) }, { root: box.current!.closest('main'), rootMargin: '-50% 0px -50% 0px' })
     box.current!.querySelectorAll('[data-zone]').forEach((x) => eye.observe(x))
@@ -207,7 +210,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
     }))
     const late = () => [...map.querySelectorAll('.land img[data-slow]')].some((img) => !(img as HTMLElement).hasAttribute('data-in'))
     let open = !wait.size
-    const show = () => { open = true; setReady(true); setSlow(late()) }, limit = setTimeout(show, 8000), soon = setTimeout(() => { if (!open) setSlow(true) }, SLOW)
+    const show = () => { open = true; setReady(true); setSlow(late()) }, limit = setTimeout(show, isSlow() ? 1000 : 8000), soon = setTimeout(() => { if (!open) setSlow(true) }, SLOW)
     const on = (e: Event) => { const img = e.target as HTMLImageElement; mark(img); if (wait.delete(img) && !wait.size) show(); else if (open && img.dataset.slow !== undefined) setSlow(late()) }
     if (open) setReady(true)
     // Al moverse por el mapa: lo que sigue sin llegar un momento después de verse, en gris
@@ -298,7 +301,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   const said = view.phase ? view.from! : next
 
   return (
-    <div className={`page route ${ready ? '' : slow ? 'is-loading' : 'is-soon'}`}>
+    <div className={`page route ${ready ? '' : slow ? 'is-loading' : 'is-soon'} ${text ? 'is-text' : ''}`}>
       {slow && <MapGrey />}
       <header className="zone-head">{zones.map(({ topic, zone }, i) => (
         <div key={zone.id} className={`zone-bar ${ready && i === seen ? 'on' : i < seen ? 'is-past' : ''}`}>

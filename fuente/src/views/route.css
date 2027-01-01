@@ -62,6 +62,8 @@
 .step:is(.is-loading *, :has(.step-tile img[data-slow]:not([data-in]))) .step-tile::before, .step:is(.is-loading *, :has(.step-tile img[data-slow]:not([data-in]))) .step-tile.step-tile.step-tile::after { display: none; }
 .step:is(.is-loading *, :has(.step-tile img[data-slow]:not([data-in]))) :is(.step-tile > *, .step-roof, .grade) { visibility: hidden; }
 .step:is(.is-loading *, :has(.step-tile img[data-slow]:not([data-in]))) .step-name { border-image-source: none !important; border-radius: 6px; background: #aeaaa2 !important; color: transparent; filter: none !important; }
+/* Con mala conexión, sus nombres se leen ya, sin esperar a los dibujos */
+.route.is-text:not(.is-loading) .step:has(.step-tile img[data-slow]:not([data-in])) .step-name { background: var(--card) !important; color: var(--ink); }
 @keyframes map-beat { 50% { background-color: #dedbd5; } }
 
 /* Punto del camino: una ficha redonda y el nombre debajo */

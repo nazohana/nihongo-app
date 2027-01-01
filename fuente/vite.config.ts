@@ -21,8 +21,32 @@ const swHashes = (): Plugin => ({
   },
 })
 
+/** La página se lee de arriba abajo y el código pesa casi 3 MB: va al final, detrás de la portada, para que el avatar se vea mientras llega. */
+const splashFirst = (): Plugin => ({
+  name: 'splash-first',
+  apply: 'build',
+  enforce: 'post',
+  // Detrás de viteSingleFile, que también es «post»
+  generateBundle: { order: 'post', handler(_, bundle) {
+    const page = bundle['index.html']
+    if (page?.type !== 'asset') throw new Error('No está index.html')
+    let html = String(page.source)
+    const take = (open: string, close: string) => {
+      const from = html.indexOf(open), to = html.indexOf(close, from) + close.length
+      if (from < 0 || to < close.length) throw new Error(`No está ${open} en index.html`)
+      const part = html.slice(from, to)
+      html = html.slice(0, from) + html.slice(to)
+      return part
+    }
+    const js = take('<script type="module"', '</script>'), css = take('<style rel="stylesheet"', '</style>')
+    const root = '<div id="root"></div>', at = html.indexOf(root)
+    if (at < 0) throw new Error('No está #root en index.html')
+    page.source = `${html.slice(0, at)}${css}\n${root}\n${js}${html.slice(at + root.length)}`
+  } },
+})
+
 export default defineConfig({
   base: './',
   define: { __VERSION__: JSON.stringify(VERSION) },
-  plugins: [react(), viteSingleFile(), swHashes()],
+  plugins: [react(), viteSingleFile(), splashFirst(), swHashes()],
 })
