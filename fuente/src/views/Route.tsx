@@ -18,7 +18,7 @@ import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, opensAt, poin
 import { playPrize } from '../lib/sounds'
 import { getState, useStore, type State } from '../lib/store'
 import { shareOf } from '../lib/cardProgress'
-import { artOf, isPhone, loadRest, TILES, sideOf, tileBox, tileOf } from '../lib/routeArt'
+import { artOf, fitOf, isPhone, loadRest, TILES, sideOf, tileBox, tileOf } from '../lib/routeArt'
 import { hasTorii, toriiId, toriiNo } from '../lib/torii'
 import { MapGrey } from '../components/MapGrey'
 import { SkipAhead } from '../components/SkipAhead'
@@ -148,7 +148,7 @@ const Ring = ({ to, hold, from = to, shine, fill, out }: { to: number; hold?: bo
  */
 export const StepCard = ({ step: s, ok, past, now, own, move = '', part, hold, fill, pct, onClick, children }: { step: Step; ok?: boolean; past?: boolean; now?: boolean; own?: boolean; move?: string; part?: { done: number; total: number }; hold?: boolean; fill?: number; pct?: number; onClick?: () => void; children?: ReactNode }) => (
   <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${own ? 'is-own' : ''} ${now ? 'now' : ''} ${move}`} onClick={onClick} aria-label={`${s.name}${ok ? ', superado' : now ? ', te toca' : past ? ', sin hacer' : own ? ', desbloqueada' : ''}${part ? `, llevas ${part.done} de ${part.total} actividades` : ''}`}>
-    <span className="step-tile" style={{ '--art': colorOf(s.topic.id) } as CSSProperties}>{(!past || move === 'is-turn') && <Ring from={part && part.done / part.total} to={move === 'is-turn' ? 1 : part ? part.done / part.total : 0} hold={hold} shine={now && !move} fill={now ? fill : undefined} out={now || move === 'is-turn'} />}{move === 'is-turn' && <i className="step-spin" />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{children}</span>
+    <span className="step-tile" style={{ '--art': colorOf(s.topic.id), ...fitOf(s) } as CSSProperties}>{(!past || move === 'is-turn') && <Ring from={part && part.done / part.total} to={move === 'is-turn' ? 1 : part ? part.done / part.total : 0} hold={hold} shine={now && !move} fill={now ? fill : undefined} out={now || move === 'is-turn'} />}{move === 'is-turn' && <i className="step-spin" />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{children}</span>
     {/* Con tejado, solo los tests por hacer; al llegar a uno, se le va (is-grow) */}
     {s.kind === 'test' && !past && (!now || move === 'is-grow') && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
     <Grade pct={pct} />

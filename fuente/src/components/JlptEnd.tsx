@@ -7,7 +7,7 @@ import { playPrize } from '../lib/sounds'
 import type { ExamLevel } from '../lib/pearls'
 import { Xp } from './ui'
 import { Animo } from './Animo'
-import { Confetti } from './Badges'
+import { Confetti } from './Confetti'
 import './jlpt-end.css'
 
 /** Corazones que suben flotando: x y tamaño, en % del ancho y en px, y cuándo sale y cuánto tarda cada uno */

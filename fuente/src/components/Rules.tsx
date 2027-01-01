@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { TORII_LENGTH, TORII_PCT } from '../lib/torii'
 import { DAILY_PEARLS, DEAL_OFF } from '../data/deals'
 import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, LEVEL_AVATARS, PRICES } from '../data/shop'
-import { BAD_EXAM, GREAT_STREAK, HUNGER_MAX } from '../lib/spirits'
+import { BAD_EXAM, GOOD_STREAK, GREAT_STREAK, HUNGER_MAX } from '../lib/spirits'
 import { LEGEND_MIN, PIECES } from '../lib/badges'
 import { DUEL_DECLINED, DUEL_DRAW, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { DIRECT_IN, DIRECT_PEARLS, INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
@@ -161,14 +161,14 @@ export function Rules() {
       <ul>
         <li>Hay dos tipos: los kamis, que son divinos, y los yokais, que son traviesos.</li>
         <li>Cuidas del que te acompaña en tu foto. Se cambia tocando la foto en Perfil.</li>
-        <li>Come cada día que terminas un test o respondes {reelGoal()} preguntas en los Reels. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa un día de hambre y se pone triste. Como mucho acumula {HUNGER_MAX}.</li>
-        <li>Su cara y lo que te cuenta en Perfil cambian con el hambre, los exámenes y tu racha: con {GREAT_STREAK} días seguidos está entusiasmado, y si la cortas muchas veces se vuelve receloso.</li>
-        <li>Un examen con menos del {BAD_EXAM}% de aciertos también lo pone triste, como un día de hambre.</li>
-        <li>Se recupera de un día de hambre con cada día que practicas y con cada onigiri o dango. El onigiri es el favorito de los kamis y el dango, el de los yokais, pero los dos valen para cualquiera y alimentan un día. El día que se lo das está más feliz, aunque no practiques.</li>
+        <li>Come cada día que terminas un test o respondes {reelGoal()} preguntas en los Reels. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa hambre, y cuantos más días seguidos sin practicar, peor cara pone. Como mucho acumula {HUNGER_MAX} días.</li>
+        <li>Su cara y lo que te cuenta en Perfil cambian con el hambre, los exámenes y tu racha. En cuanto practicas vuelve a estar contento; con {GOOD_STREAK} días seguidos está muy contento y con {GREAT_STREAK}, entusiasmado. Mientras no practicas ese día te espera, y si la cortas muchas veces se vuelve receloso.</li>
+        <li>Un examen con menos del {BAD_EXAM}% de aciertos lo deja magullado ese día. Se le pasa con una comida o al día siguiente.</li>
+        <li>Con un solo día que practiques se le pasa toda el hambre. Cada onigiri o dango le quita un día. El onigiri es el favorito de los kamis y el dango, el de los yokais, pero los dos valen para cualquiera y alimentan un día. El día que se lo das está más feliz, aunque no practiques.</li>
         <li>Basta con comprar la comida: se la come solo. La que sobra se guarda y no caduca.</li>
         <li>Nunca se muere ni se va, por mucha hambre que tenga. Su comida no protege tu racha.</li>
         <li>Todos tus espíritus comparten el mismo estado. Si cambias de acompañante, el nuevo sigue con el hambre, la comida guardada y el ánimo del anterior: cambiar ni cura ni empeora.</li>
-        <li>Las leyendas no comen. Mientras te acompaña una, el hambre de los demás se queda como estaba.</li>
+        <li>Las leyendas no comen. Mientras te acompaña una, los demás no pasan más hambre, y si practicas se les pasa la que tenían.</li>
       </ul>
 
       <h4>Racha</h4>
