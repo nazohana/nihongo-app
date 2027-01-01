@@ -8,9 +8,13 @@ import type { Activity } from './types'
 
 export type ReelsMode = 'ruta' | 'libre'
 const KEY = 'nihongo-reels-modo'
-/** La pestaña de los Reels que se dejó abierta. En este dispositivo */
-export const reelsMode = (): ReelsMode => { try { return localStorage.getItem(KEY) === 'ruta' ? 'ruta' : 'libre' } catch { return 'libre' } }
-export const saveReelsMode = (mode: ReelsMode) => { try { localStorage.setItem(KEY, mode) } catch { /* sin espacio: se abre en Libre */ } }
+/** La pestaña de los Reels que se dejó abierta en este dispositivo; la primera vez, «En ruta» */
+export const reelsMode = (): ReelsMode => { try { return localStorage.getItem(KEY) === 'libre' ? 'libre' : 'ruta' } catch { return 'ruta' } }
+export const saveReelsMode = (mode: ReelsMode) => { try { localStorage.setItem(KEY, mode) } catch { /* sin espacio: se abre en «En ruta» */ } }
+/** Ya se ha explicado, en este dispositivo, qué son sus dos pestañas */
+const TIP = 'nihongo-reels-globo'
+export const tipSeen = () => { try { return !!localStorage.getItem(TIP) } catch { return true } }
+export const saveTip = () => { try { localStorage.setItem(TIP, '1') } catch { /* no sale */ } }
 
 /** Encima del título: la zona y qué parte es, «Nikkō · Vocabulario» */
 const sectionOf = ({ topic, kind }: Step) => `${ZONES.find((z) => z.topic === topic.id)!.name} · ${{ vocab: 'Vocabulario', grammar: 'Gramática', test: 'Test final', gift: '', torii: '' }[kind]}`

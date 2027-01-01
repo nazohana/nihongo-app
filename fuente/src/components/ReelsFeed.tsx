@@ -227,7 +227,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
           )
         })}
       </div>
-      <ReelsTabs mode={mode} onChoose={choose} {...progress} />
+      <ReelsTabs mode={mode} seen={seen} onChoose={choose} {...progress} />
       <DayGoal seen={seen} />
       {/* Ya respondida, su «Sigue deslizando» lo dice */}
       {idle && !items[now]?.stop && !answered.has(items[now]?.id) && <p className="feed-hint">Desliza para pasar al siguiente</p>}
