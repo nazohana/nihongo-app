@@ -168,7 +168,6 @@
 .pill-game { position: relative; flex: 1; min-height: 0; margin-top: 24px; }
 .pill-paper { position: absolute; top: 0; left: 0; box-sizing: border-box; width: 100%; padding: 14px; transform-origin: 0 0; border: var(--border); border-radius: 12px; background: var(--bg); box-shadow: var(--shadow); color: var(--ink); text-align: center; }
 .pill-paper .game { margin-top: 0; }
-.pill-paper .game-list { grid-template-columns: repeat(2, 1fr); margin-bottom: 14px; }
 .pill-paper .answers-label { margin: 14px 0 10px; text-align: left; }
 .pill-check { min-height: 56px; }
 .pill-check .btn { width: 100%; margin: 0; }

@@ -56,7 +56,7 @@ export function sortGame(mine: Word[], all: Word[], lang: 'ja' | 'romaji', rest:
   const cut = all.every((x) => CUT.has(x.img)), box = cut ? 'cesta' : 'caja'
   const item = (x: Word): GameItem => ({ key: x.text, img: (cut ? 'games/' : 'scenes/') + x.img, jp: x.text, es: x.es.split(/[,;]/)[0] })
   return {
-    kind: 'game', label: `Lee y arrastra a la ${box} lo que pone`, prompt: mine.map((x) => x.text).join('、'), list: mine.map((x) => x.text), listLang: lang,
+    kind: 'game', label: `Arrastra a la ${box}`, prompt: mine.map((x) => x.text).join('、'), list: mine.map((x) => x.text), listLang: lang,
     play: { type: 'board', box, spots: [], items: shuffle(all.map(item)), goal: { [box]: mine.map((x) => x.text) } },
     explanation: mine.map((x) => x.note).join(' '), ...rest,
   }

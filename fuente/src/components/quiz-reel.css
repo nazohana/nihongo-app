@@ -93,7 +93,7 @@
 .as-reel .order-text { padding: 0; font-size: calc(max(20px, 28px + var(--fs, 0px)) * max(.72, var(--sq, 1))); font-weight: 600; line-height: 1.7; text-wrap: pretty; }
 .as-reel .write input { border-radius: 12px; }
 /* El minijuego, sobre papel */
-.as-reel .game { padding: 14px; border: var(--border); border-radius: 12px; background: var(--bg); box-shadow: var(--shadow); text-align: center; }
+.as-reel .game { --tile: max(56px, calc(80px * var(--sq, 1))); padding: 14px; border: var(--border); border-radius: 12px; background: var(--bg); box-shadow: var(--shadow); text-align: center; }
 .as-reel .game .answers-label { margin: 14px 0 10px; text-align: left; }
 
 /* Conversaciones y canciones */
