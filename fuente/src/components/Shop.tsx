@@ -395,7 +395,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           </SectionHero>
           <Deadline last={lastDay(today.slice(0, 7))} />
           <p className="muted">El 1 de {nextMonth} llegan otros. Los que compras son tuyos para siempre.{past.length > 0 && ' También puedes despertar a los que se quedaron dormidos porque no completaste su piedra.'}</p>
-          <div className="shop-grid four">
+          <div className={`shop-grid ${['', 'three'][kamis.length + past.length - 2] ?? 'four'}`}>
             {kamis.map((photo) => (avatarKey(photo) in pearls ? <OwnedAvatar key={photo} photo={photo} /> : <Card key={photo} p={avatar(photo)} />))}
             {(all ? past : past.slice(0, FEW)).map((id) => <Card key={id} p={avatar(id)} note="De otra semana" />)}
           </div>
