@@ -1679,7 +1679,7 @@ export const KANJI: KanjiChar[] = [
     "es": "ojo"
    },
    {
-    "jp": "一つ目{ひとつめ}",
+    "jp": "一{ひと}つ目{め}",
     "es": "el primero"
    }
   ],

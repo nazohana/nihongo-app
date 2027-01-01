@@ -5,6 +5,12 @@
  */
 const SRC = `
 は|partícula: tema de la frase
+あいさつ|saludo
+こたつ|mesa baja con estufa debajo
+かたつむり|caracol
+いらっしゃる|estar, ir, venir (respetuoso)
+もののけ|espíritu, aparición
+あけまして おめでとうございます|¡feliz año nuevo!
 が|partícula: sujeto
 を|partícula: objeto directo
 に|partícula: momento, destino o lugar

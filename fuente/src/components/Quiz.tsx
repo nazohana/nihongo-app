@@ -60,6 +60,7 @@ import { layerOf, pauseAnimo, resultAnimo, sceneOf, streakAnimo, type Scene } fr
 import { pausesOf } from '../lib/pauses'
 import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
+import { readingOf, withRomaji } from '../lib/sayRomaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
 import { inPairs, quizPattern, quizSection, quizTitle } from '../lib/quizLook'
@@ -418,7 +419,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
           {!result && !past && <LatePics onSwap={skipPics} />}
           {a.kind === 'talk' && mute}
         </ActBody>
-        {result && <Feedback fresh={!past} result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total && !spare ? 'Ver resultado' : 'Siguiente'} onNext={next} onFlag={() => setFlag(i)} />}
+        {result && <Feedback fresh={!past} a={a} result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total && !spare ? 'Ver resultado' : 'Siguiente'} onNext={next} onFlag={() => setFlag(i)} />}
       </RomajiOn>
     )
   }
@@ -490,7 +491,7 @@ function ActHead({ a, scope, result }: { a: Activity; scope: string; result: Res
   )
 }
 
-function Feedback({ result, means, label, fresh, onNext, onFlag }: { /** Es la pregunta en curso, no una ya pasada */ fresh: boolean; result: Result; means: Meaning[]; label: string; onNext: () => void; onFlag: () => void }) {
+function Feedback({ a, result, means, label, fresh, onNext, onFlag }: { /** Es la pregunta en curso, no una ya pasada */ fresh: boolean; a: Activity; result: Result; means: Meaning[]; label: string; onNext: () => void; onFlag: () => void }) {
   const active = usePageActive()
   const btn = useRef<HTMLButtonElement>(null), box = useRef<HTMLElement>(null)
   // La pregunta se aparta justo lo que ocupa el mensaje (quiz-reel.css)
@@ -510,24 +511,27 @@ function Feedback({ result, means, label, fresh, onNext, onFlag }: { /** Es la p
   // Al fallar, la explicación suele llevar ya la traducción: no se repite
   const said = result.remind?.join(' ') ?? (result.ok ? result.note ?? '' : `${result.picked ?? ''} ${result.explanation ?? ''}`)
   const rest = means.filter((m) => ![`«${m.es}`, `(${m.es}`, ...(m.es.length > 20 ? [m.es] : [])].some((x) => said.includes(x)))
-  const meaning = rest.length > 0 && <p className="meaning"><Ja text={rest.length > 1
+  const sense = !rest.length ? '' : rest.length > 1
     ? rest.map((m) => (m.jp ? `«${m.jp}» = «${m.es}»` : `«${m.es}»`)).join(' · ')
-    : rest[0].jp ? `«${rest[0].jp}» significa «${rest[0].es}»` : `Significa: «${rest[0].es}»`} /></p>
+    : rest[0].jp ? `«${rest[0].jp}» significa «${rest[0].es}»` : `Significa: «${rest[0].es}»`
+  // Cómo se lee, siempre: sin rōmaji debajo de las palabras, al lado de lo japonés
+  const under = useContext(RomajiOn), ro = (text: string) => (under ? text : withRomaji(text)), reading = !under && readingOf(a, `${said} ${sense}`)
+  const meaning = (sense || reading) && <>{sense && <p className="meaning"><Ja text={ro(sense)} /></p>}{reading && <p className="meaning"><Ja text={reading} /></p>}</>
   const flag = !result.ok && <FlagButton onClick={onFlag} />
   return (
     <footer ref={box} className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
       {result.remind ? (
         <div>
           <strong>¡Recuerda!</strong>
-          <ul className="remind-list">{result.remind.map((r, i) => <li key={i}><Ja text={r} /></li>)}</ul>
+          <ul className="remind-list">{result.remind.map((r, i) => <li key={i}><Ja text={ro(r)} /></li>)}</ul>
           {meaning}
           {flag}
         </div>
       ) : <div>
         <strong>{result.ok ? '¡Correcto!' : 'No es correcto'}</strong>
-        {!result.ok && result.picked && <p className="why"><Ja text={result.picked} /></p>}
-        {!result.ok && result.explanation && <p><Ja text={result.explanation} /></p>}
-        {result.ok && result.note && <p className="note"><Ja text={result.note} /></p>}
+        {!result.ok && result.picked && <p className="why"><Ja text={ro(result.picked)} /></p>}
+        {!result.ok && result.explanation && <p><Ja text={ro(result.explanation)} /></p>}
+        {result.ok && result.note && <p className="note"><Ja text={ro(result.note)} /></p>}
         {meaning}
         {flag}
       </div>}
