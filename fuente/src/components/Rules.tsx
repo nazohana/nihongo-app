@@ -234,7 +234,7 @@ export function Rules() {
         ['Test JLPT N5: cada intento siguiente', <Price n={PRICES.jlpt.N5} />],
         ['Cada intento del Test JLPT N4', <Price n={PRICES.jlpt.N4} />],
       ]} />
-      <p>Cada mes, el día 1, llegan a la tienda cuatro espíritus exclusivos y se van los del mes anterior. Los que compras son tuyos para siempre.</p>
+      <p>Cada mes, el día 1, llegan a la tienda dos espíritus exclusivos y se van los del mes anterior. Los que compras son tuyos para siempre.</p>
       <p>Cada actividad gastronómica o cultural y la clase de japonés se pueden conseguir una vez al mes. El día 1 vuelven a estar disponibles.{!EXPERIENCES_OPEN && ' Todavía no están a la venta.'}</p>
       <p>Cada semana hay a la venta dos partes de la piedra mística, que puedes comprar en cualquier orden. El lunes se renuevan, junto con la piedra. Una pieza comprada o regalada no cuenta como día de estudio.</p>
 
