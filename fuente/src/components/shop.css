@@ -4,14 +4,13 @@
 /* Va por encima del contenido, que pasa por debajo desenfocado, con un velo del beige de la página (el mismo que VEIL, en lib/topTone.ts). --bar-h: lo que tapa */
 .app { --bar-h: calc(48px + var(--safe-top)); }
 .topbar { position: absolute; z-index: 7; inset: 0 0 auto; height: var(--bar-h); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(6px + var(--safe-top)) max(48px, 50vw - 384px, env(safe-area-inset-right)) 6px max(48px, 50vw - 384px); background: color-mix(in srgb, var(--bg) 20%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-/* Sobre un fondo oscuro (lib/topTone.ts): trazos, sombras y textos en blanco, y rellenos oscuros */
-.topbar [data-tone='dark']:not(.pearl-chip) { --ink: #fff; --border: 2.5px solid #fff; --card: #2a1d16; color: #fff; }
-/* La pastilla de las perlas no se invierte nunca: solo su sombra */
+/* Sobre un fondo oscuro (lib/topTone.ts): trazos, sombras y textos en blanco */
+.topbar [data-tone='dark']:not(.pearl-chip, .level-chip) { --ink: #fff; --border: 2.5px solid #fff; color: #fff; }
+/* La barra de nivel y la pastilla de las perlas no se invierten nunca: solo su sombra */
 .topbar .pearl-chip[data-tone='dark'] { box-shadow: 2px 2px 0 #fff; }
 .topbar .pearl-chip[data-tone='dark']:active { box-shadow: 1px 1px 0 #fff; }
-.topbar [data-tone='dark'] .bar { background: #2a1d16 !important; }
 .topbar [data-tone='dark'] .ico { filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 1.2px 0 #fff) drop-shadow(0 -1.2px 0 #fff); }
-.topbar :is(.level-chip, .pearl-chip, .streak-chip), .topbar .level-chip :is(.lv-num, .bar) { transition: color .15s, background-color .15s, border-color .15s; }
+.topbar .streak-chip { transition: color .15s; }
 .content { padding-top: var(--bar-h); scroll-padding-top: var(--bar-h); }
 .level-chip { position: relative; display: flex; align-items: center; gap: 0; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 13.5px; line-height: 1; white-space: nowrap; }
 .level-chip::after { content: ''; position: absolute; inset: -4px; }
@@ -22,6 +21,8 @@
 /* La misma sombra que la pastilla de perlas, pero con la silueta del número y la barra juntos */
 .topbar .level-chip { min-width: 0; filter: drop-shadow(2px 2px 0 var(--ink)); }
 .topbar .level-chip:active { transform: translate(1px, 1px); filter: drop-shadow(1px 1px 0 var(--ink)); }
+.topbar .level-chip[data-tone='dark'] { filter: drop-shadow(2px 2px 0 #fff); }
+.topbar .level-chip[data-tone='dark']:active { filter: drop-shadow(1px 1px 0 #fff); }
 .topbar .streak-chip, .topbar .review-chip { flex: none; }
 /* Norma: entre la barra de arriba y lo primero de cada página, siempre el mismo hueco. Lo primero no lleva margen por arriba. Van pegadas a la barra solo la Ruta y las cabeceras con dibujo (.hero-head) */
 .app { --top: 30px; }
