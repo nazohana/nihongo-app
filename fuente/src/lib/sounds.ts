@@ -46,6 +46,8 @@ export const SOUNDS = {
   perlas: { notes: [C6, E6, D6, G6, E6, C7].map((f, i) => ({ f: f * .72, to: f, t: i * .085, d: .16, v: .26 })) },
   /** Pieza mística: burbuja al aparecer, brillo al cruzarla la luz y clic de madera al encajar */
   pieza: { notes: [{ f: 220, to: 720, t: 0, d: .16, v: .4 }, { f: 480, to: 640, t: .3, d: .1, v: .16 }, { f: 540, to: 660, t: .5, d: .08, v: .08 }] },
+  /** La pieza de la tienda se llena de luz: un aviso suave y otra oleada que crece hasta el destello, a los 1,3 s */
+  luz: { notes: [...run([C6, E6], .09, (f, t) => [{ f, t, d: .5, v: .06, a: .05 }]), ...run([G5, C6, E6, G6, C7, E7], .1, (f, t) => [{ f, t: t + .62, d: .6, v: .05 + t * .09, a: .05 }]), { f: 262, to: 523, t: .5, d: 1, v: .09, a: .6 }, ...bell(C7, 1.3, 1, .11), ...bell(G6, 1.3, 1, .09)], air: [{ t: .55, d: .85, f: 900, to: 7500, q: 1.3, v: .11 }] },
   brillo: { notes: run([G6, C7, E7], .1, (f, t) => [{ f, t, d: .45, v: .07, a: .03 }]), air: [{ t: 0, d: .55, f: 3000, to: 9000, q: 2, v: .07 }] },
   encaja: { notes: [{ f: 330, to: 170, t: 0, d: .1, v: .5, type: 'triangle' }, ...bell(G5, .05, .45, .16), ...bell(C6, .13, .6, .18)], air: [{ t: 0, d: .035, f: 2400, v: .5 }] },
   /** Invocación de un espíritu, solo si la grabación de FILES no está lista: un zumbido que sube con la luz, el destello y campanillas */

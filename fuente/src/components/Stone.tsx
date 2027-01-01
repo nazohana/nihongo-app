@@ -103,13 +103,22 @@ function useStone(week: string) {
   }, [week])
 }
 
-/** Pieza que acaba de llegar: crece sola desde el centro hasta 2,5 veces su tamaño, la cruza un brillo y baja a su hueco mientras la piedra aparece por detrás (styles.css). Se dibuja ya en grande y se reduce, para que no se vea borrosa. */
+/** Lo que tarda la pieza de la tienda en llenarse de luz y, después, esa luz en desvanecerse. Los pasos están en stone.css (--luz) */
+const LIGHT_MS = 2000, GONE_MS = 700
+const SHOP_PIECE = './spirits/pieza.webp'
+/** Así llega una pieza: con el dibujo de la tienda, que se ilumina dos veces, la segunda del todo, y se desvanece. De su luz sale la pieza de verdad (NewPiece) */
+const ShopPiece = ({ gone }: { gone: boolean }) => (
+  <span className={`piece-shop ${gone ? 'is-gone' : ''}`} style={{ '--luz': `${LIGHT_MS}ms`, '--ida': `${GONE_MS}ms`, '--shape': `url(${SHOP_PIECE})` } as CSSProperties} aria-hidden>
+    <i className="piece-halo" /><span><img src={SHOP_PIECE} alt="" draggable={false} /><i className="piece-white" /></span>
+  </span>
+)
+
+/** Pieza que acaba de llegar: sale de la luz en grande, a 2,5 veces su tamaño, la cruza un brillo y baja a su hueco mientras la piedra aparece por detrás (styles.css). Se dibuja ya en grande y se reduce, para que no se vea borrosa. */
 function NewPiece({ img, i, shape, seams, onStart, onDone }: { img: string; i: number; shape: string; /** Los dos cortes que la separan de las demás */ seams: string[]; onStart?: () => void; onDone: () => void }) {
   const uid = useId()
   useEffect(() => onStart?.(), [])
   const [x, y] = CENTERS[i]
   const start = (e: AnimationEvent) => {
-    if (e.animationName === 'piece-pop') playPrize('pieza')
     if (e.animationName === 'piece-shine') playPrize('brillo')
   }
   const end = (e: AnimationEvent) => { if (e.animationName === 'piece-place') { playPrize('encaja'); onDone() } }
@@ -126,6 +135,7 @@ function NewPiece({ img, i, shape, seams, onStart, onDone }: { img: string; i: n
         <image className="stone-tone" href={img} width="100" height="100" />
         <g mask={`url(#${uid}m)`}>
           {seams.map((d) => <path key={d} d={d} className="stone-crack" />)}
+          <rect className="piece-cool" width="100" height="100" fill="#fff" />
           <rect className="piece-shine" x={x - 80} y={y - 40} width="26" height="80" fill={`url(#${uid}s)`} />
         </g>
       </g>
@@ -138,15 +148,22 @@ export function Stone({ week, count, fresh, still, hold, over, onFly, onPlaced, 
   const uid = useId()
   const { img, base, cut, look } = useStone(week)
   const [flying, setFlying] = useState(() => !!fresh && !reduced())
-  /** La pieza nueva espera a que haya cargado el dibujo */
+  /** La pieza nueva espera a que hayan cargado los dibujos. Antes se ve la de la tienda, y su luz se va mientras sale ella */
   const [ready, setReady] = useState(false)
+  const [light, setLight] = useState<'on' | 'gone' | 'off'>('on')
   useEffect(() => {
     if (!flying) return
     let gone = false
     const go = () => { if (!gone) setReady(true) }
-    const im = new Image(); im.src = img; im.decode().then(go, go)
+    void Promise.all([img, SHOP_PIECE].map((src) => { const im = new Image(); im.src = src; return im.decode().catch(() => undefined) })).then(go)
     return () => { gone = true }
   }, [])
+  useEffect(() => {
+    if (!flying || !ready) return
+    playPrize('pieza')
+    const t = [setTimeout(() => playPrize('luz'), LIGHT_MS * .35), setTimeout(() => setLight('gone'), LIGHT_MS), setTimeout(() => setLight('off'), LIGHT_MS + GONE_MS)]
+    return () => t.forEach(clearTimeout)
+  }, [ready])
   useEffect(() => { if (fresh && !flying) playPrize('encaja') }, []) // sin animación, solo el sonido
   /** Las que ya están en su sitio */
   const placed = flying ? count - 1 : count
@@ -163,9 +180,11 @@ export function Stone({ week, count, fresh, still, hold, over, onFly, onPlaced, 
         <svg viewBox="0 0 100 100" className={`stone-mask stone-seams ${placed >= PIECES ? 'is-joined' : ''}`} style={{ '--stone': `url(${img})` } as CSSProperties} aria-hidden>
           {cut.seams.map((d, i) => <path key={i} d={d} className={i < placed || (i + 1) % PIECES < placed ? 'stone-crack' : 'stone-crack is-faint'} />)}
         </svg>
-        {flying && ready && !hold && <NewPiece img={img} i={count - 1} shape={cut.pieces[count - 1]} seams={[cut.seams[(count + PIECES - 2) % PIECES], cut.seams[count - 1]]} onStart={onFly} onDone={() => { setFlying(false); onPlaced?.() }} />}
+        {flying && light !== 'on' && !hold && <NewPiece img={img} i={count - 1} shape={cut.pieces[count - 1]} seams={[cut.seams[(count + PIECES - 2) % PIECES], cut.seams[count - 1]]} onStart={onFly} onDone={() => { setFlying(false); onPlaced?.() }} />}
         {over}
       </span></Mist>
+      {/* Fuera de .stone-look, para que no salga del revés en las piedras giradas */}
+      {flying && ready && light !== 'off' && <ShopPiece gone={light === 'gone'} />}
     </span>
   )
 }
