@@ -4,14 +4,20 @@
 .spark-bar { position: relative; }
 .level-card .level-join { margin-top: 6px; }
 
-/* Brillo (BoostFx.tsx): 600 ms cada 10 s. Dos franjas de 3 y 7 px a 20 grados, como el del aro de la Ruta; en la barra de arriba, más pequeña, de 2 y 5 */
+/* Brillo (BoostFx.tsx): cuatro grupos de dos o tres franjas, a 20 grados como las del aro de la Ruta. Cada uno tarda 600 ms en cruzar y el siguiente sale unos 500 ms después. --u es la escala: en la barra de arriba, más pequeña, son más finas */
 .bar > div:has(> .boost-fx) { position: relative; }
-.boost-fx { --wait: .8s; --thin: 2px; --wide: 5px; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-:is(.level-join, .xp-bar) .boost-fx { --thin: 3px; --wide: 7px; }
+.boost-fx { --wait: .8s; --u: .7px; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+:is(.level-join, .xp-bar) .boost-fx { --u: 1px; }
 /* Al acabar un test, cuando la barra ya ha avanzado */
 .xp-bar .boost-fx { --wait: 1.6s; }
-.boost-fx b { position: absolute; inset: 0; animation: boost-shine 10s var(--wait) infinite both; }
-.boost-fx b::before, .boost-fx b::after { content: ""; position: absolute; top: -50%; height: 200%; left: 0; width: var(--thin); background: #fff; rotate: 20deg; }
-.boost-fx b::after { left: calc(var(--thin) + 4px); width: var(--wide); }
-@keyframes boost-shine { 0% { transform: translateX(-22px); animation-timing-function: ease-out; } 6%, 100% { transform: translateX(calc(100% + 8px)); } }
+.boost-fx b { position: absolute; inset: 0; animation: boost-shine 4.4s calc(var(--wait) + var(--at, 0s)) infinite both; }
+.boost-fx b::before, .boost-fx b::after { content: ""; position: absolute; top: -50%; height: 200%; left: 0; width: calc(var(--a) * var(--u)); background: #fff; rotate: 20deg; }
+/* La segunda y, con --c, la tercera, que es su sombra y mide lo mismo que ella */
+.boost-fx b::after { left: calc((var(--a) + 4) * var(--u)); width: calc(var(--b) * var(--u)); }
+.boost-fx b:nth-child(1) { --a: 3; --b: 7; }
+.boost-fx b:nth-child(2) { --a: 7; --b: 3; --at: 1.1s; }
+.boost-fx b:nth-child(3) { --a: 6; --b: 2; --at: 2.15s; }
+.boost-fx b:nth-child(4) { --a: 2; --b: 5; --at: 3.3s; }
+.boost-fx b:nth-child(2n)::after { box-shadow: calc((var(--b) + 4) * var(--u)) 0 #fff; }
+@keyframes boost-shine { 0% { transform: translateX(-32px); animation-timing-function: ease-out; } 13.6%, 100% { transform: translateX(calc(100% + 8px)); } }
 @media (prefers-reduced-motion: reduce) { .boost-fx { display: none; } }
