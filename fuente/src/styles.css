@@ -780,8 +780,8 @@ input:checked + .check-box { background: var(--green); color: var(--cream); }
 .word-tap { cursor: pointer; margin: 0 1px; border-radius: 4px; text-decoration: underline dotted var(--green-mid) 2px; text-underline-offset: 6px; transition: background .12s; }
 /* El subrayado no entra solo en los bloques con rōmaji */
 .word-tap .ro > span { text-decoration: underline dotted var(--green-mid) 2px; text-underline-offset: 4px; }
-.word-tap.marked .ro > span { text-decoration: underline solid var(--green) 3px; }
-.word-tap.marked { background: var(--green-soft); text-decoration: underline solid var(--green) 3px; }
+/* Ya en Repaso: línea continua naranja, sin relleno y con la letra de las demás (marked va dos veces para ganar a los puntos amarillos de lo oscuro) */
+.word-tap.marked.marked, .word-tap.marked.marked .ro > span { text-decoration: underline solid var(--red) 3px; }
 .word-tap:focus-visible { outline: 2px solid var(--green); }
 @media (hover: hover) { .word-tap:hover { background: var(--green-soft); } }
 .word-tip { position: fixed; z-index: 60; width: max-content; min-width: 230px; max-width: min(340px, calc(100% - 24px)); background: var(--card); border: var(--border); border-radius: 4px; box-shadow: var(--shadow); padding: 12px 16px; text-align: left; animation: tip-in .15s ease; }
