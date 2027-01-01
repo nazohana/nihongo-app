@@ -37,7 +37,7 @@
 .land .side { top: 0; height: 100%; }
 .trip-foot .side { position: absolute; top: 0; }
 .route-map .line-todo { stroke: #8a6a45; stroke-width: 9; stroke-dasharray: 1 24; opacity: .6; }
-.route-map .line-done { stroke: #58a618; stroke-width: 20; stroke-linecap: butt; }
+.route-map .line-done { stroke: var(--bright); stroke-width: 20; stroke-linecap: butt; }
 .trip .route-line.is-done { transition: clip-path 1.1s ease-in-out; }
 
 /* Dos zonas seguidas se pisan: sin esto taparía al dedo la carta de un test final */
@@ -68,7 +68,7 @@
 
 /* Punto del camino: una ficha redonda y el nombre debajo */
 .step { position: absolute; left: 0; top: 0; translate: -50% calc(var(--coin) / -2); width: var(--coin); display: flex; flex-direction: column; align-items: center; }
-/* Todas redondas. La que toca destaca por su tamaño, el aro naranja y el pergamino amarillo; el test por hacer lleva el suyo y va a color, y ya pasado (.is-exam) va como las demás */
+/* Todas redondas. La que toca destaca por su tamaño, el aro verde y el pergamino amarillo; el test por hacer lleva el suyo y va a color, y ya pasado (.is-exam) va como las demás */
 .step { --corner: 50%; }
 .step:not(.more, .now, .is-test) { --coin: calc(var(--big) * 1.04); }
 .step.now { --coin: calc(var(--big) * 1.276); }
@@ -99,15 +99,15 @@
 /* Por dentro es toda del amarillo de lo elegido (#ffd84d, el del nivel actual y la barra de abajo), también detrás del dibujo */
 .step:is(.now, .is-turn) .step-tile::after { --art: #ffd84d; }
 /* El aro del omamori que toca, como el de las cartas (.is-out) pero sin progreso */
-.step.now.is-gift .step-tile:not(:has(.step-ring))::before { content: ""; position: absolute; inset: -8.5px; border: 6px solid var(--red); border-radius: 999px; box-shadow: 0 5px 0 var(--ink); animation: step-ring 1.6s ease-in-out infinite; }
+.step.now.is-gift .step-tile:not(:has(.step-ring))::before { content: ""; position: absolute; inset: -8.5px; border: 6px solid var(--deep); border-radius: 999px; box-shadow: 0 5px 0 var(--ink); animation: step-ring 1.6s ease-in-out infinite; }
 /* El marco de las que están a medias es más ancho: caben las puntas redondas del verde */
 .step:not(.is-turn, .now) .step-tile:has(.step-ring path)::after { inset: 10.5%; }
 .step-ring { position: absolute; z-index: 2; /* sobre el dibujo, que taparía su punta */ inset: 0; width: 100%; height: 100%; }
-.step-ring path { fill: none; stroke: #6fae22; stroke-width: 10.5; stroke-linecap: round; transition: stroke-dashoffset .7s ease-in-out; }
-/* En la que toca, por fuera: pegado al borde y de unos 6 px de ancho. El naranja es el carril, y el verde avanza por encima */
+.step-ring path { fill: none; stroke: var(--bright); stroke-width: 10.5; stroke-linecap: round; transition: stroke-dashoffset .7s ease-in-out; }
+/* En la que toca, por fuera: pegado al borde y de unos 6 px de ancho. El verde oscuro es el carril, y el vivo avanza por encima */
 .step-ring.is-out { --out: calc(-2.1px - 8.5%); inset: var(--out) auto auto var(--out); width: calc(117% + 4.2px); height: calc(117% + 4.2px); overflow: visible; border-radius: 50%; box-shadow: 0 5px 0 var(--ink); /* el canto del sistema de diseño: así solo cae por fuera, sin tapar el amarillo de dentro */ animation: step-ring 1.6s ease-in-out infinite; }
 .step-ring.is-out path { stroke-width: 7.2; }
-.step-ring .ring-track { stroke: var(--red); transition: none; }
+.step-ring .ring-track { stroke: var(--deep); transition: none; }
 .step-ring mask path { stroke: #fff; }
 /* La entrada: se llena despacio y la punta rebota al llegar. Lo que rebota es fijo, para que se note también con poco hecho */
 .step-ring:is(.is-empty, .is-fill) path { transition: none; }
@@ -219,8 +219,8 @@
 .zone-closed-head img { flex: none; width: 52px; height: 52px; object-fit: contain; filter: brightness(.35) sepia(.4); opacity: .55; }
 .route-go { position: sticky; bottom: 0; z-index: 3; margin-top: auto; padding: 8px max(16px, calc(50% - 294px)) 30px; /* abajo, sitio para la carta de la barra */ pointer-events: none; }
 .route-go .btn { pointer-events: auto; }
-/* Volver a la carta que toca, como «mi ubicación» en un mapa: sale encima del botón, a la derecha, cuando la carta no se ve. El punto lleva el naranja de su aro */
+/* Volver a la carta que toca, como «mi ubicación» en un mapa: sale encima del botón, a la derecha, cuando la carta no se ve. El punto lleva el verde de su aro */
 .route-back { position: absolute; right: max(16px, calc(50% - 294px)); bottom: calc(100% + 4px); width: 44px; height: 44px; display: grid; place-items: center; border: var(--border); border-radius: 12px; background: #fffaf0; box-shadow: var(--shadow); visibility: hidden; opacity: 0; scale: .6; transition: scale .25s cubic-bezier(.35, 1.7, .5, 1), opacity .2s, visibility 0s .2s; }
 .route-back.on { visibility: inherit; opacity: 1; scale: 1; pointer-events: auto; transition-delay: 0s; }
 .route-back::after { content: ""; position: absolute; inset: -6px; }
-.route-back i { width: 15px; height: 15px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--red); box-shadow: 0 0 0 6px var(--red-soft); }
+.route-back i { width: 15px; height: 15px; border: 2.5px solid var(--ink); border-radius: 50%; background: var(--bright); box-shadow: 0 0 0 6px var(--green-soft); }
