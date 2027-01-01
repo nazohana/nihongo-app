@@ -148,7 +148,8 @@ export default function App({ ready }: { ready: boolean }) {
   return (
     <RomajiOn value={romaji}>
     <div className={`app ${furigana ? '' : 'no-furigana'}`}>
-      <header className="topbar" ref={topbar}><LevelChip onClick={openPath} place={tab} /><StreakChip onClick={openStreak} /><ReviewChip onClick={openReview} /><PearlChip onClick={() => openShop()} /></header>
+      {/* En los Reels no sale */}
+      <header className="topbar" ref={topbar} hidden={tab === 'reels'}><LevelChip onClick={openPath} place={tab} /><StreakChip onClick={openStreak} /><ReviewChip onClick={openReview} /><PearlChip onClick={() => openShop()} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
