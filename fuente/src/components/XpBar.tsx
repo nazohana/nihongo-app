@@ -4,7 +4,7 @@ import { level } from '../lib/store'
 import { useBoost, useTotalXp } from '../lib/today'
 import { useXpInAir } from '../lib/pill'
 import { LevelNum } from './ui'
-import { BoostFx } from './BoostFx'
+import { BoostFx, BoostTip } from './BoostFx'
 import { PRIZE_NAME, PrizeArt, useLevelPrizes } from './LevelPath'
 
 /** Barra de nivel con el premio del siguiente al final: es lo que se consigue al llenarla. `goal`: lo que se ve ahí en vez del premio. */
@@ -15,7 +15,7 @@ export function LevelBar({ lv, progress, goal }: { lv: number; progress: number;
   const prize = next.gold ? { ...next, kind: 'dorado' as const } : next.got && next.kind !== 'avatar' && next.kind !== 'tema' ? { ...next, kind: 'omamori' as const } : next
   return (
     <div className={`level-bar ${boost ? `boost-${boost}` : ''}`}>
-      <div className="spark-bar"><div className="bar"><div style={{ width: `${progress * 100}%` }}>{boost && <BoostFx />}</div></div></div>
+      <div className="spark-bar"><div className="bar"><div style={{ width: `${progress * 100}%` }}>{boost && <BoostFx />}</div></div>{boost && <BoostTip at={progress} />}</div>
       {goal ?? <span className="level-prize" role="img" aria-label={`Premio del nivel ${lv + 1}: ${PRIZE_NAME[prize.kind]}`}><PrizeArt prize={prize} small /></span>}
     </div>
   )
@@ -24,10 +24,12 @@ export function LevelBar({ lv, progress, goal }: { lv: number; progress: number;
 /** Nivel en pequeño, a la izquierda de la barra superior. */
 export function LevelChip({ onClick }: { onClick: () => void }) {
   const lv = level(Math.max(0, useTotalXp() - useXpInAir()))
-  const boost = useBoost()
+  const boost = useBoost(), num = <span className="lv-num"><LevelNum n={lv.lv} /></span>
   return (
     <button className={`level-chip ${boost ? `boost-${boost}` : ''}`} onClick={onClick} aria-label={`Nivel ${lv.lv}, faltan ${lv.toNext} puntos de experiencia para el siguiente.${boost ? ` Hoy tienes ${boost === 3 ? 'triple' : 'doble'} experiencia.` : ''} Ver los premios de cada nivel`}>
-      <span className="lv-num"><LevelNum n={lv.lv} /></span><div className="spark-bar"><div className="bar"><div style={{ width: `${lv.progress * 100}%` }}>{boost && <BoostFx />}</div></div></div>
+      <span className="level-body">{num}<div className="spark-bar"><div className="bar"><div style={{ width: `${lv.progress * 100}%` }}>{boost && <BoostFx />}</div></div></div></span>
+      {/* El tope va en una copia invisible, encima: así cae en su sitio sin llevar la sombra del nivel, que mancharía las chispitas */}
+      {boost && <span className="level-body level-ghost" aria-hidden>{num}<div className="spark-bar"><div className="bar" /><BoostTip at={lv.progress} /></div></span>}
     </button>
   )
 }
