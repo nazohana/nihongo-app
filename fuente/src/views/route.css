@@ -71,7 +71,7 @@
 /* Todas redondas. La que toca destaca por su tamaño, su tejado y el aro dorado; el test por hacer lleva el suyo y va a color, y ya pasado (.is-exam) va como las demás */
 .step { --corner: 50%; }
 .step:not(.more, .now, .is-test) { --coin: calc(var(--big) * 1.04); }
-.step.now { --coin: calc(var(--big) * 1.16); }
+.step.now { --coin: calc(var(--big) * 1.276); }
 .step-tile { position: relative; width: var(--coin); height: var(--coin); padding: 4px; border: 2.5px solid var(--ink); border-radius: var(--corner, 15px); background: var(--card); box-shadow: 2px 2px 0 var(--ink); /* la del sistema de diseño; solo la actual lleva canto */ }
 .step-tile img { display: block; width: 100%; height: 100%; border-radius: calc(var(--corner, 15px) - 7px); object-fit: contain; }
 /* El dibujo va sin fondo (scripts/cartas_ruta.py): el color lo pone la carta, y él cabe entero */
@@ -118,12 +118,12 @@
 .step.is-own .step-tile.step-tile::after { background: var(--art); }
 /* El test de ruta aprobado, con el pergamino en verde, a juego con el aro */
 .step.is-exam.is-passed .step-name { border-image-source: url(./pergamino-verde.svg); filter: none; }
-.step.now .step-name { --grow: calc(var(--zoom) * 1.1); }
+.step.now .step-name { --grow: calc(var(--zoom) * 1.21); }
 .step .grade { top: 4px; right: -20px; left: auto; scale: .62; }
 @keyframes step-ring { 50% { opacity: .65; scale: 1.06; } }
 
 /* Avanzar en la Ruta (Trip, en Route.tsx) y en la hoja de los Reels (PathSheet). 1: la carta hecha cierra su aro verde, un brillo da dos vueltas por él y, a los 1,2 s (BOUNCE), rebota: ahí toma el aspecto de las pasadas y sale la nota */
-.step.is-turn { --at: 1.2s; z-index: 1; --w0: calc(var(--big) * 1.16); }
+.step.is-turn { --at: 1.2s; z-index: 1; --w0: calc(var(--big) * 1.276); }
 .step.is-turn .step-tile { animation: turn-size .5s ease-in-out var(--at) both, turn-edge var(--at) step-end both, turn-bounce .75s var(--at) both; }
 .step.is-turn .step-tile::after { animation: turn-art .4s ease-in-out var(--at) both; }
 .step.is-turn .step-tile img { animation: turn-img .4s ease-in-out var(--at) both; }
@@ -148,7 +148,7 @@
 @keyframes turn-img { from { width: 76%; height: 76%; translate: 0 2px; filter: none; } }
 @keyframes turn-exam { from { width: 88%; height: 88%; filter: none; } }
 @keyframes turn-passed { from { border-image-source: url(./pergamino.svg); } }
-@keyframes turn-name { from { scale: 1.1; filter: none; } }
+@keyframes turn-name { from { scale: 1.21; filter: none; } }
 @keyframes turn-roof { to { transform: scale(0); } }
 /* 2: el camino avanza. 3: la siguiente crece y le nacen el tejado y el aro */
 .step.is-grow { --w0: calc(var(--big) * 1.04); --b0: #c79a63; }
