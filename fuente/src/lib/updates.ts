@@ -8,7 +8,8 @@ import { skipNextSplash } from './splash'
 
 declare const __VERSION__: string
 const numberOf = (version: string) => +(/^nihongo-n5-v(\d+)$/.exec(version.trim())?.[1] ?? 0)
-const MINE = numberOf(__VERSION__)
+/** La versión que está abierta; se enseña al final de Perfil */
+export const MINE = numberOf(__VERSION__)
 
 /** Hay publicada una versión posterior a esta y su página ya se ha bajado: al recargar, sale enseguida */
 async function newer() {
