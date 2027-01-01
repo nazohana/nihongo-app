@@ -42,9 +42,9 @@ import { LegendReader } from './components/Legend'
 
 const TABS = [
   { id: 'temas', label: 'Temas', icon: 'home' },
-  { id: 'ranking', label: 'Ranking', icon: 'trofeo' },
-  { id: 'reels', label: 'Reels', icon: 'reels' },
   { id: 'ruta', label: 'Ruta', icon: 'ruta' },
+  { id: 'reels', label: 'Reels', icon: 'reels' },
+  { id: 'ranking', label: 'Ranking', icon: 'trofeo' },
   { id: 'perfil', label: 'Perfil', icon: 'perfil' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
