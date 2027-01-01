@@ -1,6 +1,6 @@
 import { startSkeletons } from './lib/skeleton'
 import './components/skeleton.css'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Quiz, type QuizSpec } from './components/Quiz'
 import { TopicsTab } from './views/Topics'
 import { RouteTab } from './views/Route'
@@ -39,6 +39,7 @@ import { ReelsFeed } from './components/ReelsFeed'
 import { endNews, shown } from './lib/windows'
 import { MissionIntro } from './components/Mission'
 import { LegendReader } from './components/Legend'
+import { hopTab } from './lib/tabHop'
 
 const TABS = [
   { id: 'temas', label: 'Temas', icon: 'home' },
@@ -90,6 +91,9 @@ export default function App({ ready }: { ready: boolean }) {
   useEffect(() => { if (ready) return startSkeletons() }, [ready])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   useEffect(() => { if (tab === 'ruta') markSeen(ROUTE_SEEN) }, [tab])
+  // Al abrir la app no salta
+  const tabbar = useRef<HTMLElement>(null), lastTab = useRef(tab)
+  useLayoutEffect(() => { if (lastTab.current === tab) return; lastTab.current = tab; hopTab(tabbar.current!.querySelector('.active .tab-art')) }, [tab])
   // Desde la portada de otra pestaña, atrás lleva a Home
   useBack(tab !== 'temas', () => go('temas'), 'pestaña')
   /** Abre Perfil en su pantalla principal */
@@ -160,7 +164,7 @@ export default function App({ ready }: { ready: boolean }) {
         </main>
         </BackPlace>
       ))}
-      <nav className="tabbar">
+      <nav className="tabbar" ref={tabbar}>
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => pressTab(t.id)}>
             <span className="tab-icon"><span className="tab-art"><Icon name={t.icon} size={30} />{t.id === 'perfil' && duel && <Badge n={1} label="un duelo por hacer" />}</span></span>
