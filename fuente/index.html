@@ -25,10 +25,38 @@
 <link rel="apple-touch-icon" href="./iconos/neko.png" />
 <link rel="icon" type="image/png" href="./iconos/neko.png" />
 <title>Nekongo</title>
+<!-- Lo justo para la portada: los estilos de la app (styles.css) van con ella, detrás -->
+<style>
+html, body { margin: 0; height: 100%; background-color: #ebe2d0; }
+#splash { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; perspective: 1100px; }
+.splash-avatar { position: relative; width: max(192px, min(62vw, 42vh, 320px)); aspect-ratio: 1; border-radius: 50%; visibility: hidden; }
+.splash-avatar img { position: absolute; max-width: none; }
+.splash-avatar.is-flat { overflow: hidden; }
+#splash.in .splash-avatar { visibility: visible; animation: splash-in .4s both; }
+@keyframes splash-in { 0% { opacity: 0; transform: scale(.8); } 60% { opacity: 1; transform: scale(1.04); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { #splash.in .splash-avatar { animation: splash-show .3s both; } }
+@keyframes splash-show { from { opacity: 0; } }
+</style>
 <meta name="claude:search" content="App para estudiar japonés de nivel JLPT N5 en español: temas de gramática con teoría y ejemplos, vocabulario por categorías, hiragana, katakana y kanji. Tests de 10 actividades (listening, parejas, completar huecos, traducción y escritura) con explicación de cada error, experiencia acumulada y repaso de fallos." />
 </head>
 <body>
 <div id="splash"></div>
+<!-- El avatar de la portada, antes de que llegue el resto de la página. Cuál toca cada día lo deja escrito lib/splash.ts; sin eso, el gato, con el que se empieza -->
+<script>
+(function () {
+  try { if (sessionStorage.getItem('nihongo-skip-splash')) return } catch (e) { return }
+  var d = new Date(), two = function (n) { return String(n).padStart(2, '0') }, own, mine
+  try { own = localStorage.getItem('nihongo-portada'); mine = own ? JSON.parse(own)[d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate())] : localStorage.length ? null : ['./spirits/neko/suelto/contento.webp', '#c4604c', '181.82%', '-40.91%', '-40.91%'] } catch (e) { return }
+  if (!mine) return
+  var el = document.getElementById('splash')
+  el.innerHTML = '<div class="splash-turn"><div class="splash-avatar"><img alt="" draggable="false" fetchpriority="high"></div></div>'
+  var img = el.querySelector('img'), circle = img.parentElement
+  if (mine[1]) { circle.style.background = mine[1]; circle.style.boxShadow = '0 0 0 6px #463226' } else circle.classList.add('is-flat')
+  img.style.width = mine[2]; img.style.left = mine[3]; img.style.top = mine[4]
+  img.onload = function () { if (!el.classList.contains('in')) { el.dataset.at = performance.now(); el.classList.add('in') } }
+  img.src = mine[0]
+})()
+</script>
 <div id="root"></div>
 <script type="module" src="/src/main.tsx"></script>
 </body>

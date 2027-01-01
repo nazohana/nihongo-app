@@ -46,15 +46,15 @@ function wordsIn(acts: Activity[]): Unit[] {
 const idOf = (u: Unit) => (u.src === 'conj' || u.src === 'loose' ? u.ref.id : u.src === 'jlpt' || u.src === 'text' ? u.id : u.src === 'kana' || u.src === 'kanji' ? u.item.k : u.item.id)
 
 /** `topic`: el tema de esa pregunta en la prueba de nivel. Nulo si no hay ninguna otra que hacer. */
-export function swapFor(a: Activity, acts: Activity[], { scope, review, topic }: { scope: string; review?: boolean; topic?: string }): Activity | null {
+export function swapFor(a: Activity, acts: Activity[], { scope, review, topic, plain }: { scope: string; review?: boolean; topic?: string; /** Sin dibujos ni audios: los de esa no llegan */ plain?: boolean }): Activity | null {
   // Las de un relato solo son sobre él: no hay otras
   if (isLegend(scope)) return null
   const first = a.refs[0]
   if (first?.src === 'jlpt') { const other = jlptSwap(first.id, acts); if (other) return other }
-  if (a.kind === 'talk') { const other = swapTalk(a.talk, acts, scope.startsWith(TRAVEL)); if (other) return other }
+  if (a.kind === 'talk' && !plain) { const other = swapTalk(a.talk, acts, scope.startsWith(TRAVEL)); if (other) return other }
   const asked = new Asked()
   for (const x of acts) asked.add(x)
-  if (a.kind === 'game' && !topic) { const other = swapGame(a, (x) => (asked.add(x) ? x : null)); if (other) return other }
+  if (a.kind === 'game' && !topic && !plain) { const other = swapGame(a, (x) => (asked.add(x) ? x : null)); if (other) return other }
   const home = topic ?? scope.match(/^t\d\d/)?.[0]
   const lists: { units: Unit[]; repeat: boolean }[] = []
   // Primero con frases o palabras que no hayan salido y, si no quedan, otra pregunta sobre las del test
@@ -69,7 +69,7 @@ export function swapFor(a: Activity, acts: Activity[], { scope, review, topic }:
   for (const { units, repeat } of lists) {
     const others = units.filter((u) => !same.has(idOf(u)))
     // Si llevaba ilustración, la nueva también, si se puede
-    const made = (isIllustrated(a) ? drawOne(others, asked, () => (topic ? PLACEMENT_PICS : PIC_KINDS), [], !repeat) : null) ?? drawOne(others, asked, () => kinds, [], !repeat)
+    const made = (isIllustrated(a) && !plain ? drawOne(others, asked, () => (topic ? PLACEMENT_PICS : PIC_KINDS), [], !repeat) : null) ?? drawOne(others, asked, () => kinds, [], !repeat)
     if (made) return made
   }
   return null

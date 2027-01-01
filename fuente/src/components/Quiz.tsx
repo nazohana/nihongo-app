@@ -49,6 +49,8 @@ import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTes
 import { SaveAsk } from './SaveAsk'
 import { canKeep, dropUnfinished, keepUnfinished, keyOf } from '../lib/unfinished'
 import { NoSound } from './NoSound'
+import { LatePics } from './LatePics'
+import { loadNext } from '../lib/net'
 import { VoiceTip, countVoiceTip } from './VoiceHelp'
 import { Gambare } from './Gambare'
 import { FlagButton, ReportSheet } from './Report'
@@ -234,6 +236,17 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     if (canKeep(spec) && !left.some(Boolean)) dropUnfinished(keyOf(spec))
     showSnack({ text: i < idx ? 'Gracias por avisar. La hemos cambiado por otra, que va después de esta.' : 'Gracias por avisar. Aquí tienes otra pregunta.', ms: 4000 })
   }
+  /** Sus dibujos no llegan: se cambia por una que no los lleve. No cuenta ni como acierto ni como fallo */
+  const skipPics = () => {
+    const other = swapFor(acts[idx], acts, { scope: spec.scope, review: spec.review, topic: plan.topics?.[idx], plain: true })
+    if (!other) return showSnack({ text: 'No hay otra pregunta para cambiarla. Espera un poco a que llegue el dibujo.', ms: 4000 })
+    const put = (l: Activity[], x: Activity) => l.map((y, i) => (i === idx ? x : y))
+    setActs(put(acts, isAudioOff() ? noAlt([other])[0] : other))
+    setPlan({ ...plan, acts: put(plan.acts, other) })
+    setSwaps((n) => n + 1)
+  }
+  // Mientras se responde una, llegan los dibujos y audios de las dos siguientes
+  useEffect(() => { if (!ending) void loadNext(acts.slice(idx, idx + 3)) }, [idx, swaps, ending])
   /** La pregunta de más del tema que se acaba, si hace falta en la prueba de nivel */
   const spare = (() => {
     const topic = plan.topics?.[idx]
@@ -397,6 +410,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
           {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'order' && a.images && <Panels images={a.images} small />}
           {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
+          {!result && !past && <LatePics onSwap={skipPics} />}
           {needsEars(a) && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
         </ActBody>
         {result && <Feedback fresh={!past} result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total && !spare ? 'Ver resultado' : 'Siguiente'} onNext={next} onFlag={() => setFlag(i)} />}

@@ -3,6 +3,8 @@
  * Salen uno a uno (STEP) y cada vez más tenues; cada cual pasa a ser el de verdad en cuanto llegan sus dibujos.
  * Se mira cada módulo una sola vez, al entrar en la pantalla. La Ruta no lo usa: tiene el suyo (route.css).
  */
+import { isSlow } from './net'
+
 const MODULES = '.bubbles, .weekly, .hero-head, .sub-card, .topic-card, .shop-card, .continue-card, .prize-banner, .profile-card, .duel-banner, .shop-banner, .invite-card'
 /** Como mucho, esto (ms): sin conexión no se queda en gris */
 const MAX = 8000
@@ -34,7 +36,8 @@ export function startSkeletons() {
       if (!isIntersecting) continue
       eye.unobserve(target)
       const imgs = missing(target as HTMLElement)
-      if (imgs.length) cover(target as HTMLElement, imgs)
+      // Con mala conexión no se espera a los dibujos: se ve ya el contenido
+      if (imgs.length && !isSlow()) cover(target as HTMLElement, imgs)
     }
   })
   const find = () => document.querySelectorAll<HTMLElement>('.content').forEach((page) => page.querySelectorAll<HTMLElement>(MODULES).forEach((el) => {

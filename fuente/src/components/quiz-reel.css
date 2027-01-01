@@ -47,7 +47,8 @@
 @media (hover: hover) { .as-reel .word-tap:hover { color: var(--ink); } }
 .as-reel .answers-label { margin: 20px 0 10px; }
 .as-reel .prompt ~ .answers-label:has(+ .options:not(.match-cards)), .as-reel .answers-label:has(+ .options:not(.match-cards)) { display: none; }
-.as-reel :is(.cant-hear, .no-sound, .audio-off .link) { color: var(--cream); text-decoration-color: rgb(255 246 230 / .6); }
+.late-pics > p { margin: 12px 0 0; text-align: center; font-size: max(10px, calc(13px + var(--fs, 0px))); }
+.as-reel :is(.cant-hear, .no-sound, .audio-off .link, .late-pics .link) { color: var(--cream); text-decoration-color: rgb(255 246 230 / .6); }
 .as-reel .cant-hear { margin-top: 20px; }
 .as-reel .word-line { margin-inline: auto; }
 .as-reel .panel-pic.focus { outline-color: #ffd84d; }

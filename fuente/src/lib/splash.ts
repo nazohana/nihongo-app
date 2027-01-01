@@ -2,7 +2,7 @@ import { faceOf } from '../data/faces'
 import { looseImg, SPIRIT_BG } from '../data/spirits'
 import { photoImg } from './photo'
 import { careOf } from './spirits'
-import { getState } from './store'
+import { getState, studyDay } from './store'
 
 /** Desde que aparece el avatar hasta que gira: un momento, para que se vea su ánimo */
 const AVATAR_MS = 1000
@@ -19,16 +19,32 @@ const takeSkip = () => {
   try { const skip = !!sessionStorage.getItem(SKIP); sessionStorage.removeItem(SKIP); return skip } catch { return false }
 }
 
-/** Pone el avatar que se lleva, y nada más, con la cara de su ánimo y encuadrado como en la foto (components/Face.tsx). Dice si su dibujo ha llegado. */
-function addAvatar(el: Element) {
-  const { photo } = getState(), care = careOf(getState())
-  const art = care?.art, src = art ? looseImg(art, care.mood) : photoImg(photo)
+/** El avatar que se lleva con su ánimo de ese día: dibujo, color del círculo (vacío, el dibujo lo llena) y encuadre, como en la foto (components/Face.tsx) */
+type Portrait = [src: string, bg: string, width: string, left: string, top: string]
+function portrait(day = studyDay()): Portrait {
+  const care = careOf(getState(), day), art = care?.art, src = art ? looseImg(art, care.mood) : photoImg(getState().photo)
   const [x, y, d] = art ? [.5, .5, .55] : faceOf(src.slice(2, -5))
+  return [src, art ? SPIRIT_BG[art] : '', `${100 / d}%`, `${50 - (x * 100) / d}%`, `${50 - (y * 100) / d}%`]
+}
+
+const KEY = 'nihongo-portada'
+/** Deja dicho qué avatar toca hoy y los días siguientes, para que index.html lo pinte antes de que llegue el resto de la app */
+export function savePortraits() {
+  const days = Array.from({ length: 8 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return studyDay(d) })
+  try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(days.map((d) => [d, portrait(d)])))) } catch { /* sin almacenamiento, sale al arrancar la app */ }
+}
+
+/** Pone el avatar y nada más, si no lo ha puesto ya index.html. Dice si su dibujo ha llegado. */
+function addAvatar(el: Element) {
+  const [src, bg, width, left, top] = portrait(), there = el.querySelector('img')
+  savePortraits()
+  if (there?.getAttribute('src') === src) return there.decode().then(() => true, () => false)
+  el.classList.remove('in')
   el.innerHTML = '<div class="splash-turn"><div class="splash-avatar"><img alt="" draggable="false"></div></div>'
   const img = el.querySelector('img')!, circle = img.parentElement!
-  if (art) Object.assign(circle.style, { background: SPIRIT_BG[art], boxShadow: '0 0 0 6px var(--ink)' })
+  if (bg) Object.assign(circle.style, { background: bg, boxShadow: '0 0 0 6px var(--ink)' })
   else circle.classList.add('is-flat')
-  Object.assign(img.style, { width: `${100 / d}%`, left: `${50 - (x * 100) / d}%`, top: `${50 - (y * 100) / d}%` })
+  Object.assign(img.style, { width, left, top })
   img.src = src
   return img.decode().then(() => true, () => false)
 }
@@ -53,7 +69,14 @@ export async function playSplash(mount: () => void) {
   if (!el) return
   if (!takeSkip()) {
     // El tiempo cuenta desde que la imagen se ve, no desde que se pide
-    const shown = addAvatar(el).then((ok) => { if (ok) el.classList.add('in'); return ok })
+    let since = 0
+    const shown = addAvatar(el).then((ok) => {
+      if (!ok) return ok
+      // Puesto por index.html, lleva ya un rato a la vista
+      since = el.classList.contains('in') ? +(el as HTMLElement).dataset.at! : performance.now()
+      el.classList.add('in')
+      return ok
+    })
     void Promise.race([shown.then(painted), wait(MOUNT_MS)]).then(async () => {
       if (!el.isConnected) return
       mount()
@@ -62,7 +85,7 @@ export async function playSplash(mount: () => void) {
     })
     const loaded = await Promise.race([shown, wait(LOAD_MS).then(() => false)])
     if (loaded) {
-      await wait(AVATAR_MS)
+      await wait(AVATAR_MS - (performance.now() - since))
       el.classList.add('out')
       await Promise.race([Promise.all(el.querySelector('.splash-turn')!.getAnimations().map((a) => a.finished)).catch(() => {}), wait(1500)])
     }
