@@ -1,3 +1,4 @@
+import { FrameScene } from './Scene'
 import { useState } from 'react'
 import { frameFor, addMonths, monthWord } from '../lib/badges'
 import { sceneOf } from '../lib/animos'
@@ -52,9 +53,9 @@ export function FrameWon({ month, onClose }: { month: string; onClose: () => voi
   const legend = useStore((s) => s.photo?.startsWith('leyenda/'))
   const now = monthWord(addMonths(month, 1))
   return (
-    <Screen label={`¡Marco de ${tier}!`} prize="marco" sound="marco" ok="¡Me encanta!" onClose={onClose}>
+    <Screen label={`¡Marco de ${tier}!`} prize="marco" ok="¡Me encanta!" onClose={onClose}>
       <h2>¡Marco de {tier}!</h2>
-      <div className="medal-pop frame-prize"><FramedPhoto tier={tier} /></div>
+      <FrameScene><div className="frame-prize"><FramedPhoto tier={tier} /></div></FrameScene>
       <p className="party-text">{legend
         ? <>Lo verás en cuanto cambies de espíritu: te acompaña una leyenda, que tiene su propio marco. Se cambia tocando tu foto en Perfil.</>
         : <><b>Ya lo llevas puesto:</b> tu marco se ha cambiado solo.</>}</p>

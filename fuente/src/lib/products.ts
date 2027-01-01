@@ -24,8 +24,8 @@ export const boostProduct = (n: Boost): Item => ({
   thanks: boostJoy(n),
 })
 
-/** El protector de racha con el fuego en movimiento (scripts/protector.py); quieto, para quien pide menos animaciones */
-export const SHIELD_ART = `./shop/protector${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : '-fuego'}.webp`
+/** El protector de racha: un daruma con un solo ojo (scripts/daruma.py) */
+export const SHIELD_ART = './shop/protector.webp'
 
 export const protectorProduct = (): Item => ({
   key: protectorKey(), price: PRICES.streak, img: SHIELD_ART, loose: 'protector', title: 'Protector de racha', note: 'Puedes guardar varios',

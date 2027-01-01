@@ -1,3 +1,5 @@
+import { Daruma } from './Daruma'
+import { prizeBack } from '../lib/pattern'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
 import { EXPERIENCE_DETAILS } from '../data/experiences'
@@ -414,7 +416,7 @@ export function BuyModal({ onPlace }: { onPlace: (id: 'karaoke' | 'historietas')
 }
 
 /** Sonido de cada clase de compra, por su clave (lib/pearls.ts). La pieza mística y las bebidas de experiencia ponen el suyo. */
-const BUY_SOUND: Record<string, PrizeSound | undefined> = { avatar: 'avatar', cancion: 'cancion', historieta: 'historieta', comida: 'comida', protector: 'racha' }
+const BUY_SOUND: Record<string, PrizeSound | undefined> = { avatar: 'avatar', cancion: 'cancion', historieta: 'historieta', comida: 'comida' }
 
 /** Lo que tarda en leerse el titular de la comida, como poco */
 const FED_MS = 6500
@@ -489,7 +491,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
     </Sheet>
   )
   return (
-    <div className="modal buy party" onClick={close}>
+    <div className={`modal buy party ${p.loose === 'protector' ? 'prize-back' : ''}`} style={p.loose === 'protector' ? prizeBack('protector') : undefined} onClick={close}>
       <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={toKana(p.title)} onClick={(e) => e.stopPropagation()}>
         <div className="party-body">
           {!p.boost && <p className="party-jp" lang="ja"><Ja text="ありがとう！" /></p>}
@@ -498,7 +500,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
               <span className="sub-img"><img src={p.img} alt="" draggable={false} /><ImgTag text="Tuya" /></span>
               <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{dot(p.item.es)}</span></span>
             </span>
-          ) : p.boost ? <BoostPrize n={p.boost} /> : <span className={`shop-art big ${p.puzzle ? '' : 'medal-pop'}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : p.loose && !p.after ? <LooseBig id={p.loose} mark={p.sign} /> : <img src={p.after ?? p.img} alt="" draggable={false} />}</span>}
+          ) : p.boost ? <BoostPrize n={p.boost} /> : p.loose === 'protector' ? <Daruma /> : <span className={`shop-art big ${p.puzzle ? '' : 'medal-pop'}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : p.loose && !p.after ? <LooseBig id={p.loose} mark={p.sign} /> : <img src={p.after ?? p.img} alt="" draggable={false} />}</span>}
           {!p.boost && <h2>{p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!')}</h2>}
           <p className="party-text">{p.thanks}</p>
         </div>

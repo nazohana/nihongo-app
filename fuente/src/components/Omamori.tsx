@@ -5,7 +5,7 @@ import { useBack } from '../lib/back'
 import { topicsOf } from '../data/topics'
 import { Ja } from '../lib/furigana'
 import { clearOmamori, useOmamori, boostJoy } from '../lib/pearls'
-import { EXAM_ART, omamoriImg, TORII_ICON, topicIcon, topicTitle } from './LevelPath'
+import { EXAM_LOOSE, omamoriImg, TORII_ICON, topicIcon, topicTitle } from './LevelPath'
 import { photoName, Summon } from './Badges'
 import { CountUp, PearlRain, START_MS } from './Pearls'
 import { Xp } from './ui'
@@ -13,7 +13,8 @@ import { monthWord, PIECES, weekBadge } from '../lib/badges'
 import { markSeen } from '../lib/store'
 import { SpiritButtons } from './Spirit'
 import { loadPrize, playPrize } from '../lib/sounds'
-import { SHIELD_ART } from '../lib/products'
+import { Daruma } from './Daruma'
+import { ExamScene, SpiritScene } from './Scene'
 import { BoostPrize } from './Gourd'
 import { Stone } from './Stone'
 import { tiltEvents } from './tilt'
@@ -94,14 +95,14 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
     const t = setTimeout(() => { if (next === 'born') setStep((n) => n + 1); setPhase(next) }, ms)
     return () => clearTimeout(t)
   }, [phase])
-  // Suena al aparecer, al girar, al cambiar de color y, según lo que traiga, al salir el premio. La pieza del puzzle y la bebida de experiencia ponen el suyo.
+  // Suena al aparecer, al girar, al cambiar de color y, según lo que traiga, al salir el premio. La pieza del puzzle, la bebida de experiencia y las escenas (Scene.tsx) ponen el suyo.
   useEffect(() => {
     if (!gift) return
     if (gift.x2 || gift.x3) loadPrize(gift.x3 ? 'x3' : 'x2')
     if (phase === 'idle') return step ? undefined : playPrize('omamori')
     if (phase === 'open' || phase === 'turn') return playPrize('giro')
     if (phase === 'born') return playPrize('dorado')
-    if (!gift.piece && !gift.x2 && !gift.x3) playPrize(gift.avatar || gift.topic ? 'avatar' : gift.protector ? 'racha' : gift.exam ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', START_MS / 1000)
+    if (!gift.piece && !gift.x2 && !gift.x3 && !gift.avatar && !gift.protector && !gift.exam) playPrize(gift.topic ? 'avatar' : gift.pearls > 0 ? 'perlas' : 'suerte', START_MS / 1000)
   }, [phase])
   /** La pieza que completa la piedra: encaja y, sin cambiar de ventana, sale el espíritu */
   const last = phase === 'prize' && gift?.piece === PIECES ? weekBadge(gift.week) : null
@@ -162,7 +163,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
             ) : gift.avatar ? (
               <>
                 <h2>¡Un espíritu exclusivo!</h2>
-                <span className="medal-pop prize-spirit"><span className="spirit-big"><Face photo={gift.avatar} /></span></span>
+                <SpiritScene><span className="spirit-big"><Face photo={gift.avatar} /></span></SpiritScene>
                 <p className="badge-es"><b>{photoName(gift.avatar)}</b></p>
                 <p className="party-text">{!gift.avatar.startsWith('nivel/') ? 'De la tienda, sin gastar perlas.' : !gift.level ? 'Es de los del camino de niveles, que no se venden.' : 'Solo se consigue subiendo de nivel.'} Es tuyo para siempre: descansa hasta que lo elijas en Perfil.</p>
               </>
@@ -185,13 +186,13 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
             ) : gift.protector ? (
               <>
                 <h2>¡Un protector de racha!</h2>
-                <img className="medal-pop prize-photo" src={SHIELD_ART} alt="" draggable={false} />
+                <Daruma />
                 <p className="party-text">Si un día no estudias, se gasta solo y tu racha sigue. No caduca.</p>
               </>
             ) : gift.exam ? (
               <>
                 <h2>¡Un examen JLPT gratis!</h2>
-                <img className="medal-pop prize-photo" src={EXAM_ART} alt="" draggable={false} />
+                <ExamScene art={EXAM_LOOSE} />
                 <p className="party-text">Un intento del Test JLPT, de N5 o de N4, sin gastar perlas. Está al final de las rutas de cada nivel y no caduca.</p>
               </>
             ) : n > 0 ? (

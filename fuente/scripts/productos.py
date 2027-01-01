@@ -106,7 +106,7 @@ def product(im, id):
 if __name__ == '__main__':
     cut = [im for im, _ in figures(Image.open(sys.argv[1]), 2, 2)] + [im for im, _ in figures(Image.open(sys.argv[2]), 3, 1)]
     for (im, _), n in zip(figures(Image.open(sys.argv[3]), 2, 2), (50, 150, 500, 2000)): save(square(im, 420), f'../shop/perlas-{n}')
-    for im, id in zip(cut, ['onigiri', 'dango', 'bolsa', 'pieza', 'examen-n5', 'examen-n4']):  # el séptimo, el protector, va en scripts/protector.py
+    for im, id in zip(cut, ['onigiri', 'dango', 'bolsa', 'pieza', 'examen-n5', 'examen-n4']):  # el séptimo, el protector, va en scripts/daruma.py
         if id == 'pieza': save(square(im, 420), 'pieza'); continue
         if id == 'bolsa': save(square(im, 420), '../shop/bolsa-suelto'); continue
         product(im, id)

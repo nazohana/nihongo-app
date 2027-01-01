@@ -1,0 +1,52 @@
+/* Escenas de los premios (Scene.tsx y Daruma.tsx). Mientras duran, lo demás de la ventana espera en su sitio, sin verse; un toque las termina */
+.prize-scene { position: relative; flex: none; margin: 14px auto; }
+.party-body:has(.prize-scene:not(.is-done)) { overflow: visible; }
+.party:has(.prize-scene:not(.is-done)) { overflow: hidden; }
+.party-body:has(.prize-scene) > :not(.prize-scene), .party-card:has(.prize-scene) > :not(.party-body) { transition: opacity .35s ease-out; }
+.party-body:has(.prize-scene:not(.is-done)) > :not(.prize-scene), .party-card:has(.prize-scene:not(.is-done)) > :not(.party-body) { opacity: 0; transition: none; }
+/* Hasta que están los dibujos, nada */
+.prize-scene:not(.is-on, .is-done) > * { visibility: hidden; }
+/* Una sombra leve, como si hubiera suelo */
+.scene-shadow { position: absolute; left: 5%; right: 5%; bottom: -6.5%; height: 13%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .42), rgb(0 0 0 / .2) 55%, transparent); }
+
+/* Lo que salta al descubrirse un premio */
+.burst { position: absolute; inset: 0; container-type: inline-size; pointer-events: none; }
+.burst b { position: absolute; inset: 4%; border-radius: 50%; border: 10px solid #ffe9a8; opacity: 0; }
+.burst i { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; background: #ffd84d; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0; }
+.is-on .burst b { animation: burst-ring .6s var(--at) ease-out forwards; }
+.is-on .burst i { animation: burst-spark .8s var(--at) cubic-bezier(.1, .7, .4, 1) forwards; }
+.is-done .burst { display: none; }
+@keyframes burst-ring { 0% { opacity: 1; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.75); border-width: 1px; } }
+@keyframes burst-spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-20cqw) scale(.3); } 45% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--far) * -1)) scale(var(--s)); } }
+
+.scene-exam { width: min(230px, 62%, 30vh); }
+.scene-exam :is(.exam-fall, .exam-body) { display: block; position: relative; transform-origin: 50% 92%; }
+.scene-exam .exam-fall { transform-origin: 50% 50%; }
+.scene-exam img { display: block; width: 100%; }
+.scene-exam .scene-shadow { left: 20%; right: 20%; }
+/* «Gratis», con tinta de sello */
+.stamp-free { position: absolute; right: -13%; top: 0; padding: 3px 10px 5px; border: 4px solid currentColor; border-radius: 8px; background: #fff3d6e0; color: #c8321f; font-weight: 900; font-size: 30px; line-height: 1.15; transform: rotate(-10deg); }
+
+.scene-spirit { width: min(300px, 80%, 40vh); }
+.scene-spirit :is(.scene-body, .scene-dark), .scene-frame .scene-body { display: block; position: relative; }
+.scene-spirit .scene-body { transform-origin: 50% 70%; }
+.scene-frame { width: min(330px, 84%, 40vh); margin: 20px auto 12px; }
+
+.daruma { width: min(240px, 60%, 29vh); aspect-ratio: 1421 / 1640; }
+.dm-back { position: fixed; z-index: -1; inset: 0; transform-origin: 50% 45%; }
+.dm-back::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(var(--shade)) 32%, rgb(var(--shade) / .25) 55%); }
+.daruma.is-done .dm-back { display: none; }
+.dm-cam { position: absolute; left: 50%; top: 50%; width: calc(var(--near) * 100%); height: calc(var(--near) * 100%); margin: calc(var(--near) * 100% / 1421 * 1640 / -2) 0 0 calc(var(--near) * -50%); transform: scale(calc(1 / var(--near))); }
+.dm-cam > span, .dm-float, .dm-turn, .dm-body { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.dm-turn { transform-origin: 50% 88%; }
+.dm-body > img { display: block; width: 100%; height: 100%; }
+.dm-eye-at { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.dm-eye, .dm-eye > *, .dm-lid { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dm-pupil { fill: #2b1812; transform-origin: 50% 50%; }
+.dm-lid { opacity: 0; fill: none; stroke: #3d1f18; stroke-width: 15; stroke-linecap: round; }
+.dm-star { position: absolute; left: -34%; top: -46%; width: 62%; height: 62%; fill: #fff3c4; stroke: #3d1f18; stroke-width: 4; stroke-linejoin: round; opacity: 0; }
+.daruma.is-done .dm-float { animation: dm-float 3.4s ease-in-out infinite; }
+.daruma.is-done .scene-shadow { animation: dm-shade 3.4s ease-in-out infinite; }
+@keyframes dm-float { 50% { transform: translateY(-5%) rotate(1.5deg); } }
+@keyframes dm-shade { 50% { opacity: .6; transform: scale(.88); } }
+@media (prefers-reduced-motion: reduce) { .daruma.is-done :is(.dm-float, .scene-shadow) { animation: none; } }
