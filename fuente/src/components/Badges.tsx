@@ -421,8 +421,8 @@ const ROMAJI_HINT = 'nihongo-aviso-romaji'
 
 /**
  * Las ventanas que se abren solas. Cada una ocupa toda la pantalla y, al aceptarla, sale la siguiente, por este orden:
- * 1. Lo que acaba de pasar, siempre y sin tope: bienvenida, perlas de la invitación, resultado del duelo recién jugado, omamoris y pieza del día.
- * 2. Noticias, como mucho dos cada vez que se abre la app (lib/windows.ts); las demás, la próxima. Antes las que caducan: duelos, feliz año, resumen del año, resultado del ranking (con su marco y su omamori, seguidos),
+ * 1. Lo que acaba de pasar, siempre y sin tope: bienvenida, perlas de la invitación, resultado del duelo recién jugado, omamoris y pieza del día. «Feliz año» va delante de ellos, pero cuenta como noticia.
+ * 2. Noticias, como mucho dos cada vez que se abre la app (lib/windows.ts); las demás, la próxima. Antes las que caducan: duelos, resumen del año, resultado del ranking (con su marco y su omamori, seguidos),
  *    espíritu invocado que no se llegó a ver, perlas de un amigo, aviso del ranking, piedra de la semana y reto de un rival. Desde que se empieza un test, ninguna más.
  * 3. Tras varios tests flojos, ánimos y qué tal la dificultad (Daijobu).
  * Una ventana nueva va en una de las tres, nunca por su cuenta.
@@ -493,10 +493,10 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   const been = visit()
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
   // Los omamoris y demás regalos van antes que la pieza del día, que cierra la cola (inOrder, en pearls.ts) y puede completar la piedra: por eso el espíritu espera a todos.
-  const prize = newcomer ? 'bienvenida' : heldWelcome() ? 'invitado' : played ? news : omamori ? 'omamori' : null
+  const greet = wrappedWeek(today) && !seen.includes(newYear) && fits(been, newYear)
+  const prize = newcomer ? 'bienvenida' : heldWelcome() ? 'invitado' : greet ? newYear : played ? news : omamori ? 'omamori' : null
   const wanted: (string | false | null | undefined)[] = [
     news,
-    wrappedWeek(today) && !seen.includes(newYear) && newYear,
     showWrapped && wrapped,
     result,
     spirit,
