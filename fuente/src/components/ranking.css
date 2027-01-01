@@ -72,7 +72,6 @@
 .ranking-note { margin: 16px 0; }
 .ranking-join { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 16px 0 22px; padding: 16px; border: var(--border); border-radius: var(--round-row); background: var(--green-soft); }
 .ranking-join > * { margin: 0; }
-.notice-text { margin: 0 0 16px; }
 /* Encima de «Retar», con la punta hacia él */
 .rank-xp:has(.rank-tip) { position: relative; }
 .rank-tip.rank-tip { right: -4px; bottom: calc(1.2em + 10px); translate: none; font-size: max(12px, calc(16px + var(--fs, 0px))); }

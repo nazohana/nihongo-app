@@ -52,8 +52,6 @@ export interface State {
   name?: string
   /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el gato */
   photo?: string
-  /** Ranking del mes, donde sale toda persona con cuenta: false = pidió no salir cuando se podía y aún no ha visto que ahora sale. Ver inRanking */
-  ranking?: boolean
   /** Toda la XP ganada en tests; el nivel sale de ella y de los duelos (totalXp) */
   xp: number
   /** Los últimos 500 */
@@ -372,16 +370,6 @@ export function setPhoto(photo: string) {
   queueMicrotask(notifyTestRecorded)
 }
 
-/** Aviso de que se sale en el ranking (State.seen). Se da al crear la cuenta o, a quien ya la tenía, en una ventana */
-export const RANKING_NOTICE = 'ranking/aviso'
-/** Con cuenta se sale siempre en el ranking, pero no antes de haberlo avisado */
-export const inRanking = (s: Pick<State, 'ranking' | 'seen'>) => s.ranking ?? s.seen.includes(RANKING_NOTICE)
-/** Ya sabe que sale en el ranking, que ven los demás usuarios */
-export function joinRanking() {
-  update((s) => { s.ranking = true })
-  queueMicrotask(notifyTestRecorded)
-}
-
 /** Ya se ha entrado en la Ruta (State.seen): la app se abre en ella */
 export const ROUTE_SEEN = 'pestaña/ruta'
 export function markSeen(id: string) {
@@ -406,14 +394,13 @@ export const setShowRomaji = (on: boolean) => update((s) => { s.settings.showRom
 
 export const blankState = (): State => structuredClone(DEFAULT)
 export function resetAll(epoch?: number) {
-  // Salir o no en el ranking no es progreso: se queda como estaba, y no se vuelve a avisar
-  state = { ...blankState(), ...(epoch ? { epoch } : {}), ranking: state.ranking, seen: state.seen.filter((id) => id === RANKING_NOTICE) }
+  state = { ...blankState(), ...(epoch ? { epoch } : {}) }
   save()
 }
 
 export function importState(json: string) {
   const s = JSON.parse(json)
-  state = { ...DEFAULT, ...withoutGift(s), epoch: state.epoch, ranking: state.ranking, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
+  state = { ...DEFAULT, ...withoutGift(s), epoch: state.epoch, log: logTests(s.log, s.tests ?? []), settings: { ...DEFAULT.settings, ...s.settings } }
   save()
 }
 

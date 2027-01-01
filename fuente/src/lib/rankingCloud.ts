@@ -1,5 +1,5 @@
 /**
- * Ranking entre personas con cuenta. Sale todo el mundo, en cuanto se le ha avisado (inRanking). Cada usuario tiene como mucho dos entradas
+ * Ranking entre personas con cuenta. Sale siempre todo el que tenga cuenta, sin elegirlo; se dice al crearla y en los términos. Cada usuario tiene como mucho dos entradas
  * con lo que ven los demás: `ranking/<uid>_0`, de los meses pares, y `ranking/<uid>_1`, de los impares. Así la del mes
  * pasado sigue ahí cuando los demás abren la app y reciben su premio. La experiencia la calcula el dispositivo: las
  * reglas (fuente/firestore.rules) ponen topes, pero no pueden saber si es verdad.
@@ -9,7 +9,7 @@ import { addMonths } from './badges'
 import { isGiftCode } from './gifts'
 import { inviteLinks } from './invite'
 import { entryOf, FULL, type Entry, type Row } from './ranking'
-import { getState, inRanking, studyDay } from './store'
+import { getState, studyDay } from './store'
 
 export const rankingRefs = (db: Firestore, uid: string) => [0, 1].map((n) => doc(db, 'ranking', `${uid}_${n}`))
 
@@ -22,7 +22,6 @@ type Published = Entry & { ids?: string[] }
 /** Publica mis entradas, solo si han cambiado desde `last` (lo último publicado). Devuelve lo que queda publicado. */
 export async function publishRanking(db: Firestore, uid: string, last?: string): Promise<string | undefined> {
   const s = getState(), refs = rankingRefs(db, uid)
-  if (!inRanking(s)) return last
   // Un código de regalo escrito como nombre es secreto
   const me = s.name && (await isGiftCode(s.name)) ? { ...s, name: '' } : s
   const today = studyDay(), month = today.slice(0, 7)
