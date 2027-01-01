@@ -37,7 +37,7 @@ import { JlptEnd, JlptParty } from './JlptEnd'
 import { ShareExam } from './ShareExam'
 import { Markdown } from './Markdown'
 import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
-import { GameAct } from './GameAct'
+import { GameAct, GameTitle } from './GameAct'
 import { OrderAct } from './OrderAct'
 import { Words, ExamHelp, contextOf, hasJa, markable } from './Words'
 import { SongAct } from './SongAct'
@@ -511,7 +511,7 @@ function ActHead({ a, scope, result }: { a: Activity; scope: string; result: Res
       {a.kind === 'game' && !a.list ? <>
         <h2 className="act-label" lang="ja"><Words text={a.prompt} revealed={!!result} ctx={{ jp: a.prompt, es: a.means?.[0].es ?? '' }} />{a.refs[0]?.src !== 'kana' && <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={20} /></button>}</h2>
         <p className="context">{a.label}</p>
-      </> : <h2 className="act-label"><Es text={quizTitle(a).title} /></h2>}
+      </> : <h2 className="act-label">{a.kind === 'game' ? <GameTitle a={a} /> : <Es text={quizTitle(a).title} />}</h2>}
     </>
   )
 }

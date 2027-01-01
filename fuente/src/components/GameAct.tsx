@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, Fragment, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { BOXES, itemOf, SCENES } from '../data/games'
 import { Txt } from '../lib/furigana'
@@ -23,6 +23,9 @@ function Check({ off, onClick }: { off: boolean; onClick: () => void }) {
   return foot ? createPortal(button, foot) : <div className="quiz-action">{button}</div>
 }
 
+/** El titular de los de meter unas palabras: «Arrastra a la caja «ひ» y «おとうさん»» */
+export const GameTitle = ({ a: { play, list, listLang } }: { a: A }) => <>Arrastra a la {play.type === 'board' ? play.box : 'caja'} {list!.map((x, i) => <Fragment key={x}>{i > 0 && (i < list!.length - 1 ? ', ' : ' y ')}<span className="game-asked">«<Txt text={x} lang={listLang ?? 'ja'} />»</span></Fragment>)}</>
+
 /** Minijuego: una instrucción en japonés y un dibujo con el que hacer lo que dice */
 export function GameAct({ a, result, onAnswer, bare }: ActProps<A> & { /** La instrucción ya está en el titular */ bare?: boolean }) {
   const { play } = a, kana = a.refs[0]?.src === 'kana'
@@ -32,9 +35,7 @@ export function GameAct({ a, result, onAnswer, bare }: ActProps<A> & { /** La in
   const long = !a.list && a.prompt.replace(/\{[^}]*\}/g, '').length > 44 ? 'long' : ''
   return (
     <>
-      {a.list
-        ? <ul className="word-list game-list">{a.list.map((x) => <li key={x}><Txt text={x} lang={a.listLang ?? 'ja'} /></li>)}</ul>
-        : !bare && <div className={`prompt prompt-ja order-text game-text ${long}`}>
+      {!a.list && !bare && <div className={`prompt prompt-ja order-text game-text ${long}`}>
           <Words text={a.prompt} revealed={!!result} ctx={{ jp: a.prompt, es: a.means?.[0].es ?? '' }} />
           {!kana && <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
         </div>}
