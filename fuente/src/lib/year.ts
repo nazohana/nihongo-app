@@ -10,7 +10,7 @@ const inYear = (days: string[], year: string) => [...new Set(days)].filter((d) =
 export const lastYear = (today = studyDay()) => String(+today.slice(0, 4) - 1)
 export const hasWrapped = (days: string[], year: string) => days.some((d) => d.startsWith(year + '-'))
 
-/** Del 1 al 7 de enero, el resumen se puede volver a ver desde Perfil. */
+/** Del 1 al 7 de enero, el resumen se puede volver a ver desde Perfil y sale la felicitación del año (NewYear.tsx). */
 export const wrappedWeek = (today = studyDay()) => /-01-0[1-7]$/.test(today)
 
 export interface YearStats {

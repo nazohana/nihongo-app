@@ -1,6 +1,6 @@
 import { startSkeletons } from './lib/skeleton'
 import './components/skeleton.css'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Quiz, type QuizSpec } from './components/Quiz'
 import { TopicsTab } from './views/Topics'
 import { RouteTab } from './views/Route'
@@ -37,6 +37,7 @@ import { InviteModal } from './components/Invite'
 import { arrival } from './lib/invite'
 import { ReelsFeed } from './components/ReelsFeed'
 import { watchTopTone } from './lib/topTone'
+import { endNews, shown } from './lib/windows'
 import { MissionIntro } from './components/Mission'
 
 const TABS = [
@@ -115,6 +116,9 @@ export default function App({ ready }: { ready: boolean }) {
   const openPlace = (id: WeeklyPlace) => { go('temas'); setPlace((p) => ({ id, n: (p?.n ?? 0) + 1 })) }
   /** Se está celebrando el día en los reels: los premios esperan */
   const [party, setParty] = useState(false)
+  // Antes de pintar, para que al cerrar el test ya cuente
+  useLayoutEffect(() => { if (quiz) endNews() }, [!!quiz])
+  useLayoutEffect(() => { if (ready && invited) shown('invitacion') }, [ready, !!invited])
   const begin: StartQuiz = (spec) => setQuiz(orResume(spec))
   /** Al salir de un test; si es el de un duelo y queda por hacer, dice dónde encontrarlo y hasta cuándo */
   const closeQuiz = () => {

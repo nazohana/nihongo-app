@@ -63,7 +63,7 @@ const RESULT = 'puesto/'
 /** Último instante de un mes */
 export const endOf = (month: string) => new Date(new Date(`${addMonths(month, 1)}-01T00:00`).getTime() - 1000)
 /** Puesto final de ese mes. Si dos dispositivos lo cerraron con datos distintos, vale el mejor. */
-function resultOf(pearls: State['pearls'], month: string) {
+export function resultOf(pearls: State['pearls'], month: string) {
   const places = Object.keys(pearls).filter((k) => k.startsWith(`${RESULT}${month}/`)).map((k) => +k.split('/')[2])
   return places.length ? Math.min(...places) : undefined
 }

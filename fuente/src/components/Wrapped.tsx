@@ -77,7 +77,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
       id: 'inicio', label: `Tu ${year} en japonés`, cta: 'Ver mi año',
       body: (
         <>
-          <p className="party-jp"><Ja text="明{あ}けまして おめでとう！" /></p>
+          <p className="party-jp"><Ja text="一年間{いちねんかん} お疲{つか}れさま！" /></p>
           <h2>Tu {year} en japonés</h2>
           <img className="wrapped-hero" src="./covers/home.webp" alt="" draggable={false} />
           <p className="party-text">Se acaba el <b>{z.es}</b> y toca mirar atrás: esto es todo lo que has hecho.</p>
