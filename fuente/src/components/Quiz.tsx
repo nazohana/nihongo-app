@@ -481,19 +481,23 @@ function ActBody({ past, fit, children }: { past: boolean; /** Aún sin responde
     const run = () => {
       const h2 = el.querySelector<HTMLElement>('.act-label')
       if (!on.current || !el.clientHeight || !h2) return
-      el.style.removeProperty('--ask'); el.style.removeProperty('--sq')
+      el.style.removeProperty('--ask'); el.style.removeProperty('--sq'); el.style.removeProperty('--gap')
       const over = () => el.scrollHeight > el.clientHeight + 1 || h2.scrollWidth > h2.clientWidth + 1
       let size = parseFloat(getComputedStyle(h2).fontSize)
       const shrink = (min: number) => { while (over() && size > min) el.style.setProperty('--ask', `${size = Math.max(min, size - 2)}px`) }
+      // Lo primero que cede es el hueco entre la pregunta y las respuestas
+      for (let g = 56; over() && g >= 24; g -= 8) el.style.setProperty('--gap', `min(var(--gap-max), ${g}px)`)
       shrink(ASK_GOOD)
       for (let q = .92; over() && q > .6; q -= .08) el.style.setProperty('--sq', q.toFixed(2))
       shrink(ASK_MIN)
     }
     const watch = new ResizeObserver(run)
     watch.observe(el)
+    // Un dibujo que llega tarde cambia lo que ocupa
+    el.addEventListener('load', run, true)
     let live = true
     document.fonts?.ready.then(() => live && run())
-    return () => { live = false; watch.disconnect() }
+    return () => { live = false; watch.disconnect(); el.removeEventListener('load', run, true) }
   }, [])
   return <div ref={box} className={`quiz-body ${past ? 'is-reviewing' : ''}`}>{children}</div>
 }

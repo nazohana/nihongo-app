@@ -75,7 +75,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
     const el = box.current!
     if (place !== 'reels') return
     const ask = el.querySelector<HTMLElement>('.pill-ask')!, text = el.querySelector<HTMLElement>('.pill-text')!, h2 = text.querySelector('h2')!
-    const over = () => ask.scrollHeight > ask.clientHeight + 1 || text.scrollHeight > text.clientHeight + 1 || h2.scrollWidth > h2.clientWidth + 1
+    const over = () => ask.scrollHeight > ask.clientHeight + 1 || h2.scrollWidth > h2.clientWidth + 1
     // Un minijuego: el titular baja hasta que el dibujo cabe casi entero; si ni así, se encoge el dibujo
     const stage = text.querySelector<HTMLElement>('.pill-game'), game = stage?.firstElementChild as HTMLElement | null
     const fitGame = () => {
@@ -90,18 +90,21 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
         }
         return .5
       }
-      el.style.removeProperty('--ask')
+      el.style.removeProperty('--ask'); stage!.style.cssText = ''
       let size = parseFloat(getComputedStyle(h2).fontSize)
       const set = () => el.style.setProperty('--ask', `${size}px`)
       for (set(); (h2.scrollWidth > h2.clientWidth + 1 || scale() < .95) && size > ASK_MIN; set()) size = Math.max(ASK_MIN, size - 2)
-      scale()
+      const tall = game!.offsetHeight * scale()
+      // El hueco mide lo que el dibujo: así va junto a su pregunta y los dos quedan centrados
+      if (tall < stage!.clientHeight) { stage!.style.cssText = `flex: none; height: ${Math.ceil(tall)}px`; scale() }
     }
     const fit = () => {
       if (!el.clientHeight) return
       if (game) return fitGame()
-      el.style.removeProperty('--ask'); el.style.removeProperty('--sq')
+      el.style.removeProperty('--ask'); el.style.removeProperty('--sq'); el.style.removeProperty('--gap')
       let size = parseFloat(getComputedStyle(h2).fontSize)
       const shrink = (min: number) => { while (over() && size > min) el.style.setProperty('--ask', `${size = Math.max(min, size - 2)}px`) }
+      for (let g = 56; over() && g >= 24; g -= 8) el.style.setProperty('--gap', `min(var(--gap-max), ${g}px)`)
       shrink(ASK_GOOD)
       // Antes que un titular pequeño, ilustraciones y palabra algo menores
       for (let q = .92; over() && q > .6; q -= .08) el.style.setProperty('--sq', q.toFixed(2))
