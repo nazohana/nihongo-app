@@ -130,13 +130,15 @@
 :is(.is-test, .is-exam) .step-roof { width: 150%; bottom: calc(100% - 10px); }
 /* El nombre, en un pergamino que se alarga con el texto y pisa 4 px el canto de la ficha (scripts/pergamino_ruta.py) */
 .step-name { --grow: var(--zoom); position: relative; z-index: 4; /* sobre su carta: aro, sombra y brillo */ margin-top: 1px; box-sizing: border-box; width: max-content; max-width: calc(150px * var(--grow)); min-height: calc(28px * var(--grow)); padding: calc(7px * var(--grow)) calc(12px * var(--grow)) calc(8px * var(--grow)) calc(15px * var(--grow)); border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--grow)); font-weight: 800; line-height: 1.15; }
-/* En las cartas en sepia, también su pergamino */
-.step:is(.done, :not(.is-test, .more, .now, .ready)) .step-name { filter: sepia(1) hue-rotate(-8deg) saturate(1.15) brightness(.98); }
+/* El papel dice el estado: verde clarito, hecho; beige, bloqueado; blanco, lo demás. En las cartas en sepia, los rollos van en marrón */
+.step:not(.is-test, .more, .now, .ready, .is-own) .step-name { border-image-source: url(./pergamino-abierto.svg); }
+.step.is-shut.is-shut .step-name { border-image-source: url(./pergamino-cerrado.svg); }
+.step.done .step-name.step-name { border-image-source: url(./pergamino-hecho.svg); }
 /* La desbloqueada con perlas, a color y con el mismo fondo amarillo que la que toca, hasta que se pasa; el marco sigue siendo el de lo pendiente */
-.step.is-own .step-tile img, .step.is-own .step-name { filter: none; }
+.step.is-own .step-tile img { filter: none; }
 .step.is-own .step-tile.step-tile::after { background: #ffd84d; }
-/* El test de ruta aprobado, con el pergamino en verde, a juego con el aro */
-.step.is-exam.is-passed .step-name { border-image-source: url(./pergamino-verde.svg); filter: none; }
+/* El test de ruta aprobado, también con los rollos verdes, a juego con el aro */
+.step.done.is-exam.is-passed .step-name { border-image-source: url(./pergamino-verde.svg); }
 .step.now .step-name { margin-top: 9px; border-image-source: url(./pergamino-amarillo.svg); }
 /* El candado de las bloqueadas: un circulito crema arriba a la derecha, como la nota en las hechas */
 .step-lock { position: absolute; z-index: 3; top: calc(-3px * var(--zoom)); left: calc(100% - 20px * var(--zoom)); display: grid; place-items: center; width: calc(26px * var(--zoom)); height: calc(26px * var(--zoom)); border: 2px solid var(--ink); border-radius: 50%; background: var(--card); box-shadow: 1px 1px 0 var(--ink); }
@@ -166,7 +168,7 @@
 @keyframes turn-art { from { background: #ffd84d; } }
 @keyframes turn-img { from { width: var(--s); height: var(--s); translate: var(--x) var(--y); filter: none; } }
 @keyframes turn-passed { from { border-image-source: url(./pergamino-amarillo.svg); } }
-@keyframes turn-name { from { margin-top: 9px; border-image-source: url(./pergamino-amarillo.svg); filter: none; } }
+@keyframes turn-name { from { margin-top: 9px; border-image-source: url(./pergamino-amarillo.svg); } }
 @keyframes turn-roof { to { transform: scale(0); } }
 /* 2: el camino avanza. 3: la siguiente crece y le nace el aro */
 .step.is-grow { --w0: calc(var(--big) * 1.04); --b0: #c79a63; }

@@ -1,4 +1,4 @@
-"""Pergamino con el nombre de cada carta de la Ruta: src/views/pergamino.svg y, en verde para el test de ruta aprobado, pergamino-verde.svg, y con los rollos amarillos para la carta que toca, pergamino-amarillo.svg, a 4x para que se vea nítido.
+"""Pergaminos con el nombre de cada carta de la Ruta, uno por estado: src/views/pergamino*.svg, a 4x para que se vean nítidos.
 Uso: python3 scripts/pergamino_ruta.py
 Se estira como marco (border-image, en route.css): los rollos y los bordes de arriba y abajo no se deforman, y el papel se alarga con el texto. Los cortes de CSS son L, R, T y B por 4."""
 from pathlib import Path
@@ -20,14 +20,14 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W * 4}" height="{H * 4
 <path d="M{W - 7.6} 5.5V{H - 11}" stroke="{LIGHT}" stroke-width="1.4"/><path d="M{W - 3.2} 5.5V{H - 11}" stroke="{DARK}" stroke-width="1.5"/>
 <path d="M{W - 9.8} {H - 7}a4.2 3.8 0 0 1 8.4 0a4.2 3.8 0 0 1 -8.4 0Z" fill="{PAPER}" stroke="{INK}" stroke-width="1.6"/>
 </svg>'''
-Path('src/views/pergamino.svg').write_text(svg + '\n')
 
-# El verde del aro de lo hecho en el papel, y más oscuro en los rollos; sus puntas siguen claras
-green = svg.replace(f'fill="{PAPER}"', 'fill="#8cc63f"', 1)
-for a, b in ((RED, '#5d9c22'), (DARK, '#457a16'), (LIGHT, '#7dba3c'), (SHADE, '#74ab30')): green = green.replace(a, b)
-Path('src/views/pergamino-verde.svg').write_text(green + '\n')
-
-# La carta que toca: rollos con el amarillo del nivel actual en el camino de niveles (#ffd84d, path.css)
-gold = svg
-for a, b in ((RED, '#ffd84d'), (DARK, '#dda928'), (LIGHT, '#ffee9f')): gold = gold.replace(a, b)
-Path('src/views/pergamino-amarillo.svg').write_text(gold + '\n')
+# El papel dice el estado (usuario, 2027-01-02): verde clarito, hecho; beige, bloqueado; blanco, lo demás. Las puntas de los rollos siguen claras
+WHITE, GREEN, BEIGE = ('#fffdf8', '#e6d5b0'), ('#d3eba6', '#a9cf70'), ('#ead8b2', '#cfb888')
+# Los rollos: rojos, los de siempre; amarillos, la carta que toca (#ffd84d, el nivel actual en path.css); marrones, las cartas en sepia; verdes, el test de ruta aprobado
+REDS, GOLD, BROWN, LEAF = (RED, DARK, LIGHT), ('#ffd84d', '#dda928', '#ffee9f'), ('#927a5f', '#72604a', '#c5a580'), ('#5d9c22', '#457a16', '#7dba3c')
+for name, (paper, shade), roll in (
+    ('', WHITE, REDS), ('-amarillo', WHITE, GOLD), ('-abierto', WHITE, BROWN), ('-cerrado', BEIGE, BROWN), ('-hecho', GREEN, BROWN), ('-verde', GREEN, LEAF),
+):
+    out = svg.replace(f'fill="{PAPER}"', f'fill="{paper}"', 1).replace(SHADE, shade)
+    for a, b in zip(REDS, roll): out = out.replace(a, b)
+    Path(f'src/views/pergamino{name}.svg').write_text(out + '\n')
