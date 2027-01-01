@@ -176,3 +176,15 @@
 .pill-check .btn:disabled { opacity: .55; }
 /* Se parte por los espacios, nunca en medio de una palabra */
 .mini-pill.full.gaming .pill-text h2[lang] { word-break: keep-all; overflow-wrap: anywhere; }
+/* Las palabras se tocan, como en los tests: puntos claros sobre lo oscuro, y el hueco, igual que escrito */
+.mini-pill .blank { display: inline; min-width: 0; margin: 0; border: 0; color: inherit; }
+.mini-pill .word-tap, .mini-pill .word-tap .ro > span { text-decoration-color: #ffd84d; }
+.pill-says .word-tap { pointer-events: auto; }
+.mini-pill .word-tap.marked { color: var(--ink); }
+@media (hover: hover) { .mini-pill .word-tap:hover { color: var(--ink); } }
+/* Las palabras se tocan, como en los tests: puntos claros sobre lo oscuro, y el hueco, igual que escrito */
+.mini-pill .blank { display: inline; min-width: 0; margin: 0; border: 0; color: inherit; }
+.mini-pill .word-tap, .mini-pill .word-tap .ro > span { text-decoration-color: #ffd84d; }
+.pill-says .word-tap { pointer-events: auto; }
+.mini-pill .word-tap.marked { color: var(--ink); }
+@media (hover: hover) { .mini-pill .word-tap:hover { color: var(--ink); } }

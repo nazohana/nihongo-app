@@ -1,5 +1,5 @@
 /** El icono de la pestaña que se elige salta: se aplasta un poco, sube estirado y girando a la derecha, flota y baja con un rebote mínimo. */
-const UP = -5, TILT = 6
+const UP = -6, TILT = 6
 /** Lo que flota en el aire, y cuándo llega arriba y al suelo, en ms */
 const FLOAT = 800, TOP = 300, DROP = TOP + FLOAT, LAND = DROP + 190, END = LAND + 330
 const pose = (y: number, turn: number, x = 1, h = 1) => `translateY(${y}px) rotate(${turn}deg) scale(${x}, ${h})`
