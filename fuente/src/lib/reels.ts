@@ -1,7 +1,6 @@
 /**
- * Los reels de Home («¿Qué te apetece estudiar?»): una lección en cada uno, de tema en tema. Salen de las rutas abiertas y de las demás secciones.
+ * Los reels de Home («¿Qué te apetece estudiar?»): una lección de cada categoría, en el orden de los gustos de cada persona (reelsOf). Salen de las rutas abiertas y de las demás secciones.
  * De la Ruta, solo las lecciones a las que ya se ha llegado: las demás salen en el buscador, con su precio.
- * Dentro de cada tema se elige al azar, antes lo que está por hacer. El orden cambia cada vez que se abre la app.
  */
 import type { QuizSpec } from '../components/Quiz'
 import { cardOf } from '../components/NextStop'
@@ -31,6 +30,7 @@ import type { Song, Topic } from './types'
 import { weekOf } from './badges'
 import { stories, type Story } from './stories'
 import { shortEs } from './visual'
+import { CATEGORIES, placeOf, tastesOf, type Category } from './tastes'
 import { songAbout, songId, storyId, weeklySong, weeklyStories } from './weekly'
 
 export interface Reel {
@@ -82,7 +82,7 @@ const culture = (zones: Zone[], week: string): Reel[] => zones.flatMap((zone) =>
   const { more } = zone, theme = 'mission' in more && themes().find((t) => t.id === more.mission)
   return theme ? [{ id: 'cultura-' + zone.id, tag: 'Cultura', back: zone.topic, img: `./mision/${theme.pic}.webp`, over: zone.name, title: theme.title, text: first(theme.text), what: `sobre ${zone.name}`, route: true, done: (s: State) => isMoreDone(zone, s), spec: (s: State) => moreSpec(zone, s, week) }] : []
 })
-/** Mitos e historia: solo se llega a ellos con el buscador */
+/** Mitos e historia */
 const tales = (): Reel[] => legends().map((l) => (
   { id: legendKey(l), tag: KIND_NAME[l.kind], back: 't05', img: legendPic(l, 1), over: 'Mitología e historia', title: l.title, text: l.about, what: 'leyendo', done: passed(legendKey(l)), spec: () => legendSpec(l) }))
 /** Una canción o una historieta. `week`: la de esta semana; sin ella, repetirla no cuenta como lo semanal */
@@ -93,7 +93,7 @@ const storyReel = (story: Story, week?: string): Reel => (
   { id: storyId(story), tag: 'Historieta', back: 't12', img: `./scenes/${story.pages[0].pic}.webp`, over: 'Historieta', title: story.title, text: story.about, what: 'leyendo', done: seen(storyId(story), week), spec: () => storySpec(story, week) })
 const weekly = (s: State, week: string): Reel[][] => [[songReel(weeklySong(week), week)], [storyReel(weeklyStories(s, week).story, week)]]
 
-/** Las categorías de vocabulario: solo se llega a ellas con el buscador */
+/** Las categorías de vocabulario */
 const words = (): Reel[] => VOCAB_CATS.map((c) => {
   const id = 'voc-' + c.id, title = c.title.replace(/: .*/, ''), list = wordsOf(id)
   return { id, tag: 'Vocabulario', back: 't09', img: c.img ?? `./cards/${id}.webp`, over: 'Vocabulario', title, text: `Practica ${list.length} palabras: ${list.filter((_, i) => i % 5 === 0).slice(0, 3).map((w) => shortEs(w.es)).join(', ')} y más.`, what: 'estas palabras', done: passed(id), spec: () => catSpec({ ...c, id }) }
@@ -104,15 +104,36 @@ export const allReels = (s: State): Reel[] => {
   return [...ZONES.flatMap(lessons), ...topicsOf('N4').flatMap(lessonsN4), ...words(), ...travel(), ...script('hira', 'Hiragana', 't04'), ...script('kata', 'Katakana', 't07'), ...kanji(), ...tales(), ...culture(ZONES.filter((z) => open.has(z.topic)), weekOf()), ...weekly(s, weekOf()).flat()]
 }
 
-export function reelsOf(s: State): Reel[] {
+/** Lo de cada categoría que se puede hacer ya, en el orden en que se aprende; donde da igual, al azar. */
+function byCategory(s: State): Record<Category, Reel[]> {
   const week = weekOf(), open = new Set(visibleTopics(s, 'N5').map((t) => t.id)), zones = ZONES.filter((z) => open.has(z.topic))
-  const others = shuffle([travel(), script('hira', 'Hiragana', 't04'), script('kata', 'Katakana', 't07'), kanji(), culture(zones, week), ...weekly(s, week)])
-  const route = shuffle([...zones.map(lessons), ...(s.unlocked.N4 ? visibleTopics(s, 'N4').map(lessonsN4) : [])]), topics: Reel[][] = []
-  // Una ruta, otra sección, otra ruta…
-  while (route.length || others.length) topics.push(...[route.shift(), others.shift()].filter((x) => !!x))
-  const shut = lessonPrices(s)
-  const left = topics.map((list) => { const mixed = shuffle(list.filter((r) => !shut.has(r.id))); return [...mixed.filter((r) => !r.done(s)), ...mixed.filter((r) => r.done(s))] })
-  // En cada vuelta, uno de cada tema: así cambian de uno a otro
+  const route = [...zones.flatMap(lessons), ...(s.unlocked.N4 ? visibleTopics(s, 'N4').flatMap(lessonsN4) : [])]
+  const isWords = (r: Reel) => placeOf(r.id)?.[0] === 'vocabulario'
+  const [song, story] = weekly(s, week).map(([x]) => x)
+  // Las canciones y las historietas ya hechas se pueden repetir; las demás, cada una en su semana
+  const again = (now: Reel, list: Reel[]) => [now, ...list.filter((r) => r.id !== now.id && r.done(s))]
+  return {
+    alfabetos: [...script('hira', 'Hiragana', 't04'), ...script('kata', 'Katakana', 't07'), ...kanji()],
+    vocabulario: shuffle([...route.filter(isWords), ...words()]),
+    gramatica: route.filter((r) => !isWords(r)),
+    leyendas: shuffle(tales()),
+    historietas: again(story, stories().map((x) => storyReel(x))),
+    cultura: shuffle(culture(zones, week)),
+    karaoke: again(song, SONGS.map((x) => songReel(x))),
+    viajes: shuffle(travel()),
+  }
+}
+
+/**
+ * Las categorías, primero la que más estudia esa persona (lib/tastes.ts), con una lección de cada una; después, otra vuelta con la siguiente de cada una, hasta LONGEST.
+ * Dentro de la categoría va antes lo que está por hacer, empezando por su subsección preferida (Katakana, Mitología…); de lo ya hecho, lo que más repite.
+ */
+export function reelsOf(s: State): Reel[] {
+  const shut = lessonPrices(s), all = byCategory(s), likes = tastesOf(s)
+  const left = [...CATEGORIES].sort((a, b) => likes.category(b) - likes.category(a)).map((c) => {
+    const list = all[c].filter((r) => !shut.has(r.id)), by = (f: (id: string) => number) => (a: Reel, b: Reel) => f(b.id) - f(a.id)
+    return [...list.filter((r) => !r.done(s)).sort(by(likes.sub)), ...list.filter((r) => r.done(s)).sort(by(likes.lesson))]
+  })
   const out: Reel[] = []
   while (out.length < LONGEST && left.some((l) => l.length)) for (const l of left) { const x = l.shift(); if (x) out.push(x) }
   return out.slice(0, LONGEST)

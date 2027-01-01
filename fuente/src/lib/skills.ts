@@ -61,7 +61,7 @@ const DAY = 864e5
 /** Lo que se respeta lo contestado a «¿Quieres seguir viendo preguntas como esta?» y, si se pasó de largo, lo que se tarda en repetirla */
 const TASTE_DAYS = 14, SKIP_DAYS = 3
 /** Lo contestado, mientras vale */
-const tasteOf = (x: Skill | undefined, now: number) => (x?.taste && now - (x.asked ?? 0) < TASTE_DAYS * DAY ? x.taste : undefined)
+export const tasteOf = (x: Skill | undefined, now: number) => (x?.taste && now - (x.asked ?? 0) < TASTE_DAYS * DAY ? x.taste : undefined)
 
 /** De 0 a 1, cuánto se acerca cada área a su tope. Se compara con lo que falla esa persona en general, así que al mejorar vuelve sola al reparto normal */
 function pushes({ skills, tests }: Pick<State, 'skills' | 'tests'>, now: number): Record<Area, number> {
