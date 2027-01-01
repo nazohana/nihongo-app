@@ -1,5 +1,5 @@
 /* Las ventanas de un duelo: el dibujo a toda pantalla (versus.css) y el texto encima. --at: cuándo llega el golpe de zoom; --text: alto del texto (DuelFrame) */
-.duel-card { --shade: 40 20 14; --at: 2.5s; --step: .2s; position: relative; min-height: 0; overflow: hidden; background: rgb(var(--shade)); color: #fff; container-type: size; }
+.duel-card { --shade: 40 20 14; --at: 2.5s; --step: .2s; position: relative; min-height: 0; overflow: hidden; background: rgb(var(--shade)); color: var(--cream); container-type: size; }
 .duel-card.no-fight { --at: .15s; }
 .duel-card.is-skipped { --at: 0s; --step: .05s; }
 .duel-panel { position: absolute; z-index: 2; inset: auto 0 0; max-height: 64%; display: flex; flex-direction: column; padding: 0 max(20px, calc((100% - 560px) / 2)) max(20px, env(safe-area-inset-bottom)); text-align: center; }
@@ -8,7 +8,7 @@
 .duel-copy p { margin: 12px 0 0; }
 .duel-copy p + p:not(.duel-xp) { margin-top: 8px; }
 .duel-actions-in { flex: none; display: flex; flex-direction: column; align-items: center; }
-.duel-modal .link { color: #fff; text-decoration-color: rgb(255 255 255 / .6); }
+.duel-modal .link { color: var(--cream); text-decoration-color: rgb(255 246 230 / .6); }
 /* Entra de arriba abajo; lo último, los botones */
 :is(.duel-copy, .duel-actions-in) > :not(.confetti) { opacity: 0; }
 .is-ready :is(.duel-copy, .duel-actions-in) > :not(.confetti) { animation: duel-in .5s calc(var(--at) + .5s + var(--i) * var(--step)) ease-out both; }

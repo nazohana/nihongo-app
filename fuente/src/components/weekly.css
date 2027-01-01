@@ -6,29 +6,29 @@
 .weekly::before { content: ""; position: absolute; inset: var(--pop) 0 var(--cut, 0px); z-index: -1; border-block: var(--border); background: var(--bg-top); }
 .weekly-karaoke .weekly-top { height: calc(var(--art) * .4732 + 83px); }
 .topic-grid:has(+ .weekly-karaoke) { --line: .0446; }
-.weekly-karaoke { --tall: .4732; --line: .0446; --bg-top: #e33d23; color: #fff6e6; }
+.weekly-karaoke { --tall: .4732; --line: .0446; --bg-top: #e33d23; color: var(--cream); }
 /* Para desbloquear otras tres. Su dibujo tampoco lleva fondo */
-.weekly-desbloqueo { --line: .0725; --bg-top: #46366f; color: #fff6e6; }
-.weekly-misiones { --line: .0586; --bg-top: #b94a14; color: #fff6e6; }
+.weekly-desbloqueo { --line: .0725; --bg-top: #46366f; color: var(--cream); }
+.weekly-misiones { --line: .0586; --bg-top: #b94a14; color: var(--cream); }
 /* El animal de la zona de la Ruta en la que se está: su dibujo no lleva fondo */
-.weekly-japon { --line: .07; --bg-top: #34658f; color: #fff6e6; }
-:is(.weekly-practica-n5, .weekly-practica-n4) { --line: .0725; --bg-top: #104d42; color: #fff6e6; }
+.weekly-japon { --line: .07; --bg-top: #34658f; color: var(--cream); }
+:is(.weekly-practica-n5, .weekly-practica-n4) { --line: .0725; --bg-top: #104d42; color: var(--cream); }
 .topic-grid:has(+ .weekly-historietas) { --line: .0781; }
 .weekly-historietas { --line: .0781; --bg-top: #e6a126; --on: var(--ink); color: var(--ink); }
 .topic-grid:has(+ .weekly-guerrilla) { --line: .1032; }
-.weekly-guerrilla { --line: .1032; --bg-top: #2a7881; color: #fff6e6; }
+.weekly-guerrilla { --line: .1032; --bg-top: #2a7881; color: var(--cream); }
 /* Los dos de la Ruta, con el mismo dibujo (media/japon.webp) */
-:is(.weekly-parada, .weekly-ruta) { --line: .0525; --bg-top: #132c4c; color: #fff6e6; }
-.weekly-leyendas { --line: .0491; --bg-top: #6d212b; color: #fff6e6; }
+:is(.weekly-parada, .weekly-ruta) { --line: .0525; --bg-top: #132c4c; color: var(--cream); }
+.weekly-leyendas { --line: .0491; --bg-top: #6d212b; color: var(--cream); }
 /* La melena y las olas llegan más a la izquierda que en los demás: se funden antes del texto */
 @media (min-width: 720px) { .weekly-leyendas .weekly-fill img { mask: linear-gradient(to right, transparent 41%, #000 53%), linear-gradient(to top, transparent, #000 6%); mask-composite: intersect; } }
 .legend-group + .legend-group { margin-top: 28px; }
-.weekly-alfabetos { --line: .0614; --bg-top: #58304e; color: #fff6e6; }
-.weekly-vocabulario { --line: .0614; --bg-top: #5d5f20; color: #fff6e6; }
+.weekly-alfabetos { --line: .0614; --bg-top: #58304e; color: var(--cream); }
+.weekly-vocabulario { --line: .0614; --bg-top: #5d5f20; color: var(--cream); }
 .topic-grid:has(+ .weekly-examen-n5) { --line: .0725; }
-.weekly-examen-n5 { --line: .0725; --bg-top: #185751; color: #fff6e6; }
+.weekly-examen-n5 { --line: .0725; --bg-top: #185751; color: var(--cream); }
 .topic-grid:has(+ .weekly-examen-n4) { --line: .067; }
-.weekly-examen-n4 { --line: .067; --bg-top: #572341; color: #fff6e6; }
+.weekly-examen-n4 { --line: .067; --bg-top: #572341; color: var(--cream); }
 .weekly-top { position: relative; height: calc(var(--art) * .4286 + 83px); }
 .weekly-top > img { position: absolute; top: 0; right: var(--o); width: var(--art); max-width: none; height: auto; }
 /* Las figuras empiezan, como pronto, al 40% del ancho del dibujo: el texto llega hasta ahí (--room) y el título encoge si su palabra más larga no cabe */
@@ -153,9 +153,9 @@
 }
 .weekly-go { width: 100%; margin-top: 12px; }
 .weekly-go:has(.price) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px; }
-/* Botón secundario sobre un color: solo el trazo y el texto, en blanco o, si el texto del header es oscuro, en su mismo marrón (--on) */
-.btn.btn.secondary, .btn.btn.secondary:not(:disabled):hover { background: none; border-color: var(--on, #fff); color: var(--on, #fff); box-shadow: none; }
-.btn.btn.secondary:not(:disabled):active { background: color-mix(in srgb, var(--on, #fff) 18%, transparent); }
+/* Botón secundario sobre un color: solo el trazo y el texto, en crema (--cream) o, si el texto del header es oscuro, en su mismo marrón (--on) */
+.btn.btn.secondary, .btn.btn.secondary:not(:disabled):hover { background: none; border-color: var(--on, var(--cream)); color: var(--on, var(--cream)); box-shadow: none; }
+.btn.btn.secondary:not(:disabled):active { background: color-mix(in srgb, var(--on, var(--cream)) 18%, transparent); }
 .weekly-solo .weekly-open { inset: var(--pop) 0 0; width: 100%; height: auto; border-radius: 24px; }
 @media (max-width: 719px) {
   .weekly-solo { --art: max(100cqw, min(537px, (100cqw - 74px) / .595)); }
