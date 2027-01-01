@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { faceOf } from '../data/faces'
-import { looseImg, SPIRIT_BG, type Mood, type SpiritArt } from '../data/spirits'
+import { bodyImg, looseImg, SPIRIT_BG, type Mood, type SpiritArt } from '../data/spirits'
 import type { Tier } from '../lib/badges'
 import { photoImg } from '../lib/photo'
 import { spiritOf } from '../lib/spirits'
@@ -31,6 +31,12 @@ function Loose({ art, tier, mood, hole }: Omit<Props, 'photo'> & { art: SpiritAr
   const img = <img className="face-loose" src={again === src ? `${src}?otra` : src} alt="" loading="lazy" draggable={false} onError={() => setAgain(src)} style={{ width: `${size}%`, left: `${50 - size / 2}%`, top: `${50 - size / 2}%` }} />
   const back = { background: SPIRIT_BG[art] }
   return tier ? <><span className="face medal-art" style={back} />{img}</> : <span className="face is-loose" style={back}>{img}</span>
+}
+
+/** El espíritu de cuerpo entero y sin círculo, como al salir de la piedra: para el momento en que se consigue. Sin dibujo propio, su foto */
+export function SpiritBody({ photo }: { photo: string }) {
+  const art = spiritOf(photo)?.art
+  return art ? <span className="spirit-body"><img src={bodyImg(art)} alt="" draggable={false} /></span> : <span className="spirit-big"><Face photo={photo} /></span>
 }
 
 /** Las leyendas y lo que no tiene una cara por ánimo: el dibujo se amplía para que la cara quede centrada */

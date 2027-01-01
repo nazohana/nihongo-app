@@ -1,6 +1,6 @@
 /**
  * Espíritus: quien acompaña en la foto de perfil. Unos son kamis (divinos) y otros yokais (traviesos). Comen lo mismo (FOODS, en data/shop.ts).
- * Con dibujos propios (`art`): public/spirits/<art>/ dos dibujos por cada ánimo (MOODS), uno suelto y otro con fondo (scripts/espiritus_sueltos.py), y, si se invoca con la piedra, cuerpo (sin fondo); el cuerpo lo crea scripts/espiritus.py. Los demás siguen con su dibujo de siempre hasta que se dibujen.
+ * Con dibujos propios (`art`): public/spirits/<art>/ dos dibujos por cada ánimo (MOODS), uno suelto y otro con fondo (scripts/espiritus_sueltos.py), y cuerpo (entero y sin fondo), para cuando se consigue; el cuerpo lo crea scripts/espiritus.py. Los demás siguen con su dibujo de siempre hasta que se dibujen.
  */
 export type SpiritKind = 'kami' | 'yokai'
 /** Cómo puede estar, de peor a mejor, y cómo se dice. Cuándo le toca cada uno está en moodOf (lib/spirits.ts); lo que cuenta en su carta, en spiritVoices.ts */

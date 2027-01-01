@@ -992,6 +992,8 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .spirit-slot.is-locked { filter: sepia(1) saturate(1.25); opacity: .55; }
 .is-locked :is(.medal-holo, .medal-sheen, .medal-spark) { display: none; }
 .spirit-big { position: relative; display: block; width: 66%; margin: 11% auto 19%; aspect-ratio: 1; box-sizing: border-box; border: 4px solid var(--ink); border-radius: 50%; }
+.spirit-body { display: block; }
+.spirit-body img { display: block; width: 100%; aspect-ratio: 1; }
 .medal-big { width: min(300px, 80%); margin: 12px auto; filter: drop-shadow(0 8px 7px rgba(70, 50, 38, .35)); }
 /* Leyenda: flota sobre su sombra, con ascuas que suben */
 .float { position: relative; width: min(450px, 100%); margin: 24px auto 34px; }

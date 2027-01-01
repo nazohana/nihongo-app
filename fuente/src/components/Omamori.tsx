@@ -1,6 +1,6 @@
 import { prizeBack } from '../lib/pattern'
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react'
-import { Face } from './Face'
+import { SpiritBody } from './Face'
 import { useBack } from '../lib/back'
 import { topicsOf } from '../data/topics'
 import { Ja } from '../lib/furigana'
@@ -163,7 +163,7 @@ export function OmamoriModal({ onClose, onShop, onTopic }: { onClose: () => void
             ) : gift.avatar ? (
               <>
                 <h2>¡Un espíritu exclusivo!</h2>
-                <SpiritScene><span className="spirit-big"><Face photo={gift.avatar} /></span></SpiritScene>
+                <SpiritScene><SpiritBody photo={gift.avatar} /></SpiritScene>
                 <p className="badge-es"><b>{photoName(gift.avatar)}</b></p>
                 <p className="party-text">{!gift.avatar.startsWith('nivel/') ? 'De la tienda, sin gastar perlas.' : !gift.level ? 'Es de los del camino de niveles, que no se venden.' : 'Solo se consigue subiendo de nivel.'} Es tuyo para siempre: descansa hasta que lo elijas en Perfil.</p>
               </>
