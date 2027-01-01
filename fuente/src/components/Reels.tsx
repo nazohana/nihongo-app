@@ -10,6 +10,7 @@ import { rateOf, reelQuiz, reelsOf, savedReels, type Reel } from '../lib/reels'
 import { finderOf, search, type Hit } from '../lib/reelSearch'
 import { FAVS, isOwn, rememberSearch, searchChips } from '../lib/recentSearch'
 import { getState, restoreSaved, setSaved, useStore } from '../lib/store'
+import { placeOf } from '../lib/tastes'
 import { Price } from './Pearls'
 import { showSnack } from './Snackbar'
 import { HeroHeader, Icon, ImgTag } from './ui'
@@ -46,18 +47,21 @@ const SaveCard = ({ onRemove, ...card }: Parameters<typeof ReelCard>[0] & { onRe
   <div className="reel-cell"><ReelCard {...card} /><SaveBtn reel={card.reel} onRemove={onRemove} /></div>
 )
 
-/** Cuántos se ven en la fila; a pantalla completa se sigue con los demás */
-const IN_ROW = 5
+/** Los de la fila, uno de cada categoría (ocho; siete al empezar, con la gramática aún bloqueada); a pantalla completa se sigue con los demás */
+const rowOf = (reels: Reel[]) => reels.slice(0, new Set(reels.map((r) => placeOf(r.id)?.[0])).size)
 
 /** Módulo de Home: una fila de lecciones. Al tocar una se ve a pantalla completa, encima de Home, y deslizando salen las demás. No tiene que ver con la pestaña Reels, que es solo de preguntas */
 export function ReelsSection({ start }: { start: StartQuiz }) {
-  const [reels] = useState(() => reelsOf(getState()))
+  const [reels, setReels] = useState(() => reelsOf(getState()))
   const [at, setAt] = useState<number | null>(null), close = () => setAt(null)
   useBack(at !== null, close)
+  // Tras un test se ordena de nuevo, pero no con las lecciones abiertas: no se mueve la que se está viendo
+  const last = useStore((s) => s.tests.at(-1)?.at), sorted = useRef(last)
+  useEffect(() => { if (at === null && sorted.current !== last) { sorted.current = last; setReels(reelsOf(getState())) } }, [at, last])
   return (
     <>
-      <WeeklyModule place="reels" img="estudiar" row title="¿Qué te apetece estudiar?" text="Gramática, vocabulario, cultura, canciones… Elige la categoría que más te guste y empieza por ahí." onOpen={() => setAt(0)}>
-        {reels.slice(0, IN_ROW).map((r, i) => <ReelCard key={r.id} reel={r} onClick={() => setAt(i)} />)}
+      <WeeklyModule place="reels" img="estudiar" row title="¿Qué te apetece estudiar?" text="Alfabetos, gramática, historias, canciones… Elige la categoría que más te guste y empieza por ahí." onOpen={() => setAt(0)}>
+        {rowOf(reels).map((r, i) => <ReelCard key={r.id} reel={r} onClick={() => setAt(i)} />)}
       </WeeklyModule>
       {at !== null && <Lessons items={reels} from={at} start={start} onClose={close} />}
     </>
