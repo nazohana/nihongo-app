@@ -4,6 +4,7 @@
 import type { QuizSpec } from '../components/Quiz'
 import { topicsOf } from '../data/topics'
 import { hasContent } from './lesson'
+import { withLetters } from './letters'
 import { buildSubsTest } from './mix'
 import type { Topic } from './types'
 
@@ -23,4 +24,4 @@ export const hasTorii = (t: Topic) => toriiTopics(toriiId(t)).length > 1
 export const toriiNo = (id: string) => Math.min(6, Math.ceil(toriiTopics(id).length / 2))
 export const toriiImg = (id: string) => `./ruta/torii-${toriiNo(id)}.webp`
 export const toriiTest = (id: string, title: string): QuizSpec =>
-  ({ title, scope: id, activities: buildSubsTest(toriiTopics(id).flatMap((t) => t.subtopics).filter(hasContent), TORII_LENGTH), completes: [id] })
+  ({ title, scope: id, activities: withLetters(buildSubsTest(toriiTopics(id).flatMap((t) => t.subtopics).filter(hasContent), TORII_LENGTH), toriiTopics(id).map((t) => t.id)), completes: [id] })

@@ -3,6 +3,7 @@ import { topicsOf } from '../data/topics'
 import type { QuizSpec } from '../components/Quiz'
 import { toPlain } from './furigana'
 import { visibleTopics } from './modules'
+import { withLetters } from './letters'
 import { buildExam, buildSubsTest } from './mix'
 import type { State } from './store'
 import type { Subtopic, Topic } from './types'
@@ -23,12 +24,14 @@ export function inTurn(list: Topic[], completed: Record<string, number>): Topic[
 }
 export const hasContent = (s: Subtopic) => s.items.length > 0 || !!s.words?.length
 
-export const subTest = (sub: Subtopic): QuizSpec => ({ title: toPlain(sub.title), scope: sub.id, activities: buildSubsTest([sub]), completes: [sub.id] })
+/** Las de la Ruta, con alguna letra de su vocabulario */
+const lettered = (topic: string, subs: Subtopic[]) => { const acts = buildSubsTest(subs); return topicsOf('N5').some((t) => t.id === topic) ? withLetters(acts, [topic]) : acts }
+export const subTest = (sub: Subtopic): QuizSpec => ({ title: toPlain(sub.title), scope: sub.id, activities: lettered(sub.id.slice(0, 3), [sub]), completes: [sub.id] })
 /** El nombre del test final de una ruta del N5, con el número de su barra en el mapa. El N4 no tiene Ruta: el de su tema */
 export const testName = (topic: Topic) => (topic.level === 'N5' ? `Test ruta ${topicsOf('N5').findIndex((t) => t.id === topic.id) + 1}` : topic.title)
 export const topicTest = (topic: Topic, subs = topic.subtopics.filter(hasContent)): QuizSpec => {
   const whole = subs.length === topic.subtopics.filter(hasContent).length
-  return { title: whole ? testName(topic) : topic.title, scope: topic.id, activities: buildSubsTest(subs), completes: whole ? [topic.id] : [] }
+  return { title: whole ? testName(topic) : topic.title, scope: topic.id, activities: lettered(topic.id, subs), completes: whole ? [topic.id] : [] }
 }
 /** Práctica gratis de un nivel entero. No desbloquea nada: eso es del Test JLPT. */
 export const appExam = (level: 'N5' | 'N4'): QuizSpec => ({ title: `Práctica ${level}`, scope: `exam-${level}`, activities: buildExam(level), completes: [], exam: level })
