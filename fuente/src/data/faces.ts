@@ -45,6 +45,5 @@ export const FACES: Record<string, Face> = {
   // Los que ya no se ganan
   ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].flatMap((n) => [[`badges/2026-12/0${n}`, KOI], [`badges/2026-12-21/${n}`, KOI], [`badges/2026-12-28/${n}`, DARUMA]])),
   'badges/platino/2026-12': [.5, .54, .54],
-  'badges/leyenda': [.5, .49, .46],
 }
 export const faceOf = (id: string): Face => FACES[id] ?? (id.startsWith('spirits/') ? WHOLE : ANY_FACE)

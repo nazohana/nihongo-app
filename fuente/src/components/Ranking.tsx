@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { accountDb, accountsEnabled, useAccount } from '../lib/account'
 import { Clouds } from './Clouds'
 import { Face } from './Face'
-import { addMonths, badgeInfo, dayName, frameFor, frameName, monthWord, type Tier } from '../lib/badges'
+import { addMonths, dayName, frameFor, frameName, monthWord, type Frame, type Tier } from '../lib/badges'
 import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed, type Row } from '../lib/ranking'
 import { loadPeople } from '../lib/rankingCloud'
 import { Name } from './Name'
@@ -169,7 +169,7 @@ function PrizeSheet({ month, onClose }: { month: string; onClose: () => void }) 
           <FramedPhoto tier="bronce" />
           <div>
             <b>{frameTitle('bronce')}</b>
-            <p>Es el que llevas si no ganas ninguno de los otros. Los que ganas se ponen solos y te duran un mes: después vuelves a este, a no ser que ganes otro.</p>
+            <p>Es el que llevas si no ganas ninguno de los otros. Los que ganas se ponen solos y te duran un mes: después vuelves a este, a no ser que ganes otro. Si llevas el marco de un año, lo que cambia es su metal. Puedes elegir cuál llevar tocando tu foto en Perfil.</p>
           </div>
         </li>
       </ol>
@@ -210,14 +210,14 @@ function RankRow({ e, onPick, tip }: { e: Placed; onPick: (r: Placed) => void; t
   const me = e.id === ME
   /** Los duelos entre personas aún no existen (lib/duels.ts) */
   const duel = !!e.bot
-  // El mío es el que gané el mes pasado; los rivales son nuevos cada mes, así que llevan el básico. Una leyenda lleva siempre el suyo.
+  // El mío es el que llevo puesto; los rivales son nuevos cada mes, así que llevan el básico
   const mine = useMyFrame()
-  const { tier, ring } = (e.photo.startsWith('leyenda/') && badgeInfo(e.photo)) || (me ? mine : frameFor())
+  const { tier, ring, hole }: Frame = me ? mine : frameFor()
   return (
     <li className={`rank-row ${e.place <= 3 ? `top-${e.place}` : ''} ${me ? 'me' : ''}`} aria-current={me || undefined}>
       <span className="rank-place"><span className="sr-only">Puesto </span>{e.place}</span>
       <span className="medal rank-photo" aria-hidden>
-        <Face photo={e.photo} tier={tier} />
+        <Face photo={e.photo} tier={tier} hole={hole} />
         <img className="medal-ring" src={ring} alt="" loading="lazy" draggable={false} />
         <Clouds photo={e.photo} />
       </span>

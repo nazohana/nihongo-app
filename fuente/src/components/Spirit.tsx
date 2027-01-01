@@ -6,7 +6,7 @@ import './stone.css'
 
 export const KindTag = ({ kind, children }: { kind: Care['kind']; children?: string }) => <span className={`kind-tag kind-${kind}`}>{children ?? kindName(kind)}</span>
 
-/** En Perfil: lo que cuenta quien te acompaña, con su voz, en el mismo pergamino que la piedra. Abre su comida, en la tienda. Una leyenda descansa siempre, así que no sale. */
+/** En Perfil: lo que cuenta quien te acompaña, con su voz, en el mismo pergamino que la piedra. Abre su comida, en la tienda. */
 export function SpiritCard({ onFeed }: { onFeed: () => void }) {
   const care = useCare()
   const photo = useStore((s) => s.photo)

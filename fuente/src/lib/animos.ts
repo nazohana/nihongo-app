@@ -10,7 +10,7 @@ import { EXAM_PASS, getState } from './store'
 /** Lo que se ve: la animación (id) o, si ese espíritu aún no tiene, su cara (art) con el movimiento del estado */
 export type Scene = { animo: Animo; art: SpiritArt; id?: AnimId; /** Lo que come */ food?: Food; /** Lo que dice (data/animoVoices.ts) */ line: string }
 
-/** Una escena de ese estado para el espíritu de la foto. Las leyendas usan el gato. done: cuántas acaban de salir, para no repetirlas. */
+/** Una escena de ese estado para el espíritu de la foto. Los dibujos antiguos usan el gato. done: cuántas acaban de salir, para no repetirlas. */
 export function sceneOf(animo: Animo, done = 1): Scene {
   const art = spiritOf(getState().photo)?.art ?? 'neko'
   const set = SETS[art]?.[animo]
@@ -54,7 +54,7 @@ export function pauseAnimo(hits: boolean[], total: number, gentle = false): Anim
 export interface Fed { /** Comiéndoselo */ scene: Scene; /** Cómo se queda después, si no es relamiéndose, y a los cuántos ms */ then?: Scene; eatMs: number; title: string }
 /**
  * Lo que pasa al comprar esa comida (su clave), según cómo estaba: se lo come y, si estaba mal, se queda relamiéndose; si estaba contento, Eufórico. Si ya no podía estar mejor, Eufórico también, pero la comida se guarda.
- * Si aún le queda hambre, Triste. Sin valor si quien va en la foto no come (una leyenda).
+ * Si aún le queda hambre, Triste. Sin valor si quien va en la foto no come (un dibujo antiguo).
  */
 export function fedOf(key: string): Fed | undefined {
   const s = getState(), before = careOf(s), after = careOf({ ...s, pearls: { ...s.pearls, [key]: 0 } })

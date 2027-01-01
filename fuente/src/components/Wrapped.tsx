@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
-import { dayName, LEGEND_MIN, zodiacOf } from '../lib/badges'
+import { dayName, YEAR_DAYS, zodiacOf } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { doneOf } from '../lib/pearls'
 import { shareCard, shareFile } from '../lib/shareCard'
-import { playPrize } from '../lib/sounds'
-import { useStore } from '../lib/store'
+import { prizeBack } from '../lib/pattern'
+import { setFrame, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { fmtHours, hasWrapped, lastYear, monthCells, monthLabel, wrappedWeek, yearStats, type YearStats } from '../lib/year'
-import { Badge, BadgeCaption, BigBadge, Confetti } from './Badges'
+import { Badge, Confetti, FramedPhoto } from './Badges'
 import { CountUp } from './Pearls'
+import { FrameScene } from './Scene'
 import { Icon, Xp } from './ui'
 import './wrapped.css'
 
@@ -68,7 +69,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
   const [at, setAt] = useState(0)
   const body = useRef<HTMLDivElement>(null)
   useBack(at + 1, () => (at ? setAt(at - 1) : onClose()))
-  const { days, legend, badges, streak } = stats
+  const { days, frame, badges, streak } = stats
   const next = +year + 1
   const z = zodiacOf(year)
 
@@ -90,7 +91,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
         <>
           <h2><span className="wrapped-num"><CountUp to={days.length} /></span>{plural(days.length, 'día de estudio', 'días de estudio')}</h2>
           <YearCalendar year={year} days={days} />
-          <p className="party-text">Tu mejor mes fue <b>{monthLabel(stats.topMonth).toLowerCase()}</b>.</p>
+          <p className="party-text">Tu mejor mes fue <b>{monthLabel(stats.topMonth).toLowerCase()}</b>.{!frame && <> Practica {YEAR_DAYS} días en {next} y te llevas el <b>marco del {zodiacOf(String(next)).es}</b>.</>}</p>
         </>
       ),
     },
@@ -100,19 +101,19 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
         <>
           <Icon name="racha" size={120} />
           <h2><span className="wrapped-num"><CountUp to={streak.n} /></span>{plural(streak.n, 'día en tu mejor racha', 'días seguidos')}</h2>
-          <p className="party-text">{streak.n > 1 && <>Del {dayName(streak.from)} al {dayName(streak.to)}, sin fallar. </>}{!legend && <>Con una racha de {LEGEND_MIN} días en {next} te llevas la <b>leyenda</b> del año.</>}</p>
+          <p className="party-text">{streak.n > 1 && <>Del {dayName(streak.from)} al {dayName(streak.to)}, sin fallar.</>}</p>
         </>
       ),
     },
-    ...(legend ? [{
-      id: 'leyenda', label: '¡Eres leyenda!', cta: '¡Que siga ardiendo!',
+    ...(frame ? [{
+      id: 'marco', label: `Tu marco del ${z.es}`, cta: state.frame === year ? 'Siguiente' : '¡Me lo pongo!',
       body: (
         <>
           <p className="party-jp" lang="ja"><Ja text="おめでとう！" /></p>
-          <h2>¡Eres leyenda!</h2>
-          <div className="medal-pop"><BigBadge id={legend} /></div>
-          <BadgeCaption id={legend} />
-          <p className="party-text">{streak.n} días seguidos, más de medio año sin fallar. Esta llama la has encendido tú, día a día. Su marco lleva <b>{z.pair}</b> porque {year} ha sido el <b>{z.es}</b>: <Ja text={z.jp} /></p>
+          <h2>¡Tu marco del {z.es}!</h2>
+          <FrameScene><div className="frame-prize"><FramedPhoto tier={frame} year={year} /></div></FrameScene>
+          <p className="party-text">Es tuyo para siempre por practicar <b>{days.length} días</b> en {year}. Lleva {z.pair}: <Ja text={z.jp} /></p>
+          <p className="party-text">Cada mes saldrá en el metal que ganes en el ranking. Se cambia tocando tu foto en Perfil.</p>
         </>
       ),
     }] : []),
@@ -156,16 +157,17 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
   const step = steps[Math.min(at, steps.length - 1)]
   const last = at >= steps.length - 1
   useEffect(() => { body.current?.scrollTo(0, 0) }, [at])
-  useEffect(() => { if (step.id === 'leyenda') playPrize('leyenda') }, [step.id])
+  /** En el paso del marco: ponérselo o dejarlo para luego */
+  const gift = step.id === 'marco' && state.frame !== year
 
   return (
-    <div className={`modal party wrapped ${step.id === 'leyenda' ? 'party-leyenda' : ''}`}>
-      {(step.id === 'inicio' || step.id === 'leyenda') && <Confetti />}
-      <div className={`modal-card party-card ${step.id === 'leyenda' ? 'badge-modal-leyenda' : ''}`} role="dialog" aria-modal="true" aria-label={step.label}>
+    <div className={`modal party wrapped ${step.id === 'marco' ? 'prize-back' : ''}`} style={step.id === 'marco' ? prizeBack('marco') : undefined}>
+      {(step.id === 'inicio' || step.id === 'marco') && <Confetti />}
+      <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={step.label}>
         <div className="wrapped-dots" role="img" aria-label={`Paso ${at + 1} de ${steps.length}`}>{steps.map((s, i) => <i key={s.id} className={i <= at ? 'on' : ''} />)}</div>
         <div key={step.id} ref={body} className="party-body wrapped-body" aria-live="polite">{step.body}</div>
-        <button className="btn primary wide" autoFocus onClick={() => (last ? onClose() : setAt(at + 1))}>{step.cta}</button>
-        {at > 0 && <button className="link promo-later" onClick={() => setAt(at - 1)}>Atrás</button>}
+        <button className="btn primary wide" autoFocus onClick={() => { if (gift) setFrame(year); if (last) onClose(); else setAt(at + 1) }}>{step.cta}</button>
+        {gift ? <button className="link promo-later" onClick={() => setAt(at + 1)}>Ahora no</button> : at > 0 && <button className="link promo-later" onClick={() => setAt(at - 1)}>Atrás</button>}
       </div>
     </div>
   )

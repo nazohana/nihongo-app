@@ -11,7 +11,7 @@ Ya no se usan; quedan por si hay que rehacer algo antiguo:
   python3 componer_badges.py semana  <carpeta> <public/badges/AAAA-MM-DD>                  8 dibujos (los 7 de la semana y el diamante) y omamori.webp
   python3 componer_badges.py platino <fondo.png> <public/badges/platino/AAAA-MM.webp> <carpeta> <carpeta>…   junta el personaje de cada semana del mes
   python3 componer_badges.py leyenda <dibujo.png> <public/badges/leyenda.webp>
-  python3 componer_badges.py marcos-leyenda <carpeta> <public/badges/leyenda>             un marco por animal del zodiaco japonés
+  python3 componer_badges.py marcos-leyenda <carpeta> <originales de badges/anuales>             un marco por animal del zodiaco japonés; después, scripts/marcos_anuales.py les da cada metal
   python3 componer_badges.py marcos  <carpeta de láminas> <public/badges>
 
 Carpeta de una semana (la fecha es la de su lunes):
@@ -26,7 +26,7 @@ Carpeta de una semana (la fecha es la de su lunes):
   "personaje_omamori" (cuál de los 8 colores del personaje lleva; 8 si falta).
 Un color puede ser una lista: hace un degradado de arriba abajo.
 
-El fuego está reservado para el badge de leyenda: no usarlo en ningún otro."""
+Sin fuego en ningún espíritu."""
 import colorsys, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter

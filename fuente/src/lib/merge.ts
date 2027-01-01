@@ -71,6 +71,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     // Nombre, foto y marco: si se cambiaron aquí, gana lo de aquí
     name: L.name !== B?.name ? L.name : (R.name ?? L.name),
     photo: L.photo !== B?.photo ? L.photo : (R.photo ?? L.photo),
+    frame: L.frame !== B?.frame ? L.frame : (R.frame ?? L.frame),
     // Al entrar por primera vez en un dispositivo, basta con que en uno se haya pedido no salir
     xp: num(R.xp, L.xp, b.xp),
     errors: num(R.errors, L.errors, b.errors),

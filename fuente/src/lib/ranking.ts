@@ -4,7 +4,7 @@
  * Al acabar el mes se cierra (closeMonth): los tres primeros llevan un marco en su foto el mes siguiente y reciben un omamori y experiencia (pendingResult dice qué falta por enseñar).
  */
 import { useMemo } from 'react'
-import { addMonths, bestStreak, FRAMES, frameFor } from './badges'
+import { addMonths, bestStreak, FRAMES, frameFor, yearFrame, yearFrames, type Frame } from './badges'
 import { botsNow } from './bots'
 import { liveDuel, rivalXp } from './duels'
 import { doneOf, giveRankingOmamori, rankingKey, type OmamoriColor } from './pearls'
@@ -102,14 +102,18 @@ export function giveMonthOmamori(month: string) {
   giveLevelPrizes(from, level(totalXp(getState())).lv)
 }
 
-/** Marco que llevo este mes, el que gané (won) y el puesto del mes pasado que me lo dio. El ganado se pone solo y se lleva hasta que acaba el mes. */
+/** Elegir el básico en lugar del ganado en ese mes: cuando acaba, el siguiente que se gane se vuelve a poner solo */
+export const plainFrame = (month: string) => `basico/${month}`
+
+/** Marco que llevo este mes, el que gané (won) y el puesto del mes pasado que me lo dio. El ganado se pone solo y se lleva hasta que acaba el mes, salvo que se elija el básico; el de un año (State.frame) sale en el metal del ganado. */
 export function useMyFrame() {
-  const last = addMonths(useToday().slice(0, 7), -1)
-  const pearls = useStore((s) => s.pearls)
+  const today = useToday(), last = addMonths(today.slice(0, 7), -1)
+  const pearls = useStore((s) => s.pearls), days = useStore((s) => s.days), chosen = useStore((s) => s.frame) || ''
   return useMemo(() => {
     const place = resultOf(pearls, last), won = frameFor(place)
-    return { ...won, won: won.tier, place, month: last }
-  }, [pearls, last])
+    const worn: Frame = yearFrames(days, today).includes(chosen) ? yearFrame(chosen, won.tier) : chosen === plainFrame(last) ? frameFor() : won
+    return { ...worn, won: won.tier, place, month: last }
+  }, [pearls, days, chosen, today, last])
 }
 /** Premios, del primer puesto al último */
 export const PRIZES = FRAMES.filter((f) => f.place).reverse() as (typeof FRAMES[number] & { place: number; omamori: OmamoriColor; xp: number })[]

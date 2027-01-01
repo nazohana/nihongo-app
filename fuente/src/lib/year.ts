@@ -1,9 +1,10 @@
 /**
- * Resumen del año (components/Wrapped.tsx) y leyenda anual. El año cambia el 1 de enero, como los días de estudio.
+ * Resumen del año (components/Wrapped.tsx) y marco anual. El año cambia el 1 de enero, como los días de estudio.
  * Todo sale de los días y los tests guardados: solo se apunta en State.seen que ya se vio («wrapped/2026»).
  */
-import { yearLegends, yearStreak } from './badges'
+import { daysIn, frameFor, YEAR_DAYS, yearStreak, type Tier } from './badges'
 import { weekBadges, type Done } from './pearls'
+import { resultOf } from './ranking'
 import { level, logTests, studyDay, totalXp, yearXp, type State } from './store'
 
 const inYear = (days: string[], year: string) => [...new Set(days)].filter((d) => d.startsWith(year + '-')).sort()
@@ -25,7 +26,8 @@ export interface YearStats {
   topMonth: number
   /** Badges semanales ganados ese año, en orden */
   badges: string[]
-  legend: string | null
+  /** El marco de ese año, si se ha ganado: en qué metal. Hasta que no se ve el del ranking de diciembre, en bronce, para no adelantar el puesto */
+  frame: Tier | null
 }
 
 export function yearStats(s: State, done: Done, year: string): YearStats {
@@ -40,7 +42,7 @@ export function yearStats(s: State, done: Done, year: string): YearStats {
     streak: yearStreak(done, year),
     topMonth: perMonth.indexOf(Math.max(...perMonth)),
     badges: weekBadges(s).filter((b) => b.day.startsWith(year + '-')).map((b) => b.id),
-    legend: yearLegends(done).find((id) => id === `leyenda/${year}`) ?? null,
+    frame: daysIn(s.days, year) < YEAR_DAYS ? null : s.seen.includes(`marco/${year}-12`) ? frameFor(resultOf(s.pearls, `${year}-12`)).tier : 'bronce',
   }
 }
 

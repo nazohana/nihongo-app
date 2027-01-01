@@ -1,17 +1,15 @@
-import { BADGE_MONTHS, BADGE_WEEKS, LEGACY_MONTH, LEGACY_NAMES, LEGEND_NAME, ZODIAC } from '../data/badges'
+import { BADGE_MONTHS, BADGE_WEEKS, LEGACY_MONTH, LEGACY_NAMES, ZODIAC } from '../data/badges'
 import { moodImg, type SpiritArt } from '../data/spirits'
 import type { OmamoriColor } from './pearls'
 import { studyDay } from './store'
 
 /**
- * Badges: el de cada semana, por juntar las piezas de su piedra (lib/pearls.ts: piecesOf y weekBadges), y la leyenda de cada año.
+ * Badges: el de cada semana, por juntar las piezas de su piedra (lib/pearls.ts: piecesOf y weekBadges). Y los marcos de la foto: el del ranking y el de cada año.
  * Salen de lo guardado, así que no se guardan aparte. Su id (también el de la foto de perfil):
  *   2026-12-21/8          el de la semana que empieza ese lunes
- *   leyenda/2027          por una racha de LEGEND_MIN días o más dentro de ese año, cuando termina; el año da el animal del marco
- *   leyenda/regalo-tigre  leyenda de un regalo retirado (lib/gifts.ts): solo por si alguna copia antigua del ranking aún la lleva
  * Ya no se ganan, pero pueden seguir puestos de foto o comprados como avatar: 2026-12-21/1 a 7, 2026-12/3 y platino/2027-01.
  */
-export type Tier = 'madera' | 'bronce' | 'oro' | 'diamante' | 'platino' | 'leyenda'
+export type Tier = 'madera' | 'bronce' | 'oro' | 'diamante' | 'platino'
 
 /** Marco de la foto de perfil según el puesto final (place) en el ranking del mes anterior. Solo hay premio para los tres primeros; el resto lleva el de bronce, que se llama básico. omamori: de qué color es el que se da con él. xp: la experiencia que se suma al recogerlo */
 export const FRAMES: { tier: Tier; place?: number; omamori?: OmamoriColor; xp?: number; ring: string }[] = [
@@ -31,8 +29,15 @@ export const piecesIn = (week: string) => (week < '2026-12-21' ? 5 : PIECES)
 /** Número del dibujo del badge dentro de su semana (los otros siete son de cuando se ganaba uno al día) */
 const ART = 8
 export const weekBadge = (week: string) => `${week}/${ART}`
-/** Días seguidos que pide la leyenda del año: más de 183 */
-export const LEGEND_MIN = 184
+
+/** Días practicados, seguidos o no, que pide el marco de un año */
+export const YEAR_DAYS = 60
+/** Un marco puesto en la foto. Los de un año llevan su animal y tienen el hueco más pequeño que los del ranking */
+export interface Frame { tier: Tier; ring: string; year?: string; hole?: number }
+/** El de ese año (AAAA), en ese metal: lo crea scripts/marcos_anuales.py */
+export const yearFrame = (year: string, tier: Tier = 'bronce'): Frame => ({ tier, year, hole: .52, ring: `./badges/anual/${zodiacOf(year).file}-${tier}.webp` })
+/** «marco del año del caballo, de oro»; en bronce, sin decir el metal */
+export const frameText = ({ tier, year }: Frame) => (year ? `marco del ${zodiacOf(year).es}${tier === 'bronce' ? '' : `, de ${tier}`}` : frameName(tier))
 
 /* ---------- fechas (al mediodía, para que no falle el cambio de hora) ---------- */
 const toDate = (day: string) => new Date(day + 'T12:00')
@@ -87,12 +92,11 @@ export function adherence(studied: string[], today: string, span = ADHERENCE_DAY
   return { done, total, pct: total ? Math.round((done / total) * 100) : 0 }
 }
 export const yearStreak = (done: Done, year: string) => bestStreak(done, year)
-/** Leyendas de los años ya terminados, de la más antigua a la más reciente */
-export const yearLegends = (done: Done, today = studyDay()) =>
-  [...new Set(done.days.map((d) => d.slice(0, 4)))].sort().filter((y) => y < today.slice(0, 4) && yearStreak(done, y).n >= LEGEND_MIN).map((y) => `leyenda/${y}`)
-
-/** Las de los doce años que vienen, contando este: una por animal del zodiaco */
-export const nextLegends = (today = studyDay()) => ZODIAC.map((_, i) => `leyenda/${+today.slice(0, 4) + i}`)
+/** Días practicados en un año */
+export const daysIn = (days: string[], year: string) => new Set(days.filter((d) => d.startsWith(`${year}-`))).size
+/** Años ya terminados de los que se tiene el marco, del más reciente al más antiguo */
+export const yearFrames = (days: string[], today = studyDay()) =>
+  [...new Set(days.map((d) => d.slice(0, 4)))].sort().reverse().filter((y) => y < today.slice(0, 4) && daysIn(days, y) >= YEAR_DAYS)
 
 /* ---------- dibujos y nombres ---------- */
 /** Lo que toca en esa fecha o, si aún no se ha añadido, lo último que hubo antes. */
@@ -117,11 +121,6 @@ export function badgeInfo(id: string): BadgeInfo | undefined {
   if (group === 'platino') {
     const set = setFor(BADGE_MONTHS, x)
     return { id, tier: 'platino', ring: './badges/platino.webp', img: `./badges/platino/${set.id}.webp`, ...split(set.name), label: monthName(x) }
-  }
-  if (group === 'leyenda') {
-    const gift = ZODIAC.find((a) => x === `regalo-${a.file}`)
-    const z = gift ?? zodiacOf(x)
-    return { id, tier: 'leyenda', ring: `./badges/leyenda/${z.file}.webp`, img: './badges/leyenda.webp', ...split(LEGEND_NAME), label: gift ? z.es : `${z.es} (${x.slice(0, 4)})` }
   }
   const n = +x
   if (group === LEGACY_MONTH && LEGACY_NAMES[n - 1]) {

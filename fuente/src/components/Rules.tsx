@@ -5,7 +5,7 @@ import { TORII_LENGTH, TORII_PCT } from '../lib/torii'
 import { DAILY_PEARLS, DEAL_OFF } from '../data/deals'
 import { EXPERIENCES, EXPERIENCES_OPEN, FOODS, LEVEL_AVATARS, PRICES } from '../data/shop'
 import { BAD_EXAM, GOOD_STREAK, GREAT_STREAK, HUNGER_MAX } from '../lib/spirits'
-import { LEGEND_MIN, PIECES } from '../lib/badges'
+import { PIECES, YEAR_DAYS } from '../lib/badges'
 import { DUEL_DECLINED, DUEL_DRAW, DUEL_HOURS, DUEL_LOSS, DUEL_WIN, WEEK_CALLS } from '../lib/duels'
 import { DIRECT_IN, DIRECT_PEARLS, INSTEAD_PEARLS, RICH_PEARLS, SHARE } from '../lib/levels'
 import { PRACTICES } from '../lib/missions'
@@ -168,7 +168,6 @@ export function Rules() {
         <li>Basta con comprar la comida: se la come solo. La que sobra se guarda y no caduca.</li>
         <li>Nunca se muere ni se va, por mucha hambre que tenga. Su comida no protege tu racha.</li>
         <li>Todos tus espíritus comparten el mismo estado. Si cambias de acompañante, el nuevo sigue con el hambre, la comida guardada y el ánimo del anterior: cambiar ni cura ni empeora.</li>
-        <li>Las leyendas no comen. Mientras te acompaña una, los demás no pasan más hambre, y si practicas se les pasa la que tenían.</li>
       </ul>
 
       <h4>Racha</h4>
@@ -182,7 +181,7 @@ export function Rules() {
       </ul>
 
       <h4>Ranking del mes y marcos</h4>
-      <p>Tu puesto depende de la experiencia que ganas en el mes. Si empatas con alguien, cuenta la mejor racha y después el nivel. Si acabas en uno de los tres primeros puestos, al empezar el mes siguiente recibes un marco para tu foto, un omamori y experiencia. El marco se pone solo, dura ese mes y no se puede cambiar. Si no ganas ninguno, llevas el básico. La experiencia de ese premio sube tu nivel, pero no cuenta para el ranking ni se multiplica con un X2 o un X3.</p>
+      <p>Tu puesto depende de la experiencia que ganas en el mes. Si empatas con alguien, cuenta la mejor racha y después el nivel. Si acabas en uno de los tres primeros puestos, al empezar el mes siguiente recibes un marco para tu foto, un omamori y experiencia. El marco se pone solo y dura ese mes. Si no ganas ninguno, llevas el básico. Para elegir cuál llevar, toca tu foto en Perfil. La experiencia de ese premio sube tu nivel, pero no cuenta para el ranking ni se multiplica con un X2 o un X3.</p>
       <p>En el ranking salen todas las personas con cuenta: tú ves a otras y ellas te ven a ti. Tu ranking tiene diez puestos como mucho: primero van tus amigos, los que invitaste y quien te invitó, y después otros participantes. Tu puesto y los premios del mes salen de ese grupo. Se entra al crear la cuenta y, después, cada mes al abrir la aplicación, aunque aún no hayas estudiado.</p>
       <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier}, omamori {COLOR[f.omamori]} y {f.xp} puntos de experiencia</>])} />
 
@@ -207,8 +206,8 @@ export function Rules() {
         <li>No vale invitarse a uno mismo.</li>
       </ul>
 
-      <h4>Leyenda del año</h4>
-      <p>Se consigue con una racha de {LEGEND_MIN} días o más dentro del mismo año. Llega el 1 de enero, con el resumen del año, y lleva el animal del zodiaco de ese año.</p>
+      <h4>Marco del año</h4>
+      <p>Se consigue practicando {YEAR_DAYS} días o más dentro del mismo año, aunque no sean seguidos. Llega con el resumen del año, a partir del 1 de enero, lleva el animal del zodiaco de ese año y es tuyo para siempre. Mientras lo llevas puesto, cada mes sale en el metal que te toca por el ranking del mes anterior: platino, diamante u oro para los tres primeros puestos y bronce para los demás.</p>
 
       <h4>Gangas de la tienda</h4>
       <ul>
