@@ -4,7 +4,7 @@
  * avanzan día a día y no se pueden adelantar. Nombre, foto y
  * forma de estudiar cambian cada mes. Siguen las mismas reglas de XP que un test.
  */
-import { addDays, bestStreak, weekOf } from './badges'
+import { addDays, weekOf } from './badges'
 import { MAX_LENGTH } from './pace'
 import { FIRST_MONTH, studyDay, testXp } from './store'
 
@@ -17,7 +17,7 @@ export function chance(seed: string) {
   return ((h ^ (h >>> 16)) >>> 0) / 2 ** 32
 }
 
-/** Lo que hace un rival en un día: cuántos tests y qué parte de las respuestas falla */
+/** Lo que hace un rival en un día: cuántos tests y, hasta CASUAL_FROM, qué parte de las respuestas fallaba */
 interface Plan { tests: number; fail: number }
 /** r da el azar de ese día para ese rival; `id` sirve de semilla para lo que dura una semana */
 type Role = (day: string, r: (what: string) => number, id: string) => Plan
@@ -36,6 +36,22 @@ const ROLES: Role[] = [
 /** Fallan un 25% más que al principio (pedido por el usuario), desde este día: los anteriores no cambian, para no mover un ranking ya empezado */
 const HARDER = 1.25, HARDER_FROM = '2027-01-01'
 const failOn = (fail: number, day: string) => (day >= HARDER_FROM ? fail * HARDER : fail)
+/**
+ * Cómo aciertan ahora (pedido por el usuario): falla cada pregunta por su cuenta, con un nivel que cambia de un test a otro (fail ± spread), y acertarlo todo es casual.
+ * Medias: adopter, un 88%; medium, un 80%; light, un 75%; algo menos en los tests cortos. En el mismo orden que ROLES.
+ */
+const LEVELS = [{ fail: 0.085, spread: 0.06 }, { fail: 0.175, spread: 0.1 }, { fail: 0.235, spread: 0.18 }]
+/** De las veces que saldría un test sin fallos, cuántas se queda así; en las demás falla una */
+const ACE = 0.25
+/** Los tests del ranking de antes de este día no cambian: su experiencia ya se ha visto */
+const CASUAL_FROM = '2027-01-03'
+/** Aciertos en un test de `n` preguntas. r da el azar de ese test */
+function hitsIn(role: number, r: (what: string) => number, n: number) {
+  const { fail, spread } = LEVELS[role], level = fail + spread * (2 * r('nivel') - 1)
+  const hits = Array.from({ length: n }, (_, q) => r(`${q}`)).filter((x) => x >= level).length
+  return hits === n && r('pleno') >= ACE ? n - 1 : hits
+}
+const roleOf = (r: number) => Math.floor(r * ROLES.length)
 /** Cuántos hay */
 const RIVALS = 5
 /** De los días en los que su forma de estudiar le haría entrar, cuántos entra de verdad (pedido por el usuario: un 15% menos) */
@@ -59,7 +75,7 @@ const PHOTOS = ['tienda/onigiri', 'nivel/tanuki', 'nivel/maneki', 'tienda/kappa'
 const FIRST_NAME = 0, FIRST_PHOTO = 4
 const monthIndex = (month: string) => +month.slice(0, 4) * 12 + +month.slice(5)
 
-export interface BotStats { id: string; name: string; photo: string; /** La del mes */ xp: number; streak: number; /** La de los últimos doce meses, de la que sale su nivel */ totalXp: number }
+export interface BotStats { id: string; name: string; photo: string; /** La del mes */ xp: number; /** Días del mes con test; los de sus duelos se añaden en standings (ranking.ts) */ days: string[]; /** La de los últimos doce meses, de la que sale su nivel */ totalXp: number }
 let last: { minute: number; bots: BotStats[] } | undefined
 /** Cómo van los rivales en el mes de esa fecha */
 export function botsNow(now = new Date()): BotStats[] {
@@ -71,12 +87,12 @@ export function botsNow(now = new Date()): BotStats[] {
   const start = `${back > FIRST_MONTH ? back : FIRST_MONTH}-01`
   const bots = Array.from({ length: RIVALS }, (_, i) => {
     const id = `rival-${month}-${i}`
-    const role = ROLES[Math.floor(chance(`${id}|rol`) * ROLES.length)]
+    const role = roleOf(chance(`${id}|rol`))
     const days: string[] = []
     let xp = 0, totalXp = 0
     for (let day = start; day <= today; day = addDays(day, 1)) {
       const r = (what: string) => chance(`${id}|${day}|${what}`)
-      const { tests, fail } = role(day, r, id)
+      const { tests, fail } = ROLES[role](day, r, id)
       if (r('aparece') >= SHOWS_UP) continue
       for (let t = 0; t < tests; t++) {
         // El test de hoy aparece a una hora entre las 8:00 y las 23:00
@@ -84,7 +100,8 @@ export function botsNow(now = new Date()): BotStats[] {
         at.setMinutes(480 + Math.floor(r(`hora${t}`) * 900))
         if (at > now) continue
         let correct = 0
-        for (let q = 0; q < MAX_LENGTH; q++) if (r(`${t}/${q}`) >= failOn(fail, day)) correct++
+        if (day >= CASUAL_FROM) correct = hitsIn(role, (what) => r(`${t}/${what}`), MAX_LENGTH)
+        else for (let q = 0; q < MAX_LENGTH; q++) if (r(`${t}/${q}`) >= failOn(fail, day)) correct++
         const won = testXp({ correct, total: MAX_LENGTH })
         totalXp += won
         if (!day.startsWith(month)) continue
@@ -92,18 +109,14 @@ export function botsNow(now = new Date()): BotStats[] {
         if (!days.includes(day)) days.push(day)
       }
     }
-    return { id, name: NAMES[(FIRST_NAME + turn + i) % NAMES.length], photo: PHOTOS[(FIRST_PHOTO + turn + i) % PHOTOS.length], xp, streak: bestStreak({ days, saved: new Set() }, month).n, totalXp }
+    return { id, name: NAMES[(FIRST_NAME + turn + i) % NAMES.length], photo: PHOTOS[(FIRST_PHOTO + turn + i) % PHOTOS.length], xp, days, totalXp }
   })
   last = { minute, bots }
   return bots
 }
 
-/** Aciertos de un rival en el test de un duelo: falla tanto como en los suyos de ese día */
-export function botScore(id: string, duel: string, day: string, total: number) {
-  const r = (what: string) => chance(`${id}|${duel}|${what}`)
-  const { fail } = ROLES[Math.floor(chance(`${id}|rol`) * ROLES.length)](day, r, id)
-  return Array.from({ length: total }, (_, q) => r(`duelo/${q}`)).filter((x) => x >= failOn(fail, day)).length
-}
+/** Aciertos de un rival en el test de un duelo: acierta como en los suyos */
+export const botScore = (id: string, duel: string, total: number) => hitsIn(roleOf(chance(`${id}|rol`)), (what) => chance(`${id}|${duel}|duelo/${what}`), total)
 
 /** Partidas simuladas para calcular aceRate */
 const TRIES = 50
@@ -111,18 +124,20 @@ const TRIES = 50
 export function aceRate(id: string, week: string, n: number): number {
   const aces = Array.from({ length: TRIES }, (_, i) => {
     const bot = `mision|${week}|${id}|${i}`, r = (what: string) => chance(`${bot}|${what}`)
-    const { fail } = ROLES[Math.floor(r('rol') * ROLES.length)](week, r, bot)
+    const role = roleOf(r('rol'))
+    if (week >= CASUAL_FROM) return hitsIn(role, r, n) === n
+    const { fail } = ROLES[role](week, r, bot)
     return Array.from({ length: n }, (_, q) => r(`${q}`)).every((x) => x >= fail * HARDER)
   }).filter(Boolean).length
-  return Math.round((aces / TRIES) * 100)
+  // Nunca «el 0%»: alguien lo consigue
+  return Math.round((Math.max(1, aces) / TRIES) * 100)
 }
 /** Acierto medio, en %, en una actividad de `n` preguntas, con las mismas partidas simuladas. Siempre igual para esa actividad. */
 export function hitRate(id: string, n: number): number {
   let hits = 0
   for (let i = 0; i < TRIES; i++) {
     const bot = `reel|${id}|${i}`, r = (what: string) => chance(`${bot}|${what}`)
-    const { fail } = ROLES[Math.floor(r('rol') * ROLES.length)](HARDER_FROM, r, bot)
-    for (let q = 0; q < n; q++) if (r(`${q}`) >= fail * HARDER) hits++
+    hits += hitsIn(roleOf(r('rol')), r, n)
   }
   return Math.round((hits / (TRIES * n)) * 100)
 }
