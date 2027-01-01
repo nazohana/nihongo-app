@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import type { SongClip } from '../lib/types'
 import { getSettings } from '../lib/store'
 import { playClip, stopClip } from '../lib/songAudio'
 import { usePageActive } from './Pager'
-import { Icon } from './ui'
+import { Listen } from './Listen'
 
 /** Botones para escuchar un fragmento de una canción; suena solo al llegar a la pregunta. */
-export function ClipPlayer({ clip, done }: { clip: SongClip; done: boolean }) {
+export function ClipPlayer({ clip, done, children }: { clip: SongClip; done: boolean; children?: ReactNode }) {
   const active = usePageActive()
   const [failed, setFailed] = useState(false)
   const play = (rate?: number) => playClip(clip, rate).then(() => setFailed(false), () => setFailed(true))
@@ -19,10 +19,7 @@ export function ClipPlayer({ clip, done }: { clip: SongClip; done: boolean }) {
   useEffect(() => (active ? stopClip : undefined), [active])
   return (
     <>
-      <div className="listen">
-        <button className="play" onClick={() => play()}><Icon name="audio" size={28} /> Escuchar</button>
-        <button className="play slow" onClick={() => play(.7)}>🐢 Lento</button>
-      </div>
+      <Listen of={[clip]} onPlay={() => play()} onSlow={() => play(.7)}>{children}</Listen>
       {failed && <p className="muted">No se ha podido cargar el audio. Pulsa «Escuchar» otra vez.</p>}
     </>
   )

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { Activity, ItemRef } from '../lib/types'
 import { Ja } from '../lib/furigana'
@@ -19,8 +19,8 @@ interface Drag { i: number; width: number; at: number | null }
  * Ordenar las piezas de una frase: se arrastran a su sitio o se tocan en orden (y se quitan tocándolas otra vez).
  * Al comprobar, sus palabras se pueden tocar para ver la ayuda y guardarlas en Repaso.
  */
-export function OrderAct({ a, done, value, onAnswer }: {
-  a: A; done: boolean; value?: string
+export function OrderAct({ a, done, value, mute, onAnswer }: {
+  a: A; done: boolean; value?: string; mute?: ReactNode
   onAnswer: (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: { val?: string }) => void
 }) {
   const pieces = useMemo(() => shuffle([...a.chunks, ...a.decoys]), [a])
@@ -68,7 +68,7 @@ export function OrderAct({ a, done, value, onAnswer }: {
   const orderOf = (i: number) => { const k = others.indexOf(i); return drag && drag.at !== null && k >= drag.at ? k + 1 : k }
   return (
     <>
-      {a.clip ? <ClipPlayer clip={a.clip} done={false} /> : <div className="prompt">{a.prompt}</div>}
+      {a.clip ? <ClipPlayer clip={a.clip} done={false}>{mute}</ClipPlayer> : <div className="prompt">{a.prompt}</div>}
       <p className="answers-label">Tu frase</p>
       <div ref={line} className={`order-line ${drag && drag.at !== null ? 'over' : ''}`} aria-live="polite">
         {others.length === 0 && !(drag && drag.at !== null) && <span className="muted">Arrastra las piezas o tócalas en orden</span>}

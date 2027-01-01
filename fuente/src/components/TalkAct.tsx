@@ -85,7 +85,7 @@ export function TalkAct({ a, result, onAnswer }: ActProps<A>) {
                   <button className={`talk-tool ${slow ? 'on' : ''}`} aria-pressed={slow} onClick={() => { stop(); setSlow(!slow) }}>🐢 Lento</button>
                 </div>
               )}
-              {!pick && failed && <p className="muted" role="status">No se ha podido cargar el audio. Vuelve a pulsarlo o elige «No puedo escuchar ahora».</p>}
+              {!pick && failed && <p className="muted" role="status">No se ha podido cargar el audio. Vuelve a pulsarlo o elige «No puedo escuchar».</p>}
               {/* La pregunta, en una tarjeta centrada entre las dos personas; al responder, guarda dentro la respuesta */}
               <div className="talk-ask">
                 <img className="talk-cat" src={moodImg('neko')} alt="" draggable={false} />
