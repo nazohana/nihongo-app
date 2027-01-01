@@ -1,5 +1,5 @@
 import { isSlow } from '../lib/net'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { StartQuiz } from '../App'
 import { OmamoriArt } from '../components/LevelPath'
 import { ToriiArt } from '../components/ToriiArt'
@@ -26,6 +26,7 @@ import { useToday } from '../lib/today'
 import type { Subtopic, Topic } from '../lib/types'
 import { useLefts } from '../lib/unfinished'
 import { SubtopicView, TopicView } from './Topics'
+import { firstHop, hopped } from '../lib/windows'
 import './route.css'
 
 const zoneOf = (t: Topic) => ZONES.find((z) => z.topic === t.id)!
@@ -105,24 +106,44 @@ const SLOW = 250
 export const TURN = 2050, BOUNCE = 1200
 const WALK = 1100, GROW = 1150
 
-/** El marco verde de una carta, que la rodea desde arriba según las actividades hechas de su test: `to`, de 0 a 1. Con `hold` se queda como estaba, para que se vea avanzar al volver al mapa; `from`, por dónde va al montarse. Largo del círculo conocido, sin pathLength, que en el iPad fallaba */
-const Ring = ({ to, hold, from = to }: { to: number; hold?: boolean; from?: number }) => {
-  const [now, setNow] = useState(from)
+/** El círculo del marco, desde arriba, y su largo: conocido y sin pathLength, que en el iPad fallaba */
+const LOOP = 'M50 5.25A44.75 44.75 0 0 1 50 94.75A44.75 44.75 0 0 1 50 5.25', ROUND = 281.2
+/** Lo que dura el llenado de la entrada, en ms, a la par que route.css */
+const FILL = 900, FILLED = 'ruta/progreso'
+/**
+ * El marco verde de una carta, que la rodea desde arriba según las actividades hechas de su test: `to`, de 0 a 1. Con `hold` se queda como estaba, para que se vea avanzar al volver al mapa; `from`, por dónde va al montarse.
+ * `shine`: cada 10 segundos le pasa por encima un brillo de dos franjas, recortado con el propio trazo. `fill`: al cambiar, se vacía y se vuelve a llenar; con -1, espera vacío
+ */
+const Ring = ({ to, hold, from = to, shine, fill }: { to: number; hold?: boolean; from?: number; shine?: boolean; fill?: number }) => {
+  const [now, setNow] = useState(from), [mode, setMode] = useState(''), id = useId().replace(/\W/g, ''), filling = useRef(false)
   useEffect(() => {
     if (hold) return
-    const id = setTimeout(() => setNow(to), to === now ? 0 : 60)
+    const id = setTimeout(() => { if (!filling.current) setNow(to) }, to === now ? 0 : 60)
     return () => clearTimeout(id)
   }, [to, hold])
-  return <svg className="step-ring" viewBox="0 0 100 100" aria-hidden>{(now > 0 || to > 0) && <path d="M50 4.5A45.5 45.5 0 0 1 50 95.5A45.5 45.5 0 0 1 50 4.5" style={{ strokeDashoffset: 286 * (1 - now) }} />}</svg>
+  useLayoutEffect(() => {
+    if (!fill || fill < 0 || !to) return
+    filling.current = true
+    setNow(0); setMode('is-empty')
+    const go = setTimeout(() => { setNow(to); setMode('is-fill') }, 250), end = setTimeout(() => { filling.current = false; setMode('') }, 250 + FILL)
+    return () => { clearTimeout(go); clearTimeout(end); filling.current = false; setNow(to); setMode('') }
+  }, [fill])
+  const path = <path d={LOOP} style={{ strokeDashoffset: ROUND * (1 - (fill === -1 ? 0 : now)) }} />
+  return (
+    <svg className={`step-ring ${mode}`} viewBox="0 0 100 100" aria-hidden>{(now > 0 || to > 0) && <>
+      {path}
+      {shine && <><mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">{path}</mask><g mask={`url(#${id})`}><g transform="rotate(20 50 50)"><g className="ring-shine"><path d="M43 -40V140" /><path className="wide" d="M54 -40V140" /></g></g></g></>}
+    </>}</svg>
+  )
 }
 
 /**
  * Una carta del camino: su dibujo, su marco y su nombre. Va dentro de algo con la clase `page route`, que le da su tamaño (--big).
- * `ok`: aprobada. `past`: queda atrás, en sepia y con el marco verde. `now`: la que toca, a color. `own`: desbloqueada con perlas. `move`: 'is-turn' al superarla o 'is-grow' al llegar a ella. `part`: lo que lleva hecho; con `hold`, el marco espera para moverse. Sin `pct` no sale la nota
+ * `ok`: aprobada. `past`: queda atrás, en sepia y con el marco verde. `now`: la que toca, a color. `own`: desbloqueada con perlas. `move`: 'is-turn' al superarla o 'is-grow' al llegar a ella. `part`: lo que lleva hecho; con `hold`, el marco espera para moverse, y `fill` lo vuelve a llenar (Ring). Sin `pct` no sale la nota
  */
-export const StepCard = ({ step: s, ok, past, now, own, move = '', part, hold, pct, onClick, children }: { step: Step; ok?: boolean; past?: boolean; now?: boolean; own?: boolean; move?: string; part?: { done: number; total: number }; hold?: boolean; pct?: number; onClick?: () => void; children?: ReactNode }) => (
+export const StepCard = ({ step: s, ok, past, now, own, move = '', part, hold, fill, pct, onClick, children }: { step: Step; ok?: boolean; past?: boolean; now?: boolean; own?: boolean; move?: string; part?: { done: number; total: number }; hold?: boolean; fill?: number; pct?: number; onClick?: () => void; children?: ReactNode }) => (
   <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${own ? 'is-own' : ''} ${now ? 'now' : ''} ${move}`} onClick={onClick} aria-label={`${s.name}${ok ? ', superado' : now ? ', te toca' : past ? ', sin hacer' : own ? ', desbloqueada' : ''}${part ? `, llevas ${part.done} de ${part.total} actividades` : ''}`}>
-    <span className="step-tile" style={{ '--art': colorOf(s.topic.id) } as CSSProperties}>{(!past || move === 'is-turn') && <Ring from={part && part.done / part.total} to={move === 'is-turn' ? 1 : part ? part.done / part.total : 0} hold={hold} />}{move === 'is-turn' && <i className="step-spin" />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{children}</span>
+    <span className="step-tile" style={{ '--art': colorOf(s.topic.id) } as CSSProperties}>{(!past || move === 'is-turn') && <Ring from={part && part.done / part.total} to={move === 'is-turn' ? 1 : part ? part.done / part.total : 0} hold={hold} shine={now && !move} fill={now ? fill : undefined} />}{move === 'is-turn' && <i className="step-spin" />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{children}</span>
     {/* Con tejado, solo la que toca y los tests por hacer */}
     {(now || (s.kind === 'test' && !past) || move) && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
     <Grade pct={pct} />
@@ -272,6 +293,21 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
     return () => eye.disconnect()
   }, [next?.id, paused, zones.length])
   const back = () => next && (matchMedia('(prefers-reduced-motion: reduce)').matches ? goTo(next.id) : glide(next.id, 700))
+  /** La primera vez que se entra en cada visita (lib/windows.ts), el progreso de la carta que toca se llena desde cero. Antes de pintar, para que no se vea lleno */
+  const [fill, setFill] = useState(() => (hopped(FILLED) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : -1))
+  useLayoutEffect(() => {
+    let id = 0
+    // Se apunta cuando ya ha empezado: al tocar la pestaña, el mapa se monta otra vez
+    const enter = () => {
+      if (!ready || paused || behind || document.visibilityState !== 'visible' || hopped(FILLED) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      setFill((n) => Math.max(n, 0) + 1)
+      clearTimeout(id)
+      id = window.setTimeout(() => firstHop(FILLED), 250)
+    }
+    enter()
+    document.addEventListener('visibilitychange', enter)
+    return () => { clearTimeout(id); document.removeEventListener('visibilitychange', enter) }
+  }, [ready, paused, behind])
   /** La carta que lleva el marco de «te toca» */
   const mineId = view.phase === 'turn' || view.phase === 'walk' ? undefined : next?.id
   /** El puesto de una carta en toda la Ruta. Las que quedan antes de la actual se ven todas igual, como pasadas, se hayan hecho o las haya saltado un test; mientras avanza el camino, solo hasta la que se deja */
@@ -337,7 +373,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
                 const ok = isDone(completed, s.id), mine = s.id === mineId, move = moving(s.id), past = !mine && (ok || rank(s) < upTo), own = !past && lessonKey(s.id) in view.s.pearls, part = past ? undefined : share(s.id)
                 return (
                   <li key={s.id} id={`paso-${s.id}`} style={spot(points[i][k], zone)}>
-                    <StepCard step={s} ok={ok} past={past} now={mine} own={own} move={move} part={part} hold={!move && (paused || behind)} pct={completed[s.id]} onClick={() => tap(s)}>{past && dot(s.id)}</StepCard>
+                    <StepCard step={s} ok={ok} past={past} now={mine} own={own} move={move} part={part} hold={!move && (paused || behind)} fill={fill} pct={completed[s.id]} onClick={() => tap(s)}>{past && dot(s.id)}</StepCard>
                   </li>
                 )
               })}

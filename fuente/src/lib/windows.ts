@@ -26,7 +26,9 @@ export function shown(id: string, last = false) {
   const v = visit()
   save({ ...v, shown: v.shown.includes(id) ? v.shown : [...v.shown, id], full: v.full || last })
 }
-/** Si es la primera vez en esta visita que se toca esa pestaña de la barra de abajo; lo apunta */
+/** Si ya se ha visto en esta visita, sin apuntar nada */
+export const hopped = (id: string) => !!visit().hops?.includes(id)
+/** Si es la primera vez en esta visita que se toca esa pestaña de la barra de abajo, o que se ve otra animación de una sola vez; lo apunta */
 export function firstHop(tab: string) {
   const v = visit(), hops = v.hops ?? []
   if (hops.includes(tab)) return false
