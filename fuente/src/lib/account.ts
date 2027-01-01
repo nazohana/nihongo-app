@@ -15,7 +15,7 @@ import {
 } from 'firebase/auth'
 import { getFirestore, connectFirestoreEmulator, doc, runTransaction, writeBatch, collection, getDoc, getDocs, limit, query, startAfter, setDoc, where, serverTimestamp, type Firestore } from 'firebase/firestore/lite'
 import { addMonths } from './badges'
-import { CLOUD, EMULATOR } from './cloudConfig'
+import { CLOUD, EMULATOR, USAGE_ON } from './cloudConfig'
 import { goToGoogle, googleReturn } from './google'
 import { creditFriend, INVITE_MAX, inviteLinks } from './invite'
 import { merge } from './merge'
@@ -66,6 +66,12 @@ export const accountsEnabled = !!CLOUD
 export const hasAccount = () => !!account.uid
 /** La base de datos, para quien ha entrado en su cuenta */
 export const accountDb = () => (auth?.currentUser ? db : undefined)
+
+/** Para medir el uso (usage.ts), que también se hace sin cuenta: la base de datos, quién ha entrado y cuándo cambia */
+export const cloudDb = (): Firestore | undefined => db
+export const cloudUid = () => auth?.currentUser?.uid
+const userListeners = new Set<(uid?: string) => void>()
+export const onCloudUser = (fn: (uid?: string) => void) => { userListeners.add(fn) }
 
 let app: FirebaseApp
 let auth: Auth
@@ -343,6 +349,7 @@ export const deleteAccount = (password?: string) => attempt(async () => {
   try {
     await running
     await clearReminders(db, user.uid, true)
+    if (USAGE_ON) await setDoc(doc(db, 'uso_baja', user.uid), { at: serverTimestamp() })
     const batch = writeBatch(db)
     ;[doc(db, 'users', user.uid), doc(db, 'invitados', user.uid), ...rankingRefs(db, user.uid)].forEach((r) => batch.delete(r))
     await batch.commit()
@@ -367,6 +374,7 @@ export function startAccount() {
   onAuthStateChanged(auth, (user) => {
     if (user) adopt(user)
     setLive({ checked: true, signedIn: !!user, google: !!user && !user.providerData.some((p) => p.providerId === 'password') })
+    userListeners.forEach((l) => l(user?.uid))
     void syncAccount()
   })
   const g = googleReturn

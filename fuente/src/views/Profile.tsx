@@ -22,6 +22,7 @@ import { ZONES } from '../data/route'
 import { discovered } from '../lib/route'
 import { AccountSection } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
+import { useView } from '../lib/usage'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
 
@@ -38,6 +39,12 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
     document.querySelector('.profile-parts')?.scrollIntoView({ block: 'center' })
   }, [part])
 
+  useView(review, 'Perfil', 'Repaso')
+  useView(badges, 'Perfil', 'Badges')
+  useView(calendar, 'Perfil', 'Calendario')
+  useView(!!shop, 'Perfil', 'Tienda')
+  useView(!!part, 'Perfil', PARTS.find((p) => p.id === part)?.title ?? '')
+  useView(terms, 'Perfil', 'Términos')
   useBack(review, () => setReview(false))
   useBack(badges, () => setBadges(false))
   useBack(calendar, () => setCalendar(false))

@@ -5,6 +5,7 @@ import { SONGS } from '../data/songs'
 import { useBack } from '../lib/back'
 import { OWNER, OWNER_EMAIL } from '../lib/owner'
 import { toPlain } from '../lib/reading'
+import { USAGE_ON } from '../lib/cloudConfig'
 import { REMINDERS_ON } from '../lib/reminders'
 import { Rules } from './Rules'
 import './terms.css'
@@ -61,7 +62,8 @@ export function Terms({ onClose }: { onClose: () => void }) {
 
           <h3>6. Tratamiento de datos</h3>
           <h4>Qué datos se guardan</h4>
-          <p>El nombre y la foto que elijas para tu perfil, tus ajustes y tu progreso: tests, aciertos, días y tiempo de estudio, repaso, duelos, perlas y premios, y lo que respondas si la aplicación te pregunta por su dificultad, con la fecha y la nota de esos tests. Todo se guarda en tu dispositivo. Para ver el resultado de tu primer test hace falta una cuenta gratuita. Si la creas, se guardan también en ella, junto con tu correo y un número al azar por cada dispositivo, para no contar dos veces lo mismo; sin cuenta, Nekongo no recibe estos datos. La aplicación no lleva publicidad ni herramientas de seguimiento.</p>
+          <p>El nombre y la foto que elijas para tu perfil, tus ajustes y tu progreso: tests, aciertos, días y tiempo de estudio, repaso, duelos, perlas y premios, y lo que respondas si la aplicación te pregunta por su dificultad, con la fecha y la nota de esos tests. Todo se guarda en tu dispositivo. Para ver el resultado de tu primer test hace falta una cuenta gratuita. Si la creas, se guardan también en ella, junto con tu correo y un número al azar por cada dispositivo, para no contar dos veces lo mismo; sin cuenta, Nekongo no recibe estos datos. {USAGE_ON ? 'La aplicación no lleva publicidad ni herramientas de seguimiento de terceros.' : 'La aplicación no lleva publicidad ni herramientas de seguimiento.'}</p>
+          {USAGE_ON && <p>Solo si das permiso, con cuenta o sin ella, Nekongo mide también cómo usas la aplicación: las pantallas que abres, los botones que tocas, cuántas veces y cuánto tiempo, tu tipo de dispositivo, tu nivel, tu racha y tus ajustes. Van con el identificador de tu cuenta o, sin ella, con uno al azar, y nunca con tu nombre, tu correo ni tus respuestas. Sirven para obtener estadísticas, agrupar a los usuarios según cómo usan la aplicación y mejorarla; no se usan para publicidad. Una tarea automática de Nekongo en Google Apps Script los pasa a unos archivos privados de Google Drive. Se borran a los 25 meses, o antes si retiras el permiso en Ajustes o borras la cuenta.</p>}
           <h4>Para qué se utilizan</h4>
           <p>En tu dispositivo sirven para que la aplicación funcione y para mostrarte tus propias estadísticas. La aplicación también analiza en él tus días de estudio para adaptar el número de preguntas de los tests a tu ritmo: ese cálculo se hace en tu dispositivo y no se envía a Nekongo ni a nadie. También mira en él la nota de tus últimos tests, para darte ánimos y preguntarte por la dificultad si no han ido bien. Los datos de tu cuenta se utilizan solo de forma interna: para prestarte el servicio, obtener estadísticas y mejorar la aplicación a partir de ellas.</p>
           <h4>Con quién se comparten</h4>

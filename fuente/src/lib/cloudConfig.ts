@@ -16,6 +16,8 @@ const PROD: CloudConfig | null = {
 
 /** Con VITE_EMULATOR=1 se usa el emulador local de Firebase (pruebas). */
 export const EMULATOR = !!import.meta.env.VITE_EMULATOR
+/** Medir el uso de la app (lib/usage.ts). Antes de encenderlo: publicar las reglas de `uso` y `uso_baja` y poner en marcha scripts/uso.gs */
+export const USAGE_ON = EMULATOR
 export const CLOUD: CloudConfig | null = EMULATOR
   ? { apiKey: 'demo', projectId: 'demo-nihongo', authDomain: 'demo-nihongo.firebaseapp.com', appId: 'demo', messagingSenderId: '0', googleClientId: 'demo-client' }
   : PROD

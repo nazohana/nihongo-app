@@ -86,6 +86,28 @@ service cloud.firestore {
         && request.resource.data.at is int;
     }
 
+    // Uso de la app (src/lib/usage.ts), solo de quien da permiso. Se puede mandar, no leer. Con cuenta, `u` es la suya; sin ella, un identificador al azar.
+    // Una sesión sin cuenta pasa a la cuenta con la que se entra. Las pasa a Drive y las borra fuente/scripts/uso.gs, que no pasa por estas reglas.
+    match /uso/{id} {
+      function who(u) {
+        return u is string && (u.matches('a-[a-z2-7]{20}') || (request.auth != null && u == request.auth.uid));
+      }
+      allow create, update: if id.matches('[a-z2-7]{20}')
+        && request.resource.data.keys().hasAll(['u', 'fin', 'data', 'at'])
+        && request.resource.data.keys().hasOnly(['u', 'fin', 'data', 'at'])
+        && who(request.resource.data.u)
+        && (resource == null || who(resource.data.u))
+        && request.resource.data.fin is int
+        && request.resource.data.data is string && request.resource.data.data.size() <= 30000
+        && request.resource.data.at == request.time;
+    }
+    // Quien retira el permiso o borra su cuenta: uso.gs borra lo suyo
+    match /uso_baja/{u} {
+      allow create, update: if (u.matches('a-[a-z2-7]{20}') || me(u))
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time;
+    }
+
     // Invitaciones: el invitado apunta una sola vez quién le invitó y ocupa una de sus 10 plazas. Solo lleva identificadores al azar.
     match /invitados/{uid} {
       allow get, delete: if me(uid);

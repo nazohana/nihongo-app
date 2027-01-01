@@ -1,3 +1,5 @@
+import { useView } from '../lib/usage'
+import { UsageAsk } from '../components/UsageAsk'
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
@@ -51,6 +53,8 @@ const imgOf = (s: Subtopic) => (patternOf(s.id) ? cutOf(s.id) : s.words ? `./cov
 const headOf = (s: Subtopic) => (s.words || patternOf(s.id) ? imgOf(s) : `./heads/${s.id}.webp`)
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para la ruta.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
 
+/** Cómo se llama cada sección en el dashboard de uso */
+const SCREENS: Record<Section, string> = { karaoke: 'Karaoke', historietas: 'Historietas', favoritos: 'Favoritos', misiones: 'Misiones', japon: 'Conoce Japón', leyendas: 'Mitología e historia', vocabulario: 'Vocabulario', alfabetos: 'Alfabetos', hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji', N5: 'Practicar N5', N4: 'Practicar N4' }
 /** Secciones que se abren desde los headers de Home */
 type Section = WeeklyPlace | 'favoritos' | 'misiones' | 'japon' | 'leyendas' | 'vocabulario' | 'alfabetos' | Script | 'N5' | 'N4'
 
@@ -75,6 +79,10 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
   useEffect(() => { if (section && !topic) scroller()?.scrollTo(0, inner.current) }, [section, topic])
   const openTopic = (t: Topic) => { (section ? inner : spot).current = scroller()?.scrollTop ?? 0; setTopic(t) }
   const openSection = (s: Section) => () => { spot.current = scroller()?.scrollTop ?? 0; inner.current = 0; setSection(s) }
+  useView(!!section, 'Home', section ? SCREENS[section] : '')
+  useView(!!topic, 'Home', topic?.id === TRAVEL ? 'Viajes' : 'Tema N4')
+  useView(!!sub, 'Home', topic?.id === TRAVEL ? 'Viajes: frases' : 'Lección N4')
+  useView(finding, 'Home', 'Buscador')
   useBack(!!section, () => setSection(null))
   useBack(!!topic, () => setTopic(null))
   useBack(!!sub, () => setSub(null))
@@ -144,6 +152,7 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
       <NextStop start={start} onOpen={onRoute} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       {accountsEnabled && <StreakOffer />}
+      <UsageAsk />
       <MiniPill place="historia" />
       {/* Los headers a todo el ancho (misiones, reels y gangas) nunca van seguidos: siempre hay tarjetas entre ellos */}
       <AlphabetsSection onScript={(id) => openSection(id)()} onOpen={openSection('alfabetos')} />
