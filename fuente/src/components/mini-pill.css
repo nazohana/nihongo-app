@@ -53,10 +53,13 @@
 }
 @media (prefers-reduced-motion: reduce) { .pill-ask { transition: none; } .pill-end .animo, .pill-says { animation: none; } }
 /* En los reels, a toda la pantalla, sin tarjeta y siempre en una columna */
-.mini-pill.full { height: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
-.full .pill-ask { box-sizing: border-box; height: 100%; grid-template-columns: 1fr; grid-template-rows: 1fr auto; align-items: stretch; gap: 20px; padding: 12px 0 0; }
+.mini-pill.full { --gap-max: clamp(24px, 5.5dvh, 64px); height: 100%; margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+.full .pill-ask { box-sizing: border-box; height: 100%; grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center; align-items: stretch; gap: var(--gap, var(--gap-max)); padding: 12px 0 0; }
+/* Pregunta y respuestas juntas, con 24 a 64px entre ellas, y el conjunto centrado. En un minijuego, el botón sigue abajo */
+.full.gaming .pill-ask { grid-template-rows: 1fr auto; gap: 20px; }
+.full.gaming .pill-text { justify-content: center; }
 .full h2 { font-size: min(var(--title-big), 10cqw); }
-.full .pill-sign { --fit: 88cqw; flex: 1; font-size: min(150px, var(--fit) / var(--n), 24vh); }
+.full .pill-sign { --fit: 88cqw; flex: none; font-size: min(150px, var(--fit) / var(--n), 24vh); }
 .full .pill-sign:not([lang]) { --fit: 150cqw; }
 .full .pill-sign:has(ruby) { font-size: min(110px, var(--fit) / var(--n), 16vh); }
 .full .pill-options .card { min-height: clamp(56px, 10vh, 84px); }
@@ -103,8 +106,9 @@
 .full.test .pill-sign.long { display: block; align-content: center; font-size: min(42px, 9.4cqw, 5.2vh); line-height: 1.35; text-wrap: balance; }
 .full.test .pill-sign.long:has(ruby) { line-height: 1.75; }
 .pill-context { margin: 8px 0 0; text-align: center; font-weight: 500; font-size: max(14px, calc(17px + var(--fs, 0px))); line-height: 1.35; }
-.mini-pill .listen { flex: 1; justify-content: center; margin: 12px 0 0; }
-.full.test .panels { flex: 1 1 0; min-height: 0; margin: 14px 0 0; }
+.mini-pill .listen { flex: none; justify-content: center; margin-top: 20px; }
+.mini-pill .listen:not(.listen-duo) { margin-bottom: 0; }
+.full.test .panels { flex: none; margin: 14px 0 0; }
 .full.test .panels:has(+ .pill-sign) + .pill-sign { flex: none; margin-top: 12px; }
 .full.test .panels + .pill-sign.long { font-size: min(26px, 6cqw, 3.6vh); }
 .pill-options.stack { grid-template-columns: 1fr; gap: 10px; }
@@ -121,7 +125,8 @@
 .full.test .panels ~ .pill-context { margin-top: 4px; }
 /* Pantallas bajas: desde más arriba y todo más junto */
 @media (max-height: 830px) {
-  .full.test .pill-ask { gap: 12px; padding-top: 0; }
+  .full.test .pill-ask { padding-top: 0; }
+  .full.test.gaming .pill-ask { gap: 12px; }
   .full.test .pill-sign { margin-top: 6px; font-size: min(150px, var(--fit) / var(--n), 13vh); }
   .full.test .pill-sign.long { font-size: min(38px, 6.6cqw, 4vh); }
   .full.test .pill-options { gap: 8px; }
@@ -142,10 +147,9 @@
 .mini-pill.full .pill-text h2:has(.ro) { line-height: 1.9; }
 .full .pill-over { flex: none; }
 .full .pill-over > :first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Sin nada debajo del titular, va en medio */
-.full.solo .pill-text h2 { margin-block: auto; }
-.mini-pill.full .panels { min-height: calc(min(26vh, 60cqw) * var(--sq, 1)); }
-.mini-pill.full .panels-3 { min-height: 31cqw; }
+.mini-pill.full .panels { height: calc(min(30vh, 82cqw) * var(--sq, 1)); }
+.mini-pill.full .panels-2 { height: calc(min(34vh, 48cqw) * var(--sq, 1)); }
+.mini-pill.full .panels-3 { height: 31cqw; }
 .mini-pill.full .pill-options.pics .pic { height: calc(min(38cqw, 17vh) * var(--sq, 1)); }
 .mini-pill.full .pill-ask:has(.pics) .pill-sign:not(.long) { font-size: calc(min(80px, var(--fit) / var(--n), 9.5vh) * var(--sq, 1)); }
 .mini-pill.full.history .pill-sign:not(.long) { font-size: calc(min(96px, var(--fit) / var(--n), 14vh) * var(--sq, 1)); }
@@ -161,7 +165,7 @@
 /* Minijuegos (GameAct.tsx): el dibujo va sobre papel, encogido por MiniPill.tsx hasta caber, y el botón donde las respuestas */
 .gaming .pill-text { gap: 0; }
 .gaming h2 .mini-play { position: static; box-sizing: border-box; width: 36px; height: 36px; margin: 0 0 0 8px; padding: 0; vertical-align: middle; opacity: 1; border: 2px solid var(--ink); border-radius: 50%; background: #ffedb0; }
-.pill-game { position: relative; flex: 1; min-height: 0; margin-top: 12px; }
+.pill-game { position: relative; flex: 1; min-height: 0; margin-top: 24px; }
 .pill-paper { position: absolute; top: 0; left: 0; box-sizing: border-box; width: 100%; padding: 14px; transform-origin: 0 0; border: var(--border); border-radius: 12px; background: var(--bg); box-shadow: var(--shadow); color: var(--ink); text-align: center; }
 .pill-paper .game { margin-top: 0; }
 .pill-paper .game-list { grid-template-columns: repeat(2, 1fr); margin-bottom: 14px; }
