@@ -194,7 +194,7 @@ export function Rules() {
         <li>Quien rechaza un reto no pierde nada, pero quien lo envió gana <Xp n={DUEL_DECLINED} /> y un omamori, haya hecho ya su test o no.</li>
         <li>Si a un reto respondes «Ahora no», te espera en Perfil: tienes {DUEL_HOURS} horas desde ese momento para aceptarlo y hacer el test. Si no respondes, cuenta como rechazado.</li>
         <li>El test suma también su experiencia normal y cuenta como día de estudio. En lugar del omamori de un test, recibes el del duelo al terminar el duelo, ganes o pierdas. Si no haces el test, no hay omamori, salvo que rechacen tu reto. Es verde.</li>
-        <li>Puedes tener varios duelos a la vez, pero solo uno con cada rival. Puedes retar a cualquiera con el que no hayas tenido ya un duelo esa semana, y un reto tuyo rechazado también cuenta.</li>
+        <li>Mientras estés en un duelo no puedes retar a nadie, pero otros rivales sí pueden retarte a ti, así que puedes tener varios a la vez, uno como máximo con cada rival. Cuando no estés en ninguno, puedes retar a cualquiera con el que no hayas tenido ya un duelo esa semana, y un reto tuyo rechazado también cuenta.</li>
         <li>Los puntos cuentan para el nivel y para el ranking del mes. Si bajas de nivel conservas sus premios, pero no se repiten al volver a subir.</li>
       </ul>
 

@@ -10,7 +10,7 @@ import { ZONES, zoneOfTheme, type Zone } from '../data/route'
 import { addDays, dayName, weekOf } from '../lib/badges'
 import { isMoreDone, missionSpec, moreKey, moreSpec, songSpec, storySpec } from '../lib/extras'
 import { aceOf, catSpec, looks, missionsOf, myDuels, scriptSpec, unlockKeys, weeklyCat, weeklyScript, worstStep, zoneAfter, type Mission } from '../lib/missions'
-import { duelTest, liveDuels } from '../lib/duels'
+import { duelTest, inDuel, liveDuels } from '../lib/duels'
 import { askBuy } from '../lib/pearls'
 import { patternOf } from '../lib/pattern'
 import { topicsOf } from '../data/topics'
@@ -86,8 +86,8 @@ function missionCard({ kind, id, goal, done, since }: Mission, state: State, wee
       return { tag: 'Ruta', img: `./cards/zona-${zone.id}.webp`, title: after ? `Avanza hasta la siguiente lección en ${zone.name}` : `Supera la ruta de ${zone.name}`, text: `Aprueba el ${testName(topic)}: «${topic.title}».`, onOpen: onRoute }
     }
     if (kind === 'duelo') {
-      const live = liveDuels(state.duels).find((d) => d.by === 'yo'), last = myDuels(state, week, since)[0]
-      const text = done ? '¡Has ganado el duelo!' : live ? (live.mine ? `Esperando el resultado de ${live.rival.name}.` : `Haz tu test contra ${live.rival.name}.`) : last?.end ? (last.declined ? `${last.rival.name} no ha aceptado. Reta a otro rival.` : `Esta vez no ha podido ser contra ${last.rival.name}. Reta a otro rival.`) : 'Elige un rival y acierta más preguntas en el test.'
+      const live = liveDuels(state.duels).find((d) => d.by === 'yo'), busy = inDuel(state.duels), last = myDuels(state, week, since)[0]
+      const text = done ? '¡Has ganado el duelo!' : live ? (live.mine ? `Esperando el resultado de ${live.rival.name}.` : `Haz tu test contra ${live.rival.name}.`) : busy ? `Podrás retar cuando termine tu duelo con ${busy.rival.name}.` : last?.end ? (last.declined ? `${last.rival.name} no ha aceptado. Reta a otro rival.` : `Esta vez no ha podido ser contra ${last.rival.name}. Reta a otro rival.`) : 'Elige un rival y acierta más preguntas en el test.'
       return { tag: 'Ranking', img: './duelo/vs.webp', art: patternOf('t07'), title: '¡Reta a otro jugador en el ranking y gana!', text, onOpen: () => (live && !live.mine ? start(duelTest(live)) : onRanking()) }
     }
     if (kind === 'alfabeto') {
