@@ -1,0 +1,27 @@
+/* Teoría entre preguntas (Theory.tsx): sobre la trama de los Reels y de los tests, con sus dos ejemplos en papel. --k: lo que encoge para caber */
+.theory { --k: 1; touch-action: pan-y; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden auto; scrollbar-width: none; color: var(--cream); text-align: center; }
+.theory::-webkit-scrollbar { display: none; }
+.theory-body { width: 100%; max-width: 620px; margin: auto; }
+.theory-over { margin: 0 0 8px; color: #ffd84d; font-weight: 700; font-size: max(13px, calc(16px + var(--fs, 0px))); line-height: 1.3; }
+.theory h2, .reel .theory h2 { margin: 0; color: inherit; font: var(--font-big); font-size: calc(var(--title-big) * var(--k)); line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
+.theory h2:has(ruby, .ro) { line-height: 1.6; }
+.theory rt { color: inherit; }
+.theory-text { margin: calc(14px * var(--k)) 0 0; font-size: calc(max(17px, 19px + var(--fs, 0px)) * var(--k)); font-weight: 500; line-height: 1.5; text-wrap: pretty; }
+.theory-text:has(ruby) { line-height: 1.75; }
+.theory-text:has(.ro) { line-height: 1.9; }
+.theory ul { display: grid; gap: calc(12px * var(--k)); margin: calc(24px * var(--k)) 0 0; padding: 0; list-style: none; }
+.theory li { display: grid; gap: 2px; padding: calc(12px * var(--k)) 16px; border: var(--border); border-radius: 12px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); }
+.theory li b { font-size: calc(max(18px, 22px + var(--fs, 0px)) * var(--k)); font-weight: 700; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.theory li span { text-wrap: balance; }
+.theory li > span { color: var(--paper-muted, var(--muted)); font-size: calc(max(15px, 17px + var(--fs, 0px)) * var(--k)); line-height: 1.35; }
+
+/* En un test llena la página, con el aviso al pie */
+.theory.in-test { padding: 12px 20px max(16px, env(safe-area-inset-bottom)); }
+.theory-hint { flex: none; align-self: center; min-height: 44px; margin-top: 8px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; font-weight: 500; font-size: max(12px, calc(13.5px + var(--fs, 0px))); }
+
+@media (min-width: 720px) {
+  .theory-text { font-size: calc(max(20px, 24px + var(--fs, 0px)) * var(--k)); }
+  .theory li b { font-size: calc(max(22px, 28px + var(--fs, 0px)) * var(--k)); }
+  .theory li > span { font-size: calc(max(17px, 20px + var(--fs, 0px)) * var(--k)); }
+}
+.reel-in:has(> .theory) { width: min(620px, 100%); }

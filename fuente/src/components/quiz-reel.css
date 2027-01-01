@@ -3,7 +3,7 @@
 :root { --paper-muted: var(--muted); }
 .as-reel::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, rgb(var(--shade)) 36%, rgb(var(--shade) / .45) 58%); background-color: rgb(var(--shade) / .25); transition: background-color .25s ease-out; }
 /* Detrás de frases con furigana o de letra pequeña, la trama casi no se ve: se tiene que leer bien. Con dibujos, botones o una sola palabra enorme, a la mitad */
-.as-reel:has(.quiz-pane:not([inert]) :is(.prompt:not(.prompt-big), .context, .act-label[lang], .word-line, .quiz-body > .answers-label, .lyrics, .song-head, .talk-tool))::before { background-color: rgb(var(--shade) / .5); }
+.as-reel:has(.quiz-pane:not([inert]) :is(.prompt:not(.prompt-big), .context, .act-label[lang], .word-line, .quiz-body > .answers-label, .lyrics, .song-head, .talk-tool, .theory))::before { background-color: rgb(var(--shade) / .5); }
 .as-reel > .quiz-head { --muted: #fff6e6; color: var(--cream); }
 .as-reel > .quiz-head .muted { font-weight: 700; font-variant-numeric: tabular-nums; }
 .as-reel > .quiz-head .icon-btn { color: var(--ink); }
