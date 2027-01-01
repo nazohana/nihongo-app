@@ -1,6 +1,6 @@
 import { startSkeletons } from './lib/skeleton'
 import './components/skeleton.css'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Quiz, type QuizSpec } from './components/Quiz'
 import { TopicsTab } from './views/Topics'
 import { RouteTab } from './views/Route'
@@ -36,7 +36,6 @@ import { ComicReader } from './components/Comic'
 import { InviteModal } from './components/Invite'
 import { arrival } from './lib/invite'
 import { ReelsFeed } from './components/ReelsFeed'
-import { watchTopTone } from './lib/topTone'
 import { endNews, shown } from './lib/windows'
 import { MissionIntro } from './components/Mission'
 import { LegendReader } from './components/Legend'
@@ -88,8 +87,6 @@ export default function App({ ready }: { ready: boolean }) {
   const openPath = () => setPath(true)
   const closePath = () => setPath(false)
   useEffect(startBack, [])
-  const topbar = useRef<HTMLElement>(null)
-  useEffect(() => watchTopTone(topbar.current!), [])
   useEffect(() => { if (ready) return startSkeletons() }, [ready])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   useEffect(() => { if (tab === 'ruta') markSeen(ROUTE_SEEN) }, [tab])
@@ -150,7 +147,7 @@ export default function App({ ready }: { ready: boolean }) {
     <RomajiOn value={romaji}>
     <div className={`app ${furigana ? '' : 'no-furigana'}`}>
       {/* En los Reels no sale */}
-      <header className="topbar" ref={topbar} hidden={tab === 'reels'}><LevelChip onClick={openPath} place={tab} /><StreakChip onClick={openStreak} /><ReviewChip onClick={openReview} /><PearlChip onClick={() => openShop()} /></header>
+      <header className="topbar" hidden={tab === 'reels'}><LevelChip onClick={openPath} place={tab} /><StreakChip onClick={openStreak} /><ReviewChip onClick={openReview} /><PearlChip onClick={() => openShop()} /></header>
       {/* Cada pestaña se queda montada (oculta) para volver al mismo punto: tema, subtema y scroll. */}
       {TABS.filter((t) => visited.has(t.id)).map((t) => (
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
