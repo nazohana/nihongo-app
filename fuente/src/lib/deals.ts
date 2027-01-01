@@ -69,8 +69,8 @@ interface Kind {
 const boosted = (s: State) => { const n = boostTaken(s.pearls); return n && `Ya tienes X${n}` }
 /** Van en este orden. Uno nuevo se añade aquí, en DealId y en DEAL_OFF; si `need` se cumple, entra solo en el lugar del que menos falta hace. */
 const PRODUCTS: Record<DealId, Kind> = {
-  // Comida para quien te acompaña, solo cuando tiene hambre
-  comida: { need: (_, s) => !!careOf(s)?.hunger, item: (s, today) => (careOf(s, today) ? foodProduct(FOODS[0], s, today) : null) },
+  // Comida para quien te acompaña, solo cuando tiene hambre de verdad: el día de hoy, aún sin practicar, no basta, o la ganga iría y vendría cada día
+  comida: { need: (_, s) => { const c = careOf(s); return !!c && c.hunger > (c.studied ? 0 : 1) }, item: (s, today) => (careOf(s, today) ? foodProduct(FOODS[0], s, today) : null) },
   x2: { usual: true, need: (n) => n.rank, item: () => boostProduct(2), off: boosted },
   x3: { need: (n) => n.rank, item: () => boostProduct(3), off: boosted },
   pieza: { usual: true, need: (n) => n.puzzle, item: (s, today) => { const first = pieceOffers(s, weekOf(today)).find((o) => !o.sold); return first ? pieceProduct(first) : null } },

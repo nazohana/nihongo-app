@@ -1,6 +1,6 @@
 /**
  * Cuidado de los espíritus. El estado es uno para todos: el hambre, la comida guardada y el ánimo pasan a quien se elija de foto, así que cambiar ni cura ni empeora.
- * En cuanto se practica, se le pasa toda el hambre; con más días seguidos mejora: contento, muy contento (GOOD_STREAK) y entusiasmado (GREAT_STREAK). Cada día seguido sin practicar se come una ración guardada; si no hay, pasa un día de hambre más y pone peor cara.
+ * En cuanto se practica, se le pasa toda el hambre; con más días seguidos mejora: contento, muy contento (GOOD_STREAK) y entusiasmado (GREAT_STREAK). Cada día seguido sin practicar, contando el de hoy hasta que se practica, se come una ración guardada; si no hay, pasa un día de hambre más y pone peor cara.
  * Un mal examen lo deja tocado solo ese día, o hasta que coma. Cada ración quita un día de hambre. Dársela también lo pone muy contento ese día, aunque no se practique. Nunca se muere ni se pierde: solo cambia de ánimo.
  * Nada de esto se guarda aparte: sale de los días, los exámenes y State.pearls, así que se sincroniza solo. Claves:
  *   espiritu/<at>/<id de foto>   desde cuándo acompaña ese espíritu («gato», el de la app); la primera es también desde cuándo hay que cuidarlos; siempre 0 perlas
@@ -88,8 +88,8 @@ function stateOf(s: Source, today: string): Omit<Care, keyof Spirit> {
         else { stock++; fed = true }
       }
       if (!eats) continue
-      // El de hoy todavía no ha terminado: hay tiempo de practicar
-      if (d < today && d > first && !practiced.has(d)) add(1)
+      // El de hoy también cuenta hasta que se practica: entonces se le pasa
+      if (d > first && !practiced.has(d)) add(1)
       const eaten = Math.min(stock, hunger)
       stock -= eaten; add(-eaten)
     }
