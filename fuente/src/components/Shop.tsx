@@ -36,7 +36,7 @@ import { fedOf, sceneMs, sceneOf, type Fed } from '../lib/animos'
 import { Screen } from './AfterTest'
 import { Animo, loadScene } from './Animo'
 import { SPIRIT_BG, type Mood, type SpiritKind } from '../data/spirits'
-import { Face } from './Face'
+import { Face, SpiritBody } from './Face'
 import { dot, dotted } from '../lib/dot'
 import { showSnack } from './Snackbar'
 import { HeroHeader, ImgTag, SectionHero } from './ui'
@@ -500,7 +500,7 @@ function Buy({ p, onPlace }: { p: Product; onPlace: (id: 'karaoke' | 'historieta
               <span className="sub-img"><img src={p.img} alt="" draggable={false} /><ImgTag text="Tuya" /></span>
               <span className="sub-body"><span className="li-title"><Ja text={p.title} /></span><span className="sub-desc">{dot(p.item.es)}</span></span>
             </span>
-          ) : p.boost ? <BoostPrize n={p.boost} /> : p.loose === 'protector' ? <Daruma /> : <span className={`shop-art big ${p.puzzle ? '' : 'medal-pop'}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : p.photo ? <span className="spirit-big"><Face photo={p.photo} /></span> : p.loose && !p.after ? <LooseBig id={p.loose} mark={p.sign} /> : <img src={p.after ?? p.img} alt="" draggable={false} />}</span>}
+          ) : p.boost ? <BoostPrize n={p.boost} /> : p.loose === 'protector' ? <Daruma /> : <span className={`shop-art big ${p.puzzle ? '' : 'medal-pop'}`}>{p.puzzle ? <Stone week={p.puzzle.week} count={p.puzzle.n} fresh still /> : p.photo ? <SpiritBody photo={p.photo} /> : p.loose && !p.after ? <LooseBig id={p.loose} mark={p.sign} /> : <img src={p.after ?? p.img} alt="" draggable={false} />}</span>}
           {!p.boost && <h2>{p.done ?? (p.item ? '¡Es tuya!' : '¡Es tuyo!')}</h2>}
           <p className="party-text">{p.thanks}</p>
         </div>

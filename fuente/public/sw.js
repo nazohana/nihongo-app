@@ -38,8 +38,7 @@ const MISSION = ['jizo', 'fuji', 'onsen', 'templo', 'pagoda', 'arrozal', 'cedros
 const TALES = ['maneki', 'jinja', 'namahage', 'onsen', 'taue', 'inari', 'tengu', 'yatai', 'miyajima', 'tanuki', 'yabusame', 'urashima'].flatMap((t) => [1, 2, 3, 4, 5, 6].map((n) => './relatos/' + t + '-' + n + '.webp'))
 // Espíritus (src/data/spirits.ts), sus piedras y su comida
 const SPIRITS = [
-  ...['neko', 'carpa', 'daruma', 'kasa', 'tambor', 'taza', 'abanico', 'sandalia', 'kotatsu', 'piedra', 'peonza', 'kokeshi', 'espejo', 'pincel', 'cojin', 'pergamino', 'abaco', 'bento', 'temari', 'campanilla', 'kendama', 'furoshiki', 'tetera', 'zorro', 'farolillo', 'armadura', 'mortero'].flatMap((s) => ['desmayado', 'enfermo', 'triste', 'hambre', 'tocado', 'receloso', 'contento', 'feliz', 'flipando'].flatMap((m) => [s + '/' + m, s + '/suelto/' + m])),
-  ...['carpa', 'daruma', 'kasa', 'tambor', 'taza', 'abanico'].map((s) => s + '/cuerpo'),
+  ...['neko', 'carpa', 'daruma', 'kasa', 'tambor', 'taza', 'abanico', 'sandalia', 'kotatsu', 'piedra', 'peonza', 'kokeshi', 'espejo', 'pincel', 'cojin', 'pergamino', 'abaco', 'bento', 'temari', 'campanilla', 'kendama', 'furoshiki', 'tetera', 'zorro', 'farolillo', 'armadura', 'mortero'].flatMap((s) => [s + '/cuerpo', ...['desmayado', 'enfermo', 'triste', 'hambre', 'tocado', 'receloso', 'contento', 'feliz', 'flipando'].flatMap((m) => [s + '/' + m, s + '/suelto/' + m])]),
   'piedras/kami', 'piedras/yokai', 'pieza', ...['dango', 'onigiri'].map((f) => 'comida/' + f),
 ].map((n) => './spirits/' + n + '.webp')
 /** El animal de cada zona de la Ruta: en su header de Home y en la lista de zonas */

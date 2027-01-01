@@ -1,7 +1,7 @@
 """Recorta las láminas de los espíritus, dibujadas sobre un color liso o ya sin fondo (plantilla de los textos para generarlas, en prompts.txt), y las deja en public/spirits.
   python3 scripts/espiritus.py caras    <lámina.png> <id> <#fondo del avatar>   3x3: una cara por ánimo, en el orden de MOODS
   python3 scripts/espiritus.py contento <lámina.png> <id> <#fondo> [1 2 3]      3x2: seis poses de «contento», y las tres que se quedan; iguala su color al de feliz.webp
-  python3 scripts/espiritus.py cuerpos  <lámina.png> <id> <id> …                3x2: de cuerpo entero, uno por hueco, para la invocación; «-» se salta el hueco
+  python3 scripts/espiritus.py cuerpos  <lámina.png> <id> <id> …                3x2, o 3x1 con tres: de cuerpo entero, uno por hueco, para cuando se consigue; «-» se salta el hueco
   python3 scripts/espiritus.py piedras  <lámina.png> <id> <id>                  dos piedras, una en cada mitad, sobre azul #0000FF
   python3 scripts/espiritus.py comidas  <lámina.png>                            3x2: SHEET (las que ya no se venden, a None), sobre azul #0000FF
   python3 scripts/espiritus.py comida   <lámina.png> <id>                       una sola, sobre azul #0000FF
@@ -188,7 +188,7 @@ if __name__ == '__main__':
     if kind == 'caras': moods(sheet, *rest)
     elif kind == 'contento': happy(sheet, *rest)
     elif kind == 'cuerpos':
-        for (im, _), id in zip(figures(Image.open(sheet), 3, 2), rest):
+        for (im, _), id in zip(figures(Image.open(sheet), 3, 1 if len(rest) == 3 else 2), rest):
             if id != '-': save(square(im, 640), f'{id}/cuerpo')
     elif kind == 'piedras':
         for im, id in zip(halves(Image.open(sheet)), rest): save(square(im, 900), f'piedras/{id}')
