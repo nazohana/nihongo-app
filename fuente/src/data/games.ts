@@ -36,6 +36,40 @@ export const THINGS: Record<string, [img: string, jp: string, es: string]> = {
 export const BOXES: Record<string, { img: string; es: string; mouth: [number, number, number, number] }> = {
   bol: { img: g('bol'), es: 'el bol', mouth: [17, 10, 66, 36] }, cesta: { img: g('cesta'), es: 'la cesta', mouth: [14, 12, 72, 50] }, maleta: { img: g('maleta'), es: 'la maleta', mouth: [12, 14, 76, 60] }, plato: { img: g('plato'), es: 'el plato', mouth: [18, 16, 64, 66] },
   caja: { img: g('caja'), es: 'la caja', mouth: [22, 14, 56, 52] }, mochila: { img: g('mochila'), es: 'la mochila', mouth: [22, 8, 56, 50] }, olla: { img: g('olla'), es: 'la olla', mouth: [20, 10, 60, 48] }, bandeja: { img: g('bandeja'), es: 'la bandeja', mouth: [12, 14, 76, 60] }, nevera: { img: g('nevera-abierta'), es: 'la nevera', mouth: [8, 12, 52, 74] },
+  calendario: { img: g('calendario'), es: 'el calendario', mouth: [8, 32, 84, 62] }, ventana: { img: g('ventana-abierta'), es: 'la ventana', mouth: [26, 8, 48, 80] }, marco: { img: g('marco'), es: 'el marco de fotos', mouth: [16, 20, 68, 60] }, mapa: { img: g('v-mapa'), es: 'el mapa', mouth: [6, 12, 88, 72] },
+  mundo: { img: g('mundo'), es: 'el mapa del mundo', mouth: [5, 8, 90, 84] }, habitacion: { img: g('habitacion'), es: 'la habitación', mouth: [12, 14, 76, 76] }, aparcamiento: { img: g('aparcamiento'), es: 'el aparcamiento', mouth: [14, 22, 72, 66] }, paisaje: { img: g('paisaje'), es: 'el paisaje', mouth: [5, 10, 90, 82] },
+  ficha: { img: g('ficha'), es: 'la ficha del médico', mouth: [12, 28, 76, 64] }, agenda: { img: g('agenda'), es: 'la agenda', mouth: [5, 8, 90, 78] },
+}
+/** A dónde se arrastra cada viñeta en «Arrastra a… «ひ» y «き»» (sortGame): un sitio en el que tenga sentido. En una pregunta, todas las piezas son del mismo. Lo que no está aquí (adjetivos, «fuego», «tren»…) no sale en esos ejercicios */
+const SORT: Record<string, string> = {
+  caja: 'v-libro v-bolso v-llave v-reloj v-paraguas v-lapiz v-foto v-regalo v-guitarra v-camara v-muneca v-carta v-billete v-radio v-ordenador v-telefono v-oro v-palillos v-tenedor v-cuchillo c-recuerdos k-diccionario k-boli k-cuaderno k-revista k-papel k-videojuego k-calendario k-pasaporte',
+  maleta: 'v-camisa v-zapatos v-sombrero v-gafas v-corbata v-abrigo v-jersey v-kimono',
+  bandeja: 'v-arroz v-pan v-huevo v-carne v-pescado v-verdura v-fruta v-agua v-te v-leche v-cafe v-cerveza v-sushi v-ramen v-curry v-manzana v-chocolate v-pudin v-tarta v-helado v-zumo v-repollo v-hamburguesa v-pizza v-platano v-tomate v-limon v-melon v-galleta v-mermelada v-caramelo v-queso v-sandwich v-jamon v-mantequilla v-vino v-azucar v-sal v-soja v-patata v-mandarina v-tofu v-bento k-tempura',
+  cesta: 'n-1 n-2 n-3 n-4 n-5 n-6 n-7 n-8 n-9 n-10',
+  habitacion: 'v-silla v-cama v-tele v-nevera aire v-sofa v-mesa v-escritorio v-piano v-luz',
+  mapa: 'v-estacion v-banco v-correos v-biblioteca v-parque v-escuela v-hospital v-templo v-cine v-super v-casa v-empresa k-universidad k-apartamento k-hotel k-almacenes k-cafeteria c-konbini c-museo matsuyama-castillo okinawa-castillo miyajima-torii rana-puente',
+  mundo: 'k-espana k-eeuu k-londres k-francia k-alemania k-mexico k-brasil k-italia k-suiza k-india',
+  aparcamiento: 'v-coche v-bus v-bici v-taxi',
+  marco: 'v-padre v-madre v-profesora v-medico v-estudiante v-bebe v-amigos v-hombre v-mujer v-nino k-oficinista k-familia k-hermanos',
+  paisaje: 'v-rio v-arbol v-montana v-bosque v-camino v-tierra v-piedra v-flor v-insecto v-perro v-gato v-pajaro v-vaca v-caballo v-cerdo v-conejo v-elefante',
+  ventana: 'v-lluvia v-nieve v-nublado v-cielo v-luna v-estrella v-sol v-cometa k-viento k-tifon',
+  calendario: 'v-primavera v-verano v-otono v-invierno fiesta',
+  ficha: 'v-ojo v-oreja v-boca v-mano v-pie k-espalda k-garganta k-cabeza k-cara k-dedo k-rodilla fiebre pastilla',
+  agenda: 'futbol v-tenis tenis k-esqui k-golf cantar bailar nadar pintar guitarra foto leer escribir tele musica dormir despertar comer beber comprar telefono descansar correr caminar cocinar limpiar platos estudiar banar k-ducha montana ayudar',
+}
+const HOME = new Map(Object.entries(SORT).flatMap(([box, l]) => l.split(' ').map((img) => [img, box] as const)))
+/** Su viñeta es de un sitio en el que la palabra no pega: «cerezo» no es una fecha, ni «montar» un vehículo */
+const NO_HOME = new Set(['桜', '乗ります', '生', '絵'])
+/** Lo que se confunde dentro de un sitio, si no es lo mismo que en los demás ejercicios: aquí solo cuentan los dibujos, y la lluvia, la nieve y las nubes se distinguen */
+const ALIKE: Record<string, string[][]> = {
+  ventana: [['風', '台風'], ['空', 'くもり']],
+  marco: [['父', 'お父さん', '男の人', '男', '会社員'], ['母', 'お母さん', '女の人', '女', '先生'], ['赤ちゃん', '子ども', '子', '兄弟'], ['友だち', '友', '学生', '兄弟'], ['家族', '父', 'お父さん'], ['家族', '母', 'お母さん'], ['家族', '兄弟'], ['家族', '子ども']],
+}
+export const conflictsIn = (box: string, sets: string[][]) => ALIKE[box] ?? sets
+/** El sitio de una palabra o un kanji, con la viñeta que va ahí; nulo si no tiene ninguno */
+export function homeOf(word: string, imgs: string[]): { box: string; img: string } | null {
+  const img = NO_HOME.has(word) ? undefined : imgs.find((x) => HOME.has(x))
+  return img ? { box: HOME.get(img)!, img } : null
 }
 /** Sitios y personas a los que se lleva algo, que no están en THINGS */
 const PLACES: Record<string, [img: string, es: string]> = {
@@ -220,7 +254,7 @@ export const GAMES: Record<string, Game[]> = {
     find('cuarto', 'paraguas', 'ベッドと ドアの 間{あいだ}に あります。どれですか。', 'Está entre la cama y la puerta. ¿Cuál es?', { why: 'AとBの 間{あいだ} es «entre A y B».' }),
   ],
   t08s4: [
-    put('maleta', 'paraguas abrigo', 'gafasSol helado', '雨{あめ}ですから、かさを 持{も}って 行{い}きます。寒{さむ}いですから、コートも 持{も}って 行{い}きます。', 'Como llueve, llevo un paraguas. Como hace frío, también llevo un abrigo.', { label: 'Haz la maleta', why: 'から da la razón.' }),
+    put('maleta', 'paraguas abrigo', 'gafasSol camara', '雨{あめ}ですから、かさを 持{も}って 行{い}きます。寒{さむ}いですから、コートも 持{も}って 行{い}きます。', 'Como llueve, llevo un paraguas. Como hace frío, también llevo un abrigo.', { label: 'Haz la maleta', why: 'から da la razón.' }),
     put('maleta', 'sombrero gafasSol', 'abrigo', '暑{あつ}いですから、コートは いりません。ぼうしと サングラスを 持{も}って 行{い}きます。', 'Como hace calor, no hace falta abrigo. Llevo un sombrero y gafas de sol.', { label: 'Haz la maleta', why: 'いりません es «no hace falta».' }),
   ],
   t09s1: [
@@ -354,7 +388,7 @@ export const GAMES: Record<string, Game[]> = {
     give('=夏休{なつやす}み', { '=夏休{なつやす}み': 'montana acampar' }, 'mar', '夏休{なつやす}みは 山{やま}に 登{のぼ}る つもりです。キャンプも する つもりです。海{うみ}へは 行{い}かない つもりです。', 'En las vacaciones de verano pienso subir a la montaña. También pienso acampar. No pienso ir al mar.', { label: 'Pon lo que piensa hacer en verano', why: '〜ない つもりです es lo que no se piensa hacer.' }),
   ],
   t17s3: [
-    put('mochila', 'paraguas', 'gafasSol helado', '明日{あした}は 雨{あめ}が 降{ふ}るでしょう。かさを 持{も}って 行{い}った ほうが いいです。サングラスは いらないでしょう。', 'Mañana seguramente llueva. Es mejor que lleves paraguas. Las gafas de sol no harán falta.', { label: 'Sigue el consejo', why: '〜た ほうが いいです aconseja.' }),
+    put('mochila', 'paraguas', 'gafasSol camara', '明日{あした}は 雨{あめ}が 降{ふ}るでしょう。かさを 持{も}って 行{い}った ほうが いいです。サングラスは いらないでしょう。', 'Mañana seguramente llueva. Es mejor que lleves paraguas. Las gafas de sol no harán falta.', { label: 'Sigue el consejo', why: '〜た ほうが いいです aconseja.' }),
     put('bandeja', 'agua', 'cerveza helado', '熱{ねつ}が ありますから、水{みず}を 飲{の}んだ ほうが いいです。ビールは 飲{の}まない ほうが いいです。アイスも 食{た}べない ほうが いいです。', 'Como tienes fiebre, es mejor que bebas agua. Es mejor que no bebas cerveza. Tampoco comas helado.', { label: 'Sigue el consejo', why: '〜ない ほうが いいです aconseja no hacerlo.' }),
   ],
   t18s1: [
@@ -375,7 +409,7 @@ export const GAMES: Record<string, Game[]> = {
   ],
   t19s2: [
     room({ lampara: 0, ventana: 1, puerta: 1 }, { lampara: 1, ventana: 0 }, 'よく 見{み}えるように、電気{でんき}を つけて ください。雨{あめ}が 入{はい}らないように、窓{まど}を 閉{し}めて ください。', 'Enciende la luz para que se vea bien. Cierra la ventana para que no entre la lluvia.', { why: '〜ように es «para que».' }),
-    put('mochila', 'mascarilla abrigo', 'gafasSol helado', '風邪{かぜ}を ひかないように、マスクと コートを 持{も}って 行{い}って ください。', 'Llévate una mascarilla y un abrigo para no resfriarte.', { label: 'Mete en la mochila lo que dice' }),
+    put('mochila', 'mascarilla abrigo', 'gafasSol camara', '風邪{かぜ}を ひかないように、マスクと コートを 持{も}って 行{い}って ください。', 'Llévate una mascarilla y un abrigo para no resfriarte.', { label: 'Mete en la mochila lo que dice' }),
   ],
   t19s3: [
     give('piano cantar nadar', { nadar: '=田中{たなか}さん', piano: '=山田{やまだ}さん' }, '', '田中{たなか}さんは 泳{およ}げるように なりました。山田{やまだ}さんは ピアノが 弾{ひ}けるように なりました。', 'Tanaka ya sabe nadar. Yamada ya sabe tocar el piano.', { label: 'Pon cada nombre en lo que ha aprendido', why: '〜ように なりました es llegar a poder hacer algo.' }),

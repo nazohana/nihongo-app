@@ -1,5 +1,5 @@
 """Dibujos sueltos de los minijuegos (public/games/<id>.webp), sin fondo.
-- Láminas propias, sobre magenta: recipientes, ingredientes y estados, en /mnt/project-files/nihongo-app/actividades/juegos/.
+- Láminas propias, sobre magenta: recipientes, sitios, ingredientes y estados, en /mnt/project-files/nihongo-app/actividades/juegos/.
 - Objetos de las viñetas (public/scenes): se quita su fondo liso.
 Uso, desde fuente/: python3 scripts/cut_juegos.py <carpeta de láminas>"""
 import os, re, sys
@@ -14,6 +14,7 @@ ACTS = os.path.dirname(sys.argv[1].rstrip('/'))
 
 SHEETS = {
  'recipientes': (3, 640, 'bol cesta maleta fiambrera plato caja mochila olla bandeja'),
+ 'sitios': (3, 640, 'calendario ventana-abierta marco mundo habitacion aparcamiento paisaje ficha agenda'),
  'ingredientes': (4, 260, 'fideos huevo-cocido nori chashu naruto cebolleta maiz caldo onigiri salmon fresa seta zanahoria agua hielo huevo-frito'),
  'estados': (4, 440, 'ventana-marco ventana-hoja - - nevera-cerrada nevera-abierta caja-cerrada caja-abierta libro-cerrado libro-abierto paraguas-cerrado paraguas-abierto lampara tele ventilador cortina'),
 }
@@ -38,7 +39,8 @@ def big(path):
     out = '/tmp/x4-' + os.path.basename(path)
     if not os.path.exists(out):
         from ampliar import up
-        up(Image.open(path)).save(out, compress_level=1)
+        im = Image.open(path).convert('RGBA')  # Figma la da a veces ya sin fondo: entonces, sobre magenta
+        up(Image.alpha_composite(Image.new('RGBA', im.size, '#ff00ff'), im)).save(out, compress_level=1)
     return Image.open(out).convert('RGB')
 
 def save(rgb, alpha, name, size):
@@ -57,7 +59,7 @@ def sheet(path, n, size, names):
     box = nd.find_objects(lab); c = nd.center_of_mass(solid, lab, range(1, k + 1)); area = nd.sum(solid, lab, range(1, k + 1))
     H, W = solid.shape
     for i, name in enumerate(names.split()):
-        if name not in USED: continue
+        if name == '-' or name not in USED: continue
         ids = [j for j in range(k) if area[j] > 60 * K * K and int(c[j][0] * n / H) == i // n and int(c[j][1] * n / W) == i % n]
         s = tuple(slice(max(0, min(box[j][q].start for j in ids) - 16), max(box[j][q].stop for j in ids) + 16) for q in (0, 1))
         me = np.isin(lab[s], [j + 1 for j in ids])
@@ -108,7 +110,7 @@ def tile(name):
     if k > 1:
         area = nd.sum(me, lab, range(1, k + 1)); tall = [s[0].stop - s[0].start for s in nd.find_objects(lab)]; me = np.isin(lab, [j + 1 for j in range(k) if area[j] > max(area) * .06 and tall[j] > 12 * K])  # la raya de la mesa, fuera
     alpha = nd.gaussian_filter(nd.binary_erosion(me, iterations=K).astype(float), K * .5)
-    save(a, np.clip(alpha * 1.25, 0, 1) * 255, name, 640 if name == 'v-reloj' else 260)
+    save(a, np.clip(alpha * 1.25, 0, 1) * 255, name, {'v-reloj': 640, 'v-mapa': 560}.get(name, 260))
 
 def dial():
     """El reloj sin agujas: las dibuja la app"""

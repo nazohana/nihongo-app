@@ -2,6 +2,7 @@ import { createContext, Fragment, useContext, useEffect, useRef, useState, type 
 import { createPortal } from 'react-dom'
 import { BOXES, itemOf, SCENES } from '../data/games'
 import { Txt } from '../lib/furigana'
+import { toBox } from '../lib/games'
 import { speak } from '../lib/speech'
 import type { Activity, GameItem, Play } from '../lib/types'
 import { Stamp, type ActProps, type Result } from './Quiz'
@@ -24,7 +25,7 @@ function Check({ off, onClick }: { off: boolean; onClick: () => void }) {
 }
 
 /** El titular de los de meter unas palabras: «Arrastra a la caja «ひ» y «おとうさん»» */
-export const GameTitle = ({ a: { play, list, listLang } }: { a: A }) => <>Arrastra a la {play.type === 'board' ? play.box : 'caja'} {list!.map((x, i) => <Fragment key={x}>{i > 0 && (i < list!.length - 1 ? ', ' : ' y ')}<span className="game-asked">«<Txt text={x} lang={listLang ?? 'ja'} />»</span></Fragment>)}</>
+export const GameTitle = ({ a: { play, list, listLang } }: { a: A }) => <>Arrastra {toBox(play.type === 'board' ? play.box! : 'caja')} {list!.map((x, i) => <Fragment key={x}>{i > 0 && (i < list!.length - 1 ? ', ' : ' y ')}<span className="game-asked">«<Txt text={x} lang={listLang ?? 'ja'} />»</span></Fragment>)}</>
 
 /** Minijuego: una instrucción en japonés y un dibujo con el que hacer lo que dice */
 export function GameAct({ a, result, onAnswer, bare }: ActProps<A> & { /** La instrucción ya está en el titular */ bare?: boolean }) {

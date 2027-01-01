@@ -13,9 +13,10 @@ import { KANJI } from '../data/kanji'
 import { jlptActivity } from './jlpt'
 import { textActivity } from './comprehension'
 import { lookalikes, textsWith, typedForm, type KanaText } from './kanaWords'
-import { gapsWith, listWith, othersFor, picsWith, recipeWith, type KanaPic } from './kanaPics'
+import { gameMates, gapsWith, listWith, othersFor, picsWith, recipeWith, type KanaPic } from './kanaPics'
 import { clash, drawnWords, otherPics, sentencePic } from './pictured'
 import { pick, random, shuffle } from './random'
+import { homeOf } from '../data/games'
 import { sortGame } from './games'
 import { isSign, minSigns, readableSigns, SIGN_KINDS, signActs, signs, signsOf, signsWithKana, type Sign } from './signs'
 import { addVisuals, hasPic, isIllustrated, kanjiGap, kanjiVisuals, minPics, PICK_PIC, picturesOf, sceneById, shortEs, wordVisuals } from './visual'
@@ -636,10 +637,12 @@ const gKanaPic: Record<string, Gen> = {
   },
   /** Minijuego: meter en la cesta lo que pone en la lista */
   picDrag({ item }: Unit & { src: 'kana' }) {
-    const t = picsWith(item.k)[0], others = t ? othersFor([t], item.k, 4) : []
-    if (others.length < 4) return null
-    const pic = (x: KanaPic) => ({ text: x.kana, img: x.imgs[0], es: x.es, note: tnote(x) }), mine = [t, others[0]]
-    return sortGame(mine.map(pic), [t, ...others].map(pic), 'ja', { means: mine.map(tmeans), refs: [kref(item)] })
+    const t = picsWith(item.k).find((x) => homeOf(x.word, x.imgs)), home = t && homeOf(t.word, t.imgs)
+    if (!t || !home) return null
+    const { read, more } = gameMates(t, item.k, home.box)
+    if (read.length + more.length < 2) return null
+    const pic = (x: KanaPic) => ({ text: x.kana, img: homeOf(x.word, x.imgs)!.img, es: x.es, note: tnote(x) }), mine = [t, ...(read.length + more.length > 2 ? read.slice(0, 1) : [])]
+    return sortGame(home.box, mine.map(pic), [t, ...read, ...more].map(pic), 'ja', { means: mine.map(tmeans), refs: [kref(item)] })
   },
   /** Lista escrita → sus ilustraciones en orden */
   picOrder({ item }: Unit & { src: 'kana' }) {
