@@ -364,34 +364,28 @@ ruby rt { color: var(--muted); }
 h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tc-meta .ico, .tag .ico { width: 15px; height: 15px; margin: -2px 2px 0 0; }
 
-/* Tab bar con iconos */
-.tabbar { background: var(--card); border-top: 2.5px solid var(--ink); }
-.tabbar button { padding: 4px 12px 2px; font-weight: 700; transition: background .12s, transform .08s; }
-.tab-icon { display: grid; place-items: center; width: 46px; height: 36px; border-radius: 4px; transition: background .12s; }
+/* Tab bar con iconos: 40px de alto con su raya, más el margen del sistema. Se toca desde 7px más arriba, para llegar a 44 */
+.tabbar button { height: 37.5px; padding: 0 12px; gap: 0; justify-content: center; line-height: 12px; font-weight: 700; transition: background .12s, transform .08s; }
+.tabbar button::after { content: ''; position: absolute; inset: -7px 0 0; }
+.tab-icon { display: grid; place-items: center; width: 46px; height: 24px; border-radius: 4px; transition: background .12s; }
+.tab-icon .ico { width: 24px; height: 24px; }
 .tabbar button.active { color: var(--ink); }
-/* La sección en la que se está: una carta con su icono y su nombre, que sobresale de la barra sin cambiar su alto, con el aro dorado del nivel actual y de la carta actual de la Ruta, y su sombra */
-.tabbar { position: relative; z-index: 5; }
-/* La carta de la pestaña activa, con su aro y su sombra, baja 10,5px más que el botón: tiene que caber */
-.tabbar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+/* La sección en la que se está: una carta con su icono y su nombre, que sobresale de la barra sin cambiar su alto, con el aro dorado del nivel actual y de la carta actual de la Ruta, y su sombra. Por abajo, aro y sombra caben justos en los 40px */
+.tabbar { position: relative; z-index: 5; padding-bottom: env(safe-area-inset-bottom); }
 /* La caja de la barra sube 28px, transparentes y sin tocar, y pisa la pantalla: así cabe entera la carta activa. Si la carta se sale de la caja, el iPad la dibuja por debajo de la pantalla y se corta. El fondo y la raya los pinta ::before, debajo de esos 28px */
-.tabbar { margin-top: -28px; padding-top: 36.5px; padding-inline: max(0px, calc(50vw - 384px)); border-top: 0; background: none; pointer-events: none; will-change: transform; }
+.tabbar { margin-top: -28px; padding-top: 30.5px; padding-inline: max(0px, calc(50vw - 384px)); border-top: 0; background: none; pointer-events: none; will-change: transform; }
 .tabbar::before { content: ''; position: absolute; z-index: -1; inset: 28px 0 0; border-top: 2.5px solid var(--ink); background: var(--card); pointer-events: auto; }
 .tabbar button { pointer-events: auto; }
 .tabbar button { isolation: isolate; }
-.tabbar button.active::before { content: ''; position: absolute; z-index: -1; top: -18px; bottom: -1px; left: 50%; translate: -50% 0; box-sizing: border-box; width: min(74px, 100% + 6px); border: 2.5px solid var(--ink); border-radius: 14px; background: #fffdf8; box-shadow: 0 0 0 4px #ffd84d, 0 0 0 6.5px var(--ink), 3px 3px 0 6.5px var(--ink); }
-.tabbar button.active .tab-icon { translate: 0 -9px; }
-.tabbar button.active { --art-scale: 1.55; }
+.tabbar button.active::before { content: ''; position: absolute; z-index: -1; top: -24.5px; bottom: 7.5px; left: 50%; translate: -50% 0; box-sizing: border-box; width: min(74px, 100% + 6px); border: 2.5px solid var(--ink); border-radius: 14px; background: #fffdf8; box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
+.tabbar button.active .tab-icon { translate: 0 -14px; }
+.tabbar button.active .tab-icon + span { translate: 0 -10.5px; }
+.tabbar button.active { --art-scale: 1.25; }
 .tabbar button.active .ico { scale: var(--art-scale); }
-.tabbar button.active .tab-icon + span { font-size: 11px; }
-/* Con seis pestañas, en el móvil la carta y su aro son más estrechos para no pisar los nombres de al lado */
-@media (max-width: 480px) {
-  .tabbar button.active::before { width: min(64px, 100%); box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
-  .tabbar button.active { --art-scale: 1.4; }
-}
-@media (max-width: 400px) { .tabbar button .tab-icon + span, .tabbar button.active .tab-icon + span { font-size: 11px; } }
-@media (max-width: 359px) {
-  .tabbar button .tab-icon + span, .tabbar button.active .tab-icon + span { font-size: 10px; }
-}
+/* El aviso, más pequeño y a la altura de los pies del icono, para no tapar el nombre */
+.tabbar .badge { top: calc(4px + 4px * var(--art-scale, 1)); left: calc(4px + 12px * var(--art-scale, 1)); min-width: 16px; height: 16px; padding: 0 3px; border-width: 1.5px; font-size: 10px; }
+@media (max-width: 480px) { .tabbar button.active::before { width: min(64px, 100%); } }
+@media (max-width: 359px) { .tabbar button .tab-icon + span { font-size: 10px; } }
 /* Norma: la página de un detalle (ruta, lección, categoría, alfabeto, producto) lleva la clase `detail`, y mientras se ve no hay barra. Las listas y las portadas sí la tienen */
 .app:has(> .content:not([hidden]) > .page.detail) > .tabbar { display: none; }
 .page:where(.detail) { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
@@ -567,7 +561,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
   .page { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   .quiz-head, .quiz-body { padding-left: 16px; padding-right: 16px; }
   .feedback { padding-left: 16px; padding-right: 16px; }
-  .tabbar button { padding: 4px 2px 2px; flex: 1; min-width: 0; font-size: max(10px, calc(11px + var(--fs, 0px))); }
+  .tabbar button { padding: 0 2px; flex: 1; min-width: 0; }
 }
 
 .tab-icon { position: relative; }
@@ -672,7 +666,7 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 .voice-row .font-marks button { font-size: clamp(11px, 3.6vw, 15px); white-space: nowrap; }
 .font-marks button:focus-visible { outline: 2px solid var(--green); }
 /* La barra de navegación no escala con el tamaño de letra (para que siempre quepa) */
-.tabbar button { font-size: 12px !important; }
+.tabbar button { font-size: 11px !important; }
 /* Mismo ancho en los dos sliders, sean letras o signos lo que llevan a los lados */
 .font-scale > small { width: 10px; text-align: center; }
 .font-scale > b { width: 18px; text-align: center; }
@@ -1160,7 +1154,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .swipe-act:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 
 /* Aviso breve con un botón, encima de la barra de pestañas */
-.snack-slot { position: fixed; left: 16px; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 18; display: flex; justify-content: center; pointer-events: none; }
+.snack-slot { position: fixed; left: 16px; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 18; display: flex; justify-content: center; pointer-events: none; }
 .snack { pointer-events: auto; width: min(520px, 100%); display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--ink); color: var(--card); border-radius: 4px; box-shadow: 0 4px 14px rgba(70, 50, 38, .35);
   font-size: max(10px, calc(15px + var(--fs, 0px))); line-height: 1.6; animation: snack-in .2s ease; }
 .snack.whole { cursor: pointer; flex-wrap: wrap; justify-content: flex-end; font-size: min(5.4vw, max(10px, calc(15px + var(--fs, 0px)))); }
