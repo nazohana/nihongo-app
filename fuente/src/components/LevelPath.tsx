@@ -38,7 +38,7 @@ export function useLevelPrizes(to: number) {
   return useMemo(() => levelPrizes(state, to), [state, to])
 }
 
-/** Dibujo de un premio; en pequeño, el omamori es más sencillo para que se distinga. */
+/** Dibujo de un premio, el mismo en todas partes; en pequeño, una ruta va sin su mapa. */
 export function PrizeArt({ prize: { kind, avatar, topic }, small }: { prize: LevelPrize; small?: boolean }) {
   const gold = kind === 'dorado', cls = `prize-art prize-${gold ? 'omamori' : kind}`
   if (kind === 'tema') return small ? <img className={cls} src={topicIcon(topic!)} alt="" draggable={false} /> : <TopicArt id={topic!} className={cls} />
@@ -47,16 +47,6 @@ export function PrizeArt({ prize: { kind, avatar, topic }, small }: { prize: Lev
   if (kind === 'x2' || kind === 'x3') return <img className={cls} src={`./shop/${kind}.webp`} alt="" draggable={false} />
   if (kind === 'protector' || kind === 'examen') return <img className={`${cls} prize-round`} src={kind === 'examen' ? EXAM_ART : `./shop/${kind}.webp`} alt="" draggable={false} />
   if (kind === 'pieza') return <img className={cls} src="./spirits/pieza.webp" alt="" draggable={false} />
-  if (small) return (
-    <svg className={cls} viewBox="0 0 28 40" aria-hidden>
-      <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#4a3226" strokeWidth="4" />
-      <path d="M14 11C8 4 11 1.5 14 1.5S20 4 14 11Z" fill="none" stroke="#e4573d" strokeWidth="1.6" />
-      <path d="M8 9.5h12l6 6.5v20.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V16Z" fill={gold ? '#f0b429' : '#58a03f'} stroke="#4a3226" strokeWidth="2.4" strokeLinejoin="round" />
-      <path d="M5 17.5 9.3 12.6" stroke={gold ? '#fff0b3' : '#b9e08c'} strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="14" cy="25.5" r="6.6" fill="#fff3d6" stroke="#4a3226" strokeWidth="1.8" />
-      <path d="m14 20.8 1.4 3.3 3.3 1.4-3.3 1.4-1.4 3.3-1.4-3.3-3.3-1.4 3.3-1.4Z" fill="#e4573d" />
-    </svg>
-  )
   return <OmamoriArt className={cls} color={gold ? 'oro' : 'verde'} />
 }
 
