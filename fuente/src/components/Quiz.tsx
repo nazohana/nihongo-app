@@ -54,10 +54,12 @@ import { LatePics } from './LatePics'
 import { loadNext } from '../lib/net'
 import { VoiceTip, countVoiceTip } from './VoiceHelp'
 import { Gambare } from './Gambare'
+import { Theory } from './Theory'
 import { FlagButton, ReportSheet } from './Report'
 import { showSnack } from './Snackbar'
 import { layerOf, pauseAnimo, resultAnimo, sceneOf, streakAnimo, type Scene } from '../lib/animos'
 import { pausesOf } from '../lib/pauses'
+import { testTheory } from '../lib/theory'
 import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
 import { readingOf, withRomaji } from '../lib/sayRomaji'
@@ -151,6 +153,20 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   /** Pausa abierta, con el espíritu. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
   const [pause, setPause] = useState<{ scene: Scene; at: number } | null>(null)
   const pauses = useMemo(() => pausesOf(spec.placement ? spec.activities.length : total), [total])
+  /** Párrafos que solo se leen, entre dos preguntas: ni se responden ni cuentan para nada. `at`: la pregunta que va detrás */
+  const [notes] = useState(() => testTheory(spec))
+  /** El que se está leyendo; null, ninguno. Mientras, `view` ya es la pregunta que va detrás */
+  const [note, setNote] = useState<number | null>(null)
+  useEffect(() => {
+    if (note === null) return
+    const from = Date.now()
+    return () => { start.current += Date.now() - from } // leer no cuenta en el tiempo del test
+  }, [note])
+  /** Las páginas: las preguntas, con esos párrafos en medio */
+  const pageOf = (i: number) => i + notes.filter((n) => n.at <= i).length, noteAt = (p: number) => notes.findIndex((n, k) => n.at + k === p)
+  const here = note === null ? pageOf(view) : notes[note].at + note
+  const turn = (i: number) => { setView(i); const k = notes.findIndex((n) => n.at === i); if (k >= 0) setNote(k) }
+  const prev = () => { const k = note === null ? noteAt(here - 1) : -1; if (k >= 0) setNote(k); else { setNote(null); setView(view - 1) } }
   /** Última pausa que ya ha salido */
   const paused = useRef(-1)
   const resume = () => {
@@ -255,7 +271,8 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     return topic && results[idx] && plan.topics![idx + 1] !== topic && needsSpare(topic, plan.topics!, results.map((r) => r?.ok)) ? spec.spares?.[topic] : undefined
   })()
   const next = () => {
-    if (reviewing) { setView(view + 1); return }
+    if (note !== null) { setNote(null); return }
+    if (reviewing) { turn(view + 1); return }
     if (!results[idx] || ending) return
     if (spare) {
       const add = <T,>(list: T[], x: T) => [...list.slice(0, idx + 1), x, ...list.slice(idx + 1)]
@@ -263,7 +280,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
       setPlan({ acts: add(plan.acts, spare), topics: add(plan.topics!, plan.topics![idx]) })
     }
     if (spare || idx + 1 < total) {
-      setIdx(idx + 1); setView(idx + 1)
+      setIdx(idx + 1); turn(idx + 1)
       const done = pauses.indexOf(idx + 1)
       if (done > paused.current) {
         paused.current = done
@@ -364,7 +381,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
 
   // Se conservan montadas las vecinas (asoman al arrastrar) y la pregunta en curso, para no perder lo que hubiera a medias.
   const last = results[idx] ? idx + 1 : idx
-  const pages = [...new Set([view - 1, view, view + 1, idx])].filter((i) => i >= 0 && i <= last).sort((x, y) => x - y)
+  const pages = [...new Set([here - 1, here, here + 1, pageOf(idx)])].filter((p) => p >= 0 && p <= pageOf(last)).sort((x, y) => x - y)
 
   const back = quizPattern(spec.scope)
   const shareOf = (level: 'N5' | 'N4'): ExamShare => {
@@ -395,7 +412,9 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     )
   }
 
-  const page = (i: number) => {
+  const page = (p: number) => {
+    const k = noteAt(p), i = p - notes.filter((n, j) => n.at + j < p).length
+    if (k >= 0) return <RomajiOn value={romaji}><Theory note={notes[k].note} on={note === k} onNext={next} /></RomajiOn>
     // Después de la última pregunta va el resultado; mientras solo asoma, aún no hay nada guardado que enseñar.
     if (i >= total) return ending ? summary() : <div className="quiz-body result">{!spare && <h2>Resultado</h2>}</div>
     const a = acts[i], result = results[i] ?? null, past = i < idx, away = romajiGivesAway(a, !!spec.exam)
@@ -429,11 +448,11 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
       <header className={`quiz-head ${ending ? 'ending' : ''}`}>
         <button className="icon-btn" onClick={ending ? onExit : exit} aria-label="Salir">✕</button>
         <div className="bar"><div style={{ width: `${(plan.topics ? placementBar(plan.topics, ending ? total : idx) : idx / total) * 100}%` }} /></div>
-        <span className="muted">{view + 1}{!spec.placement && `/${total}`}</span>
+        <span className="muted">{note === null ? view + 1 : view}{!spec.placement && `/${total}`}</span>
       </header>
       {spec.duel && !ending && <DuelBar id={spec.duel} hits={score} answered={results.filter(Boolean).length} total={total} />}
       <ExamHelp value={!!spec.exam}>
-        <Pager view={view} pages={pages} paused={!!pause || flag !== null} canPrev={view > 0 && !ending} canNext={!!results[view] && !ending} onMove={(dir) => (dir > 0 ? next() : setView(view - 1))} render={page} />
+        <Pager view={here} pages={pages} paused={!!pause || flag !== null} canPrev={here > 0 && !ending} canNext={(note !== null || !!results[view]) && !ending} onMove={(dir) => (dir > 0 ? next() : prev())} render={page} />
       </ExamHelp>
       {flag !== null && <ReportSheet onPick={(kind) => report(flag, kind)} onClose={closeFlag} />}
       {leaving && <SaveAsk spec={spec} done={results.filter(Boolean).length} total={total} onCancel={() => setLeaving(false)} onExit={onExit} />}

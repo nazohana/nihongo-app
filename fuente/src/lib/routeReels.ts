@@ -18,7 +18,7 @@ export const tipSeen = () => { try { return !!localStorage.getItem(TIP) } catch 
 export const saveTip = () => { try { localStorage.setItem(TIP, '1') } catch { /* no sale */ } }
 
 /** Encima del título: la zona y qué parte es, «Nikkō · Vocabulario» */
-const sectionOf = ({ topic, kind }: Step) => `${ZONES.find((z) => z.topic === topic.id)!.name} · ${{ vocab: 'Vocabulario', grammar: 'Gramática', test: 'Test final', gift: '', torii: '' }[kind]}`
+export const sectionOf = ({ topic, kind }: Step) => `${ZONES.find((z) => z.topic === topic.id)!.name} · ${{ vocab: 'Vocabulario', grammar: 'Gramática', test: 'Test final', gift: '', torii: '' }[kind]}`
 const keyOf = (p: Pill) => [p.title, p.prompt, p.speak, p.images?.join(), p.game?.label].join('|')
 
 /** Tests que se preparan como mucho para encontrar una pregunta que no haya salido */

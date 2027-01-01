@@ -6,9 +6,10 @@ import { patternOf, pillPattern } from '../lib/pattern'
 import { feedPill, REEL_XP, type Pill } from '../lib/pill'
 import { pointNow, type Step } from '../lib/route'
 import type { ReelFilter } from '../lib/reelFilters'
-import { cardPills, reelsMode, saveReelsMode, type ReelsMode } from '../lib/routeReels'
+import { cardPills, reelsMode, saveReelsMode, sectionOf, type ReelsMode } from '../lib/routeReels'
 import { claimTopicOmamori, giveDayPiece, piecesOf } from '../lib/pearls'
 import { shouldAsk, type Area } from '../lib/skills'
+import { stepTheory, theoryOf, THEORY_EVERY, THEORY_FIRST, type Theory as TheoryNote } from '../lib/theory'
 import { reelGoal } from '../lib/pace'
 import { countReel, getState } from '../lib/store'
 import { DayGoal } from './DayGoal'
@@ -17,11 +18,12 @@ import { MoreLike } from './MoreLike'
 import type { Result } from './Quiz'
 import { ReelsTabs } from './ReelsTabs'
 import { RouteStop, type StopKind } from './RouteStop'
+import { Theory } from './Theory'
 import './reels.css'
 import './reels-feed.css'
 
-/** Una pregunta; si se quieren más de esa área (`ask`); o el final de «En ruta», del que no se pasa (`stop`) */
-type FeedItem = { id: string } & ({ pill: Pill; ask?: undefined; stop?: undefined } | { ask: Area; pill?: undefined; stop?: undefined } | { stop: StopKind; pill?: undefined; ask?: undefined })
+/** Una pregunta; si se quieren más de esa área (`ask`); un párrafo que solo se lee (`note`); o el final de «En ruta», del que no se pasa (`stop`) */
+type FeedItem = { id: string } & ({ pill: Pill; ask?: undefined; stop?: undefined; note?: undefined } | { ask: Area; pill?: undefined; stop?: undefined; note?: undefined } | { stop: StopKind; pill?: undefined; ask?: undefined; note?: undefined } | { note: TheoryNote; pill?: undefined; ask?: undefined; stop?: undefined })
 
 /** Cuántos se añaden cada vez, y con cuántos por delante: pocos, para que se note pronto lo que se va fallando */
 const MORE = 6, AHEAD = 3
@@ -35,6 +37,20 @@ const IDLE_MS = 5000
 /** Los siguientes, sin fin */
 let made = 0
 const more = (picked: ReelFilter[]) => Array.from({ length: MORE }, (): FeedItem => ({ id: `${made++}`, pill: feedPill(picked) }))
+/** Mete la teoría entre las preguntas que se añaden detrás de `all`: una de cada THEORY_EVERY, siempre con una pregunta delante y otra detrás. `draw` da una que no esté ya */
+function weave(all: FeedItem[], add: FeedItem[], draw: (used: TheoryNote[]) => TheoryNote | undefined): FeedItem[] {
+  const used = all.flatMap((x) => x.note ?? []), out: FeedItem[] = []
+  let gap = all.slice(all.findLastIndex((x) => x.note) + 1).filter((x) => x.pill).length
+  for (const x of add) {
+    if (gap >= (used.length ? THEORY_EVERY - 1 : THEORY_FIRST)) {
+      const note = draw(used)
+      if (note) { used.push(note); out.push({ id: `${made++}`, note }); gap = 0 }
+    }
+    out.push(x)
+    if (x.pill) gap++
+  }
+  return out
+}
 const stop = (kind: StopKind): FeedItem => ({ id: `${made++}`, stop: kind })
 
 /** Lo que se está viendo de la Ruta: la carta que toca, cuántas lleva hechas y de dónde salen sus preguntas */
@@ -61,12 +77,14 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
   const [picked, setPicked] = useState<ReelFilter[]>([])
   const card = useRef<Card>(null!)
   const [progress, setProgress] = useState({ done: 0, total: 0 })
+  /** La teoría: de la carta que toca o, en «Libre», de los chips elegidos y, sin ninguno, de lo que sea */
+  const theory = (m: ReelsMode, chips: ReelFilter[]) => (used: TheoryNote[]) => (m === 'libre' ? theoryOf(chips, used) : stepTheory(card.current.step!.id, used))
   /** Los primeros de una pestaña: en «En ruta», los de la carta que toca ahora */
   const fresh = (m: ReelsMode, chips: ReelFilter[]): FeedItem[] => {
-    if (m === 'libre') return more(chips)
+    if (m === 'libre') return weave([], more(chips), theory(m, chips))
     const c = card.current = cardOf()
     setProgress({ done: c.done, total: c.total })
-    return !c.step ? [stop('fin')] : c.step.kind === 'gift' ? [stop('omamori')] : c.done >= c.total ? [stop('hecha')] : rest(m)
+    return !c.step ? [stop('fin')] : c.step.kind === 'gift' ? [stop('omamori')] : c.done >= c.total ? [stop('hecha')] : weave([], rest(m), theory(m, chips))
   }
   const rest = (m: ReelsMode): FeedItem[] => (m === 'libre' ? more(picked) : Array.from({ length: MORE }, () => card.current.draw?.()).flatMap((pill) => (pill ? [{ id: `${made++}`, pill }] : [])))
   const [items, setItems] = useState<FeedItem[]>([])
@@ -96,7 +114,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
     s.at = i
     setNow(i); setUps(s.ups)
   }
-  useEffect(() => { if (items.length && now + AHEAD >= items.length && !items[items.length - 1].stop) { const add = rest(mode); if (add.length) setItems((all) => [...all, ...add]) } }, [now, items.length])
+  useEffect(() => { if (items.length && now + AHEAD >= items.length && !items[items.length - 1].stop) { const add = rest(mode); if (add.length) setItems([...items, ...weave(items, add, theory(mode, picked))]) } }, [now, items.length])
   // Los primeros. Y al volver a la pestaña, si la carta ha avanzado en la Ruta, los que tocan ahora
   useLayoutEffect(() => { if (!items.length || (seen && mode === 'ruta' && !same(card.current, cardOf()))) restart() }, [seen])
   /** Los chips son de «Libre»: al elegir uno se pasa a ella, y al tocar una pestaña se quitan todos */
@@ -205,11 +223,11 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
     // La respuesta se apunta justo después de esto (choose, en MiniPill.tsx)
     setTimeout(() => {
       if (!area || picked.length || !shouldAsk(getState(), area)) return
-      setItems((all) => { const i = all.indexOf(x); return i < 0 || all[i + 1]?.ask ? all : [...all.slice(0, i + 1), { id: `${made++}`, ask: area }, ...all.slice(i + 1)] })
+      setItems((all) => { const i = all.indexOf(x); return i < 0 || all[i + 1]?.ask || all[i + 1]?.note ? all : [...all.slice(0, i + 1), { id: `${made++}`, ask: area }, ...all.slice(i + 1)] })
     })
   }
   /** Lo que venía detrás se vuelve a sortear, ya con lo que se ha pedido */
-  const redraw = (x: FeedItem) => { setAnswered((all) => new Set(all).add(x.id)); setItems((all) => [...all.slice(0, all.indexOf(x) + 1), ...more(picked)]) }
+  const redraw = (x: FeedItem) => { setAnswered((all) => new Set(all).add(x.id)); setItems((all) => { const kept = all.slice(0, all.indexOf(x) + 1); return [...kept, ...weave(kept, more(picked), theory(mode, picked))] }) }
 
   const back = ups >= UPS
   return (
@@ -225,6 +243,11 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
           if (x.ask) return (
             <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={pillPattern({ lesson: true })}>
               {(near || answered.has(x.id)) && <div className="reel-in" inert={!on}><MoreLike area={x.ask} on={on && seen} onTaste={() => redraw(x)} onEnd={() => next(i)} /></div>}
+            </section>
+          )
+          if (x.note) return (
+            <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={(mode === 'ruta' && patternOf(card.current.step!.id)) || pillPattern({ lesson: true })}>
+              {near && <div className="reel-in" inert={!on}><Theory note={x.note} on={on && seen} section={mode === 'ruta' ? sectionOf(card.current.step!) : undefined} /></div>}
             </section>
           )
           const { pill } = x, { lesson } = pill, own = mode === 'ruta' && patternOf(card.current.step!.id)
