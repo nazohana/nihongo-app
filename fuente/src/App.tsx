@@ -40,6 +40,7 @@ import { endNews, firstHop, shown } from './lib/windows'
 import { MissionIntro } from './components/Mission'
 import { LegendReader } from './components/Legend'
 import { hopTab } from './lib/tabHop'
+import { lastTab, PASSING_MS, saveTab } from './lib/lastTab'
 
 const TABS = [
   { id: 'temas', label: 'Temas', icon: 'home' },
@@ -51,8 +52,8 @@ const TABS = [
 type TabId = (typeof TABS)[number]['id']
 /** La app se ha abierto tocando el aviso de un test a medias */
 const REMINDED = pendingTest ? null : reminderTest()
-/** La app se abre en Home hasta que se entra en la Ruta; desde la siguiente vez, en la Ruta. Al volver de Google se abre Perfil, donde se ve si se ha entrado; si se entró para ver el resultado de un test, sale ese test. */
-export const FIRST_TAB: TabId = googleReturn && !pendingTest ? 'perfil' : getState().seen.includes(ROUTE_SEEN) ? 'ruta' : 'temas'
+/** La app se abre en la última sección que se visitó; la primera vez, en Temas. Al volver de Google se abre Perfil, donde se ve si se ha entrado; si se entró para ver el resultado de un test, sale ese test. */
+export const FIRST_TAB: TabId = googleReturn && !pendingTest ? 'perfil' : TABS.find((t) => t.id === lastTab())?.id ?? 'temas'
 
 export type StartQuiz = (spec: QuizSpec) => void
 
@@ -91,11 +92,18 @@ export default function App({ ready }: { ready: boolean }) {
   useEffect(() => { if (ready) return startSkeletons() }, [ready])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   useEffect(() => { if (tab === 'ruta') markSeen(ROUTE_SEEN) }, [tab])
+  const backed = useRef(false)
+  useEffect(() => {
+    if (!backed.current) return saveTab(tab)
+    backed.current = false
+    const t = setTimeout(() => { if (!document.hidden) saveTab(tab) }, PASSING_MS)
+    return () => clearTimeout(t)
+  }, [tab])
   // Su icono salta la primera vez que se toca en cada visita, no al abrir la app ni al llegar desde otro sitio
   const tabbar = useRef<HTMLElement>(null), tapped = useRef<TabId>(undefined)
   useLayoutEffect(() => { hopTab(tapped.current === tab && firstHop(tab) ? tabbar.current!.querySelector('.active .tab-art') : null); tapped.current = undefined }, [tab])
   // Desde la portada de otra pestaña, atrás lleva a Home
-  useBack(tab !== 'temas', () => go('temas'), 'pestaña')
+  useBack(tab !== 'temas', () => { backed.current = true; go('temas') }, 'pestaña')
   /** Abre Perfil en su pantalla principal */
   const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); setPart(null); go('perfil') }
   const openAccount = () => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }
@@ -157,7 +165,7 @@ export default function App({ ready }: { ready: boolean }) {
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
           {t.id === 'temas' && <TopicsTab start={begin} seen={tab === 'temas'} onReels={() => go('reels')} home={home.temas} open={topicFor('temas')} place={place} kanji={kanji} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
-          {t.id === 'reels' && <ReelsFeed start={begin} onRoute={openRoute} home={home.reels} seen={tab === 'reels' && !quiz} onParty={setParty} />}
+          {t.id === 'reels' && <ReelsFeed start={begin} onRoute={openRoute} home={home.reels} seen={ready && tab === 'reels' && !quiz} onParty={setParty} />}
           {t.id === 'ruta' && <RouteTab start={begin} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'ranking' && <RankingView start={begin} dare={dare} onProfile={openProfile} onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={begin} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} part={part} setPart={setPart} />}
