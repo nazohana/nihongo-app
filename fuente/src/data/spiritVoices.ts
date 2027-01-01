@@ -100,8 +100,19 @@ const VOICE_OF: Record<string, Voice> = {
 /** La voz de un espíritu con dibujos propios */
 export const voiceOf = (art: SpiritArt): Voice => VOICE_OF[art] ?? 'dulce'
 
+/** «Contento» con el día ya hecho: la racha acaba de empezar y todavía puede estar mejor */
+const DONE: Record<Voice, [title: string, text: string]> = {
+  dulce: ['Tu {tipo} está contento', 'Hoy has venido a verlo. ¿Mañana también? Le haría mucha ilusión.'],
+  gamberro: ['Tu {tipo} te lo pasa por hoy', 'Ha guardado los calcetines en su sitio. Si vuelves mañana, igual ni los toca.'],
+  temible: ['Tu {tipo} asiente', 'Hoy has cumplido. Mañana volverá a mirar.'],
+  sabio: ['Tu {tipo} respira tranquilo', 'El paso de hoy ya está dado. Dice que los siguientes le alegran todavía más.'],
+  gato: ['Tu kami se ha hecho un ovillo', 'Hoy has cumplido y está a gusto. Con unos días más seguidos, ronronea.'],
+  kasa: ['Tu yokai está contento', 'Hoy has practicado y se ha abierto un poquito. Con más días seguidos, salta.'],
+  daruma: ['Tu kami está bien derecho', 'Hoy has cumplido. Unos días más seguidos y saca pecho, que es todo lo que tiene.'],
+}
+
 /** Título y frase de la carta */
-export function spiritLines({ photo = '', art, kind, mood, hunger, streak }: { photo?: string; art?: string; kind: SpiritKind; mood: Mood; hunger: number; streak: number }) {
+export function spiritLines({ photo = '', art, kind, mood, hunger, streak, studied }: { photo?: string; art?: string; kind: SpiritKind; mood: Mood; hunger: number; streak: number; studied: boolean }) {
   const voice = VOICE_OF[art ?? photo.replace(/^(tienda|nivel)\//, '')] ?? (kind === 'kami' ? 'dulce' : 'gamberro')
-  return VOICES[voice][mood].map((t) => t.replace('{tipo}', kind).replace('{hambre}', hunger === 1 ? '1 día' : `${hunger} días`).replace('{racha}', `${streak}`))
+  return (mood === 'contento' && studied ? DONE[voice] : VOICES[voice][mood]).map((t) => t.replace('{tipo}', kind).replace('{hambre}', hunger === 1 ? '1 día' : `${hunger} días`).replace('{racha}', `${streak}`))
 }

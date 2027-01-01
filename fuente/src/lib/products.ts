@@ -40,6 +40,6 @@ export function foodProduct(f: Food, s: State, today?: string): Item {
     text: 'Tu espíritu se lo come solo cuando tiene hambre.',
     ...(now?.hunger ? { thanks: left ? `Tu espíritu se lo ha comido, pero aún tiene hambre de ${left === 1 ? '1 día' : `${left} días`}.` : 'Tu espíritu ya no tiene hambre.' }
       : now && ['feliz', 'flipando'].includes(now.mood) ? { thanks: 'Tu espíritu no tiene hambre ahora: se guarda para el día que no practiques.', done: '¡Guardado!' }
-        : { thanks: 'Tu espíritu está más feliz. Si hoy no practicas, ya tiene comida.' }),
+        : { thanks: 'Tu espíritu está más feliz. La comida se guarda para el día que no practiques.' }),
   }
 }
