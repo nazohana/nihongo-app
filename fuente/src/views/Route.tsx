@@ -17,8 +17,9 @@ import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, opensAt, poin
 import { playPrize } from '../lib/sounds'
 import { getState, useStore, type State } from '../lib/store'
 import { shareOf } from '../lib/cardProgress'
-import { artOf, loadRest, TILES, sideOf, tileBox, tileOf } from '../lib/routeArt'
+import { artOf, isPhone, loadRest, TILES, sideOf, tileBox, tileOf } from '../lib/routeArt'
 import { hasTorii, toriiId, toriiNo } from '../lib/torii'
+import { MapGrey } from '../components/MapGrey'
 import { SkipAhead } from '../components/SkipAhead'
 import { useToday } from '../lib/today'
 import type { Subtopic, Topic } from '../lib/types'
@@ -63,7 +64,7 @@ export function RouteTab({ start, home, open, paused }: { start: StartQuiz; home
 const goLabel = ({ kind, name }: Step) => ({ vocab: 'Practicar vocabulario', grammar: `Practicar «${name}»`, test: `Hacer ${name.replace('T', 't')}`, torii: name, gift: 'Abrir el omamori' })[kind]
 
 /** Cuántos mapas caben a cada lado del mapa, contando el que se corta: ninguno en el móvil. 620: su ancho máximo (route.css) */
-const sidesNow = () => Math.max(0, Math.ceil((innerWidth - 620) / 1240))
+const sidesNow = () => (isPhone() ? 0 : Math.max(0, Math.ceil((innerWidth - 620) / 1240)))
 function useSides() {
   const [n, setN] = useState(sidesNow)
   useEffect(() => { const on = () => setN(sidesNow()); addEventListener('resize', on); return () => removeEventListener('resize', on) }, [])
@@ -98,6 +99,8 @@ const beyond = (above: Zone, at: (z: Zone) => number): Point => { const [x, y] =
 /** Lo que enseña el mapa: con qué progreso, en qué carta se está y, mientras se avanza, por qué paso va y de qué carta se sale. `first`, `lands` y `ms`: desde qué mapa, cuántos cruza el camino y en cuánto */
 interface View { s: State; at?: Step; phase?: 'turn' | 'walk' | 'grow'; from?: Step; first?: number; lands?: number; ms?: number }
 /** Lo que dura cada paso, en ms, a la par que route.css: BOUNCE es cuándo rebota la carta dentro de TURN */
+/** Lo que se espera a los dibujos antes de enseñar el gris, en ms: si llegan antes, no se ve */
+const SLOW = 250
 export const TURN = 2050, BOUNCE = 1200
 const WALK = 1100, GROW = 1150
 
@@ -151,8 +154,10 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   /** Zona de la barra de arriba, que siempre está: cambia cuando el río pasa por el medio de la pantalla, donde queda la carta que toca, y a la vez que una se va entra la otra */
   const [seen, setSeen] = useState(() => Math.max(0, open.indexOf(at.topic)))
   const box = useRef<HTMLDivElement>(null)
-  /** Han llegado ya todos los dibujos que se ven al entrar: hasta entonces, un solo fondo gris con las cartas en gris encima (route.css), y no sale la barra */
+  /** Han llegado ya todos los dibujos que se ven al entrar. Hasta entonces no sale la barra ni el mapa y, solo si tardan (SLOW), va todo en gris (route.css) */
   const [ready, setReady] = useState(false)
+  /** Hay que esperar: al entrar o al llegar a una parte del mapa que aún no ha bajado */
+  const [slow, setSlow] = useState(false)
   useEffect(() => {
     const eye = new IntersectionObserver((l) => { const on = l.find((e) => e.isIntersecting); if (on) setSeen(+(on.target as HTMLElement).dataset.zone!) }, { root: box.current!.closest('main'), rootMargin: '-50% 0px -50% 0px' })
     box.current!.querySelectorAll('[data-zone]').forEach((x) => eye.observe(x))
@@ -200,12 +205,22 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
       const r = img.getBoundingClientRect()
       return r.right > 0 && r.left < innerWidth && r.top < innerHeight && r.bottom > 0
     }))
-    const show = () => setReady(true), limit = setTimeout(show, 8000)
-    const on = (e: Event) => { const img = e.target as HTMLImageElement; mark(img); if (wait.delete(img) && !wait.size) show() }
-    if (!wait.size) show()
+    const late = () => [...map.querySelectorAll('.land img[data-slow]')].some((img) => !(img as HTMLElement).hasAttribute('data-in'))
+    let open = !wait.size
+    const show = () => { open = true; setReady(true); setSlow(late()) }, limit = setTimeout(show, 8000), soon = setTimeout(() => { if (!open) setSlow(true) }, SLOW)
+    const on = (e: Event) => { const img = e.target as HTMLImageElement; mark(img); if (wait.delete(img) && !wait.size) show(); else if (open && img.dataset.slow !== undefined) setSlow(late()) }
+    if (open) setReady(true)
+    // Al moverse por el mapa: lo que sigue sin llegar un momento después de verse, en gris
+    const eye = new IntersectionObserver((l) => l.forEach((e) => {
+      const img = e.target as HTMLElement
+      if (!e.isIntersecting) return
+      eye.unobserve(img)
+      setTimeout(() => { if (!img.hasAttribute('data-in') && img.isConnected) { img.dataset.slow = ''; if (open) setSlow(late()) } }, SLOW)
+    }))
+    map.querySelectorAll('img:not([data-in])').forEach((img) => eye.observe(img))
     map.addEventListener('load', on, true)
     map.addEventListener('error', on, true)
-    return () => { clearTimeout(limit); map.removeEventListener('load', on, true); map.removeEventListener('error', on, true) }
+    return () => { clearTimeout(limit); clearTimeout(soon); eye.disconnect(); map.removeEventListener('load', on, true); map.removeEventListener('error', on, true) }
   }, [])
 
   // Al volver al mapa, ya sin ninguna ventana (nota, nivel, racha, omamori…), se avanza por pasos: la carta hecha cierra su aro y rebota, el camino llega a la siguiente, esta crece y, por último, cambia el botón
@@ -283,7 +298,8 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   const said = view.phase ? view.from! : next
 
   return (
-    <div className={`page route ${ready ? '' : 'is-loading'}`}>
+    <div className={`page route ${ready ? '' : slow ? 'is-loading' : 'is-soon'}`}>
+      {slow && <MapGrey />}
       <header className="zone-head">{zones.map(({ topic, zone }, i) => (
         <div key={zone.id} className={`zone-bar ${ready && i === seen ? 'on' : i < seen ? 'is-past' : ''}`}>
           <div className="zone-title">
@@ -300,8 +316,6 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
         {/* Cada mapa va encima del de la zona anterior, que asoma tras su río */}
         <div className="lands">{lands.map((zone, i) => (
           <div key={i} className="land" style={{ ...band(i), zIndex: i }}>
-            {/* Gris, de punta a punta, hasta que llega */}
-            <i className="land-wait" style={{ height: `${(stepOf(zone) / zone.tall) * 100}%` }} />
             <Sides n={sides} of={zone.id} />
             {/* Del de arriba del todo, solo los trozos que asoman */}
             {Array.from({ length: TILES }, (_, k) => (i < last || ((k + 1) / TILES) * zone.tall > zone.tall - crest) && <img key={k} loading="lazy" style={tileBox(k, zone)} src={tileOf(zone.id, k)} alt="" draggable={false} />)}

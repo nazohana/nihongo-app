@@ -3,6 +3,9 @@
  * durante la portada, la parte del camino en la que se está con sus cartas; al entrar en la Ruta, el resto, de lo más cercano a lo más lejano.
  */
 import { ZONES, type Zone } from '../data/route'
+import { topicsOf } from '../data/topics'
+import { omamoriImg } from '../components/LevelPath'
+import { weekOf } from './badges'
 import { visibleTopics } from './modules'
 import { currentTopic, stepNow, stepsOf, toriiIn, type Step } from './route'
 import { getState } from './store'
@@ -17,6 +20,17 @@ export const sideOf = (name: string, side: 'izq' | 'der') => `./ruta/${name}-${s
 /** Sitio de un trozo dentro de su mapa, en % */
 export const tileBox = (k: number, { tall }: Zone) => ({ top: `${(k / TILES) * 100}%`, height: `${(1 / TILES + (k < TILES - 1 ? LAP / tall : 0)) * 100}%` })
 export const artOf = (s: Step) => (s.kind === 'torii' ? toriiImg(s.id) : s.kind === 'test' ? './ruta/a-castillo.webp' : `./ruta/c-${s.kind === 'vocab' ? s.topic.id : s.id}.webp`)
+
+/** En un teléfono no se piden nunca los dibujos de los lados, que son para tablet y ordenador: tampoco tumbado */
+export const isPhone = () => Math.min(screen.width, screen.height) <= 620
+/** Los que un teléfono tuviera guardados de antes para usar la app sin conexión (public/sw.js) */
+async function dropSides() {
+  if (!isPhone() || !('caches' in window)) return
+  for (const name of await caches.keys()) {
+    const kept = await caches.open(name)
+    for (const q of await kept.keys()) if (/\/ruta\/[a-z]+-(izq|der)\.webp$/.test(q.url)) await kept.delete(q)
+  }
+}
 
 /** Lo ya pedido; se guarda para que el navegador no lo suelte */
 const asked = new Map<string, Promise<unknown>>()
@@ -37,8 +51,8 @@ async function loadAll(list: string[], atOnce: number, now?: boolean) {
 }
 
 /** Lo que se ve de una vez en una pantalla de móvil, en zonas */
-const VIEW = .6
-const COMMON = ['t-vocab', 't-grammar', 't-test', 'pie', 'nubes', 'cima', 'estaciones', 'nieve'].map((n) => `./ruta/${n}.webp`)
+const VIEW = .7
+const common = () => [omamoriImg('azul', weekOf()), './shop/lazo.webp', ...['t-vocab', 't-grammar', 't-test', 'pie', 'nubes', 'cima', 'estaciones', 'nieve'].map((n) => `./ruta/${n}.webp`)]
 
 /** Los trozos y las cartas de todas las zonas abiertas, desde donde se está: primero lo que se ve, y ahí antes el suelo que las cartas */
 function byDistance() {
@@ -49,14 +63,17 @@ function byDistance() {
   const i = open.indexOf(now), { steps } = zones[i], next = stepNow(s)
   const here = at(i, next ? steps.findIndex((x) => x.id === next.id) : 0, steps.length)
   const tiles = zones.flatMap(({ zone }, z) => Array.from({ length: TILES }, (_, k) => ({ src: tileOf(zone.id, k), at: z + 1 - (k + .5) / TILES })))
-  if (innerWidth > 620) zones.forEach(({ zone }, z) => (['izq', 'der'] as const).forEach((side) => tiles.push({ src: sideOf(zone.id, side), at: z + .5 })))
+  // De la que viene detrás de la última abierta asoma lo de abajo
+  const above = topicsOf('N5')[topicsOf('N5').indexOf(open[open.length - 1]) + 1], lands = zones.map(({ zone }) => zone)
+  if (above) { const zone = ZONES.find((z) => z.topic === above.id)!; lands.push(zone); tiles.push({ src: tileOf(zone.id, TILES - 1), at: zones.length + .2 }) }
+  if (innerWidth > 620 && !isPhone()) lands.forEach((zone, z) => (['izq', 'der'] as const).forEach((side) => tiles.push({ src: sideOf(zone.id, side), at: z + (z < zones.length ? .5 : .2) })))
   const cards = zones.flatMap(({ zone, steps }, z) => [...steps.map((x, k) => ({ src: artOf(x), at: at(z, k, steps.length) })), { src: `./ruta/a-${zone.animal}.webp`, at: z + 1 - zone.spot[1] / zone.tall }, ...(hasTorii(open[z]) ? [{ src: artOf(toriiIn(open[z])), at: z + 1 - zone.torii[1] / zone.tall }] : [])])
   const sort = (l: typeof tiles) => l.map((x) => ({ src: x.src, far: Math.abs(x.at - here) })).sort((a, b) => a.far - b.far)
   const near = (l: ReturnType<typeof sort>) => l.filter((x) => x.far < VIEW).map((x) => x.src)
-  return { first: [...near(sort(tiles)), ...COMMON, ...near(sort(cards))], all: sort([...tiles, ...cards]).map((x) => x.src) }
+  return { first: [...near(sort(tiles)), ...common(), ...near(sort(cards))], all: sort([...tiles, ...cards]).map((x) => x.src) }
 }
 
 /** Durante la portada */
 export const loadHere = () => { void loadAll(byDistance().first, 6, true) }
 /** Al entrar en la Ruta */
-export const loadRest = () => { const { first, all } = byDistance(); void loadAll([...first, ...all], 4) }
+export const loadRest = () => { void dropSides(); const { first, all } = byDistance(); void loadAll([...first, ...all], 4) }
