@@ -30,6 +30,8 @@ const SHOWN_GAME = { ok: 1000, bad: 3000 }
 /** Lo más pequeño que puede ser el titular en los reels, en px, y hasta dónde baja antes de encoger lo demás */
 /** Lo que miden en la pantalla las piezas de los minijuegos, en px, de más a menos (game.css) */
 const TILES = [80, 72, 64, 56]
+/** Cuánto puede encoger el recipiente para que las piezas sean más grandes */
+const BOX = [1, .9, .8]
 const ASK_MIN = 20, ASK_GOOD = 28
 
 /** Cuántas letras ocupa lo que va en grande: las de su furigana miden la mitad */
@@ -99,14 +101,13 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
       const big = parseFloat(getComputedStyle(h2).fontSize)
       let size = big
       const set = () => el.style.setProperty('--ask', `${size}px`), over = () => h2.scrollWidth > h2.clientWidth + 1 || scale(.94) <= .94
-      // Las piezas, lo más grandes que quepan; el titular solo baja de ASK_GOOD cuando ya son las más pequeñas
-      for (const tile of TILES) {
-        const min = tile === TILES.at(-1) ? ASK_MIN : ASK_GOOD
-        el.style.setProperty('--tile', `${tile}px`)
-        size = big
-        for (set(); over() && size > min; set()) size = Math.max(min, size - 2)
-        if (!over()) break
-      }
+      const put = (tile: number, box: number, ask: number) => { el.style.setProperty('--tile', `${tile}px`); el.style.setProperty('--sq', String(box)); size = ask; set(); return !over() }
+      // Primero, las piezas lo más grandes que quepan, aunque encojan algo el recipiente y el titular; después, crecen los dos lo que se pueda
+      const small = Math.min(big, ASK_GOOD), least = BOX.at(-1)!, tile = TILES.find((t) => put(t, least, small))
+      if (tile) {
+        const box = BOX.find((x) => put(tile, x, small))!
+        for (let ask = big; !put(tile, box, ask) && ask > small;) ask = Math.max(small, ask - 2)
+      } else for (let ask = small; !put(TILES.at(-1)!, least, ask) && ask > ASK_MIN;) ask = Math.max(ASK_MIN, ask - 2)
       const k = scale(), tall = game!.offsetHeight * k
       // El hueco mide lo que el dibujo: así va junto a su pregunta y los dos quedan centrados
       if (tall < stage!.clientHeight) { stage!.style.cssText = `flex: none; height: ${Math.ceil(tall)}px`; scale() }

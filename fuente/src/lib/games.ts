@@ -1,5 +1,5 @@
 /** Minijuegos de los tests (data/games.ts): todo test lleva uno. Los escritos a mano, según el subtema; los de meter dibujos en la cesta (sortGame), con cualquier palabra, kana o kanji ilustrado. */
-import { GAMES, itemOf, THINGS, type Game } from '../data/games'
+import { BOXES, GAMES, itemOf, THINGS, type Game } from '../data/games'
 import { pickFresh, shuffle } from './random'
 import type { Activity, Focus, GameItem, ItemRef, Meaning } from './types'
 
@@ -51,12 +51,14 @@ export function swapGame(a: Activity, own: Own): Activity | null {
 /** Dibujos que ya están recortados, sin fondo */
 const CUT = new Set(Object.values(THINGS).flatMap(([img]) => (/^games\/[vk]-/.test(img) ? [img.slice(6)] : [])))
 interface Word { text: string; img: string; es: string; note: string }
-/** Leer unas palabras y meter sus dibujos en la cesta */
-export function sortGame(mine: Word[], all: Word[], lang: 'ja' | 'romaji', rest: { means: Meaning[]; refs: ItemRef[] }): Activity {
-  const cut = all.every((x) => CUT.has(x.img)), box = cut ? 'cesta' : 'caja'
+/** «a la caja», «al calendario» */
+export const toBox = (box: string) => `a ${BOXES[box].es}`.replace(/^a el /, 'al ')
+/** Leer una o dos palabras y llevar sus dibujos a su sitio (homeOf, en data/games.ts), que es el mismo para todas las piezas */
+export function sortGame(box: string, mine: Word[], all: Word[], lang: 'ja' | 'romaji', rest: { means: Meaning[]; refs: ItemRef[] }): Activity {
+  const cut = all.every((x) => CUT.has(x.img))
   const item = (x: Word): GameItem => ({ key: x.text, img: (cut ? 'games/' : 'scenes/') + x.img, jp: x.text, es: x.es.split(/[,;]/)[0] })
   return {
-    kind: 'game', label: `Arrastra a la ${box}`, prompt: mine.map((x) => x.text).join('、'), list: mine.map((x) => x.text), listLang: lang,
+    kind: 'game', label: `Arrastra ${toBox(box)}`, prompt: mine.map((x) => x.text).join('、'), list: mine.map((x) => x.text), listLang: lang,
     play: { type: 'board', box, spots: [], items: shuffle(all.map(item)), goal: { [box]: mine.map((x) => x.text) } },
     explanation: mine.map((x) => x.note).join(' '), ...rest,
   }

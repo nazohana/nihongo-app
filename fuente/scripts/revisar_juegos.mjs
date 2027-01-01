@@ -1,6 +1,11 @@
 // Comprueba los minijuegos (src/data/games.ts) y que todo test lleva alguno. Desde fuente/: node scripts/revisar_juegos.mjs [vueltas]
 import { createServer } from 'vite'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+const mem = {}
+globalThis.localStorage ??= { getItem: (k) => mem[k] ?? null, setItem: (k, v) => { mem[k] = v }, removeItem: (k) => { delete mem[k] } }
+globalThis.document ??= { addEventListener() {}, documentElement: { dataset: {}, style: {} } }
+globalThis.window ??= globalThis
+globalThis.addEventListener ??= () => {}
 const vite = await createServer({ server: { middlewareMode: true }, logLevel: 'error' })
 const load = (f) => vite.ssrLoadModule(f)
 const { GAMES, BOXES, SCENES } = await load('/src/data/games.ts')
@@ -51,13 +56,19 @@ for (const f of readdirSync('public/games')) if (!games.includes(`'${f.slice(0, 
 console.log([...seen].length, 'minijuegos:', types)
 if (unknown.size) console.log('Sin significado en el diccionario:', [...unknown].map((x) => x.join(' ← ')).join(' · '))
 
+// «Arrastra a la caja…»: todo lo que va a un sitio tiene dibujo, y las piezas de una pregunta son del mismo
+const { homeOf } = await load('/src/data/games.ts'), { WORD_PICS, KANJI_PICS } = await load('/src/data/scenes.ts'), sorted = {}
+for (const [w, imgs] of Object.entries({ ...KANJI_PICS, ...WORD_PICS })) { const h = homeOf(w, imgs); (sorted[h?.box ?? 'sin sitio'] ??= []).push(w); if (h && !existsSync(`public/scenes/${h.img}.webp`)) err('sin viñeta', h.img) }
+const { wordVisuals, hasHome } = await load('/src/lib/visual.ts')
+for (const w of (await load('/src/data/vocab.ts')).VOCAB) { const word = w.jp.replace(/\{[^}]*\}/g, ''); if (hasHome(word)) for (let i = 0; i < 20; i++) if (!wordVisuals(w, (await load('/src/data/vocab.ts')).VOCAB, () => ({ src: 'vocab', id: w.id }), () => '')?.acts.picDrag()) { err('con pocos compañeros:', word, homeOf(word, WORD_PICS[word]).box); break } }
+if (process.argv.includes('sitios')) console.log(sorted)
 // Todo test, salvo el JLPT, lleva uno
 const mix = await load('/src/lib/mix.ts'), engine = await load('/src/lib/engine.ts')
 const { VOCAB, TOPIC_WORDS } = await load('/src/data/vocab.ts'), { KANJI } = await load('/src/data/kanji.ts')
 const kana = await load('/src/data/kana.ts'), { placementTest } = await load('/src/lib/placement.ts')
 const { SONGS } = await load('/src/data/songs.ts').catch(() => ({ SONGS: [] })), { buildSong } = await load('/src/lib/media.ts')
 const { isIllustrated, minPics } = await load('/src/lib/visual.ts')
-const N = +process.argv[2] || 2, stats = {}
+const N = +process.argv[2] || 2, stats = {}, boxes = {}
 function check(name, acts, n) {
   const s = (stats[name] ??= { tests: 0, sin: 0, varios: 0, corto: 0, repite: 0, sinPics: 0 }), g = acts.filter((a) => a.kind === 'game')
   s.tests++
@@ -67,7 +78,14 @@ function check(name, acts, n) {
   const drawn = acts.filter(isIllustrated).length; if (drawn < (/misi|karaoke/.test(name) ? Math.ceil(acts.length / 3) : minPics(acts.length))) s.sinPics++
   s.dibujos = Math.round((((s.dibujos ?? 0) * (s.tests - 1) + (drawn / acts.length) * 100) / s.tests) * 10) / 10
   const q = acts.map(engine.questionOf); if (new Set(q).size < q.length) s.repite++
-  g.forEach((a) => gamePics(a))
+  for (const a of g) {
+    gamePics(a)
+    if (!a.list) continue
+    if (a.play.items.length < 3) err(name, 'pocas piezas', a.label)
+    const homes = new Set(a.play.items.map((x) => { const img = x.img.split('/')[1]; return homeOf('', [img])?.box }))
+    if (homes.size > 1 || !homes.has(a.play.box)) err(name, 'piezas de otro sitio', a.label, [...homes].join())
+    boxes[a.play.box] = (boxes[a.play.box] ?? 0) + 1
+  }
 }
 const all = TOPICS.flatMap((t) => t.subtopics), lens = [6, 8, 10, 12]
 for (let i = 0; i < N; i++) for (const n of lens) {
@@ -86,7 +104,9 @@ for (let i = 0; i < N * 6; i++) {
 const mission = await load('/src/lib/mission.ts')
 for (const t of mission.themes()) for (const stage of [0, 1, 2]) if (t.tales[stage]) check('misión', mission.missionTest(t, stage))
 for (const s of SONGS) check('karaoke', buildSong(s))
+for (const g of kana.KANA_GROUPS) check('kana grupo', engine.buildKanaTest(KANA.filter((k) => k.group === g.id), 8), 8)
 console.table(stats)
+console.log('Sitios:', boxes)
 console.log(bad ? `${bad} fallos` : 'Todo bien')
 await vite.close()
 process.exit(bad ? 1 : 0)

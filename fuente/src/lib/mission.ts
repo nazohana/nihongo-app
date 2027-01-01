@@ -13,7 +13,7 @@ import { toKana, toPlain } from './furigana'
 import { chunksOf } from './order'
 import { shuffle } from './random'
 import type { State } from './store'
-import { hasPic, picturesOf, pickPicture } from './visual'
+import { hasHome, hasPic, picturesOf, pickPicture } from './visual'
 import type { Activity, ItemRef } from './types'
 import { phraseRefs, refsOf, registerGloss, tokenFor, tokenize } from './words'
 
@@ -171,12 +171,12 @@ export function missionTest(t: Theme, stage: number): Activity[] {
   const thing = (jp: string) => +/ます$/.test(jp) + 2 * +/い$/.test(jp)
   const words = [t.words.map((w) => toPlain(w.jp)).filter((jp) => jp !== toPlain(mine.jp)), inTale(t.tales[stage]), t.tales.flatMap(inTale)]
     .flatMap((l) => shuffle(l.filter(inVocab)).sort((a, b) => thing(a) - thing(b)))
-  const picture = pickPicture(words[0])
+  const first = words.find(hasHome) ?? '神社', picture = pickPicture(first)
   // Las otras preguntas de comprensión se ilustran con algo más del relato, que no salga en sus opciones ni en otra actividad
   const used = picturesOf(picture)
   for (const [i, asked] of asks.entries()) if (i && asked.kind === 'choice') {
     const said = toPlain(asked.options.map((o) => o.text).join())
-    const pic = words.slice(1).filter((jp) => !said.includes(jp.replace(/ます$/, ''))).flatMap((jp) => WORD_PICS[jp]).find((p) => !used.includes(p))
+    const pic = words.filter((jp) => jp !== first && !said.includes(jp.replace(/ます$/, ''))).flatMap((jp) => WORD_PICS[jp]).find((p) => !used.includes(p))
     if (pic) { asks[i] = { ...asked, images: [pic] }; used.push(pic) }
   }
   const whole = (l: Line) => bare(l.jp)

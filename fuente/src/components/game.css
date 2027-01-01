@@ -36,6 +36,8 @@
 .game-box-art { position: relative; transition: transform .15s; }
 .game-box-art > img { width: 100%; display: block; }
 .game-box.box-nevera, .game-box.box-mochila, .game-box.box-caja { width: min(250px, 62%); }
+.game-box.box-ficha { width: min(220px, 54%); }
+.game-box.box-calendario { width: min(270px, 68%); }
 .game-box.over .game-box-art { transform: scale(1.05); }
 .game-mouth { position: absolute; }
 .game-piece.free { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; animation: game-land .28s cubic-bezier(.3, 1.6, .5, 1); }
@@ -151,6 +153,8 @@
   .game .answers-label { margin: 12px 0 8px; }
   .game-box { width: calc(min(66%, 34vh) * var(--sq, 1)); }
   .game-box.box-nevera, .game-box.box-mochila, .game-box.box-caja { width: calc(min(50%, 24vh) * var(--sq, 1)); }
+  .game-box.box-ficha { width: calc(min(46%, 22vh) * var(--sq, 1)); }
+  .game-box.box-calendario { width: calc(min(56%, 28vh) * var(--sq, 1)); }
   .game-tray { gap: 8px; }
   .game-piece.free { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
   .coin, .coin.c10 { width: var(--min); height: var(--min); }

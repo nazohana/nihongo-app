@@ -1,6 +1,7 @@
 // Actividades con ilustraciones: historietas, secuencias y palabras o kanji con viñeta.
 import { CHAINS, KANJI_CONFLICTS, KANJI_GAPS, KANJI_PICS, PLACE_STORIES, SCENES, STORIES, TEXTS, WORD_CONFLICTS, WORD_PICS, type Phrase, type Scene, type Story } from '../data/scenes'
 import { VOCAB } from '../data/vocab'
+import { conflictsIn, homeOf } from '../data/games'
 import { describeGame, gamePics, gameById, sortGame } from './games'
 import { toKana, toPlain } from './furigana'
 import { pick, pickFresh, random, shuffle } from './random'
@@ -227,10 +228,12 @@ function picActs(me: Pic, all: Pic[], sets: string[][], cardLang: 'ja' | 'romaji
         cards: shuffle([me, ...m].map((x) => x.text)), cardLang, explanation: '', means: items.map(meansOf), refs: items.map((x) => x.ref),
       }
     },
-    /** Minijuego: meter en la cesta los dibujos de dos palabras */
+    /** Minijuego: llevar a su sitio los dibujos de una o dos palabras */
     picDrag() {
-      const m = mates(me, all, sets, 4), mine = [me, m[0]]
-      return m.length < 4 ? null : sortGame(mine, [me, ...m], cardLang, { means: mine.map(meansOf), refs: mine.map((x) => x.ref) })
+      const home = homeOf(me.key, [me.img])
+      // Todas las piezas, del mismo sitio: así no delata la respuesta
+      const m = home ? mates(me, all.filter((x) => homeOf(x.key, [x.img])?.box === home.box), conflictsIn(home.box, sets), 4) : [], mine = m.length > 2 ? [me, m[0]] : [me]
+      return !home || m.length < 2 ? null : sortGame(home.box, mine, [me, ...m], cardLang, { means: mine.map(meansOf), refs: mine.map((x) => x.ref) })
     },
     picOrder() {
       const m = mates(me, all, sets, 3)
@@ -283,7 +286,9 @@ export const minPics = (n: number) => Math.ceil(n * 0.5)
 export const picturesOf = (a: Activity): string[] => [...new Set([
   ...('images' in a && a.images ? a.images : []), ...(a.kind === 'game' ? gamePics(a) : []), ...(a.kind === 'match' ? a.items.map((x) => x.img) : []), ...(a.kind === 'talk' ? [a.pic, ...a.steps.flatMap((s) => s.options.map((o) => o.img))] : []), ...(a.kind === 'choice' ? [a.panel?.src, ...a.options.map((o) => o.img)] : []),
 ].filter((x): x is string => !!x))]
-/** Minijuego de meter en la cesta el dibujo de una palabra del vocabulario, escrita sin lecturas, y el de otra: para la misión y el karaoke */
+/** Con esta palabra sale siempre el minijuego de llevar cosas a su sitio */
+export const hasHome = (plain: string) => !!WORD_PICS[plain]?.every((img) => homeOf(plain, [img]))
+/** Minijuego de llevar a su sitio el dibujo de una palabra del vocabulario (hasHome), escrita sin lecturas, y el de otra: para la misión y el karaoke */
 export function pickPicture(plain: string): Activity {
   const w = VOCAB.find((x) => toPlain(x.jp) === plain)
   const a = w && wordVisuals(w, VOCAB, (x) => ({ src: 'vocab', id: x.id }), (x) => `«${x.jp}» significa «${x.es}».`)?.acts.picDrag()

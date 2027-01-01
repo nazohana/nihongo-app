@@ -2,6 +2,7 @@
  * Ilustraciones de los tests de hiragana y katakana: palabras del N5 con dibujo, escritas solo con kana.
  * El nivel de cada una es el de su carácter más difícil, como en lib/kanaWords.ts.
  */
+import { conflictsIn, homeOf } from '../data/games'
 import { KANA_GAPS, RECIPES, WORD_CONFLICTS, WORD_PICS } from '../data/scenes'
 import { VOCAB } from '../data/vocab'
 import { kindOf } from './conjugate'
@@ -31,13 +32,20 @@ const has = (t: KanaText, k: string) => t.units.some((u) => !u.fixed && u.k === 
 const readable = (k: string) => kanaPics().filter((t) => t.script === scriptOf(k) && t.level <= kanaLevel(k))
 export const picsWith = (k: string) => shuffle(readable(k).filter((t) => has(t, k)))
 
-const clash = (a: KanaPic, b: KanaPic) => a.kana === b.kana || shortEs(a.es) === shortEs(b.es) || a.imgs.some((i) => b.imgs.includes(i)) || WORD_CONFLICTS.some((s) => s.includes(a.word) && s.includes(b.word))
+const clash = (a: KanaPic, b: KanaPic, sets = WORD_CONFLICTS) => a.kana === b.kana || shortEs(a.es) === shortEs(b.es) || a.imgs.some((i) => b.imgs.includes(i)) || sets.some((s) => s.includes(a.word) && s.includes(b.word))
 /** Hasta `n` palabras que no se confundan con las dadas ni entre ellas, mejor de su misma categoría */
 export function othersFor(mine: KanaPic[], k: string, n: number, skip: string[] = []): KanaPic[] {
   const out: KanaPic[] = []
   const free = shuffle(readable(k)).filter((t) => !skip.includes(t.kana)).sort((a, b) => +(b.cat === mine[0].cat) - +(a.cat === mine[0].cat))
   for (const x of free) if (out.length < n && [...mine, ...out].every((o) => !clash(o, x))) out.push(x)
   return out
+}
+
+/** Para el minijuego de llevar cosas a su sitio: las del mismo que ya se saben leer y, hasta cuatro, otras de las que solo se ve el dibujo */
+export function gameMates(t: KanaPic, k: string, box: string): { read: KanaPic[]; more: KanaPic[] } {
+  const same = (l: KanaPic[]) => shuffle(l.filter((x) => homeOf(x.word, x.imgs)?.box === box)), out: KanaPic[] = [], ok = readable(k)
+  for (const x of [...same(ok), ...same(kanaPics().filter((y) => !ok.includes(y)))]) if (out.length < 4 && [t, ...out].every((o) => !clash(o, x, conflictsIn(box, WORD_CONFLICTS)))) out.push(x)
+  return { read: out.filter((x) => ok.includes(x)), more: out.filter((x) => !ok.includes(x)) }
 }
 
 /** Escena con una frase a la que le falta la palabra que lleva ese carácter */
