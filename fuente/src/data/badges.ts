@@ -5,7 +5,7 @@ import type { StoneKanji } from './stoneKanji'
  * Espíritu de cada semana (en el código, badge): se consigue juntando las 4 piezas de la piedra que lo guarda (components/Stone.tsx).
  * Para añadir una semana: dibuja su espíritu y recórtalo con «scripts/espiritus.py» (caras y cuerpos), ponlo en SPIRIT_ARTS (data/spirits.ts) y en SPIRITS de public/sw.js,
  * y añade aquí su entrada. Las dos primeras semanas son anteriores y tienen además su dibujo en public/badges/<lunes>/.
- * El fuego está reservado para el badge de leyenda: ninguna semana puede usarlo.
+ * Ninguna semana lleva fuego.
  */
 export interface BadgeWeek {
   /** Lunes de la semana, AAAA-MM-DD */
@@ -85,9 +85,7 @@ export const BADGE_MONTHS: { id: string; name: string }[] = [
   { id: '2026-12', name: '満月{まんげつ}の 夜{よる}|Noche de luna llena' },
 ]
 
-export const LEGEND_NAME = '伝説{でんせつ}の 炎{ほのお}|La llama legendaria'
-
-/** Zodiaco japonés, desde el año de la rata (2020): marco de la leyenda (public/badges/leyenda/<file>.webp), nombre del año y animales */
+/** Zodiaco japonés, desde el año de la rata (2020): marco del año (public/badges/anual/<file>-<metal>.webp), nombre del año y animales */
 export const ZODIAC: { file: string; jp: string; es: string; pair: string }[] = [
   { file: 'rata', jp: '子年{ねどし}', es: 'año de la rata', pair: 'dos ratas' },
   { file: 'buey', jp: '丑年{うしどし}', es: 'año del buey', pair: 'dos bueyes' },

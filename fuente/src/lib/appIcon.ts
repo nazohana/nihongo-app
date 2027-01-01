@@ -1,5 +1,5 @@
 /**
- * Icono de la app: la cara de hoy del espíritu que se lleva, o la leyenda. Se pone al abrir y cada vez que cambia de ánimo o de foto.
+ * Icono de la app: la cara de hoy del espíritu que se lleva. Se pone al abrir y cada vez que cambia de ánimo o de foto.
  * - Pestaña del navegador: cambia al momento.
  * - Android y ordenador: el de la app instalada sale del manifest de cada cara (public/iconos/avatar, de scripts/iconos_avatar.py). Desde Chrome 144 el cambio se ofrece en su menú, «Revisar actualización».
  * - iPhone y iPad: se queda con la cara que hubiera al añadirla a la pantalla de inicio; el sistema no deja cambiarla después.
@@ -14,7 +14,7 @@ const ANDROID = /Android/.test(navigator.userAgent) && devicePixelRatio <= 4 ? '
 /** Ruta, sin extensión, del icono de hoy */
 export function appIcon() {
   const care = careOf(getState())
-  return `./iconos/avatar/${care ? `${care.art}-${care.mood}` : 'leyenda'}`
+  return `./iconos/avatar/${care ? `${care.art}-${care.mood}` : 'neko-contento'}`
 }
 
 let now = ''

@@ -7,7 +7,6 @@ import './clouds.css'
  *   1  el gato y los de cada semana: una voluta crema a cada lado
  *   2  los de la tienda: otra pequeña de un segundo color
  *   3  los del camino de niveles: nubes de tres colores y una nubecita más
- *   4  las leyendas: más grandes y con nubecitas a los dos lados
  * Dentro de cada grado, la altura, el tamaño y la forma cambian con el espíritu, y son siempre los mismos para él. Dibujos: scripts/nubes_avatar.py.
  */
 type Art = 'crema' | 'salmon' | 'mostaza' | 'tres'
@@ -15,7 +14,7 @@ type Art = 'crema' | 'salmon' | 'mostaza' | 'tres'
 const RATIO: Record<Art, [i: number, d: number]> = { crema: [.461, .497], salmon: [.461, .497], mostaza: [.461, .497], tres: [.481, .475] }
 interface Puff { art: Art; /** -1 izquierda, 1 derecha */ side: number; /** Alto y centro, en % del círculo */ h: number; y: number }
 
-export const cloudGrade = (photo = '') => (photo.startsWith('leyenda/') ? 4 : photo.startsWith('nivel/') ? 3 : photo.startsWith('tienda/') ? 2 : 1)
+export const cloudGrade = (photo = '') => (photo.startsWith('nivel/') ? 3 : photo.startsWith('tienda/') ? 2 : 1)
 
 function puffs(photo: string, rnd: () => number, buttons: boolean): Puff[] {
   const grade = cloudGrade(photo), side = rnd() < .5 ? -1 : 1, vary = (v: number, by: number) => v + (rnd() - .5) * 2 * by
@@ -27,11 +26,7 @@ function puffs(photo: string, rnd: () => number, buttons: boolean): Puff[] {
     const c = color(), up = rnd() < .5, low = (y: number) => (buttons ? 36 : y) // abajo la taparían los botones
     return [{ art: c, side, h: vary(29, 2), y: up ? 33 : low(85) }, { art: c, side: -side, h: vary(24, 2), y: up ? low(80) : 28 }, ...pair('crema', 45)]
   }
-  if (grade === 3) return [{ art: 'crema', side, h: vary(30, 2), y: 29 }, ...pair('tres', 51)]
-  return [
-    { art: 'mostaza', side, h: 33, y: 27 }, { art: 'crema', side: -side, h: 31, y: 24 },
-    { art: 'crema', side, h: 28, y: 89 }, { art: 'salmon', side: -side, h: 29, y: 85 }, ...pair('tres', 54),
-  ]
+  return [{ art: 'crema', side, h: vary(30, 2), y: 29 }, ...pair('tres', 51)]
 }
 
 /** photo: de quién son. up: cuánto suben, en % del círculo, si debajo hay botones. */

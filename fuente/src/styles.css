@@ -951,15 +951,12 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .medal-oro .medal-holo { -webkit-mask-image: radial-gradient(closest-side, transparent 66%, #000 71%); mask-image: radial-gradient(closest-side, transparent 66%, #000 71%); }
 .medal-oro .holo-tint { mix-blend-mode: hard-light; opacity: .42; }
 .medal-oro .holo-shine { opacity: .35; }
-.medal-oro .medal-spark, .medal-leyenda .medal-spark { background: #fffbe0; }
-/* Platino y leyenda: reflejos plateados y de fuego, solo en el marco */
+.medal-oro .medal-spark { background: #fffbe0; }
+/* Platino: reflejos plateados, solo en el marco */
 .medal-platino .medal-holo { background-image: repeating-linear-gradient(115deg, #b9c6ff 0%, #ffffff 8%, #cfc0f4 16%, #f4fbff 24%, #a9dcf4 32%, #b9c6ff 40%); -webkit-mask-image: radial-gradient(closest-side, transparent 56%, #000 60%); mask-image: radial-gradient(closest-side, transparent 56%, #000 60%); }
-.medal-leyenda .medal-holo { background-image: repeating-linear-gradient(115deg, #ff5a1e 0%, #ffe27a 8%, #ff9a2e 16%, #fff3c0 22%, #e2261e 32%, #ff5a1e 40%); -webkit-mask-image: radial-gradient(closest-side, transparent 52%, #000 56%); mask-image: radial-gradient(closest-side, transparent 52%, #000 56%); }
 /* Más suaves que en el diamante, para no tapar el relieve */
 .medal.medal-platino .holo-tint { opacity: .45; }
 .medal.medal-platino .holo-shine { opacity: .16; }
-.medal.medal-leyenda .holo-tint { mix-blend-mode: soft-light; opacity: .4; }
-.medal.medal-leyenda .holo-shine { opacity: .16; }
 /* Destello que cruza el badge entero */
 .medal-sheen { position: absolute; inset: .5%; border-radius: 50%; pointer-events: none; background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .25) 46%, rgba(255, 255, 255, .85) 50%, rgba(255, 255, 255, .25) 54%, transparent 58%) no-repeat; background-size: 300% 100%; background-position: 130% 0; }
 .glow .medal-sheen { animation: sheen 1.5s ease-in-out; }
@@ -991,14 +988,6 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .spirit-body { display: block; }
 .spirit-body img { display: block; width: 100%; aspect-ratio: 1; }
 .medal-big { width: min(300px, 80%); margin: 12px auto; filter: drop-shadow(0 8px 7px rgba(70, 50, 38, .35)); }
-/* Leyenda: flota sobre su sombra, con ascuas que suben */
-.float { position: relative; width: min(450px, 100%); margin: 24px auto 34px; }
-.float-in { animation: float 4s ease-in-out infinite; filter: drop-shadow(0 0 22px rgba(255, 120, 30, .6)); }
-@keyframes float { 0%, 100% { transform: translateY(8px) rotate(-1.2deg); } 50% { transform: translateY(-16px) rotate(1.2deg); } }
-.float-shadow { position: absolute; left: 20%; right: 20%; bottom: -30px; height: 18px; border-radius: 50%; background: rgba(70, 40, 25, .35); filter: blur(6px); animation: float-shadow 4s ease-in-out infinite; }
-@keyframes float-shadow { 50% { transform: scale(.75); opacity: .55; } }
-.ember { position: absolute; bottom: 4%; width: 7px; height: 7px; border-radius: 50%; background: #ffb02e; box-shadow: 0 0 8px 2px #ff6a1e; pointer-events: none; opacity: 0; animation: ember 4s linear infinite; }
-@keyframes ember { 10% { opacity: 1; } 70% { opacity: .9; } 100% { transform: translate(var(--dx), -420px) scale(.3); opacity: 0; } }
 /* Ventanas de premio: cada una ocupa toda la pantalla y al aceptarla sale la siguiente. El texto se desplaza si no cabe y el botón queda siempre a la vista */
 .party { grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: stretch; padding: 0; background: #1b3a66; z-index: 60; }
 .party-card { display: flex; flex-direction: column; border-radius: 4px; width: min(520px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); padding: 20px; }
@@ -1031,12 +1020,11 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; animation: confetti 3.5s linear infinite; }
 .confetti .c0 { background: #e76d4b; } .confetti .c1 { background: #ffd24a; } .confetti .c2 { background: #8fb04a; } .confetti .c3 { background: #6fb4e0; } .confetti .c4 { background: #f39ab0; }
 .party-platino .c0, .party-platino .c3 { background: #e8ecf6; } .party-platino .c2 { background: #a9a4d8; }
-.party-leyenda i { border-radius: 50%; width: 9px; height: 9px; } .party-leyenda .c2, .party-leyenda .c3 { background: #ff7a1e; } .party-leyenda .c4 { background: #e2362c; }
 @keyframes confetti { to { transform: translateY(calc(100vh + 40px)) rotate(720deg); } }
 .promo-jp { display: block; line-height: 1.7; }
 .medal-promo { width: min(320px, 78%); margin: 8px auto; }
 .promo-later { margin-top: 6px; padding: 8px; }
-@media (prefers-reduced-motion: reduce) { .float-in, .float-shadow { animation: none; } .ember, .confetti { display: none; } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
 /* El resultado es la primera de las ventanas de premio: centrado como ellas */
 .quiz-pane .quiz-body.result { min-height: 100%; box-sizing: border-box; }
 .quiz-body.result::before, .quiz-body.result::after { content: ''; margin: auto; }
@@ -1117,6 +1105,11 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 }
 /* El holograma del diamante solo tiñe el marco, para que el pájaro conserve sus colores */
 .avatar.medal-diamante .medal-holo, .prizes .medal-diamante .medal-holo, .frame .medal-diamante .medal-holo, .frame-prize .medal-diamante .medal-holo { -webkit-mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); mask: radial-gradient(circle closest-side, transparent 63%, #000 66%); border-radius: 50%; }
+/* Los marcos de cada año tienen el hueco más pequeño: el reflejo, solo en el marco */
+.medal.medal-anual .medal-holo { -webkit-mask: radial-gradient(circle closest-side, transparent 52%, #000 56%); mask: radial-gradient(circle closest-side, transparent 52%, #000 56%); }
+/* Y más suave, para no tapar el relieve de los animales */
+.medal.medal-anual .holo-tint { opacity: .2; }
+.medal.medal-anual .holo-shine { opacity: .1; }
 /* Foto de perfil: botón y selector */
 /* La foto con su marco, el globo de hambre y el lápiz, todo a 1,2 */
 .avatar-btn { zoom: 1.2; position: relative; flex: none; padding: 0; border-radius: 50%; }
@@ -1142,6 +1135,16 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .photo-opt:has(.medal) { border: 0; }
 .photo-opt[aria-pressed=true] { box-shadow: 0 0 0 4px var(--green); }
 .photo-opt:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
+/* Marcos: más grandes, para que se vea el relieve, y con su nombre */
+.photo-sheet .frame-lead { width: 100%; text-align: left; margin: -8px 0 16px; }
+.frame-grid { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 18px 12px; }
+.frame-opt { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 0; text-align: center; font-weight: 700; line-height: 1.25; font-size: max(12px, calc(14px + var(--fs, 0px))); }
+.frame-opt .medal { width: 84px; border-radius: 50%; }
+.frame-opt small { display: block; font-weight: 400; font-size: max(12px, calc(13px + var(--fs, 0px))); }
+.frame-opt[aria-pressed=true] .medal { box-shadow: 0 0 0 4px var(--green); }
+.frame-opt:focus-visible { outline: none; }
+.frame-opt:focus-visible .medal { outline: 3px solid var(--green); outline-offset: 5px; }
+.frame-opt.is-locked .medal { filter: sepia(.6); opacity: .55; }
 
 /* Ayuda cuando la voz no se oye */
 .no-sound-help { margin: 0 0 18px; padding-left: 12px; border-left: 3px solid var(--red); font-size: max(10px, calc(16px + var(--fs, 0px))); line-height: 1.5; }

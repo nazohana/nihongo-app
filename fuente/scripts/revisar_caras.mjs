@@ -8,7 +8,7 @@ const list = (dir, ok = () => true) => readdirSync(new URL(dir, pub)).filter((f)
 const weeks = readdirSync(new URL('badges', pub)).filter((d) => /^\d{4}-\d\d(-\d\d)?$/.test(d))
 const all = [
   ...list('avatar', (f) => f !== 'tori.webp'), // el pájaro ya no se usa
-  ...weeks.flatMap((w) => list(`badges/${w}`, (f) => /^\d+\.webp$/.test(f))), ...list('badges/platino'), 'badges/leyenda',
+  ...weeks.flatMap((w) => list(`badges/${w}`, (f) => /^\d+\.webp$/.test(f))), ...list('badges/platino'),
 ]
 // Los espíritus con una cara por ánimo ya vienen encuadrados: solo se mira que estén los nueve, con fondo y sueltos
 const spirits = readdirSync(new URL('spirits', pub)).filter((d) => !/^(piedras|comida|pieza\.webp)$/.test(d))

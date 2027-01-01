@@ -109,8 +109,6 @@ export const SOUNDS = {
   nivel: { notes: [...brass([G4, C5, E5], 0, .16, .07, .17), ...brass([C4, G4, C5, E5, G5], .2, 2.3, 1.05, .11), { f: 131, to: 98, t: .2, d: .5, v: .3 }, ...run([C6, E6, G6, C7], .08, (f, t) => bell(f, t + .34, .9, .1))], air: [{ t: 0, d: .1, f: 5000, v: .1 }, { t: .2, d: 1.1, f: 7000, to: 4500, q: .6, v: .16 }] },
   /** Racha: la llama prende, crece y sube el número */
   llama: { notes: [{ f: 110, to: 240, t: .1, d: 1.2, v: .24, a: .2 }, ...run([E5, A5, C6, E6], .08, (f, t) => bell(f, t + 1.65, .8, .16))], air: [{ t: 0, d: .3, f: 1800, to: 3600, q: 1.4, v: .14 }, { t: .2, d: 1.4, f: 350, to: 2400, q: .8, v: .26 }] },
-  /** Leyenda: llama que prende y acorde largo */
-  leyenda: { notes: [{ f: 98, to: 196, t: 0, d: .7, v: .3 }, ...[G4, D5, G5, D6].map((f, i) => ({ f, t: .4 + i * .06, d: 1.5, v: .13, type: 'triangle' as const })), ...bell(G6, .72, 1.1, .08)], air: [{ t: 0, d: .75, f: 400, to: 3200, q: .8, v: .28 }] },
 } satisfies Record<string, { notes: Note[]; air?: Air[] }>
 export type PrizeSound = keyof typeof SOUNDS
 

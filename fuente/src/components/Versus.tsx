@@ -50,7 +50,7 @@ function battle(who: Fighter[], fight: string): (Scene | undefined)[] {
   })
 }
 
-/** Quien no tiene dibujos de combate (un espíritu de la tienda sin ellos, una leyenda) sale en un medallón con su foto */
+/** Quien no tiene dibujos de combate (un espíritu de la tienda sin ellos) sale en un medallón con su foto */
 const Medal = ({ photo }: { photo?: string }) => <span className="versus-medal"><Face photo={photo} /><Clouds photo={photo} /></span>
 
 function Entrance({ who, scene, side }: { who: Fighter; scene?: Scene; side: 'left' | 'right' }) {

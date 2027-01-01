@@ -1,5 +1,5 @@
 /** Imágenes para compartir (1080×1920): el resumen del año y el resultado de un examen. Se dibujan en el dispositivo, sin conexión y sin nombre ni foto. */
-import { badgeInfo } from './badges'
+import { badgeInfo, yearFrame, zodiacOf } from './badges'
 import { APP_URL } from './shareLink'
 import { fmtHours, monthCells, monthLabel, type YearStats } from './year'
 
@@ -42,9 +42,9 @@ function newCard() {
 
 export async function shareCard(s: YearStats, year: string): Promise<File> {
   const shown = s.badges.slice(-MAX_BADGES)
-  const legend = s.legend ? badgeInfo(s.legend) : undefined
-  const [flame, ring, , ...art] = await Promise.all([
-    legend ? load(legend.img) : null, legend?.ring ? load(legend.ring) : null,
+  const z = zodiacOf(year)
+  const [animal, ring, , ...art] = await Promise.all([
+    s.frame ? load(`./zodiaco/${z.file}.webp`) : null, s.frame ? load(yearFrame(year, s.frame).ring) : null,
     document.fonts.load(`700 100px "Fredoka"`).catch(() => null),
     ...shown.map((id) => load(badgeInfo(id)?.img ?? '')),
   ]) as (HTMLImageElement | null)[]
@@ -57,15 +57,16 @@ export async function shareCard(s: YearStats, year: string): Promise<File> {
 
   text(`Mi ${year} en japonés`, W / 2, 158, 84, { font: TITLE })
 
-  // Con leyenda, el número va a su lado; sin ella, centrado
+  // Con el marco del año, el número va a su lado; sin ella, centrado
   const top = 200
-  if (legend) {
+  if (s.frame) {
     const d = 380, x = M - 6
-    round(flame, x + d * 0.08, top + d * 0.08, d * 0.84)
+    // Entero dentro del hueco
+    if (animal) { const k = d * 0.49 / Math.hypot(animal.width, animal.height), w = animal.width * k * 1.1, h = animal.height * k * 1.1; g.drawImage(animal, x + (d - w) / 2, top + (d - h) / 2, w, h) }
     if (ring) g.drawImage(ring, x, top, d, d)
     text(String(s.days.length), 745, top + 215, 230, { font: TITLE, color: C.red })
     text(s.days.length === 1 ? 'día de estudio' : 'días de estudio', 745, top + 282, 46)
-    text(`Leyenda, ${legend.label.replace(/ \(.*/, '')}`, 745, top + 340, 32, { color: C.muted })
+    text(`Marco del ${z.es}`, 745, top + 340, 32, { color: C.muted })
   } else {
     text(String(s.days.length), W / 2, top + 235, 270, { font: TITLE, color: C.red })
     text(s.days.length === 1 ? 'día de estudio' : 'días de estudio', W / 2, top + 312, 50)

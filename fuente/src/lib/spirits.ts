@@ -1,5 +1,5 @@
 /**
- * Cuidado de los espíritus. El estado es uno para todos: el hambre, la comida guardada y el ánimo pasan a quien se elija de foto, así que cambiar ni cura ni empeora. Con una leyenda de foto, que no come, los días sin practicar no dan hambre.
+ * Cuidado de los espíritus. El estado es uno para todos: el hambre, la comida guardada y el ánimo pasan a quien se elija de foto, así que cambiar ni cura ni empeora.
  * En cuanto se practica, se le pasa toda el hambre; con más días seguidos mejora: contento, muy contento (GOOD_STREAK) y entusiasmado (GREAT_STREAK). Cada día seguido sin practicar se come una ración guardada; si no hay, pasa un día de hambre más y pone peor cara.
  * Un mal examen lo deja tocado solo ese día, o hasta que coma. Cada ración quita un día de hambre. Dársela también lo pone muy contento ese día, aunque no se practique. Nunca se muere ni se pierde: solo cambia de ánimo.
  * Nada de esto se guarda aparte: sale de los días, los exámenes y State.pearls, así que se sincroniza solo. Claves:
@@ -16,7 +16,7 @@ import { getState, notifyTestRecorded, spiritKey, SPIRIT_KEY, streakDays, studyD
 import { useToday } from './today'
 
 export interface Spirit { kind: SpiritKind; art?: SpiritArt }
-/** Qué espíritu es una foto. Las leyendas y los dibujos que ya no se ganan no lo son: están siempre en reposo. */
+/** Qué espíritu es una foto. Los dibujos que ya no se ganan no lo son: están siempre en reposo. */
 export function spiritOf(photo = ''): Spirit | undefined {
   if (!photo) return { kind: 'kami', art: 'neko' } // el gato
   const [group, id] = photo.split('/')
@@ -75,10 +75,10 @@ function stateOf(s: Source, today: string): Omit<Care, keyof Spirit> {
     const bad = s.exams.filter((e) => e.pct < BAD_EXAM && e.at >= log[0].at).map((e) => ({ at: e.at, day: day(e.at) }))
     const add = (n: number) => { hunger = Math.min(HUNGER_MAX, Math.max(0, hunger + n)) }
     for (let d = first; d <= today; d = addDays(d, 1)) {
-      // Si ese día le acompañó alguno que come, aunque luego pasara a una leyenda, el día cuenta
+      // Si ese día le acompañó alguno que come, aunque luego pasara a uno que no, el día cuenta
       const who = [log.filter((l) => day(l.at) < d).pop()?.id, ...log.filter((l) => day(l.at) === d).map((l) => l.id), ...(d === today ? [photo] : [])]
       const eats = who.some((id) => id !== undefined && spiritOf(id))
-      // Practicar cura todo, también con una leyenda de foto. Al acabar ese día se olvida además el mal examen.
+      // Practicar cura todo. Al acabar ese día se olvida además el mal examen.
       if (practiced.has(d) || practiced.has(addDays(d, -1))) hunger = 0
       const events = [...bad.filter((b) => b.day === d).map((b) => ({ ...b, food: false })), ...foods.filter((f) => f.day === d)].sort((a, b) => a.at - b.at)
       fed = exam = false
@@ -98,7 +98,7 @@ function stateOf(s: Source, today: string): Omit<Care, keyof Spirit> {
   return { hunger, stock, streak, studied, mood: moodOf({ hunger, exam, fed, studied, streak, breaks: recentBreaks(done, today) }) }
 }
 
-/** Cómo está el espíritu que se lleva. Sin valor si no come (una leyenda). */
+/** Cómo está el espíritu que se lleva. Sin valor si no come (un dibujo antiguo). */
 export function careOf(s: Source, today = studyDay()): Care | undefined {
   const me = spiritOf(s.photo)
   return me && { ...me, ...stateOf(s, today) }
@@ -112,7 +112,7 @@ export function useCare() {
   const { s, today } = useSource()
   return useMemo(() => careOf(s, today), [s, today])
 }
-/** El ánimo común, para enseñar con él a cualquier espíritu que se tenga; también con una leyenda de foto */
+/** El ánimo común, para enseñar con él a cualquier espíritu que se tenga */
 export function useMood() {
   const { s, today } = useSource()
   return useMemo(() => stateOf(s, today).mood, [s, today])
@@ -122,8 +122,8 @@ export function useMood() {
 export function startCare() {
   const s = getState()
   const last = Object.keys(s.pearls).filter((k) => k.startsWith(SPIRIT_KEY)).sort((a, b) => +a.split('/')[1] - +b.split('/')[1]).pop()
-  // También si llevaba una leyenda regalada, que ya no está: desde ahora le acompaña el gato
-  if (!s.days.length || (last && (s.photo || !last.includes('/leyenda/regalo-')))) return
+  // También si llevaba una leyenda, que ya no existen: desde ahora le acompaña el gato
+  if (!s.days.length || (last && (s.photo || !last.includes('/leyenda/')))) return
   update((x) => { x.pearls[spiritKey(x.photo)] = 0 })
   queueMicrotask(notifyTestRecorded)
 }

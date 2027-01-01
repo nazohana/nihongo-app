@@ -52,6 +52,8 @@ export interface State {
   name?: string
   /** Foto de perfil: id de un badge ganado (lib/badges.ts); sin valor o vacío = el gato */
   photo?: string
+  /** Marco elegido para la foto (useMyFrame, en lib/ranking.ts): sin valor, el que toca por el ranking; `basico/<AAAA-MM>`, el básico en lugar del ganado en ese mes; `2027`, el de ese año */
+  frame?: string
   /** Toda la XP ganada en tests; el nivel sale de ella y de los duelos (totalXp) */
   xp: number
   /** Los últimos 500 */
@@ -148,9 +150,9 @@ export const EXAM_PASS = 75
 /** Quien ya tenía el N4 abierto lo conserva; los demás lo abren con el Test JLPT N5 */
 const openN4 = (s: Pick<State, 'unlocked' | 'exams'>) => ({ N4: !!s.unlocked?.N4 || (s.exams ?? []).some((e) => e.level === 'N5' && e.mode === 'jlpt' && e.pct >= EXAM_PASS) })
 
-/** Quita las leyendas regaladas con un código, y de la foto si llevaba una. Se hace con todo lo que entra (dispositivo, nube y copias), para que otro dispositivo sin actualizar no las devuelva. */
+/** Quita las leyendas, que ya no existen: las regaladas con un código y la de la foto. Se hace con todo lo que entra (dispositivo, nube y copias), para que otro dispositivo sin actualizar no las devuelva. */
 function withoutGift<T extends { gifts?: string[]; photo?: string }>(s: T): T {
-  const photo = s.photo?.startsWith('leyenda/regalo-')
+  const photo = s.photo?.startsWith('leyenda/')
   return photo || s.gifts?.includes('leyendas') ? { ...s, gifts: (s.gifts ?? []).filter((g) => g !== 'leyendas'), ...(photo && { photo: '' }) } : s
 }
 
@@ -367,6 +369,12 @@ export const spiritKey = (photo?: string, at = Date.now()) => `${SPIRIT_KEY}${at
 export function setPhoto(photo: string) {
   if ((state.photo || '') === photo) return
   update((s) => { s.photo = photo; s.pearls[spiritKey(photo)] = 0 })
+  queueMicrotask(notifyTestRecorded)
+}
+
+export function setFrame(frame: string) {
+  if ((state.frame || '') === frame) return
+  update((s) => { s.frame = frame })
   queueMicrotask(notifyTestRecorded)
 }
 

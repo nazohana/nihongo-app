@@ -1,7 +1,7 @@
-"""Icono de la app para cada espíritu y ánimo, y para la leyenda, a partir de los dibujos ya hechos (lib/appIcon.ts elige el de hoy).
+"""Icono de la app para cada espíritu y ánimo, a partir de los dibujos ya hechos (lib/appIcon.ts elige el de hoy).
 Desde fuente/: python3 scripts/iconos_avatar.py. Pásalo después de scripts/espiritus_sueltos.py.
 Salen public/iconos/avatar/<id>-<ánimo>.webp, de 332 px (el máximo que admite el lanzador de Android; README, «Portada»), y sus dos manifest: el normal y el de Android, con la pantalla de inicio vacía."""
-import json, re
+import json
 from pathlib import Path
 from PIL import Image
 
@@ -19,14 +19,11 @@ def save(name, im):
 
 
 OUT.mkdir(parents=True, exist_ok=True)
-for old in OUT.iterdir(): old.unlink()
+# El de la leyenda, que ya no existe, se queda: puede estar en apps ya instaladas
+for old in OUT.iterdir():
+    if not old.name.startswith('leyenda'): old.unlink()
 n = 0
 for d in sorted(Path('public/spirits').iterdir()):
     if (d / 'suelto').is_dir():
         for m in MOODS: save(f'{d.name}-{m}', Image.open(d / f'{m}.webp')); n += 1
-legend = Image.open('public/badges/leyenda.webp').convert('RGBA')
-x, y, d = (float(v) for v in re.search(r"'badges/leyenda': \[(.+?)\]", Path('src/data/faces.ts').read_text()).group(1).split(','))
-w = legend.width; r = d * w / 2
-back = Image.new('RGBA', legend.size, '#ebe2d0'); back.alpha_composite(legend)
-save('leyenda', back.crop((round(x * w - r), round(y * w - r), round(x * w + r), round(y * w + r))))
-print(n + 1, 'iconos')
+print(n, 'iconos')

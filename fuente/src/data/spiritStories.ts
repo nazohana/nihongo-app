@@ -1,4 +1,3 @@
-import { zodiacOf } from '../lib/badges'
 import type { SpiritArt } from './spirits'
 
 /**
@@ -37,23 +36,6 @@ const STORIES: Record<SpiritArt, Story> = {
   mortero: ['Fuerte, paciente y con orejas. Los golpes de la vida se los toma literalmente.', 'Donde otros ven una cara en la luna, en Japón ven un conejo que machaca mochi en un mortero. Un antiguo cuento budista dice que llegó allí como premio a su generosidad, porque se ofreció a sí mismo para dar de comer a un anciano.'],
 }
 
-/** Las leyendas, por el animal de su año: su sitio en la carrera que, según el cuento, decidió el orden del zodiaco */
-const RACE: Record<string, string> = {
-  rata: 'la rata cruzó el río subida al buey, saltó en el último momento y llegó la primera',
-  buey: 'el buey salió antes que nadie porque sabía que era lento, y llegó segundo con la rata en el lomo',
-  tigre: 'el tigre luchó contra la corriente con toda su fuerza y llegó tercero',
-  conejo: 'el conejo cruzó el río saltando de piedra en piedra y llegó cuarto',
-  dragon: 'el dragón, que podía volar, se paró a llevar la lluvia a quien la necesitaba y llegó quinto',
-  serpiente: 'la serpiente viajó escondida en la pata del caballo y le quitó el sexto puesto',
-  caballo: 'el caballo se asustó al ver salir a la serpiente y llegó séptimo',
-  oveja: 'la oveja cruzó el río en una balsa con el mono y el gallo, y llegó octava',
-  mono: 'el mono apartó las hierbas del río para que pasara la balsa de sus amigos, y llegó noveno',
-  gallo: 'el gallo encontró la balsa con la que cruzaron tres amigos, y llegó décimo',
-  perro: 'el perro era de los que mejor nadaban, pero se quedó jugando en el agua y llegó undécimo',
-  jabali: 'el jabalí se paró a comer, se echó una siesta y llegó el último, pero llegó',
-}
-
 export function spiritStory(photo: string, art?: SpiritArt): Story | undefined {
   if (art) return STORIES[art]
-  if (photo.startsWith('leyenda/')) return ['Solo aparece ante quien estudia medio año sin fallar. No come, no duerme y no se apaga.', `Los doce animales del zodiaco se ganaron su sitio en una carrera. Según el cuento, ${RACE[zodiacOf(photo.split('/')[1]).file]}.`]
 }
