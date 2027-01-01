@@ -24,8 +24,11 @@ export const canKeep = (s: QuizSpec) => !s.jlpt
 /** Lo de cada semana cuenta para ella: solo se continúa hasta el lunes */
 const inWeek = ({ mission, weekly }: QuizSpec) => { const week = mission?.week ?? weekly?.split('@')[1]; return !week || week === weekOf() }
 
+/** El test de un duelo: cada duelo guarda el suyo */
+export const duelKey = (id: string) => `duelo-${id}`
 /** Con lo que se busca cada uno, casi siempre su `scope`. Lo de las zonas de Japón lleva detrás «@ruta»: una canción puede estar además en Karaoke. Un test de varias lecciones de una ruta lleva «+», para no confundirlo con el suyo */
-export function keyOf({ scope, mission, completes }: QuizSpec): string {
+export function keyOf({ scope, mission, completes, duel }: QuizSpec): string {
+  if (duel) return duelKey(duel)
   if (mission) return `mision-${mission.theme.id}`
   if (/^(song|story)-/.test(scope) && completes.some((x) => x.endsWith('@ruta'))) return scope + '@ruta'
   return /^t\d/.test(scope) && !completes.length ? scope + '+' : scope
