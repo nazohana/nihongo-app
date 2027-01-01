@@ -56,7 +56,7 @@ function Share({ stats, year }: { stats: YearStats; year: string }) {
   return (
     <>
       <h2>Comparte tu {year}</h2>
-      <div className="wrapped-card">{img && <img src={img.url} alt={`Resumen de tu ${year} en japonés`} />}</div>
+      <div className="wrapped-card">{img && <img src={img.url} alt={`Resumen de tu ${year} en Nekongo`} />}</div>
       <button className="btn wide" disabled={!img} onClick={() => img && void shareFile(img.file).then((r) => setMsg(r === 'saved' ? 'Imagen guardada.' : ''))}>Compartir imagen</button>
       <p className="muted wrapped-msg" role="status">{msg}</p>
     </>
@@ -76,11 +76,11 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
 
   const steps: { id: string; label: string; cta: string; body: ReactNode }[] = [
     {
-      id: 'inicio', label: `Tu ${year} en japonés`, cta: 'Ver mi año',
+      id: 'inicio', label: `Tu ${year} en Nekongo`, cta: 'Ver mi año',
       body: (
         <>
           <p className="party-jp"><Ja text="一年間{いちねんかん} お疲{つか}れさま！" /></p>
-          <h2>Tu {year} en japonés</h2>
+          <h2>Tu {year} en Nekongo</h2>
           <img className="wrapped-hero" src="./covers/home.webp" alt="" draggable={false} />
           <p className="party-text">Se acaba el <b>{z.es}</b> y toca mirar atrás: esto es todo lo que has hecho.</p>
         </>
@@ -186,7 +186,7 @@ export function WrappedBanner() {
       {show && (
         <button className="wrapped-banner" onClick={() => setOpen(year)}>
           <img src="./covers/home.webp" alt="" draggable={false} />
-          <span className="wrapped-banner-text"><b>Tu {year} en japonés</b><span>Vuelve a ver tu resumen del año. Solo hasta el 7 de enero.</span></span>
+          <span className="wrapped-banner-text"><b>Tu {year} en Nekongo</b><span>Vuelve a ver tu resumen del año. Solo hasta el 7 de enero.</span></span>
           <span className="wrapped-banner-go" aria-hidden>›</span>
         </button>
       )}

@@ -55,7 +55,7 @@ export async function shareCard(s: YearStats, year: string): Promise<File> {
     g.save(); g.beginPath(); g.arc(x + d / 2, y + d / 2, d / 2, 0, 7); g.clip(); g.drawImage(img, x, y, d, d); g.restore()
   }
 
-  text(`Mi ${year} en japonés`, W / 2, 158, 84, { font: TITLE })
+  text(`Mi ${year} en Nekongo`, W / 2, 158, 84, { font: TITLE })
 
   // Con el marco del año, el número va a su lado; sin ella, centrado
   const top = 200
@@ -112,7 +112,7 @@ export async function shareCard(s: YearStats, year: string): Promise<File> {
     if (extra > 0) text(`y ${extra} más`, W - M, ky + 222, 28, { align: 'right', color: C.muted })
   } else text('にほんご、がんばった！', W / 2, ky + 335, 60, { color: C.red })
 
-  return file(`mi-${year}-en-japones.png`)
+  return file(`mi-${year}-en-nekongo.png`)
 }
 
 export interface ExamShare {
