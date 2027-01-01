@@ -1,6 +1,6 @@
 /**
  * Duelos del ranking: dos jugadores hacen un test, cada uno de lo que ha estudiado y con las mismas preguntas, y quien acierte más gana puntos y el otro los pierde.
- * Quien reta puede hacer su test al momento, sin esperar respuesta; el otro, al aceptar. Los dos pueden dejarlo para más tarde, dentro del plazo. Si el retado rechaza, quien reta gana DUEL_DECLINED y el omamori.
+ * El test de quien reta empieza al enviar el reto, sin esperar respuesta; el del otro, al aceptar. Los dos pueden salir y acabarlo más tarde, dentro del plazo. Si el retado rechaza, quien reta gana DUEL_DECLINED y el omamori.
  * Puede haber varios duelos a la vez, pero solo uno con cada rival.
  * Cada duelo es una entrada de State.duels que solo va ganando datos: reto, aceptado o rechazado, mi resultado, el del rival y el final (end).
  * A un reto de un rival se puede responder «Ahora no» (later): desde entonces hay DUEL_HOURS para aceptarlo y hacer el test, y a las REMIND_HOURS se recuerda. Sin respuesta, cuenta como rechazado.
