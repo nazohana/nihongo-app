@@ -106,15 +106,20 @@ const SLOW = 250
 export const TURN = 2050, BOUNCE = 1200
 const WALK = 1100, GROW = 1150
 
-/** El círculo del marco, desde arriba, y su largo: conocido y sin pathLength, que en el iPad fallaba */
-const LOOP = 'M50 5.25A44.75 44.75 0 0 1 50 94.75A44.75 44.75 0 0 1 50 5.25', ROUND = 281.2
+/** El círculo del progreso, desde arriba, y su largo: conocido y sin pathLength, que en el iPad fallaba. IN: dentro del marco. OUT: por fuera del canto */
+const loop = (r: number) => ({ d: `M50 ${50 - r}A${r} ${r} 0 0 1 50 ${50 + r}A${r} ${r} 0 0 1 50 ${50 - r}`, long: 2 * Math.PI * r })
+const IN = loop(44.75), OUT = loop(46.4)
 /** Lo que dura el llenado de la entrada, en ms, a la par que route.css */
 const FILL = 900, FILLED = 'ruta/progreso'
+/** Si ya se ha visto llenarse desde que se abrió la app */
+let filled = false
+const wasFilled = () => filled && hopped(FILLED)
 /**
- * El marco verde de una carta, que la rodea desde arriba según las actividades hechas de su test: `to`, de 0 a 1. Con `hold` se queda como estaba, para que se vea avanzar al volver al mapa; `from`, por dónde va al montarse.
- * `shine`: cada 10 segundos le pasa por encima un brillo de dos franjas, recortado con el propio trazo. `fill`: al cambiar, se vacía y se vuelve a llenar; con -1, espera vacío
+ * El progreso de una carta, en verde, que la rodea desde arriba según las actividades hechas de su test: `to`, de 0 a 1. Con `hold` se queda como estaba, para que se vea avanzar al volver al mapa; `from`, por dónde va al montarse.
+ * `shine`: cada 10 segundos le pasa por encima un brillo de dos franjas, recortado con el propio trazo. `fill`: al cambiar, se vacía y se vuelve a llenar; con -1, espera vacío. `out`: el de la que toca, por fuera y encima del aro naranja, que late con él
  */
-const Ring = ({ to, hold, from = to, shine, fill }: { to: number; hold?: boolean; from?: number; shine?: boolean; fill?: number }) => {
+const Ring = ({ to, hold, from = to, shine, fill, out }: { to: number; hold?: boolean; from?: number; shine?: boolean; fill?: number; out?: boolean }) => {
+  const line = out ? OUT : IN
   const [now, setNow] = useState(from), [mode, setMode] = useState(''), id = useId().replace(/\W/g, ''), filling = useRef(false)
   useEffect(() => {
     if (hold) return
@@ -128,9 +133,9 @@ const Ring = ({ to, hold, from = to, shine, fill }: { to: number; hold?: boolean
     const go = setTimeout(() => { setNow(to); setMode('is-fill') }, 250), end = setTimeout(() => { filling.current = false; setMode('') }, 250 + FILL)
     return () => { clearTimeout(go); clearTimeout(end); filling.current = false; setNow(to); setMode('') }
   }, [fill])
-  const path = <path d={LOOP} style={{ strokeDashoffset: ROUND * (1 - (fill === -1 ? 0 : now)) }} />
+  const path = <path d={line.d} style={{ strokeDasharray: `${line.long} 400`, strokeDashoffset: line.long * (1 - (fill === -1 ? 0 : now)) }} />
   return (
-    <svg className={`step-ring ${mode}`} viewBox="0 0 100 100" aria-hidden>{(now > 0 || to > 0) && <>
+    <svg className={`step-ring ${out ? 'is-out' : ''} ${mode}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>{out && <path className="ring-track" d={line.d} />}{(now > 0 || to > 0) && <>
       {path}
       {shine && <><mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">{path}</mask><g mask={`url(#${id})`}><g transform="rotate(20 50 50)"><g className="ring-shine"><path d="M43 -40V140" /><path className="wide" d="M54 -40V140" /></g></g></g></>}
     </>}</svg>
@@ -143,7 +148,7 @@ const Ring = ({ to, hold, from = to, shine, fill }: { to: number; hold?: boolean
  */
 export const StepCard = ({ step: s, ok, past, now, own, move = '', part, hold, fill, pct, onClick, children }: { step: Step; ok?: boolean; past?: boolean; now?: boolean; own?: boolean; move?: string; part?: { done: number; total: number }; hold?: boolean; fill?: number; pct?: number; onClick?: () => void; children?: ReactNode }) => (
   <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${own ? 'is-own' : ''} ${now ? 'now' : ''} ${move}`} onClick={onClick} aria-label={`${s.name}${ok ? ', superado' : now ? ', te toca' : past ? ', sin hacer' : own ? ', desbloqueada' : ''}${part ? `, llevas ${part.done} de ${part.total} actividades` : ''}`}>
-    <span className="step-tile" style={{ '--art': colorOf(s.topic.id) } as CSSProperties}>{(!past || move === 'is-turn') && <Ring from={part && part.done / part.total} to={move === 'is-turn' ? 1 : part ? part.done / part.total : 0} hold={hold} shine={now && !move} fill={now ? fill : undefined} />}{move === 'is-turn' && <i className="step-spin" />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{children}</span>
+    <span className="step-tile" style={{ '--art': colorOf(s.topic.id) } as CSSProperties}>{(!past || move === 'is-turn') && <Ring from={part && part.done / part.total} to={move === 'is-turn' ? 1 : part ? part.done / part.total : 0} hold={hold} shine={now && !move} fill={now ? fill : undefined} out={now || move === 'is-turn'} />}{move === 'is-turn' && <i className="step-spin" />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{children}</span>
     {/* Con tejado, solo la que toca y los tests por hacer */}
     {(now || (s.kind === 'test' && !past) || move) && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
     <Grade pct={pct} />
@@ -293,20 +298,26 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
     return () => eye.disconnect()
   }, [next?.id, paused, zones.length])
   const back = () => next && (matchMedia('(prefers-reduced-motion: reduce)').matches ? goTo(next.id) : glide(next.id, 700))
-  /** La primera vez que se entra en cada visita (lib/windows.ts), el progreso de la carta que toca se llena desde cero. Antes de pintar, para que no se vea lleno */
-  const [fill, setFill] = useState(() => (hopped(FILLED) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : -1))
+  /** La primera vez que se entra, al abrir la app o en una visita nueva (lib/windows.ts), el progreso de la carta que toca se llena desde cero. Espera vacío (-1) hasta que se ve: la app puede abrirse aquí, tapada por la portada o por una ventana */
+  const [fill, setFill] = useState(() => (wasFilled() ? 0 : -1))
   useLayoutEffect(() => {
-    let id = 0
-    // Se apunta cuando ya ha empezado: al tocar la pestaña, el mapa se monta otra vez
+    let look = 0, note = 0
+    const stop = () => { clearInterval(look); clearTimeout(note) }
     const enter = () => {
-      if (!ready || paused || behind || document.visibilityState !== 'visible' || hopped(FILLED) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-      setFill((n) => Math.max(n, 0) + 1)
-      clearTimeout(id)
-      id = window.setTimeout(() => firstHop(FILLED), 250)
+      stop()
+      if (!ready || paused || behind || document.visibilityState !== 'visible' || wasFilled()) return
+      setFill(-1)
+      look = window.setInterval(() => {
+        if (document.querySelector('#splash, [aria-modal="true"]')) return
+        clearInterval(look)
+        setFill(1)
+        // Se apunta cuando ya ha empezado: al tocar la pestaña, el mapa se monta otra vez
+        note = window.setTimeout(() => { filled = true; firstHop(FILLED) }, 250)
+      }, 150)
     }
     enter()
     document.addEventListener('visibilitychange', enter)
-    return () => { clearTimeout(id); document.removeEventListener('visibilitychange', enter) }
+    return () => { stop(); document.removeEventListener('visibilitychange', enter) }
   }, [ready, paused, behind])
   /** La carta que lleva el marco de «te toca» */
   const mineId = view.phase === 'turn' || view.phase === 'walk' ? undefined : next?.id
