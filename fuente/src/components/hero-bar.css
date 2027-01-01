@@ -13,7 +13,7 @@
 .hero-bar + .hero-head { overflow: clip; }
 .hero-bar + .hero-head::before { content: ''; position: sticky; z-index: 1; top: 0; align-self: flex-start; flex: none; width: 100%; height: 96px; margin: 0 -100% -96px 0; background: linear-gradient(rgb(var(--shade) / .85), rgb(var(--shade) / .6) 55%, rgb(var(--shade) / 0)); pointer-events: none; }
 .hero-bar button { pointer-events: auto; }
-.hero-bar:not(.solid) .link { color: #fff; text-decoration-color: currentColor; }
+.hero-bar:not(.solid) .link { color: var(--cream); text-decoration-color: currentColor; }
 /* Al ir a un grupo, su título queda por debajo de la barra */
 .hero-bar ~ .card-section { scroll-margin-top: 88px; }
 .hero-bar.solid > div { pointer-events: auto; }

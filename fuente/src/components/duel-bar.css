@@ -16,7 +16,7 @@
 .left-leads .life-left i, .right-leads .life-right i { opacity: .34; animation: duel-bar-rush .7s linear infinite; }
 .right-leads .life-right i { animation-direction: reverse; }
 @keyframes duel-bar-rush { from { transform: translateX(-26.48px); } }
-.duel-bar-life b { position: absolute; top: 0; line-height: 23px; font-size: 19px; font-weight: 800; color: #fff6e4; font-variant-numeric: tabular-nums; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; animation: duel-bar-hit .35s cubic-bezier(.3, 1.6, .5, 1); }
+.duel-bar-life b { position: absolute; top: 0; line-height: 23px; font-size: 19px; font-weight: 800; color: var(--cream); font-variant-numeric: tabular-nums; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; animation: duel-bar-hit .35s cubic-bezier(.3, 1.6, .5, 1); }
 .hits-left { left: 16px; } .hits-right { right: 16px; }
 @keyframes duel-bar-hit { from { transform: scale(1.7); } }
 .duel-bar-names { display: flex; justify-content: space-between; gap: 16px; padding: 1px 14px 0; font-size: max(12px, min(calc(13px + var(--fs, 0px)), 18px)); line-height: 1.3; font-weight: 700; color: var(--ink); }
