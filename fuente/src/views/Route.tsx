@@ -31,7 +31,8 @@ import './route.css'
 
 const zoneOf = (t: Topic) => ZONES.find((z) => z.topic === t.id)!
 /** Sitio de un punto del dibujo, en % */
-const spot = ([x, y]: Point, { tall }: Zone): CSSProperties => ({ left: `${(x / WIDE) * 100}%`, top: `${(y / tall) * 100}%` })
+/** El sitio de una carta. Lo que está más arriba va por encima: así su pergamino pisa la carta de debajo, y nunca al revés */
+const spot = ([x, y]: Point, { tall }: Zone): CSSProperties => ({ left: `${(x / WIDE) * 100}%`, top: `${(y / tall) * 100}%`, zIndex: Math.round(tall - y) })
 const animal = (z: Zone) => `./ruta/a-${z.animal}.webp`
 
 /** Dónde se entra al camino: una zona y, al volver de una lección, su punto */
@@ -291,7 +292,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   /** Se ha perdido de vista la carta que toca, al deslizar el mapa: ni asoma entre la barra de arriba y el botón */
   const [lost, setLost] = useState(false)
   useEffect(() => {
-    const card = next && document.querySelector(`#paso-${next.id} .step-tile`)
+    const card = next && document.getElementById(`paso-${next.id}`)?.querySelector('.step-tile')
     if (!card || paused) return setLost(false)
     const eye = new IntersectionObserver((l) => { const e = l[l.length - 1]; setLost(!e.isIntersecting && !!e.rootBounds?.height) }, { root: box.current!.closest('main'), rootMargin: '-80px 0px -100px 0px' })
     eye.observe(card)
