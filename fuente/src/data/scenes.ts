@@ -336,59 +336,59 @@ export const CHAINS: { id: string; when: string; whenEs: string; steps: string[]
   { id: 'sq-excursion', when: '土曜日{どようび}に', whenEs: 'El sábado', steps: ['bici', 'montana', 'foto', 'descansar', 'nadar'] },
 ]
 
-/** Textos escritos a mano: el orden de las frases no siempre es el orden de las acciones. Siempre 4 viñetas, el máximo por ejercicio. */
+/** Textos escritos a mano: el orden de las frases no siempre es el orden de las acciones. Siempre 4 viñetas, el máximo por ejercicio, y unos 45 caracteres como mucho, sin lecturas, para que la letra sea grande; cada viñeta, con su pista. */
 export const TEXTS: { id: string; subs: string[]; jp: string; es: string; steps: string[] }[] = [
   ...ZONE_TEXTS,
   // La rana de Nagano (t05, zona de la Ruta)
   {
     id: 'sx-rana-manana', subs: ['t05s1', 't05s2', 't05s3'], steps: ['rana-despertar', 'rana-soba', 'rana-puente', 'rana-castillo'],
-    jp: '朝{あさ}、カエルくんは 起{お}きました。そして、そばを 食{た}べました。それから、橋{はし}を 渡{わた}りました。お城{しろ}の 前{まえ}に います。',
-    es: 'Por la mañana, la rana se levantó. Y comió soba. Luego cruzó el puente. Está delante del castillo.',
+    jp: 'カエルくんは 起{お}きました。そばを 食{た}べました。橋{はし}を 渡{わた}りました。お城{しろ}の 前{まえ}に います。',
+    es: 'La rana se levantó. Comió soba. Cruzó el puente. Está delante del castillo.',
   },
   {
     id: 'sx-rana-paseo', subs: ['t05s1', 't05s2', 't05s3'], steps: ['rana-calle', 'rana-manzana', 'rana-montana', 'rana-onsen'],
-    jp: 'カエルくんは 古{ふる}い 町{まち}を 歩{ある}きました。赤{あか}い りんごを 買{か}いました。それから、高{たか}い 山{やま}に 登{のぼ}りました。山{やま}に 温泉{おんせん}が ありました。',
-    es: 'La rana paseó por la ciudad antigua. Compró una manzana roja. Luego subió a una montaña alta. En la montaña había un onsen.',
+    jp: '古{ふる}い 町{まち}を 歩{ある}きました。赤{あか}い りんごを 買{か}いました。高{たか}い 山{やま}に 登{のぼ}りました。温泉{おんせん}が ありました。',
+    es: 'Paseó por la ciudad antigua. Compró una manzana roja. Subió a una montaña alta. Había un onsen.',
   },
   {
     id: 'sx-rana-casa', subs: ['t05s1', 't05s2', 't05s3'], steps: ['rana-castillo', 'rana-puente', 'rana-soba', 'rana-casa'],
-    jp: 'カエルくんは 大{おお}きい お城{しろ}を 見{み}ました。それから、橋{はし}を 渡{わた}りました。店{みせ}で そばを 食{た}べました。そして、夜{よる} 家{いえ}へ 帰{かえ}りました。',
-    es: 'La rana vio el gran castillo. Cruzó el puente y comió soba en un local. Y por la noche volvió a casa.',
+    jp: '大{おお}きい お城{しろ}を 見{み}ました。橋{はし}を 渡{わた}りました。そばを 食{た}べました。夜{よる}、家{いえ}へ 帰{かえ}りました。',
+    es: 'Vio el gran castillo. Cruzó el puente. Comió soba. Por la noche volvió a casa.',
   },
   {
     id: 'sx-pelota', subs: ['t10s4', 't11s4'], steps: ['correr', 'recoger', 'lanzar', 'caminar'],
-    jp: 'クコさんは 走{はし}って、ボールを 拾{ひろ}って、投{な}げました。それから、公園{こうえん}を 歩{ある}きました。',
-    es: 'Cuco corrió, recogió la pelota y la lanzó. Luego caminó por el parque.',
+    jp: 'クコさんは 走{はし}って、ボールを 拾{ひろ}って、投{な}げました。それから、歩{ある}きました。',
+    es: 'Cuco corrió, recogió la pelota y la lanzó. Luego caminó.',
   },
   {
     id: 'sx-amiga', subs: ['t10s4', 't11s4'], steps: ['recoger', 'caminar', 'cruzar', 'dar'],
-    jp: 'クコさんは ボールを 拾{ひろ}いました。それから 歩{ある}いて、道{みち}を 渡{わた}りました。そして、友{とも}だちに ボールを あげました。',
-    es: 'Cuco recogió una pelota. Luego caminó y cruzó la calle. Y le dio la pelota a su amiga.',
+    jp: 'ボールを 拾{ひろ}いました。少{すこ}し 歩{ある}いて、道{みち}を 渡{わた}りました。友{とも}だちに ボールを あげました。',
+    es: 'Recogió una pelota. Caminó un poco y cruzó la calle. Le dio la pelota a su amiga.',
   },
   {
     id: 'sx-antes-dormir', subs: ['t12s3'], steps: ['volver', 'banar', 'dientes', 'dormir'],
-    jp: 'クコさんは 家{いえ}へ 帰{かえ}りました。寝{ね}る まえに、歯{は}を 磨{みが}きました。歯{は}を 磨{みが}く まえに、おふろに 入{はい}りました。',
-    es: 'Cuco volvió a casa. Antes de dormir se cepilló los dientes. Antes de cepillarse los dientes se bañó.',
+    jp: '家{いえ}へ 帰{かえ}りました。寝{ね}る まえに、歯{は}を 磨{みが}きました。その まえに、おふろに 入{はい}りました。',
+    es: 'Volvió a casa. Antes de dormir se cepilló los dientes. Y antes de eso se bañó.',
   },
   {
     id: 'sx-antes-comer', subs: ['t12s3'], steps: ['comprar', 'cocinar', 'comer', 'platos'],
-    jp: 'ご飯{はん}を 食{た}べる まえに、クコさんは 料理{りょうり}を 作{つく}りました。料理{りょうり}を 作{つく}る まえに、りんごを 買{か}いました。ご飯{はん}を 食{た}べてから、お皿{さら}を 洗{あら}いました。',
-    es: 'Antes de comer, Cuco cocinó. Antes de cocinar compró manzanas. Después de comer lavó los platos.',
+    jp: '料理{りょうり}を 作{つく}る まえに、りんごを 買{か}いました。食{た}べてから、お皿{さら}を 洗{あら}いました。',
+    es: 'Antes de cocinar compró manzanas. Después de comer lavó los platos.',
   },
   {
     id: 'sx-tekara', subs: ['t11s4', 't12s3'], steps: ['despertar', 'dientes', 'beber', 'leer'],
-    jp: 'クコさんは 起{お}きてから、歯{は}を 磨{みが}きました。そして、お茶{ちゃ}を 飲{の}んでから、本{ほん}を 読{よ}みました。',
-    es: 'Cuco, después de levantarse, se cepilló los dientes. Y después de beber té leyó un libro.',
+    jp: '起{お}きてから、歯{は}を 磨{みが}きました。お茶{ちゃ}を 飲{の}んでから、本{ほん}を 読{よ}みました。',
+    es: 'Después de levantarse se cepilló los dientes. Después de beber té leyó un libro.',
   },
   {
     id: 'sx-despues', subs: ['t18s3', 't13s1'], steps: ['futbol', 'banar', 'tele', 'telefono'],
-    jp: 'クコさんは おふろに 入{はい}った あとで、テレビを 見{み}ました。でも、おふろに 入{はい}る まえに、サッカーを しました。テレビを 見{み}てから、電話{でんわ}で 話{はな}しました。',
-    es: 'Cuco vio la tele después de bañarse. Pero antes de bañarse jugó al fútbol. Después de ver la tele habló por teléfono.',
+    jp: 'サッカーを した あとで、おふろに 入{はい}りました。テレビを 見{み}てから、電話{でんわ}で 話{はな}しました。',
+    es: 'Después de jugar al fútbol se bañó. Después de ver la tele habló por teléfono.',
   },
   {
     id: 'sx-montana', subs: ['t18s3', 't12s3'], steps: ['bici', 'montana', 'foto', 'descansar'],
-    jp: 'クコさんは 山{やま}に 登{のぼ}る まえに、自転車{じてんしゃ}に 乗{の}りました。公園{こうえん}で 休{やす}む まえに、花{はな}の 写真{しゃしん}を 撮{と}りました。写真{しゃしん}は 山{やま}に 登{のぼ}ってから 撮{と}りました。',
-    es: 'Antes de subir a la montaña, Cuco fue en bicicleta. Antes de descansar en el parque hizo fotos de las flores. Las fotos las hizo después de subir a la montaña.',
+    jp: '山{やま}に 登{のぼ}る まえに、自転車{じてんしゃ}に 乗{の}りました。山{やま}で 写真{しゃしん}を 撮{と}ってから、休{やす}みました。',
+    es: 'Antes de subir a la montaña fue en bicicleta. Después de hacer fotos en la montaña, descansó.',
   },
 ]
 

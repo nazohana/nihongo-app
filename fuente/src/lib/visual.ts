@@ -75,8 +75,8 @@ function chainAct(c: (typeof CHAINS)[number], form: 'masu' | 'te', from = Math.f
   const ph = steps.map((id) => SCENE_BY_ID.get(id)!)
   const last = (p: Phrase) => join(p.o, `${p.m}ました。`)
   const jp = form === 'masu'
-    ? `${c.when}、クコさんは ${last(ph[0])}${last(ph[1])}それから、${last(ph[2])}そして、${last(ph[3])}`
-    : `${c.when}、クコさんは ${join(ph[0].o, ph[0].t)}、${last(ph[1])}それから、${join(ph[2].o, ph[2].t)}、${last(ph[3])}`
+    ? `${c.when}、クコさんは ${ph.map(last).join('')}`
+    : `${c.when}、クコさんは ${join(ph[0].o, ph[0].t)}、${last(ph[1])}${join(ph[2].o, ph[2].t)}、${last(ph[3])}`
   const es = `${c.whenEs}, Cuco: ${ph.map((p, i) => `${i + 1}) ${p.es}`).join('; ')}.`
   return orderAct(c.id, jp, es, steps)
 }
