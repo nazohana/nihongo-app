@@ -12,7 +12,7 @@ import { playPrize } from '../lib/sounds'
 import { Xp, XpIcon } from './ui'
 import { photoName } from './Badges'
 import { PEARL } from './Pearls'
-import { TapNumber, hideWordTip } from './Words'
+import { TapNumber, hideWordTip, toggleNote } from './Words'
 import './path.css'
 
 /** Dibujo del examen JLPT, para los premios y la compra */
@@ -92,12 +92,13 @@ function zodiacWave(day: string) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
 
-/** Tramo de bambú hasta el nivel siguiente. En el actual, una marca brillante señala el punto exacto (path.css). */
-function PathLine({ now, done, progress }: { now: boolean; done: boolean; progress: number }) {
+/** Tramo de bambú hasta el nivel siguiente. En el actual, una marca brillante señala el punto exacto (path.css); al tocarla, o su tramo, sale la experiencia que se tiene. */
+function PathLine({ now, done, progress, xp }: { now: boolean; done: boolean; progress: number; xp: number }) {
   return (
-    <span className="path-line" style={now ? { '--p': progress } as CSSProperties : undefined} aria-hidden>
+    <span className="path-line" style={now ? { '--p': progress } as CSSProperties : undefined}>
       {(now || done) && <i />}
-      {now && <b className="path-mark" />}
+      {now && <><b className="path-mark" /><button className="path-mark-tap" aria-haspopup="dialog" aria-label="Ver tu experiencia actual"
+        onClick={(e) => toggleNote(e.currentTarget, e.currentTarget.previousElementSibling as HTMLElement, <>Tienes <b><Xp n={xp} /></b></>)} /></>}
     </span>
   )
 }
@@ -202,7 +203,7 @@ export function LevelPathView({ onClose, onTopic }: { onClose: () => void; /** A
             return (
               <li key={p.lv} ref={p.lv === lv ? here : undefined} value={p.lv} aria-current={p.lv === lv ? 'step' : undefined}
                 className={`${p.lv % 2 ? 'left' : 'right'} ${p.got ? 'got' : claim ? 'claim' : ''} ${reached ? 'reached' : ''} ${p.lv === lv ? 'now' : ''}`}>
-                <PathLine now={p.lv === lv} done={p.lv < lv} progress={progress} />
+                <PathLine now={p.lv === lv} done={p.lv < lv} progress={progress} xp={xp} />
                 <TapNumber className="path-node" n={p.lv} label={`Nivel ${p.lv}`} info={<LevelXp lv={p.lv} />} />
                 <div className="path-card">
                   <span className="path-art"><PrizeArt prize={p} />{p.got && <span className={`stamp stamp-ok ${at >= 0 ? 'stamping' : ''}`}><span>Obtenido</span></span>}</span>
@@ -215,7 +216,7 @@ export function LevelPathView({ onClose, onTopic }: { onClose: () => void; /** A
             )
           })}
           <li ref={lv === 1 ? here : undefined} value={1} className={`start reached ${lv === 1 ? 'now' : ''}`}>
-            <PathLine now={lv === 1} done={lv > 1} progress={progress} />
+            <PathLine now={lv === 1} done={lv > 1} progress={progress} xp={xp} />
             <TapNumber className="path-node" n={1} label="Nivel 1" info={<LevelXp lv={1} />} />
           </li>
         </ol>
