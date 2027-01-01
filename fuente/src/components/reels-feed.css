@@ -27,9 +27,19 @@
 .day-goal.goal-done p { font-size: min(max(14px, calc(16px + var(--fs, 0px))), 3.55vw); }
 .day-goal.goal-party { animation: goal-pop .6s .3s cubic-bezier(.3, 1.6, .5, 1); }
 .day-goal.goal-party > :first-child { animation: goal-flame .7s .3s cubic-bezier(.3, 1.6, .5, 1) 3; }
+/* Salvada, se va (DayGoal.tsx): se compacta en el centro hasta quedarse en la llama y desaparece cogiendo impulso */
+.day-goal.goal-leave { overflow: hidden; justify-content: center; pointer-events: none; animation: goal-pack .4s cubic-bezier(.5, 0, .2, 1) both, goal-out .5s .4s cubic-bezier(.36, 0, .66, -.56) both; }
+.goal-leave > :last-child { animation: goal-text .18s ease-out both; }
+@keyframes goal-pack { to { width: var(--card-h); gap: 0; padding: 0; border-radius: calc(var(--card-h) / 2); } }
+@keyframes goal-text { to { opacity: 0; } }
+@keyframes goal-out { to { transform: scale(.2); opacity: 0; } }
 @keyframes goal-pop { 40% { transform: scale(1.05); box-shadow: 0 0 0 6px #ffd84d; } }
 @keyframes goal-flame { 40% { transform: scale(1.45) rotate(-8deg); } }
-@media (prefers-reduced-motion: reduce) { .day-goal.goal-party, .day-goal.goal-party > :first-child { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .day-goal.goal-party, .day-goal.goal-party > :first-child { animation: none; } .day-goal.goal-leave { animation: goal-text .4s both; } .feed-item.reel { transition: none; } }
+
+/* Sin ella, los reels aprovechan su sitio, salvo mientras sale «Volver al principio» */
+.feed-item.reel { transition: padding-top .4s ease-out; }
+.reels-feed:not(:has(.day-goal, .feed-bar.on)) .feed-item.reel { --card-h: 0px; }
 
 /* En pantallas bajas, todo más junto */
 @media (max-height: 830px) {
