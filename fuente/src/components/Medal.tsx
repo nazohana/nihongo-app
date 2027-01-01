@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { SPIRIT_BG } from '../data/spirits'
 
-/** Productos con dibujo sin fondo: cuál es y el color de su círculo, de los de los espíritus. Los -suelto salen de scripts/productos.py y protector.py */
+/** Productos con dibujo sin fondo: cuál es y el color de su círculo, de los de los espíritus. Los -suelto salen de scripts/productos.py y daruma.py */
 const LOOSE = {
   pieza: ['./spirits/pieza.webp', '#628f94'], onigiri: ['./spirits/comida/onigiri.webp', '#709192'], dango: ['./spirits/comida/dango.webp', '#d29588'],
   x2: ['./shop/x2.webp', '#d3b177'], x3: ['./shop/x3.webp', '#cfa54b'], protector: ['./shop/protector-suelto.webp', '#7e9e92'], bolsa: ['./shop/bolsa-suelto.webp', '#7e9e92'],

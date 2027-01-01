@@ -15,4 +15,4 @@
 @keyframes podium-photo { from { transform: translateY(-60vh); } }
 .result-confetti { position: fixed; inset: 0; z-index: 61; pointer-events: none; }
 /* El marco, en grande y en medio */
-.frame-prize { width: min(330px, 84%, 40vh); margin: 20px auto 12px; }
+.frame-prize { width: 100%; }

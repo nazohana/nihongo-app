@@ -66,6 +66,20 @@ export const SOUNDS = {
   /** Bebida de experiencia, solo si la grabación de FILES no está lista: campanillas, un acorde que crece y, a los 3 s, el tapón que salta; el X3, más alto */
   x2: gourd([C6, E6, G6, C7], [C5, G5]),
   x3: gourd([C6, E6, G6, C7, E7], [C5, G5, E6]),
+  /** El daruma del protector: silba al caer, da contra el suelo tres veces, cada una más floja, la cámara se acerca, un pincel le pinta el ojo y campanilla al guiñarlo. Los tiempos son los de Daruma.tsx */
+  daruma: {
+    notes: [{ f: 1250, to: 420, t: .05, d: .68, v: .05, a: .1 }, ...([[.7, .6], [1.28, .32], [1.6, .15]] as const).flatMap(([t, v]): Note[] => [{ f: 210, to: 82, t, d: .2, v }, { f: 520, to: 360, t, d: .07, v: v * .4, type: 'triangle' }]), { f: 190, to: 560, t: 2.2, d: .3, v: .12 },
+      ...run([G5, C6, D6, G6], .28, (f, t) => [{ f, t: t + 2.7, d: .9, v: .028, a: .12 }]), { f: 260, to: 900, t: 4.1, d: .16, v: .34 }, ...bell(C6, 4.2, .5, .1), ...bell(E6, 4.95, .3, .16), ...bell(A6, 5.05, .9, .18)],
+    air: [{ t: .7, d: .07, f: 900, v: .4 }, { t: 1.28, d: .05, f: 900, v: .2 }, { t: 2.3, d: 1.15, f: 300, to: 1900, q: .8, v: .13 }, { t: 3.9, d: .22, f: 1500, to: 4200, q: 1.2, v: .16 }, { t: 5.9, d: .8, f: 1700, to: 350, q: .8, v: .1 }],
+  },
+  /** Examen gratis: la hoja baja meciéndose, cuatro soplos */
+  hoja: { notes: [], air: [0, .34, .68, 1].map((t, i) => ({ t, d: .3, f: 1300 + i * 150, to: 3200 - i * 400, q: 1, v: .13 - i * .015 })) },
+  /** Y el sello que le cae encima */
+  sello: { notes: [{ f: 180, to: 70, t: 0, d: .22, v: .6 }, { f: 430, to: 300, t: 0, d: .07, v: .25, type: 'triangle' }, ...bell(G5, .2, .5, .15), ...bell(C6, .3, .9, .17)], air: [{ t: 0, d: .05, f: 1500, v: .45 }] },
+  /** Espíritu exclusivo: la silueta se agita tres veces, cada vez más alto, y coge aire */
+  silueta: { notes: [[.45, 240], [.8, 290], [1.1, 350]].flatMap(([t, f]): Note[] => [{ f, to: f * 1.25, t, d: .09, v: .22, type: 'triangle' }, { f: f * 1.2, to: f * .95, t: t + .09, d: .1, v: .17, type: 'triangle' }]), air: [{ t: 1.25, d: .4, f: 500, to: 5200, q: 1.1, v: .2 }] },
+  /** Marco del ranking: gira en el aire hasta encajar */
+  aro: { notes: [{ f: 300, to: 620, t: .1, d: .9, v: .05, a: .3 }], air: [0, .26, .48, .68].map((t, i) => ({ t, d: .24, f: 700 + i * 250, to: 2000 + i * 500, q: 1.3, v: .1 + i * .03 })) },
   /** Protector de racha: dos notas que se unen */
   racha: { notes: [{ f: E5, t: 0, d: .22, v: .2, type: 'triangle' }, { f: A5, t: .17, d: .5, v: .22, type: 'triangle' }, { f: E6, t: .17, d: .4, v: .06 }] },
   /** Canción desbloqueada: arpegio de koto */
