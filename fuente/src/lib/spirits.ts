@@ -49,7 +49,7 @@ function recentBreaks({ days, saved }: Done, today: string) {
 }
 /** Su ánimo: primero cuenta el hambre y el mal examen de hoy, y después si se practica y cómo va la racha */
 function moodOf({ hunger, exam, fed, studied, streak, breaks }: { hunger: number; exam: boolean; /** Se le ha dado de comer hoy */ fed: boolean; /** Se ha practicado hoy */ studied: boolean; streak: number; breaks: number }): Mood {
-  if (hunger) return hunger >= 7 ? 'desmayado' : hunger >= 4 ? 'enfermo' : exam ? 'tocado' : hunger >= 2 ? 'triste' : 'hambre'
+  if (hunger) return hunger >= 7 ? 'desmayado' : hunger >= 5 ? 'enfermo' : exam ? 'tocado' : hunger >= 3 ? 'triste' : 'hambre'
   if (studied && streak >= GREAT_STREAK) return 'flipando'
   if (studied && streak < GOOD_STREAK && !fed) return 'contento'
   return studied || fed ? 'feliz' : breaks >= BREAKS.times ? 'receloso' : 'contento'
