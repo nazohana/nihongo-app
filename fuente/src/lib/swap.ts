@@ -8,6 +8,7 @@ import { TRAVEL } from '../data/topics/t00'
 import { Asked, drawOne, grammarUnits, kanaUnits, kanjiUnits, PIC_KINDS, SUB_BY_ITEM, unitsFromRefs, vocabUnits, VOCAB_BY_ID, type Unit } from './engine'
 import { swapGame } from './games'
 import { jlptSwap } from './jlpt'
+import { isLegend } from './legends'
 import { PLACEMENT_KINDS, PLACEMENT_PICS } from './placement'
 import { conjTargets } from './practice'
 import { getState } from './store'
@@ -46,6 +47,8 @@ const idOf = (u: Unit) => (u.src === 'conj' || u.src === 'loose' ? u.ref.id : u.
 
 /** `topic`: el tema de esa pregunta en la prueba de nivel. Nulo si no hay ninguna otra que hacer. */
 export function swapFor(a: Activity, acts: Activity[], { scope, review, topic }: { scope: string; review?: boolean; topic?: string }): Activity | null {
+  // Las de un relato solo son sobre él: no hay otras
+  if (isLegend(scope)) return null
   const first = a.refs[0]
   if (first?.src === 'jlpt') { const other = jlptSwap(first.id, acts); if (other) return other }
   if (a.kind === 'talk') { const other = swapTalk(a.talk, acts, scope.startsWith(TRAVEL)); if (other) return other }

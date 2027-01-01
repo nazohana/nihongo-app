@@ -9,6 +9,7 @@ import { TOPICS } from '../data/topics'
 import { VOCAB_BY_ID } from './engine'
 import { toKana, toPlain } from './reading'
 import { themes } from './mission'
+import { isLegend, legendOf } from './legends'
 import { wordsOf } from './missions'
 import { allReels, type Reel } from './reels'
 import type { State } from './store'
@@ -59,6 +60,7 @@ function fieldsOf(r: Reel): Field[] {
   } else if (r.id.startsWith('voc-')) out.push(...wordFields(wordsOf(r.id), 5))
   else if (r.id.startsWith('kanji-')) out.push(...KANJI.filter((k) => 'kanji-' + k.group === r.id).map((k) => field(5, [k.k, k.es, k.on ?? '', k.kun ?? ''], `${k.k}: ${shortEs(k.es)}`)))
   else if (/^(hira|kata)/.test(r.id)) out.push(field(4.5, KANA.filter((k) => k.group === r.id).map((k) => k.k)))
+  else if (isLegend(r.id)) { const l = legendOf(r.id)!; out.push(field(5, l.names.map((n) => `${n.jp} ${n.say}`)), field(2, [l.jp, l.when, ...l.pages])) }
   else if (r.id.startsWith('cultura-')) out.push(field(3, themes().filter((t) => t.title === r.title).map((t) => t.text)))
   else { const story = stories().find((x) => r.id.includes(x.id)); if (story) out.push(field(3, story.pages.map((p) => JSON.stringify(p)))) }
   return out

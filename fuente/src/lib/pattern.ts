@@ -64,6 +64,8 @@ const HOME: Record<string, string> = {
   vocabulario: tile(56, 56, blot(circle(14, 14, 8) + circle(42, 42, 8) + circle(42, 14, 3) + circle(14, 42, 3), .18)),
   // Las casillas del papel de caligrafía, con sus guías
   alfabetos: tile(60, 60, line('M6 6h48v48H6z', '#fff3d6', .3) + line('M30 6v48M6 30h48', '#fff3d6', .14)),
+  // Seigaiha, las olas de las estampas
+  leyendas: tile(72, 36, waves('#6d212b').replace(/stroke-opacity="[.\d]+"/g, 'stroke-opacity=".2"')),
   // Las ondas del sonido
   karaoke: tile(60, 60, line(circle(30, 30, 21) + circle(30, 30, 11), '#fff3d6', .3)),
   // Viñetas

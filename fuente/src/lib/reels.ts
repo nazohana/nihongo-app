@@ -19,6 +19,7 @@ import { isMoreDone, moreSpec, songSpec, storySpec } from './extras'
 import { toKana } from './furigana'
 import { hasContent, isLearned, subTest } from './lesson'
 import { themes } from './mission'
+import { KIND_NAME, legendKey, legendPic, legends, legendSpec } from './legends'
 import { catSpec, wordsOf } from './missions'
 import { lessonPrices } from './locks'
 import { visibleTopics } from './modules'
@@ -81,6 +82,9 @@ const culture = (zones: Zone[], week: string): Reel[] => zones.flatMap((zone) =>
   const { more } = zone, theme = 'mission' in more && themes().find((t) => t.id === more.mission)
   return theme ? [{ id: 'cultura-' + zone.id, tag: 'Cultura', back: zone.topic, img: `./mision/${theme.pic}.webp`, over: zone.name, title: theme.title, text: first(theme.text), what: `sobre ${zone.name}`, route: true, done: (s: State) => isMoreDone(zone, s), spec: (s: State) => moreSpec(zone, s, week) }] : []
 })
+/** Mitos e historia: solo se llega a ellos con el buscador */
+const tales = (): Reel[] => legends().map((l) => (
+  { id: legendKey(l), tag: KIND_NAME[l.kind], back: 't05', img: legendPic(l, 1), over: 'Mitología e historia', title: l.title, text: l.about, what: 'leyendo', done: passed(legendKey(l)), spec: () => legendSpec(l) }))
 /** Una canción o una historieta. `week`: la de esta semana; sin ella, repetirla no cuenta como lo semanal */
 const seen = (id: string, week?: string) => (x: State) => (week ? `${id}@${week}` in x.completed : Object.keys(x.completed).some((k) => k === id || k.startsWith(id + '@')))
 const songReel = (song: Song, week?: string): Reel => (
@@ -97,7 +101,7 @@ const words = (): Reel[] => VOCAB_CATS.map((c) => {
 /** Todo lo que se puede buscar, también las lecciones bloqueadas (lessonPrices, en locks.ts): se desbloquean de una en una */
 export const allReels = (s: State): Reel[] => {
   const open = new Set(visibleTopics(s, 'N5').map((t) => t.id))
-  return [...ZONES.flatMap(lessons), ...topicsOf('N4').flatMap(lessonsN4), ...words(), ...travel(), ...script('hira', 'Hiragana', 't04'), ...script('kata', 'Katakana', 't07'), ...kanji(), ...culture(ZONES.filter((z) => open.has(z.topic)), weekOf()), ...weekly(s, weekOf()).flat()]
+  return [...ZONES.flatMap(lessons), ...topicsOf('N4').flatMap(lessonsN4), ...words(), ...travel(), ...script('hira', 'Hiragana', 't04'), ...script('kata', 'Katakana', 't07'), ...kanji(), ...tales(), ...culture(ZONES.filter((z) => open.has(z.topic)), weekOf()), ...weekly(s, weekOf()).flat()]
 }
 
 export function reelsOf(s: State): Reel[] {
