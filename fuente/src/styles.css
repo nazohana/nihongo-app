@@ -1,7 +1,7 @@
 :root {
   --red: #d8463e; --red-soft: #f9ddd6; --salmon: #ec8f6f; --olive: #97a052; --olive-soft: #e7ead0; --pink: #e47aa8; --pink-soft: #f8dde9;
   --ink: #3a2a20; --muted: #7d6b5d; --bg: #f3ede2; --card: #fffaf1; --line: #3a2a20;
-  --deep: #063e2a; /* el carril del aro de la Ruta */ --bright: #47c31c; /* el verde vivo de todo progreso: barras, camino y aro */ --green: #6f8a2c; --green-soft: #e6edc9; --bad: #d8463e; --bad-soft: #fbe1db; --blue: #3a6fb0;
+  --bright: #47c31c; /* el verde vivo de todo progreso: barras, camino y aro */ --green: #6f8a2c; --green-soft: #e6edc9; --bad: #d8463e; --bad-soft: #fbe1db; --blue: #3a6fb0;
   --radius: 18px; --shadow: 3px 3px 0 var(--ink); --border: 2.5px solid var(--ink);
   /* La redonda de iPad, iPhone y Mac (ui-rounded) tiene todos los grosores. No usar Hiragino Maru Gothic ni Arial Rounded: solo tienen uno, y ahí la negrita no se ve. Los Hiragino Sans del final son para el japonés */
   --round: ui-rounded, "M PLUS Rounded 1c", "Nunito", system-ui, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;

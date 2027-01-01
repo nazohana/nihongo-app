@@ -148,7 +148,5 @@ const YEAR: Record<string, [from: string, dark: string]> = {
   compartir: ['t10', '#2c3f7a'],
 }
 export const yearBack = (step: string) => backOf(`anio-${step}`, PATTERNS[YEAR[step][0]], YEAR[step][1])
-/** Solo el color, para las cartas pequeñas del mapa */
-export const colorOf = (topic: string) => PATTERNS[topic]?.[0]
 /** Dibujo grande, sin fondo, de un tema (el de su vocabulario) o un subtema de la Ruta */
 export const cutOf = (id: string) => `./ruta/h-${id.replace(/v$/, '')}.webp`

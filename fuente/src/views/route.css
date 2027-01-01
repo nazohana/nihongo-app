@@ -68,14 +68,14 @@
 
 /* Punto del camino: una ficha redonda y el nombre debajo */
 .step { position: absolute; left: 0; top: 0; translate: -50% calc(var(--coin) / -2); width: var(--coin); display: flex; flex-direction: column; align-items: center; }
-/* Todas redondas. La que toca destaca por su tamaño, el aro verde y el pergamino amarillo; el test por hacer lleva el suyo y va a color, y ya pasado (.is-exam) va como las demás */
+/* Todas redondas. La que toca destaca por su tamaño, el aro crema y el pergamino amarillo; el test por hacer lleva el suyo y va a color, y ya pasado (.is-exam) va como las demás */
 .step { --corner: 50%; }
 .step:not(.more, .now, .is-test) { --coin: calc(var(--big) * 1.04); }
 .step.now { --coin: calc(var(--big) * 1.276); }
 .step-tile { position: relative; width: var(--coin); height: var(--coin); padding: 4px; border: 2.5px solid var(--ink); border-radius: var(--corner, 15px); background: var(--card); box-shadow: 2px 2px 0 var(--ink); /* la del sistema de diseño; solo la actual lleva canto */ }
 .step-tile img { display: block; width: 100%; height: 100%; border-radius: calc(var(--corner, 15px) - 7px); object-fit: contain; }
 /* El dibujo va sin fondo (scripts/cartas_ruta.py): el color lo pone la carta, y él cabe entero */
-.step:not(.is-test, .more) .step-tile::after { content: ""; position: absolute; inset: 4px; border-radius: var(--corner, 8px); background: var(--art); }
+.step:not(.is-test, .more) .step-tile::after { content: ""; position: absolute; inset: 4px; border-radius: var(--corner, 8px); background: #ffd84d; }
 .step:not(.is-test, .more) .step-tile img { position: absolute; z-index: 1; inset: 0; width: 70%; height: 70%; margin: auto; border-radius: 0; }
 .step:not(.is-test, .more, .now) .step-tile::after { background: #f0dcb4; }
 /* En la que toca, y en los tests por hacer, cada uno mide lo que le cabe sin cortarse ni pisar el borde (scripts/encaje_cartas.py) */
@@ -97,17 +97,16 @@
 .step:is(.done, :not(.is-test, .more, .now)) .step-tile img { filter: sepia(1) hue-rotate(-8deg) saturate(1.6) brightness(.96) contrast(.85); }
 .step.now .step-tile { background: #ffd84d; box-shadow: 0 0 0 3px var(--ink); /* no es una sombra: tapa el hueco con el aro cuando late. La sombra la lleva el aro */ }
 /* Por dentro es toda del amarillo de lo elegido (#ffd84d, el del nivel actual y la barra de abajo), también detrás del dibujo */
-.step:is(.now, .is-turn) .step-tile::after { --art: #ffd84d; }
 /* El aro del omamori que toca, como el de las cartas (.is-out) pero sin progreso */
-.step.now.is-gift .step-tile:not(:has(.step-ring))::before { content: ""; position: absolute; inset: -8.5px; border: 6px solid var(--deep); border-radius: 999px; box-shadow: 0 5px 0 var(--ink); animation: step-ring 1.6s ease-in-out infinite; }
+.step.now.is-gift .step-tile:not(:has(.step-ring))::before { content: ""; position: absolute; inset: -8.5px; border: 6px solid var(--cream); border-radius: 999px; box-shadow: 0 5px 0 var(--ink); animation: step-ring 1.6s ease-in-out infinite; }
 /* El marco de las que están a medias es más ancho: caben las puntas redondas del verde */
 .step:not(.is-turn, .now) .step-tile:has(.step-ring path)::after { inset: 10.5%; }
 .step-ring { position: absolute; z-index: 2; /* sobre el dibujo, que taparía su punta */ inset: 0; width: 100%; height: 100%; }
 .step-ring path { fill: none; stroke: var(--bright); stroke-width: 10.5; stroke-linecap: round; transition: stroke-dashoffset .7s ease-in-out; }
-/* En la que toca, por fuera: pegado al borde y de unos 6 px de ancho. El verde oscuro es el carril, y el vivo avanza por encima */
+/* En la que toca, por fuera: pegado al borde y de unos 6 px de ancho. El crema es el carril, y el verde vivo avanza por encima */
 .step-ring.is-out { --out: calc(-2.1px - 8.5%); inset: var(--out) auto auto var(--out); width: calc(117% + 4.2px); height: calc(117% + 4.2px); overflow: visible; border-radius: 50%; box-shadow: 0 5px 0 var(--ink); /* el canto del sistema de diseño: así solo cae por fuera, sin tapar el amarillo de dentro */ animation: step-ring 1.6s ease-in-out infinite; }
 .step-ring.is-out path { stroke-width: 7.2; }
-.step-ring .ring-track { stroke: var(--deep); transition: none; }
+.step-ring .ring-track { stroke: var(--cream); transition: none; }
 .step-ring mask path { stroke: #fff; }
 /* La entrada: se llena despacio y la punta rebota al llegar. Lo que rebota es fijo, para que se note también con poco hecho */
 .step-ring:is(.is-empty, .is-fill) path { transition: none; }
@@ -133,9 +132,9 @@
 .step-name { --grow: var(--zoom); position: relative; z-index: 4; /* sobre su carta: aro, sombra y brillo */ margin-top: 1px; box-sizing: border-box; width: max-content; max-width: calc(150px * var(--grow)); min-height: calc(28px * var(--grow)); padding: calc(7px * var(--grow)) calc(12px * var(--grow)) calc(8px * var(--grow)) calc(15px * var(--grow)); border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--grow)); font-weight: 800; line-height: 1.15; }
 /* En las cartas en sepia, también su pergamino */
 .step:is(.done, :not(.is-test, .more, .now, .ready)) .step-name { filter: sepia(1) hue-rotate(-8deg) saturate(1.15) brightness(.98); }
-/* La desbloqueada con perlas, a color hasta que se pasa; el marco sigue siendo el de lo pendiente */
+/* La desbloqueada con perlas, a color y con el mismo fondo amarillo que la que toca, hasta que se pasa; el marco sigue siendo el de lo pendiente */
 .step.is-own .step-tile img, .step.is-own .step-name { filter: none; }
-.step.is-own .step-tile.step-tile::after { background: var(--art); }
+.step.is-own .step-tile.step-tile::after { background: #ffd84d; }
 /* El test de ruta aprobado, con el pergamino en verde, a juego con el aro */
 .step.is-exam.is-passed .step-name { border-image-source: url(./pergamino-verde.svg); filter: none; }
 .step.now .step-name { margin-top: 9px; border-image-source: url(./pergamino-amarillo.svg); }
@@ -164,7 +163,7 @@
 /* El margen compensa lo que falta o sobra de alto: el centro de la carta no se mueve de su punto */
 @keyframes turn-size { from { width: var(--w0); height: var(--w0); margin-top: calc((var(--coin) - var(--w0)) / 2); box-shadow: 0 0 0 var(--ink); } }
 @keyframes turn-edge { from { background: #ffd84d; } }
-@keyframes turn-art { from { background: var(--art, transparent); } }
+@keyframes turn-art { from { background: #ffd84d; } }
 @keyframes turn-img { from { width: var(--s); height: var(--s); translate: var(--x) var(--y); filter: none; } }
 @keyframes turn-passed { from { border-image-source: url(./pergamino-amarillo.svg); } }
 @keyframes turn-name { from { margin-top: 9px; border-image-source: url(./pergamino-amarillo.svg); filter: none; } }

@@ -13,7 +13,6 @@ import { isMoreDone, moreSpec } from '../lib/extras'
 import { DONE_PCT, testName } from '../lib/lesson'
 import { lessonKey, visibleTopics } from '../lib/modules'
 import { claimTopicOmamori } from '../lib/pearls'
-import { colorOf } from '../lib/pattern'
 import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, opensAt, pointAt, pointNow, practice, spread, stepsOf, testOf, toPath, toriiIn, wayOf, type Step } from '../lib/route'
 import { playPrize } from '../lib/sounds'
 import { getState, useStore, type State } from '../lib/store'
@@ -121,7 +120,7 @@ let filled = false
 const wasFilled = () => filled && hopped(FILLED)
 /**
  * El progreso de una carta, en verde, que la rodea desde arriba según las actividades hechas de su test: `to`, de 0 a 1. Con `hold` se queda como estaba, para que se vea avanzar al volver al mapa; `from`, por dónde va al montarse.
- * `shine`: cada 10 segundos lo recorre, siguiendo la curva, un brillo de dos franjas recortado con el propio trazo. `fill`: al cambiar, se vacía y se vuelve a llenar; con -1, espera vacío. `out`: el de la que toca, por fuera y encima del carril verde oscuro, que late con él
+ * `shine`: cada 10 segundos lo recorre, siguiendo la curva, un brillo de dos franjas recortado con el propio trazo. `fill`: al cambiar, se vacía y se vuelve a llenar; con -1, espera vacío. `out`: el de la que toca, por fuera y encima del carril crema, que late con él
  */
 const Ring = ({ to, hold, from = to, shine, fill, out }: { to: number; hold?: boolean; from?: number; shine?: boolean; fill?: number; out?: boolean }) => {
   const line = out ? OUT : IN
@@ -156,7 +155,7 @@ const Shut = () => <span className="step-lock" aria-hidden><Icon name="lock" siz
  */
 export const StepCard = ({ step: s, ok, past, now, own, move = '', part, hold, fill, pct, shut, onClick, children }: { step: Step; ok?: boolean; past?: boolean; now?: boolean; own?: boolean; move?: string; part?: { done: number; total: number }; hold?: boolean; fill?: number; pct?: number; shut?: boolean; onClick?: () => void; children?: ReactNode }) => (
   <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${own ? 'is-own' : ''} ${now ? 'now' : ''} ${move}`} onClick={onClick} aria-label={`${s.name}${ok ? ', superado' : now ? ', te toca' : past ? ', sin hacer' : own ? ', desbloqueada' : shut ? ', bloqueada' : ''}${part ? `, llevas ${part.done} de ${part.total} actividades` : ''}`}>
-    <span className="step-tile" style={{ '--art': colorOf(s.topic.id), ...fitOf(s) } as CSSProperties}>{(!past || move === 'is-turn') && <Ring from={part && part.done / part.total} to={move === 'is-turn' ? 1 : part ? part.done / part.total : 0} hold={hold} shine={now && !move} fill={now ? fill : undefined} out={now || move === 'is-turn'} />}{move === 'is-turn' && <i className="step-spin" />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{children}</span>
+    <span className="step-tile" style={fitOf(s) as CSSProperties}>{(!past || move === 'is-turn') && <Ring from={part && part.done / part.total} to={move === 'is-turn' ? 1 : part ? part.done / part.total : 0} hold={hold} shine={now && !move} fill={now ? fill : undefined} out={now || move === 'is-turn'} />}{move === 'is-turn' && <i className="step-spin" />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{children}</span>
     {/* Con tejado, solo los tests por hacer; al llegar a uno, se le va (is-grow) */}
     {s.kind === 'test' && !past && (!now || move === 'is-grow') && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
     <Grade pct={pct} />
