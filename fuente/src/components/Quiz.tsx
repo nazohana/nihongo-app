@@ -47,6 +47,7 @@ import { Pager, usePageActive } from './Pager'
 import { Join } from './Join'
 import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTest'
 import { SaveAsk } from './SaveAsk'
+import { useView } from '../lib/usage'
 import { canKeep, dropUnfinished, keepUnfinished, keyOf } from '../lib/unfinished'
 import { NoSound } from './NoSound'
 import { Listen } from './Listen'
@@ -150,6 +151,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   /** Terminado, a falta de crear la cuenta para ver el resultado: lo que se ha tardado, en segundos */
   const [waiting, setWaiting] = useState<number | null>(spec === pendingTest ? spec.saved!.seconds : null)
   const [sharing, setSharing] = useState(false)
+  useView(ending, 'Tests', 'Resultado')
   /** Pausa abierta, con el espíritu. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
   const [pause, setPause] = useState<{ scene: Scene; at: number } | null>(null)
   const pauses = useMemo(() => pausesOf(spec.placement ? spec.activities.length : total), [total])
