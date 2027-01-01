@@ -1,15 +1,20 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { sceneOf, streakAnimo } from '../lib/animos'
 import { useBack } from '../lib/back'
 import { dayName, YEAR_DAYS, zodiacOf } from '../lib/badges'
 import { Ja } from '../lib/furigana'
 import { doneOf } from '../lib/pearls'
 import { shareCard, shareFile } from '../lib/shareCard'
-import { prizeBack } from '../lib/pattern'
+import { yearBack } from '../lib/pattern'
+import { playPrize, stopPrizes } from '../lib/sounds'
 import { setFrame, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { fmtHours, hasWrapped, lastYear, monthCells, monthLabel, wrappedWeek, yearStats, type YearStats } from '../lib/year'
+import { StreakNum } from './AfterTest'
+import { Animo, loadScene } from './Animo'
 import { Badge, FramedPhoto } from './Badges'
 import { Confetti } from './Confetti'
+import { Flame } from './Flame'
 import { CountUp } from './Pearls'
 import { FrameScene } from './Scene'
 import { Icon, Xp } from './ui'
@@ -37,42 +42,73 @@ function YearCalendar({ year, days }: { year: string; days: string[] }) {
 }
 
 const Stat = ({ icon, v, l }: { icon: string; v: ReactNode; l: string }) => (
-  <div className="wrapped-stat"><Icon name={icon} size={44} /><span><b>{v}</b><small>{l}</small></span></div>
+  <div className="wrapped-stat"><Icon name={icon} size={76} /><b>{v}</b><small>{l}</small></div>
 )
 
-/** La imagen se prepara al llegar aquí, para que el menú de compartir se abra en el mismo toque (Safari lo exige). */
-function Share({ stats, year }: { stats: YearStats; year: string }) {
+/** La imagen se prepara al llegar a la última página (`on`), para que el menú de compartir se abra en el mismo toque (Safari lo exige). */
+function useShareImg(on: boolean, stats: YearStats, year: string) {
   const [img, setImg] = useState<{ file: File; url: string } | null>(null)
   const [msg, setMsg] = useState('')
   useEffect(() => {
+    if (!on) return
     let url = '', off = false
     shareCard(stats, year).then((file) => {
       if (off) return
       url = URL.createObjectURL(file)
       setImg({ file, url })
     }).catch(() => !off && setMsg('No se ha podido crear la imagen.'))
-    return () => { off = true; if (url) URL.revokeObjectURL(url) }
-  }, [stats, year])
-  return (
-    <>
-      <h2>Comparte tu {year}</h2>
-      <div className="wrapped-card">{img && <img src={img.url} alt={`Resumen de tu ${year} en Nekongo`} />}</div>
-      <button className="btn wide" disabled={!img} onClick={() => img && void shareFile(img.file).then((r) => setMsg(r === 'saved' ? 'Imagen guardada.' : ''))}>Compartir imagen</button>
-      <p className="muted wrapped-msg" role="status">{msg}</p>
-    </>
-  )
+    return () => { off = true; setImg(null); setMsg(''); if (url) URL.revokeObjectURL(url) }
+  }, [on, stats, year])
+  return { img, msg, share: () => { if (img) void shareFile(img.file).then((r) => setMsg(r === 'saved' ? 'Imagen guardada.' : '')) } }
+}
+
+/** Se pasa de página como en las stories: deslizando, tocando el tercio derecho o el izquierdo, o con las flechas del teclado */
+function useStories(move: (by: 1 | -1) => void) {
+  const from = useRef<{ x: number; y: number } | null>(null), used = useRef(false)
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1) }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  })
+  return {
+    onPointerDown: (e: PointerEvent) => { used.current = false; from.current = e.isPrimary ? { x: e.clientX, y: e.clientY } : null },
+    onPointerCancel: () => { from.current = null },
+    onPointerUp: (e: PointerEvent) => {
+      const a = from.current
+      from.current = null
+      if (!a) return
+      const dx = e.clientX - a.x, dy = e.clientY - a.y
+      // Un arrastre, aunque sea corto, nunca cuenta como toque
+      const tap = Math.hypot(dx, dy) <= 12
+      if (tap && (e.target as Element).closest('button, a')) return
+      // Aquí y no en el clic, que Chrome a veces se salta justo después de deslizar; si llega, no debe pulsar nada de la página nueva
+      used.current = true
+      const box = e.currentTarget.getBoundingClientRect(), x = (e.clientX - box.left) / box.width
+      if (tap) { if (x > 2 / 3) move(1); else if (x < 1 / 3) move(-1) } else if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1)
+    },
+    onClickCapture: (e: MouseEvent) => {
+      if (used.current) { used.current = false; e.preventDefault(); e.stopPropagation() }
+    },
+  }
 }
 
 /** Resumen del año que acaba de terminar: se abre solo la primera vez que se entra en la app en el año nuevo (BadgeNews) y, durante una semana, también desde Perfil. */
 export function Wrapped({ year, onClose }: { year: string; onClose: () => void }) {
   const state = useStore((s) => s)
   const stats = useMemo(() => yearStats(state, doneOf(state), year), [state, year])
-  const [at, setAt] = useState(0)
+  const [[at, back], go] = useState([0, false])
+  const setAt = (to: number) => go([to, to < at])
   const body = useRef<HTMLDivElement>(null)
   useBack(at + 1, () => (at ? setAt(at - 1) : onClose()))
   const { days, frame, badges, streak } = stats
+  /** El espíritu de la página de la racha, la misma que al acabar un test (StreakUp, en AfterTest.tsx). Sus dibujos se piden al abrir el resumen */
+  const [scene] = useState(() => sceneOf(streakAnimo(streak.n)))
+  useEffect(() => { void loadScene(scene) }, [scene])
   const next = +year + 1
   const z = zodiacOf(year)
+
+  const [sharing, setSharing] = useState(false)
+  const { img, msg, share } = useShareImg(sharing, stats, year)
 
   const steps: { id: string; label: string; cta: string; body: ReactNode }[] = [
     {
@@ -97,12 +133,13 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
       ),
     },
     {
-      id: 'racha', label: 'Tu mejor racha', cta: 'Siguiente',
+      id: 'racha', label: `Tu mejor racha: ${streak.n} ${plural(streak.n, 'día', 'días')}`, cta: 'Siguiente',
       body: (
         <>
-          <Icon name="racha" size={120} />
-          <h2><span className="wrapped-num"><CountUp to={streak.n} /></span>{plural(streak.n, 'día en tu mejor racha', 'días seguidos')}</h2>
-          <p className="party-text">{streak.n > 1 && <>Del {dayName(streak.from)} al {dayName(streak.to)}, sin fallar.</>}</p>
+          <div className="streak-duo"><Animo scene={scene} /><Flame days={streak.n} /></div>
+          <h2>Tu mejor racha de {year}</h2>
+          <StreakNum from={streak.n - 1} to={streak.n} />
+          {streak.n > 1 && <p className="party-text">Del {dayName(streak.from)} al {dayName(streak.to)}, sin fallar.</p>}
         </>
       ),
     },
@@ -124,7 +161,7 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
         <>
           <h2>Tu año en cifras</h2>
           <div className="wrapped-stats">
-            <Stat icon="tiempo" v={fmtHours(stats.seconds)} l="de estudio" />
+            <Stat icon="tiempo" v={stats.seconds < 36000 ? fmtHours(stats.seconds) : `${Math.round(stats.seconds / 3600)} h`} l="de estudio" />
             <Stat icon="examen" v={<CountUp to={stats.tests} />} l={plural(stats.tests, 'test hecho', 'tests hechos')} />
             <Stat icon="vocab" v={<CountUp to={stats.total} />} l="preguntas respondidas" />
             <Stat icon="xp" v={stats.total ? <><CountUp to={Math.round((stats.correct / stats.total) * 100)} />%</> : '–'} l="de aciertos" />
@@ -153,22 +190,35 @@ export function Wrapped({ year, onClose }: { year: string; onClose: () => void }
         </>
       ),
     }] : []),
-    { id: 'compartir', label: `Comparte tu ${year}`, cta: `¡A por ${next}!`, body: <Share stats={stats} year={year} /> },
+    { id: 'compartir', label: `Comparte tu ${year}`, cta: `¡A por ${next}!`, body: (
+      <>
+        <h2>Comparte tu {year}</h2>
+        <div className="wrapped-card">{img && <img src={img.url} alt={`Resumen de tu ${year} en Nekongo`} draggable={false} />}</div>
+        <p className="muted wrapped-msg" role="status">{msg}</p>
+      </>
+    ) },
   ]
   const step = steps[Math.min(at, steps.length - 1)]
   const last = at >= steps.length - 1
+  useEffect(() => setSharing(last), [last])
+  /** En la última no cierra: solo su botón */
+  const stories = useStories((by) => { if (steps[at + by]) setAt(at + by) })
   useEffect(() => { body.current?.scrollTo(0, 0) }, [at])
+  useEffect(() => { if (step.id === 'racha') { playPrize('llama', .1); return stopPrizes } }, [step.id])
   /** En el paso del marco: ponérselo o dejarlo para luego */
   const gift = step.id === 'marco' && state.frame !== year
 
   return (
-    <div className={`modal party wrapped ${step.id === 'marco' ? 'prize-back' : ''}`} style={step.id === 'marco' ? prizeBack('marco') : undefined}>
+    <div className="modal party wrapped prize-back" style={yearBack(step.id)} {...stories}>
       {(step.id === 'inicio' || step.id === 'marco') && <Confetti />}
-      <div className="modal-card party-card" role="dialog" aria-modal="true" aria-label={step.label}>
+      <div className={`modal-card party-card ${step.id === 'racha' ? 'after' : ''}`} role="dialog" aria-modal="true" aria-label={step.label}>
         <div className="wrapped-dots" role="img" aria-label={`Paso ${at + 1} de ${steps.length}`}>{steps.map((s, i) => <i key={s.id} className={i <= at ? 'on' : ''} />)}</div>
-        <div key={step.id} ref={body} className="party-body wrapped-body" aria-live="polite">{step.body}</div>
+        <div key={step.id} ref={body} className={`party-body wrapped-body ${back ? 'is-back' : ''}`} aria-live="polite">{step.body}</div>
         <button className="btn primary wide" autoFocus onClick={() => { if (gift) setFrame(year); if (last) onClose(); else setAt(at + 1) }}>{step.cta}</button>
-        {gift ? <button className="link promo-later" onClick={() => setAt(at + 1)}>Ahora no</button> : at > 0 && <button className="link promo-later" onClick={() => setAt(at - 1)}>Atrás</button>}
+        {last && <button className="btn wide" disabled={!img} onClick={share}>Compartir imagen</button>}
+        {gift && <button className="link promo-later" onClick={() => setAt(at + 1)}>Ahora no</button>}
+        {/* Solo para lectores de pantalla, que no pueden deslizar ni tocar los lados */}
+        {at > 0 && <button className="sr-only" tabIndex={-1} onClick={() => setAt(at - 1)}>Atrás</button>}
       </div>
     </div>
   )
