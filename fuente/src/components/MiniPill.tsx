@@ -6,6 +6,7 @@ import { pillPattern } from '../lib/pattern'
 import { answerPill, newPill, PILL_XP, REEL_XP, RUN, RUN_XP, type Pill, type PillPlace } from '../lib/pill'
 import { pick } from '../lib/random'
 import { romajiGivesAway } from '../lib/romaji'
+import { readingOf, sayRomaji, withRomaji } from '../lib/sayRomaji'
 import { playPrize } from '../lib/sounds'
 import { speak, stopSpeaking } from '../lib/speech'
 import { getSettings, isAudioOff } from '../lib/store'
@@ -149,6 +150,9 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
 
   /** Como en los tests: el rōmaji no puede dar la respuesta */
   const away = pill.act ? romajiGivesAway(pill.act, false) : null
+  // Cómo se lee la respuesta, siempre: sin rōmaji debajo de las palabras, al lado de lo japonés
+  const under = (romaji || !!pill.romaji) && away !== 'always', ro = (text: string) => (under ? text : withRomaji(text))
+  const said = under || !pill.jp ? '' : sayRomaji(pill.jp), reading = !under && !said && readingOf(pill.act, pill.note)
   const { test, images, game } = pill, long = !!pill.lesson || (test && toPlain(pill.prompt).length > (pill.ja ? 7 : 12)), pics = !!pill.options[0]?.img, rich = pill.words || pill.lesson || test
   return (
     <RomajiOn value={(romaji || !!pill.romaji) && !(away === 'always' || (away && !answer))}>
@@ -178,7 +182,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
           <div className="pill-says">
             <h2>{answer.title}</h2>
             {!!answer.run && <Run n={answer.run} />}
-            <p>{answer.game?.explanation && <><Ja text={answer.game.explanation} /> </>}{pill.jp && <>«{!pill.history && markable(pill.refs, pill.jp, 'ja') ? <Words text={pill.jp} revealed ctx={sentence(pill)} /> : <Ja text={pill.jp} />}» </>}{pill.history || pill.refs[0]?.src === 'kana' ? <Ja text={pill.note} /> : <Note text={pill.note} />}{!answer.ok && !!pill.refs.length && ' Lo tienes en Repaso.'}</p>
+            <p>{answer.game?.explanation && <><Ja text={ro(answer.game.explanation)} /> </>}{pill.jp && <>«{!pill.history && markable(pill.refs, pill.jp, 'ja') ? <Words text={pill.jp} revealed ctx={sentence(pill)} /> : <Ja text={pill.jp} />}» {said && `(${said}) `}</>}{pill.history || pill.refs[0]?.src === 'kana' ? <Ja text={ro(pill.note)} /> : <Note text={ro(pill.note)} />}{reading && <> <Ja text={reading} /></>}{!answer.ok && !!pill.refs.length && ' Lo tienes en Repaso.'}</p>
             {pill.lesson && onLesson && <button className="btn secondary" onClick={onLesson}>Hacer la lección entera</button>}
             {place !== 'reels' && <button className="btn secondary" onClick={() => { renew(); box.current!.focus({ preventScroll: true }) }}>Probar otra</button>}
           </div>

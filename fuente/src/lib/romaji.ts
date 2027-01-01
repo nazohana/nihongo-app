@@ -5,7 +5,10 @@ import type { Activity } from './types'
 const PARTICLE: Record<string, string> = { は: 'wa', へ: 'e', を: 'o' }
 /** Palabras en las que la partícula va pegada */
 const FIXED: Record<string, string> = { こんにちは: 'konnichiwa', こんばんは: 'konbanwa', どこへも: 'dokoemo' }
-const latin = (kana: string) => FIXED[kana] ?? wanakana.toRomaji(kana.replace(/を/g, ' を ')).replace(/ wo /g, ' o ').replace(/^deha/, 'dewa ').replace(/ +/g, ' ').trim()
+/** Sílabas de palabras extranjeras que wanakana separa (パーティー saldría «paateii») */
+const LOAN: Record<string, string> = { ティ: 'ti', ディ: 'di', トゥ: 'tu', ドゥ: 'du', ファ: 'fa', フィ: 'fi', フェ: 'fe', フォ: 'fo', ウィ: 'wi', ウェ: 'we', ウォ: 'wo', シェ: 'she', ジェ: 'je', チェ: 'che' }
+const loans = (kana: string) => kana.replace(/[ァ-ヴ][ィゥァェォ]/g, (s) => LOAN[s] ?? s).replace(/ッ([a-z])/g, '$1$1').replace(/([aiueo])ー/g, '$1$1')
+const latin = (text: string, kana = loans(text)) => FIXED[kana] ?? wanakana.toRomaji(kana.replace(/を/g, ' を ')).replace(/ wo /g, ' o ').replace(/^deha/, 'dewa ').replace(/ +/g, ' ').trim()
 
 /**
  * Lectura en romaji; は, へ y を sueltas son partículas y suenan wa, e, o. Vacía si hay kanji sin lectura o no hay nada que leer.

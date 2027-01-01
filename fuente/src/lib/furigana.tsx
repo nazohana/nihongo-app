@@ -14,7 +14,7 @@ export const Stuck = ({ tail, children }: { tail: string; children: ReactNode })
 
 const KANA1 = /^[\u3041-\u3096]$/, KANA = /^[\u3041-\u3096]+$/, PARTICLES = 'はがをにへとでもの'
 /** Palabras para leer en rōmaji: une lo que el diccionario no reconoce y deja troceado (な|ま|は|げ, 〜ま|せん, 散っ|て). Las partículas van aparte. */
-function readable(list: Token[]): Token[] {
+export function readable(list: Token[]): Token[] {
   const out: Token[] = []
   for (let i = 0; i < list.length; i++) {
     const t = list[i], suffix = KANA.test(t.text) && !!list[i - 1]?.text.endsWith('〜')

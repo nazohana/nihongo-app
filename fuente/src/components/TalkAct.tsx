@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { RomajiOn } from '../lib/furigana'
+import { withRomaji } from '../lib/sayRomaji'
 import { playPrize } from '../lib/sounds'
 import { clipTime, playClip, recordedRate, stopClip } from '../lib/songAudio'
 import { getSettings } from '../lib/store'
@@ -17,6 +19,7 @@ type A = Extract<Activity, { kind: 'talk' }>
 /** Chat con las notas de voz de dos personas. Tras cada parte, el gato pregunta y se elige la respuesta; al final cuenta como una sola pregunta. */
 export function TalkAct({ a, result, onAnswer }: ActProps<A>) {
   const active = usePageActive()
+  const under = useContext(RomajiOn)
   const t = talkById(a.talk)!
   const [picks, setPicks] = useState<number[]>(() => (result?.order ?? []).map(Number))
   const [picked, setPicked] = useState<number | null>(null)
@@ -91,7 +94,7 @@ export function TalkAct({ a, result, onAnswer }: ActProps<A>) {
                 <img className="talk-cat" src={moodImg('neko')} alt="" draggable={false} />
                 <p className="talk-q">{s.q}</p>
                 {pick && <div className={`talk-reply ${ok ? 'ok' : 'bad'}`}>{pick.img && <Pic id={pick.img} />}<span>{pick.text}</span><b role="img" aria-label={ok ? 'Correcto' : 'Incorrecto'}>{ok ? '✓' : '✗'}</b></div>}
-                {pick && !ok && <p className="talk-why"><strong>{s.options.find((o) => o.correct)!.text}.</strong> <Words text={s.why} revealed /></p>}
+                {pick && !ok && <p className="talk-why"><strong>{s.options.find((o) => o.correct)!.text}.</strong> <Words text={under ? s.why : withRomaji(s.why)} revealed /></p>}
               </div>
               {!pick && (
                 <div className={`options talk-options ${s.options[0].img ? 'pics named' : ''}`}>
