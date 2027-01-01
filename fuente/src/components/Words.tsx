@@ -101,12 +101,14 @@ export function TapNumber({ n, label, info, className = '' }: { n: number; label
 }
 
 /* ---------- bocadillo de la palabra ---------- */
-interface Tip { el: HTMLElement; token: Token; refs: ItemRef[]; secret: 'answer' | 'exam' | null; info?: ReactNode }
+interface Tip { el: HTMLElement; token: Token; refs: ItemRef[]; secret: 'answer' | 'exam' | null; info?: ReactNode; /** En vez de una palabra, este texto */ note?: ReactNode; /** A qué apunta, si no es a todo `el` */ at?: HTMLElement }
 let tip: Tip | null = null
 const listeners = new Set<() => void>()
 function showTip(t: Tip | null) { tip = t; listeners.forEach((l) => l()) }
 /** Solo enseña la ayuda; guardar la palabra es decisión de quien estudia, con el botón del bocadillo. */
 const toggleTip = (t: Tip) => showTip(tip?.el === t.el ? null : t)
+/** El mismo bocadillo con un texto suelto, sin palabra: se abre al tocar `el` y apunta a `at` */
+export const toggleNote = (el: HTMLElement, at: HTMLElement, note: ReactNode) => toggleTip({ el, at, note, token: { text: '', start: 0, end: 0, word: false }, refs: [], secret: null })
 export const hideWordTip = () => { if (tip) showTip(null) }
 
 const KIND = { verb: 'Verbo', adjI: 'Adjetivo en い', copula: '' }
@@ -132,7 +134,8 @@ export function WordTip() {
   useLayoutEffect(() => {
     if (!t || !box.current) return setPos(null)
     // Si la palabra ocupa dos líneas, se apunta a la primera
-    const w = t.el.getClientRects()[0] ?? t.el.getBoundingClientRect()
+    const at = t.at ?? t.el
+    const w = at.getClientRects()[0] ?? at.getBoundingClientRect()
     const b = box.current.getBoundingClientRect()
     const mid = w.left + w.width / 2
     const left = Math.max(12, Math.min(window.innerWidth - b.width - 12, mid - b.width / 2))
@@ -153,9 +156,9 @@ export function WordTip() {
   const d = describe(t)
   return (
     <RomajiOn value={false}>
-    <div ref={box} className={`word-tip ${pos?.below ? 'below' : ''}`} role="dialog" aria-label="Ayuda de la palabra"
+    <div ref={box} className={`word-tip ${pos?.below ? 'below' : ''} ${t.note ? 'is-note' : ''}`} role="dialog" aria-label={t.note ? 'Ayuda' : 'Ayuda de la palabra'}
       style={pos ? { left: pos.left, top: pos.top, '--arrow': `${pos.arrow}px` } as CSSProperties : { visibility: 'hidden' }}>
-      {t.secret
+      {t.note ? <p role="status">{t.note}</p> : t.secret
         ? <p className="tip-kind">{t.secret === 'exam' ? 'En el examen, la lectura y el significado salen después de responder.' : 'Es parte de la respuesta: la ayuda sale después de responder.'}</p>
         : <>
           <p className="tip-word"><Ja text={t.token.text} /> <span className="tip-romaji">{romajiOf(t.token.text)}</span></p>
