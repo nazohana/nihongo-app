@@ -90,12 +90,11 @@
 /* El torii de cada zona, fuera del camino y sin carta: solo él y su pergamino, que le tapa la base. Con --n, del 1 al 6, crece */
 .step.is-torii { --coin: calc(var(--big) * (1 + var(--n) * .04)); --w: calc(var(--coin) * (1.33 + var(--n) * .02) * .9); }
 .step.is-torii.is-test .step-tile { border-color: transparent; background: none; box-shadow: none; }
-.is-torii .step-name { z-index: 2; margin-top: calc(var(--w) * -.42); }
+.is-torii .step-name { margin-top: calc(var(--w) * -.42); }
 .is-torii .step-name { max-width: calc(104px * var(--grow)); }
 .step.is-torii .grade { top: -14px; right: -30px; }
 /* Lo hecho y lo pendiente, en sepia como las portadas de los temas completados; sin transparencia, que dejaría ver el marco. A color solo queda lo que toca. */
 .step:is(.done, :not(.is-test, .more, .now)) .step-tile img { filter: sepia(1) hue-rotate(-8deg) saturate(1.6) brightness(.96) contrast(.85); }
-.step.now { z-index: 1; }
 .step.now .step-tile { background: #ffd84d; box-shadow: 0 0 0 3px var(--ink); /* no es una sombra: tapa el hueco con el aro cuando late. La sombra la lleva el aro */ }
 /* Por dentro es toda del amarillo de lo elegido (#ffd84d, el del nivel actual y la barra de abajo), también detrás del dibujo */
 .step:is(.now, .is-turn) .step-tile::after { --art: #ffd84d; }
@@ -133,7 +132,7 @@
 .step-roof { position: absolute; z-index: 2; left: 50%; bottom: calc(100% - 9px); width: 118%; height: auto; translate: -50% 0; pointer-events: none; }
 :is(.is-test, .is-exam) .step-roof { width: 150%; bottom: calc(100% - 10px); }
 /* El nombre, en un pergamino que se alarga con el texto y pisa 4 px el canto de la ficha (scripts/pergamino_ruta.py) */
-.step-name { --grow: var(--zoom); position: relative; margin-top: 1px; box-sizing: border-box; width: max-content; max-width: calc(150px * var(--grow)); min-height: calc(28px * var(--grow)); padding: calc(7px * var(--grow)) calc(12px * var(--grow)) calc(8px * var(--grow)) calc(15px * var(--grow)); border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--grow)); font-weight: 800; line-height: 1.15; }
+.step-name { --grow: var(--zoom); position: relative; z-index: 4; /* sobre su carta: aro, sombra y brillo */ margin-top: 1px; box-sizing: border-box; width: max-content; max-width: calc(150px * var(--grow)); min-height: calc(28px * var(--grow)); padding: calc(7px * var(--grow)) calc(12px * var(--grow)) calc(8px * var(--grow)) calc(15px * var(--grow)); border: 0 solid transparent; border-image: url(./pergamino.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; font-size: calc(max(10px, 12px + var(--fs, 0px) * .25) * var(--grow)); font-weight: 800; line-height: 1.15; }
 /* En las cartas en sepia, también su pergamino */
 .step:is(.done, :not(.is-test, .more, .now, .ready)) .step-name { filter: sepia(1) hue-rotate(-8deg) saturate(1.15) brightness(.98); }
 /* La desbloqueada con perlas, a color hasta que se pasa; el marco sigue siendo el de lo pendiente */
@@ -146,7 +145,7 @@
 @keyframes step-ring { 50% { scale: 1.03; } }
 
 /* Avanzar en la Ruta (Trip, en Route.tsx) y en la hoja de los Reels (PathSheet). 1: la carta hecha cierra su aro verde, un brillo da dos vueltas por él y, a los 1,2 s (BOUNCE), rebota: ahí toma el aspecto de las pasadas y sale la nota */
-.step.is-turn { --at: 1.2s; z-index: 1; --w0: calc(var(--big) * 1.276); }
+.step.is-turn { --at: 1.2s; --w0: calc(var(--big) * 1.276); }
 .step.is-turn .step-tile { animation: turn-size .5s ease-in-out var(--at) both, turn-edge var(--at) step-end both, turn-bounce .75s var(--at) both; }
 .step.is-turn .step-tile::after { animation: turn-art .4s ease-in-out var(--at) both; }
 .step.is-turn .step-tile img { animation: turn-img .4s ease-in-out var(--at) both; }
@@ -195,7 +194,7 @@
 .step.more .step-tile { border-color: transparent; background: none; box-shadow: none; }
 .more .step-tile .more-animal { position: absolute; left: 50%; bottom: 4px; width: 122%; height: 122%; margin-left: -61%; border-radius: 0; object-fit: contain; object-position: 50% 100%; transform-origin: 50% 100%; animation: more-hop 3.2s ease-in-out infinite; }
 .more.done .more-animal { animation: none; }
-.more .step-name { z-index: 2; margin-top: calc(var(--coin) * -.2); max-width: none; white-space: nowrap; }
+.more .step-name { margin-top: calc(var(--coin) * -.2); max-width: none; white-space: nowrap; }
 @keyframes more-hop { 0%, 78%, 100% { transform: none; } 84% { transform: scale(1.06, .92); } 90% { transform: translateY(-9px) scale(.97, 1.04); } 96% { transform: scale(1.03, .97); } }
 @media (prefers-reduced-motion: reduce) { .step.now .step-tile::before, .step-ring, .more-animal, .map-grey, .ring-shine { animation: none; } .trip .route-line.is-done { transition: none; } }
 /* El omamori del camino: redondo como los demás, con el amuleto girado y sobresaliendo. Listo, a color y con el aro si es lo que toca */
