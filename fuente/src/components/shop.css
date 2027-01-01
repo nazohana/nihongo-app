@@ -5,7 +5,10 @@
 .app { --bar-h: calc(48px + var(--safe-top)); }
 .topbar { position: absolute; z-index: 7; inset: 0 0 auto; height: var(--bar-h); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(6px + var(--safe-top)) max(48px, 50vw - 384px, env(safe-area-inset-right)) 6px max(48px, 50vw - 384px); background: color-mix(in srgb, var(--bg) 20%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 /* Sobre un fondo oscuro (lib/topTone.ts): trazos, sombras y textos en blanco, y rellenos oscuros */
-.topbar [data-tone='dark'] { --ink: #fff; --border: 2.5px solid #fff; --card: #2a1d16; color: #fff; }
+.topbar [data-tone='dark']:not(.pearl-chip) { --ink: #fff; --border: 2.5px solid #fff; --card: #2a1d16; color: #fff; }
+/* La pastilla de las perlas no se invierte nunca: solo su sombra */
+.topbar .pearl-chip[data-tone='dark'] { box-shadow: 2px 2px 0 #fff; }
+.topbar .pearl-chip[data-tone='dark']:active { box-shadow: 1px 1px 0 #fff; }
 .topbar [data-tone='dark'] .bar { background: #2a1d16 !important; }
 .topbar [data-tone='dark'] .ico { filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 1.2px 0 #fff) drop-shadow(0 -1.2px 0 #fff); }
 .topbar :is(.level-chip, .pearl-chip, .streak-chip), .topbar .level-chip :is(.lv-num, .bar) { transition: color .15s, background-color .15s, border-color .15s; }
