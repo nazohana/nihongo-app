@@ -37,7 +37,7 @@ const TRAVEL_NAME = 'Frases para viajar'
 const STORIES = 'Viñetas'
 const size = (text: string) => toPlain(text).replace(/\s/g, '').length
 /** Lo que ocupa: una letra japonesa, el doble que una española */
-const wide = (text: string, lang: string) => size(text) * (lang === 'ja' ? 2 : 1)
+export const wide = (text: string, lang: string) => size(text) * (lang === 'ja' ? 2 : 1)
 /** Lo más largo que cabe encima del título, junto a su experiencia */
 const SECTION_MAX = 28
 /** Lo que va encima del título: siempre su sección, y de qué parte. Nunca el patrón de la lección ni nada en japonés, que daría la respuesta */
@@ -51,7 +51,7 @@ const THEMES = topicsOf('N5').slice(0, 10)
 export const lessonSection = (sub: Subtopic) => sectionName('Gramática', THEMES.find((t) => t.subtopics.some((x) => x.id === sub.id))?.title ?? (topicsOf('N4').some((t) => t.subtopics.some((x) => x.id === sub.id)) ? 'N4' : 'N5'))
 
 /** Toda la pregunta en el titular. `prompt` y `context`, solo lo que sigue haciendo falta debajo */
-function headline(label: string, prompt: string, ja: boolean, context?: string, panels?: boolean): { title: string; titleJa?: true; prompt: string; context?: string } {
+export function headline(label: string, prompt: string, ja: boolean, context?: string, panels?: boolean): { title: string; titleJa?: true; prompt: string; context?: string } {
   const quote = (t: string) => `«${t.trim().replace(/([^.])\.$/, '$1')}»`
   if (prompt && !ja) {
     if (label === '¿Qué dices?') return { title: `${prompt} ${label}`, prompt: '' }
