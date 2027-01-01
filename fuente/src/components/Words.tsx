@@ -7,7 +7,7 @@ import { formTitle, kindOf } from '../lib/conjugate'
 import { kanjiNumber } from '../lib/kanjiNumber'
 import { numToEs, numToJa } from '../lib/variants'
 import { refKey, toggleMark, useStore } from '../lib/store'
-import type { ItemRef } from '../lib/types'
+import type { Activity, ItemRef } from '../lib/types'
 
 export interface WordContext { jp: string; es: string }
 
@@ -17,9 +17,10 @@ export interface WordContext { jp: string; es: string }
  * - blank: igual que en <Ja>, oculta la parte entre corchetes.
  * - revealed: true cuando ya se ha respondido; en los exámenes, el bocadillo solo da la ayuda entonces.
  * - knownOnly: si alguna palabra no está en el diccionario no se marca nada (para opciones incorrectas, que pueden ser formas inventadas).
+ * - secret: la palabra es lo que se pregunta; el bocadillo lo dice en vez de dar la ayuda.
  * - ctx: frase y traducción; se guarda con las palabras que no están en el diccionario.
  */
-export function Words({ text, blank, revealed = false, knownOnly = false, ctx }: { text: string; blank?: string; revealed?: boolean; knownOnly?: boolean; ctx?: WordContext }): ReactNode {
+export function Words({ text, blank, revealed = false, knownOnly = false, secret = false, ctx }: { text: string; blank?: string; revealed?: boolean; knownOnly?: boolean; secret?: boolean; ctx?: WordContext }): ReactNode {
   const review = useStore((s) => s.review)
   const romaji = useContext(RomajiOn)
   // << >> subraya lo que se pregunta en el examen
@@ -52,7 +53,7 @@ export function Words({ text, blank, revealed = false, knownOnly = false, ctx }:
         if (!t.word || fake) return <Stuck key={t.start} tail={tailOf(i)}><span><Ja text={before} reading={read(before)} />{gap}{after && <Ja text={after} reading={read(after)} />}</span></Stuck>
         // Si parte de la palabra está en el hueco, solo se guarda el vocabulario: la forma sería la solución.
         const refs = refsOf(t, ctx).filter((r) => !(hidden && r.src === 'conj'))
-        const part = (s: string) => s && <Word token={t} refs={refs} on={refs.length > 0 && refs.every((r) => review[refKey(r)]?.marked)} revealed={revealed} hidden={hidden}><Ja text={s} reading={read(s)} /></Word>
+        const part = (s: string) => s && <Word token={t} refs={refs} on={refs.length > 0 && refs.every((r) => review[refKey(r)]?.marked)} revealed={revealed} hidden={hidden || secret}><Ja text={s} reading={read(s)} /></Word>
         return <Stuck key={t.start} tail={tailOf(i)}><span>{part(before)}{gap}{part(after)}</span></Stuck>
       })}
     </span>
@@ -169,3 +170,14 @@ export function WordTip() {
 }
 
 export const hasJa = (s: string) => /[\u3040-\u30ff\u3400-\u9fff]/.test(toPlain(s))
+
+/** Se pueden marcar las palabras de cualquier texto japonés, salvo en los ejercicios de kana sueltos. */
+export const markable = (refs: ItemRef[], text: string, lang: string) => lang !== 'romaji' && hasJa(text) && !refs.some((r) => r.src === 'kana')
+/** Frase con su traducción, para las palabras que no están en el diccionario. */
+export function contextOf(a: Extract<Activity, { kind: 'choice' | 'write' }>) {
+  const es = a.context ?? (a.kind === 'choice' ? a.hint : undefined)
+  if (es && a.promptLang === 'ja') return { jp: a.prompt, es }
+  const ok = a.kind === 'choice' ? a.options.find((o) => o.correct) : undefined
+  if (a.promptLang === 'ja' && ok?.lang === 'es') return { jp: a.prompt, es: ok.text }
+  if (a.promptLang === 'es' && ok?.lang === 'ja') return { jp: ok.text, es: a.prompt }
+}

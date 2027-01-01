@@ -1,5 +1,6 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Es, Ja, RomajiOn, toPlain } from '../lib/furigana'
+import { tokenize } from '../lib/words'
 import { sceneMs, sceneOf, type Scene } from '../lib/animos'
 import { pillPattern } from '../lib/pattern'
 import { answerPill, newPill, PILL_XP, REEL_XP, RUN, RUN_XP, type Pill, type PillPlace } from '../lib/pill'
@@ -14,6 +15,7 @@ import type { Result } from './Quiz'
 import { SwipeUp } from './SwipeUp'
 import { Icon, Xp } from './ui'
 import { Panels, Pic } from './VisualActs'
+import { contextOf, hasJa, hideWordTip, markable, Words } from './Words'
 import './mini-pill.css'
 
 const PRAISE = ['¡Muy bien!', '¡Eso es!', '¡Bravo!', '¡Así se hace!', '¡Genial!']
@@ -28,6 +30,18 @@ const ASK_MIN = 20, ASK_GOOD = 28
 
 /** Cuántas letras ocupa lo que va en grande: las de su furigana miden la mitad */
 const signLength = ({ prompt }: Pill) => Math.max(1, toPlain(prompt).length, prompt.replace(/[^{]*\{([^}]*)\}[^{]*/g, '$1').length / 2)
+
+/** Se pueden tocar las palabras de lo que va en grande, como en los tests. Ni los caracteres sueltos ni los carteles de historia */
+const tappable = (p: Pill) => p.ja && !p.history && !!(p.words || p.lesson || p.test) && markable(p.refs, p.prompt, 'ja')
+/** Si lo que se pregunta es la palabra misma (qué significa, cómo se lee, de cuál viene), su ayuda sería la respuesta */
+function isAsked(p: Pill) {
+  if (p.words || /^¿(Cómo se lee|De qué palabra)/.test(p.title)) return true
+  if (p.gap || p.options.some((o) => o.ja && !o.img)) return false
+  return (!p.phrase && p.refs.length === 1 && p.refs[0].src === 'vocab') || tokenize(p.prompt).filter((t) => t.word).length === 1
+}
+const sentence = (p: Pill) => (p.act?.kind === 'choice' ? contextOf(p.act) : p.phrase || p.lesson ? { jp: p.jp, es: p.note.replace(/^[^«]*«([^»]*)».*$/, '$1') } : undefined)
+/** Lo que se dice al responder: las palabras de lo que va entre «» también se tocan */
+const Note = ({ text }: { text: string }) => text.split(/(«[^»]*»)/).map((t, i) => (i % 2 && hasJa(t) ? <span key={i}>«<Words text={t.slice(1, -1)} revealed />»</span> : t.includes('{') ? <Ja key={i} text={t} /> : <Es key={i} text={t} />))
 
 type Answer = { /** Minijuego: cómo se ha dejado, y el fallo */ game?: Result; i: number; ok: boolean; scene: Scene; title: string; } & ReturnType<typeof answerPill>
 
@@ -106,6 +120,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
   const renew = () => { setAnswer(null); setDone(false); setPill(newPill(place)) }
   const choose = (i: number, game?: Result) => {
     if (answer) return
+    hideWordTip()
     const ok = game ? game.ok : pill.options[i].correct, scene = sceneOf(ok ? pick(['contento', 'animado']) : 'triste')
     loadScene(scene)
     if (ok) playPrize('acierto')
@@ -114,7 +129,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
   }
   useEffect(() => {
     if (!answer) return
-    const t = setTimeout(() => { setDone(true); answer.send(box.current!) }, (answer.game ? SHOWN_GAME : SHOWN)[answer.ok ? 'ok' : 'bad'])
+    const t = setTimeout(() => { hideWordTip(); setDone(true); answer.send(box.current!) }, (answer.game ? SHOWN_GAME : SHOWN)[answer.ok ? 'ok' : 'bad'])
     // Si se cambia de pantalla antes, la experiencia llega igual
     return () => { clearTimeout(t); answer.send() }
   }, [answer])
@@ -140,13 +155,13 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
       <div className="pill-ask" inert={done}>
         <div className="pill-text">
           <p className="pill-over"><span>{pill.script}</span><span className="pill-prize"><Xp n={place === 'reels' ? REEL_XP : PILL_XP} sign="+" /></span></p>
-          <h2 lang={pill.titleJa ? 'ja' : undefined}>{pill.titleJa ? <><Ja text={pill.title} />{game && <button className="mini-play" onClick={() => speak(pill.title)} aria-label="Escuchar"><Icon name="audio" size={20} /></button>}</> : pill.lesson || test ? <Es text={pill.title} /> : pill.title}</h2>
+          <h2 lang={pill.titleJa ? 'ja' : undefined}>{pill.titleJa ? <><Words text={pill.title} revealed={!!answer} ctx={{ jp: pill.title, es: pill.act?.means?.[0].es ?? '' }} />{game && <button className="mini-play" onClick={() => speak(pill.title)} aria-label="Escuchar"><Icon name="audio" size={20} /></button>}</> : pill.lesson || test ? <Es text={pill.title} /> : pill.title}</h2>
           {game && <div className="pill-game"><div className="pill-paper"><GameFoot value={foot}>
             {foot && <GameAct a={game} bare result={answer?.game ?? null} onAnswer={(ok, _refs, _text, wrong, _remind, extra) => choose(-1, { ok, explanation: wrong, ...extra })} />}
           </GameFoot></div></div>}
           {images && <Panels images={images} focus={pill.focus} />}
           {pill.speak && <div className="pill-listen"><button className="play" onClick={() => speak(pill.speak!)}><Icon name="audio" size={34} /> Escuchar</button><button className="play slow" onClick={() => speak(pill.speak!, .55)}>🐢 Lento</button></div>}
-          {pill.prompt && <div className={`pill-sign ${long ? 'long' : ''}`} lang={pill.ja ? 'ja' : undefined} style={{ '--n': signLength(pill) } as CSSProperties}>{pill.prompt.includes('{') || (test && pill.ja) ? <Ja text={pill.prompt} /> : pill.prompt}</div>}
+          {pill.prompt && <div className={`pill-sign ${long ? 'long' : ''}`} lang={pill.ja ? 'ja' : undefined} style={{ '--n': signLength(pill) } as CSSProperties}>{tappable(pill) ? <Words text={pill.gap ?? pill.prompt} blank={pill.gap && '＿\u2060＿'} secret={!answer && isAsked(pill)} revealed={!!answer} ctx={sentence(pill)} /> : pill.prompt.includes('{') || (test && pill.ja) ? <Ja text={pill.prompt} /> : pill.prompt}</div>}
           {pill.context && <p className="pill-context">{pill.context.includes('{') ? <Ja text={pill.context} /> : <Es text={pill.context} />}</p>}
         </div>
         {game ? <div className="pill-check" ref={setFoot} /> : <div className={`pill-options ${pics ? 'pics' : pill.stack ? 'stack' : ''}`}>
@@ -162,7 +177,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
           <div className="pill-says">
             <h2>{answer.title}</h2>
             {!!answer.run && <Run n={answer.run} />}
-            <p>{answer.game?.explanation && <><Ja text={answer.game.explanation} /> </>}{pill.jp ? <>«<Ja text={pill.jp} />» {pill.note.includes('{') ? <Ja text={pill.note} /> : <Es text={pill.note} />}</> : <Ja text={pill.note} />}{!answer.ok && !!pill.refs.length && ' Lo tienes en Repaso.'}</p>
+            <p>{answer.game?.explanation && <><Ja text={answer.game.explanation} /> </>}{pill.jp && <>«{!pill.history && markable(pill.refs, pill.jp, 'ja') ? <Words text={pill.jp} revealed ctx={sentence(pill)} /> : <Ja text={pill.jp} />}» </>}{pill.history || pill.refs[0]?.src === 'kana' ? <Ja text={pill.note} /> : <Note text={pill.note} />}{!answer.ok && !!pill.refs.length && ' Lo tienes en Repaso.'}</p>
             {pill.lesson && onLesson && <button className="btn secondary" onClick={onLesson}>Hacer la lección entera</button>}
             {place !== 'reels' && <button className="btn secondary" onClick={() => { renew(); box.current!.focus({ preventScroll: true }) }}>Probar otra</button>}
           </div>

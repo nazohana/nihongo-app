@@ -124,7 +124,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
     const el = box.current, s = live.current
     if (!el || s.at !== i) return
     const y = i * tall()
-    if (!el.clientHeight || s.touching || document.querySelector('[aria-modal=true], .modal, .level-path, .quiz') || Math.abs(el.scrollTop - y) > 2) { wait.current = window.setTimeout(() => next(i), 700); return }
+    if (!el.clientHeight || s.touching || document.querySelector('[aria-modal=true], .modal, .level-path, .quiz, .word-tip') || Math.abs(el.scrollTop - y) > 2) { wait.current = window.setTimeout(() => next(i), 700); return }
     if (ended.current) return openCard()
     el.scrollTo({ top: y + tall(), behavior: calm() ? 'auto' : 'smooth' })
   }
@@ -132,7 +132,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
     if (!seen) return
     const onKey = (e: KeyboardEvent) => {
       const dir = e.key === 'ArrowDown' || e.key === 'PageDown' ? 1 : e.key === 'ArrowUp' || e.key === 'PageUp' ? -1 : 0, el = box.current!
-      if (!dir || e.defaultPrevented || !el.clientHeight || document.querySelector('[aria-modal=true], .modal, .level-path, .quiz')) return
+      if (!dir || e.defaultPrevented || !el.clientHeight || document.querySelector('[aria-modal=true], .modal, .level-path, .quiz, .word-tip')) return
       e.preventDefault()
       el.scrollTo({ top: (live.current.at + dir) * tall(), behavior: calm() ? 'auto' : 'smooth' })
     }

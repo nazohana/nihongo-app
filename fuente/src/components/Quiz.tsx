@@ -39,7 +39,7 @@ import { Markdown } from './Markdown'
 import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
 import { GameAct } from './GameAct'
 import { OrderAct } from './OrderAct'
-import { Words, ExamHelp, hasJa } from './Words'
+import { Words, ExamHelp, contextOf, hasJa, markable } from './Words'
 import { SongAct } from './SongAct'
 import { TalkAct } from './TalkAct'
 import { ClipPlayer } from './ClipPlayer'
@@ -518,17 +518,6 @@ function Feedback({ result, means, label, fresh, onNext, onFlag }: { /** Es la p
 }
 
 export type ActProps<K> = { a: K; result: Result | null; onAnswer: (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => void }
-
-/** Se pueden marcar las palabras de cualquier texto japonés, salvo en los ejercicios de kana sueltos. */
-const markable = (refs: ItemRef[], text: string, lang: string) => lang !== 'romaji' && hasJa(text) && !refs.some((r) => r.src === 'kana')
-/** Frase con su traducción, para las palabras que no están en el diccionario. */
-function contextOf(a: Extract<Activity, { kind: 'choice' | 'write' }>) {
-  const es = a.context ?? (a.kind === 'choice' ? a.hint : undefined)
-  if (es && a.promptLang === 'ja') return { jp: a.prompt, es }
-  const ok = a.kind === 'choice' ? a.options.find((o) => o.correct) : undefined
-  if (a.promptLang === 'ja' && ok?.lang === 'es') return { jp: a.prompt, es: ok.text }
-  if (a.promptLang === 'es' && ok?.lang === 'ja') return { jp: ok.text, es: a.prompt }
-}
 
 /** Sello que «cae» sobre la opción validada. */
 export const Stamp = ({ ok }: { ok: boolean }) => <span className={`stamp ${ok ? 'stamp-ok' : 'stamp-bad'}`} aria-hidden><span>{ok ? '✓' : '✗'}</span></span>
