@@ -31,7 +31,7 @@ const hits = (ok: boolean) => {
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
-export interface Pill { /** La actividad del test de la que sale, para apuntarla en «En ruta» (lib/routeReels.ts) */ act?: Activity; /** De qué área cuenta (lib/skills.ts) */ area?: Area; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Un minijuego en vez de opciones (components/GameAct.tsx) */ game?: Extract<Activity, { kind: 'game' }>; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** Con su pronunciación, como todas las frases para viajar */ romaji?: true; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
+export interface Pill { /** La actividad del test de la que sale, para apuntarla en «En ruta» (lib/routeReels.ts) */ act?: Activity; /** De qué área cuenta (lib/skills.ts) */ area?: Area; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Un minijuego en vez de opciones (components/GameAct.tsx) */ game?: Extract<Activity, { kind: 'game' }>; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** Con su pronunciación, como todas las frases para viajar */ romaji?: true; /** La frase con la respuesta entre corchetes, para partir bien sus palabras (Words) */ gap?: string; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
 
 /** De «ir; marcharse» basta lo primero */
 const short = (es: string) => es.split(/[;,]/)[0]
@@ -98,7 +98,7 @@ function lessonPill(): Pill | undefined {
     const item = a && ITEM_BY_ID.get((a.refs[0] as { id: string }).id)
     if (a?.kind !== 'choice' || !item || a.options.length !== 4 || a.options.some((o) => toPlain(o.text).length > 9)) continue
     const es = item.es.replace(/\.$/, '')
-    return { script: lessonSection(sub), lesson: sub, title: `Completa: «${es}»`, prompt: fillBlank(item.jp, '＿＿'), ja: true, options: a.options.map((o) => ({ text: o.text, ja: true, correct: o.correct })), jp: fillBlank(item.jp, blankOf(item.jp)!), note: `significa «${es}».`, refs: a.refs }
+    return { script: lessonSection(sub), lesson: sub, title: `Completa: «${es}»`, prompt: fillBlank(item.jp, '＿＿'), gap: item.jp, ja: true, options: a.options.map((o) => ({ text: o.text, ja: true, correct: o.correct })), jp: fillBlank(item.jp, blankOf(item.jp)!), note: `significa «${es}».`, refs: a.refs }
   }
 }
 
@@ -123,7 +123,7 @@ function casualPill(): Pill {
   const texts = kind === 'dice' ? [jp, ...others.map((y) => y.phrase.jp)] : kind === 'completa' ? [word.jp, ...others.map((y) => y.word.jp)] : [es, ...wrong]
   return {
     script: 'Expresiones coloquiales', test: true, phrase: true, romaji: true, ja: true, stack: texts.some((t) => (ja ? toPlain(t).length > 10 : t.length > 32)),
-    ...(kind === 'dice' ? { title: `¿Cómo se dice «${said}»?`, prompt: '' } : kind === 'completa' ? { title: `Completa: «${said}»`, prompt: jp.replace(word.jp, '＿＿') } : kind === 'escucha' ? { title: `Escucha. ¿Qué ${where}?`, prompt: '', speak: jp } : { title: `¿Qué ${where}?`, prompt: jp, speak: jp }),
+    ...(kind === 'dice' ? { title: `¿Cómo se dice «${said}»?`, prompt: '' } : kind === 'completa' ? { title: `Completa: «${said}»`, prompt: jp.replace(word.jp, '＿＿'), gap: jp.replace(word.jp, `[${word.jp}]`) } : kind === 'escucha' ? { title: `Escucha. ¿Qué ${where}?`, prompt: '', speak: jp } : { title: `¿Qué ${where}?`, prompt: jp, speak: jp }),
     options: shuffle(texts.map((text, i) => ({ text, ja, correct: !i }))), jp, refs: [{ src: 'vocab', id: word.id }],
     note: `es «${said}». «${word.jp}»${word.src ? ', informal,' : ''} es «${short(word.es)}».`,
   }
@@ -141,7 +141,7 @@ function phrasePill(): Pill {
   }
   if (kind === 'escucha') return make(`Escucha. ¿Qué ${where}?`, [es, ...wrong], { speak: jp })
   if (kind === 'responde') return make(`¿Qué ${where.replace(/^te dicen? /, 'respondes ').replace('respondes alguien', 'respondes a alguien')}?`, reply!, { prompt: jp, speak: jp })
-  if (kind === 'completa') { const gap = gapOf(jp)!; return make(`Completa: ${said}`, gap, { prompt: jp.replace(gap[0], '＿＿') }) }
+  if (kind === 'completa') { const gap = gapOf(jp)!; return make(`Completa: ${said}`, gap, { prompt: jp.replace(gap[0], '＿＿'), gap: jp.replace(gap[0], `[${gap[0]}]`) }) }
   if (kind === 'dice') {
     // Mejor las que se oyen en el mismo sitio: así no basta con reconocer una palabra
     const others = EXPRESSIONS.filter((y) => y !== x && PHRASES.dice(y) && y.es !== es && !ALIKE.some((two) => two.includes(jp) && two.includes(y.jp)))

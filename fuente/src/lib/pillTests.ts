@@ -89,7 +89,7 @@ export function toPill(a: Activity | null | undefined, script: string, lesson?: 
   const note = a.explanation.replace(/ Repasa: .*$/, '').replace(/( y significa «([^»]*)»\.) «[^»]*» significa «\2» .*$/, '$1').replace(/([.。?？!！])»\./g, '$1»')
   if (size(note) > 170) return
   return {
-    act: a, test: true, script, lesson, ja, ...headline(a.label.replace(/: mira la historieta y responde$/, ''), prompt, ja, a.context ?? a.hint, !!a.images && script === STORIES), speak: a.speak, images: a.images, focus: a.focus,
+    act: a, test: true, script, lesson, ja, ...headline(a.label.replace(/: mira la historieta y responde$/, ''), prompt, ja, a.context ?? a.hint, !!a.images && script === STORIES), gap: prompt.includes('＿') ? a.prompt : undefined, speak: a.speak, images: a.images, focus: a.focus,
     stack: !pics && a.options.some((o) => wide(o.text, o.lang) > (script === TRAVEL_NAME ? 14 : a.images ? 26 : 18)),
     options: a.options.map((o) => ({ text: o.text, ja: o.lang === 'ja', correct: o.correct, img: o.img, caption: o.caption })), jp: '', note, refs: a.refs,
   }
