@@ -2,6 +2,7 @@
  * Dibujos de la pestaña «Ruta» (scripts/ruta.py) y en qué orden se piden, para que el mapa ya esté al entrar:
  * durante la portada, la parte del camino en la que se está con sus cartas; al entrar en la Ruta, el resto, de lo más cercano a lo más lejano.
  */
+import { ART_FIT } from '../data/artFit'
 import { ZONES, type Zone } from '../data/route'
 import { topicsOf } from '../data/topics'
 import { omamoriImg } from '../components/LevelPath'
@@ -20,6 +21,8 @@ export const sideOf = (name: string, side: 'izq' | 'der') => `./ruta/${name}-${s
 /** Sitio de un trozo dentro de su mapa, en % */
 export const tileBox = (k: number, { tall }: Zone) => ({ top: `${(k / TILES) * 100}%`, height: `${(1 / TILES + (k < TILES - 1 ? LAP / tall : 0)) * 100}%` })
 export const artOf = (s: Step) => (s.kind === 'torii' ? toriiImg(s.id) : s.kind === 'test' ? './ruta/a-castillo.webp' : `./ruta/c-${s.kind === 'vocab' ? s.topic.id : s.id}.webp`)
+/** Lo que mide su dibujo y cuánto se mueve para caber entero en el círculo (--s, --x y --y, en route.css) */
+export const fitOf = (s: Step) => { const [size, x, y] = ART_FIT[artOf(s).slice(7, -5)] ?? [70, 0, 0]; return { '--s': `${size}%`, '--x': `${x}%`, '--y': `${y}%` } }
 
 /** En un teléfono no se piden nunca los dibujos de los lados, que son para tablet y ordenador: tampoco tumbado */
 export const isPhone = () => Math.min(screen.width, screen.height) <= 620
