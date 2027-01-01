@@ -47,7 +47,7 @@ export function DuelSheet({ rival, onClose, onProfile, start }: { rival: Rival; 
         {no ? <p>{no}</p> : <Stakes />}
       </DuelParty>
       {info && (
-        <Sheet title="Cómo funciona un duelo" back onClose={() => setInfo(false)}>
+        <Sheet title="Cómo funciona un duelo" onClose={() => setInfo(false)}>
           <ul className="duel-rules">
             <li>Cada uno hace un test de su nivel. Quien acierte más gana <Xp n={DUEL_WIN} /> y el otro pierde <Xp n={DUEL_LOSS} />.</li>
             <li>Haz tu test ahora o en las próximas {DUEL_HOURS} horas.</li>

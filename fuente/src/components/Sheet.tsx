@@ -3,8 +3,8 @@ import { useBack } from '../lib/back'
 import { Ja, toKana } from '../lib/furigana'
 import './sheet.css'
 
-/** Ventana que sube desde abajo. `full`: a pantalla completa, para lo que lleva mucha información; `foot`: lo que se queda fijo abajo; `back`: se abre desde otra ventana, y una flecha vuelve a ella en lugar de la ✕. Se cierra con la ✕, tocando fuera, con Escape o arrastrando su cabecera hacia abajo. */
-export function Sheet({ title, full, back: under, foot, className = '', onClose, children }: { title: string; full?: boolean; back?: boolean; foot?: ReactNode; className?: string; onClose: () => void; children: ReactNode }) {
+/** Ventana que sube desde abajo. `full`: a pantalla completa, para lo que lleva mucha información; `foot`: lo que se queda fijo abajo. Se cierra con la ✕, tocando fuera, con Escape o arrastrando su cabecera hacia abajo. */
+export function Sheet({ title, full, foot, className = '', onClose, children }: { title: string; full?: boolean; foot?: ReactNode; className?: string; onClose: () => void; children: ReactNode }) {
   const card = useRef<HTMLDivElement>(null)
   const from = useRef<number | null>(null)
   useBack(true, onClose)
@@ -36,9 +36,8 @@ export function Sheet({ title, full, back: under, foot, className = '', onClose,
     <div className={`modal sheet ${full ? 'sheet-full' : ''} ${className}`} onClick={onClose}>
       <div ref={card} className="sheet-card" role="dialog" aria-modal="true" aria-label={toKana(title)} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-          {under && <button className="icon-btn" onClick={onClose} aria-label="Atrás">‹</button>}
           <h2><Ja text={title} /></h2>
-          {!under && <button className="icon-btn" onClick={onClose} aria-label="Cerrar">✕</button>}
+          <button className="icon-btn" onClick={onClose} aria-label="Cerrar">✕</button>
         </div>
         <div className="sheet-body">{children}</div>
         {foot && <div className="sheet-foot">{foot}</div>}
