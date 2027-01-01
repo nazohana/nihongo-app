@@ -29,7 +29,7 @@ import { GoOn, moduleGo } from '../components/GoOn'
 import { halfTest } from '../lib/reminders'
 import { missionsOf } from '../lib/missions'
 import { weekOf } from '../lib/badges'
-import { useLefts } from '../lib/unfinished'
+import { duelKey, useLefts } from '../lib/unfinished'
 import { DealsSection } from '../components/Deals'
 import { DONE_PCT, dueOf, isLearned, hasContent, subTest, testName, topicTest } from '../lib/lesson'
 import { askLesson, lessonPrices } from '../lib/locks'
@@ -107,12 +107,12 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
   if (page) return page
   /** Las de un nivel: su práctica, su Test JLPT y, en el N4, sus lecciones; las del N5 están en la Ruta */
   const lastIn = (level: 'N5' | 'N4') => Math.max(last((key) => key === `exam-${level}` || key === `nivel-${level}` || (level === 'N4' && topicsOf('N4').some((t) => key.startsWith(t.id)))) ?? 0, halfTest(level)?.at ?? 0) || undefined
-  const missions = missionsOf(getState(), weekOf()).map((m) => m.kind === 'duelo' ? 'duelo' : m.id)
+  const missions = missionsOf(getState(), weekOf()).map((m) => m.kind === 'duelo' ? duelKey('yo-') : m.id)
   /** Cuándo se dejó algo a medias en cada sección: su burbuja lleva el badge */
   const at: Record<string, number | undefined> = {
     ruta: last((key) => key.startsWith('torii-') || topicsOf('N5').some((t) => key.startsWith(t.id))),
     alfabetos: last((key) => /^(hira|kata|kanji)/.test(key)),
-    misiones: last((key) => !/^t\d/.test(key) && missions.includes(key)),
+    misiones: last((key) => !/^t\d/.test(key) && missions.some((id) => key === id || (id === duelKey('yo-') && key.startsWith(id)))),
     japon: last((key) => key.startsWith('mision-') || key.endsWith('@ruta')),
     leyendas: last(isLegend),
     vocabulario: last((key) => key.startsWith('voc')),

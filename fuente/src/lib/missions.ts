@@ -99,8 +99,8 @@ export const myDuels = (s: State, week: string, since = 0): Duel[] => Object.val
 const isWon = (d: Duel) => !!d.end && !d.declined && outcome(d) > 0
 function duelSteps(list: Duel[]) {
   if (list.some(isWon)) return 3
-  const last = list[0]
-  return last && !last.end ? (last.mine ? 2 : 1) : 0
+  // Con varios en marcha, el que va más avanzado
+  return Math.max(0, ...list.filter((d) => !d.end).map((d) => (d.mine ? 2 : 1)))
 }
 
 /* ---------- las de la semana ---------- */

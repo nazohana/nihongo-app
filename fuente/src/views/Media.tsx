@@ -10,7 +10,7 @@ import { ZONES, zoneOfTheme, type Zone } from '../data/route'
 import { addDays, dayName, weekOf } from '../lib/badges'
 import { isMoreDone, missionSpec, moreKey, moreSpec, songSpec, storySpec } from '../lib/extras'
 import { aceOf, catSpec, looks, missionsOf, myDuels, scriptSpec, unlockKeys, weeklyCat, weeklyScript, worstStep, zoneAfter, type Mission } from '../lib/missions'
-import { duelTest, liveDuel } from '../lib/duels'
+import { duelTest, liveDuels } from '../lib/duels'
 import { askBuy } from '../lib/pearls'
 import { patternOf } from '../lib/pattern'
 import { topicsOf } from '../data/topics'
@@ -25,7 +25,7 @@ import { useToday } from '../lib/today'
 import type { Song } from '../lib/types'
 import { monthStories, monthWeeks, mySongs, myStories, songAbout, songId, storyId, weeklySong, weeklyStories, weekScore } from '../lib/weekly'
 import { testName } from '../lib/lesson'
-import { useLefts, type Left } from '../lib/unfinished'
+import { duelKey, useLefts, type Left } from '../lib/unfinished'
 import { moduleGo } from '../components/GoOn'
 
 /** Lo que cambia cada lunes. Las dos con sección propia: `place` es su header (public/media) y su cabecera (public/heads) */
@@ -86,9 +86,9 @@ function missionCard({ kind, id, goal, done, since }: Mission, state: State, wee
       return { tag: 'Ruta', img: `./cards/zona-${zone.id}.webp`, title: after ? `Avanza hasta la siguiente lección en ${zone.name}` : `Supera la ruta de ${zone.name}`, text: `Aprueba el ${testName(topic)}: «${topic.title}».`, onOpen: onRoute }
     }
     if (kind === 'duelo') {
-      const live = liveDuel(state.duels), mine = live?.by === 'yo', last = myDuels(state, week, since)[0]
-      const text = done ? '¡Has ganado el duelo!' : live && !mine ? `Antes tienes que responder al reto de ${live.rival.name}.` : live ? (live.mine ? `Esperando el resultado de ${live.rival.name}.` : `Haz tu test contra ${live.rival.name}.`) : last?.end ? (last.declined ? `${last.rival.name} no ha aceptado. Reta a otro rival.` : `Esta vez no ha podido ser contra ${last.rival.name}. Reta a otro rival.`) : 'Elige un rival y acierta más preguntas en el test.'
-      return { tag: 'Ranking', img: './duelo/vs.webp', art: patternOf('t07'), title: '¡Reta a otro jugador en el ranking y gana!', text, onOpen: () => (mine && !live.mine ? start(duelTest(live)) : onRanking()) }
+      const live = liveDuels(state.duels).find((d) => d.by === 'yo'), last = myDuels(state, week, since)[0]
+      const text = done ? '¡Has ganado el duelo!' : live ? (live.mine ? `Esperando el resultado de ${live.rival.name}.` : `Haz tu test contra ${live.rival.name}.`) : last?.end ? (last.declined ? `${last.rival.name} no ha aceptado. Reta a otro rival.` : `Esta vez no ha podido ser contra ${last.rival.name}. Reta a otro rival.`) : 'Elige un rival y acierta más preguntas en el test.'
+      return { tag: 'Ranking', img: './duelo/vs.webp', art: patternOf('t07'), title: '¡Reta a otro jugador en el ranking y gana!', text, onOpen: () => (live && !live.mine ? start(duelTest(live)) : onRanking()) }
     }
     if (kind === 'alfabeto') {
       const script = weeklyScript(state, week)
@@ -110,7 +110,7 @@ looks.card = (mission, week) => missionCard(mission, getState(), week, { start: 
 /** Su tarjeta. Solo las de varias lecciones llevan contador. */
 function MissionCard({ mission, week, ...acts }: { mission: Mission; week: string } & MissionActs) {
   const { kind, now, goal, done, pct } = mission, state = useStore((s) => s)
-  const left = useLefts(acts.start).of(kind === 'practicas' || kind === 'zona' ? '' : kind === 'duelo' ? 'duelo' : mission.id)
+  const left = useLefts(acts.start).of(kind === 'practicas' || kind === 'zona' ? '' : kind === 'duelo' ? duelKey(liveDuels(state.duels).find((d) => d.by === 'yo')?.id ?? '') : mission.id)
   const { tag, ...props } = missionCard(mission, state, week, acts), counted = kind === 'practicas' || kind === 'zona'
   return <WeeklyCard {...props} left={left} tag={done ? '✓ Hecha' : tag} done={done} pct={pct} week={done ? week : undefined} ace={goal === 1 ? aceOf(state, week, mission) : undefined}
     bar={counted ? { pct: Math.round((now / goal) * 100), label: `${now}/${goal} completadas` } : undefined} />

@@ -1,6 +1,7 @@
 /**
  * Duelos del ranking: dos jugadores hacen un test, cada uno de lo que ha estudiado y con las mismas preguntas, y quien acierte más gana puntos y el otro los pierde.
  * Quien reta puede hacer su test al momento, sin esperar respuesta; el otro, al aceptar. Los dos pueden dejarlo para más tarde, dentro del plazo. Si el retado rechaza, quien reta gana DUEL_DECLINED y el omamori.
+ * Puede haber varios duelos a la vez, pero solo uno con cada rival.
  * Cada duelo es una entrada de State.duels que solo va ganando datos: reto, aceptado o rechazado, mi resultado, el del rival y el final (end).
  * A un reto de un rival se puede responder «Ahora no» (later): desde entonces hay DUEL_HOURS para aceptarlo y hacer el test, y a las REMIND_HOURS se recuerda. Sin respuesta, cuenta como rechazado.
  * Los puntos se cuentan desde `end` (periodXp, en store.ts) y no se suman a State.xp, así que al sincronizar no se repiten.
@@ -16,7 +17,7 @@ import { hasContent } from './lesson'
 import { giveLevelPrizes } from './levels'
 import { buildSubsTest } from './mix'
 import { MAX_LENGTH, testLength } from './pace'
-import { dropUnfinished, resume, unfinishedOf } from './unfinished'
+import { dropUnfinished, duelKey, resume, unfinishedOf } from './unfinished'
 import { giveDuelOmamori } from './pearls'
 import { entryOf, ME, standings } from './ranking'
 import { getState, level, monthXp, notifyTestRecorded, studyDay, update, totalXp, type State } from './store'
@@ -64,13 +65,12 @@ export type DuelEntry = Duel & { id: string }
 const duelSave = (id: string) => `duelo-${id}`
 const startOf = (d: Duel) => (d.by === 'yo' ? d.at : d.later ?? d.accepted ?? d.at)
 export const deadline = (d: Duel) => startOf(d) + (startOf(d) < OLD_UNTIL ? OLD_HOURS : DUEL_HOURS) * HOUR
-/** El que está en marcha o a la espera de respuesta: solo hay uno a la vez */
-export function liveDuel(duels: Duels): DuelEntry | undefined {
-  const hit = Object.entries(duels).find(([, d]) => !d.end && !d.declined)
-  return hit && { ...hit[1], id: hit[0] }
-}
-/** Si hay un duelo con mi test por hacer: se avisa en la pestaña Perfil */
-export const duelWaits = (duels: Duels) => { const d = liveDuel(duels); return !!d && !d.mine }
+/** Los que están en marcha o a la espera de respuesta, como mucho uno con cada rival: primero los que tienen mi test por hacer y, entre ellos, los que acaban antes */
+export const liveDuels = (duels: Duels): DuelEntry[] =>
+  Object.entries(duels).filter(([, d]) => !d.end && !d.declined).map(([id, d]) => ({ ...d, id })).sort((a, b) => +!!a.mine - +!!b.mine || deadline(a) - deadline(b))
+const liveWith = (duels: Duels, rival: string) => liveDuels(duels).find((d) => d.rival.id === rival)
+/** Cuántos duelos tienen mi test por hacer: se avisa en la pestaña Perfil */
+export const duelsWaiting = (duels: Duels) => liveDuels(duels).filter((d) => !d.mine).length
 /** Si es el reto de un rival que dejé para luego y sigue sin respuesta */
 export const duelAsks = (d: Duel) => d.by === 'rival' && !d.accepted && !d.declined && !d.end
 /** Lo que un rival ha ganado o perdido conmigo ese mes */
@@ -95,9 +95,8 @@ const week = (t: number) => weekOf(studyDay(new Date(t)))
 const metThisWeek = (duels: Duels, id: string, now: number) => Object.values(duels).some((d) => d.rival.id === id && (d.by === 'yo' || !d.declined) && week(d.at) === week(now))
 /** Por qué no se puede retar ahora a ese rival */
 export function whyNot(duels: Duels, rival: Rival, now = Date.now()): string | null {
-  const live = liveDuel(duels)
-  if (live && duelAsks(live)) return `${live.rival.name} te ha retado a un duelo. Respóndele en Perfil antes de retar a otro rival.`
-  if (live) return `Ya tienes un duelo con ${live.rival.name}. Cuando termine podrás retar a otro rival.`
+  const live = liveWith(duels, rival.id)
+  if (live) return duelAsks(live) ? `${rival.name} ya te ha retado a un duelo. Respóndele en Perfil.` : `Ya tienes un duelo en marcha con ${rival.name}. Mientras tanto, puedes retar a otro rival.`
   return metThisWeek(duels, rival.id, now) ? `Ya has tenido un duelo con ${rival.name} esta semana. Podrás volver a retarle el lunes.` : null
 }
 /** Envía el reto y lo devuelve, para poder hacer el test al momento */
@@ -119,7 +118,7 @@ const REST = 12 * HOUR
 
 /** El reto de un rival que está por responder: solo retan los que voy superando en el ranking del mes, y ya han hecho su test. No se guarda hasta que se responde. */
 export function challengeNow(s: State, now = Date.now()): DuelEntry | null {
-  if (!s.days.length || liveDuel(s.duels)) return null
+  if (!s.days.length) return null
   const past = Object.values(s.duels)
   if (past.some((d) => now < (d.end?.at ?? d.declined ?? 0) + REST)) return null
   const monday = week(now)
@@ -136,7 +135,7 @@ export function challengeNow(s: State, now = Date.now()): DuelEntry | null {
   const below = rows.filter((r) => r.place > mine)
   const last = below[below.length - 1]
   const fresh = calls.length - (repeated ? 1 : 0) < WEEK_CALLS ? below.filter((r) => !times(r.id)) : []
-  const free = fresh.length ? fresh : last && times(last.id) === 1 && !repeated ? [last] : []
+  const free = (fresh.length ? fresh : last && times(last.id) === 1 && !repeated ? [last] : []).filter((r) => !liveWith(s.duels, r.id))
   if (!free.length) return null
   const { id, name, photo } = free[Math.floor(chance(`${call.id}|quien`) * free.length)]
   const n = testLength(s, studyDay(new Date(now)))
@@ -156,8 +155,8 @@ export function answerChallenge({ id, ...duel }: DuelEntry, answer: 'accept' | '
 /* ---------- jugar ---------- */
 /** Mi test de un duelo; si está a medias, sigue por la misma pregunta */
 export function duelTest({ id, rival, topics, n = MAX_LENGTH }: DuelEntry): QuizSpec {
-  const left = unfinishedOf('duelo')
-  if (left?.duel === id) return resume(left)
+  const left = unfinishedOf(duelKey(id))
+  if (left) return resume(left)
   const subs = TOPICS.filter((t) => topics.includes(t.id)).flatMap((t) => t.subtopics.filter(hasContent))
   return { title: `Duelo con ${rival.name}`, scope: 'duelo', activities: buildSubsTest(subs, n), completes: [], duel: id }
 }
@@ -183,11 +182,9 @@ const botPlays = (rival: string, id: string, at: number, total: number): Score =
 export const outcome = ({ by, declined, mine, theirs }: Duel) => declined ? (by === 'yo' ? 1 : -1) : Math.sign((mine?.correct ?? -1) - (theirs?.correct ?? -1))
 
 /** Pone los duelos al día: lo que ha hecho el rival y, si ya han jugado los dos o se ha acabado el tiempo, los puntos y el omamori por participar. */
-export function refreshDuels(now = Date.now()) {
+export const refreshDuels = (now = Date.now()) => liveDuels(getState().duels).forEach((d) => refreshDuel(d, now))
+function refreshDuel({ id, ...old }: DuelEntry, now: number) {
   const before = getState()
-  const live = liveDuel(before.duels)
-  if (!live) return
-  const { id, ...old } = live
   const d: Duel = { ...old }
   if (duelAsks(d)) {
     if (now < deadline(d)) return
@@ -220,7 +217,7 @@ export function refreshDuels(now = Date.now()) {
   update((s) => { s.duels[id] = d })
   if (d.end) {
     saveTest(duelSave(id), null)
-    dropUnfinished('duelo')
+    dropUnfinished(duelKey(id))
     giveLevelPrizes(level(totalXp(before)).lv, level(totalXp(getState())).lv)
     if (d.mine || d.declined) giveDuelOmamori(id)
   }
@@ -230,7 +227,8 @@ export function refreshDuels(now = Date.now()) {
 /* ---------- avisos ---------- */
 /** Aviso sin ver: que ha terminado un duelo, que han rechazado mi reto, que lo han aceptado y me falta el test, o el recordatorio de un reto dejado para luego. «duelo/final/<id>», «duelo/aceptado/<id>» o «duelo/recuerda/<id>», que se apunta en State.seen. */
 export function duelNews({ duels, seen }: State, now = Date.now()): string | null {
-  for (const [id, d] of Object.entries(duels)) {
+  // El que acabo de jugar, el primero: su resultado se espera al salir del test
+  for (const [id, d] of Object.entries(duels).sort(([, a], [, b]) => (b.end && b.mine?.at || 0) - (a.end && a.mine?.at || 0))) {
     if (d.by === 'rival' && d.declined) continue
     const remind = duelAsks(d) && now >= startOf(d) + REMIND_HOURS * HOUR
     const key = `duelo/${d.end ? 'final' : remind ? 'recuerda' : 'aceptado'}/${id}`

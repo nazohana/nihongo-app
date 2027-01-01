@@ -75,8 +75,8 @@ interface Props {
   left?: ReactNode; right?: ReactNode
   /** 1 si gana el de la izquierda y -1 si gana el otro */
   won?: number
-  /** ventana: a toda pantalla, detrás del texto; hoja: en una ventana de las que suben; tarjeta: pequeño y quieto */
-  size: 'ventana' | 'hoja' | 'tarjeta'
+  /** ventana: a toda pantalla, detrás del texto; tarjeta: pequeño y quieto */
+  size: 'ventana' | 'tarjeta'
   /** Con la pelea antes del primer plano. De qué duelo es, para que siempre sea la misma. */
   fight?: string
 }

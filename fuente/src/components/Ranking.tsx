@@ -16,7 +16,7 @@ import { Deadline } from './Deadline'
 import { COLOR } from './Omamori'
 import { OmamoriArt } from './LevelPath'
 import type { StartQuiz } from '../App'
-import { duelAsks, liveDuel, whyNot } from '../lib/duels'
+import { whyNot } from '../lib/duels'
 import { DuelSheet } from './Duels'
 import { Sheet } from './Sheet'
 import { Header, Xp, XpIcon } from './ui'
@@ -198,9 +198,7 @@ function RankList({ rows, onPick }: { rows: Placed[]; onPick: (r: Placed) => voi
   const [seen, setSeen] = useState(0)
   // El rival más cercano al que se puede retar; el primero no, que el globo taparía el título
   const mine = rows.findIndex((r) => r.id === ME), far = (r: Placed) => Math.abs(rows.indexOf(r) - mine)
-  // Con un reto suyo por contestar también sale: al tocar a un rival se dice cómo
-  const live = liveDuel(duels), asked = !!live && duelAsks(live)
-  const target = dare > seen ? rows.slice(1).filter((r) => r.bot && (asked || !whyNot(duels, r))).sort((a, b) => far(a) - far(b))[0]?.id : undefined
+  const target = dare > seen ? rows.slice(1).filter((r) => r.bot && !whyNot(duels, r)).sort((a, b) => far(a) - far(b))[0]?.id : undefined
   return (
     <ol className="ranking-list">{rows.map((r) => <RankRow key={r.id} e={r} onPick={onPick} tip={r.id === target && <DareTip key={dare} onDone={() => setSeen(dare)} />} />)}</ol>
   )

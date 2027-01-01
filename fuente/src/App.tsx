@@ -15,7 +15,7 @@ import { WordTip } from './components/Words'
 import { showSnack, Snackbar } from './components/Snackbar'
 import { isNameRef, knownRefsOf } from './lib/words'
 import { dropReview, getState, markSeen, ROUTE_SEEN, replaceReview, useStore, setName } from './lib/store'
-import { deadline, duelWaits } from './lib/duels'
+import { deadline, duelsWaiting } from './lib/duels'
 import { timeLeft } from './lib/today'
 import { isGiftCode } from './lib/gifts'
 import { Badge, Icon } from './components/ui'
@@ -83,7 +83,7 @@ export default function App({ ready }: { ready: boolean }) {
   const [dare, setDare] = useState(0)
   /** Misión o historieta ya leída: toca el quiz */
   const [read, setRead] = useState<QuizSpec | null>(pendingTest)
-  const duel = useStore((s) => duelWaits(s.duels))
+  const duels = useStore((s) => duelsWaiting(s.duels))
   const furigana = useStore((s) => s.settings.showFurigana)
   const romaji = useStore((s) => s.settings.showRomaji)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
@@ -182,7 +182,7 @@ export default function App({ ready }: { ready: boolean }) {
       <nav className="tabbar" ref={tabbar}>
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => pressTab(t.id)}>
-            <span className="tab-icon"><span className="tab-art"><Icon name={t.icon} size={30} />{t.id === 'perfil' && duel && <Badge n={1} label="un duelo por hacer" />}</span></span>
+            <span className="tab-icon"><span className="tab-art"><Icon name={t.icon} size={30} />{t.id === 'perfil' && duels > 0 && <Badge n={duels} label={duels > 1 ? 'duelos por hacer' : 'un duelo por hacer'} />}</span></span>
             <span>{t.label}</span>
           </button>
         ))}

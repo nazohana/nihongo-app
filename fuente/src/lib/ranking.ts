@@ -6,7 +6,7 @@
 import { useMemo } from 'react'
 import { addMonths, bestStreak, FRAMES, frameFor, yearFrame, yearFrames, type Frame } from './badges'
 import { botsNow } from './bots'
-import { liveDuel, rivalDays, rivalXp } from './duels'
+import { liveDuels, rivalDays, rivalXp } from './duels'
 import { doneOf, giveRankingOmamori, rankingKey, type OmamoriColor } from './pearls'
 import { giveLevelPrizes } from './levels'
 import { clipName, DEFAULT_NAME, getState, level, monthXp, notifyTestRecorded, PRIZE_XP, studyDay, thisMonth, update, totalXp, useStore, type State } from './store'
@@ -45,15 +45,15 @@ export const entryOf = (s: State, month = thisMonth()) => toEntry({
 
 /** Participantes como mucho, conmigo: primero mis amigos, después otras personas (loadPeople, en rankingCloud.ts) y, si quedan puestos, los rivales */
 export const FULL = 10
-/** Clasificación del mes de esa fecha con esas personas, yo y los rivales que quepan: cada persona de más quita al rival que va último, menos al de un duelo en marcha, que se queda mientras haya sitio. duels: los míos, que también cambian la experiencia y la racha de los rivales */
+/** Clasificación del mes de esa fecha con esas personas, yo y los rivales que quepan: cada persona de más quita al rival que va último, menos a los de un duelo en marcha, que se quedan mientras haya sitio. duels: los míos, que también cambian la experiencia y la racha de los rivales */
 export function standings(me: Entry, duels: State['duels'], people: Row[] = [], now = new Date()): Placed[] {
   const month = studyDay(now).slice(0, 7)
-  const busy = liveDuel(duels)?.rival.id
+  const busy = new Set(liveDuels(duels).map((d) => d.rival.id))
   const all: Row[] = botsNow(now).map((b) => {
     const won = rivalXp(duels, b.id, month)
     const streak = bestStreak({ days: [...new Set([...b.days, ...rivalDays(duels, b.id, now.getTime())])].sort(), saved: new Set() }, month).n
     return { ...toEntry({ ...b, streak, xp: Math.max(0, b.xp + won), level: level(Math.max(0, b.totalXp + won)).lv }, month), id: b.id, bot: true }
-  }).sort((a, b) => +(b.id === busy) - +(a.id === busy) || b.score - a.score)
+  }).sort((a, b) => +busy.has(b.id) - +busy.has(a.id) || b.score - a.score)
   const bots = all.slice(0, Math.max(0, FULL - 1 - people.length))
   const rows = [{ ...me, id: ME }, ...people, ...bots].sort((a, b) => b.score - a.score)
   return rows.map((r) => ({ ...r, place: rows.findIndex((x) => x.score === r.score) + 1 }))

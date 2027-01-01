@@ -3,7 +3,6 @@
 .versus > * { --stage: 100cqh; --w: clamp(54cqw, calc((var(--stage) + 4cqh) * .69), 80cqw); }
 .versus-ventana { position: absolute; inset: 0; --at: inherit; }
 .versus-ventana > * { --stage: max(36cqh, 100cqh - var(--text, 50cqh)); }
-.versus-hoja { width: 100%; aspect-ratio: 16 / 10; margin-bottom: 12px; border: var(--border); border-radius: 4px; }
 
 /* El color de cada uno con su trama, partidos por una franja en diagonal */
 .versus-side { position: absolute; inset: 0; background: var(--tint-l); clip-path: polygon(0 0, 58% 0, 42% 100%, 0 100%); }
@@ -38,6 +37,8 @@
 .face-right { left: max(calc(100cqw - var(--w)), calc(47cqw - var(--w) * var(--near, 0))); }
 @keyframes face-in { from { transform: scale(2.1); } to { transform: none; } }
 .face-tense { transform-origin: 50% 100%; animation: face-tense 1.5s ease-in-out infinite; }
+/* Cada dibujo acaba en un corte recto: se funde antes, para que no se vea sobre el degradado */
+.versus-ventana .versus-face:not(.is-medal) .face-tense { -webkit-mask-image: linear-gradient(#000 70%, transparent 97%); mask-image: linear-gradient(#000 70%, transparent 97%); }
 .face-right .face-tense { animation-delay: -.7s; }
 @keyframes face-tense { 50% { transform: scale(1.018, .985); } }
 .versus-face img { display: block; width: 100%; height: auto; filter: drop-shadow(0 0 .1px #fff3d6) drop-shadow(1.5px 0 #fff3d6) drop-shadow(-1.5px 0 #fff3d6) drop-shadow(0 -1.5px #fff3d6); }
