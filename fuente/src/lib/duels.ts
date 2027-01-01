@@ -1,7 +1,7 @@
 /**
  * Duelos del ranking: dos jugadores hacen un test, cada uno de lo que ha estudiado y con las mismas preguntas, y quien acierte más gana puntos y el otro los pierde.
  * El test de quien reta empieza al enviar el reto, sin esperar respuesta; el del otro, al aceptar. Los dos pueden salir y acabarlo más tarde, dentro del plazo. Si el retado rechaza, quien reta gana DUEL_DECLINED y el omamori.
- * Puede haber varios duelos a la vez, pero solo uno con cada rival.
+ * Con un duelo en marcha no se puede retar, pero otros rivales sí pueden retarme: así puede haber varios a la vez, uno como mucho con cada rival.
  * Cada duelo es una entrada de State.duels que solo va ganando datos: reto, aceptado o rechazado, mi resultado, el del rival y el final (end).
  * A un reto de un rival se puede responder «Ahora no» (later): desde entonces hay DUEL_HOURS para aceptarlo y hacer el test, y a las REMIND_HOURS se recuerda. Sin respuesta, cuenta como rechazado.
  * Los puntos se cuentan desde `end` (periodXp, en store.ts) y no se suman a State.xp, así que al sincronizar no se repiten.
@@ -68,6 +68,8 @@ export const deadline = (d: Duel) => startOf(d) + (startOf(d) < OLD_UNTIL ? OLD_
 /** Los que están en marcha o a la espera de respuesta, como mucho uno con cada rival: primero los que tienen mi test por hacer y, entre ellos, los que acaban antes */
 export const liveDuels = (duels: Duels): DuelEntry[] =>
   Object.entries(duels).filter(([, d]) => !d.end && !d.declined).map(([id, d]) => ({ ...d, id })).sort((a, b) => +!!a.mine - +!!b.mine || deadline(a) - deadline(b))
+/** El duelo en el que estoy, que no me deja retar: uno que he enviado o que he aceptado. Un reto por responder aún no lo es */
+export const inDuel = (duels: Duels) => liveDuels(duels).find((d) => !duelAsks(d))
 const liveWith = (duels: Duels, rival: string) => liveDuels(duels).find((d) => d.rival.id === rival)
 /** Cuántos duelos tienen mi test por hacer: se avisa en la pestaña Perfil */
 export const duelsWaiting = (duels: Duels) => liveDuels(duels).filter((d) => !d.mine).length
@@ -96,7 +98,9 @@ const metThisWeek = (duels: Duels, id: string, now: number) => Object.values(due
 /** Por qué no se puede retar ahora a ese rival */
 export function whyNot(duels: Duels, rival: Rival, now = Date.now()): string | null {
   const live = liveWith(duels, rival.id)
-  if (live) return duelAsks(live) ? `${rival.name} ya te ha retado a un duelo. Respóndele en Perfil.` : `Ya tienes un duelo en marcha con ${rival.name}. Mientras tanto, puedes retar a otro rival.`
+  if (live && duelAsks(live)) return `${rival.name} ya te ha retado a un duelo. Respóndele en Perfil.`
+  const busy = inDuel(duels)
+  if (busy) return `Ya estás en un duelo con ${busy.rival.name}. Cuando termine podrás retar a otro rival. Mientras tanto, otros sí pueden retarte a ti.`
   return metThisWeek(duels, rival.id, now) ? `Ya has tenido un duelo con ${rival.name} esta semana. Podrás volver a retarle el lunes.` : null
 }
 /** Envía el reto y lo devuelve, para poder hacer el test al momento */

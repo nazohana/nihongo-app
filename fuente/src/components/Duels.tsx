@@ -33,7 +33,7 @@ export function DuelSheet({ rival, onClose, onProfile, start }: { rival: Rival; 
   const [info, setInfo] = useState(false)
   return (
     <>
-      <DuelParty rival={rival} fight={no ? undefined : `reto-${rival.id}`} title={<>{no ? 'Duelo con' : 'Reta a'} <bdi>{rival.name}</bdi></>} back={onClose}
+      <DuelParty rival={rival} fight={no ? undefined : `reto-${rival.id}`} title={no && !asked ? 'Ahora no puedes retar' : <>{asked ? 'Duelo con' : 'Reta a'} <bdi>{rival.name}</bdi></>} back={onClose}
         top={<><button className="icon-btn" onClick={onClose} aria-label="Atrás">‹</button><button className="icon-btn duel-info" onClick={() => setInfo(true)} aria-label="Cómo funciona un duelo">i</button></>}
         actions={no ? <button className="btn primary wide" onClick={() => { onClose(); if (asked) onProfile() }}>{asked ? 'Responder al reto' : 'Vale'}</button> : <>
           <button className="btn primary wide" autoFocus onClick={() => { const duel = sendDuel(rival); onClose(); if (duel) start(duelTest(duel)) }}>Retar y practicar</button>
@@ -48,7 +48,7 @@ export function DuelSheet({ rival, onClose, onProfile, start }: { rival: Rival; 
             <li>Tu test empieza al retar. Si sales antes de acabarlo, te espera en Perfil durante {DUEL_HOURS} horas.</li>
             <li>Si empatáis, os lleváis <Xp n={DUEL_DRAW} /> cada uno.</li>
             <li>Si {rival.name} rechaza el duelo, te llevas <Xp n={DUEL_DECLINED} /> y un omamori.</li>
-            <li>Puedes tener varios duelos a la vez, pero solo uno con cada rival.</li>
+            <li>Mientras estés en un duelo no puedes retar a nadie, pero otros rivales sí pueden retarte a ti.</li>
           </ul>
         </Sheet>
       )}
