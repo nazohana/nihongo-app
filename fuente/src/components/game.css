@@ -1,28 +1,33 @@
 /* Minijuegos de los tests (GameAct.tsx) */
 .game { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; margin-top: 20px; }
 .game img { pointer-events: none; }
-.game-list { grid-template-columns: repeat(2, 1fr); }
+/* Lo que hay que meter, en el titular: cada palabra entera en su línea */
+.game-asked { white-space: nowrap; }
+/* Lo que se arrastra mide en la pantalla 80px (--tile) y, si no cabe, hasta 56px. --k: la escala a la que MiniPill.tsx pinta el dibujo */
+.game, .game-ghost { --min: calc(56px / var(--k, 1)); --size: calc(var(--tile, 80px) / var(--k, 1)); }
 .game-piece { position: relative; display: grid; place-items: center; padding: 0; background: none; border: 0; color: var(--ink); }
 .game-live .game-piece { touch-action: none; cursor: grab; }
 .game-piece:disabled { opacity: 1; color: var(--ink); }
 .game-pic { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(1px 2px 0 rgba(70, 50, 38, .28)); }
 .game-piece > .game-pic:not(.token), .game-ghost > .game-pic:not(.token) { position: absolute; inset: 0; margin: auto; }
-.game-pic.small { width: 56%; height: 56%; }
+.game-pic.small { width: max(70%, var(--min)); height: max(70%, var(--min)); }
 .game-pic.token { border-radius: 50%; border: 2.5px solid var(--ink); box-sizing: border-box; object-fit: cover; aspect-ratio: 1; height: auto; background: var(--card); filter: none; }
-.game-word { padding: 8px 12px; background: var(--card); border: var(--border); border-radius: 4px; box-shadow: 2px 2px 0 var(--ink); font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.6; font-weight: 600; }
+.game-word { box-sizing: border-box; display: grid; place-content: center; min-width: var(--min); min-height: var(--min); padding: 8px 12px; background: var(--card); border: var(--border); border-radius: 4px; box-shadow: 2px 2px 0 var(--ink); font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.6; font-weight: 600; }
 .game-num { position: absolute; z-index: 1; right: -4px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: var(--ink); color: var(--card); font-size: 12.5px; font-weight: 800; line-height: 20px; text-align: center; }
-.coin { width: 58px; height: 58px; display: grid; place-items: center; box-sizing: border-box; border: 2.5px solid var(--ink); border-radius: 50%; background: #d9d2bd; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .45), 1px 2px 0 rgba(70, 50, 38, .35); font-size: 17px; font-weight: 800; color: var(--ink); }
+.coin { width: max(58px, var(--min)); height: max(58px, var(--min)); display: grid; place-items: center; box-sizing: border-box; border: 2.5px solid var(--ink); border-radius: 50%; background: #d9d2bd; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .45), 1px 2px 0 rgba(70, 50, 38, .35); font-size: 17px; font-weight: 800; color: var(--ink); }
 .coin.c500 { width: 64px; height: 64px; background: #e2b647; }
-.coin.c50 { width: 52px; height: 52px; }
-.coin.c10 { width: 54px; height: 54px; background: #c9804e; }
-.coin.bill { width: 104px; height: 56px; border-radius: 4px; background: #a9bfa5; }
+.coin.c50 { width: var(--min); height: var(--min); }
+.coin.c10 { width: max(57px, var(--min)); height: max(57px, var(--min)); background: #c9804e; }
+.coin.bill { width: 104px; height: var(--min); border-radius: 4px; background: #a9bfa5; }
 
 /* Las cosas por colocar */
 .game-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 18px; }
-.game-tray .game-piece { width: 92px; height: 92px; border-radius: 4px; transition: transform .12s; }
+.game-tray .game-piece { width: var(--size); height: var(--size); border-radius: 4px; transition: transform .12s; }
 .game-tray .game-piece:has(.coin), .game-tray .game-piece.is-word { width: auto; height: auto; }
 .game-tray .game-piece.gone { visibility: hidden; }
 .game-tray .game-piece.selected { box-shadow: 0 0 0 4px var(--green); }
+/* Junto a algo pequeño, lo grande tiene que notarse */
+.game-tray:has(.small) { --size: calc(80px / var(--k, 1)); }
 .game-piece.held { opacity: .22; }
 .game-ghost { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; display: grid; place-items: center; will-change: transform; filter: drop-shadow(5px 8px 0 rgba(70, 50, 38, .3)); white-space: nowrap; }
 
@@ -51,7 +56,7 @@
 .game-spot-in { flex: 1; min-height: 84px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 8px 4px; }
 .game-spot-in .game-piece { width: 68px; height: 68px; animation: game-land .28s cubic-bezier(.3, 1.6, .5, 1); }
 .game-spot-in .game-piece.is-word { width: auto; height: auto; max-width: 100%; }
-.game-spot-in .game-word { padding: 5px 7px; font-size: max(12px, calc(16px + var(--fs, 0px))); }
+.game-spot-in .game-word { min-width: 0; min-height: 0; padding: 5px 7px; font-size: max(12px, calc(16px + var(--fs, 0px))); }
 .game-spot.empty { border-style: dashed; justify-content: center; }
 .game-spot.over { background: var(--green-soft); box-shadow: 0 0 0 3px var(--green); }
 .game-spot.ready { cursor: pointer; background: var(--green-soft); }
@@ -144,24 +149,21 @@
   /* Lo que se arrastra y su sitio tienen que verse a la vez */
   .game { margin-top: 14px; }
   .game .answers-label { margin: 12px 0 8px; }
-  .game-box { width: min(66%, 34vh); }
-  .game-box.box-nevera, .game-box.box-mochila, .game-box.box-caja { width: min(50%, 24vh); }
+  .game-box { width: calc(min(66%, 34vh) * var(--sq, 1)); }
+  .game-box.box-nevera, .game-box.box-mochila, .game-box.box-caja { width: calc(min(50%, 24vh) * var(--sq, 1)); }
   .game-tray { gap: 8px; }
-  .game-tray .game-piece { width: 62px; height: 62px; }
-  .game-piece.free { width: 54px; height: 54px; margin: -27px 0 0 -27px; }
-  .coin { width: 50px; height: 50px; }
-  .coin.c500 { width: 56px; height: 56px; }
-  .coin.c10 { width: 47px; height: 47px; }
-  .coin.c50 { width: 45px; height: 45px; }
-  .coin.bill { width: 92px; height: 48px; }
+  .game-piece.free { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  .coin, .coin.c10 { width: var(--min); height: var(--min); }
+  .coin.c500 { width: max(60px, var(--min)); height: max(60px, var(--min)); }
+  .coin.bill { width: 92px; }
   .game-total { margin-top: 4px; }
   .game-spots { gap: 8px; }
   .game-spots.n1 { grid-template-columns: min(190px, 60%); }
   .game-spots.n2 { grid-template-columns: repeat(2, minmax(0, 150px)); }
   .game-spots.n4 { gap: 5px; }
   .game-spot > img { aspect-ratio: 1.15; }
-  .game-spot-in { min-height: 62px; padding: 6px 2px; }
-  .game-spot-in .game-piece { width: 48px; height: 48px; }
+  .game-spot-in { min-height: 70px; padding: 6px 2px; }
+  .game-spot-in .game-piece { width: 56px; height: 56px; }
   .game-spots.n4 .game-word { padding: 4px 3px; font-size: 13px; }
   .game-text.long { font-size: max(10px, calc(17px + var(--fs, 0px))); }
   .game.long .game-box { width: min(48%, 25vh); }

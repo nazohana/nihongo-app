@@ -11,7 +11,7 @@ import { playPrize } from '../lib/sounds'
 import { speak, stopSpeaking } from '../lib/speech'
 import { getSettings, isAudioOff } from '../lib/store'
 import { Animo, loadScene } from './Animo'
-import { GameAct, GameFoot } from './GameAct'
+import { GameAct, GameFoot, GameTitle } from './GameAct'
 import type { Result } from './Quiz'
 import { SwipeUp } from './SwipeUp'
 import { Icon, Xp } from './ui'
@@ -28,6 +28,8 @@ const SHOWN = { ok: 650, bad: 1300 }
 const SHOWN_GAME = { ok: 1000, bad: 3000 }
 
 /** Lo más pequeño que puede ser el titular en los reels, en px, y hasta dónde baja antes de encoger lo demás */
+/** Lo que miden en la pantalla las piezas de los minijuegos, en px, de más a menos (game.css) */
+const TILES = [80, 72, 64, 56]
 const ASK_MIN = 20, ASK_GOOD = 28
 
 /** Cuántas letras ocupa lo que va en grande: las de su furigana miden la mitad */
@@ -79,22 +81,33 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
     // Un minijuego: el titular baja hasta que el dibujo cabe casi entero; si ni así, se encoge el dibujo
     const stage = text.querySelector<HTMLElement>('.pill-game'), game = stage?.firstElementChild as HTMLElement | null
     const fitGame = () => {
-      const scale = () => {
+      /** `low`: por debajo de esa escala no se sigue buscando */
+      const scale = (low = .5) => {
         // En una tablet sobra sitio: el dibujo crece
-        for (let k = Math.max(1, Math.min(1.5, stage!.clientWidth / 380)); k > .5; k -= .04) {
+        for (let k = Math.max(1, Math.min(1.5, stage!.clientWidth / 380)); k > low; k -= .04) {
           const high = stage!.clientHeight
           game!.style.width = `${100 / k}%`
+          // Las piezas que se arrastran no bajan de 56 px en la pantalla (game.css)
+          game!.style.setProperty('--k', String(k))
           const tall = game!.offsetHeight * k
           game!.style.transform = `translateY(${Math.max(0, (high - tall) / 2)}px) scale(${k})`
           if (tall <= high) return k
         }
-        return .5
+        return low
       }
       el.style.removeProperty('--ask'); stage!.style.cssText = ''
-      let size = parseFloat(getComputedStyle(h2).fontSize)
-      const set = () => el.style.setProperty('--ask', `${size}px`)
-      for (set(); (h2.scrollWidth > h2.clientWidth + 1 || scale() < .95) && size > ASK_MIN; set()) size = Math.max(ASK_MIN, size - 2)
-      const tall = game!.offsetHeight * scale()
+      const big = parseFloat(getComputedStyle(h2).fontSize)
+      let size = big
+      const set = () => el.style.setProperty('--ask', `${size}px`), over = () => h2.scrollWidth > h2.clientWidth + 1 || scale(.94) <= .94
+      // Las piezas, lo más grandes que quepan; el titular solo baja de ASK_GOOD cuando ya son las más pequeñas
+      for (const tile of TILES) {
+        const min = tile === TILES.at(-1) ? ASK_MIN : ASK_GOOD
+        el.style.setProperty('--tile', `${tile}px`)
+        size = big
+        for (set(); over() && size > min; set()) size = Math.max(min, size - 2)
+        if (!over()) break
+      }
+      const k = scale(), tall = game!.offsetHeight * k
       // El hueco mide lo que el dibujo: así va junto a su pregunta y los dos quedan centrados
       if (tall < stage!.clientHeight) { stage!.style.cssText = `flex: none; height: ${Math.ceil(tall)}px`; scale() }
     }
@@ -163,7 +176,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
       <div className="pill-ask" inert={done}>
         <div className="pill-text">
           <p className="pill-over"><span>{pill.script}</span><span className="pill-prize"><Xp n={place === 'reels' ? REEL_XP : PILL_XP} sign="+" /></span></p>
-          <h2 lang={pill.titleJa ? 'ja' : undefined}>{pill.titleJa ? <><Words text={pill.title} revealed={!!answer} ctx={{ jp: pill.title, es: pill.act?.means?.[0].es ?? '' }} />{game && <button className="mini-play" onClick={() => speak(pill.title)} aria-label="Escuchar"><Icon name="audio" size={20} /></button>}</> : pill.lesson || test ? <Es text={pill.title} /> : pill.title}</h2>
+          <h2 lang={pill.titleJa ? 'ja' : undefined}>{pill.titleJa ? <><Words text={pill.title} revealed={!!answer} ctx={{ jp: pill.title, es: pill.act?.means?.[0].es ?? '' }} />{game && <button className="mini-play" onClick={() => speak(pill.title)} aria-label="Escuchar"><Icon name="audio" size={20} /></button>}</> : game?.list ? <GameTitle a={game} /> : pill.lesson || test ? <Es text={pill.title} /> : pill.title}</h2>
           {game && <div className="pill-game"><div className="pill-paper"><GameFoot value={foot}>
             {foot && <GameAct a={game} bare result={answer?.game ?? null} onAnswer={(ok, _refs, _text, wrong, _remind, extra) => choose(-1, { ok, explanation: wrong, ...extra })} />}
           </GameFoot></div></div>}
