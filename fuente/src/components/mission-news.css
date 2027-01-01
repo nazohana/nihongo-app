@@ -1,31 +1,31 @@
 /* Una misión semanal que avanza o se completa, y la celebración de la tanda (MissionNews.tsx) */
-.scene-mission { width: min(440px, 100%); margin: 18px auto 30px; }
+.scene-mission { width: min(440px, 100%); margin: 34px auto 24px; }
 .scene-mission .mission-hit { position: relative; }
 .scene-mission .sub-card { min-height: 132px; }
-.scene-mission .sub-card .li-title { padding-right: 0; }
-/* Que el sello no tape el texto */
-.scene-mission .sub-card .sub-desc { padding-right: 56px; }
+/* Que el sello, arriba a la derecha, no tape el título */
+.scene-mission .sub-card .li-title { padding-right: 62px; }
+.scene-mission .sub-card .sub-desc { padding-right: 58px; }
 .mission-count { display: inline-grid; }
 .mission-count > i { grid-area: 1 / 1; font-style: normal; }
 .count-was { visibility: hidden; }
 
-/* «Hecha»: el sello de la nota A (.grade, en styles.css), con su forma y su verde */
-.grade.mission-stamp { right: -8px; top: auto; bottom: -26px; place-content: center; width: 78px; height: 78px; box-sizing: border-box; background: #fffdf8f2; opacity: 1; }
-.grade.mission-stamp b { font-size: 36px; font-weight: 900; }
+/* «Hecha»: el sello de la nota A (.grade, en styles.css), con su forma, su verde y su sitio, sobresaliendo de la esquina */
+.grade.mission-stamp { right: -10px; top: -26px; place-content: center; width: 72px; height: 72px; box-sizing: border-box; background: #fffdf8f2; opacity: 1; }
+.grade.mission-stamp b { font-size: 33px; font-weight: 900; }
 .grade.mission-stamp small { margin-top: 1px; font-size: 13px; font-weight: 800; }
 
 /* La tanda entera: el espíritu de fiesta desde el principio y los sellos cayendo debajo */
 .party-body:has(.prize-scene.scene-missions) > .missions-hero.missions-hero { opacity: 1; }
-.scene-missions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 14px; width: min(400px, 94%, 46vh); margin: 8px auto 26px; }
+.scene-missions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 14px; width: min(400px, 94%, 46vh); margin: 20px auto 22px; }
 .mission-mini { position: relative; }
 .mission-mini > span:first-child { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); }
 .mission-mini img { position: absolute; inset: 0; width: 100%; height: 100%; box-sizing: border-box; object-fit: cover; }
 .mission-mini img.cut { padding: 6px; object-fit: contain; }
-.mission-mini .grade.mission-stamp { right: -6px; bottom: -14px; width: 58px; height: 58px; border-width: 3px; box-shadow: inset 0 0 0 2px #fffdf8, inset 0 0 0 3px currentColor; }
+.mission-mini .grade.mission-stamp { right: -8px; top: -14px; width: 58px; height: 58px; border-width: 3px; box-shadow: inset 0 0 0 2px #fffdf8, inset 0 0 0 3px currentColor; }
 .mission-mini .grade.mission-stamp b { font-size: 26px; }
 .mission-mini .grade.mission-stamp small { font-size: 10px; }
 /* Con las seis, más pequeñas: que quepa el texto */
-.scene-missions:has(> :nth-child(4)) { gap: 12px; width: min(320px, 74%, 34vh); margin-top: 0; }
+.scene-missions:has(> :nth-child(4)) { gap: 12px; width: min(320px, 74%, 34vh); margin-top: 10px; }
 .scene-missions:has(> :nth-child(4)) .grade.mission-stamp { width: 46px; height: 46px; }
 .scene-missions:has(> :nth-child(4)) .grade.mission-stamp b { font-size: 20px; }
 .scene-missions:has(> :nth-child(4)) .grade.mission-stamp small { font-size: 9px; }
