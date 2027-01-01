@@ -24,7 +24,7 @@ export function Scene({ script, className, children }: { script: Script; classNa
     if (done) { playPrize(script.sounds.at(-1)![0]); return stopPrizes }
     let gone = false
     const plays: Animation[] = [], timers: number[] = []
-    const end = () => { if (gone) return; gone = true; timers.forEach(clearTimeout); plays.forEach((p) => p.cancel()); setDone(true) }
+    const end = () => { if (gone) return; gone = true; party.removeEventListener('click', skip, true); timers.forEach(clearTimeout); plays.forEach((p) => p.cancel()); setDone(true) }
     const skip = (e: Event) => { e.stopPropagation(); e.preventDefault(); stopPrizes(); end() }
     const go = () => {
       if (gone || plays.length) return
