@@ -49,6 +49,7 @@ import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTes
 import { SaveAsk } from './SaveAsk'
 import { canKeep, dropUnfinished, keepUnfinished, keyOf } from '../lib/unfinished'
 import { NoSound } from './NoSound'
+import { Listen } from './Listen'
 import { LatePics } from './LatePics'
 import { loadNext } from '../lib/net'
 import { VoiceTip, countVoiceTip } from './VoiceHelp'
@@ -394,12 +395,13 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     // Después de la última pregunta va el resultado; mientras solo asoma, aún no hay nada guardado que enseñar.
     if (i >= total) return ending ? summary() : <div className="quiz-body result">{!spare && <h2>Resultado</h2>}</div>
     const a = acts[i], result = results[i] ?? null, past = i < idx, away = romajiGivesAway(a, !!spec.exam)
+    const mute = needsEars(a) && !result && <button className="link cant-hear" onClick={cantHear}>No puedo escuchar</button>
     return (
       <RomajiOn key={swaps} value={romaji && !(away === 'always' || (away && !result))}>
         {past && <p className="reviewing">Revisando la pregunta {i + 1} · desliza o pulsa «Seguir» para volver</p>}
         <ActBody past={past} fit={!result}>
           <ActHead a={a} scope={spec.scope} result={result} />
-          {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} result={result} mute={mute} onAnswer={answer} />}
           {audioOff && <p className="muted audio-off">Audio desactivado hasta que salgas de la app. <button className="link" onClick={() => setAudioOff(false)}>Reactivar</button></p>}
           {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'song' && <SongAct a={a} result={result} onAnswer={answer} />}
@@ -409,9 +411,9 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
           {a.kind === 'game' && <GameAct a={a} bare result={result} onAnswer={answer} />}
           {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'order' && a.images && <Panels images={a.images} small />}
-          {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
+          {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} mute={mute} onAnswer={answer} />}
           {!result && !past && <LatePics onSwap={skipPics} />}
-          {needsEars(a) && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
+          {a.kind === 'talk' && mute}
         </ActBody>
         {result && <Feedback fresh={!past} result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total && !spare ? 'Ver resultado' : 'Siguiente'} onNext={next} onFlag={() => setFlag(i)} />}
       </RomajiOn>
@@ -538,7 +540,7 @@ export const Stamp = ({ ok }: { ok: boolean }) => <span className={`stamp ${ok ?
 
 /** Lo que se ve la card seleccionada antes de comprobar la respuesta */
 export const SELECT_MS = 300
-function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'choice' }>>) {
+function ChoiceAct({ a, result, mute, onAnswer }: ActProps<Extract<Activity, { kind: 'choice' }>> & { /** «No puedo escuchar», bajo los botones */ mute?: ReactNode }) {
   const active = usePageActive()
   const auto = active && !result
   const [picked, setPicked] = useState<number | null>(result?.pick ?? null)
@@ -580,13 +582,10 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
   return (
     <>
       {a.speak && (
-        <div className="listen">
-          <button className="play" onClick={() => play()}><Icon name="audio" size={28} /> Escuchar</button>
-          <button className="play slow" onClick={() => play(true)}>🐢 Lento</button>
-        </div>
+        <Listen onPlay={() => play()} onSlow={() => play(true)}>{!result && <>{mute}<NoSound /></>}</Listen>
       )}
-      {a.clip && <ClipPlayer clip={a.clip} done={!!result} />}
-      {a.speak && !result && <><NoSound />{!rec && <VoiceTip />}</>}
+      {a.clip && <ClipPlayer clip={a.clip} done={!!result}>{mute}</ClipPlayer>}
+      {a.speak && !result && !rec && <VoiceTip />}
       {a.panel && <figure className="panel-fig"><img src={a.panel.src} alt={a.panel.alt} /></figure>}
       {a.passage && !a.speak && <div className="passage"><Markdown text={a.passage} tappable={result ? 'revealed' : 'hidden'} /></div>}
       {a.images && <Panels images={a.images} focus={a.focus} small={smallPic(a)} />}

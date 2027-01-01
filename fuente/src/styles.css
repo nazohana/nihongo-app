@@ -154,7 +154,6 @@ input[type=range] { width: 160px; accent-color: var(--red); }
 .mini-play { position: absolute; right: 10px; top: 10px; opacity: .6; font-size: max(10px, calc(18px + var(--fs, 0px))); }
 .blank { display: inline-block; min-width: 2.4em; border-bottom: 3px solid var(--red); margin: 0 .15em; color: var(--red); text-align: center; }
 .context { text-align: center; color: var(--muted); font-size: max(10px, calc(17px + var(--fs, 0px))); margin: 0 0 16px; }
-.listen { display: flex; gap: 12px; justify-content: center; margin: 10px 0 18px; }
 .play { background: var(--red); color: #fff; border-radius: 40px; padding: 18px 30px; font-size: max(10px, calc(20px + var(--fs, 0px))); font-weight: 700; box-shadow: var(--shadow); }
 .play.slow { background: var(--card); color: var(--ink); }
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -1136,7 +1135,6 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .photo-opt:focus-visible { outline: 3px solid var(--green); outline-offset: 4px; }
 
 /* Ayuda cuando la voz no se oye */
-.no-sound { display: block; margin: 0 auto 12px; }
 .no-sound-help { margin: 0 0 18px; padding-left: 12px; border-left: 3px solid var(--red); font-size: max(10px, calc(16px + var(--fs, 0px))); line-height: 1.5; }
 .no-sound-help p { margin: 0 0 6px; }
 

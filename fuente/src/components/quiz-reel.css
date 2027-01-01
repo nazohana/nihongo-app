@@ -49,7 +49,7 @@
 .as-reel .prompt ~ .answers-label:has(+ .options:not(.match-cards)), .as-reel .answers-label:has(+ .options:not(.match-cards)) { display: none; }
 .late-pics > p { margin: 12px 0 0; text-align: center; font-size: max(10px, calc(13px + var(--fs, 0px))); }
 .as-reel :is(.cant-hear, .no-sound, .audio-off .link, .late-pics .link) { color: var(--cream); text-decoration-color: rgb(255 246 230 / .6); }
-.as-reel .cant-hear { margin-top: 20px; }
+.as-reel .quiz-body > .cant-hear { margin-top: 20px; }
 .as-reel .word-line { margin-inline: auto; }
 .as-reel .panel-pic.focus { outline-color: #ffd84d; }
 .as-reel .panel-pic, .as-reel .panel-fig img, .as-reel .options.pics .card { border-radius: 8px; }
@@ -82,7 +82,6 @@
 .as-reel .options .card.wrong { background: var(--bad-soft); }
 .as-reel .quiz-pane:has(> .feedback) .pairs .card { opacity: 1; }
 .as-reel .play { white-space: nowrap; }
-@media (max-width: 380px) { .as-reel .listen .play { padding-inline: 20px; } }
 .as-reel .order-slots li:not(:has(img)) { border-color: var(--cream); background: rgb(255 246 230 / .14); }
 .as-reel .order-slots.live { background: rgb(var(--shade)); box-shadow: 0 0 0 6px rgb(var(--shade)); }
 .as-reel .order-slots li.over { border-color: #ffd84d; box-shadow: 0 0 0 3px #ffd84d; }

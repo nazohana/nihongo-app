@@ -14,6 +14,7 @@ import { GameAct, GameFoot } from './GameAct'
 import type { Result } from './Quiz'
 import { SwipeUp } from './SwipeUp'
 import { Icon, Xp } from './ui'
+import { Listen } from './Listen'
 import { Panels, Pic } from './VisualActs'
 import { contextOf, hasJa, hideWordTip, markable, Words } from './Words'
 import './mini-pill.css'
@@ -160,7 +161,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
             {foot && <GameAct a={game} bare result={answer?.game ?? null} onAnswer={(ok, _refs, _text, wrong, _remind, extra) => choose(-1, { ok, explanation: wrong, ...extra })} />}
           </GameFoot></div></div>}
           {images && <Panels images={images} focus={pill.focus} />}
-          {pill.speak && <div className="pill-listen"><button className="play" onClick={() => speak(pill.speak!)}><Icon name="audio" size={34} /> Escuchar</button><button className="play slow" onClick={() => speak(pill.speak!, .55)}>🐢 Lento</button></div>}
+          {pill.speak && <Listen onPlay={() => speak(pill.speak!)} onSlow={() => speak(pill.speak!, .55)} />}
           {pill.prompt && <div className={`pill-sign ${long ? 'long' : ''}`} lang={pill.ja ? 'ja' : undefined} style={{ '--n': signLength(pill) } as CSSProperties}>{tappable(pill) ? <Words text={pill.gap ?? pill.prompt} blank={pill.gap && '＿\u2060＿'} secret={!answer && isAsked(pill)} revealed={!!answer} ctx={sentence(pill)} /> : pill.prompt.includes('{') || (test && pill.ja) ? <Ja text={pill.prompt} /> : pill.prompt}</div>}
           {pill.context && <p className="pill-context">{pill.context.includes('{') ? <Ja text={pill.context} /> : <Es text={pill.context} />}</p>}
         </div>

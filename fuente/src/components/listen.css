@@ -1,0 +1,17 @@
+/* Botones de escuchar (Listen.tsx). --d es el tamaño del redondo: encoge en pantallas bajas */
+.listen { --d: clamp(112px, 21dvh, 184px); display: flex; flex-direction: column; align-items: center; gap: 18px; margin: 10px 0 18px; }
+.listen-duo { position: relative; flex: none; }
+.listen button:is(.listen-play, .listen-slow) { box-sizing: border-box; border: var(--border); border-radius: 50%; box-shadow: var(--shadow); color: var(--ink); }
+.listen-play { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--d) * .05); width: var(--d); height: var(--d); padding: 0; background: #bfe3f5; font-weight: 700; font-size: clamp(14px, calc(var(--d) * .12 + var(--fs, 0px)), 26px); line-height: 1.2; }
+.listen-play .ico { width: calc(var(--d) * .36); height: calc(var(--d) * .36); transform: scale(1.2); }
+/* Fuera del redondo, abajo a la derecha: así «Escuchar» queda centrado */
+.listen-slow { position: absolute; left: calc(100% + 2px); bottom: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: var(--card); font-size: 22px; line-height: 1; }
+/* Al corregir, deja sitio a la explicación */
+.quiz-pane:has(> .feedback) .listen { --d: 112px; }
+.listen-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 22px; }
+/* En pantallas bajas no quedan pegados a las respuestas */
+.quiz-body > .listen { padding-bottom: 8px; }
+/* Con el aviso de la voz debajo, más pequeño, para que se vean las respuestas */
+.listen:has(+ .notice) { --d: 112px; }
+.listen-links .link { margin: 0; font-size: max(13px, calc(15px + var(--fs, 0px))); }
+.listen-links .no-sound-help { margin: 0; }
