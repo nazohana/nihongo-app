@@ -1,4 +1,4 @@
-"""Pergamino con el nombre de cada carta de la Ruta: src/views/pergamino.svg y, en verde para el test de ruta aprobado, pergamino-verde.svg, a 4x para que se vea nítido.
+"""Pergamino con el nombre de cada carta de la Ruta: src/views/pergamino.svg y, en verde para el test de ruta aprobado, pergamino-verde.svg, y con los rollos amarillos para la carta que toca, pergamino-amarillo.svg, a 4x para que se vea nítido.
 Uso: python3 scripts/pergamino_ruta.py
 Se estira como marco (border-image, en route.css): los rollos y los bordes de arriba y abajo no se deforman, y el papel se alarga con el texto. Los cortes de CSS son L, R, T y B por 4."""
 from pathlib import Path
@@ -26,3 +26,8 @@ Path('src/views/pergamino.svg').write_text(svg + '\n')
 green = svg.replace(f'fill="{PAPER}"', 'fill="#8cc63f"', 1)
 for a, b in ((RED, '#5d9c22'), (DARK, '#457a16'), (LIGHT, '#7dba3c'), (SHADE, '#74ab30')): green = green.replace(a, b)
 Path('src/views/pergamino-verde.svg').write_text(green + '\n')
+
+# La carta que toca: rollos con el amarillo del nivel actual en el camino de niveles (#ffd84d, path.css)
+gold = svg
+for a, b in ((RED, '#ffd84d'), (DARK, '#dda928'), (LIGHT, '#ffee9f')): gold = gold.replace(a, b)
+Path('src/views/pergamino-amarillo.svg').write_text(gold + '\n')
