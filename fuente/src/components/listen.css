@@ -1,0 +1,27 @@
+/* Botones de escuchar (Listen.tsx). --d es el tamaño del redondo: encoge en pantallas bajas */
+.listen { --d: clamp(118px, 22dvh, 196px); display: flex; flex-direction: column; align-items: center; gap: 18px; margin: 10px 0 18px; }
+.listen-duo { position: relative; flex: none; }
+/* Tres dibujos (scripts/boton_escuchar.mjs): la base de madera, el canto de la tapa y la tapa, que sobresale --up. Hundida (al tocarla y mientras suena, `down`), baja y tapa el canto.
+   --mid: a qué altura de la base está el centro; --cap: lo que ocupa la tapa */
+.listen-btn { --up: 8%; position: relative; box-sizing: border-box; width: var(--d); height: var(--d); padding: 0; border: 0; border-radius: 50%; color: var(--ink); background: var(--base) center / 100% 100% no-repeat; -webkit-tap-highlight-color: transparent; }
+.listen-btn::before, .listen-cap { position: absolute; top: calc(var(--d) * (var(--mid) - var(--cap) / 2)); left: calc(var(--d) * (1 - var(--cap)) / 2); width: calc(var(--d) * var(--cap)); height: calc(var(--d) * var(--cap)); background: center / 100% 100% no-repeat; }
+.listen-btn::before { content: ''; background-image: var(--side); }
+.listen-cap { display: flex; flex-direction: column; align-items: center; justify-content: center; background-image: var(--top); transform: translateY(calc(var(--up) * -1)); transition: transform .28s cubic-bezier(.3, 1.9, .5, 1), filter .2s; }
+.listen-btn:is(:active, .down) .listen-cap { transform: none; filter: brightness(.94); transition: transform .09s ease-in, filter .09s; }
+.listen-play { --mid: .478; --cap: .84; --base: url(./icons/escuchar-base.webp); --side: url(./icons/escuchar-canto.webp); --top: url(./icons/escuchar-tapa.webp); display: block; font-weight: 700; font-size: clamp(13px, calc(var(--d) * .105 + var(--fs, 0px)), 24px); line-height: 1.2; }
+.listen-play .listen-cap { gap: calc(var(--d) * .035); }
+.listen-play .ico { width: calc(var(--d) * .31); height: calc(var(--d) * .31); transform: scale(1.2); }
+/* Fuera del redondo, abajo a la derecha (a 35°) y a 8 px de su borde: así «Escuchar» queda centrado. --r: de centro a centro */
+.listen-duo { --r: calc(var(--d) * .477 + 26.6px + 8px); --x: calc(var(--d) / 2 + var(--r) * .819 - 30px); --y: calc(var(--d) * .478 + var(--r) * .574 - 28px); margin-bottom: max(0px, calc(var(--y) + 62px - var(--d))); }
+.listen .listen-slow { --d: 60px; --up: 11%; --mid: .463; --cap: .78; --base: url(./icons/lento-base.webp); --side: url(./icons/lento-canto.webp); --top: url(./icons/lento-tapa.webp); position: absolute; left: var(--x); top: var(--y); }
+.listen-slow img { width: 34px; height: auto; }
+@media (prefers-reduced-motion: reduce) { .listen-cap { transition: none !important; } }
+/* Al corregir, deja sitio a la explicación */
+.quiz-pane:has(> .feedback) .listen { --d: 118px; }
+.listen-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 22px; }
+/* En pantallas bajas no quedan pegados a las respuestas */
+.quiz-body > .listen { padding-bottom: 8px; }
+/* Con el aviso de la voz debajo, más pequeño, para que se vean las respuestas */
+.listen:has(+ .notice) { --d: 118px; }
+.listen-links .link { margin: 0; font-size: max(13px, calc(15px + var(--fs, 0px))); }
+.listen-links .no-sound-help { margin: 0; }

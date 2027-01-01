@@ -103,8 +103,7 @@
 .full.test .pill-sign.long { display: block; align-content: center; font-size: min(42px, 9.4cqw, 5.2vh); line-height: 1.35; text-wrap: balance; }
 .full.test .pill-sign.long:has(ruby) { line-height: 1.75; }
 .pill-context { margin: 8px 0 0; text-align: center; font-weight: 500; font-size: max(14px, calc(17px + var(--fs, 0px))); line-height: 1.35; }
-.pill-listen { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
-.pill-listen .play:first-child { padding: 18px 28px; font-size: max(18px, calc(22px + var(--fs, 0px))); }
+.mini-pill .listen { flex: 1; justify-content: center; margin: 12px 0 0; }
 .full.test .panels { flex: 1 1 0; min-height: 0; margin: 14px 0 0; }
 .full.test .panels:has(+ .pill-sign) + .pill-sign { flex: none; margin-top: 12px; }
 .full.test .panels + .pill-sign.long { font-size: min(26px, 6cqw, 3.6vh); }
@@ -130,8 +129,6 @@
   .full.test .pill-options.stack .card { min-height: 40px; padding-block: 2px; font-size: max(14px, calc(15px + var(--fs, 0px))); }
   .full.test .pill-options.stack .card.ja { font-size: max(15px, calc(17px + var(--fs, 0px))); }
   .pill-options.pics .pic { height: min(32cqw, 14vh); }
-  .pill-listen { flex-flow: row wrap; }
-  .pill-listen .play, .pill-listen .play:first-child { padding: 12px 18px; font-size: max(15px, calc(18px + var(--fs, 0px))); }
 }
 .test .pill-options .card { text-wrap: balance; }
 /* En los reels, también lo de arriba va centrado */
@@ -153,15 +150,13 @@
 .mini-pill.full .pill-ask:has(.pics) .pill-sign:not(.long) { font-size: calc(min(80px, var(--fit) / var(--n), 9.5vh) * var(--sq, 1)); }
 .mini-pill.full.history .pill-sign:not(.long) { font-size: calc(min(96px, var(--fit) / var(--n), 14vh) * var(--sq, 1)); }
 .mini-pill.full.history .pill-sign:not(.long):has(.ro) { font-size: calc(min(80px, .8 * var(--fit) / var(--n), 12vh) * var(--sq, 1)); }
-.mini-pill.full .pill-listen { margin-top: 12px; }
 /* Una frase de una lección, en varias líneas y grande */
 .mini-pill.full.lesson .pill-sign.long { display: block; align-content: center; font-size: min(42px, 9.4cqw, 5.2vh); line-height: 1.75; text-wrap: balance; }
 .mini-pill.full .pill-sign.long:has(.ro) { line-height: 2; }
 /* Expresiones habituales: la frase manda, y debajo se puede volver a oír */
 .phrase .pill-text { gap: 0; }
-.phrase:has(.pill-sign) .pill-listen { order: 1; flex: none; flex-flow: row wrap; gap: 12px; }
-.phrase:has(.pill-sign) .pill-listen .play, .phrase:has(.pill-sign) .pill-listen .play:first-child { padding: 8px 16px; font-size: max(15px, calc(17px + var(--fs, 0px))); }
-.phrase:has(.pill-sign) .pill-listen .ico { width: 26px; height: 26px; }
+.phrase:has(.pill-sign) .listen { --d: clamp(106px, 15dvh, 124px); order: 1; flex: none; margin: 12px 0 0; }
+@media (max-height: 700px) { .phrase:has(.pill-sign) .listen { --d: 96px; margin-top: 4px; } .phrase:has(.pill-sign) .listen-play { font-size: 12px; } }
 .mini-pill.full.phrase .pill-sign.long { font-size: calc(min(42px, 9.4cqw, 5.2vh) * var(--sq, 1)); }
 /* Minijuegos (GameAct.tsx): el dibujo va sobre papel, encogido por MiniPill.tsx hasta caber, y el botón donde las respuestas */
 .gaming .pill-text { gap: 0; }
