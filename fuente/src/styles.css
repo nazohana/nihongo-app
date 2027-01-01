@@ -889,15 +889,14 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .puzzle { position: relative; display: block; width: 100%; aspect-ratio: 1; }
 .puzzle svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .puzzle.is-flying { z-index: 3; }
-/* Pieza nueva: a los 0,15 s crece sola desde el centro, casi sin girar, en 0,9 s; la cruza un brillo (hasta 1,65 s) y a los 1,9 s baja a su hueco en 1 s, mientras la piedra aparece detrás con un fundido.
+/* Pieza nueva: sale de la luz del dibujo de la tienda (.piece-shop, en stone.css), que dura 2 s. Desde ahí: a los 0,15 s aparece en blanco y coge su color; la cruza un brillo (hasta 1,65 s) y a los 1,9 s baja a su hueco en 1 s, mientras la piedra aparece detrás con un fundido.
    Mide 2,5 veces lo que la piedra, así que scale(1) son 2,5 veces su tamaño y scale(.4), el de su sitio. */
 .puzzle svg.piece-new { inset: auto; left: -75%; top: -75%; width: 250%; height: 250%; pointer-events: none; animation: piece-pop .9s cubic-bezier(.45, .1, .35, 1.25) .15s both, piece-place 1s cubic-bezier(.6, 0, .25, 1) 1.9s forwards; }
 .piece-shine { transform-box: fill-box; transform-origin: center; animation: piece-shine .6s ease-in-out 1.05s both; }
-@keyframes piece-pop {
-  from { transform: translate(var(--x), var(--y)) rotate(-12deg) scale(.04); opacity: 0; }
-  30% { opacity: 1; }
-  to { transform: translate(var(--x), var(--y)) rotate(0deg) scale(1); opacity: 1; }
-}
+@keyframes piece-pop { from { transform: translate(var(--x), var(--y)) scale(.72) rotate(-4deg); opacity: 0; } 35% { opacity: 1; } to { transform: translate(var(--x), var(--y)) scale(1) rotate(0deg); } }
+/* Sale de la luz en blanco y coge su color */
+.piece-cool { animation: piece-cool .8s ease-in .2s both; }
+@keyframes piece-cool { to { opacity: 0; } }
 @keyframes piece-shine { from { transform: translateX(0) skewX(-20deg); } to { transform: translateX(135px) skewX(-20deg); } }
 @keyframes piece-place { from { transform: translate(var(--x), var(--y)) scale(1); } to { transform: translate(var(--home-x), var(--home-y)) scale(.4); } }
 .is-flying .stone-look:not(:has(> .piece-new)) > svg { opacity: 0; }
@@ -907,7 +906,7 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .party-body:has(.stone) > * { transition: opacity .4s ease; }
 .party-body:has(.is-flying) > :not(.is-flying, :has(.is-flying)) { opacity: 0; transition: none; }
 /* Mientras se mueven, la pieza y las perlas pueden salirse del texto del premio */
-.party-body:has(.piece-new, .is-falling) { overflow: visible; }
+.party-body:has(.piece-new, .piece-shop, .is-falling) { overflow: visible; }
 .puzzle-row { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 12px 0; text-align: center; text-wrap: balance; }
 /* Va en una tarjeta como las demás, no en una sección abierta */
 .card-section.puzzle-card { margin: 0 0 24px; padding: 16px 18px 18px; border: var(--border); border-radius: var(--round-card); background: var(--card); box-shadow: var(--shadow); }
