@@ -1,0 +1,15 @@
+/* Relatos de «Mitología e historia de Japón», en el pergamino de comic.css: el dibujo, grande, como una estampa pegada en el papel, y el texto seguido, para leer */
+.legend-head { margin-bottom: 14px; text-align: center; }
+.legend-head > span { color: #8c2a1c; font-weight: 700; font-size: max(13px, calc(15px + var(--fs, 0px))); }
+.legend-head h1 { margin: 2px 0 0; font-size: max(20px, calc(27px + var(--fs, 0px))); line-height: 1.2; text-wrap: balance; }
+.legend-head p { margin: 2px 0 0; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.8; }
+.legend-pic { display: block; box-sizing: border-box; width: min(100%, 44vh); aspect-ratio: 1; margin: 0 auto 16px; border: 5px solid #f8eed8; outline: 1.5px solid #2b1d14; border-radius: 1px; box-shadow: 0 3px 10px rgb(60 35 15 / .35); }
+.is-first .legend-pic { width: min(100%, 30vh); }
+.legend-text { margin: 0 auto; max-width: 30em; font-size: max(15px, calc(19px + var(--fs, 0px))); line-height: 1.55; text-wrap: pretty; }
+/* La primera letra, grande, como en un libro */
+.legend-text.is-start::first-letter { float: left; margin: 4px 8px 0 0; color: #a3301f; font: var(--font-big); font-size: 3.1em; line-height: .78; }
+.legend .tale-title { line-height: 1.25; }
+.legend-names { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.legend-names li { display: grid; padding: 8px 14px 10px; border: var(--border); border-radius: 4px; background: var(--card); box-shadow: var(--shadow); font-size: max(13px, calc(16px + var(--fs, 0px))); line-height: 1.35; }
+.legend-names li > :first-child { font-size: max(16px, calc(24px + var(--fs, 0px))); line-height: 1.7; }
+.legend-when { margin: 16px 0 0; text-align: center; font-size: max(13px, calc(15px + var(--fs, 0px))); line-height: 1.4; }

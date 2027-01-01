@@ -93,6 +93,8 @@ export interface QuizSpec {
   spares?: Record<string, Activity>
   /** Historieta que se lee antes del quiz (components/Comic.tsx) */
   comic?: Comic
+  /** Mito o episodio de la historia que se lee antes de sus preguntas (components/Legend.tsx) */
+  legend?: string
 }
 
 const streakOf = (s: Pick<State, 'days' | 'pearls'>) => { const { days, saved } = doneOf(s); return streakDays(days, saved) }

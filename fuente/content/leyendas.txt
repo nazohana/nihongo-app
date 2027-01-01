@@ -1,0 +1,202 @@
+// Mitología e historia de Japón: lecciones en español que se leen como un cuento (src/lib/legends.ts).
+// @id|mito o historia|título|en japonés|de dónde sale o cuándo pasó|resumen para su tarjeta
+// 1 a 6|texto de cada página; su dibujo es public/leyendas/<id>-<número>.webp (scripts/leyendas.py)
+// +nombre en japonés|cómo se dice|quién o qué es        de 3 a 5, para la última página
+// ?pregunta|respuesta|falsa|falsa|falsa|explicación|dibujo     4; el dibujo es el número de una página que no dé la respuesta, que se puedan responder con lo leído. Ninguna falsa puede valer también
+// Los mitos siguen el Kojiki (712). Donde las crónicas no se ponen de acuerdo o es leyenda, el texto lo dice. No cambies los id.
+// Al terminar, desde fuente/: node scripts/revisar_leyendas.mjs
+
+@izanagi|mito|El nacimiento de las islas|国生{くにう}み|Kojiki, año 712|Dos dioses crean Japón con una lanza, y uno de ellos baja al país de los muertos a buscar al otro.
+1|Al principio, la tierra era joven y flotaba como aceite sobre el agua. Los dioses más antiguos llamaron a una pareja, Izanagi e Izanami, y les dieron una lanza cubierta de joyas. De pie en el puente flotante del cielo, la hundieron en el mar oscuro y lo removieron despacio.
+2|Al sacar la lanza, la sal que goteaba de la punta se amontonó y se hizo isla. Los dos bajaron a vivir en ella y se casaron. De su unión nacieron las demás islas de Japón y, después, los dioses del viento, de los árboles, de las montañas y de los ríos.
+3|El último en nacer fue el dios del fuego. Sus llamas quemaron a Izanami, que enfermó y murió. Izanagi lloró tendido junto a ella, y hasta de sus lágrimas nació una diosa. Como no soportaba su ausencia, decidió ir a buscarla a Yomi, el país de los muertos.
+4|«Ya he comido la comida de este lugar», dijo ella desde las sombras. «Pediré permiso para volver, pero no me mires». Izanagi esperó y esperó. Al final rompió un diente de su peine, le prendió fuego y miró. Lo que vio ya no era su esposa, sino un cuerpo que se deshacía.
+5|Izanagi huyó, aterrado, y ella, humillada, mandó tras él a las furias de Yomi. Él las detuvo lanzándoles tres melocotones y cerró la salida con una roca enorme. Desde el otro lado, Izanami juró matar a mil personas cada día. «Entonces yo haré nacer a mil quinientas», respondió él.
+6|Para limpiarse de la muerte, Izanagi se bañó en un río. Al lavarse el ojo izquierdo nació Amaterasu, el sol; del ojo derecho, Tsukuyomi, la luna; y de la nariz, Susanoo, la tormenta. Por eso, en los santuarios, uno todavía se lava las manos y la boca antes de rezar.
++伊邪那岐{いざなぎ}|Izanagi|el dios que creó las islas
++伊邪那美{いざなみ}|Izanami|su esposa, que murió al dar a luz al fuego
++黄泉{よみ}|Yomi|el país de los muertos
++禊{みそぎ}|misogi|purificarse con agua
+?¿Con qué removieron el mar Izanagi e Izanami?|Con una lanza|Con un remo|Con una espada|Con una rama de pino|De las gotas de sal que cayeron de la lanza se formó la primera isla.|2
+?¿Por qué murió Izanami?|Se quemó al nacer el dios del fuego|Se ahogó en el mar|La mató una serpiente|Comió un melocotón envenenado|El dios del fuego fue el último hijo que tuvieron juntos.|1
+?¿Qué le pidió Izanami a su esposo en Yomi?|Que no la mirara|Que le llevara comida|Que apagara el sol|Que cantara para ella|Él no aguantó la espera, encendió un diente de su peine y la miró.|4
+?¿De dónde nació Amaterasu?|Del ojo izquierdo de Izanagi|De la punta de la lanza|De una roca|De una lágrima de Izanami|Nació cuando él se lavó en el río. Del ojo derecho salió la luna y de la nariz, la tormenta.|6
+
+@cueva|mito|El día que se apagó el sol|天岩戸{あまのいわと}|Kojiki, año 712|Amaterasu, la diosa del sol, se encierra en una cueva y los dioses traman cómo hacerla salir.
+1|Amaterasu, la diosa del sol, gobernaba el cielo. Un día subió a verla su hermano Susanoo, el dios de las tormentas. Ganó una apuesta contra ella y, borracho de victoria, perdió el control: rompió los diques de los arrozales, ensució el palacio y causó la muerte de una tejedora.
+2|Amaterasu, que hasta entonces lo había disculpado, sintió miedo y pena. Entró en la cueva celestial, corrió la roca que hacía de puerta y se encerró. Con ella se fue toda la luz, en el cielo y en la tierra.
+3|La noche no terminaba nunca y en la oscuridad despertaron toda clase de desgracias. Ocho millones de dioses se reunieron en el lecho seco de un río para decidir qué hacer. Habló Omoikane, el más sabio: no se podía obligar a salir al sol, pero sí despertar su curiosidad.
+4|Hicieron cantar a los gallos, como si fuera a amanecer. Delante de la cueva plantaron un árbol sagrado, y de sus ramas colgaron un collar de joyas curvas y un gran espejo de bronce. Después encendieron hogueras.
+5|Entonces la diosa Uzume se subió a un barreño puesto boca abajo y bailó. Golpeaba con los pies, cada vez más fuerte, y su baile era tan atrevido que los dioses estallaron en una carcajada que hizo temblar el cielo. «¿De qué se ríen, si están a oscuras?», se preguntó Amaterasu.
+6|«Celebramos que hay una diosa más brillante que tú», le dijo Uzume. Amaterasu abrió una rendija y se vio a sí misma en el espejo. Cuando se asomó un poco más, el dios más fuerte la tomó de la mano y la sacó. La luz volvió al mundo, y Susanoo fue expulsado del cielo.
++天照大神{あまてらすおおみかみ}|Amaterasu|la diosa del sol, antepasada de los emperadores según el mito
++須佐之男{すさのお}|Susanoo|su hermano, el dios de las tormentas
++八百万{やおよろず}の神{かみ}|yaoyorozu no kami|«ocho millones de dioses», es decir, incontables
++鏡{かがみ}|kagami|espejo
+?¿Por qué se encerró Amaterasu en la cueva?|Por los destrozos de su hermano|Por perder una batalla|Por orden de su padre|Por miedo a la luna|Susanoo rompió los arrozales y causó la muerte de una tejedora.|2
+?¿Qué hizo Uzume delante de la cueva?|Bailar sobre un barreño|Romper la roca|Disparar flechas|Tocar la flauta|Su baile hizo reír a todos los dioses, y la risa despertó la curiosidad de Amaterasu.|3
+?¿Qué colgaron los dioses del árbol sagrado?|Un espejo y un collar de joyas|Una espada y un abanico|Campanas y farolillos|Arcos y flechas|Al abrir, Amaterasu vio su propio reflejo en el espejo.|6
+?¿Qué le pasó a Susanoo al final?|Lo expulsaron del cielo|Lo encerraron en la cueva|Lo nombraron rey del cielo|Se convirtió en gallo|Su historia sigue en la tierra, con la serpiente de ocho cabezas.|1
+
+@orochi|mito|La serpiente de ocho cabezas|八岐大蛇{やまたのおろち}|Kojiki, año 712|Expulsado del cielo, Susanoo promete salvar a una joven de un monstruo que ocupa ocho valles.
+1|Desterrado del cielo, Susanoo llegó a la región de Izumo. Por el río bajaban unos palillos, así que arriba tenía que vivir alguien. Encontró a dos ancianos que lloraban junto a su hija, Kushinada. «Teníamos ocho hijas», le contaron. «Cada año viene una serpiente y se lleva a una. Ella es la última».
+2|Se llamaba Yamata no Orochi. Tenía ocho cabezas y ocho colas, los ojos rojos como brasas y el lomo cubierto de musgo y de cedros. Era tan larga que ocupaba ocho valles y ocho colinas.
+3|Susanoo les dijo quién era y pidió casarse con Kushinada. Los padres aceptaron. Para protegerla, la convirtió en un peine y se lo puso en el pelo: así la llevaría con él durante toda la batalla.
+4|Después mandó preparar un sake muy fuerte, destilado ocho veces, y levantar una valla con ocho puertas. En cada puerta colocaron una cuba llena hasta el borde. Y se sentaron a esperar.
+5|Orochi llegó como una tormenta, olió el sake y metió una cabeza en cada cuba. Bebió hasta caer dormida. Entonces Susanoo sacó la espada y la fue cortando en pedazos, y el río bajó teñido de rojo.
+6|Al llegar a una de las colas, su espada se melló. Dentro había otra, espléndida: la futura Kusanagi. Susanoo se la regaló a su hermana Amaterasu para hacer las paces. Con el espejo y la joya de la cueva, es uno de los tres tesoros sagrados de los emperadores de Japón.
++八岐大蛇{やまたのおろち}|Yamata no Orochi|la serpiente de ocho cabezas
++出雲{いずも}|Izumo|región de la actual prefectura de Shimane
++櫛{くし}|kushi|peine
++草薙剣{くさなぎのつるぎ}|Kusanagi no tsurugi|la espada que salió de la cola
++三種{さんしゅ}の神器{じんぎ}|sanshu no jingi|los tres tesoros: espejo, espada y joya
+?¿Cuántas cabezas tenía Yamata no Orochi?|Ocho|Tres|Siete|Doce|También tenía ocho colas, y ocupaba ocho valles y ocho colinas.|1
+?¿Cómo protegió Susanoo a Kushinada?|La convirtió en un peine|La escondió en una cueva|La mandó al cielo|La vistió de guerrero|Se puso el peine en el pelo y la llevó con él a la batalla.|4
+?¿Cómo venció a la serpiente?|La emborrachó con sake|La encerró tras una roca|La ahogó en el río|La cegó con un espejo|Cada cabeza bebió de una cuba hasta que la serpiente se quedó dormida.|2
+?¿Qué había dentro de la cola?|Una espada|Una joya|Un espejo|Una corona|Es Kusanagi, uno de los tres tesoros sagrados.|5
+
+@inaba|mito|La liebre blanca de Inaba|因幡{いなば}の白兎{しろうさぎ}|Kojiki, año 712|Una liebre tramposa aprende una lección, y el menos importante de los hermanos demuestra ser el mejor.
+1|En una isla frente a la costa de Inaba vivía una liebre blanca que soñaba con cruzar el mar. No sabía nadar y no tenía barca. Pero tenía una idea.
+2|«Seguro que mi familia es más grande que la vuestra», les dijo a los wani, los tiburones. «Poneos en fila hasta la otra orilla y os cuento». Fue saltando de lomo en lomo y, justo antes de llegar, se le escapó la risa: «¡Os he engañado!». El último la atrapó y le arrancó la piel.
+3|Pasaron por allí ochenta príncipes hermanos que iban a pedir la mano de la princesa Yagami. «Báñate en el mar y sécate al viento», le aconsejaron, por burlarse. La liebre obedeció. La sal se secó, la piel se le agrietó y el dolor fue aún peor.
+4|Mucho más atrás venía otro hermano, Ōkuninushi, cargado con el equipaje de todos en un saco enorme. Fue el único que se agachó a preguntarle por qué lloraba.
+5|«Lávate con agua dulce en la boca del río», le dijo, «y túmbate sobre flores de espadaña». La liebre lo hizo, y le volvió a crecer el pelo, blanco como antes. Hay quien ve en este consejo una de las primeras recetas médicas de Japón.
+6|«No serán tus hermanos quienes se casen con la princesa, aunque tú lleves el saco», le anunció la liebre. Y así fue: Yagami los rechazó a todos y lo eligió a él. Ōkuninushi llegó a ser el gran señor de Izumo, y a su santuario se va todavía hoy a pedir suerte en el amor.
++兎{うさぎ}|usagi|liebre o conejo
++鰐{わに}|wani|en el mito, tiburones; hoy significa «cocodrilo»
++大国主{おおくにぬし}|Ōkuninushi|dios de Izumo y de los buenos encuentros
++縁結{えんむす}び|enmusubi|unir a las personas; la suerte en el amor
+?¿Cómo cruzó la liebre el mar?|Saltando sobre tiburones|En una barca|A nado|Sobre una tortuga|Les dijo que quería contarlos, pero solo quería usarlos de puente.|1
+?¿Qué pasó cuando siguió el consejo de los hermanos?|Le dolió todavía más|Se curó|Se convirtió en princesa|Se volvió negra|El agua salada y el viento le agrietaron la piel.|3
+?¿Por qué iba Ōkuninushi detrás de los demás?|Cargaba con el equipaje de todos|Era muy viejo|Se había perdido|Estaba herido|Sus hermanos lo trataban como a un criado.|5
+?¿A quién eligió la princesa Yagami?|A Ōkuninushi|Al hermano mayor|A la liebre|A ninguno|Tal como le había anunciado la liebre.|4
+
+@sakuya|mito|La flor y la roca|木花咲耶姫{このはなさくやひめ}|Kojiki, año 712|El nieto del sol elige entre dos hermanas, y por su elección la vida humana es breve.
+1|Amaterasu envió a su nieto Ninigi a gobernar la tierra. Le entregó el espejo, la joya y la espada. Ninigi abrió las nubes, bajó por el puente del cielo y se posó en la cima del monte Takachiho, en Kyūshū.
+2|Un día, junto al mar, vio a una joven tan hermosa que le pidió matrimonio allí mismo. Era Konohanasakuya, la princesa que hace florecer los árboles, hija del dios de las montañas.
+3|El padre, encantado, no le mandó una esposa, sino dos: Sakuya y su hermana mayor, Iwanaga, la princesa de la roca. Pero a Ninigi la mayor le pareció fea, y la devolvió a su casa.
+4|El dios de las montañas se entristeció. «Con Iwanaga, vuestra vida habría sido firme y eterna como la roca. Con Sakuya florecerá, pero caerá pronto, como las flores». Por eso, dice el mito, ni siquiera los emperadores viven para siempre.
+5|Sakuya quedó embarazada en una sola noche, y Ninigi dudó de que el hijo fuera suyo. Ofendida, ella se encerró en una cabaña sin puertas y le prendió fuego. «Si es hijo de un dios, no le pasará nada». Entre las llamas nacieron tres niños sanos.
+6|Hoy Sakuya es la diosa del monte Fuji. Se la venera en los santuarios Sengen, al pie del volcán, y se le pide protección contra el fuego y un buen parto. Y cada primavera los cerezos recuerdan su historia: lo más bello es también lo que menos dura.
++木花咲耶姫{このはなさくやひめ}|Konohanasakuya-hime|la princesa de las flores
++石長姫{いわながひめ}|Iwanaga-hime|la princesa de la roca
++瓊瓊杵{ににぎ}|Ninigi|el nieto de Amaterasu
++桜{さくら}|sakura|cerezo y su flor
+?¿Quién era Ninigi?|El nieto de Amaterasu|El hijo de Susanoo|El dios del monte Fuji|El rey del mar|Bajó del cielo para gobernar la tierra.|1
+?¿Qué habría tenido Ninigi con Iwanaga?|Una vida eterna|Muchas riquezas|Un reino en el mar|Poder sobre el fuego|Iwanaga es la roca, que no cambia. Sakuya es la flor, que cae.|3
+?¿Cómo demostró Sakuya que decía la verdad?|Dio a luz entre las llamas|Subió al monte Fuji|Cruzó el mar a pie|Hizo florecer una roca|Sus tres hijos nacieron sanos en la cabaña incendiada.|2
+?¿De qué montaña es diosa Sakuya?|Del monte Fuji|Del monte Takachiho|Del monte Aso|Del monte Kōya|Se la venera en los santuarios Sengen.|5
+
+@hoori|mito|El palacio del fondo del mar|海幸山幸{うみさちやまさち}|Kojiki, año 712|Un cazador pierde el anzuelo de su hermano y baja a buscarlo al reino del dios del mar.
+1|De los hijos que nacieron en el fuego, Hoderi era pescador y Hoori, cazador. «Cambiemos por un día», pidió el pequeño. El mayor no quería, pero acabó por cederle su anzuelo, y Hoori le dejó el arco.
+2|Hoori no pescó nada y, además, un pez se llevó el anzuelo. Rompió su espada para hacerle quinientos nuevos, y luego mil. Su hermano no los quiso: «Devuélveme el mío». Hoori se quedó llorando en la orilla.
+3|Un viejo dios de las mareas se apiadó de él. Trenzó una barca de bambú, sin una sola rendija, y le enseñó el camino. Así llegó Hoori al palacio de Watatsumi, el dios del mar, con sus tejados como escamas de pez.
+4|Se sentó en un árbol, sobre el pozo de la entrada, y allí lo encontró la princesa Toyotama. Se miraron y se enamoraron. Se casaron, y Hoori vivió tres años bajo el mar sin acordarse de nada.
+5|Una noche suspiró al recordar el anzuelo. El dios del mar llamó a todos los peces, grandes y pequeños. El besugo llevaba tiempo sin poder comer: tenía algo clavado en la garganta. Era el anzuelo.
+6|El dios del mar le dio también dos joyas, una que hace subir la marea y otra que la hace bajar. Cuando Hoderi lo atacó, Hoori levantó el mar y su hermano pidió perdón. De Hoori y Toyotama desciende, según el mito, Jinmu, el primer emperador de Japón.
++海幸彦{うみさちひこ}|Umisachihiko|«el que vive del mar»: Hoderi, el pescador
++山幸彦{やまさちひこ}|Yamasachihiko|«el que vive del monte»: Hoori, el cazador
++鯛{たい}|tai|besugo, el pez de las celebraciones
++釣{つ}り針{ばり}|tsuribari|anzuelo
+?¿Qué perdió Hoori?|El anzuelo de su hermano|Su arco|Una joya del mar|La barca de bambú|Le ofreció otros mil, pero su hermano quería el suyo.|2
+?¿Dónde estaba el anzuelo?|En la garganta de un besugo|En el pozo del palacio|En la barca|En la corona del dios del mar|Por eso el besugo no podía comer.|3
+?¿Cuánto tiempo vivió Hoori bajo el mar?|Tres años|Tres días|Cien años|Una noche|Se casó con la princesa Toyotama y se olvidó de todo.|4
+?¿Qué podían hacer las dos joyas?|Subir y bajar la marea|Encender y apagar el fuego|Dar y quitar el sueño|Traer el día y la noche|Con ellas venció a su hermano.|5
+
+@himiko|historia|Himiko, la reina chamana|卑弥呼{ひみこ}|Siglo III, época Yayoi|La primera reina de Japón de la que se tiene noticia casi no se dejaba ver.
+1|Hace unos mil ochocientos años, Japón no era un país, sino muchos reinos pequeños. En las islas aún no se escribía, así que lo que sabemos viene de una crónica china. Cuenta que los reinos lucharon entre sí durante años y que nadie lograba mandar sobre los demás.
+2|Cansados de la guerra, se pusieron de acuerdo en algo insólito: eligieron como reina a una mujer, Himiko, del reino de Yamatai. Según la crónica, dominaba «el camino de los espíritus» y con él fascinaba a la gente. Con ella llegó la paz.
+3|Himiko vivía encerrada en un palacio con torres y empalizadas, siempre vigilado. La servían mil mujeres. No se casó, y pocos llegaron a verla. Su hermano menor la ayudaba a gobernar, y un solo hombre le llevaba la comida y transmitía sus palabras.
+4|Hacia el año 239 envió embajadores al reino chino de Wei. Fue un viaje larguísimo, por mar y por tierra, hasta la capital, Luoyang. Llevaban telas y diez esclavos como tributo.
+5|El emperador de Wei la reconoció como «reina de Wa, amiga de Wei». Le mandó un sello de oro y cien espejos de bronce. El sello no ha aparecido nunca, y quien lo encuentre resolverá uno de los grandes misterios de la arqueología.
+6|Himiko murió hacia el 248 y la enterraron bajo un túmulo de cien pasos de ancho. Le sucedió un rey, pero volvió la guerra, hasta que subió al trono Toyo, o Iyo, una pariente suya de trece años. Aún no se sabe dónde estaba Yamatai: unos dicen que en Kyūshū y otros, que cerca de Nara.
++卑弥呼{ひみこ}|Himiko|la reina de Yamatai
++邪馬台国{やまたいこく}|Yamataikoku|su reino, aún sin localizar
++弥生時代{やよいじだい}|Yayoi jidai|la época Yayoi, la del cultivo del arroz
++銅鏡{どうきょう}|dōkyō|espejo de bronce
+?¿Cómo sabemos de la existencia de Himiko?|Por una crónica china|Por su diario|Por una canción|Por una pintura japonesa|En Japón todavía no se escribía.|3
+?¿Para qué eligieron reina a Himiko?|Para acabar con la guerra|Para conquistar China|Para construir barcos|Para enseñar a escribir|Los reinos llevaban años luchando entre sí.|2
+?¿Qué le envió el emperador de Wei?|Un sello de oro y cien espejos|Mil caballos|Una espada sagrada|Un barco de guerra|El sello no se ha encontrado nunca.|4
+?¿Dónde estaba Yamatai?|No se sabe con seguridad|En Tokio|En Hokkaidō|En Okinawa|Se discute entre el norte de Kyūshū y la zona de Nara.|6
+
+@genji|historia|La dama que escribió una novela|紫式部{むらさきしきぶ}|Hacia el año 1000, época Heian|Murasaki Shikibu, dama de la corte, escribe una de las primeras novelas del mundo.
+1|En Kioto, hacia el año 980, un erudito enseñaba chino clásico a su hijo. Detrás de un panel, su hija escuchaba y aprendía más deprisa que él. «¡Qué lástima que no haya nacido hombre!», suspiraba el padre. El chino era cosa de hombres.
+2|No sabemos su verdadero nombre: la llamamos Murasaki Shikibu. Se casó, tuvo una hija y, a los dos o tres años de la boda, su marido murió. Para llenar la soledad, empezó a escribir. Y no en chino, sino en hiragana, la escritura que usaban las mujeres.
+3|Cuenta una leyenda que se retiró al templo de Ishiyama y que una noche, al ver la luna llena reflejada en el lago Biwa, le vino a la cabeza la historia entera. Era la vida de un hijo del emperador, tan bello que lo llamaban «el príncipe resplandeciente».
+4|Los capítulos pasaron de mano en mano, copiados a pincel. Su fama la llevó a palacio, al servicio de la emperatriz Shōshi, y allí siguió escribiendo. Las damas esperaban cada entrega. El propio emperador se la hizo leer en voz alta.
+5|«La historia de Genji» tiene cincuenta y cuatro capítulos y unos cuatrocientos personajes. Habla de amores, de celos y de política, pero sobre todo del paso del tiempo: de la tristeza suave de ver que todo lo bello se acaba. En japonés se llama «mono no aware».
+6|Muchos la consideran la primera novela de la historia. Más de mil años después se sigue leyendo, y ha dado pinturas, obras de teatro, películas y manga. De aquella corte apenas queda nada. De la niña que escuchaba detrás de un panel, queda todo.
++紫式部{むらさきしきぶ}|Murasaki Shikibu|la autora
++源氏物語{げんじものがたり}|Genji monogatari|«La historia de Genji»
++平安時代{へいあんじだい}|Heian jidai|la época Heian, de 794 a 1185
++物{もの}の哀{あわ}れ|mono no aware|la emoción ante lo que no dura
+?¿Cómo aprendió chino Murasaki Shikibu?|Escuchando las clases de su hermano|En un viaje a China|Con un monje|Con la emperatriz|En aquella época, el chino clásico se enseñaba a los hombres.|4
+?¿Por qué empezó a escribir?|Para llenar la soledad al quedarse viuda|Por orden del emperador|Para ganar dinero|Para aprender hiragana|Su marido murió a los dos o tres años de la boda.|2
+?¿Quién es Genji?|El hijo de un emperador|Un samurái|Un monje|El padre de la autora|Lo llamaban «el príncipe resplandeciente».|5
+?¿En qué escritura se escribió la novela?|En hiragana|En chino clásico|En letras latinas|En katakana|Era la escritura que usaban las mujeres de la corte.|3
+
+@genpei|historia|La caída de los Taira|源平合戦{げんぺいかっせん}|1180-1185, final de la época Heian|Dos clanes de samuráis se disputan Japón, hasta una última batalla en el mar.
+1|En el siglo XII, los guerreros empezaron a mandar más que los nobles. Taira no Kiyomori, jefe de los Taira, llegó a gran ministro y sentó a su nieto en el trono. «Quien no es de los Taira no es nadie», decía uno de los suyos. Pero sus rivales, los Minamoto, se levantaron en 1180.
+2|Kiyomori murió de fiebres en 1181. Los Taira, con sus estandartes rojos, se hicieron fuertes en Ichi-no-Tani, entre la montaña y el mar. El joven general Minamoto no Yoshitsune los sorprendió, según se cuenta, bajando a caballo por un precipicio que parecía imposible.
+3|En Yashima, los Taira colgaron un abanico del mástil de un barco y retaron al enemigo a acertarle. Nasu no Yoichi entró con su caballo en el agua, esperó a que amainara el viento y disparó. El abanico voló por el aire, y aplaudieron los dos bandos.
+4|La última batalla fue en el mar, en el estrecho de Dan-no-ura, en la primavera de 1185. Por la mañana la corriente ayudaba a los Taira. Después cambió de sentido y empujó sus barcos hacia los estandartes blancos de los Minamoto.
+5|Se cuenta que Yoshitsune, perseguido por el guerrero más temible de los Taira, escapó saltando de barco en barco, ocho seguidos, con la armadura puesta. En Japón, «el salto de ocho barcos» sigue siendo sinónimo de una hazaña.
+6|Al verse perdidos, los Taira se arrojaron al mar, y con ellos desapareció el emperador niño, Antoku. Los pescadores dicen que sus almas viven en los cangrejos heike, que llevan en el caparazón la cara de un samurái enfadado. Siete años después, Minamoto no Yoritomo era sogún.
++平家{へいけ}|Heike|el clan Taira, de estandartes rojos
++源氏{げんじ}|Genji|el clan Minamoto, de estandartes blancos
++源義経{みなもとのよしつね}|Minamoto no Yoshitsune|el general que ganó la guerra
++扇{おうぎ}|ōgi|abanico plegable
++将軍{しょうぐん}|shōgun|jefe militar que gobernaba el país
+?¿De qué color eran los estandartes de los Taira?|Rojos|Blancos|Azules|Negros|Los de los Minamoto eran blancos.|4
+?¿Qué hizo famoso a Nasu no Yoichi?|Acertar a un abanico con una flecha|Bajar un precipicio a caballo|Saltar ocho barcos|Capturar al emperador|Disparó desde su caballo, dentro del agua.|1
+?¿Qué cambió la batalla de Dan-no-ura?|La corriente del mar|Una nevada|La llegada de los mongoles|Un eclipse|Al girar, empujó a los Taira hacia el enemigo.|5
+?¿Qué se dice de los cangrejos heike?|Que llevan las almas de los Taira|Que dan buena suerte|Que guardan la espada del emperador|Que predicen los tifones|Su caparazón recuerda la cara de un samurái enfadado.|6
+
+@mongoles|historia|El viento de los dioses|元寇{げんこう}|1274 y 1281, época Kamakura|El imperio más grande del mundo intenta invadir Japón dos veces.
+1|En el siglo XIII, los mongoles dominaban desde Corea hasta las puertas de Europa. Su gran kan, Kublai, miró hacia las islas del este y mandó una carta: o Japón le rendía homenaje, o habría guerra.
+2|La carta llegó en 1268, y ese mismo año Hōjō Tokimune se convirtió en regente, el hombre que mandaba de verdad en Japón. Tenía dieciséis años. No contestó. Llegaron más enviados, y tampoco contestó. Mandó vigilar la costa de Kyūshū y esperó.
+3|En 1274, cientos de barcos llegaron a la bahía de Hakata. Los samuráis estaban acostumbrados a presentarse y luchar uno contra uno. Los mongoles avanzaban en grupo, al son de los tambores, y lanzaban bombas que los japoneses no habían visto nunca. Pero enseguida se retiraron, y muchos barcos se perdieron en el regreso.
+4|Llegaron nuevos embajadores, y Tokimune los mandó ejecutar. Ya no había vuelta atrás. Los samuráis levantaron a lo largo de la bahía un muro de piedra de unos veinte kilómetros. Todavía se conservan tramos entre los pinos de Fukuoka.
+5|En 1281 llegó una de las mayores flotas de la historia: según las crónicas, unos ciento cuarenta mil hombres. El muro les impidió desembarcar en la bahía. De noche, los samuráis se acercaban en barcas pequeñas y abordaban los barcos enemigos. Así pasaron casi dos meses.
+6|Entonces, en agosto, un tifón destrozó la flota. En Japón lo llamaron «kamikaze», el viento de los dioses. Pero la victoria salió cara: no había tierras que repartir entre los guerreros, y el descontento acabó, medio siglo después, con el gobierno de Kamakura.
++元寇{げんこう}|Genkō|las invasiones mongolas
++神風{かみかぜ}|kamikaze|«viento de los dioses»
++北条時宗{ほうじょうときむね}|Hōjō Tokimune|el regente que resistió
++鎌倉時代{かまくらじだい}|Kamakura jidai|la época Kamakura, de 1185 a 1333
+?¿Qué hizo Hōjō Tokimune con la carta de Kublai?|No contestarla|Aceptar sus condiciones|Viajar a hablar con él|Ofrecerle oro|Mandó vigilar la costa y esperó.|1
+?¿Qué sorprendió a los samuráis en 1274?|Las bombas|Los elefantes|Los castillos flotantes|Las armaduras de oro|Además, los mongoles luchaban en grupo y no uno contra uno.|5
+?¿Qué construyeron para defenderse?|Un muro de piedra en la costa|Un castillo en una isla|Un canal|Una cadena entre dos montes|Medía unos veinte kilómetros y aún quedan tramos.|3
+?¿Qué significa «kamikaze»?|Viento de los dioses|Muro de piedra|Gran ola|Guerrero valiente|Así llamaron al tifón que destruyó la flota en 1281.|6
+
+@unificadores|historia|Tres hombres y un cuco|天下統一{てんかとういつ}|1560-1603, final de las guerras civiles|Nobunaga, Hideyoshi e Ieyasu unen un país roto, cada uno a su manera.
+1|Durante más de un siglo, Japón fue un campo de batalla entre señores feudales. Tres hombres lo unieron. Unos versos muy famosos, escritos mucho después, los retratan ante un cuco que no canta: «Si no canta, lo mato», dice Nobunaga. «Haré que cante», dice Hideyoshi. «Esperaré a que cante», dice Ieyasu.
+2|Oda Nobunaga era tan raro de joven que lo llamaban «el tonto de Owari». En 1560, un señor mucho más poderoso invadió sus tierras. Nobunaga aprovechó un aguacero y atacó por sorpresa con unos tres mil hombres. Ganó, y todo Japón aprendió su nombre.
+3|Entendió antes que nadie el valor de las armas de fuego, que habían llegado con los portugueses. En Nagashino, en 1575, sus tiradores, protegidos tras una empalizada, frenaron a la caballería más temida del país.
+4|En 1582 dormía en Kioto, en el templo Honnō-ji, con muy pocos hombres. Uno de sus generales, Akechi Mitsuhide, rodeó el templo al amanecer. Nobunaga murió entre las llamas. Nunca se ha sabido con certeza por qué lo traicionó.
+5|Toyotomi Hideyoshi, de familia humilde, lo vengó a los pocos días y ocupó su lugar. Construyó el castillo de Osaka y en 1590 ya mandaba en todo el país. Para que nadie subiera como él, quitó las espadas a los campesinos. Murió en 1598, con un heredero de cinco años.
+6|Tokugawa Ieyasu había sabido esperar. En 1600, entre la niebla de Sekigahara, venció en la batalla que lo decidió todo, y en 1603 fue nombrado sogún. Instaló su gobierno en un pueblo llamado Edo, hoy Tokio. Su familia mandaría más de doscientos sesenta años.
++織田信長{おだのぶなが}|Oda Nobunaga|el que empezó
++豊臣秀吉{とよとみひでよし}|Toyotomi Hideyoshi|el que unió el país
++徳川家康{とくがわいえやす}|Tokugawa Ieyasu|el que fundó el sogunato de Edo
++時鳥{ほととぎす}|hototogisu|el cuco de los versos
++戦国時代{せんごくじだい}|Sengoku jidai|la época de los estados en guerra
+?En los versos, ¿quién espera a que el cuco cante?|Ieyasu|Nobunaga|Hideyoshi|Mitsuhide|Los versos resumen su carácter: la paciencia.|1
+?¿Cómo murió Nobunaga?|Traicionado por uno de sus generales|De viejo|En la batalla de Sekigahara|En un naufragio|Akechi Mitsuhide rodeó el templo Honnō-ji en 1582.|4
+?¿Qué les quitó Hideyoshi a los campesinos?|Las espadas|Los caballos|El arroz|Las casas|Él había nacido en una familia humilde, y no quería que nadie más subiera como él.|3
+?¿Dónde instaló Ieyasu su gobierno?|En Edo|En Kioto|En Osaka|En Nara|Edo es la actual Tokio.|6
+
+@barcos|historia|Los barcos negros|黒船来航{くろふねらいこう}|1853-1872, final de la época Edo|Cuatro barcos llegan a un país casi cerrado al mundo, y en quince años cae el último sogún.
+1|Durante más de dos siglos, Japón vivió casi cerrado. Los japoneses no podían salir, y de Europa solo se admitía a los holandeses, en Dejima, una isla artificial en el puerto de Nagasaki. Por aquella rendija entraban libros, relojes y noticias.
+2|En el verano de 1853, cuatro barcos de guerra estadounidenses entraron en la bahía de Edo. Eran negros, y algunos avanzaban contra el viento echando humo. La gente nunca había visto nada igual, y los llamó «kurofune», los barcos negros.
+3|El comodoro Matthew Perry traía una carta de su presidente: quería que Japón abriera sus puertos. Dijo que volvería a por la respuesta, y en 1854 volvió con más barcos. El sogunato, sin fuerzas para negarse, firmó un tratado.
+4|El país se partió en dos. Unos querían echar a los extranjeros; otros, aprender de ellos. Muchos samuráis jóvenes, como Sakamoto Ryōma, llegaron a la misma conclusión: había que cambiar el gobierno entero. Algunos lo pagaron con la vida.
+5|En 1867, en Kioto, el decimoquinto sogún, Tokugawa Yoshinobu, devolvió el poder al emperador. Acababan casi siete siglos de gobiernos de samuráis. Al año siguiente estalló una breve guerra civil, empezó la era Meiji y Edo pasó a llamarse Tokio, «la capital del este».
+6|Todo cambió a una velocidad de vértigo. En 1872 el primer tren unió Tokio y Yokohama. Hubo escuelas para todos, ladrillo, sombreros y farolas de gas. Los samuráis perdieron sus privilegios y, en 1876, el derecho a llevar espada. Había empezado el Japón moderno.
++黒船{くろふね}|kurofune|«barcos negros»
++出島{でじま}|Dejima|la isla de los holandeses en Nagasaki
++明治維新{めいじいしん}|Meiji ishin|la restauración Meiji
++東京{とうきょう}|Tōkyō|«la capital del este»
+?¿Qué europeos podían comerciar con Japón desde Dejima?|Los holandeses|Los portugueses|Los ingleses|Los españoles|Vivían en una isla artificial en el puerto de Nagasaki.|1
+?¿Qué quería Perry?|Que Japón abriera sus puertos|Comprar la isla de Dejima|Casarse con una princesa|Aprender a hacer sake|Volvió en 1854 con más barcos, y el sogunato firmó un tratado.|2
+?¿Qué hizo el último sogún en 1867?|Devolver el poder al emperador|Cerrar el país de nuevo|Huir a América|Hundir los barcos negros|Era Tokugawa Yoshinobu, el decimoquinto de su familia.|5
+?¿Qué unió Tokio y Yokohama en 1872?|El primer tren|Un puente de piedra|Un canal|Un muro|Fue la primera línea de ferrocarril de Japón.|4

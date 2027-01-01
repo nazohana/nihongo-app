@@ -39,6 +39,7 @@ import { ReelsFeed } from './components/ReelsFeed'
 import { watchTopTone } from './lib/topTone'
 import { endNews, shown } from './lib/windows'
 import { MissionIntro } from './components/Mission'
+import { LegendReader } from './components/Legend'
 
 const TABS = [
   { id: 'temas', label: 'Temas', icon: 'home' },
@@ -173,6 +174,7 @@ export default function App({ ready }: { ready: boolean }) {
       {ready && <>
       {quiz?.mission && !quiz.saved && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.comic && !quiz.saved && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
+        : quiz?.legend && !quiz.saved && quiz !== read ? <LegendReader scope={quiz.scope} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onRoute={() => { closeQuiz(); openRoute() }} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
       {path && <LevelPathView onClose={closePath} onTopic={openTopic} />}
       <BadgeNews start={begin} onTopic={openTopic} paused={!!quiz || !!invited || placementAgain || party} place={`${tab}${path ? '/niveles' : ''}`} onStreak={() => { closePath(); openStreak() }} onStart={() => { closePath(); go(getState().unlocked.N4 ? 'temas' : 'ruta') }} onShop={() => openShop()} onAccount={openAccount} onSettings={openSettings} onKanji={openKanji} />

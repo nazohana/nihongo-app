@@ -19,6 +19,10 @@
 .weekly-guerrilla { --line: .1032; --bg-top: #2a7881; color: #fff6e6; }
 /* Los dos de la Ruta, con el mismo dibujo (media/japon.webp) */
 :is(.weekly-parada, .weekly-ruta) { --line: .0525; --bg-top: #132c4c; color: #fff6e6; }
+.weekly-leyendas { --line: .0491; --bg-top: #6d212b; color: #fff6e6; }
+/* La melena y las olas llegan más a la izquierda que en los demás: se funden antes del texto */
+@media (min-width: 720px) { .weekly-leyendas .weekly-fill img { mask: linear-gradient(to right, transparent 41%, #000 53%), linear-gradient(to top, transparent, #000 6%); mask-composite: intersect; } }
+.legend-group + .legend-group { margin-top: 28px; }
 .weekly-alfabetos { --line: .0614; --bg-top: #58304e; color: #fff6e6; }
 .weekly-vocabulario { --line: .0614; --bg-top: #5d5f20; color: #fff6e6; }
 .topic-grid:has(+ .weekly-examen-n5) { --line: .0725; }

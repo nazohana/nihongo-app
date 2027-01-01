@@ -4,19 +4,22 @@ import { KANA } from '../data/kana'
 import { TOPICS } from '../data/topics'
 import { SUB_BY_ITEM } from './engine'
 import { gameSub } from './games'
+import { KIND_NAME, legendOf } from './legends'
 import { patternOf, pillPattern } from './pattern'
 import { headline, lessonSection, sectionName, wide } from './pillTests'
 import type { Activity } from './types'
 
 /** La trama de todo el test: la de su zona de la Ruta o, si no es de ella, las olas del color de su sección, los mismos de los Reels */
 export const quizPattern = (scope: string): CSSProperties =>
-  patternOf(scope) ?? pillPattern(/^t\d\d/.test(scope) ? { lesson: true } : /^(voc|hira|kata|kanji)/.test(scope) ? {} : /^(exam|jlpt|nivel|repaso|duelo|torii)/.test(scope) ? { test: true } : { history: true })
+  patternOf(scope) ?? pillPattern(/^t\d\d/.test(scope) ? { lesson: true } : /^(voc|hira|kata|kanji|leyenda)/.test(scope) ? {} : /^(exam|jlpt|nivel|repaso|duelo|torii)/.test(scope) ? { test: true } : { history: true })
 
 /** Encima del titular, de qué es la pregunta, como en los Reels: nunca algo que dé la respuesta */
 export function quizSection(a: Activity, scope: string): string | undefined {
   if (scope.startsWith('t00')) return 'Frases para viajar'
   if (a.kind === 'song' || ((a.kind === 'choice' || a.kind === 'order') && a.clip)) return 'Canción'
   if (a.kind === 'talk') return 'Conversación'
+  const legend = legendOf(scope)
+  if (legend) return KIND_NAME[legend.kind]
   const ref = a.refs[0]
   if (ref?.src === 'kana') return KANA.find((k) => k.k === ref.id)?.group.startsWith('kata') ? 'Katakana' : 'Hiragana'
   if (ref?.src === 'kanji') return 'Kanji'

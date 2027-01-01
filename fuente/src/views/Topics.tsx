@@ -16,6 +16,8 @@ import { Es, Ja, RomajiOn } from '../lib/furigana'
 import { AlphabetsSection, AlphabetsView, type Script } from './Alphabets'
 import { MissionsSection, MissionsView, SectionPage, WeeklySection, WeeklyView, zoneNow, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
+import { LegendsSection, LegendsView } from './Legends'
+import { isLegend } from '../lib/legends'
 import { Bubbles, type Bubble } from '../components/Bubbles'
 import { ContinueIn, ContinueLevel } from '../components/Continue'
 import { FavoritesView, ReelsFinder, ReelsSection } from '../components/Reels'
@@ -50,7 +52,7 @@ const headOf = (s: Subtopic) => (s.words || patternOf(s.id) ? imgOf(s) : `./head
 const descOf = (s: Subtopic) => (s.words ? `${s.words.length} palabras: verbos, adjetivos, nombres y expresiones que necesitas para la ruta.` : SUB_DESC[s.id] ?? TRAVEL_DESC[s.id])
 
 /** Secciones que se abren desde los headers de Home */
-type Section = WeeklyPlace | 'favoritos' | 'misiones' | 'japon' | 'vocabulario' | 'alfabetos' | Script | 'N5' | 'N4'
+type Section = WeeklyPlace | 'favoritos' | 'misiones' | 'japon' | 'leyendas' | 'vocabulario' | 'alfabetos' | Script | 'N5' | 'N4'
 
 export function TopicsTab({ start, seen = true, onReels, home, open, place, kanji, onRoute, onRouteNow, onRanking, onShop, onAccount }: { start: StartQuiz; /** Es la pestaña que se ve */ seen?: boolean; /** Abre la pestaña Reels */ onReels: () => void; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; /** Sección que se abre desde fuera */ place?: { id: WeeklyPlace; n: number }; /** Al cambiar, abre los kanji */ kanji?: number; onShop: () => void; /** Abre la pestaña Ruta, donde están los temas del N5 */ onRoute: () => void; /** Lo mismo, en la carta que toca */ onRouteNow: () => void; /** Desde la misión del duelo */ onRanking: () => void; onAccount: () => void }) {
   const [topic, setTopic] = useState<Topic | null>(null)
@@ -89,7 +91,7 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
   ) : section && sectionPage(section)
   function sectionPage(section: Section) {
     const props = { start, onBack: () => setSection(null) }
-    return section === 'favoritos' ? <FavoritesView onFind={() => { setSection(null); setFinding(true) }} {...props} /> : section === 'misiones' ? <MissionsView onRoute={onRouteNow} onRanking={onRanking} {...props} /> : section === 'vocabulario' ? <VocabView {...props} /> : section === 'japon' ? <ZonesView {...props} />
+    return section === 'favoritos' ? <FavoritesView onFind={() => { setSection(null); setFinding(true) }} {...props} /> : section === 'misiones' ? <MissionsView onRoute={onRouteNow} onRanking={onRanking} {...props} /> : section === 'vocabulario' ? <VocabView {...props} /> : section === 'japon' ? <ZonesView {...props} /> : section === 'leyendas' ? <LegendsView {...props} />
       : section === 'alfabetos' || section === 'hira' || section === 'kata' || section === 'kanji' ? <AlphabetsView key={section} only={section === 'alfabetos' ? undefined : section} {...props} />
       : section === 'N5' || section === 'N4' ? <PracticeView level={section} onTopic={openTopic} {...props} /> : <WeeklyView place={section} {...props} />
   }
@@ -105,6 +107,7 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
     alfabetos: last((key) => /^(hira|kata|kanji)/.test(key)),
     misiones: last((key) => !/^t\d/.test(key) && missions.includes(key)),
     japon: last((key) => key.startsWith('mision-') || key.endsWith('@ruta')),
+    leyendas: last(isLegend),
     vocabulario: last((key) => key.startsWith('voc')),
     karaoke: last((key) => /^song-[^@]*$/.test(key)),
     historietas: last((key) => /^story-[^@]*$/.test(key)),
@@ -119,6 +122,7 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
     { id: 'alfabetos', label: 'Alfabetos', onOpen: openSection('alfabetos') },
     { id: 'misiones', label: 'Misiones', onOpen: openSection('misiones') },
     { id: 'japon', label: 'Japón', img: `./cards/zona-${zone.id}.webp`, onOpen: openSection('japon') },
+    { id: 'leyendas', label: 'Mitos', onOpen: openSection('leyendas') },
     { id: 'vocabulario', label: 'Vocabulario', onOpen: openSection('vocabulario') },
     { id: 'reels', label: 'Reels', onOpen: onReels },
     { id: 'karaoke', label: 'Karaoke', onOpen: openSection('karaoke') },
@@ -145,6 +149,7 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
       <AlphabetsSection onScript={(id) => openSection(id)()} onOpen={openSection('alfabetos')} />
       <MissionsSection onOpen={openSection('misiones')} start={start} onRoute={onRouteNow} onRanking={onRanking} />
       <ZoneSection start={start} onOpen={openSection('japon')} />
+      <LegendsSection start={start} onOpen={openSection('leyendas')} />
       <VocabSection start={start} onOpen={openSection('vocabulario')} />
       {/* Por la mitad de la página */}
       <ReelsSection start={start} />

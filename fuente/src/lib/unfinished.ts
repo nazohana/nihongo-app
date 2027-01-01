@@ -103,6 +103,6 @@ export const resume = (spec: UnfinishedSpec): QuizSpec => ({ ...spec, activities
 export const restart = (spec: UnfinishedSpec): QuizSpec => ({ ...spec, activities: spec.saved.activities, saved: undefined, again: true })
 /** Lo que se empieza desde cualquier sitio: si es una lección, canción o historieta que está a medias, sigue por donde iba. Lo que se elige a mano empieza siempre de nuevo */
 export function orResume(spec: QuizSpec): QuizSpec {
-  const whole = spec.mission || spec.comic || spec.completes.includes(spec.scope), left = whole && !spec.saved && !spec.again && unfinishedOf(keyOf(spec))
+  const whole = spec.mission || spec.comic || spec.legend || spec.completes.includes(spec.scope), left = whole && !spec.saved && !spec.again && unfinishedOf(keyOf(spec))
   return left ? resume(left) : spec
 }
