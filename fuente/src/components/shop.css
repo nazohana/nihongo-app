@@ -1,9 +1,9 @@
 /* ---------- Perlas: barra superior y contador ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Nivel, racha, repaso y perlas, con el mismo espacio entre ellos. Si no caben, se acorta la barra de nivel. */
-/* Va por encima del contenido, que pasa por debajo: sin fondo ni desenfoque (usuario). --bar-h: lo que ocupa */
+/* Va por encima del contenido, que pasa por debajo: desenfocado y sin color de fondo (usuario). --bar-h: lo que ocupa */
 .app { --bar-h: calc(48px + var(--safe-top)); }
-.topbar { position: absolute; z-index: 7; inset: 0 0 auto; height: var(--bar-h); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(6px + var(--safe-top)) max(48px, 50vw - 384px, env(safe-area-inset-right)) 6px max(48px, 50vw - 384px); }
+.topbar { position: absolute; z-index: 7; inset: 0 0 auto; height: var(--bar-h); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(6px + var(--safe-top)) max(48px, 50vw - 384px, env(safe-area-inset-right)) 6px max(48px, 50vw - 384px); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .topbar[hidden] { display: none; }
 /* Sobre un fondo oscuro (lib/topTone.ts): trazos, sombras y textos en blanco */
 .topbar [data-tone='dark']:not(.pearl-chip, .level-chip, .review-chip) { --ink: #fff; --border: 2.5px solid #fff; color: #fff; }
@@ -13,9 +13,7 @@
 .topbar [data-tone='dark'] .ico { filter: drop-shadow(1.2px 0 0 #fff) drop-shadow(-1.2px 0 0 #fff) drop-shadow(0 1.2px 0 #fff) drop-shadow(0 -1.2px 0 #fff); }
 /* En el repaso, el contorno es solo de las flechas: el librito no cambia y va por encima de él */
 .topbar .review-chip[data-tone='dark'] .ico:not(:first-child) { position: relative; filter: none; }
-/* Sin fondo en la barra, el número de la racha lleva un contorno del tono contrario para leerse sobre cualquier dibujo */
-.topbar .streak-chip { -webkit-text-stroke: 3px var(--bg); paint-order: stroke fill; transition: color .15s; }
-.topbar .streak-chip[data-tone='dark'] { -webkit-text-stroke-color: #2a1d16; }
+.topbar .streak-chip { transition: color .15s; }
 .content { padding-top: var(--bar-h); scroll-padding-top: var(--bar-h); }
 .level-chip { position: relative; display: flex; align-items: center; gap: 0; min-height: 36px; padding: 0; color: var(--ink); font-weight: 800; font-size: 13.5px; line-height: 1; white-space: nowrap; }
 .level-chip::after { content: ''; position: absolute; inset: -4px; }
