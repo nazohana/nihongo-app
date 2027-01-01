@@ -1,38 +1,17 @@
-/* --boost es el color de la bebida (shop/x2.webp y x3.webp): el de su pastilla y el del bloque del final de la barra. --boost-soft, el de sus líneas cinéticas */
-.boost-2 { --boost: #1f6fd6; --boost-soft: #b9e4ff; }
-.boost-3 { --boost: #7c44cc; --boost-soft: #e6d2ff; }
+/* Con X2 o X3, las barras de nivel van en el color plano de la bebida (shop/x2.webp y x3.webp), el mismo de su pastilla */
+.boost-2 { --boost: #1f6fd6; --xp-bar: var(--boost); }
+.boost-3 { --boost: #7c44cc; --xp-bar: var(--boost); }
 .spark-bar { position: relative; }
 .level-card .level-join { margin-top: 6px; }
 
-/* X2 o X3 activo (BoostFx.tsx): una vuelta cada 10 s. Brillo y líneas van de 0 a 0,7 s; el bloque sale al llegar ellas y se apaga hasta el final de la vuelta */
+/* Brillo (BoostFx.tsx): 600 ms cada 10 s. Dos franjas de 3 y 7 px a 20 grados, como el del aro de la Ruta; en la barra de arriba, más pequeña, de 2 y 5 */
 .bar > div:has(> .boost-fx) { position: relative; }
-.boost-fx { --wait: .8s; --cap: 8px; --thin: 2px; --wide: 5px; position: absolute; inset: 0; pointer-events: none; }
+.boost-fx { --wait: .8s; --thin: 2px; --wide: 5px; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+:is(.level-join, .xp-bar) .boost-fx { --thin: 3px; --wide: 7px; }
 /* Al acabar un test, cuando la barra ya ha avanzado */
 .xp-bar .boost-fx { --wait: 1.6s; }
-:is(.level-join, .xp-bar) .boost-fx { --cap: 12px; --thin: 3px; --wide: 7px; }
-.boost-run { position: absolute; inset: 0; overflow: hidden; }
-.boost-run > * { position: absolute; inset: 0; animation: 10s var(--wait) infinite both; }
-.boost-run > ::before, .boost-run > b::after { content: ""; position: absolute; }
-/* Líneas cinéticas: la punta va a la derecha de su caja, que mide lo lleno */
-.boost-run > i { animation-name: boost-line; }
-.boost-run > i::before { right: 0; top: var(--y); width: var(--w); height: max(1.5px, 11%); border-radius: 9px; background: var(--ink-line, #fff); }
-.boost-run > i:nth-child(1) { --y: 14%; --w: 55%; }
-.boost-run > i:nth-child(2) { --y: 40%; --w: 80%; --ink-line: var(--boost-soft); animation-delay: calc(var(--wait) + .07s); }
-.boost-run > i:nth-child(3) { --y: 62%; --w: 40%; animation-delay: calc(var(--wait) + .16s); }
-.boost-run > i:nth-child(4) { --y: 82%; --w: 65%; --ink-line: var(--boost-soft); animation-delay: calc(var(--wait) + .03s); }
-/* Brillo: dos franjas de 3 y 7 px a 20 grados, como el del aro de la Ruta; en la barra de arriba, más pequeña, de 2 y 5 */
-.boost-run > b { animation-name: boost-shine; }
-.boost-run > b::before, .boost-run > b::after { top: -50%; height: 200%; left: 0; width: var(--thin); background: #fff; rotate: 20deg; }
-.boost-run > b::after { left: calc(var(--thin) + 4px); width: var(--wide); }
-/* El bloque: pegado al final de lo lleno y, con la barra casi vacía, entero al principio */
-.boost-cap { position: absolute; top: 0; bottom: 0; left: max(0px, 100% - var(--cap)); width: var(--cap); border-radius: 3px; background: var(--boost); transform-origin: 100% 50%; animation: boost-cap 10s var(--wait) infinite both; }
-
-@keyframes boost-line { 0% { transform: translateX(-100%); animation-timing-function: cubic-bezier(.3, .5, .5, 1); } 5.5%, 100% { transform: translateX(100%); } }
+.boost-fx b { position: absolute; inset: 0; animation: boost-shine 10s var(--wait) infinite both; }
+.boost-fx b::before, .boost-fx b::after { content: ""; position: absolute; top: -50%; height: 200%; left: 0; width: var(--thin); background: #fff; rotate: 20deg; }
+.boost-fx b::after { left: calc(var(--thin) + 4px); width: var(--wide); }
 @keyframes boost-shine { 0% { transform: translateX(-22px); animation-timing-function: ease-out; } 6%, 100% { transform: translateX(calc(100% + 8px)); } }
-@keyframes boost-cap {
-  0%, 2.4% { opacity: 0; transform: scaleX(2.4); animation-timing-function: ease-out; }
-  4% { opacity: 1; transform: scaleX(.8); }
-  5.5%, 12% { opacity: 1; transform: none; animation-timing-function: linear; }
-  100% { opacity: 0; transform: none; }
-}
-@media (prefers-reduced-motion: reduce) { .boost-run { display: none; } .boost-cap { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .boost-fx { display: none; } }
