@@ -39,6 +39,8 @@ export function PearlTip({ calm, loading, place, onDone }: { calm: boolean; load
   useEffect(() => {
     if (at || !ready) return
     const t = setTimeout(() => {
+      // En los Reels no hay barra de arriba: espera a otra pestaña
+      if (document.querySelector('.topbar[hidden]')) return
       try { localStorage.setItem(TIP, '0') } catch { /* solo se pierde si se recarga */ }
       const chip = document.querySelector('.topbar .pearl-chip')?.getBoundingClientRect()
       if (known || !chip) return onDone()

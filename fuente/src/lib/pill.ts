@@ -203,9 +203,9 @@ export function answerPill({ refs, area }: Pill, ok: boolean, place: PillPlace):
   } }
 }
 
-/** «+10» que aparece encima de `from`, y encoge y se desvanece hasta la barra de nivel de arriba. En los reels de Home, que la tapan, sube y se desvanece */
+/** «+10» que aparece encima de `from`, y encoge y se desvanece hasta la barra de nivel de arriba. Donde no se ve, en los reels de Home y en la pestaña Reels, sube y se desvanece */
 function flyXp(from: Element, n: number, land: () => void) {
-  const chip = from.closest('.reels') ? null : document.querySelector('.topbar .level-chip'), a = from.getBoundingClientRect(), b = chip?.querySelector('.spark-bar')?.getBoundingClientRect()
+  const chip = from.closest('.reels') ? null : document.querySelector('.topbar:not([hidden]) .level-chip'), a = from.getBoundingClientRect(), b = chip?.querySelector('.spark-bar')?.getBoundingClientRect()
   if (!a.width || (chip && !b?.width) || matchMedia('(prefers-reduced-motion: reduce)').matches) return land()
   const el = document.createElement('div')
   el.className = 'xp-fly'

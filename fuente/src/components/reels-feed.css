@@ -1,5 +1,5 @@
-/* La pestaña Reels (ReelsFeed.tsx): un reel por pantalla, que pasa por debajo de la barra de arriba, hasta la de pestañas */
-.reels-feed { position: absolute; inset: 0; --tabs: 42px; /* sus dos pestañas, con su hueco */ --low: 28px; /* lo que la barra de abajo pisa, para su carta */ }
+/* La pestaña Reels (ReelsFeed.tsx): un reel por pantalla, hasta la barra de pestañas. Aquí no está la barra de arriba (.topbar): solo se deja sitio a la del dispositivo */
+.reels-feed { position: absolute; inset: 0; --bar-h: var(--safe-top); --tabs: 42px; /* sus dos pestañas, con su hueco */ --low: 28px; /* lo que la barra de abajo pisa, para su carta */ }
 .feed-box { height: 100%; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; outline: none; overflow-anchor: none; scroll-snap-type: y mandatory; }
 .feed-box::-webkit-scrollbar { display: none; }
 
