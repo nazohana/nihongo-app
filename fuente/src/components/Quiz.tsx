@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
 import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef, Meaning } from '../lib/types'
@@ -59,6 +59,8 @@ import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
+import { inPairs, quizPattern, quizSection, quizTitle } from '../lib/quizLook'
+import './quiz-reel.css'
 
 /** El dibujo solo acompaña a una frase o una palabra: en el móvil, más pequeño, para que se vean las respuestas. Las viñetas (`scene`) y las situaciones de viaje (g-…) hay que mirarlas bien */
 const smallPic = (a: Extract<Activity, { kind: 'choice' | 'write' }>) => !!a.prompt && (a.refs[0]?.src === 'kana' || (['grammar', 'vocab', 'conj'].includes(a.refs[0]?.src) && !a.images?.[0].startsWith('g-')))
@@ -344,6 +346,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const last = results[idx] ? idx + 1 : idx
   const pages = [...new Set([view - 1, view, view + 1, idx])].filter((i) => i >= 0 && i <= last).sort((x, y) => x - y)
 
+  const back = quizPattern(spec.scope)
   const shareOf = (level: 'N5' | 'N4'): ExamShare => {
     const pct = Math.round((score / total) * 100), pts = jlptLevel && jlptScore(jlptLevel, parts.current)
     // El Test JLPT N5 se aprueba por aciertos; el N4, por puntos
@@ -379,9 +382,8 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     return (
       <RomajiOn key={swaps} value={romaji && !(away === 'always' || (away && !result))}>
         {past && <p className="reviewing">Revisando la pregunta {i + 1} · desliza o pulsa «Seguir» para volver</p>}
-        <div className={`quiz-body ${past ? 'is-reviewing' : ''}`}>
-          {a.kind === 'choice' && a.section && <p className="jlpt-section"><Ja text={a.section.title} /></p>}
-          <h2 className="act-label"><Es text={a.label} /></h2>
+        <ActBody past={past} fit={!result}>
+          <ActHead a={a} scope={spec.scope} result={result} />
           {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} result={result} onAnswer={answer} />}
           {audioOff && <p className="muted audio-off">Audio desactivado hasta que salgas de la app. <button className="link" onClick={() => setAudioOff(false)}>Reactivar</button></p>}
           {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
@@ -389,19 +391,19 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
           {a.kind === 'talk' && <TalkAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'match' && <MatchAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'sequence' && <SequenceAct a={a} result={result} onAnswer={answer} />}
-          {a.kind === 'game' && <GameAct a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'game' && <GameAct a={a} bare result={result} onAnswer={answer} />}
           {a.kind === 'write' && <WriteAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'order' && a.images && <Panels images={a.images} small />}
           {a.kind === 'order' && <OrderAct a={a} done={!!result} value={result?.val} onAnswer={answer} />}
           {needsEars(a) && !result && <button className="link cant-hear" onClick={cantHear}><Icon name="mute" size={22} /> No puedo escuchar ahora</button>}
-        </div>
-        {result && <Feedback result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total && !spare ? 'Ver resultado' : 'Siguiente'} onNext={next} onFlag={() => setFlag(i)} />}
+        </ActBody>
+        {result && <Feedback fresh={!past} result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total && !spare ? 'Ver resultado' : 'Siguiente'} onNext={next} onFlag={() => setFlag(i)} />}
       </RomajiOn>
     )
   }
 
   return (
-    <div className="quiz">
+    <div className={`quiz ${ending ? '' : 'as-reel'}`} style={ending ? undefined : back}>
       <header className={`quiz-head ${ending ? 'ending' : ''}`}>
         <button className="icon-btn" onClick={ending ? onExit : exit} aria-label="Salir">✕</button>
         <div className="bar"><div style={{ width: `${(plan.topics ? placementBar(plan.topics, ending ? total : idx) : idx / total) * 100}%` }} /></div>
@@ -425,9 +427,64 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
 /** Lo que significa la pregunta: su traducción o la que se podía pedir con el botón de traducir */
 const meaningOf = (a: Activity): Meaning[] => a.means ?? (a.kind === 'choice' && a.hint ? [{ es: a.hint }] : [])
 
-function Feedback({ result, means, label, onNext, onFlag }: { result: Result; means: Meaning[]; label: string; onNext: () => void; onFlag: () => void }) {
+/** Lo más pequeño que puede ser el titular, en px, y hasta dónde baja antes de encoger los dibujos */
+const ASK_MIN = 22, ASK_GOOD = 28
+/** El hueco de una actividad. Como en los Reels, el titular va lo más grande que quepa sin deslizar; si no basta, encogen los dibujos (--sq) */
+function ActBody({ past, fit, children }: { past: boolean; /** Aún sin responder: después ya no cambia de tamaño */ fit: boolean; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null), on = useRef(fit)
+  on.current = fit
+  useLayoutEffect(() => {
+    const el = box.current!
+    const run = () => {
+      const h2 = el.querySelector<HTMLElement>('.act-label')
+      if (!on.current || !el.clientHeight || !h2) return
+      el.style.removeProperty('--ask'); el.style.removeProperty('--sq')
+      const over = () => el.scrollHeight > el.clientHeight + 1 || h2.scrollWidth > h2.clientWidth + 1
+      let size = parseFloat(getComputedStyle(h2).fontSize)
+      const shrink = (min: number) => { while (over() && size > min) el.style.setProperty('--ask', `${size = Math.max(min, size - 2)}px`) }
+      shrink(ASK_GOOD)
+      for (let q = .92; over() && q > .6; q -= .08) el.style.setProperty('--sq', q.toFixed(2))
+      shrink(ASK_MIN)
+    }
+    const watch = new ResizeObserver(run)
+    watch.observe(el)
+    let live = true
+    document.fonts?.ready.then(() => live && run())
+    return () => { live = false; watch.disconnect() }
+  }, [])
+  return <div ref={box} className={`quiz-body ${past ? 'is-reviewing' : ''}`}>{children}</div>
+}
+
+/** Sección y titular, centrados. En un minijuego el titular es su instrucción en japonés, y debajo queda lo que hay que hacer */
+function ActHead({ a, scope, result }: { a: Activity; scope: string; result: Result | null }) {
+  const over = a.kind === 'choice' && a.section ? <Ja text={a.section.title} /> : quizSection(a, scope)
+  return (
+    <>
+      {over && <p className="quiz-over">{over}</p>}
+      {a.kind === 'game' && !a.list ? <>
+        <h2 className="act-label" lang="ja"><Words text={a.prompt} revealed={!!result} ctx={{ jp: a.prompt, es: a.means?.[0].es ?? '' }} />{a.refs[0]?.src !== 'kana' && <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={20} /></button>}</h2>
+        <p className="context">{a.label}</p>
+      </> : <h2 className="act-label"><Es text={quizTitle(a).title} /></h2>}
+    </>
+  )
+}
+
+function Feedback({ result, means, label, fresh, onNext, onFlag }: { /** Es la pregunta en curso, no una ya pasada */ fresh: boolean; result: Result; means: Meaning[]; label: string; onNext: () => void; onFlag: () => void }) {
   const active = usePageActive()
-  const btn = useRef<HTMLButtonElement>(null)
+  const btn = useRef<HTMLButtonElement>(null), box = useRef<HTMLElement>(null)
+  // La pregunta se aparta justo lo que ocupa el mensaje (quiz-reel.css)
+  useLayoutEffect(() => {
+    const el = box.current!, pane = el.parentElement!
+    const watch = new ResizeObserver(() => pane.style.setProperty('--said', `${el.offsetHeight}px`))
+    watch.observe(el)
+    // Recién respondida, lo corregido no puede quedar debajo del mensaje. La conversación y la canción se colocan solas
+    const t = fresh ? setTimeout(() => {
+      const body = pane.querySelector<HTMLElement>('.quiz-body')!, seen = body.querySelector('.options:not(.match-cards), .match-pics') ?? body.lastElementChild!
+      const low = seen.getBoundingClientRect().bottom - (body.getBoundingClientRect().bottom - el.offsetHeight - 16)
+      if (low > 0 && !body.querySelector('.talk, .lyrics')) body.scrollBy({ top: low, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    }, 280) : 0
+    return () => { clearTimeout(t); watch.disconnect(); pane.style.removeProperty('--said') }
+  }, [])
   useEffect(() => { if (active) btn.current?.focus({ preventScroll: true }) }, [active])
   // Al fallar, la explicación suele llevar ya la traducción: no se repite
   const said = result.remind?.join(' ') ?? (result.ok ? result.note ?? '' : `${result.picked ?? ''} ${result.explanation ?? ''}`)
@@ -437,7 +494,7 @@ function Feedback({ result, means, label, onNext, onFlag }: { result: Result; me
     : rest[0].jp ? `«${rest[0].jp}» significa «${rest[0].es}»` : `Significa: «${rest[0].es}»`} /></p>
   const flag = !result.ok && <FlagButton onClick={onFlag} />
   return (
-    <footer className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
+    <footer ref={box} className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
       {result.remind ? (
         <div>
           <strong>¡Recuerda!</strong>
@@ -500,7 +557,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
   const canMark = markable(a.refs, a.prompt, a.promptLang)
   const ctx = contextOf(a)
   /** Palabra arriba y cuatro cards con ilustración y nombre en español */
-  const named = !!a.options[0].caption
+  const named = !!a.options[0].caption, { whole: titled } = quizTitle(a)
   const whole = !!a.clip || a.refs[0]?.src === 'conj' || a.prompt.includes('[')
   /** Frase con hueco: hasta responder, la voz se salta la palabra que falta */
   const gapped = a.prompt.includes('[')
@@ -533,7 +590,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
           <button className="play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={28} /></button>
           <span>{canMark ? <Words text={a.prompt} revealed={!!result} ctx={ctx} /> : <Ja text={a.prompt} />}</span>
         </div>
-      ) : a.prompt && (!a.hidePrompt || result) && (
+      ) : a.prompt && !titled && (!a.hidePrompt || result) && (
         <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
           {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={ctx} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}
           {a.promptLang === 'ja' && !a.speak && !a.clip && !a.muted && (!!result || !gapped || gapParts(a.prompt).length > 0) && <button className="mini-play" onClick={() => (gapped && !result ? speakGap : speak)(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
@@ -543,7 +600,7 @@ function ChoiceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: '
       {a.hint && !result && <TranslateBtn on={showHint} onToggle={() => setShowHint(!showHint)} />}
       {a.hint && showHint && <p className="context">{a.hint}</p>}
       {!named && <p className="answers-label">Elige la respuesta</p>}
-      <div className={`options ${named ? `named ${result ? 'done ' : ''}` : ''}${a.hideOptions && !result ? 'grid4 grid3' : a.options[0].img ? 'pics' : a.options.every((o) => o.text.length <= 3) ? 'grid4' : ''}`}>
+      <div className={`options ${named ? `named ${result ? 'done ' : ''}` : ''}${a.hideOptions && !result ? 'grid4 grid3' : a.options[0].img ? 'pics' : a.options.every((o) => o.text.length <= 3) ? 'grid4' : inPairs(a) ? 'two' : ''}`}>
         {a.options.map((o, i) => {
           const good = o.correct || (!!result?.fixed && picked === i)
           const cls = result ? (good ? 'correct' : picked === i ? 'wrong' : 'dim') : picked === i ? 'selected' : ''
