@@ -87,13 +87,18 @@ function Progress({ from, to, scene, onClose }: { from: number; to: number; scen
   )
 }
 
-function StreakUp({ from, to, scene, onClose }: { from: number; to: number; scene: Scene; onClose: () => void }) {
+/** El número de la racha, que pasa de uno a otro cuando la llama ya ha crecido */
+export function StreakNum({ from, to }: { from: number; to: number }) {
   const num = (n: number, name: string) => <span className={name}><b>{n}</b> <small>{n === 1 ? 'día' : 'días'}</small></span>
+  return <div className="streak-num" aria-hidden>{num(from, 'old')}{num(to, 'new')}</div>
+}
+
+function StreakUp({ from, to, scene, onClose }: { from: number; to: number; scene: Scene; onClose: () => void }) {
   return (
     <Screen label={`Tu nueva racha: ${to} ${to === 1 ? 'día' : 'días'}`} sound="llama" auto={{ scene, ms: Math.max(sceneMs(scene), 5500) }} onClose={onClose}>
       <div className="streak-duo"><Animo scene={scene} /><Flame days={to} /></div>
       <h2>¡Esta es tu nueva racha!</h2>
-      <div className="streak-num" aria-hidden>{num(from, 'old')}{num(to, 'new')}</div>
+      <StreakNum from={from} to={to} />
     </Screen>
   )
 }

@@ -1,23 +1,30 @@
-/* Resumen del año: una sola tarjeta que va cambiando de contenido */
+/* Resumen del año: una sola tarjeta que va cambiando de contenido. Cada página, con su color y su trama, como los Reels (yearBack, en lib/pattern.ts) */
+.wrapped::before { background-color: rgb(var(--shade) / .4); }
+.wrapped { --muted: #f0dfc0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.wrapped .party-card { position: relative; }
+.wrapped .party-body { touch-action: pan-y; }
 .wrapped-dots { display: flex; gap: 6px; margin-bottom: 16px; }
-.wrapped .wrapped-dots i { flex: 1; width: auto; height: 6px; border-radius: 3px; background: var(--bg); }
-.wrapped .wrapped-dots .on { background: var(--red); }
-.wrapped-body { animation: in .35s ease-out; }
+.wrapped .wrapped-dots i { flex: 1; width: auto; height: 6px; border-radius: 3px; background: rgb(255 246 228 / .28); }
+.wrapped .wrapped-dots .on { background: #ffd84d; }
+.wrapped-body { --dx: 56px; animation: story-in .35s cubic-bezier(.2, .7, .2, 1); }
+.wrapped-body.is-back { --dx: -56px; }
+@keyframes story-in { from { transform: translateX(var(--dx)); opacity: 0; } }
 .wrapped-hero { display: block; width: min(380px, 100%); margin: 18px auto 4px; border: var(--border); border-radius: var(--round-card); }
-.wrapped-num { display: block; font-size: max(64px, calc(104px + var(--fs, 0px))); line-height: 1; color: var(--red); font-variant-numeric: tabular-nums; }
+.wrapped-num { display: block; font-size: max(64px, calc(104px + var(--fs, 0px))); line-height: 1; color: #ffd84d; font-variant-numeric: tabular-nums; }
 .year-cal { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; margin: 20px 0 4px; text-align: left; }
 .year-month b { font-size: max(12px, calc(13.5px + var(--fs, 0px))); }
 .year-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 4px; }
-.year-days i { aspect-ratio: 1; border-radius: 50%; background: #dccdb2; }
+.year-days i { aspect-ratio: 1; border-radius: 50%; background: rgb(255 246 228 / .24); }
 .year-days .gap { background: none; }
-.year-days .on { background: var(--red); animation: medal-pop .4s cubic-bezier(.3, 1.6, .5, 1) backwards; }
-/* Dos columnas, o una si la letra es muy grande */
-.wrapped-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(40%, min(100%, calc(130px + var(--fs, 0px) * 6))), 1fr)); gap: 24px 16px; margin: 24px 0 10px; text-align: left; }
-.wrapped-stat { display: flex; align-items: center; gap: 12px; }
-.wrapped-stat .ico { flex: none; }
-.wrapped-stat span { min-width: 0; }
-.wrapped-stat b { display: block; font-family: "Fredoka", var(--round); font-size: max(20px, calc(30px + var(--fs, 0px))); line-height: 1.1; }
-.wrapped-stat small { display: block; color: var(--muted); font-size: max(12px, calc(15px + var(--fs, 0px))); line-height: 1.25; }
+.year-days .on { background: #ffd84d; animation: medal-pop .4s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+/* Como los KPIs de Perfil (.study-kpis), en grande: icono, número y texto, centrados. Dos columnas, o una si la letra es muy grande */
+.wrapped-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(40%, min(100%, calc(130px + var(--fs, 0px) * 6))), 1fr)); gap: 28px 12px; margin: 28px 0 10px; }
+.wrapped-stat { min-width: 0; }
+.wrapped-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.wrapped-stat .ico { display: block; margin: 0 auto 8px; }
+.wrapped-stat b { display: block; font-family: "Fredoka", var(--round); font-size: max(30px, calc(54px + var(--fs, 0px))); line-height: 1; color: #ffd84d; font-variant-numeric: tabular-nums; }
+.wrapped-stat small { display: block; margin-top: 4px; font-size: max(13px, calc(17px + var(--fs, 0px))); font-weight: 700; line-height: 1.25; }
+.wrapped .streak-num { color: #ffd84d; }
 .wrapped-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; margin: 18px 0 4px; }
 .wrapped-badges.few { display: flex; flex-wrap: wrap; justify-content: center; }
 .wrapped-badges.few .medal { width: min(200px, 44%); }
@@ -27,9 +34,9 @@
 @media (max-width: 600px) {
   .wrapped-num { font-size: max(56px, calc(76px + var(--fs, 0px))); }
   .year-cal { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 18px; margin-top: 12px; }
-  .wrapped-stats { gap: 20px 10px; }
-  .wrapped-stat { gap: 8px; }
-  .wrapped-stat .ico { width: 34px; height: 34px; }
+  .wrapped-stats { gap: min(24px, 2.6dvh) 8px; margin-top: min(24px, 2.6dvh); }
+  .wrapped-stat .ico { width: min(68px, 8dvh); height: min(68px, 8dvh); }
+  .wrapped-stat b { font-size: max(26px, calc(min(48px, 6dvh) + var(--fs, 0px))); }
 }
 @media (prefers-reduced-motion: reduce) { .wrapped-body, .year-days .on, .wrapped-card img { animation: none; } }
 /* Módulo de Perfil, la primera semana de enero */
