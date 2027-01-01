@@ -16,9 +16,9 @@ import './mission-news.css'
 const { IN, OUT, SOFT } = EASE
 
 /** El sello cae en `at`, y lo que tiene debajo lo nota */
-const stampKeys = (at: number): Key[] => [[at - 230, { opacity: 0, transform: 'scale(3.4) rotate(8deg)' }, IN], [at - 120, { opacity: 1, transform: 'scale(2.5) rotate(0deg)' }, IN], [at, { opacity: 1, transform: 'scale(.9) rotate(-12deg)' }, OUT], [at + 160, { opacity: 1, transform: 'scale(1.06) rotate(-12deg)' }, SOFT], [at + 300, { opacity: 1, transform: 'scale(1) rotate(-12deg)' }]]
+const stampKeys = (at: number): Key[] => [[at - 230, { opacity: 0, transform: 'scale(3.4) rotate(8deg)' }, IN], [at - 120, { opacity: 1, transform: 'scale(2.5) rotate(0deg)' }, IN], [at, { opacity: 1, transform: 'scale(.9) rotate(-8deg)' }, OUT], [at + 160, { opacity: 1, transform: 'scale(1.06) rotate(-8deg)' }, SOFT], [at + 300, { opacity: 1, transform: 'scale(1) rotate(-8deg)' }]]
 const hitKeys = (at: number): Key[] => [[at, { transform: 'scale(1)' }, OUT], [at + 70, { transform: 'scale(.95) rotate(1.5deg)' }, OUT], [at + 210, { transform: 'scale(1.03) rotate(-1deg)' }, SOFT], [at + 380, { transform: 'scale(1) rotate(0deg)' }]]
-const Stamp = ({ className = '' }: { className?: string }) => <span className={`mission-stamp ${className}`}><b lang="ja">済</b><small>Hecha</small></span>
+const Stamp = ({ className = '' }: { className?: string }) => <span className={`grade grade-A mission-stamp ${className}`}><b lang="ja">済</b><small>Hecha</small></span>
 
 /** La tarjeta llega, la barra se llena (solo en las de varias lecciones, que son las que la llevan) y, si está completada, le cae el sello */
 function cardScript({ done, kind }: Mission, from: number, to: number): Script {
