@@ -15,7 +15,7 @@ import {
 } from 'firebase/auth'
 import { getFirestore, connectFirestoreEmulator, doc, runTransaction, writeBatch, collection, getDoc, getDocs, limit, query, startAfter, setDoc, where, serverTimestamp, type Firestore } from 'firebase/firestore/lite'
 import { addMonths } from './badges'
-import { CLOUD, EMULATOR, USAGE_ON } from './cloudConfig'
+import { CLOUD, EMULATOR } from './cloudConfig'
 import { goToGoogle, googleReturn } from './google'
 import { creditFriend, INVITE_MAX, inviteLinks } from './invite'
 import { merge } from './merge'
@@ -349,7 +349,6 @@ export const deleteAccount = (password?: string) => attempt(async () => {
   try {
     await running
     await clearReminders(db, user.uid, true)
-    if (USAGE_ON) await setDoc(doc(db, 'uso_baja', user.uid), { at: serverTimestamp() })
     const batch = writeBatch(db)
     ;[doc(db, 'users', user.uid), doc(db, 'invitados', user.uid), ...rankingRefs(db, user.uid)].forEach((r) => batch.delete(r))
     await batch.commit()

@@ -67,7 +67,7 @@ function Settings() {
         <button className="btn small" onClick={() => speak('こんにちは。にほんごを べんきょうしましょう。')}>Probar</button>
         <LevelSlider count={RATES.length} value={rateLevel(s.settings.speechRate)} onChange={(n) => set('speechRate', RATES[n - 1])} label="Velocidad de la voz" markLabel="Velocidad" marks={RATES.map((r) => `${r.toLocaleString('es')}×`)} ends={['−', '+']} />
       </div>
-      {USAGE_ON && <Switch on={!!usage} onChange={setUsage} label="Ayudar a mejorar Nekongo" sub="Medir qué pantallas y botones usas y cuánto tiempo. Al quitarlo se borra lo que hubiera" />}
+      {USAGE_ON && <Switch on={usage} onChange={setUsage} label="Contar mi uso" sub="Suma tus visitas a los totales, sin saber que son tuyas" />}
       <NoSound />
     </section>
   )

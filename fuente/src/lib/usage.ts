@@ -1,17 +1,16 @@
 /**
- * Uso de la app: visitas, sesiones, pantallas y botones, para el dashboard de Nekongo. Solo se mide a quien ha dicho que sí (components/UsageAsk.tsx
- * o Ajustes) y nunca lo que se escribe o se responde. Con USAGE_ON a false no se pregunta ni se mide nada.
+ * Uso de la app en totales anónimos, para el dashboard de Nekongo: visitas, sesiones, pantallas y botones. Lo eligió su dueño: sin pedir permiso y, por
+ * eso, sin nada que diga de quién es. NO añadir aquí identificadores, el nivel, los ajustes ni nada que permita seguir o agrupar a personas: la ley
+ * solo deja sin permiso la estadística anónima. Tampoco lo que se escribe o se responde.
  *
- * Cada sesión es un documento de `uso`, en Firestore, que se va actualizando; sin conexión espera en el dispositivo. De ahí la pasa
- * scripts/uso.gs a unos CSV del Drive de su dueño y la borra. Al decir que no, `uso_baja` le pide que borre lo que ya hubiera.
+ * Se manda en paquetes sueltos, sin nada que una uno con otro. Cada hora, scripts/uso.gs los suma a los totales del día y los borra.
+ * Las personas distintas se cuentan aquí: el dispositivo recuerda si hoy, este mes y este año ya ha sumado uno. Se puede quitar en Ajustes.
  */
 import { useEffect, useSyncExternalStore } from 'react'
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore/lite'
+import { doc, setDoc } from 'firebase/firestore/lite'
 import { cloudDb, cloudUid, onCloudUser } from './account'
 import { USAGE_ON } from './cloudConfig'
-import { isInstalled, isIos } from './install'
-import { doneOf } from './pearls'
-import { getState, level as levelOf, streakDays, studyDay, totalXp } from './store'
+import { studyDay } from './store'
 
 /** Con más descanso que esto, es otra sesión */
 const REST_MS = 30 * 60_000
@@ -19,47 +18,63 @@ const REST_MS = 30 * 60_000
 const IDLE_MS = 3 * 60_000
 /** Cada cuánto se manda mientras se usa. Además, al salir y al volver */
 const SEND_MS = 5 * 60_000
-/** Los límites de firestore.rules y los nuestros: pantallas y botones distintos por sesión, y sesiones a la espera */
-const MAX_VIEWS = 80, MAX_TAPS = 200, MAX_WAITING = 40, MAX_DATA = 30_000
+/** Pantallas y botones distintos por paquete, y paquetes a la espera */
+const MAX_VIEWS = 80, MAX_TAPS = 200, MAX_WAITING = 40
 
 type Section = 'Home' | 'Ruta' | 'Reels' | 'Ranking' | 'Perfil' | 'Tests'
-interface Session {
+/** Lo contado desde el último envío, de un solo día */
+interface Packet {
   id: string
-  /** La cuenta o, sin ella, el identificador al azar de este dispositivo, que empieza por `a-` */
-  u: string
   dia: string
-  hora: number
   visitas: number
-  /** Última vez que se vio la app */
-  fin: number
-  /** Por «Sección|Pantalla»: veces y milisegundos */
-  v: Record<string, [number, number]>
-  /** Por «Sección|Pantalla|Botón»: toques */
-  t: Record<string, number>
-  perfil: ReturnType<typeof profile>
+  sesiones: number
+  /** Sesiones con la cuenta abierta */
+  registradas: number
+  /** 1 si es la primera vez de este dispositivo en el día, el mes y el año */
+  personas: [number, number, number]
+  /** Por «Sección|Pantalla»: veces, milisegundos y 1 si es la primera vez hoy */
+  v: Record<string, [number, number, number]>
+  /** Por «Sección|Pantalla|Botón»: toques y 1 si es la primera vez hoy */
+  t: Record<string, [number, number]>
 }
-interface Saved { /** Lo que ha contestado: sin valor, aún nada */ ok?: boolean; anon?: string; now?: Session; /** Acabadas y sin mandar */ waiting: Session[]; /** Identificadores cuyos datos hay que borrar */ drop: string[] }
+interface Saved {
+  off?: boolean
+  now?: Packet
+  waiting: Packet[]
+  /** Última vez que se vio la app, y si la sesión ya se ha contado como registrada */
+  fin: number
+  reg?: boolean
+  /** El último día en que se ha contado a este dispositivo, y lo que ha visto y tocado ese día */
+  last: string
+  seen: string[]
+}
 
 const KEY = 'nihongo-uso-1'
-function load(): Saved { try { return { waiting: [], drop: [], ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } } catch { return { waiting: [], drop: [] } } }
+const empty = (): Saved => ({ waiting: [], fin: 0, last: '', seen: [] })
+function load(): Saved { try { return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } } catch { return empty() } }
 let saved = load()
 const listeners = new Set<() => void>()
 function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)) } catch { /* sin sitio: se pierde esta medida, nada más */ } }
 const random = (n: number) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (x) => 'abcdefghijklmnopqrstuvwxyz234567'[x % 32]).join('')
 
-const on = () => USAGE_ON && saved.ok === true
-/** Si se mide el uso: undefined, aún no ha contestado */
-export const useUsage = () => useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l) } }, () => saved.ok)
+const on = () => USAGE_ON && !saved.off
+/** Si se cuenta el uso de este dispositivo */
+export const useUsage = () => useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l) } }, () => !saved.off)
 
-/** Lo que se sabe de quien la usa, para los segmentos del dashboard: progreso y ajustes, sin nombre ni correo */
-function profile() {
-  const s = getState(), { days, saved: kept } = doneOf(s)
-  return {
-    alta: s.days[0] ?? studyDay(), plataforma: isIos() ? (/iPhone|iPod/.test(navigator.userAgent) ? 'iPhone' : 'iPad') : /Android/.test(navigator.userAgent) ? 'Android' : 'Ordenador',
-    instalada: +isInstalled(), nivel: levelOf(totalXp(s)).lv, racha: streakDays(days, kept), tests: Object.values(s.log).reduce((n, d) => n + d[0], 0),
-    romaji: +s.settings.showRomaji, furigana: +s.settings.showFurigana, letra: s.settings.fontLevel,
+const keep = (p?: Packet) => { if (p) saved.waiting = [...saved.waiting, p].slice(-MAX_WAITING) }
+/** El paquete de hoy */
+function packet(): Packet {
+  const dia = studyDay()
+  if (saved.now?.dia !== dia) { keep(saved.now); saved.now = { id: random(20), dia, visitas: 0, sesiones: 0, registradas: 0, personas: [0, 0, 0], v: {}, t: {} } }
+  const p = saved.now!
+  if (saved.last !== dia) {
+    p.personas = [1, +(saved.last.slice(0, 7) !== dia.slice(0, 7)), +(saved.last.slice(0, 4) !== dia.slice(0, 4))]
+    saved.last = dia; saved.seen = []
   }
+  return p
 }
+/** 1 la primera vez en el día */
+const first = (key: string) => { if (saved.seen.includes(key)) return 0; saved.seen.push(key); return 1 }
 
 /* ---------- qué pantalla se ve ---------- */
 const HOME: Record<string, string> = { Home: 'Portada', Ruta: 'Mapa', Reels: 'En ruta', Ranking: 'Mes', Perfil: 'Portada' }
@@ -73,27 +88,32 @@ const current = () => {
 }
 /** La que se está contando, desde cuándo, y la última vez que se tocó algo */
 let seeing: string | undefined, since = 0, touched = 0
+/** Entre enter y leave. Antes de enter no se cuenta nada: aún no se sabe si es otra sesión */
+let live = false
 let queued = false
 /** Entre una pantalla y la siguiente hay un instante sin ninguna: se mira cuando ya está puesta */
 function look() {
   if (queued) return
   queued = true
-  setTimeout(() => { queued = false; if (on() && document.visibilityState === 'visible') see(current()) })
+  setTimeout(() => { queued = false; if (live) see(current()) })
 }
 /** Suma el tiempo de la pantalla que se está viendo */
 function add(now = Date.now()) {
-  const s = saved.now
-  if (!s || !seeing) return
-  s.v[seeing]![1] += Math.max(0, Math.min(now, touched + IDLE_MS) - since)
+  if (!live || !seeing) return
+  const ms = Math.min(now, touched + IDLE_MS) - since
+  // Tras un envío, la pantalla sigue abierta: suma tiempo, pero no otra vista
+  if (ms > 0) (packet().v[seeing] ??= [0, 0, 0])[1] += ms
   since = Math.max(since, now)
-  s.fin = now
+  saved.fin = now
 }
 function see(view: string) {
-  if (!saved.now || view === seeing) return
+  if (view === seeing) return
   add()
   seeing = undefined
-  if (!saved.now.v[view] && Object.keys(saved.now.v).length >= MAX_VIEWS) return
-  ;(saved.now.v[view] ??= [0, 0])[0]++
+  const { v } = packet()
+  if (!v[view] && Object.keys(v).length >= MAX_VIEWS) return
+  const x = (v[view] ??= [0, 0, 0])
+  x[0]++; x[2] += first(view)
   seeing = view
   since = touched = Date.now()
   save()
@@ -120,73 +140,66 @@ function nameOf(el: HTMLElement) {
 }
 function tap(e: MouseEvent) {
   touched = Date.now()
-  if (!on() || !saved.now || !(e.target instanceof Element)) return
+  if (!live || !(e.target instanceof Element)) return
   const el = e.target.closest<HTMLElement>('button, a, [role="button"], [data-cta]')
   if (!el?.matches(CTA) || el.closest('.options')) return
-  const name = nameOf(el), key = `${seeing ?? current()}|${name}`, { t } = saved.now
+  const name = nameOf(el), key = `${seeing ?? current()}|${name}`, { t } = packet()
   if (!name || (!t[key] && Object.keys(t).length >= MAX_TAPS)) return
-  t[key] = (t[key] ?? 0) + 1
+  const x = (t[key] ??= [0, 0])
+  x[0]++; x[1] += first(key)
   save()
 }
 
 /* ---------- sesiones ---------- */
+function registered() { if (!saved.reg && cloudUid()) { saved.reg = true; packet().registradas++ } }
 /** La app se ve: sigue la sesión o empieza otra */
 function enter() {
   if (!on()) return
-  const now = Date.now(), uid = cloudUid(), old = saved.now
+  const now = Date.now(), p = packet()
   seeing = undefined
-  // Quien entra en su cuenta a mitad de una sesión la hace suya; si es otra cuenta, es otra persona
-  const mine = old && (old.u.startsWith('a-') || !uid || old.u === uid)
-  if (old && mine && Math.abs(now - old.fin) < REST_MS) { old.visitas++; old.fin = now; if (uid) old.u = uid }
-  else {
-    if (old) saved.waiting = [...saved.waiting, old].slice(-MAX_WAITING)
-    saved.now = { id: random(20), u: uid ?? (saved.anon ??= 'a-' + random(20)), dia: studyDay(), hora: new Date().getHours(), visitas: 1, fin: now, v: {}, t: {}, perfil: profile() }
-  }
-  touched = now
+  live = true
+  p.visitas++
+  if (Math.abs(now - saved.fin) >= REST_MS) { p.sesiones++; saved.reg = false }
+  registered()
+  saved.fin = touched = now
   save()
   look()
   void send()
 }
 function leave() {
-  if (!on()) return
+  if (!live) return
   add()
+  live = false
   seeing = undefined
   save()
   void send()
 }
 
-const packed = (s: Session) => JSON.stringify({
-  dia: s.dia, hora: s.hora, visitas: s.visitas, perfil: s.perfil,
-  vistas: Object.entries(s.v).map(([k, [n, ms]]) => [...k.split('|'), n, Math.round(ms / 1000)]),
-  toques: Object.entries(s.t).map(([k, n]) => [...k.split('|'), n]),
+const packed = (p: Packet) => JSON.stringify({
+  dia: p.dia, visitas: p.visitas, sesiones: p.sesiones, registradas: p.registradas, personas: p.personas,
+  vistas: Object.entries(p.v).map(([k, [n, ms, u]]) => [...k.split('|'), n, Math.round(ms / 1000), u]),
+  toques: Object.entries(p.t).map(([k, [n, u]]) => [...k.split('|'), n, u]),
 })
 let sending = false
 async function send() {
   const db = cloudDb()
-  if (!USAGE_ON || !db || sending || navigator.onLine === false) return
+  if (!on() || !db || sending || navigator.onLine === false) return
   sending = true
-  const put = async (s: Session) => {
-    const data = packed(s)
-    if (data.length <= MAX_DATA) await setDoc(doc(db, 'uso', s.id), { u: s.u, fin: s.fin, data, at: serverTimestamp() })
-  }
-  /** Lo que las reglas no admiten no se puede mandar nunca: es de una cuenta de la que ya se ha salido */
-  const denied = (e: unknown) => { if ((e as { code?: string })?.code !== 'permission-denied') throw e }
+  keep(saved.now); saved.now = undefined; save()
   try {
-    for (const u of saved.drop) { await setDoc(doc(db, 'uso_baja', u), { at: serverTimestamp() }).catch(denied); saved.drop = saved.drop.filter((x) => x !== u); save() }
-    for (const s of saved.waiting) { await put(s).catch(denied); saved.waiting = saved.waiting.filter((x) => x !== s); save() }
-    if (on() && saved.now) { if (saved.now.perfil) saved.now.perfil = profile(); await put(saved.now).catch(denied) }
-  } catch { /* sin conexión: se queda para la próxima */ } finally { sending = false }
+    // Si se corta, se repite el mismo paquete con el mismo nombre y no cuenta dos veces
+    for (const p of saved.waiting) { await setDoc(doc(db, 'uso', p.id), { data: packed(p) }); saved.waiting = saved.waiting.filter((x) => x.id !== p.id); save() }
+  } catch { /* sin conexión o sin las reglas puestas: se queda para la próxima */ } finally { sending = false }
 }
 
-/** Dice que sí o que no. Al decir que no, se borra lo que hubiera, aquí y en la nube */
+/** Contar o no este dispositivo. Al quitarlo se borra lo que estaba sin mandar; lo ya sumado no se sabe de quién es */
 export function setUsage(ok: boolean) {
-  const before = saved
-  const ids = [before.anon, cloudUid()].filter((x): x is string => !!x)
-  saved = ok ? { ...before, ok } : { ok, waiting: [], drop: before.ok ? [...new Set([...before.drop, ...ids])] : before.drop }
+  saved = ok ? empty() : { ...empty(), off: true }
+  live = false
   seeing = undefined
   save()
   listeners.forEach((l) => l())
-  if (ok) enter(); else void send()
+  if (ok) enter()
 }
 
 export function startUsage() {
@@ -194,13 +207,11 @@ export function startUsage() {
   document.addEventListener('click', tap, true)
   for (const e of ['pointerdown', 'keydown', 'scroll']) document.addEventListener(e, () => { add(); touched = Date.now() }, { capture: true, passive: true })
   document.addEventListener('visibilitychange', () => (document.visibilityState === 'visible' ? enter() : leave()))
-  setInterval(() => { if (on() && document.visibilityState === 'visible') { add(); save(); void send() } }, SEND_MS)
-  let first = true
-  onCloudUser((uid) => {
-    // Hasta saber si hay una cuenta abierta no se sabe de quién es la sesión
-    if (first) { first = false; if (document.visibilityState === 'visible') enter(); else void send(); return }
-    const s = saved.now
-    if (!on() || !s || !uid || s.u === uid) return
-    if (s.u.startsWith('a-')) { s.u = uid; save(); void send() } else enter()
+  setInterval(() => { if (live) { add(); save(); void send() } }, SEND_MS)
+  let started = false
+  onCloudUser(() => {
+    // Hasta saber si hay una cuenta abierta no se sabe si la sesión es registrada
+    if (!started) { started = true; if (document.visibilityState === 'visible') enter(); else void send() }
+    else if (live) { registered(); save() }
   })
 }

@@ -1,5 +1,4 @@
 import { useView } from '../lib/usage'
-import { UsageAsk } from '../components/UsageAsk'
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
@@ -152,7 +151,6 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
       <NextStop start={start} onOpen={onRoute} />
       {accountsEnabled && <AccountPromo onOpen={onAccount} />}
       {accountsEnabled && <StreakOffer />}
-      <UsageAsk />
       <MiniPill place="historia" />
       {/* Los headers a todo el ancho (misiones, reels y gangas) nunca van seguidos: siempre hay tarjetas entre ellos */}
       <AlphabetsSection onScript={(id) => openSection(id)()} onOpen={openSection('alfabetos')} />
