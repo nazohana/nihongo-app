@@ -1,5 +1,5 @@
 """Crea la música de la invocación de un espíritu (public/sounds/invocacion.m4a): taikos y el coro que grita «so, so, so, sooo», como la de subir de nivel (victoria.py), de la que salen la escala, la flauta, los tambores y las voces.
-Va seguida, desde que sale la última pieza hasta que se ve el espíritu: pulso grave mientras la pieza crece y baja; golpe al encajar; redoble y coro que se aprietan mientras la piedra se enciende; y el gran grito con el destello, con el espíritu.
+Va seguida, desde que sale la última pieza hasta que se ve el espíritu: pulso grave mientras la pieza se coloca (la app entra por el golpe de los 2 s, PLACE_MS antes de LAND); golpe al encajar; redoble y coro que se aprietan mientras la piedra se enciende; y el gran grito con el destello, con el espíritu.
 Melodía propia, en la menor pentatónica, como los sonidos de la pieza (lib/sounds.ts), que suenan a la vez.
 Antes: lo mismo que victoria.py, con VOICEVOX ENGINE en marcha en el puerto 50021.
 Uso: python3 scripts/invocacion.py
