@@ -33,14 +33,21 @@ const mineBy = <T extends { id: string }>(list: T[], got: Map<string, string>) =
 /** Compradas, la última primero */
 export const mySongs = (p: State['pearls']) => mineBy(SONGS, boughtItems(p, 'cancion'))
 
-/** Lo que se vende esta semana. `bought`: ya se ha comprado, y hasta el lunes no hay más. */
+/** Cuántas canciones, y cuántas historietas, se venden cada semana */
+const PER_WEEK = 2
+/** Lo que se vende esta semana. `bought`: ya se ha comprado, y hasta el lunes sigue ahí sin que otra ocupe su sitio. */
 export interface Offer<T> { item: T; bought: boolean }
-export function songOffer(p: State['pearls'], week: string): Offer<Song> | null {
-  const got = boughtItems(p, 'cancion')
-  const now = LOCKED.find((s) => got.get(s.id) === week)
-  if (now) return { item: now, bought: true }
-  const left = LOCKED.filter((s) => !got.has(s.id))
-  return left.length ? { item: left[weekNo(week) % left.length], bought: false } : null
+/** Primero las compradas esta semana que no estén entre las que tocan; las demás conservan su sitio */
+function offers<T extends { id: string }>(list: T[], picks: T[], got: Map<string, string>, week: string): Offer<T>[] {
+  const now = (x: T) => got.get(x.id) === week
+  return [...list.filter((x) => now(x) && !picks.includes(x)), ...picks.filter(now), ...picks.filter((x) => !now(x))].slice(0, PER_WEEK)
+    .sort((a, b) => picks.indexOf(a) - picks.indexOf(b)).map((item) => ({ item, bought: now(item) }))
+}
+/** Dos canciones que se turnan, sin repetir las de la semana anterior si quedan cuatro o más. Lo comprado antes de esta semana ya no sale. */
+export function songOffers(p: State['pearls'], week: string): Offer<Song>[] {
+  const got = boughtItems(p, 'cancion'), left = LOCKED.filter((s) => !got.has(s.id) || got.get(s.id) === week)
+  const at = (i: number) => left[(weekNo(week) + i) % left.length]
+  return offers(LOCKED, left.length ? [...new Set([at(0), at(Math.floor(left.length / 2))])] : [], got, week)
 }
 
 /* ---------- historietas ---------- */
@@ -49,7 +56,7 @@ export const myStories = (p: State['pearls']) => mineBy(stories(), boughtItems(p
 
 /** La elegida depende de lo estudiado, que cambia cada día: se apunta aquí para que siga siendo la misma hasta el lunes. */
 const PIN = 'nihongo-historietas'
-type Pin = { week: string; story?: string; offer?: string; /** Las anunciadas para otras semanas del mes: lunes → historieta */ plan?: Record<string, string> }
+type Pin = { week: string; story?: string; /** La que se vendía cuando solo era una */ offer?: string; /** Las que se venden */ offers?: string[]; /** Las anunciadas para otras semanas del mes: lunes → historieta */ plan?: Record<string, string> }
 function pinned(week: string): Pin {
   try { const p = JSON.parse(localStorage.getItem(PIN) ?? '') as Pin; return p.week === week ? p : { week, plan: p.plan } } catch { /* aún no hay */ }
   return { week }
@@ -68,7 +75,7 @@ function lastRead(completed: State['completed']) {
 /** La que hace más que se leyó */
 const oldest = (list: Story[], readAt: Map<string, string>) => [...list].sort((a, b) => (readAt.get(a.id) ?? '').localeCompare(readAt.get(b.id) ?? ''))[0]
 
-export function weeklyStories(s: Progress, week: string): { story: Story; offer: Offer<Story> | null } {
+export function weeklyStories(s: Progress, week: string): { story: Story; offers: Offer<Story>[] } {
   const got = boughtItems(s.pearls, 'historieta'), readAt = lastRead(s.completed)
   const p = pinned(week), list = stories(), { [week]: mine, ...others } = p.plan ?? {}
   const free = list.filter((x) => !got.has(x.id)), fresh = free.filter((x) => !readAt.has(x.id))
@@ -78,18 +85,24 @@ export function weeklyStories(s: Progress, week: string): { story: Story; offer:
     // Leídas todas, vuelve la más antigua
     ?? oldest(free.length ? free : list, readAt)
 
-  const now = list.find((x) => got.get(x.id) === week)
+  // Las apuntadas siguen hasta el lunes, también la que se compra; si falta alguna, se elige otra
   const left = spare.filter((x) => x !== story)
-  const item = now ?? byId(left, p.offer) ?? choose(left, s, week)
-  if (p.story !== story.id || p.offer !== item?.id) pin({ ...p, week, story: story.id, offer: item?.id })
-  return { story, offer: item ? { item, bought: !!now } : null }
+  const picks = [...new Set(p.offers ?? [p.offer])].flatMap((id) => byId(left, id) ?? list.find((x) => x.id === id && got.get(x.id) === week) ?? [])
+  while (picks.length < PER_WEEK) {
+    const next = choose(left.filter((x) => !picks.includes(x)), s, week)
+    if (!next) break
+    picks.push(next)
+  }
+  const sale = offers(list, picks, got, week), ids = sale.map((o) => o.item.id)
+  if (p.story !== story.id || p.offers?.join() !== ids.join()) pin({ week, plan: p.plan, story: story.id, offers: ids })
+  return { story, offers: sale }
 }
 
 /** La historieta de cada semana de una lista (`weeks`, con la de ahora, `week`). Las que aún no han salido se eligen y se apuntan, para que luego sean las anunciadas. */
 export function monthStories(s: Progress, weeks: string[], week: string): Story[] {
-  const { story, offer } = weeklyStories(s, week), list = stories()
+  const { story, offers } = weeklyStories(s, week), list = stories()
   const got = boughtItems(s.pearls, 'historieta'), readAt = lastRead(s.completed), p = pinned(week)
-  const free = list.filter((x) => !got.has(x.id) && x !== story && x !== offer?.item), fresh = free.filter((x) => !readAt.has(x.id))
+  const free = list.filter((x) => !got.has(x.id) && x !== story && !offers.some((o) => o.item === x)), fresh = free.filter((x) => !readAt.has(x.id))
   const plan: Record<string, string> = {}
   const out = weeks.map((w) => {
     if (w === week) return story

@@ -108,7 +108,7 @@ export function Rules() {
         <li>Cada lunes cambian la canción y la historieta de Temas.</li>
         <li>Al terminar una, su tarjeta queda en sepia con tu nota hasta el lunes. Puedes repetirla para mejorarla. En su sección están las del mes, como en la misión.</li>
         <li>Cada una da la experiencia y el omamori de cualquier test.</li>
-        <li>En la tienda hay cada semana otra canción y otra historieta. Las que compras se quedan para siempre en su sección, que se abre desde el header de Temas.</li>
+        <li>En la tienda hay cada semana otras dos canciones y otras dos historietas. Las que compras se quedan para siempre en su sección, que se abre desde el header de Temas.</li>
       </ul>
 
       <h4>Premio de cada nivel</h4>
@@ -223,8 +223,8 @@ export function Rules() {
         ...FOODS.map((f): [string, ReactNode] => [`${f.name}, para tu espíritu`, <Price n={f.price} />]),
         ['Parte de piedra mística, una a la semana', <Price n={PRICES.firstPiece} />],
         ['Otra parte de piedra mística, una a la semana', <Price n={PRICES.nextPiece} />],
-        ['Canción de la semana', <Price n={PRICES.song} />],
-        ['Historieta de la semana', <Price n={PRICES.story} />],
+        ['Cada canción de la semana', <Price n={PRICES.song} />],
+        ['Cada historieta de la semana', <Price n={PRICES.story} />],
         ['Lección a la que aún no has llegado, de tu ruta actual', <Price n={PRICES.lessonHere} />],
         ['Lección a la que aún no has llegado, de otra ruta', <Price n={PRICES.lesson} />],
         ['Protector de racha', <Price n={PRICES.streak} />],
@@ -234,7 +234,7 @@ export function Rules() {
         ['Test JLPT N5: cada intento siguiente', <Price n={PRICES.jlpt.N5} />],
         ['Cada intento del Test JLPT N4', <Price n={PRICES.jlpt.N4} />],
       ]} />
-      <p>Cada mes, el día 1, llegan a la tienda espíritus exclusivos nuevos y se van los del mes anterior. Los que compras son tuyos para siempre.</p>
+      <p>Cada mes, el día 1, llegan a la tienda cuatro espíritus exclusivos y se van los del mes anterior. Los que compras son tuyos para siempre.</p>
       <p>Cada actividad gastronómica o cultural y la clase de japonés se pueden conseguir una vez al mes. El día 1 vuelven a estar disponibles.{!EXPERIENCES_OPEN && ' Todavía no están a la venta.'}</p>
       <p>Cada semana hay a la venta dos partes de la piedra mística, que puedes comprar en cualquier orden. El lunes se renuevan, junto con la piedra. Una pieza comprada o regalada no cuenta como día de estudio.</p>
 

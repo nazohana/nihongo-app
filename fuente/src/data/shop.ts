@@ -14,49 +14,42 @@ export const FOODS: Food[] = [
 ]
 
 /**
- * Espíritus exclusivos: cada mes se venden tres, en este orden desde diciembre de 2026, y al acabar la lista vuelve a empezar.
+ * Espíritus exclusivos: cada mes se venden cuatro (usuario, 2027-01-01: mínimo cuatro), en este orden desde diciembre de 2026, y al acabar la lista vuelve a empezar.
  * Dibujo: public/avatar/<id>.webp. Su id de foto es «tienda/<id>»; no cambiarlo, porque la compra se guarda con él.
  * Son espíritus de objetos (tsukumogami): kamis y yokais (YOKAI, en data/spirits.ts): unos acogedores, otros místicos y otros con la energía desatada. Los ids son de los dibujos anteriores. Se cortan con scripts/cortar_avatares.py.
- * Para que un mes tenga más de tres, EXTRA_AVATARS.
- * Añádelos de tres en tres, siempre al final y antes de que la lista dé la vuelta (si no, cambiarían los del mes en curso). Ponlos también en AVATARS de public/sw.js.
+ * Añádelos de cuatro en cuatro, siempre al final y antes de que la lista dé la vuelta, el 1 de abril de 2027 (si no, cambiarían los del mes en curso). Ponlos también en AVATARS de public/sw.js.
  */
-const SHOP_AVATARS: { id: string; jp: string; es: string }[] = [
+export const ALL_SHOP_AVATARS: { id: string; jp: string; es: string }[] = [
   { id: 'onigiri', jp: 'わらじの おばけ', es: 'Yokai de la sandalia' },
   { id: 'kappa', jp: 'かさの おばけ', es: 'Yokai del paraguas' },
   { id: 'taiyaki', jp: 'こたつの おばけ', es: 'Yokai del kotatsu' },
-  // Enero de 2027
+  { id: 'piedra', jp: '石{いし}の 神{かみ}さま', es: 'Kami de la piedra' },
+  // Enero de 2027. El pincel, por el kakizome, la primera caligrafía del año
   { id: 'peonza', jp: 'こまの おばけ', es: 'Yokai de la peonza' },
   { id: 'kokeshi', jp: 'こけしの 神{かみ}さま', es: 'Kami de la kokeshi' },
   { id: 'espejo', jp: '鏡{かがみ}の 神{かみ}さま', es: 'Kami del espejo' },
-  // Febrero
   { id: 'pincel', jp: '筆{ふで}の 神{かみ}さま', es: 'Kami del pincel' },
+  // Febrero
   { id: 'cojin', jp: 'ざぶとんの おばけ', es: 'Yokai del cojín' },
   { id: 'pergamino', jp: '巻物{まきもの}の 神{かみ}さま', es: 'Kami del pergamino' },
-  // Marzo
   { id: 'abaco', jp: 'そろばんの 神{かみ}さま', es: 'Kami del ábaco' },
   { id: 'bento', jp: 'お弁当{べんとう}の おばけ', es: 'Yokai del bento' },
+  // Marzo
   { id: 'temari', jp: 'てまりの 神{かみ}さま', es: 'Kami de la temari' },
-  // Abril
   { id: 'campanilla', jp: '風鈴{ふうりん}の 神{かみ}さま', es: 'Kami de la campanilla' },
   { id: 'kendama', jp: 'けん玉{だま}の おばけ', es: 'Yokai del kendama' },
   { id: 'furoshiki', jp: 'ふろしきの おばけ', es: 'Yokai del furoshiki' },
 ]
-/** Kamis de más, después de los tres del mes: salen siempre que sale el de `with` */
-const EXTRA_AVATARS = [
-  { id: 'piedra', jp: '石{いし}の 神{かみ}さま', es: 'Kami de la piedra', with: 'onigiri' },
-]
-export const ALL_SHOP_AVATARS = [...SHOP_AVATARS, ...EXTRA_AVATARS]
-const PER_MONTH = 3
-const withExtras = (list: typeof SHOP_AVATARS) => [...list, ...EXTRA_AVATARS.filter((x) => list.some((a) => a.id === x.with))]
+const PER_MONTH = 4
 /** Meses desde diciembre de 2026 */
 const monthNo = (month: string) => Math.max(0, (+month.slice(0, 4) - 2026) * 12 + +month.slice(5) - 12)
 /** Los que se venden ese mes (AAAA-MM) */
 export function shopAvatars(month: string) {
-  const i = (monthNo(month) * PER_MONTH) % SHOP_AVATARS.length
-  return withExtras(SHOP_AVATARS.slice(i, i + PER_MONTH))
+  const i = (monthNo(month) * PER_MONTH) % ALL_SHOP_AVATARS.length
+  return ALL_SHOP_AVATARS.slice(i, i + PER_MONTH)
 }
 /** Los que ya han salido a la venta: primero los de ese mes y después los demás */
-export const releasedAvatars = (month: string) => [...new Set([...shopAvatars(month), ...withExtras(SHOP_AVATARS.slice(0, (monthNo(month) + 1) * PER_MONTH))])]
+export const releasedAvatars = (month: string) => [...new Set([...shopAvatars(month), ...ALL_SHOP_AVATARS.slice(0, (monthNo(month) + 1) * PER_MONTH)])]
 
 export interface Experience { id: string; title: string; /** Qué es, en la tarjeta */ note: string; price: number }
 /**
