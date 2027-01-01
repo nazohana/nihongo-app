@@ -1,4 +1,4 @@
-/* Teoría entre preguntas (Theory.tsx): sobre la trama de los Reels y de los tests, con sus dos ejemplos en papel. --k: lo que encoge para caber */
+/* Teoría entre preguntas (Theory.tsx): sobre la trama de los Reels y de los tests, con sus dos ejemplos en un recuadro oscuro y plano: nada que parezca un botón. --k: lo que encoge para caber */
 .theory { --k: 1; touch-action: pan-y; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden auto; scrollbar-width: none; color: var(--cream); text-align: center; }
 .theory::-webkit-scrollbar { display: none; }
 .theory-body { width: 100%; max-width: 620px; margin: auto; }
@@ -9,11 +9,11 @@
 .theory-text { margin: calc(14px * var(--k)) 0 0; font-size: calc(max(17px, 19px + var(--fs, 0px)) * var(--k)); font-weight: 500; line-height: 1.5; text-wrap: pretty; }
 .theory-text:has(ruby) { line-height: 1.75; }
 .theory-text:has(.ro) { line-height: 1.9; }
-.theory ul { display: grid; gap: calc(12px * var(--k)); margin: calc(24px * var(--k)) 0 0; padding: 0; list-style: none; }
-.theory li { display: grid; gap: 2px; padding: calc(12px * var(--k)) 16px; border: var(--border); border-radius: 12px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); }
+.theory ul { display: grid; gap: calc(16px * var(--k)); margin: calc(24px * var(--k)) 0 0; padding: calc(16px * var(--k)) 16px; border-radius: 12px; background: rgb(0 0 0 / .2); list-style: none; }
+.theory li { display: grid; gap: 2px; }
 .theory li b { font-size: calc(max(18px, 22px + var(--fs, 0px)) * var(--k)); font-weight: 700; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
 .theory li span { text-wrap: balance; }
-.theory li > span { color: var(--paper-muted, var(--muted)); font-size: calc(max(15px, 17px + var(--fs, 0px)) * var(--k)); line-height: 1.35; }
+.theory li > span { color: #f0dfc0; font-size: calc(max(15px, 17px + var(--fs, 0px)) * var(--k)); line-height: 1.35; }
 
 /* En un test llena la página, con el aviso al pie */
 .theory.in-test { padding: 12px 20px max(16px, env(safe-area-inset-bottom)); }
