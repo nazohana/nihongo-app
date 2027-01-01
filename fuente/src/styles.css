@@ -882,18 +882,14 @@ button.sub-card { font: inherit; color: inherit; width: 100%; }
 .puzzle { position: relative; display: block; width: 100%; aspect-ratio: 1; }
 .puzzle svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .puzzle.is-flying { z-index: 3; }
-/* Pieza nueva: sale de la luz del dibujo de la tienda (.piece-shop, en stone.css), que dura 2 s. Desde ahí: a los 0,15 s aparece en blanco y coge su color; la cruza un brillo (hasta 1,65 s) y a los 1,9 s baja a su hueco en 1 s, mientras la piedra aparece detrás con un fundido.
-   Mide 2,5 veces lo que la piedra, así que scale(1) son 2,5 veces su tamaño y scale(.4), el de su sitio. */
-.puzzle svg.piece-new { inset: auto; left: -75%; top: -75%; width: 250%; height: 250%; pointer-events: none; animation: piece-pop .9s cubic-bezier(.45, .1, .35, 1.25) .15s both, piece-place 1s cubic-bezier(.6, 0, .25, 1) 1.9s forwards; }
-.piece-shine { transform-box: fill-box; transform-origin: center; animation: piece-shine .6s ease-in-out 1.05s both; }
-@keyframes piece-pop { from { transform: translate(var(--x), var(--y)) scale(.72) rotate(-4deg); opacity: 0; } 35% { opacity: 1; } to { transform: translate(var(--x), var(--y)) scale(1) rotate(0deg); } }
-/* Sale de la luz en blanco y coge su color */
-.piece-cool { animation: piece-cool .8s ease-in .2s both; }
+/* Pieza nueva: del tamaño de la luz del dibujo de la tienda (.piece-shop, en stone.css), de la que sale en blanco, va derecha a su hueco y por el camino coge su color, mientras la piedra aparece detrás.
+   Mide 2,5 veces lo que la piedra, así que scale(.64) es el tamaño de esa luz y scale(.4), el de su sitio. */
+.puzzle svg.piece-new { inset: auto; left: -75%; top: -75%; width: 250%; height: 250%; pointer-events: none; animation: piece-place var(--place) cubic-bezier(.5, 0, .2, 1) both; }
+.piece-cool { animation: piece-cool .5s .1s ease-in both; }
 @keyframes piece-cool { to { opacity: 0; } }
-@keyframes piece-shine { from { transform: translateX(0) skewX(-20deg); } to { transform: translateX(135px) skewX(-20deg); } }
-@keyframes piece-place { from { transform: translate(var(--x), var(--y)) scale(1); } to { transform: translate(var(--home-x), var(--home-y)) scale(.4); } }
+@keyframes piece-place { from { transform: translate(var(--x), var(--y)) scale(.64); } to { transform: translate(var(--home-x), var(--home-y)) scale(.4); } }
 .is-flying .stone-look:not(:has(> .piece-new)) > svg { opacity: 0; }
-.is-flying .stone-look:has(> .piece-new) > svg:not(.piece-new) { animation: rock-in .9s 1.95s ease-in-out both; }
+.is-flying .stone-look:has(> .piece-new) > svg:not(.piece-new) { animation: rock-in .5s ease-out both; }
 @keyframes rock-in { from { opacity: 0; } }
 /* En grande ocupa el sitio del texto, que sale cuando ya se ha colocado */
 .party-body:has(.stone) > * { transition: opacity .4s ease; }

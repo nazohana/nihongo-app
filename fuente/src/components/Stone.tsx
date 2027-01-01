@@ -104,39 +104,35 @@ function useStone(week: string) {
 }
 
 /** Lo que tarda la pieza de la tienda en llenarse de luz y, después, esa luz en desvanecerse. Los pasos están en stone.css (--luz) */
-const LIGHT_MS = 2000, GONE_MS = 700
+const LIGHT_MS = 2000, GONE_MS = 400
+/** Lo que tarda después la pieza en colocarse (piece-place, en styles.css) */
+const PLACE_MS = 900
 const SHOP_PIECE = './spirits/pieza.webp'
-/** Así llega una pieza: con el dibujo de la tienda, que se ilumina dos veces, la segunda del todo, y se desvanece. De su luz sale la pieza de verdad (NewPiece) */
+/** Así llega una pieza: con el dibujo de la tienda, que se ilumina dos veces, la segunda del todo, y se desvanece mientras la pieza de verdad (NewPiece) va a su sitio */
 const ShopPiece = ({ gone }: { gone: boolean }) => (
   <span className={`piece-shop ${gone ? 'is-gone' : ''}`} style={{ '--luz': `${LIGHT_MS}ms`, '--ida': `${GONE_MS}ms`, '--shape': `url(${SHOP_PIECE})` } as CSSProperties} aria-hidden>
     <i className="piece-halo" /><span><img src={SHOP_PIECE} alt="" draggable={false} /><i className="piece-white" /></span>
   </span>
 )
 
-/** Pieza que acaba de llegar: sale de la luz en grande, a 2,5 veces su tamaño, la cruza un brillo y baja a su hueco mientras la piedra aparece por detrás (styles.css). Se dibuja ya en grande y se reduce, para que no se vea borrosa. */
+/** Pieza que acaba de llegar: la luz toma su forma y, sin más presentación, va a su hueco mientras la piedra aparece por detrás (styles.css). Se dibuja ya en grande y se reduce, para que no se vea borrosa. */
 function NewPiece({ img, i, shape, seams, onStart, onDone }: { img: string; i: number; shape: string; /** Los dos cortes que la separan de las demás */ seams: string[]; onStart?: () => void; onDone: () => void }) {
   const uid = useId()
   useEffect(() => onStart?.(), [])
   const [x, y] = CENTERS[i]
-  const start = (e: AnimationEvent) => {
-    if (e.animationName === 'piece-shine') playPrize('brillo')
-  }
   const end = (e: AnimationEvent) => { if (e.animationName === 'piece-place') { playPrize('encaja'); onDone() } }
-  // En grande va centrada
   return (
-    <svg viewBox="0 0 100 100" className="piece-new" aria-hidden onAnimationStart={start} onAnimationEnd={end}
-      style={{ '--x': `${50 - x}%`, '--y': `${50 - y}%`, '--home-x': `${(50 - x) * .6}%`, '--home-y': `${(50 - y) * .6}%`, transformOrigin: `${x}% ${y}%` } as CSSProperties}>
+    <svg viewBox="0 0 100 100" className="piece-new" aria-hidden onAnimationEnd={end}
+      style={{ '--x': `${50 - x}%`, '--y': `${50 - y}%`, '--home-x': `${(50 - x) * .6}%`, '--home-y': `${(50 - y) * .6}%`, '--place': `${PLACE_MS}ms`, transformOrigin: `${x}% ${y}%` } as CSSProperties}>
       <defs>
         <clipPath id={uid}><path d={shape} /></clipPath>
         <mask id={`${uid}m`} style={{ maskType: 'alpha' }}><image href={img} width="100" height="100" /></mask>
-        <linearGradient id={`${uid}s`}><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".9" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
       </defs>
       <g clipPath={`url(#${uid})`}>
         <image className="stone-tone" href={img} width="100" height="100" />
         <g mask={`url(#${uid}m)`}>
           {seams.map((d) => <path key={d} d={d} className="stone-crack" />)}
           <rect className="piece-cool" width="100" height="100" fill="#fff" />
-          <rect className="piece-shine" x={x - 80} y={y - 40} width="26" height="80" fill={`url(#${uid}s)`} />
         </g>
       </g>
     </svg>
@@ -222,7 +218,7 @@ function SpeedLines() {
 
 /** Lo que tarda en iluminarse del todo y el momento en que el destello tapa la pantalla; los pasos están en stone.css (--glow y --flash). La música va a la vez: si cambian, cambian LAND y FLASH en scripts/invocacion.py. */
 const GLOW_MS = 3200, FLASH_MS = 260
-/** Segundo de la música en el que encaja la última pieza y la piedra empieza a encenderse: lo que tarda en llegar (piece-place, en styles.css) */
+/** Segundo de la música en el que encaja la última pieza y la piedra empieza a encenderse. Con la última pieza se entra un poco antes, lo que ella tarda en colocarse (PLACE_MS), justo en un golpe de taiko */
 const LAND = 2.9
 /** Sitio y tamaño del kanji en cada piedra */
 const KANJI_AT = { kami: 'translate(50 63) scale(.4)', yokai: 'translate(50 60) scale(.5)' }
@@ -246,7 +242,7 @@ export function StoneAwake({ week, last, onOpen, children }: { week: string; las
     const late = setTimeout(go, 700)
     return () => { gone = true; clearTimeout(late); stopPrizes() }
   }, [])
-  const fly = () => { if (hasPrize('invoca')) { played.current = true; playPrize('invoca') } }
+  const fly = () => { if (hasPrize('invoca')) { played.current = true; playPrize('invoca', 0, .5, LAND - PLACE_MS / 1000) } }
   const light = () => { if (!played.current) playPrize('invoca', 0, .5, LAND); setLit(true) }
   useEffect(() => { if (!last && !open && clear && ready) light() }, [clear, ready])
   useEffect(() => {

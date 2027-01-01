@@ -1,4 +1,4 @@
-/* Piedra sagrada (Stone.tsx). Usa el tamaño de .puzzle y la llegada de la pieza (piece-pop, piece-shine y piece-place) de styles.css */
+/* Piedra sagrada (Stone.tsx). Usa el tamaño de .puzzle y la llegada de la pieza (piece-place) de styles.css */
 .stone-look { position: absolute; inset: 0; transform: scale(var(--sx, 1), var(--sy, 1)); transform-origin: 50% 100%; }
 .stone-look > img { width: 100%; height: 100%; }
 .stone-tone { filter: var(--tone); }
@@ -25,7 +25,7 @@
 @keyframes mist-part { to { transform: translateX(var(--to)); } }
 @keyframes mist-gone { 0%, 45% { opacity: 1; } to { opacity: 0; } }
 
-/* La pieza llega con el dibujo de la tienda (ShopPiece): salta, se ilumina un poco, luego del todo, y se desvanece en su luz mientras sale de ella la pieza de verdad */
+/* La pieza llega con el dibujo de la tienda (ShopPiece): salta, se ilumina un poco, luego del todo, y se desvanece en su luz mientras la pieza de verdad va a su sitio */
 .piece-shop { position: absolute; z-index: 4; inset: 12%; pointer-events: none; }
 .piece-shop > span { position: absolute; inset: 0; animation: shop-in var(--luz) both; transform-origin: 50% 80%; }
 .piece-shop img { display: block; width: 100%; height: 100%; }
