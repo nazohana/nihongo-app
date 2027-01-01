@@ -364,8 +364,8 @@ ruby rt { color: var(--muted); }
 h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tc-meta .ico, .tag .ico { width: 15px; height: 15px; margin: -2px 2px 0 0; }
 
-/* Tab bar con iconos: 48px de alto con su raya, más el margen del sistema */
-.tabbar button { height: 45.5px; padding: 0 12px; gap: 0; justify-content: center; line-height: 12px; font-weight: 700; transition: background .12s, transform .08s; }
+/* Tab bar con iconos: 56px de alto con su raya, más el margen del sistema, y el beige de la página, como la barra de arriba */
+.tabbar button { height: 53.5px; padding: 0 12px; gap: 0; justify-content: center; line-height: 12px; font-weight: 700; transition: background .12s, transform .08s; }
 .tab-icon { display: grid; place-items: center; width: 46px; height: 28px; border-radius: 4px; transition: background .12s; }
 .tab-icon .ico { width: 28px; height: 28px; }
 .tabbar button.active { color: var(--ink); }
@@ -373,12 +373,12 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tabbar { position: relative; z-index: 5; padding-bottom: env(safe-area-inset-bottom); }
 /* La caja de la barra sube 28px, transparentes y sin tocar, y pisa la pantalla: así cabe entera la carta activa. Si la carta se sale de la caja, el iPad la dibuja por debajo de la pantalla y se corta. El fondo y la raya los pinta ::before, debajo de esos 28px */
 .tabbar { margin-top: -28px; padding-top: 30.5px; padding-inline: max(0px, calc(50vw - 384px)); border-top: 0; background: none; pointer-events: none; will-change: transform; }
-.tabbar::before { content: ''; position: absolute; z-index: -1; inset: 28px 0 0; border-top: 2.5px solid var(--ink); background: var(--card); pointer-events: auto; }
+.tabbar::before { content: ''; position: absolute; z-index: -1; inset: 28px 0 0; border-top: 2.5px solid var(--ink); background: var(--bg); pointer-events: auto; }
 .tabbar button { pointer-events: auto; }
 .tabbar button { isolation: isolate; }
 .tabbar button.active::before { content: ''; position: absolute; z-index: -1; top: -24.5px; bottom: 7.5px; left: 50%; translate: -50% 0; box-sizing: border-box; width: min(74px, 100% + 6px); border: 2.5px solid var(--ink); border-radius: 14px; background: #fffdf8; box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
-.tabbar button.active .tab-icon { translate: 0 -13.5px; }
-.tabbar button.active .tab-icon + span { translate: 0 -10px; }
+.tabbar button.active .tab-icon { translate: 0 -15.5px; }
+.tabbar button.active .tab-icon + span { translate: 0 -12px; }
 .tabbar button.active { --art-scale: 1.25; }
 .tabbar button.active .ico { scale: var(--art-scale); }
 /* El aviso, más pequeño y a la altura de los pies del icono, para no tapar el nombre */
@@ -1153,7 +1153,7 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .swipe-act:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 
 /* Aviso breve con un botón, encima de la barra de pestañas */
-.snack-slot { position: fixed; left: 16px; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 18; display: flex; justify-content: center; pointer-events: none; }
+.snack-slot { position: fixed; left: 16px; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 18; display: flex; justify-content: center; pointer-events: none; }
 .snack { pointer-events: auto; width: min(520px, 100%); display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--ink); color: var(--card); border-radius: 4px; box-shadow: 0 4px 14px rgba(70, 50, 38, .35);
   font-size: max(10px, calc(15px + var(--fs, 0px))); line-height: 1.6; animation: snack-in .2s ease; }
 .snack.whole { cursor: pointer; flex-wrap: wrap; justify-content: flex-end; font-size: min(5.4vw, max(10px, calc(15px + var(--fs, 0px)))); }
