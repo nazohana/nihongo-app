@@ -42,6 +42,13 @@ const GROUPS: { id: Group; label: string }[] = [
   { id: 'alfabeto', label: 'Alfabeto' },
 ]
 
+/** Por qué está en Repaso. Algo guardado a mano que también se ha fallado sale en los dos. */
+type Origin = 'errores' | 'guardadas'
+const ORIGINS: { id: Origin; label: string; has: (e: ReviewEntry) => boolean }[] = [
+  { id: 'errores', label: 'Errores', has: (e) => e.fails > 0 || !e.marked },
+  { id: 'guardadas', label: 'Guardadas', has: (e) => !!e.marked },
+]
+
 /** Mitad lo más fallado y mitad lo más reciente, para que lo recién marcado también salga. */
 function pickForReview(entries: ReviewEntry[], n = 30): ReviewEntry[] {
   const worst = entries.slice(0, n / 2)
@@ -99,11 +106,13 @@ export function ReviewChip({ onClick }: { onClick: () => void }) {
 const SWIPE_SEEN = 'nihongo-repaso-deslizar'
 const swipeSeen = () => { try { return !!localStorage.getItem(SWIPE_SEEN) } catch { return true } }
 
-/** Todo lo pendiente, con un filtro por grupo. Al entrar están todos marcados. */
+/** Todo lo pendiente, con dos filtros que se combinan: por grupo y por origen. Al entrar están todos marcados. */
 export function ReviewView({ start, onBack }: { start: StartQuiz; onBack: () => void }) {
   const review = useStore((s) => s.review)
   const [groups, setGroups] = useState<Group[]>(() => GROUPS.map((g) => g.id))
   const toggle = (id: Group) => { setOpen(null); setGroups((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id])) }
+  const [origins, setOrigins] = useState<Origin[]>(() => ORIGINS.map((o) => o.id))
+  const toggleOrigin = (id: Origin) => { setOpen(null); setOrigins((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id])) }
   const [open, setOpen] = useState<{ key: string; side: 'left' | 'right' } | null>(null)
   const setOpenRow = useCallback((key: string, side: 'left' | 'right' | null) => setOpen((o) => (side ? { key, side } : o?.key === key ? null : o)), [])
   const [demo, setDemo] = useState(() => !swipeSeen())
@@ -117,13 +126,16 @@ export function ReviewView({ start, onBack }: { start: StartQuiz; onBack: () => 
     showSnack({ text: <>{name} «<Ja text={d.jp} />» ha sido {done}</>, action: 'Deshacer', onAction: undo })
   }
   const all = Object.values(review).sort((a, b) => b.fails - a.fails || b.last - a.last)
-  const entries = all.filter((e) => groups.includes(groupOf(e.ref)))
+  const from = ORIGINS.filter((o) => origins.includes(o.id))
+  const entries = all.filter((e) => groups.includes(groupOf(e.ref)) && from.some((o) => o.has(e)))
   const on = GROUPS.filter((g) => groups.includes(g.id))
-  const every = on.length === GROUPS.length
-  /** «vocabulario y alfabeto» */
-  const names = on.map((g) => g.label.toLowerCase()).join(' y ')
+  const allGroups = on.length === GROUPS.length, allOrigins = from.length === ORIGINS.length
+  const every = allGroups && allOrigins
+  /** «vocabulario y alfabeto», «errores» o «guardadas de gramática» */
+  const names = [...(allOrigins ? [] : [from.map((o) => o.label.toLowerCase()).join(' y ')]), ...(allGroups ? [] : [on.map((g) => g.label.toLowerCase()).join(' y ')])].join(' de ')
+  const scope = ['repaso', ...(allGroups ? [] : on.map((g) => g.id)), ...(allOrigins ? [] : from.map((o) => o.id))].join('-')
   const begin = () =>
-    start({ title: every ? 'Repaso' : `Repaso de ${names}`, scope: every ? 'repaso' : `repaso-${on.map((g) => g.id).join('-')}`, activities: buildReviewTest(pickForReview(entries).map((e) => e.ref), testLength()), completes: [], review: true })
+    start({ title: every ? 'Repaso' : `Repaso de ${names}`, scope, activities: buildReviewTest(pickForReview(entries).map((e) => e.ref), testLength()), completes: [], review: true })
   return (
     <div className="page">
       <Header title="Repaso" jp="ふくしゅう" onBack={onBack} />
@@ -142,8 +154,15 @@ export function ReviewView({ start, onBack }: { start: StartQuiz; onBack: () => 
               </button>
             ))}
           </div>
+          <div className="review-filters by-origin" role="group" aria-label="Errores o guardadas">
+            {ORIGINS.map((o) => (
+              <button key={o.id} className="review-filter" aria-pressed={origins.includes(o.id)} onClick={() => toggleOrigin(o.id)}>
+                <span>{o.label}</span> <small>{all.filter(o.has).length}</small>
+              </button>
+            ))}
+          </div>
           {entries.length === 0 ? (
-            <p className="muted review-none">{on.length ? `No tienes nada pendiente de ${names}.` : 'Elige arriba qué quieres repasar.'}</p>
+            <p className="muted review-none">{on.length && from.length ? 'No tienes nada pendiente con estos filtros.' : 'Elige arriba qué quieres repasar.'}</p>
           ) : (
             <>
               <p className="muted">Cada elemento sale de la lista cuando lo aciertas {REVIEW_HITS} veces seguidas en Repaso. Si ya te lo sabes, desliza su fila hacia un lado y márcalo como aprendido.</p>

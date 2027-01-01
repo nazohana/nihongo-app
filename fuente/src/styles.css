@@ -802,8 +802,8 @@ input:checked + .check-box { background: var(--green); color: #fff; }
 @media (max-width: 600px) { .review-groups button { font-size: max(10px, calc(13.5px + var(--fs, 0px))); padding: 10px 2px; } }
 .review-groups small { font-weight: 700; opacity: .8; }
 .review-list { margin-top: 18px; }
-.review-tags { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
-.review-tags .link { font-size: max(10px, calc(13.5px + var(--fs, 0px))); }
+.review-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; }
+.review-tags .link { white-space: nowrap; font-size: max(10px, calc(13.5px + var(--fs, 0px))); }
 .review-none { text-align: center; padding: 40px 0; }
 /* ---------- Canciones con karaoke y viñetas ---------- */
 .song-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
