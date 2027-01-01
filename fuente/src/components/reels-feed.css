@@ -1,5 +1,5 @@
 /* La pestaña Reels (ReelsFeed.tsx): un reel por pantalla, hasta la barra de pestañas. Aquí no está la barra de arriba (.topbar): solo se deja sitio a la del dispositivo */
-.reels-feed { position: absolute; inset: 0; --bar-h: var(--safe-top); --tabs: 44px; /* sus dos pestañas, con sus 8px de arriba */ --low: 28px; /* lo que la barra de abajo pisa, para su carta */ }
+.reels-feed { position: absolute; inset: 0; --bar-h: var(--safe-top); --gap: 14px; /* de arriba a sus dos pestañas */ --tabs: 50px; /* las dos, con ese hueco */ --low: 28px; /* lo que la barra de abajo pisa, para su carta */ }
 .feed-box { height: 100%; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; outline: none; overflow-anchor: none; scroll-snap-type: y mandatory; }
 .feed-box::-webkit-scrollbar { display: none; }
 
@@ -7,7 +7,7 @@
 .feed-item.reel { --foot: 38px; padding: calc(22px + var(--tabs) + var(--card-h) + var(--bar-h)) 20px calc(var(--low) + var(--foot)); }
 
 /* En ruta o Libre: fijas, sobre la barra de hoy */
-.feed-tabs { position: absolute; z-index: 2; top: calc(8px + var(--bar-h)); left: 50%; translate: -50%; box-sizing: border-box; display: flex; height: calc(var(--tabs) - 8px); padding: 3px; border-radius: 999px; background: rgb(255 255 255 / .2); backdrop-filter: blur(8px); }
+.feed-tabs { position: absolute; z-index: 2; top: calc(var(--gap) + var(--bar-h)); left: 50%; translate: -50%; box-sizing: border-box; display: flex; height: calc(var(--tabs) - var(--gap)); padding: 3px; border-radius: 999px; background: rgb(255 255 255 / .2); backdrop-filter: blur(8px); }
 .feed-tabs button { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 16px; border-radius: 999px; color: #fff; font-size: min(max(13px, calc(15px + var(--fs, 0px))), 19px); font-weight: 700; line-height: 1; white-space: nowrap; }
 /* Se tocan en 44px de alto sin cambiar el dibujo */
 .feed-tabs button::after { content: ''; position: absolute; inset: -8px 0; }
@@ -58,7 +58,7 @@
 
 /* Y en las más bajas, la barra de hoy es más fina y ocupa el sitio de la sección */
 @media (max-height: 700px) {
-  .reels-feed { --tabs: 36px; }
+  .reels-feed { --gap: 8px; --tabs: 36px; }
   .reels-feed .full .pill-over { display: none; }
   .feed-item.reel { --foot: 30px; padding-top: calc(10px + var(--tabs) + var(--card-h) + var(--bar-h)); }
   .day-goal p { margin-bottom: 1px; font-size: 14px; }
