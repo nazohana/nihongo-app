@@ -118,7 +118,7 @@ let filled = false
 const wasFilled = () => filled && hopped(FILLED)
 /**
  * El progreso de una carta, en verde, que la rodea desde arriba según las actividades hechas de su test: `to`, de 0 a 1. Con `hold` se queda como estaba, para que se vea avanzar al volver al mapa; `from`, por dónde va al montarse.
- * `shine`: cada 10 segundos lo recorre, siguiendo la curva, un brillo de dos franjas recortado con el propio trazo. `fill`: al cambiar, se vacía y se vuelve a llenar; con -1, espera vacío. `out`: el de la que toca, por fuera y encima del aro naranja, que late con él
+ * `shine`: cada 10 segundos lo recorre, siguiendo la curva, un brillo de dos franjas recortado con el propio trazo. `fill`: al cambiar, se vacía y se vuelve a llenar; con -1, espera vacío. `out`: el de la que toca, por fuera y encima del carril verde oscuro, que late con él
  */
 const Ring = ({ to, hold, from = to, shine, fill, out }: { to: number; hold?: boolean; from?: number; shine?: boolean; fill?: number; out?: boolean }) => {
   const line = out ? OUT : IN
