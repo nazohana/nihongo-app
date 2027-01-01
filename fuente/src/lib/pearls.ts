@@ -186,7 +186,7 @@ export function pastAvatars(s: Progress, week = weekOf()) {
   return BADGE_WEEKS.filter((w) => w.id < week && !won.has(w.id)).reverse().map((w) => weekBadge(w.id))
 }
 
-/** Canciones e historietas: cada semana se vende una de cada (lib/weekly.ts) */
+/** Canciones e historietas: cada semana se venden dos de cada (lib/weekly.ts) */
 export const itemKey = (kind: 'cancion' | 'historieta', id: string, week: string) => `${BUY}${kind}/${id}/${week}`
 /** Las compradas: id → semana de la compra, en el orden en que se compraron */
 export const boughtItems = (p: Ledger, kind: 'cancion' | 'historieta') =>

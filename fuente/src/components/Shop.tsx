@@ -17,7 +17,7 @@ import { JLPT_LENGTH } from '../lib/jlpt'
 import { examLoose, useJlptTry } from './jlptTry'
 import type { Story } from '../lib/stories'
 import type { Song } from '../lib/types'
-import { songOffer, weeklyStories } from '../lib/weekly'
+import { songOffers, weeklyStories } from '../lib/weekly'
 import { lastDay } from '../lib/year'
 import { markSeen, setPhoto, useStore } from '../lib/store'
 import { timeLeft, useBoost, useBoostEnd, useToday } from '../lib/today'
@@ -62,10 +62,10 @@ const SpiritArt = ({ photo, mood }: { photo: string; mood?: Mood }) => {
 export const ProductArt = ({ p }: { p: Product }) => (p.photo ? <SpiritArt photo={p.photo} /> : p.loose ? <LooseMedal id={p.loose} mark={p.sign} /> : <PicMedal img={p.img!} />)
 
 /** Producto de la tienda: al tocarlo se pide confirmación. Con `off`, dice por qué no se puede comprar aún. */
-function Card({ p, note, kind, off, sold, wide }: { p: Product; note?: string; kind?: SpiritKind; off?: string; /** Ya comprado esta semana: vuelve el lunes */ sold?: boolean; wide?: boolean }) {
+function Card({ p, note, kind, tag, off, sold, wide }: { p: Product; note?: string; /** Su categoría, si no lleva otra etiqueta */ tag?: string; kind?: SpiritKind; off?: string; /** Ya comprado esta semana: vuelve el lunes */ sold?: boolean; wide?: boolean }) {
   return (
     <button className={`shop-card ${wide ? 'wide' : ''}`} disabled={!!off || sold} onClick={() => askBuy(p)}>
-      <span className="shop-art"><ProductArt p={p} />{sold ? <ImgTag text="✓ Comprada" /> : p.free ? <ImgTag text={p.free} /> : p.deal && <ImgTag text={`Ganga −${p.deal.off} %`} />}</span>
+      <span className="shop-art"><ProductArt p={p} />{sold ? <ImgTag text="✓ Comprada" /> : p.free ? <ImgTag text={p.free} /> : p.deal ? <ImgTag text={`Ganga −${p.deal.off} %`} /> : tag && <ImgTag text={tag} />}</span>
       <span className="shop-info">
         {kind && <span className={`kind-tag kind-${kind}`}>{kindName(kind)}</span>}
         <b><Ja text={p.title} /></b>
@@ -318,9 +318,9 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
   const completed = useStore((s) => s.completed)
   const review = useStore((s) => s.review)
   const unlocked = useStore((s) => s.unlocked)
-  const song = songOffer(pearls, week)
-  const story = useMemo(() => weeklyStories({ pearls, completed, review, unlocked }, week).offer, [pearls, completed, review, unlocked, week])
-  const mine = 'Ya es tuya: está en su sección de Temas. El lunes llega otra.'
+  const songs = songOffers(pearls, week)
+  const tales = useMemo(() => weeklyStories({ pearls, completed, review, unlocked }, week).offers, [pearls, completed, review, unlocked, week])
+  const mine = 'Ya es tuya: está en su sección de Temas. El lunes llegan otras.'
   const kamis = shopAvatars(today.slice(0, 7)).map(({ id }) => `tienda/${id}`)
   const past = pastAvatars({ days, pearls }).filter((id) => !(avatarKey(id) in pearls))
   // Las promociones van segundas, tras el primer apartado que haya: su cabecera no puede tocar la de la tienda ni la de otro apartado
@@ -366,14 +366,24 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
         </div>
       </section>
 
-      {((song && !song.bought) || (story && !story.bought)) && (
+      {songs.some((o) => !o.bought) && (
         <section className="card-section">
-          <h2>Canción e historieta de la semana</h2>
+          <h2>Canciones de la semana</h2>
           <Deadline weekly last={addDays(week, 6)} />
-          <p className="muted">El lunes llegan otras. Lo que compras se queda en Temas para siempre.</p>
+          <p className="muted">El lunes llegan otras. Las que compras se quedan en Temas para siempre.</p>
           <div className="shop-grid">
-            {song && <Card p={songProduct(song.item, week)} note={song.item.es} off={song.bought ? mine : undefined} />}
-            {story && <Card p={storyProduct(story.item, week)} note="Historieta con su quiz" off={story.bought ? mine : undefined} />}
+            {songs.map(({ item, bought }) => <Card key={item.id} p={songProduct(item, week)} note={item.es} tag="Canción" off={bought ? mine : undefined} />)}
+          </div>
+        </section>
+      )}
+
+      {tales.some((o) => !o.bought) && (
+        <section className="card-section">
+          <h2>Historietas de la semana</h2>
+          <Deadline weekly last={addDays(week, 6)} />
+          <p className="muted">El lunes llegan otras. Las que compras se quedan en Temas para siempre.</p>
+          <div className="shop-grid">
+            {tales.map(({ item, bought }) => <Card key={item.id} p={storyProduct(item, week)} note="Historieta con su quiz" tag="Historieta" off={bought ? mine : undefined} />)}
           </div>
         </section>
       )}
@@ -385,7 +395,7 @@ export function ShopView({ start, at, onBack }: { start: StartQuiz; at?: string;
           </SectionHero>
           <Deadline last={lastDay(today.slice(0, 7))} />
           <p className="muted">El 1 de {nextMonth} llegan otros. Los que compras son tuyos para siempre.{past.length > 0 && ' También puedes despertar a los que se quedaron dormidos porque no completaste su piedra.'}</p>
-          <div className={`shop-grid ${kamis.length === 4 ? 'four' : 'three'}`}>
+          <div className="shop-grid four">
             {kamis.map((photo) => (avatarKey(photo) in pearls ? <OwnedAvatar key={photo} photo={photo} /> : <Card key={photo} p={avatar(photo)} />))}
             {(all ? past : past.slice(0, FEW)).map((id) => <Card key={id} p={avatar(id)} note="De otra semana" />)}
           </div>
