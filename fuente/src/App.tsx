@@ -36,7 +36,7 @@ import { ComicReader } from './components/Comic'
 import { InviteModal } from './components/Invite'
 import { arrival } from './lib/invite'
 import { ReelsFeed } from './components/ReelsFeed'
-import { endNews, shown } from './lib/windows'
+import { endNews, firstHop, shown } from './lib/windows'
 import { MissionIntro } from './components/Mission'
 import { LegendReader } from './components/Legend'
 import { hopTab } from './lib/tabHop'
@@ -91,9 +91,9 @@ export default function App({ ready }: { ready: boolean }) {
   useEffect(() => { if (ready) return startSkeletons() }, [ready])
   const go = (id: TabId) => { setTab(id); setVisited((v) => (v.has(id) ? v : new Set(v).add(id))) }
   useEffect(() => { if (tab === 'ruta') markSeen(ROUTE_SEEN) }, [tab])
-  // Al abrir la app no salta
-  const tabbar = useRef<HTMLElement>(null), lastTab = useRef(tab)
-  useLayoutEffect(() => { if (lastTab.current === tab) return; lastTab.current = tab; hopTab(tabbar.current!.querySelector('.active .tab-art')) }, [tab])
+  // Su icono salta la primera vez que se toca en cada visita, no al abrir la app ni al llegar desde otro sitio
+  const tabbar = useRef<HTMLElement>(null), tapped = useRef<TabId>(undefined)
+  useLayoutEffect(() => { hopTab(tapped.current === tab && firstHop(tab) ? tabbar.current!.querySelector('.active .tab-art') : null); tapped.current = undefined }, [tab])
   // Desde la portada de otra pestaña, atrás lleva a Home
   useBack(tab !== 'temas', () => go('temas'), 'pestaña')
   /** Abre Perfil en su pantalla principal */
@@ -106,7 +106,7 @@ export default function App({ ready }: { ready: boolean }) {
   /** Tocar la pestaña en la que ya se está lleva a su pantalla principal, desde arriba. Desde otra pestaña se vuelve al mismo punto. */
   const [home, setHome] = useState<Partial<Record<TabId, number>>>({})
   const pressTab = (id: TabId) => {
-    if (id !== tab) return go(id)
+    if (id !== tab) { tapped.current = id; return go(id) }
     if (id === 'perfil') openProfile()
     else setHome((h) => ({ ...h, [id]: (h[id] ?? 0) + 1 }))
     document.querySelector('.content:not([hidden])')?.scrollTo(0, 0)

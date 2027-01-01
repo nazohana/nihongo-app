@@ -7,7 +7,7 @@ export const MAX = 2
 const REST_MS = 30 * 60_000
 const KEY = 'nihongo-ventanas'
 
-interface Visit { /** Última vez que se vio la app */ at: number; /** Las que ya han salido */ shown: string[]; /** No caben más noticias */ full?: boolean }
+interface Visit { /** Última vez que se vio la app */ at: number; /** Las que ya han salido */ shown: string[]; /** No caben más noticias */ full?: boolean; /** Pestañas de la barra de abajo cuyo icono ya ha saltado */ hops?: string[] }
 
 export function visit(now = Date.now()): Visit {
   try {
@@ -25,6 +25,13 @@ export const stay = () => { if (document.visibilityState === 'visible') save(vis
 export function shown(id: string, last = false) {
   const v = visit()
   save({ ...v, shown: v.shown.includes(id) ? v.shown : [...v.shown, id], full: v.full || last })
+}
+/** Si es la primera vez en esta visita que se toca esa pestaña de la barra de abajo; lo apunta */
+export function firstHop(tab: string) {
+  const v = visit(), hops = v.hops ?? []
+  if (hops.includes(tab)) return false
+  save({ ...v, hops: [...hops, tab] })
+  return true
 }
 /** Al empezar un test ya no salen más noticias: después solo van sus premios */
 export const endNews = () => save({ ...visit(), full: true })
