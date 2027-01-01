@@ -129,6 +129,25 @@ export const prizeBack = (prize: Prize) => {
   const [from, dark] = PRIZES[prize]
   return backOf(`premio-${prize}`, PATTERNS[from], dark)
 }
+/** Fondo de cada página del resumen del año (Wrapped.tsx): como los Reels, cada una con su color y su trama */
+const YEAR: Record<string, [from: string, dark: string]> = {
+  // Seigaiha, las olas de las que sale el primer sol
+  inicio: ['t05', '#7d2519'],
+  // Ichimatsu, las casillas de un calendario
+  dias: ['t01', '#24483b'],
+  // Uroko, que también son llamas
+  racha: ['t08', '#1c3a63'],
+  marco: ['t11', '#6b3a14'],
+  // Shippō, los siete tesoros
+  cifras: ['t07', '#3a3160'],
+  // Asanoha, la hoja de cáñamo, que crece deprisa
+  nivel: ['t02', '#1b4f5e'],
+  // Tatewaku, el vapor que sube
+  badges: ['t06', '#5b2750'],
+  // Kanoko, las manchas del ciervo: fiesta
+  compartir: ['t10', '#2c3f7a'],
+}
+export const yearBack = (step: string) => backOf(`anio-${step}`, PATTERNS[YEAR[step][0]], YEAR[step][1])
 /** Solo el color, para las cartas pequeñas del mapa */
 export const colorOf = (topic: string) => PATTERNS[topic]?.[0]
 /** Dibujo grande, sin fondo, de un tema (el de su vocabulario) o un subtema de la Ruta */
