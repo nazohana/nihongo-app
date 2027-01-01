@@ -24,7 +24,7 @@ import { loadPeople, publishRanking, rankingRefs } from './rankingCloud'
 import { clearReminders, reminderIsOld, syncReminders } from './reminders'
 import { sendReports } from './reports'
 import { finishMigration, startMigration } from './sync'
-import { blankState, getState, maruName, oldMaruName, normalizeState, reloadState, RANKING_NOTICE, replaceState, resetAll, thisMonth, type State } from './store'
+import { blankState, getState, maruName, oldMaruName, normalizeState, reloadState, replaceState, resetAll, thisMonth, type State } from './store'
 import { forgetSearches } from './recentSearch'
 import { dropAllUnfinished } from './unfinished'
 
@@ -106,8 +106,6 @@ export function syncAccount(): Promise<void> {
   return running
 }
 
-/** Se ha pasado por el formulario de crear la cuenta, que avisa de que se sale en el ranking */
-let told = false
 const givenName = (user: User) => googleReturn?.given ?? user.providerData.find((p) => p.providerId === 'google.com')?.displayName
 
 /**
@@ -138,7 +136,7 @@ async function doSync(user: User) {
       const { sending } = account, device = account.device ?? crypto.randomUUID().slice(0, 8)
       const arrived = !!sending && acks?.[device] === sending.n
       const base = arrived ? sending.state : gist ? gist.base : account.base
-      const all = remote ? merge(remote, local, base) : told && !local.seen.includes(RANKING_NOTICE) ? { ...local, seen: [...local.seen, RANKING_NOTICE] } : local
+      const all = remote ? merge(remote, local, base) : local
       // Quien no ha elegido nombre lleva el de Google, solo después de ver que tampoco lo eligió en otro dispositivo
       const given = givenName(user)
       const out = { ...all, name: all.name === undefined || all.name === oldMaruName(given) ? maruName(given) : all.name }
@@ -319,7 +317,6 @@ async function attempt(fn: () => Promise<unknown>): Promise<boolean> {
 export const signInGoogle = (create: boolean) => goToGoogle(create ? 'crear' : 'entrar')
 export const signIn = (email: string, password: string) => attempt(() => signInWithEmailAndPassword(auth, email.trim(), password))
 export const signUp = (email: string, password: string) => attempt(async () => {
-  told = true
   const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password)
   // Sin confirmar el correo, Firebase quita la contraseña si después se entra con Google.
   await sendEmailVerification(user).then(() => setLive({ notice: 'Te hemos enviado un correo para confirmar tu dirección.' }), () => {})
@@ -376,7 +373,6 @@ export function startAccount() {
   if (g?.error) setLive({ error: g.error })
   else if (g?.idToken) {
     const cred = GoogleAuthProvider.credential(g.idToken)
-    if (g.purpose === 'crear') told = true
     void attempt(async () => {
       await auth.authStateReady()
       if (g.purpose === 'borrar' && auth.currentUser) {

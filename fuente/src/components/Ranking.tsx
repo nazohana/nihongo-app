@@ -7,7 +7,7 @@ import { entryOf, ME, PRIZES, standings, useMyFrame, type Entry, type Placed, ty
 import { loadPeople } from '../lib/rankingCloud'
 import { Name } from './Name'
 import { patternOf } from '../lib/pattern'
-import { clipName, DEFAULT_NAME, joinRanking, useStore } from '../lib/store'
+import { useStore } from '../lib/store'
 import { syncNow } from '../lib/sync'
 import { useToday } from '../lib/today'
 import { lastDay } from '../lib/year'
@@ -124,19 +124,6 @@ function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Place
       {net && !people && !failed ? <RankSkeleton />
         : <RankList rows={all} onPick={onPick} />}
     </>
-  )
-}
-
-/** Aviso, una sola vez, a quien ya tenía cuenta o había pedido no salir. Hasta que lo ve no se publica nada suyo. */
-export function RankingNotice({ onClose }: { onClose: () => void }) {
-  const name = useStore((s) => s.name) || DEFAULT_NAME
-  const close = () => { joinRanking(); onClose() }
-  return (
-    <Sheet title="Ahora sales en el ranking" onClose={close}>
-      <p className="notice-text">En el ranking salen todas las personas con cuenta. Las demás verán tu nombre (<b><bdi>{clipName(name)}</bdi></b>), tu foto, tu nivel, tu experiencia y tu mejor racha del mes. Nunca tu correo.</p>
-      <p className="notice-text">Puedes cambiar tu nombre y tu foto cuando quieras en Perfil.</p>
-      <button className="btn primary wide" onClick={close}>Entendido</button>
-    </Sheet>
   )
 }
 

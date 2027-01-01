@@ -20,7 +20,6 @@ import { DuelModal } from './Duels'
 import { Daijobu } from './Daijobu'
 import { weakTests } from '../lib/opinion'
 import { askPearlTip, PearlTip, pearlTipWaits } from './Pearls'
-import { RankingNotice } from './Ranking'
 import { hasWrapped, lastYear, wrappedWeek } from '../lib/year'
 import { fits, fitsAfterTest, PRIZE, shown, stay, visit } from '../lib/windows'
 import { claimMissions } from '../lib/missions'
@@ -43,7 +42,7 @@ import { bodyImg, MOODS, type Mood } from '../data/spirits'
 import { spiritStory } from '../data/spiritStories'
 import { spiritOf, startCare, useMood } from '../lib/spirits'
 import { tiltEvents } from './tilt'
-import { DEFAULT_NAME, markSeen, NAME_MAX, inRanking, RANKING_NOTICE, setName, setPhoto, setShowRomaji, studyDay, useStore } from '../lib/store'
+import { DEFAULT_NAME, markSeen, NAME_MAX, setName, setPhoto, setShowRomaji, studyDay, useStore } from '../lib/store'
 import type { StartQuiz } from '../App'
 import { showSnack } from './Snackbar'
 import { Sheet } from './Sheet'
@@ -423,7 +422,7 @@ const ROMAJI_HINT = 'nihongo-aviso-romaji'
  * Las ventanas que se abren solas. Cada una ocupa toda la pantalla y, al aceptarla, sale la siguiente, por este orden:
  * 1. Lo que acaba de pasar, siempre y sin tope: bienvenida, perlas de la invitación, resultado del duelo recién jugado, omamoris y pieza del día. «Feliz año» va delante de ellos, pero cuenta como noticia.
  * 2. Noticias, como mucho dos cada vez que se abre la app (lib/windows.ts); las demás, la próxima. Antes las que caducan: duelos, resumen del año, resultado del ranking (con su marco y su omamori, seguidos),
- *    espíritu invocado que no se llegó a ver, perlas de un amigo, aviso del ranking, piedra de la semana y reto de un rival. Desde que se empieza un test, ninguna más.
+ *    reto de un rival, espíritu invocado que no se llegó a ver, perlas de un amigo y piedra de la semana. Desde que se empieza un test, ninguna más.
  * 3. Tras varios tests flojos, ánimos y qué tal la dificultad (Daijobu).
  * Una ventana nueva va en una de las tres, nunca por su cuenta.
  * Además, al empezar un mes cierra el ranking del anterior, suma el protector de racha gratis y gasta los que hagan falta. paused: durante un test y su resultado.
@@ -477,10 +476,6 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   }, [ended, tried])
   const friend = useStore((s) => newFriends(s).length > 0)
   const result = useStore((s) => pendingResult(s, today.slice(0, 7)))
-  // A quien ya tenía cuenta, o había pedido no salir, se le avisa de que sale en el ranking, con lo de sus otros dispositivos ya cargado
-  const account = useAccount()
-  const unaware = useStore((s) => !inRanking(s)) && !!account.lastSync && account.signedIn && !paused
-  const entering = useSyncing(unaware)
   /** «Feliz año»: la primera semana de enero. Quien estrena la app la ve la segunda vez que entra */
   const newYear = `anio/${today.slice(0, 4)}`
   const spirit = weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
@@ -499,11 +494,10 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
     news,
     showWrapped && wrapped,
     result,
+    challenge,
     spirit,
     friend && 'amigo',
-    unaware && !entering && RANKING_NOTICE,
     settled && !seen.includes(promo) && promo,
-    challenge,
   ]
   const first = wanted.find((id): id is string => !!id && (id === result ? fits(been, month!, won) : fits(been, id)))
   const next = closing || checked !== now || (newcomer && arriving) ? null
@@ -558,7 +552,6 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   if (open === 'amigo') return <FriendModal onClose={() => setOpen(null)} />
   const close = () => { markSeen(open); setOpen(null) }
   if (open === 'bienvenida') return <Welcome start={start} onClose={close} onLevel={(zero) => { levelWelcome(zero); setTip(askPearlTip()); setShowRomaji(zero); setRomajiHint(zero) }} onAccount={onAccount} onKanji={onKanji} />
-  if (open === RANKING_NOTICE) return <RankingNotice onClose={close} />
   const [kind, week] = open.split('/')
   if (kind === 'puesto') return <MonthResult key={open} month={week} onClose={close} />
   if (kind === 'marco') return <FrameWon key={open} month={week} onClose={close} />
