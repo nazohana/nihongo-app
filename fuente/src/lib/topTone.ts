@@ -10,11 +10,8 @@ const SIZE = 24
 
 type Rgba = [number, number, number, number]
 const lin = (v: number) => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
-/** El velo beige de la barra (.topbar, en shop.css) */
-const VEIL = .1
-const veiled = (v: number, i: number) => lin(v + (PAPER[i] - v) * VEIL)
-/** Luminosidad de un color visto a través de la barra */
-const light = ([r, g, b]: Rgba) => .2126 * veiled(r, 0) + .7152 * veiled(g, 1) + .0722 * veiled(b, 2)
+/** Luminosidad de un color */
+const light = ([r, g, b]: Rgba) => .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b)
 
 const colors = new Map<string, Rgba>()
 /** Un color de getComputedStyle: rgb(), rgba() o color(srgb …) */
@@ -56,7 +53,7 @@ function pixel(img: HTMLImageElement, x: number, y: number): Rgba | undefined {
   const [px, py] = objectPosition.split(' ').map((v) => (v.endsWith('%') ? parseFloat(v) / 100 : .5))
   const u = (x - box.left - (box.width - wide) * px) / wide, v = (y - box.top - (box.height - high) * py) / high
   if (u < 0 || u >= 1 || v < 0 || v >= 1) return
-  // La media de alrededor, como la deja el desenfoque: una letra clara en una foto oscura no cuenta
+  // La media de alrededor, no un punto suelto: una letra clara en una foto oscura no cuenta
   const col = Math.floor(u * SIZE), row = Math.floor(v * SIZE), sum = [0, 0, 0, 0]
   for (let r = Math.max(0, row - 1); r <= Math.min(SIZE - 1, row + 1); r++) for (let c = Math.max(0, col - 1); c <= Math.min(SIZE - 1, col + 1); c++) {
     const i = (r * SIZE + c) * 4, a = data[i + 3]
