@@ -12,10 +12,14 @@
 
 /* Filtros de Repaso: tres cards en fila, y se pueden marcar varias a la vez. La marcada lleva el mismo marco interior verde que las opciones de un test (styles.css): va encima, así que la card no cambia de tamaño. */
 .review-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 24px; }
+/* Segunda fila: por errores o por guardadas a mano */
+.review-filters.by-origin { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.review-filters:has(+ .by-origin) { margin-bottom: 12px; }
 .review-filter { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 76px; padding: 12px 8px; border: var(--border); border-radius: var(--round-row); box-shadow: var(--shadow); background: var(--card); color: var(--ink); text-align: center; font-weight: 700; font-size: max(13px, calc(18px + var(--fs, 0px))); line-height: 1.2; overflow-wrap: anywhere; }
 .review-filter small { color: var(--muted); font-size: max(12px, calc(15px + var(--fs, 0px))); font-weight: 700; }
 @media (max-width: 600px) {
   .review-filters { gap: 8px; }
+  .review-filters:has(+ .by-origin) { margin-bottom: 8px; }
   /* El tope con vw es para que «Vocabulario» no se parta en móviles estrechos ni con la letra grande */
   .review-filter { padding: 12px 8px; font-size: min(calc(15px + var(--fs, 0px)), 3.7vw); }
 }
