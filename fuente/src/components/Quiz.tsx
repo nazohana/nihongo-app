@@ -582,7 +582,7 @@ function ChoiceAct({ a, result, mute, onAnswer }: ActProps<Extract<Activity, { k
   return (
     <>
       {a.speak && (
-        <Listen onPlay={() => play()} onSlow={() => play(true)}>{!result && <>{mute}<NoSound /></>}</Listen>
+        <Listen of={[a.lines ?? a.speak, rec && `jlpt/${rec.id}`]} onPlay={() => play()} onSlow={() => play(true)}>{!result && <>{mute}<NoSound /></>}</Listen>
       )}
       {a.clip && <ClipPlayer clip={a.clip} done={!!result}>{mute}</ClipPlayer>}
       {a.speak && !result && !rec && <VoiceTip />}

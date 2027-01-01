@@ -161,7 +161,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
             {foot && <GameAct a={game} bare result={answer?.game ?? null} onAnswer={(ok, _refs, _text, wrong, _remind, extra) => choose(-1, { ok, explanation: wrong, ...extra })} />}
           </GameFoot></div></div>}
           {images && <Panels images={images} focus={pill.focus} />}
-          {pill.speak && <Listen onPlay={() => speak(pill.speak!)} onSlow={() => speak(pill.speak!, .55)} />}
+          {pill.speak && <Listen of={[pill.speak]} onPlay={() => speak(pill.speak!)} onSlow={() => speak(pill.speak!, .55)} />}
           {pill.prompt && <div className={`pill-sign ${long ? 'long' : ''}`} lang={pill.ja ? 'ja' : undefined} style={{ '--n': signLength(pill) } as CSSProperties}>{tappable(pill) ? <Words text={pill.gap ?? pill.prompt} blank={pill.gap && '＿\u2060＿'} secret={!answer && isAsked(pill)} revealed={!!answer} ctx={sentence(pill)} /> : pill.prompt.includes('{') || (test && pill.ja) ? <Ja text={pill.prompt} /> : pill.prompt}</div>}
           {pill.context && <p className="pill-context">{pill.context.includes('{') ? <Ja text={pill.context} /> : <Es text={pill.context} />}</p>}
         </div>

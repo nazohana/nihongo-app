@@ -3,6 +3,7 @@ import { gapParts, toKana } from './furigana'
 import { wakeAudio } from './audioSession'
 import { isIos } from './install'
 import { getSettings } from './store'
+import { soundOff, soundOn } from './sounding'
 import type { SpokenLine } from './types'
 
 const synth: SpeechSynthesis | undefined = 'speechSynthesis' in window ? window.speechSynthesis : undefined
@@ -55,9 +56,14 @@ const GAP = 700
 /** Se guardan mientras suenan: Safari puede descartar las frases en cola si nadie las referencia (WebKit 241678). */
 let current: SpeechSynthesisUtterance[] = []
 let timer = 0
+/** Lo que se está diciendo (sounding.ts) y cuándo se da por acabado si el navegador no avisa, que a veces pasa */
+let saying: unknown = null
+let limit = 0
+function hush() { clearTimeout(limit); soundOff(saying) }
 
 function reset() {
   clearTimeout(timer)
+  hush()
   current = []
   synth?.cancel()
 }
@@ -80,19 +86,27 @@ function start(pieces: Piece[], rate: number, retry: boolean, next?: Piece[]) {
   current = mine
   mine[0].onstart = () => { if (current === mine) { clearTimeout(timer); setFailed(false) } }
   // Sin ningún toque todavía, Safari no deja hablar: no es un fallo, y reintentarlo no sirve
-  mine[0].onerror = (e) => { if (current === mine && e.error === 'not-allowed') { clearTimeout(timer); current = [] } }
+  mine[0].onerror = (e) => { if (current === mine && e.error === 'not-allowed') { clearTimeout(timer); hush(); current = [] } }
   mine[mine.length - 1].onend = () => {
     if (current !== mine) return
-    if (!next) { current = []; return }
+    if (!next) { hush(); current = []; return }
     clearTimeout(timer)
     timer = window.setTimeout(() => start(next, rate, false), GAP)
   }
   timer = window.setTimeout(() => {
     reset()
-    if (retry) setFailed(true)
-    else timer = window.setTimeout(() => start(pieces, rate, true, next), AFTER_CANCEL)
+    if (retry) { setFailed(true); return }
+    sound(pieces, rate, next)
+    timer = window.setTimeout(() => start(pieces, rate, true, next), AFTER_CANCEL)
   }, START_LIMIT)
   mine.forEach((u) => synth.speak(u))
+}
+
+/** Avisa de que esto suena. El tope: lo más lento que se puede leer, con margen para arrancar */
+function sound(pieces: Piece[], rate: number, next: Piece[] = []) {
+  soundOn(saying)
+  clearTimeout(limit)
+  limit = window.setTimeout(hush, START_LIMIT * 2 + [...pieces, ...next].reduce((n, p) => n + p.text.length, 0) * 400 / rate)
 }
 
 /** Velocidades que se pueden elegir en Perfil */
@@ -100,31 +114,33 @@ export const RATES = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2]
 /** Nivel, desde 1, de una velocidad. Las guardadas de antes que caen entre dos (0,85) pasan a la más cercana, que es la que suena y la que se ve */
 export const rateLevel = (r: number) => RATES.reduce((best, v, i) => (Math.abs(v - r) <= Math.abs(RATES[best] - r) + 1e-9 ? i : best), 0) + 1
 
-function say(pieces: Piece[], rate = RATES[rateLevel(getSettings().speechRate) - 1], next?: Piece[]) {
+function say(what: unknown, pieces: Piece[], rate = RATES[rateLevel(getSettings().speechRate) - 1], next?: Piece[]) {
   if (!synth || !pieces.length) return
   const busy = current.length > 0 || synth.speaking || synth.pending
   clearTimeout(timer)
   // Sin nada sonando se habla en el acto: Safari exige que la primera vez sea dentro del toque.
-  if (!busy) { start(pieces, rate, false, next); return }
+  if (!busy) { hush(); saying = what; sound(pieces, rate, next); start(pieces, rate, false, next); return }
   reset()
+  saying = what
+  sound(pieces, rate, next)
   timer = window.setTimeout(() => start(pieces, rate, false, next), AFTER_CANCEL)
 }
 
 export function speak(text: string, rate?: number) {
-  say([{ text: toKana(text).replace(/[〜~＿]/g, ''), pitch: 1 }], rate)
+  say(text, [{ text: toKana(text).replace(/[〜~＿]/g, ''), pitch: 1 }], rate)
 }
 
 /** Lee una frase con hueco («冷たい[水]が 飲みたいです») sin decir la palabra que falta, que es la respuesta: en su lugar hay una pausa. */
 export function speakGap(text: string, rate?: number) {
   const [first, second] = gapParts(text).map((t) => [{ text: t, pitch: 1 }])
-  if (first) say(first, rate, second)
+  if (first) say(text, first, rate, second)
 }
 
 const TONE = { n: 1, f: 1.25, m: 0.75 }
 
 /** Lee un diálogo seguido, con un tono distinto para cada persona. */
 export function speakLines(lines: SpokenLine[], rate?: number) {
-  say(lines.map((l) => ({ text: toKana(l.t), pitch: TONE[l.v] })), rate)
+  say(lines, lines.map((l) => ({ text: toKana(l.t), pitch: TONE[l.v] })), rate)
 }
 
 export function stopSpeaking() {

@@ -156,7 +156,7 @@
 /* Expresiones habituales: la frase manda, y debajo se puede volver a oír */
 .phrase .pill-text { gap: 0; }
 .phrase:has(.pill-sign) .listen { --d: clamp(100px, 14dvh, 116px); order: 1; flex: none; margin: 12px 0 0; }
-@media (max-height: 700px) { .phrase:has(.pill-sign) .listen { --d: 88px; margin-top: 8px; } .phrase:has(.pill-sign) .listen-play { font-size: 13px; } }
+@media (max-height: 700px) { .phrase:has(.pill-sign) .listen { --d: 88px; margin-top: 8px; } .phrase:has(.pill-sign) .listen-play { font-size: 12px; } }
 .mini-pill.full.phrase .pill-sign.long { font-size: calc(min(42px, 9.4cqw, 5.2vh) * var(--sq, 1)); }
 /* Minijuegos (GameAct.tsx): el dibujo va sobre papel, encogido por MiniPill.tsx hasta caber, y el botón donde las respuestas */
 .gaming .pill-text { gap: 0; }

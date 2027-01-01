@@ -1,11 +1,23 @@
 /* Botones de escuchar (Listen.tsx). --d es el tamaño del redondo: encoge en pantallas bajas */
 .listen { --d: clamp(112px, 21dvh, 184px); display: flex; flex-direction: column; align-items: center; gap: 18px; margin: 10px 0 18px; }
 .listen-duo { position: relative; flex: none; }
-.listen button:is(.listen-play, .listen-slow) { box-sizing: border-box; border: var(--border); border-radius: 50%; box-shadow: var(--shadow); color: var(--ink); }
-.listen-play { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--d) * .05); width: var(--d); height: var(--d); padding: 0; background: #bfe3f5; font-weight: 700; font-size: clamp(14px, calc(var(--d) * .12 + var(--fs, 0px)), 26px); line-height: 1.2; }
-.listen-play .ico { width: calc(var(--d) * .36); height: calc(var(--d) * .36); transform: scale(1.2); }
-/* Fuera del redondo, abajo a la derecha: así «Escuchar» queda centrado */
-.listen-slow { position: absolute; left: calc(100% + 2px); bottom: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: var(--card); font-size: 22px; line-height: 1; }
+/* Botón de juego: una base de madera y, encima, la tapa, que sobresale --up. Hundido (al tocarlo y mientras suena, `down`), baja hasta la base */
+.listen-btn { --up: calc(var(--d) * .085); --line: 2.5px; position: relative; box-sizing: border-box; width: var(--d); height: var(--d); padding: 0; border: var(--line) solid var(--ink); border-radius: 50%; color: var(--ink); background: repeating-radial-gradient(ellipse 130% 70% at 20% 120%, rgb(70 35 15 / .16) 0 1.5px, transparent 1.5px 9px), linear-gradient(160deg, #d99a5b, #a9652f 60%, #8d4f24); box-shadow: inset 0 2px 0 rgb(255 226 180 / .65), 0 calc(var(--d) * .045) 0 calc(var(--line) * -1) #6f3c1b, 0 calc(var(--d) * .045) 0 0 var(--ink); -webkit-tap-highlight-color: transparent; }
+.listen-cap { --z: var(--up); position: absolute; inset: calc(var(--d) * .07); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: visible; border-radius: 50%; background: radial-gradient(ellipse 95% 75% at 42% 112%, var(--low) 99%, transparent 100%), var(--top); box-shadow: inset 0 -2.5px 0 rgb(255 255 255 / .75), 0 0 0 var(--line) var(--ink), 0 var(--z) 0 0 var(--side), 0 var(--z) 0 var(--line) var(--ink), 0 calc(var(--z) + 5px) 4px 3px rgb(50 20 5 / .45); transform: translateY(calc(var(--z) * -1)); transition: transform .28s cubic-bezier(.3, 1.9, .5, 1), box-shadow .28s cubic-bezier(.3, 1.9, .5, 1), filter .2s; }
+/* Los brillos, arriba a la derecha */
+.listen-cap::before, .listen-cap::after { content: ''; position: absolute; border-radius: 50%; background: #fff; transition: opacity .2s; }
+.listen-cap::before { top: 5%; left: 38%; width: 32%; height: 7.5%; transform: rotate(4deg); }
+.listen-cap::after { top: 12%; left: 76%; width: 7%; height: 11%; transform: rotate(-42deg); }
+.listen-btn:is(:active, .down) .listen-cap { --z: 1px; filter: brightness(.93) saturate(1.1); transition: transform .09s ease-in, box-shadow .09s ease-in, filter .09s; }
+.listen-btn:is(:active, .down) .listen-cap::before, .listen-btn:is(:active, .down) .listen-cap::after { opacity: .7; }
+.listen-play { --top: #cdecfa; --low: #aadaf0; --side: #5a9fc6; display: block; font-weight: 700; font-size: clamp(14px, calc(var(--d) * .11 + var(--fs, 0px)), 24px); line-height: 1.2; }
+.listen-play .listen-cap { gap: calc(var(--d) * .04); }
+.listen-play .ico { width: calc(var(--d) * .33); height: calc(var(--d) * .33); transform: scale(1.2); }
+/* Fuera del redondo, abajo a la derecha (a 35°) y a 8 px de su borde: así «Escuchar» queda centrado. --r: de centro a centro */
+.listen-duo { --r: calc(var(--d) * .526 + 22px + 8px); --x: calc(var(--d) / 2 + var(--r) * .819 - 22px); --y: calc(var(--d) / 2 + var(--r) * .574 - 22px); margin-bottom: max(0px, calc(var(--y) + 48px - var(--d))); }
+.listen .listen-slow { --d: 44px; --line: 2px; --up: 5px; --top: #fffaf0; --low: #efdfbd; --side: #c9a76b; position: absolute; left: var(--x); top: var(--y); font-size: 18px; line-height: 1; }
+.listen-slow .listen-cap { inset: 3px; }
+@media (prefers-reduced-motion: reduce) { .listen-cap { transition: none !important; } }
 /* Al corregir, deja sitio a la explicación */
 .quiz-pane:has(> .feedback) .listen { --d: 112px; }
 .listen-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 22px; }

@@ -1,6 +1,7 @@
 import type { SongClip } from './types'
 import { rateLevel, RATES, stopSpeaking } from './speech'
 import { getSettings } from './store'
+import { soundOff, soundOn } from './sounding'
 
 /** Los diálogos están grabados para la velocidad con la que empieza la app (0,9); si se cambia en Perfil, cambian con ella */
 export const recordedRate = (slow: boolean) => (RATES[rateLevel(getSettings().speechRate) - 1] / .9) * (slow ? .75 : 1)
@@ -25,25 +26,33 @@ let player: HTMLAudioElement | null = null
 let timer = 0
 /** Cada llamada deja sin efecto las anteriores que aún estén cargando. */
 let turn = 0
+/** Lo que suena (sounding.ts) */
+let playing: unknown = null
 
 export function stopClip() {
   turn++
   clearInterval(timer)
   player?.pause()
+  soundOff(playing)
 }
 
 /** Por qué segundo va el fragmento que suena; nulo si no suena ninguno */
 export const clipTime = () => (player && !player.paused && !player.ended ? player.currentTime : null)
 
 /** Canta un fragmento. Falla si no se puede cargar o si el navegador no deja sonar sin un toque. */
-export const playClip = (clip: SongClip, rate = 1) => playParts(clip.song, [clip.t], rate)
+export const playClip = (clip: SongClip, rate = 1) => playParts(clip.song, [clip.t], rate, clip)
 
 /** Silencio que se deja tras una parte antes de saltar a otra que no la sigue; el audio lo lleva (GAP, en scripts/voces_jlpt.py) */
 const PAUSE = .38
 /** Varias partes de un audio, en cualquier orden. Falla igual que playClip. */
-export async function playParts(song: string, parts: number[][], rate = 1) {
+export async function playParts(song: string, parts: number[][], rate = 1, what: unknown = song) {
   stopSpeaking(); stopClip()
   const mine = turn
+  // Desde el toque, aunque aún se esté descargando
+  soundOn(playing = what)
+  try { await run(song, parts, rate, mine) } catch (e) { if (mine === turn) soundOff(what); throw e }
+}
+async function run(song: string, parts: number[][], rate: number, mine: number) {
   const el = (player ??= new Audio())
   const url = await songUrl(song)
   if (mine !== turn) return
@@ -58,6 +67,8 @@ export async function playParts(song: string, parts: number[][], rate = 1) {
   if (mine !== turn) return
   let i = 0
   timer = window.setInterval(() => {
+    // Lo ha parado el sistema: una llamada, otra app…
+    if (el.paused) soundOff(playing)
     const end = parts[i][1], next = parts[i + 1]
     if (!next) { if (el.ended || el.currentTime >= end + .05) stopClip(); return }
     if (el.currentTime < end + PAUSE) return

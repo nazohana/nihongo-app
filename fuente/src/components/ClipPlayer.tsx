@@ -19,7 +19,7 @@ export function ClipPlayer({ clip, done, children }: { clip: SongClip; done: boo
   useEffect(() => (active ? stopClip : undefined), [active])
   return (
     <>
-      <Listen onPlay={() => play()} onSlow={() => play(.7)}>{children}</Listen>
+      <Listen of={[clip]} onPlay={() => play()} onSlow={() => play(.7)}>{children}</Listen>
       {failed && <p className="muted">No se ha podido cargar el audio. Pulsa «Escuchar» otra vez.</p>}
     </>
   )
