@@ -119,6 +119,8 @@ const PRIZES = {
   mensaje: ['t05', '#6b2c49'],
   // Ichimatsu, el ajedrezado de Edo
   marco: ['t01', '#6b3a14'],
+  // Kanoko, las manchas del ciervo: fiesta
+  misiones: ['t10', '#2c3f7a'],
   // Seigaiha, las olas de las que sale el primer sol
   anio: ['t05', '#7d2519'],
 } as const

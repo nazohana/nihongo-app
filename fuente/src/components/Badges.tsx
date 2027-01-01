@@ -31,6 +31,7 @@ import { FrameWon, MonthResult } from './MonthResult'
 import { FriendModal, WelcomePearls } from './Invite'
 import { Welcome } from './Welcome'
 import { isNewcomer } from '../lib/placement'
+import { MissionScreen } from './MissionNews'
 import { OmamoriModal } from './Omamori'
 import { Wrapped } from './Wrapped'
 import { NewYear } from './NewYear'
@@ -344,12 +345,6 @@ export function BadgesView({ onBack }: { onBack: () => void }) {
 }
 
 /* ---------- modales que se abren solas ---------- */
-export const Confetti = () => (
-  <div className="confetti" aria-hidden>
-    {Array.from({ length: 36 }, (_, i) => <i key={i} className={`c${i % 5}`} style={{ left: `${(i * 61) % 100}%`, animationDelay: `${((i * 7) % 36) * -0.12}s`, animationDuration: `${3 + (i % 5) * 0.5}s` }} />)}
-  </div>
-)
-
 /** La piedra completa de la semana, si su última pieza se ha visto en otro sitio o no se llegó a ver */
 function Party({ id, onClose }: { id: string; onClose: () => void }) {
   useEscape(onClose)
@@ -435,6 +430,8 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   const seen = useStore((s) => s.seen)
   const today = useToday()
   const [open, setOpen] = useState<string | null>(null)
+  /** Cuántas pantallas de su misión se han visto ya antes de abrir ese omamori */
+  const [told, setTold] = useState<{ gift: typeof omamori; n: number }>()
   const promo = `semana/${weekOf(today)}`
   const studied = useStore((s) => s.days)
   const year = lastYear(today)
@@ -546,6 +543,8 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
     return () => clearTimeout(t)
   }, [quiet, shield])
   if (!open) return tip ? <PearlTip calm={calm} loading={loading} place={place} onDone={() => setTip(false)} /> : null
+  const toldN = told && told.gift === omamori ? told.n : 0, tell = open === 'omamori' ? omamori?.news?.[toldN] : undefined
+  if (tell) return <MissionScreen key={toldN} news={tell} last={toldN === omamori!.news!.length - 1} onClose={() => setTold({ gift: omamori, n: toldN + 1 })} />
   if (open === 'omamori') return <OmamoriModal onClose={() => setOpen(null)} onShop={() => { setOpen(null); onShop() }} onTopic={onTopic} />
   if (open === 'daijobu') return <Daijobu onClose={() => setOpen(null)} />
   if (open === 'invitado') return <WelcomePearls onClose={() => setOpen(null)} />
