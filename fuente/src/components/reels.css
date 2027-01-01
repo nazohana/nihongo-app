@@ -91,8 +91,8 @@
 @keyframes reel-up { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { .reel-save svg, .reels-hint, .reel.on .reel-art, .reel.on :is(.reel-over, h2, .reel-text) { animation: none; } }
 /* Las cinco, enteras en la columna */
-/* En tablet caben todas, en dos filas de cuatro; con siete, la segunda va centrada */
-@media (min-width: 720px) { .weekly-reels .weekly-cards.row { flex-wrap: wrap; justify-content: center; overflow: visible; } .weekly-cards.row > .reel-card { flex: 0 0 calc((100% - 3 * var(--gap)) / 4); min-width: 0; } }
+/* En tablet también una sola fila que se desliza, con las tarjetas algo más anchas */
+@media (min-width: 720px) { .weekly-cards.row > .reel-card { flex-basis: 180px; } }
 /* Móviles muy bajos: letra y márgenes menores, para que el texto quepa entero */
 @media (max-height: 640px) {
   .reel-in > .reel-art { min-height: 90px; }
