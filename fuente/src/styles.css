@@ -1025,6 +1025,8 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .prize-back :is(.party-jp, .badge-new) { color: #ffd84d; }
 /* Un halo del color del fondo aparta la trama de las letras */
 .prize-back :is(h2, .party-jp, .badge-new, .badge-es, .party-text) { text-shadow: 0 0 3px rgb(var(--shade)), 0 0 6px rgb(var(--shade)), 0 0 12px rgb(var(--shade)); }
+.prize-back :is(.party-jp, .party-text) rt { color: inherit; }
+.prize-back .scroll-text rt { color: var(--muted); }
 .prize-back .scroll-text :is(.party-jp, .party-text) { text-shadow: none; }
 .prize-back .btn:not(.primary) { color: var(--ink); }
 .prize-back .scroll-text .party-jp { color: var(--red); }

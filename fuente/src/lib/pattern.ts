@@ -117,6 +117,8 @@ const PRIZES = {
   mensaje: ['t05', '#6b2c49'],
   // Ichimatsu, el ajedrezado de Edo
   marco: ['t01', '#6b3a14'],
+  // Seigaiha, las olas de las que sale el primer sol
+  anio: ['t05', '#7d2519'],
 } as const
 export type Prize = keyof typeof PRIZES
 export const prizeBack = (prize: Prize) => {

@@ -5,7 +5,7 @@ import { useBack } from '../lib/back'
 import { Ja, RomajiOn } from '../lib/furigana'
 import { romajiName } from '../lib/romaji'
 import {
-  addDays, addMonths, badgeInfo, dayName, frameName, FRAMES, LEGEND_MIN, monthWord, nextLegends, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
+  addDays, addMonths, badgeInfo, dayName, frameFor, frameName, FRAMES, LEGEND_MIN, monthWord, nextLegends, PIECES, weekBadge, weekName, weekOf, weekTheme, yearLegends, yearStreak, zodiacOf, type Tier,
 } from '../lib/badges'
 import { prizeBack } from '../lib/pattern'
 import { isGiftCode } from '../lib/gifts'
@@ -21,18 +21,20 @@ import { Daijobu } from './Daijobu'
 import { weakTests } from '../lib/opinion'
 import { askPearlTip, PearlTip, pearlTipWaits } from './Pearls'
 import { RankingNotice } from './Ranking'
-import { hasWrapped, lastYear } from '../lib/year'
+import { hasWrapped, lastYear, wrappedWeek } from '../lib/year'
+import { fits, fitsAfterTest, PRIZE, shown, stay, visit } from '../lib/windows'
 import { claimMissions } from '../lib/missions'
 import { challengeNow, duelNews, refreshDuels } from '../lib/duels'
 import { closeMonths } from '../lib/account'
 import { heldWelcome, levelWelcome, newFriends } from '../lib/invite'
-import { giveMonthOmamori, monthsToClose, pendingResult, useMyFrame } from '../lib/ranking'
+import { giveMonthOmamori, monthsToClose, pendingResult, resultOf, useMyFrame } from '../lib/ranking'
 import { FrameWon, MonthResult } from './MonthResult'
 import { FriendModal, WelcomePearls } from './Invite'
 import { Welcome } from './Welcome'
 import { isNewcomer } from '../lib/placement'
 import { OmamoriModal } from './Omamori'
 import { Wrapped } from './Wrapped'
+import { NewYear } from './NewYear'
 import { playPrize } from '../lib/sounds'
 import './shop.css'
 import { Stone, StoneAwake, WholeStone } from './Stone'
@@ -411,13 +413,20 @@ function useSyncing(wait: boolean) {
   return busy && !late
 }
 
+/** Hasta cuándo es reciente el test de un duelo que se acaba de hacer */
+const PLAYED_MS = 10 * 60_000
+
 /** Aviso del rōmaji pendiente: guardado, porque entrar con Google al acabar la prueba de nivel recarga la página */
 const ROMAJI_HINT = 'nihongo-aviso-romaji'
 
 /**
- * Al empezar un mes cierra el ranking del anterior. Enseña el puesto y, a los tres primeros, su marco y su omamori (pendingResult); después los premios de los niveles, el omamori del test, la pieza del día y la felicitación del badge de la semana recién ganado; al empezar el año el resumen del anterior y, una vez por semana, la presentación del tema.
- * Antes que nada, el resultado de un duelo o el aviso de que lo han aceptado; lo último, si un rival te reta y, tras varios tests flojos, ánimos y qué tal la dificultad (Daijobu).
- * Cada ventana ocupa toda la pantalla y, al aceptarla, sale la siguiente. paused: durante un test y su resultado. Suma el protector de racha gratis de cada mes y gasta los que hagan falta.
+ * Las ventanas que se abren solas. Cada una ocupa toda la pantalla y, al aceptarla, sale la siguiente, por este orden:
+ * 1. Lo que acaba de pasar, siempre y sin tope: bienvenida, perlas de la invitación, resultado del duelo recién jugado, omamoris y pieza del día. «Feliz año» va delante de ellos, pero cuenta como noticia.
+ * 2. Noticias, como mucho dos cada vez que se abre la app (lib/windows.ts); las demás, la próxima. Antes las que caducan: duelos, resumen del año, resultado del ranking (con su marco y su omamori, seguidos),
+ *    espíritu invocado que no se llegó a ver, perlas de un amigo, aviso del ranking, piedra de la semana y reto de un rival. Desde que se empieza un test, ninguna más.
+ * 3. Tras varios tests flojos, ánimos y qué tal la dificultad (Daijobu).
+ * Una ventana nueva va en una de las tres, nunca por su cuenta.
+ * Además, al empezar un mes cierra el ranking del anterior, suma el protector de racha gratis y gasta los que hagan falta. paused: durante un test y su resultado.
  */
 export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, onAccount, onSettings, onKanji, start }: { paused: boolean; /** Sección a la vista: al cambiar se cierra el globo de las perlas */ place: string; onStart: () => void; /** Abre un tema */ onTopic: (id: string) => void; onShop: () => void; onStreak: () => void; onAccount: () => void; onSettings: () => void; onKanji: () => void; start: StartQuiz }) {
   const weeks = useWeekBadges()
@@ -472,23 +481,42 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   const account = useAccount()
   const unaware = useStore((s) => !inRanking(s)) && !!account.lastSync && account.signedIn && !paused
   const entering = useSyncing(unaware)
+  /** «Feliz año»: la primera semana de enero. Quien estrena la app la ve la segunda vez que entra */
+  const newYear = `anio/${today.slice(0, 4)}`
+  const spirit = weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
+  /** El resultado de un duelo que se acaba de jugar no es una noticia: se espera al salir del test */
+  const played = useStore((s) => { const mine = news?.startsWith('duelo/final/') && s.duels[news.slice('duelo/final/'.length)]?.mine; return !!mine && now - mine.at < PLAYED_MS })
+  /** El puesto, el marco y el omamori del mes cuentan como una sola noticia. Con premio son tres ventanas: necesita la visita para ella */
+  const month = result && `puesto/${result.split('/')[1]}`
+  const won = useStore((s) => !!month && !!frameFor(resultOf(s.pearls, month.split('/')[1])).place)
+  useLayoutEffect(stay, [now])
+  const been = visit()
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
   // Los omamoris y demás regalos van antes que la pieza del día, que cierra la cola (inOrder, en pearls.ts) y puede completar la piedra: por eso el espíritu espera a todos.
-  const next = closing || checked !== now || (newcomer && arriving) ? null : (newcomer ? 'bienvenida' : heldWelcome() ? 'invitado' : null)
-    ?? news
-    ?? (omamori?.month ? 'omamori' : null)
-    ?? result
-    ?? (omamori ? 'omamori' : null)
-    ?? weeks.find((b) => b.week >= addDays(weekOf(today), -7) && !seen.includes(b.id))?.id
-    ?? (friend ? 'amigo' : null)
-    ?? (showWrapped ? (syncing ? null : wrapped) : null)
-    ?? (!showWrapped && unaware && !entering ? RANKING_NOTICE : null)
-    ?? (!showWrapped && settled && !seen.includes(promo) ? promo : null)
-    ?? (showWrapped ? null : challenge)
-    ?? (showWrapped ? null : weak) // la última: su aviso de gracias no puede quedar tapado por otra ventana
+  const greet = wrappedWeek(today) && !seen.includes(newYear) && fits(been, newYear)
+  const prize = newcomer ? 'bienvenida' : heldWelcome() ? 'invitado' : greet ? newYear : played ? news : omamori ? 'omamori' : null
+  const wanted: (string | false | null | undefined)[] = [
+    news,
+    showWrapped && wrapped,
+    result,
+    spirit,
+    friend && 'amigo',
+    unaware && !entering && RANKING_NOTICE,
+    settled && !seen.includes(promo) && promo,
+    challenge,
+  ]
+  const first = wanted.find((id): id is string => !!id && (id === result ? fits(been, month!, won) : fits(been, id)))
+  const next = closing || checked !== now || (newcomer && arriving) ? null
+    : prize
+    ?? (first === wrapped && syncing ? null : first)
+    ?? (first ? null : fitsAfterTest(been) ? weak : null) // la última: su aviso de gracias no puede quedar tapado por otra ventana
   // Lo abierto no se cierra solo, aunque una sincronización diga que ya se vio en otro dispositivo.
   useLayoutEffect(() => {
     if (open || buying || paused || !next) return
+    // Lo que se apunta: los premios no quitan sitio a lo que sale tras un test
+    if (next === result) shown(month!, won)
+    else if (next === 'omamori') { if (!omamori?.month) shown(`${PRIZE}${Date.now()}`) }
+    else shown(next, next === 'bienvenida')
     // El del ranking se sortea ahora: al darse, la ventana del omamori pasa a ser la siguiente
     if (next.startsWith('omamori/')) giveMonthOmamori(next.split('/')[1])
     else setOpen(next)
@@ -535,6 +563,7 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   if (kind === 'puesto') return <MonthResult key={open} month={week} onClose={close} />
   if (kind === 'marco') return <FrameWon key={open} month={week} onClose={close} />
   if (kind === 'duelo') return <DuelModal key={open} news={open} onClose={() => { if (week !== 'reto') markSeen(open); setOpen(null) }} start={start} />
+  if (kind === 'anio') return <NewYear year={week} onClose={close} />
   if (kind === 'wrapped') return <Wrapped year={week} onClose={close} />
   return kind === 'semana'
     ? <WeekPromo week={week} onClose={close} onStart={() => { close(); onStart() }} />
