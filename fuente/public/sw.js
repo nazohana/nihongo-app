@@ -1,5 +1,5 @@
 // Cache-first: la app entera vive en index.html, así que funciona sin conexión.
-const CACHE = 'nihongo-n5-v606'
+const CACHE = 'nihongo-n5-v607'
 const COVERS = ['t00', ...Array.from({ length: 10 }, (_, i) => 't' + (i + 14)), 'home', 'gato-pulgar', 'gato-banzai', 'gato-bandana', 'gato-libreta', 'exam', 'exam-n4', 'practica', 'practica-n4'].map((c) => './covers/' + c + '.webp')
 const ICONS = ["ajustes", "alfabetos", "audio", "bandera", "entender", "error", "examen", "experiencia", "guardar", "home", "lock", "mute", "perfil", "pregunta-mal", "protector", "racha", "racha-triste", "reels", "repaso", "repaso-flechas", "repaso-libro", "respuesta-bien", "ruta", "t04", "t05", "t06", "t07", "t08", "t09", "t10", "t11", "t12", "t13", "t22", "t23", "temas", "teoria", "tiempo", "traducir", "trofeo", "vocab", "xp"].map((n) => './icons/' + n + '.webp')
 const SUBS = ["t00s1", "t00s2", "t00s3", "t00s4", "t00s5", "t00s6", "t00s7", "t00s8", "t00s9", "t00s10", "t01s1", "t01s2", "t01s3", "t01s4", "t02s1", "t02s2", "t02s3", "t03s1", "t03s2", "t03s3", "t04s1", "t04s2", "t04s3", "t04s4", "t05s1", "t05s2", "t05s3", "t06s1", "t06s2", "t06s3", "t06s4", "t07s1", "t07s2", "t07s3", "t07s4", "t08s1", "t08s2", "t08s3", "t08s4", "t09s1", "t09s2", "t09s3", "t09s4", "t10s1", "t10s2", "t10s3", "t10s4", "t11s1", "t11s2", "t11s3", "t11s4", "t12s1", "t12s2", "t12s3", "t13s1", "t13s2", "t13s3", "t13s4", "t14s1", "t14s2", "t14s3", "t14s4", "t14s5", "t15s1", "t15s2", "t15s3", "t16s1", "t16s2", "t16s3", "t17s1", "t17s2", "t17s3", "t18s1", "t18s2", "t18s3", "t19s1", "t19s2", "t19s3", "t20s1", "t20s2", "t20s3", "t21s1", "t21s2", "t21s3", "t22s1", "t22s2", "t23s1", "t23s2", "t23s3"].map((n) => './subs/' + n + '.webp')
@@ -71,6 +71,8 @@ async function fillPage() {
   const body = await (await get('./')).arrayBuffer(), page = () => new Response(body, { headers: { 'content-type': 'text/html; charset=utf-8' } })
   await Promise.all([mine.put('./index.html', page()), mine.put('./', page()), get('./manifest.webmanifest').then((res) => mine.put('./manifest.webmanifest', res))])
 }
+/** Mala conexión (Safari no lo dice): se baja de uno en uno, para no quitarle sitio a lo que se está viendo */
+const isSlow = () => { const c = navigator.connection; return !!c && (c.saveData || (c.effectiveType && c.effectiveType !== '4g') || c.downlink < 1.5) }
 /**
  * Guarda lo que falte, con la app ya abierta. Aprovecha de las versiones anteriores lo que no ha cambiado, así que solo se descarga lo nuevo, y al acabar las borra.
  * Si falla una imagen, se pide por red al usarla, o la próxima vez que se abra la app. Si se corta a medias, lo ya guardado se conserva.
@@ -89,8 +91,10 @@ async function fill() {
   }
   const had = new Set((await Promise.all(olds.map((c) => c.keys()))).flat().map((r) => r.url))
   const todo = [...FILES.filter((f) => !PAGE.includes(f)), ...SIDES.filter((f) => had.has(new URL(f, self.location).href))]
+  // Los audios, los últimos
+  todo.sort((a, b) => a.endsWith('.m4a') - b.endsWith('.m4a'))
   let failed = 0
-  await Promise.all(Array.from({ length: 4 }, async () => { for (let f; !other() && (f = todo.shift()); ) await get(f).catch(() => { failed++ }) }))
+  await Promise.all(Array.from({ length: isSlow() ? 1 : 4 }, async () => { for (let f; !other() && (f = todo.shift()); ) await get(f).catch(() => { failed++ }) }))
   // Las anteriores hacen falta mientras quede mucho por guardar: sin conexión, sus dibujos sirven
   if (other()) return false
   if (failed < 20) await Promise.all((await caches.keys()).filter((k) => k !== CACHE && k !== NOTES).map((k) => caches.delete(k)))
@@ -110,8 +114,8 @@ const kept = async (req) => {
   if (hit) return hit
   for (const c of await inOlds()) { const old = await c.match(req); if (old) return old }
 }
-/** Con mala conexión, lo que se espera a la red antes de abrir la app con lo guardado */
-const PAGE_MS = 3000
+/** Lo que se espera a la red antes de abrir la app con lo guardado. Si había versión nueva, lib/updates.ts la trae enseguida */
+const PAGE_MS = 1000
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return
   const url = new URL(e.request.url)
