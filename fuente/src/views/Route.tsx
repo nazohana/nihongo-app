@@ -26,6 +26,7 @@ import { useToday } from '../lib/today'
 import type { Subtopic, Topic } from '../lib/types'
 import { useLefts } from '../lib/unfinished'
 import { SubtopicView, TopicView } from './Topics'
+import { lessonPrices } from '../lib/locks'
 import { firstHop, hopped } from '../lib/windows'
 import './route.css'
 
@@ -136,23 +137,27 @@ const Ring = ({ to, hold, from = to, shine, fill, out }: { to: number; hold?: bo
   }, [fill])
   const path = <path d={line.d} style={{ strokeDasharray: `${line.long} 400`, strokeDashoffset: line.long * (1 - (fill === -1 ? 0 : now)), '--to': `${line.long * (1 - to)}px` } as CSSProperties} />
   return (
-    <svg className={`step-ring ${out ? 'is-out' : ''} ${mode}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>{out && <><path className="ring-track is-shade" d={line.d} /><path className="ring-track" d={line.d} /></>}{(now > 0 || to > 0) && <>
+    <svg className={`step-ring ${out ? 'is-out' : ''} ${mode}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>{out && <path className="ring-track" d={line.d} />}{(now > 0 || to > 0) && <>
       {path}
       {shine && <><mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">{path}</mask><g mask={`url(#${id})`}><g className="ring-shine"><g transform="rotate(20 50 3.6)"><path d="M44 -6V13" /><path className="wide" d="M53 -6V13" /></g></g></g></>}
     </>}</svg>
   )
 }
 
+/** El candado de lo que aún no se puede abrir, arriba a la derecha de la carta */
+const Shut = () => <span className="step-lock" aria-hidden><Icon name="lock" size={16} /></span>
+
 /**
  * Una carta del camino: su dibujo, su marco y su nombre. Va dentro de algo con la clase `page route`, que le da su tamaño (--big).
- * `ok`: aprobada. `past`: queda atrás, en sepia y con el marco verde. `now`: la que toca, a color. `own`: desbloqueada con perlas. `move`: 'is-turn' al superarla o 'is-grow' al llegar a ella. `part`: lo que lleva hecho; con `hold`, el marco espera para moverse, y `fill` lo vuelve a llenar (Ring). Sin `pct` no sale la nota
+ * `ok`: aprobada. `past`: queda atrás, en sepia y con el marco verde. `now`: la que toca, a color. `own`: desbloqueada con perlas. `move`: 'is-turn' al superarla o 'is-grow' al llegar a ella. `part`: lo que lleva hecho; con `hold`, el marco espera para moverse, y `fill` lo vuelve a llenar (Ring). Sin `pct` no sale la nota. `shut`: bloqueada, con su candado
  */
-export const StepCard = ({ step: s, ok, past, now, own, move = '', part, hold, fill, pct, onClick, children }: { step: Step; ok?: boolean; past?: boolean; now?: boolean; own?: boolean; move?: string; part?: { done: number; total: number }; hold?: boolean; fill?: number; pct?: number; onClick?: () => void; children?: ReactNode }) => (
-  <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${own ? 'is-own' : ''} ${now ? 'now' : ''} ${move}`} onClick={onClick} aria-label={`${s.name}${ok ? ', superado' : now ? ', te toca' : past ? ', sin hacer' : own ? ', desbloqueada' : ''}${part ? `, llevas ${part.done} de ${part.total} actividades` : ''}`}>
+export const StepCard = ({ step: s, ok, past, now, own, move = '', part, hold, fill, pct, shut, onClick, children }: { step: Step; ok?: boolean; past?: boolean; now?: boolean; own?: boolean; move?: string; part?: { done: number; total: number }; hold?: boolean; fill?: number; pct?: number; shut?: boolean; onClick?: () => void; children?: ReactNode }) => (
+  <button className={`step is-${s.kind === 'test' && past ? 'exam' : s.kind} ${past ? 'done' : ''} ${ok && s.kind === 'test' ? 'is-passed' : ''} ${own ? 'is-own' : ''} ${now ? 'now' : ''} ${move}`} onClick={onClick} aria-label={`${s.name}${ok ? ', superado' : now ? ', te toca' : past ? ', sin hacer' : own ? ', desbloqueada' : shut ? ', bloqueada' : ''}${part ? `, llevas ${part.done} de ${part.total} actividades` : ''}`}>
     <span className="step-tile" style={{ '--art': colorOf(s.topic.id), ...fitOf(s) } as CSSProperties}>{(!past || move === 'is-turn') && <Ring from={part && part.done / part.total} to={move === 'is-turn' ? 1 : part ? part.done / part.total : 0} hold={hold} shine={now && !move} fill={now ? fill : undefined} out={now || move === 'is-turn'} />}{move === 'is-turn' && <i className="step-spin" />}<img loading="lazy" src={artOf(s)} alt="" draggable={false} />{children}</span>
     {/* Con tejado, solo los tests por hacer; al llegar a uno, se le va (is-grow) */}
     {s.kind === 'test' && !past && (!now || move === 'is-grow') && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
     <Grade pct={pct} />
+    {shut && <Shut />}
     <span className="step-name">{s.name}</span>
   </button>
 )
@@ -344,6 +349,8 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   const tap = (s: Step) => (s.sub ? onSub(s.topic, s.sub) : start(testOf(s)))
   /** Lo hecho de cada carta a medias llena su marco. Las ya pasadas, con el marco entero, llevan un punto rojo, como las burbujas de Home */
   const { of } = useLefts(start), dot = (key: string) => of(key) && <Badge label="a medias" />
+  /** Las lecciones cerradas (lib/locks.ts), que llevan candado */
+  const locks = lessonPrices(view.s)
   const share = (key: string) => { const left = of(key); return left && shareOf(left.saved) }
   /** El botón conserva el texto de la carta anterior hasta que acaba la animación */
   const said = view.phase ? view.from! : next
@@ -385,7 +392,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
                 const ok = isDone(completed, s.id), mine = s.id === mineId, move = moving(s.id), past = !mine && (ok || rank(s) < upTo), own = !past && lessonKey(s.id) in view.s.pearls, part = past ? undefined : share(s.id)
                 return (
                   <li key={s.id} id={`paso-${s.id}`} style={spot(points[i][k], zone)}>
-                    <StepCard step={s} ok={ok} past={past} now={mine} own={own} move={move} part={part} hold={!move && (paused || behind)} fill={fill} pct={completed[s.id]} onClick={() => tap(s)}>{past && dot(s.id)}</StepCard>
+                    <StepCard step={s} ok={ok} past={past} now={mine} own={own} move={move} part={part} hold={!move && (paused || behind)} fill={fill} pct={completed[s.id]} shut={!past && !mine && !move && locks.has(s.id)} onClick={() => tap(s)}>{past && dot(s.id)}</StepCard>
                   </li>
                 )
               })}
@@ -437,7 +444,8 @@ const ToriiCard = ({ step, season, done, pct, onClick }: { step: Step; season: S
 /** El omamori que hay cada dos zonas: cerrado hasta aprobar el test de su zona, se abre una sola vez */
 const GiftCard = ({ step, open, ready, past, now, move, onClick }: { step: Step; open: boolean; ready: boolean; past: boolean; now: boolean; move: string; onClick: () => void }) => (
   <button className={`step is-gift ${open || (past && !ready) ? 'done' : ready ? 'ready' : ''} ${now ? 'now' : ''} ${move}`} onClick={onClick} aria-label={open ? 'Omamori ya abierto' : ready ? `Abrir el omamori${now ? ', te toca' : ''}` : 'Omamori cerrado'}>
-    <span className="step-tile">{(now || move === 'is-turn') && <Ring to={move === 'is-turn' ? 1 : 0} />}{move === 'is-turn' && <i className="step-spin" />}<OmamoriArt className="gift-art" color="azul" /></span>
+    <span className="step-tile">{(now || move === 'is-turn') && <Ring to={move === 'is-turn' ? 1 : 0} out />}{move === 'is-turn' && <i className="step-spin" />}<OmamoriArt className="gift-art" color="azul" /></span>
+    {!open && !ready && !past && <Shut />}
     <span className="step-name">{step.name}</span>
   </button>
 )
