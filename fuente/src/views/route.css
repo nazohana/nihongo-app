@@ -94,9 +94,8 @@
 .step:is(.done, :not(.is-test, .more, .now)) .step-tile img { filter: sepia(1) hue-rotate(-8deg) saturate(1.6) brightness(.96) contrast(.85); }
 .step.now { z-index: 1; }
 .step.now .step-tile { background: #ffd84d; box-shadow: 0 0 0 3px var(--ink); /* no es una sombra: tapa el hueco con el aro cuando late. La sombra la lleva el aro */ }
-/* Dentro lleva solo un trazo del amarillo de lo elegido (#ffd84d, el de la barra de abajo), del ancho del marco de las demás; el test, con el fondo crema para que se vea */
-.step.now.is-test .step-tile::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #fff3d6; }
-.step.now.is-test .step-tile img { position: relative; z-index: 1; }
+/* Por dentro es toda del amarillo de lo elegido (#ffd84d, el del nivel actual y la barra de abajo), también detrás del dibujo */
+.step:is(.now, .is-turn) .step-tile::after { --art: #ffd84d; }
 /* El aro del omamori que toca, como el de las cartas (.is-out) pero sin progreso */
 .step.now.is-gift .step-tile::before { content: ""; position: absolute; inset: -8.5px; border: 6px solid var(--red); border-radius: 999px; box-shadow: 0 5px 0 var(--ink); animation: step-ring 1.6s ease-in-out infinite; }
 /* El marco de las que están a medias es más ancho: caben las puntas redondas del verde */
@@ -148,7 +147,6 @@
 .step.is-turn .step-tile { animation: turn-size .5s ease-in-out var(--at) both, turn-edge var(--at) step-end both, turn-bounce .75s var(--at) both; }
 .step.is-turn .step-tile::after { animation: turn-art .4s ease-in-out var(--at) both; }
 .step.is-turn .step-tile img { animation: turn-img .4s ease-in-out var(--at) both; }
-.step.is-turn.is-exam .step-tile::after { --art: #fff3d6 !important; }
 .step.is-turn.is-exam .step-tile img { animation-name: turn-exam; }
 .step.is-turn .step-name { transform-origin: 50% 0; animation: turn-name .4s ease-in-out var(--at) both; }
 .step.is-turn.is-passed .step-name { animation: turn-name .4s ease-in-out var(--at) both, turn-passed var(--at) step-end both; }
