@@ -91,3 +91,6 @@
 .more-like-btns .btn { width: 100%; margin: 0; }
 .more-like-btns .btn:not(.secondary) { color: var(--ink); }
 .more-like .pill-over { justify-content: center; }
+/* La trama, al mínimo detrás de frases con furigana o de letra pequeña, como en los tests (quiz-reel.css) */
+.feed-item.reel::after, .mini-pill:not(.full)::after { content: ''; position: absolute; z-index: -1; inset: 0; background: rgb(var(--shade) / .9); opacity: 0; transition: opacity .25s ease-out; pointer-events: none; }
+.feed-item.reel:has(.pill-context, .pill-sign.long, .pill-sign ruby, .pill-ask h2[lang], .mini-pill.done, .more-like)::after, .mini-pill:not(.full):is(.done, :has(.pill-context, .pill-sign.long, .pill-sign ruby))::after { opacity: 1; }

@@ -2,7 +2,9 @@
    Solo mientras se pregunta: el resultado sigue en papel. Lo que va sobre el fondo oscuro es crema; lo que va en una tarjeta conserva su tinta */
 :root { --paper-muted: var(--muted); }
 .quiz.as-reel { --cream: #fff6e6; }
-.as-reel::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, rgb(var(--shade)) 36%, rgb(var(--shade) / .45) 58%); }
+.as-reel::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, rgb(var(--shade)) 36%, rgb(var(--shade) / .45) 58%); background-color: rgb(var(--shade) / 0); transition: background-color .25s ease-out; }
+/* Detrás de frases con furigana o de letra pequeña, la trama casi no se ve: se tiene que leer bien. Con dibujos, botones o una sola palabra enorme, entera */
+.as-reel:has(.quiz-pane:not([inert]) :is(.prompt:not(.prompt-big), .context, .act-label[lang], .word-line, .quiz-body > .answers-label, .lyrics, .song-head, .talk-tool))::before { background-color: rgb(var(--shade) / .85); }
 .as-reel > .quiz-head { --muted: #fff6e6; color: #fff6e6; }
 .as-reel > .quiz-head .muted { font-weight: 700; font-variant-numeric: tabular-nums; }
 .as-reel > .quiz-head .icon-btn { color: var(--ink); }
@@ -107,7 +109,7 @@
 
 /* La pausa con el espíritu, sobre la misma trama */
 .as-reel > .gambare { background: inherit; color: var(--cream); }
-.as-reel > .gambare::before { content: ''; position: absolute; z-index: -1; inset: 0; background: rgb(var(--shade) / .6); }
+.as-reel > .gambare::before { content: ''; position: absolute; z-index: -1; inset: 0; background: rgb(var(--shade) / .9); }
 
 /* Pantallas bajas: todo más junto y sin la sección, como en los Reels */
 @media (max-height: 700px) {
