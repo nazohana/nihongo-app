@@ -93,6 +93,8 @@ export const SOUNDS = {
   /** Duelo: los dos gatos llegan, golpe de tambor y choque de espadas al salir el VS */
   duelo: { notes: [{ f: 150, to: 52, t: .78, d: .5, v: .6 }, { f: 120, to: 46, t: 1, d: .7, v: .55 }, { f: 2350, t: 1, d: .5, v: .05, type: 'triangle' }, { f: 3180, t: 1, d: .4, v: .04, type: 'triangle' }], air: [{ t: 0, d: .8, f: 500, to: 3400, q: 1, v: .2 }, { t: .78, d: .06, f: 1500, v: .4 }, { t: 1, d: .3, f: 6500, to: 3500, q: 1.5, v: .16 }] },
   /** Actividad bien hecha: «titín», corto y flojo porque sale muchas veces y a la vez que la voz */
+  /** La barra de hoy de los Reels se va: se encoge (una nota que sube) y desaparece con un «plin» */
+  listo: { notes: [{ f: 392, to: 784, t: .05, d: .3, v: .1, a: .06 }, ...run([G5, C6, E6], .07, (f, t) => bell(f, t + .36, .3, .11)), ...bell(G6, .6, .55, .16)], air: [{ t: .5, d: .22, f: 2500, to: 8000, q: 1.6, v: .07 }] },
   acierto: { notes: [...bell(E6, 0, .22, .15), ...bell(A6, .1, .5, .18)] },
   /** Lección desbloqueada: el candado salta y tres campanillas que suben */
   abre: { notes: [{ f: 420, to: 780, t: 0, d: .08, v: .2, type: 'triangle' }, ...run([G5, C6, E6], .09, (f, t) => bell(f, t + .06, .6, .17))], air: [{ t: 0, d: .03, f: 3200, v: .22 }] },
