@@ -91,9 +91,9 @@ export function Icon({ name, size = 24, className = '' }: { name: string; size?:
 export const TranslateBtn = ({ on, onToggle }: { on: boolean; onToggle: () => void }) =>
   <button className={`translate-btn ${on ? 'on' : ''}`} aria-label="Traducción" aria-pressed={on} onClick={onToggle}><Icon name="traducir" size={26} /></button>
 
-/** Aviso rojo de que hay algo pendiente: un punto o, con `n`, cuántas cosas. Es el único de la app (.badge, en styles.css); va dentro del dibujo que lo lleva. Sin `label`, lo cuenta ya el botón que lo lleva */
-export const Badge = ({ n, label }: { n?: number; label?: string }) =>
-  <i className="badge" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>{n && n > 99 ? '99+' : n}</i>
+/** Aviso rojo de que hay algo pendiente: un punto o, con `n`, cuántas cosas. Es el único de la app (.badge, en styles.css); va dentro del dibujo que lo lleva. `card`: en una tarjeta o pieza grande con texto, más grande y arriba a la derecha. Sin `label`, lo cuenta ya el botón que lo lleva */
+export const Badge = ({ n, label, card }: { n?: number; label?: string; card?: boolean }) =>
+  <i className={card ? 'badge on-card' : 'badge'} {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>{n && n > 99 ? '99+' : n}</i>
 
 /** Símbolo de la XP */
 export const XpIcon = ({ alt = '' }: { alt?: string }) => <img className="xp-ico" src="./icons/experiencia.webp" width={224} height={256} alt={alt} draggable={false} />
