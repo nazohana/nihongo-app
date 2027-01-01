@@ -86,7 +86,7 @@ export function MatchAct({ a, result, onAnswer }: ActProps<Extract<Activity, { k
 type Drag = { id: string; from: number | null; pointer: number; x0: number; y0: number; x: number; y: number; dx: number; dy: number; size: number; on: boolean }
 
 /** Arrastre con el dedo, el lápiz o el ratón (el drag and drop de HTML no es fiable en Safari de iPad).
- *  `drop` recibe la viñeta, el hueco del que sale (null = de abajo) y el hueco en el que cae (null = fuera).
+ *  `drop` recibe la viñeta, el hueco del que sale y el hueco en el que cae (null = fuera).
  *  `tap` es el toque sin arrastrar: se atiende al levantar el dedo, porque tras un arrastre rápido el navegador puede no enviar el clic. */
 function usePicDrag(enabled: boolean, drop: (id: string, from: number | null, to: number | null) => void, tap: (id: string) => void) {
   const [drag, setDrag] = useState<{ id: string; from: number | null; size: number } | null>(null)
@@ -161,25 +161,24 @@ function usePicDrag(enabled: boolean, drop: (id: string, from: number | null, to
   return { bind, slots, over, drag, ghostEl }
 }
 
-/** Reconstruir con viñetas la secuencia de acciones de un texto: arrastrándolas a su hueco o tocándolas. */
+/** Las viñetas al empezar: ya colocadas, pero nunca en el orden bueno */
+const mixed = ({ steps, images }: Extract<Activity, { kind: 'sequence' }>) => {
+  const list = images.filter((id) => steps.includes(id))
+  return list.every((id, i) => id === steps[i]) ? [...list.slice(1), list[0]] : list
+}
+
+/** Las viñetas de un texto o una lista salen ya colocadas y se reordenan: al arrastrar una sobre otra, o al tocar las dos, cambian de sitio. */
 export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, { kind: 'sequence' }>>) {
-  const [seq, setSeq] = useState<(string | null)[]>(() => result?.order ?? a.steps.map(() => null))
-  const drop = (id: string, from: number | null, to: number | null) => {
-    if (to === null && from === null) return
-    const next = seq.map((x) => (x === id ? null : x))
-    if (to !== null) {
-      if (from !== null) next[from] = seq[to] === id ? null : seq[to] // entre huecos se intercambian
-      next[to] = id
-    }
-    setSeq(next)
-  }
-  // Al tocar, la viñeta va al primer hueco libre; si ya estaba puesta, se quita.
-  const toggle = (id: string) => {
+  const [seq, setSeq] = useState<(string | null)[]>(() => result?.order ?? mixed(a))
+  const [picked, setPicked] = useState<string | null>(null)
+  const swap = (from: number, to: number) => { setPicked(null); setSeq(seq.map((x, i) => (i === from ? seq[to] : i === to ? seq[from] : x))) }
+  const drop = (_id: string, from: number | null, to: number | null) => { if (from !== null && to !== null && from !== to) swap(from, to); else setPicked(null) }
+  const tap = (id: string) => {
     if (result) return
-    const at = seq.includes(id) ? seq.indexOf(id) : seq.indexOf(null)
-    if (at >= 0) setSeq(seq.map((x, i) => (i !== at ? x : x === id ? null : id)))
+    if (picked && picked !== id) swap(seq.indexOf(picked), seq.indexOf(id))
+    else setPicked(picked ? null : id)
   }
-  const { bind, slots, over, drag, ghostEl } = usePicDrag(!result, drop, toggle)
+  const { bind, slots, over, drag, ghostEl } = usePicDrag(!result, drop, tap)
   const check = () => {
     const ok = a.steps.every((x, i) => seq[i] === x)
     const first = a.steps.findIndex((x, i) => seq[i] !== x)
@@ -188,7 +187,7 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
   return (
     <>
       {a.list ? (
-        <ol className={`word-list ${a.refs[0].src === 'grammar' || a.list.some((x) => x.length > 6) ? 'long' : ''}`}>
+        <ol className={`word-list ${a.refs[0].src === 'grammar' || a.list.some((x) => toPlain(x).length > 6) ? 'long' : ''}`}>
           {a.list.map((x, i) => <li key={x}><b>{i + 1}</b><Txt text={x} lang={a.refs[0].src === 'kanji' ? 'romaji' : 'ja'} /></li>)}
         </ol>
       ) : (
@@ -197,13 +196,13 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
           <button className="mini-play" onClick={() => speak(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>
         </div>
       )}
-      <p className="answers-label">Tu secuencia</p>
+      <p className="answers-label">{result ? 'Tu secuencia' : 'Arrastra las viñetas para ordenarlas'}</p>
       <ol ref={slots} className={`order-slots ${result ? '' : 'live'}`}>
         {a.steps.map((step, i) => {
           const id = seq[i]
           return (
-            <li key={i} className={result ? (result.fixed || id === step ? 'correct' : 'wrong') : over === i ? 'over' : ''}>
-              {id ? <button {...bind(id, i)} className={drag?.from === i ? 'lifted' : ''} aria-label={`Quitar la viñeta ${i + 1}`}><Pic id={id} /></button> : null}
+            <li key={i} className={result ? (result.fixed || id === step ? 'correct' : 'wrong') : over === i && drag?.from !== i ? 'over' : id === picked ? 'picked' : ''}>
+              {id ? <button {...bind(id, i)} className={drag?.from === i ? 'lifted' : ''} aria-pressed={id === picked} aria-label={`Viñeta ${i + 1}: cambiar de sitio`}><Pic id={id} /></button> : null}
               <span className="panel-num">{i + 1}</span>
               {result && <Stamp ok={!!result.fixed || id === step} />}
             </li>
@@ -218,19 +217,7 @@ export function SequenceAct({ a, result, onAnswer }: ActProps<Extract<Activity, 
           </ol>
         </>
       )}
-      {!result && (
-        <>
-          <p className="answers-label">Arrastra cada viñeta a su hueco o tócalas en orden</p>
-          <div className="order-pool">
-            {a.images.map((id) => (
-              <button key={id} {...bind(id, seq.includes(id) ? seq.indexOf(id) : null)} className={seq.includes(id) || drag?.id === id ? 'used' : ''} aria-label="Viñeta">
-                <Pic id={id} />{seq.includes(id) && <span className="panel-num">{seq.indexOf(id) + 1}</span>}
-              </button>
-            ))}
-          </div>
-          <div className="quiz-action"><button className="btn primary" disabled={seq.includes(null)} onClick={check}>Comprobar</button></div>
-        </>
-      )}
+      {!result && <div className="quiz-action"><button className="btn primary" onClick={check}>Comprobar</button></div>}
       {ghostEl}
     </>
   )

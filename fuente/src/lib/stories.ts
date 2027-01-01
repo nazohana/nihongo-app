@@ -140,9 +140,30 @@ function choice(label: string, { q, a, wrong }: Omit<Question, 'page'>, from: Li
 
 const textRef = (story: Story, word: string, what: 'orden' | 'quiz'): ItemRef => ({ src: 'text', id: `historieta:${story.id}:${word}:${what}` })
 const wholeText = (pages: Line[]): Line => ({ jp: pages.map((p) => p.jp).join(''), es: pages.map((p) => p.es).join(' ') })
+/** Qué frase de cada página cuenta su viñeta, en las historias en las que no es siempre la primera (0) */
+const TOLD: Record<string, string> = {
+  manana: '1001', pescado: '0100', domingo: '1000', gato: '2000', parque: '0101', amigos: '1100', futbol: '1000', tarde: '1000', lluvia: '1010', cumple: '1010', fuji: '1000', bolsas: '1000',
+  montana: '0101', lapiz: '1100', autobus: '0100', pintor: '1000', carrera: '0001', biblioteca: '0010', excursion: '1010', aventura: '0001', findes: '0001', ayuda: '0100', ahorro: '0100', reto: '0011',
+  pesca: '0010', primavera: '1000', abuela: '1000',
+}
+/** Las frases de un texto; lo que va entre comillas no se parte */
+const told = (s: string, quote: RegExp, end: RegExp) => {
+  const kept: string[] = []
+  return sentences(s.replace(quote, (q) => `\u0001${kept.push(q) - 1}\u0002`), end).map((x) => x.replace(/\u0001(\d+)\u0002/g, (_, i) => kept[+i]))
+}
+/** La historia en corto, una frase por viñeta: con menos texto, la letra es más grande. Ya se ha leído entera antes */
+export function shortText(id: string, pages: Line[]): Line {
+  const lines = pages.map((p, i): Line => {
+    const jp = told(p.jp, /「[^」]*」/g, /(?<=[。！？])|(?<=\u0002)(?!\s*[と、])/), es = told(p.es, /«[^»]*»/g, /(?<=[.!?…])\s+|(?<=\u0002)\s+(?=[A-ZÁÉÍÓÚ¿¡\u0001])/), n = +(TOLD[id]?.[i] ?? 0)
+    return jp.length === es.length && jp[n] ? { jp: jp[n], es: es[n] } : p
+  })
+  // Sin enlaces al empezar y sin repetir quién es
+  lines[0] = { jp: lines[0].jp.replace(/^(でも|それから|そして|それで)、/, ''), es: lines[0].es.replace(/^(Pero|Luego|Y|Por eso),? (.)/, (_, _w, c) => c.toUpperCase()) }
+  return { jp: lines.map((l, i) => (i && lines[i - 1].jp.startsWith('クコさんは') ? l.jp.replace(/^クコさんは\s*/, '') : l.jp)).join(''), es: lines.map((l) => l.es).join(' ') }
+}
 /** Poner las viñetas en orden */
 export function comicOrder(story: Story, word: string, { pages }: Comic): Activity {
-  const text = wholeText(pages), steps = pages.map((p) => p.pic)
+  const text = shortText(story.id, pages), steps = pages.map((p) => p.pic)
   return { kind: 'sequence', label: 'Lee la historia y pon las viñetas en orden', prompt: text.jp, es: text.es, steps, images: shuffle(steps), explanation: text.es, means: [{ es: text.es }], refs: [textRef(story, word, 'orden')] }
 }
 /** Qué pasa en la historia. En Repaso no se acaba de leer: va con el texto. */
