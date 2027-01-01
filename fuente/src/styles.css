@@ -368,21 +368,21 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tab-icon { display: grid; place-items: center; width: 46px; height: 28px; border-radius: 4px; transition: background .12s; }
 .tab-icon .ico { width: 28px; height: 28px; }
 .tabbar button.active { color: var(--ink); }
-/* La sección en la que se está: una carta con su icono y su nombre, que sobresale de la barra sin cambiar su alto, con el aro dorado del nivel actual y de la carta actual de la Ruta, y su sombra. Por abajo, aro y sombra caben justos en la barra */
+/* La sección en la que se está: una carta con su icono y su nombre, que sobresale de la barra sin cambiar su alto, con el aro dorado del nivel actual y de la carta actual de la Ruta, y su sombra. Mide 66 × 62,5px (56 de ancho en el móvil); icono y nombre van en proporción */
 .tabbar { position: relative; z-index: 5; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
 /* La caja de la barra sube 28px, transparentes y sin tocar, y pisa la pantalla: así cabe entera la carta activa. Si la carta se sale de la caja, el iPad la dibuja por debajo de la pantalla y se corta. El fondo y la raya los pinta ::before, debajo de esos 28px */
 .tabbar { margin-top: -28px; padding-top: 30.5px; padding-inline: max(0px, calc(50vw - 384px)); border-top: 0; background: none; pointer-events: none; will-change: transform; }
 .tabbar::before { content: ''; position: absolute; z-index: -1; inset: 28px 0 0; border-top: 2.5px solid var(--ink); background: var(--bg); pointer-events: auto; }
 .tabbar button { pointer-events: auto; }
 .tabbar button { isolation: isolate; }
-.tabbar button.active::before { content: ''; position: absolute; z-index: -1; top: -24.5px; bottom: 7.5px; left: 50%; translate: -50% 0; box-sizing: border-box; width: min(74px, 100% + 6px); border: 2.5px solid var(--ink); border-radius: 14px; background: #fffdf8; box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
-.tabbar button.active .tab-icon { translate: 0 -15.5px; }
-.tabbar button.active .tab-icon + span { translate: 0 -12px; }
-.tabbar button.active { --art-scale: 1.25; }
+.tabbar button.active::before { content: ''; position: absolute; z-index: -1; top: -20.5px; bottom: 11.5px; left: 50%; translate: -50% 0; box-sizing: border-box; width: min(66px, 100% - 2px); border: 2.5px solid var(--ink); border-radius: 13px; background: #fffdf8; box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
+.tabbar button.active .tab-icon { translate: 0 -14px; }
+.tabbar button.active .tab-icon + span { translate: 0 -14px; font-size: 10px; }
+.tabbar button.active { --art-scale: 1.11; }
 .tabbar button.active .ico { scale: var(--art-scale); }
 /* El aviso, más pequeño y a la altura de los pies del icono, para no tapar el nombre */
 .tabbar .badge { top: calc(8px + 4px * var(--art-scale, 1)); left: calc(8px + 12px * var(--art-scale, 1)); min-width: 16px; height: 16px; padding: 0 3px; border-width: 1.5px; font-size: 10px; }
-@media (max-width: 480px) { .tabbar button.active::before { width: min(64px, 100%); } }
+@media (max-width: 480px) { .tabbar button.active::before { width: min(56px, 100% - 8px); } }
 @media (max-width: 359px) { .tabbar button .tab-icon + span { font-size: 10px; } }
 /* Norma: la página de un detalle (ruta, lección, categoría, alfabeto, producto) lleva la clase `detail`, y mientras se ve no hay barra. Las listas y las portadas sí la tienen */
 .app:has(> .content:not([hidden]) > .page.detail) > .tabbar { display: none; }
@@ -392,7 +392,7 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 /* En los extremos, que el aro no se salga de la pantalla */
 .tabbar button:first-child.active { translate: 4px; }
 .tabbar button:last-child.active { translate: -4px; }
-@media (max-width: 340px) { .tabbar button.active::before { width: 60px; } .tabbar button:last-child.active { translate: -6px; } }
+@media (max-width: 340px) { .tabbar button.active::before { width: 52px; } .tabbar button:last-child.active { translate: -6px; } }
 .tabbar button:not(.active) .ico { filter: saturate(.55); opacity: .85; }
 .tabbar button:active { transform: translateY(1px); }
 
