@@ -61,7 +61,7 @@
 .step:is(.is-loading *, :has(.step-tile img[data-slow]:not([data-in]))) .step-tile { border-color: #98938a !important; border-radius: var(--corner, 15px) !important; background: #aeaaa2 !important; box-shadow: none !important; }
 .step:is(.is-loading *, :has(.step-tile img[data-slow]:not([data-in]))) .step-tile::before, .step:is(.is-loading *, :has(.step-tile img[data-slow]:not([data-in]))) .step-tile.step-tile.step-tile::after { display: none; }
 .step:is(.is-loading *, :has(.step-tile img[data-slow]:not([data-in]))) :is(.step-tile > *, .step-roof, .grade, .step-lock, .step-air, .step-air *) { visibility: hidden; }
-.step:is(.is-loading *, :has(.step-tile img[data-slow]:not([data-in]))) .step-name { border-image-source: none !important; border-radius: 6px; background: #aeaaa2 !important; color: transparent; filter: none !important; visibility: visible !important; }
+.step:is(.is-loading *, :has(.step-tile img[data-slow]:not([data-in]))) .step-name { border-image-source: none !important; border-radius: 6px; background: #aeaaa2 !important; color: transparent; filter: none !important; }
 /* Con mala conexión, sus nombres se leen ya, sin esperar a los dibujos */
 .route.is-text:not(.is-loading) .step:has(.step-tile img[data-slow]:not([data-in])) .step-name { background: var(--card) !important; color: var(--ink); }
 @keyframes map-beat { 50% { background-color: #dedbd5; } }
@@ -145,9 +145,10 @@
 .step-lock > * { width: calc(18px * var(--zoom)); height: calc(18px * var(--zoom)); }
 .step .grade { top: 4px; right: -20px; left: auto; scale: .62; }
 /* El nombre de la que toca flota y ondula con el aire (AirName): el pergamino de verdad solo guarda el sitio, y lo que se ve son sus tiras */
-.step-name.is-airy { visibility: hidden; }
-.step-air { position: absolute; inset: 0; padding: inherit; border-image: inherit; animation: air-float 4s ease-in-out infinite; }
-.step-air > span { visibility: visible; --air: .8; --up: calc(var(--air) * var(--grow) * 1px); --tilt: calc(360deg * var(--air) * var(--grow) / var(--len, 110)); --x0: calc(13px * var(--grow)); --one: calc((100% - 25px * var(--grow)) / 12); --from: calc(var(--x0) + var(--one) * var(--i)); position: absolute; inset: 0; box-sizing: border-box; padding: inherit; border: 0 solid transparent; border-image: inherit; clip-path: inset(-9px calc(100% - var(--from) - var(--one) - .3px) -9px calc(var(--from) - .3px)); transform-origin: calc(var(--from) + var(--one) / 2) 50%; animation: air-wave 3.6s linear calc(3.6s * (var(--u) - 1)) infinite; }
+/* Transparente, no con visibility: un hijo que vuelve a «visible» se ve también sobre la splash, que oculta la app así */
+.step.now .step-name.is-airy { border-image-source: none; color: transparent; }
+.step-air { position: absolute; inset: 0; padding: inherit; color: var(--ink); animation: air-float 4s ease-in-out infinite; }
+.step-air > span { --air: .8; --up: calc(var(--air) * var(--grow) * 1px); --tilt: calc(360deg * var(--air) * var(--grow) / var(--len, 110)); --x0: calc(13px * var(--grow)); --one: calc((100% - 25px * var(--grow)) / 12); --from: calc(var(--x0) + var(--one) * var(--i)); position: absolute; inset: 0; box-sizing: border-box; padding: inherit; border: 0 solid transparent; border-image: url(./pergamino-amarillo.svg) 36 48 40 52 fill / calc(9px * var(--grow)) calc(12px * var(--grow)) calc(10px * var(--grow)) calc(13px * var(--grow)) stretch; clip-path: inset(-9px calc(100% - var(--from) - var(--one) - .3px) -9px calc(var(--from) - .3px)); transform-origin: calc(var(--from) + var(--one) / 2) 50%; animation: air-wave 3.6s linear calc(3.6s * (var(--u) - 1)) infinite; }
 .step-air > .is-left { clip-path: inset(-9px calc(100% - var(--x0) - .3px) -9px -9px); transform-origin: calc(var(--x0) / 2) 50%; }
 .step-air > .is-right { clip-path: inset(-9px -9px -9px calc(100% - 12px * var(--grow) - .3px)); transform-origin: calc(100% - 6px * var(--grow)) 50%; }
 @keyframes air-float { 50% { transform: translateY(calc(-2px * var(--grow))); } }
