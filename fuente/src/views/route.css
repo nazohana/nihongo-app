@@ -98,13 +98,13 @@
 .step.now .step-tile { background: #ffd84d; box-shadow: 0 0 0 3px var(--ink); /* no es una sombra: tapa el hueco con el aro cuando late. La sombra la lleva el aro */ }
 /* Por dentro es toda del amarillo de lo elegido (#ffd84d, el del nivel actual y la barra de abajo), también detrás del dibujo */
 /* El aro del omamori que toca, como el de las cartas (.is-out) pero sin progreso */
-.step.now.is-gift .step-tile:not(:has(.step-ring))::before { content: ""; position: absolute; inset: -9.5px; border: 7px solid #f0dcb4; border-radius: 999px; box-shadow: 5px 5px 0 var(--ink); animation: step-ring 1.6s ease-in-out infinite; }
+.step.now.is-gift .step-tile:not(:has(.step-ring))::before { content: ""; position: absolute; inset: -9.5px; border: 7px solid #f0dcb4; border-radius: 999px; box-shadow: 2.5px 5px 0 var(--ink); animation: step-ring 1.6s ease-in-out infinite; }
 /* El marco de las que están a medias es más ancho: caben las puntas redondas del verde */
 .step:not(.is-turn, .now) .step-tile:has(.step-ring path)::after { inset: 10.5%; }
 .step-ring { position: absolute; z-index: 2; /* sobre el dibujo, que taparía su punta */ inset: 0; width: 100%; height: 100%; }
 .step-ring path { fill: none; stroke: var(--bright); stroke-width: 10.5; stroke-linecap: round; transition: stroke-dashoffset .7s ease-in-out; }
 /* En la que toca, por fuera: pegado al borde y de unos 7 px de ancho. El carril, el beige del fondo de las cartas por empezar, y el verde vivo avanza por encima */
-.step-ring.is-out { --out: calc(-3.1px - 8.5%); inset: var(--out) auto auto var(--out); width: calc(117% + 6.2px); height: calc(117% + 6.2px); overflow: visible; border-radius: 50%; box-shadow: 5px 5px 0 var(--ink); /* el canto del sistema de diseño: así solo cae por fuera, sin tapar el amarillo de dentro */ animation: step-ring 1.6s ease-in-out infinite; }
+.step-ring.is-out { --out: calc(-3.1px - 8.5%); inset: var(--out) auto auto var(--out); width: calc(117% + 6.2px); height: calc(117% + 6.2px); overflow: visible; border-radius: 50%; box-shadow: 2.5px 5px 0 var(--ink); /* el canto del sistema de diseño: así solo cae por fuera, sin tapar el amarillo de dentro */ animation: step-ring 1.6s ease-in-out infinite; }
 .step-ring.is-out path { stroke-width: 8.1; }
 .step-ring .ring-track { stroke: #f0dcb4; transition: none; }
 .step-ring mask path { stroke: #fff; }
@@ -146,11 +146,11 @@
 .step .grade { top: 4px; right: -20px; left: auto; scale: .62; }
 /* El nombre de la que toca flota y ondula con el aire (AirName): el pergamino de verdad solo guarda el sitio, y lo que se ve son sus tiras */
 .step-name.is-airy { visibility: hidden; }
-.step-air { position: absolute; inset: 0; padding: inherit; border-image: inherit; animation: air-float 3.4s ease-in-out infinite; }
-.step-air > span { visibility: visible; --air: 1.7; --up: calc(var(--air) * var(--grow) * 1px); --tilt: calc(360deg * var(--air) * var(--grow) / var(--len, 110)); --x0: calc(13px * var(--grow)); --one: calc((100% - 25px * var(--grow)) / 12); --from: calc(var(--x0) + var(--one) * var(--i)); position: absolute; inset: 0; box-sizing: border-box; padding: inherit; border: 0 solid transparent; border-image: inherit; clip-path: inset(-9px calc(100% - var(--from) - var(--one) - .3px) -9px calc(var(--from) - .3px)); transform-origin: calc(var(--from) + var(--one) / 2) 50%; animation: air-wave 2.6s linear calc(2.6s * (var(--u) - 1)) infinite; }
+.step-air { position: absolute; inset: 0; padding: inherit; border-image: inherit; animation: air-float 4s ease-in-out infinite; }
+.step-air > span { visibility: visible; --air: .8; --up: calc(var(--air) * var(--grow) * 1px); --tilt: calc(360deg * var(--air) * var(--grow) / var(--len, 110)); --x0: calc(13px * var(--grow)); --one: calc((100% - 25px * var(--grow)) / 12); --from: calc(var(--x0) + var(--one) * var(--i)); position: absolute; inset: 0; box-sizing: border-box; padding: inherit; border: 0 solid transparent; border-image: inherit; clip-path: inset(-9px calc(100% - var(--from) - var(--one) - .3px) -9px calc(var(--from) - .3px)); transform-origin: calc(var(--from) + var(--one) / 2) 50%; animation: air-wave 3.6s linear calc(3.6s * (var(--u) - 1)) infinite; }
 .step-air > .is-left { clip-path: inset(-9px calc(100% - var(--x0) - .3px) -9px -9px); transform-origin: calc(var(--x0) / 2) 50%; }
 .step-air > .is-right { clip-path: inset(-9px -9px -9px calc(100% - 12px * var(--grow) - .3px)); transform-origin: calc(100% - 6px * var(--grow)) 50%; }
-@keyframes air-float { 50% { transform: translateY(calc(-3px * var(--grow))); } }
+@keyframes air-float { 50% { transform: translateY(calc(-2px * var(--grow))); } }
 @keyframes air-wave { 0% { transform: translateY(calc(var(--up) * 0.000)) skewY(calc(var(--tilt) * -1.000)); } 8.33% { transform: translateY(calc(var(--up) * 0.500)) skewY(calc(var(--tilt) * -0.866)); } 16.67% { transform: translateY(calc(var(--up) * 0.866)) skewY(calc(var(--tilt) * -0.500)); } 25% { transform: translateY(calc(var(--up) * 1.000)) skewY(calc(var(--tilt) * -0.000)); } 33.33% { transform: translateY(calc(var(--up) * 0.866)) skewY(calc(var(--tilt) * 0.500)); } 41.67% { transform: translateY(calc(var(--up) * 0.500)) skewY(calc(var(--tilt) * 0.866)); } 50% { transform: translateY(calc(var(--up) * 0.000)) skewY(calc(var(--tilt) * 1.000)); } 58.33% { transform: translateY(calc(var(--up) * -0.500)) skewY(calc(var(--tilt) * 0.866)); } 66.67% { transform: translateY(calc(var(--up) * -0.866)) skewY(calc(var(--tilt) * 0.500)); } 75% { transform: translateY(calc(var(--up) * -1.000)) skewY(calc(var(--tilt) * 0.000)); } 83.33% { transform: translateY(calc(var(--up) * -0.866)) skewY(calc(var(--tilt) * -0.500)); } 91.67% { transform: translateY(calc(var(--up) * -0.500)) skewY(calc(var(--tilt) * -0.866)); } 100% { transform: translateY(calc(var(--up) * -0.000)) skewY(calc(var(--tilt) * -1.000)); } }
 @keyframes step-ring { 50% { scale: 1.03; } }
 
