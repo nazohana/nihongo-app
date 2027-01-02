@@ -4,7 +4,7 @@ import type { StartQuiz } from '../App'
 import { answerCard, cardNow, cardTest } from '../lib/cardProgress'
 import { subTest } from '../lib/lesson'
 import { patternOf, pillPattern } from '../lib/pattern'
-import { feedPill, REEL_XP, type Pill } from '../lib/pill'
+import { closesRun, feedPill, REEL_XP, type Pill } from '../lib/pill'
 import { pointNow, type Step } from '../lib/route'
 import type { ReelFilter } from '../lib/reelFilters'
 import { cardPills, reelsMode, saveReelsMode, sectionOf, type ReelsMode } from '../lib/routeReels'
@@ -187,9 +187,9 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
   /** La respuesta que completa el día lo celebra en la barra de arriba, y la pieza sale después */
   const party = useRef(0)
   useEffect(() => () => clearTimeout(party.current), [])
-  const count = () => {
+  const count = (ok: boolean) => {
     const before = piecesOf(getState()), days = getState().days.length
-    countReel(reelGoal())
+    countReel(reelGoal(), closesRun(ok))
     if (getState().days.length === days) return
     onParty(true)
     party.current = window.setTimeout(() => {
@@ -211,7 +211,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
   const openGift = () => { claimTopicOmamori(card.current.step!.topic.id); restart() }
 
   const answer = (x: FeedItem, result: Result, area?: Area) => {
-    count()
+    count(result.ok)
     if (mode === 'ruta') {
       const c = card.current, last = answerCard(c.step!, { ...result, ...(result.ok && { paid: REEL_XP }) }, Math.min(120, Math.round((Date.now() - since.current) / 1000)), x.pill!.act)
       c.done++
