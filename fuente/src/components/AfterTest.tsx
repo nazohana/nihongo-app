@@ -13,6 +13,7 @@ import { MissionScreen } from './MissionNews'
 import { PathSheet } from './PathSheet'
 import { GoButton } from './GoButton'
 import { Flame } from './Flame'
+import { SunRays } from './SunRays'
 import { LevelNum, Xp } from './ui'
 import { XpBar } from './XpBar'
 import './after-test.css'
@@ -29,7 +30,7 @@ export const AfterTest = ({ step, onClose, onRate, onRoute }: { step: AfterStep;
   step.kind === 'mision' ? <MissionScreen news={step.news} last={step.last} onClose={onClose} /> : step.kind === 'camino' ? <PathSheet from={step.from} to={step.to} onClose={onClose} /> : step.kind === 'opinion' ? <RateIt onRate={onRate} /> : step.kind === 'avance' ? <Moved n={step.n} first={step.first} onClose={onClose} onRoute={onRoute} /> : step.kind === 'nivel' ? <Progress from={step.from} to={step.to} scene={step.scene} onClose={onClose} /> : <StreakUp from={step.from} to={step.to} scene={step.scene} onClose={onClose} />
 
 /** `sound`: el que suena al abrirse; `ok`, el texto del botón; `prize`, si es un premio, su fondo. Con `auto` pasa sola: el espíritu que sale y cuánto se queda, en ms (GoButton). */
-export function Screen({ label, sound, ok = 'Continuar', auto, prize, onClose, children }: { label: string; prize?: Prize; ok?: string; sound?: PrizeSound; auto?: { scene: Scene; ms: number }; onClose: () => void; children: ReactNode }) {
+export function Screen({ label, sound, ok = 'Continuar', auto, prize, sun, onClose, children }: { label: string; prize?: Prize; /** Con los rayos del resultado de un test de fondo */ sun?: boolean; ok?: string; sound?: PrizeSound; auto?: { scene: Scene; ms: number }; onClose: () => void; children: ReactNode }) {
   const btn = useRef<HTMLButtonElement>(null)
   const opened = useRef(0)
   useEffect(() => { if (sound) playPrize(sound, .1) }, [sound])
@@ -41,6 +42,7 @@ export function Screen({ label, sound, ok = 'Continuar', auto, prize, onClose, c
   useBack(true, close)
   return (
     <div className={`modal party ${prize ? 'prize-back' : ''}`} style={prize && prizeBack(prize)}>
+      {sun && <SunRays />}
       <div className="modal-card party-card after" role="dialog" aria-modal="true" aria-label={label}>
         <div className="party-body">{children}</div>
         {auto ? <GoButton {...auto} onGo={close} /> : <button ref={btn} className="btn primary wide" onClick={close}>{ok}</button>}
@@ -95,10 +97,12 @@ export function StreakNum({ from, to }: { from: number; to: number }) {
 
 function StreakUp({ from, to, scene, onClose }: { from: number; to: number; scene: Scene; onClose: () => void }) {
   return (
-    <Screen label={`Tu nueva racha: ${to} ${to === 1 ? 'día' : 'días'}`} sound="llama" auto={{ scene, ms: Math.max(sceneMs(scene), 5500) }} onClose={onClose}>
+    <Screen label={`Tu nueva racha: ${to} ${to === 1 ? 'día' : 'días'}`} sound="llama" sun auto={{ scene, ms: Math.max(sceneMs(scene), 5500) }} onClose={onClose}>
       <div className="streak-duo"><Animo scene={scene} /><Flame days={to} /></div>
-      <h2>¡Esta es tu nueva racha!</h2>
-      <StreakNum from={from} to={to} />
+      <div className="result-card">
+        <h2>¡Esta es tu nueva racha!</h2>
+        <StreakNum from={from} to={to} />
+      </div>
     </Screen>
   )
 }
