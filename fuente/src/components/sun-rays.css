@@ -1,0 +1,15 @@
+/* Resultado de un test (SunRays.tsx): 16 rayos rojos desde el centro del círculo del espíritu, a toda la pantalla, también detrás de donde estaba la barra. Los cortes llevan una décima de grado de transición para que no salgan dientes */
+.quiz.sunny { --sun: #e5342f; }
+.sun-rays { position: absolute; z-index: -1; inset: 0; background: repeating-conic-gradient(from -5.625deg at var(--x, 50%) var(--y, 35%), var(--sun) 0 11.2deg, #fffaf0 11.3deg 22.4deg, var(--sun) 22.5deg); }
+.quiz.sunny > .quiz-stage { margin-top: calc(-1 * var(--quiz-head, 0px)); }
+.quiz.sunny .quiz-pane { box-sizing: border-box; padding-top: var(--quiz-head, 0px); }
+.quiz.sunny .result .animo::before { background: var(--sun); }
+/* Los textos, en una tarjeta: sobre los rayos no se leerían */
+.result-card { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(460px, 100%); padding: 18px 16px; background: var(--card); border: var(--border); border-radius: var(--round-card); box-shadow: var(--shadow); }
+@media (min-width: 601px) { .quiz.sunny .result-cta { margin-top: 12px; } }
+/* En móviles bajos, sin el hueco de la barra, que aquí no se ve */
+@media (max-height: 700px) {
+  .quiz.sunny > .quiz-stage .quiz-pane { padding-top: var(--safe-top, 0px); }
+  .quiz.sunny .result-card { gap: 4px; padding-block: 12px; }
+  .quiz.sunny .quiz-body.result { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
