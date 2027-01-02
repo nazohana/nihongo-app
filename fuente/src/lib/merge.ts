@@ -1,6 +1,6 @@
 /** Fusión a tres bandas del progreso: remoto + (local − base), donde base es lo último que se sincronizó. */
 import { mergeDuels } from './duels'
-import { logTests, mergeLog, type ReviewEntry, type State } from './store'
+import { logTests, MAX_TESTS, mergeLog, type ReviewEntry, type State } from './store'
 
 const num = (r: number, l: number, b: number) => Math.max(0, r + (l - b))
 function mergeReview(R: State['review'], L: State['review'], B: State['review']) {
@@ -77,7 +77,7 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     errors: num(R.errors, L.errors, b.errors),
     answered: num(R.answered, L.answered, b.answered),
     studySeconds: num(R.studySeconds, L.studySeconds, b.studySeconds),
-    tests: tests.slice(-500),
+    tests: tests.slice(-MAX_TESTS),
     pills: mergePills(R.pills, L.pills, B?.pills),
     reels: mergePills(R.reels, L.reels, B?.reels),
     skills: mergeSkills(R.skills, L.skills),

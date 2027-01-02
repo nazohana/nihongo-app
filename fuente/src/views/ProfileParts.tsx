@@ -11,25 +11,57 @@ import { USAGE_ON } from '../lib/cloudConfig'
 import { setUsage, useUsage } from '../lib/usage'
 import { playPrize } from '../lib/sounds'
 import { RATES, rateLevel, speak } from '../lib/speech'
-import { getState, importState, update, useStore } from '../lib/store'
+import { getState, importState, studyDay, update, useStore, type TestRecord } from '../lib/store'
 import { connect, disconnect, syncNow, useSync } from '../lib/sync'
+import { monthName } from '../lib/badges'
 
-export type PartId = 'ajustes' | 'cuenta' | 'faqs'
+export type PartId = 'ajustes' | 'cuenta' | 'faqs' | 'tests'
 /** Apartados del final de Perfil, cada uno con su página. En «Mi cuenta» van también los datos, tenga cuenta o no; sin ella, se puede entrar ahí o en la tarjeta de Perfil, debajo del nivel. */
-export const PARTS: { id: PartId; title: string; jp: string; icon: string }[] = [
+export const PARTS: { id: Exclude<PartId, 'tests'>; title: string; jp: string; icon: string }[] = [
   { id: 'ajustes', title: 'Ajustes', jp: '設定{せってい}', icon: 'ajustes' },
   { id: 'cuenta', title: 'Mi cuenta', jp: 'アカウント', icon: 'perfil' },
   { id: 'faqs', title: 'Preguntas frecuentes', jp: 'よくある質問{しつもん}', icon: 'entender' },
 ]
 
+/** Se abre desde «Sigue con tu estudio», no desde la lista del final */
+const TESTS = { title: 'Histórico de tests', jp: 'テストの記録{きろく}' }
+export const partOf = (id: PartId) => (id === 'tests' ? TESTS : PARTS.find((p) => p.id === id)!)
+
 export function ProfilePart({ id, onBack }: { id: PartId; onBack: () => void }) {
-  const { title, jp } = PARTS.find((p) => p.id === id)!
+  const { title, jp } = partOf(id)
   return (
     <div className="page detail">
       <Header title={title} jp={jp} pinned onBack={onBack} />
-      {id === 'ajustes' ? <Settings /> : id === 'cuenta' ? <>{accountsEnabled && <AccountSection />}<Data /><SyncSection /></> : <Faq />}
+      {id === 'tests' ? <TestHistory /> : id === 'ajustes' ? <Settings /> : id === 'cuenta' ? <>{accountsEnabled && <AccountSection />}<Data /><SyncSection /></> : <Faq />}
     </div>
   )
+}
+
+const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
+
+export const TestRow = ({ t }: { t: TestRecord }) => (
+  <div className="list-item static">
+    <span className="li-main"><span className="li-title">{t.scopeTitle.replace('Test Real JLPT', 'Test JLPT') /* nombre anterior, en los tests ya guardados */}</span><span className="li-sub">{new Date(t.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })} · {fmtTime(t.seconds)}</span></span>
+    <span className={`pct ${t.correct / t.total >= 0.8 ? 'good' : ''}`}>{t.correct}/{t.total}</span>
+  </div>
+)
+
+/** Todos los tests guardados (MAX_TESTS, en store.ts), del último al primero y por meses */
+function TestHistory() {
+  const tests = useStore((s) => s.tests)
+  const months = new Map<string, TestRecord[]>()
+  for (const t of [...tests].sort((a, b) => b.at - a.at)) {
+    const month = studyDay(new Date(t.at)).slice(0, 7)
+    months.set(month, [...(months.get(month) ?? []), t])
+  }
+  if (!months.size) return <p className="muted">Aún no has hecho ningún test.</p>
+  return [...months].map(([month, list]) => (
+    <section key={month} className="test-month">
+      <h2>{monthName(month)}</h2>
+      <p className="muted">{list.length} {list.length === 1 ? 'test' : 'tests'}</p>
+      <div className="list">{list.map((t, i) => <TestRow key={i} t={t} />)}</div>
+    </section>
+  ))
 }
 
 const FONT_LEVELS = 8

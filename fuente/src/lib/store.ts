@@ -300,13 +300,16 @@ export function replaceReview(changes: { from: ItemRef; to: ItemRef[] }[]) {
 let syncTimer: ReturnType<typeof setTimeout> | undefined
 function syncSoon(ms = 5000) { clearTimeout(syncTimer); syncTimer = setTimeout(notifyTestRecorded, ms) }
 
+/** Los tests que se guardan, los últimos: salen todos en el histórico de Perfil. Unos 130 bytes cada uno, y todo el progreso tiene que caber en un documento de Firestore (1 MB). */
+export const MAX_TESTS = 2000
+
 export function recordTest(test: TestRecord, completeIds: string[]) {
   // El mínimo se guarda en el propio test y no en testXp, para no cambiar la XP de los ya hechos
   const t = testXp(test) < XP_MIN ? { ...test, xp: XP_MIN / boostOf(test) } : test
   update((s) => {
     s.tests.push(t)
     s.log = logTests(s.log, s.tests)
-    if (s.tests.length > 500) s.tests = s.tests.slice(-500)
+    if (s.tests.length > MAX_TESTS) s.tests = s.tests.slice(-MAX_TESTS)
     const pct = Math.round((t.correct / t.total) * 100)
     s.xp += testXp(t)
     s.studySeconds += t.seconds
