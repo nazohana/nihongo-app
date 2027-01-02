@@ -11,13 +11,13 @@
 .level-chip .bar { height: 14px; border-radius: 0 4px 4px 0; }
 .level-chip .bar > div { border-radius: 0; }
 /* La misma sombra que la pastilla de perlas, pero con la silueta del número y la barra juntos */
-.topbar .level-chip, .level-body { min-width: 0; }
+:is(.topbar, .feed-top) .level-chip, .level-body { min-width: 0; }
 .level-body { display: flex; align-items: center; }
-.topbar .level-body { filter: drop-shadow(2px 2px 0 var(--ink)); }
-.topbar .level-ghost { position: absolute; inset: 0; visibility: hidden; filter: none; }
+:is(.topbar, .feed-top) .level-body { filter: drop-shadow(2px 2px 0 var(--ink)); }
+:is(.topbar, .feed-top) .level-ghost { position: absolute; inset: 0; visibility: hidden; filter: none; }
 .level-ghost .boost-tip { visibility: visible; }
-.topbar .level-chip:active { transform: translate(1px, 1px); }
-.topbar .level-chip:active .level-body:not(.level-ghost) { filter: drop-shadow(1px 1px 0 var(--ink)); }
+:is(.topbar, .feed-top) .level-chip:active { transform: translate(1px, 1px); }
+:is(.topbar, .feed-top) .level-chip:active .level-body:not(.level-ghost) { filter: drop-shadow(1px 1px 0 var(--ink)); }
 .topbar .streak-chip, .topbar .review-chip { flex: none; }
 /* Norma: entre la barra de arriba y lo primero de cada página, siempre el mismo hueco. Lo primero no lleva margen por arriba. Van pegadas a la barra solo la Ruta y las cabeceras con dibujo (.hero-head) */
 .app { --top: 30px; }

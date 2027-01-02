@@ -175,7 +175,7 @@ export default function App({ ready }: { ready: boolean }) {
         <BackPlace key={t.id} value={t.id === 'temas' ? 'temas' : tab === t.id ? 'pagina' : 'oculta'}>
         <main className="content" hidden={tab !== t.id}>
           {t.id === 'temas' && <TopicsTab start={begin} seen={tab === 'temas'} onReels={() => go('reels')} home={home.temas} open={topicFor('temas')} place={place} kanji={kanji} onShop={() => openShop()} onRoute={() => go('ruta')} onRouteNow={openRoute} onRanking={() => { go('ranking'); setDare((n) => n + 1) }} onAccount={openAccount} />}
-          {t.id === 'reels' && <ReelsFeed start={begin} onRoute={openRoute} home={home.reels} seen={ready && tab === 'reels' && !quiz} onParty={setParty} />}
+          {t.id === 'reels' && <ReelsFeed start={begin} onRoute={openRoute} onLevel={openPath} home={home.reels} seen={ready && tab === 'reels' && !quiz} onParty={setParty} />}
           {t.id === 'ruta' && <RouteTab start={begin} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'ranking' && <RankingView start={begin} dare={dare} onProfile={openProfile} onAccount={openAccount} />}
           {t.id === 'perfil' && <ProfileTab start={begin} badges={badges} setBadges={setBadges} friends={friends} setFriends={setFriends} onRanking={() => go('ranking')} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} part={part} setPart={setPart} />}
