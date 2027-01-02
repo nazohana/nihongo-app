@@ -153,7 +153,7 @@ export function Rules() {
       <h4>La piedra de la semana</h4>
       <ul>
         <li>Cada lunes aparece una piedra sagrada que guarda a un espíritu. No se sabe quién es hasta que la completas.</li>
-        <li>Se rompió en {PIECES} piezas místicas. El primer test de cada día da una, que sale después del resultado y de los demás premios. Si aún no has hecho ninguno, también la dan {reelGoal()} preguntas de los Reels. También salen en algunos omamoris y se venden en la tienda.</li>
+        <li>Se rompió en {PIECES} piezas místicas. El primer test de cada día da una, que sale después del resultado y de los demás premios. Si aún no has hecho ninguno, también la dan {reelGoal()} preguntas de los Reels o {RUN} aciertos seguidos en ellos. También salen en algunos omamoris y se venden en la tienda.</li>
         <li>Al juntarlas, la piedra se ilumina e invocas a su espíritu, que es tuyo para siempre. El lunes aparece otra.</li>
       </ul>
 
@@ -161,7 +161,7 @@ export function Rules() {
       <ul>
         <li>Hay dos tipos: los kamis, que son divinos, y los yokais, que son traviesos.</li>
         <li>Cuidas del que te acompaña en tu foto. Se cambia tocando la foto en Perfil.</li>
-        <li>Come cada día que terminas un test o respondes {reelGoal()} preguntas en los Reels. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa hambre, y cuantos más días seguidos sin practicar, peor cara pone. Como mucho acumula {HUNGER_MAX} días.</li>
+        <li>Come cada día que terminas un test o que, en los Reels, respondes {reelGoal()} preguntas o aciertas {RUN} seguidas. Si un día no practicas, se come solo la comida que tengas guardada. Si no hay, pasa hambre, y cuantos más días seguidos sin practicar, peor cara pone. Como mucho acumula {HUNGER_MAX} días.</li>
         <li>Su cara y lo que te cuenta en Perfil cambian con el hambre, los exámenes y tu racha. En cuanto practicas vuelve a estar contento; con {GOOD_STREAK} días seguidos está muy contento y con {GREAT_STREAK}, entusiasmado. Mientras no practicas ese día, tiene hambre. Si tiene comida guardada te espera contento, o receloso si has cortado la racha muchas veces.</li>
         <li>Un examen con menos del {BAD_EXAM}% de aciertos lo deja magullado ese día. Se le pasa con una comida o al día siguiente.</li>
         <li>Con un solo día que practiques se le pasa toda el hambre. Cada onigiri o dango le quita un día. El onigiri es el favorito de los kamis y el dango, el de los yokais, pero los dos valen para cualquiera y alimentan un día. El día que se lo das está más feliz, aunque no practiques.</li>
@@ -172,12 +172,12 @@ export function Rules() {
 
       <h4>Racha</h4>
       <ul>
-        <li>Suma un día por cada día seguido con al menos un test terminado o {reelGoal()} preguntas respondidas en los Reels, aciertes o no. La cuenta de los Reels empieza de cero cada día.</li>
+        <li>Suma un día por cada día seguido con al menos un test terminado o, en los Reels, {reelGoal()} preguntas respondidas, aciertes o no, o {RUN} aciertos seguidos: lo que llegue antes. La cuenta de los Reels empieza de cero cada día.</li>
         <li>Las preguntas de los Reels dependen de tu constancia: empiezas con {REEL_START} y cada 7 días se revisan. Si has estudiado {UP.days} días o más, con {UP.run} seguidos, son 2 más. Si has estudiado poco, 2 menos. Siempre entre {REEL_STEPS[0]} y {REEL_STEPS[REEL_STEPS.length - 1]}.</li>
         <li>Un protector de racha la mantiene un día que no estudies. Se gasta solo, uno por cada día, y vale para rachas de 2 días o más. Los días protegidos no la cortan, pero tampoco suman.</li>
         <li>Si faltas más días que protectores tienes, la racha se corta y no se gasta ninguno. Tienes {SAVE_DAYS} días para conseguir los que faltan: en cuanto los tengas, se recupera sola.</li>
         <li>Cada mes que abres la app recibes un protector gratis, desde tu primer día de estudio. En la tienda puedes comprar más, y también salen en los omamoris verdes y dorados. Todos se guardan sin caducar.</li>
-        <li>La llama de arriba está triste y congelada hasta que terminas el primer test del día o las {reelGoal()} preguntas de los Reels. Al tocarla se abre el calendario: punto naranja en los días de tu racha actual, punto azul en los que salvó un protector y punto verde en cada día de estudio.</li>
+        <li>La llama de arriba está triste y congelada hasta que terminas el primer test del día o, en los Reels, las {reelGoal()} preguntas o {RUN} aciertos seguidos. Al tocarla se abre el calendario: punto naranja en los días de tu racha actual, punto azul en los que salvó un protector y punto verde en cada día de estudio.</li>
       </ul>
 
       <h4>Ranking del mes y marcos</h4>

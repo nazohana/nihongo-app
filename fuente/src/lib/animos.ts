@@ -4,8 +4,9 @@ import { animoLines } from '../data/animoVoices'
 import type { SpiritArt } from '../data/spirits'
 import { comboOf, draw } from './pauses'
 import type { Layer } from './sounds'
+import { pick } from './random'
 import { careOf, spiritOf } from './spirits'
-import { EXAM_PASS, getState } from './store'
+import { EXAM_PASS, getState, studyDay } from './store'
 
 /** Lo que se ve: la animación (id) o, si ese espíritu aún no tiene, su cara (art) con el movimiento del estado */
 export type Scene = { animo: Animo; art: SpiritArt; id?: AnimId; /** Lo que come */ food?: Food; /** Lo que dice (data/animoVoices.ts) */ line: string }
@@ -16,6 +17,26 @@ export function sceneOf(animo: Animo, done = 1): Scene {
   const set = SETS[art]?.[animo]
   const line = !inTests(animo) ? '' : draw(`nihongo-dice-${art}-${animo}`, animoLines(art, animo), (x) => x, done)
   return set ? { animo, art, line, id: draw(`nihongo-animo-${animo}`, set, (x) => x, done) } : { animo, art, line }
+}
+
+/** Contentos que no comen: los demás «Contento» son de comer (nadie más tiene dos) */
+const CALM: Partial<Record<SpiritArt, readonly AnimId[]>> = { neko: ['neko/aseo', 'neko/caja'] }
+/** El último día en que se le ha visto comer al cerrar 5 seguidas, en este dispositivo */
+const ATE = 'nihongo-reels-comido'
+/** Al responder en los Reels. Cada día no se le ve comer hasta que se cierran 5 aciertos seguidos (`run`), y ahí siempre come. Después, lo que toque */
+export function reelScene(ok: boolean, run: boolean): Scene {
+  if (!ok) return sceneOf('triste')
+  const day = studyDay()
+  let ate = false
+  try { ate = localStorage.getItem(ATE) === day; if (run) localStorage.setItem(ATE, day) } catch { /* sin almacenamiento, solo al cerrar 5 */ }
+  if (ate) return sceneOf(pick(['contento', 'animado']))
+  const art = spiritOf(getState().photo)?.art ?? 'neko', calm = CALM[art]
+  if (run) {
+    const meals = SETS[art]?.contento?.filter((id) => !calm?.includes(id))
+    return meals?.length ? { animo: 'contento', art, line: '', id: pick([...meals]) } : sceneOf('comiendo')
+  }
+  const animo = pick<Animo>(calm ? ['animado', 'contento'] : ['animado', 'animado', 'euforico'])
+  return animo === 'contento' ? { animo, art, line: '', id: pick([...calm!]) } : sceneOf(animo)
 }
 
 /** Lo que se queda en pantalla una escena que pasa sola, en ms: 5 segundos o, si a esa altura está a medias de un gesto, hasta que lo acabe. La entrada se ve siempre entera. */

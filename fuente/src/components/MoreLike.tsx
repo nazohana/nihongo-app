@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { sceneOf } from '../lib/animos'
+import { reelScene } from '../lib/animos'
 import { AREA_NAME, askedAbout, type Area, type Skill } from '../lib/skills'
 import { update } from '../lib/store'
 import { Animo } from './Animo'
@@ -9,7 +9,7 @@ const SAID_MS = 1800
 
 /** Reel que sale tras varias preguntas de un área: si se quieren más, sube hasta su tope; si no, vuelve al reparto normal (lib/skills.ts). No es una pregunta: ni da experiencia ni cuenta para las 10, y se puede pasar de largo. */
 export function MoreLike({ area, on, onTaste, onEnd }: { area: Area; /** Es el reel que se ve */ on: boolean; onTaste: () => void; onEnd: () => void }) {
-  const [scene] = useState(() => sceneOf('contento')), [taste, setTaste] = useState<Skill['taste']>()
+  const [scene] = useState(() => reelScene(true, false)), [taste, setTaste] = useState<Skill['taste']>()
   // Al verla ya cuenta como preguntada, aunque se pase de largo
   useEffect(() => { if (on && !taste) update((s) => { s.skills = askedAbout(s.skills, area) }) }, [on])
   useEffect(() => {
