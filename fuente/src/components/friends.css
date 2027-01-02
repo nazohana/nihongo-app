@@ -21,7 +21,7 @@
 .unfriend { margin-top: 24px; }
 .unfriend p { margin: 0 0 12px; }
 
-.friend-answers { display: flex; flex-wrap: wrap; gap: 10px; }
+.friend-answers { display: flex; flex-wrap: wrap-reverse; gap: 10px; }
 .friend-answers .btn { flex: 1 1 calc(110px + var(--fs, 0px) * 5); }
 
 /* Los gestos suben desde abajo, por encima de todo */

@@ -6,6 +6,6 @@
 .notice-icon { width: 60px; height: 60px; margin: -4px 4px -4px -3px; object-fit: contain; }
 /* El candado es estrecho y lleva más aire a los lados */
 .notice-icon[src*=lock] { margin: -4px 0 -4px -10px; }
-.notice .btn-row { align-items: center; gap: 6px 18px; margin-top: 6px; }
+.notice .btn-row { flex-wrap: wrap-reverse; align-items: center; gap: 6px 18px; margin-top: 6px; }
 .notice .btn { padding: 12px 12px; }
 .notice .link { padding: 10px 0; }

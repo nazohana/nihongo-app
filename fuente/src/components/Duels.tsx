@@ -256,8 +256,8 @@ function DuelCard({ duel, ring, start }: { duel: DuelEntry; ring: boolean; start
     <section ref={card} className="duel-banner asks" aria-label="Reto a un duelo">
       {text}
       <div className="duel-actions">
-        <button className="btn primary" onClick={() => acceptDuel(duel, start)}>Aceptar</button>
         <button className="btn outline" onClick={() => answerChallenge(duel, 'decline')}>Rechazar</button>
+        <button className="btn primary" onClick={() => acceptDuel(duel, start)}>Aceptar</button>
       </div>
     </section>
   )
