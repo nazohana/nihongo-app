@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ANIMOS, FACES, FACE_SHEET, moveOf, SHEETS, type Beat, type Fx, type FxKind, type Move } from '../data/animos'
 import { moodImg } from '../data/spirits'
-import type { Scene } from '../lib/animos'
+import { layerOf, voiceAt, type Scene } from '../lib/animos'
+import { playFail, playMeal } from '../lib/sounds'
 import './animo.css'
 
 /*
@@ -148,8 +149,9 @@ const LATE_MS = 250
 
 /** `loops`: cuántas veces se repite como mucho; las largas, menos, para que pare hacia los 10 segundos. Al acabar se queda quieto en su postura de reposo (`still`). Sin él, no para. */
 /** `until`: cuándo se acaba la música, en ms. No empieza ningún gesto más después: acaba el que esté haciendo y se queda quieto. */
+/** Si sale comiendo, suena (playMeal). `drum`: falso si la pantalla ya pone el taiko. `fail`: es una pantalla de fallar, y si sale mal suena (playFail). `quiet`: está montado, pero no a la vista. */
 /** `stay`: ya estaba en pantalla, así que no entra desde un lado. */
-export function Animo({ scene, loops, until, stay }: { scene: Scene; loops?: number; until?: number; stay?: boolean }) {
+export function Animo({ scene, loops, until, stay, drum = true, fail, quiet }: { scene: Scene; drum?: boolean; fail?: boolean; quiet?: boolean; loops?: number; until?: number; stay?: boolean }) {
   const src = sceneImg(scene)
   /** El dibujo que tarda: mientras no llega (o si no llega), la cara del espíritu, que ya se ha visto en la app. Nunca el círculo solo. */
   const [late, setLate] = useState('')
@@ -160,6 +162,13 @@ export function Animo({ scene, loops, until, stay }: { scene: Scene; loops?: num
     loadScene(scene).then((ok) => { if (on && ok) { clearTimeout(timer); setLate(''); setHere(src) } })
     return () => { on = false; clearTimeout(timer) }
   }, [src]) // eslint-disable-line react-hooks/exhaustive-deps
+  const at = voiceAt(scene), lost = fail && !ANIMOS[scene.animo].good, heard = useRef(false)
+  // Una sola vez, aunque la animación se repita o se vuelva a esta pantalla; al salir de ella se calla
+  useEffect(() => {
+    if (quiet || heard.current || (!lost && at === undefined)) return
+    const stop = lost ? playFail() : playMeal(scene.art, at!, { drum, layer: layerOf(scene) })
+    return () => { heard.current = true; stop() }
+  }, [src, quiet])
   const face = scene.id && late === src
   return <Acted key={face ? 'cara' : src} scene={face ? { ...scene, id: undefined } : scene} loops={loops} until={until} stay={stay} wait={!face && here !== src && !ready.has(src)} />
 }

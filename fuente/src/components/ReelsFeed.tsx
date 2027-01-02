@@ -258,7 +258,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
           const on = i === now, near = Math.abs(i - now) < 3, key = `${round}-${x.id}`, props = { 'aria-hidden': !on, 'data-feed': x.id }
           if (x.stop) return (
             <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={(mode === 'ruta' && card.current.step && patternOf(card.current.step.id)) || pillPattern({ lesson: true })}>
-              {(x.stop !== 'hecha' || tried) && <div className="reel-in" inert={!on}><RouteStop kind={x.stop} onGo={x.stop === 'hecha' ? openCard : x.stop === 'omamori' ? openGift : onRoute} onFree={() => choose('libre')} /></div>}
+              {(x.stop !== 'hecha' || tried) && <div className="reel-in" inert={!on}><RouteStop kind={x.stop} on={on && seen} onGo={x.stop === 'hecha' ? openCard : x.stop === 'omamori' ? openGift : onRoute} onFree={() => choose('libre')} /></div>}
             </section>
           )
           if (x.ask) return (

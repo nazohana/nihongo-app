@@ -20,7 +20,7 @@ export function Gambare({ scene, onClose }: { scene: Scene; onClose: () => void 
   return (
     <section className={`gambare ${out ? 'out' : ''}`} aria-labelledby="gambare-title">
       <div className="gambare-body">
-        <Animo scene={scene} />
+        <Animo scene={scene} fail />
         <h2 id="gambare-title" role="status">{scene.line}</h2>
       </div>
       <GoButton scene={scene} ms={sceneMs(scene)} onGo={close} />
