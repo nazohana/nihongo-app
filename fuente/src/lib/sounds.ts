@@ -3,7 +3,6 @@
  * No suenan con el ajuste apagado (Perfil) ni con «No puedo escuchar». En modo silencio sí suenan (audioSession.ts).
  */
 import { wakeAudio } from './audioSession'
-import type { SpiritArt } from '../data/spirits'
 import { isIos } from './install'
 import { getSettings, isAudioOff } from './store'
 
@@ -262,14 +261,8 @@ export async function playLayer(name: Layer) {
   } catch { /* sin conexión y sin guardar: solo suena el taiko */ }
 }
 
-/** Lo fuerte que va el taiko de fondo mientras come: por debajo de la voz */
-const MEAL_DRUM = .5
-/**
- * El espíritu come: dice «oishii» (kami) o «umai» (yokai) con la boca llena, a los `at` ms, y de fondo van el taiko de victoria y los mordiscos (`layer`). Cada uno tiene su voz (scripts/voces_comer.py).
- * drum: falso si la pantalla ya pone el taiko y su capa. Devuelve cómo cortarlo, sin tocar lo demás que suene.
- */
-export const playMeal = (art: SpiritArt, at: number, { drum = true, layer }: { drum?: boolean; layer?: Layer } = {}) =>
-  playClips([[`./sounds/comer/${art}.m4a`, at / 1000, 1], ...(drum ? [[FILES.taiko!, .1, MEAL_DRUM] as Clip, ...(layer ? [[`./sounds/capas/${layer}.m4a`, 0, .8] as Clip] : [])] : [])])
+/** Pantalla de acierto: la música de subir de nivel. Devuelve cómo cortarla */
+export const playWin = () => playClips([[FILES.nivel!, .1, .8]])
 /** Pantalla de fallar: kotsuzumi, flauta y una voz que grita «ooooh» (scripts/fallo.py). Devuelve cómo cortarlo */
 export const playFail = () => playClips([['./sounds/fallo.m4a', .1, .9]])
 

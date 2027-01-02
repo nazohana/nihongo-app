@@ -49,7 +49,7 @@ export function Terms({ onClose }: { onClose: () => void }) {
           <h3>5. Propiedad intelectual</h3>
           <p>El nombre Nekongo, el diseño, los textos y las ilustraciones propias de la aplicación están reservados. Las viñetas, voces y demás materiales de terceros pertenecen a sus autores y se utilizan según sus licencias; sus créditos están justo debajo.</p>
           <h4>Créditos</h4>
-          <p>Voces de las conversaciones y de la escucha del Test JLPT: VOICEVOX:四国めたん, VOICEVOX:波音リツ, VOICEVOX:玄野武宏 y VOICEVOX:青山龍星. Voces del sonido de subir de nivel: VOICEVOX:玄野武宏, VOICEVOX:剣崎雌雄, VOICEVOX:雀松朱司 y VOICEVOX:波音リツ. Voces de los espíritus al comer: VOICEVOX:猫使ビィ, VOICEVOX:猫使アル, VOICEVOX:麒ヶ島宗麟, VOICEVOX:玄野武宏, VOICEVOX:雀松朱司, VOICEVOX:小夜/SAYO, VOICEVOX:櫻歌ミコ, VOICEVOX:九州そら, VOICEVOX:ちび式じい, VOICEVOX:琴詠ニア, VOICEVOX:満別花丸, VOICEVOX:ずんだもん, VOICEVOX:波音リツ, VOICEVOX:中国うさぎ, VOICEVOX:白上虎太郎, VOICEVOX:雨晴はう, VOICEVOX:四国めたん, VOICEVOX:春日部つむぎ y VOICEVOX:剣崎雌雄. Voz del sonido de fallar: VOICEVOX:玄野武宏 y VOICEVOX:雀松朱司.</p>
+          <p>Voces de las conversaciones y de la escucha del Test JLPT: VOICEVOX:四国めたん, VOICEVOX:波音リツ, VOICEVOX:玄野武宏 y VOICEVOX:青山龍星. Voces del sonido de subir de nivel: VOICEVOX:玄野武宏, VOICEVOX:剣崎雌雄, VOICEVOX:雀松朱司 y VOICEVOX:波音リツ. Voz del sonido de fallar: VOICEVOX:玄野武宏 y VOICEVOX:雀松朱司.</p>
           <p>Las viñetas de manga, con sus historias y sus personajes, son propias y están dibujadas con IA.</p>
           <p>Canciones, en grabaciones propias:</p>
           <ul>{SONGS.map((s) => <li key={s.id}>«{toPlain(s.title)}». {s.credit} Voz: {s.voice}.</li>)}</ul>
