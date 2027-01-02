@@ -6,7 +6,7 @@ import { streakDays, useStore } from '../lib/store'
 import { useToday } from '../lib/today'
 import { Icon } from './ui'
 
-/** Barra fija de los reels: las preguntas respondidas hoy, hasta las que salvan la racha. Al salvarse la racha, por aquí o por un test, la Ruta o un duelo, se llena, lo dice, se encoge y se va hasta mañana.
+/** Barra fija de los reels: las preguntas respondidas hoy, hasta las que salvan la racha; 5 aciertos seguidos también la salvan. Al salvarse la racha, por aquí o por un test, la Ruta o un duelo, se llena, lo dice, se encoge y se va hasta mañana.
  * seen: la pestaña está a la vista. Los pasos están en reels-feed.css (goal-leave). */
 const STAY_MS = 2900, LEAVE_MS = 900
 /** El último día en que ya se despidió, en este dispositivo */
@@ -19,7 +19,7 @@ export function DayGoal({ seen }: { seen: boolean }) {
   /** Solo se celebra al salvarla aquí, no al volver con ella a salvo */
   const [party, setParty] = useState(false), last = useRef({ today, full })
   useEffect(() => {
-    const now = full && n >= goal && !last.current.full && last.current.today === today
+    const now = full && seen && !last.current.full && last.current.today === today
     last.current = { today, full }
     setParty(now)
     if (now) playPrize('racha', .5)

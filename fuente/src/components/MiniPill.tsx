@@ -1,9 +1,9 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Es, Ja, RomajiOn, toPlain } from '../lib/furigana'
 import { tokenize } from '../lib/words'
-import { sceneMs, sceneOf, type Scene } from '../lib/animos'
+import { reelScene, sceneMs, sceneOf, type Scene } from '../lib/animos'
 import { pillPattern } from '../lib/pattern'
-import { answerPill, newPill, PILL_XP, REEL_XP, RUN, RUN_XP, type Pill, type PillPlace } from '../lib/pill'
+import { answerPill, closesRun, newPill, PILL_XP, REEL_XP, RUN, RUN_XP, type Pill, type PillPlace } from '../lib/pill'
 import { pick } from '../lib/random'
 import { romajiGivesAway } from '../lib/romaji'
 import { readingOf, sayRomaji, withRomaji } from '../lib/sayRomaji'
@@ -140,7 +140,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
   const choose = (i: number, game?: Result) => {
     if (answer) return
     hideWordTip()
-    const ok = game ? game.ok : pill.options[i].correct, scene = sceneOf(ok ? pick(['contento', 'animado']) : 'triste')
+    const ok = game ? game.ok : pill.options[i].correct, scene = place === 'reels' ? reelScene(ok, closesRun(ok)) : sceneOf(ok ? pick(['contento', 'animado']) : 'triste')
     loadScene(scene)
     if (ok) playPrize('acierto')
     onAnswer?.(game ?? { ok, pick: i, explanation: ok ? undefined : pill.act?.explanation })

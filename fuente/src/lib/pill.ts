@@ -24,6 +24,8 @@ export const PILL_XP = 10
 export const REEL_XP = 5, RUN = 5, RUN_XP = 10
 /** Aciertos seguidos en los Reels. En este dispositivo: siguen al cerrar la app o al cambiar de día, y un fallo los pone a cero */
 const RUN_KEY = 'nihongo-reels-run'
+/** ¿Cierra esta respuesta otras RUN seguidas? Se mira antes de apuntarla (answerPill) */
+export const closesRun = (ok: boolean) => { try { return ok && ((+localStorage.getItem(RUN_KEY)! || 0) + 1) % RUN === 0 } catch { return false } }
 const hits = (ok: boolean) => {
   let n = 0
   try { n = ok ? (+localStorage.getItem(RUN_KEY)! || 0) + 1 : 0; localStorage.setItem(RUN_KEY, `${n}`) } catch { /* sin almacenamiento, no hay racha */ }
