@@ -130,7 +130,7 @@ export type Activity = { means?: Meaning[] } & (
       /** Fragmento cantado que se escucha en vez de `speak` */
       clip?: SongClip
       hidePrompt?: boolean
-      /** Viñeta de manga que se enseña encima del texto */
+      /** Dibujo que se enseña encima del texto */
       panel?: { src: string; alt: string }
       /** Diálogo que se escucha línea a línea (n = narración, f = mujer, m = hombre); sustituye a `speak` al reproducir */
       lines?: SpokenLine[]
@@ -267,6 +267,27 @@ export type Activity = { means?: Meaning[] } & (
       explanation: string
       refs: ItemRef[]
     }
+  | {
+      /** Mini historia de manga que se lee viñeta a viñeta, con varias preguntas al final (lib/mangas.ts) */
+      kind: 'manga'
+      label: string
+      /** id en content/mangas.txt */
+      manga: string
+      steps: TalkStep[]
+      explanation: string
+      refs: ItemRef[]
+    }
+  | {
+      /** Historieta o dibujo con dos o tres preguntas en japonés, en forma de chat (components/ComicAct.tsx) */
+      kind: 'comic'
+      label: string
+      /** id en STORIES (data/scenes.ts) */
+      story: string
+      images: string[]
+      steps: TalkStep[]
+      explanation: string
+      refs: ItemRef[]
+    }
 )
 
 /** Algo que se arrastra: un dibujo (public/…), un texto o una moneda */
@@ -282,9 +303,9 @@ export type Play =
   | { type: 'clock'; start: number; goal: number }
   | { type: 'day'; month: number; first: number; days: number; goal: number }
 
-export interface TalkOption { text: string; /** Ilustración (public/scenes), con `text` debajo */ img?: string; correct: boolean }
-/** Pregunta del chat, tras oír las notas de voz anteriores a `to` */
-export interface TalkStep { to: number; q: string; options: TalkOption[]; why: string }
+export interface TalkOption { text: string; /** Ilustración (public/scenes), con `text` debajo */ img?: string; correct: boolean; /** Lo que significa, si va en japonés */ es?: string; /** Por qué no es esa */ why?: string }
+/** Pregunta del chat, tras oír las notas de voz anteriores a `to`, o de un manga o una historieta */
+export interface TalkStep { to: number; q: string; /** La pregunta y sus respuestas van en japonés, y esto es lo que significa */ es?: string; /** La viñeta de la que se pregunta */ focus?: number; options: TalkOption[]; why: string }
 
 /** Palabra cantada: t = [inicio, fin] en segundos; dic = palabra base (verbos en forma ます). */
 export interface SongWord { jp: string; dic: string; es: string; t: number[] }
