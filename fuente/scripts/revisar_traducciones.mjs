@@ -14,7 +14,7 @@ function given(a) {
   if (a.kind === 'write') return (isEs(a.promptLang) && a.prompt && !/[ぁ-んァ-ヶ一-龯]/.test(a.prompt)) || (a.context && !a.context.startsWith('Pista')) || isEs(a.answerLang)
   if (a.kind === 'pairs') return a.pairs.every((p) => isEs(p.leftLang) || isEs(p.rightLang))
   // En las conversaciones, cada nota de voz se abre con su traducción
-  return a.kind === 'order' || a.kind === 'talk' || a.kind === 'manga'
+  return a.kind === 'order' || a.kind === 'talk' || a.kind === 'manga' || a.kind === 'comic'
 }
 /** Caracteres sueltos: no significan nada */
 const single = (a) => a.refs[0]?.src === 'kana' && (a.kind === 'pairs' || (a.prompt ?? '').length < 4) && !/palabra|frase|pone/.test(a.label)

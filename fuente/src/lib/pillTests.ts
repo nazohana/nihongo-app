@@ -9,7 +9,7 @@ import { coverAct, coverKind } from './covers'
 import { toPlain } from './furigana'
 import { gameFor, gameSub, travelGame } from './games'
 import { lessonPrices } from './locks'
-import { mangaById, mangaFor } from './mangas'
+import { mangaFor } from './mangas'
 import { focusOf } from './mix'
 import { visibleTopics } from './modules'
 import type { Pill } from './pill'
@@ -82,15 +82,16 @@ function gamePill(a: Extract<Activity, { kind: 'game' }>, script: string, lesson
   if (!a.list && size(a.prompt) > GAME_TEXT) return
   return { act: a, test: true, game: a, script, lesson, ja: true, ...(a.list ? { title: a.label } : { title: a.prompt, titleJa: true as const }), prompt: '', options: [], jp: '', note: a.explanation, refs: a.refs }
 }
-/** Un manga: se lee en el propio reel, paso a paso, y solo se hace su primera pregunta */
-function mangaPill(a: Extract<Activity, { kind: 'manga' }>): Pill {
-  const ask = a.steps[0]
-  return { act: { ...a, steps: [ask] }, manga: a.manga, test: true, script: `Manga · ${mangaById(a.manga)!.title}`, title: ask.q, prompt: '', ja: false, stack: true, options: ask.options.map((o) => ({ text: o.text, ja: false, correct: !!o.correct })), jp: '', note: ask.why, refs: a.refs }
+/** Un manga o una historieta: se lee en el propio reel y se hacen sus dos o tres preguntas, en forma de chat */
+function chatPill(a: NonNullable<Pill['chat']>): Pill {
+  return { act: a, chat: a, test: true, script: a.kind === 'manga' ? 'Manga' : STORIES, title: a.label, prompt: '', ja: false, options: [], jp: '', note: '', refs: a.refs }
 }
 /** La actividad hecha mini pill; undefined si no es de elegir o no cabe en una pantalla */
 export function toPill(a: Activity | null | undefined, script: string, lesson?: Subtopic): Pill | undefined {
   if (a?.kind === 'game') return gamePill(a, script, lesson)
-  if (a?.kind === 'manga') return mangaPill(a)
+  // Con rōmaji, las cuatro frases de una historieta no caben en una pantalla
+  if (a?.kind === 'comic' && getSettings().showRomaji) return
+  if (a?.kind === 'manga' || a?.kind === 'comic') return chatPill(a)
   if (a?.kind !== 'choice' || a.lines || a.clip || a.panel || a.passage || a.options.length < 3 || a.options.length > 4) return
   // La frase de completar trae la respuesta entre corchetes. El hueco no se parte entre dos líneas
   const prompt = a.hidePrompt ? '' : a.prompt.replace(/\[[^\]]*\]/g, '＿\u2060＿'), pics = !!a.options[0].img, ja = a.promptLang === 'ja' || /^[一-龯]/.test(prompt)

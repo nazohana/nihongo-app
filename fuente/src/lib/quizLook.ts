@@ -28,7 +28,7 @@ export function quizSection(a: Activity, scope: string): string | undefined {
   if (ref?.src === 'vocab') return 'Vocabulario'
   if (ref?.src === 'conj') return sectionName('Gramática', 'Conjugación')
   const game = ref?.src === 'scene' && gameSub(ref.id), sub = ref?.src === 'grammar' ? SUB_BY_ITEM.get(ref.id) : game && TOPICS.flatMap((t) => t.subtopics).find((x) => x.id === game)
-  return sub ? lessonSection(sub) : a.kind === 'sequence' || (a.kind === 'choice' && a.images) ? 'Viñetas' : undefined
+  return sub ? lessonSection(sub) : a.kind === 'sequence' || a.kind === 'comic' || (a.kind === 'choice' && a.images) ? 'Viñetas' : undefined
 }
 
 /** El titular. Si la pregunta es una frase en español, va entera en él y `whole` dice que debajo ya no hace falta */

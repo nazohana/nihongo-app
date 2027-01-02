@@ -949,6 +949,7 @@ export function questionOf(a: Activity): string {
     case 'song': return `song:${a.song.id}:${a.find.by}:${a.find.key}`
     case 'talk': return `talk:${a.talk}`
     case 'manga': return `manga:${a.manga}`
+    case 'comic': return `comic:${a.story}`
     case 'game': return `game:${a.refs[0]?.src === 'scene' ? a.refs[0].id : a.prompt}`
     default: return [a.kind, a.label, a.prompt, (a.images ?? []).join()].join(':')
   }

@@ -4,13 +4,13 @@ import { useBack } from '../lib/back'
 import { mangaSrc, PAGE, type Manga } from '../lib/mangas'
 
 /** La página, con las viñetas que aún no se han leído en blanco. `step`: la última leída */
-export function MangaPage({ m, step, style }: { m: Manga; step: number; style?: CSSProperties }) {
+export function MangaPage({ m, step, lit = -1, style }: { m: Manga; step: number; /** La única que se ve: lo demás queda a oscuras */ lit?: number; style?: CSSProperties }) {
   const [w, h] = PAGE, pct = (n: number, of: number) => `${(n / of) * 100}%`
   return (
     <div className="manga-page" style={style}>
       <img src={mangaSrc(m.id)} alt="" draggable={false} />
       {m.cells.map(({ box: [x0, y0, x1, y1] }, i) => (
-        <i key={i} className={i > step ? 'hid' : ''} style={{ left: pct(x0 - 2, w), top: pct(y0 - 2, h), width: pct(x1 - x0 + 4, w), height: pct(y1 - y0 + 4, h) }} />
+        <i key={i} className={i === lit ? 'lit' : i > step ? 'hid' : ''} style={{ left: pct(x0 - 2, w), top: pct(y0 - 2, h), width: pct(x1 - x0 + 4, w), height: pct(y1 - y0 + 4, h) }} />
       ))}
     </div>
   )
@@ -22,14 +22,27 @@ export function cellAt(m: Manga, step: number, page: DOMRect, px: number, py: nu
   return m.cells.findIndex(({ box: [x0, y0, x1, y1] }, i) => i <= step && x >= x0 && x <= x1 && y >= y0 && y <= y1)
 }
 
+/** Atrás y Siguiente. `last`: lo que dice el botón en el último paso */
+export function MangaNav({ at, end, last, onStep }: { at: number; end: number; last: string; onStep: (to: number) => void }) {
+  return (
+    <div className="quiz-action story-nav">
+      {at > 0 && <button className="btn line" onClick={() => onStep(at - 1)}>Atrás</button>}
+      <button className="btn primary" onClick={() => onStep(at + 1)}>{at === end ? last : 'Siguiente'}</button>
+    </div>
+  )
+}
+
 /** Aumento, y dónde queda la esquina de la página en la pantalla */
 interface View { s: number; x: number; y: number }
 const MAX = 6
-/** Alto de la ✕: la viñeta se encaja por debajo, para que no le tape un bocadillo */
-const TOP = 64
+/** Lo que tapan la ✕ y los botones, que van encima del dibujo: ampliado, se puede arrastrar hasta sacarlo de debajo */
+const TOP = 64, FOOT = 110
 
-/** El manga a pantalla completa: se pellizca o se usa la rueda para ampliar, se arrastra para moverlo y, al tocar, va de la viñeta a la página y al revés. `cell`: la que se abre de cerca; -1, la página */
-export function MangaZoom({ m, step, cell, onClose }: { m: Manga; step: number; cell: number; onClose: () => void }) {
+/** El manga a pantalla completa: la viñeta ocupa todo lo que cabe y se pasa de una a otra con los botones o deslizando. Se pellizca o se usa la rueda para ampliar, se arrastra para moverlo y, al tocar, va de la viñeta a la página y al revés. `from`: la que se abre; desde `m.cells.length`, la página. `onStep`: se ha pasado a otra */
+export function MangaZoom({ m, step, from, end, last, onStep, onClose }: { m: Manga; /** Hasta dónde se ha leído */ step: number; from: number; end: number; last: string; onStep: (to: number) => void; onClose: () => void }) {
+  const n = m.cells.length, [at, setAt] = useState(from), seen = Math.max(step, at)
+  /** La viñeta que llena la pantalla; -1, la página. `fitted`: tal cual, sin ampliar más */
+  const [lit, setLit] = useState(-1), fitted = useRef(true)
   const box = useRef<HTMLDivElement>(null), [view, setView] = useState<View | null>(null), [free, setFree] = useState(false)
   const close = useRef<HTMLButtonElement>(null)
   const now = useRef<View>({ s: 1, x: 0, y: 0 })
@@ -40,25 +53,33 @@ export function MangaZoom({ m, step, cell, onClose }: { m: Manga; step: number; 
   /** Sin dejar hueco a un lado si por el otro aún hay dibujo. `drag`: con el dedo, sin animar */
   const put = (v: View, drag = false) => {
     const { vw, vh, top, w, h } = size(), s = Math.min(MAX, Math.max(1, v.s))
-    const hold = (at: number, len: number, room: number, from = 0) => (len <= room ? (room - len) / 2 : Math.min(from, Math.max(room - len, at)))
+    const hold = (at: number, len: number, room: number, from = 0, to = 0) => (len <= room ? (room - len) / 2 : Math.min(from, Math.max(room - len - to, at)))
     setFree(drag)
-    setView(now.current = { s, x: hold(v.x, w * s, vw), y: hold(v.y, h * s, vh, top) })
+    setView(now.current = { s, x: hold(v.x, w * s, vw), y: hold(v.y, h * s, vh, top, FOOT) })
   }
   const show = (i: number) => {
+    fitted.current = true; setLit(i)
     if (i < 0) return put({ s: 1, x: 0, y: 0 })
-    const { vw, vh, top, w } = size(), k = w / PAGE[0], [x0, y0, x1, y1] = m.cells[i].box
-    const s = Math.min(MAX, (vw - 12) / ((x1 - x0) * k), (vh - top - 8) / ((y1 - y0) * k))
-    put({ s, x: vw / 2 - (s * k * (x0 + x1)) / 2, y: (vh + top - 8) / 2 - (s * k * (y0 + y1)) / 2 })
+    const { vw, vh, w } = size(), k = w / PAGE[0], [x0, y0, x1, y1] = m.cells[i].box
+    const s = Math.min(MAX, vw / ((x1 - x0) * k), vh / ((y1 - y0) * k))
+    // Centrada del todo, aunque junto a ella acabe la página
+    setFree(false); setView(now.current = { s, x: vw / 2 - (s * k * (x0 + x1)) / 2, y: vh / 2 - (s * k * (y0 + y1)) / 2 })
   }
   /** Amplía sin que se mueva lo que hay en ese punto */
   const scale = (by: number, px: number, py: number, drag = true) => {
+    fitted.current = false
     const v = now.current, s = Math.min(MAX, Math.max(1, v.s * by)), f = s / v.s
     put({ s, x: px - (px - v.x) * f, y: py - (py - v.y) * f }, drag)
   }
+  const cellOf = (to: number) => (to < n ? to : -1)
+  const turn = (to: number) => { if (to < 0) return; if (to > end) { onStep(to); return onClose() } setAt(to); show(cellOf(to)); onStep(to) }
+  /** Lo último, para los avisos de la ventana y del teclado */
+  const live = useRef({ at, turn, lit }); live.current = { at, turn, lit }
   useLayoutEffect(() => {
-    show(cell)
+    show(cellOf(from))
     const el = box.current!
-    const fit = () => show(-1), key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    const fit = () => show(live.current.lit)
+    const key = (e: KeyboardEvent) => { const { at, turn } = live.current; if (e.key === 'Escape') onClose(); else if (e.key === 'ArrowRight') turn(at + 1); else if (e.key === 'ArrowLeft') turn(at - 1) }
     // React no deja parar la rueda
     const wheel = (e: WheelEvent) => { e.preventDefault(); scale(Math.exp(-e.deltaY / 400), e.clientX, e.clientY) }
     addEventListener('resize', fit); addEventListener('keydown', key); el.addEventListener('wheel', wheel, { passive: false })
@@ -73,6 +94,8 @@ export function MangaZoom({ m, step, cell, onClose }: { m: Manga; step: number; 
     t.moved = true
     const to = { x: e.clientX, y: e.clientY }, other = [...all].find(([id]) => id !== e.pointerId)?.[1]
     all.set(e.pointerId, to)
+    // Sin ampliar no hay nada que mover: deslizar pasa de viñeta (up)
+    if (!other && fitted.current) return
     if (!other) { const v = now.current; return put({ ...v, x: v.x + to.x - was.x, y: v.y + to.y - was.y }, true) }
     // Con dos dedos, el punto de en medio manda: lo que hay debajo lo sigue
     const mid = (p: { x: number; y: number }) => ({ x: (p.x + other.x) / 2, y: (p.y + other.y) / 2 }), a = mid(was), b = mid(to)
@@ -85,10 +108,12 @@ export function MangaZoom({ m, step, cell, onClose }: { m: Manga; step: number; 
     fingers.current.delete(e.pointerId)
     if (fingers.current.size) return
     start.current = null
+    const dx = t ? e.clientX - t.x : 0
+    if (!cancelled && t?.moved && fitted.current && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - t.y)) return turn(at + (dx < 0 ? 1 : -1))
     if (cancelled || !t || t.moved || e.timeStamp - t.t > 500) return
     if (now.current.s > 1.05) return show(-1)
-    const hit = cellAt(m, step, box.current!.querySelector('.manga-page')!.getBoundingClientRect(), e.clientX, e.clientY)
-    if (hit >= 0) show(hit)
+    const hit = cellAt(m, seen, box.current!.querySelector('.manga-page')!.getBoundingClientRect(), e.clientX, e.clientY)
+    if (hit >= 0) { setAt(hit); show(hit) }
   }
 
   return createPortal(
@@ -101,9 +126,10 @@ export function MangaZoom({ m, step, cell, onClose }: { m: Manga; step: number; 
           else if (start.current) start.current.moved = true
         }}
         onPointerMove={move} onPointerUp={up} onPointerCancel={(e) => up(e, true)}>
-        <MangaPage m={m} step={step} style={view ? { transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})`, transition: free ? 'none' : undefined } : { visibility: 'hidden' }} />
+        <MangaPage m={m} step={seen} lit={lit} style={view ? { transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})`, transition: free ? 'none' : undefined } : { visibility: 'hidden' }} />
       </div>
       <button ref={close} className="icon-btn manga-zoom-close" onClick={onClose} aria-label="Cerrar">✕</button>
       <p className="manga-zoom-tip">Pellizca para ampliar</p>
+      <MangaNav at={at} end={end} last={last} onStep={turn} />
     </div>, document.body)
 }

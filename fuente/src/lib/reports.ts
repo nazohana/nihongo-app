@@ -37,6 +37,7 @@ function titleOf(a: Activity): string {
   if (a.kind === 'song') return `${label}: ${flat(a.song.title)} · ${flat(a.find.shown)}`
   if (a.kind === 'talk') return `${label}: ${talkById(a.talk)?.title ?? a.talk}`
   if (a.kind === 'manga') return `${label}: ${mangaById(a.manga)?.title ?? a.manga}`
+  if (a.kind === 'comic') return label
   return a.prompt ? `${label}: ${gap(a.prompt)}` : label
 }
 /** Lo que hace falta para revisarla sin buscarla en la app */
@@ -54,11 +55,11 @@ function detailOf(a: Activity, r: Result, test: string): string {
   else if (a.kind === 'match') lines.push(['Se respondió', r.order?.map(flat).join(' / ')], ['La app da por buena', a.items.map((x) => flat(x.answer)).join(' / ')])
   else if (a.kind === 'sequence') lines.push(['Se respondió', r.order?.join(' / ')], ['La app da por buena', a.steps.join(' / ')])
   else if (a.kind === 'game') lines.push(['Se respondió', r.order?.join(' / ')], ['La app da por buena', JSON.stringify('goal' in a.play ? a.play.goal : '')])
-  else if (a.kind === 'talk' || a.kind === 'manga') lines.push(
-    a.kind === 'talk' ? ['Conversación', talkById(a.talk)?.lines.map((l) => flat(l.jp)).join(' / ')] : ['Manga', a.manga],
-    ...a.steps.flatMap((s, i): [string, string][] => { const o = s.options[+(r.order?.[i] ?? -1)]; return !o || o.correct ? [] : [[s.q, `se respondió «${o.text}»; la app da por buena «${s.options.find((x) => x.correct)!.text}»`]] }),
+  else if (a.kind === 'talk' || a.kind === 'manga' || a.kind === 'comic') lines.push(
+    a.kind === 'talk' ? ['Conversación', talkById(a.talk)?.lines.map((l) => flat(l.jp)).join(' / ')] : a.kind === 'manga' ? ['Manga', a.manga] : ['Historieta', a.story],
+    ...a.steps.flatMap((s, i): [string, string][] => { const o = s.options[+(r.order?.[i] ?? -1)]; return !o || o.correct ? [] : [[flat(s.q), `se respondió «${flat(o.text)}»; la app da por buena «${flat(s.options.find((x) => x.correct)!.text)}»`]] }),
   )
-  const images = a.kind === 'choice' || a.kind === 'write' || a.kind === 'order' ? a.images : undefined
+  const images = a.kind === 'choice' || a.kind === 'write' || a.kind === 'order' || a.kind === 'comic' ? a.images : undefined
   lines.push(['Ilustraciones', images?.join(', ')], ['Explicación de la app', flat(a.explanation)], ['Referencia', a.refs.map(refKey).join(', ')])
   return lines.flatMap(([k, v]) => (v ? [`${k}: ${v}`] : [])).join('\n')
 }
