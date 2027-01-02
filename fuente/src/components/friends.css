@@ -36,10 +36,12 @@
 }
 
 /* La carta */
-.letter-art { display: flex; align-items: flex-end; justify-content: center; }
+/* Detrás, el mismo círculo que llevan las animaciones del gato (animo.css) */
+.letter-art { position: relative; isolation: isolate; display: flex; align-items: flex-end; justify-content: center; }
+.letter-art::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; height: 100%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: #f2a3a5; }
 .letter-art img { width: 46%; max-width: 210px; height: auto; }
 .letter-art img + img { width: 44%; max-width: 200px; margin-left: -1%; transform: scaleX(-1); }
-.letter-sheet .letter-art { padding: 8px 0 12px; }
+.letter-sheet .letter-art { margin-bottom: 16px; padding: 8px 0 12px; }
 .letter-sheet .letter-art img:first-child { animation: letter-give 1.6s ease-in-out infinite alternate; transform-origin: 30% 100%; }
 @keyframes letter-give { from { transform: rotate(-2deg); } to { transform: rotate(3deg) translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { .letter-sheet .letter-art img:first-child { animation: none; } }
