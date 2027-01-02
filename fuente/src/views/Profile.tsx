@@ -70,7 +70,6 @@ export function ProfileTab({ start, badges, setBadges, friends, setFriends, onRa
       <DuelBanner start={start} />
       <ReviewBanner onOpen={() => setReview(true)} />
       <WrappedBanner />
-      <FriendsSection onAll={() => setFriends(true)} onRanking={onRanking} />
 
       <section className="card-section study-card">
         <img src="./perfil/estudio.webp" alt="" draggable={false} />
@@ -95,6 +94,7 @@ export function ProfileTab({ start, badges, setBadges, friends, setFriends, onRa
 
       <BadgesModule onMore={() => setBadges(true)} />
 
+      <FriendsSection onAll={() => setFriends(true)} onRanking={onRanking} />
       <InviteSection />
 
       <nav className="list profile-parts" aria-label="Más de tu perfil">
