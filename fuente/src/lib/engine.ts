@@ -19,6 +19,7 @@ import { pick, random, shuffle } from './random'
 import { homeOf } from '../data/games'
 import { sortGame } from './games'
 import { isSign, minSigns, readableSigns, SIGN_KINDS, signActs, signs, signsOf, signsWithKana, type Sign } from './signs'
+import { alikeness, hardness, kanjiAlike, ranked } from './traps'
 import { addVisuals, hasPic, isIllustrated, kanjiGap, kanjiVisuals, minPics, PICK_PIC, picturesOf, sceneById, shortEs, wordVisuals } from './visual'
 
 export { shuffle }
@@ -43,7 +44,8 @@ export const KANJI_BY_ID = new Map(KANJI.map((k) => [k.k, k]))
 export type Unit =
   | { src: 'grammar'; item: GrammarItem; pool: GrammarItem[]; sub: Subtopic }
   /** `top`: tema más alto del que conviene sacar las frases de ejemplo */
-  | { src: 'vocab'; item: VocabWord; pool: VocabWord[]; top?: number }
+  /** `fixed`: las respuestas falsas solo pueden salir de `pool` */
+  | { src: 'vocab'; item: VocabWord; pool: VocabWord[]; top?: number; fixed?: true }
   | { src: 'kana'; item: KanaChar; pool: KanaChar[] }
   | { src: 'kanji'; item: KanjiChar; pool: KanjiChar[] }
   | { src: 'jlpt'; id: string }
@@ -135,6 +137,8 @@ export function unitsFromRefs(refs: ItemRef[]): Unit[] {
 
 // ---------- Generadores ----------
 type Gen = (u: any) => Activity | null
+/** Cuántas respuestas falsas, donde están escritas y no se pueden elegir más fáciles: una menos al bajar la dificultad */
+const fewer = () => (hardness() < 0 ? 2 : 3)
 
 const gGrammar: Record<string, Gen> = {
   blank(u: Unit & { src: 'grammar' }) {
@@ -143,7 +147,7 @@ const gGrammar: Record<string, Gen> = {
     if (!ans || !item.blank?.length) return null
     const opts: ChoiceOption[] = shuffle([
       { text: ans, lang: 'ja', correct: true },
-      ...item.blank.slice(0, 3).map((d) => ({ text: d.t, lang: 'ja' as const, correct: false, why: d.why })),
+      ...item.blank.slice(0, fewer()).map((d) => ({ text: d.t, lang: 'ja' as const, correct: false, why: d.why })),
     ])
     return {
       kind: 'choice', label: item.base ? 'Completa con la forma que tiene sentido' : 'Completa la frase', prompt: item.jp, promptLang: 'ja',
@@ -157,10 +161,12 @@ const gGrammar: Record<string, Gen> = {
     if (isRule(item)) return null
     // En las frases de conjugar, las trampas son la misma frase con otra forma del verbo
     const traps = item.traps ?? (item.clue ? item.blank?.map((b) => ({ jp: fillBlank(item.jp, b.t), why: b.why })) : undefined) ?? []
-    let wrong: ChoiceOption[] = traps.map((t) => ({ text: t.jp, lang: 'ja' as const, correct: false, why: t.why }))
+    // Al bajar la dificultad, frases que no se parecen en lugar de trampas, si hay para todas
+    const plain = (p: GrammarItem) => p.id !== item.id && !isRule(p) && !alike(p, item) && toPlain(p.jp) !== toPlain(item.jp)
+    let wrong: ChoiceOption[] = (hardness() < 0 && pool.filter(plain).length >= 3 ? [] : traps).map((t) => ({ text: t.jp, lang: 'ja' as const, correct: false, why: t.why }))
     if (wrong.length < 3)
       wrong = wrong.concat(
-        shuffle(pool.filter((p) => p.id !== item.id && !isRule(p) && !alike(p, item) && toPlain(p.jp) !== toPlain(item.jp)))
+        ranked(pool.filter(plain), (p) => toPlain(p.jp), toPlain(item.jp))
           .slice(0, 3 - wrong.length)
           .map((p) => ({ text: fillBlank(p.jp, blankOf(p.jp) ?? ''), lang: 'ja' as const, correct: false, why: `Esa frase significa «${p.es}».` })),
       )
@@ -174,10 +180,11 @@ const gGrammar: Record<string, Gen> = {
   jpToEs(u: Unit & { src: 'grammar' }) {
     const { item, pool, sub } = u
     if (isRule(item) || item.clue) return null // las frases de conjugar se practican por la forma
-    let wrong: ChoiceOption[] = (item.esTraps ?? []).map((t) => ({ text: t.es, lang: 'es' as const, correct: false, why: t.why }))
+    const plain = (p: GrammarItem) => p.id !== item.id && !isRule(p) && !alike(p, item) && p.es !== item.es
+    let wrong: ChoiceOption[] = (hardness() < 0 && pool.filter(plain).length >= 3 ? [] : item.esTraps ?? []).map((t) => ({ text: t.es, lang: 'es' as const, correct: false, why: t.why }))
     if (wrong.length < 3)
       wrong = wrong.concat(
-        shuffle(pool.filter((p) => p.id !== item.id && !isRule(p) && !alike(p, item) && p.es !== item.es))
+        ranked(pool.filter(plain), (p) => p.es, item.es)
           .slice(0, 3 - wrong.length)
           .map((p) => ({ text: p.es, lang: 'es' as const, correct: false, why: `Esa es la traducción de «${fillBlank(p.jp, blankOf(p.jp) ?? '')}».` })),
       )
@@ -295,12 +302,22 @@ Object.assign(gGrammar, {
   },
 } satisfies Record<string, Gen>)
 
+/** De dónde salen las respuestas falsas de una palabra: de su categoría; al subir la dificultad, también las que se parecen al leerlas, y al bajarla, las de otras categorías */
+export function trapPool(w: VocabWord, pool: VocabWord[], all = VOCAB): VocabWord[] {
+  const h = hardness()
+  if (!h) return pool
+  const mine = toKana(w.jp), free = all.filter((x) => x.src !== 'N4' || w.src === 'N4')
+  if (h > 0) return [...new Set([...pool, ...free.filter((x) => alikeness(toKana(x.jp), mine) >= .55)])]
+  const far = free.filter((x) => x.cat !== w.cat && !/[〜~…]/.test(x.jp) && x.cat !== 'expresiones')
+  return far.length < 12 ? pool : far
+}
+const trapsOf = ({ item, pool, fixed }: Unit & { src: 'vocab' }) => (fixed ? pool : trapPool(item, pool))
 function vocabDistractors(w: VocabWord, pool: VocabWord[], n = 3) {
   // Ni sinónimos de la respuesta ni dos opciones que se lean o se traduzcan igual
   const mine = meanings(w)
   const seen = new Set([w.es, toPlain(w.jp), w.jp])
   const out: VocabWord[] = []
-  for (const p of shuffle(pool)) {
+  for (const p of ranked(pool, (x) => toKana(x.jp), toKana(w.jp))) {
     if (out.length === n) break
     if (p.id === w.id || seen.has(p.es) || seen.has(toPlain(p.jp)) || meanings(p).some((m) => mine.includes(m))) continue
     seen.add(p.es).add(toPlain(p.jp))
@@ -396,13 +413,15 @@ function sentenceWith(w: VocabWord, top = 13, ok: (s: Sentence) => boolean = () 
 
 const gVocab: Record<string, Gen> = {
   /** Completar con la palabra una frase de los temas */
-  gap({ item, pool, top }: Unit & { src: 'vocab' }) {
+  gap(u: Unit & { src: 'vocab' }) {
+    const { item, top } = u
     const hit = sentenceWith(item, top)
     if (!hit) return null
     const { s, t } = hit
     const kind = kindOf(bareWord(item.jp))
     // Las trampas van en la misma forma que la palabra: solo cambia el significado
-    const wrong = vocabDistractors(item, pool.filter((p) => kindOf(bareWord(p.jp)) === kind && (!kind || !p.jp.includes(' '))), 12)
+    const fit = (p: VocabWord) => kindOf(bareWord(p.jp)) === kind && (!kind || !p.jp.includes(' ')), traps = trapsOf(u).filter(fit)
+    const wrong = vocabDistractors(item, traps.length < 12 ? u.pool.filter(fit) : traps, 12)
       .map((d) => ({ d, jp: t.form ? conjugateTo(d.jp, t.form) : bareWord(d.jp) }))
       .filter((x): x is { d: VocabWord; jp: string } => !!x.jp && !s.plain.includes(toPlain(x.jp))).slice(0, 3)
     if (wrong.length < 3) return null
@@ -421,21 +440,24 @@ const gVocab: Record<string, Gen> = {
       explanation: `La frase es «${hit.s.jp}». ${vnote(item)}`, refs: [vref(item)],
     }
   },
-  jpToEs({ item, pool }: Unit & { src: 'vocab' }) {
+  jpToEs(u: Unit & { src: 'vocab' }) {
+    const { item } = u, pool = trapsOf(u)
     return {
       kind: 'choice', label: '¿Qué significa?', prompt: item.jp, promptLang: 'ja',
       options: shuffle([{ text: item.es, lang: 'es', correct: true }, ...vocabDistractors(item, pool).map((d) => ({ text: d.es, lang: 'es' as const, correct: false, why: vnote(d) }))]),
       explanation: vnote(item), refs: [vref(item)],
     }
   },
-  esToJp({ item, pool }: Unit & { src: 'vocab' }) {
+  esToJp(u: Unit & { src: 'vocab' }) {
+    const { item } = u, pool = trapsOf(u)
     return {
       kind: 'choice', label: '¿Cómo se dice en japonés?', prompt: item.es, promptLang: 'es',
       options: shuffle([{ text: item.jp, lang: 'ja', correct: true }, ...vocabDistractors(item, pool).map((d) => ({ text: d.jp, lang: 'ja' as const, correct: false, why: vnote(d) }))]),
       explanation: vnote(item), refs: [vref(item)],
     }
   },
-  listen({ item, pool }: Unit & { src: 'vocab' }) {
+  listen(u: Unit & { src: 'vocab' }) {
+    const { item } = u, pool = trapsOf(u)
     return {
       kind: 'choice', label: 'Escucha y elige lo que has oído', prompt: item.jp, promptLang: 'ja', speak: item.jp, hidePrompt: true,
       options: shuffle([{ text: item.es, lang: 'es', correct: true }, ...vocabDistractors(item, pool).map((d) => ({ text: d.es, lang: 'es' as const, correct: false, why: `Has oído «${toKana(item.jp)}». ${vnote(d)}` }))]),
@@ -457,7 +479,8 @@ const gVocab: Record<string, Gen> = {
       answers: esAnswers(item.es), shown: item.es, explanation: vnote(item), refs: [vref(item)],
     }
   },
-  pairs({ item, pool }: Unit & { src: 'vocab' }) {
+  pairs(u: Unit & { src: 'vocab' }) {
+    const { item } = u, pool = trapsOf(u)
     const set = [item, ...vocabDistractors(item, pool, 4)]
     const flip = random() < 0.5
     return {
@@ -477,7 +500,7 @@ const gVocab: Record<string, Gen> = {
   /** Completar la frase con lo que se ve, sin leer antes la traducción */
   picGap(u: Unit & { src: 'vocab' }) {
     // El dibujo de un verbo o un adjetivo enseña una situación concreta, que puede no ser la de la frase
-    const v = kindOf(u.item.jp) ? null : wordVisuals(u.item, VOCAB, vref, vnote), a = v && gVocab.gap({ ...u, pool: u.pool.filter((p) => !clash(toPlain(p.jp), v.me.key)) })
+    const v = kindOf(u.item.jp) ? null : wordVisuals(u.item, VOCAB, vref, vnote), a = v && gVocab.gap({ ...u, fixed: true, pool: trapsOf(u).filter((p) => !clash(toPlain(p.jp), v.me.key)) })
     return a?.kind === 'choice' ? { ...a, label: 'Mira el dibujo y completa la frase', images: [v!.me.img], context: undefined, hint: a.context, muted: true } : null
   },
   picWrite(u: Unit & { src: 'vocab' }) {
@@ -491,7 +514,8 @@ const kref = (k: KanaChar): ItemRef => ({ src: 'kana', id: k.k })
 function kanaDistractors(k: KanaChar, pool: KanaChar[], n = 3) {
   const look = (LOOKALIKES[k.k] ?? []).map((c) => KANA_BY_ID.get(c)).filter((x): x is KanaChar => !!x && x.r !== k.r)
   const r0 = (x: KanaChar) => x.r.split('/')[0]
-  const rest = shuffle(pool.filter((p) => p.k !== k.k && r0(p) !== r0(k) && !look.includes(p)))
+  const rest = ranked(pool.filter((p) => p.k !== k.k && r0(p) !== r0(k) && !look.includes(p)), r0, r0(k))
+  if (hardness() < 0) return uniqBy(rest, r0).slice(0, n)
   return uniqBy([...look.filter((p) => r0(p) !== r0(k)), ...rest], r0).slice(0, n)
 }
 const knote = (k: KanaChar) => `«${k.k}» se lee «${k.r.split('/')[0]}».`
@@ -669,7 +693,9 @@ const jnote = (k: KanjiChar) => `«${k.k}» significa «${k.es}» (on: ${k.on ||
 function kanjiDistractors(k: KanjiChar, pool: KanjiChar[], n = 3) {
   const same = shuffle(pool.filter((p) => p.k !== k.k && p.group === k.group))
   const rest = shuffle(pool.filter((p) => p.k !== k.k && p.group !== k.group))
-  return [...same, ...rest].slice(0, n)
+  if (hardness() < 0) return [...rest, ...same].slice(0, n)
+  const look = hardness() > 0 ? shuffle(pool.filter((p) => kanjiAlike(k.k).has(p.k))) : []
+  return [...new Set([...look, ...same, ...rest])].slice(0, n)
 }
 const gKanji: Record<string, Gen> = {
   meaning({ item, pool }: Unit & { src: 'kanji' }) {
@@ -732,7 +758,7 @@ const gScene: Record<string, Gen> = { a: (u) => sceneById(u.item.id), b: (u) => 
 /* ---------- formas conjugadas marcadas ---------- */
 const cnote = (r: ConjRef, jp: string, form = r.form) => `«${jp}» es la ${formTitle(form)} de «${r.base}» (${r.es}): ${FORM_BY_ID.get(form)?.es}.`
 /** Otras formas de la misma palabra que se escriben distinto. */
-function otherForms(r: ConjRef, model: string, n = 3) {
+function otherForms(r: ConjRef, model: string, n = fewer()) {
   const all = uniqBy(conjugate(r.base).filter((f) => f.id !== r.form && f.jp !== model), (f) => f.id)
   return uniqBy(shuffle(all), (f) => f.jp).slice(0, n)
 }
@@ -740,8 +766,8 @@ const gConj: Record<string, Gen> = {
   /** Elegir entre la forma buena y otras que aplican mal la regla */
   build({ ref: r }: Unit & { src: 'conj' }) {
     const model = conjugateTo(r.base, r.form)!
-    const wrong = shuffle(wrongForms(r.base, r.form)).slice(0, 3)
-    if (wrong.length < 3) return null
+    const wrong = shuffle(wrongForms(r.base, r.form)).slice(0, fewer())
+    if (wrong.length < fewer()) return null
     return {
       kind: 'choice', label: `Conjuga: ${formTitle(r.form)}`, prompt: r.base, promptLang: 'ja', hint: r.es,
       options: shuffle([{ text: model, lang: 'ja', correct: true }, ...wrong.map((w) => ({ text: w, lang: 'ja' as const, correct: false, why: `«${w}» no sigue la regla.` }))]),

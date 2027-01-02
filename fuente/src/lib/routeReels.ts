@@ -1,10 +1,13 @@
 /** «En ruta», en los Reels: solo preguntas de la carta de la Ruta que toca. Lo respondido se apunta en el test de esa carta (lib/cardProgress.ts), así que en la Ruta sigue por donde se dejó aquí, y al revés. */
 import { ZONES } from '../data/route'
-import { cardLeft } from './cardProgress'
+import { topicsOf } from '../data/topics'
+import { cardLeft, cardNow } from './cardProgress'
 import { letterName } from './letters'
 import type { Pill } from './pill'
 import { toPill } from './pillTests'
-import { testOf, type Step } from './route'
+import { allDone, nextIn, stepNow, stepsOf, testOf, zonesPassed, type Step } from './route'
+import type { State } from './store'
+import { hardness } from './traps'
 import type { Activity } from './types'
 
 export type ReelsMode = 'ruta' | 'libre'
@@ -24,8 +27,8 @@ const keyOf = (p: Pill) => [p.title, p.prompt, p.speak, p.images?.join(), p.game
 
 /** Tests que se preparan como mucho para encontrar una pregunta que no haya salido */
 const TRIES = 6
-/** Va dando preguntas de una carta: primero las que quedan en su test y, como al pasar de largo hacen falta más, otras iguales. Las que no caben en un reel (escribir, ordenar, conversaciones…) se quedan para la Ruta, o las sustituye la que se responde aquí. */
-export function cardPills(step: Step): () => Pill | undefined {
+/** Va dando preguntas de una carta: primero las que quedan en su test y, como al pasar de largo hacen falta más, otras iguales. Las que no caben en un reel (escribir, ordenar, conversaciones…) se quedan para la Ruta, o las sustituye la que se responde aquí. `anew`: ha cambiado la dificultad, así que las que quedaban en el test no valen y se hacen otras */
+export function cardPills(step: Step, anew = false): () => Pill | undefined {
   const script = sectionOf(step), seen = new Set<string>()
   let queue: Pill[] = []
   const add = (list: Activity[]) => {
@@ -36,7 +39,7 @@ export function cardPills(step: Step): () => Pill | undefined {
       queue.push(p)
     }
   }
-  add(cardLeft(step))
+  if (!anew) add(cardLeft(step))
   return () => {
     for (let i = 0; !queue.length && i < TRIES; i++) {
       // Ya han salido todas: vuelven a empezar
@@ -45,4 +48,17 @@ export function cardPills(step: Step): () => Pill | undefined {
     }
     return queue.shift()
   }
+}
+
+/** Qué parte de los reels de «Libre» prueban la Ruta, en cada paso de dificultad */
+const TRIAL = [0, 1 / 4, 2 / 5]
+/** Cuando parece fácil (lib/difficulty.ts), «Libre» saca también preguntas de lo que aún no se ha estudiado: la carta que toca y, al completarla, la siguiente, aunque su zona siga cerrada por nivel. Se apuntan en su test, así que se completa y se avanza como en «En ruta». Con `always`, sin sortear si toca */
+export function trialStep(s: State, always = false): Step | undefined {
+  const share = TRIAL[hardness()] ?? 0
+  if (!share || allDone(s) || (!always && Math.random() >= share)) return
+  const topic = topicsOf('N5')[zonesPassed(s)]
+  const step = stepNow(s) ?? (topic && nextIn(stepsOf(topic, ZONES.find((z) => z.topic === topic.id)!), s.completed))
+  // Respondida entera, falta ver su resultado: eso se hace en «En ruta»
+  const { done, total } = step ? cardNow(step) : { done: 0, total: 0 }
+  return done < total ? step : undefined
 }

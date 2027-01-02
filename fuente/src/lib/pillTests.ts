@@ -16,16 +16,22 @@ import type { Pill } from './pill'
 import { pickFresh, shuffle } from './random'
 import { placeSign, SIGN_KINDS } from './signs'
 import { getSettings, getState, isAudioOff } from './store'
+import { hardness } from './traps'
 import type { Activity, Subtopic } from './types'
 import { hasPic, shortEs, storyFor } from './visual'
 
-/** Los grupos que ya se han practicado o, si no hay ninguno, el primero: nadie recibe algo que aún no ha visto si puede ser otra cosa */
-export const known = (ids: string[]) => { const { completed } = getState(), done = ids.filter((id) => id in completed); return done.length ? done : ids.slice(0, 1) }
-/** Las lecciones de gramática abiertas: las ya practicadas o, si no hay, la primera */
+/** Los grupos que ya se han practicado o, si no hay ninguno, el primero: nadie recibe algo que aún no ha visto si puede ser otra cosa. Según la dificultad (lib/difficulty.ts), con los siguientes, uno por paso, o solo los primeros: la mitad o un tercio */
+export const known = (ids: string[], hard = hardness()) => {
+  const { completed } = getState(), done = ids.filter((id) => id in completed)
+  if (!done.length) return ids.slice(0, 1 + Math.max(0, hard))
+  return hard > 0 ? [...done, ...ids.filter((id) => !(id in completed)).slice(0, hard)] : done.slice(0, Math.ceil(done.length / (1 - hard)))
+}
+/** Las lecciones de gramática abiertas: las ya practicadas o, si no hay, la primera. Las siguientes del N5 se prueban por la Ruta (trialStep, en lib/routeReels.ts) */
 export function knownLessons(): Subtopic[] {
   const s = getState(), shut = lessonPrices(s)
   const open = [...visibleTopics(s, 'N5'), ...(s.unlocked.N4 ? topicsOf('N4').slice(0, visibleTopics(s, 'N4').length) : [])].flatMap((t) => t.subtopics).filter((x) => !x.words && x.items.length && !shut.has(x.id))
-  const ids = known(open.map((x) => x.id))
+  const all = open.map((x) => x.id), n4 = new Set(topicsOf('N4').flatMap((t) => t.subtopics.map((x) => x.id))), hard = hardness()
+  const ids = [...known(all, Math.min(0, hard)), ...(hard > 0 ? all.filter((id) => n4.has(id) && !(id in s.completed)).slice(0, hard) : [])]
   return open.filter((x) => ids.includes(x.id))
 }
 const knownWords = (ok: (w: (typeof VOCAB)[number]) => boolean) => {

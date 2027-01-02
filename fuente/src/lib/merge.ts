@@ -81,6 +81,8 @@ export function merge(R: State, L: State, B: State | null | undefined): State {
     pills: mergePills(R.pills, L.pills, B?.pills),
     reels: mergePills(R.reels, L.reels, B?.reels),
     skills: mergeSkills(R.skills, L.skills),
+    // La del dispositivo en el que se respondió por última vez
+    tune: (R.tune?.at ?? -1) > (L.tune?.at ?? 0) ? R.tune : L.tune,
     log: logTests(mergeLog(R.log, L.log), tests),
     exams: uniqBy([...(R.exams || []), ...(L.exams || [])], (e) => `${e.at}|${e.level}`).sort((x, y) => x.at - y.at),
     completed,
