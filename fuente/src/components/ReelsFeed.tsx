@@ -131,6 +131,8 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
   // Los primeros. Y al volver a la pestaña, si la carta ha avanzado en la Ruta, los que tocan ahora
   // En «Libre», al volver del resultado de la carta que se probaba
   useLayoutEffect(() => { if (!items.length || (seen && (mode === 'ruta' ? !same(card.current, cardOf()) : tried && items[items.length - 1].stop))) restart() }, [seen])
+  // El círculo de «En ruta» también se ve en «Libre»: por donde va la carta que toca, también al volver de la Ruta
+  useLayoutEffect(() => { if (seen && mode === 'libre') { const { done, total } = cardOf(); setProgress({ done, total }) } }, [seen, mode, round])
   /** Los chips son de «Libre»: al elegir uno se pasa a ella, y al tocar una pestaña se quitan todos */
   const choose = (m: ReelsMode, chips: ReelFilter[] = []) => {
     if (m === mode && !chips.length && !picked.length) return
@@ -232,7 +234,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
     if (mode === 'ruta' || own) {
       const c = card.current, last = answerCard(c.step!, { ...result, ...(result.ok && { paid: REEL_XP }) }, Math.min(120, Math.round((Date.now() - since.current) / 1000)), x.pill!.act ?? x.pill!.from)
       c.done++
-      if (mode === 'ruta') setProgress({ done: c.done, total: c.total })
+      if (mode === 'ruta' || c.step!.id === pointNow(getState())?.id) setProgress({ done: c.done, total: c.total })
       // Detrás de la última ya no hay más de esta carta
       if (last) { ended.current = true; setTried(false); setItems((all) => [...all.slice(0, all.indexOf(x) + 1), stop('hecha')]); setAnswered((all) => new Set(all).add(x.id)); return own && { done: c.done, total: c.total } }
     }

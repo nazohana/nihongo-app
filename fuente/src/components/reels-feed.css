@@ -23,6 +23,8 @@
 .feed-tabs button.on { background: #fffaf0; color: var(--ink); }
 .feed-tabs small { margin-left: 6px; color: #7a7069; font-size: .87em; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; }
 .feed-tabs svg { width: 19px; margin-left: -4px; rotate: -90deg; fill: none; stroke: #d9d2c0; stroke-width: 4; }
+.feed-tabs button:not(.on) small { color: inherit; }
+.feed-tabs button:not(.on) svg { stroke: rgb(255 255 255 / .35); }
 .feed-tabs .ring-done { stroke: var(--bright); stroke-linecap: round; stroke-dasharray: 47.2 60; transition: stroke-dashoffset .5s ease-out; }
 
 /* El globo de la primera vez (ReelsTip): bajo las pestañas, sobre la barra de hoy, y su pico señala «Libre» */
