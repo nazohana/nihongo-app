@@ -120,7 +120,7 @@ let filled = false
 const wasFilled = () => filled && hopped(FILLED)
 /**
  * El progreso de una carta, en verde, que la rodea desde arriba según las actividades hechas de su test: `to`, de 0 a 1. Con `hold` se queda como estaba, para que se vea avanzar al volver al mapa; `from`, por dónde va al montarse.
- * `shine`: cada 10 segundos lo recorre, siguiendo la curva, un brillo de dos franjas recortado con el propio trazo. `fill`: al cambiar, se vacía y se vuelve a llenar; con -1, espera vacío. `out`: el de la que toca, por fuera y encima del carril, que late con él
+ * `shine`: medio segundo antes de acabar de llenarse, y luego cada 8 segundos, lo recorre, siguiendo la curva, un brillo de dos franjas recortado con el propio trazo. `fill`: al cambiar, se vacía y se vuelve a llenar; con -1, espera vacío. `out`: el de la que toca, por fuera y encima del carril, que late con él
  */
 const Ring = ({ to, hold, from = to, shine, fill, out }: { to: number; hold?: boolean; from?: number; shine?: boolean; fill?: number; out?: boolean }) => {
   const line = out ? OUT : IN
@@ -141,7 +141,7 @@ const Ring = ({ to, hold, from = to, shine, fill, out }: { to: number; hold?: bo
   return (
     <svg className={`step-ring ${out ? 'is-out' : ''} ${mode}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>{out && <path className="ring-track" d={line.d} />}{(now > 0 || to > 0) && <>
       {path}
-      {shine && <><mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">{path}</mask><g mask={`url(#${id})`}><g className="ring-shine"><g transform="rotate(20 50 3.6)"><path d="M44 -6V13" /><path className="wide" d="M53 -6V13" /></g></g></g></>}
+      {shine && fill !== -1 && <><mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">{path}</mask><g mask={`url(#${id})`}><g key={fill} className="ring-shine"><g transform="rotate(20 50 3.6)"><path d="M44 -6V13" /><path className="wide" d="M53 -6V13" /></g></g></g></>}
     </>}</svg>
   )
 }
