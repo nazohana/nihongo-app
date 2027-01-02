@@ -1,5 +1,5 @@
 /* Mini historias de manga (MangaAct.tsx): una página que se recorre viñeta a viñeta */
-.manga-stage { position: relative; height: calc(min(58dvh, (100vw - 40px) * 4 / 3, 760px) * var(--sq, 1)); aspect-ratio: 3 / 4; margin: 10px auto 0; overflow: hidden; border: var(--border); border-radius: 8px; background: #fff; touch-action: pan-y; user-select: none; }
+.manga-stage { position: relative; height: calc(min(58dvh, (100vw - 40px) * 4 / 3, 760px) * var(--sq, 1)); aspect-ratio: 3 / 4; margin: 10px auto 0; overflow: hidden; border: var(--border); border-radius: 8px; background: #fff; touch-action: pan-y; user-select: none; cursor: zoom-in; }
 .manga-stage.small { height: min(34dvh, 360px); }
 .manga-page { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .7s cubic-bezier(.45, .05, .2, 1); }
 .manga-page img { display: block; width: 100%; height: 100%; }
@@ -20,11 +20,12 @@
 .manga-dots { display: flex; justify-content: center; gap: 8px; margin: 10px 0 0; }
 .manga-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgb(255 246 230 / .35); transition: background .3s; }
 .manga-dots i.on { background: #ffd84d; }
-.as-reel .manga-again { align-self: center; margin: 8px auto 0; color: var(--cream); text-decoration-color: rgb(255 246 230 / .6); }
+.as-reel .manga-again { align-self: center; margin: 12px auto 0; padding: 8px 18px; }
 .quiz-body:has(> .manga-stage) > .talk { margin-top: 12px; }
 /* Tres respuestas, en una fila cuando caben */
 @media (min-width: 720px) { .quiz-body:has(> .manga-stage) .talk-options:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); } }
-.as-reel .quiz-action .btn:not(.primary) { color: var(--ink); }
+/* Botón secundario: solo el trazo, sin relleno ni sombra */
+.as-reel .btn.line, .as-reel .btn.line:active { border: 2px solid var(--cream); background: none; box-shadow: none; color: var(--cream); }
 @media (max-height: 700px) { .manga-jp { font-size: max(15px, calc(18px + var(--fs, 0px))); } .manga-dots { margin-top: 4px; } }
 /* Al corregir: el guion entero con su traducción, en papel */
 .manga-script { margin-top: 12px; padding: 14px 16px; border: var(--border); border-radius: 16px; background: var(--card); color: var(--ink); }
@@ -32,4 +33,14 @@
 .manga-script .manga-who { grid-column: 1 / -1; max-width: none; color: var(--paper-muted); }
 .manga-script .manga-es { grid-column: 1 / -1; margin: 0; color: var(--paper-muted); font-size: max(12px, calc(16px + var(--fs, 0px))); }
 .manga-script .manga-sound { text-align: left; padding-bottom: 10px; color: var(--paper-muted); }
+/* ---- A pantalla completa ---- */
+.manga-open { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; padding: 6px; background: none; }
+.manga-open svg { display: block; width: 32px; height: 32px; padding: 6px; border-radius: 50%; background: rgb(0 0 0 / .8); box-shadow: 0 0 0 2px #fff; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
+.modal.manga-zoom { display: block; padding: 0; background: #14110f; z-index: 60; }
+.manga-zoom-view { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; }
+.manga-zoom .manga-page { inset: 0 auto auto 0; width: min(100%, 100dvh * 3 / 4); aspect-ratio: 3 / 4; background: #fff; transition-duration: .35s; }
+/* A la izquierda: el manga se empieza a leer por la derecha */
+.icon-btn.manga-zoom-close { position: absolute; top: calc(var(--safe-top) + 12px); left: 12px; color: var(--ink); }
+.manga-zoom-tip { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 18px); transform: translateX(-50%); margin: 0; padding: 8px 16px; border-radius: 99px; background: rgb(0 0 0 / .78); color: #fff; font-size: 15px; white-space: nowrap; pointer-events: none; animation: manga-tip 3s forwards; }
+@keyframes manga-tip { 0%, 75% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .manga-page, .manga-page i, .manga-says > .on { transition: none; } }

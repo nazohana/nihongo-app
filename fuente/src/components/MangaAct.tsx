@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { mangaById, mangaSrc, PAGE, type Manga } from '../lib/mangas'
+import { mangaById, PAGE, type Manga } from '../lib/mangas'
 import { playPrize } from '../lib/sounds'
 import { speak, stopSpeaking } from '../lib/speech'
 import type { Activity } from '../lib/types'
+import { cellAt, MangaPage, MangaZoom } from './MangaZoom'
 import { usePageActive } from './Pager'
 import { SELECT_MS, type ActProps } from './Quiz'
 import { Ask } from './TalkAct'
@@ -32,6 +33,9 @@ export function MangaAct({ a, result, onAnswer }: ActProps<Extract<Activity, { k
   const [asking, setAsking] = useState(!!result)
   const [picks, setPicks] = useState<number[]>(() => (result?.order ?? []).map(Number))
   const [picked, setPicked] = useState<number | null>(null)
+  /** Viñeta que se ve a pantalla completa; -1, la página entera; null, cerrada */
+  const [zoom, setZoom] = useState<number | null>(null)
+  const swiped = useRef(false)
   const last = useRef<HTMLDivElement>(null), from = useRef<{ x: number; y: number } | null>(null)
   const at = picks.length, done = !!result || at === a.steps.length, reading = !asking && !done
   useEffect(() => (active ? stopSpeaking : undefined), [active])
@@ -67,21 +71,21 @@ export function MangaAct({ a, result, onAnswer }: ActProps<Extract<Activity, { k
   const view = reading && step < n ? step : -1
   return (
     <>
-      <div className={`manga-stage ${reading ? 'live' : 'small'}`} role="img" aria-label={view >= 0 ? `Viñeta ${view + 1} de ${n}: ${m.cells[view].alt}` : `La página entera: ${m.cells.map((c) => c.alt).join('. ')}`}
-        // Deslizar sobre la página pasa de viñeta; fuera de ella, de pregunta
-        onPointerDown={(e) => { from.current = reading ? { x: e.clientX, y: e.clientY } : null }}
+      <div className={`manga-stage ${reading ? 'live' : 'small'}`} role="group" aria-label={view >= 0 ? `Viñeta ${view + 1} de ${n}: ${m.cells[view].alt}` : `La página entera: ${m.cells.map((c) => c.alt).join('. ')}`}
+        // Deslizar sobre la página pasa de viñeta; fuera de ella, de pregunta. Tocarla la abre a pantalla completa
+        onClick={(e) => { if (!swiped.current) setZoom(cellAt(m, step, e.currentTarget.querySelector('.manga-page')!.getBoundingClientRect(), e.clientX, e.clientY)) }}
+        onPointerDown={(e) => { swiped.current = false; from.current = reading ? { x: e.clientX, y: e.clientY } : null }}
         onPointerUp={(e) => {
           const p = from.current, dx = p ? e.clientX - p.x : 0
           from.current = null
-          if (p && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - p.y)) go(dx < 0 ? 1 : -1)
+          if (p && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - p.y)) { swiped.current = true; go(dx < 0 ? 1 : -1) }
         }}>
-        <div className="manga-page" style={camera(view >= 0 ? m.cells[view].box : undefined).style}>
-          <img src={mangaSrc(m.id)} alt="" draggable={false} />
-          {m.cells.map(({ box: [x0, y0, x1, y1] }, i) => (
-            <i key={i} className={i > step ? 'hid' : ''} style={{ left: `${(x0 - 2) / 9.6}%`, top: `${(y0 - 2) / 12.8}%`, width: `${(x1 - x0 + 4) / 9.6}%`, height: `${(y1 - y0 + 4) / 12.8}%` }} />
-          ))}
-        </div>
+        <MangaPage m={m} step={step} style={camera(view >= 0 ? m.cells[view].box : undefined).style} />
+        <button className="manga-open" onClick={(e) => { e.stopPropagation(); setZoom(view) }} aria-label="Ampliar el manga">
+          <svg viewBox="0 0 24 24" aria-hidden><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21M10.5 7.8v5.4M7.8 10.5h5.4" /></svg>
+        </button>
       </div>
+      {zoom !== null && <MangaZoom m={m} step={step} cell={zoom} onClose={() => setZoom(null)} />}
       {reading ? <>
         {/* Las de todas las viñetas, una encima de otra: así el hueco no cambia al pasar */}
         <div className="manga-says">
@@ -90,11 +94,11 @@ export function MangaAct({ a, result, onAnswer }: ActProps<Extract<Activity, { k
         </div>
         <div className="manga-dots" aria-hidden>{Array.from({ length: end + 1 }, (_, i) => <i key={i} className={i <= step ? 'on' : ''} />)}</div>
         <div className="quiz-action story-nav">
-          {step > 0 && <button className="btn" onClick={() => go(-1)}>Atrás</button>}
+          {step > 0 && <button className="btn line" onClick={() => go(-1)}>Atrás</button>}
           <button className="btn primary" onClick={() => go(1)}>{step === end ? 'Ir a las preguntas' : 'Siguiente'}</button>
         </div>
       </> : <>
-        {!done && <button className="link manga-again" onClick={reread}>Volver a leer</button>}
+        {!done && <button className="btn line manga-again" onClick={reread}>Volver a leer</button>}
         <div className="talk">
           {a.steps.slice(0, done ? a.steps.length : at + 1).map((s, i) => (
             <div key={i} className="talk-part" ref={i === at || (done && i === a.steps.length - 1) ? last : undefined}>
