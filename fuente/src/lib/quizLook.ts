@@ -5,6 +5,7 @@ import { TOPICS } from '../data/topics'
 import { SUB_BY_ITEM } from './engine'
 import { gameSub } from './games'
 import { KIND_NAME, legendOf } from './legends'
+import { mangaById } from './mangas'
 import { patternOf, pillPattern } from './pattern'
 import { headline, lessonSection, sectionName, wide } from './pillTests'
 import type { Activity } from './types'
@@ -18,6 +19,7 @@ export function quizSection(a: Activity, scope: string): string | undefined {
   if (scope.startsWith('t00')) return 'Frases para viajar'
   if (a.kind === 'song' || ((a.kind === 'choice' || a.kind === 'order') && a.clip)) return 'Canción'
   if (a.kind === 'talk') return 'Conversación'
+  if (a.kind === 'manga') return 'Manga'
   const legend = legendOf(scope)
   if (legend) return KIND_NAME[legend.kind]
   const ref = a.refs[0]
@@ -31,6 +33,7 @@ export function quizSection(a: Activity, scope: string): string | undefined {
 
 /** El titular. Si la pregunta es una frase en español, va entera en él y `whole` dice que debajo ya no hace falta */
 export function quizTitle(a: Activity): { title: string; whole?: true } {
+  if (a.kind === 'manga') return { title: mangaById(a.manga)?.title ?? a.label }
   // El nombre de una historieta puede dar la respuesta
   const label = a.label.replace(/^.*: (mira la historieta y responde)$/, 'Mira la historieta y responde')
   if (a.kind === 'choice' && a.promptLang === 'es' && a.prompt && !a.hidePrompt && !a.options[0].caption) {

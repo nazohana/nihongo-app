@@ -1,0 +1,35 @@
+/* Mini historias de manga (MangaAct.tsx): una página que se recorre viñeta a viñeta */
+.manga-stage { position: relative; height: calc(min(58dvh, (100vw - 40px) * 4 / 3, 760px) * var(--sq, 1)); aspect-ratio: 3 / 4; margin: 10px auto 0; overflow: hidden; border: var(--border); border-radius: 8px; background: #fff; touch-action: pan-y; user-select: none; }
+.manga-stage.small { height: min(34dvh, 360px); }
+.manga-page { position: absolute; inset: 0; transform-origin: 0 0; transition: transform .7s cubic-bezier(.45, .05, .2, 1); }
+.manga-page img { display: block; width: 100%; height: 100%; }
+/* Las viñetas que aún no se han leído van en blanco, solo con su marco, como un papel sin dibujar */
+.manga-page i { position: absolute; border: 1.5px solid #d9d3c7; background: #fff; opacity: 0; transition: opacity .5s ease .15s; pointer-events: none; }
+.manga-page i.hid { opacity: 1; }
+/* Lo que se dice, debajo: todas las viñetas ocupan el mismo hueco */
+.manga-says { display: grid; align-items: center; margin-top: 10px; }
+.manga-says > * { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.manga-says > .on { visibility: visible; opacity: 1; transition: opacity .35s ease .25s; }
+.manga-line { display: grid; grid-template-columns: auto auto auto; justify-content: center; align-items: center; column-gap: 10px; max-width: 560px; margin: 0 auto; }
+.manga-line + .manga-line { margin-top: 2px; }
+.manga-who { font-weight: 700; color: #ffd84d; font-size: max(10px, calc(14px + var(--fs, 0px))); max-width: 92px; line-height: 1.2; }
+.manga-jp { margin: 0; font-weight: 700; font-size: max(15px, calc(21px + var(--fs, 0px))); line-height: 1.8; word-break: keep-all; overflow-wrap: anywhere; }
+.as-reel .manga-line .mini-play { width: 36px; height: 36px; margin: 0; }
+.manga-sound, .manga-whole { margin: 0; text-align: center; font-size: max(12px, calc(16px + var(--fs, 0px))); }
+.manga-sound [lang] { font-weight: 800; margin-right: 6px; }
+.manga-dots { display: flex; justify-content: center; gap: 8px; margin: 10px 0 0; }
+.manga-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgb(255 246 230 / .35); transition: background .3s; }
+.manga-dots i.on { background: #ffd84d; }
+.as-reel .manga-again { align-self: center; margin: 8px auto 0; color: var(--cream); text-decoration-color: rgb(255 246 230 / .6); }
+.quiz-body:has(> .manga-stage) > .talk { margin-top: 12px; }
+/* Tres respuestas, en una fila cuando caben */
+@media (min-width: 720px) { .quiz-body:has(> .manga-stage) .talk-options:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); } }
+.as-reel .quiz-action .btn:not(.primary) { color: var(--ink); }
+@media (max-height: 700px) { .manga-jp { font-size: max(15px, calc(18px + var(--fs, 0px))); } .manga-dots { margin-top: 4px; } }
+/* Al corregir: el guion entero con su traducción, en papel */
+.manga-script { margin-top: 12px; padding: 14px 16px; border: var(--border); border-radius: 16px; background: var(--card); color: var(--ink); }
+.manga-script .manga-line { grid-template-columns: 1fr auto; max-width: none; padding-bottom: 10px; }
+.manga-script .manga-who { grid-column: 1 / -1; max-width: none; color: var(--paper-muted); }
+.manga-script .manga-es { grid-column: 1 / -1; margin: 0; color: var(--paper-muted); font-size: max(12px, calc(16px + var(--fs, 0px))); }
+.manga-script .manga-sound { text-align: left; padding-bottom: 10px; color: var(--paper-muted); }
+@media (prefers-reduced-motion: reduce) { .manga-page, .manga-page i, .manga-says > .on { transition: none; } }

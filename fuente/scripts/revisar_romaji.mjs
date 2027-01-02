@@ -13,7 +13,7 @@ const { withRomaji, readingOf } = await load('lib/sayRomaji'), P = await load('l
 const JA = /[ぁ-んァ-ヶ一-龯]/, LATIN = /\([^)]*[a-z]{1,}[^)]*\)|[Ss]e lee:? «[〜¿¡\d ]*[a-zāīūēō]/i
 const bad = new Map(), kinds = new Map()
 /** Preguntas de leer o escribir kana: la respuesta ya es su lectura. Los textos largos, no */
-const skip = (a) => a.passage || a.lines || a.prompt?.length > 90 || a.refs[0]?.src === 'kana' || a.kind === 'song' || a.kind === 'talk' || !JA.test(JSON.stringify([a.prompt, a.options, a.chunks, a.pairs, a.items]))
+const skip = (a) => a.passage || a.lines || a.prompt?.length > 90 || a.refs[0]?.src === 'kana' || a.kind === 'song' || a.kind === 'talk' || a.kind === 'manga' || !JA.test(JSON.stringify([a.prompt, a.options, a.chunks, a.pairs, a.items]))
 const check = (id, text, a) => { const out = withRomaji(text), full = `${out} ${readingOf(a, text) ?? ''}`; if (!LATIN.test(full)) bad.set(id, full.slice(0, 160)); else kinds.set(id, full) }
 const see = (acts) => { for (const x of acts) for (const a of [x, x.alt]) if (a && !skip(a)) {
   const m = (a.means ?? []).map((m) => (m.jp ? `«${m.jp}» significa «${m.es}»` : `Significa: «${m.es}»`)).join(' ')

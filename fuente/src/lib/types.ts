@@ -130,7 +130,7 @@ export type Activity = { means?: Meaning[] } & (
       /** Fragmento cantado que se escucha en vez de `speak` */
       clip?: SongClip
       hidePrompt?: boolean
-      /** Viñeta de manga que se enseña encima del texto */
+      /** Dibujo que se enseña encima del texto */
       panel?: { src: string; alt: string }
       /** Diálogo que se escucha línea a línea (n = narración, f = mujer, m = hombre); sustituye a `speak` al reproducir */
       lines?: SpokenLine[]
@@ -267,6 +267,16 @@ export type Activity = { means?: Meaning[] } & (
       explanation: string
       refs: ItemRef[]
     }
+  | {
+      /** Mini historia de manga que se lee viñeta a viñeta, con varias preguntas al final (lib/mangas.ts) */
+      kind: 'manga'
+      label: string
+      /** id en content/mangas.txt */
+      manga: string
+      steps: TalkStep[]
+      explanation: string
+      refs: ItemRef[]
+    }
 )
 
 /** Algo que se arrastra: un dibujo (public/…), un texto o una moneda */
@@ -283,7 +293,7 @@ export type Play =
   | { type: 'day'; month: number; first: number; days: number; goal: number }
 
 export interface TalkOption { text: string; /** Ilustración (public/scenes), con `text` debajo */ img?: string; correct: boolean }
-/** Pregunta del chat, tras oír las notas de voz anteriores a `to` */
+/** Pregunta del chat, tras oír las notas de voz anteriores a `to`, o de un manga */
 export interface TalkStep { to: number; q: string; options: TalkOption[]; why: string }
 
 /** Palabra cantada: t = [inicio, fin] en segundos; dic = palabra base (verbos en forma ます). */

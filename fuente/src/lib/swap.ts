@@ -11,6 +11,7 @@ import { jlptSwap } from './jlpt'
 import { isLegend } from './legends'
 import { PLACEMENT_KINDS, PLACEMENT_PICS } from './placement'
 import { conjTargets } from './practice'
+import { swapManga } from './mangas'
 import { getState } from './store'
 import { swapTalk, talkById } from './talks'
 import type { Activity, ItemRef, Subtopic } from './types'
@@ -52,6 +53,7 @@ export function swapFor(a: Activity, acts: Activity[], { scope, review, topic, p
   const first = a.refs[0]
   if (first?.src === 'jlpt') { const other = jlptSwap(first.id, acts); if (other) return other }
   if (a.kind === 'talk' && !plain) { const other = swapTalk(a.talk, acts, scope.startsWith(TRAVEL)); if (other) return other }
+  if (a.kind === 'manga' && !plain) { const other = swapManga(a.manga, acts); if (other) return other }
   const asked = new Asked()
   for (const x of acts) asked.add(x)
   if (a.kind === 'game' && !topic && !plain) { const other = swapGame(a, (x) => (asked.add(x) ? x : null)); if (other) return other }

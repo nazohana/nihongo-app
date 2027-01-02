@@ -358,6 +358,10 @@ const SRC = `
 わあ|¡hala!
 ああ|ah
 あっ|¡ah!
+えっ|¿¡qué!?
+宝物{たからもの}|tesoro
+ポケット|bolsillo
+竜{りゅう}|dragón
 三{さん}か月後{げつご}|tres meses después
 笑{わら}います|reír
 泣{な}きます|llorar

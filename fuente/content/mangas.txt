@@ -1,0 +1,235 @@
+// Mini historias de manga: una página de 4 viñetas que se lee paso a paso y después se pregunta por ella (components/MangaAct.tsx, lib/mangas.ts).
+// Historias, personajes y dibujos propios: no copies los de ningún manga. Solo vocabulario del tema o de los anteriores, con una o dos palabras nuevas como mucho.
+// @id|tema a partir del cual sale|temas con los que encaja|título        El dibujo sin texto es /mnt/project-files/nihongo-app/manga-historias/<id>.png (960x1280)
+// # qué se ve en la viñeta      cuatro, en el orden en el que se leen: de derecha a izquierda y de arriba abajo
+// Quién@x,y>x,y: japonés | español       bocadillo: su esquina de arriba a la derecha y hacia dónde apunta el pico (sin «>», no lleva). «/» cambia de columna, y «~», también, en mitad de una palabra; «@x,y,28», con la letra a 28
+// *x,y,tamaño,giro[,v] sonido | qué es      onomatopeya, con su centro; «v», en vertical
+// ? pregunta   = la respuesta   - las otras dos o tres   ! por qué, para quien falla
+// Al cambiar algo de lo dibujado: python3 scripts/mangas.py [id…] y node scripts/revisar_mangas.mjs. No cambies los id.
+
+@profesor|1|t01|El desconocido
+# Un hombre enorme con abrigo cae delante de un estudiante, a la puerta del instituto
+*200,120,112,-10 ドンッ | ¡Pum!
+Ren@690,30>752,262: あなたは/だれですか。 | ¿Quién es usted?
+# La cara del hombre, seria y con una cicatriz
+*585,620,72,0,v ゴゴゴ | Tensión en el aire
+El hombre@915,1020>760,960: 私{わたし}は/学生{がくせい}じゃ/ありません。 | No soy estudiante.
+# El estudiante, muerto de miedo
+Ren@515,492>290,665: 会社員{かいしゃいん}/ですか。 | ¿Es oficinista?
+# El hombre sonríe en clase, con una tiza y un libro
+El hombre@518,812>300,930: いいえ。/日本語{にほんご}の/先生{せんせい}です。 | No. Soy el profesor de japonés.
+El hombre@185,815>235,930: どうぞ/よろしく。 | Un placer.
+? ¿Quién es el hombre?
+= El profesor de japonés
+- Un oficinista
+- Un estudiante nuevo
+! Al final dice «日本語{にほんご}の 先生{せんせい}です», «soy el profesor de japonés».
+? ¿Qué cree Ren al principio que puede ser?
+= Un oficinista
+- Un médico
+- Un profesor
+! Ren pregunta «会社員{かいしゃいん}ですか», «¿es oficinista?».
+
+@maleta|2|t02|El caso de la maleta
+# Un guardia asustado señala una maleta en un museo, de noche
+El guardia@640,40>822,236: これは/だれの/かばん/ですか。 | ¿De quién es esta maleta?
+# Una detective mira con una lupa
+La detective@352,425>262,440: あなたの/かばん/ですか。 | ¿Es su maleta?
+# La maleta abierta: un libro, unas llaves y unos zapatos
+El guardia@930,655: いいえ、/ちがいます。 | No, no lo es.
+La detective@706,1060: 本{ほん}、/かぎ、/くつ…… | Un libro, llaves, zapatos…
+# La detective abraza la maleta, muerta de vergüenza
+La detective@500,650,29>285,815: あ、/私{わたし}の/かばん/です。 | Ah, es mi maleta.
+? ¿De quién es la maleta?
+= De la detective
+- Del guardia
+- De una ladrona
+! La detective dice «私{わたし}の かばんです», «es mi maleta».
+? ¿Qué hay dentro?
+= Un libro, unas llaves y unos zapatos
+- Un diccionario, un reloj y unos zapatos
+- Un libro, unas llaves y un paraguas
+! «本{ほん}» es «libro»; «かぎ», «llave», y «くつ», «zapatos».
+
+@ramen|4|t04|El reto del ramen
+# Un cocinero gigante pone en la mesa un cuenco enorme de ramen con carne
+*570,735,84,-8 ドンッ | ¡Pum!
+El cocinero@636,12>690,138: 肉{にく}の/ラーメン/です！ | ¡Ramen de carne!
+# Una chica levanta los palillos, lista para la batalla
+La chica@437,14>262,262: 肉{にく}が/好{す}きです！ | ¡Me gusta la carne!
+# Come a toda velocidad
+*152,705,54,-14 ズズズッ | Sorber los fideos
+# Ha vaciado una torre de cuencos y el cocinero no se lo cree
+El cocinero@924,818,27>775,960: まだ/食{た}べますか！？ | ¿¡Todavía vas a comer más!?
+La chica@180,818>225,985: 魚{さかな}も/食{た}べます！ | ¡También voy a comer pescado!
+? ¿Qué le gusta a la chica?
+= La carne
+- Las verduras
+- Los huevos
+! Dice «肉{にく}が 好{す}きです», «me gusta la carne».
+? Después de tanto ramen, ¿qué quiere?
+= Comer también pescado
+- Beber agua
+- Irse a casa
+! «魚{さかな}も 食{た}べます»: «魚{さかな}» es «pescado» y «も», «también».
+
+@casa|5|t05|La casa abandonada
+# Dos amigos llegan de noche a una casa vieja, con una linterna
+Nana@905,24>545,235: とても/古{ふる}い/家{いえ}/ですね。 | Qué casa tan vieja, ¿verdad?
+Haru@385,55>395,245: 静{しず}か/ですね。 | Qué silencio, ¿eh?
+# Dos ojos brillan en la oscuridad, detrás de una puerta
+*625,585,70,0,v ギィィ | Crujido de una puerta
+Haru@938,480: ドアの/後{うし}ろに/何{なに}か/います！ | ¡Hay algo detrás de la puerta!
+# Se abrazan y gritan
+*70,560,66,0,v ギャー | ¡Aaah!
+Nana@550,468>365,690: とても/大{おお}きい/です！ | ¡Es muy grande!
+# Era un gatito
+Nana@345,856>385,1010: 小{ちい}さい/猫{ねこ}です。 | Es un gato pequeño.
+*395,1215,46,-6 ニャー | Miau
+? ¿Dónde está lo que ven?
+= Detrás de la puerta
+- Encima de la mesa
+- Delante de la ventana
+! Haru dice «ドアの 後{うし}ろに 何{なに}か います»: «後{うし}ろ» es «detrás».
+? ¿Qué era en realidad?
+= Un gato pequeño
+- Un perro grande
+- Un hombre muy viejo
+! «小{ちい}さい 猫{ねこ}» es «gato pequeño».
+
+@domingo|8|t08,t06|¡Llego tarde!
+# Un chico se despierta y mira el reloj con cara de pánico
+Kai@936,20>835,300: もう/八時{はちじ}/です！ | ¡Ya son las ocho!
+# Corre por la calle con una tostada en la boca
+*178,545,76,-14 ダダダッ | Correr a toda velocidad
+Kai@164,20: 学校{がっこう}へ/行{い}きます！ | ¡Voy al colegio!
+# En un tren lleno, sudando
+Kai@938,655>835,915: 次{つぎ}の/駅{えき}で/降{お}ります。 | Me bajo en la próxima estación.
+# El colegio está cerrado y no hay nadie
+Kai@425,658>215,845: 今日{きょう}は/日曜日{にちようび}/です…… | Hoy es domingo…
+*490,770,40,8 カァー | Graznido de un cuervo
+? ¿A qué hora se despierta Kai?
+= A las ocho
+- A las siete
+- A las nueve
+! «八時{はちじ}» son las ocho: «八{はち}» es «ocho» y «時{じ}», la hora.
+? ¿Por qué está cerrado el colegio?
+= Porque es domingo
+- Porque ha llegado de noche
+- Porque se ha equivocado de estación
+! Dice «今日{きょう}は 日曜日{にちようび}です», «hoy es domingo».
+
+@tesoro|10|t10,t09|El tesoro de la capitana
+# Una capitana pirata señala la arena con un mapa en la mano
+La capitana@928,14>705,190: 宝物{たからもの}は/ここに/あります！ | ¡El tesoro está aquí!
+# Un marinero saca un cofre de la arena
+El marinero@216,14>335,120: とても/重{おも}い/です…… | Pesa mucho…
+*405,245,44,0,v ズズッ | Arrastrar algo pesado
+# Abren el cofre y sale una luz
+*250,690,70,-6 ピカーッ | Destello
+El marinero@272,428: わあ！ | ¡Hala!
+# La capitana abraza unas botas viejas y el marinero no se lo cree
+El marinero@926,836,30>822,1040: これが/宝物{たからもの}/ですか！？ | ¿¡Esto es el tesoro!?
+La capitana@690,838: 私{わたし}の/くつです！ | ¡Son mis botas!
+La capitana@565,838>300,945: 高{たか}かった/ですよ。 | Me costaron caras, ¿eh?
+? ¿Qué hay en el cofre?
+= Unas botas de la capitana
+- Mucho oro
+- Otro mapa
+! La capitana dice «私{わたし}の くつです»: «くつ» es «zapatos» o «botas».
+? ¿Qué cuenta ella de su tesoro?
+= Que fue caro
+- Que era de su padre
+- Que fue muy barato
+! «高{たか}かったです» es el pasado de «高{たか}いです»: «era caro».
+
+@boxeo|11|t11|El gran combate
+# Un puñetazo tremendo contra los guantes del rival
+*560,345,120,-8 ドカッ | ¡Zas!
+Dai@535,24>330,185: 行{い}き~ますよ！ | ¡Allá voy!
+# El más pequeño, de rodillas, levanta la mirada
+Taro@720,458>735,815: もう一度{いちど}/お願{ねが}いします！ | ¡Otra vez, por favor!
+# Su rival le tiende el guante
+Dai@552,462>340,565: じゃ、/立{た}って/ください。 | Entonces, levántate.
+# Están en el salón de casa y su madre los mira enfadada
+La madre@553,850,28>345,925: ご飯{はん}/ですよ！ | ¡A comer!
+La madre@232,848,28>300,925: 手{て}を/洗{あら}って/ください！ | ¡Lavaos las manos!
+? ¿Dónde están en realidad?
+= En el salón de su casa
+- En un gimnasio
+- En el colegio
+! En la última viñeta se ven el sofá, la tele y su madre, que les avisa de que está la comida: «ご飯{はん}ですよ».
+? ¿Qué les pide su madre?
+= Que se laven las manos
+- Que se levanten
+- Que hagan la comida
+! «手{て}を 洗{あら}って ください» es «lavaos las manos, por favor». «立{た}って ください», «levántate», lo dice Dai.
+
+@fuji|13|t13|El camino del maestro
+# Un maestro muy viejo señala el monte Fuji con su bastón
+El maestro@742,24>628,405: 富士山{ふじさん}に/登{のぼ}った ことが/ありますか。 | ¿Has subido alguna vez al monte Fuji?
+# Su alumna aprieta el puño
+Sora@372,325: いいえ、/一度{いちど}も/ありません。 | No, ni una sola vez.
+# Sube entre la nieve y el viento
+*690,690,74,-10 ゴォォ | Viento muy fuerte
+Sora@936,612>845,905: とても/寒{さむ}く/なりました！ | ¡Se ha puesto a hacer mucho frío!
+# Arriba la espera el maestro, sentado con un té junto a un autobús
+El maestro@425,612>372,845: 私{わたし}は/バスで/来{き}ました。 | Yo he venido en autobús.
+Sora@205,765>150,1035: えっ！ | ¿¡Qué!?
+? ¿Había subido Sora antes al monte Fuji?
+= No, nunca
+- Sí, una vez
+- Sí, muchas veces
+! Responde «一度{いちど}も ありません», «ni una sola vez».
+? ¿Cómo ha llegado el maestro?
+= En autobús
+- A pie, por otro camino
+- En tren
+! Dice «バスで 来{き}ました», «he venido en autobús».
+
+@robot|16|t16|La llave perdida
+# Una piloto grita delante de su nave
+Yuki@936,16>765,330: かぎを/なくして/しまった！ | ¡He perdido la llave!
+# Un robot examina una mesa con una luz
+El robot@245,14>268,140: 机{つくえ}の 上{うえ}には/ありません。 | Encima de la mesa no está.
+*380,350,44,-5 ピピピ | Sonido del robot
+# La piloto lo revuelve todo
+Yuki@150,416>195,560: ない、/ない！ | ¡No está, no está!
+*335,728,44,-8 ガサガサ | Revolver cosas
+# El robot señala la llave en el bolsillo de la piloto
+Yuki@745,792>600,900: どこに/あるの？ | ¿Dónde está?
+El robot@205,790>235,935: ポケットに/入{はい}って/いますよ。 | Está en su bolsillo.
+? ¿Qué ha perdido Yuki?
+= Una llave
+- El teléfono
+- Una cartera
+! «かぎを なくして しまった» es «he perdido la llave».
+? ¿Dónde estaba?
+= En su bolsillo
+- Encima de la mesa
+- Dentro de una caja
+! El robot dice «ポケットに 入{はい}って いますよ», «está metida en el bolsillo».
+
+@dragon|18|t18|El dragón del pueblo
+# Un dragón enorme baja hacia un pueblo y todos huyen
+Un vecino@915,26>800,330: 竜{りゅう}だ！ | ¡Un dragón!
+Otro vecino@170,26>105,255: 逃{に}げろ！ | ¡Huid!
+*330,360,84,-6 ゴォォッ | Viento muy fuerte
+# Una chica le corta el paso con un bastón
+Rin@850,474>765,655: 止{と}まれ！ | ¡Alto!
+Rin@655,474>722,655: 来{く}るな！ | ¡No te acerques!
+# El ojo del dragón, justo delante de ella
+*455,580,60,0,v グルル | Gruñido
+El dragón@118,474: あの…… | Perdone…
+# El dragón le devuelve su sombrero con una sonrisa
+El dragón@536,842>290,980: 帽子{ぼうし}を/忘{わす}れ~ましたよ。 | Se ha dejado el sombrero.
+? ¿Qué le grita Rin al dragón?
+= Que no se acerque
+- Que la ayude
+- Que se lleve el sombrero
+! «来{く}るな» es una prohibición: «¡no vengas!». También dice «止{と}まれ», «¡alto!».
+? ¿A qué había venido el dragón?
+= A devolverle el sombrero
+- A quemar el pueblo
+- A pedirle comida
+! Dice «帽子{ぼうし}を 忘{わす}れましたよ», «se ha dejado el sombrero».

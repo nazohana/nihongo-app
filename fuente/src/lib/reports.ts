@@ -7,6 +7,7 @@ import { doc, setDoc, type Firestore } from 'firebase/firestore/lite'
 import type { Result } from '../components/Quiz'
 import { fillBlank, toPlain } from './furigana'
 import { refKey } from './store'
+import { mangaById } from './mangas'
 import { talkById } from './talks'
 import type { Activity } from './types'
 
@@ -35,6 +36,7 @@ function titleOf(a: Activity): string {
   if (a.kind === 'match') return `${label}: ${a.items.map((x) => flat(x.answer)).join(' · ')}`
   if (a.kind === 'song') return `${label}: ${flat(a.song.title)} · ${flat(a.find.shown)}`
   if (a.kind === 'talk') return `${label}: ${talkById(a.talk)?.title ?? a.talk}`
+  if (a.kind === 'manga') return `${label}: ${mangaById(a.manga)?.title ?? a.manga}`
   return a.prompt ? `${label}: ${gap(a.prompt)}` : label
 }
 /** Lo que hace falta para revisarla sin buscarla en la app */
@@ -52,8 +54,8 @@ function detailOf(a: Activity, r: Result, test: string): string {
   else if (a.kind === 'match') lines.push(['Se respondió', r.order?.map(flat).join(' / ')], ['La app da por buena', a.items.map((x) => flat(x.answer)).join(' / ')])
   else if (a.kind === 'sequence') lines.push(['Se respondió', r.order?.join(' / ')], ['La app da por buena', a.steps.join(' / ')])
   else if (a.kind === 'game') lines.push(['Se respondió', r.order?.join(' / ')], ['La app da por buena', JSON.stringify('goal' in a.play ? a.play.goal : '')])
-  else if (a.kind === 'talk') lines.push(
-    ['Conversación', talkById(a.talk)?.lines.map((l) => flat(l.jp)).join(' / ')],
+  else if (a.kind === 'talk' || a.kind === 'manga') lines.push(
+    a.kind === 'talk' ? ['Conversación', talkById(a.talk)?.lines.map((l) => flat(l.jp)).join(' / ')] : ['Manga', a.manga],
     ...a.steps.flatMap((s, i): [string, string][] => { const o = s.options[+(r.order?.[i] ?? -1)]; return !o || o.correct ? [] : [[s.q, `se respondió «${o.text}»; la app da por buena «${s.options.find((x) => x.correct)!.text}»`]] }),
   )
   const images = a.kind === 'choice' || a.kind === 'write' || a.kind === 'order' ? a.images : undefined

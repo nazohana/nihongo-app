@@ -1,6 +1,4 @@
 import { useEffect } from 'react'
-import { MANGA } from '../data/manga'
-import { MANGA2 } from '../data/manga2'
 import { SONGS } from '../data/songs'
 import { useBack } from '../lib/back'
 import { OWNER, OWNER_EMAIL } from '../lib/owner'
@@ -10,9 +8,6 @@ import { REMINDERS_ON } from '../lib/reminders'
 import { Rules } from './Rules'
 import './terms.css'
 
-/** Créditos de las viñetas de otros autores, sin repetir. Su licencia obliga a citarlos, y en los ejercicios no salen */
-const PANELS = [...new Set([...MANGA, ...MANGA2].flatMap((m) => m.credit?.replace(/ Viñeta recortada\.$/, '') ?? []))]
-const license = (id: string, name: string) => <a className="link" href={`https://creativecommons.org/licenses/${id}/4.0/deed.es`} target="_blank" rel="noopener noreferrer">{name}</a>
 
 /** Al cambiar el texto, cambia también la fecha */
 const UPDATED = '2 de enero de 2027'
@@ -55,8 +50,7 @@ export function Terms({ onClose }: { onClose: () => void }) {
           <p>El nombre Nekongo, el diseño, los textos y las ilustraciones propias de la aplicación están reservados. Las viñetas, voces y demás materiales de terceros pertenecen a sus autores y se utilizan según sus licencias; sus créditos están justo debajo.</p>
           <h4>Créditos</h4>
           <p>Voces de las conversaciones y de la escucha del Test JLPT: VOICEVOX:四国めたん, VOICEVOX:波音リツ, VOICEVOX:玄野武宏 y VOICEVOX:青山龍星. Voces del sonido de subir de nivel: VOICEVOX:玄野武宏, VOICEVOX:剣崎雌雄, VOICEVOX:雀松朱司 y VOICEVOX:波音リツ.</p>
-          <p>Viñetas de manga de otros autores, recortadas para los ejercicios, con licencia {license('by', 'CC BY 4.0')} o {license('by-nc', 'CC BY-NC 4.0')}, según se indica. Las demás viñetas son propias y están dibujadas con IA.</p>
-          <ul>{PANELS.map((c) => <li key={c}>{c}</li>)}</ul>
+          <p>Las viñetas de manga, con sus historias y sus personajes, son propias y están dibujadas con IA.</p>
           <p>Canciones, en grabaciones propias:</p>
           <ul>{SONGS.map((s) => <li key={s.id}>«{toPlain(s.title)}». {s.credit} Voz: {s.voice}.</li>)}</ul>
 

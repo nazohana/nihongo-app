@@ -4,6 +4,7 @@ import { VOCAB } from '../data/vocab'
 import { conflictsIn, homeOf } from '../data/games'
 import { describeGame, gamePics, gameById, sortGame } from './games'
 import { toKana, toPlain } from './furigana'
+import { mangaSrc } from './mangas'
 import { pick, pickFresh, random, shuffle } from './random'
 import { tokenize } from './words'
 import type { Activity, Focus, ItemRef, KanjiChar, VocabWord } from './types'
@@ -279,12 +280,12 @@ export function kanjiGap(k: KanjiChar, all: KanjiChar[], ref: (k: KanjiChar) => 
 }
 /** ¿Cuenta para la mitad con imagen de cada test? Lleva alguna ilustración o viñeta y no es un minijuego: esos van aparte. El karaoke se escucha con el dibujo de la canción en la cabecera. */
 export const isIllustrated = (a: Activity) =>
-  a.kind === 'match' || a.kind === 'sequence' || a.kind === 'talk' || (a.kind === 'song' && a.listenFirst) || ((a.kind === 'write' || a.kind === 'order') && !!a.images) || (a.kind === 'choice' && !!(a.images || a.panel || a.options.some((o) => o.img)))
+  a.kind === 'match' || a.kind === 'sequence' || a.kind === 'talk' || a.kind === 'manga' || (a.kind === 'song' && a.listenFirst) || ((a.kind === 'write' || a.kind === 'order') && !!a.images) || (a.kind === 'choice' && !!(a.images || a.panel || a.options.some((o) => o.img)))
 /** Ilustradas que lleva todo test: la mitad, contando los letreros (lib/signs.ts) y sin contar el minijuego. En el Test JLPT, una de cada tres, y las reparte PIC_PLAN (data/jlpt/pics.ts). */
 export const minPics = (n: number) => Math.ceil(n * 0.5)
 /** Viñetas que se ven en una actividad, con las de las opciones */
 export const picturesOf = (a: Activity): string[] => [...new Set([
-  ...('images' in a && a.images ? a.images : []), ...(a.kind === 'game' ? gamePics(a) : []), ...(a.kind === 'match' ? a.items.map((x) => x.img) : []), ...(a.kind === 'talk' ? [a.pic, ...a.steps.flatMap((s) => s.options.map((o) => o.img))] : []), ...(a.kind === 'choice' ? [a.panel?.src, ...a.options.map((o) => o.img)] : []),
+  ...('images' in a && a.images ? a.images : []), ...(a.kind === 'game' ? gamePics(a) : []), ...(a.kind === 'match' ? a.items.map((x) => x.img) : []), ...(a.kind === 'talk' ? [a.pic, ...a.steps.flatMap((s) => s.options.map((o) => o.img))] : []), ...(a.kind === 'manga' ? [mangaSrc(a.manga)] : []), ...(a.kind === 'choice' ? [a.panel?.src, ...a.options.map((o) => o.img)] : []),
 ].filter((x): x is string => !!x))]
 /** Con esta palabra sale siempre el minijuego de llevar cosas a su sitio */
 export const hasHome = (plain: string) => !!WORD_PICS[plain]?.every((img) => homeOf(plain, [img]))

@@ -6,7 +6,7 @@ import { clipTime, playClip, recordedRate, stopClip } from '../lib/songAudio'
 import { getSettings } from '../lib/store'
 import { moodImg } from '../data/spirits'
 import { talkById, talkClip, talkSound, type Talk } from '../lib/talks'
-import type { Activity } from '../lib/types'
+import type { Activity, TalkStep } from '../lib/types'
 import { usePageActive } from './Pager'
 import { SELECT_MS, type ActProps } from './Quiz'
 import { Icon } from './ui'
@@ -19,7 +19,6 @@ type A = Extract<Activity, { kind: 'talk' }>
 /** Chat con las notas de voz de dos personas. Tras cada parte, el gato pregunta y se elige la respuesta; al final cuenta como una sola pregunta. */
 export function TalkAct({ a, result, onAnswer }: ActProps<A>) {
   const active = usePageActive()
-  const under = useContext(RomajiOn)
   const t = talkById(a.talk)!
   const [picks, setPicks] = useState<number[]>(() => (result?.order ?? []).map(Number))
   const [picked, setPicked] = useState<number | null>(null)
@@ -78,7 +77,7 @@ export function TalkAct({ a, result, onAnswer }: ActProps<A>) {
       {a.pic && <figure className="talk-scene"><Panels images={[a.pic]} /><figcaption>{t.title}</figcaption></figure>}
       <div className="talk">
         {a.steps.slice(0, done ? a.steps.length : at + 1).map((s, i) => {
-          const pick = i < at ? s.options[picks[i]] : undefined, ok = !!pick && (pick.correct || !!result?.fixed)
+          const pick = i < at ? s.options[picks[i]] : undefined
           return (
             <div key={i} className="talk-part" ref={i === at || (done && i === a.steps.length - 1) ? last : undefined}>
               {t.lines.slice(from(i), s.to).map((_, k) => <Voice key={k} t={t} i={from(i) + k} read={!!a.read} open={!!pick} now={now} onPlay={() => play(from(i) + k, from(i) + k + 1)} onStop={stop} />)}
@@ -89,24 +88,34 @@ export function TalkAct({ a, result, onAnswer }: ActProps<A>) {
                 </div>
               )}
               {!pick && failed && <p className="muted" role="status">No se ha podido cargar el audio. Vuelve a pulsarlo o elige «No puedo escuchar».</p>}
-              {/* La pregunta, en una tarjeta centrada entre las dos personas; al responder, guarda dentro la respuesta */}
-              <div className="talk-ask">
-                <img className="talk-cat" src={moodImg('neko')} alt="" draggable={false} />
-                <p className="talk-q">{s.q}</p>
-                {pick && <div className={`talk-reply ${ok ? 'ok' : 'bad'}`}>{pick.img && <Pic id={pick.img} />}<span>{pick.text}</span><b role="img" aria-label={ok ? 'Correcto' : 'Incorrecto'}>{ok ? '✓' : '✗'}</b></div>}
-                {pick && !ok && <p className="talk-why"><strong>{s.options.find((o) => o.correct)!.text}.</strong> <Words text={under ? s.why : withRomaji(s.why)} revealed /></p>}
-              </div>
-              {!pick && (
-                <div className={`options talk-options ${s.options[0].img ? 'pics named' : ''}`}>
-                  {s.options.map((o, k) => (
-                    <button key={k} className={`card ${picked === k ? 'selected' : ''}`} onClick={() => choose(k)}>{o.img && <Pic id={o.img} />}{o.img ? <span className="pic-name">{o.text}</span> : o.text}</button>
-                  ))}
-                </div>
-              )}
+              <Ask s={s} pick={i < at ? picks[i] : undefined} fixed={result?.fixed} picked={picked} onPick={choose} />
             </div>
           )
         })}
       </div>
+    </>
+  )
+}
+
+/** La pregunta del gato, en una tarjeta centrada, con sus opciones debajo; al responder, guarda dentro la respuesta. `pick`: la elegida, ya corregida; `picked`: la que se acaba de tocar */
+export function Ask({ s, pick: n, fixed, picked, onPick }: { s: TalkStep; pick?: number; fixed?: boolean; picked: number | null; onPick: (i: number) => void }) {
+  const under = useContext(RomajiOn)
+  const pick = n === undefined ? undefined : s.options[n], ok = !!pick && (pick.correct || !!fixed)
+  return (
+    <>
+      <div className="talk-ask">
+        <img className="talk-cat" src={moodImg('neko')} alt="" draggable={false} />
+        <p className="talk-q">{s.q}</p>
+        {pick && <div className={`talk-reply ${ok ? 'ok' : 'bad'}`}>{pick.img && <Pic id={pick.img} />}<span>{pick.text}</span><b role="img" aria-label={ok ? 'Correcto' : 'Incorrecto'}>{ok ? '✓' : '✗'}</b></div>}
+        {pick && !ok && <p className="talk-why"><strong>{s.options.find((o) => o.correct)!.text}.</strong> <Words text={under ? s.why : withRomaji(s.why)} revealed /></p>}
+      </div>
+      {!pick && (
+        <div className={`options talk-options ${s.options[0].img ? 'pics named' : ''}`}>
+          {s.options.map((o, k) => (
+            <button key={k} className={`card ${picked === k ? 'selected' : ''}`} onClick={() => onPick(k)}>{o.img && <Pic id={o.img} />}{o.img ? <span className="pic-name">{o.text}</span> : o.text}</button>
+          ))}
+        </div>
+      )}
     </>
   )
 }
