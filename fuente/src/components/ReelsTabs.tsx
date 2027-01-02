@@ -17,7 +17,7 @@ function ReelsTip() {
   return <div role="status">{on && !over && <p className="feed-tip">Estás en ruta. Cambia a <b>Libre</b> si quieres ver de todo</p>}</div>
 }
 
-/** Las dos pestañas de los Reels. La de la Ruta lleva lo que se ha hecho de la carta que toca, con el mismo círculo verde que su marco en el mapa. Al lado, los chips que filtran «Libre»; toda la fila se desliza en horizontal */
+/** Las dos pestañas de los Reels. La de la Ruta lleva siempre, también en «Libre», lo que se ha hecho de la carta que toca, con el mismo círculo verde que su marco en el mapa. Al lado, los chips que filtran «Libre»; toda la fila se desliza en horizontal */
 export function ReelsTabs({ mode, seen, onChoose, picked, onPick, done, total }: { /** Chips elegidos */ picked: ReelFilter[]; onPick: (id: ReelFilter) => void; mode: ReelsMode; /** Se están viendo */ seen: boolean; onChoose: (mode: ReelsMode) => void; done: number; total: number }) {
   const row = useRef<HTMLDivElement>(null), touched = useRef<ReelFilter>(undefined)
   // Al pasar a «Libre» las pestañas encogen: el chip que se ha tocado se queda a la vista. Y al volver a «En ruta», la fila vuelve al principio
@@ -33,7 +33,7 @@ export function ReelsTabs({ mode, seen, onChoose, picked, onPick, done, total }:
     <div className="feed-top" ref={row}>
     <div className="feed-tabs" role="group" aria-label="Qué reels ver">
       {NAMES.map(([id, name]) => {
-        const on = id === mode, ring = on && id === 'ruta' && total > 0
+        const on = id === mode, ring = id === 'ruta' && total > 0
         return (
           <button key={id} className={on ? 'on' : ''} aria-pressed={on} onClick={() => onChoose(id)}>
             {ring && <svg viewBox="0 0 20 20" aria-hidden><circle cx="10" cy="10" r="7.5" />{done > 0 && <circle className="ring-done" cx="10" cy="10" r="7.5" style={{ strokeDashoffset: 47.2 * (1 - done / total) }} />}</svg>}
