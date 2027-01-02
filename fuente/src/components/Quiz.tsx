@@ -62,7 +62,6 @@ import { showSnack } from './Snackbar'
 import { layerOf, pauseAnimo, resultAnimo, sceneOf, streakAnimo, type Scene } from '../lib/animos'
 import { pausesOf } from '../lib/pauses'
 import { testTheory } from '../lib/theory'
-import { TRAVEL } from '../data/topics/t00'
 import { romajiGivesAway } from '../lib/romaji'
 import { readingOf, withRomaji } from '../lib/sayRomaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
@@ -125,8 +124,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
   const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? spec.activities.map((x, i) => (spec.saved?.results[i] ? x : noAlt([x])[0])) : spec.activities))
   const audioOff = useAudioOff()
-  // Las frases para viajar llevan siempre su pronunciación: son para quien no sabe leer japonés
-  const romaji = useContext(RomajiOn) || spec.scope.startsWith(TRAVEL)
+  const romaji = useContext(RomajiOn)
   const saved = spec.saved
   const [idx, setIdx] = useState(saved?.idx ?? 0)
   /** Resultado de cada pregunta ya respondida (para poder volver a verlas con swipe). */

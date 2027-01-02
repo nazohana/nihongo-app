@@ -146,7 +146,7 @@ export const TESTS = {
   juegoKanji: () => first(knownKanji(), DRAG, 'Kanji'),
   juegoPalabra: () => first(vocabUnits(knownWords(hasPic)), DRAG, 'Vocabulario'),
   juego: lessonGame,
-  juegoViaje: () => { const p = toPill(travelGame([], (x) => (toPill(x, TRAVEL_NAME) ? x : null)), TRAVEL_NAME); return p && { ...p, romaji: true as const } },
+  juegoViaje: () => toPill(travelGame([], (x) => (toPill(x, TRAVEL_NAME) ? x : null)), TRAVEL_NAME),
   portadaHira: cover('hira', 'Hiragana'),
   portadaKata: cover('kata', 'Katakana'),
   portadaKanji: cover('kanji', 'Kanji'),
@@ -161,5 +161,5 @@ export const TESTS = {
   escucha: () => (isAudioOff() ? undefined : Math.random() < .5 ? inLesson('grammar', ['listen']) : first(vocabUnits(knownWords((w) => size(w.jp) <= 9)), ['listen'], 'Vocabulario')),
   // Unas veces toca escribir en vez de elegir: entonces, otra
   vineta: () => { const subs = knownLessons(); for (let i = 0; i < TRIES; i++) { const p = subs.length ? toPill(storyFor(focusOf(subs)), STORIES) : undefined; if (p) return p } },
-  viaje: () => { const p = first(grammarUnits(topicsOf('viaje').flatMap((t) => t.subtopics).filter((s) => s.id.startsWith(TRAVEL))), ['picSay', 'toPic', 'say'], TRAVEL_NAME); return p && { ...p, romaji: true as const } },
+  viaje: () => first(grammarUnits(topicsOf('viaje').flatMap((t) => t.subtopics).filter((s) => s.id.startsWith(TRAVEL))), ['picSay', 'toPic', 'say'], TRAVEL_NAME),
 }
