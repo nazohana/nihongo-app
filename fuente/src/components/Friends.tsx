@@ -98,6 +98,7 @@ export function PersonSheet({ person, place, duel, onClose }: { person: Person; 
   useEffect(() => {
     if (duel) return
     let live = true
+    if (!friend) void refresh().catch(() => {}) // puede haber contestado, o haberme invitado, hace un momento
     void sinceOf(person.uid).then((m) => { if (live) setSince(m) }, () => {})
     if (got.length) { markFloated(got); seeGreetings(person.uid) }
     return () => { live = false }

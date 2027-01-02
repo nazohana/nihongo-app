@@ -68,10 +68,11 @@ export function inviteInfo(p: Ledger) {
 /** Pasa por invita.html, que da la vista previa en WhatsApp y abre la app con ?amigo=. Los enlaces directos de antes siguen valiendo. */
 export const inviteUrl = (home: string, code: string) => `${home}invita.html?${PARAM}=${code}`
 
-/** Quién me invitó, mis identificadores y cuántos amigos míos han llegado; `known`, los de mis amigos: los que he invitado y quien me invitó (ranking) */
+/** Quién me invitó, mis identificadores, `invited` (los de quienes han entrado con mi enlace) y cuántos son; `known`, los de mis amigos: los que he invitado y quien me invitó (ranking) */
 export function inviteLinks(p: Ledger) {
   const [de, yo] = after(p, BY)[0]?.split('/') ?? []
-  return { by: de && yo ? { de, yo } : null, mine: after(p, ME).slice(0, 10), friends: after(p, FRIEND).length, known: [...new Set([...after(p, FRIEND), ...(de ? [de] : [])])] }
+  const invited = after(p, FRIEND)
+  return { by: de && yo ? { de, yo } : null, mine: after(p, ME).slice(0, 10), invited, friends: invited.length, known: [...new Set([...invited, ...(de ? [de] : [])])] }
 }
 const SEEN = 'amigo/'
 /** Amigos cuyas perlas han llegado solas y aún no se han celebrado */
