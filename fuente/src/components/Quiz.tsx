@@ -67,6 +67,7 @@ import { pausesOf } from '../lib/pauses'
 import { RUN } from '../lib/pill'
 import { pick } from '../lib/random'
 import { CHEER, PRAISE, SHOWN, SHOWN_GAME } from './MiniPill'
+import { SunRays } from './SunRays'
 import { SwipeUp } from './SwipeUp'
 import { testTheory } from '../lib/theory'
 import { romajiGivesAway } from '../lib/romaji'
@@ -156,11 +157,11 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const head = useRef<HTMLElement>(null)
   useLayoutEffect(() => {
     const el = head.current
-    if (!tall || !el) return
+    if (!el) return
     const watch = new ResizeObserver(() => el.parentElement!.style.setProperty('--quiz-head', `${el.offsetHeight}px`))
     watch.observe(el)
     return () => watch.disconnect()
-  }, [tall])
+  }, [])
   /** El test ya está guardado y la pantalla de resultado está entrando */
   const [ending, setEnding] = useState(false)
   /** Gato del resultado, al azar */
@@ -420,8 +421,12 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     if (jlptLevel) return <JlptEnd level={jlptLevel} parts={parts.current} gained={gained} onExit={leave} onShare={() => setSharing(true)} />
     const pct = Math.round((score / total) * 100)
     return (
+      <>
+        <SunRays />
         <div className="quiz-body result">
-          {scene && <><Animo scene={scene} mute until={resultMusicMs(layerOf(scene))} /><p className="result-line">{scene.line}</p></>}
+          {scene && <Animo scene={scene} mute until={resultMusicMs(layerOf(scene))} />}
+          <div className="result-card">
+          {scene && <p className="result-line">{scene.line}</p>}
           <h2>{score} / {total} correctas</h2>
           <div className="result-kpis">
             <div><b>{testTime(gained.seconds)}</b><small>Tiempo de estudio</small></div>
@@ -433,8 +438,10 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
           {isTorii(spec.scope) && (score / total >= TORII_PCT / 100
             ? <div className="exam-banner pass">¡Un {pct}%! Has cruzado el torii.</div>
             : <div className="exam-banner fail">Has sacado un {pct}%. Para cruzar el torii necesitas un {TORII_PCT}%: repasa y vuelve a intentarlo.</div>)}
+          </div>
           <div className="result-cta">{spec.exam && <button className="btn" onClick={() => setSharing(true)}>Compartir</button>}<button className="btn primary" onClick={leave}>{spec.duel || after.steps.length ? 'Continuar' : '¡A por mi premio!'}</button></div>
         </div>
+      </>
     )
   }
 
@@ -473,7 +480,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   }
 
   return (
-    <div className={`quiz ${ending ? '' : 'as-reel'} ${tall ? 'tall' : ''}`} style={ending ? undefined : tall ? { ...back, '--trama': back.backgroundImage } as CSSProperties : back}>
+    <div className={`quiz ${ending ? '' : 'as-reel'} ${tall ? 'tall' : ''} ${ending && !jlptLevel ? 'sunny' : ''}`} style={ending ? undefined : tall ? { ...back, '--trama': back.backgroundImage } as CSSProperties : back}>
       <header ref={head} className={`quiz-head ${ending ? 'ending' : ''}`}>
         <button className="icon-btn" onClick={ending ? onExit : exit} aria-label="Salir">✕</button>
         <div className="bar"><div style={{ width: `${(plan.topics ? placementBar(plan.topics, ending ? total : idx) : idx / total) * 100}%` }} /></div>
