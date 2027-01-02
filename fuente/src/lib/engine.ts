@@ -795,10 +795,11 @@ const gConj: Record<string, Gen> = {
       explanation: cnote(r, model), refs: [r],
     }
   },
+  /** Sin decir de qué palabra viene hasta corregir: al compararlas se ve la forma */
   name({ ref: r }: Unit & { src: 'conj' }) {
     const model = conjugateTo(r.base, r.form)!
     return {
-      kind: 'choice', label: '¿Qué forma es?', prompt: model, promptLang: 'ja', context: `Viene de ${toPlain(r.base)} (${r.es})`,
+      kind: 'choice', label: '¿Qué forma es?', prompt: model, promptLang: 'ja',
       options: shuffle([{ text: formTitle(r.form), lang: 'es', correct: true }, ...otherForms(r, model).map((f) => ({ text: formTitle(f.id), lang: 'es' as const, correct: false, why: cnote(r, f.jp, f.id) }))]),
       explanation: cnote(r, model), refs: [r],
     }

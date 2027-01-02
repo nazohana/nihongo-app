@@ -180,6 +180,9 @@ export const markable = (refs: ItemRef[], text: string, lang: string) => lang !=
 export function contextOf(a: Extract<Activity, { kind: 'choice' | 'write' }>) {
   const es = a.context ?? (a.kind === 'choice' ? a.hint : undefined)
   if (es && a.promptLang === 'ja') return { jp: a.prompt, es }
+  const conj = a.refs[0]?.src === 'conj' ? a.refs[0] : undefined
+  // «¿Qué forma es?»: la respuesta no es lo que significa
+  if (conj && a.promptLang === 'ja') return { jp: a.prompt, es: conj.es }
   const ok = a.kind === 'choice' ? a.options.find((o) => o.correct) : undefined
   if (a.promptLang === 'ja' && ok?.lang === 'es') return { jp: a.prompt, es: ok.text }
   if (a.promptLang === 'es' && ok?.lang === 'ja') return { jp: ok.text, es: a.prompt }

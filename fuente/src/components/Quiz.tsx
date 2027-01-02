@@ -62,6 +62,7 @@ import { Theory } from './Theory'
 import { FlagButton, ReportSheet } from './Report'
 import { showSnack } from './Snackbar'
 import { layerOf, reelScene, resultAnimo, sceneMs, sceneOf, streakAnimo, type Scene } from '../lib/animos'
+import { conjugateTo } from '../lib/conjugate'
 import { RUN } from '../lib/pill'
 import { pick } from '../lib/random'
 import { CHEER, PRAISE, SHOWN, SHOWN_GAME } from './MiniPill'
@@ -595,6 +596,8 @@ export type ActProps<K> = { a: K; result: Result | null; onAnswer: (ok: boolean,
 /** Sello que «cae» sobre la opción validada. */
 export const Stamp = ({ ok }: { ok: boolean }) => <span className={`stamp ${ok ? 'stamp-ok' : 'stamp-bad'}`} aria-hidden><span>{ok ? '✓' : '✗'}</span></span>
 
+/** Se pregunta por una palabra ya conjugada, qué forma es o de cuál viene: su ayuda, que lo dice, espera a la respuesta */
+const isForm = ({ refs: [r], prompt }: Activity & { kind: 'choice' }) => r?.src === 'conj' && conjugateTo(r.base, r.form) === prompt
 /** Lo que se ve la card seleccionada antes de comprobar la respuesta */
 export const SELECT_MS = 300
 function ChoiceAct({ a, result, mute, onAnswer }: ActProps<Extract<Activity, { kind: 'choice' }>> & { /** «No puedo escuchar», bajo los botones */ mute?: ReactNode }) {
@@ -653,7 +656,7 @@ function ChoiceAct({ a, result, mute, onAnswer }: ActProps<Extract<Activity, { k
         </div>
       ) : a.prompt && !titled && (!a.hidePrompt || result) && (
         <div className={`prompt ${a.promptLang === 'ja' ? 'prompt-ja' : ''} ${a.prompt.length <= 2 ? 'prompt-big' : ''}`}>
-          {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} ctx={ctx} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}
+          {canMark ? <Words text={a.prompt} blank={result ? undefined : ''} revealed={!!result} secret={!result && isForm(a)} ctx={ctx} /> : a.promptLang === 'ja' ? <Ja text={a.prompt} blank={result ? undefined : ''} /> : a.prompt}
           {a.promptLang === 'ja' && !a.speak && !a.clip && !a.muted && (!!result || !gapped || gapParts(a.prompt).length > 0) && <button className="mini-play" onClick={() => (gapped && !result ? speakGap : speak)(a.prompt)} aria-label="Escuchar"><Icon name="audio" size={22} /></button>}
         </div>
       )}

@@ -70,8 +70,6 @@ export function headline(label: string, prompt: string, ja: boolean, context?: s
   // Una historieta: lo que se pregunta es la frase, y su nombre puede dar la respuesta
   if (panels && ja && prompt) return { title: prompt, titleJa: true, prompt: '' }
   if (/^Lectura|^¿Cómo se lee «/.test(label)) return { title: '¿Cómo se lee?', prompt, context }
-  const from = /^Viene de (\S+) \((.*)\)$/.exec(context ?? '')
-  if (from) return { title: `Viene de ${from[1]}, «${shortEs(from[2].replace(/ \(.*$/, ''))}». ${label}`, prompt }
   if (context && /^(Conjuga: |Elige la )/.test(label)) return { title: `${label.replace('Conjuga: ', 'Elige la ')} de «${shortEs(context)}»`, prompt }
   return { title: label, prompt, context }
 }
