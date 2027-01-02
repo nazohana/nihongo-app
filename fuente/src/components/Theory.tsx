@@ -9,7 +9,7 @@ import './theory.css'
 const Mixed = ({ text }: { text: string }) => (text.includes('{') ? <Ja text={text} /> : <Es text={text} />)
 
 /**
- * Un párrafo de teoría con dos ejemplos, entre dos preguntas: solo se lee y se pasa de largo, sin nada que elegir. En los Reels se desliza hacia arriba; en los tests, de lado.
+ * Un párrafo de teoría con dos ejemplos, entre dos preguntas: solo se lee y se pasa de largo, sin nada que elegir. En los Reels y en los tests se desliza hacia arriba.
  * onNext: en los tests. El aviso de abajo también se puede tocar, para quien use teclado, ratón o lector de pantalla.
  */
 export function Theory({ note, zone, on, onNext }: { note: Note; /** La de la carta de la Ruta */ zone?: string; /** Es la que se ve */ on: boolean; onNext?: () => void }) {

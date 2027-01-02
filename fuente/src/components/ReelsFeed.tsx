@@ -1,3 +1,4 @@
+import { useIdle } from '../lib/idle'
 import { useView } from '../lib/usage'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { StartQuiz } from '../App'
@@ -34,8 +35,6 @@ const MORE = 6, AHEAD = 3
 const UPS = 5
 /** Lo que se ve la celebración del día antes de que salga su pieza */
 const PARTY_MS = 4500
-/** Parado este tiempo en un reel sin responder, sale el aviso de deslizar */
-const IDLE_MS = 5000
 
 /** Una de la carta de la Ruta que se prueba, si le toca (trialStep) */
 let trial: { step: Step; hard: number; draw: () => Pill | undefined } | undefined
@@ -185,20 +184,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute, onLevel }: { /*
     return () => removeEventListener('keydown', onKey)
   }, [seen])
 
-  /** Quien se queda parado ve cómo seguir. Deslizar, tocar o una tecla lo quitan y vuelven a contar */
-  const [idle, setIdle] = useState(false)
-  useEffect(() => {
-    if (!seen) return
-    const el = box.current!
-    let t = 0
-    const again = () => { clearTimeout(t); setIdle(false); t = window.setTimeout(() => setIdle(true), IDLE_MS) }
-    again()
-    el.addEventListener('scroll', again, { passive: true })
-    // Las piezas de los minijuegos no dejan pasar el toque: se escucha antes que ellas
-    addEventListener('pointerdown', again, true)
-    addEventListener('keydown', again)
-    return () => { clearTimeout(t); setIdle(false); el.removeEventListener('scroll', again); removeEventListener('pointerdown', again, true); removeEventListener('keydown', again) }
-  }, [seen])
+  const [idle] = useIdle(box, seen)
 
   /** La respuesta que completa el día lo celebra en la barra de arriba, y la pieza sale después */
   const party = useRef(0)

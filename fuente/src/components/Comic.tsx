@@ -1,18 +1,20 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
 import { speak, stopSpeaking } from '../lib/speech'
+import { quizPattern } from '../lib/quizLook'
 import type { Comic } from '../lib/stories'
 import { NoSound } from './NoSound'
 import { Pager } from './Pager'
 import { Icon, TranslateBtn } from './ui'
 import { Pic } from './VisualActs'
 import { hideWordTip, Words } from './Words'
+import './quiz-reel.css'
 import './comic.css'
 
-/** Lo que se lee antes de un quiz, página a página: barra con título y progreso, páginas que se deslizan y botones */
-export function PageReader({ title, count, next, last, scroll, onExit, onDone, render }: {
+/** Lo que se lee antes de un quiz, página a página, sobre la misma trama que sus preguntas: barra con título y progreso, páginas que se deslizan y botones */
+export function PageReader({ scope, title, count, next, last, scroll, onExit, onDone, render }: {
   /** En un solo pergamino, en vez de páginas sueltas */ scroll?: boolean
-  title: string; count: number; /** Botón para seguir */ next: string; /** Botón de la última */ last: string
+  scope: string; title: string; count: number; /** Botón para seguir */ next: string; /** Botón de la última */ last: string
   onExit: () => void; onDone: () => void; render: (i: number, active: boolean) => ReactNode
 }) {
   const [view, setView] = useState(0)
@@ -22,7 +24,7 @@ export function PageReader({ title, count, next, last, scroll, onExit, onDone, r
   const leave = (f: () => void) => () => { stopSpeaking(); f() }
   useBack(true, leave(onExit))
   return (
-    <div className={`quiz ${scroll ? 'tale-reader' : ''}`}>
+    <div className={`quiz ${scroll ? 'tale-reader' : 'as-reel'}`} style={quizPattern(scope)}>
       <header className="quiz-head">
         <button className="icon-btn" onClick={leave(onExit)} aria-label="Salir">✕</button>
         <h2 className="story-title">{title}</h2>
@@ -139,9 +141,9 @@ function StoryScroll({ view, count, onMove, render }: { view: number; count: num
 }
 
 /** Las 4 páginas de la historieta; al acabar se pasa al quiz. */
-export function ComicReader({ comic: { pages, title, scroll }, onExit, onDone }: { comic: Comic; onExit: () => void; onDone: () => void }) {
+export function ComicReader({ scope, comic: { pages, title, scroll }, onExit, onDone }: { scope: string; comic: Comic; onExit: () => void; onDone: () => void }) {
   return (
-    <PageReader scroll={scroll} title={title} count={pages.length} next={scroll ? 'Continuar' : 'Siguiente'} last="Empezar el quiz" onExit={onExit} onDone={onDone} render={(i, active) => {
+    <PageReader scope={scope} scroll={scroll} title={title} count={pages.length} next={scroll ? 'Continuar' : 'Siguiente'} last="Empezar el quiz" onExit={onExit} onDone={onDone} render={(i, active) => {
       const p = pages[i]
       return (
         <StoryPage page={p} active={active} scroll={scroll}>

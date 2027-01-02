@@ -63,3 +63,6 @@
 .story-links > .link { display: inline-block; margin: 0; width: auto; }
 @media (prefers-reduced-motion: reduce) { .is-opening :is(.tale-clip, .tale-view, .story-in) { animation: none; } .tale-roll { display: none; } }
 .story-scroll .story-inset { right: -14px; bottom: 8px; width: 32%; }
+
+/* Historieta suelta: una página por pantalla, sobre la trama, con sitio para los botones */
+.as-reel .quiz-body.story { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }

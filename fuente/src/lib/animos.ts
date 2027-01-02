@@ -2,7 +2,7 @@
 import { inTests, moveOf, SETS, styleOf, type Animo, type AnimId, type Food, type Style, type TestAnimo } from '../data/animos'
 import { animoLines } from '../data/animoVoices'
 import type { SpiritArt } from '../data/spirits'
-import { comboOf, draw } from './pauses'
+import { draw } from './pauses'
 import type { Layer } from './sounds'
 import { pick } from './random'
 import { careOf, spiritOf } from './spirits'
@@ -59,17 +59,6 @@ export function resultAnimo(pct: number, { exam, before = 100 }: { exam?: boolea
   if (pct >= 75) return 'animado'
   if (pct >= LOW) return 'contento'
   return before < LOW ? 'enfadado' : 'triste'
-}
-/**
- * Pausa a mitad de un test. Con la última parte entera sin fallos, Contento; con dos o más, Animado (el final perfecto es Eufórico, en resultAnimo).
- * Si el combo se ha cortado, depende de todo lo acertado hasta ahí: Triste, Enfadado o, lo peor, Agotado. gentle: en la prueba de nivel es normal fallar, y nadie se pone así.
- */
-export function pauseAnimo(hits: boolean[], total: number, gentle = false): Animo {
-  const combo = comboOf(hits, total)
-  if (combo) return combo > 1 ? 'animado' : 'contento'
-  if (gentle) return 'contento'
-  const pct = (hits.filter(Boolean).length / hits.length) * 100
-  return pct >= 67 ? 'triste' : pct >= 34 ? 'enfadado' : 'agotado'
 }
 /** Al darle de comer: lo que se ve, y el titular */
 export interface Fed { /** Comiéndoselo */ scene: Scene; /** Cómo se queda después, si no es relamiéndose, y a los cuántos ms */ then?: Scene; eatMs: number; title: string }

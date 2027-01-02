@@ -12,7 +12,6 @@ const { KANA_GROUPS } = await load('/src/data/kana.ts')
 const { KANJI_GROUPS } = await load('/src/data/kanji.ts')
 const { reelFilters } = await load('/src/lib/reelFilters.ts')
 const { subTest, topicTest, appExam } = await load('/src/lib/lesson.ts')
-const { pausesOf } = await load('/src/lib/pauses.ts')
 const errors = [], bad = (...x) => errors.push(x.join(' '))
 
 const subs = TOPICS.flatMap((t) => t.subtopics.map((s) => s.id)), groups = [...KANA_GROUPS.map((g) => g.id), ...KANJI_GROUPS.map((g) => 'kanji-' + g.id)], cats = VOCAB_CATS.map((c) => 'voc-' + c.id)
@@ -40,7 +39,7 @@ for (const t of topicsOf('N5')) for (const spec of [...t.subtopics.map(subTest),
   const notes = testTheory(spec), total = spec.activities.length
   if (!notes.length) bad(spec.scope, 'test sin teoría')
   for (const { at, note } of notes) {
-    if (at < 1 || at >= total || pausesOf(total).includes(at)) bad(spec.scope, 'mal sitio', at, 'de', total)
+    if (at < 1 || at >= total) bad(spec.scope, 'mal sitio', at, 'de', total)
     if (!note.tags.some((x) => x.startsWith(spec.scope.slice(0, 3)))) bad(spec.scope, 'no tiene que ver:', note.id)
   }
   if (spec.scope !== t.id && !stepTheory(spec.scope, [])?.tags.includes(spec.scope)) bad(spec.scope, 'otra lección en los Reels')

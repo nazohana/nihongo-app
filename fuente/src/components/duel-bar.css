@@ -21,6 +21,5 @@
 @keyframes duel-bar-hit { from { transform: scale(1.7); } }
 .duel-bar-names { display: flex; justify-content: space-between; gap: 16px; padding: 1px 14px 0; font-size: max(12px, min(calc(13px + var(--fs, 0px)), 18px)); line-height: 1.3; font-weight: 700; color: var(--ink); }
 .duel-bar-names bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.quiz:has(> .duel-bar) .gambare { padding-top: 150px; }
 @media (max-width: 600px) { .duel-bar { padding-left: 16px; padding-right: 16px; } }
 @media (prefers-reduced-motion: reduce) { .duel-bar, .duel-bar * { animation: none !important; transition: none !important; } }

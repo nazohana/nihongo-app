@@ -191,8 +191,8 @@ export default function App({ ready }: { ready: boolean }) {
         ))}
       </nav>
       {ready && <>
-      {quiz?.mission && !quiz.saved && quiz !== read ? <MissionIntro theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
-        : quiz?.comic && !quiz.saved && quiz !== read ? <ComicReader comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
+      {quiz?.mission && !quiz.saved && quiz !== read ? <MissionIntro scope={quiz.scope} theme={quiz.mission.theme} stage={quiz.mission.stage} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
+        : quiz?.comic && !quiz.saved && quiz !== read ? <ComicReader scope={quiz.scope} comic={quiz.comic} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz?.legend && !quiz.saved && quiz !== read ? <LegendReader scope={quiz.scope} onExit={() => setQuiz(null)} onDone={() => setRead(quiz)} />
         : quiz && <Quiz spec={quiz} onExit={closeQuiz} onRoute={() => { closeQuiz(); openRoute() }} onCancel={() => { setPlacementAgain(!!quiz.placement); closeQuiz() }} />}
       {path && <LevelPathView onClose={closePath} onTopic={openTopic} />}
