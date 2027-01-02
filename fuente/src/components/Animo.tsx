@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ANIMOS, FACES, FACE_SHEET, moveOf, SHEETS, type Beat, type Fx, type FxKind, type Move } from '../data/animos'
 import { moodImg } from '../data/spirits'
-import type { Scene } from '../lib/animos'
-import { pickTune, playTune } from '../lib/sounds'
+import { instrumentOf, type Scene } from '../lib/animos'
+import { pickTune, playInstrument, playTune } from '../lib/sounds'
 import './animo.css'
 
 /*
@@ -149,9 +149,9 @@ const LATE_MS = 250
 
 /** `loops`: cuántas veces se repite como mucho; las largas, menos, para que pare hacia los 10 segundos. Al acabar se queda quieto en su postura de reposo (`still`). Sin él, no para. */
 /** `until`: cuándo se acaba la música, en ms. No empieza ningún gesto más después: acaba el que esté haciendo y se queda quieto. */
-/** `score`: es la pantalla de haber acertado o fallado, y suena una cosa u otra (pickTune), y el espíritu se queda quieto al acabar la música, aunque esté sin sonido. `big`: el acierto es especial, y lleva otra música. `drum`: falso si la pantalla ya pone el taiko. `quiet`: está montado, pero no a la vista. */
+/** `score`: es la pantalla de haber acertado o fallado, y suena una cosa u otra (pickTune), y el espíritu se queda quieto al acabar la música, aunque esté sin sonido. `big`: el acierto es especial, y lleva otra música. Sin él, si toca un instrumento se oye solo el instrumento. `mute`: la pantalla ya pone su música y su capa. `quiet`: está montado, pero no a la vista. */
 /** `stay`: ya estaba en pantalla, así que no entra desde un lado. */
-export function Animo({ scene, loops, until, stay, drum = true, score, big, quiet }: { scene: Scene; drum?: boolean; score?: boolean; big?: boolean; quiet?: boolean; loops?: number; until?: number; stay?: boolean }) {
+export function Animo({ scene, loops, until, stay, mute, score, big, quiet }: { scene: Scene; mute?: boolean; score?: boolean; big?: boolean; quiet?: boolean; loops?: number; until?: number; stay?: boolean }) {
   const src = sceneImg(scene)
   /** El dibujo que tarda: mientras no llega (o si no llega), la cara del espíritu, que ya se ha visto en la app. Nunca el círculo solo. */
   const [late, setLate] = useState('')
@@ -162,12 +162,12 @@ export function Animo({ scene, loops, until, stay, drum = true, score, big, quie
     loadScene(scene).then((ok) => { if (on && ok) { clearTimeout(timer); setLate(''); setHere(src) } })
     return () => { on = false; clearTimeout(timer) }
   }, [src]) // eslint-disable-line react-hooks/exhaustive-deps
-  const good = ANIMOS[scene.animo].good, sounds = score && !(good && !drum), heard = useRef(false)
-  const [tune] = useState(() => (sounds ? pickTune(good, big) : undefined))
+  const good = ANIMOS[scene.animo].good, instrument = mute ? undefined : instrumentOf(scene), heard = useRef(false)
+  const [tune] = useState(() => (score ? pickTune(good, big, instrument) : undefined))
   // Una sola vez, aunque la animación se repita o se vuelva a esta pantalla; al salir de ella se calla
   useEffect(() => {
-    if (quiet || heard.current || !sounds) return
-    const stop = playTune(tune!)
+    if (quiet || heard.current || !(tune || instrument)) return
+    const stop = tune ? playTune(tune) : playInstrument(instrument!)
     return () => { heard.current = true; stop() }
   }, [src, quiet])
   const face = scene.id && late === src

@@ -106,3 +106,9 @@ export function layerOf({ animo, art, id }: Scene): Layer | undefined {
   if (animo === 'euforico' || animo === 'animado') { const style = styleOf(art, animo); return style && STYLE_LAYER[style] }
   return ANIMO_LAYER[animo]
 }
+/** El instrumento que toca o lo que canta, si es lo que hace: suena siempre que se le vea (Animo.tsx) */
+const INSTRUMENTS: readonly Layer[] = ['guitarra', 'shamisen', 'canto', 'tamborilero', 'palillos']
+export function instrumentOf(scene: Scene) {
+  const layer = layerOf(scene)
+  return layer && INSTRUMENTS.includes(layer) ? layer : undefined
+}
