@@ -3,15 +3,16 @@ import { useView } from '../lib/usage'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { answerCard, cardNow, cardTest } from '../lib/cardProgress'
+import { DRILLS } from '../lib/drills'
 import { subTest } from '../lib/lesson'
 import { patternOf, pillPattern } from '../lib/pattern'
 import { closesRun, feedPill, REEL_XP, type Pill } from '../lib/pill'
 import { pointNow, type Step } from '../lib/route'
 import type { ReelFilter } from '../lib/reelFilters'
-import { cardFor, cardPills, trialStep, reelsMode, saveReelsMode, zoneName, type ReelsMode } from '../lib/routeReels'
+import { cardFor, cardPills, trialStep, type CardPills, reelsMode, saveReelsMode, zoneName, type ReelsMode } from '../lib/routeReels'
 import { claimTopicOmamori, giveDayPiece, piecesOf } from '../lib/pearls'
 import { shouldAsk, type Area } from '../lib/skills'
-import { letterNotes, stepTheory, theoryOf, THEORY_EVERY, THEORY_FIRST, type Theory as TheoryNote } from '../lib/theory'
+import { letterNotes, theoryOf, THEORY_EVERY, THEORY_FIRST, type Theory as TheoryNote } from '../lib/theory'
 import { reelGoal } from '../lib/pace'
 import { countReel, getState } from '../lib/store'
 import { surveyDue } from '../lib/difficulty'
@@ -27,7 +28,7 @@ import './reels.css'
 import './reels-feed.css'
 
 /** Una pregunta; si se quieren más de esa área (`ask`); si son fáciles o difíciles (`hard`); un párrafo que solo se lee (`note`); o el final de «En ruta», del que no se pasa (`stop`) */
-type FeedItem = { id: string; pill?: Pill; ask?: Area; hard?: true; note?: TheoryNote; stop?: StopKind }
+type FeedItem = { id: string; pill?: Pill; /** Practica la ficha que va delante */ drill?: true; ask?: Area; hard?: true; note?: TheoryNote; stop?: StopKind }
 
 /** Cuántos se añaden cada vez, y con cuántos por delante: pocos, para que se note pronto lo que se va fallando */
 const MORE = 6, AHEAD = 3
@@ -48,14 +49,19 @@ function trialPill(): Pill | undefined {
 /** Los siguientes, sin fin */
 let made = 0
 const more = (picked: ReelFilter[]) => Array.from({ length: MORE }, (): FeedItem => ({ id: `${made++}`, pill: (!picked.length && trialPill()) || feedPill(picked) }))
-/** Mete la teoría entre las preguntas que se añaden detrás de `all`: una de cada THEORY_EVERY, siempre con una pregunta delante y otra detrás. `draw` da una que no esté ya */
-function weave(all: FeedItem[], add: FeedItem[], draw: (used: TheoryNote[]) => TheoryNote | undefined): FeedItem[] {
+/** Mete la teoría entre las preguntas que se añaden detrás de `all`: una de cada THEORY_EVERY, siempre con una pregunta delante y otra detrás. `draw` da una que no esté ya y, en «En ruta», con las preguntas que la practican, que van justo detrás; `ahead`: las que se han puesto ya antes de ella en esta tanda */
+function weave(all: FeedItem[], add: FeedItem[], draw: (used: TheoryNote[], ahead: number) => { note: TheoryNote; pills?: Pill[] } | undefined): FeedItem[] {
   const used = all.flatMap((x) => x.note ?? []), out: FeedItem[] = []
   let gap = all.slice(all.findLastIndex((x) => x.note) + 1).filter((x) => x.pill).length
   for (const x of add) {
     if (gap >= (used.length ? THEORY_EVERY - 1 : THEORY_FIRST)) {
-      const note = draw(used)
-      if (note) { used.push(note); out.push({ id: `${made++}`, note }); gap = 0 }
+      const found = draw(used, out.filter((y) => y.pill).length)
+      if (found) {
+        const pills = found.pills ?? []
+        used.push(found.note)
+        out.push({ id: `${made++}`, note: found.note }, ...pills.map((pill): FeedItem => ({ id: `${made++}`, pill, drill: true })))
+        gap = pills.length
+      }
     }
     out.push(x)
     if (x.pill) gap++
@@ -65,7 +71,7 @@ function weave(all: FeedItem[], add: FeedItem[], draw: (used: TheoryNote[]) => T
 const stop = (kind: StopKind): FeedItem => ({ id: `${made++}`, stop: kind })
 
 /** Lo que se está viendo de la Ruta: la carta que toca, cuántas lleva hechas y de dónde salen sus preguntas */
-interface Card { step?: Step; done: number; total: number; draw?: () => Pill | undefined }
+interface Card { step?: Step; done: number; total: number; draw?: CardPills }
 function cardOf(anew = false): Card {
   const step = pointNow(getState())
   if (!step || step.kind === 'gift') return { step, done: 0, total: 0 }
@@ -90,15 +96,22 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute, onLevel }: { /*
   const card = useRef<Card>(null!)
   const [progress, setProgress] = useState({ done: 0, total: 0 })
   /** La teoría: de la carta que toca o, en «Libre», de los chips elegidos y, sin ninguno, de lo que sea */
-  const theory = (m: ReelsMode, chips: ReelFilter[]) => (used: TheoryNote[]) => (m === 'libre' ? theoryOf(chips, used) : stepTheory(card.current.step!.id, used))
+  /** `before`: las que ya hay delante sin responder. En «En ruta», si tras ellas no quedan en la carta las dos que practican la ficha, no sale */
+  const theory = (m: ReelsMode, chips: ReelFilter[], before: number) => (used: TheoryNote[], ahead: number) => {
+    const c = card.current
+    if (m === 'ruta') return c.total - c.done - before - ahead < DRILLS ? undefined : c.draw?.after(used)
+    const note = theoryOf(chips, used)
+    return note && { note }
+  }
+  const pending = (list: FeedItem[]) => list.slice(live.current.at).filter((x) => x.pill && !answered.has(x.id)).length
   /** Los primeros de una pestaña: en «En ruta», los de la carta que toca ahora */
   const fresh = (m: ReelsMode, chips: ReelFilter[]): FeedItem[] => {
-    if (m === 'libre') return weave([], more(chips), theory(m, chips))
+    if (m === 'libre') return weave([], more(chips), theory(m, chips, 0))
     const c = card.current = cardOf()
     setProgress({ done: c.done, total: c.total })
     // Una lección de los alfabetos sin empezar enseña antes sus letras
     const letters = c.step && !c.done ? letterNotes(c.step.id).map((note): FeedItem => ({ id: `${made++}`, note })) : []
-    return !c.step ? [stop('fin')] : c.step.kind === 'gift' ? [stop('omamori')] : c.done >= c.total ? [stop('hecha')] : [...letters, ...weave(letters, rest(m), theory(m, chips))]
+    return !c.step ? [stop('fin')] : c.step.kind === 'gift' ? [stop('omamori')] : c.done >= c.total ? [stop('hecha')] : [...letters, ...weave(letters, rest(m), theory(m, chips, 0))]
   }
   const rest = (m: ReelsMode): FeedItem[] => (m === 'libre' ? more(picked) : Array.from({ length: MORE }, () => card.current.draw?.()).flatMap((pill) => (pill ? [{ id: `${made++}`, pill }] : [])))
   const [items, setItems] = useState<FeedItem[]>([])
@@ -128,7 +141,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute, onLevel }: { /*
     s.at = i
     setNow(i); setUps(s.ups)
   }
-  useEffect(() => { if (items.length && now + AHEAD >= items.length && !items[items.length - 1].stop) { const add = rest(mode); if (add.length) setItems([...items, ...weave(items, add, theory(mode, picked))]) } }, [now, items.length])
+  useEffect(() => { if (items.length && now + AHEAD >= items.length && !items[items.length - 1].stop) { const add = rest(mode); if (add.length) setItems([...items, ...weave(items, add, theory(mode, picked, pending(items)))]) } }, [now, items.length])
   // Los primeros. Y al volver a la pestaña, si la carta ha avanzado en la Ruta, los que tocan ahora
   // En «Libre», al volver del resultado de la carta que se probaba
   useLayoutEffect(() => { if (!items.length || (seen && (mode === 'ruta' ? !same(card.current, cardOf()) : tried && items[items.length - 1].stop))) restart() }, [seen])
@@ -241,7 +254,11 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute, onLevel }: { /*
   const redraw = (x: FeedItem) => {
     setAnswered((all) => new Set(all).add(x.id))
     if (mode === 'ruta') card.current = cardOf(true)
-    setItems((all) => { const kept = all.slice(0, all.indexOf(x) + 1); return [...kept, ...weave(kept, rest(mode), theory(mode, picked))] })
+    setItems((all) => {
+      // Salvo la que aún practica la ficha de antes
+      const i = all.indexOf(x), kept = all.slice(0, x.drill && all[i + 1]?.drill ? i + 2 : i + 1)
+      return [...kept, ...weave(kept, rest(mode), theory(mode, picked, kept.length - 1 - i))]
+    })
   }
 
   const back = ups >= UPS

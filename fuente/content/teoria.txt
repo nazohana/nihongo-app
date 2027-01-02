@@ -1,415 +1,416 @@
 // Fichas de teoría: un párrafo para leer entre las preguntas de los Reels y de los tests (lib/theory.ts). No se responden ni cuentan para nada.
 // «@» y las etiquetas de las que van debajo: la primera decide la sección. Luego, una ficha por línea: concepto | cuándo se usa y qué dice | ejemplo = traducción | ejemplo = traducción
 // Etiquetas: subtema (t05s3), vocabulario de un tema (t05v), categoría (voc-casa), alfabeto o su grupo (hira, hira-dakuten, kanji, kanji-dias), y los filtros de los Reels que no salen solos de lo anterior (verbos, adjetivos, contadores, expresion, escucha, historia, cultura, cancion).
+// Y al final, tras «>», con qué se practica: las dos preguntas que van detrás salen de ahí (lib/drills.ts). Separado por espacios: lo que lleva la frase, como expresión regular sin lecturas ni espacios y con «/» en lugar de la barra; v: y una palabra del vocabulario (v@casa: si solo es de esa categoría); l: y una letra; f: y la forma del verbo. Sin ello, solo sale en «Libre» y donde no se practica la lengua.
 // Todo kanji lleva su lectura. Párrafo de 230 letras como mucho. Al terminar: node scripts/revisar_teoria.mjs
 
 // ---- N5: gramática ----
 @t01s1
-A は B です|Se usa para decir qué es algo o quién es alguien. は marca de qué hablas y se lee «wa»; です va al final y no cambia con la persona: vale para soy, eres, es y son.|私{わたし}は 学生{がくせい}です。=Soy estudiante.|田中{たなか}さんは 先生{せんせい}です。=Tanaka es profesor.
-〜じゃ ありません|Ocupa el sitio de です para negar: «no soy, no es». Se dice al hablar; por escrito o en un discurso se prefiere では ありません.|私{わたし}は 医者{いしゃ}じゃ ありません。=No soy médico.|これは お茶{ちゃ}じゃ ありません。=Esto no es té.
-Partícula か|Va al final de la frase y la convierte en pregunta, sin cambiar el orden de nada. Por eso en japonés formal no hace falta el signo de interrogación.|学生{がくせい}ですか。=¿Eres estudiante?|これは 何{なん}ですか。=¿Qué es esto?
+A は B です|Se usa para decir qué es algo o quién es alguien. は marca de qué hablas y se lee «wa»; です va al final y no cambia con la persona: vale para soy, eres, es y son.|私{わたし}は 学生{がくせい}です。=Soy estudiante.|田中{たなか}さんは 先生{せんせい}です。=Tanaka es profesor.|>^[^。、]{1,9}は[^。も]+です。$
+〜じゃ ありません|Ocupa el sitio de です para negar: «no soy, no es». Se dice al hablar; por escrito o en un discurso se prefiere では ありません.|私{わたし}は 医者{いしゃ}じゃ ありません。=No soy médico.|これは お茶{ちゃ}じゃ ありません。=Esto no es té.|>じゃありません
+Partícula か|Va al final de la frase y la convierte en pregunta, sin cambiar el orden de nada. Por eso en japonés formal no hace falta el signo de interrogación.|学生{がくせい}ですか。=¿Eres estudiante?|これは 何{なん}ですか。=¿Qué es esto?|>か。$
 @t01s2
-Partícula も|Sustituye a は cuando lo que dices también vale para otra persona o cosa: «también». Si la frase es negativa, significa «tampoco».|私{わたし}も 学生{がくせい}です。=Yo también soy estudiante.|私{わたし}も 先生{せんせい}じゃ ありません。=Yo tampoco soy profesor.
-Partícula の|Une dos nombres para decir de quién o de qué es algo. Va al revés que en español: primero el dueño o el tipo, y al final la cosa.|私{わたし}の 本{ほん}=mi libro|日本語{にほんご}の 先生{せんせい}=profesor de japonés
+Partícula も|Sustituye a は cuando lo que dices también vale para otra persona o cosa: «también». Si la frase es negativa, significa «tampoco».|私{わたし}も 学生{がくせい}です。=Yo también soy estudiante.|私{わたし}も 先生{せんせい}じゃ ありません。=Yo tampoco soy profesor.|>(さん/私/語/母/父)も
+Partícula の|Une dos nombres para decir de quién o de qué es algo. Va al revés que en español: primero el dueño o el tipo, y al final la cosa.|私{わたし}の 本{ほん}=mi libro|日本語{にほんご}の 先生{せんせい}=profesor de japonés|>(日本語/私/MC/だれ/さん)の
 @t01s3
-〜人{じん} y 〜語{ご}|Se pegan al nombre de un país. Con 人{じん} dices de dónde es alguien, y con 語{ご}, qué idioma habla. El inglés va por libre: es 英語{えいご}.|スペイン人{じん}です。=Soy español.|スペイン語{ご}です。=Es español (el idioma).
-〜が できます|Se usa para decir lo que sabes hacer, como hablar un idioma o practicar un deporte. Lo que sabes hacer lleva が, nunca を.|日本語{にほんご}が できます。=Sé japonés.|テニスが できます。=Sé jugar al tenis.
+〜人{じん} y 〜語{ご}|Se pegan al nombre de un país. Con 人{じん} dices de dónde es alguien, y con 語{ご}, qué idioma habla. El inglés va por libre: es 英語{えいご}.|スペイン人{じん}です。=Soy español.|スペイン語{ご}です。=Es español (el idioma).|>[ンリ国本]人/[ンリ国本英]語 v@paises:[人語]$
+〜が できます|Se usa para decir lo que sabes hacer, como hablar un idioma o practicar un deporte. Lo que sabes hacer lleva が, nunca を.|日本語{にほんご}が できます。=Sé japonés.|テニスが できます。=Sé jugar al tenis.|>(語/ギター/テニス/ピアノ)(が/は/も/も英語も/が少し)(できま/でき[。か])
 @t01s4
-はじめまして|Se dice solo la primera vez que ves a alguien, justo antes de tu nombre. La presentación se cierra con よろしく お願{ねが}いします, que pide buen trato para el futuro.|はじめまして。アナです。=Encantada. Soy Ana.|どうぞ よろしく お願{ねが}いします。=Un placer conocerle.
-〜から 来{き}ました|Se usa al presentarte para decir de dónde vienes. から marca el punto de partida: un país, una ciudad o incluso tu empresa.|スペインから 来{き}ました。=Vengo de España.|大阪{おおさか}から 来{き}ました。=Vengo de Osaka.
+はじめまして|Se dice solo la primera vez que ves a alguien, justo antes de tu nombre. La presentación se cierra con よろしく お願{ねが}いします, que pide buen trato para el futuro.|はじめまして。アナです。=Encantada. Soy Ana.|どうぞ よろしく お願{ねが}いします。=Un placer conocerle.|>はじめまして/よろしくお願 v:^(はじめまして/どうぞよろしく)$
+〜から 来{き}ました|Se usa al presentarte para decir de dónde vienes. から marca el punto de partida: un país, una ciudad o incluso tu empresa.|スペインから 来{き}ました。=Vengo de España.|大阪{おおさか}から 来{き}ました。=Vengo de Osaka.|>から来ました
 @t02s1
-これ・それ・あれ|Señalan cosas según dónde estén: これ, cerca de ti; それ, cerca de quien te escucha; あれ, lejos de los dos. Van solos, sin ningún nombre detrás.|これは 本{ほん}です。=Esto es un libro.|あれは 何{なん}ですか。=¿Qué es aquello?
-この・その・あの|Dicen lo mismo que これ, それ y あれ, pero siempre pegados a un nombre: «este libro», «aquella persona». Nunca pueden ir solos.|この 本{ほん}は 私{わたし}のです。=Este libro es mío.|あの 人{ひと}は だれですか。=¿Quién es aquella persona?
+これ・それ・あれ|Señalan cosas según dónde estén: これ, cerca de ti; それ, cerca de quien te escucha; あれ, lejos de los dos. Van solos, sin ningún nombre detrás.|これは 本{ほん}です。=Esto es un libro.|あれは 何{なん}ですか。=¿Qué es aquello?|>^(これ/それ/あれ)は
+この・その・あの|Dicen lo mismo que これ, それ y あれ, pero siempre pegados a un nombre: «este libro», «aquella persona». Nunca pueden ir solos.|この 本{ほん}は 私{わたし}のです。=Este libro es mío.|あの 人{ひと}は だれですか。=¿Quién es aquella persona?|>(^/、)(この/その/あの)(?!.*とおり)
 @t02s2
-ここ・そこ・あそこ|Señalan lugares: ここ es aquí, そこ es ahí, donde está el otro, y あそこ es allí, lejos de los dos. Para preguntar dónde, どこ.|トイレは あそこです。=El baño está allí.|駅{えき}は どこですか。=¿Dónde está la estación?
-こちら・そちら・あちら|Son ここ, そこ y あそこ en versión cortés. Se oyen en tiendas, hoteles y con gente que no conoces. También sirven para presentar a alguien.|エレベーターは あちらです。=El ascensor está por allí.|こちらは 田中{たなか}さんです。=Le presento a Tanaka.
+ここ・そこ・あそこ|Señalan lugares: ここ es aquí, そこ es ahí, donde está el otro, y あそこ es allí, lejos de los dos. Para preguntar dónde, どこ.|トイレは あそこです。=El baño está allí.|駅{えき}は どこですか。=¿Dónde está la estación?|>(ここは/(ここ/そこ/どこ)です)
+こちら・そちら・あちら|Son ここ, そこ y あそこ en versión cortés. Se oyen en tiendas, hoteles y con gente que no conoces. También sirven para presentar a alguien.|エレベーターは あちらです。=El ascensor está por allí.|こちらは 田中{たなか}さんです。=Le presento a Tanaka.|>(こちら/そちら/あちら/どちら)(です/は)
 @t02s3
-だれの|Se usa para preguntar de quién es algo. Si ya se sabe de qué cosa se habla, en la respuesta no hace falta repetirla: basta con 私{わたし}の.|これは だれの かさですか。=¿De quién es este paraguas?|私{わたし}のです。=Es mío.
-何{なん}の|Pregunta de qué tipo es algo o de qué trata. No pregunta por el dueño, que sería だれの, sino por el tema o la materia.|何{なん}の 本{ほん}ですか。=¿De qué es el libro?|車{くるま}の 本{ほん}です。=Es un libro de coches.
+だれの|Se usa para preguntar de quién es algo. Si ya se sabe de qué cosa se habla, en la respuesta no hace falta repetirla: basta con 私{わたし}の.|これは だれの かさですか。=¿De quién es este paraguas?|私{わたし}のです。=Es mío.|>だれの/私のです
+何{なん}の|Pregunta de qué tipo es algo o de qué trata. No pregunta por el dueño, que sería だれの, sino por el tema o la materia.|何{なん}の 本{ほん}ですか。=¿De qué es el libro?|車{くるま}の 本{ほん}です。=Es un libro de coches.|>^.{0,4}何の
 @t03s1
-父{ちち} y お父{とう}さん|La familia tiene dos nombres. Para hablar de la tuya a otros usas el sencillo, 父{ちち} o 母{はは}. Para la de los demás, el respetuoso, con お y さん.|父{ちち}は 医者{いしゃ}です。=Mi padre es médico.|お父{とう}さんは お元気{げんき}ですか。=¿Cómo está tu padre?
-Hermanos: mayor o menor|En japonés no basta con decir «hermano»: hay que decir si es mayor o menor que tú. Mayores, 兄{あに} y 姉{あね}; menores, 弟{おとうと} y 妹{いもうと}.|兄{あに}は 学生{がくせい}です。=Mi hermano mayor es estudiante.|妹{いもうと}が います。=Tengo una hermana menor.
+父{ちち} y お父{とう}さん|La familia tiene dos nombres. Para hablar de la tuya a otros usas el sencillo, 父{ちち} o 母{はは}. Para la de los demás, el respetuoso, con お y さん.|父{ちち}は 医者{いしゃ}です。=Mi padre es médico.|お父{とう}さんは お元気{げんき}ですか。=¿Cómo está tu padre?|>^(お?父/お?母/祖母) v@familia:^(父/母/お父さん/お母さん/祖父/祖母/おじいさん/おばあさん)$
+Hermanos: mayor o menor|En japonés no basta con decir «hermano»: hay que decir si es mayor o menor que tú. Mayores, 兄{あに} y 姉{あね}; menores, 弟{おとうと} y 妹{いもうと}.|兄{あに}は 学生{がくせい}です。=Mi hermano mayor es estudiante.|妹{いもうと}が います。=Tengo una hermana menor.|>(兄/姉/弟/妹)(さん)?[はの] v@familia:^お?(兄/姉/弟/妹)(さん)?$
 @t03s2 contadores
-〜人{にん}|Cuenta personas. Las dos primeras son especiales, 一人{ひとり} y 二人{ふたり}; desde tres, número y にん. Cuidado con cuatro, que es よにん.|学生{がくせい}が 二人{ふたり} います。=Hay dos estudiantes.|家族{かぞく}は 四人{よにん}です。=Somos cuatro en la familia.
-〜歳{さい}|Se pone detrás del número para decir la edad. Los veinte años, que eran la mayoría de edad en Japón, tienen palabra propia: 二十歳{はたち}.|弟{おとうと}は 八歳{はっさい}です。=Mi hermano menor tiene ocho años.|二十歳{はたち}です。=Tengo veinte años.
+〜人{にん}|Cuenta personas. Las dos primeras son especiales, 一人{ひとり} y 二人{ふたり}; desde tres, número y にん. Cuidado con cuatro, que es よにん.|学生{がくせい}が 二人{ふたり} います。=Hay dos estudiantes.|家族{かぞく}は 四人{よにん}です。=Somos cuatro en la familia.|>[一二三四何]人(家族/います) v:^([一二三四]人/何人)$
+〜歳{さい}|Se pone detrás del número para decir la edad. Los veinte años, que eran la mayoría de edad en Japón, tienen palabra propia: 二十歳{はたち}.|弟{おとうと}は 八歳{はっさい}です。=Mi hermano menor tiene ocho años.|二十歳{はたち}です。=Tengo veinte años.|>[一二三四五六七八九十何]歳 v:^何歳$
 @t03s3
-〜に すんでいます|Se usa para decir dónde vives. Lleva 〜ています porque es algo que dura en el tiempo, y el lugar se marca con に, no con で.|東京{とうきょう}に すんでいます。=Vivo en Tokio.|どこに すんでいますか。=¿Dónde vives?
-Partícula と (y)|Une nombres en una lista completa: no hay nada más que lo que dices. Solo sirve para nombres; para unir verbos o frases se usan otras formas.|父{ちち}と 母{はは}=mi padre y mi madre|パンと 卵{たまご}を 食{た}べます。=Como pan y huevos.
+〜に すんでいます|Se usa para decir dónde vives. Lleva 〜ています porque es algo que dura en el tiempo, y el lugar se marca con に, no con で.|東京{とうきょう}に すんでいます。=Vivo en Tokio.|どこに すんでいますか。=¿Dónde vives?|>に(すんで/住んで)い
+Partícula と (y)|Une nombres en una lista completa: no hay nada más que lo que dices. Solo sirve para nombres; para unir verbos o frases se usan otras formas.|父{ちち}と 母{はは}=mi padre y mi madre|パンと 卵{たまご}を 食{た}べます。=Como pan y huevos.|>父と母/母と私/肉と魚/局と病院
 @t04s1
-〜が 好{す}きです|Se usa para decir lo que te gusta. Aunque en español sea un verbo, 好{す}き es un adjetivo, y por eso lo que gusta lleva が y no を.|すしが 好{す}きです。=Me gusta el sushi.|犬{いぬ}が 好{す}きですか。=¿Te gustan los perros?
-〜が 上手{じょうず}です|Alaba lo bien que alguien hace algo. Se dice de los demás, nunca de uno mismo, porque suena presumido. Lo contrario es 下手{へた}.|マリアさんは 歌{うた}が 上手{じょうず}です。=María canta muy bien.|私{わたし}は 料理{りょうり}が 下手{へた}です。=Cocino mal.
+〜が 好{す}きです|Se usa para decir lo que te gusta. Aunque en español sea un verbo, 好{す}き es un adjetivo, y por eso lo que gusta lleva が y no を.|すしが 好{す}きです。=Me gusta el sushi.|犬{いぬ}が 好{す}きですか。=¿Te gustan los perros?|>[がは](大)?好き(です/じゃ)
+〜が 上手{じょうず}です|Alaba lo bien que alguien hace algo. Se dice de los demás, nunca de uno mismo, porque suena presumido. Lo contrario es 下手{へた}.|マリアさんは 歌{うた}が 上手{じょうず}です。=María canta muy bien.|私{わたし}は 料理{りょうり}が 下手{へた}です。=Cocino mal.|>が上手/が下手 v:^(上手/下手)$
 @t04s2 verbos
-Partícula を|Marca aquello que recibe la acción: lo que comes, bebes, lees o miras. Se escribe を, pero se pronuncia «o», y va justo detrás de la cosa.|パンを 食{た}べます。=Como pan.|本{ほん}を 読{よ}みます。=Leo un libro.
-〜ます|Es la terminación educada de los verbos. Vale para lo que haces siempre y para lo que harás, y no cambia con la persona. Para negar, 〜ません.|毎日{まいにち} コーヒーを 飲{の}みます。=Bebo café todos los días.|肉{にく}を 食{た}べません。=No como carne.
+Partícula を|Marca aquello que recibe la acción: lo que comes, bebes, lees o miras. Se escribe を, pero se pronuncia «o», y va justo detrás de la cosa.|パンを 食{た}べます。=Como pan.|本{ほん}を 読{よ}みます。=Leo un libro.|>を(?=(食べ/飲み/買い/作り/見ま/見せ/読み/聞い))
+〜ます|Es la terminación educada de los verbos. Vale para lo que haces siempre y para lo que harás, y no cambia con la persona. Para negar, 〜ません.|毎日{まいにち} コーヒーを 飲{の}みます。=Bebo café todos los días.|肉{にく}を 食{た}べません。=No como carne.|>(食べ/飲み/買い/作り/見/働き/起き/読み)(ます/ません)。 f:masen
 @t04s3
-Partícula で (lugar)|Marca el lugar donde haces algo: comer, estudiar, comprar. Si solo dices que algo está en un sitio, sin ninguna acción, entonces se usa に.|家{いえ}で 食{た}べます。=Como en casa.|図書館{としょかん}で 勉強{べんきょう}します。=Estudio en la biblioteca.
-El verbo, al final|La frase japonesa acaba siempre en el verbo. Delante van las demás piezas, cada una con su partícula; lo normal es cuándo, dónde y qué.|今日{きょう} 家{いえ}で ラーメンを 作{つく}ります。=Hoy hago ramen en casa.|レストランで 魚{さかな}を 食{た}べます。=Como pescado en un restaurante.
+Partícula で (lugar)|Marca el lugar donde haces algo: comer, estudiar, comprar. Si solo dices que algo está en un sitio, sin ninguna acción, entonces se usa に.|家{いえ}で 食{た}べます。=Como en casa.|図書館{としょかん}で 勉強{べんきょう}します。=Estudio en la biblioteca.|>(?<=(レストラン/家/店/どこ/ここ/図書館/台所/プール/海/食堂/本屋/デパート))で(?=[^す])
+El verbo, al final|La frase japonesa acaba siempre en el verbo. Delante van las demás piezas, cada una con su partícula; lo normal es cuándo, dónde y qué.|今日{きょう} 家{いえ}で ラーメンを 作{つく}ります。=Hoy hago ramen en casa.|レストランで 魚{さかな}を 食{た}べます。=Como pescado en un restaurante.|>(で/に).+を(食べ/飲み/作り/買い/見/勉強し)(ます/ました)。$
 @t04s4
-あまり + negativo|Significa «no mucho» o «no muy». Aunque la palabra no niega por sí sola, el verbo o el adjetivo que la acompaña va siempre en negativo.|あまり 食{た}べません。=No como mucho.|あまり 高{たか}くないです。=No es muy caro.
-ぜんぜん + negativo|Significa «nada» o «nunca». Como あまり, pide el verbo en negativo, pero es mucho más tajante: cero.|お酒{さけ}は ぜんぜん 飲{の}みません。=No bebo nada de alcohol.|ぜんぜん わかりません。=No entiendo nada.
-よく y ときどき|Dicen con qué frecuencia haces algo: よく, a menudo; ときどき, a veces. Van delante del verbo, que se queda en afirmativo.|よく 魚{さかな}を 食{た}べます。=Como pescado a menudo.|ときどき 料理{りょうり}します。=A veces cocino.
+あまり + negativo|Significa «no mucho» o «no muy». Aunque la palabra no niega por sí sola, el verbo o el adjetivo que la acompaña va siempre en negativo.|あまり 食{た}べません。=No como mucho.|あまり 高{たか}くないです。=No es muy caro.|>あまり.*(ません/ない) v:^あまり$
+ぜんぜん + negativo|Significa «nada» o «nunca». Como あまり, pide el verbo en negativo, pero es mucho más tajante: cero.|お酒{さけ}は ぜんぜん 飲{の}みません。=No bebo nada de alcohol.|ぜんぜん わかりません。=No entiendo nada.|>ぜんぜん v:^全然$
+よく y ときどき|Dicen con qué frecuencia haces algo: よく, a menudo; ときどき, a veces. Van delante del verbo, que se queda en afirmativo.|よく 魚{さかな}を 食{た}べます。=Como pescado a menudo.|ときどき 料理{りょうり}します。=A veces cocino.|>よく(?!な)/ときどき v:^(よく/時々)$
 @t05s1
-あります y います|Los dos dicen que hay o está algo. あります es para cosas y plantas; います, para personas y animales, lo que se mueve por sí mismo.|本{ほん}が あります。=Hay un libro.|ねこが います。=Hay un gato.
-Partícula や|Une nombres como と, pero solo da algunos ejemplos: da a entender que hay más cosas. Con と, en cambio, la lista está completa.|本{ほん}や ペンが あります。=Hay libros, bolígrafos y más cosas.|パンや 卵{たまご}を 買{か}います。=Compro pan, huevos y cosas así.
+あります y います|Los dos dicen que hay o está algo. あります es para cosas y plantas; います, para personas y animales, lo que se mueve por sí mismo.|本{ほん}が あります。=Hay un libro.|ねこが います。=Hay un gato.|>(?<=[がにも])(あり/い)ます(か)?。
+Partícula や|Une nombres como と, pero solo da algunos ejemplos: da a entender que hay más cosas. Con と, en cambio, la lista está completa.|本{ほん}や ペンが あります。=Hay libros, bolígrafos y más cosas.|パンや 卵{たまご}を 買{か}います。=Compro pan, huevos y cosas así.|>や(?=(ノート/ペン/卵/お))
 @t05s2
-〜の 上{うえ}に|Para decir dónde está algo, la posición es un nombre unido con の: «la mesa, su encima». Igual con 下{した} (debajo) y 中{なか} (dentro).|つくえの 上{うえ}に あります。=Está encima de la mesa.|かばんの 中{なか}に あります。=Está dentro del bolso.
-となり y 横{よこ}|Las dos son «al lado». となり es para cosas del mismo tipo: dos casas, dos personas. 横{よこ} vale para cualquier cosa que esté a un lado.|銀行{ぎんこう}の となりに ホテルが あります。=Al lado del banco hay un hotel.|ドアの 横{よこ}に かさが あります。=Al lado de la puerta hay un paraguas.
+〜の 上{うえ}に|Para decir dónde está algo, la posición es un nombre unido con の: «la mesa, su encima». Igual con 下{した} (debajo) y 中{なか} (dentro).|つくえの 上{うえ}に あります。=Está encima de la mesa.|かばんの 中{なか}に あります。=Está dentro del bolso.|>の(上/下/中/後ろ/近く)に v:^(上/下/中/前/後ろ/近く)$
+となり y 横{よこ}|Las dos son «al lado». となり es para cosas del mismo tipo: dos casas, dos personas. 横{よこ} vale para cualquier cosa que esté a un lado.|銀行{ぎんこう}の となりに ホテルが あります。=Al lado del banco hay un hotel.|ドアの 横{よこ}に かさが あります。=Al lado de la puerta hay un paraguas.|>となり/横に v:^(となり/横)$
 @t05s3 adjetivos
-〜くないです|Es la negación de los adjetivos que acaban en い: se quita esa い y se pone くない. Se usa para decir que algo no es así. いい es irregular: よくない.|この 本{ほん}は 高{たか}くないです。=Este libro no es caro.|今日{きょう}は 寒{さむ}くないです。=Hoy no hace frío.
-Adjetivo な + nombre|Los adjetivos como 静{しず}か o 有名{ゆうめい} necesitan な para pegarse a un nombre. Al final de la frase la pierden y llevan です.|静{しず}かな 部屋{へや}です。=Es una habitación tranquila.|部屋{へや}は 静{しず}かです。=La habitación es tranquila.
-きれい engaña|Acaba en い, pero es un adjetivo な. Por eso se niega con じゃ ありません y lleva な delante de un nombre. Significa bonito y también limpio.|きれいな 花{はな}です。=Es una flor bonita.|部屋{へや}は きれいじゃ ありません。=La habitación no está limpia.
+〜くないです|Es la negación de los adjetivos que acaban en い: se quita esa い y se pone くない. Se usa para decir que algo no es así. いい es irregular: よくない.|この 本{ほん}は 高{たか}くないです。=Este libro no es caro.|今日{きょう}は 寒{さむ}くないです。=Hoy no hace frío.|>(?<!た)くないです f:kunai
+Adjetivo な + nombre|Los adjetivos como 静{しず}か o 有名{ゆうめい} necesitan な para pegarse a un nombre. Al final de la frase la pierden y llevan です.|静{しず}かな 部屋{へや}です。=Es una habitación tranquila.|部屋{へや}は 静{しず}かです。=La habitación es tranquila.|>(静か/有名/にぎやか/便利/きれい/元気/大切)な(?=.)
+きれい engaña|Acaba en い, pero es un adjetivo な. Por eso se niega con じゃ ありません y lleva な delante de un nombre. Significa bonito y también limpio.|きれいな 花{はな}です。=Es una flor bonita.|部屋{へや}は きれいじゃ ありません。=La habitación no está limpia.|>きれい v:^きれい$
 @t06s1
-〜時{じ}|Detrás de un número dice la hora en punto. Tres horas cambian la lectura del número: 四時{よじ}, 七時{しちじ} y 九時{くじ}.|今{いま} 四時{よじ}です。=Son las cuatro.|七時{しちじ}に 起{お}きます。=Me levanto a las siete.
-半{はん}|Va detrás de la hora para decir «y media», sin nada en medio. Si quieres aclarar mañana o tarde, 午前{ごぜん} y 午後{ごご} van delante.|三時{さんじ}半{はん}です。=Son las tres y media.|午後{ごご} 二時{にじ}です。=Son las dos de la tarde.
+〜時{じ}|Detrás de un número dice la hora en punto. Tres horas cambian la lectura del número: 四時{よじ}, 七時{しちじ} y 九時{くじ}.|今{いま} 四時{よじ}です。=Son las cuatro.|七時{しちじ}に 起{お}きます。=Me levanto a las siete.|>[一二三四五六七八九十何]時 v:^何時$
+半{はん}|Va detrás de la hora para decir «y media», sin nada en medio. Si quieres aclarar mañana o tarde, 午前{ごぜん} y 午後{ごご} van delante.|三時{さんじ}半{はん}です。=Son las tres y media.|午後{ごご} 二時{にじ}です。=Son las dos de la tarde.|>時半 v:^(半/午前/午後)$
 @t06s2 verbos
-〜ました|Es el pasado educado: cambia ます por ました y ya dices lo que hiciste. Vale para todos los verbos y todas las personas.|昨日{きのう} 勉強{べんきょう}しました。=Ayer estudié.|映画{えいが}を 見{み}ました。=Vi una película.
-〜ませんでした|Dice lo que no hiciste. Se construye con la negación, ません, y でした detrás, que lo lleva al pasado.|昨日{きのう} 働{はたら}きませんでした。=Ayer no trabajé.|何{なに}も 食{た}べませんでした。=No comí nada.
-もう y まだ|もう con pasado significa «ya»: la acción está hecha. Si aún no, basta con まだです, «todavía no».|もう 食{た}べましたか。=¿Ya has comido?|いいえ、まだです。=No, todavía no.
+〜ました|Es el pasado educado: cambia ます por ました y ya dices lo que hiciste. Vale para todos los verbos y todas las personas.|昨日{きのう} 勉強{べんきょう}しました。=Ayer estudié.|映画{えいが}を 見{み}ました。=Vi una película.|>ました(か)?。 f:mashita
+〜ませんでした|Dice lo que no hiciste. Se construye con la negación, ません, y でした detrás, que lo lleva al pasado.|昨日{きのう} 働{はたら}きませんでした。=Ayer no trabajé.|何{なに}も 食{た}べませんでした。=No comí nada.|>ませんでした f:masendeshita
+もう y まだ|もう con pasado significa «ya»: la acción está hecha. Si aún no, basta con まだです, «todavía no».|もう 食{た}べましたか。=¿Ya has comido?|いいえ、まだです。=No, todavía no.|>もう(?=(晩/うち/元気/読))/まだ v:^(もう/まだ)$
 @t06s3
-〜から 〜まで|Marcan el principio y el final de algo: de una hora a otra, de un día a otro o de un lugar a otro. Cada una va detrás de su palabra.|九時{くじ}から 五時{ごじ}まで 働{はたら}きます。=Trabajo de nueve a cinco.|駅{えき}から 家{いえ}まで 歩{ある}きます。=Camino de la estación a casa.
-に con el tiempo|La llevan los momentos con número o nombre fijo: horas, fechas y días de la semana. No la llevan hoy, mañana, ahora ni cada día.|六時{ろくじ}に 起{お}きます。=Me levanto a las seis.|明日{あした} 行{い}きます。=Voy mañana.
+〜から 〜まで|Marcan el principio y el final de algo: de una hora a otra, de un día a otro o de un lugar a otro. Cada una va detrás de su palabra.|九時{くじ}から 五時{ごじ}まで 働{はたら}きます。=Trabajo de nueve a cinco.|駅{えき}から 家{いえ}まで 歩{ある}きます。=Camino de la estación a casa.|>から.{1,5}まで
+に con el tiempo|La llevan los momentos con número o nombre fijo: horas, fechas y días de la semana. No la llevan hoy, mañana, ahora ni cada día.|六時{ろくじ}に 起{お}きます。=Me levanto a las seis.|明日{あした} 行{い}きます。=Voy mañana.|>(?<=[時日月])に(?=[^本])
 @t06s4
-〜曜日{ようび}|Cierra todos los días de la semana. Cada uno lleva un elemento: luna para el lunes, fuego para el martes, agua para el miércoles, sol para el domingo.|今日{きょう}は 火曜日{かようび}です。=Hoy es martes.|日曜日{にちようび}に 休{やす}みます。=Descanso el domingo.
-〜月{がつ}|Los meses no tienen nombre: son un número y 月{がつ}. Solo hay que vigilar tres lecturas: 四月{しがつ}, 七月{しちがつ} y 九月{くがつ}.|誕生日{たんじょうび}は 四月{しがつ}です。=Mi cumpleaños es en abril.|九月{くがつ}に 日本{にほん}へ 行{い}きます。=En septiembre voy a Japón.
+〜曜日{ようび}|Cierra todos los días de la semana. Cada uno lleva un elemento: luna para el lunes, fuego para el martes, agua para el miércoles, sol para el domingo.|今日{きょう}は 火曜日{かようび}です。=Hoy es martes.|日曜日{にちようび}に 休{やす}みます。=Descanso el domingo.|>曜日 v:曜日$
+〜月{がつ}|Los meses no tienen nombre: son un número y 月{がつ}. Solo hay que vigilar tres lecturas: 四月{しがつ}, 七月{しちがつ} y 九月{くがつ}.|誕生日{たんじょうび}は 四月{しがつ}です。=Mi cumpleaños es en abril.|九月{くがつ}に 日本{にほん}へ 行{い}きます。=En septiembre voy a Japón.|>[一二四五六七八九]月
 @t07s1
-趣味{しゅみ}は 〜です|Se usa para contar tu afición. Detrás de は va un nombre: un deporte, la música, los viajes. Para preguntar, 趣味{しゅみ}は 何{なん}ですか.|趣味{しゅみ}は 旅行{りょこう}です。=Mi afición es viajar.|趣味{しゅみ}は 何{なん}ですか。=¿Cuál es tu afición?
-どんな + nombre|Pregunta cómo es algo o de qué tipo. Siempre lleva un nombre detrás y la respuesta suele ser un adjetivo o un ejemplo.|どんな 音楽{おんがく}が 好{す}きですか。=¿Qué tipo de música te gusta?|どんな 人{ひと}ですか。=¿Cómo es esa persona?
+趣味{しゅみ}は 〜です|Se usa para contar tu afición. Detrás de は va un nombre: un deporte, la música, los viajes. Para preguntar, 趣味{しゅみ}は 何{なん}ですか.|趣味{しゅみ}は 旅行{りょこう}です。=Mi afición es viajar.|趣味{しゅみ}は 何{なん}ですか。=¿Cuál es tu afición?|>趣味は v:^趣味$
+どんな + nombre|Pregunta cómo es algo o de qué tipo. Siempre lleva un nombre detrás y la respuesta suele ser un adjetivo o un ejemplo.|どんな 音楽{おんがく}が 好{す}きですか。=¿Qué tipo de música te gusta?|どんな 人{ひと}ですか。=¿Cómo es esa persona?|>どんな
 @t07s2 verbos
-〜ませんか|Parece una negación, pero es una invitación amable: «¿por qué no…?». Deja espacio para decir que no. Suele ir con いっしょに, juntos.|いっしょに 食{た}べませんか。=¿Comemos juntos?|映画{えいが}を 見{み}ませんか。=¿Vemos una película?
-〜ましょう|Propone hacer algo entre todos: «hagamos». También es la forma natural de aceptar una invitación. Se cambia ます por ましょう.|少{すこ}し 休{やす}みましょう。=Descansemos un poco.|ええ、行{い}きましょう。=Sí, vamos.
-ちょっと…|Es la forma suave de decir que no a una invitación. Se deja la frase en el aire, sin explicar el motivo, y la otra persona lo entiende.|土曜日{どようび}は ちょっと…。=El sábado no me viene bien…|すみません、今日{きょう}は ちょっと…。=Lo siento, hoy no puedo…
+〜ませんか|Parece una negación, pero es una invitación amable: «¿por qué no…?». Deja espacio para decir que no. Suele ir con いっしょに, juntos.|いっしょに 食{た}べませんか。=¿Comemos juntos?|映画{えいが}を 見{み}ませんか。=¿Vemos una película?|>(?<![けさ])ませんか。
+〜ましょう|Propone hacer algo entre todos: «hagamos». También es la forma natural de aceptar una invitación. Se cambia ます por ましょう.|少{すこ}し 休{やす}みましょう。=Descansemos un poco.|ええ、行{い}きましょう。=Sí, vamos.|>ましょう f:mashou
+ちょっと…|Es la forma suave de decir que no a una invitación. Se deja la frase en el aire, sin explicar el motivo, y la otra persona lo entiende.|土曜日{どようび}は ちょっと…。=El sábado no me viene bien…|すみません、今日{きょう}は ちょっと…。=Lo siento, hoy no puedo…|>ちょっと…
 @t07s3 verbos
-〜に 行{い}きます|Dice a qué vas a un sitio. Quita ます al verbo y pon に 行{い}きます. Con nombres como 買{か}い物{もの}, compras, に va directamente.|ご飯{はん}を 食{た}べに 行{い}きます。=Voy a comer.|買{か}い物{もの}に 行{い}きます。=Voy de compras.
+〜に 行{い}きます|Dice a qué vas a un sitio. Quita ます al verbo y pon に 行{い}きます. Con nombres como 買{か}い物{もの}, compras, に va directamente.|ご飯{はん}を 食{た}べに 行{い}きます。=Voy a comer.|買{か}い物{もの}に 行{い}きます。=Voy de compras.|>(?<=(り/見/物/ぎ/べ/い/強))に(行/帰/来)
 @t07s4
-〜で 〜が あります|あります también sirve para lo que se celebra: una fiesta, un concierto, un examen. Como es algo que ocurre, el lugar lleva で y no に.|公園{こうえん}で お祭{まつ}りが あります。=Hay un festival en el parque.|学校{がっこう}で 試験{しけん}が あります。=Hay un examen en la escuela.
+〜で 〜が あります|あります también sirve para lo que se celebra: una fiesta, un concierto, un examen. Como es algo que ocurre, el lugar lleva で y no に.|公園{こうえん}で お祭{まつ}りが あります。=Hay un festival en el parque.|学校{がっこう}で 試験{しけん}が あります。=Hay un examen en la escuela.|>(パーティー/テスト/お祭り/コンサート/試験/会議)があります
 @t08s1 verbos
-Partícula へ|Marca hacia dónde vas con 行{い}きます, 来{き}ます y 帰{かえ}ります. Se escribe へ, pero se lee «e». Casi siempre se puede cambiar por に.|京都{きょうと}へ 行{い}きます。=Voy a Kioto.|日本{にほん}へ 来{き}ました。=Vine a Japón.
-帰{かえ}ります|Es volver, pero solo al sitio al que perteneces: tu casa, tu ciudad, tu país. Para regresar a otro lugar se usa otro verbo, 戻{もど}ります.|家{いえ}へ 帰{かえ}ります。=Vuelvo a casa.|来月{らいげつ} 国{くに}へ 帰{かえ}ります。=El mes que viene vuelvo a mi país.
+Partícula へ|Marca hacia dónde vas con 行{い}きます, 来{き}ます y 帰{かえ}ります. Se escribe へ, pero se lee «e». Casi siempre se puede cambiar por に.|京都{きょうと}へ 行{い}きます。=Voy a Kioto.|日本{にほん}へ 来{き}ました。=Vine a Japón.|>へ(?=.{0,8}(行/来/帰))
+帰{かえ}ります|Es volver, pero solo al sitio al que perteneces: tu casa, tu ciudad, tu país. Para regresar a otro lugar se usa otro verbo, 戻{もど}ります.|家{いえ}へ 帰{かえ}ります。=Vuelvo a casa.|来月{らいげつ} 国{くに}へ 帰{かえ}ります。=El mes que viene vuelvo a mi país.|>帰(り/ろ/っ) v:^帰ります$
 @t08s2
-Partícula で (medio)|Dice con qué medio vas: en tren, en autobús, en bici. Ir a pie es la excepción: se dice 歩{ある}いて, sin で.|電車{でんしゃ}で 行{い}きます。=Voy en tren.|歩{ある}いて 行{い}きます。=Voy andando.
-に 乗{の}ります y を 降{お}ります|Subes a un transporte con に, porque entras en él, y bajas con を, porque lo dejas atrás. La partícula cambia con el verbo.|バスに 乗{の}ります。=Subo al autobús.|電車{でんしゃ}を 降{お}ります。=Bajo del tren.
-Partícula と (con)|Detrás de una persona significa «con». Si haces algo sin nadie, no se usa と, sino 一人{ひとり}で, «solo».|友{とも}だちと 行{い}きます。=Voy con un amigo.|一人{ひとり}で 行{い}きます。=Voy solo.
+Partícula で (medio)|Dice con qué medio vas: en tren, en autobús, en bici. Ir a pie es la excepción: se dice 歩{ある}いて, sin で.|電車{でんしゃ}で 行{い}きます。=Voy en tren.|歩{ある}いて 行{い}きます。=Voy andando.|>(?<=(バス/電車/^何/タクシー/鉄/自転車))で(?=.{0,8}(行/来/帰))/歩いて(?=.{0,3}(行/帰)) v:^歩いて$
+に 乗{の}ります y を 降{お}ります|Subes a un transporte con に, porque entras en él, y bajas con を, porque lo dejas atrás. La partícula cambia con el verbo.|バスに 乗{の}ります。=Subo al autobús.|電車{でんしゃ}を 降{お}ります。=Bajo del tren.|>に乗[りっ]/を降り v:^(乗ります/降ります)$
+Partícula と (con)|Detrás de una persona significa «con». Si haces algo sin nadie, no se usa と, sino 一人{ひとり}で, «solo».|友{とも}だちと 行{い}きます。=Voy con un amigo.|一人{ひとり}で 行{い}きます。=Voy solo.|>(?<=(家族/友だち))と/一人で行
 @t08s3
-〜に あります|Hay dos órdenes. Si presentas algo nuevo: el lugar con に y la cosa con が. Si ya se sabe de qué hablas, la cosa va primero, con は.|駅{えき}の 前{まえ}に ホテルが あります。=Delante de la estación hay un hotel.|ホテルは 駅{えき}の 前{まえ}に あります。=El hotel está delante de la estación.
+〜に あります|Hay dos órdenes. Si presentas algo nuevo: el lugar con に y la cosa con が. Si ya se sabe de qué hablas, la cosa va primero, con は.|駅{えき}の 前{まえ}に ホテルが あります。=Delante de la estación hay un hotel.|ホテルは 駅{えき}の 前{まえ}に あります。=El hotel está delante de la estación.|>(?<!の上/の下/の中)に([^。い]{0,12}が)?あります
 @t08s4
-〜から (porque)|Al final de una frase da el motivo. En japonés la razón va primero y el resultado después, al revés de lo habitual en español.|近{ちか}いですから、歩{ある}きます。=Como está cerca, voy andando.|時間{じかん}が ありませんから、タクシーで 行{い}きます。=Como no tengo tiempo, voy en taxi.
-どうして|Pregunta por qué, y vale en cualquier situación. La respuesta termina en から. Entre amigos se oye mucho なんで, y por escrito, なぜ.|どうして 行{い}きませんか。=¿Por qué no vas?|忙{いそが}しいですから。=Porque estoy ocupado.
+〜から (porque)|Al final de una frase da el motivo. En japonés la razón va primero y el resultado después, al revés de lo habitual en español.|近{ちか}いですから、歩{ある}きます。=Como está cerca, voy andando.|時間{じかん}が ありませんから、タクシーで 行{い}きます。=Como no tengo tiempo, voy en taxi.|>(ません/です/でした/ました)から v:^だから$
+どうして|Pregunta por qué, y vale en cualquier situación. La respuesta termina en から. Entre amigos se oye mucho なんで, y por escrito, なぜ.|どうして 行{い}きませんか。=¿Por qué no vas?|忙{いそが}しいですから。=Porque estoy ocupado.|>どうして v:^(どうして/なぜ)$
 @t09s1
-いくらですか|Pregunta cuánto cuesta algo. Sirve en cualquier tienda: señalas la cosa con これ y lo dices. La respuesta viene en 円{えん}, yenes.|これは いくらですか。=¿Cuánto cuesta esto?|五百円{ごひゃくえん}です。=Son quinientos yenes.
-万{まん}|El japonés agrupa los números de diez mil en diez mil. 一万{いちまん} es 10.000, así que cien mil se dice «diez de diez mil»: 十万{じゅうまん}.|一万円{いちまんえん}です。=Son diez mil yenes.|十万円{じゅうまんえん}です。=Son cien mil yenes.
+いくらですか|Pregunta cuánto cuesta algo. Sirve en cualquier tienda: señalas la cosa con これ y lo dices. La respuesta viene en 円{えん}, yenes.|これは いくらですか。=¿Cuánto cuesta esto?|五百円{ごひゃくえん}です。=Son quinientos yenes.|>いくらで v:^いくら$
+万{まん}|El japonés agrupa los números de diez mil en diez mil. 一万{いちまん} es 10.000, así que cien mil se dice «diez de diez mil»: 十万{じゅうまん}.|一万円{いちまんえん}です。=Son diez mil yenes.|十万円{じゅうまんえん}です。=Son cien mil yenes.|>万 v:^一万$ l:[万千]
 @t09s2 contadores voc-contadores
-〜つ|Cuenta cosas en general, del uno al diez, cuando no sabes su contador: ひとつ, ふたつ, みっつ… Es el comodín al pedir en un bar o una tienda.|りんごを 三{みっ}つ ください。=Tres manzanas, por favor.|コーヒーを 二{ふた}つ お願{ねが}いします。=Dos cafés, por favor.
-〜枚{まい}|Cuenta cosas finas y planas: papel, sellos, platos, camisetas, entradas. Es de los fáciles, porque la lectura no cambia con ningún número.|切手{きって}を 二枚{にまい} ください。=Dos sellos, por favor.|シャツを 三枚{さんまい} 買{か}いました。=Compré tres camisas.
-〜本{ほん}|Cuenta cosas largas: botellas, bolígrafos, paraguas, árboles. El sonido cambia según el número: いっぽん, にほん, さんぼん.|ビールを 一本{いっぽん} ください。=Una botella de cerveza, por favor.|かさが 三本{さんぼん} あります。=Hay tres paraguas.
-〜台{だい}|Cuenta máquinas y vehículos: coches, bicicletas, ordenadores, televisores. La lectura no cambia con ningún número.|車{くるま}が 二台{にだい} あります。=Hay dos coches.|テレビを 一台{いちだい} 買{か}いました。=Compré un televisor.
-El contador, tras を|La cantidad no va delante de la cosa, como en español, sino justo antes del verbo y sin ninguna partícula detrás.|卵{たまご}を 二{ふた}つ 食{た}べました。=Me comí dos huevos.|本{ほん}を 三冊{さんさつ} 読{よ}みました。=Leí tres libros.
+〜つ|Cuenta cosas en general, del uno al diez, cuando no sabes su contador: ひとつ, ふたつ, みっつ… Es el comodín al pedir en un bar o una tienda.|りんごを 三{みっ}つ ください。=Tres manzanas, por favor.|コーヒーを 二{ふた}つ お願{ねが}いします。=Dos cafés, por favor.|>[一二三四五六七八九]つ v:^[一二三四五六七八九]つ$
+〜枚{まい}|Cuenta cosas finas y planas: papel, sellos, platos, camisetas, entradas. Es de los fáciles, porque la lectura no cambia con ningún número.|切手{きって}を 二枚{にまい} ください。=Dos sellos, por favor.|シャツを 三枚{さんまい} 買{か}いました。=Compré tres camisas.|>[一二三四五]枚 v:^[一三何]枚$
+〜本{ほん}|Cuenta cosas largas: botellas, bolígrafos, paraguas, árboles. El sonido cambia según el número: いっぽん, にほん, さんぼん.|ビールを 一本{いっぽん} ください。=Una botella de cerveza, por favor.|かさが 三本{さんぼん} あります。=Hay tres paraguas.|>(?<=[一二三六])本[くをあ] v:^[一二三六]本$
+〜台{だい}|Cuenta máquinas y vehículos: coches, bicicletas, ordenadores, televisores. La lectura no cambia con ningún número.|車{くるま}が 二台{にだい} あります。=Hay dos coches.|テレビを 一台{いちだい} 買{か}いました。=Compré un televisor.|>(?<=[一二三])台 v:^[一三何]台$
+El contador, tras を|La cantidad no va delante de la cosa, como en español, sino justo antes del verbo y sin ninguna partícula detrás.|卵{たまご}を 二{ふた}つ 食{た}べました。=Me comí dos huevos.|本{ほん}を 三冊{さんさつ} 読{よ}みました。=Leí tres libros.|>を[一二三四五](枚/本/つ/杯/冊/個)
 @contadores voc-contadores
-〜匹{ひき}|Cuenta animales pequeños: perros, gatos, peces, insectos. Cambia de sonido: いっぴき, にひき, さんびき. Los animales grandes llevan 頭{とう}.|ねこが 二匹{にひき} います。=Hay dos gatos.|犬{いぬ}が 一匹{いっぴき} います。=Hay un perro.
-〜杯{はい}|Cuenta vasos, tazas y cuencos llenos: agua, café, arroz, ramen. Cambia de sonido: いっぱい, にはい, さんばい.|水{みず}を 一杯{いっぱい} ください。=Un vaso de agua, por favor.|コーヒーを 二杯{にはい} 飲{の}みました。=Me tomé dos cafés.
-〜冊{さつ}|Cuenta libros, revistas y cuadernos: todo lo que tiene hojas cosidas o pegadas. Una hoja suelta lleva 枚{まい}.|本{ほん}が 三冊{さんさつ} あります。=Hay tres libros.|ノートを 一冊{いっさつ} 買{か}いました。=Compré un cuaderno.
-〜回{かい}|Cuenta veces. Sirve para decir cuántas veces has hecho algo o cada cuánto lo haces. Una vez es いっかい.|一回{いっかい} 行{い}きました。=Fui una vez.|一週間{いっしゅうかん}に 二回{にかい} 泳{およ}ぎます。=Nado dos veces por semana.
+〜匹{ひき}|Cuenta animales pequeños: perros, gatos, peces, insectos. Cambia de sonido: いっぴき, にひき, さんびき. Los animales grandes llevan 頭{とう}.|ねこが 二匹{にひき} います。=Hay dos gatos.|犬{いぬ}が 一匹{いっぴき} います。=Hay un perro.|>[一二三]匹 v:^[一三]匹$
+〜杯{はい}|Cuenta vasos, tazas y cuencos llenos: agua, café, arroz, ramen. Cambia de sonido: いっぱい, にはい, さんばい.|水{みず}を 一杯{いっぱい} ください。=Un vaso de agua, por favor.|コーヒーを 二杯{にはい} 飲{の}みました。=Me tomé dos cafés.|>[一二三]杯 v:^[一三]杯$
+〜冊{さつ}|Cuenta libros, revistas y cuadernos: todo lo que tiene hojas cosidas o pegadas. Una hoja suelta lleva 枚{まい}.|本{ほん}が 三冊{さんさつ} あります。=Hay tres libros.|ノートを 一冊{いっさつ} 買{か}いました。=Compré un cuaderno.|>[一二三]冊 v:^一冊$
+〜回{かい}|Cuenta veces. Sirve para decir cuántas veces has hecho algo o cada cuánto lo haces. Una vez es いっかい.|一回{いっかい} 行{い}きました。=Fui una vez.|一週間{いっしゅうかん}に 二回{にかい} 泳{およ}ぎます。=Nado dos veces por semana.|>[一二三]回 v:^[一三何]回$
 @t09s3
-〜が ほしいです|Dice que quieres tener una cosa. Lo que quieres lleva が. Solo sirve para nombres: para decir que quieres hacer algo se usa 〜たいです.|新{あたら}しい 車{くるま}が ほしいです。=Quiero un coche nuevo.|時間{じかん}が ほしいです。=Quiero tener tiempo.
-〜を ください|Es la forma normal de pedir algo en una tienda o un restaurante: «deme». Con お願{ねが}いします en su lugar suena un poco más suave.|水{みず}を ください。=Agua, por favor.|これを ください。=Me llevo esto.
+〜が ほしいです|Dice que quieres tener una cosa. Lo que quieres lleva が. Solo sirve para nombres: para decir que quieres hacer algo se usa 〜たいです.|新{あたら}しい 車{くるま}が ほしいです。=Quiero un coche nuevo.|時間{じかん}が ほしいです。=Quiero tener tiempo.|>ほしい/ほしくない v:^欲しい$
+〜を ください|Es la forma normal de pedir algo en una tienda o un restaurante: «deme». Con お願{ねが}いします en su lugar suena un poco más suave.|水{みず}を ください。=Agua, por favor.|これを ください。=Me llevo esto.|>を.{0,3}ください
 @t09s4 verbos
-あげます|Es dar algo a otra persona. Quien da lleva は y quien recibe lleva に. No se usa cuando te lo dan a ti: para eso está くれます.|母{はは}に 花{はな}を あげます。=Le regalo flores a mi madre.|友{とも}だちに 本{ほん}を あげました。=Le di un libro a un amigo.
-もらいます|Es recibir algo. La frase se cuenta desde quien recibe, y la persona que lo da lleva に o から.|父{ちち}に 時計{とけい}を もらいました。=Mi padre me regaló un reloj.|友{とも}だちから 手紙{てがみ}を もらいました。=Recibí una carta de un amigo.
+あげます|Es dar algo a otra persona. Quien da lleva は y quien recibe lleva に. No se usa cuando te lo dan a ti: para eso está くれます.|母{はは}に 花{はな}を あげます。=Le regalo flores a mi madre.|友{とも}だちに 本{ほん}を あげました。=Le di un libro a un amigo.|>(?<!て)あげま v:^あげます$
+もらいます|Es recibir algo. La frase se cuenta desde quien recibe, y la persona que lo da lleva に o から.|父{ちち}に 時計{とけい}を もらいました。=Mi padre me regaló un reloj.|友{とも}だちから 手紙{てがみ}を もらいました。=Recibí una carta de un amigo.|>(?<!て)もらいま v:^もらいます$
 @t10s1 adjetivos
-〜かったです|Es el pasado de los adjetivos en い: se quita la い y se pone かった. です se queda igual. いい es irregular: よかった.|旅行{りょこう}は 楽{たの}しかったです。=El viaje fue divertido.|天気{てんき}が よかったです。=Hizo buen tiempo.
-〜でした|Lleva al pasado los nombres y los adjetivos な. No vale para los adjetivos en い: nunca se dice «高{たか}いでした».|町{まち}は 静{しず}かでした。=La ciudad estaba tranquila.|昨日{きのう}は 雨{あめ}でした。=Ayer llovió.
+〜かったです|Es el pasado de los adjetivos en い: se quita la い y se pone かった. です se queda igual. いい es irregular: よかった.|旅行{りょこう}は 楽{たの}しかったです。=El viaje fue divertido.|天気{てんき}が よかったです。=Hizo buen tiempo.|>(?<!な)かったです f:katta
+〜でした|Lleva al pasado los nombres y los adjetivos な. No vale para los adjetivos en い: nunca se dice «高{たか}いでした».|町{まち}は 静{しず}かでした。=La ciudad estaba tranquila.|昨日{きのう}は 雨{あめ}でした。=Ayer llovió.|>(?<!せん)でした
 @t10s2
-〜より|Significa «que» en una comparación. Va detrás de lo que pierde, así que la frase se lee al revés que en español.|電車{でんしゃ}は バスより 速{はや}いです。=El tren es más rápido que el autobús.|今日{きょう}は 昨日{きのう}より 寒{さむ}いです。=Hoy hace más frío que ayer.
-いちばん|Significa «el que más». Va delante del adjetivo, que no cambia. El grupo en el que comparas lleva で.|すしが いちばん 好{す}きです。=Lo que más me gusta es el sushi.|日本{にほん}で いちばん 高{たか}い 山{やま}です。=Es la montaña más alta de Japón.
+〜より|Significa «que» en una comparación. Va detrás de lo que pierde, así que la frase se lee al revés que en español.|電車{でんしゃ}は バスより 速{はや}いです。=El tren es más rápido que el autobús.|今日{きょう}は 昨日{きのう}より 寒{さむ}いです。=Hoy hace más frío que ayer.|>より/どちらが/のほうが
+いちばん|Significa «el que más». Va delante del adjetivo, que no cambia. El grupo en el que comparas lleva で.|すしが いちばん 好{す}きです。=Lo que más me gusta es el sushi.|日本{にほん}で いちばん 高{たか}い 山{やま}です。=Es la montaña más alta de Japón.|>いちばん
 @t10s3 verbos
-〜たいです|Dice lo que quieres hacer. Quita ます al verbo y pon たい. Habla de tus ganas; para las de otra persona no se usa tal cual.|日本{にほん}へ 行{い}きたいです。=Quiero ir a Japón.|水{みず}が 飲{の}みたいです。=Quiero beber agua.
-〜たくないです|Dice lo que no quieres hacer. たい se comporta como un adjetivo en い, así que se niega igual: pierde la い y gana くない.|今日{きょう}は 働{はたら}きたくないです。=Hoy no quiero trabajar.|何{なに}も 食{た}べたくないです。=No quiero comer nada.
+〜たいです|Dice lo que quieres hacer. Quita ます al verbo y pon たい. Habla de tus ganas; para las de otra persona no se usa tal cual.|日本{にほん}へ 行{い}きたいです。=Quiero ir a Japón.|水{みず}が 飲{の}みたいです。=Quiero beber agua.|>(?<=(き/べ/し/ぎ/み/び/見))たいです f:tai
+〜たくないです|Dice lo que no quieres hacer. たい se comporta como un adjetivo en い, así que se niega igual: pierde la い y gana くない.|今日{きょう}は 働{はたら}きたくないです。=Hoy no quiero trabajar.|何{なに}も 食{た}べたくないです。=No quiero comer nada.|>たくな
 @t10s4
-それから|Empieza una frase para decir lo que viene después: «y luego». Ordena acciones en el tiempo; no da ninguna razón.|朝{あさ}ご飯{はん}を 食{た}べました。それから、出{で}かけました。=Desayuné. Después salí.|京都{きょうと}へ 行{い}きました。それから、奈良{なら}へ 行{い}きました。=Fui a Kioto. Luego fui a Nara.
-でも|Empieza una frase que lleva la contraria a la anterior: «pero». Va siempre al principio, nunca en mitad de la frase.|高{たか}いです。でも、おいしいです。=Es caro. Pero está rico.|雨{あめ}でした。でも、楽{たの}しかったです。=Llovió. Pero fue divertido.
+それから|Empieza una frase para decir lo que viene después: «y luego». Ordena acciones en el tiempo; no da ninguna razón.|朝{あさ}ご飯{はん}を 食{た}べました。それから、出{で}かけました。=Desayuné. Después salí.|京都{きょうと}へ 行{い}きました。それから、奈良{なら}へ 行{い}きました。=Fui a Kioto. Luego fui a Nara.|>それから v:^それから$
+でも|Empieza una frase que lleva la contraria a la anterior: «pero». Va siempre al principio, nunca en mitad de la frase.|高{たか}いです。でも、おいしいです。=Es caro. Pero está rico.|雨{あめ}でした。でも、楽{たの}しかったです。=Llovió. Pero fue divertido.|>^[^A].*。でも v:^(でも/しかし)$
 @t11s1 verbos
-La forma て|Es la pieza que une un verbo con otra cosa: pedir, encadenar, decir lo que estás haciendo. Sola no indica tiempo; eso lo dice el final de la frase.|食{た}べます → 食{た}べて=comer|飲{の}みます → 飲{の}んで=beber
-て según el grupo|En el grupo 2 basta con cambiar ます por て. En el 1 depende del sonido: い, ち y り dan って; み, び y に dan んで; き da いて, salvo en 行{い}って.|待{ま}ちます → 待{ま}って=esperar|書{か}きます → 書{か}いて=escribir
+La forma て|Es la pieza que une un verbo con otra cosa: pedir, encadenar, decir lo que estás haciendo. Sola no indica tiempo; eso lo dice el final de la frase.|食{た}べます → 食{た}べて=comer|飲{の}みます → 飲{の}んで=beber|>→.*[てで]$/(?<![くの])[てで]ください f:te
+て según el grupo|En el grupo 2 basta con cambiar ます por て. En el 1 depende del sonido: い, ち y り dan って; み, び y に dan んで; き da いて, salvo en 行{い}って.|待{ま}ちます → 待{ま}って=esperar|書{か}きます → 書{か}いて=escribir|>→.*[てで]$ f:te
 @t11s2 verbos
-〜て ください|Pide o indica algo con educación: «haz esto, por favor». Se oye mucho en clase, en el médico y en los carteles.|待{ま}って ください。=Espera, por favor.|ここに 名前{なまえ}を 書{か}いて ください。=Escriba aquí su nombre.
-〜て います|Dice lo que está pasando ahora mismo, como «estoy comiendo». También lo que haces de forma habitual, como tu trabajo.|今{いま} 食{た}べて います。=Estoy comiendo.|銀行{ぎんこう}で 働{はたら}いて います。=Trabajo en un banco.
+〜て ください|Pide o indica algo con educación: «haz esto, por favor». Se oye mucho en clase, en el médico y en los carteles.|待{ま}って ください。=Espera, por favor.|ここに 名前{なまえ}を 書{か}いて ください。=Escriba aquí su nombre.|>(て/(?<!ない)で)ください f:te
+〜て います|Dice lo que está pasando ahora mismo, como «estoy comiendo». También lo que haces de forma habitual, como tu trabajo.|今{いま} 食{た}べて います。=Estoy comiendo.|銀行{ぎんこう}で 働{はたら}いて います。=Trabajo en un banco.|>[てで]います f:teimasu
 @t11s3 verbos
-〜ても いいです|Da permiso: «puedes hacerlo». Con か al final, lo pide. Para responder que sí, lo normal es はい、どうぞ.|写真{しゃしん}を 撮{と}っても いいですか。=¿Puedo hacer una foto?|ここに 座{すわ}っても いいです。=Puedes sentarte aquí.
-〜ては いけません|Prohíbe algo: «no se puede». Es fuerte y suena a norma. は se lee «wa», como cuando marca el tema.|ここで たばこを 吸{す}っては いけません。=Aquí no se puede fumar.|入{はい}っては いけません。=No se puede entrar.
+〜ても いいです|Da permiso: «puedes hacerlo». Con か al final, lo pide. Para responder que sí, lo normal es はい、どうぞ.|写真{しゃしん}を 撮{と}っても いいですか。=¿Puedo hacer una foto?|ここに 座{すわ}っても いいです。=Puedes sentarte aquí.|>(?<!なく)[てで]もいい f:te
+〜ては いけません|Prohíbe algo: «no se puede». Es fuerte y suena a norma. は se lee «wa», como cuando marca el tema.|ここで たばこを 吸{す}っては いけません。=Aquí no se puede fumar.|入{はい}っては いけません。=No se puede entrar.|>はいけません f:te
 @t11s4 verbos
-〜てから|Deja claro que una cosa va después de otra: «después de hacer». La primera acción termina y entonces empieza la segunda.|手{て}を 洗{あら}ってから 食{た}べます。=Como después de lavarme las manos.|仕事{しごと}が 終{お}わってから 行{い}きます。=Voy después de acabar el trabajo.
-〜て、〜て|Encadena acciones en el orden en que ocurren. Solo el último verbo dice si es presente o pasado, y vale para toda la frase.|起{お}きて、顔{かお}を 洗{あら}います。=Me levanto y me lavo la cara.|家{いえ}に 帰{かえ}って、寝{ね}ました。=Volví a casa y me dormí.
+〜てから|Deja claro que una cosa va después de otra: «después de hacer». La primera acción termina y entonces empieza la segunda.|手{て}を 洗{あら}ってから 食{た}べます。=Como después de lavarme las manos.|仕事{しごと}が 終{お}わってから 行{い}きます。=Voy después de acabar el trabajo.|>[てで]から f:te
+〜て、〜て|Encadena acciones en el orden en que ocurren. Solo el último verbo dice si es presente o pasado, y vale para toda la frase.|起{お}きて、顔{かお}を 洗{あら}います。=Me levanto y me lavo la cara.|家{いえ}に 帰{かえ}って、寝{ね}ました。=Volví a casa y me dormí.|>(?<!そし/あと/の)[てで]、(?!.*[なく]て) f:te
 @t12s1 verbos
-〜ないで ください|Pide que no se haga algo, con educación. Es más suave que 〜ては いけません, que suena a prohibición.|ここに 入{はい}らないで ください。=No entre aquí, por favor.|心配{しんぱい}しないで ください。=No te preocupes, por favor.
-〜なければ なりません|Dice que hay que hacer algo, que no queda otra. Sale de la forma ない: se cambia la い por ければ. Literalmente, «si no lo hago, no vale».|薬{くすり}を 飲{の}まなければ なりません。=Tengo que tomar la medicina.|早{はや}く 起{お}きなければ なりません。=Tengo que levantarme temprano.
-〜なくても いいです|Quita la obligación: «no hace falta que». Sale de la forma ない: la い se cambia por くても.|明日{あした} 来{こ}なくても いいです。=No hace falta que vengas mañana.|全部{ぜんぶ} 食{た}べなくても いいです。=No hace falta que te lo comas todo.
+〜ないで ください|Pide que no se haga algo, con educación. Es más suave que 〜ては いけません, que suena a prohibición.|ここに 入{はい}らないで ください。=No entre aquí, por favor.|心配{しんぱい}しないで ください。=No te preocupes, por favor.|>ないでください f:naide
+〜なければ なりません|Dice que hay que hacer algo, que no queda otra. Sale de la forma ない: se cambia la い por ければ. Literalmente, «si no lo hago, no vale».|薬{くすり}を 飲{の}まなければ なりません。=Tengo que tomar la medicina.|早{はや}く 起{お}きなければ なりません。=Tengo que levantarme temprano.|>なければ(なり/いけ) f:nakereba
+〜なくても いいです|Quita la obligación: «no hace falta que». Sale de la forma ない: la い se cambia por くても.|明日{あした} 来{こ}なくても いいです。=No hace falta que vengas mañana.|全部{ぜんぶ} 食{た}べなくても いいです。=No hace falta que te lo comas todo.|>なくてもいい f:nakute
 @t12s2 verbos
-〜ことが できます|Dice lo que sabes o puedes hacer. Delante va el verbo en forma de diccionario. Sirve para habilidades y también para lo que está permitido.|ピアノを 弾{ひ}く ことが できます。=Sé tocar el piano.|ここで 泳{およ}ぐ ことが できます。=Aquí se puede nadar.
-Forma de diccionario|Es el verbo tal como sale en el diccionario, sin ます. Se usa entre amigos y delante de muchas expresiones, como ことが できます o まえに.|食{た}べます → 食{た}べる=comer|行{い}きます → 行{い}く=ir
+〜ことが できます|Dice lo que sabes o puedes hacer. Delante va el verbo en forma de diccionario. Sirve para habilidades y también para lo que está permitido.|ピアノを 弾{ひ}く ことが できます。=Sé tocar el piano.|ここで 泳{およ}ぐ ことが できます。=Aquí se puede nadar.|>ことができ f:dic
+Forma de diccionario|Es el verbo tal como sale en el diccionario, sin ます. Se usa entre amigos y delante de muchas expresiones, como ことが できます o まえに.|食{た}べます → 食{た}べる=comer|行{い}きます → 行{い}く=ir|>(るく/[くむぐる])(?=(こと/まえに)) f:dic
 @t12s3 verbos
-〜まえに|Significa «antes de». Con un verbo va siempre en forma de diccionario, aunque la frase hable del pasado. Con un nombre lleva の.|寝{ね}る まえに 本{ほん}を 読{よ}みます。=Antes de dormir leo.|食事{しょくじ}の まえに 手{て}を 洗{あら}います。=Antes de la comida me lavo las manos.
+〜まえに|Significa «antes de». Con un verbo va siempre en forma de diccionario, aunque la frase hable del pasado. Con un nombre lleva の.|寝{ね}る まえに 本{ほん}を 読{よ}みます。=Antes de dormir leo.|食事{しょくじ}の まえに 手{て}を 洗{あら}います。=Antes de la comida me lavo las manos.|>(る/く/の)まえに f:dic
 @t13s1 verbos
-〜た ことが あります|Habla de experiencias: lo que has hecho alguna vez en la vida. No dice cuándo. Para «nunca», se cambia el final por ありません.|日本{にほん}へ 行{い}った ことが あります。=He estado en Japón.|すしを 食{た}べた ことが ありません。=Nunca he comido sushi.
+〜た ことが あります|Habla de experiencias: lo que has hecho alguna vez en la vida. No dice cuándo. Para «nunca», se cambia el final por ありません.|日本{にほん}へ 行{い}った ことが あります。=He estado en Japón.|すしを 食{た}べた ことが ありません。=Nunca he comido sushi.|>[ただ]ことがあ f:ta
 @t13s2 verbos
-〜たり 〜たり します|Da un par de ejemplos de lo que haces, entre otras cosas y sin orden. Cada verbo lleva たり, y al final va します, que marca el tiempo.|本{ほん}を 読{よ}んだり、音楽{おんがく}を 聞{き}いたり します。=Leo, escucho música y cosas así.|泳{およ}いだり、寝{ね}たり しました。=Nadé, dormí y demás.
+〜たり 〜たり します|Da un par de ejemplos de lo que haces, entre otras cosas y sin orden. Cada verbo lleva たり, y al final va します, que marca el tiempo.|本{ほん}を 読{よ}んだり、音楽{おんがく}を 聞{き}いたり します。=Leo, escucho música y cosas así.|泳{およ}いだり、寝{ね}たり しました。=Nadé, dormí y demás.|>[いっんした][ただ]り[、し] f:tari
 @t13s3 adjetivos
-〜く なります|Dice que algo cambia: «se pone, se vuelve». El adjetivo en い cambia esa い por く. いい pasa a よく.|寒{さむ}く なりました。=Ha empezado a hacer frío.|日本語{にほんご}が おもしろく なりました。=El japonés se ha vuelto interesante.
-〜に なります|Es el mismo cambio, pero con nombres y adjetivos な: llegar a ser algo. Sirve para la edad, los oficios y las estaciones.|先生{せんせい}に なりたいです。=Quiero ser profesor.|春{はる}に なりました。=Ha llegado la primavera.
+〜く なります|Dice que algo cambia: «se pone, se vuelve». El adjetivo en い cambia esa い por く. いい pasa a よく.|寒{さむ}く なりました。=Ha empezado a hacer frío.|日本語{にほんご}が おもしろく なりました。=El japonés se ha vuelto interesante.|>(?<!な)く(なり/して) f:ku
+〜に なります|Es el mismo cambio, pero con nombres y adjetivos な: llegar a ser algo. Sirve para la edad, los oficios y las estaciones.|先生{せんせい}に なりたいです。=Quiero ser profesor.|春{はる}に なりました。=Ha llegado la primavera.|>(?<!よう/り)になり(ま/た)
 @t13s4
-Estilo informal|Con amigos y familia se quitan です y ます: los verbos van en forma de diccionario, ない o た. En las preguntas desaparece か y basta con subir el tono.|明日{あした} 行{い}く？=¿Vas mañana?|うん、行{い}くよ。=Sí, voy.
-だ|Es です entre amigos. Detrás de un adjetivo en い no se pone nunca, y en las preguntas suele desaparecer.|今日{きょう}は 休{やす}みだ。=Hoy es fiesta.|元気{げんき}？=¿Estás bien?
+Estilo informal|Con amigos y familia se quitan です y ます: los verbos van en forma de diccionario, ない o た. En las preguntas desaparece か y basta con subir el tono.|明日{あした} 行{い}く？=¿Vas mañana?|うん、行{い}くよ。=Sí, voy.|>[るたくい]？/ううん/うん、 f:dic,nai
+だ|Es です entre amigos. Detrás de un adjetivo en い no se pone nunca, y en las preguntas suele desaparecer.|今日{きょう}は 休{やす}みだ。=Hoy es fiesta.|元気{げんき}？=¿Estás bien?|>(暇/火事/病院/五分)だ
 
 // ---- N4: gramática ----
 @t14s1
-〜と 思{おも}います|Da tu opinión o dice lo que crees. Delante de と va la frase en estilo informal; con un nombre o un adjetivo な hace falta だ.|明日{あした} 雨{あめ}が 降{ふ}ると 思{おも}います。=Creo que mañana lloverá.|便利{べんり}だと 思{おも}います。=Me parece práctico.
-〜と 言{い}いました|Cuenta lo que dijo alguien. Si repites sus palabras exactas van entre 「」; si solo cuentas la idea, en estilo informal. と cierra lo dicho.|「おはよう」と 言{い}いました。=Dijo «buenos días».|明日{あした} 来{く}ると 言{い}いました。=Dijo que vendría mañana.
+〜と 思{おも}います|Da tu opinión o dice lo que crees. Delante de と va la frase en estilo informal; con un nombre o un adjetivo な hace falta だ.|明日{あした} 雨{あめ}が 降{ふ}ると 思{おも}います。=Creo que mañana lloverá.|便利{べんり}だと 思{おも}います。=Me parece práctico.|>と思い
+〜と 言{い}いました|Cuenta lo que dijo alguien. Si repites sus palabras exactas van entre 「」; si solo cuentas la idea, en estilo informal. と cierra lo dicho.|「おはよう」と 言{い}いました。=Dijo «buenos días».|明日{あした} 来{く}ると 言{い}いました。=Dijo que vendría mañana.|>と言い/と伝え
 @t14s2
-Frase + nombre|Para decir «el libro que compré» no hay ninguna palabra para «que»: la frase entera, en estilo informal, se pone delante del nombre.|昨日{きのう} 買{か}った 本{ほん}です。=Es el libro que compré ayer.|めがねを かけて いる 人{ひと}です。=Es la persona que lleva gafas.
-が en la frase de dentro|Dentro de la frase que describe a un nombre, quien hace la acción lleva が, no は. は se reserva para el tema de la frase grande.|これは 母{はは}が 作{つく}った ケーキです。=Este es el pastel que hizo mi madre.|私{わたし}が 住{す}んで いる 町{まち}です。=Es la ciudad en la que vivo.
+Frase + nombre|Para decir «el libro que compré» no hay ninguna palabra para «que»: la frase entera, en estilo informal, se pone delante del nombre.|昨日{きのう} 買{か}った 本{ほん}です。=Es el libro que compré ayer.|めがねを かけて いる 人{ひと}です。=Es la persona que lleva gafas.|>(作った/いる/見た/でいる/撮った/会う/ない/着る)(ケーキ/人/映画/町/写真/服)
+が en la frase de dentro|Dentro de la frase que describe a un nombre, quien hace la acción lleva が, no は. は se reserva para el tema de la frase grande.|これは 母{はは}が 作{つく}った ケーキです。=Este es el pastel que hizo mi madre.|私{わたし}が 住{す}んで いる 町{まち}です。=Es la ciudad en la que vivo.|>(母/私/子ども/友だち)が(作った/住んで/言う/歌う/した)
 @t14s3
-〜とき|Significa «cuando». El verbo de delante cambia el sentido: con 行{い}く とき aún no has llegado; con 行{い}った とき, ya estabas allí.|ひまな とき、本{ほん}を 読{よ}みます。=Cuando tengo tiempo libre, leo.|日本{にほん}へ 行{い}った とき、買{か}いました。=Lo compré cuando estuve en Japón.
-〜と (si, cuando)|Une algo con lo que pasa siempre después: máquinas, caminos, la naturaleza. Detrás no puede ir una orden ni un deseo.|この ボタンを 押{お}すと、水{みず}が 出{で}ます。=Si pulsas este botón, sale agua.|春{はる}に なると、桜{さくら}が 咲{さ}きます。=Cuando llega la primavera, florecen los cerezos.
+〜とき|Significa «cuando». El verbo de delante cambia el sentido: con 行{い}く とき aún no has llegado; con 行{い}った とき, ya estabas allí.|ひまな とき、本{ほん}を 読{よ}みます。=Cuando tengo tiempo libre, leo.|日本{にほん}へ 行{い}った とき、買{か}いました。=Lo compré cuando estuve en Japón.|>とき、
+〜と (si, cuando)|Une algo con lo que pasa siempre después: máquinas, caminos, la naturaleza. Detrás no puede ir una orden ni un deseo.|この ボタンを 押{お}すと、水{みず}が 出{で}ます。=Si pulsas este botón, sale agua.|春{はる}に なると、桜{さくら}が 咲{さ}きます。=Cuando llega la primavera, florecen los cerezos.|>(?<!よ)(す/る)と、
 @t14s4 verbos
-くれます|Es dar, pero hacia ti o hacia los tuyos. El que da lleva が o は. Si tú das a otro, es あげます.|友{とも}だちが 本{ほん}を くれました。=Mi amigo me dio un libro.|姉{あね}が 花{はな}を くれました。=Mi hermana mayor me regaló flores.
-〜て くれます|Dice que alguien hace algo por ti, y deja ver que lo agradeces. Sin くれます, la frase sonaría fría.|母{はは}が 手伝{てつだ}って くれました。=Mi madre me ayudó.|友{とも}だちが 教{おし}えて くれました。=Me lo enseñó un amigo.
+くれます|Es dar, pero hacia ti o hacia los tuyos. El que da lleva が o は. Si tú das a otro, es あげます.|友{とも}だちが 本{ほん}を くれました。=Mi amigo me dio un libro.|姉{あね}が 花{はな}を くれました。=Mi hermana mayor me regaló flores.|>(?<!て)くれま v:^くれます$
+〜て くれます|Dice que alguien hace algo por ti, y deja ver que lo agradeces. Sin くれます, la frase sonaría fría.|母{はは}が 手伝{てつだ}って くれました。=Mi madre me ayudó.|友{とも}だちが 教{おし}えて くれました。=Me lo enseñó un amigo.|>[てで]くれ
 @t14s5
-〜たら|Significa «si» o «cuando»: primero tiene que pasar lo uno y después lo otro. Es el condicional más fácil de usar, porque vale casi siempre.|雨{あめ}が 降{ふ}ったら、行{い}きません。=Si llueve, no voy.|家{いえ}に 着{つ}いたら、電話{でんわ}します。=Cuando llegue a casa, te llamo.
-〜ても|Significa «aunque»: lo de delante no cambia el resultado. Se hace con la forma て más も. Suele reforzarse con いくら, «por mucho que».|雨{あめ}が 降{ふ}っても、行{い}きます。=Aunque llueva, voy.|いくら 高{たか}くても、買{か}います。=Por caro que sea, lo compro.
+〜たら|Significa «si» o «cuando»: primero tiene que pasar lo uno y después lo otro. Es el condicional más fácil de usar, porque vale casi siempre.|雨{あめ}が 降{ふ}ったら、行{い}きません。=Si llueve, no voy.|家{いえ}に 着{つ}いたら、電話{でんわ}します。=Cuando llegue a casa, te llamo.|>[ただ]ら、 f:tara
+〜ても|Significa «aunque»: lo de delante no cambia el resultado. Se hace con la forma て más も. Suele reforzarse con いくら, «por mucho que».|雨{あめ}が 降{ふ}っても、行{い}きます。=Aunque llueva, voy.|いくら 高{たか}くても、買{か}います。=Por caro que sea, lo compro.|>(?<!なく)(て/んで/いで)も、
 @t15s1
-〜んです|Añade una explicación o la pide. Se usa cuando se ve que pasa algo y quieres saber por qué, o cuando das tu motivo. Lleva delante el estilo informal.|どうしたんですか。=¿Qué te ha pasado?|頭{あたま}が 痛{いた}いんです。=Es que me duele la cabeza.
-〜んですが、…|Prepara el terreno antes de pedir algo: das la situación y dejas caer la petición. が no es aquí «pero»; solo suaviza.|道{みち}が わからないんですが…。=Es que no sé el camino…|日本{にほん}へ 行{い}きたいんですが、いつが いいですか。=Quiero ir a Japón, ¿cuándo es mejor?
+〜んです|Añade una explicación o la pide. Se usa cuando se ve que pasa algo y quieres saber por qué, o cuando das tu motivo. Lleva delante el estilo informal.|どうしたんですか。=¿Qué te ha pasado?|頭{あたま}が 痛{いた}いんです。=Es que me duele la cabeza.|>(?<!かば)んです(か)?。
+〜んですが、…|Prepara el terreno antes de pedir algo: das la situación y dejas caer la petición. が no es aquí «pero»; solo suaviza.|道{みち}が わからないんですが…。=Es que no sé el camino…|日本{にほん}へ 行{い}きたいんですが、いつが いいですか。=Quiero ir a Japón, ¿cuándo es mejor?|>んですが
 @t15s2 verbos
-〜て いただけませんか|Pide un favor con mucha cortesía: «¿podría usted…?». Se usa con desconocidos, profesores o jefes. Con amigos basta 〜て くれる？|写真{しゃしん}を 撮{と}って いただけませんか。=¿Podría hacernos una foto?|もう一度{いちど} 言{い}って いただけませんか。=¿Podría repetirlo?
+〜て いただけませんか|Pide un favor con mucha cortesía: «¿podría usted…?». Se usa con desconocidos, profesores o jefes. Con amigos basta 〜て くれる？|写真{しゃしん}を 撮{と}って いただけませんか。=¿Podría hacernos una foto?|もう一度{いちど} 言{い}って いただけませんか。=¿Podría repetirlo?|>いただけません f:te
 @t15s3 verbos
-Forma potencial|Dice lo que puedes hacer, en una sola palabra. Grupo 1: el sonido «u» final pasa a «e» y se añade る. Grupo 2: られる. する es できる.|漢字{かんじ}が 読{よ}めます。=Sé leer kanji.|朝{あさ} 早{はや}く 起{お}きられません。=No puedo levantarme temprano.
-見{み}えます y 聞{き}こえます|Dicen lo que se ve o se oye sin esfuerzo, porque está ahí. 見{み}られます, en cambio, es tener la oportunidad de verlo.|ここから 山{やま}が 見{み}えます。=Desde aquí se ve la montaña.|鳥{とり}の 声{こえ}が 聞{き}こえます。=Se oye a los pájaros.
+Forma potencial|Dice lo que puedes hacer, en una sola palabra. Grupo 1: el sonido «u» final pasa a «e» y se añade る. Grupo 2: られる. する es できる.|漢字{かんじ}が 読{よ}めます。=Sé leer kanji.|朝{あさ} 早{はや}く 起{お}きられません。=No puedo levantarme temprano.|>(話せ/食べられ/来られ/泳げ/使え/読め)(る/ま) f:pot
+見{み}えます y 聞{き}こえます|Dicen lo que se ve o se oye sin esfuerzo, porque está ahí. 見{み}られます, en cambio, es tener la oportunidad de verlo.|ここから 山{やま}が 見{み}えます。=Desde aquí se ve la montaña.|鳥{とり}の 声{こえ}が 聞{き}こえます。=Se oye a los pájaros.|>見え/聞こえ v:^(見えます/聞こえます)$
 @t16s1 verbos
-〜ながら|Une dos cosas que haces a la vez. Quita ます al verbo y pon ながら. La acción principal es la del final de la frase.|音楽{おんがく}を 聞{き}きながら 勉強{べんきょう}します。=Estudio escuchando música.|歩{ある}きながら 話{はな}しましょう。=Hablemos mientras caminamos.
-〜し、〜し|Suma razones o cualidades, y deja caer que hay más: «y además». Delante va el estilo informal.|安{やす}いし、おいしいし、いい 店{みせ}です。=Es barato y además está rico: es un buen sitio.|雨{あめ}だし、家{いえ}に います。=Encima llueve, así que me quedo en casa.
+〜ながら|Une dos cosas que haces a la vez. Quita ます al verbo y pon ながら. La acción principal es la del final de la frase.|音楽{おんがく}を 聞{き}きながら 勉強{べんきょう}します。=Estudio escuchando música.|歩{ある}きながら 話{はな}しましょう。=Hablemos mientras caminamos.|>ながら f:stem
+〜し、〜し|Suma razones o cualidades, y deja caer que hay más: «y además». Delante va el estilo informal.|安{やす}いし、おいしいし、いい 店{みせ}です。=Es barato y además está rico: es un buen sitio.|雨{あめ}だし、家{いえ}に います。=Encima llueve, así que me quedo en casa.|>[いる]し、
 @t16s2 verbos
-〜て います (estado)|Con verbos de cambio no dice «está haciéndose», sino cómo ha quedado: la ventana se abrió y sigue abierta. La cosa lleva が.|窓{まど}が 開{あ}いて います。=La ventana está abierta.|電気{でんき}が ついて います。=La luz está encendida.
-〜て あります|Dice que algo está así porque alguien lo dejó preparado a propósito. Va con verbos que hace una persona, y la cosa lleva が.|壁{かべ}に 絵{え}が かけて あります。=Hay un cuadro colgado en la pared.|名前{なまえ}が 書{か}いて あります。=Está escrito el nombre.
+〜て います (estado)|Con verbos de cambio no dice «está haciéndose», sino cómo ha quedado: la ventana se abrió y sigue abierta. La cosa lleva が.|窓{まど}が 開{あ}いて います。=La ventana está abierta.|電気{でんき}が ついて います。=La luz está encendida.|>(開いて/ついて/閉まって/壊れて)い
+〜て あります|Dice que algo está así porque alguien lo dejó preparado a propósito. Va con verbos que hace una persona, y la cosa lleva が.|壁{かべ}に 絵{え}が かけて あります。=Hay un cuadro colgado en la pared.|名前{なまえ}が 書{か}いて あります。=Está escrito el nombre.|>[てで]あります
 @t16s3 verbos
-〜て おきます|Es hacer algo con antelación, para tenerlo listo. También, dejar algo tal como está. Al hablar se acorta: しておく pasa a しとく.|ホテルを 予約{よやく}して おきます。=Voy a dejar reservado el hotel.|飲{の}み物{もの}を 買{か}って おきました。=He comprado ya las bebidas.
-〜て しまいます|Tiene dos usos: terminar algo del todo o lamentar que haya pasado. El tono dice cuál. Entre amigos se acorta en ちゃう.|宿題{しゅくだい}を して しまいました。=Ya he terminado los deberes.|さいふを 忘{わす}れて しまいました。=Me he olvidado la cartera.
+〜て おきます|Es hacer algo con antelación, para tenerlo listo. También, dejar algo tal como está. Al hablar se acorta: しておく pasa a しとく.|ホテルを 予約{よやく}して おきます。=Voy a dejar reservado el hotel.|飲{の}み物{もの}を 買{か}って おきました。=He comprado ya las bebidas.|>[てで]お[きい]
+〜て しまいます|Tiene dos usos: terminar algo del todo o lamentar que haya pasado. El tono dice cuál. Entre amigos se acorta en ちゃう.|宿題{しゅくだい}を して しまいました。=Ya he terminado los deberes.|さいふを 忘{わす}れて しまいました。=Me he olvidado la cartera.|>[てで]しま
 @t17s1 verbos
-Forma volitiva|Es ましょう entre amigos: «hagamos, venga». Grupo 1: el sonido final pasa a «o» y se alarga con う. Grupo 2: よう.|行{い}こう。=Vamos.|いっしょに 食{た}べよう。=Comamos juntos.
-〜(よ)うと 思{おも}っています|Cuenta un plan que ya tienes en la cabeza desde hace un tiempo. Con 思{おも}います parece que lo acabas de decidir.|日本{にほん}へ 行{い}こうと 思{おも}っています。=Estoy pensando en ir a Japón.|会社{かいしゃ}を やめようと 思{おも}っています。=Estoy pensando en dejar la empresa.
+Forma volitiva|Es ましょう entre amigos: «hagamos, venga». Grupo 1: el sonido final pasa a «o» y se alarga con う. Grupo 2: よう.|行{い}こう。=Vamos.|いっしょに 食{た}べよう。=Comamos juntos.|>(行こ/食べよ/休も/寝よ/帰ろ/しよ)う f:vol
+〜(よ)うと 思{おも}っています|Cuenta un plan que ya tienes en la cabeza desde hace un tiempo. Con 思{おも}います parece que lo acabas de decidir.|日本{にほん}へ 行{い}こうと 思{おも}っています。=Estoy pensando en ir a Japón.|会社{かいしゃ}を やめようと 思{おも}っています。=Estoy pensando en dejar la empresa.|>うと思って f:vol
 @t17s2
-〜つもりです|Dice tu intención firme. Va detrás del verbo en forma de diccionario, o en ない si piensas no hacerlo.|来年{らいねん} 結婚{けっこん}する つもりです。=Tengo intención de casarme el año que viene.|もう たばこは 吸{す}わない つもりです。=No pienso fumar más.
-予定{よてい}です|Habla de algo ya fijado en el calendario, como un viaje o una reunión. つもり es lo que tú piensas hacer; 予定{よてい}, lo que está previsto.|三時{さんじ}に 着{つ}く 予定{よてい}です。=Está previsto llegar a las tres.|来週{らいしゅう}は 出張{しゅっちょう}の 予定{よてい}です。=La semana que viene tengo un viaje de trabajo.
+〜つもりです|Dice tu intención firme. Va detrás del verbo en forma de diccionario, o en ない si piensas no hacerlo.|来年{らいねん} 結婚{けっこん}する つもりです。=Tengo intención de casarme el año que viene.|もう たばこは 吸{す}わない つもりです。=No pienso fumar más.|>つもり
+予定{よてい}です|Habla de algo ya fijado en el calendario, como un viaje o una reunión. つもり es lo que tú piensas hacer; 予定{よてい}, lo que está previsto.|三時{さんじ}に 着{つ}く 予定{よてい}です。=Está previsto llegar a las tres.|来週{らいしゅう}は 出張{しゅっちょう}の 予定{よてい}です。=La semana que viene tengo un viaje de trabajo.|>予定
 @t17s3
-〜た ほうが いいです|Da un consejo claro: «es mejor que». Lleva el verbo en た aunque hable del futuro. Para aconsejar que no, 〜ない ほうが いい.|薬{くすり}を 飲{の}んだ ほうが いいです。=Es mejor que tomes la medicina.|無理{むり}を しない ほうが いいです。=Es mejor que no te fuerces.
-〜かもしれません|Dice que algo es posible, sin estar seguro: «puede que». でしょう muestra más confianza. Detrás de nombres va directo, sin だ.|雪{ゆき}が 降{ふ}る かもしれません。=Puede que nieve.|彼{かれ}は 病気{びょうき} かもしれません。=Puede que esté enfermo.
+〜た ほうが いいです|Da un consejo claro: «es mejor que». Lleva el verbo en た aunque hable del futuro. Para aconsejar que no, 〜ない ほうが いい.|薬{くすり}を 飲{の}んだ ほうが いいです。=Es mejor que tomes la medicina.|無理{むり}を しない ほうが いいです。=Es mejor que no te fuerces.|>ほうがいい
+〜かもしれません|Dice que algo es posible, sin estar seguro: «puede que». でしょう muestra más confianza. Detrás de nombres va directo, sin だ.|雪{ゆき}が 降{ふ}る かもしれません。=Puede que nieve.|彼{かれ}は 病気{びょうき} かもしれません。=Puede que esté enfermo.|>かもしれ
 @t18s1 verbos
-Imperativo|Es una orden seca: se oye en deportes, emergencias y señales, y entre hombres de mucha confianza. En la vida diaria se usa 〜て ください.|止{と}まれ！=¡Para!|がんばれ！=¡Ánimo!
-〜な|Detrás de un verbo en forma de diccionario, prohíbe: «no hagas». Es tan fuerte como el imperativo y se ve en señales.|入{はい}るな。=No entrar.|さわるな！=¡No toques!
+Imperativo|Es una orden seca: se oye en deportes, emergencias y señales, y entre hombres de mucha confianza. En la vida diaria se usa 〜て ください.|止{と}まれ！=¡Para!|がんばれ！=¡Ánimo!|>止まれ/がんばれ/来い/逃げろ/急げ f:imp
+〜な|Detrás de un verbo en forma de diccionario, prohíbe: «no hagas». Es tan fuerte como el imperativo y se ve en señales.|入{はい}るな。=No entrar.|さわるな！=¡No toques!|>[るぐ]な[！。]
 @t18s2
-〜と 書{か}いて あります|Sirve para decir lo que pone en un cartel, una nota o una carta. と va detrás de las palabras que se leen.|「立入禁止{たちいりきんし}」と 書{か}いて あります。=Pone «prohibido el paso».|あそこに 何{なん}と 書{か}いて ありますか。=¿Qué pone allí?
-〜と いう 意味{いみ}です|Explica lo que quiere decir una palabra, una señal o una frase. Para preguntarlo, どういう 意味{いみ}ですか.|この マークは どういう 意味{いみ}ですか。=¿Qué significa esta señal?|「入{はい}るな」と いう 意味{いみ}です。=Significa «no entrar».
+〜と 書{か}いて あります|Sirve para decir lo que pone en un cartel, una nota o una carta. と va detrás de las palabras que se leen.|「立入禁止{たちいりきんし}」と 書{か}いて あります。=Pone «prohibido el paso».|あそこに 何{なん}と 書{か}いて ありますか。=¿Qué pone allí?|>と(書いて/読む)
+〜と いう 意味{いみ}です|Explica lo que quiere decir una palabra, una señal o una frase. Para preguntarlo, どういう 意味{いみ}ですか.|この マークは どういう 意味{いみ}ですか。=¿Qué significa esta señal?|「入{はい}るな」と いう 意味{いみ}です。=Significa «no entrar».|>という意味
 @t18s3
-〜とおりに|Significa «tal como»: haces algo igual que te lo dicen o como lo viste. Detrás de un nombre lleva の, o se pega como どおり.|私{わたし}が 言{い}う とおりに 書{か}いて ください。=Escribe tal como yo lo digo.|説明書{せつめいしょ}の とおりに 作{つく}りました。=Lo hice según las instrucciones.
-〜あとで|Significa «después de». Lleva el verbo en た, porque lo primero ya ha terminado. Con un nombre, の.|食{た}べた あとで、歯{は}を みがきます。=Después de comer me cepillo los dientes.|仕事{しごと}の あとで、飲{の}みに 行{い}きます。=Después del trabajo voy a tomar algo.
+〜とおりに|Significa «tal como»: haces algo igual que te lo dicen o como lo viste. Detrás de un nombre lleva の, o se pega como どおり.|私{わたし}が 言{い}う とおりに 書{か}いて ください。=Escribe tal como yo lo digo.|説明書{せつめいしょ}の とおりに 作{つく}りました。=Lo hice según las instrucciones.|>とおりに
+〜あとで|Significa «después de». Lleva el verbo en た, porque lo primero ya ha terminado. Con un nombre, の.|食{た}べた あとで、歯{は}を みがきます。=Después de comer me cepillo los dientes.|仕事{しごと}の あとで、飲{の}みに 行{い}きます。=Después del trabajo voy a tomar algo.|>あとで
 @t19s1
-〜ば|Pone una condición: «si se cumple esto, entonces». Es típico de consejos y de lo que hace falta para conseguir algo.|薬{くすり}を 飲{の}めば、治{なお}ります。=Si tomas la medicina, te curarás.|安{やす}ければ、買{か}います。=Si es barato, lo compro.
-〜なら|Recoge lo que otro acaba de decir y le añade un consejo: «si se trata de…». Detrás de nombres va directo.|日本{にほん}へ 行{い}くなら、春{はる}が いいです。=Si vas a Japón, lo mejor es la primavera.|カメラなら、あの 店{みせ}が 安{やす}いです。=Si buscas cámaras, esa tienda es barata.
+〜ば|Pone una condición: «si se cumple esto, entonces». Es típico de consejos y de lo que hace falta para conseguir algo.|薬{くすり}を 飲{の}めば、治{なお}ります。=Si tomas la medicina, te curarás.|安{やす}ければ、買{か}います。=Si es barato, lo compro.|>ば、 f:ba
+〜なら|Recoge lo que otro acaba de decir y le añade un consejo: «si se trata de…». Detrás de nombres va directo.|日本{にほん}へ 行{い}くなら、春{はる}が いいです。=Si vas a Japón, lo mejor es la primavera.|カメラなら、あの 店{みせ}が 安{やす}いです。=Si buscas cámaras, esa tienda es barata.|>なら、
 @t19s2
-〜ように (para que)|Dice el objetivo cuando no depende solo de tu voluntad: poder, entender, no olvidar. Por eso va con la forma potencial o con ない.|忘{わす}れないように、メモします。=Lo apunto para no olvidarlo.|聞{き}こえるように、大{おお}きい 声{こえ}で 話{はな}します。=Hablo alto para que se oiga.
+〜ように (para que)|Dice el objetivo cuando no depende solo de tu voluntad: poder, entender, no olvidar. Por eso va con la forma potencial o con ない.|忘{わす}れないように、メモします。=Lo apunto para no olvidarlo.|聞{き}こえるように、大{おお}きい 声{こえ}で 話{はな}します。=Hablo alto para que se oiga.|>ように、
 @t19s3
-〜ように なります|Cuenta un cambio en lo que eres capaz de hacer o en tus costumbres: antes no, ahora sí. Suele ir con la forma potencial.|漢字{かんじ}が 読{よ}めるように なりました。=Ya sé leer kanji.|泳{およ}げるように なりました。=He aprendido a nadar.
-〜ように して います|Dice que te esfuerzas por mantener una costumbre. No siempre lo consigues, pero lo procuras.|毎日{まいにち} 歩{ある}くように して います。=Procuro caminar todos los días.|甘{あま}い 物{もの}を 食{た}べないように して います。=Procuro no comer dulces.
+〜ように なります|Cuenta un cambio en lo que eres capaz de hacer o en tus costumbres: antes no, ahora sí. Suele ir con la forma potencial.|漢字{かんじ}が 読{よ}めるように なりました。=Ya sé leer kanji.|泳{およ}げるように なりました。=He aprendido a nadar.|>ようになり
+〜ように して います|Dice que te esfuerzas por mantener una costumbre. No siempre lo consigues, pero lo procuras.|毎日{まいにち} 歩{ある}くように して います。=Procuro caminar todos los días.|甘{あま}い 物{もの}を 食{た}べないように して います。=Procuro no comer dulces.|>ようにしてい
 @t20s1 verbos
-La pasiva|Cuenta algo desde quien lo recibe. Grupo 1: el sonido final pasa a «a» y se añade れる. Grupo 2: られる. Quien lo hace lleva に.|先生{せんせい}に ほめられました。=El profesor me felicitó.|母{はは}に 起{お}こされました。=Me despertó mi madre.
-Pasiva de fastidio|El japonés usa la pasiva para quejarse de algo que te ha afectado, aunque la acción no cayera sobre ti, sino sobre algo tuyo.|電車{でんしゃ}で 足{あし}を 踏{ふ}まれました。=Me pisaron en el tren.|弟{おとうと}に ケーキを 食{た}べられました。=Mi hermano se me comió el pastel.
+La pasiva|Cuenta algo desde quien lo recibe. Grupo 1: el sonido final pasa a «a» y se añade れる. Grupo 2: られる. Quien lo hace lleva に.|先生{せんせい}に ほめられました。=El profesor me felicitó.|母{はは}に 起{お}こされました。=Me despertó mi madre.|>(叱ら/褒めら/踏ま/降ら)れ f:pas
+Pasiva de fastidio|El japonés usa la pasiva para quejarse de algo que te ha afectado, aunque la acción no cayera sobre ti, sino sobre algo tuyo.|電車{でんしゃ}で 足{あし}を 踏{ふ}まれました。=Me pisaron en el tren.|弟{おとうと}に ケーキを 食{た}べられました。=Mi hermano se me comió el pastel.|>踏まれ/降られ
 @t20s2
-Pasiva de hechos|Cuenta hechos sin decir quién los hace, como en las noticias o en un museo. Si se nombra al creador de una obra, lleva によって.|この お寺{てら}は 五百年前{ごひゃくねんまえ}に 建{た}てられました。=Este templo se construyó hace quinientos años.|この 本{ほん}は 世界{せかい}で 読{よ}まれて います。=Este libro se lee en todo el mundo.
+Pasiva de hechos|Cuenta hechos sin decir quién los hace, como en las noticias o en un museo. Si se nombra al creador de una obra, lleva によって.|この お寺{てら}は 五百年前{ごひゃくねんまえ}に 建{た}てられました。=Este templo se construyó hace quinientos años.|この 本{ほん}は 世界{せかい}で 読{よ}まれて います。=Este libro se lee en todo el mundo.|>建てられ/書かれ/作られ/開かれ/使われ
 @t20s3
-〜のは y 〜のが|の convierte una acción entera en un nombre, para poder opinar de ella. Va con el verbo en forma de diccionario.|泳{およ}ぐのは 楽{たの}しいです。=Nadar es divertido.|歌{うた}うのが 好{す}きです。=Me gusta cantar.
-〜のを 忘{わす}れました|Con の también dices lo que olvidaste hacer o lo que ya sabías. Lo que va delante es la acción entera.|かぎを かけるのを 忘{わす}れました。=Me olvidé de cerrar con llave.|田中{たなか}さんが 結婚{けっこん}したのを 知{し}って いますか。=¿Sabes que Tanaka se ha casado?
+〜のは y 〜のが|の convierte una acción entera en un nombre, para poder opinar de ella. Va con el verbo en forma de diccionario.|泳{およ}ぐのは 楽{たの}しいです。=Nadar es divertido.|歌{うた}うのが 好{す}きです。=Me gusta cantar.|>[くすうむるぐ]の[がは]/歌うのを聞
+〜のを 忘{わす}れました|Con の también dices lo que olvidaste hacer o lo que ya sabías. Lo que va delante es la acción entera.|かぎを かけるのを 忘{わす}れました。=Me olvidé de cerrar con llave.|田中{たなか}さんが 結婚{けっこん}したのを 知{し}って いますか。=¿Sabes que Tanaka se ha casado?|>のを(忘/聞)
 @t21s1
-〜ので|Da el motivo, como から, pero suena más suave y educado. Es el mejor para pedir permiso o disculparte. Con nombres y adjetivos な lleva な.|頭{あたま}が 痛{いた}いので、帰{かえ}ります。=Me voy a casa, porque me duele la cabeza.|雨{あめ}なので、バスで 行{い}きます。=Como llueve, voy en autobús.
-〜て (causa)|La forma て también explica por qué te sientes de una manera o por qué no puedes algo. Detrás no pueden ir órdenes ni planes.|ニュースを 聞{き}いて、びっくりしました。=Me sorprendí al oír la noticia.|忙{いそが}しくて、行{い}けません。=Estoy ocupado y no puedo ir.
+〜ので|Da el motivo, como から, pero suena más suave y educado. Es el mejor para pedir permiso o disculparte. Con nombres y adjetivos な lleva な.|頭{あたま}が 痛{いた}いので、帰{かえ}ります。=Me voy a casa, porque me duele la cabeza.|雨{あめ}なので、バスで 行{い}きます。=Como llueve, voy en autobús.|>ので、
+〜て (causa)|La forma て también explica por qué te sientes de una manera o por qué no puedes algo. Detrás no pueden ir órdenes ni planes.|ニュースを 聞{き}いて、びっくりしました。=Me sorprendí al oír la noticia.|忙{いそが}しくて、行{い}けません。=Estoy ocupado y no puedo ir.|>(聞いて/しくて/読んで/来なくて)、
 @t21s2
-〜か どうか|Mete una pregunta de sí o no dentro de otra frase: «si… o no». Delante va el estilo informal.|来{く}るか どうか わかりません。=No sé si vendrá o no.|おいしいか どうか 食{た}べて みます。=Lo pruebo a ver si está rico.
-Pregunta + か|Cuando la pregunta lleva qué, quién, dónde o cuándo, basta con か: どうか solo acompaña a las de sí o no.|どこに いるか わかりません。=No sé dónde está.|いつ 来{く}るか 教{おし}えて ください。=Dime cuándo vienes.
+〜か どうか|Mete una pregunta de sí o no dentro de otra frase: «si… o no». Delante va el estilo informal.|来{く}るか どうか わかりません。=No sé si vendrá o no.|おいしいか どうか 食{た}べて みます。=Lo pruebo a ver si está rico.|>かどうか
+Pregunta + か|Cuando la pregunta lleva qué, quién, dónde o cuándo, basta con か: どうか solo acompaña a las de sí o no.|どこに いるか わかりません。=No sé dónde está.|いつ 来{く}るか 教{おし}えて ください。=Dime cuándo vienes.|>(何/どこ/いつ/だれ).*か(わかり/教え)
 @t21s3
-〜そうです (parece)|Dice la impresión que da algo a simple vista. Al adjetivo se le quita la い; al verbo, ます. いい pasa a よさそう.|この ケーキは おいしそうです。=Este pastel tiene buena pinta.|雨{あめ}が 降{ふ}りそうです。=Parece que va a llover.
-〜ようです|Saca una conclusión de lo que notas: oyes ruido, luego debe de haber alguien. No es la pinta, como そうです, sino un razonamiento. Al hablar se dice みたい.|だれか いるようです。=Parece que hay alguien.|かぜを ひいたようです。=Parece que me he resfriado.
+〜そうです (parece)|Dice la impresión que da algo a simple vista. Al adjetivo se le quita la い; al verbo, ます. いい pasa a よさそう.|この ケーキは おいしそうです。=Este pastel tiene buena pinta.|雨{あめ}が 降{ふ}りそうです。=Parece que va a llover.|>(降り/おいし/さ/取れ)そうです
+〜ようです|Saca una conclusión de lo que notas: oyes ruido, luego debe de haber alguien. No es la pinta, como そうです, sino un razonamiento. Al hablar se dice みたい.|だれか いるようです。=Parece que hay alguien.|かぜを ひいたようです。=Parece que me he resfriado.|>ようです
 @t22s1 verbos
-いただきます|Es もらいます con respeto: recibes algo de alguien por encima de ti, como un profesor o un jefe. Es la misma palabra que se dice antes de comer.|先生{せんせい}に 本{ほん}を いただきました。=Mi profesor me dio un libro.|部長{ぶちょう}に お土産{みやげ}を いただきました。=El jefe me trajo un recuerdo.
-くださいます|Es くれます con respeto: alguien por encima de ti te da algo. Quien da lleva が, al revés que con いただきます.|先生{せんせい}が 辞書{じしょ}を くださいました。=El profesor me regaló un diccionario.|部長{ぶちょう}が お茶{ちゃ}を くださいました。=El jefe me dio un té.
+いただきます|Es もらいます con respeto: recibes algo de alguien por encima de ti, como un profesor o un jefe. Es la misma palabra que se dice antes de comer.|先生{せんせい}に 本{ほん}を いただきました。=Mi profesor me dio un libro.|部長{ぶちょう}に お土産{みやげ}を いただきました。=El jefe me trajo un recuerdo.|>(?<!て)いただきました v@verbosN4:^いただきます$
+くださいます|Es くれます con respeto: alguien por encima de ti te da algo. Quien da lleva が, al revés que con いただきます.|先生{せんせい}が 辞書{じしょ}を くださいました。=El profesor me regaló un diccionario.|部長{ぶちょう}が お茶{ちゃ}を くださいました。=El jefe me dio un té.|>(?<!て)くださいま v:^くださいます$
 @t22s2 verbos
-〜て いただきます|Dice que una persona a la que respetas te hace un favor. La frase se cuenta desde ti, que lo recibes, y ella lleva に.|先生{せんせい}に 直{なお}して いただきました。=El profesor me lo corrigió.|部長{ぶちょう}に 教{おし}えて いただきました。=Me lo enseñó el jefe.
-〜て くださいます|Es el mismo favor, contado desde quien lo hace, que lleva が. De aquí sale ください, la palabra con la que se piden las cosas.|先生{せんせい}が 手伝{てつだ}って くださいました。=El profesor me ayudó.|先生{せんせい}が 駅{えき}まで 送{おく}って くださいました。=El profesor me llevó hasta la estación.
+〜て いただきます|Dice que una persona a la que respetas te hace un favor. La frase se cuenta desde ti, que lo recibes, y ella lleva に.|先生{せんせい}に 直{なお}して いただきました。=El profesor me lo corrigió.|部長{ぶちょう}に 教{おし}えて いただきました。=Me lo enseñó el jefe.|>ていただきま
+〜て くださいます|Es el mismo favor, contado desde quien lo hace, que lleva が. De aquí sale ください, la palabra con la que se piden las cosas.|先生{せんせい}が 手伝{てつだ}って くださいました。=El profesor me ayudó.|先生{せんせい}が 駅{えき}まで 送{おく}って くださいました。=El profesor me llevó hasta la estación.|>てくださいま
 @t23s1 verbos
-Causativa|Dice que haces que alguien haga algo, o que le dejas hacerlo. Grupo 1: el sonido final pasa a «a» y se añade せる. Grupo 2: させる.|子{こ}どもに 野菜{やさい}を 食{た}べさせます。=Hago que los niños coman verdura.|子{こ}どもを 遊{あそ}ばせます。=Dejo jugar a los niños.
-〜(さ)せて ください|Pide permiso con mucha educación: «déjeme hacerlo». Junta la causativa con て ください. Con jefes y clientes queda muy bien.|私{わたし}に 払{はら}わせて ください。=Déjeme pagar a mí.|少{すこ}し 考{かんが}えさせて ください。=Déjeme pensarlo un poco.
+Causativa|Dice que haces que alguien haga algo, o que le dejas hacerlo. Grupo 1: el sonido final pasa a «a» y se añade せる. Grupo 2: させる.|子{こ}どもに 野菜{やさい}を 食{た}べさせます。=Hago que los niños coman verdura.|子{こ}どもを 遊{あそ}ばせます。=Dejo jugar a los niños.|>(食べさ/休ま/張さ/行か/読ま/飲ま)せ f:cau
+〜(さ)せて ください|Pide permiso con mucha educación: «déjeme hacerlo». Junta la causativa con て ください. Con jefes y clientes queda muy bien.|私{わたし}に 払{はら}わせて ください。=Déjeme pagar a mí.|少{すこ}し 考{かんが}えさせて ください。=Déjeme pensarlo un poco.|>せて(いただ/くだ)
 @t23s2 verbos
-Verbos de respeto|Para hablar de lo que hace un cliente o un jefe, los verbos comunes cambian por otros: いらっしゃいます es ir, venir y estar; 召{め}し上{あ}がります, comer.|先生{せんせい}は いらっしゃいますか。=¿Está el profesor?|何{なに}を 召{め}し上{あ}がりますか。=¿Qué va a tomar?
-お〜に なります|Da respeto a casi cualquier verbo: お, el verbo sin ます y に なります. Se usa con las acciones de los demás, nunca con las tuyas.|先生{せんせい}は お帰{かえ}りに なりました。=El profesor ya se ha marchado.|この 本{ほん}を お読{よ}みに なりましたか。=¿Ha leído usted este libro?
+Verbos de respeto|Para hablar de lo que hace un cliente o un jefe, los verbos comunes cambian por otros: いらっしゃいます es ir, venir y estar; 召{め}し上{あ}がります, comer.|先生{せんせい}は いらっしゃいますか。=¿Está el profesor?|何{なに}を 召{め}し上{あ}がりますか。=¿Qué va a tomar?|>召し上が/いらっしゃ/ご存じ/おっしゃ v:^(いらっしゃいます/召し上がります/おっしゃいます/なさいます/ご覧になります)$
+お〜に なります|Da respeto a casi cualquier verbo: お, el verbo sin ます y に なります. Se usa con las acciones de los demás, nunca con las tuyas.|先生{せんせい}は お帰{かえ}りに なりました。=El profesor ya se ha marchado.|この 本{ほん}を お読{よ}みに なりましたか。=¿Ha leído usted este libro?|>お.{1,2}りになり
 @t23s3 verbos
-Verbos de humildad|Bajan tus propias acciones para subir a quien te escucha: 参{まい}ります es ir o venir; 申{もう}します, llamarse o decir; いたします, hacer.|田中{たなか}と 申{もう}します。=Me llamo Tanaka.|すぐ 参{まい}ります。=Voy enseguida.
-お〜します|Ofrece algo que haces por la otra persona, con humildad: お, el verbo sin ます y します. Se oye sin parar en tiendas y hoteles.|お荷物{にもつ}を お持{も}ちします。=Le llevo el equipaje.|駅{えき}まで お送{おく}りします。=Le acompaño a la estación.
+Verbos de humildad|Bajan tus propias acciones para subir a quien te escucha: 参{まい}ります es ir o venir; 申{もう}します, llamarse o decir; いたします, hacer.|田中{たなか}と 申{もう}します。=Me llamo Tanaka.|すぐ 参{まい}ります。=Voy enseguida.|>申しま/まいり/拝見 v:^(参ります/申します/いたします/伺います/拝見します)$
+お〜します|Ofrece algo que haces por la otra persona, con humildad: お, el verbo sin ます y します. Se oye sin parar en tiendas y hoteles.|お荷物{にもつ}を お持{も}ちします。=Le llevo el equipaje.|駅{えき}まで お送{おく}りします。=Le acompaño a la estación.|>お持ちし
 
 // ---- Vocabulario, por categorías y temas ----
 @voc-paises t01v
-Los países, en katakana|Casi todos los países se escriben en katakana, porque su nombre viene de fuera. Japón, China y Corea llevan kanji. Muchos suenan a su idioma y no al español.|ドイツ=Alemania|イギリス=Reino Unido
+Los países, en katakana|Casi todos los países se escriben en katakana, porque su nombre viene de fuera. Japón, China y Corea llevan kanji. Muchos suenan a su idioma y no al español.|ドイツ=Alemania|イギリス=Reino Unido|>v@paises:^[ァ-ヶー]+$
 @voc-profesiones t01v
-会社員{かいしゃいん} y 社員{しゃいん}|会社員{かいしゃいん} es tu oficio: empleado de una empresa, sin decir cuál. 社員{しゃいん} se usa cuando la nombras, unida con の.|会社員{かいしゃいん}です。=Trabajo en una empresa.|IMCの 社員{しゃいん}です。=Soy empleado de IMC.
-Sufijo 〜員{いん}|Significa «miembro» y forma muchos oficios: el que pertenece a una empresa, a un banco, a una tienda. Si la ves al final, se habla de una persona.|銀行員{ぎんこういん}=empleado de banca|店員{てんいん}=dependiente
+会社員{かいしゃいん} y 社員{しゃいん}|会社員{かいしゃいん} es tu oficio: empleado de una empresa, sin decir cuál. 社員{しゃいん} se usa cuando la nombras, unida con の.|会社員{かいしゃいん}です。=Trabajo en una empresa.|IMCの 社員{しゃいん}です。=Soy empleado de IMC.|>社員 v:^(会社員/社員)$
+Sufijo 〜員{いん}|Significa «miembro» y forma muchos oficios: el que pertenece a una empresa, a un banco, a una tienda. Si la ves al final, se habla de una persona.|銀行員{ぎんこういん}=empleado de banca|店員{てんいん}=dependiente|>v:員$
 @voc-estudio t02v
-〜室{しつ}|Al final de una palabra significa «sala». Si sabes qué se hace en ella, sabes qué sala es: en 教室{きょうしつ} se enseña, y en 会議室{かいぎしつ} hay reuniones.|教室{きょうしつ}=aula|会議室{かいぎしつ}=sala de reuniones
+〜室{しつ}|Al final de una palabra significa «sala». Si sabes qué se hace en ella, sabes qué sala es: en 教室{きょうしつ} se enseña, y en 会議室{かいぎしつ} hay reuniones.|教室{きょうしつ}=aula|会議室{かいぎしつ}=sala de reuniones|>v:室$
 @voc-casa t02v t05v
-Cosas en katakana|Muchos objetos de casa llegaron del inglés y se escriben en katakana. Dilos en voz alta: algunos se reconocen solos y otros se han acortado, como テレビ.|テレビ=televisión|ドア=puerta
-部屋{へや}|Es una habitación cualquiera, y también tu piso si es pequeño. Las de estilo japonés tienen suelo de tatami y se llaman 和室{わしつ}.|私{わたし}の 部屋{へや}です。=Es mi habitación.|部屋{へや}が 二{ふた}つ あります。=Hay dos habitaciones.
+Cosas en katakana|Muchos objetos de casa llegaron del inglés y se escriben en katakana. Dilos en voz alta: algunos se reconocen solos y otros se han acortado, como テレビ.|テレビ=televisión|ドア=puerta|>v@casa:^[ァ-ヶー]+$
+部屋{へや}|Es una habitación cualquiera, y también tu piso si es pequeño. Las de estilo japonés tienen suelo de tatami y se llaman 和室{わしつ}.|私{わたし}の 部屋{へや}です。=Es mi habitación.|部屋{へや}が 二{ふた}つ あります。=Hay dos habitaciones.|>部屋 v:^部屋$
 @voc-familia t03v
-El さん de la familia|お母{かあ}さん, お兄{にい}さん… El さん y la お dan respeto. Por eso se usan con la familia de otros, y también para llamar a tus mayores en casa.|お母{かあ}さん、ただいま。=Mamá, ya estoy en casa.|お兄{にい}さんは 何歳{なんさい}ですか。=¿Cuántos años tiene tu hermano mayor?
+El さん de la familia|お母{かあ}さん, お兄{にい}さん… El さん y la お dan respeto. Por eso se usan con la familia de otros, y también para llamar a tus mayores en casa.|お母{かあ}さん、ただいま。=Mamá, ya estoy en casa.|お兄{にい}さんは 何歳{なんさい}ですか。=¿Cuántos años tiene tu hermano mayor?|>v@familia:^お.+さん$
 @voc-personas t03v
-あなた se evita|Significa «tú» o «usted», pero en japonés suena brusco. Lo natural es decir el nombre de la persona con さん, o no decir nada si se entiende.|田中{たなか}さんは 学生{がくせい}ですか。=¿Eres estudiante, Tanaka?|お名前{なまえ}は？=¿Cómo te llamas?
-人{ひと} y 方{かた}|Las dos son «persona». 人{ひと} es la normal; 方{かた} es la respetuosa, para clientes, desconocidos o gente mayor.|あの 人{ひと}は だれですか。=¿Quién es esa persona?|あの 方{かた}は どなたですか。=¿Quién es aquel señor?
+あなた se evita|Significa «tú» o «usted», pero en japonés suena brusco. Lo natural es decir el nombre de la persona con さん, o no decir nada si se entiende.|田中{たなか}さんは 学生{がくせい}ですか。=¿Eres estudiante, Tanaka?|お名前{なまえ}は？=¿Cómo te llamas?|>さんは.*か。$/お名前 v:^(お名前は？/あなた)$
+人{ひと} y 方{かた}|Las dos son «persona». 人{ひと} es la normal; 方{かた} es la respetuosa, para clientes, desconocidos o gente mayor.|あの 人{ひと}は だれですか。=¿Quién es esa persona?|あの 方{かた}は どなたですか。=¿Quién es aquel señor?|>あの(人/方) v:^(人/あの人/あの方)$
 @voc-numeros t09v
-Los números se apilan|Del once en adelante se construyen diciendo lo que ves: 二十三{にじゅうさん} es dos, diez, tres. Con aprender del uno al diez y las centenas llegas muy lejos.|二十三{にじゅうさん}=veintitrés|百五{ひゃくご}=ciento cinco
-四{よん} y 七{なな}|Cuatro y siete tienen dos lecturas: よん y し, なな y しち. し suena igual que 死{し}, muerte, así que al contar se prefieren よん y なな.|四階{よんかい}です。=Es la cuarta planta.|七百円{ななひゃくえん}です。=Son setecientos yenes.
+Los números se apilan|Del once en adelante se construyen diciendo lo que ves: 二十三{にじゅうさん} es dos, diez, tres. Con aprender del uno al diez y las centenas llegas muy lejos.|二十三{にじゅうさん}=veintitrés|百五{ひゃくご}=ciento cinco|>v@numeros:^[十百千]$ l:[十百千]
+四{よん} y 七{なな}|Cuatro y siete tienen dos lecturas: よん y し, なな y しち. し suena igual que 死{し}, muerte, así que al contar se prefieren よん y なな.|四階{よんかい}です。=Es la cuarta planta.|七百円{ななひゃくえん}です。=Son setecientos yenes.|>v@numeros:^[四七]$ l:[四七]
 @voc-tiempo t06v
-Prefijo 毎{まい}|Delante de una medida de tiempo significa «cada»: cada día, cada semana, cada mañana. Nunca lleva に detrás.|毎日{まいにち} 歩{ある}きます。=Camino todos los días.|毎朝{まいあさ} パンを 食{た}べます。=Como pan todas las mañanas.
-先{せん}, 今{こん} y 来{らい}|Delante de semana o mes dicen si es pasado, este o el que viene. Solo el año rompe el patrón: 去年{きょねん}, 今年{ことし} y 来年{らいねん}.|先週{せんしゅう}=la semana pasada|来週{らいしゅう}=la semana que viene
+Prefijo 毎{まい}|Delante de una medida de tiempo significa «cada»: cada día, cada semana, cada mañana. Nunca lleva に detrás.|毎日{まいにち} 歩{ある}きます。=Camino todos los días.|毎朝{まいあさ} パンを 食{た}べます。=Como pan todas las mañanas.|>v:^毎
+先{せん}, 今{こん} y 来{らい}|Delante de semana o mes dicen si es pasado, este o el que viene. Solo el año rompe el patrón: 去年{きょねん}, 今年{ことし} y 来年{らいねん}.|先週{せんしゅう}=la semana pasada|来週{らいしゅう}=la semana que viene|>v:^[先今来](週/月)$/^(去年/今年/来年)$
 @voc-comida t04v
-ご飯{はん}|Es el arroz ya cocido y, a la vez, «comida» en general. Por eso las tres comidas del día lo llevan: la de la mañana, la de mediodía y la de la noche.|朝{あさ}ご飯{はん}=desayuno|晩{ばん}ご飯{はん}=cena
-いただきます y ごちそうさま|La primera se dice justo antes de comer y la segunda al acabar. Agradecen la comida a quien la ha preparado y a todo lo que hay en el plato.|いただきます。=Que aproveche (antes de comer).|ごちそうさまでした。=Gracias por la comida.
+ご飯{はん}|Es el arroz ya cocido y, a la vez, «comida» en general. Por eso las tres comidas del día lo llevan: la de la mañana, la de mediodía y la de la noche.|朝{あさ}ご飯{はん}=desayuno|晩{ばん}ご飯{はん}=cena|>v@comida:ご飯$
+いただきます y ごちそうさま|La primera se dice justo antes de comer y la segunda al acabar. Agradecen la comida a quien la ha preparado y a todo lo que hay en el plato.|いただきます。=Que aproveche (antes de comer).|ごちそうさまでした。=Gracias por la comida.|>v@expresiones:^(いただきます/ごちそうさまでした)$
 @voc-aficiones t07v
-Nombre + します|Muchas aficiones son un nombre, y con します detrás se convierten en verbo: hacer tenis, hacer compras. Es la forma más fácil de ganar verbos.|テニスを します。=Juego al tenis.|旅行{りょこう}します。=Viajo.
+Nombre + します|Muchas aficiones son un nombre, y con します detrás se convierten en verbo: hacer tenis, hacer compras. Es la forma más fácil de ganar verbos.|テニスを します。=Juego al tenis.|旅行{りょこう}します。=Viajo.|>v:^(勉強/散歩/食事/買い物/運動/掃除/洗濯/運転/結婚/練習/予約/電話/出張/見学)します$
 @voc-ciudad t08v
-〜屋{や}|Detrás de lo que se vende, dice qué tienda es. Con さん suena más cercano, y también sirve para llamar a quien lleva la tienda.|本屋{ほんや}=librería|花屋{はなや}=floristería
-Tres sufijos de lugar|館{かん} es un edificio grande, 院{いん} una institución y 所{しょ} un sitio donde se hace algo. Al final de una palabra, avisan de que es un lugar.|図書館{としょかん}=biblioteca|病院{びょういん}=hospital
+〜屋{や}|Detrás de lo que se vende, dice qué tienda es. Con さん suena más cercano, y también sirve para llamar a quien lleva la tienda.|本屋{ほんや}=librería|花屋{はなや}=floristería|>v:[本花]屋$
+Tres sufijos de lugar|館{かん} es un edificio grande, 院{いん} una institución y 所{しょ} un sitio donde se hace algo. Al final de una palabra, avisan de que es un lugar.|図書館{としょかん}=biblioteca|病院{びょういん}=hospital|>v@ciudad,profesiones:(館/院/所)$
 @voc-transporte t08v
-車{くるま} y 〜車{しゃ}|Sola se lee くるま y es un coche. Dentro de otra palabra se lee しゃ y dice que es un vehículo.|電車{でんしゃ}=tren|自転車{じてんしゃ}=bicicleta
+車{くるま} y 〜車{しゃ}|Sola se lee くるま y es un coche. Dentro de otra palabra se lee しゃ y dice que es un vehículo.|電車{でんしゃ}=tren|自転車{じてんしゃ}=bicicleta|>v:車$
 @voc-compras t09v
-着{き}ます y はきます|En japonés hay varios verbos para vestirse. 着{き}ます es de cintura para arriba o entero; はきます, para piernas y pies; かぶります, para la cabeza.|シャツを 着{き}ます。=Me pongo la camisa.|くつを はきます。=Me pongo los zapatos.
-Colores en い|Rojo, azul, blanco y negro son adjetivos en い: van pegados al nombre. Casi todos los demás son nombres y necesitan の, como 緑{みどり}.|赤{あか}い かばん=un bolso rojo|緑{みどり}の かばん=un bolso verde
+着{き}ます y はきます|En japonés hay varios verbos para vestirse. 着{き}ます es de cintura para arriba o entero; はきます, para piernas y pies; かぶります, para la cabeza.|シャツを 着{き}ます。=Me pongo la camisa.|くつを はきます。=Me pongo los zapatos.|>v:^(着ます/はきます/かぶります)$
+Colores en い|Rojo, azul, blanco y negro son adjetivos en い: van pegados al nombre. Casi todos los demás son nombres y necesitan の, como 緑{みどり}.|赤{あか}い かばん=un bolso rojo|緑{みどり}の かばん=un bolso verde|>v@compras:い$
 @voc-clima t10v
-暑{あつ}い, 熱{あつ}い, 厚{あつ}い|Las tres se dicen あつい. La primera es el calor del tiempo; la segunda, lo que quema al tocarlo; la tercera, algo grueso.|今日{きょう}は 暑{あつ}いです。=Hoy hace calor.|お茶{ちゃ}が 熱{あつ}いです。=El té está muy caliente.
-寒{さむ}い y 冷{つめ}たい|Las dos son «frío». 寒{さむ}い es el que hace en la calle o en una habitación; 冷{つめ}たい, el de algo que tocas o bebes.|冬{ふゆ}は 寒{さむ}いです。=En invierno hace frío.|水{みず}が 冷{つめ}たいです。=El agua está fría.
+暑{あつ}い, 熱{あつ}い, 厚{あつ}い|Las tres se dicen あつい. La primera es el calor del tiempo; la segunda, lo que quema al tocarlo; la tercera, algo grueso.|今日{きょう}は 暑{あつ}いです。=Hoy hace calor.|お茶{ちゃ}が 熱{あつ}いです。=El té está muy caliente.|>暑い v:^暑い$
+寒{さむ}い y 冷{つめ}たい|Las dos son «frío». 寒{さむ}い es el que hace en la calle o en una habitación; 冷{つめ}たい, el de algo que tocas o bebes.|冬{ふゆ}は 寒{さむ}いです。=En invierno hace frío.|水{みず}が 冷{つめ}たいです。=El agua está fría.|>寒[いく]/冷たい v:^(寒い/冷たい)$
 @voc-naturaleza t10v
-花見{はなみ}|Junta 花{はな}, flor, y 見{み}, mirar. Es salir en primavera a ver los cerezos en flor y comer debajo de ellos con amigos o compañeros.|花見{はなみ}に 行{い}きませんか。=¿Vamos a ver los cerezos?|桜{さくら}が きれいです。=Los cerezos están preciosos.
+花見{はなみ}|Junta 花{はな}, flor, y 見{み}, mirar. Es salir en primavera a ver los cerezos en flor y comer debajo de ellos con amigos o compañeros.|花見{はなみ}に 行{い}きませんか。=¿Vamos a ver los cerezos?|桜{さくら}が きれいです。=Los cerezos están preciosos.|>v:^(お花見/桜/花)$
 @voc-cuerpo t12v
-足{あし} y 手{て}|En japonés, 足{あし} es el pie y también la pierna entera. Con 手{て} pasa algo parecido: es la mano, pero a veces incluye el brazo.|足{あし}が 長{なが}いです。=Tiene las piernas largas.|手{て}を 洗{あら}います。=Me lavo las manos.
-〜が 長{なが}い|Para describir a alguien se dice la persona con は y la parte del cuerpo con が: «María, el pelo es largo».|マリアさんは 髪{かみ}が 長{なが}いです。=María tiene el pelo largo.|象{ぞう}は 鼻{はな}が 長{なが}いです。=Los elefantes tienen la nariz larga.
+足{あし} y 手{て}|En japonés, 足{あし} es el pie y también la pierna entera. Con 手{て} pasa algo parecido: es la mano, pero a veces incluye el brazo.|足{あし}が 長{なが}いです。=Tiene las piernas largas.|手{て}を 洗{あら}います。=Me lavo las manos.|>v:^(足/手)$
+〜が 長{なが}い|Para describir a alguien se dice la persona con は y la parte del cuerpo con が: «María, el pelo es largo».|マリアさんは 髪{かみ}が 長{なが}いです。=María tiene el pelo largo.|象{ぞう}は 鼻{はな}が 長{なが}いです。=Los elefantes tienen la nariz larga.|>が長い v:^長い$
 @voc-salud t12v
-〜が 痛{いた}いです|Se usa para decir qué te duele. 痛{いた}い es un adjetivo, así que la parte del cuerpo lleva が. Con esto te entienden en cualquier farmacia.|頭{あたま}が 痛{いた}いです。=Me duele la cabeza.|おなかが 痛{いた}いです。=Me duele la barriga.
-薬{くすり}を 飲{の}みます|Las medicinas no se «toman»: en japonés se beben, aunque sean pastillas. Para un resfriado, el verbo es ひきます.|薬{くすり}を 飲{の}みます。=Tomo la medicina.|かぜを ひきました。=Me he resfriado.
+〜が 痛{いた}いです|Se usa para decir qué te duele. 痛{いた}い es un adjetivo, así que la parte del cuerpo lleva が. Con esto te entienden en cualquier farmacia.|頭{あたま}が 痛{いた}いです。=Me duele la cabeza.|おなかが 痛{いた}いです。=Me duele la barriga.|>が痛い v:^痛い$
+薬{くすり}を 飲{の}みます|Las medicinas no se «toman»: en japonés se beben, aunque sean pastillas. Para un resfriado, el verbo es ひきます.|薬{くすり}を 飲{の}みます。=Tomo la medicina.|かぜを ひきました。=Me he resfriado.|>薬を飲 v:^(薬/かぜ)$
 @voc-verbos verbos t11v
-Los tres grupos|Los verbos se reparten en tres grupos según cómo cambian. El 1 mueve su último sonido; el 2 solo quita る; y el 3 son dos irregulares: する y 来{く}る.|飲{の}む → 飲{の}みます=beber (grupo 1)|食{た}べる → 食{た}べます=comer (grupo 2)
-見{み}ます y 見{み}せます|Un pequeño cambio lo dice todo: 見{み}ます es ver, y 見{み}せます, enseñar algo a alguien para que lo vea.|写真{しゃしん}を 見{み}ます。=Miro las fotos.|写真{しゃしん}を 見{み}せます。=Enseño las fotos.
+Los tres grupos|Los verbos se reparten en tres grupos según cómo cambian. El 1 mueve su último sonido; el 2 solo quita る; y el 3 son dos irregulares: する y 来{く}る.|飲{の}む → 飲{の}みます=beber (grupo 1)|食{た}べる → 食{た}べます=comer (grupo 2)|>f:dic,te
+見{み}ます y 見{み}せます|Un pequeño cambio lo dice todo: 見{み}ます es ver, y 見{み}せます, enseñar algo a alguien para que lo vea.|写真{しゃしん}を 見{み}ます。=Miro las fotos.|写真{しゃしん}を 見{み}せます。=Enseño las fotos.|>v:^(見ます/見せます)$
 @voc-verbosMov verbos t08v
-出{で}ます y 入{はい}ります|Salir lleva を, porque dejas el sitio atrás; entrar lleva に, porque acabas dentro. Lo mismo pasa al bajar y al subir de un tren.|家{いえ}を 出{で}ます。=Salgo de casa.|部屋{へや}に 入{はい}ります。=Entro en la habitación.
+出{で}ます y 入{はい}ります|Salir lleva を, porque dejas el sitio atrás; entrar lleva に, porque acabas dentro. Lo mismo pasa al bajar y al subir de un tren.|家{いえ}を 出{で}ます。=Salgo de casa.|部屋{へや}に 入{はい}ります。=Entro en la habitación.|>v:^(出ます/入ります)$
 @voc-verbosCasa verbos t05v
-開{あ}けます y 開{あ}きます|Muchos verbos van en pareja. 開{あ}けます es abrir algo tú, con を; 開{あ}きます es abrirse solo, con が.|ドアを 開{あ}けます。=Abro la puerta.|ドアが 開{あ}きます。=La puerta se abre.
-つけます y 消{け}します|Encender y apagar valen para la luz, la tele o el aire acondicionado. 消{け}します también es borrar, por ejemplo la pizarra.|電気{でんき}を つけます。=Enciendo la luz.|テレビを 消{け}します。=Apago la tele.
+開{あ}けます y 開{あ}きます|Muchos verbos van en pareja. 開{あ}けます es abrir algo tú, con を; 開{あ}きます es abrirse solo, con が.|ドアを 開{あ}けます。=Abro la puerta.|ドアが 開{あ}きます。=La puerta se abre.|>v:^開けます$/^開きます$
+つけます y 消{け}します|Encender y apagar valen para la luz, la tele o el aire acondicionado. 消{け}します también es borrar, por ejemplo la pizarra.|電気{でんき}を つけます。=Enciendo la luz.|テレビを 消{け}します。=Apago la tele.|>v:^(つけます/消します)$
 @voc-verbosGente verbos t11v
-教{おし}えます|Es enseñar y también decir un dato: una dirección, un teléfono, tu nombre. La persona que lo recibe lleva に.|日本語{にほんご}を 教{おし}えます。=Enseño japonés.|道{みち}を 教{おし}えて ください。=Dígame el camino, por favor.
-貸{か}します y 借{か}ります|En español decimos «dejar» para todo, pero aquí la dirección importa: 貸{か}します es prestar tú, y 借{か}ります, que te presten a ti.|本{ほん}を 貸{か}します。=Presto un libro.|本{ほん}を 借{か}ります。=Cojo prestado un libro.
+教{おし}えます|Es enseñar y también decir un dato: una dirección, un teléfono, tu nombre. La persona que lo recibe lleva に.|日本語{にほんご}を 教{おし}えます。=Enseño japonés.|道{みち}を 教{おし}えて ください。=Dígame el camino, por favor.|>教え v:^教えます$
+貸{か}します y 借{か}ります|En español decimos «dejar» para todo, pero aquí la dirección importa: 貸{か}します es prestar tú, y 借{か}ります, que te presten a ti.|本{ほん}を 貸{か}します。=Presto un libro.|本{ほん}を 借{か}ります。=Cojo prestado un libro.|>v:^(貸します/借ります)$
 @voc-verbosN4 verbos t16v t19v
-Parejas de verbos|Uno dice que alguien lo hace, y lleva を; el otro, que pasa solo, y lleva が. Aprenderlos de dos en dos ahorra mucho trabajo.|コップを 割{わ}りました。=He roto el vaso.|コップが 割{わ}れました。=El vaso se ha roto.
+Parejas de verbos|Uno dice que alguien lo hace, y lleva を; el otro, que pasa solo, y lleva が. Aprenderlos de dos en dos ahorra mucho trabajo.|コップを 割{わ}りました。=He roto el vaso.|コップが 割{わ}れました。=El vaso se ha roto.|>v@verbosN4:^(落ちます/落とします/壊れます/壊します/消えます/閉まります/開きます)$
 @voc-adjI adjetivos t05v t10v
-いい es よい|いい solo existe en presente. En cuanto cambia, vuelve a su forma antigua, よい: よくない, よかった, よくなる.|天気{てんき}が いいです。=Hace buen tiempo.|よかったですね。=Me alegro por ti.
-高{たか}い|Significa dos cosas: caro y alto. El contexto lo aclara, y el contrario también cambia: 安{やす}い es barato, y 低{ひく}い, bajo.|この 車{くるま}は 高{たか}いです。=Este coche es caro.|あの 山{やま}は 高{たか}いです。=Aquella montaña es alta.
+いい es よい|いい solo existe en presente. En cuanto cambia, vuelve a su forma antigua, よい: よくない, よかった, よくなる.|天気{てんき}が いいです。=Hace buen tiempo.|よかったですね。=Me alegro por ti.|>よくな[いか] v:^いい$
+高{たか}い|Significa dos cosas: caro y alto. El contexto lo aclara, y el contrario también cambia: 安{やす}い es barato, y 低{ひく}い, bajo.|この 車{くるま}は 高{たか}いです。=Este coche es caro.|あの 山{やま}は 高{たか}いです。=Aquella montaña es alta.|>v:^(高い/安い/低い)$
 @voc-adjNa adjetivos t05v t10v
-Adjetivos な|Se parecen a un nombre: se niegan y van al pasado igual que él, con じゃ ありません y でした. Solo sacan la な para pegarse a otra palabra.|便利{べんり}な 町{まち}です。=Es una ciudad cómoda.|便利{べんり}じゃ ありません。=No es práctico.
-元気{げんき}|Habla de energía y de salud. En una pregunta es «¿cómo estás?»; para un niño es «movido, alegre».|お元気{げんき}ですか。=¿Cómo está usted?|元気{げんき}な 子{こ}どもです。=Es un niño lleno de energía.
+Adjetivos な|Se parecen a un nombre: se niegan y van al pasado igual que él, con じゃ ありません y でした. Solo sacan la な para pegarse a otra palabra.|便利{べんり}な 町{まち}です。=Es una ciudad cómoda.|便利{べんり}じゃ ありません。=No es práctico.|>(静か/便利/有名/にぎやか/暇/簡単)(な/じゃ/で[すし])
+元気{げんき}|Habla de energía y de salud. En una pregunta es «¿cómo estás?»; para un niño es «movido, alegre».|お元気{げんき}ですか。=¿Cómo está usted?|元気{げんき}な 子{こ}どもです。=Es un niño lleno de energía.|>元気 v:^元気$
 @adjetivos t10s1
-〜くなかったです|Junta la negación y el pasado de un adjetivo en い: «no fue, no estaba». Primero くない y después su い cambia por かった.|高{たか}くなかったです。=No fue caro.|映画{えいが}は おもしろくなかったです。=La película no fue interesante.
+〜くなかったです|Junta la negación y el pasado de un adjetivo en い: «no fue, no estaba». Primero くない y después su い cambia por かった.|高{たか}くなかったです。=No fue caro.|映画{えいが}は おもしろくなかったです。=La película no fue interesante.|>(?<!た)くなかったです f:kunakatta
 @adjetivos t05s3
-とても y あまり|とても refuerza un adjetivo en afirmativo: «muy». Si quieres decir «no muy», no se usa とても, sino あまり con el adjetivo en negativo.|とても 広{ひろ}いです。=Es muy amplio.|あまり 広{ひろ}くないです。=No es muy amplio.
+とても y あまり|とても refuerza un adjetivo en afirmativo: «muy». Si quieres decir «no muy», no se usa とても, sino あまり con el adjetivo en negativo.|とても 広{ひろ}いです。=Es muy amplio.|あまり 広{ひろ}くないです。=No es muy amplio.|>とても/あまり.*(くない/じゃありません) v:^(とても/あまり)$
 @voc-adverbios t04v t10v
-もう一度{いちど}|Junta もう, más, y 一度{いちど}, una vez. Es la frase que más te salvará en una conversación: «otra vez».|もう一度{いちど} お願{ねが}いします。=Otra vez, por favor.|もう一度{いちど} 見{み}たいです。=Quiero verlo otra vez.
-すぐ|Significa «enseguida», sin dejar pasar tiempo. Con lugares quiere decir «justo ahí»: a un paso.|すぐ 行{い}きます。=Voy enseguida.|駅{えき}は すぐ そこです。=La estación está ahí mismo.
+もう一度{いちど}|Junta もう, más, y 一度{いちど}, una vez. Es la frase que más te salvará en una conversación: «otra vez».|もう一度{いちど} お願{ねが}いします。=Otra vez, por favor.|もう一度{いちど} 見{み}たいです。=Quiero verlo otra vez.|>もう一度 v:^一度$
+すぐ|Significa «enseguida», sin dejar pasar tiempo. Con lugares quiere decir «justo ahí»: a un paso.|すぐ 行{い}きます。=Voy enseguida.|駅{えき}は すぐ そこです。=La estación está ahí mismo.|>(?<!もう)すぐ
 @voc-expresiones expresion t13v
-おつかれさまです|Reconoce el esfuerzo del otro. En el trabajo se dice al cruzarte con alguien y al despedirte; entre amigos, después de algo cansado.|おつかれさまでした。=Buen trabajo, hasta mañana.|おつかれ！=¡Buen trabajo!
-ただいま y おかえり|Son un dúo. Quien llega a casa dice ただいま, y quien está dentro responde おかえりなさい. Se dicen cada día, aunque solo hayas ido a por pan.|ただいま。=Ya estoy en casa.|おかえりなさい。=Bienvenido a casa.
+おつかれさまです|Reconoce el esfuerzo del otro. En el trabajo se dice al cruzarte con alguien y al despedirte; entre amigos, después de algo cansado.|おつかれさまでした。=Buen trabajo, hasta mañana.|おつかれ！=¡Buen trabajo!|>お疲れさま v:^お疲れ$
+ただいま y おかえり|Son un dúo. Quien llega a casa dice ただいま, y quien está dentro responde おかえりなさい. Se dicen cada día, aunque solo hayas ido a por pan.|ただいま。=Ya estoy en casa.|おかえりなさい。=Bienvenido a casa.|>ただいま v:^ただいま$
 @voc-coloquial expresion
-やばい|Empezó como «peligroso» y hoy vale para todo lo que impresiona, bueno o malo. Solo entre amigos; el tono dice cuál de las dos es.|これ、やばい！=¡Esto está increíble!|やばい、遅刻{ちこく}だ。=Ay, que llego tarde.
+やばい|Empezó como «peligroso» y hoy vale para todo lo que impresiona, bueno o malo. Solo entre amigos; el tono dice cuál de las dos es.|これ、やばい！=¡Esto está increíble!|やばい、遅刻{ちこく}だ。=Ay, que llego tarde.|>やばい v:^やばい$
 ね y よ|Son dos finales que dan vida a la frase. ね busca que el otro esté de acuerdo; よ le cuenta algo que no sabía.|おいしいね。=Está rico, ¿verdad?|おいしいよ。=Está rico, de verdad.
 @expresion
-すみません|Sirve para llamar la atención, pedir perdón por algo leve y dar las gracias cuando alguien se ha molestado por ti. Es la palabra más útil del viaje.|すみません、メニューを ください。=Perdone, la carta, por favor.|あ、すみません。=Ay, gracias (por la molestia).
-大丈夫{だいじょうぶ}です|Significa «está bien», pero en una tienda es un no amable: «no hace falta». Si te ofrecen una bolsa y dices esto, no te la dan.|大丈夫{だいじょうぶ}ですか。=¿Estás bien?|袋{ふくろ}は 大丈夫{だいじょうぶ}です。=No necesito bolsa.
+すみません|Sirve para llamar la atención, pedir perdón por algo leve y dar las gracias cuando alguien se ha molestado por ti. Es la palabra más útil del viaje.|すみません、メニューを ください。=Perdone, la carta, por favor.|あ、すみません。=Ay, gracias (por la molestia).|>^すみません。$ v:^すみません$
+大丈夫{だいじょうぶ}です|Significa «está bien», pero en una tienda es un no amable: «no hace falta». Si te ofrecen una bolsa y dices esto, no te la dan.|大丈夫{だいじょうぶ}ですか。=¿Estás bien?|袋{ふくろ}は 大丈夫{だいじょうぶ}です。=No necesito bolsa.|>^大丈夫です。 v:^大丈夫$
 お先{さき}に 失礼{しつれい}します|Se dice al irte del trabajo antes que los demás: «perdón por marcharme primero». Los que se quedan contestan おつかれさまでした.|お先{さき}に 失礼{しつれい}します。=Me voy ya, con permiso.|お先{さき}に どうぞ。=Tú primero, por favor.
 そうですね|Significa «sí, es verdad». Alargado, そうですねえ…, no da la razón: te da tiempo para pensar la respuesta.|そうですね。=Sí, es verdad.|そうですねえ…。=Pues a ver…
 @voc-estudio t15v t17v t18v t20v t21v
-〜者{しゃ} y 〜家{か}|Al final de una palabra dicen que es una persona. 者{しゃ} es quien se dedica a algo o lo hace; 家{か}, quien lo domina o vive de su arte.|医者{いしゃ}=médico|画家{がか}=pintor
-Dos kanji, una palabra|Muchas palabras cultas juntan dos kanji, y cada uno aporta su idea. Si conoces las piezas, puedes adivinar el conjunto.|大学{だいがく}=universidad (grande y estudio)|入学{にゅうがく}=ingreso en la escuela (entrar y estudio)
+〜者{しゃ} y 〜家{か}|Al final de una palabra dicen que es una persona. 者{しゃ} es quien se dedica a algo o lo hace; 家{か}, quien lo domina o vive de su arte.|医者{いしゃ}=médico|画家{がか}=pintor|>v:者$
+Dos kanji, una palabra|Muchas palabras cultas juntan dos kanji, y cada uno aporta su idea. Si conoces las piezas, puedes adivinar el conjunto.|大学{だいがく}=universidad (grande y estudio)|入学{にゅうがく}=ingreso en la escuela (entrar y estudio)|>v@estudio:^[一-龯]{2}$
 @voc-expresiones t14v t22v t23v
-お y ご delante|Añaden respeto a una palabra. お va con las japonesas de siempre y ご con las de origen chino. Algunas ya no se entienden sin ella, como お茶{ちゃ}.|お名前{なまえ}=su nombre|ご家族{かぞく}=su familia
+お y ご delante|Añaden respeto a una palabra. お va con las japonesas de siempre y ご con las de origen chino. Algunas ya no se entienden sin ella, como お茶{ちゃ}.|お名前{なまえ}=su nombre|ご家族{かぞく}=su familia|>v:^(お土産/お菓子/お茶/お弁当/お金/お釣り/お祭り/お城/お寺/ご家族/ご主人/お嬢さん/お年寄り)$
 お世話{せわ}に なりました|Da las gracias a quien ha cuidado de ti durante un tiempo: un profesor, una familia, un hotel. Se dice al despedirse.|お世話{せわ}に なりました。=Gracias por todo.|お世話{せわ}に なって おります。=Gracias por su confianza (entre empresas).
 @voc-verbosGente t14v t15v t22v t23v
-Nombre + する|Detrás de muchos nombres cultos, する crea el verbo entero. Aprender el nombre ya te da la acción: aviso y avisar, consulta y consultar.|連絡{れんらく}します。=Me pondré en contacto.|相談{そうだん}します。=Lo consultaré.
+Nombre + する|Detrás de muchos nombres cultos, する crea el verbo entero. Aprender el nombre ya te da la acción: aviso y avisar, consulta y consultar.|連絡{れんらく}します。=Me pondré en contacto.|相談{そうだん}します。=Lo consultaré.|>v@verbosGente,verbosMov:^(紹介/案内/説明/予約/見学/練習/留学/出張)します$
 @voc-verbosN4 t17v t18v t20v t21v
 〜始{はじ}めます y 〜終{お}わります|Se pegan a otro verbo sin ます para decir que empieza o que termina la acción. Uno solo de ellos multiplica tus verbos.|本{ほん}を 読{よ}み始{はじ}めました。=Empecé a leer el libro.|本{ほん}を 読{よ}み終{お}わりました。=Terminé de leer el libro.
 
 @voc-paises t01v
-〜人{じん} en la práctica|Con 人{じん} detrás del país ya tienes la nacionalidad, sin masculino ni femenino. Para preguntar de dónde es alguien con cortesía: お国{くに}は どちらですか.|メキシコ人{じん}です。=Soy mexicano.|お国{くに}は どちらですか。=¿De qué país es usted?
-日本{にほん}|Significa «origen del sol»: el primer kanji es sol y el segundo, origen. Se puede leer にほん o にっぽん; la segunda suena más solemne y se oye al animar en los deportes.|日本人{にほんじん}です。=Soy japonés.|日本{にほん}へ 行{い}きます。=Voy a Japón.
+〜人{じん} en la práctica|Con 人{じん} detrás del país ya tienes la nacionalidad, sin masculino ni femenino. Para preguntar de dónde es alguien con cortesía: お国{くに}は どちらですか.|メキシコ人{じん}です。=Soy mexicano.|お国{くに}は どちらですか。=¿De qué país es usted?|>v@paises:人$ [ンリ国本ル]人
+日本{にほん}|Significa «origen del sol»: el primer kanji es sol y el segundo, origen. Se puede leer にほん o にっぽん; la segunda suena más solemne y se oye al animar en los deportes.|日本人{にほんじん}です。=Soy japonés.|日本{にほん}へ 行{い}きます。=Voy a Japón.|>v:^日本
 @voc-familia t03v
-兄弟{きょうだい}|Sus kanji son hermano mayor y hermano menor, pero sirve para hermanos en general, también si son hermanas. Es lo que se usa para preguntar si tienes.|兄弟{きょうだい}が いますか。=¿Tienes hermanos?|兄弟{きょうだい}は 三人{さんにん}です。=Somos tres hermanos.
+兄弟{きょうだい}|Sus kanji son hermano mayor y hermano menor, pero sirve para hermanos en general, también si son hermanas. Es lo que se usa para preguntar si tienes.|兄弟{きょうだい}が いますか。=¿Tienes hermanos?|兄弟{きょうだい}は 三人{さんにん}です。=Somos tres hermanos.|>兄弟 v:^兄弟$
 @voc-aficiones t07v
-弾{ひ}きます y 吹{ふ}きます|Tocar un instrumento cambia de verbo según cómo suena: 弾{ひ}きます para los de cuerda o teclas, y 吹{ふ}きます para los de soplar.|ギターを 弾{ひ}きます。=Toco la guitarra.|フルートを 吹{ふ}きます。=Toco la flauta.
-映画{えいが} y 音楽{おんがく}|No se usa el mismo verbo para todo: las películas se ven, con 見{み}ます, y la música se oye, con 聞{き}きます. Las dos llevan を.|映画{えいが}を 見{み}ます。=Veo una película.|音楽{おんがく}を 聞{き}きます。=Escucho música.
+弾{ひ}きます y 吹{ふ}きます|Tocar un instrumento cambia de verbo según cómo suena: 弾{ひ}きます para los de cuerda o teclas, y 吹{ふ}きます para los de soplar.|ギターを 弾{ひ}きます。=Toco la guitarra.|フルートを 吹{ふ}きます。=Toco la flauta.|>v:^(弾きます/ギター/ピアノ)$
+映画{えいが} y 音楽{おんがく}|No se usa el mismo verbo para todo: las películas se ven, con 見{み}ます, y la música se oye, con 聞{き}きます. Las dos llevan を.|映画{えいが}を 見{み}ます。=Veo una película.|音楽{おんがく}を 聞{き}きます。=Escucho música.|>(映画/音楽)を v:^(映画/音楽)$
 @voc-transporte t08v
-右{みぎ} y 左{ひだり}|Derecha e izquierda. Para decir hacia dónde girar llevan に y el verbo 曲{ま}がります. Seguir recto es まっすぐ 行{い}きます.|右{みぎ}に 曲{ま}がります。=Giro a la derecha.|まっすぐ 行{い}って ください。=Siga recto, por favor.
+右{みぎ} y 左{ひだり}|Derecha e izquierda. Para decir hacia dónde girar llevan に y el verbo 曲{ま}がります. Seguir recto es まっすぐ 行{い}きます.|右{みぎ}に 曲{ま}がります。=Giro a la derecha.|まっすぐ 行{い}って ください。=Siga recto, por favor.|>v:^(右/左/曲がります)$
 〜番線{ばんせん}|Es el andén, y va detrás del número. Se oye por los altavoces de cualquier estación, justo antes de que entre el tren.|二番線{にばんせん}です。=Es el andén dos.|何番線{なんばんせん}ですか。=¿Qué andén es?
 @voc-naturaleza t10v
-木{き} y 森{もり}|Un árbol es 木{き}, dos juntos son un bosquecillo, 林{はやし}, y tres, un bosque entero, 森{もり}. El dibujo crece con la cantidad.|大{おお}きい 木{き}です。=Es un árbol grande.|森{もり}を 歩{ある}きます。=Camino por el bosque.
+木{き} y 森{もり}|Un árbol es 木{き}, dos juntos son un bosquecillo, 林{はやし}, y tres, un bosque entero, 森{もり}. El dibujo crece con la cantidad.|大{おお}きい 木{き}です。=Es un árbol grande.|森{もり}を 歩{ある}きます。=Camino por el bosque.|>v:^(木/森)$
 鳴{な}きます|Es el verbo para la voz de cualquier animal: ladrar, maullar, cantar. Lo que cambia es el sonido que lo acompaña: ワンワン, un perro; ニャー, un gato.|犬{いぬ}が 鳴{な}きます。=El perro ladra.|鳥{とり}が 鳴{な}きます。=El pájaro canta.
 @voc-verbosMov verbos t08v
-着{つ}きます|Es llegar, y el lugar lleva に, porque es donde terminas. No lo confundas con 来{き}ます, que es venir hacia donde está quien habla.|駅{えき}に 着{つ}きました。=He llegado a la estación.|友{とも}だちが 来{き}ました。=Ha venido un amigo.
+着{つ}きます|Es llegar, y el lugar lleva に, porque es donde terminas. No lo confundas con 来{き}ます, que es venir hacia donde está quien habla.|駅{えき}に 着{つ}きました。=He llegado a la estación.|友{とも}だちが 来{き}ました。=Ha venido un amigo.|>v:^着きます$
 @voc-casa t02v t05v
-家{いえ} y うち|Las dos son «casa». 家{いえ} es sobre todo el edificio; うち es tu hogar y tu familia, así que es la que más se usa para hablar de la tuya.|大{おお}きい 家{いえ}です。=Es una casa grande.|うちへ 帰{かえ}ります。=Vuelvo a casa.
+家{いえ} y うち|Las dos son «casa». 家{いえ} es sobre todo el edificio; うち es tu hogar y tu familia, así que es la que más se usa para hablar de la tuya.|大{おお}きい 家{いえ}です。=Es una casa grande.|うちへ 帰{かえ}ります。=Vuelvo a casa.|>v:^(家/うち)$
 
 // ---- Alfabetos ----
 @hira hira-basico
-ひらがな|Es el primer alfabeto que aprenden los niños. Cada letra es una sílaba, no un sonido suelto, y se usa para palabras japonesas, terminaciones y partículas.|ねこ=gato|さくら=cerezo
-は, へ y を|Cambian de sonido cuando son partículas: は se lee «wa», へ se lee «e» y を se lee «o». Dentro de una palabra, は y へ suenan como siempre.|わたしは=yo (watashi wa)|はな=flor (hana)
-ん|Es la única letra que no lleva vocal. Ninguna palabra japonesa empieza por ella, y en el juego de encadenar palabras, しりとり, quien acaba en ん pierde.|ほん=libro|みかん=mandarina
-さ y き, a mano|En los libros, sus dos últimos trazos salen unidos; al escribir a mano se separan. Son la misma letra, no otra distinta.|さかな=pez|きって=sello
+ひらがな|Es el primer alfabeto que aprenden los niños. Cada letra es una sílaba, no un sonido suelto, y se usa para palabras japonesas, terminaciones y partículas.|ねこ=gato|さくら=cerezo|>l:[ぁ-ん]
+は, へ y を|Cambian de sonido cuando son partículas: は se lee «wa», へ se lee «e» y を se lee «o». Dentro de una palabra, は y へ suenan como siempre.|わたしは=yo (watashi wa)|はな=flor (hana)|>l:[はへを]
+ん|Es la única letra que no lleva vocal. Ninguna palabra japonesa empieza por ella, y en el juego de encadenar palabras, しりとり, quien acaba en ん pierde.|ほん=libro|みかん=mandarina|>l:ん
+さ y き, a mano|En los libros, sus dos últimos trazos salen unidos; al escribir a mano se separan. Son la misma letra, no otra distinta.|さかな=pez|きって=sello|>l:^[さき]$
 @hira hira-dakuten
-Las dos rayitas ゛|Vuelven sonora la letra: la «k» pasa a «g», la «s» a «z», la «t» a «d» y la «h» a «b». Con aprender la regla te ahorras veinte letras.|かき → かぎ=caqui → llave|てんき → でんき=tiempo → electricidad
-El circulito ゜|Solo lo lleva la fila de la は, y la convierte en «p»: ぱ, ぴ, ぷ, ぺ, ぽ. Sale mucho en palabras que imitan sonidos.|えんぴつ=lápiz|ぴかぴか=reluciente
+Las dos rayitas ゛|Vuelven sonora la letra: la «k» pasa a «g», la «s» a «z», la «t» a «d» y la «h» a «b». Con aprender la regla te ahorras veinte letras.|かき → かぎ=caqui → llave|てんき → でんき=tiempo → electricidad|>l:^[がぎぐげござじずぜぞだぢづでどばびぶべぼ]$
+El circulito ゜|Solo lo lleva la fila de la は, y la convierte en «p»: ぱ, ぴ, ぷ, ぺ, ぽ. Sale mucho en palabras que imitan sonidos.|えんぴつ=lápiz|ぴかぴか=reluciente|>l:^[ぱぴぷぺぽ]$
 @hira hira-combinado
-ゃ, ゅ y ょ pequeñas|Se pegan a una letra acabada en «i» y suenan en un solo golpe. El tamaño importa: びょういん es hospital, y びよういん, peluquería.|びょういん=hospital|びよういん=peluquería
+ゃ, ゅ y ょ pequeñas|Se pegan a una letra acabada en «i» y suenan en un solo golpe. El tamaño importa: びょういん es hospital, y びよういん, peluquería.|びょういん=hospital|びよういん=peluquería|>l:[ゃゅょ]
 @hira hira-basico hira-combinado
 っ pequeña|No se pronuncia: marca un corte breve, y la consonante siguiente suena doble. Saltártela puede cambiar la palabra.|きて=ven|きって=sello
 Vocales largas|En hiragana, una «o» larga se suele escribir con う, y una «e» larga con い. No se leen por separado: la vocal dura el doble.|おばさん=tía|おばあさん=abuela
 @kata kata-basico
-カタカナ|Representa los mismos sonidos que el hiragana, con trazos rectos. Se usa para palabras y nombres que vienen de fuera, y también para dar énfasis, como una cursiva.|コーヒー=café|スペイン=España
+カタカナ|Representa los mismos sonidos que el hiragana, con trazos rectos. Se usa para palabras y nombres que vienen de fuera, y también para dar énfasis, como una cursiva.|コーヒー=café|スペイン=España|>l:[ァ-ヶ]
 La raya ー|Alarga la vocal anterior, y solo se usa en katakana. Al escribir en vertical, también se pone vertical. Cambia el significado, así que cuenta.|ビル=edificio|ビール=cerveza
-シ y ツ, ソ y ン|Fíjate en la dirección de los trazos. En シ y ン van tumbados y suben desde abajo; en ツ y ソ van de pie y caen desde arriba.|シャツ=camisa|パソコン=ordenador
+シ y ツ, ソ y ン|Fíjate en la dirección de los trazos. En シ y ン van tumbados y suben desde abajo; en ツ y ソ van de pie y caen desde arriba.|シャツ=camisa|パソコン=ordenador|>l:^[シツソン]$
 Cada consonante, su vocal|Como cada letra es una sílaba, a las palabras extranjeras les salen vocales de más: casi siempre una «u», y una «o» tras «t» o «d».|アイスクリーム=helado (ice cream)|ホテル=hotel
 @kata kata-dakuten
-Las mismas rayitas|゛ y ゜ funcionan igual que en hiragana: カ pasa a ガ, ハ a バ y a パ. Si ya sabes la regla en un alfabeto, la sabes en los dos.|バス=autobús|パン=pan
+Las mismas rayitas|゛ y ゜ funcionan igual que en hiragana: カ pasa a ガ, ハ a バ y a パ. Si ya sabes la regla en un alfabeto, la sabes en los dos.|バス=autobús|パン=pan|>l:^[ガギグゲゴザジズゼゾダデドバビブベボパピプペポ]$
 Palabras recortadas|El japonés acorta los préstamos largos, a veces uniendo el principio de dos. Por eso no siempre se reconocen a la primera.|デパート=grandes almacenes|パソコン=ordenador (personal computer)
 @kata kata-combinado
-シャ, チュ, ジョ…|Una letra acabada en «i» y una ャ, ュ u ョ pequeña se leen en un solo golpe, igual que en hiragana. Salen mucho en palabras que vienen del inglés.|シャワー=ducha|ジュース=zumo
+シャ, チュ, ジョ…|Una letra acabada en «i» y una ャ, ュ u ョ pequeña se leen en un solo golpe, igual que en hiragana. Salen mucho en palabras que vienen del inglés.|シャワー=ducha|ジュース=zumo|>l:[ャュョ]
 @kata kata-extranjero
-ファ, ティ, ウェ…|Son combinaciones creadas para sonidos que el japonés no tenía. La vocal pequeña sustituye a la de la letra grande: フ y ァ dan «fa».|パーティー=fiesta|カフェ=cafetería
-La «v» casi no existe|Hay una letra para escribirla, ヴ, pero lo normal es usar la «b». Por eso «Valencia» y «violín» empiezan con バ.|バレンシア=Valencia|バイオリン=violín
+ファ, ティ, ウェ…|Son combinaciones creadas para sonidos que el japonés no tenía. La vocal pequeña sustituye a la de la letra grande: フ y ァ dan «fa».|パーティー=fiesta|カフェ=cafetería|>l:[ァィゥェォ]
+La «v» casi no existe|Hay una letra para escribirla, ヴ, pero lo normal es usar la «b». Por eso «Valencia» y «violín» empiezan con バ.|バレンシア=Valencia|バイオリン=violín|>l:^(ヴ/[バビブベボ])$
 @kanji kanji-numeros
-Dos lecturas|Casi todo kanji tiene una lectura china, que se usa en palabras compuestas, y otra japonesa, que se usa cuando va solo. Se aprenden mejor dentro de palabras.|一月{いちがつ}=enero|一{ひと}つ=uno (una cosa)
-百{ひゃく} y 千{せん}|Cambian un poco de sonido según el número que llevan delante, para que se digan mejor. El tres es el que más los altera.|三百{さんびゃく}=trescientos|三千{さんぜん}=tres mil
+Dos lecturas|Casi todo kanji tiene una lectura china, que se usa en palabras compuestas, y otra japonesa, que se usa cuando va solo. Se aprenden mejor dentro de palabras.|一月{いちがつ}=enero|一{ひと}つ=uno (una cosa)|>l:[一二三四五六七八九十]
+百{ひゃく} y 千{せん}|Cambian un poco de sonido según el número que llevan delante, para que se digan mejor. El tres es el que más los altera.|三百{さんびゃく}=trescientos|三千{さんぜん}=tres mil|>l:[百千]
 @kanji kanji-dias
-日{ひ}|Era el dibujo del sol, y significa sol y también día. Se lee ひ, び, にち o か según la palabra, así que fíjate siempre en la compañía.|日曜日{にちようび}=domingo|三日{みっか}=día tres
-時{じ}|Lleva un sol a la izquierda, que avisa de que habla del tiempo. Detrás de un número es la hora; solo, se lee とき: «momento».|五時{ごじ}=las cinco|時間{じかん}=tiempo
+日{ひ}|Era el dibujo del sol, y significa sol y también día. Se lee ひ, び, にち o か según la palabra, así que fíjate siempre en la compañía.|日曜日{にちようび}=domingo|三日{みっか}=día tres|>l:日
+時{じ}|Lleva un sol a la izquierda, que avisa de que habla del tiempo. Detrás de un número es la hora; solo, se lee とき: «momento».|五時{ごじ}=las cinco|時間{じかん}=tiempo|>l:時
 @kanji kanji-personas
-人{ひと}|Es una persona de pie, vista de lado. Cuando va solo se lee ひと; detrás de un país, じん; y al contar, にん.|日本人{にほんじん}=japonés|三人{さんにん}=tres personas
-男{おとこ}|Junta 田, arrozal, encima, y 力, fuerza, debajo: quien trabaja el campo. Muchos kanji son dos más sencillos puestos juntos.|男{おとこ}の 子{こ}=niño|女{おんな}の 子{こ}=niña
-学{がく} y 校{こう}|学 lleva un niño, 子, bajo un tejado: aprender. 校 lleva un árbol, 木, a la izquierda. Juntos son la escuela, y 学 aparece en casi todo lo que tiene que ver con estudiar.|学校{がっこう}=escuela|学生{がくせい}=estudiante
+人{ひと}|Es una persona de pie, vista de lado. Cuando va solo se lee ひと; detrás de un país, じん; y al contar, にん.|日本人{にほんじん}=japonés|三人{さんにん}=tres personas|>l:人
+男{おとこ}|Junta 田, arrozal, encima, y 力, fuerza, debajo: quien trabaja el campo. Muchos kanji son dos más sencillos puestos juntos.|男{おとこ}の 子{こ}=niño|女{おんな}の 子{こ}=niña|>l:[男女]
+学{がく} y 校{こう}|学 lleva un niño, 子, bajo un tejado: aprender. 校 lleva un árbol, 木, a la izquierda. Juntos son la escuela, y 学 aparece en casi todo lo que tiene que ver con estudiar.|学校{がっこう}=escuela|学生{がくせい}=estudiante|>l:[学校]
 @kanji kanji-lugares
-上{うえ} y 下{した}|Son ideas dibujadas: una marca por encima de la línea y otra por debajo. Como verbos cambian de lectura: 上{あ}がる, subir, y 下{さ}がる, bajar.|つくえの 上{うえ}=encima de la mesa|地下鉄{ちかてつ}=metro
-山{やま} y 川{かわ}|Salen de un dibujo: tres picos y el agua que corre. En el nombre de una montaña, 山 se lee さん; por eso es 富士山{ふじさん} y no «Fuji-yama».|富士山{ふじさん}=monte Fuji|川{かわ}で 泳{およ}ぎます。=Nado en el río.
-東{とう} y 京{きょう}|東 es este y 京, capital: Tokio es «la capital del este». Se llamó así en 1868, al pasar allí el emperador desde Kioto.|東京{とうきょう}=Tokio|東口{ひがしぐち}=salida este
+上{うえ} y 下{した}|Son ideas dibujadas: una marca por encima de la línea y otra por debajo. Como verbos cambian de lectura: 上{あ}がる, subir, y 下{さ}がる, bajar.|つくえの 上{うえ}=encima de la mesa|地下鉄{ちかてつ}=metro|>l:[上下]
+山{やま} y 川{かわ}|Salen de un dibujo: tres picos y el agua que corre. En el nombre de una montaña, 山 se lee さん; por eso es 富士山{ふじさん} y no «Fuji-yama».|富士山{ふじさん}=monte Fuji|川{かわ}で 泳{およ}ぎます。=Nado en el río.|>l:[山川]
+東{とう} y 京{きょう}|東 es este y 京, capital: Tokio es «la capital del este». Se llamó así en 1868, al pasar allí el emperador desde Kioto.|東京{とうきょう}=Tokio|東口{ひがしぐち}=salida este|>l:東
 @kanji kanji-adjetivos
-Las letras que siguen al kanji|En los adjetivos y los verbos, el kanji lleva el significado, y el hiragana de detrás, la parte que cambia. Esas letras se llaman okurigana.|高{たか}い=alto, caro|高{たか}くない=no es caro
-大{おお}きい y 小{ちい}さい|大 es una persona con los brazos abiertos. En palabras compuestas se lee だい o たい, y 小 se lee しょう.|大学{だいがく}=universidad|小学校{しょうがっこう}=escuela primaria
+Las letras que siguen al kanji|En los adjetivos y los verbos, el kanji lleva el significado, y el hiragana de detrás, la parte que cambia. Esas letras se llaman okurigana.|高{たか}い=alto, caro|高{たか}くない=no es caro|>l:[大小新古高安長白多少]
+大{おお}きい y 小{ちい}さい|大 es una persona con los brazos abiertos. En palabras compuestas se lee だい o たい, y 小 se lee しょう.|大学{だいがく}=universidad|小学校{しょうがっこう}=escuela primaria|>l:[大小]
 @kanji kanji-verbos verbos
-La pieza que da la pista|Una parte del kanji suele decir de qué va. 言, palabra, está en 話, 語 y 読: los tres tienen que ver con el lenguaje.|話{はな}します=hablar|読{よ}みます=leer
-休{やす}みます|Una persona, 人, apoyada en un árbol, 木: descansar. Con historias así, los kanji se quedan mucho mejor.|今日{きょう}は 休{やす}みます。=Hoy descanso.|夏休{なつやす}み=vacaciones de verano
+La pieza que da la pista|Una parte del kanji suele decir de qué va. 言, palabra, está en 話, 語 y 読: los tres tienen que ver con el lenguaje.|話{はな}します=hablar|読{よ}みます=leer|>l:[話語読言]
+休{やす}みます|Una persona, 人, apoyada en un árbol, 木: descansar. Con historias así, los kanji se quedan mucho mejor.|今日{きょう}は 休{やす}みます。=Hoy descanso.|夏休{なつやす}み=vacaciones de verano|>l:休
 
 // ---- Escuchar ----
 @escucha
@@ -447,28 +448,28 @@ Cada sílaba, una nota|En las canciones, también ん, っ y las vocales largas 
 
 // ---- Frases para viajar ----
 @t00s1 expresion
-こんにちは|Saluda desde media mañana hasta que oscurece. La última letra es は, pero se lee «wa», porque antes era el principio de una frase más larga.|こんにちは。=Hola, buenas tardes.|こんばんは。=Buenas noches (al llegar).
-さようなら|Suena a despedida larga, así que casi no se usa con quien verás mañana. Entre amigos se dice またね, «hasta otra».|またね。=Hasta otra.|また 明日{あした}。=Hasta mañana.
+こんにちは|Saluda desde media mañana hasta que oscurece. La última letra es は, pero se lee «wa», porque antes era el principio de una frase más larga.|こんにちは。=Hola, buenas tardes.|こんばんは。=Buenas noches (al llegar).|>こんにちは/こんばんは
+さようなら|Suena a despedida larga, así que casi no se usa con quien verás mañana. Entre amigos se dice またね, «hasta otra».|またね。=Hasta otra.|また 明日{あした}。=Hasta mañana.|>さようなら/じゃあ、また
 @t00s2 expresion
-ありがとうございます|Es «gracias» con educación. Sin ございます queda para amigos. Si ya te han hecho el favor, se oye en pasado: ございました.|ありがとうございます。=Muchas gracias.|ありがとうございました。=Muchas gracias (por lo que ha hecho).
-ごめんなさい y すみません|ごめんなさい es para amigos y familia. Con desconocidos, すみません, que además sirve para llamar a alguien.|ごめんなさい。=Perdóname.|すみません。=Perdone.
+ありがとうございます|Es «gracias» con educación. Sin ございます queda para amigos. Si ya te han hecho el favor, se oye en pasado: ございました.|ありがとうございます。=Muchas gracias.|ありがとうございました。=Muchas gracias (por lo que ha hecho).|>ありがとう/どうも
+ごめんなさい y すみません|ごめんなさい es para amigos y familia. Con desconocidos, すみません, que además sirve para llamar a alguien.|ごめんなさい。=Perdóname.|すみません。=Perdone.|>ごめんなさい/すみません
 @t00s3 expresion
-お願{ねが}いします|Significa «se lo pido». Detrás de lo que quieres es un «por favor» que vale en taxis, bares, hoteles y tiendas.|これ、お願{ねが}いします。=Esto, por favor.|東京駅{とうきょうえき}まで お願{ねが}いします。=A la estación de Tokio, por favor.
+お願{ねが}いします|Significa «se lo pido». Detrás de lo que quieres es un «por favor» que vale en taxis, bares, hoteles y tiendas.|これ、お願{ねが}いします。=Esto, por favor.|東京駅{とうきょうえき}まで お願{ねが}いします。=A la estación de Tokio, por favor.|>お願いします
 @t00s4 expresion
-すごい|Expresa sorpresa o admiración, para bien casi siempre: «¡qué pasada!». Delante de un adjetivo lo refuerza, en la forma すごく.|すごい！=¡Increíble!|すごく おいしいです。=Está riquísimo.
-なるほど|Se dice cuando acabas de entender algo: «ah, claro». Muestra que sigues la explicación. Con un jefe es mejor usar otra, porque suena a que lo juzgas.|なるほど。=Ah, ya veo.|そうですか。=¿Ah, sí?
+すごい|Expresa sorpresa o admiración, para bien casi siempre: «¡qué pasada!». Delante de un adjetivo lo refuerza, en la forma すごく.|すごい！=¡Increíble!|すごく おいしいです。=Está riquísimo.|>^(すごい/やばい/最高)
+なるほど|Se dice cuando acabas de entender algo: «ah, claro». Muestra que sigues la explicación. Con un jefe es mejor usar otra, porque suena a que lo juzgas.|なるほど。=Ah, ya veo.|そうですか。=¿Ah, sí?|>なるほど/本当ですか
 @t00s5
-〜は ありますか|Pregunta si tienen algo: una talla, un producto, una carta en inglés. Pon delante la palabra que buscas y ya está.|傘{かさ}は ありますか。=¿Tienen paraguas?|英語{えいご}の メニューは ありますか。=¿Tienen carta en inglés?
+〜は ありますか|Pregunta si tienen algo: una talla, un producto, una carta en inglés. Pon delante la palabra que buscas y ya está.|傘{かさ}は ありますか。=¿Tienen paraguas?|英語{えいご}の メニューは ありますか。=¿Tienen carta en inglés?|>はありますか
 @t00s6
-いらっしゃいませ|Es lo primero que oyes al entrar en una tienda o un restaurante: «bienvenido». No espera respuesta; basta con una sonrisa o un gesto.|いらっしゃいませ。=Bienvenido.|二人{ふたり}です。=Somos dos.
-おすすめ|Es la recomendación de la casa. Preguntar por ella es la manera más fácil de pedir cuando no entiendes la carta.|おすすめは 何{なん}ですか。=¿Qué me recomienda?|これは おすすめです。=Esto lo recomiendo.
+いらっしゃいませ|Es lo primero que oyes al entrar en una tienda o un restaurante: «bienvenido». No espera respuesta; basta con una sonrisa o un gesto.|いらっしゃいませ。=Bienvenido.|二人{ふたり}です。=Somos dos.|>いらっしゃいませ
+おすすめ|Es la recomendación de la casa. Preguntar por ella es la manera más fácil de pedir cuando no entiendes la carta.|おすすめは 何{なん}ですか。=¿Qué me recomienda?|これは おすすめです。=Esto lo recomiendo.|>おすすめ
 @t00s7
-〜は どこですか|Pregunta dónde está cualquier sitio. Solo cambia la palabra de delante: la estación, el baño, la salida.|駅{えき}は どこですか。=¿Dónde está la estación?|トイレは どこですか。=¿Dónde está el baño?
+〜は どこですか|Pregunta dónde está cualquier sitio. Solo cambia la palabra de delante: la estación, el baño, la salida.|駅{えき}は どこですか。=¿Dónde está la estación?|トイレは どこですか。=¿Dónde está el baño?|>はどこですか
 @t00s8
-〜ても いいですか|Pide permiso antes de hacer algo. Si señalas la silla o la cámara, con いいですか solo también te entienden.|写真{しゃしん}を 撮{と}っても いいですか。=¿Puedo hacer una foto?|ここ、いいですか。=¿Puedo (sentarme) aquí?
+〜ても いいですか|Pide permiso antes de hacer algo. Si señalas la silla o la cámara, con いいですか solo también te entienden.|写真{しゃしん}を 撮{と}っても いいですか。=¿Puedo hacer una foto?|ここ、いいですか。=¿Puedo (sentarme) aquí?|>もいいですか
 @t00s9
-わかりません|Significa «no entiendo» y también «no lo sé». Dilo sin miedo: casi siempre te lo repetirán más despacio o te ayudarán con gestos.|日本語{にほんご}が わかりません。=No entiendo japonés.|すみません、わかりません。=Perdone, no lo entiendo.
-助{たす}けて ください|Pide ayuda de verdad, en una emergencia. Para un favor pequeño se usa すみません. La policía es el 110, y la ambulancia, el 119.|助{たす}けて ください。=Ayúdeme, por favor.|救急車{きゅうきゅうしゃ}を お願{ねが}いします。=Una ambulancia, por favor.
+わかりません|Significa «no entiendo» y también «no lo sé». Dilo sin miedo: casi siempre te lo repetirán más despacio o te ayudarán con gestos.|日本語{にほんご}が わかりません。=No entiendo japonés.|すみません、わかりません。=Perdone, no lo entiendo.|>わかりません
+助{たす}けて ください|Pide ayuda de verdad, en una emergencia. Para un favor pequeño se usa すみません. La policía es el 110, y la ambulancia, el 119.|助{たす}けて ください。=Ayúdeme, por favor.|救急車{きゅうきゅうしゃ}を お願{ねが}いします。=Una ambulancia, por favor.|>助けて/呼んで
 @t00s10
-袋{ふくろ}は ご利用{りよう}ですか|Es una pregunta de caja: si quieres bolsa. Cambian las palabras, pero si oyes 袋{ふくろ}, hablan de ella. はい para sí; 大丈夫{だいじょうぶ}です para no.|はい、お願{ねが}いします。=Sí, por favor.|大丈夫{だいじょうぶ}です。=No hace falta.
-少々{しょうしょう} お待{ま}ちください|Es «espere un momento» en versión de tienda u hotel. Entre amigos se dice ちょっと 待{ま}って.|少々{しょうしょう} お待{ま}ちください。=Espere un momento, por favor.|ちょっと 待{ま}って。=Espera un poco.
+袋{ふくろ}は ご利用{りよう}ですか|Es una pregunta de caja: si quieres bolsa. Cambian las palabras, pero si oyes 袋{ふくろ}, hablan de ella. はい para sí; 大丈夫{だいじょうぶ}です para no.|はい、お願{ねが}いします。=Sí, por favor.|大丈夫{だいじょうぶ}です。=No hace falta.|>袋は
+少々{しょうしょう} お待{ま}ちください|Es «espere un momento» en versión de tienda u hotel. Entre amigos se dice ちょっと 待{ま}って.|少々{しょうしょう} お待{ま}ちください。=Espere un momento, por favor.|ちょっと 待{ま}って。=Espera un poco.|>少々

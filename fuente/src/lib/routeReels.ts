@@ -4,7 +4,8 @@ import { kanaOf } from '../data/kanaRoute'
 import { topicsOf } from '../data/topics'
 import { TOPIC_WORDS } from '../data/vocab'
 import { cardLeft, cardNow, cardRefs, inCard } from './cardProgress'
-import { SUB_BY_ITEM } from './engine'
+import { DRILLS, drills, makeDrill } from './drills'
+import { Asked, SUB_BY_ITEM } from './engine'
 import { gameSub } from './games'
 import { letterName } from './letters'
 import type { Pill } from './pill'
@@ -12,6 +13,7 @@ import { toPill } from './pillTests'
 import { conjTargets } from './practice'
 import { allDone, nextIn, pointNow, stepNow, stepsOf, testOf, zonesPassed, type Step } from './route'
 import { refKey, type State } from './store'
+import { stepTheories, type Theory } from './theory'
 import { hardness } from './traps'
 import type { Activity } from './types'
 
@@ -30,29 +32,53 @@ export const zoneName = ({ topic }: Pick<Step, 'topic'>) => ZONES.find((z) => z.
 const sectionOf = ({ topic, kind }: Step) => `${zoneName({ topic })} · ${{ vocab: 'Vocabulario', grammar: 'Gramática', kana: topic.title, test: 'Test final', gift: '', torii: '' }[kind]}`
 const keyOf = (p: Pill) => [p.chat?.refs[0].id, p.title, p.prompt, p.speak, p.images?.join(), p.game?.label].join('|')
 
+/** Da la siguiente. `after`: una ficha de teoría de la carta que no esté en `used`, con las preguntas que van detrás y practican lo que explica */
+export type CardPills = (() => Pill | undefined) & { after: (used: Theory[]) => { note: Theory; pills: Pill[] } | undefined }
 /** Tests que se preparan como mucho para encontrar una pregunta que no haya salido */
 const TRIES = 6
 /** Va dando preguntas de una carta: primero las que quedan en su test y, como al pasar de largo hacen falta más, otras iguales. Las que no caben en un reel (escribir, ordenar, conversaciones…) se quedan para la Ruta, o las sustituye la que se responde aquí. `anew`: ha cambiado la dificultad, así que las que quedaban en el test no valen y se hacen otras */
-export function cardPills(step: Step, anew = false): () => Pill | undefined {
+export function cardPills(step: Step, anew = false): CardPills {
   const script = sectionOf(step), seen = new Set<string>()
   let queue: Pill[] = []
+  /** Las que ya se han dado, para no volver a sus frases detrás de una ficha */
+  const given: Activity[] = []
+  const pillOf = (a: Activity) => { const letter = letterName(a); return toPill(a, letter ? script.replace(/[^·]*$/, ` ${letter}`) : script) }
   const add = (list: Activity[]) => {
     for (const a of list) {
-      const letter = letterName(a), p = toPill(a, letter ? script.replace(/[^·]*$/, ` ${letter}`) : script), key = p && keyOf(p)
+      const p = pillOf(a), key = p && keyOf(p)
       if (!p || seen.has(key!)) continue
       seen.add(key!)
       queue.push(p)
     }
   }
   if (!anew) add(cardLeft(step))
-  return () => {
+  const next = () => {
     for (let i = 0; !queue.length && i < TRIES; i++) {
       // Ya han salido todas: vuelven a empezar
       if (i === TRIES - 2) seen.clear()
       add(testOf(step).activities)
     }
-    return queue.shift()
+    const p = queue.shift()
+    if (p?.act) given.push(p.act)
+    return p
   }
+  /** Primero las que ya esperaban en el test; las demás se hacen */
+  const after: CardPills['after'] = (used) => {
+    for (const note of stepTheories(step.id, used)) {
+      const pills = queue.filter((p) => p.act && drills(note, p.act, step.id)).slice(0, DRILLS), asked = new Asked()
+      for (const a of [...cardLeft(step), ...given]) asked.add(a)
+      while (pills.length < DRILLS) {
+        const a = makeDrill(note, step.id, asked, false, (x) => { const p = pillOf(x); return !!p && !seen.has(keyOf(p)) })
+        if (!a) break
+        pills.push(pillOf(a)!)
+      }
+      if (pills.length < DRILLS) continue
+      queue = queue.filter((p) => !pills.includes(p))
+      for (const p of pills) { seen.add(keyOf(p)); given.push(p.act!) }
+      return { note, pills }
+    }
+  }
+  return Object.assign(next, { after })
 }
 
 /** Qué parte de los reels de «Libre» prueban la Ruta, en cada paso de dificultad */
