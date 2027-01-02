@@ -174,11 +174,11 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
   /** Como en los tests: el rōmaji no puede dar la respuesta */
   const away = pill.act ? romajiGivesAway(pill.act, false) : null
   // Cómo se lee la respuesta, siempre: sin rōmaji debajo de las palabras, al lado de lo japonés
-  const under = (romaji || !!pill.romaji) && away !== 'always', ro = (text: string) => (under ? text : withRomaji(text))
+  const under = romaji && away !== 'always', ro = (text: string) => (under ? text : withRomaji(text))
   const said = under || !pill.jp ? '' : sayRomaji(pill.jp), reading = !under && !said && readingOf(pill.act, pill.note)
   const { test, images, game } = pill, long = !!pill.lesson || (test && toPlain(pill.prompt).length > (pill.ja ? 7 : 12)), pics = !!pill.options[0]?.img, rich = pill.words || pill.lesson || test
   return (
-    <RomajiOn value={(romaji || !!pill.romaji) && !(away === 'always' || (away && !answer))}>
+    <RomajiOn value={romaji && !(away === 'always' || (away && !answer))}>
     <section ref={box} tabIndex={-1} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${test ? 'test' : pill.history || pill.lesson ? 'history' : ''} ${pill.lesson ? 'lesson' : ''} ${pill.phrase ? 'phrase' : ''} ${game ? 'gaming' : pill.prompt || images || manga || pill.speak ? '' : 'solo'} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern(pill)} aria-label="Pregunta rápida">
       {toRead && <div className="manga-read">
         <p className="pill-over"><span>Manga</span><span className="pill-prize"><Xp n={REEL_XP} sign="+" /></span></p>
