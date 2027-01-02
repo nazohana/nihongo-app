@@ -28,6 +28,8 @@ import { closeMonths } from '../lib/account'
 import { heldWelcome, levelWelcome, newFriends } from '../lib/invite'
 import { giveMonthOmamori, monthsToClose, pendingResult, plainFrame, resultOf, useMyFrame } from '../lib/ranking'
 import { FrameWon, MonthResult } from './MonthResult'
+import { requestKey, useNewRequest } from '../lib/friends'
+import { FriendRequestSheet } from './Friends'
 import { FriendModal, WelcomePearls } from './Invite'
 import { Welcome } from './Welcome'
 import { isNewcomer } from '../lib/placement'
@@ -407,6 +409,9 @@ function useSyncing(wait: boolean) {
   return busy && !late
 }
 
+/** Las invitaciones de amistad que ya han salido en esta visita: una como mucho, que vuelve si la app se cerró sin cerrarla. Como los premios, no quita sitio a lo que sale tras un test */
+const ASKED = `${PRIZE}amistad`
+
 /** Hasta cuándo es reciente el test de un duelo que se acaba de hacer */
 const PLAYED_MS = 10 * 60_000
 
@@ -415,7 +420,7 @@ const ROMAJI_HINT = 'nihongo-aviso-romaji'
 
 /**
  * Las ventanas que se abren solas. Cada una ocupa toda la pantalla y, al aceptarla, sale la siguiente, por este orden:
- * 1. Lo que acaba de pasar, siempre y sin tope: bienvenida, perlas de la invitación, resultado del duelo recién jugado, omamoris y pieza del día. «Feliz año» va delante de ellos, pero cuenta como noticia.
+ * 1. Lo que acaba de pasar, siempre y sin tope: bienvenida, perlas de la invitación, resultado del duelo recién jugado, omamoris, pieza del día y una invitación de amistad por visita (las demás esperan en Perfil). «Feliz año» va delante de ellos, pero cuenta como noticia.
  * 2. Noticias, como mucho dos cada vez que se abre la app (lib/windows.ts); las demás, la próxima. Antes las que caducan: duelos, resumen del año, resultado del ranking (con su marco y su omamori, seguidos),
  *    reto de un rival, espíritu invocado que no se llegó a ver, perlas de un amigo y piedra de la semana. Desde que se empieza un test, ninguna más.
  * 3. Tras varios tests flojos, ánimos y qué tal la dificultad (Daijobu).
@@ -472,6 +477,7 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
     return () => { window.removeEventListener('online', retry); document.removeEventListener('visibilitychange', retry) }
   }, [ended, tried])
   const friend = useStore((s) => newFriends(s).length > 0)
+  const request = useNewRequest(seen)
   const result = useStore((s) => pendingResult(s, today.slice(0, 7)))
   /** «Feliz año»: la primera semana de enero. Quien estrena la app la ve la segunda vez que entra */
   const newYear = `anio/${today.slice(0, 4)}`
@@ -486,7 +492,8 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   // Los de antes de la semana pasada no se celebran: vienen de otro dispositivo o de una copia de seguridad.
   // Los omamoris y demás regalos van antes que la pieza del día, que cierra la cola (inOrder, en pearls.ts) y puede completar la piedra: por eso el espíritu espera a todos.
   const greet = wrappedWeek(today) && !seen.includes(newYear) && fits(been, newYear)
-  const prize = newcomer ? 'bienvenida' : heldWelcome() ? 'invitado' : greet ? newYear : played ? news : omamori ? 'omamori' : null
+  const asked = request && (been.shown.includes(`${ASKED}/${request}`) || !been.shown.some((id) => id.startsWith(ASKED))) ? requestKey(request) : null
+  const prize = newcomer ? 'bienvenida' : heldWelcome() ? 'invitado' : greet ? newYear : played ? news : omamori ? 'omamori' : asked
   const wanted: (string | false | null | undefined)[] = [
     news,
     showWrapped && wrapped,
@@ -506,6 +513,7 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
     if (open || buying || paused || !next) return
     // Lo que se apunta: los premios no quitan sitio a lo que sale tras un test
     if (next === result) shown(month!, won)
+    else if (next === asked) shown(`${ASKED}/${request}`)
     else if (next === 'omamori') { if (!omamori?.month) shown(`${PRIZE}${Date.now()}`) }
     else shown(next, next === 'bienvenida')
     // El del ranking se sortea ahora: al darse, la ventana del omamori pasa a ser la siguiente
@@ -555,6 +563,7 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   if (kind === 'puesto') return <MonthResult key={open} month={week} onClose={close} />
   if (kind === 'marco') return <FrameWon key={open} month={week} onClose={close} />
   if (kind === 'duelo') return <DuelModal key={open} news={open} onClose={() => { if (week !== 'reto') markSeen(open); setOpen(null) }} start={start} />
+  if (kind === 'amistad') return <FriendRequestSheet key={open} uid={week} onClose={close} />
   if (kind === 'anio') return <NewYear year={week} onClose={close} />
   if (kind === 'wrapped') return <Wrapped year={week} onClose={close} />
   return kind === 'semana'

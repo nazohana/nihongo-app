@@ -130,5 +130,75 @@ service cloud.firestore {
         && id == getAfter(/databases/$(database)/documents/invitados/$(request.auth.uid)).data.de
           + '_' + string(getAfter(/databases/$(database)/documents/invitados/$(request.auth.uid)).data.n);
     }
+
+    // Amigos (src/lib/friends.ts): una por pareja, `<uid>_<uid>` en orden. La ven y la cambian solo los dos.
+    function pair(a, b) {
+      return a < b ? a + '_' + b : b + '_' + a;
+    }
+    function friends(a, b) {
+      return get(/databases/$(database)/documents/amigos/$(pair(a, b))).data.estado == 'si';
+    }
+    match /amigos/{id} {
+      function inviterIs(uid, n) {
+        return get(/databases/$(database)/documents/invitados/$(request.auth.uid)).data.de
+          in get(/databases/$(database)/documents/ranking/$(uid + '_' + n)).data.ids;
+      }
+      allow get: if request.auth != null && request.auth.uid in id.split('_');
+      allow list: if request.auth != null && request.auth.uid in resource.data.uids && request.query.limit <= 200;
+      // La manda quien invita o, al crear su cuenta, la apunta quien entró con su enlace
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uids', 'de', 'para', 'estado', 'at'])
+        && request.resource.data.de != request.resource.data.para
+        && id == pair(request.resource.data.de, request.resource.data.para)
+        && request.resource.data.uids == id.split('_')
+        && request.resource.data.estado == 'pendiente'
+        && request.resource.data.at == request.time
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.de))
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.para))
+        && (request.resource.data.de == request.auth.uid
+          || (request.resource.data.para == request.auth.uid
+            && (inviterIs(request.resource.data.de, '0') || inviterIs(request.resource.data.de, '1'))));
+      // Contesta quien la recibe; tras un no, puede cambiar a sí
+      allow update: if request.auth != null && resource.data.para == request.auth.uid
+        && resource.data.estado != 'si'
+        && request.resource.data.estado in ['si', 'no']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'at'])
+        && request.resource.data.at == request.time;
+      // A quien le han dicho que no, no puede borrarla para volver a invitar; solo al borrar su cuenta
+      allow delete: if request.auth != null && request.auth.uid in resource.data.uids
+        && (resource.data.estado != 'no' || resource.data.para == request.auth.uid
+          || !exists(/databases/$(database)/documents/users/$(request.auth.uid)));
+    }
+
+    // Gestos entre amigos: un corazón, un aplauso y una risa como mucho, hasta que se ven
+    match /saludos/{id} {
+      allow read: if me(resource.data.de) || me(resource.data.para);
+      allow delete: if me(resource.data.de) || me(resource.data.para);
+      allow create, update: if me(request.resource.data.de)
+        && request.resource.data.keys().hasOnly(['de', 'para', 'tipo', 'at'])
+        && request.resource.data.tipo in ['corazon', 'aplauso', 'risa']
+        && id == request.resource.data.de + '_' + request.resource.data.para + '_' + request.resource.data.tipo
+        && request.resource.data.at == request.time
+        && friends(request.auth.uid, request.resource.data.para);
+    }
+
+    // Desde qué mes es usuario: lo ve cualquiera que haya entrado en su cuenta, como el ranking
+    match /perfiles/{uid} {
+      allow get: if request.auth != null;
+      allow delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['desde'])
+        && request.resource.data.desde.matches('20[0-9]{2}-[01][0-9]');
+    }
+
+    // Los tres últimos tests: solo los ven sus amigos
+    match /actividad/{uid} {
+      allow get: if me(uid) || (request.auth != null && friends(request.auth.uid, uid));
+      allow delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['tests', 'at'])
+        && request.resource.data.tests is string && request.resource.data.tests.size() <= 2000
+        && request.resource.data.at == request.time;
+    }
   }
 }

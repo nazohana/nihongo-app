@@ -9,6 +9,7 @@ import { ProfileTab } from './views/Profile'
 import type { PartId } from './views/ProfileParts'
 import { ReviewChip } from './views/Review'
 import type { WeeklyPlace } from './views/Media'
+import { useFriendsWaiting } from './lib/friends'
 import { RankingView } from './components/Ranking'
 import { RomajiOn } from './lib/furigana'
 import { WordTip } from './components/Words'
@@ -70,6 +71,8 @@ export default function App({ ready }: { ready: boolean }) {
   /** Se ha abierto con el enlace de un amigo */
   const [invited, setInvited] = useState(arrival)
   const [badges, setBadges] = useState(false)
+  /** Página de Perfil con todos los amigos */
+  const [friends, setFriends] = useState(false)
   /** Con texto, la sección en la que se abre */
   const [shop, setShop] = useState<boolean | string>(false)
   const [path, setPath] = useState(false)
@@ -83,7 +86,7 @@ export default function App({ ready }: { ready: boolean }) {
   const [dare, setDare] = useState(0)
   /** Misión o historieta ya leída: toca el quiz */
   const [read, setRead] = useState<QuizSpec | null>(pendingTest)
-  const duels = useStore((s) => duelsWaiting(s.duels))
+  const duels = useStore((s) => duelsWaiting(s.duels)), social = useFriendsWaiting()
   const furigana = useStore((s) => s.settings.showFurigana)
   const romaji = useStore((s) => s.settings.showRomaji)
   const fontLevel = useStore((s) => s.settings.fontLevel ?? 3)
@@ -112,7 +115,7 @@ export default function App({ ready }: { ready: boolean }) {
   // Desde la portada de otra pestaña, atrás lleva a Home
   useBack(tab !== 'temas', () => { backed.current = true; go('temas') }, 'pestaña')
   /** Abre Perfil en su pantalla principal */
-  const openProfile = () => { setShop(false); setBadges(false); setReview(false); setCalendar(false); setPart(null); go('perfil') }
+  const openProfile = () => { setShop(false); setBadges(false); setFriends(false); setReview(false); setCalendar(false); setPart(null); go('perfil') }
   const openAccount = () => { openProfile(); requestAnimationFrame(() => document.getElementById('cuenta')?.scrollIntoView()) }
   const openSettings = () => { openProfile(); setPart('ajustes') }
   const openKanji = () => { go('temas'); setKanji((n) => n + 1) }
@@ -175,14 +178,14 @@ export default function App({ ready }: { ready: boolean }) {
           {t.id === 'reels' && <ReelsFeed start={begin} onRoute={openRoute} home={home.reels} seen={ready && tab === 'reels' && !quiz} onParty={setParty} />}
           {t.id === 'ruta' && <RouteTab start={begin} home={home.ruta} open={topicFor('ruta')} paused={!!quiz || tab !== 'ruta'} />}
           {t.id === 'ranking' && <RankingView start={begin} dare={dare} onProfile={openProfile} onAccount={openAccount} />}
-          {t.id === 'perfil' && <ProfileTab start={begin} badges={badges} setBadges={setBadges} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} part={part} setPart={setPart} />}
+          {t.id === 'perfil' && <ProfileTab start={begin} badges={badges} setBadges={setBadges} friends={friends} setFriends={setFriends} onRanking={() => go('ranking')} shop={shop} setShop={setShop} review={review} setReview={setReview} openPath={openPath} calendar={calendar} setCalendar={setCalendar} part={part} setPart={setPart} />}
         </main>
         </BackPlace>
       ))}
       <nav className="tabbar" ref={tabbar}>
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => pressTab(t.id)}>
-            <span className="tab-icon"><span className="tab-art"><Icon name={t.icon} size={30} />{t.id === 'perfil' && duels > 0 && <Badge n={duels} label={duels > 1 ? 'duelos por hacer' : 'un duelo por hacer'} />}</span></span>
+            <span className="tab-icon"><span className="tab-art"><Icon name={t.icon} size={30} />{t.id === 'perfil' && duels + social > 0 && <Badge n={duels + social} label={social ? 'novedades por ver' : duels > 1 ? 'duelos por hacer' : 'un duelo por hacer'} />}</span></span>
             <span>{t.label}</span>
           </button>
         ))}

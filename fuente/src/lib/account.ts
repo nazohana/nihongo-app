@@ -17,6 +17,7 @@ import { getFirestore, connectFirestoreEmulator, doc, runTransaction, writeBatch
 import { addMonths } from './badges'
 import { CLOUD, EMULATOR } from './cloudConfig'
 import { goToGoogle, googleReturn } from './google'
+import { deleteFriends, forgetFriends, syncFriends } from './friends'
 import { creditFriend, INVITE_MAX, inviteLinks } from './invite'
 import { merge } from './merge'
 import { closeMonth, entryOf, monthsToClose } from './ranking'
@@ -85,6 +86,7 @@ function stashCurrent() {
   replaceState({ ...blankState(), settings: getState().settings })
   dropAllUnfinished()
   forgetSearches()
+  forgetFriends()
   invitesAt = 0
   setAccount({})
 }
@@ -175,6 +177,7 @@ async function doSync(user: User) {
     void syncReminders(app, db, user.uid)
     void sendReports(db)
     await syncInvites(user).catch(() => {}) // se reintenta en la próxima
+    if (account.uid === user.uid && !deleting) await syncFriends(db, user.uid, user.metadata.creationTime).catch(() => {})
   } catch (e) {
     if (navigator.onLine !== false) {
       setLive({ error: message(e) })
@@ -352,7 +355,9 @@ export const deleteAccount = (password?: string) => attempt(async () => {
     const batch = writeBatch(db)
     ;[doc(db, 'users', user.uid), doc(db, 'invitados', user.uid), ...rankingRefs(db, user.uid)].forEach((r) => batch.delete(r))
     await batch.commit()
+    await deleteFriends(db, user.uid)
     await deleteUser(user)
+    forgetFriends()
     setAccount({}) // el progreso se queda en este dispositivo, sin dueño
     setLive({ canDelete: false, notice: 'Tu cuenta y sus datos en la nube se han borrado.' })
   } finally { deleting = false }
