@@ -134,8 +134,8 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
     { id: 'reels', label: 'Reels', onOpen: onReels },
     { id: 'karaoke', label: 'Karaoke', onOpen: openSection('karaoke') },
     { id: 'historietas', label: 'Historietas', onOpen: openSection('historietas') },
-    { id: 'guerrilla', label: 'Viajes', onOpen: () => openTopic(topicsOf('viaje')[0]) },
     { id: 'gangas', label: 'Tienda', onOpen: onShop },
+    { id: 'guerrilla', label: 'Viajes', onOpen: () => openTopic(topicsOf('viaje')[0]) },
     { id: 'n5', label: 'N5', onOpen: openSection('N5') },
     ...(unlocked.N4 ? [{ id: 'n4', label: 'N4', onOpen: openSection('N4') }] : []),
   ]
@@ -162,8 +162,8 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
       <ReelsSection start={start} />
       {weekly('karaoke')}
       {weekly('historietas')}
-      <TravelCard start={start} onOpen={openTopic} />
       <DealsSection onShop={onShop} />
+      <TravelCard start={start} onOpen={openTopic} />
       {/* Los niveles van penúltimos: cierra la Ruta */}
       <PracticeCard start={start} level="N5" onOpen={openSection('N5')} />
       {unlocked.N4 && <PracticeCard start={start} level="N4" onOpen={openSection('N4')} />}

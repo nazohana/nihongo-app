@@ -44,16 +44,6 @@ import { Unlock } from './Unlock'
 import './shop.css'
 import './deals.css'
 
-/** Entrada a la tienda desde Perfil */
-export function ShopBanner({ onOpen }: { onOpen: () => void }) {
-  return (
-    <button className="shop-banner" onClick={onOpen}>
-      <img src="./shop/tienda.webp" alt="" draggable={false} />
-      <span className="shop-banner-text"><b>Tienda de perlas</b><span>Comida para tu espíritu, piezas místicas, canciones, historietas, exámenes, experiencias y tu racha</span><span className="shop-banner-cta"><img src="./shop/perla.webp" alt="" draggable={false} /> ¡Ver productos!</span></span>
-    </button>
-  )
-}
-
 /** Un espíritu en la tienda: en su círculo, sobre su color */
 const SpiritArt = ({ photo, mood }: { photo: string; mood?: Mood }) => {
   const art = spiritOf(photo)?.art

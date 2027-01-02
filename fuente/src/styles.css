@@ -203,7 +203,7 @@ h1, h2, h3, .btn { font-family: var(--round); font-weight: 800; }
    - Cabecera (Home y módulos grandes de Perfil): esquinas --round-card y título en --font-big.
    - De lista (horizontales, con flecha): esquinas --round-row y título de 18px.
    - Banner (Ranking, resumen del año): esquinas --round-row y título de 24px, 32 en iPad, con la letra normal */
-:is(.study-body, .invite-body, .card-section.puzzle-card, .card-section.account-card) h2, .shop-banner-text b { font: var(--font-big); letter-spacing: -.01em; text-wrap: balance; }
+:is(.study-body, .invite-body, .card-section.puzzle-card, .card-section.account-card) h2 { font: var(--font-big); letter-spacing: -.01em; text-wrap: balance; }
 .prize-text h2, .wrapped-banner-text b { font-family: var(--round); font-weight: 700; font-size: max(18px, calc(24px + var(--fs, 0px))); line-height: 1.15; }
 @media (min-width: 700px) { .prize-text h2, .wrapped-banner-text b { font-size: max(24px, calc(32px + var(--fs, 0px))); } }
 .content { background: transparent; }

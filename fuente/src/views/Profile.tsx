@@ -12,7 +12,7 @@ import { StudyCalendar } from '../components/StudyCalendar'
 import { FriendsSection, FriendsView } from '../components/Friends'
 import { InviteSection } from '../components/Invite'
 import { Terms } from '../components/Terms'
-import { FOOD_PLACE, SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
+import { FOOD_PLACE, SAVER_PLACE, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
 import { PARTS, partOf, ProfilePart, TestRow, type PartId } from './ProfileParts'
 import { ReviewBanner, ReviewView } from './Review'
@@ -94,8 +94,6 @@ export function ProfileTab({ start, badges, setBadges, friends, setFriends, onRa
       </section>
 
       <BadgesModule onMore={() => setBadges(true)} />
-
-      <ShopBanner onOpen={() => setShop(true)} />
 
       <InviteSection />
 

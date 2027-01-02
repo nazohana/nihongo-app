@@ -5,7 +5,7 @@
  */
 import { isSlow } from './net'
 
-const MODULES = '.bubbles, .weekly, .hero-head, .sub-card, .topic-card, .shop-card, .continue-card, .prize-banner, .profile-card, .duel-banner, .shop-banner, .invite-card'
+const MODULES = '.bubbles, .weekly, .hero-head, .sub-card, .topic-card, .shop-card, .continue-card, .prize-banner, .profile-card, .duel-banner, .invite-card'
 /** Como mucho, esto (ms): sin conexión no se queda en gris */
 const MAX = 8000
 /** Los que hay en gris ahora mismo, para seguir la cuenta */
