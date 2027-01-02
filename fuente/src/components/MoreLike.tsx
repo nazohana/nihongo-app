@@ -20,7 +20,7 @@ export function MoreLike({ area, on, onTaste, onEnd }: { area: Area; /** Es el r
   const say = (x: 'mas' | 'normal') => { if (taste) return; update((s) => { s.skills = askedAbout(s.skills, area, x) }); setTaste(x); onTaste() }
   return (
     <section className="more-like" aria-label="Qué quieres ver">
-      <Animo scene={scene} loops={2} />
+      <Animo scene={scene} loops={2} quiet={!on} />
       <div>
         <p className="pill-over"><span>{AREA_NAME[area]}</span></p>
         <h2 role="status">{taste === 'mas' ? '¡Marchando más como esta!' : taste ? 'Hecho, habrá de todo un poco' : '¿Quieres seguir viendo preguntas como esta?'}</h2>

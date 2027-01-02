@@ -3,6 +3,7 @@
  * No suenan con el ajuste apagado (Perfil) ni con «No puedo escuchar». En modo silencio sí suenan (audioSession.ts).
  */
 import { wakeAudio } from './audioSession'
+import type { SpiritArt } from '../data/spirits'
 import { isIos } from './install'
 import { getSettings, isAudioOff } from './store'
 
@@ -259,6 +260,48 @@ export async function playLayer(name: Layer) {
     busy = Math.max(busy, c.currentTime + take.duration - late)
     rest(busy - c.currentTime)
   } catch { /* sin conexión y sin guardar: solo suena el taiko */ }
+}
+
+/** Lo fuerte que va el taiko de fondo mientras come: por debajo de la voz */
+const MEAL_DRUM = .5
+/**
+ * El espíritu come: dice «oishii» (kami) o «umai» (yokai) con la boca llena, a los `at` ms, y de fondo van el taiko de victoria y los mordiscos (`layer`). Cada uno tiene su voz (scripts/voces_comer.py).
+ * drum: falso si la pantalla ya pone el taiko y su capa. Devuelve cómo cortarlo, sin tocar lo demás que suene.
+ */
+export const playMeal = (art: SpiritArt, at: number, { drum = true, layer }: { drum?: boolean; layer?: Layer } = {}) =>
+  playClips([[`./sounds/comer/${art}.m4a`, at / 1000, 1], ...(drum ? [[FILES.taiko!, .1, MEAL_DRUM] as Clip, ...(layer ? [[`./sounds/capas/${layer}.m4a`, 0, .8] as Clip] : [])] : [])])
+/** Pantalla de fallar: kotsuzumi, flauta y una voz que grita «ooooh» (scripts/fallo.py). Devuelve cómo cortarlo */
+export const playFail = () => playClips([['./sounds/fallo.m4a', .1, .9]])
+
+type Clip = [file: string, /** Segundos de espera */ wait: number, volume: number]
+/** Grabaciones que van juntas, al compás de una animación que empieza ya */
+function playClips(clips: Clip[]) {
+  let on = true
+  const mine: GainNode[] = []
+  const stop = () => { on = false; if (ctx) for (const { gain } of mine) gain.setTargetAtTime(0, ctx.currentTime, .06) }
+  if (!ctx || !getSettings().prizeSounds || isAudioOff() || document.hidden) return stop
+  wakeAudio()
+  clearTimeout(idle)
+  const c = ctx, asked = performance.now(), cut = cuts
+  const add = async ([file, wait, volume]: Clip) => {
+    try {
+      const [take] = await Promise.all([fetch(file).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b)), c.resume()])
+      // Si tarda en llegar, entra por donde vaya la animación
+      const left = wait - (performance.now() - asked) / 1000, from = Math.max(0, -left)
+      if (!on || cut !== cuts || document.hidden || from >= take.duration) return
+      const src = c.createBufferSource(), out = c.createGain(), start = c.currentTime + Math.max(0, left)
+      src.buffer = take
+      out.gain.value = volume
+      src.connect(out).connect(c.destination)
+      if (busy < c.currentTime) outs = []
+      outs.push(out); mine.push(out)
+      src.start(start, from)
+      busy = Math.max(busy, start + take.duration - from)
+      rest(busy - c.currentTime)
+    } catch { /* sin conexión y sin guardar: no suena */ }
+  }
+  clips.forEach(add)
+  return stop
 }
 
 /** Hace sonar un premio o un acierto. wait: segundos de espera, para que siga a otro. late: segundos que puede retrasarse; en algunos Android el audio tarda en despertar. */

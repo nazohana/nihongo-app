@@ -20,7 +20,7 @@ export function HowHard({ on, onSay, onEnd }: { /** Es el reel que se ve */ on: 
   const thanks = said && THANKS[said]
   return (
     <section className="more-like" aria-label="Qué tal la dificultad">
-      <Animo scene={scene} loops={2} />
+      <Animo scene={scene} loops={2} quiet={!on} />
       <div role="status">
         <h2>{thanks ? thanks.title : '¿Qué tal estas preguntas?'}</h2>
         <p>{thanks ? thanks.text : 'Las ajustamos a ti con lo que nos digas.'}</p>
