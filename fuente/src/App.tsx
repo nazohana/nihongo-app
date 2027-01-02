@@ -37,10 +37,10 @@ import { ComicReader } from './components/Comic'
 import { InviteModal } from './components/Invite'
 import { arrival } from './lib/invite'
 import { ReelsFeed } from './components/ReelsFeed'
-import { endNews, firstHop, shown } from './lib/windows'
+import { endNews, shown } from './lib/windows'
 import { MissionIntro } from './components/Mission'
 import { LegendReader } from './components/Legend'
-import { hopTab } from './lib/tabHop'
+import { firstTap, hopTab } from './lib/tabHop'
 import { setUsageTab, useView } from './lib/usage'
 import { lastTab, PASSING_MS, saveTab } from './lib/lastTab'
 
@@ -109,9 +109,9 @@ export default function App({ ready }: { ready: boolean }) {
     const t = setTimeout(() => { if (!document.hidden) saveTab(tab) }, PASSING_MS)
     return () => clearTimeout(t)
   }, [tab])
-  // Su icono salta la primera vez que se toca en cada visita, no al abrir la app ni al llegar desde otro sitio
+  // Su icono salta la primera vez que se toca cada vez que se abre la app, no al abrir la app ni al llegar desde otro sitio
   const tabbar = useRef<HTMLElement>(null), tapped = useRef<TabId>(undefined)
-  useLayoutEffect(() => { hopTab(tapped.current === tab && firstHop(tab) ? tabbar.current!.querySelector('.active .tab-art') : null); tapped.current = undefined }, [tab])
+  useLayoutEffect(() => { hopTab(tapped.current === tab && firstTap(tab) ? tabbar.current!.querySelector('.active .tab-art') : null); tapped.current = undefined }, [tab])
   // Desde la portada de otra pestaña, atrás lleva a Home
   useBack(tab !== 'temas', () => { backed.current = true; go('temas') }, 'pestaña')
   /** Abre Perfil en su pantalla principal */
