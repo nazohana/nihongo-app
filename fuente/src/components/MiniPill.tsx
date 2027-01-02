@@ -21,12 +21,12 @@ import { Panels, Pic } from './VisualActs'
 import { contextOf, hasJa, hideWordTip, markable, Words } from './Words'
 import './mini-pill.css'
 
-const PRAISE = ['¡Muy bien!', '¡Eso es!', '¡Bravo!', '¡Así se hace!', '¡Genial!']
-const CHEER = ['¡Ánimo!', '¡Casi!', '¡Tú puedes!', '¡No te rindas!']
+export const PRAISE = ['¡Muy bien!', '¡Eso es!', '¡Bravo!', '¡Así se hace!', '¡Genial!']
+export const CHEER = ['¡Ánimo!', '¡Casi!', '¡Tú puedes!', '¡No te rindas!']
 /** Lo que se ve la corrección antes de que salga el espíritu, en ms; con un fallo, más, para ver cuál era */
-const SHOWN = { ok: 650, bad: 1300 }
+export const SHOWN = { ok: 650, bad: 1300 }
 /** En un minijuego, más: hay que ver cómo era */
-const SHOWN_GAME = { ok: 1000, bad: 3000 }
+export const SHOWN_GAME = { ok: 1000, bad: 3000 }
 
 /** Lo más pequeño que puede ser el titular en los reels, en px, y hasta dónde baja antes de encoger lo demás */
 /** Lo que miden en la pantalla las piezas de los minijuegos, en px, de más a menos (game.css) */
