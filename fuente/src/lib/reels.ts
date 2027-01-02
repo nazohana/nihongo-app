@@ -59,7 +59,7 @@ const passed = (id: string) => (s: State) => isLearned(s.completed, id)
 /** La primera frase */
 const first = (text: string) => text.split(/(?<=[.!?])\s+/)[0]
 
-/** Sin los alfabetos de la ruta 0: aquí están por grupos, en los suyos */
+/** Sin los alfabetos de las rutas 1 y 2: aquí están por grupos, en los suyos */
 const N5_ZONES = ZONES.filter((z) => z.topic.startsWith('t'))
 const lessons = (zone: Zone): Reel[] => stepsOf(TOPICS.find((t) => t.id === zone.topic)!, zone).filter((x) => x.sub).map((step) => {
   const { tag, img, title, text } = cardOf(step), vocab = step.kind === 'vocab'

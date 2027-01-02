@@ -50,7 +50,7 @@ export const FLOOR = 60
 export const crestOf = (gift: boolean) => 159 + 330 + (gift ? GIFT_GAP : 0)
 
 export const ZONES: Zone[] = [
-  // La ruta 0: los dos alfabetos (data/kanaRoute.ts), un mapa cada uno
+  // Las rutas 1 y 2: los dos alfabetos (data/kanaRoute.ts), un mapa cada uno
   { topic: 'k01', id: 'uji', place: 'Uji, junto a Kioto', name: 'Uji', more: { song: 'usagi' }, animal: 'conejo', season: 'primavera', steps: ['De あ a こ', 'De さ a と', 'De な a ほ', 'De ま a ん', 'が, ば, ぱ…', 'きゃ, しゅ…'],
     tall: 2346, spot: [165, 1490], torii: [859, 760], road: [[512, 100], [511, 157], [491, 214], [453, 271], [420, 328], [415, 385], [443, 442], [493, 499], [550, 556], [591, 613], [603, 670], [580, 727], [532, 784], [476, 841], [430, 898], [413, 955], [429, 1012], [472, 1069], [526, 1126], [572, 1183], [594, 1240], [584, 1297], [545, 1354], [491, 1411], [442, 1468], [415, 1525], [421, 1582], [458, 1639], [515, 1696], [571, 1753], [606, 1810], [607, 1867], [578, 1924], [519, 1981], [512, 2038], [515, 2095], [511, 2152], [505, 2209]] },
   { topic: 'k02', id: 'nagasaki', place: 'Nagasaki', name: 'Nagasaki', more: { song: 'chocho' }, animal: 'elefante', season: 'verano', steps: ['De ア a コ', 'De サ a ト', 'De ナ a ホ', 'De マ a ン', 'ガ, バ, パ…', 'キャ, ファ…'],

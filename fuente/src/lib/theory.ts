@@ -75,7 +75,7 @@ export function theoryOf(picked: ReelFilter[], used: Theory[]): Theory | undefin
 /** Letras que caben en una ficha */
 const PER_NOTE = 18
 const chunks = <T,>(list: T[], n: number) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, (i + 1) * n))
-/** Las de una lección de la ruta 0: sus letras, con cómo se leen. Van antes de la primera pregunta. En el test de un alfabeto, ninguna: ahí ya se saben */
+/** Las de una lección de las rutas 1 y 2: sus letras, con cómo se leen. Van antes de la primera pregunta. En el test de un alfabeto, ninguna: ahí ya se saben */
 export function letterNotes(id: string): Theory[] {
   const sub = KANA_TOPICS.flatMap((t) => t.subtopics).find((s) => s.id === id)
   if (!sub) return []
@@ -119,7 +119,7 @@ function ofTest({ scope, activities, mission, comic, exam }: QuizSpec): Theory[]
 const measures = (s: QuizSpec) => !!(s.placement || s.jlpt || s.duel)
 /** Con menos preguntas no hay sitio en medio */
 const SHORTEST = 4
-/** Los de un test, repartidos entre sus preguntas: nunca delante de la primera, salvo las letras de una lección de la ruta 0, ni detrás de la última, ni donde ya hay una pausa. `at`: la pregunta que va detrás */
+/** Los de un test, repartidos entre sus preguntas: nunca delante de la primera, salvo las letras de una lección de las rutas 1 y 2, ni detrás de la última, ni donde ya hay una pausa. `at`: la pregunta que va detrás */
 export function testTheory(spec: QuizSpec): { at: number; note: Theory }[] {
   const total = spec.activities.length
   if (measures(spec) || spec.ended || total < SHORTEST) return []

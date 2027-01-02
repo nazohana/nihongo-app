@@ -45,7 +45,7 @@ export const reached = (steps: Step[], completed: Marks) => { const next = nextI
 export const allDone = (s: State) => s.exams.some((e) => e.level === 'N5' && e.mode === 'jlpt' && e.pass)
 /** Las rutas que se ven en el mapa: la 0, siempre, y las del N5 que ya están abiertas */
 export const openRoutes = (s: State): Topic[] => [...KANA_TOPICS, ...visibleTopics(s, 'N5')]
-/** La zona en la que se está: un alfabeto de la ruta 0 o, ya en el N5, la primera abierta sin superar tras la última superada, o una de las saltadas si no queda otra. Con el Test JLPT N5 aprobado, ninguna: la ruta está superada entera */
+/** La zona en la que se está: un alfabeto de las rutas 1 y 2 o, ya en el N5, la primera abierta sin superar tras la última superada, o una de las saltadas si no queda otra. Con el Test JLPT N5 aprobado, ninguna: la ruta está superada entera */
 export const currentTopic = (s: State) => (allDone(s) ? undefined : kanaNow(s) ?? inTurn(visibleTopics(s, 'N5'), s.completed).find((t) => !isDone(s.completed, t.id)))
 /** Hasta qué zona del N5 se ha llegado: el número de la última superada, contando desde 1 */
 export const zonesPassed = (s: State) => topicsOf('N5').findLastIndex((t) => isDone(s.completed, t.id)) + 1

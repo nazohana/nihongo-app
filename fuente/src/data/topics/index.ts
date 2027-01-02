@@ -29,12 +29,14 @@ import { PRACTICE_ITEMS } from '../../lib/practice'
 const N5 = [t01, t02, t03, t04, t05, t06, t07, t08, t09, t10, t11, t12, t13]
 const N4 = [t14, t15, t16, t17, t18, t19, t20, t21, t22, t23]
 
-/** Añade el repaso de vocabulario al principio del tema y las frases de conjugación a sus subtemas. */
+/** El número de una ruta, de cara al usuario: las dos primeras son los alfabetos (data/kanaRoute.ts), así que t01 es la 3. Los ids no cambian: llevan dentro el progreso guardado */
+const noOf = (t: Topic) => +t.id.slice(1) + 2
+/** Añade el repaso de vocabulario al principio del tema, su número a los títulos y las frases de conjugación a sus subtemas. */
 const complete = (t: Topic): Topic => ({
   ...t,
   subtopics: [
-    { id: `${t.id}v`, title: `${parseInt(t.id.slice(1))}.0 Vocabulario de la lección`, theory: '', items: [], words: TOPIC_WORDS[t.id] },
-    ...t.subtopics.map((s) => ({ ...s, items: [...s.items, ...(PRACTICE_ITEMS[s.id] ?? [])] })),
+    { id: `${t.id}v`, title: `${noOf(t)}.0 Vocabulario de la lección`, theory: '', items: [], words: TOPIC_WORDS[t.id] },
+    ...t.subtopics.map((s) => ({ ...s, title: s.title.replace(/^\d+(?=\.\d)/, `${noOf(t)}`), items: [...s.items, ...(PRACTICE_ITEMS[s.id] ?? [])] })),
   ],
 })
 
@@ -43,5 +45,6 @@ export const TOPICS: Topic[] = [
   ...N5.map((t) => ({ ...complete(t), level: 'N5' as const })),
   ...N4.map((t) => ({ ...complete(t), level: 'N4' as const, optional: false })),
 ]
+export const topicNo = noOf
 export const topicsOf = (level: Topic['level']) => TOPICS.filter((t) => t.level === level)
 export const coverOf = (id: string) => `./covers/${id}.webp`

@@ -28,7 +28,7 @@ interface Unit { k: string; fixed: boolean; /** Partícula は, へ o を, que s
 const LEVEL: Record<string, number> = { basico: 0, dakuten: 1, combinado: 2, extranjero: 3 }
 const INFO = new Map(KANA.map((k) => [k.k, { r: k.r.split('/')[0], level: LEVEL[k.group.split('-')[1]] }]))
 export const kanaLevel = (k: string) => INFO.get(k)?.level ?? 0
-/** Las letras que ya se han visto, mientras se prepara el test de una lección de la ruta 0: lo demás no sale, ni siquiera como opción. Sin nada, todas */
+/** Las letras que ya se han visto, mientras se prepara el test de una lección de las rutas 1 y 2: lo demás no sale, ni siquiera como opción. Sin nada, todas */
 let known: Set<string> | undefined
 export function onlyWith<T>(letters: Set<string> | undefined, make: () => T): T {
   const before = known

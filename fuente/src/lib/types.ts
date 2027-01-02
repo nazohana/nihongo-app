@@ -53,7 +53,7 @@ export interface Topic {
   subtopics: Subtopic[]
   optional?: boolean
   /** viaje: «Japonés de guerrilla» (t00), frases para viajar que no cuentan para ningún nivel */
-  /** kana: los dos alfabetos de la ruta 0 (data/kanaRoute.ts) */
+  /** kana: los dos alfabetos de las rutas 1 y 2 (data/kanaRoute.ts) */
   level?: 'viaje' | 'kana' | 'N5' | 'N4'
 }
 

@@ -14,7 +14,7 @@ import { unfinishedOf } from './unfinished'
 export function lessonPrices(s: State): Map<string, number> {
   const out = new Map<string, number>(), tried = new Set(s.tests.map((x) => x.scope))
   const n5 = topicsOf('N5'), open = visibleTopics(s, 'N5'), now = currentTopic(s), next = pointNow(s)
-  /** En la ruta 0, la primera del N5 cuesta y se abre como si ya se estuviera en ella: nadie está obligado a empezar por los alfabetos */
+  /** En las rutas 1 y 2, la primera del N5 cuesta y se abre como si ya se estuviera en ella: nadie está obligado a empezar por los alfabetos */
   const kana = now?.level === 'kana', here = kana ? n5[0] : now, first = kana ? here!.subtopics[0].id : undefined
   const shut = (topics: typeof n5) => topics.forEach((t) => t.subtopics.forEach(({ id }) => {
     // Lo empezado alguna vez no se cierra, aunque no se aprobara
