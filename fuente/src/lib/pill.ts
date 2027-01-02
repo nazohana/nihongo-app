@@ -35,7 +35,7 @@ const hits = (ok: boolean) => {
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
-export interface Pill { /** Un manga o una historieta con sus preguntas, en forma de chat (components/ReelChat.tsx) */ chat?: Extract<Activity, { kind: 'manga' | 'comic' }>; /** La carta de la Ruta que se prueba con ella en «Libre» (trialStep, en lib/routeReels.ts) */ trial?: Step; /** La actividad del test de la que sale, para apuntarla en «En ruta» (lib/routeReels.ts) */ act?: Activity; /** De qué área cuenta (lib/skills.ts) */ area?: Area; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Un minijuego en vez de opciones (components/GameAct.tsx) */ game?: Extract<Activity, { kind: 'game' }>; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** La frase con la respuesta entre corchetes, para partir bien sus palabras (Words) */ gap?: string; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
+export interface Pill { /** La actividad de la que sale una que aquí se pregunta a su manera: para apuntarla en su carta si es de la que toca (cardFor) */ from?: Activity; /** Un manga o una historieta con sus preguntas, en forma de chat (components/ReelChat.tsx) */ chat?: Extract<Activity, { kind: 'manga' | 'comic' }>; /** La carta de la Ruta que se prueba con ella en «Libre» (trialStep, en lib/routeReels.ts) */ trial?: Step; /** La actividad del test de la que sale, para apuntarla en «En ruta» (lib/routeReels.ts) */ act?: Activity; /** De qué área cuenta (lib/skills.ts) */ area?: Area; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Un minijuego en vez de opciones (components/GameAct.tsx) */ game?: Extract<Activity, { kind: 'game' }>; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** La frase con la respuesta entre corchetes, para partir bien sus palabras (Words) */ gap?: string; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
 
 /** De «ir; marcharse» basta lo primero */
 const short = (es: string) => es.split(/[;,]/)[0]
@@ -60,7 +60,7 @@ function wordPill(only?: VocabWord[]): Pill {
   const ja = a.promptLang === 'ja', es = shortEs(w.es)
   // «Países» daría la respuesta de 国, «país»: entonces, sin la categoría
   const named = sectionName('Vocabulario', VOCAB_CATS.find((c) => c.id === w.cat)?.title), section = named.toLowerCase().includes(es.toLowerCase().slice(0, 5)) ? 'Vocabulario' : named
-  return { script: section, words: true, title: ja ? '¿Qué significa?' : '¿Cómo se dice?', prompt: ja ? w.jp : es, ja, options: a.options.map((o) => ({ text: ja ? shortEs(o.text) : o.text, ja: !ja, correct: o.correct })), jp: w.jp, note: `significa «${es}».`, refs: a.refs }
+  return { from: a, script: section, words: true, title: ja ? '¿Qué significa?' : '¿Cómo se dice?', prompt: ja ? w.jp : es, ja, options: a.options.map((o) => ({ text: ja ? shortEs(o.text) : o.text, ja: !ja, correct: o.correct })), jp: w.jp, note: `significa «${es}».`, refs: a.refs }
 }
 
 /** Una pregunta nueva para ese sitio */
@@ -108,7 +108,7 @@ function lessonPill(): Pill | undefined {
     const item = a && ITEM_BY_ID.get((a.refs[0] as { id: string }).id)
     if (a?.kind !== 'choice' || !item || a.options.length < 3 || a.options.some((o) => toPlain(o.text).length > 9)) continue
     const es = item.es.replace(/\.$/, '')
-    return { script: lessonSection(sub), lesson: sub, title: `Completa: «${es}»`, prompt: fillBlank(item.jp, '＿＿'), gap: item.jp, ja: true, options: a.options.map((o) => ({ text: o.text, ja: true, correct: o.correct })), jp: fillBlank(item.jp, blankOf(item.jp)!), note: `significa «${es}».`, refs: a.refs }
+    return { from: a, script: lessonSection(sub), lesson: sub, title: `Completa: «${es}»`, prompt: fillBlank(item.jp, '＿＿'), gap: item.jp, ja: true, options: a.options.map((o) => ({ text: o.text, ja: true, correct: o.correct })), jp: fillBlank(item.jp, blankOf(item.jp)!), note: `significa «${es}».`, refs: a.refs }
   }
 }
 
@@ -178,14 +178,14 @@ function scriptPill(only?: Script): Pill {
     // Con su furigana: la del ejemplo en el que sale solo o, si no hay, su primera lectura
     const alone = k.ex.find((e) => e.jp[0] === k.k && /^.\{[^{}]+\}$/.test(e.jp))?.jp
     const read = (k.on || k.kun).split(/[・(]/)[0].replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96))
-    return { script: NAMES.kanji, title: '¿Qué significa?', prompt: k.k, ja: true, options: a.options.map((o) => ({ text: short(o.text), ja: false, correct: o.correct })), jp: alone ?? `${k.k}{${read}}`, note: `significa «${short(k.es)}».`, refs: a.refs }
+    return { from: a, script: NAMES.kanji, title: '¿Qué significa?', prompt: k.k, ja: true, options: a.options.map((o) => ({ text: short(o.text), ja: false, correct: o.correct })), jp: alone ?? `${k.k}{${read}}`, note: `significa «${short(k.es)}».`, refs: a.refs }
   }
   const groups = known(KANA_GROUPS.map((g) => g.id).filter((id) => id.startsWith(script))), k = pickFresh('pill-' + script, again(KANA.filter((x) => groups.includes(x.group)), 'kana'), (x) => x.k, 20)!
   // Las otras opciones, de su mismo grupo: junto a «ja», «kyo» se descartaría sin leer
   const a = drawOne([{ src: 'kana', item: k, pool: KANA.filter((x) => x.group === k.group) }], new Asked(), () => ['read', 'find'])
   if (a?.kind !== 'choice') throw new Error('Mini pill sin pregunta')
   const ja = a.promptLang === 'ja'
-  return { script: NAMES[script], title: ja ? '¿Cómo se lee?' : '¿Cómo se escribe?', prompt: a.prompt, ja, options: a.options.map((o) => ({ text: o.text, ja: !ja, correct: o.correct })), jp: k.k, note: `se lee «${k.r.split('/')[0]}».`, refs: a.refs }
+  return { from: a, script: NAMES[script], title: ja ? '¿Cómo se lee?' : '¿Cómo se escribe?', prompt: a.prompt, ja, options: a.options.map((o) => ({ text: o.text, ja: !ja, correct: o.correct })), jp: k.k, note: `se lee «${k.r.split('/')[0]}».`, refs: a.refs }
 }
 
 /** Experiencia ya guardada que aún va por el aire hacia la barra de nivel: hasta que llega, la barra no la enseña */

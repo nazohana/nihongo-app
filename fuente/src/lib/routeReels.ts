@@ -1,12 +1,16 @@
 /** «En ruta», en los Reels: solo preguntas de la carta de la Ruta que toca. Lo respondido se apunta en el test de esa carta (lib/cardProgress.ts), así que en la Ruta sigue por donde se dejó aquí, y al revés. */
 import { ZONES } from '../data/route'
 import { topicsOf } from '../data/topics'
-import { cardLeft, cardNow } from './cardProgress'
+import { TOPIC_WORDS } from '../data/vocab'
+import { cardLeft, cardNow, cardRefs, inCard } from './cardProgress'
+import { SUB_BY_ITEM } from './engine'
+import { gameSub } from './games'
 import { letterName } from './letters'
 import type { Pill } from './pill'
 import { toPill } from './pillTests'
-import { allDone, nextIn, stepNow, stepsOf, testOf, zonesPassed, type Step } from './route'
-import type { State } from './store'
+import { conjTargets } from './practice'
+import { allDone, nextIn, pointNow, stepNow, stepsOf, testOf, zonesPassed, type Step } from './route'
+import { refKey, type State } from './store'
 import { hardness } from './traps'
 import type { Activity } from './types'
 
@@ -60,5 +64,23 @@ export function trialStep(s: State, always = false): Step | undefined {
   const step = stepNow(s) ?? (topic && nextIn(stepsOf(topic, ZONES.find((z) => z.topic === topic.id)!), s.completed))
   // Respondida entera, falta ver su resultado: eso se hace en «En ruta»
   const { done, total } = step ? cardNow(step) : { done: 0, total: 0 }
+  return done < total ? step : undefined
+}
+
+/** ¿Esta pregunta es de lo que se practica en esa carta? De una lección, sus frases y formas; de cualquiera, las palabras de su tema, que salen en todos sus tests */
+function isOf(step: Step, a: Activity): boolean {
+  const { topic, sub } = step, subs = (sub ? [sub] : topic.subtopics).map((s) => s.id)
+  const words = new Set(TOPIC_WORDS[topic.id]?.map((w) => w.id)), left = cardRefs(step)
+  return a.refs.some((r) => left.has(refKey(r))
+    || (r.src === 'vocab' && words.has(r.id))
+    || (r.src === 'grammar' && subs.includes(SUB_BY_ITEM.get(r.id)?.id ?? ''))
+    || (r.src === 'conj' && subs.some((id) => conjTargets(id).some((t) => t.form === r.form)))
+    || (r.src === 'scene' && subs.includes(gameSub(r.id) ?? '')))
+}
+/** La carta que toca, si lo respondido en «Libre» es de ella: se le apunta igual que en «En ruta». Una pregunta que ya tiene respondida no cuenta otra vez */
+export function cardFor(s: State, pill: Pill): Step | undefined {
+  const a = pill.act ?? pill.from, step = a && pointNow(s)
+  if (!step || step.kind === 'gift' || !isOf(step, a) || inCard(step, a)) return
+  const { done, total } = cardNow(step)
   return done < total ? step : undefined
 }

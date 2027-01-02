@@ -50,7 +50,7 @@ const sentence = (p: Pill) => (p.act?.kind === 'choice' ? contextOf(p.act) : p.p
 /** Lo que se dice al responder: las palabras de lo que va entre «» también se tocan */
 const Note = ({ text }: { text: string }) => text.split(/(«[^»]*»)/).map((t, i) => (i % 2 && hasJa(t) ? <span key={i}>«<Words text={t.slice(1, -1)} revealed />»</span> : t.includes('{') ? <Ja key={i} text={t} /> : <Es key={i} text={t} />))
 
-type Answer = { /** Minijuego: cómo se ha dejado, y el fallo */ game?: Result; i: number; ok: boolean; scene: Scene; title: string; } & ReturnType<typeof answerPill>
+type Answer = { /** Por dónde va la carta de la Ruta, si en «Libre» ha contado para ella */ card?: { done: number; total: number }; /** Minijuego: cómo se ha dejado, y el fallo */ game?: Result; i: number; ok: boolean; scene: Scene; title: string; } & ReturnType<typeof answerPill>
 
 /** Aciertos seguidos en los Reels: un punto por cada uno y, con el último, el extra */
 function Run({ n }: { n: number }) {
@@ -59,7 +59,7 @@ function Run({ n }: { n: number }) {
 }
 
 /** Mini pill: una pregunta rápida dentro de su tarjeta. Al responder, el espíritu ocupa el sitio de la pregunta, que sigue debajo sin verse para que la tarjeta mida lo mismo. Al volver a la pantalla hay otra. En los reels (`full`) ocupa toda la pantalla y su pregunta la pone components/Reels.tsx. */
-export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** Es el reel que se ve: suena lo que hay que escuchar */ on?: boolean; /** Abre el test entero de la lección de la que era la pregunta */ onLesson?: () => void;  place: PillPlace; /** La pregunta con la que empieza */ first?: Pill; onAnswer?: (result: Result) => void; /** Al acabar la animación del espíritu */ onEnd?: () => void }) {
+export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** Es el reel que se ve: suena lo que hay que escuchar */ on?: boolean; /** Abre el test entero de la lección de la que era la pregunta */ onLesson?: () => void;  place: PillPlace; /** La pregunta con la que empieza */ first?: Pill; /** Puede devolver por dónde va la carta de la Ruta, si ha contado para ella: se dice al corregir */ onAnswer?: (result: Result) => { done: number; total: number } | undefined; /** Al acabar la animación del espíritu */ onEnd?: () => void }) {
   const [pill, setPill] = useState(() => first ?? newPill(place))
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [done, setDone] = useState(false)
@@ -145,8 +145,8 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
     const ok = game ? game.ok : pill.options[i].correct, scene = place === 'reels' ? reelScene(ok, closesRun(ok)) : sceneOf(ok ? pick(['contento', 'animado']) : 'triste')
     loadScene(scene)
     if (ok) playPrize('acierto')
-    onAnswer?.(game ?? { ok, pick: i, explanation: ok ? undefined : pill.act?.explanation })
-    setAnswer({ i, game, ok, scene, title: pick(ok ? PRAISE : CHEER), ...answerPill(pill, ok, place) })
+    const card = onAnswer?.(game ?? { ok, pick: i, explanation: ok ? undefined : (pill.act ?? pill.from)?.explanation })
+    setAnswer({ i, game, card, ok, scene, title: pick(ok ? PRAISE : CHEER), ...answerPill(pill, ok, place) })
   }
   useEffect(() => {
     if (!answer) return
@@ -206,6 +206,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
             <h2>{answer.title}</h2>
             {!!answer.run && <Run n={answer.run} />}
             <p>{answer.game?.explanation && <><Ja text={ro(answer.game.explanation)} /> </>}{pill.jp && <>«{!pill.history && markable(pill.refs, pill.jp, 'ja') ? <Words text={pill.jp} revealed ctx={sentence(pill)} /> : <Ja text={pill.jp} />}» {said && `(${said}) `}</>}{pill.history || pill.refs[0]?.src === 'kana' ? <Ja text={ro(pill.note)} /> : <Note text={ro(pill.note)} />}{reading && <> <Ja text={reading} /></>}{!answer.ok && !!pill.refs.length && ' Lo tienes en Repaso.'}</p>
+            {answer.card && <p className="pill-card">Cuenta para tu ruta: {answer.card.done} de {answer.card.total}</p>}
             {pill.lesson && onLesson && <button className="btn secondary" onClick={onLesson}>Hacer la lección entera</button>}
             {place !== 'reels' && <button className="btn secondary" onClick={() => { renew(); box.current!.focus({ preventScroll: true }) }}>Probar otra</button>}
           </div>
