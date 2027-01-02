@@ -1,0 +1,69 @@
+/* Ficha de alguien */
+.person-sheet .sheet-body { text-align: center; }
+.person-sheet .sheet-body > .person-photo { width: 168px; margin: 4px auto 16px; }
+.person-since { margin: 0 0 16px; display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-weight: 600; }
+.person-since:empty { display: none; }
+.person-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 24px; }
+.person-kpis b { overflow-wrap: anywhere; }
+.person-note { margin: 12px 0 0; }
+.person-note:has(+ .friend-answers) { margin: 0 0 12px; }
+.person-sheet h3 { text-align: left; }
+.person-sheet .list { text-align: left; }
+.person-sheet .list-item { border-width: 2px; box-shadow: none; }
+.person-got { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 20px; padding: 10px 14px; border: var(--border); border-radius: var(--round-row); background: var(--green-soft); }
+.person-got img { flex: none; width: 36px; height: auto; }
+.person-got span { overflow-wrap: anywhere; }
+.gesture-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.gesture-btn { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; min-height: 112px; padding: 12px 6px; border: var(--border); border-radius: var(--round-row); background: var(--card); box-shadow: var(--shadow); font-weight: 700; font-size: max(11px, calc(14px + var(--fs, 0px))); line-height: 1.2; }
+.gesture-btn img { width: 56px; height: 52px; object-fit: contain; }
+.gesture-btn:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.gesture-btn:disabled { background: var(--green-soft); box-shadow: none; }
+.unfriend { margin-top: 24px; }
+.unfriend p { margin: 0 0 12px; }
+
+.friend-answers { display: flex; flex-wrap: wrap; gap: 10px; }
+.friend-answers .btn { flex: 1 1 calc(110px + var(--fs, 0px) * 5); }
+
+/* Los gestos suben desde abajo, por encima de todo */
+.floaters { position: fixed; inset: 0; z-index: 80; overflow: hidden; pointer-events: none; }
+.floaters img { position: absolute; top: 100%; width: var(--size); height: auto; animation: float-up 4s cubic-bezier(.3, .5, .6, 1) both; will-change: transform, opacity; }
+@keyframes float-up {
+  0% { transform: translate(0, 0) rotate(0) scale(.6); opacity: 1; }
+  25% { transform: translate(var(--sway), -32vh) rotate(var(--turn)) scale(1); }
+  50% { transform: translate(calc(var(--sway) * -.6), -62vh) rotate(calc(var(--turn) * -.7)) scale(1.05); }
+  80% { opacity: 1; }
+  100% { transform: translate(var(--sway), calc(-100vh - 130px)) rotate(var(--turn)) scale(1); opacity: 0; }
+}
+
+/* La carta */
+.letter-art { display: flex; align-items: flex-end; justify-content: center; }
+.letter-art img { width: 46%; max-width: 210px; height: auto; }
+.letter-art img + img { width: 44%; max-width: 200px; margin-left: -1%; transform: scaleX(-1); }
+.letter-sheet .letter-art { padding: 8px 0 12px; }
+.letter-sheet .letter-art img:first-child { animation: letter-give 1.6s ease-in-out infinite alternate; transform-origin: 30% 100%; }
+@keyframes letter-give { from { transform: rotate(-2deg); } to { transform: rotate(3deg) translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .letter-sheet .letter-art img:first-child { animation: none; } }
+.letter-who { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0 0 12px; }
+.letter-who .person-photo { flex: none; width: 64px; }
+.letter-who p { margin: 0; font-size: max(13px, calc(18px + var(--fs, 0px))); min-width: 0; overflow-wrap: anywhere; }
+.letter-what { margin: 0 0 20px; text-align: center; }
+
+/* Módulo de Perfil y página */
+.friends-card .letter-art img { max-width: 130px; }
+.friends-empty { margin: 12px 0 16px; text-align: center; font-weight: 600; }
+.friends-tip { margin: 12px 0 0; text-align: center; }
+.friend-request { display: flex; align-items: flex-start; gap: 14px; margin: 0 0 16px; padding: 14px; border: 2px solid var(--ink); border-radius: var(--round-row); background: var(--bg); }
+.friend-request > .person-photo { flex: none; width: 64px; margin: 0 4px; }
+.friend-request > div { flex: 1; min-width: 0; }
+.friend-request p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.friend-request .btn { padding: 10px 12px; }
+.friend-bubbles { display: flex; gap: 12px; margin: 0 -20px 16px; padding: 4px 20px 8px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 0 20px; }
+.friend-bubbles::-webkit-scrollbar { display: none; }
+.friend-bubble { flex: none; width: calc(88px + var(--fs, 0px)); display: flex; flex-direction: column; align-items: center; gap: 8px; scroll-snap-align: start; border-radius: 8px; }
+.friend-bubble .person-photo { width: 76px; }
+.friend-bubble > span:last-child { width: 100%; font-weight: 700; font-size: max(11px, calc(14px + var(--fs, 0px))); line-height: 1.2; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+.friends-all .list { display: flex; flex-direction: column; gap: 10px; }
+.friend-row { width: 100%; }
+.friend-row .person-photo { flex: none; width: 56px; margin: 0 4px; }
+.friend-row .li-main { min-width: 0; }
+.friend-xp { flex: none; margin-left: auto; font-weight: 800; white-space: nowrap; }

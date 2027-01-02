@@ -185,9 +185,15 @@ export function Rules() {
       <p>En el ranking salen todas las personas con cuenta: tú ves a otras y ellas te ven a ti. Tu ranking tiene diez puestos como mucho: primero van tus amigos, los que invitaste y quien te invitó, y después otros participantes. Tu puesto y los premios del mes salen de ese grupo. Se entra al crear la cuenta. Cada mes, quien aún no ha abierto la aplicación sale con 0 puntos, si quedan puestos libres.</p>
       <Rows head={['Puesto', 'Premio']} rows={PRIZES.map((f) => [`${f.place}.º`, <>Marco de {f.tier}, omamori {COLOR[f.omamori]} y {f.xp} puntos de experiencia</>])} />
 
+      <h4>Amigos</h4>
+      <ul>
+        <li>Toca a alguien del ranking para ver su ficha e invitarle a ser tu amigo. Quien crea su cuenta tras entrar con tu enlace recibe también tu invitación. Hace falta una cuenta.</li>
+        <li>Tus amigos están en Perfil. Ves cómo les va en el mes y sus tres últimos tests, y ellos los tuyos, y podéis enviaros un corazón, un aplauso o unas risas. Nada de esto da experiencia ni premios.</li>
+      </ul>
+
       <h4>Duelos</h4>
       <ul>
-        <li>Toca a un rival del ranking para retarle. Solo se puede con los que llevan «Retar» al lado. Los rivales a los que superes también pueden retarte a ti: una vez por semana cada uno y {WEEK_CALLS} entre todos. El último de la clasificación puede hacerlo dos veces y, con esa segunda, son {WEEK_CALLS + 1} como máximo. Si no superas a nadie, nadie te reta.</li>
+        <li>Toca «Retar» al lado de un rival del ranking, o abre su ficha, para retarle. Solo se puede con los que lo llevan. Los rivales a los que superes también pueden retarte a ti: una vez por semana cada uno y {WEEK_CALLS} entre todos. El último de la clasificación puede hacerlo dos veces y, con esa segunda, son {WEEK_CALLS + 1} como máximo. Si no superas a nadie, nadie te reta.</li>
         <li>Cada uno hace un test de su nivel, con las rutas que ya ha empezado y el mismo número de preguntas. El de quien reta empieza al enviar el reto, sin esperar respuesta, y el del otro al aceptar. Si sales antes de acabarlo, te espera en Perfil: el plazo es de {DUEL_HOURS} horas desde que envías el reto o respondes al que recibes. El resultado sale en cuanto termináis los dos. Solo se puede acabar una vez: si sales a medias y lo guardas, sigues por la misma pregunta.</li>
         <li>Gana quien acierte más: se lleva <Xp n={DUEL_WIN} />, el triple de los <Xp n={DUEL_LOSS} /> que pierde el otro. Quien pierde nunca baja de cero en el mes, y el premio de quien gana no cambia por eso. Con el mismo resultado hay empate y os lleváis <Xp n={DUEL_DRAW} /> cada uno.</li>
         <li>Si a las {DUEL_HOURS} horas solo uno ha hecho el test, gana ese, sea quien sea. Si no lo ha hecho nadie, nadie gana ni pierde puntos.</li>

@@ -107,7 +107,7 @@ function DeleteAccount({ onClose }: { onClose: () => void }) {
     <div className="modal" onClick={onClose}>
       <form className="modal-card account-modal" role="dialog" aria-modal="true" aria-label="Borrar la cuenta" onClick={(e) => e.stopPropagation()} onSubmit={(e) => void submit(e)}>
         <h2>¿Borrar tu cuenta?</h2>
-        <p>Se borran para siempre <b>{a.email}</b>, el progreso guardado en la nube y tu entrada del ranking. El progreso de este dispositivo se queda aquí; para quitarlo también, usa «Borrar progreso», en «Mis datos».</p>
+        <p>Se borran para siempre <b>{a.email}</b>, el progreso guardado en la nube, tu entrada del ranking y tus amistades. El progreso de este dispositivo se queda aquí; para quitarlo también, usa «Borrar progreso», en «Mis datos».</p>
         {needsGoogle && <p>Primero tienes que confirmar con Google que eres tú.</p>}
         {!a.google && !a.canDelete && <label>Tu contraseña<input type="password" required autoFocus autoComplete="current-password" value={pass} onChange={(e) => setPass(e.target.value)} /></label>}
         {a.error && <p className="sync-error" role="alert">{a.error}</p>}
@@ -135,6 +135,7 @@ export function Privacy({ onClose }: { onClose: () => void }) {
           <li>Tu progreso: tests, aciertos, días de estudio, repaso, duelos, espíritus, perlas, lo que consigas en la tienda, y el nombre y el espíritu que elijas para tu perfil. Lleva un número al azar por cada dispositivo, para no contar dos veces lo mismo.</li>
           <li>Lo que respondas si la app te pregunta por su dificultad, con la fecha y la nota de esos tests, para mejorarla.</li>
           <li>Para el ranking, una copia de tu nombre y tu foto del perfil, tu nivel, tu experiencia y tu mejor racha del mes, y los identificadores al azar de tus enlaces de invitación, para que tus amigos y tú os veáis primero.</li>
+          <li>Desde qué mes usas Nekongo; las invitaciones de amistad que envías y recibes, con su fecha y su respuesta, y los gestos que os enviáis, hasta que se ven. Si tienes algún amigo, también una copia de tus tres últimos tests, para él.</li>
           <li>Si entraste con la invitación de un amigo, un identificador al azar tuyo, otro suyo y la fecha.</li>
           {REMINDERS_ON && <li>Si activas las notificaciones, un identificador de tu dispositivo para enviártelas y a qué hora toca la siguiente: la de las 20:00, si no has practicado, y la de un Test JLPT a medias, con la pregunta por la que vas. La del test se borra tras el tercer recordatorio o al terminarlo o cancelarlo; la de las 20:00, si pasas dos semanas sin abrir la app; y las dos, al desactivarlas.</li>}
           {USAGE_ON && <li>Con cuenta o sin ella, el uso de la app en totales anónimos: visitas, sesiones, pantallas, botones y tiempo. No llevan tu nombre, tu correo, tus respuestas ni ningún identificador. Se guardan 25 meses como máximo en un archivo privado de Google Drive, y puedes dejar de contar en Ajustes.</li>}
@@ -144,7 +145,7 @@ export function Privacy({ onClose }: { onClose: () => void }) {
         <h3>Para qué y dónde</h3>
         <p>Para que entres en tu cuenta, tengas tu progreso en tus dispositivos, aparezcas en el ranking y se den las perlas de las invitaciones, y también, solo de forma interna, para obtener estadísticas y mejorar la app. No se vende, no se comparte con terceros y no se usa para publicidad. Se guarda en Firebase, un servicio de Google, y la base de datos está en Estados Unidos.</p>
         <h3>Quién puede verlo</h3>
-        <p>Los demás usuarios no pueden ver tus datos, salvo los del ranking: con una cuenta apareces siempre en él, y esos los ve cualquiera que tenga cuenta. Nunca se enseña tu correo. Puedes cambiar tu nombre y tu foto cuando quieras, y tu entrada se borra con «Borrar la cuenta». {OWNER}, como responsable del servicio, sí puede acceder a ellos si hace falta para mantenerlo.</p>
+        <p>Los demás usuarios no pueden ver tus datos, salvo los del ranking: con una cuenta apareces siempre en él, y esos, y desde qué mes usas Nekongo, los ve cualquiera que tenga cuenta. Tus tres últimos tests solo los ven los amigos que aceptes, hasta que dejes de serlo. Nunca se enseña tu correo. Puedes cambiar tu nombre y tu foto cuando quieras, y tu entrada se borra con «Borrar la cuenta». {OWNER}, como responsable del servicio, sí puede acceder a ellos si hace falta para mantenerlo.</p>
         <h3>Tus derechos</h3>
         <p>En Perfil puedes descargar tu progreso con «Exportar progreso» y eliminarlo todo, también del ranking, con «Borrar la cuenta». Los datos se conservan hasta que la borres. Para cualquier otra petición, escribe a <a className="link" href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a>. También puedes reclamar ante la Agencia Española de Protección de Datos o la autoridad de tu país.</p>
         <p>Para crear una cuenta tienes que tener 14 años o más, o la edad que exija tu país.</p>

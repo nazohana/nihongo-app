@@ -18,6 +18,7 @@ import { OmamoriArt } from './LevelPath'
 import type { StartQuiz } from '../App'
 import { whyNot } from '../lib/duels'
 import { DuelSheet } from './Duels'
+import { PersonSheet } from './Friends'
 import { Sheet } from './Sheet'
 import { Header, Xp, XpIcon } from './ui'
 import './ranking.css'
@@ -55,6 +56,10 @@ export function RankingView({ onAccount, onProfile, start, dare }: { onAccount: 
   const [info, setInfo] = useState(false)
   const [rival, setRival] = useState<Placed | null>(null)
   const closeRival = useCallback(() => setRival(null), [])
+  /** De quién se ve la ficha */
+  const [person, setPerson] = useState<Placed | null>(null)
+  const closePerson = useCallback(() => setPerson(null), [])
+  const picks: Picks = { open: setPerson, dare: setRival }
   const close = useCallback(() => setInfo(false), [])
   return (
     <Dare.Provider value={dare}>
@@ -64,9 +69,9 @@ export function RankingView({ onAccount, onProfile, start, dare }: { onAccount: 
       <section className="card-section">
         <h2 className="ranking-title">Sube en el ranking y gana premios</h2>
         <Deadline last={lastDay(month)} />
-        {a.uid && a.signedIn ? <Online uid={a.uid} me={me} onPick={setRival} /> : (
+        {a.uid && a.signedIn ? <Online uid={a.uid} me={me} picks={picks} /> : (
           <>
-            <RankList rows={standings(me, duels)} onPick={setRival} />
+            <RankList rows={standings(me, duels)} picks={picks} />
             {accountsEnabled && (
               <div className="ranking-join">
                 <h3>{a.uid ? 'Tu sesión ha caducado' : 'Compite con otras personas'}</h3>
@@ -78,6 +83,7 @@ export function RankingView({ onAccount, onProfile, start, dare }: { onAccount: 
         )}
       </section>
       {info && <PrizeSheet month={month} onClose={close} />}
+      {person && <PersonSheet person={{ ...person, uid: person.id.replace(/_[01]$/, '') }} place={person.place} duel={person.bot ? () => { setPerson(null); setRival(person) } : undefined} onClose={closePerson} />}
       {rival && <DuelSheet rival={rival} onClose={closeRival} onProfile={onProfile} start={start} />}
     </div>
     </Dare.Provider>
@@ -91,7 +97,7 @@ const onNetwork = (l: () => void) => {
 }
 
 /** Con cuenta: las demás personas y yo. */
-function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Placed) => void }) {
+function Online({ uid, me, picks }: { uid: string; me: Entry; picks: Picks }) {
   const { rankingFailed } = useAccount()
   const duels = useStore((s) => s.duels)
   const net = useSyncExternalStore(onNetwork, online)
@@ -122,7 +128,7 @@ function Online({ uid, me, onPick }: { uid: string; me: Entry; onPick: (r: Place
         </div>
       )}
       {net && !people && !failed ? <RankSkeleton />
-        : <RankList rows={all} onPick={onPick} />}
+        : <RankList rows={all} picks={picks} />}
     </>
   )
 }
@@ -193,18 +199,21 @@ const RankSkeleton = () => (
   </ol>
 )
 
-function RankList({ rows, onPick }: { rows: Placed[]; onPick: (r: Placed) => void }) {
+/** Lo que se puede hacer con los demás: abrir su ficha o, si es un rival, ir directo al reto */
+interface Picks { open: (r: Placed) => void; dare: (r: Placed) => void }
+
+function RankList({ rows, picks }: { rows: Placed[]; picks: Picks }) {
   const dare = useContext(Dare), duels = useStore((s) => s.duels)
   const [seen, setSeen] = useState(0)
   // El rival más cercano al que se puede retar; el primero no, que el globo taparía el título
   const mine = rows.findIndex((r) => r.id === ME), far = (r: Placed) => Math.abs(rows.indexOf(r) - mine)
   const target = dare > seen ? rows.slice(1).filter((r) => r.bot && !whyNot(duels, r)).sort((a, b) => far(a) - far(b))[0]?.id : undefined
   return (
-    <ol className="ranking-list">{rows.map((r) => <RankRow key={r.id} e={r} onPick={onPick} tip={r.id === target && <DareTip key={dare} onDone={() => setSeen(dare)} />} />)}</ol>
+    <ol className="ranking-list">{rows.map((r) => <RankRow key={r.id} e={r} picks={picks} tip={r.id === target && <DareTip key={dare} onDone={() => setSeen(dare)} />} />)}</ol>
   )
 }
 
-function RankRow({ e, onPick, tip }: { e: Placed; onPick: (r: Placed) => void; tip: ReactNode }) {
+function RankRow({ e, picks, tip }: { e: Placed; picks: Picks; tip: ReactNode }) {
   const me = e.id === ME
   /** Los duelos entre personas aún no existen (lib/duels.ts) */
   const duel = !!e.bot
@@ -220,8 +229,8 @@ function RankRow({ e, onPick, tip }: { e: Placed; onPick: (r: Placed) => void; t
         <Clouds photo={e.photo} />
       </span>
       <span className="rank-main"><b><Name>{e.name}</Name>{me && <em>Tú</em>}</b><small>Racha: {days(e.streak)} · Nv. {e.level}</small></span>
-      <span className="rank-xp"><Xp n={e.xp} />{duel && <small aria-hidden>Retar ›</small>}{tip}</span>
-      {duel && <button className="rank-hit" onClick={() => onPick(e)} aria-label={`Retar a ${e.name} a un duelo`} />}
+      <span className="rank-xp"><Xp n={e.xp} />{!me && !duel && <small className="rank-see" aria-hidden>Ver ›</small>}{duel && <button className="rank-dare" onClick={() => picks.dare(e)} aria-label={`Retar a ${e.name} a un duelo`}>Retar ›</button>}{tip}</span>
+      {!me && <button className="rank-hit" onClick={() => picks.open(e)} aria-label={`Ver la ficha de ${e.name}`} />}
     </li>
   )
 }

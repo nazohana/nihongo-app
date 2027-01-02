@@ -9,6 +9,7 @@ import { HungryBubble, SpiritCard } from '../components/Spirit'
 import { DuelBanner } from '../components/Duels'
 import { LevelBar } from '../components/XpBar'
 import { StudyCalendar } from '../components/StudyCalendar'
+import { FriendsSection, FriendsView } from '../components/Friends'
 import { InviteSection } from '../components/Invite'
 import { Terms } from '../components/Terms'
 import { FOOD_PLACE, SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
@@ -26,7 +27,7 @@ import { useView } from '../lib/usage'
 
 const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
 
-export function ProfileTab({ start, badges, setBadges, shop, setShop, review, setReview, openPath, calendar, setCalendar, part, setPart }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; shop: boolean | string; setShop: (v: boolean | string) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void; part: PartId | null; setPart: (v: PartId | null) => void }) {
+export function ProfileTab({ start, badges, setBadges, friends, setFriends, onRanking, shop, setShop, review, setReview, openPath, calendar, setCalendar, part, setPart }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; friends: boolean; setFriends: (v: boolean) => void; onRanking: () => void; shop: boolean | string; setShop: (v: boolean | string) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void; part: PartId | null; setPart: (v: PartId | null) => void }) {
   const s = useStore((x) => x)
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
   const [terms, setTerms] = useState(false)
@@ -41,18 +42,21 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
 
   useView(review, 'Perfil', 'Repaso')
   useView(badges, 'Perfil', 'Badges')
+  useView(friends, 'Perfil', 'Amigos')
   useView(calendar, 'Perfil', 'Calendario')
   useView(!!shop, 'Perfil', 'Tienda')
   useView(!!part, 'Perfil', PARTS.find((p) => p.id === part)?.title ?? '')
   useView(terms, 'Perfil', 'Términos')
   useBack(review, () => setReview(false))
   useBack(badges, () => setBadges(false))
+  useBack(friends, () => setFriends(false))
   useBack(calendar, () => setCalendar(false))
   useBack(!!shop, () => setShop(false))
   useBack(!!part, closePart)
 
   if (shop) return <ShopView start={start} at={typeof shop === 'string' ? shop : undefined} onBack={() => setShop(false)} />
   if (calendar) return <StudyCalendar start={start} onShop={() => setShop(SAVER_PLACE)} onBack={() => setCalendar(false)} />
+  if (friends) return <FriendsView onBack={() => setFriends(false)} />
   if (badges) return <BadgesView onBack={() => setBadges(false)} />
 
   if (review) return <ReviewView start={start} onBack={() => setReview(false)} />
@@ -68,6 +72,7 @@ export function ProfileTab({ start, badges, setBadges, shop, setShop, review, se
       <DuelBanner start={start} />
       <ReviewBanner onOpen={() => setReview(true)} />
       <WrappedBanner />
+      <FriendsSection onAll={() => setFriends(true)} onRanking={onRanking} />
 
       <section className="card-section study-card">
         <img src="./perfil/estudio.webp" alt="" draggable={false} />
