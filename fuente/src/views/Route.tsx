@@ -146,6 +146,22 @@ const Ring = ({ to, hold, from = to, shine, fill, out }: { to: number; hold?: bo
   )
 }
 
+/** En cuántas tiras se corta el pergamino que ondula: los dos rollos, enteros, y el papel entre ellos */
+const STRIPS = 14
+/**
+ * El nombre de la carta que toca, en su pergamino, que flota y ondula como si le diera el aire. Es el mismo pergamino repetido, y cada copia enseña una tira que sube y baja un poco después que la de su izquierda.
+ * Así solo se mueven transformaciones, que no cuestan nada en el móvil. `--u`: dónde cae la tira, de 0 a 1. `--len`: el ancho, para que se incline lo justo y case con sus vecinas
+ */
+const AirName = ({ name }: { name: string }) => {
+  const ref = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => { const e = ref.current; if (e?.offsetWidth) e.style.setProperty('--len', `${e.offsetWidth}`) }, [name])
+  return (
+    <span className="step-name is-airy" ref={ref}>{name}
+      <span className="step-air" aria-hidden>{Array.from({ length: STRIPS }, (_, i) => <span key={i} className={i === 0 ? 'is-left' : i === STRIPS - 1 ? 'is-right' : ''} style={{ '--i': i - 1, '--u': i === 0 ? .06 : i === STRIPS - 1 ? .94 : .1 + .8 * (i - .5) / (STRIPS - 2) } as CSSProperties}>{name}</span>)}</span>
+    </span>
+  )
+}
+
 /** El candado de lo que aún no se puede abrir, arriba a la derecha de la carta */
 const Shut = () => <span className="step-lock" aria-hidden><Icon name="lock" size={16} /></span>
 
@@ -160,7 +176,7 @@ export const StepCard = ({ step: s, ok, past, now, own, move = '', part, hold, f
     {s.kind === 'test' && !past && (!now || move === 'is-grow') && <img className="step-roof" src={`./ruta/t-${s.kind}.webp`} alt="" draggable={false} />}
     <Grade pct={pct} />
     {shut && <Shut />}
-    <span className="step-name">{s.name}</span>
+    {now && move !== 'is-turn' ? <AirName name={s.name} /> : <span className="step-name">{s.name}</span>}
   </button>
 )
 
@@ -448,7 +464,7 @@ const GiftCard = ({ step, open, ready, past, now, move, onClick }: { step: Step;
   <button className={`step is-gift ${open || (past && !ready) ? 'done' : ready ? 'ready' : past ? '' : 'is-shut'} ${now ? 'now' : ''} ${move}`} onClick={onClick} aria-label={open ? 'Omamori ya abierto' : ready ? `Abrir el omamori${now ? ', te toca' : ''}` : 'Omamori cerrado'}>
     <span className="step-tile">{(now || move === 'is-turn') && <Ring to={move === 'is-turn' ? 1 : 0} out />}{move === 'is-turn' && <i className="step-spin" />}<OmamoriArt className="gift-art" color="azul" /></span>
     {!open && !ready && !past && <Shut />}
-    <span className="step-name">{step.name}</span>
+    {now && move !== 'is-turn' ? <AirName name={step.name} /> : <span className="step-name">{step.name}</span>}
   </button>
 )
 
