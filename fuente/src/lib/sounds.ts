@@ -261,9 +261,9 @@ export async function playLayer(name: Layer) {
   } catch { /* sin conexión y sin guardar: solo suena el taiko */ }
 }
 
-/** Pantalla de acierto: la música de subir de nivel. Devuelve cómo cortarla */
-export const playWin = () => playClips([[FILES.nivel!, .1, .8]])
-/** Pantalla de fallar: kotsuzumi, flauta y una voz que grita «ooooh» (scripts/fallo.py). Devuelve cómo cortarlo */
+/** Pantalla de acierto: un trocito de fiesta con taiko, palmadas y gritos (scripts/fiesta.py); si es un momento especial (`big`), la música de subir de nivel. Devuelve cómo cortarla */
+export const playWin = (big?: boolean) => playClips([big ? [FILES.nivel!, .1, .8] : ['./sounds/fiesta.m4a', .1, .8]])
+/** Pantalla de fallar: kotsuzumi, flauta y una voz que grita «¡ooh!» (scripts/fallo.py). Devuelve cómo cortarlo */
 export const playFail = () => playClips([['./sounds/fallo.m4a', .1, .9]])
 
 type Clip = [file: string, /** Segundos de espera */ wait: number, volume: number]

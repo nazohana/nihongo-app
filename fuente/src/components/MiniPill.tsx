@@ -9,7 +9,7 @@ import { romajiGivesAway } from '../lib/romaji'
 import { readingOf, sayRomaji, withRomaji } from '../lib/sayRomaji'
 import { playPrize } from '../lib/sounds'
 import { speak, stopSpeaking } from '../lib/speech'
-import { getSettings, isAudioOff } from '../lib/store'
+import { getSettings, getState, isAudioOff } from '../lib/store'
 import { Animo, loadScene } from './Animo'
 import { GameAct, GameFoot, GameTitle } from './GameAct'
 import type { Result } from './Quiz'
@@ -50,7 +50,7 @@ const sentence = (p: Pill) => (p.act?.kind === 'choice' ? contextOf(p.act) : p.p
 /** Lo que se dice al responder: las palabras de lo que va entre «» también se tocan */
 const Note = ({ text }: { text: string }) => text.split(/(«[^»]*»)/).map((t, i) => (i % 2 && hasJa(t) ? <span key={i}>«<Words text={t.slice(1, -1)} revealed />»</span> : t.includes('{') ? <Ja key={i} text={t} /> : <Es key={i} text={t} />))
 
-type Answer = { /** Por dónde va la carta de la Ruta, si en «Libre» ha contado para ella */ card?: { done: number; total: number }; /** Minijuego: cómo se ha dejado, y el fallo */ game?: Result; i: number; ok: boolean; scene: Scene; title: string; } & ReturnType<typeof answerPill>
+type Answer = { /** Por dónde va la carta de la Ruta, si en «Libre» ha contado para ella */ card?: { done: number; total: number }; /** Minijuego: cómo se ha dejado, y el fallo */ game?: Result; i: number; ok: boolean; /** Un acierto especial: suena otra música */ big: boolean; scene: Scene; title: string; } & ReturnType<typeof answerPill>
 
 /** Aciertos seguidos en los Reels: un punto por cada uno y, con el último, el extra */
 function Run({ n }: { n: number }) {
@@ -145,8 +145,11 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
     const ok = game ? game.ok : pill.options[i].correct, scene = place === 'reels' ? reelScene(ok, closesRun(ok)) : sceneOf(ok ? pick(['contento', 'animado']) : 'triste')
     loadScene(scene)
     if (ok) playPrize('acierto')
+    const run = closesRun(ok), days = getState().days.length
     const card = onAnswer?.(game ?? { ok, pick: i, explanation: ok ? undefined : (pill.act ?? pill.from)?.explanation })
-    setAnswer({ i, game, card, ok, scene, title: pick(ok ? PRAISE : CHEER), ...answerPill(pill, ok, place) })
+    // Cada 5 seguidas, al completar el día o al acabar una carta de la Ruta, la música grande
+    const big = run || getState().days.length > days || (!!card && card.done >= card.total)
+    setAnswer({ i, game, card, ok, big, scene, title: pick(ok ? PRAISE : CHEER), ...answerPill(pill, ok, place) })
   }
   useEffect(() => {
     if (!answer) return
@@ -201,7 +204,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
       </div>}
       <div className="pill-end" role="status">
         {done && answer && <>
-          <Animo scene={answer.scene} loops={3} score quiet={place === 'reels' && !on} />
+          <Animo scene={answer.scene} loops={3} score big={answer.big} quiet={place === 'reels' && !on} />
           <div className="pill-says">
             <h2>{answer.title}</h2>
             {!!answer.run && <Run n={answer.run} />}
