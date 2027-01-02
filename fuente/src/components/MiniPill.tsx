@@ -13,6 +13,7 @@ import { getSettings, getState, isAudioOff } from '../lib/store'
 import { Animo, loadScene } from './Animo'
 import { GameAct, GameFoot, GameTitle } from './GameAct'
 import type { Result } from './Quiz'
+import { SunRays } from './SunRays'
 import { SwipeUp } from './SwipeUp'
 import { Icon, Xp } from './ui'
 import { Listen } from './Listen'
@@ -50,7 +51,7 @@ const sentence = (p: Pill) => (p.act?.kind === 'choice' ? contextOf(p.act) : p.p
 /** Lo que se dice al responder: las palabras de lo que va entre «» también se tocan */
 const Note = ({ text }: { text: string }) => text.split(/(«[^»]*»)/).map((t, i) => (i % 2 && hasJa(t) ? <span key={i}>«<Words text={t.slice(1, -1)} revealed />»</span> : t.includes('{') ? <Ja key={i} text={t} /> : <Es key={i} text={t} />))
 
-type Answer = { /** Por dónde va la carta de la Ruta, si en «Libre» ha contado para ella */ card?: { done: number; total: number }; /** Minijuego: cómo se ha dejado, y el fallo */ game?: Result; i: number; ok: boolean; /** Un acierto especial: suena otra música */ big: boolean; scene: Scene; title: string; } & ReturnType<typeof answerPill>
+type Answer = { /** Por dónde va la carta de la Ruta, si en «Libre» ha contado para ella */ card?: { done: number; total: number }; /** Minijuego: cómo se ha dejado, y el fallo */ game?: Result; i: number; ok: boolean; /** Un acierto especial: suena otra música */ big: boolean; /** Cierra 5 seguidas o deja hecha la racha del día: el fondo del resultado de un test */ sun: boolean; scene: Scene; title: string; } & ReturnType<typeof answerPill>
 
 /** Aciertos seguidos en los Reels: un punto por cada uno y, con el último, el extra */
 function Run({ n }: { n: number }) {
@@ -148,8 +149,9 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
     const run = closesRun(ok), days = getState().days.length
     const card = onAnswer?.(game ?? { ok, pick: i, explanation: ok ? undefined : (pill.act ?? pill.from)?.explanation })
     // Cada 5 seguidas, al completar el día o al acabar una carta de la Ruta, la música grande
-    const big = run || getState().days.length > days || (!!card && card.done >= card.total)
-    setAnswer({ i, game, card, ok, big, scene, title: pick(ok ? PRAISE : CHEER), ...answerPill(pill, ok, place) })
+    const streak = getState().days.length > days
+    const big = run || streak || (!!card && card.done >= card.total)
+    setAnswer({ i, game, card, ok, big, sun: run || streak, scene, title: pick(ok ? PRAISE : CHEER), ...answerPill(pill, ok, place) })
   }
   useEffect(() => {
     if (!answer) return
@@ -202,6 +204,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
           })}
         </div>}
       </div>}
+      {done && answer?.sun && <SunRays />}
       <div className="pill-end" role="status">
         {done && answer && <>
           <Animo scene={answer.scene} loops={3} score big={answer.big} quiet={place === 'reels' && !on} />

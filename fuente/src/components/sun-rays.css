@@ -1,7 +1,20 @@
-/* Resultado de un test (SunRays.tsx): 16 rayos rojos desde el centro del círculo del espíritu, a toda la pantalla, también detrás de donde estaba la barra. Los cortes llevan una décima de grado de transición para que no salgan dientes */
-.quiz.sunny { --sun: #e5342f; }
+/* Resultado de un test y racha completada (SunRays.tsx): 16 rayos rojos desde el centro del círculo del espíritu, a toda la pantalla, también detrás de donde estaba la barra. Los cortes llevan una décima de grado de transición para que no salgan dientes */
+.sun-rays, .sun-rays + * { --sun: #e5342f; }
 .sun-rays { position: absolute; z-index: -1; inset: 0; background: repeating-conic-gradient(from -5.625deg at var(--x, 50%) var(--y, 35%), var(--sun) 0 11.2deg, #fffaf0 11.3deg 22.4deg, var(--sun) 22.5deg); }
-.quiz.sunny .result .animo::before { background: var(--sun); }
+.sun-rays + * .animo::before { background: var(--sun); }
+/* El espíritu y la llama, delante de un solo sol */
+.sun-rays + .after .streak-duo { position: relative; isolation: isolate; }
+.sun-rays + .after .streak-duo::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(96%, 44vh, 380px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--sun); }
+.sun-rays + .after .streak-duo .animo::before { content: none; }
+.sun-rays + .after .f-halo { display: none; }
+.sun-rays + .after .result-card { position: relative; z-index: 1; }
+.party > .sun-rays + .after { background: none; }
+/* En los Reels, a toda la pantalla desde dentro de la pregunta */
+.mini-pill > .sun-rays { inset: -100vh -100vw; animation: pill-fade .25s ease-out both; }
+.sun-rays + .pill-end .pill-says { --muted: var(--paper-muted); box-sizing: border-box; width: 100%; padding: 14px 16px; background: var(--card); border: var(--border); border-radius: var(--round-card); box-shadow: var(--shadow); color: var(--ink); }
+.sun-rays + .pill-end :is(.pill-run:not(.full), .pill-card) { color: #8c2a1c; }
+.sun-rays + .pill-end .btn.secondary { border-color: var(--ink); color: var(--ink); }
+.sun-rays ~ .pill-next { justify-self: center; width: fit-content; margin-inline: auto; padding: 4px 14px; border-radius: 12px; background: var(--card); color: var(--ink); }
 /* Los textos, en una tarjeta: sobre los rayos no se leerían */
 .result-card { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(460px, 100%); padding: 18px 16px; background: var(--card); border: var(--border); border-radius: var(--round-card); box-shadow: var(--shadow); }
 @media (min-width: 601px) { .quiz.sunny .result-cta { margin-top: 12px; } }
@@ -11,3 +24,5 @@
   .quiz.sunny .result-card { gap: 4px; padding-block: 12px; }
   .quiz.sunny .quiz-body.result { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
+/* Las pestañas de los Reels, que van encima, con fondo propio mientras se ven los rayos */
+.reels-feed:has(.feed-item.on .sun-rays) :is(.feed-tabs, .feed-chips button:not(.on)) { background: var(--ink); }
