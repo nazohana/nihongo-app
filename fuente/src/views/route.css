@@ -121,8 +121,8 @@
 /* El brillo: cada 10 s da una vuelta de 1,5 s a velocidad constante, y solo se ve sobre el verde. Las franjas miden 3 y 7 px en cualquier pantalla */
 .step-ring.step-ring .ring-shine path { stroke: #fff; stroke-width: 3px; stroke-linecap: butt; stroke-dasharray: none; vector-effect: non-scaling-stroke; transition: none; }
 .step-ring.step-ring .ring-shine .wide { stroke-width: 7px; }
-.ring-shine { opacity: 0; transform-origin: 50px 50px; animation: ring-shine 10s linear infinite; }
-@keyframes ring-shine { 0%, 84.9% { opacity: 0; transform: rotate(-16deg); } 85% { opacity: 1; transform: rotate(-16deg); } 100% { opacity: 1; transform: rotate(344deg); } }
+.ring-shine { opacity: 0; transform-origin: 50px 50px; animation: ring-shine 8s linear 1.75s infinite; /* la espera: los 2,25 s del llenado (Ring) menos medio segundo */ }
+@keyframes ring-shine { 0% { opacity: 1; transform: rotate(-16deg); } 18.75% { opacity: 1; transform: rotate(344deg); } 18.76%, 100% { opacity: 0; transform: rotate(344deg); } }
 .step:active .step-tile { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .step:active .step-roof { transform: translateY(3px); }
 /* El remate, según lo que sea: paja para el vocabulario, tejas para la gramática y un templo, el mayor, para el test */
