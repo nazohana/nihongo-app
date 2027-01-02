@@ -262,18 +262,27 @@ export async function playLayer(name: Layer) {
   } catch { /* sin conexión y sin guardar: solo suena el taiko */ }
 }
 
-/** Lo fuerte que va el taiko de fondo mientras come: por debajo de la voz */
-const MEAL_DRUM = .5
 /**
- * El espíritu come: dice «oishii» (kami) o «umai» (yokai) con la boca llena, a los `at` ms, y de fondo van el taiko de victoria y los mordiscos (`layer`). Cada uno tiene su voz (scripts/voces_comer.py).
- * drum: falso si la pantalla ya pone el taiko y su capa. Devuelve cómo cortarlo, sin tocar lo demás que suene.
+ * Lo que suena con el espíritu en pantalla, además de lo que ponga ella. Devuelve cómo cortarlo, sin tocar lo demás que suene.
+ * meal: sale comiendo; a esos ms dice «oishii» (kami) o «umai» (yokai) con la boca llena, cada uno con su voz (scripts/voces_comer.py), con los mordiscos de `layer`.
+ * cheer: es una pantalla de acierto; palmadas y un grupo que anima con «oh, so so, so so», al compás del taiko (scripts/matsuri.py). Mientras habla quien come, bajan.
+ * drum: falso si la pantalla ya pone el taiko y su capa.
  */
-export const playMeal = (art: SpiritArt, at: number, { drum = true, layer }: { drum?: boolean; layer?: Layer } = {}) =>
-  playClips([[`./sounds/comer/${art}.m4a`, at / 1000, 1], ...(drum ? [[FILES.taiko!, .1, MEAL_DRUM] as Clip, ...(layer ? [[`./sounds/capas/${layer}.m4a`, 0, .8] as Clip] : [])] : [])])
+export function playJoy(art: SpiritArt, { meal, cheer, drum = true, layer }: { meal?: number; cheer?: boolean; drum?: boolean; layer?: Layer }) {
+  const clips: Clip[] = [], eats = meal !== undefined
+  if (eats) clips.push([`./sounds/comer/${art}.m4a`, meal / 1000, .85])
+  if (drum) clips.push([FILES.taiko!, DRUM_AT, eats ? .42 : .7])
+  if (drum && eats && layer) clips.push([`./sounds/capas/${layer}.m4a`, 0, .6])
+  // El taiko de la pantalla sale con el margen de playPrize
+  if (cheer) clips.push(['./sounds/matsuri.m4a', drum ? DRUM_AT : DRUM_AT + LEAD, eats ? .5 : drum ? .7 : .5, eats ? [meal / 1000 - .1, DRUM_AT + LAST_HIT] : undefined])
+  return playClips(clips)
+}
+/** Cuándo entra el taiko y, desde ahí, su golpe final, en segundos */
+const DRUM_AT = .1, LAST_HIT = 2.9
 /** Pantalla de fallar: kotsuzumi, flauta y una voz que grita «ooooh» (scripts/fallo.py). Devuelve cómo cortarlo */
 export const playFail = () => playClips([['./sounds/fallo.m4a', .1, .9]])
 
-type Clip = [file: string, /** Segundos de espera */ wait: number, volume: number]
+type Clip = [file: string, /** Segundos de espera */ wait: number, volume: number, /** Entre qué segundos baja, para que se oiga a otro */ duck?: [from: number, to: number]]
 /** Grabaciones que van juntas, al compás de una animación que empieza ya */
 function playClips(clips: Clip[]) {
   let on = true
@@ -283,7 +292,7 @@ function playClips(clips: Clip[]) {
   wakeAudio()
   clearTimeout(idle)
   const c = ctx, asked = performance.now(), cut = cuts
-  const add = async ([file, wait, volume]: Clip) => {
+  const add = async ([file, wait, volume, duck]: Clip) => {
     try {
       const [take] = await Promise.all([fetch(file).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b)), c.resume()])
       // Si tarda en llegar, entra por donde vaya la animación
@@ -292,6 +301,11 @@ function playClips(clips: Clip[]) {
       const src = c.createBufferSource(), out = c.createGain(), start = c.currentTime + Math.max(0, left)
       src.buffer = take
       out.gain.value = volume
+      if (duck) {
+        const [down, up] = duck.map((t) => Math.max(0, t - (performance.now() - asked) / 1000) + c.currentTime)
+        out.gain.setTargetAtTime(volume * .3, down, .04)
+        out.gain.setTargetAtTime(volume, up, .03)
+      }
       src.connect(out).connect(c.destination)
       if (busy < c.currentTime) outs = []
       outs.push(out); mine.push(out)

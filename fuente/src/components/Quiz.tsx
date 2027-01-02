@@ -204,7 +204,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   // Taiko al salir el espíritu en el resultado, se suba o no de nivel, y encima la capa de lo que esté haciendo (layerOf). El Test JLPT tiene el suyo. Se corta al seguir, para no pisar la barra ni los premios.
   const drum = ending && !jlptLevel && after.at < 0
   useEffect(() => {
-    // Si ha ido mal suena otra cosa, y la pone Animo (`fail`)
+    // Si ha ido mal suena otra cosa, y la pone Animo (`score`)
     if (!drum || (scene && !ANIMOS[scene.animo].good)) return
     playPrize('taiko', .1, 1)
     const layer = scene && layerOf(scene)
@@ -405,7 +405,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const pct = Math.round((score / total) * 100)
     return (
         <div className="quiz-body result">
-          {scene && <><Animo scene={scene} drum={false} fail until={resultMusicMs(layerOf(scene))} /><p className="result-line">{scene.line}</p></>}
+          {scene && <><Animo scene={scene} drum={false} score until={resultMusicMs(layerOf(scene))} /><p className="result-line">{scene.line}</p></>}
           <h2>{score} / {total} correctas</h2>
           <div className="result-kpis">
             <div><b>{testTime(gained.seconds)}</b><small>Tiempo de estudio</small></div>
