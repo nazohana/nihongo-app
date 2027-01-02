@@ -5,7 +5,7 @@ import { KANA, KANA_GROUPS } from '../data/kana'
 import { KANJI, KANJI_GROUPS } from '../data/kanji'
 import { VOCAB, VOCAB_CATS } from '../data/vocab'
 import { CASUAL } from '../data/casual'
-import { Asked, drawOne, grammarUnits, ITEM_BY_ID, kanjiUnits } from './engine'
+import { Asked, drawOne, grammarUnits, ITEM_BY_ID, kanjiUnits, trapPool } from './engine'
 import { known, knownLessons, lessonSection, sectionName, TESTS } from './pillTests'
 import { blankOf, fillBlank } from './reading'
 import { giveLevelPrizes } from './levels'
@@ -14,6 +14,7 @@ import { slot } from './pearls'
 import { pick, pickFresh, shuffle } from './random'
 import { isWordFilter, wordKinds, type ReelFilter } from './reelFilters'
 import { areasOf, nextArea, type Area } from './skills'
+import type { Step } from './route'
 import { addPillXp, getState, isAudioOff, level, recordAnswer, totalXp } from './store'
 import type { Activity, ItemRef, Subtopic, VocabWord } from './types'
 import { shortEs } from './visual'
@@ -34,7 +35,7 @@ const hits = (ok: boolean) => {
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
-export interface Pill { /** La actividad del test de la que sale, para apuntarla en «En ruta» (lib/routeReels.ts) */ act?: Activity; /** De qué área cuenta (lib/skills.ts) */ area?: Area; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Un minijuego en vez de opciones (components/GameAct.tsx) */ game?: Extract<Activity, { kind: 'game' }>; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** Con su pronunciación, como todas las frases para viajar */ romaji?: true; /** La frase con la respuesta entre corchetes, para partir bien sus palabras (Words) */ gap?: string; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
+export interface Pill { /** La carta de la Ruta que se prueba con ella en «Libre» (trialStep, en lib/routeReels.ts) */ trial?: Step; /** La actividad del test de la que sale, para apuntarla en «En ruta» (lib/routeReels.ts) */ act?: Activity; /** De qué área cuenta (lib/skills.ts) */ area?: Area; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Un minijuego en vez de opciones (components/GameAct.tsx) */ game?: Extract<Activity, { kind: 'game' }>; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** Con su pronunciación, como todas las frases para viajar */ romaji?: true; /** La frase con la respuesta entre corchetes, para partir bien sus palabras (Words) */ gap?: string; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
 
 /** De «ir; marcharse» basta lo primero */
 const short = (es: string) => es.split(/[;,]/)[0]
@@ -52,9 +53,9 @@ function wordPill(only?: VocabWord[]): Pill {
   const w = only ? pickFresh('pill-coloquial', [only.filter(fits)], (x) => x.jp, 20)! : pickFresh('pill-palabra', [words.filter((x) => cats.includes('voc-' + x.cat)), words], (x) => x.jp, 20)!
   // Ninguna opción puede significar lo mismo que otra, tampoco al quitar los matices: 父 y お父さん son «padre»
   const used = new Set([shortEs(w.es).toLowerCase()]), mates = (list: VocabWord[]) => shuffle(list).filter((x) => { const es = shortEs(x.es).toLowerCase(); return !used.has(es) && !!used.add(es) })
-  const pool = mates(words.filter((x) => x.cat === w.cat))
+  const pool = mates(trapPool(w, words.filter((x) => x.cat === w.cat), words))
   if (pool.length < 3) pool.push(...mates(words))
-  const a = drawOne([{ src: 'vocab', item: w, pool }], new Asked(), () => ['jpToEs', 'esToJp'])
+  const a = drawOne([{ src: 'vocab', item: w, pool, fixed: true }], new Asked(), () => ['jpToEs', 'esToJp'])
   if (a?.kind !== 'choice') throw new Error('Mini pill sin pregunta')
   const ja = a.promptLang === 'ja', es = shortEs(w.es)
   // «Países» daría la respuesta de 国, «país»: entonces, sin la categoría
@@ -105,7 +106,7 @@ function lessonPill(): Pill | undefined {
   for (const sub of subs) {
     const a = drawOne(grammarUnits([sub]).filter((u) => u.src === 'grammar' && !u.item.hide && plainOf(u.item.jp).length <= 18 && u.item.es.length <= 44), new Asked(), () => ['blank'])
     const item = a && ITEM_BY_ID.get((a.refs[0] as { id: string }).id)
-    if (a?.kind !== 'choice' || !item || a.options.length !== 4 || a.options.some((o) => toPlain(o.text).length > 9)) continue
+    if (a?.kind !== 'choice' || !item || a.options.length < 3 || a.options.some((o) => toPlain(o.text).length > 9)) continue
     const es = item.es.replace(/\.$/, '')
     return { script: lessonSection(sub), lesson: sub, title: `Completa: «${es}»`, prompt: fillBlank(item.jp, '＿＿'), gap: item.jp, ja: true, options: a.options.map((o) => ({ text: o.text, ja: true, correct: o.correct })), jp: fillBlank(item.jp, blankOf(item.jp)!), note: `significa «${es}».`, refs: a.refs }
   }
@@ -194,9 +195,9 @@ export const useXpInAir = () => air.use() ?? 0
 const setAir = (n: number) => { flying += n; air.set(flying) }
 
 /** Apunta la respuesta: un fallo va a Repaso, como en los tests (los de historia no, que no es temario), y un acierto da su experiencia en ese momento. Devuelve cómo hacerla llegar a la barra de nivel, una sola vez: volando desde un sitio de la pantalla o, sin él, ya. */
-export function answerPill({ refs, area }: Pill, ok: boolean, place: PillPlace): { /** Aciertos seguidos en los Reels, contando este */ run: number; send: (from?: Element) => void } {
+export function answerPill({ refs, area, history }: Pill, ok: boolean, place: PillPlace): { /** Aciertos seguidos en los Reels, contando este */ run: number; send: (from?: Element) => void } {
   const before = level(totalXp(getState())).lv
-  recordAnswer(refs, ok, false, [...new Set([...(area ? [area] : []), ...areasOf(refs)])], area)
+  recordAnswer(refs, ok, false, [...new Set([...(area ? [area] : []), ...areasOf(refs)])], area, !history)
   const run = place === 'reels' ? hits(ok) : 0, xp = !ok ? 0 : place === 'reels' ? REEL_XP + (run && run % RUN === 0 ? RUN_XP : 0) : PILL_XP
   if (ok) setAir(xp)
   addPillXp(xp)

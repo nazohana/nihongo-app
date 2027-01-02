@@ -6,6 +6,7 @@ import * as wanakana from 'wanakana'
 import raw from '../../content/kana.txt?raw'
 import { KANA, LOOKALIKES } from '../data/kana'
 import { shuffle } from './random'
+import { hardness } from './traps'
 
 export type Script = 'hira' | 'kata'
 export interface KanaText {
@@ -147,14 +148,14 @@ const near = (k: string, level: number): string[] => {
   return [...shuffle([...(LOOKALIKES[k] ?? []), ...[...swap, ...small].map((x) => (kata ? wanakana.toKatakana(x) : x))]), ...shuffle(row)]
     .filter((x) => x !== k && INFO.has(x) && kanaLevel(x) <= level && !/[をヲんンぢヂづヅ]/.test(x))
 }
-/** El mismo texto con un carácter cambiado por otro parecido, empezando por `focus`; si faltan, otros textos del mismo largo. */
+/** El mismo texto con un carácter cambiado por otro parecido, empezando por `focus` (no al bajar la dificultad, lib/traps.ts); si faltan, otros textos del mismo largo. */
 export function lookalikes(t: KanaText, focus: string, n = 3): { kana: string; romaji: string }[] {
   const seen = new Set([loose(t.romaji)])
   const out: { kana: string; romaji: string }[] = []
   const add = (kana: string, romaji: string) => { const key = loose(romaji); if (out.length < n && !seen.has(key)) { seen.add(key); out.push({ kana, romaji }) } }
   const spots = shuffle(t.units.map((u, i) => i).filter((i) => !t.units[i].fixed && INFO.has(t.units[i].k)))
     .sort((a, b) => +(t.units[b].k === focus) - +(t.units[a].k === focus))
-  for (let round = 0; round < 3 && out.length < n; round++) for (const i of spots) {
+  for (let round = 0; round < (hardness() < 0 ? 0 : 3) && out.length < n; round++) for (const i of spots) {
     const k = near(t.units[i].k, t.level)[round]
     if (!k) continue
     const units = t.units.map((u, j) => (j === i ? { ...u, k } : u))

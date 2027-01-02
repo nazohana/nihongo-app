@@ -133,7 +133,7 @@ export function Privacy({ onClose }: { onClose: () => void }) {
           <li>Tu correo. Si usas contraseña, Google la guarda cifrada y nadie puede leerla.</li>
           <li>Si entras con Google, también el nombre y la foto de tu cuenta de Google. Con tu nombre de pila se crea tu nombre del perfil, que puedes cambiar cuando quieras. La foto no se usa.</li>
           <li>Tu progreso: tests, aciertos, días de estudio, repaso, duelos, espíritus, perlas, lo que consigas en la tienda, y el nombre y el espíritu que elijas para tu perfil. Lleva un número al azar por cada dispositivo, para no contar dos veces lo mismo.</li>
-          <li>Lo que respondas si la app te pregunta por su dificultad, con la fecha y la nota de esos tests, para mejorarla.</li>
+          <li>Lo que respondas si la app te pregunta por su dificultad, con la fecha y tus últimos aciertos, para ajustarla a ti y mejorarla.</li>
           <li>Para el ranking, una copia de tu nombre y tu foto del perfil, tu nivel, tu experiencia y tu mejor racha del mes, y los identificadores al azar de tus enlaces de invitación, para que tus amigos y tú os veáis primero.</li>
           <li>Desde qué mes usas Nekongo; las invitaciones de amistad que envías y recibes, con su fecha y su respuesta, y los gestos que os enviáis, hasta que se ven. Si tienes algún amigo, también una copia de tus tres últimos tests, para él.</li>
           <li>Si entraste con la invitación de un amigo, un identificador al azar tuyo, otro suyo y la fecha.</li>

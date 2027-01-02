@@ -97,6 +97,9 @@
 .more-like h2 + p { margin: 10px 0 0; font-size: max(15px, calc(18px + var(--fs, 0px))); line-height: 1.35; text-wrap: balance; }
 .more-like-btns { display: grid; gap: 12px; width: 100%; max-width: 480px; }
 .more-like-btns .btn { width: 100%; margin: 0; }
+/* Tres respuestas cortas: una al lado de otra, para que quepan en cualquier móvil */
+.more-like-btns.row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.more-like-btns.row .btn { padding-inline: 4px; }
 .more-like-btns .btn:not(.secondary) { color: var(--ink); }
 .more-like .pill-over { justify-content: center; }
 /* La trama, a la mitad en todos y al mínimo detrás de frases con furigana o de letra pequeña, como en los tests (quiz-reel.css) */

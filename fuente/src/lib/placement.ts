@@ -10,6 +10,7 @@ import { Asked, draw, drawOne, grammarUnits, vocabUnits, type Unit } from './eng
 import { hasContent } from './lesson'
 import { minSigns, SIGN_KINDS } from './signs'
 import type { State } from './store'
+import { neutral } from './traps'
 import type { Activity } from './types'
 import { minPics } from './visual'
 
@@ -24,7 +25,8 @@ export const PLACEMENT_PICS = ['picToWord', 'wordToPic', 'picHear', 'picGap', 'p
 export const isNewcomer = (s: Pick<State, 'days' | 'answered' | 'xp'>) => !s.days.length && !s.answered && !s.xp
 
 /** `passed`: temas del principio por los que ya no se pregunta */
-export function placementTest(passed = 0): QuizSpec {
+export const placementTest = (passed = 0): QuizSpec => neutral(() => makeTest(passed))
+function makeTest(passed: number): QuizSpec {
   const topics = topicsOf('N5').slice(passed, passed + MODULES), length = topics.length * EACH, asked = new Asked()
   const spares: Record<string, Activity> = {}
   let pics = 0, signs = 0

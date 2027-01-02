@@ -6,6 +6,7 @@ import { visibleTopics } from './modules'
 import { withLetters } from './letters'
 import { buildExam, buildSubsTest } from './mix'
 import type { State } from './store'
+import { neutral } from './traps'
 import type { Subtopic, Topic } from './types'
 import { resume, unfinishedOf } from './unfinished'
 
@@ -34,7 +35,7 @@ export const topicTest = (topic: Topic, subs = topic.subtopics.filter(hasContent
   return { title: whole ? testName(topic) : topic.title, scope: topic.id, activities: lettered(topic.id, subs), completes: whole ? [topic.id] : [] }
 }
 /** Práctica gratis de un nivel entero. No desbloquea nada: eso es del Test JLPT. */
-export const appExam = (level: 'N5' | 'N4'): QuizSpec => ({ title: `Práctica ${level}`, scope: `exam-${level}`, activities: buildExam(level), completes: [], exam: level })
+export const appExam = (level: 'N5' | 'N4'): QuizSpec => ({ title: `Práctica ${level}`, scope: `exam-${level}`, activities: neutral(() => buildExam(level)), completes: [], exam: level })
 
 /** Las actividades solo se preparan al empezar (make) */
 export interface Lesson { title: string; make: () => QuizSpec }
