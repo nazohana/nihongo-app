@@ -6,17 +6,18 @@ import { groupsOf, KANA_TOPICS, kanaOf } from '../data/kanaRoute'
 import { TOPICS, topicsOf } from '../data/topics'
 import { TRAVEL } from '../data/topics/t00'
 import { VOCAB_CATS } from '../data/vocab'
+import { DRILLS, placeDrills } from './drills'
 import { SUB_BY_ITEM, VOCAB_BY_ID } from './engine'
 import { isLegend } from './legends'
 import { lessonSection, sectionName } from './pillTests'
-import { pick } from './random'
+import { pick, shuffle } from './random'
 import type { ReelFilter } from './reelFilters'
 import { getState } from './store'
 import { isTorii, toriiTopics } from './torii'
 import type { Activity, Example, ItemRef, KanaChar } from './types'
 
 /** `tags`: de qué es, y la primera decide su sección */
-export interface Theory { id: string; tags: string[]; title: string; text: string; examples: Example[]; /** Las letras que se enseñan, para tocarlas y oírlas */ letters?: KanaChar[] }
+export interface Theory { id: string; tags: string[]; title: string; text: string; examples: Example[]; /** Las letras que se enseñan, para tocarlas y oírlas */ letters?: KanaChar[]; /** Con qué se practica (lib/drills.ts) */ drill?: string }
 
 /** Una de cada tantas, contando la propia teoría. En los Reels, la primera sale antes */
 export const THEORY_EVERY = 8, THEORY_FIRST = 4
@@ -29,8 +30,8 @@ export function theories(): Theory[] {
   for (const line of raw.split('\n')) {
     if (!line.trim() || line.startsWith('//')) continue
     if (line[0] === '@') { tags = line.slice(1).trim().split(/\s+/); continue }
-    const [title, text, ...examples] = line.split('|').map((x) => x.trim())
-    all.push({ id: `${tags[0]}/${title}`, tags, title, text, examples: examples.map((x) => { const [jp, es] = x.split('='); return { jp, es } }) })
+    const [title, text, ...rest] = line.split('|').map((x) => x.trim()), examples = rest.filter((x) => x[0] !== '>')
+    all.push({ id: `${tags[0]}/${title}`, tags, title, text, drill: rest.find((x) => x[0] === '>')?.slice(1), examples: examples.map((x) => { const [jp, es] = x.split('='); return { jp, es } }) })
   }
   return all
 }
@@ -53,13 +54,15 @@ function sectionOf({ tags: [tag] }: Theory): string {
 const KEY = 'nihongo-teoria'
 const seen = (): string[] => { try { const x = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(x) ? x : [] } catch { return [] } }
 export const markTheory = ({ id }: Theory) => { try { localStorage.setItem(KEY, JSON.stringify([...seen().filter((x) => x !== id), id])) } catch { /* sin espacio: puede repetirse */ } }
-/** Una al azar, primero de las que no se han leído y después de las que hace más tiempo. De la primera lista que tenga alguna que no esté en `used` */
-function draw(tiers: Theory[][], used: Theory[]): Theory | undefined {
-  const read = seen(), list = tiers.map((t) => t.filter((x) => !used.includes(x))).find((t) => t.length)
-  if (!list) return
-  const fresh = list.filter((x) => !read.includes(x.id))
-  return pick(fresh.length ? fresh : [...list].sort((a, b) => read.indexOf(a.id) - read.indexOf(b.id)).slice(0, Math.ceil(list.length / 3)))
+/** En qué orden probar: al azar, primero las que no se han leído y después las que hace más tiempo. Lista a lista, sin las que están en `used` */
+function inOrder(tiers: Theory[][], used: Theory[]): Theory[] {
+  const read = seen()
+  return [...new Set(tiers.flatMap((t) => {
+    const list = shuffle(t.filter((x) => !used.some((y) => y.id === x.id))), old = list.filter((x) => read.includes(x.id)).sort((a, b) => read.indexOf(a.id) - read.indexOf(b.id)), few = Math.ceil(list.length / 3)
+    return [...list.filter((x) => !read.includes(x.id)), ...shuffle(old.slice(0, few)), ...old.slice(few)]
+  }))]
 }
+const draw = (tiers: Theory[][], used: Theory[]): Theory | undefined => inOrder(tiers, used)[0]
 const having = (ok: (tag: string) => boolean) => theories().filter((t) => t.tags.some(ok))
 
 /** La de un filtro de «Libre» */
@@ -84,8 +87,8 @@ export function letterNotes(id: string): Theory[] {
 const ofKana = (id: string) => [having((t) => groupsOf(id).includes(t)), having((t) => t.startsWith(id.startsWith('k01') ? 'hira' : 'kata'))]
 /** Las de una lección o, si ya han salido todas, las de su tema */
 const ofSub = (id: string) => [having((t) => t === id), having((t) => t.startsWith(id.slice(0, 3)))]
-/** Para una carta de la Ruta */
-export const stepTheory = (id: string, used: Theory[]) => letterNotes(id).find((x) => !used.some((y) => y.id === x.id)) ?? draw(/^k\d/.test(id) ? ofKana(id) : isTorii(id) ? [ofTopics(toriiTopics(id))] : ofSub(id), used)
+/** Para una carta de la Ruta, en el orden en que probar. Las letras de la lección, lo primero */
+export const stepTheories = (id: string, used: Theory[]) => [...letterNotes(id).filter((x) => !used.some((y) => y.id === x.id)), ...inOrder(/^k\d/.test(id) ? ofKana(id) : isTorii(id) ? [ofTopics(toriiTopics(id))] : ofSub(id), used)]
 const ofTopics = (topics: { id: string }[]) => having((t) => topics.some((x) => t.startsWith(x.id)))
 
 /** De lo que más se pregunta: las lecciones, categorías y alfabetos de sus actividades. Lo que sale suelto, de relleno, no cuenta */
@@ -118,15 +121,28 @@ function ofTest({ scope, activities, mission, comic, exam }: QuizSpec): Theory[]
 const measures = (s: QuizSpec) => !!(s.placement || s.jlpt || s.duel)
 /** Con menos preguntas no hay sitio en medio */
 const SHORTEST = 4
-/** Los de un test, repartidos entre sus preguntas: nunca delante de la primera, salvo las letras de una lección de las rutas 1 y 2 ni detrás de la última. `at`: la pregunta que va detrás */
-export function testTheory(spec: QuizSpec): { at: number; note: Theory }[] {
-  const total = spec.activities.length
-  if (measures(spec) || spec.ended || total < SHORTEST) return []
-  const n = Math.max(1, Math.floor(total / (THEORY_EVERY - 1))), tiers = ofTest(spec), out: { at: number; note: Theory }[] = letterNotes(spec.scope).map((note) => ({ at: 0, note }))
+/** Lo que no practica la lengua: sus fichas solo cuentan algo del tema, así que detrás va lo que ya lleve el test */
+const tells = ({ scope, mission, comic, activities }: QuizSpec) => !!mission || !!comic || isLegend(scope) || activities.some((a) => a.kind === 'song')
+/** Las fichas de un test, repartidas entre sus preguntas: nunca delante de la primera, salvo las letras de una lección de las rutas 1 y 2, ni detrás de la última. `at`: la pregunta que va detrás. Y las preguntas, con las dos que siguen a cada ficha practicando lo que explica (lib/drills.ts): si no puede ser con una ficha, se pone otra. En uno a medias, lo respondido no se toca. En Repaso no se cambia ninguna pregunta, solo su orden */
+export function withTheory(spec: QuizSpec): { activities: Activity[]; notes: { at: number; note: Theory }[] } {
+  let activities = spec.activities
+  const total = activities.length
+  if (measures(spec) || spec.ended || total < SHORTEST) return { activities, notes: [] }
+  const n = Math.max(1, Math.floor(total / (THEORY_EVERY - 1))), tiers = ofTest(spec), notes: { at: number; note: Theory }[] = letterNotes(spec.scope).map((note) => ({ at: 0, note }))
+  const { saved } = spec, from = saved?.results.some(Boolean) ? saved.idx + 1 : 0, busy = new Set<number>()
   for (let i = 0; i < n; i++) {
-    const at = Math.round((total * (i + 1)) / (n + 1))
-    const note = at < total ? draw(tiers, out.map((x) => x.note)) : undefined
-    if (note && !out.some((x) => x.at === at)) out.push({ at, note })
+    const at = Math.min(Math.round((total * (i + 1)) / (n + 1)), total - DRILLS)
+    if (at < Math.max(1, from) || busy.has(at)) continue
+    const list = inOrder(tiers, notes.map((x) => x.note))
+    if (tells(spec)) { if (list[0]) notes.push({ at, note: list[0] }); continue }
+    for (const note of list) {
+      const next = placeDrills(activities, at, note, spec.scope, (k) => k >= from && !saved?.results[k] && !busy.has(k), !!spec.review)
+      if (!next) continue
+      activities = next
+      notes.push({ at, note })
+      for (let k = at; k < at + DRILLS; k++) busy.add(k)
+      break
+    }
   }
-  return out
+  return { activities, notes }
 }

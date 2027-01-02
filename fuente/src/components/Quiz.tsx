@@ -68,7 +68,7 @@ import { pick } from '../lib/random'
 import { CHEER, PRAISE, SHOWN, SHOWN_GAME } from './MiniPill'
 import { SunRays } from './SunRays'
 import { SwipeUp } from './SwipeUp'
-import { testTheory } from '../lib/theory'
+import { withTheory } from '../lib/theory'
 import { romajiGivesAway } from '../lib/romaji'
 import { readingOf, withRomaji } from '../lib/sayRomaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
@@ -129,7 +129,9 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   /** Del resultado a esas pantallas y, tras la última, fuera del test: entonces salen los premios */
   const leave = () => { if (after.at + 1 < after.steps.length) setAfter({ ...after, at: after.at + 1 }); else onExit() }
   const noAlt = (list: Activity[]) => list.map((x) => (needsEars(x) && x.alt ? x.alt : x))
-  const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? spec.activities.map((x, i) => (spec.saved?.results[i] ? x : noAlt([x])[0])) : spec.activities))
+  /** Párrafos que solo se leen, entre dos preguntas: ni se responden ni cuentan para nada. `at`: la pregunta que va detrás. Las dos siguientes practican lo que explican */
+  const [{ activities: first, notes }] = useState(() => withTheory(spec))
+  const [acts, setActs] = useState<Activity[]>(() => (isAudioOff() ? first.map((x, i) => (spec.saved?.results[i] ? x : noAlt([x])[0])) : first))
   const audioOff = useAudioOff()
   const romaji = useContext(RomajiOn)
   const saved = spec.saved
@@ -144,7 +146,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   /** Experiencia antes y después del test; fija, aunque luego llegue una sincronización */
   const [gained, setGained] = useState<{ from: number; to: number; boost?: 2 | 3; prized?: true; seconds: number }>({ from: 0, to: 0, seconds: 0 })
   /** Las preguntas con su audio y el tema de cada una en la prueba de nivel. Cambian si alguna se sustituye por otra. */
-  const [plan, setPlan] = useState({ acts: spec.activities, topics: spec.placement })
+  const [plan, setPlan] = useState({ acts: first, topics: spec.placement })
   /** Pregunta de la que se está avisando */
   const [flag, setFlag] = useState<number | null>(null)
   /** Sube al sustituir una pregunta, para montar la nueva desde cero */
@@ -159,8 +161,6 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const [waiting, setWaiting] = useState<number | null>(spec === pendingTest ? spec.saved!.seconds : null)
   const [sharing, setSharing] = useState(false)
   useView(ending, 'Tests', 'Resultado')
-  /** Párrafos que solo se leen, entre dos preguntas: ni se responden ni cuentan para nada. `at`: la pregunta que va detrás */
-  const [notes] = useState(() => testTheory(spec))
   /** El que se está leyendo; null, ninguno. Mientras, `view` ya es la pregunta que va detrás */
   const [note, setNote] = useState<number | null>(notes[0]?.at === 0 && !spec.saved?.results.some(Boolean) ? 0 : null)
   useEffect(() => {
