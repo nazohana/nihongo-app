@@ -25,7 +25,7 @@
 /* Tres respuestas, en una fila cuando caben */
 @media (min-width: 720px) { .quiz-body:has(> .manga-stage) .talk-options:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); } }
 /* Botón secundario: solo el trazo, sin relleno ni sombra */
-.as-reel .btn.line, .as-reel .btn.line:active { border: 2px solid var(--cream); background: none; box-shadow: none; color: var(--cream); }
+:is(.as-reel, .mini-pill) .btn.line, :is(.as-reel, .mini-pill) .btn.line:active { border: 2px solid var(--cream); background: none; box-shadow: none; color: var(--cream); }
 @media (max-height: 700px) { .manga-jp { font-size: max(15px, calc(18px + var(--fs, 0px))); } .manga-dots { margin-top: 4px; } }
 /* Al corregir: el guion entero con su traducción, en papel */
 .manga-script { margin-top: 12px; padding: 14px 16px; border: var(--border); border-radius: 16px; background: var(--card); color: var(--ink); }
@@ -33,6 +33,18 @@
 .manga-script .manga-who { grid-column: 1 / -1; max-width: none; color: var(--paper-muted); }
 .manga-script .manga-es { grid-column: 1 / -1; margin: 0; color: var(--paper-muted); font-size: max(12px, calc(16px + var(--fs, 0px))); }
 .manga-script .manga-sound { text-align: left; padding-bottom: 10px; color: var(--paper-muted); }
+/* ---- En un reel (MiniPill.tsx): la página llena lo que queda entre el título y los botones ---- */
+.mini-pill .manga-read { display: flex; flex-direction: column; height: 100%; text-align: center; }
+.mini-pill.full .manga-read h2 { font-size: min(28px, 7.4cqw); line-height: 1.14; }
+.manga-room { flex: 1; display: grid; place-items: center; min-height: 0; margin-top: 8px; container-type: size; }
+.manga-room .manga-stage { height: min(100cqh, 100cqw * 4 / 3); margin: 0; }
+.mini-pill .manga-line { text-align: left; }
+.mini-pill .manga-line .mini-play { position: static; box-sizing: border-box; display: grid; place-items: center; width: 36px; height: 36px; margin: 0; padding: 0; opacity: 1; border: 2px solid var(--ink); border-radius: 50%; background: #ffedb0; color: var(--ink); }
+.mini-pill .manga-line rt { color: inherit; }
+.mini-pill .manga-read .story-nav { position: static; width: 100%; max-width: 480px; margin: 12px auto 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.mini-pill .manga-read .story-nav::before, .mini-pill .manga-read .story-nav::after { content: none; }
+.mini-pill .pill-text .manga-stage { flex: none; height: calc(min(40vh, 110cqw) * var(--sq, 1)); margin-top: 14px; }
+.mini-pill .manga-again { align-self: center; width: auto; margin: 12px auto 0; padding: 8px 18px; }
 /* ---- A pantalla completa ---- */
 .manga-open { position: absolute; right: 0; bottom: 0; width: 44px; height: 44px; padding: 6px; background: none; }
 .manga-open svg { display: block; width: 32px; height: 32px; padding: 6px; border-radius: 50%; background: rgb(0 0 0 / .8); box-shadow: 0 0 0 2px #fff; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }

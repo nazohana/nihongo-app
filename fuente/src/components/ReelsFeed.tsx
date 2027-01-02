@@ -264,7 +264,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
       <ReelsTabs mode={mode} seen={seen} onChoose={(m) => choose(m)} picked={picked} onPick={toggle} {...progress} />
       <DayGoal seen={seen} />
       {/* Ya respondida, su «Sigue deslizando» lo dice */}
-      {idle && !items[now]?.stop && !answered.has(items[now]?.id) && <p className="feed-hint">Desliza para pasar al siguiente</p>}
+      {idle && !items[now]?.stop && !items[now]?.pill?.manga && !answered.has(items[now]?.id) && <p className="feed-hint">Desliza para pasar al siguiente</p>}
       {/* Igual que la de la zona en la Ruta */}
       <button className={`zone-bar feed-bar ${back ? 'on' : ''}`} inert={!back} onClick={() => restart()}>
         <img src="./icons/reels.webp" alt="" />

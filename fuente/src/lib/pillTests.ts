@@ -9,6 +9,7 @@ import { coverAct, coverKind } from './covers'
 import { toPlain } from './furigana'
 import { gameFor, gameSub, travelGame } from './games'
 import { lessonPrices } from './locks'
+import { mangaById, mangaFor } from './mangas'
 import { focusOf } from './mix'
 import { visibleTopics } from './modules'
 import type { Pill } from './pill'
@@ -75,9 +76,15 @@ function gamePill(a: Extract<Activity, { kind: 'game' }>, script: string, lesson
   if (!a.list && size(a.prompt) > GAME_TEXT) return
   return { act: a, test: true, game: a, script, lesson, ja: true, ...(a.list ? { title: a.label } : { title: a.prompt, titleJa: true as const }), prompt: '', options: [], jp: '', note: a.explanation, refs: a.refs }
 }
+/** Un manga: se lee en el propio reel, paso a paso, y solo se hace su primera pregunta */
+function mangaPill(a: Extract<Activity, { kind: 'manga' }>): Pill {
+  const ask = a.steps[0]
+  return { act: { ...a, steps: [ask] }, manga: a.manga, test: true, script: `Manga · ${mangaById(a.manga)!.title}`, title: ask.q, prompt: '', ja: false, stack: true, options: ask.options.map((o) => ({ text: o.text, ja: false, correct: !!o.correct })), jp: '', note: ask.why, refs: a.refs }
+}
 /** La actividad hecha mini pill; undefined si no es de elegir o no cabe en una pantalla */
 export function toPill(a: Activity | null | undefined, script: string, lesson?: Subtopic): Pill | undefined {
   if (a?.kind === 'game') return gamePill(a, script, lesson)
+  if (a?.kind === 'manga') return mangaPill(a)
   if (a?.kind !== 'choice' || a.lines || a.clip || a.panel || a.passage || a.options.length < 3 || a.options.length > 4) return
   // La frase de completar trae la respuesta entre corchetes. El hueco no se parte entre dos líneas
   const prompt = a.hidePrompt ? '' : a.prompt.replace(/\[[^\]]*\]/g, '＿\u2060＿'), pics = !!a.options[0].img, ja = a.promptLang === 'ja' || /^[一-龯]/.test(prompt)
@@ -155,5 +162,6 @@ export const TESTS = {
   escucha: () => (isAudioOff() ? undefined : Math.random() < .5 ? inLesson('grammar', ['listen']) : first(vocabUnits(knownWords((w) => size(w.jp) <= 9)), ['listen'], 'Vocabulario')),
   // Unas veces toca escribir en vez de elegir: entonces, otra
   vineta: () => { const subs = knownLessons(); for (let i = 0; i < TRIES; i++) { const p = subs.length ? toPill(storyFor(focusOf(subs)), STORIES) : undefined; if (p) return p } },
+  manga: () => { const subs = knownLessons(); return subs.length ? toPill(mangaFor(focusOf(subs)), '') : undefined },
   viaje: () => { const p = first(grammarUnits(topicsOf('viaje').flatMap((t) => t.subtopics).filter((s) => s.id.startsWith(TRAVEL))), ['picSay', 'toPic', 'say'], TRAVEL_NAME); return p && { ...p, romaji: true as const } },
 }

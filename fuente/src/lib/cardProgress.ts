@@ -37,7 +37,8 @@ export function answerCard(step: Step, result: Result, seconds = 0, activity?: A
   if (activity) {
     const same = JSON.stringify(activity), left = activities.map((_, i) => i).filter((i) => i >= idx)
     let at = left.find((i) => JSON.stringify(activities[i]) === same)
-    if (at === undefined) { at = left.find((i) => !['choice', 'game'].includes(activities[i].kind)) ?? idx; activities[at] = activity }
+    // De un manga, en los Reels solo se hace una pregunta: ocupa el sitio del mismo
+    if (at === undefined) { at = left.find((i) => { const x = activities[i]; return x.kind === 'manga' && activity.kind === 'manga' && x.manga === activity.manga }) ?? left.find((i) => !['choice', 'game'].includes(activities[i].kind)) ?? idx; activities[at] = activity }
     ;[activities[idx], activities[at]] = [activities[at], activities[idx]]
   }
   const results = [...saved.results]

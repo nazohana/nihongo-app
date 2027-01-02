@@ -15,7 +15,9 @@ import { GameAct, GameFoot, GameTitle } from './GameAct'
 import type { Result } from './Quiz'
 import { SwipeUp } from './SwipeUp'
 import { Icon, Xp } from './ui'
+import { mangaById } from '../lib/mangas'
 import { Listen } from './Listen'
+import { lastStep, MangaStage, MangaSteps } from './MangaAct'
 import { Panels, Pic } from './VisualActs'
 import { contextOf, hasJa, hideWordTip, markable, Words } from './Words'
 import './mini-pill.css'
@@ -62,6 +64,10 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
   const [pill, setPill] = useState(() => first ?? newPill(place))
   const [answer, setAnswer] = useState<Answer | null>(null)
   const [done, setDone] = useState(false)
+  /** El manga que se lee antes de la pregunta, y por dónde va; `asking`: ya se ha leído */
+  const manga = pill.manga ? mangaById(pill.manga)! : undefined, [step, setStep] = useState(0), [asking, setAsking] = useState(false), toRead = !!manga && !asking
+  const turn = (dir: 1 | -1) => { stopSpeaking(); hideWordTip(); if (step + dir > lastStep(manga!)) setAsking(true); else if (step + dir >= 0) setStep(step + dir) }
+  useEffect(() => (manga && on ? stopSpeaking : undefined), [on])
   const box = useRef<HTMLElement>(null), [foot, setFoot] = useState<HTMLElement | null>(null)
 
   const romaji = useContext(RomajiOn)
@@ -77,7 +83,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
   // En los reels, el titular va lo más grande que quepa, hasta el título grande del sistema
   useLayoutEffect(() => {
     const el = box.current!
-    if (place !== 'reels') return
+    if (place !== 'reels' || toRead) return
     const ask = el.querySelector<HTMLElement>('.pill-ask')!, text = el.querySelector<HTMLElement>('.pill-text')!, h2 = text.querySelector('h2')!
     const over = () => ask.scrollHeight > ask.clientHeight + 1 || h2.scrollWidth > h2.clientWidth + 1
     // Un minijuego: el titular baja hasta que el dibujo cabe casi entero; si ni así, se encoge el dibujo
@@ -133,7 +139,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
     let on = true
     document.fonts?.ready.then(() => on && fit())
     return () => { on = false; watch.disconnect() }
-  }, [pill, romaji])
+  }, [pill, romaji, toRead])
 
   /** Otra pregunta en la misma tarjeta */
   const renew = () => { setAnswer(null); setDone(false); setPill(newPill(place)) }
@@ -143,7 +149,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
     const ok = game ? game.ok : pill.options[i].correct, scene = place === 'reels' ? reelScene(ok, closesRun(ok)) : sceneOf(ok ? pick(['contento', 'animado']) : 'triste')
     loadScene(scene)
     if (ok) playPrize('acierto')
-    onAnswer?.(game ?? { ok, pick: i, explanation: ok ? undefined : pill.act?.explanation })
+    onAnswer?.(game ?? { ok, pick: i, ...(manga && { order: [`${i}`] }), explanation: ok ? undefined : pill.act?.explanation })
     setAnswer({ i, game, ok, scene, title: pick(ok ? PRAISE : CHEER), ...answerPill(pill, ok, place) })
   }
   useEffect(() => {
@@ -173,14 +179,21 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
   const { test, images, game } = pill, long = !!pill.lesson || (test && toPlain(pill.prompt).length > (pill.ja ? 7 : 12)), pics = !!pill.options[0]?.img, rich = pill.words || pill.lesson || test
   return (
     <RomajiOn value={(romaji || !!pill.romaji) && !(away === 'always' || (away && !answer))}>
-    <section ref={box} tabIndex={-1} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${test ? 'test' : pill.history || pill.lesson ? 'history' : ''} ${pill.lesson ? 'lesson' : ''} ${pill.phrase ? 'phrase' : ''} ${game ? 'gaming' : pill.prompt || images || pill.speak ? '' : 'solo'} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern(pill)} aria-label="Pregunta rápida">
-      <div className="pill-ask" inert={done}>
+    <section ref={box} tabIndex={-1} className={`mini-pill ${place === 'reels' ? 'full' : ''} ${test ? 'test' : pill.history || pill.lesson ? 'history' : ''} ${pill.lesson ? 'lesson' : ''} ${pill.phrase ? 'phrase' : ''} ${game ? 'gaming' : pill.prompt || images || manga || pill.speak ? '' : 'solo'} ${done ? 'done' : ''}`} style={place === 'reels' ? undefined : pillPattern(pill)} aria-label="Pregunta rápida">
+      {toRead && <div className="manga-read">
+        <p className="pill-over"><span>Manga</span><span className="pill-prize"><Xp n={REEL_XP} sign="+" /></span></p>
+        <h2>{manga.title}</h2>
+        <div className="manga-room"><MangaStage m={manga} step={step} reading onGo={turn} /></div>
+        <MangaSteps one m={manga} step={step} onGo={turn} />
+      </div>}
+      {!toRead && <div className="pill-ask" inert={done}>
         <div className="pill-text">
           <p className="pill-over"><span>{pill.script}</span><span className="pill-prize"><Xp n={place === 'reels' ? REEL_XP : PILL_XP} sign="+" /></span></p>
           <h2 lang={pill.titleJa ? 'ja' : undefined}>{pill.titleJa ? <><Words text={pill.title} revealed={!!answer} ctx={{ jp: pill.title, es: pill.act?.means?.[0].es ?? '' }} />{game && <button className="mini-play" onClick={() => speak(pill.title)} aria-label="Escuchar"><Icon name="audio" size={20} /></button>}</> : game?.list ? <GameTitle a={game} /> : pill.lesson || test ? <Es text={pill.title} /> : pill.title}</h2>
           {game && <div className="pill-game"><div className="pill-paper"><GameFoot value={foot}>
             {foot && <GameAct a={game} bare result={answer?.game ?? null} onAnswer={(ok, _refs, _text, wrong, _remind, extra) => choose(-1, { ok, explanation: wrong, ...extra })} />}
           </GameFoot></div></div>}
+          {manga && <><MangaStage m={manga} step={manga.cells.length} reading={false} />{!answer && <button className="btn line manga-again" onClick={() => { setStep(0); setAsking(false) }}>Volver a leer</button>}</>}
           {images && <Panels images={images} focus={pill.focus} />}
           {pill.speak && <Listen of={[pill.speak]} onPlay={() => speak(pill.speak!)} onSlow={() => speak(pill.speak!, .55)} />}
           {pill.prompt && <div className={`pill-sign ${long ? 'long' : ''}`} lang={pill.ja ? 'ja' : undefined} style={{ '--n': signLength(pill) } as CSSProperties}>{tappable(pill) ? <Words text={pill.gap ?? pill.prompt} blank={pill.gap && '＿\u2060＿'} secret={!answer && isAsked(pill)} revealed={!!answer} ctx={sentence(pill)} /> : pill.prompt.includes('{') || (test && pill.ja) ? <Ja text={pill.prompt} /> : pill.prompt}</div>}
@@ -192,7 +205,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
             return <button key={i} className={`card ${o.ja ? 'ja' : ''} ${rich ? 'word' : ''} ${mark ?? ''}`} lang={o.ja ? 'ja' : undefined} disabled={!!answer} onClick={() => choose(i)}>{o.img ? <><Pic id={o.img} alt={o.caption} />{o.caption && <span>{o.caption}</span>}</> : rich && o.ja ? <Ja text={o.text} /> : test ? <Es text={o.text} /> : o.text}</button>
           })}
         </div>}
-      </div>
+      </div>}
       <div className="pill-end" role="status">
         {done && answer && <>
           <Animo scene={answer.scene} loops={3} />
