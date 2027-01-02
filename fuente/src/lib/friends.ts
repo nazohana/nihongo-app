@@ -97,15 +97,18 @@ const PER_QUERY = 15
 
 const FRESH_MS = 60_000
 let at = 0
+/** Quien me invitó, según la última vez que se miró. Consta al recibir las perlas de bienvenida, a veces segundos después de crear la cuenta: entonces no se espera a FRESH_MS, o su invitación no saldría hasta volver a abrir la app */
+let inviter: string | undefined
 /** Al salir de la cuenta */
-export function forgetFriends() { session = undefined; at = 0; saved = blank(); set({}) }
+export function forgetFriends() { session = undefined; at = 0; inviter = undefined; saved = blank(); set({}) }
 
 /** Se llama al sincronizar */
 export async function syncFriends(db: Firestore, uid: string, born?: string) {
   session = { db, uid, born }
   if (saved.uid !== uid) { at = 0; saved = blank(); set({ uid }) }
-  if (Date.now() - at < FRESH_MS) return
-  at = Date.now()
+  const by = inviteLinks(getState().pearls).by?.de
+  if (Date.now() - at < FRESH_MS && by === inviter) return
+  at = Date.now(); inviter = by
   try {
     await befriendInviter(db, uid)
     await refresh()
