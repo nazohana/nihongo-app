@@ -8,7 +8,6 @@ import { TRAVEL } from '../data/topics/t00'
 import { VOCAB_CATS } from '../data/vocab'
 import { SUB_BY_ITEM, VOCAB_BY_ID } from './engine'
 import { isLegend } from './legends'
-import { pausesOf } from './pauses'
 import { lessonSection, sectionName } from './pillTests'
 import { pick } from './random'
 import type { ReelFilter } from './reelFilters'
@@ -119,14 +118,13 @@ function ofTest({ scope, activities, mission, comic, exam }: QuizSpec): Theory[]
 const measures = (s: QuizSpec) => !!(s.placement || s.jlpt || s.duel)
 /** Con menos preguntas no hay sitio en medio */
 const SHORTEST = 4
-/** Los de un test, repartidos entre sus preguntas: nunca delante de la primera, salvo las letras de una lección de las rutas 1 y 2, ni detrás de la última, ni donde ya hay una pausa. `at`: la pregunta que va detrás */
+/** Los de un test, repartidos entre sus preguntas: nunca delante de la primera, salvo las letras de una lección de las rutas 1 y 2 ni detrás de la última. `at`: la pregunta que va detrás */
 export function testTheory(spec: QuizSpec): { at: number; note: Theory }[] {
   const total = spec.activities.length
   if (measures(spec) || spec.ended || total < SHORTEST) return []
-  const n = Math.max(1, Math.floor(total / (THEORY_EVERY - 1))), pauses = pausesOf(total), tiers = ofTest(spec), out: { at: number; note: Theory }[] = letterNotes(spec.scope).map((note) => ({ at: 0, note }))
+  const n = Math.max(1, Math.floor(total / (THEORY_EVERY - 1))), tiers = ofTest(spec), out: { at: number; note: Theory }[] = letterNotes(spec.scope).map((note) => ({ at: 0, note }))
   for (let i = 0; i < n; i++) {
-    let at = Math.round((total * (i + 1)) / (n + 1))
-    while (pauses.includes(at)) at++
+    const at = Math.round((total * (i + 1)) / (n + 1))
     const note = at < total ? draw(tiers, out.map((x) => x.note)) : undefined
     if (note && !out.some((x) => x.at === at)) out.push({ at, note })
   }

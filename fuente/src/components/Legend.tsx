@@ -10,7 +10,7 @@ export function LegendReader({ scope, onExit, onDone }: { scope: string; onExit:
   // Que al correr el papel el dibujo siguiente ya esté
   useEffect(() => { pages.forEach((_, i) => { new Image().src = legendPic(legend, i + 1) }) }, [])
   return (
-    <PageReader scroll title={title} count={pages.length + 1} next="Continuar" last="Ver las preguntas" onExit={onExit} onDone={onDone} render={(i) => (
+    <PageReader scope={scope} scroll title={title} count={pages.length + 1} next="Continuar" last="Ver las preguntas" onExit={onExit} onDone={onDone} render={(i) => (
       <div className="legend">
         {i === 0 && <header className="legend-head"><span>{KIND_NAME[kind]}</span><h1>{title}</h1><p lang="ja"><Ja text={jp} /></p></header>}
         {pages[i] ? <>

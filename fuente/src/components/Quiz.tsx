@@ -58,12 +58,10 @@ import { Listen } from './Listen'
 import { LatePics } from './LatePics'
 import { loadNext } from '../lib/net'
 import { VoiceTip, countVoiceTip } from './VoiceHelp'
-import { Gambare } from './Gambare'
 import { Theory } from './Theory'
 import { FlagButton, ReportSheet } from './Report'
 import { showSnack } from './Snackbar'
-import { layerOf, pauseAnimo, reelScene, resultAnimo, sceneMs, sceneOf, streakAnimo, type Scene } from '../lib/animos'
-import { pausesOf } from '../lib/pauses'
+import { layerOf, reelScene, resultAnimo, sceneMs, sceneOf, streakAnimo, type Scene } from '../lib/animos'
 import { RUN } from '../lib/pill'
 import { pick } from '../lib/random'
 import { CHEER, PRAISE, SHOWN, SHOWN_GAME } from './MiniPill'
@@ -152,16 +150,6 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const [swaps, setSwaps] = useState(0)
   const a = acts[view]
   const total = acts.length
-  /** Los de la Ruta pasan de una pregunta a otra en vertical, como los Reels: la página entera, con su trama y por detrás de la barra de arriba */
-  const tall = !!patternOf(spec.scope) || isTorii(spec.scope)
-  const head = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    const el = head.current
-    if (!el) return
-    const watch = new ResizeObserver(() => el.parentElement!.style.setProperty('--quiz-head', `${el.offsetHeight}px`))
-    watch.observe(el)
-    return () => watch.disconnect()
-  }, [])
   /** El test ya está guardado y la pantalla de resultado está entrando */
   const [ending, setEnding] = useState(false)
   /** Gato del resultado, al azar */
@@ -170,9 +158,6 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const [waiting, setWaiting] = useState<number | null>(spec === pendingTest ? spec.saved!.seconds : null)
   const [sharing, setSharing] = useState(false)
   useView(ending, 'Tests', 'Resultado')
-  /** Pausa abierta, con el espíritu. La pregunta siguiente ya es la actual, así que al salir y volver no se repite. */
-  const [pause, setPause] = useState<{ scene: Scene; at: number } | null>(null)
-  const pauses = useMemo(() => pausesOf(spec.placement ? spec.activities.length : total), [total])
   /** Párrafos que solo se leen, entre dos preguntas: ni se responden ni cuentan para nada. `at`: la pregunta que va detrás */
   const [notes] = useState(() => testTheory(spec))
   /** El que se está leyendo; null, ninguno. Mientras, `view` ya es la pregunta que va detrás */
@@ -187,12 +172,6 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const here = note === null ? pageOf(view) : notes[note].at + note
   const turn = (i: number) => { setView(i); const k = notes.findIndex((n) => n.at === i); if (k >= 0) setNote(k) }
   const prev = () => { const k = note === null ? noteAt(here - 1) : -1; if (k >= 0) setNote(k); else { setNote(null); setView(view - 1) } }
-  /** Última pausa que ya ha salido */
-  const paused = useRef(-1)
-  const resume = () => {
-    start.current += Date.now() - pause!.at // la pausa no cuenta en el tiempo del test
-    setPause(null)
-  }
   /** Cuenta para la dificultad de cada persona, y sus preguntas cambian con ella (lib/difficulty.ts) */
   const tuned = !spec.jlpt && !spec.exam && !spec.placement && !spec.duel
   const swap = (a: Activity, more: Parameters<typeof swapFor>[2]) => (tuned ? swapFor(a, acts, more) : neutral(() => swapFor(a, acts, more)))
@@ -304,12 +283,6 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     }
     if (spare || idx + 1 < total) {
       setIdx(idx + 1); turn(idx + 1)
-      const done = pauses.indexOf(idx + 1)
-      // En la Ruta ya sale el espíritu en cada respuesta: sin pausas
-      if (!tall && done > paused.current) {
-        paused.current = done
-        setPause({ scene: sceneOf(pauseAnimo(results.slice(0, idx + 1).map((r) => !!r?.ok), total, !!spec.placement), done), at: Date.now() })
-      }
       return
     }
     const seconds = Math.round((Date.now() - start.current) / 1000)
@@ -371,9 +344,9 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const there = here?.id === spec.scope ? pointNow(getState()) : undefined
     const to = totalXp(getState()), days = streakOf(getState())
     // En la prueba de nivel es normal no saber mucho: ahí nadie se entristece
-    setScene(sceneOf(spec.placement ? 'animado' : resultAnimo((score / total) * 100, { exam: !!spec.exam, before: earlier }), pauses.length))
+    setScene(sceneOf(spec.placement ? 'animado' : resultAnimo((score / total) * 100, { exam: !!spec.exam, before: earlier }), 0))
     // Subir de nivel siempre es una fiesta; si falta algo, el espíritu espera contento
-    const up = level(to).lv > level(from).lv, goal = sceneOf(up ? 'euforico' : 'contento', pauses.length + 1)
+    const up = level(to).lv > level(from).lv, goal = sceneOf(up ? 'euforico' : 'contento', 1)
     if (to > from) loadScene(goal)
     if (up) loadPrize('nivel')
     const steps: AfterStep[] = [
@@ -454,7 +427,6 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const mute = needsEars(a) && !result && <button className="link cant-hear" onClick={cantHear}>No puedo escuchar</button>
     return (
       <RomajiOn key={swaps} value={romaji && !(away === 'always' || (away && !result))}>
-        {past && !tall && <p className="reviewing">Revisando la pregunta {i + 1} · desliza o pulsa «Seguir» para volver</p>}
         <ActBody past={past} fit={!result}>
           <ActHead a={a} scope={spec.scope} result={result} />
           {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} result={result} mute={mute} onAnswer={answer} />}
@@ -473,26 +445,24 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
           {!result && !past && <LatePics onSwap={skipPics} />}
           {a.kind === 'talk' && mute}
         </ActBody>
-        {result && tall && <Cheer key={`${result.fixed}`} a={a} result={result} means={meaningOf(a)} past={past} run={i - results.slice(0, i + 1).findLastIndex((r) => !r?.ok)} onNext={next} onFlag={() => setFlag(i)} />}
-        {result && !tall && <Feedback fresh={!past} a={a} result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total && !spare ? 'Ver resultado' : 'Siguiente'} onNext={next} onFlag={() => setFlag(i)} />}
+        {result && <Cheer key={`${result.fixed}`} a={a} result={result} means={meaningOf(a)} past={past} run={i - results.slice(0, i + 1).findLastIndex((r) => !r?.ok)} onNext={next} onFlag={() => setFlag(i)} />}
       </RomajiOn>
     )
   }
 
   return (
-    <div className={`quiz ${ending ? '' : 'as-reel'} ${tall ? 'tall' : ''} ${ending && !jlptLevel ? 'sunny' : ''}`} style={ending ? undefined : tall ? { ...back, '--trama': back.backgroundImage } as CSSProperties : back}>
-      <header ref={head} className={`quiz-head ${ending ? 'ending' : ''}`}>
+    <div className={`quiz ${ending ? '' : 'as-reel'} ${ending && !jlptLevel ? 'sunny' : ''}`} style={ending ? undefined : back}>
+      <header className={`quiz-head ${ending ? 'ending' : ''}`}>
         <button className="icon-btn" onClick={ending ? onExit : exit} aria-label="Salir">✕</button>
         <div className="bar"><div style={{ width: `${(plan.topics ? placementBar(plan.topics, ending ? total : idx) : idx / total) * 100}%` }} /></div>
         <span className="muted">{note === null ? view + 1 : view}{!spec.placement && `/${total}`}</span>
       </header>
       {spec.duel && !ending && <DuelBar id={spec.duel} hits={score} answered={results.filter(Boolean).length} total={total} />}
       <ExamHelp value={!!spec.exam}>
-        <Pager tall={tall} view={here} pages={pages} paused={!!pause || flag !== null} canPrev={here > 0 && !ending} canNext={(note !== null || !!results[view]) && !ending} onMove={(dir) => (dir > 0 ? next() : prev())} render={page} />
+        <Pager view={here} pages={pages} paused={flag !== null} canPrev={here > 0 && !ending} canNext={(note !== null || !!results[view]) && !ending} hint={note === null && !results[view] && !ending && waiting === null ? 'Responde para pasar a la siguiente' : undefined} onMove={(dir) => (dir > 0 ? next() : prev())} render={page} />
       </ExamHelp>
       {flag !== null && <ReportSheet onPick={(kind) => report(flag, kind)} onClose={closeFlag} />}
       {leaving && <SaveAsk spec={spec} done={results.filter(Boolean).length} total={total} onCancel={() => setLeaving(false)} onExit={onExit} />}
-      {pause && <Gambare tall={tall} scene={pause.scene} onClose={resume} />}
       {after.at >= 0 && <AfterTest key={after.at} step={after.steps[after.at]} onClose={leave} onRate={rate} onRoute={onRoute} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
       {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}
@@ -563,7 +533,7 @@ function useMeaning(a: Activity, means: Meaning[], said: string) {
 }
 
 /**
- * En la Ruta, al responder, lo mismo que en los Reels (MiniPill.tsx): se ve un momento la corrección y el espíritu ocupa el sitio de la pregunta, con la explicación y, si se ha fallado, la banderita. Al acabar su animación pasa solo a la siguiente.
+ * Al responder, lo mismo que en los Reels (MiniPill.tsx): se ve un momento la corrección y el espíritu ocupa el sitio de la pregunta, con la explicación y, si se ha fallado, la banderita. Al acabar su animación pasa solo a la siguiente.
  * `past`: se está volviendo a ver. `big`: cierra otras RUN seguidas, con otra música.
  */
 function Cheer({ a, result, means, past, run, onNext, onFlag }: { a: Activity; result: Result; means: Meaning[]; past: boolean; /** Aciertos seguidos en este test, contando este */ run: number; onNext: () => void; onFlag: () => void }) {
@@ -617,48 +587,6 @@ function Cheer({ a, result, means, past, run, onNext, onFlag }: { a: Activity; r
       </div>
       {done && <SwipeUp />}
     </section>
-  )
-}
-
-function Feedback({ a, result, means, label, fresh, onNext, onFlag }: { /** Es la pregunta en curso, no una ya pasada */ fresh: boolean; a: Activity; result: Result; means: Meaning[]; label: string; onNext: () => void; onFlag: () => void }) {
-  const active = usePageActive()
-  const btn = useRef<HTMLButtonElement>(null), box = useRef<HTMLElement>(null)
-  // La pregunta se aparta justo lo que ocupa el mensaje (quiz-reel.css)
-  useLayoutEffect(() => {
-    const el = box.current!, pane = el.parentElement!
-    const watch = new ResizeObserver(() => pane.style.setProperty('--said', `${el.offsetHeight}px`))
-    watch.observe(el)
-    // Recién respondida, lo corregido no puede quedar debajo del mensaje. La conversación y la canción se colocan solas
-    const t = fresh ? setTimeout(() => {
-      const body = pane.querySelector<HTMLElement>('.quiz-body')!, seen = body.querySelector('.options:not(.match-cards), .match-pics') ?? body.lastElementChild!
-      const low = seen.getBoundingClientRect().bottom - (body.getBoundingClientRect().bottom - el.offsetHeight - 16)
-      if (low > 0 && !body.querySelector('.talk, .lyrics')) body.scrollBy({ top: low, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-    }, 280) : 0
-    return () => { clearTimeout(t); watch.disconnect(); pane.style.removeProperty('--said') }
-  }, [])
-  useEffect(() => { if (active) btn.current?.focus({ preventScroll: true }) }, [active])
-  const said = result.remind?.join(' ') ?? (result.ok ? result.note ?? '' : `${result.picked ?? ''} ${result.explanation ?? ''}`)
-  const { ro, meaning } = useMeaning(a, means, said)
-  const flag = !result.ok && <FlagButton onClick={onFlag} />
-  return (
-    <footer ref={box} className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
-      {result.remind ? (
-        <div>
-          <strong>¡Recuerda!</strong>
-          <ul className="remind-list">{result.remind.map((r, i) => <li key={i}><Ja text={ro(r)} /></li>)}</ul>
-          {meaning}
-          {flag}
-        </div>
-      ) : <div>
-        <strong>{result.ok ? '¡Correcto!' : 'No es correcto'}</strong>
-        {!result.ok && result.picked && <p className="why"><Ja text={ro(result.picked)} /></p>}
-        {!result.ok && result.explanation && <p><Ja text={ro(result.explanation)} /></p>}
-        {result.ok && result.note && <p className="note"><Ja text={ro(result.note)} /></p>}
-        {meaning}
-        {flag}
-      </div>}
-      <button ref={btn} className="btn primary" onClick={onNext}>{label}</button>
-    </footer>
   )
 }
 

@@ -17,7 +17,6 @@
 .listen-slow img { width: 34px; height: auto; }
 @media (prefers-reduced-motion: reduce) { .listen-cap { transition: none !important; } }
 /* Al corregir, deja sitio a la explicación */
-.quiz-pane:has(> .feedback) .listen { --d: 118px; }
 .listen-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 22px; }
 /* En pantallas bajas no quedan pegados a las respuestas */
 .quiz-body > .listen { padding-bottom: 8px; }
