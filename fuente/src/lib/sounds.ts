@@ -261,10 +261,22 @@ export async function playLayer(name: Layer) {
   } catch { /* sin conexión y sin guardar: solo suena el taiko */ }
 }
 
-/** Pantalla de acierto: un trocito de fiesta con taiko, palmadas y gritos (scripts/fiesta.py); si es un momento especial (`big`), la música de subir de nivel. Devuelve cómo cortarla */
-export const playWin = (big?: boolean) => playClips([big ? [FILES.nivel!, .1, .8] : ['./sounds/fiesta.m4a', .1, .8]])
-/** Pantalla de fallar: kotsuzumi, flauta y una voz que grita «¡ooh!» (scripts/fallo.py). Devuelve cómo cortarlo */
-export const playFail = () => playClips([['./sounds/fallo.m4a', .1, .9]])
+/** Lo que suena en una pantalla de acierto o de fallo, y cuánto dura en ms (con los .1 s que tarda en entrar) */
+export interface Tune { file: string; ms: number; volume: number }
+/** Nueve músicas de acertar (scripts/aciertos.py): obon, taiko, y shamisen y koto */
+const WINS: [string, number][] = [['obon-1', 4900], ['obon-2', 4900], ['obon-3', 5100], ['taiko-1', 4200], ['taiko-2', 4700], ['taiko-3', 4300], ['cuerda-1', 4500], ['cuerda-2', 4600], ['cuerda-3', 4300]]
+let bag: typeof WINS = [], last = ''
+/** La que toca: salen todas, al azar, antes de repetir, y nunca la misma dos veces seguidas. En un acierto especial (`big`), la de subir de nivel. Si se ha fallado, kotsuzumi, flauta y una voz de teatro noh (scripts/fallo.py) */
+export function pickTune(good: boolean, big?: boolean): Tune {
+  if (!good) return { file: './sounds/fallo.m4a', ms: 3400, volume: .9 }
+  if (big) return { file: FILES.nivel!, ms: VICTORY_MS, volume: .8 }
+  if (!bag.length) bag = [...WINS].sort(() => Math.random() - .5)
+  const i = Math.max(0, bag.findIndex(([name]) => name !== last)), [[name, ms]] = bag.splice(i, 1)
+  last = name
+  return { file: `./sounds/acierto/${name}.m4a`, ms, volume: .8 }
+}
+/** La hace sonar. Devuelve cómo cortarla */
+export const playTune = ({ file, volume }: Tune) => playClips([[file, .1, volume]])
 
 type Clip = [file: string, /** Segundos de espera */ wait: number, volume: number]
 /** Grabaciones que van juntas, al compás de una animación que empieza ya */

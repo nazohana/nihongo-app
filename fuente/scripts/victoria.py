@@ -28,8 +28,8 @@ SHOUTS = [(5, .15, 55), (6, .15, 55), (7, .17, 55), (8, 1.35, 57)]
 VOICES = [(40, 3, 1, 0, 60), (21, 3, .9, 0, 60), (52, 3, .9, 0, 60), (65, 2, .8, 12, 69)]
 
 
-def play(program, events, bends=()):
-    """events: (segundo, duración, nota, fuerza 0-1); bends: (segundo, semitonos)"""
+def play(program, events, bends=(), channel=0):
+    """events: (segundo, duración, nota, fuerza 0-1); bends: (segundo, semitonos). Canal 9: percusión, un instrumento por nota"""
     mid = mido.MidiFile(ticks_per_beat=1000)
     track = mido.MidiTrack(); mid.tracks.append(track)
     msgs = [(0, mido.Message('program_change', program=program)), (0, mido.Message('control_change', control=91, value=0)), (0, mido.Message('control_change', control=93, value=0))]
@@ -38,7 +38,7 @@ def play(program, events, bends=()):
     msgs += [(t, mido.Message('pitchwheel', pitch=int(np.clip(s / 2 * 8191, -8191, 8191)))) for t, s in bends]
     now = 0
     for t, m in sorted(msgs, key=lambda x: (x[0], x[1].type != 'note_off')):
-        tick = round(t * 2000); track.append(m.copy(time=tick - now)); now = tick
+        tick = round(t * 2000); track.append(m.copy(time=tick - now, channel=channel)); now = tick
     with tempfile.TemporaryDirectory() as d:
         mid.save(f'{d}/a.mid')
         subprocess.run(['fluidsynth', '-niq', '-g', '.7', '-r', str(SR), '-F', f'{d}/a.wav', FONT, f'{d}/a.mid'], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

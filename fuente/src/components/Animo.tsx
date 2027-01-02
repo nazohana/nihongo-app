@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { ANIMOS, FACES, FACE_SHEET, moveOf, SHEETS, type Beat, type Fx, type FxKind, type Move } from '../data/animos'
 import { moodImg } from '../data/spirits'
 import type { Scene } from '../lib/animos'
-import { playFail, playWin } from '../lib/sounds'
+import { pickTune, playTune } from '../lib/sounds'
 import './animo.css'
 
 /*
@@ -149,7 +149,7 @@ const LATE_MS = 250
 
 /** `loops`: cuántas veces se repite como mucho; las largas, menos, para que pare hacia los 10 segundos. Al acabar se queda quieto en su postura de reposo (`still`). Sin él, no para. */
 /** `until`: cuándo se acaba la música, en ms. No empieza ningún gesto más después: acaba el que esté haciendo y se queda quieto. */
-/** `score`: es la pantalla de haber acertado o fallado, y suena una cosa u otra (playWin, playFail). `big`: el acierto es especial, y lleva otra música. `drum`: falso si la pantalla ya pone el taiko. `quiet`: está montado, pero no a la vista. */
+/** `score`: es la pantalla de haber acertado o fallado, y suena una cosa u otra (pickTune), y el espíritu se queda quieto al acabar la música, aunque esté sin sonido. `big`: el acierto es especial, y lleva otra música. `drum`: falso si la pantalla ya pone el taiko. `quiet`: está montado, pero no a la vista. */
 /** `stay`: ya estaba en pantalla, así que no entra desde un lado. */
 export function Animo({ scene, loops, until, stay, drum = true, score, big, quiet }: { scene: Scene; drum?: boolean; score?: boolean; big?: boolean; quiet?: boolean; loops?: number; until?: number; stay?: boolean }) {
   const src = sceneImg(scene)
@@ -163,14 +163,15 @@ export function Animo({ scene, loops, until, stay, drum = true, score, big, quie
     return () => { on = false; clearTimeout(timer) }
   }, [src]) // eslint-disable-line react-hooks/exhaustive-deps
   const good = ANIMOS[scene.animo].good, sounds = score && !(good && !drum), heard = useRef(false)
+  const [tune] = useState(() => (sounds ? pickTune(good, big) : undefined))
   // Una sola vez, aunque la animación se repita o se vuelva a esta pantalla; al salir de ella se calla
   useEffect(() => {
     if (quiet || heard.current || !sounds) return
-    const stop = good ? playWin(big) : playFail()
+    const stop = playTune(tune!)
     return () => { heard.current = true; stop() }
   }, [src, quiet])
   const face = scene.id && late === src
-  return <Acted key={face ? 'cara' : src} scene={face ? { ...scene, id: undefined } : scene} loops={loops} until={until} stay={stay} wait={!face && here !== src && !ready.has(src)} />
+  return <Acted key={face ? 'cara' : src} scene={face ? { ...scene, id: undefined } : scene} loops={loops} until={tune?.ms ?? until} stay={stay} wait={!face && here !== src && !ready.has(src)} />
 }
 
 /** wait: aún sin su dibujo; ocupa su sitio, pero no se ve */
