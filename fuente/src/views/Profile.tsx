@@ -31,7 +31,10 @@ export function ProfileTab({ start, badges, setBadges, friends, setFriends, onRa
   const [terms, setTerms] = useState(false)
   /** Al volver de un apartado se ve lo que lo abrió, no el principio de Perfil */
   const opener = useRef('')
-  const closePart = () => { opener.current = part === 'tests' ? '.all-tests' : '.profile-parts'; setPart(null) }
+  const closePart = () => { opener.current = part !== 'tests' ? '.profile-parts' : calendar ? '.cal-tests' : '.all-tests'; setPart(null) }
+  /** El mes que se ve en el calendario; al cerrarlo, otra vez el actual */
+  const [month, setMonth] = useState('')
+  useEffect(() => { if (!calendar) setMonth('') }, [calendar])
   useEffect(() => {
     if (part || !opener.current) return
     document.querySelector(opener.current)?.scrollIntoView({ block: 'center' })
@@ -53,12 +56,12 @@ export function ProfileTab({ start, badges, setBadges, friends, setFriends, onRa
   useBack(!!part, closePart)
 
   if (shop) return <ShopView start={start} at={typeof shop === 'string' ? shop : undefined} onBack={() => setShop(false)} />
-  if (calendar) return <StudyCalendar start={start} onShop={() => setShop(SAVER_PLACE)} onBack={() => setCalendar(false)} />
+  if (part) return <ProfilePart id={part} onBack={closePart} />
+  if (calendar) return <StudyCalendar start={start} month={month} setMonth={setMonth} onTests={() => setPart('tests')} onShop={() => setShop(SAVER_PLACE)} onBack={() => setCalendar(false)} />
   if (friends) return <FriendsView onBack={() => setFriends(false)} />
   if (badges) return <BadgesView onBack={() => setBadges(false)} />
 
   if (review) return <ReviewView start={start} onBack={() => setReview(false)} />
-  if (part) return <ProfilePart id={part} onBack={closePart} />
 
   const feed = () => setShop(FOOD_PLACE)
   return (

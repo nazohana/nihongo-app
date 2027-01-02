@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { StartQuiz } from '../App'
 import { adherence, longestStreak } from '../lib/badges'
 import { Ja } from '../lib/furigana'
@@ -9,7 +9,7 @@ import { useToday } from '../lib/today'
 import { monthCells, monthLabel } from '../lib/year'
 import { Notice } from './Notice'
 import { Sheet } from './Sheet'
-import { Header, Icon } from './ui'
+import { Chev, Header, Icon } from './ui'
 import './calendar.css'
 
 const WEEK = [['L', 'lunes'], ['M', 'martes'], ['X', 'miércoles'], ['J', 'jueves'], ['V', 'viernes'], ['S', 'sábado'], ['D', 'domingo']]
@@ -39,10 +39,10 @@ export function StreakChip({ onClick }: { onClick: () => void }) {
 }
 
 /**
- * Un calendario por mes, del primero en que se estudió al actual. Se abre en el actual.
+ * El calendario de un mes, con flechas para pasar del primero en que se estudió al actual. Se abre en el actual; `month` lo guarda quien la abre, para volver al mismo desde el histórico de tests.
  * Punto naranja: día de la racha actual. Punto azul: día que mantuvo un protector, en esta racha o en una anterior. Punto verde: día de estudio. Hay tantos de cada color como dice la leyenda.
  */
-export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onShop: () => void; onBack: () => void }) {
+export function StudyCalendar({ start, month: chosen, setMonth, onTests, onShop, onBack }: { start: StartQuiz; month: string; setMonth: (m: string) => void; onTests: () => void; onShop: () => void; onBack: () => void }) {
   const studied = useStore((s) => s.days)
   const { days: done, saved } = useDone()
   const today = useToday()
@@ -53,14 +53,15 @@ export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onS
   const shielded = useMemo(() => new Set([...saved, ...streak].filter((d) => !counted.has(d) && (streak.has(d) || d !== CHANGE_DAY))), [saved, streak, counted])
   const first = [...studied, ...done].reduce((a, b) => (b < a ? b : a), today)
   const months = monthsBetween(first, today)
+  const at = months.includes(chosen) ? months.indexOf(chosen) : months.length - 1, month = months[at]
+  const cells = monthCells(month.slice(0, 4), +month.slice(5) - 1)
+  const label = `${monthLabel(+month.slice(5) - 1)} ${month.slice(0, 4)}`
   const adh = useMemo(() => adherence(studied, today), [studied, today])
   const longest = useMemo(() => longestStreak({ days: done, saved }), [done, saved])
   const state = useStore((s) => s)
   const lesson = useMemo(() => nextLesson(state), [state])
   const shields = useStore(protectors)
   const [info, setInfo] = useState(false)
-  const end = useRef<HTMLDivElement>(null)
-  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [])
 
   return (
     <div className="page study-cal">
@@ -72,32 +73,33 @@ export function StudyCalendar({ start, onShop, onBack }: { start: StartQuiz; onS
           {shielded.size > 0 && <li><i className="cal-dot saved" aria-hidden />Protegido</li>}
         </ul>
       </div>
-      {months.map((month) => {
-        const cells = monthCells(month.slice(0, 4), +month.slice(5) - 1)
-        const label = `${monthLabel(+month.slice(5) - 1)} ${month.slice(0, 4)}`
-        return (
-          <section key={month} className="cal-month" aria-label={label}>
-            <h2>{label}<small>{plural(cells.filter((d) => d && study.has(d)).length)}</small></h2>
-            <div className="cal-grid cal-week" aria-hidden>{WEEK.map(([l, name]) => <span key={name}>{l}</span>)}</div>
-            <ol className="cal-grid">
-              {cells.map((d, i) => d
-                ? (
-                  <li key={d} className={`${d === today ? 'today' : ''} ${d > today || d < first ? 'out' : ''}`} aria-current={d === today ? 'date' : undefined}>
-                    {+d.slice(8)}
-                    <span className="cal-dots">
-                      {shielded.has(d)
-                        ? <i className="cal-dot saved"><span className="sr-only">, protegido</span></i>
-                        : streak.has(d) && <i className="cal-dot streak"><span className="sr-only">, racha</span></i>}
-                      {study.has(d) && <i className="cal-dot"><span className="sr-only">, estudiado</span></i>}
-                    </span>
-                  </li>
-                )
-                : <li key={i} role="presentation" />)}
-            </ol>
-          </section>
-        )
-      })}
-      <div className="cal-end" ref={end}>
+      <div className="cal-nav">
+        <button className="icon-btn" disabled={at <= 0} onClick={() => setMonth(months[at - 1])} aria-label="Mes anterior">‹</button>
+        <h2 aria-live="polite">{label}<small>{plural(cells.filter((d) => d && study.has(d)).length)}</small></h2>
+        <button className="icon-btn" disabled={at >= months.length - 1} onClick={() => setMonth(months[at + 1])} aria-label="Mes siguiente">›</button>
+      </div>
+      <section className="cal-month" aria-label={label}>
+        <div className="cal-grid cal-week" aria-hidden>{WEEK.map(([l, name]) => <span key={name}>{l}</span>)}</div>
+        <ol className="cal-grid">
+          {cells.map((d, i) => d
+            ? (
+              <li key={d} className={`${d === today ? 'today' : ''} ${d > today || d < first ? 'out' : ''}`} aria-current={d === today ? 'date' : undefined}>
+                {+d.slice(8)}
+                <span className="cal-dots">
+                  {shielded.has(d)
+                    ? <i className="cal-dot saved"><span className="sr-only">, protegido</span></i>
+                    : streak.has(d) && <i className="cal-dot streak"><span className="sr-only">, racha</span></i>}
+                  {study.has(d) && <i className="cal-dot"><span className="sr-only">, estudiado</span></i>}
+                </span>
+              </li>
+            )
+            : <li key={i} role="presentation" />)}
+        </ol>
+      </section>
+      <div className="cal-end">
+        <button className="list-item cal-tests" onClick={onTests}>
+          <Icon name="examen" size={36} /><span className="li-main"><span className="li-title">Ver tests realizados</span></span><Chev />
+        </button>
         {adh.total > 0 && (
           <div className="cal-kpis">
             <p><b>{adh.pct}%</b>Adherencia<small>{adh.total === 1 ? 'Has estudiado el último día.' : `${adh.done} de los últimos ${adh.total} días.`}</small></p>
