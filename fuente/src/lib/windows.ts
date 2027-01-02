@@ -7,7 +7,7 @@ export const MAX = 2
 const REST_MS = 30 * 60_000
 const KEY = 'nihongo-ventanas'
 
-interface Visit { /** Última vez que se vio la app */ at: number; /** Las que ya han salido */ shown: string[]; /** No caben más noticias */ full?: boolean; /** Pestañas de la barra de abajo cuyo icono ya ha saltado */ hops?: string[] }
+interface Visit { /** Última vez que se vio la app */ at: number; /** Las que ya han salido */ shown: string[]; /** No caben más noticias */ full?: boolean; /** Animaciones de una sola vez que ya han salido */ hops?: string[] }
 
 export function visit(now = Date.now()): Visit {
   try {
@@ -28,7 +28,7 @@ export function shown(id: string, last = false) {
 }
 /** Si ya se ha visto en esta visita, sin apuntar nada */
 export const hopped = (id: string) => !!visit().hops?.includes(id)
-/** Si es la primera vez en esta visita que se toca esa pestaña de la barra de abajo, o que se ve otra animación de una sola vez; lo apunta */
+/** Si es la primera vez en esta visita que se ve una animación de una sola vez; lo apunta */
 export function firstHop(tab: string) {
   const v = visit(), hops = v.hops ?? []
   if (hops.includes(tab)) return false

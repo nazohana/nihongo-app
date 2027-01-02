@@ -368,21 +368,19 @@ h2 .ico, h3 .ico { margin: -4px 6px 0 0; }
 .tab-icon { display: grid; place-items: center; width: 46px; height: 28px; border-radius: 4px; transition: background .12s; }
 .tab-icon .ico { width: 28px; height: 28px; }
 .tabbar button.active { color: var(--ink); }
-/* La sección en la que se está: una carta con su icono y su nombre, centrada en la barra sin contar los 8px libres de abajo ni el margen del sistema, con el aro dorado del nivel actual y de la carta actual de la Ruta, y su sombra. Mide 66 × 58px (56 de ancho en el móvil), lo más alta que puede ser para que el aro y la sombra quepan enteros por abajo; icono y nombre van en proporción */
-.tabbar { position: relative; z-index: 5; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+/* La sección en la que se está: una carta con su icono y su nombre, centrada en la barra sin contar los 8px libres de abajo ni el margen del sistema, con el aro dorado del nivel actual y de la carta actual de la Ruta, y su sombra. Mide 72 × 64px (62 de ancho en el móvil). Solo crecen la carta y el icono, desde sus pies: el nombre no cambia de tamaño ni de sitio */
+.tabbar { position: relative; z-index: 5; padding-bottom: max(11px, 8px + env(safe-area-inset-bottom)); /* sin margen del sistema, 11: lo que ocupan el aro y la sombra */ }
 /* La caja de la barra sube 28px, transparentes y sin tocar, y pisa la pantalla: así cabe entera la carta activa. Si la carta se sale de la caja, el iPad la dibuja por debajo de la pantalla y se corta. El fondo y la raya los pinta ::before, debajo de esos 28px */
 .tabbar { margin-top: -28px; padding-top: 30.5px; padding-inline: calc(max(0px, 50vw - 384px) + 4px); border-top: 0; background: none; pointer-events: none; will-change: transform; }
 .tabbar::before { content: ''; position: absolute; z-index: -1; inset: 28px 0 0; border-top: 2.5px solid var(--ink); background: var(--bg); pointer-events: auto; }
 .tabbar button { pointer-events: auto; }
 .tabbar button { isolation: isolate; }
-.tabbar button.active::before { content: ''; position: absolute; z-index: -1; top: -3.5px; bottom: -1px; left: 50%; translate: -50% 0; box-sizing: border-box; width: min(66px, 100% - 2px); border: 2.5px solid var(--ink); border-radius: 13px; background: #fffdf8; box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
-.tabbar button.active .tab-icon { translate: 0 -1.25px; }
-.tabbar button.active .tab-icon + span { translate: 0 .25px; font-size: 10px; }
-.tabbar button.active { --art-scale: 1.11; }
-.tabbar button.active .ico { scale: var(--art-scale); }
+.tabbar button.active::before { content: ''; position: absolute; z-index: -1; top: -6.5px; bottom: -4px; left: 50%; translate: -50% 0; box-sizing: border-box; width: 72px; border: 2.5px solid var(--ink); border-radius: 13px; background: #fffdf8; box-shadow: 0 0 0 3px #ffd84d, 0 0 0 5px var(--ink), 2px 2px 0 5px var(--ink); }
+.tabbar button.active { --art-scale: 1.22; }
+.tabbar button.active .ico { scale: var(--art-scale); transform-origin: 50% 100%; }
 /* El aviso, más pequeño y a la altura de los pies del icono, para no tapar el nombre */
-.tabbar .badge { top: calc(8px + 4px * var(--art-scale, 1)); left: calc(8px + 12px * var(--art-scale, 1)); min-width: 16px; height: 16px; padding: 0 3px; border-width: 1.5px; font-size: 10px; }
-@media (max-width: 480px) { .tabbar button.active::before { width: min(56px, 100% - 8px); } }
+.tabbar .badge { top: 12px; left: calc(8px + 12px * var(--art-scale, 1)); min-width: 16px; height: 16px; padding: 0 3px; border-width: 1.5px; font-size: 10px; }
+@media (max-width: 480px) { .tabbar button.active::before { width: min(62px, 100% - 3px); } }
 @media (max-width: 359px) { .tabbar button .tab-icon + span { font-size: 10px; } }
 /* Norma: la página de un detalle (ruta, lección, categoría, alfabeto, producto) lleva la clase `detail`, y mientras se ve no hay barra. Las listas y las portadas sí la tienen */
 .app:has(> .content:not([hidden]) > .page.detail) > .tabbar { display: none; }
