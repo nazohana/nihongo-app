@@ -195,7 +195,7 @@ export function MiniPill({ place, first, on, onAnswer, onEnd, onLesson }: { /** 
       </div>
       <div className="pill-end" role="status">
         {done && answer && <>
-          <Animo scene={answer.scene} loops={3} />
+          <Animo scene={answer.scene} loops={3} fail quiet={place === 'reels' && !on} />
           <div className="pill-says">
             <h2>{answer.title}</h2>
             {!!answer.run && <Run n={answer.run} />}
