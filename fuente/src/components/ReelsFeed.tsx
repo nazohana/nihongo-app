@@ -7,7 +7,7 @@ import { patternOf, pillPattern } from '../lib/pattern'
 import { closesRun, feedPill, REEL_XP, type Pill } from '../lib/pill'
 import { pointNow, type Step } from '../lib/route'
 import type { ReelFilter } from '../lib/reelFilters'
-import { cardPills, trialStep, reelsMode, saveReelsMode, zoneName, type ReelsMode } from '../lib/routeReels'
+import { cardFor, cardPills, trialStep, reelsMode, saveReelsMode, zoneName, type ReelsMode } from '../lib/routeReels'
 import { claimTopicOmamori, giveDayPiece, piecesOf } from '../lib/pearls'
 import { shouldAsk, type Area } from '../lib/skills'
 import { stepTheory, theoryOf, THEORY_EVERY, THEORY_FIRST, type Theory as TheoryNote } from '../lib/theory'
@@ -222,16 +222,19 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
   /** El mismo de la Ruta: al abrirlo ya toca la carta siguiente */
   const openGift = () => { claimTopicOmamori(card.current.step!.topic.id); restart() }
 
+  /** Devuelve por dónde va la carta de la Ruta, si en «Libre» ha contado para ella */
   const answer = (x: FeedItem, result: Result, area?: Area) => {
     count(result.ok)
     const { trial } = x.pill!, hard = getState().tune.step
-    if (mode === 'libre' && trial && trialStep(getState(), true)?.id === trial.id) card.current = { step: trial, ...cardNow(trial) }
-    if (mode === 'ruta' || (trial && card.current?.step === trial)) {
-      const c = card.current, last = answerCard(c.step!, { ...result, ...(result.ok && { paid: REEL_XP }) }, Math.min(120, Math.round((Date.now() - since.current) / 1000)), x.pill!.act)
+    // Aunque sea una de cada cien: lo que se responde en «Libre» de la carta que toca también la llena
+    const own = mode === 'ruta' ? undefined : trial && trialStep(getState(), true)?.id === trial.id ? trial : cardFor(getState(), x.pill!)
+    if (own) card.current = { step: own, ...cardNow(own) }
+    if (mode === 'ruta' || own) {
+      const c = card.current, last = answerCard(c.step!, { ...result, ...(result.ok && { paid: REEL_XP }) }, Math.min(120, Math.round((Date.now() - since.current) / 1000)), x.pill!.act ?? x.pill!.from)
       c.done++
       if (mode === 'ruta') setProgress({ done: c.done, total: c.total })
       // Detrás de la última ya no hay más de esta carta
-      if (last) { ended.current = true; setTried(false); setItems((all) => [...all.slice(0, all.indexOf(x) + 1), stop('hecha')]); setAnswered((all) => new Set(all).add(x.id)); return }
+      if (last) { ended.current = true; setTried(false); setItems((all) => [...all.slice(0, all.indexOf(x) + 1), stop('hecha')]); setAnswered((all) => new Set(all).add(x.id)); return own && { done: c.done, total: c.total } }
     }
     setAnswered((all) => new Set(all).add(x.id))
     // La respuesta se apunta justo después de esto (choose, en MiniPill.tsx)
@@ -242,6 +245,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
       if (mode === 'ruta' || !area || picked.length || !shouldAsk(getState(), area)) return
       setItems((all) => { const i = all.indexOf(x); return i < 0 || all[i + 1]?.ask || all[i + 1]?.note ? all : [...all.slice(0, i + 1), { id: `${made++}`, ask: area }, ...all.slice(i + 1)] })
     })
+    return own && { done: card.current.done, total: card.current.total }
   }
   /** Lo que venía detrás se vuelve a sortear, ya con lo que se ha pedido */
   const redraw = (x: FeedItem) => {
