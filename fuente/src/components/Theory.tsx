@@ -11,7 +11,7 @@ const Mixed = ({ text }: { text: string }) => (text.includes('{') ? <Ja text={te
  * Un párrafo de teoría con dos ejemplos, entre dos preguntas: solo se lee y se pasa de largo, sin nada que elegir. En los Reels se desliza hacia arriba; en los tests, de lado.
  * onNext: en los tests. El aviso de abajo también se puede tocar, para quien use teclado, ratón o lector de pantalla.
  */
-export function Theory({ note, section, on, onNext }: { note: Note; /** Encima del título, si no es la suya */ section?: string; /** Es la que se ve */ on: boolean; onNext?: () => void }) {
+export function Theory({ note, zone, on, onNext }: { note: Note; /** La de la carta de la Ruta */ zone?: string; /** Es la que se ve */ on: boolean; onNext?: () => void }) {
   const box = useRef<HTMLElement>(null)
   useEffect(() => { if (on) markTheory(note) }, [on, note])
   // La letra, lo más grande que quepa sin deslizar
@@ -30,7 +30,7 @@ export function Theory({ note, section, on, onNext }: { note: Note; /** Encima d
   return (
     <section ref={box} className={`theory ${onNext ? 'in-test' : ''}`} aria-label="Teoría">
       <div className="theory-body">
-        <p className="theory-over">{section ?? theorySection(note)}</p>
+        <p className="theory-over">{theorySection(note, zone)}</p>
         <h2><Mixed text={note.title} /></h2>
         <p className="theory-text"><Mixed text={note.text} /></p>
         <ul>{note.examples.map((x) => <li key={x.jp}><b lang="ja"><Words text={x.jp} revealed ctx={x} /></b><span><Mixed text={x.es} /></span></li>)}</ul>

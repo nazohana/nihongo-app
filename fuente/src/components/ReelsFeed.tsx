@@ -7,7 +7,7 @@ import { patternOf, pillPattern } from '../lib/pattern'
 import { closesRun, feedPill, REEL_XP, type Pill } from '../lib/pill'
 import { pointNow, type Step } from '../lib/route'
 import type { ReelFilter } from '../lib/reelFilters'
-import { cardPills, reelsMode, saveReelsMode, sectionOf, type ReelsMode } from '../lib/routeReels'
+import { cardPills, reelsMode, saveReelsMode, zoneName, type ReelsMode } from '../lib/routeReels'
 import { claimTopicOmamori, giveDayPiece, piecesOf } from '../lib/pearls'
 import { shouldAsk, type Area } from '../lib/skills'
 import { stepTheory, theoryOf, THEORY_EVERY, THEORY_FIRST, type Theory as TheoryNote } from '../lib/theory'
@@ -249,7 +249,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
           )
           if (x.note) return (
             <section key={key} {...props} className={`feed-item reel ${on ? 'on' : ''}`} style={(mode === 'ruta' && patternOf(card.current.step!.id)) || pillPattern({ lesson: true })}>
-              {near && <div className="reel-in" inert={!on}><Theory note={x.note} on={on && seen} section={mode === 'ruta' ? sectionOf(card.current.step!) : undefined} /></div>}
+              {near && <div className="reel-in" inert={!on}><Theory note={x.note} on={on && seen} zone={mode === 'ruta' ? zoneName(card.current.step!) : undefined} /></div>}
             </section>
           )
           const { pill } = x, { lesson } = pill, own = mode === 'ruta' && patternOf(card.current.step!.id)

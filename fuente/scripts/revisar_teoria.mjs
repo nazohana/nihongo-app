@@ -23,7 +23,7 @@ const bare = (t) => t.tags.some((x) => x.startsWith('kanji')) || /^(Adjetivo|〜
 for (const t of list) {
   if (ids.has(t.id)) bad(t.id, 'repetida'); ids.add(t.id)
   for (const x of t.tags) if (!valid.has(x)) bad(t.id, 'etiqueta desconocida:', x)
-  if (!theorySection(t)) bad(t.id, 'sin sección')
+  if (/undefined|· $/.test(theorySection(t))) bad(t.id, 'sin sección')
   if (t.examples.length !== 2 || t.examples.some((e) => !e.jp || !e.es)) bad(t.id, 'tiene que llevar dos ejemplos')
   const plain = t.text.replace(/\{[^}]*\}/g, '')
   if (plain.length < 60 || plain.length > 230) bad(t.id, plain.length, 'letras')

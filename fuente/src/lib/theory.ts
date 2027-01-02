@@ -39,8 +39,9 @@ const isN4 = (tag: string) => /^t(1[4-9]|2\d)/.test(tag)
 const onlyN4 = (t: Theory) => { const topics = t.tags.filter((x) => /^t\d\d/.test(x)); return topics.length > 0 && topics.every(isN4) }
 
 const NAMES: Record<string, string> = { escucha: 'Escucha', historia: 'Historia y cultura', cultura: 'Cultura japonesa', cancion: 'Canciones', expresion: 'Expresiones', adjetivos: 'Adjetivos', verbos: 'Verbos', contadores: 'Contadores' }
-/** Su sección, encima del título, como en las preguntas */
-export function theorySection({ tags: [tag] }: Theory): string {
+/** Encima del título: que es teoría, para que se vea que no hay nada que hacer, y de qué. `zone`: en una carta de la Ruta, su zona */
+export const theorySection = (t: Theory, zone?: string) => (zone ? `${zone} · Teoría` : `Teoría · ${sectionOf(t).split(' · ').pop()}`)
+function sectionOf({ tags: [tag] }: Theory): string {
   if (tag.startsWith(TRAVEL)) return 'Frases para viajar'
   if (tag.startsWith('voc-')) return sectionName('Vocabulario', VOCAB_CATS.find((c) => c.id === tag.slice(4))?.title)
   const script = { hira: 'Hiragana', kata: 'Katakana', kanj: 'Kanji' }[tag.slice(0, 4)], sub = TOPICS.flatMap((t) => t.subtopics).find((s) => s.id === tag)
