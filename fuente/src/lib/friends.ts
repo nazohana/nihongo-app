@@ -5,7 +5,8 @@
  *   perfiles/<uid>         desde cuándo es usuario; lo ve cualquiera que tenga cuenta
  *   actividad/<uid>        sus tres últimos tests; solo los ven sus amigos, y solo se publica si tiene alguno
  * El nombre, la foto y los resultados del mes salen de su entrada del ranking, que ya ven todos.
- * Una invitación se manda desde el ranking o sola, al crear la cuenta quien entró con el enlace de alguien (befriendInviter). A quien manda una que se rechaza no se le dice: sigue viendo «Invitación enviada».
+ * Una invitación se manda desde el ranking o sola, entre quien entró con el enlace de alguien y quien se lo mandó: la crea el dispositivo del que antes sincroniza (befriendInviter y befriendInvited).
+ * Mientras no se conteste no se puede mandar otra; si se rechaza, sí (usuario, 2027-01-02): vuelve a salir «Invitar a ser amigos», sin más aviso.
  * Si las reglas publicadas aún no tienen estas colecciones, `on` es falso y no se enseña nada de esto.
  */
 import { useSyncExternalStore } from 'react'
@@ -18,8 +19,8 @@ import { getState, markSeen, studyDay } from './store'
 export const GESTURES = ['corazon', 'aplauso', 'risa'] as const
 export type Gesture = (typeof GESTURES)[number]
 export interface Greeting { from: string; kind: Gesture; at: number }
-/** Cómo estoy con alguien. `rechazada`: le dije que no. Si me lo dijo a mí, sigue como `enviada` */
-export type Bond = 'amigo' | 'enviada' | 'recibida' | 'rechazada'
+/** Cómo estoy con alguien. `rechazada`: le dije que no. `negada`: me lo dijo a mí y puedo volver a invitarle */
+export type Bond = 'amigo' | 'enviada' | 'negada' | 'recibida' | 'rechazada'
 /** Alguien y lo que se ve de su mes */
 export interface Person { uid: string; name: string; photo: string; xp: number; streak: number; level: number }
 export interface Friend extends Person { at: number }
@@ -75,8 +76,8 @@ export function useFriends() {
 }
 /** Cuántas cosas esperan: invitaciones por contestar y amigos que han mandado algo. Para el aviso rojo de Perfil */
 export const useFriendsWaiting = () => useSyncExternalStore(subscribe, () => !saved.on ? 0 : listOf(saved, 'recibida').length + new Set(freshOf(saved).map((g) => g.from)).size)
-/** La invitación que toca enseñar en una ventana (State.seen), de la más antigua a la más reciente */
-export const requestKey = (uid: string) => `amistad/${uid}`
+/** La invitación que toca enseñar en una ventana (State.seen), de la más antigua a la más reciente. Con su fecha: si se vuelve a invitar, vuelve a salir */
+export const requestKey = (uid: string) => `amistad/${uid}/${saved.bonds[uid]?.at}`
 export const useNewRequest = (seen: string[]) => useSyncExternalStore(subscribe, () => (saved.on ? listOf(saved, 'recibida').sort((a, b) => a.at - b.at).find((r) => !seen.includes(requestKey(r.uid)))?.uid : undefined))
 export const personNow = (uid: string) => personOf(saved, uid)
 export const markFloated = (list: Greeting[]) => {
@@ -97,20 +98,21 @@ const PER_QUERY = 15
 
 const FRESH_MS = 60_000
 let at = 0
-/** Quien me invitó, según la última vez que se miró. Consta al recibir las perlas de bienvenida, a veces segundos después de crear la cuenta: entonces no se espera a FRESH_MS, o su invitación no saldría hasta volver a abrir la app */
-let inviter: string | undefined
+/** Quién me invitó y a quiénes he invitado con mi enlace, según la última vez que se miró. Quien me invitó consta al recibir las perlas de bienvenida, a veces segundos después de crear la cuenta: entonces no se espera a FRESH_MS, o su invitación no saldría hasta volver a abrir la app */
+let links: string | undefined
 /** Al salir de la cuenta */
-export function forgetFriends() { session = undefined; at = 0; inviter = undefined; saved = blank(); set({}) }
+export function forgetFriends() { session = undefined; at = 0; links = undefined; saved = blank(); set({}) }
 
 /** Se llama al sincronizar */
 export async function syncFriends(db: Firestore, uid: string, born?: string) {
   session = { db, uid, born }
   if (saved.uid !== uid) { at = 0; saved = blank(); set({ uid }) }
-  const by = inviteLinks(getState().pearls).by?.de
-  if (Date.now() - at < FRESH_MS && by === inviter) return
-  at = Date.now(); inviter = by
+  const { by, invited } = inviteLinks(getState().pearls), now = [by?.de, ...invited].join()
+  if (Date.now() - at < FRESH_MS && now === links) return
+  at = Date.now(); links = now
   try {
     await befriendInviter(db, uid)
+    await befriendInvited(db, uid)
     await refresh()
     await publish(db, uid)
   } catch (e) {
@@ -130,7 +132,7 @@ export async function refresh() {
   const bonds: Saved['bonds'] = {}
   pairs.forEach((d) => {
     const { de, para, estado, at } = d.data(), mine = de === uid
-    bonds[mine ? para : de] = { is: estado === 'si' ? 'amigo' : mine ? 'enviada' : estado === 'no' ? 'rechazada' : 'recibida', at: ms(at) }
+    bonds[mine ? para : de] = { is: estado === 'si' ? 'amigo' : estado === 'no' ? (mine ? 'negada' : 'rechazada') : mine ? 'enviada' : 'recibida', at: ms(at) }
   })
   const ids = Object.keys(bonds).filter((u) => bonds[u].is === 'amigo' || bonds[u].is === 'recibida')
   const people: Saved['people'] = {}
@@ -174,6 +176,19 @@ async function befriendInviter(db: Firestore, uid: string) {
   }
   markSeen(LINKED)
 }
+/** Lo mismo desde el otro lado: a quien entró con mi enlace le llega mi invitación, aunque no haya vuelto a abrir la app. Una vez por persona */
+async function befriendInvited(db: Firestore, uid: string) {
+  const s = getState(), left = inviteLinks(s.pearls).invited.filter((id) => !s.seen.includes(`${LINKED}/${id}`))
+  for (let i = 0; i < left.length; i += 30) { // Firestore admite 30 valores por consulta
+    const ids = left.slice(i, i + 30)
+    const found = await getDocs(query(collection(db, 'ranking'), where('ids', 'array-contains-any', ids), limit(100)))
+    const who = new Map(found.docs.map((d) => [d.id.replace(/_[01]$/, ''), d.data().ids as string[]]))
+    for (const [u, theirs] of who) {
+      if (u !== uid) try { await ask(db, uid, u) } catch (e) { if (denied(e)) continue; throw e }
+      ids.filter((id) => theirs.includes(id)).forEach((id) => markSeen(`${LINKED}/${id}`))
+    }
+  }
+}
 /** Crea la invitación si no hay nada entre los dos. Devuelve lo que ya hubiera */
 const ask = (db: Firestore, de: string, para: string) => runTransaction(db, async (tx) => {
   const ref = doc(db, 'amigos', pairId(de, para)), old = await tx.get(ref)
@@ -199,10 +214,11 @@ export const answer = (who: string, yes: boolean) => act(async (db, uid) => {
   await updateDoc(doc(db, 'amigos', pairId(who, uid)), { estado: yes ? 'si' : 'no', at: serverTimestamp() })
   setBond(who, yes ? 'amigo' : 'rechazada')
 })
-/** Invita a alguien. Si ya me había invitado, aunque le dijera que no, quedamos como amigos */
+/** Invita a alguien. Si ya me había invitado, aunque le dijera que no, quedamos como amigos. Si rechazó mi invitación, se le manda otra vez */
 export const invite = (p: Person) => act(async (db, uid) => {
   const old = await ask(db, uid, p.uid)
   if (!old) return setBond(p.uid, 'enviada')
+  if (old.de === uid && old.estado === 'no') await updateDoc(doc(db, 'amigos', pairId(p.uid, uid)), { estado: 'pendiente', at: serverTimestamp() })
   if (old.de === p.uid && old.estado !== 'si') await updateDoc(doc(db, 'amigos', pairId(p.uid, uid)), { estado: 'si', at: serverTimestamp() })
   setBond(p.uid, old.de === p.uid || old.estado === 'si' ? 'amigo' : 'enviada')
 })
