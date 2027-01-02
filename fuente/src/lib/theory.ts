@@ -1,6 +1,8 @@
 /** Fichas de teoría (content/teoria.txt): un párrafo para leer entre las preguntas de los Reels y de los tests (components/Theory.tsx). No se responden, no dan experiencia ni cuentan para ningún progreso. Siempre tienen que ver con lo que se practica: sin ninguna que encaje, no sale */
 import raw from '../../content/teoria.txt?raw'
 import type { QuizSpec } from '../components/Quiz'
+import { KANA } from '../data/kana'
+import { groupsOf, KANA_TOPICS, kanaOf } from '../data/kanaRoute'
 import { TOPICS, topicsOf } from '../data/topics'
 import { TRAVEL } from '../data/topics/t00'
 import { VOCAB_CATS } from '../data/vocab'
@@ -12,10 +14,10 @@ import { pick } from './random'
 import type { ReelFilter } from './reelFilters'
 import { getState } from './store'
 import { isTorii, toriiTopics } from './torii'
-import type { Activity, Example, ItemRef } from './types'
+import type { Activity, Example, ItemRef, KanaChar } from './types'
 
 /** `tags`: de qué es, y la primera decide su sección */
-export interface Theory { id: string; tags: string[]; title: string; text: string; examples: Example[] }
+export interface Theory { id: string; tags: string[]; title: string; text: string; examples: Example[]; /** Las letras que se enseñan, para tocarlas y oírlas */ letters?: KanaChar[] }
 
 /** Una de cada tantas, contando la propia teoría. En los Reels, la primera sale antes */
 export const THEORY_EVERY = 8, THEORY_FIRST = 4
@@ -70,10 +72,21 @@ export function theoryOf(picked: ReelFilter[], used: Theory[]): Theory | undefin
   const open = (list: Theory[]) => (getState().unlocked.N4 ? list : list.filter((t) => !onlyN4(t)))
   return draw([open(picked.length ? ofFilter(pick(picked)) : theories())], used)
 }
+/** Letras que caben en una ficha */
+const PER_NOTE = 18
+const chunks = <T,>(list: T[], n: number) => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, (i + 1) * n))
+/** Las de una lección de la ruta 0: sus letras, con cómo se leen. Van antes de la primera pregunta. En el test de un alfabeto, ninguna: ahí ya se saben */
+export function letterNotes(id: string): Theory[] {
+  const sub = KANA_TOPICS.flatMap((t) => t.subtopics).find((s) => s.id === id)
+  if (!sub) return []
+  const list = KANA.filter((k) => kanaOf(id).includes(k.k)), parts = list.length > 25 ? [...new Set(list.map((k) => k.group))].flatMap((g) => chunks(list.filter((k) => k.group === g), PER_NOTE)) : [list]
+  return parts.map((letters, i) => ({ id: `${id}/${i}`, tags: [groupsOf(id)[0]], title: parts.length > 1 ? `${sub.title.replace(/:.*/, '')} (${i + 1} de ${parts.length})` : sub.title.replace(/:.*/, ''), text: 'Toca cada letra para escucharla y repítela en voz alta.', examples: [], letters }))
+}
+const ofKana = (id: string) => [having((t) => groupsOf(id).includes(t)), having((t) => t.startsWith(id.startsWith('k01') ? 'hira' : 'kata'))]
 /** Las de una lección o, si ya han salido todas, las de su tema */
 const ofSub = (id: string) => [having((t) => t === id), having((t) => t.startsWith(id.slice(0, 3)))]
 /** Para una carta de la Ruta */
-export const stepTheory = (id: string, used: Theory[]) => draw(isTorii(id) ? [ofTopics(toriiTopics(id))] : ofSub(id), used)
+export const stepTheory = (id: string, used: Theory[]) => letterNotes(id).find((x) => !used.some((y) => y.id === x.id)) ?? draw(/^k\d/.test(id) ? ofKana(id) : isTorii(id) ? [ofTopics(toriiTopics(id))] : ofSub(id), used)
 const ofTopics = (topics: { id: string }[]) => having((t) => topics.some((x) => t.startsWith(x.id)))
 
 /** De lo que más se pregunta: las lecciones, categorías y alfabetos de sus actividades. Lo que sale suelto, de relleno, no cuenta */
@@ -90,6 +103,7 @@ function ofActs(acts: Activity[]): Theory[] {
 }
 function ofTest({ scope, activities, mission, comic, exam }: QuizSpec): Theory[][] {
   if (/^t\d\d[sv]/.test(scope)) return ofSub(scope)
+  if (/^k\d/.test(scope)) return ofKana(scope)
   if (/^voc-/.test(scope)) return [having((t) => t === scope)]
   if (/^t\d\d$/.test(scope)) return [ofTopics([{ id: scope }])]
   if (isTorii(scope)) return [ofTopics(toriiTopics(scope))]
@@ -105,11 +119,11 @@ function ofTest({ scope, activities, mission, comic, exam }: QuizSpec): Theory[]
 const measures = (s: QuizSpec) => !!(s.placement || s.jlpt || s.duel)
 /** Con menos preguntas no hay sitio en medio */
 const SHORTEST = 4
-/** Los de un test, repartidos entre sus preguntas: nunca delante de la primera ni detrás de la última, ni donde ya hay una pausa. `at`: la pregunta que va detrás */
+/** Los de un test, repartidos entre sus preguntas: nunca delante de la primera, salvo las letras de una lección de la ruta 0, ni detrás de la última, ni donde ya hay una pausa. `at`: la pregunta que va detrás */
 export function testTheory(spec: QuizSpec): { at: number; note: Theory }[] {
   const total = spec.activities.length
   if (measures(spec) || spec.ended || total < SHORTEST) return []
-  const n = Math.max(1, Math.floor(total / (THEORY_EVERY - 1))), pauses = pausesOf(total), tiers = ofTest(spec), out: { at: number; note: Theory }[] = []
+  const n = Math.max(1, Math.floor(total / (THEORY_EVERY - 1))), pauses = pausesOf(total), tiers = ofTest(spec), out: { at: number; note: Theory }[] = letterNotes(spec.scope).map((note) => ({ at: 0, note }))
   for (let i = 0; i < n; i++) {
     let at = Math.round((total * (i + 1)) / (n + 1))
     while (pauses.includes(at)) at++

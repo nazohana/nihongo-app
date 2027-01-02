@@ -12,7 +12,7 @@ import { KANA, LOOKALIKES } from '../data/kana'
 import { KANJI } from '../data/kanji'
 import { jlptActivity } from './jlpt'
 import { textActivity } from './comprehension'
-import { lookalikes, textsWith, typedForm, type KanaText } from './kanaWords'
+import { isKnown, lookalikes, onlyWith, textsWith, typedForm, type KanaText } from './kanaWords'
 import { gameMates, gapsWith, listWith, othersFor, picsWith, recipeWith, type KanaPic } from './kanaPics'
 import { clash, drawnWords, otherPics, sentencePic } from './pictured'
 import { pick, random, shuffle } from './random'
@@ -93,7 +93,7 @@ export function vocabUnits(words: VocabWord[], top?: number): Unit[] {
 export function kanaUnits(chars: KanaChar[]): Unit[] {
   return chars.map((item) => {
     const script = isKatakana(item.k) ? 'kata' : 'hira'
-    return { src: 'kana' as const, item, pool: KANA.filter((k) => (isKatakana(k.k) ? 'kata' : 'hira') === script) }
+    return { src: 'kana' as const, item, pool: KANA.filter((k) => (isKatakana(k.k) ? 'kata' : 'hira') === script && isKnown(k.k)) }
   })
 }
 export function kanjiUnits(chars: KanjiChar[]): Unit[] {
@@ -512,7 +512,7 @@ const gVocab: Record<string, Gen> = {
 
 const kref = (k: KanaChar): ItemRef => ({ src: 'kana', id: k.k })
 function kanaDistractors(k: KanaChar, pool: KanaChar[], n = 3) {
-  const look = (LOOKALIKES[k.k] ?? []).map((c) => KANA_BY_ID.get(c)).filter((x): x is KanaChar => !!x && x.r !== k.r)
+  const look = (LOOKALIKES[k.k] ?? []).map((c) => KANA_BY_ID.get(c)).filter((x): x is KanaChar => !!x && x.r !== k.r && isKnown(x.k))
   const r0 = (x: KanaChar) => x.r.split('/')[0]
   const rest = ranked(pool.filter((p) => p.k !== k.k && r0(p) !== r0(k) && !look.includes(p)), r0, r0(k))
   if (hardness() < 0) return uniqBy(rest, r0).slice(0, n)
@@ -1078,8 +1078,13 @@ export function buildKanaTest(chars: KanaChar[], n: number): Activity[] {
   const texts = shuffle(KANA_KINDS.sentence).slice(0, sentences).flatMap((k) => one([k]))
   const singles = draw(units, n - sentences - some - drawn.length, asked, KANA_KINDS.char)
   const missing = n - singles.length - chosen.length - drawn.length - texts.length
-  return [...singles, ...Array.from({ length: missing }, () => one([...KANA_KINDS.word, ...KANA_KINDS.sentence])).flat(), ...chosen, ...drawn, ...texts]
+  const others = Array.from({ length: missing }, () => one([...KANA_KINDS.word, ...KANA_KINDS.sentence])).flat()
+  // Con pocas letras no hay palabras para todo: lo que falta, con letras sueltas
+  const rest = draw(units, n - singles.length - others.length - chosen.length - drawn.length - texts.length, asked, KANA_KINDS.char)
+  return [...singles, ...rest, ...others, ...chosen, ...drawn, ...texts]
 }
+/** El de una lección de la ruta 0: solo con las letras que ya se han visto */
+export const buildKanaLesson = (chars: string[], known: Set<string>, n: number): Activity[] => onlyWith(known, () => buildKanaTest(KANA.filter((k) => chars.includes(k.k)), n))
 
 export const vocabByCats = (cats: string[]) => VOCAB.filter((v) => cats.includes(v.cat))
 export { VOCAB_CATS }

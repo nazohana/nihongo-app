@@ -2,6 +2,7 @@
 import { TOPIC_WORDS, VOCAB } from '../data/vocab'
 import { CASUAL_CAT } from '../data/casual'
 import { KANA } from '../data/kana'
+import { kanaOf, knownAt } from '../data/kanaRoute'
 import { KANJI } from '../data/kanji'
 import { TOPICS } from '../data/topics'
 import { TRAVEL } from '../data/topics/t00'
@@ -12,6 +13,7 @@ import { isLegend } from './legends'
 import { PLACEMENT_KINDS, PLACEMENT_PICS } from './placement'
 import { conjTargets } from './practice'
 import { swapManga } from './mangas'
+import { onlyWith } from './kanaWords'
 import { getState } from './store'
 import { swapTalk, talkById } from './talks'
 import type { Activity, ItemRef, Subtopic } from './types'
@@ -50,6 +52,12 @@ const idOf = (u: Unit) => (u.src === 'conj' || u.src === 'loose' ? u.ref.id : u.
 export function swapFor(a: Activity, acts: Activity[], { scope, review, topic, plain }: { scope: string; review?: boolean; topic?: string; /** Sin dibujos ni audios: los de esa no llegan */ plain?: boolean }): Activity | null {
   // Las de un relato solo son sobre él: no hay otras
   if (isLegend(scope)) return null
+  // En la ruta 0, solo con las letras que ya se han visto
+  if (/^k\d/.test(scope)) return onlyWith(knownAt(scope), () => {
+    const asked = new Asked(), units = kanaUnits(KANA.filter((k) => kanaOf(scope).includes(k.k)))
+    for (const x of acts) asked.add(x)
+    return (isIllustrated(a) && !plain ? drawOne(units, asked, () => PIC_KINDS) : null) ?? drawOne(units, asked, () => (plain ? ['read', 'find', 'write'] : undefined))
+  })
   const first = a.refs[0]
   if (first?.src === 'jlpt') { const other = jlptSwap(first.id, acts); if (other) return other }
   if (a.kind === 'talk' && !plain) { const other = swapTalk(a.talk, acts, scope.startsWith(TRAVEL)); if (other) return other }

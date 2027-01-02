@@ -7,7 +7,7 @@ import { KANA_GAPS, RECIPES, WORD_CONFLICTS, WORD_PICS } from '../data/scenes'
 import { VOCAB } from '../data/vocab'
 import { kindOf } from './conjugate'
 import { toKana, toPlain } from './furigana'
-import { kanaLevel, make, type KanaText, type Script } from './kanaWords'
+import { allKnown, kanaLevel, make, type KanaText, type Script } from './kanaWords'
 import { pick, shuffle } from './random'
 import { shortEs } from './visual'
 
@@ -29,7 +29,7 @@ export function kanaPics(): KanaPic[] {
 }
 const has = (t: KanaText, k: string) => t.units.some((u) => !u.fixed && u.k === k)
 /** Las que ya se pueden leer cuando se practica ese carácter */
-const readable = (k: string) => kanaPics().filter((t) => t.script === scriptOf(k) && t.level <= kanaLevel(k))
+const readable = (k: string) => kanaPics().filter((t) => t.script === scriptOf(k) && t.level <= kanaLevel(k) && allKnown(t))
 export const picsWith = (k: string) => shuffle(readable(k).filter((t) => has(t, k)))
 
 const clash = (a: KanaPic, b: KanaPic, sets = WORD_CONFLICTS) => a.kana === b.kana || shortEs(a.es) === shortEs(b.es) || a.imgs.some((i) => b.imgs.includes(i)) || sets.some((s) => s.includes(a.word) && s.includes(b.word))
@@ -54,7 +54,7 @@ export function gapsWith(k: string) {
     const t = readable(k).find((x) => x.kana === g.word)
     if (!t || !has(t, k)) return []
     const line = make(`${g.word}_${g.rest}`, g.es, t.script)
-    return line.level <= kanaLevel(k) ? [{ ...g, t, line }] : []
+    return line.level <= kanaLevel(k) && allKnown(line) ? [{ ...g, t, line }] : []
   })
 }
 

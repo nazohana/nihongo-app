@@ -11,6 +11,10 @@ type Pattern = [color: string, dark: string, w: number, h: number, lines: string
 const waves = (dark: string) => [-9, 0, 9, 18, 27, 36].flatMap((y, i) => (i % 2 ? [0, 36] : [-18, 18, 54]).flatMap((x) => [17.4, 13, 9, 5].map((r, k) => `<circle cx="${x}" cy="${y + 9}" r="${r}" fill="${dark}" stroke="${k ? '#fff3d6' : '#e9b949'}" stroke-opacity="${k ? .26 : .6}" stroke-width="${k ? .9 : 1.2}"/>`))).join('')
 
 const PATTERNS: Record<string, Pattern> = {
+  // Uji: las hileras redondas de los campos de té
+  k01: ['#c3d48a', '#2f5233', 40, 40, 'M0 20a20 20 0 0 1 40 0M8 20a12 12 0 0 1 24 0M-20 40a20 20 0 0 1 40 0M-12 40a12 12 0 0 1 24 0M20 40a20 20 0 0 1 40 0M28 40a12 12 0 0 1 24 0'],
+  // Nagasaki: los cristales de colores de sus iglesias
+  k02: ['#e9b28a', '#274a72', 40, 40, 'M20 0l20 20-20 20L0 20z', 'M20 11l9 9-9 9-9-9zM0-9l9 9-9 9-9-9zM40-9l9 9-9 9-9-9zM0 31l9 9-9 9-9-9zM40 31l9 9-9 9-9-9z'],
   // Edo: ichimatsu, el ajedrezado de un actor de kabuki
   t01: ['#8fc4bd', '#1c3a63', 40, 40, '', 'M0 0h20v20H0zM20 20h20v20H20z'],
   // Nikkō: asanoha, la hoja de cáñamo de sus santuarios

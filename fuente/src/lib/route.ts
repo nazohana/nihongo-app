@@ -1,22 +1,23 @@
 /** La ruta del N5 (views/Route.tsx): los puntos de cada zona, cuál toca y por dónde pasa el camino. Qué zonas están abiertas lo decide lib/modules.ts. */
 import type { QuizSpec } from '../components/Quiz'
 import { FLOOR, fromOf, giftOf, stepOf, TO, ZONES, type Point, type Zone, WIDE } from '../data/route'
+import { KANA_TOPICS, ROUTE_TOPICS } from '../data/kanaRoute'
 import { topicsOf } from '../data/topics'
-import { appExam, hasContent, inTurn, isLearned, subTest, testName, topicTest } from './lesson'
+import { appExam, hasContent, inTurn, isLearned, kanaNow, subTest, testName, topicTest } from './lesson'
 import { levelTopics, omamoriPair, visibleTopics } from './modules'
 import type { State } from './store'
 import { isTorii, TORII_PCT, toriiId, toriiTest, toriiTopics } from './torii'
 import type { Subtopic, Topic } from './types'
 import { resume, unfinishedOf } from './unfinished'
 
-export interface Step { /** Con lo que se guarda su nota */ id: string; kind: 'vocab' | 'grammar' | 'test' | 'gift' | 'torii'; name: string; topic: Topic; sub?: Subtopic }
+export interface Step { /** Con lo que se guarda su nota */ id: string; kind: 'vocab' | 'grammar' | 'kana' | 'test' | 'gift' | 'torii'; name: string; topic: Topic; sub?: Subtopic }
 
 export function stepsOf(topic: Topic, zone: Zone): Step[] {
   let n = 0
   return [
     ...topic.subtopics.filter(hasContent).map((sub): Step => (sub.words
       ? { id: sub.id, kind: 'vocab', name: 'Vocabulario', topic, sub }
-      : { id: sub.id, kind: 'grammar', name: zone.steps[n++] ?? sub.title, topic, sub })),
+      : { id: sub.id, kind: sub.kana ? 'kana' : 'grammar', name: zone.steps[n++] ?? sub.title, topic, sub })),
     { id: topic.id, kind: 'test', name: testName(topic), topic },
   ]
 }
@@ -42,9 +43,11 @@ export const reached = (steps: Step[], completed: Marks) => { const next = nextI
 
 /** Aprobar el Test JLPT N5 da la Ruta por superada entera */
 export const allDone = (s: State) => s.exams.some((e) => e.level === 'N5' && e.mode === 'jlpt' && e.pass)
-/** La zona en la que se está: la primera abierta sin superar tras la última superada, o una de las saltadas si no queda otra. Con el Test JLPT N5 aprobado, ninguna: la ruta está superada entera */
-export const currentTopic = (s: State) => (allDone(s) ? undefined : inTurn(visibleTopics(s, 'N5'), s.completed).find((t) => !isDone(s.completed, t.id)))
-/** Hasta qué zona se ha llegado: el número de la última superada, contando desde 1 */
+/** Las rutas que se ven en el mapa: la 0, siempre, y las del N5 que ya están abiertas */
+export const openRoutes = (s: State): Topic[] => [...KANA_TOPICS, ...visibleTopics(s, 'N5')]
+/** La zona en la que se está: un alfabeto de la ruta 0 o, ya en el N5, la primera abierta sin superar tras la última superada, o una de las saltadas si no queda otra. Con el Test JLPT N5 aprobado, ninguna: la ruta está superada entera */
+export const currentTopic = (s: State) => (allDone(s) ? undefined : kanaNow(s) ?? inTurn(visibleTopics(s, 'N5'), s.completed).find((t) => !isDone(s.completed, t.id)))
+/** Hasta qué zona del N5 se ha llegado: el número de la última superada, contando desde 1 */
 export const zonesPassed = (s: State) => topicsOf('N5').findLastIndex((t) => isDone(s.completed, t.id)) + 1
 /** La lección que toca */
 export function stepNow(s: State): Step | undefined {
@@ -66,8 +69,8 @@ export function pointNow(s: State): Step | undefined {
 export const lessonName = ({ name }: Step) => name.replace('…', '')
 /** Las zonas a las que ya se ha llegado: las superadas y en la que se está. Con el Test JLPT N5 aprobado, todas */
 export function discovered(s: State): number {
-  const now = currentTopic(s), open = visibleTopics(s, 'N5')
-  return allDone(s) ? topicsOf('N5').length : open.filter((t, i) => t === now || i < zonesPassed(s)).length
+  const now = currentTopic(s), kana = KANA_TOPICS.length, at = now ? KANA_TOPICS.indexOf(now) : -1
+  return allDone(s) ? ROUTE_TOPICS.length : at >= 0 ? at + 1 : kana + visibleTopics(s, 'N5').filter((t, i) => t === now || i < zonesPassed(s)).length
 }
 /** Nivel de experiencia con el que se abre una zona cerrada */
 export const opensAt = (s: State, topic: string) => [...levelTopics(s)].find(([, t]) => t.id === topic)?.[0]

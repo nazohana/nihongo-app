@@ -10,7 +10,7 @@ import type { ReelFilter } from '../lib/reelFilters'
 import { cardFor, cardPills, trialStep, reelsMode, saveReelsMode, zoneName, type ReelsMode } from '../lib/routeReels'
 import { claimTopicOmamori, giveDayPiece, piecesOf } from '../lib/pearls'
 import { shouldAsk, type Area } from '../lib/skills'
-import { stepTheory, theoryOf, THEORY_EVERY, THEORY_FIRST, type Theory as TheoryNote } from '../lib/theory'
+import { letterNotes, stepTheory, theoryOf, THEORY_EVERY, THEORY_FIRST, type Theory as TheoryNote } from '../lib/theory'
 import { reelGoal } from '../lib/pace'
 import { countReel, getState } from '../lib/store'
 import { surveyDue } from '../lib/difficulty'
@@ -97,7 +97,9 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute, onLevel }: { /*
     if (m === 'libre') return weave([], more(chips), theory(m, chips))
     const c = card.current = cardOf()
     setProgress({ done: c.done, total: c.total })
-    return !c.step ? [stop('fin')] : c.step.kind === 'gift' ? [stop('omamori')] : c.done >= c.total ? [stop('hecha')] : weave([], rest(m), theory(m, chips))
+    // Una lección de los alfabetos sin empezar enseña antes sus letras
+    const letters = c.step && !c.done ? letterNotes(c.step.id).map((note): FeedItem => ({ id: `${made++}`, note })) : []
+    return !c.step ? [stop('fin')] : c.step.kind === 'gift' ? [stop('omamori')] : c.done >= c.total ? [stop('hecha')] : [...letters, ...weave(letters, rest(m), theory(m, chips))]
   }
   const rest = (m: ReelsMode): FeedItem[] => (m === 'libre' ? more(picked) : Array.from({ length: MORE }, () => card.current.draw?.()).flatMap((pill) => (pill ? [{ id: `${made++}`, pill }] : [])))
   const [items, setItems] = useState<FeedItem[]>([])

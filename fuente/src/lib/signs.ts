@@ -4,7 +4,7 @@
  */
 import raw from '../../content/letreros.txt?raw'
 import { toKana, toPlain } from './furigana'
-import { kanaLevel, lookalikes, make, type KanaText, type Script } from './kanaWords'
+import { allKnown, kanaLevel, lookalikes, make, type KanaText, type Script } from './kanaWords'
 import { pickFresh, shuffle } from './random'
 import type { Activity, ItemRef } from './types'
 
@@ -28,7 +28,7 @@ export function signs(): Sign[] {
 
 /** Letreros que se pueden leer al practicar ese carácter y que lo llevan */
 export const signsWithKana = (k: string) => shuffle(readableSigns(k).filter((s) => s.kana.units.some((u) => u.k === k)))
-export const readableSigns = (k: string) => { const script: Script = /[ァ-ヶー]/.test(k) ? 'kata' : 'hira'; return signs().filter((s) => !s.kanji && s.kana.script === script && s.kana.level <= kanaLevel(k)) }
+export const readableSigns = (k: string) => { const script: Script = /[ァ-ヶー]/.test(k) ? 'kata' : 'hira'; return signs().filter((s) => !s.kanji && s.kana.script === script && s.kana.level <= kanaLevel(k) && allKnown(s.kana)) }
 
 const plainEs = (es: string) => es.replace(/[()]/g, '').toLowerCase()
 let byWord: Map<string, Sign[]> | null = null

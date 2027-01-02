@@ -336,7 +336,7 @@ def repaved(a, old, points_of, gate=None):
     return clean, new, points, spot, half
 
 roads, spots = {}, {}
-steps_of = {z: len(re.findall(r"'[^']+'", names)) + 2 for z, names in re.findall(r"id: '(\w+)'.*?steps: \[(.*?)\]", Path('src/data/route.ts').read_text(), re.S)}
+steps_of = {z: len(re.findall(r"'[^']+'", names)) + (1 if topic[0] == 'k' else 2) for topic, z, names in re.findall(r"topic: '(\w+)', id: '(\w+)'.*?steps: \[(.*?)\]", Path('src/data/route.ts').read_text(), re.S)}  # las de los alfabetos (k01 y k02) no llevan vocabulario
 ONLY = sys.argv[2:]  # para probar con algunas zonas
 for f in sorted(src.glob('zona-*.png')):
     if ONLY and f.stem[5:] not in ONLY:

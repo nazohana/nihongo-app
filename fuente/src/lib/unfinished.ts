@@ -31,11 +31,11 @@ export function keyOf({ scope, mission, completes, duel }: QuizSpec): string {
   if (duel) return duelKey(duel)
   if (mission) return `mision-${mission.theme.id}`
   if (/^(song|story)-/.test(scope) && completes.some((x) => x.endsWith('@ruta'))) return scope + '@ruta'
-  return /^t\d/.test(scope) && !completes.length ? scope + '+' : scope
+  return /^[tk]\d/.test(scope) && !completes.length ? scope + '+' : scope
 }
 
 /** Una lección o el test de una ruta: su carta enseña lo que lleva hecho, así que no caduca ni cuenta para el tope */
-const isLesson = ({ scope, completes }: QuizSpec) => /^t(\d|orii)/.test(scope) && completes.includes(scope)
+const isLesson = ({ scope, completes }: QuizSpec) => /^(t(\d|orii)|k\d)/.test(scope) && completes.includes(scope)
 
 const valid = ({ at, spec }: Entry) => {
   const s = spec.saved

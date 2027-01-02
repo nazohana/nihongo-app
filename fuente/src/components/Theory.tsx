@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Es, Ja } from '../lib/furigana'
 import { markTheory, theorySection, type Theory as Note } from '../lib/theory'
 import { Words } from './Words'
+import { speak } from '../lib/speech'
 import './theory.css'
 
 /** Español con algo de japonés: lo que lleva lectura, con su furigana */
@@ -33,7 +34,8 @@ export function Theory({ note, zone, on, onNext }: { note: Note; /** La de la ca
         <p className="theory-over">{theorySection(note, zone)}</p>
         <h2><Mixed text={note.title} /></h2>
         <p className="theory-text"><Mixed text={note.text} /></p>
-        <ul>{note.examples.map((x) => <li key={x.jp}><b lang="ja"><Words text={x.jp} revealed ctx={x} /></b><span><Mixed text={x.es} /></span></li>)}</ul>
+        {note.letters && <div className={`theory-letters ${note.letters[0].k.length > 1 ? 'is-pairs' : ''}`}>{note.letters.map((k) => <button key={k.k} onClick={() => speak(k.k)} aria-label={`Escuchar ${k.r.split('/')[0]}`}><b lang="ja">{k.k}</b><small>{k.r.split('/')[0]}</small></button>)}</div>}
+        {note.examples.length > 0 && <ul>{note.examples.map((x) => <li key={x.jp}><b lang="ja"><Words text={x.jp} revealed ctx={x} /></b><span><Mixed text={x.es} /></span></li>)}</ul>}
       </div>
       {onNext && <button className="theory-hint" onClick={onNext}>Desliza para seguir</button>}
     </section>
