@@ -24,7 +24,7 @@ export interface Entry {
   /** month, xp, streak y level en un solo número, para ordenar */
   score: number
 }
-export interface Row extends Entry { id: string; bot?: boolean }
+export interface Row extends Entry { id: string; bot?: boolean; /** Con cuenta, pero aún no ha abierto la app este mes: sale con 0 */ idle?: boolean }
 export interface Placed extends Row { /** Los empatados en todo comparten puesto */ place: number }
 
 const MAX_XP = 99999, MAX_LEVEL = 99, MAX_STREAK = 31
@@ -34,6 +34,9 @@ const toEntry = (e: Omit<Entry, 'month' | 'score'>, month: string): Entry => {
   const m = +month.replace('-', ''), xp = Math.min(MAX_XP, e.xp), streak = Math.min(MAX_STREAK, e.streak), lv = Math.min(MAX_LEVEL, e.level)
   return { name: e.name, photo: e.photo, month: m, xp, streak, level: lv, score: m * 1e9 + xp * 1e4 + streak * 100 + lv }
 }
+
+/** Con lo último que se sabe de alguien, su entrada de un mes en el que aún no ha entrado */
+export const idleEntry = ({ name, photo, level }: Entry, month: number): Entry => toEntry({ name, photo, xp: 0, streak: 0, level }, `${month}`.replace(/..$/, '-$&'))
 
 export const entryOf = (s: State, month = thisMonth()) => toEntry({
   name: clipName(s.name?.trim() || DEFAULT_NAME),
@@ -45,7 +48,7 @@ export const entryOf = (s: State, month = thisMonth()) => toEntry({
 
 /** Participantes como mucho, conmigo: primero mis amigos, después otras personas (loadPeople, en rankingCloud.ts) y, si quedan puestos, los rivales */
 export const FULL = 10
-/** Clasificación del mes de esa fecha con esas personas, yo y los rivales que quepan: cada persona de más quita al rival que va último, menos a los de un duelo en marcha, que se quedan mientras haya sitio. duels: los míos, que también cambian la experiencia y la racha de los rivales */
+/** Clasificación del mes de esa fecha con esas personas, yo y los rivales que quepan: cada persona de más quita al rival que va último, menos a los de un duelo en marcha, que se quedan mientras haya sitio. duels: los míos, que también cambian la experiencia y la racha de los rivales. Quien aún no ha entrado este mes (idle) no quita a ningún rival: solo ocupa los puestos que queden, para que el puesto no cambie al cerrar el mes, que es sin esas personas */
 export function standings(me: Entry, duels: State['duels'], people: Row[] = [], now = new Date()): Placed[] {
   const month = studyDay(now).slice(0, 7)
   const busy = new Set(liveDuels(duels).map((d) => d.rival.id))
@@ -54,8 +57,10 @@ export function standings(me: Entry, duels: State['duels'], people: Row[] = [], 
     const streak = bestStreak({ days: [...new Set([...b.days, ...rivalDays(duels, b.id, now.getTime())])].sort(), saved: new Set() }, month).n
     return { ...toEntry({ ...b, streak, xp: Math.max(0, b.xp + won), level: level(Math.max(0, b.totalXp + won)).lv }, month), id: b.id, bot: true }
   }).sort((a, b) => +busy.has(b.id) - +busy.has(a.id) || b.score - a.score)
-  const bots = all.slice(0, Math.max(0, FULL - 1 - people.length))
-  const rows = [{ ...me, id: ME }, ...people, ...bots].sort((a, b) => b.score - a.score)
+  const active = people.filter((r) => !r.idle)
+  const bots = all.slice(0, Math.max(0, FULL - 1 - active.length))
+  const idle = people.filter((r) => r.idle).slice(0, Math.max(0, FULL - 1 - active.length - bots.length))
+  const rows = [{ ...me, id: ME }, ...active, ...bots, ...idle].sort((a, b) => b.score - a.score)
   return rows.map((r) => ({ ...r, place: rows.findIndex((x) => x.score === r.score) + 1 }))
 }
 
