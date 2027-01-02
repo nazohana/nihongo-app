@@ -73,12 +73,12 @@ export function StudyCalendar({ start, month: chosen, setMonth, onTests, onShop,
           {shielded.size > 0 && <li><i className="cal-dot saved" aria-hidden />Protegido</li>}
         </ul>
       </div>
-      <div className="cal-nav">
-        <button className="icon-btn" disabled={at <= 0} onClick={() => setMonth(months[at - 1])} aria-label="Mes anterior">‹</button>
-        <h2 aria-live="polite">{label}<small>{plural(cells.filter((d) => d && study.has(d)).length)}</small></h2>
-        <button className="icon-btn" disabled={at >= months.length - 1} onClick={() => setMonth(months[at + 1])} aria-label="Mes siguiente">›</button>
-      </div>
       <section className="cal-month" aria-label={label}>
+        <div className="cal-nav">
+          <button className="cal-step" disabled={at <= 0} onClick={() => setMonth(months[at - 1])} aria-label="Mes anterior"><span className="chev" aria-hidden>‹</span></button>
+          <h2 aria-live="polite">{label}<small>{plural(cells.filter((d) => d && study.has(d)).length)}</small></h2>
+          <button className="cal-step" disabled={at >= months.length - 1} onClick={() => setMonth(months[at + 1])} aria-label="Mes siguiente"><Chev /></button>
+        </div>
         <div className="cal-grid cal-week" aria-hidden>{WEEK.map(([l, name]) => <span key={name}>{l}</span>)}</div>
         <ol className="cal-grid">
           {cells.map((d, i) => d
