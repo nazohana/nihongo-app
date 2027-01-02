@@ -1,3 +1,5 @@
+import { KANA } from '../data/kana'
+import { speak } from '../lib/speech'
 import { useView } from '../lib/usage'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
@@ -106,9 +108,9 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
   const missions = missionsOf(getState(), weekOf()).map((m) => m.kind === 'duelo' ? duelKey('yo-') : m.id)
   /** Cuándo se dejó algo a medias en cada sección: su burbuja lleva el badge */
   const at: Record<string, number | undefined> = {
-    ruta: last((key) => key.startsWith('torii-') || topicsOf('N5').some((t) => key.startsWith(t.id))),
+    ruta: last((key) => /^(torii-|k\d)/.test(key) || topicsOf('N5').some((t) => key.startsWith(t.id))),
     alfabetos: last((key) => /^(hira|kata|kanji)/.test(key)),
-    misiones: last((key) => !/^t\d/.test(key) && missions.some((id) => key === id || (id === duelKey('yo-') && key.startsWith(id)))),
+    misiones: last((key) => !/^[tk]\d/.test(key) && missions.some((id) => key === id || (id === duelKey('yo-') && key.startsWith(id)))),
     japon: last((key) => key.startsWith('mision-') || key.endsWith('@ruta')),
     leyendas: last(isLegend),
     vocabulario: last((key) => key.startsWith('voc')),
@@ -257,7 +259,7 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
   const { of } = useLefts(start)
   const begin = () => start(topicTest(topic, avail.filter((s) => sel.has(s.id))))
   const grid = (
-    <PickGrid unit={['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
+    <PickGrid unit={topic.level === 'kana' ? ['lección', 'lecciones'] : ['subtema', 'subtemas']} selected={sel} setSelected={setSel} onStart={begin}
       items={topic.subtopics.map((s) => ({ id: s.id, title: <Ja text={s.title.replace(/^[\d.]+\s*/, '')} />, desc: descOf(s), img: imgOf(s), art: patternOf(s.id), pct: completed[s.id], learned: isLearned(completed, s.id) && (completed[s.id] ?? 0) < DONE_PCT, disabled: !hasContent(s), price: prices.get(s.id), left: of(s.id) }))}
       onOpen={(id) => onSub(topic.subtopics.find((x) => x.id === id)!)} />
   )
@@ -280,8 +282,8 @@ export function TopicView({ topic, start, onBack, onSub }: { topic: Topic; start
         <Markdown text={topic.intro} />
       </section>
       <section className="card-section">
-        <h2>Subtemas</h2>
-        <p className="muted">Toca un subtema para ver la teoría y practicarlo, o marca varios y practica todo mezclado.</p>
+        <h2>{topic.level === 'kana' ? 'Lecciones' : 'Subtemas'}</h2>
+        <p className="muted">{topic.level === 'kana' ? 'Toca una lección para ver sus letras y practicarla' : 'Toca un subtema para ver la teoría y practicarlo'}, o marca {topic.level === 'kana' ? 'varias' : 'varios'} y practica todo mezclado.</p>
         {grid}
       </section>
     </div>
@@ -299,7 +301,13 @@ export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub:
       <HeroHeader over={topic.title} title={<Ja text={sub.title} />} img={headOf(sub)} art={patternOf(sub.id)} lead={descOf(sub) && <Es text={descOf(sub)} />} shut={!!price} bar onBack={onBack} />
       {!!price && <Notice icon="lock" title="No has alcanzado este punto de tu ruta aún"><p>¡Avanza en la ruta, supera el {testName(topic)} o utiliza tus perlas para desbloquearlo!</p></Notice>}
       <div className={price ? 'lesson-shut' : undefined} inert={!!price}>
-        {sub.words ? <WordList words={sub.words} /> : (
+        {sub.kana ? (
+          <section className="card-section">
+            <h2>Sus letras</h2>
+            <p className="muted">Toca cada letra para escucharla y repítela en voz alta.</p>
+            <div className={`kana-grid ${sub.id.endsWith('6') ? 'by-3' : 'by-5'}`}>{KANA.filter((k) => sub.kana!.includes(k.k)).map((k) => <button key={k.k} className="kana-cell" onClick={() => speak(k.k)}><span lang="ja">{k.k}</span><small>{k.r.split('/')[0]}</small></button>)}</div>
+          </section>
+        ) : sub.words ? <WordList words={sub.words} /> : (
           <section className="card-section">
             <h2>Teoría</h2>
             <Markdown text={sub.theory} />
@@ -308,7 +316,7 @@ export function SubtopicView({ topic, sub, start, onBack }: { topic: Topic; sub:
       </div>
       <div className="sticky-cta">
         {price ? <button className="btn primary wide" onClick={() => askLesson({ id: sub.id, title: sub.title.replace(/^[\d.]+\s*/, ''), img: imgOf(sub), price }, () => {})}><span className="buy-label">Desbloquear por <Price n={price} /></span></button> : left ? <GoOn wide left={left} /> : <button className="btn primary wide" onClick={() => start(subTest(sub))}>
-          Practica este subtema ({testLength()} actividades) {pct !== undefined && <small>· mejor: {pct}%</small>}
+          Practica {sub.kana ? 'estas letras' : 'este subtema'} ({testLength()} actividades) {pct !== undefined && <small>· mejor: {pct}%</small>}
         </button>}
       </div>
     </div>

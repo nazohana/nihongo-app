@@ -8,7 +8,7 @@ from scipy.spatial import ConvexHull
 
 ROOM, TOP = 44, 80  # radio libre, en % del círculo, y lo máximo que mide un dibujo
 rows = []
-for f in [Path('public/ruta/a-castillo.webp'), *sorted(Path('public/ruta').glob('c-t*.webp'))]:
+for f in [Path('public/ruta/a-castillo.webp'), *sorted(Path('public/ruta').glob('c-[kt]*.webp'))]:
     a = np.array(Image.open(f).convert('RGBA'))[..., 3] > 90
     h, w = a.shape
     y, x = np.nonzero(a)

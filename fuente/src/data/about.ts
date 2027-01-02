@@ -22,6 +22,8 @@ export const SONG_ABOUT: Record<string, string> = {
 
 /** Por id de la zona (data/route.ts). Presentan también su actividad, `more`. */
 export const ZONE_ABOUT: Record<string, string> = {
+  uji: 'Es famosa por su té verde y por el Byōdō-in, el templo de la moneda de 10 yenes. Cuenta la leyenda que un conejo guio hasta aquí a un príncipe, volviéndose a mirar para que no se perdiera.',
+  nagasaki: 'Durante más de dos siglos fue el puerto por el que entraban barcos holandeses y chinos. En 1728 llegó de Vietnam un elefante para el sogún, que al año siguiente fue andando hasta Edo.',
   edo: 'Edo es el antiguo nombre de Tokio. Cuentan que allí un gato hizo señas a un señor desde la puerta de un templo y lo salvó de un rayo: es la leyenda del maneki-neko, el gato de la suerte.',
   nikko: 'Aquí está el santuario del primer sogún de Edo, Tokugawa Ieyasu, con sus tres monos sabios: no ven, no oyen y no hablan. Aprende cómo se visita un santuario.',
   akita: 'En la península de Oga, la última noche del año bajan de la montaña los namahage, con máscara de ogro y capa de paja, y asustan a los perezosos. Son Patrimonio Inmaterial de la UNESCO desde 2018.',

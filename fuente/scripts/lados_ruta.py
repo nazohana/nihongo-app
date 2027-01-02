@@ -12,14 +12,15 @@ from suelo import around, ground
 
 src, out = Path(sys.argv[1]), Path('public/ruta')
 WIDE, OVER = 1024, 200
-# Hasta dónde se puede repetir el mapa en espejo sin que salga el puente
-TURN = 380
+# El lago de Uji pide más sitio que los demás
+FAR = {'uji'}
 PLAIN = {'hokkaido', 'okinawa'}
 # Hasta dónde puede llegar la costura, de normal y donde algo grande sigue en espejo (SPANS)
-NEAR, REACH = 230, 372
+NEAR = 230
 # Lo que el borde del mapa deja a medias (una copa, una mata) se completa en espejo hasta KEEP px. Y donde hace falta más o nada: de qué fila a qué fila y hasta dónde
 KEEP = 45
 SPANS = {
+    'uji-izq': [(1080, 1420, 372)], 'uji-der': [(200, 620, 432), (1560, 1890, 372)], 'nagasaki-der': [(300, 700, 0), (1380, 1680, 0), (1760, 2060, 0)], 'nagasaki-izq': [(1160, 1440, 0)],
     'hokkaido-izq': [(840, 1240, 372)], 'hokkaido-der': [(860, 1170, 372)], 'nagano-der': [(890, 1120, 372)], 'shirakawa-der': [(800, 1130, 372)],
     'osaka-der': [(180, 590, 0)], 'okinawa-der': [(530, 710, 372), (1210, 1850, 300)], 'aso-der': [(1070, 1290, 230), (1380, 1505, 110)], 'miyajima-izq': [(200, 455, 0), (470, 760, 372)], 'miyajima-der': [(1080, 1860, 372)],
 }
@@ -27,6 +28,7 @@ SPANS = {
 CEDAR, CEDARS = (372, 340, 598, 520), (842, 108, 1020, 274)
 TALL, TALLS = (108, 24, 294, 238), (688, 986, 932, 1204)
 GROVES = {
+    'nagasaki-der': [(0, 625, (98, 808, 306, 970)), (0, 1625, (630, 138, 788, 296)), (0, 1985, (722, 936, 852, 1076))],
     'nikko-der': [(0, 300, CEDARS), (30, 420, CEDAR), (0, 540, CEDARS), (0, 890, CEDARS), (0, 1035, CEDAR)],
     'kumano-der': [(0, 745, TALL), (20, 890, TALLS), (0, 1020, TALL), (10, 1160, TALLS)], 'kumano-izq': [(0, 400, TALL), (10, 580, TALLS)],
     'kioto-der': [(0, 735, (88, 1258, 222, 1374)), (2, 1195, (40, 886, 230, 1102))], 'okinawa-der': [(325, 748, (95, 895, 242, 1085))],
@@ -35,6 +37,7 @@ GROVES = {
 WIPE = {'miyajima-der': [(30, 1235, 225, 1540, 'agua'), (22, 1240, 232, 1345, 150)], 'okinawa-der': [(20, 330, 372, 556, 'suelo'), (20, 1350, 160, 1610, 'agua'), (60, 1355, 125, 1460, 115), (90, 1196, 335, 1252, 'suelo')]}
 # Restos sueltos que quedan en la costura (x0, y0, x1, y1 desde el borde): se cubren de suelo, o de lo que hay a tantos px más allá
 LOOSE = {
+    'nagasaki-der': [(0, 385, 178, 522, 210), (85, 1550, 225, 1655), (80, 1835, 225, 2035)], 'nagasaki-izq': [(75, 1190, 235, 1375)], 'uji-der': [(425, 480, 475, 790)],
     'kioto-der': [(200, 385, 312, 560)], 'shirakawa-izq': [(165, 360, 350, 570)], 'aso-der': [(3, 1255, 245, 1318)], 'hokkaido-izq': [(335, 1085, 480, 1185), (92, 1195, 162, 1252)],
     'osaka-der': [(115, 1055, 235, 1335), (90, 1712, 195, 1775), (115, 580, 230, 720), (30, 2148, 160, 2235, 210), (610, 2148, 740, 2235, -140)], 'nagano-der': [(28, 1490, 98, 1558)], 'edo-der': [(255, 470, 345, 532), (80, 1505, 160, 1552)],
 }
@@ -145,6 +148,7 @@ for f in sorted(src.glob('*.png')):
     if sys.argv[2:] and name not in sys.argv[2:]:
         continue
     tall = int(re.search(rf"id: '{name}'.*?tall: (\d+)", route, re.S)[1])
+    TURN, REACH = (445, 440) if name in FAR else (380, 372)
     whole = Image.new('RGBA', (WIDE, tall))
     for k in range(3):
         whole.paste(Image.open(out / f'{name}-{k + 1}.webp').convert('RGBA'), (0, k * tall // 3))

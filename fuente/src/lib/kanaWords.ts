@@ -28,6 +28,16 @@ interface Unit { k: string; fixed: boolean; /** Partícula は, へ o を, que s
 const LEVEL: Record<string, number> = { basico: 0, dakuten: 1, combinado: 2, extranjero: 3 }
 const INFO = new Map(KANA.map((k) => [k.k, { r: k.r.split('/')[0], level: LEVEL[k.group.split('-')[1]] }]))
 export const kanaLevel = (k: string) => INFO.get(k)?.level ?? 0
+/** Las letras que ya se han visto, mientras se prepara el test de una lección de la ruta 0: lo demás no sale, ni siquiera como opción. Sin nada, todas */
+let known: Set<string> | undefined
+export function onlyWith<T>(letters: Set<string> | undefined, make: () => T): T {
+  const before = known
+  known = letters
+  try { return make() } finally { known = before }
+}
+/** ¿Se ha visto ya? Lo que no es una letra, como la raya ー, no cuenta */
+export const isKnown = (k: string) => !known || known.has(k) || !(INFO.has(k) || /[っッ]/.test(k))
+export const allKnown = (t: KanaText) => !known || t.units.every((u) => isKnown(u.k))
 const PARTICLE: Record<string, string> = { は: 'wa', へ: 'e', を: 'o' }
 const MARKS: Record<string, string> = { '。': '.', '？': '?', '、': ',', ' ': ' ' }
 const MACRON: Record<string, string> = { a: 'ā', i: 'ī', u: 'ū', e: 'ē', o: 'ō' }
@@ -90,7 +100,7 @@ export function kanaTexts(): KanaText[] {
 
 /** Palabras, o frases, con ilustración que llevan ese carácter y ninguno más difícil */
 export const textsWith = (k: string, sentence: boolean) =>
-  shuffle(kanaTexts().filter((t) => t.sentence === sentence && t.pics.length && t.level <= kanaLevel(k) && t.units.some((u) => !u.fixed && u.k === k)))
+  shuffle(kanaTexts().filter((t) => t.sentence === sentence && t.pics.length && t.level <= kanaLevel(k) && allKnown(t) && t.units.some((u) => !u.fixed && u.k === k)))
 
 /* ---------- comparar lo que se escribe ---------- */
 /** Deja igual lo que se puede escribir de varias formas: shi/si, chi/ti, ō/ou/oo, -… */
@@ -146,7 +156,7 @@ const near = (k: string, level: number): string[] => {
   const small = /[ゃゅょ]$/.test(h) ? [...'ゃゅょ'].map((c) => h[0] + c) : []
   const row = KANA.filter((x) => x.k.length === k.length && isKata(x.k) === kata && kanaLevel(x.k) === kanaLevel(k) && x.r[0] === INFO.get(k)?.r[0]).map((x) => x.k)
   return [...shuffle([...(LOOKALIKES[k] ?? []), ...[...swap, ...small].map((x) => (kata ? wanakana.toKatakana(x) : x))]), ...shuffle(row)]
-    .filter((x) => x !== k && INFO.has(x) && kanaLevel(x) <= level && !/[をヲんンぢヂづヅ]/.test(x))
+    .filter((x) => x !== k && INFO.has(x) && kanaLevel(x) <= level && isKnown(x) && !/[をヲんンぢヂづヅ]/.test(x))
 }
 /** El mismo texto con un carácter cambiado por otro parecido, empezando por `focus` (no al bajar la dificultad, lib/traps.ts); si faltan, otros textos del mismo largo. */
 export function lookalikes(t: KanaText, focus: string, n = 3): { kana: string; romaji: string }[] {
@@ -161,6 +171,6 @@ export function lookalikes(t: KanaText, focus: string, n = 3): { kana: string; r
     const units = t.units.map((u, j) => (j === i ? { ...u, k } : u))
     add(join(units), read(units))
   }
-  for (const o of shuffle(kanaTexts().filter((x) => x.script === t.script && x.sentence === t.sentence && x.level <= t.level && Math.abs(x.kana.length - t.kana.length) < 3))) add(o.kana, o.romaji)
+  for (const o of shuffle(kanaTexts().filter((x) => x.script === t.script && x.sentence === t.sentence && x.level <= t.level && Math.abs(x.kana.length - t.kana.length) < 3 && allKnown(x)))) add(o.kana, o.romaji)
   return out
 }

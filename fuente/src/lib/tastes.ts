@@ -19,6 +19,7 @@ const ROUTE_WORDS = new Set(TOPICS.flatMap((t) => t.subtopics.filter((x) => x.wo
 export function placeOf(id: string): [Category, sub: string] | undefined {
   const script = /^(hira|kata|kanji)-/.exec(id)
   if (script) return ['alfabetos', script[1]]
+  if (/^k0[12]/.test(id)) return ['alfabetos', id.startsWith('k01') ? 'hira' : 'kata']
   if (id.startsWith('voc-')) return ['vocabulario', 'temas']
   if (isLegend(id)) return ['leyendas', legendOf(id)?.kind ?? '']
   if (id.startsWith('story-')) return ['historietas', id]

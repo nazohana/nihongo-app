@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { FLOOR, giftOf, stepOf, WIDE, ZONES, type Point } from '../data/route'
-import { topicsOf } from '../data/topics'
+import { ROUTE_TOPICS } from '../data/kanaRoute'
 import { useBack } from '../lib/back'
 import { giftAfter, pointAt, spread, stepsOf, toPath, wayOf, type Step } from '../lib/route'
 import { TILES, tileBox, tileOf } from '../lib/routeArt'
@@ -32,7 +32,7 @@ const lineOf = (i: number) => wayOf(ZONES[i], ZONES[i + 1] ?? ZONES[i], !i).map(
 /** Dónde está una carta, contando desde el mapa de la primera zona. Los mismos sitios que en la Ruta (views/Route.tsx) */
 function placeOf(s: Step): Point {
   const i = zoneAt(s)
-  const topics = topicsOf('N5'), steps = stepsOf(s.topic, ZONES[i]), gate = i > 0 && !!giftAfter(topics.find((t) => t.id === ZONES[i - 1].topic)!)
+  const topics = ROUTE_TOPICS, steps = stepsOf(s.topic, ZONES[i]), gate = i > 0 && !!giftAfter(topics.find((t) => t.id === ZONES[i - 1].topic)!)
   if (s.kind !== 'gift') return shift(i)(spread(wayOf(ZONES[i], ZONES[i + 1] ?? ZONES[i], !i), ZONES[i], steps.length, gate)[steps.findIndex((x) => x.id === s.id)])
   // El omamori va al otro lado del río, en el camino de la zona de encima
   const up = ZONES[i + 1], y = giftOf(up)

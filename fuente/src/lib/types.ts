@@ -39,6 +39,8 @@ export interface Subtopic {
   items: GrammarItem[]
   /** Ids de vocabulario relacionados (se usan para parejas y listening) */
   vocab?: string[]
+  /** Letras que enseña (data/kanaRoute.ts) */
+  kana?: string[]
   /** Subtema inicial de repaso de vocabulario */
   words?: VocabWord[]
 }
@@ -51,7 +53,8 @@ export interface Topic {
   subtopics: Subtopic[]
   optional?: boolean
   /** viaje: «Japonés de guerrilla» (t00), frases para viajar que no cuentan para ningún nivel */
-  level?: 'viaje' | 'N5' | 'N4'
+  /** kana: los dos alfabetos de la ruta 0 (data/kanaRoute.ts) */
+  level?: 'viaje' | 'kana' | 'N5' | 'N4'
 }
 
 export interface VocabWord {

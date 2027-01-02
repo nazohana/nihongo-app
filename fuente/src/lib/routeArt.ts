@@ -4,11 +4,10 @@
  */
 import { ART_FIT } from '../data/artFit'
 import { ZONES, type Zone } from '../data/route'
-import { topicsOf } from '../data/topics'
+import { ROUTE_TOPICS } from '../data/kanaRoute'
 import { omamoriImg } from '../components/LevelPath'
 import { weekOf } from './badges'
-import { visibleTopics } from './modules'
-import { currentTopic, stepNow, stepsOf, toriiIn, type Step } from './route'
+import { currentTopic, openRoutes, stepNow, stepsOf, toriiIn, type Step } from './route'
 import { getState } from './store'
 import { hasTorii, toriiImg } from './torii'
 
@@ -59,7 +58,7 @@ const common = () => [omamoriImg('azul', weekOf()), './shop/lazo.webp', ...['t-v
 
 /** Los trozos y las cartas de todas las zonas abiertas, desde donde se está: primero lo que se ve, y ahí antes el suelo que las cartas */
 function byDistance() {
-  const s = getState(), open = visibleTopics(s, 'N5'), now = currentTopic(s) ?? open[open.length - 1]
+  const s = getState(), open = openRoutes(s), now = currentTopic(s) ?? open[open.length - 1]
   /** Altura aproximada de un punto, en zonas desde el principio del camino, que está abajo */
   const at = (z: number, k: number, n: number) => z + (k + 1) / n
   const zones = open.map((topic) => { const zone = ZONES.find((z) => z.topic === topic.id)!; return { zone, steps: stepsOf(topic, zone) } })
@@ -67,7 +66,7 @@ function byDistance() {
   const here = at(i, next ? steps.findIndex((x) => x.id === next.id) : 0, steps.length)
   const tiles = zones.flatMap(({ zone }, z) => Array.from({ length: TILES }, (_, k) => ({ src: tileOf(zone.id, k), at: z + 1 - (k + .5) / TILES })))
   // De la que viene detrás de la última abierta asoma lo de abajo
-  const above = topicsOf('N5')[topicsOf('N5').indexOf(open[open.length - 1]) + 1], lands = zones.map(({ zone }) => zone)
+  const above = ROUTE_TOPICS[ROUTE_TOPICS.indexOf(open[open.length - 1]) + 1], lands = zones.map(({ zone }) => zone)
   if (above) { const zone = ZONES.find((z) => z.topic === above.id)!; lands.push(zone); tiles.push({ src: tileOf(zone.id, TILES - 1), at: zones.length + .2 }) }
   if (innerWidth > 620 && !isPhone()) lands.forEach((zone, z) => (['izq', 'der'] as const).forEach((side) => tiles.push({ src: sideOf(zone.id, side), at: z + (z < zones.length ? .5 : .2) })))
   const cards = zones.flatMap(({ zone, steps }, z) => [...steps.map((x, k) => ({ src: artOf(x), at: at(z, k, steps.length) })), { src: `./ruta/a-${zone.animal}.webp`, at: z + 1 - zone.spot[1] / zone.tall }, ...(hasTorii(open[z]) ? [{ src: artOf(toriiIn(open[z])), at: z + 1 - zone.torii[1] / zone.tall }] : [])])

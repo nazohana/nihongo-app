@@ -5,6 +5,22 @@
 export type Stop = [title: string, text: string, cta: string]
 
 export const STOPS: Record<string, Stop> = {
+  // Uji, el conejo: el hiragana
+  k01s1: ['¡Tus primeras letras!', 'Con diez letras ya se leen palabras de verdad: かき es «kaki», la fruta que se está comiendo el conejo.', 'Aprender de あ a こ'],
+  k01s2: ['¿Te apetece すし?', 'Diez letras más y ya puedes leer la carta: すし es «sushi». Una de ellas se lee de una forma que no esperas.', 'Aprender de さ a と'],
+  k01s3: ['Di はな y huele', 'はな es «hana», flor. Con esta lección habrás pasado de la mitad del hiragana básico.', 'Aprender de な a ほ'],
+  k01s4: ['¡Te falta un bocado!', 'もも es «momo», melocotón. Con estas dieciséis letras terminas el hiragana básico.', 'Aprender de ま a ん'],
+  k01s5: ['Ponte las gafas', 'Dos rayitas cambian el sonido: か es «ka» y が es «ga». Sin fijarte bien, no leerás めがね, las gafas.', 'Aprender が, ば, ぱ…'],
+  k01s6: ['La hora del té', 'Una letra grande y otra pequeñita suenan a la vez: ち y ゃ son «cha», como en おちゃ, el té.', 'Aprender きゃ, しゅ…'],
+  k01: ['¡Pincel en alto!', 'El conejo ya lo lee todo en hiragana. ¿Y tú? Haz el test y cruza el río hacia el katakana.', 'Hacer test de hiragana'],
+  // Nagasaki, el elefante: el katakana
+  k02s1: ['Un trozo de ケーキ', 'El katakana es para lo que viene de fuera: ケーキ es «kēki», del inglés «cake». La raya alarga la vocal.', 'Aprender de ア a コ'],
+  k02s2: ['¡タクシー, por favor!', 'Los sonidos son los que ya conoces, con otra forma. Con estas letras podrás leer el cartel de un taxi.', 'Aprender de サ a ト'],
+  k02s3: ['Ponte la ネクタイ', 'ネクタイ es «nekutai», corbata. Léela en voz alta: muchas palabras en katakana se entienden al oírlas.', 'Aprender de ナ a ホ'],
+  k02s4: ['¡Qué rico el メロン!', 'メロン es «meron», melón. Ojo con シ y ツ, y con ソ y ン, que se parecen mucho.', 'Aprender de マ a ン'],
+  k02s5: ['Un poco de ピアノ', 'Las mismas rayitas y el mismo círculo que en hiragana: ハ es «ha», バ es «ba» y パ es «pa».', 'Aprender ガ, バ, パ…'],
+  k02s6: ['¡A la シャワー!', 'Letras que se juntan, como シャ, «sha», y otras solo para palabras de fuera, como ファ, «fa».', 'Aprender キャ, ファ…'],
+  k02: ['¡Ya lees los dos!', 'Demuestra lo que sabes de katakana y empieza el viaje a Edo, como hizo el elefante.', 'Hacer test de katakana'],
   // Edo, el gato: presentarse
   t01v: ['¡Prepara la mochila!', 'Yo, tú, profesor, estudiante… Con estas palabras podrás hablar de ti y de la gente que conozcas.', 'Aprender estas palabras'],
   t01s1: ['¿Y tú quién eres?', 'Di quién eres, quién no eres y pregúntaselo a los demás. Es la primera frase de cualquier conversación.', 'Decir quién soy'],

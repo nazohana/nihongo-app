@@ -13,11 +13,11 @@ import { aceOf, catSpec, looks, missionsOf, myDuels, scriptSpec, unlockKeys, wee
 import { duelTest, inDuel, liveDuels } from '../lib/duels'
 import { askBuy } from '../lib/pearls'
 import { patternOf } from '../lib/pattern'
-import { topicsOf } from '../data/topics'
+import { ROUTE_TOPICS } from '../data/kanaRoute'
 import { catName, someWords } from './Vocab'
 import { isMissionDone, missionOnRoute, missionScore, monthThemes, stageOf, type Theme } from '../lib/mission'
 import { visibleTopics } from '../lib/modules'
-import { currentTopic, opensAt, stepNow, testOf } from '../lib/route'
+import { currentTopic, opensAt, stepNow, testOf, openRoutes } from '../lib/route'
 import { Es } from '../lib/furigana'
 import { getState, useStore, type State } from '../lib/store'
 import type { Story } from '../lib/stories'
@@ -79,10 +79,10 @@ interface MissionActs { start: StartQuiz; onRoute: () => void; onRanking: () => 
 function missionCard({ kind, id, goal, done, since }: Mission, state: State, week: string, { start, onRoute, onRanking }: MissionActs): Pick<CardProps, 'img' | 'art' | 'tag' | 'title' | 'text' | 'onOpen'> {
     if (kind === 'practicas') {
       const step = stepNow(state) ?? worstStep(state), { img, art } = cardOf(step)
-      return { tag: 'Ruta', img, art, title: `Haz ${goal} prácticas de la Ruta`, text: <>Cuenta cualquier lección. Te toca «{step.kind === 'grammar' ? step.name : `${step.name}: ${step.topic.title}`}».</>, onOpen: onRoute }
+      return { tag: 'Ruta', img, art, title: `Haz ${goal} prácticas de la Ruta`, text: <>Cuenta cualquier lección. Te toca «{step.kind === 'grammar' || step.kind === 'kana' ? step.name : `${step.name}: ${step.topic.title}`}».</>, onOpen: onRoute }
     }
     if (kind === 'zona') {
-      const topic = topicsOf('N5').find((t) => t.id === id)!, after = zoneAfter(state, topic), zone = ZONES.find((z) => z.topic === (after ?? { topic: id }).topic)!
+      const topic = ROUTE_TOPICS.find((t) => t.id === id)!, after = zoneAfter(state, topic), zone = ZONES.find((z) => z.topic === (after ?? { topic: id }).topic)!
       return { tag: 'Ruta', img: `./cards/zona-${zone.id}.webp`, title: after ? `Avanza hasta la siguiente lección en ${zone.name}` : `Supera la ruta de ${zone.name}`, text: `Aprueba el ${testName(topic)}: «${topic.title}».`, onOpen: onRoute }
     }
     if (kind === 'duelo') {
@@ -188,7 +188,7 @@ export function ZoneSection({ start, onOpen }: { start: StartQuiz; onOpen: () =>
 
 /** Su página: todas las zonas, abiertas las mismas que en la Ruta */
 export function ZonesView({ start, onBack }: { start: StartQuiz; onBack: () => void }) {
-  const { of } = useLefts(start), state = useStore((s) => s), now = zoneNow(state), open = new Set(visibleTopics(state, 'N5').map((t) => t.id))
+  const { of } = useLefts(start), state = useStore((s) => s), now = zoneNow(state), open = new Set(openRoutes(state).map((t) => t.id))
   return (
     <SectionPage title="Conoce más sobre Japón" jp="日本{にほん}の文化{ぶんか}" img="japon" lead="Cada zona de tu ruta tiene una historia, una tradición o una leyenda. Léela en japonés sencillo y responde a las preguntas." onBack={onBack}>
       <div className="week-list">

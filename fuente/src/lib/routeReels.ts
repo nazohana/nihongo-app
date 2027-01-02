@@ -1,5 +1,6 @@
 /** «En ruta», en los Reels: solo preguntas de la carta de la Ruta que toca. Lo respondido se apunta en el test de esa carta (lib/cardProgress.ts), así que en la Ruta sigue por donde se dejó aquí, y al revés. */
 import { ZONES } from '../data/route'
+import { kanaOf } from '../data/kanaRoute'
 import { topicsOf } from '../data/topics'
 import { TOPIC_WORDS } from '../data/vocab'
 import { cardLeft, cardNow, cardRefs, inCard } from './cardProgress'
@@ -26,7 +27,7 @@ export const saveTip = () => { try { localStorage.setItem(TIP, '1') } catch { /*
 
 export const zoneName = ({ topic }: Pick<Step, 'topic'>) => ZONES.find((z) => z.topic === topic.id)!.name
 /** Encima del título: la zona y qué parte es, «Nikkō · Vocabulario» */
-const sectionOf = ({ topic, kind }: Step) => `${zoneName({ topic })} · ${{ vocab: 'Vocabulario', grammar: 'Gramática', test: 'Test final', gift: '', torii: '' }[kind]}`
+const sectionOf = ({ topic, kind }: Step) => `${zoneName({ topic })} · ${{ vocab: 'Vocabulario', grammar: 'Gramática', kana: topic.title, test: 'Test final', gift: '', torii: '' }[kind]}`
 const keyOf = (p: Pill) => [p.chat?.refs[0].id, p.title, p.prompt, p.speak, p.images?.join(), p.game?.label].join('|')
 
 /** Tests que se preparan como mucho para encontrar una pregunta que no haya salido */
@@ -72,6 +73,7 @@ function isOf(step: Step, a: Activity): boolean {
   const { topic, sub } = step, subs = (sub ? [sub] : topic.subtopics).map((s) => s.id)
   const words = new Set(TOPIC_WORDS[topic.id]?.map((w) => w.id)), left = cardRefs(step)
   return a.refs.some((r) => left.has(refKey(r))
+    || (r.src === 'kana' && subs.some((id) => kanaOf(id).includes(r.id)))
     || (r.src === 'vocab' && words.has(r.id))
     || (r.src === 'grammar' && subs.includes(SUB_BY_ITEM.get(r.id)?.id ?? ''))
     || (r.src === 'conj' && subs.some((id) => conjTargets(id).some((t) => t.form === r.form)))

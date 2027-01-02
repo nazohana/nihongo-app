@@ -38,7 +38,7 @@ for (const t of texts) {
   if (new Set(t.steps).size !== 4) err(t.id, 'viñetas repetidas')
   if (!sceneById(t.id)) err(t.id, 'no se monta')
 }
-for (const z of ZONES) for (const s of TOPICS.find((t) => t.id === z.topic).subtopics.filter((x) => /s\d$/.test(x.id))) {
+for (const z of ZONES.filter((x) => TOPICS.some((t) => t.id === x.topic))) for (const s of TOPICS.find((t) => t.id === z.topic).subtopics.filter((x) => /s\d$/.test(x.id))) {
   const n = stories.filter((x) => x.subs.includes(s.id)).length, m = texts.filter((x) => x.subs.includes(s.id)).length
   if (!n || !m) err(z.id, s.id, 'sin', n ? 'secuencia' : 'historieta')
 }

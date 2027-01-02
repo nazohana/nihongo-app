@@ -38,7 +38,7 @@ export function addSkill(skills: State['skills'], areas: readonly Area[], ok: bo
 }
 
 /** Área de un test entero, por lo que ya se había hecho antes de guardar cada respuesta */
-const areaOfTest = (scope: string): Area | undefined => (/^hira-/.test(scope) ? 'hira' : /^kata-/.test(scope) ? 'kata' : /^kanji-/.test(scope) ? 'kanji' : /^voc-/.test(scope) ? 'palabra' : /^t\d+s\d+$/.test(scope) ? 'gramatica' : undefined)
+const areaOfTest = (scope: string): Area | undefined => (/^(hira-|k01)/.test(scope) ? 'hira' : /^(kata-|k02)/.test(scope) ? 'kata' : /^kanji-/.test(scope) ? 'kanji' : /^voc-/.test(scope) ? 'palabra' : /^t\d+s\d+$/.test(scope) ? 'gramatica' : undefined)
 
 /** Fallos y respuestas de cada área. Si faltan respuestas, se completan con los últimos tests de esa área */
 function counts(skills: State['skills'], tests: TestRecord[]) {

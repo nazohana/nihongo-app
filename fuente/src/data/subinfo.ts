@@ -1,5 +1,17 @@
 // Intro corta de cada subtema (la imagen está en public/subs/<id>.webp)
 export const SUB_DESC: Record<string, string> = {
+ "k01s1": "Las diez primeras letras: las cinco vocales, あいうえお, y las mismas con «k».",
+ "k01s2": "Diez letras con «s» y con «t». Ojo con し, つ y ち: se leen «shi», «tsu» y «chi».",
+ "k01s3": "Diez letras con «n» y con «h». ふ se lee «fu».",
+ "k01s4": "Las últimas del hiragana básico: con «m», «y» y «r», y además わ, を y ん.",
+ "k01s5": "Las mismas letras con dos rayitas o un círculo, que cambian su sonido: か «ka», が «ga».",
+ "k01s6": "Una letra con ゃ, ゅ o ょ en pequeño: las dos juntas son una sola sílaba.",
+ "k02s1": "Las cinco vocales y las letras con «k», ahora en katakana.",
+ "k02s2": "Con «s» y con «t». シ es «shi» y ツ es «tsu»: se parecen mucho.",
+ "k02s3": "Con «n» y con «h». Algunas, como ヘ, son casi iguales que en hiragana.",
+ "k02s4": "Las últimas del katakana básico. Fíjate en ン y en ソ, que se confunden.",
+ "k02s5": "Las mismas rayitas y el mismo círculo que en hiragana: ハ «ha», バ «ba», パ «pa».",
+ "k02s6": "Combinadas, como キャ, y las que solo se usan en palabras de otros idiomas, como ファ.",
  "t01s1": "Cómo decir quién eres y qué es algo con です, en afirmativo, negativo y pregunta.",
  "t01s2": "También (も) y de quién o de qué es algo (の).",
  "t01s3": "Países, idiomas y profesiones, y cómo decir qué sabes hacer.",

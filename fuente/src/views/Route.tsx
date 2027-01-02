@@ -6,14 +6,14 @@ import { ToriiArt } from '../components/ToriiArt'
 import { showSnack } from '../components/Snackbar'
 import { Badge, Grade, Icon } from '../components/ui'
 import { crestOf, FLOOR, giftOf, OVER, stepOf, WIDE, ZONES, type Point, type Season, type Zone } from '../data/route'
-import { topicsOf } from '../data/topics'
+import { ROUTE_TOPICS, routeNo } from '../data/kanaRoute'
 import { useBack } from '../lib/back'
 import { weekOf } from '../lib/badges'
 import { isMoreDone, moreSpec } from '../lib/extras'
 import { DONE_PCT, testName } from '../lib/lesson'
-import { lessonKey, visibleTopics } from '../lib/modules'
+import { lessonKey } from '../lib/modules'
 import { claimTopicOmamori } from '../lib/pearls'
-import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, opensAt, pointAt, pointNow, practice, spread, stepsOf, testOf, toPath, toriiIn, wayOf, type Step } from '../lib/route'
+import { canOpen, currentTopic, giftAfter, isDone, isOpen, nextIn, openRoutes, opensAt, pointAt, pointNow, practice, spread, stepsOf, testOf, toPath, toriiIn, wayOf, type Step } from '../lib/route'
 import { playPrize } from '../lib/sounds'
 import { getState, useStore, type State } from '../lib/store'
 import { shareOf } from '../lib/cardProgress'
@@ -41,9 +41,9 @@ interface Place { topic: Topic; step?: string }
 
 /** Pestaña «Ruta»: los temas del N5 como un viaje por Japón. Se abre en la zona en la que se está: el camino va de abajo arriba, con un punto por subtema y el test al final de cada zona. `paused`: hay un test abierto encima. */
 export function RouteTab({ start, home, open, paused }: { start: StartQuiz; home?: number; /** Tema que se abre desde fuera */ open?: { id: string; n: number }; paused: boolean }) {
-  const topics = topicsOf('N5')
+  const topics = ROUTE_TOPICS
   /** La zona en la que se está o, sin nada pendiente, la última abierta */
-  const now = () => { const s = getState(); return currentTopic(s) ?? visibleTopics(s, 'N5').slice(-1)[0] }
+  const now = () => { const s = getState(); return currentTopic(s) ?? openRoutes(s).slice(-1)[0] }
   /** Por dónde se entra al camino. `n` cambia al volver a entrar */
   const [at, setAt] = useState<Place & { n: number }>(() => ({ topic: now(), n: 0 }))
   const [info, setInfo] = useState(false)
@@ -67,7 +67,7 @@ export function RouteTab({ start, home, open, paused }: { start: StartQuiz; home
 }
 
 /** Lo que se va a estudiar, con el nombre que lleva su carta en el mapa */
-const goLabel = ({ kind, name }: Step) => ({ vocab: 'Practicar vocabulario', grammar: `Practicar «${name}»`, test: `Hacer ${name.replace('T', 't')}`, torii: name, gift: 'Abrir el omamori' })[kind]
+const goLabel = ({ kind, name }: Step) => ({ vocab: 'Practicar vocabulario', grammar: `Practicar «${name}»`, kana: `Aprender «${name}»`, test: `Hacer ${name.replace('T', 't')}`, torii: name, gift: 'Abrir el omamori' })[kind]
 
 /** Cuántos mapas caben a cada lado del mapa, contando el que se corta: ninguno en el móvil. 620: su ancho máximo (route.css) */
 const sidesNow = () => (isPhone() ? 0 : Math.max(0, Math.ceil((innerWidth - 620) / 1240)))
@@ -171,7 +171,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
   const [view, setView] = useState<View>(() => ({ s: held.current, at: pointNow(held.current) }))
   const { completed } = view.s, next = view.at
   const week = weekOf(useToday())
-  const all = topicsOf('N5'), open = visibleTopics(state, 'N5'), closed = all.find((t) => !open.includes(t))
+  const all = ROUTE_TOPICS, open = openRoutes(state), closed = all.find((t) => !open.includes(t))
   const zones = useMemo(() => open.map((topic) => { const zone = zoneOf(topic), steps = stepsOf(topic, zone), gift = giftAfter(topic); return { topic, zone, steps, gift } }), [open.length])
   /** Los mapas, de abajo arriba. Tras el último río asoma la zona cerrada que viene o, si no queda ninguna, la misma */
   const lands = [...zones.map((z) => z.zone), closed ? zoneOf(closed) : zones[zones.length - 1].zone]
@@ -363,7 +363,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
       <header className="zone-head">{zones.map(({ topic, zone }, i) => (
         <div key={zone.id} className={`zone-bar ${ready && i === seen ? 'on' : i < seen ? 'is-past' : ''}`}>
           <div className="zone-title">
-            <span>Ruta {i + 1} · {zone.place}</span>
+            <span>Ruta {routeNo(topic)} · {zone.place}</span>
             <h1>{topic.title}</h1>
           </div>
           <button className="zone-info" onClick={() => onInfo(topic)} aria-label="Ver la introducción y todos los subtemas de la ruta"><Icon name="temas" size={34} /></button>
@@ -386,7 +386,7 @@ function Trip({ held, at, start, paused, onInfo, onSub }: { held: { current: Sta
         {/* El del omamori de la última zona abierta sigue por el mapa que asoma */}
         {gate(last) && (() => { const zone = lands[last], line = wayOf(zone, zone, false); return <Road line={line} to={greenTo(last, line)} zone={zone} style={band(last)} pace={pace(last)} /> })()}
         {zones.map(({ topic, zone, steps, gift }, i) => (
-          <section key={zone.id} aria-label={`Ruta ${i + 1}: ${zone.place}`} style={band(i)}>
+          <section key={zone.id} aria-label={`Ruta ${routeNo(topic)}: ${zone.place}`} style={band(i)}>
             {/* De río a río, sin huecos: mientras está en el medio de la pantalla, se ve la barra de esa zona. La última llega hasta arriba */}
             <i data-zone={i} style={{ top: `${((i < last - 1 ? OVER - edge(lands[i + 1], !!gift) : -stepOf(lands[last])) / zone.tall) * 100}%`, bottom: i ? `${(edge(zone, !!gate(i)) / zone.tall) * 100}%` : 0 }} />
             <ol>

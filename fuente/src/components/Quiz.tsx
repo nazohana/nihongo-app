@@ -160,7 +160,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   /** Párrafos que solo se leen, entre dos preguntas: ni se responden ni cuentan para nada. `at`: la pregunta que va detrás */
   const [notes] = useState(() => testTheory(spec))
   /** El que se está leyendo; null, ninguno. Mientras, `view` ya es la pregunta que va detrás */
-  const [note, setNote] = useState<number | null>(null)
+  const [note, setNote] = useState<number | null>(notes[0]?.at === 0 && !spec.saved?.results.some(Boolean) ? 0 : null)
   useEffect(() => {
     if (note === null) return
     const from = Date.now()
@@ -278,7 +278,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     return topic && results[idx] && plan.topics![idx + 1] !== topic && needsSpare(topic, plan.topics!, results.map((r) => r?.ok)) ? spec.spares?.[topic] : undefined
   })()
   const next = () => {
-    if (note !== null) { setNote(null); return }
+    if (note !== null) { setNote(notes[note + 1]?.at === notes[note].at ? note + 1 : null); return }
     if (reviewing) { turn(view + 1); return }
     if (!results[idx] || ending) return
     if (spare) {

@@ -59,6 +59,8 @@ const passed = (id: string) => (s: State) => isLearned(s.completed, id)
 /** La primera frase */
 const first = (text: string) => text.split(/(?<=[.!?])\s+/)[0]
 
+/** Sin los alfabetos de la ruta 0: aquí están por grupos, en los suyos */
+const N5_ZONES = ZONES.filter((z) => z.topic.startsWith('t'))
 const lessons = (zone: Zone): Reel[] => stepsOf(TOPICS.find((t) => t.id === zone.topic)!, zone).filter((x) => x.sub).map((step) => {
   const { tag, img, title, text } = cardOf(step), vocab = step.kind === 'vocab'
   return { id: step.id, tag, back: zone.topic, img, cut: true, over: vocab ? 'Vocabulario' : step.topic.title, title: vocab ? title : step.name, text, what: vocab ? 'estas palabras' : `«${step.name.replace('…', '')}»`, route: true, done: passed(step.id), spec: () => testOf(step) }
@@ -101,7 +103,7 @@ const words = (): Reel[] => VOCAB_CATS.map((c) => {
 /** Todo lo que se puede buscar, también las lecciones bloqueadas (lessonPrices, en locks.ts): se desbloquean de una en una */
 export const allReels = (s: State): Reel[] => {
   const open = new Set(visibleTopics(s, 'N5').map((t) => t.id))
-  return [...ZONES.flatMap(lessons), ...topicsOf('N4').flatMap(lessonsN4), ...words(), ...travel(), ...script('hira', 'Hiragana', 't04'), ...script('kata', 'Katakana', 't07'), ...kanji(), ...tales(), ...culture(ZONES.filter((z) => open.has(z.topic)), weekOf()), ...weekly(s, weekOf()).flat()]
+  return [...N5_ZONES.flatMap(lessons), ...topicsOf('N4').flatMap(lessonsN4), ...words(), ...travel(), ...script('hira', 'Hiragana', 't04'), ...script('kata', 'Katakana', 't07'), ...kanji(), ...tales(), ...culture(ZONES.filter((z) => open.has(z.topic)), weekOf()), ...weekly(s, weekOf()).flat()]
 }
 
 /** Lo de cada categoría que se puede hacer ya, en el orden en que se aprende; donde da igual, al azar. */
