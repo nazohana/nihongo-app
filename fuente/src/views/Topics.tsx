@@ -1,5 +1,5 @@
 import { useView } from '../lib/usage'
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
 import { topicsOf, coverOf } from '../data/topics'
@@ -13,7 +13,7 @@ import { Markdown } from '../components/Markdown'
 import { Notice } from '../components/Notice'
 import { Price } from '../components/Pearls'
 import { WordList } from '../components/WordList'
-import { Es, Ja, RomajiOn } from '../lib/furigana'
+import { Es, Ja } from '../lib/furigana'
 import { AlphabetsSection, AlphabetsView, type Script } from './Alphabets'
 import { MissionsSection, MissionsView, SectionPage, WeeklySection, WeeklyView, zoneNow, ZoneSection, ZonesView, type WeeklyPlace } from './Media'
 import { VocabSection, VocabView } from './Vocab'
@@ -85,16 +85,12 @@ export function TopicsTab({ start, seen = true, onReels, home, open, place, kanj
   useBack(!!section, () => setSection(null))
   useBack(!!topic, () => setTopic(null))
   useBack(!!sub, () => setSub(null))
-  const romaji = useContext(RomajiOn)
   const unlocked = useStore((s) => s.unlocked)
   useEffect(markN4, [unlocked.N4])
   const zone = useStore(zoneNow), { last } = useLefts(start)
 
   const page = topic ? (
-    // Las frases para viajar llevan siempre su pronunciación
-    <RomajiOn value={romaji || topic.id === TRAVEL}>
-      {sub ? <SubtopicView topic={topic} sub={sub} start={start} onBack={() => setSub(null)} /> : <TopicView topic={topic} start={start} onBack={() => setTopic(null)} onSub={setSub} />}
-    </RomajiOn>
+    sub ? <SubtopicView topic={topic} sub={sub} start={start} onBack={() => setSub(null)} /> : <TopicView topic={topic} start={start} onBack={() => setTopic(null)} onSub={setSub} />
   ) : section && sectionPage(section)
   function sectionPage(section: Section) {
     const props = { start, onBack: () => setSection(null) }

@@ -35,7 +35,7 @@ const hits = (ok: boolean) => {
 
 const NAMES = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' }
 type Script = keyof typeof NAMES
-export interface Pill { /** La carta de la Ruta que se prueba con ella en «Libre» (trialStep, en lib/routeReels.ts) */ trial?: Step; /** La actividad del test de la que sale, para apuntarla en «En ruta» (lib/routeReels.ts) */ act?: Activity; /** De qué área cuenta (lib/skills.ts) */ area?: Area; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Un minijuego en vez de opciones (components/GameAct.tsx) */ game?: Extract<Activity, { kind: 'game' }>; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** Con su pronunciación, como todas las frases para viajar */ romaji?: true; /** La frase con la respuesta entre corchetes, para partir bien sus palabras (Words) */ gap?: string; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
+export interface Pill { /** La carta de la Ruta que se prueba con ella en «Libre» (trialStep, en lib/routeReels.ts) */ trial?: Step; /** La actividad del test de la que sale, para apuntarla en «En ruta» (lib/routeReels.ts) */ act?: Activity; /** De qué área cuenta (lib/skills.ts) */ area?: Area; /** De una lección: se completa o se traduce una frase suya, y después ofrece su test entero */ lesson?: Subtopic; /** Su sección, encima del título (sectionName) */ script: string; /** El título es la pregunta en japonés */ titleJa?: true; /** De vocabulario */ words?: true; /** De historia: la pregunta es el título, y lo grande, de qué va */ history?: true; title: string; prompt: string; ja: boolean; options: { text: string; ja: boolean; correct: boolean; /** Ilustración en vez del texto (public/scenes) */ img?: string; caption?: string }[]; /** Una expresión habitual: se lee y se escucha a la vez */ phrase?: true; /** De los tests (lib/pillTests.ts) */ test?: true; /** Un minijuego en vez de opciones (components/GameAct.tsx) */ game?: Extract<Activity, { kind: 'game' }>; /** Debajo de lo grande: la traducción o una pista */ context?: string; /** Se escucha en vez de leerse */ speak?: string; /** Viñetas, con la de `focus` marcada */ images?: string[]; focus?: number; /** Opciones largas: una debajo de otra */ stack?: boolean; /** La frase con la respuesta entre corchetes, para partir bien sus palabras (Words) */ gap?: string; /** La solución, para decirla al responder: el carácter y lo que es. Sin carácter, `note` lo dice todo */ jp: string; note: string; refs: ItemRef[] }
 
 /** De «ir; marcharse» basta lo primero */
 const short = (es: string) => es.split(/[;,]/)[0]
@@ -125,14 +125,14 @@ const PHRASES = {
 /** Las coloquiales: la palabra suelta o su frase, también en los dos sentidos. A diferencia de las otras, sus fallos van a Repaso, porque son de Vocabulario */
 function casualPill(): Pill {
   const kind = pickFresh('pill-coloquial-tipo', [['palabra', 'significa', 'dice', 'escucha', 'completa'].filter((k) => k !== 'escucha' || !isAudioOff())], (k) => k, 3)!
-  if (kind === 'palabra') return { ...wordPill(CASUAL.map((x) => x.word)), script: 'Expresiones coloquiales', test: true, phrase: true, romaji: true }
+  if (kind === 'palabra') return { ...wordPill(CASUAL.map((x) => x.word)), script: 'Expresiones coloquiales', test: true, phrase: true }
   const x = pickFresh('pill-coloquial', [CASUAL], (y) => y.word.jp, 20)!, { word, phrase: { jp, es, where, wrong } } = x
   // Ni parecidas ni que puedan valer en su sitio: las que comparten un significado, fuera
   const means = (w: VocabWord) => w.es.toLowerCase().split('; '), others = shuffle(CASUAL.filter((y) => !means(y.word).some((m) => means(word).includes(m)))).slice(0, 3)
   const ja = kind === 'dice' || kind === 'completa', said = es.replace(/([^.])\.$/, '$1')
   const texts = kind === 'dice' ? [jp, ...others.map((y) => y.phrase.jp)] : kind === 'completa' ? [word.jp, ...others.map((y) => y.word.jp)] : [es, ...wrong]
   return {
-    script: 'Expresiones coloquiales', test: true, phrase: true, romaji: true, ja: true, stack: texts.some((t) => (ja ? toPlain(t).length > 10 : t.length > 32)),
+    script: 'Expresiones coloquiales', test: true, phrase: true, ja: true, stack: texts.some((t) => (ja ? toPlain(t).length > 10 : t.length > 32)),
     ...(kind === 'dice' ? { title: `¿Cómo se dice «${said}»?`, prompt: '' } : kind === 'completa' ? { title: `Completa: «${said}»`, prompt: jp.replace(word.jp, '＿＿'), gap: jp.replace(word.jp, `[${word.jp}]`) } : kind === 'escucha' ? { title: `Escucha. ¿Qué ${where}?`, prompt: '', speak: jp } : { title: `¿Qué ${where}?`, prompt: jp, speak: jp }),
     options: shuffle(texts.map((text, i) => ({ text, ja, correct: !i }))), jp, refs: [{ src: 'vocab', id: word.id }],
     note: `es «${said}». «${word.jp}»${word.src ? ', informal,' : ''} es «${short(word.es)}».`,
@@ -145,7 +145,7 @@ function phrasePill(): Pill {
   const make = (title: string, texts: string[], more: Partial<Pill>): Pill => {
     const ja = kind !== 'significa' && kind !== 'escucha'
     return {
-      script: 'Expresiones habituales', test: true, phrase: true, romaji: true, title, prompt: '', ja: true, stack: texts.some((t) => (ja ? toPlain(t).length > 10 : t.length > 32)),
+      script: 'Expresiones habituales', test: true, phrase: true, title, prompt: '', ja: true, stack: texts.some((t) => (ja ? toPlain(t).length > 10 : t.length > 32)),
       options: shuffle(texts.map((text, i) => ({ text, ja, correct: !i }))), jp, note, refs: [], ...more,
     }
   }
