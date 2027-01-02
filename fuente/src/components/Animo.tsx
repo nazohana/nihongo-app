@@ -149,9 +149,9 @@ const LATE_MS = 250
 
 /** `loops`: cuántas veces se repite como mucho; las largas, menos, para que pare hacia los 10 segundos. Al acabar se queda quieto en su postura de reposo (`still`). Sin él, no para. */
 /** `until`: cuándo se acaba la música, en ms. No empieza ningún gesto más después: acaba el que esté haciendo y se queda quieto. */
-/** `score`: es la pantalla de haber acertado o fallado, y suena una cosa u otra (playWin, playFail). `drum`: falso si la pantalla ya pone el taiko. `quiet`: está montado, pero no a la vista. */
+/** `score`: es la pantalla de haber acertado o fallado, y suena una cosa u otra (playWin, playFail). `big`: el acierto es especial, y lleva otra música. `drum`: falso si la pantalla ya pone el taiko. `quiet`: está montado, pero no a la vista. */
 /** `stay`: ya estaba en pantalla, así que no entra desde un lado. */
-export function Animo({ scene, loops, until, stay, drum = true, score, quiet }: { scene: Scene; drum?: boolean; score?: boolean; quiet?: boolean; loops?: number; until?: number; stay?: boolean }) {
+export function Animo({ scene, loops, until, stay, drum = true, score, big, quiet }: { scene: Scene; drum?: boolean; score?: boolean; big?: boolean; quiet?: boolean; loops?: number; until?: number; stay?: boolean }) {
   const src = sceneImg(scene)
   /** El dibujo que tarda: mientras no llega (o si no llega), la cara del espíritu, que ya se ha visto en la app. Nunca el círculo solo. */
   const [late, setLate] = useState('')
@@ -166,7 +166,7 @@ export function Animo({ scene, loops, until, stay, drum = true, score, quiet }: 
   // Una sola vez, aunque la animación se repita o se vuelva a esta pantalla; al salir de ella se calla
   useEffect(() => {
     if (quiet || heard.current || !sounds) return
-    const stop = good ? playWin() : playFail()
+    const stop = good ? playWin(big) : playFail()
     return () => { heard.current = true; stop() }
   }, [src, quiet])
   const face = scene.id && late === src
