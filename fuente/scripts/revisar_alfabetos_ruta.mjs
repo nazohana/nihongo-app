@@ -1,4 +1,4 @@
-// Comprueba la ruta 0 (src/data/kanaRoute.ts): que cada lección solo use letras ya vistas, y dónde se está en la Ruta según lo hecho. Desde fuente/: node scripts/revisar_ruta0.mjs [tests por lección]
+// Comprueba las rutas 1 y 2 (src/data/kanaRoute.ts): que cada lección solo use letras ya vistas, y dónde se está en la Ruta según lo hecho. Desde fuente/: node scripts/revisar_alfabetos_ruta.mjs [tests por lección]
 import { createServer } from 'vite'
 const mem = new Map()
 globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) }
@@ -41,20 +41,20 @@ for (const topic of KANA_TOPICS) for (const sub of [...topic.subtopics, null]) {
 const base = S.getState(), at = (o) => ({ ...base, ...o }), test = (scope, at = Date.UTC(2026, 11, 20)) => ({ at, scope, scopeTitle: '', correct: 1, total: 10, seconds: 1 })
 const where = (name, o, want) => { const s = at(o), got = R.pointNow(s)?.id; (got === want ? console.log : err)(name, '→', got, got === want ? '' : `(debía ser ${want})`); return s }
 const fresh = where('sin nada', {}, 'k01s1')
-if (K.lessonPrices(fresh).has('t01v')) err('sin nada: la primera lección de la ruta 1 está cerrada')
-if ([...K.lessonPrices(fresh).keys()].some((id) => id.startsWith('k'))) err('lecciones de la ruta 0 cerradas')
+if (K.lessonPrices(fresh).has('t01v')) err('sin nada: la primera lección de la ruta 3 está cerrada')
+if ([...K.lessonPrices(fresh).keys()].some((id) => id.startsWith('k'))) err('lecciones de las rutas 1 y 2 cerradas')
 where('una lección de hiragana', { completed: { k01s1: 90 } }, 'k01s2')
 where('hiragana básico en Alfabetos', { completed: { 'hira-basico': 85 } }, 'k01s5')
 where('todo el hiragana en Alfabetos', { completed: { 'hira-basico': 85, 'hira-dakuten': 85, 'hira-combinado': 90 } }, 'k01')
 where('test de hiragana', { completed: { k01: 80 } }, 'k02s1')
 where('test de katakana', { completed: { k01: 80, k02: 85 } }, 't01v')
 where('solo el test de katakana', { completed: { k02: 85 } }, 't01v')
-where('ya iba por la ruta 1', { completed: { t01v: 85 } }, 't01s1')
+where('ya iba por la ruta 3', { completed: { t01v: 85 } }, 't01s1')
 where('la había empezado, sin aprobar', { completed: { t01v: 50 }, tests: [test('t01v')] }, 't01v')
-where('la prueba sin aprobar tras salir la ruta 0', { completed: { t01v: 50 }, tests: [test('t01v', Date.UTC(2027, 1, 1))] }, 'k01s1')
+where('la prueba sin aprobar tras salir las rutas 1 y 2', { completed: { t01v: 50 }, tests: [test('t01v', Date.UTC(2027, 1, 1))] }, 'k01s1')
 where('ya iba, y repasa el hiragana con mala nota', { completed: { t01v: 85, k01s1: 20 } }, 't01s1')
 where('una lección comprada de más adelante', { completed: { t05s1: 90 }, pearls: { [M.lessonKey('t05s1')]: 40 } }, 'k01s1')
-where('ruta 2 superada, con su omamori', { completed: { t01: 90, t02: 90 } }, 'tema/t02')
+where('ruta 4 superada, con su omamori', { completed: { t01: 90, t02: 90 } }, 'tema/t02')
 where('N4 abierto', { unlocked: { N4: true } }, 't01v')
 console.log(bad ? `${bad} problemas` : 'Todo bien')
 await vite.close()

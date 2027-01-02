@@ -85,7 +85,7 @@ export function Rules() {
       <ul>
         <li>Cada lunes hay tres en Temas, al azar entre siete: un test de alfabeto, {PRACTICES} prácticas de la Ruta, superar una ruta, ganar un duelo, el karaoke de la semana, su historieta y un test de vocabulario. La barra dice cuánto llevas.</li>
         <li>El test que completa una misión vale por {WEEKLY_TIMES} la experiencia de tus aciertos y trae un omamori dorado, aciertes lo que aciertes. Da igual que lo hagas desde la misión o desde su apartado. Si la repites, el premio es el de cualquier test.</li>
-        <li>Para superar una ruta hay que aprobar su test, que lleva su número: Test ruta 1, Test ruta 2… En la de las {PRACTICES} prácticas cuenta cualquier test de la Ruta que termines esa semana.</li>
+        <li>Para superar una ruta hay que aprobar su test, que lleva su número: Test ruta 3, Test ruta 4… En la de las {PRACTICES} prácticas cuenta cualquier test de la Ruta que termines esa semana.</li>
         <li>En la del duelo tienes que retar tú. Tu primer test de la semana contra un rival vale por {WEEKLY_TIMES}, y el omamori dorado llega al ganar. Si pierdes, o si no aceptan el reto, puedes retar a otro.</li>
         <li>El test de alfabeto es el primer grupo que aún no tienes completado: primero los de katakana y, al subir de nivel, los de kanji. El de vocabulario es la primera categoría sin completar.</li>
         <li>«Solo el …% acierta todo» es una estimación: sale de 50 partidas simuladas de esa misión y no cambia en toda la semana. También lo es el «acierto medio estimado» de los reels de Temas.</li>
@@ -98,7 +98,7 @@ export function Rules() {
         <li>Cada zona de la Ruta tiene, junto al camino, una actividad propia: un relato, una canción o una historieta. No hace falta para avanzar.</li>
         <li>Si es la que hay esa semana en Temas, cuenta en los dos sitios. El premio es el de cualquier test.</li>
         <li>Cada zona tiene también, fuera del camino, un torii: un test de {TORII_LENGTH} preguntas de todo lo estudiado hasta ahí. Con un {TORII_PCT}% o más lo cruzas y ganas un omamori verde; si no, puedes repetirlo. No hace falta para avanzar.</li>
-        <li>Las lecciones de la Ruta se abren de una en una. Si no quieres esperar, puedes desbloquear cualquiera con perlas, y será tuya para siempre. El test de cada ruta (Test ruta 1, Test ruta 2…) es siempre gratis, aunque no hayas llegado a él, y al aprobarlo se abren todas sus lecciones.</li>
+        <li>Las lecciones de la Ruta se abren de una en una. Si no quieres esperar, puedes desbloquear cualquiera con perlas, y será tuya para siempre. El test de cada ruta (Test ruta 3, Test ruta 4…) es siempre gratis, aunque no hayas llegado a él, y al aprobarlo se abren todas sus lecciones.</li>
         <li>Lo que haces en la Ruta ya no vuelve a salir en Temas mientras quede algo nuevo.</li>
         <li>El japonés de los relatos se adapta a ti: frases muy cortas al empezar, todo el N5 cuando terminas {STAGE_TOPICS} rutas y textos más largos con el N4 abierto.</li>
       </ul>
@@ -247,7 +247,7 @@ export function Rules() {
       <h4>Rutas y exámenes</h4>
       <ul>
         <li>Los tests tienen entre {STEPS[0]} y {STEPS[STEPS.length - 1]} preguntas, según tu constancia. Cada 7 días se mira cuántos has estudiado y cuántos seguidos: con buen ritmo suben poco a poco y, si te cuesta mantenerlo, bajan. Los exámenes y las misiones semanales no cambian. En un duelo, los dos hacéis el mismo número de preguntas.</li>
-        <li>La Ruta empieza por la ruta 0, con los dos alfabetos: primero el hiragana y luego el katakana, cada uno con su test. Si ya sabes leerlos, ve directamente a sus tests o empieza por la primera lección de la ruta 1. Si ya ibas por otra ruta, sigues donde estabas y puedes hacerla cuando quieras.</li>
+        <li>La Ruta empieza por los dos alfabetos: la ruta 1 es el hiragana y la 2, el katakana, cada una con su test. Si ya sabes leerlos, ve directamente a sus tests o empieza por la primera lección de la ruta 3. Si ya ibas por otra ruta, sigues donde estabas y puedes hacerlas cuando quieras.</li>
         <li>Cada lección y cada test de las demás rutas llevan alguna actividad de hiragana, katakana o kanji, con letras de las palabras de esa ruta.</li>
         <li>Una ruta queda completada con una A o una B (un 80% o más) en su test: todas sus lecciones cuentan como hechas, sin nota, y en la Ruta pasas al punto siguiente. Puedes hacerlas igualmente cuando quieras. La prueba de nivel del principio te coloca en la zona de la Ruta que te toca. Puedes repetirla gratis cuando quieras tocando el aviso de la zona cerrada, en la Ruta: pregunta por las rutas que te faltan y nunca te hace retroceder.</li>
         <li>Del N5 ves al principio {FIRST_TOPICS.N5} rutas y, del N4, {FIRST_TOPICS.N4}. Las demás salen de una en una, después de la última, al subir de nivel: en los niveles {n5Levels().join(', ')}. Las del N4 llevan el mismo ritmo desde el nivel en que lo abres. Al aprobar el Test JLPT de un nivel, salen todas las suyas. Las que ya salieron no se vuelven a esconder.</li>

@@ -52,7 +52,7 @@ const idOf = (u: Unit) => (u.src === 'conj' || u.src === 'loose' ? u.ref.id : u.
 export function swapFor(a: Activity, acts: Activity[], { scope, review, topic, plain }: { scope: string; review?: boolean; topic?: string; /** Sin dibujos ni audios: los de esa no llegan */ plain?: boolean }): Activity | null {
   // Las de un relato solo son sobre él: no hay otras
   if (isLegend(scope)) return null
-  // En la ruta 0, solo con las letras que ya se han visto
+  // En las rutas 1 y 2, solo con las letras que ya se han visto
   if (/^k\d/.test(scope)) return onlyWith(knownAt(scope), () => {
     const asked = new Asked(), units = kanaUnits(KANA.filter((k) => kanaOf(scope).includes(k.k)))
     for (const x of acts) asked.add(x)

@@ -4,7 +4,7 @@ import { useView } from '../lib/usage'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useBack } from '../lib/back'
 import type { StartQuiz } from '../App'
-import { topicsOf, coverOf } from '../data/topics'
+import { topicNo, topicsOf, coverOf } from '../data/topics'
 import { TRAVEL, TRAVEL_DESC } from '../data/topics/t00'
 import type { Topic, Subtopic } from '../lib/types'
 import { cutOf, patternOf } from '../lib/pattern'
@@ -182,8 +182,7 @@ function PracticeView({ level: name, start, onBack, onTopic }: { level: 'N5' | '
     complete: (completed[t.id] ?? 0) >= DONE_PCT,
   })
   /** Número de cada tema, aunque entre medias haya alguno que aún no se ve */
-  const all = [...topicsOf('N5'), ...topicsOf('N4')]
-  const numOf = (t: Topic) => all.indexOf(t) + 1
+  const numOf = topicNo
   /** El omamori que hay tras un tema del N4, si le toca: uno cada dos temas. Se abre con los dos temas de antes completados. */
   const omamoriOf = (t: Topic) => {
     const pair = name === 'N4' && omamoriPair(t)

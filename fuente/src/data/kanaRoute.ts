@@ -1,5 +1,5 @@
 /**
- * La ruta 0: los dos alfabetos, antes de las rutas del N5. Primero el hiragana, en Uji, y luego el katakana, en Nagasaki (sus mapas, en data/route.ts).
+ * Las rutas 1 y 2: los dos alfabetos, antes de las rutas del N5. Primero el hiragana, en Uji, y luego el katakana, en Nagasaki (sus mapas, en data/route.ts).
  * No son temas de ningún nivel: no están en TOPICS ni cuentan para los niveles, los omamoris, los torii ni las pruebas de nivel. Qué letras lleva cada lección, en `kana`.
  */
 import type { Subtopic, Topic } from '../lib/types'
@@ -24,10 +24,10 @@ export const KANA_TOPICS: Topic[] = [
   { id: 'k02', title: 'Katakana', jp: 'カタカナ', level: 'kana', subtopics: lessons('k02', false),
     intro: 'El katakana tiene los mismos sonidos que el hiragana, con otra forma más recta: か y カ se leen «ka».\n\nSe usa para las palabras que vienen de otros idiomas, como ケーキ (tarta), y para los nombres extranjeros, seguramente también el tuyo. La raya ー alarga la vocal de antes. Si ya lo sabes, ve directamente al test.' },
 ]
-/** Todas las rutas del mapa, en orden: la 0 y las del N5 */
+/** Todas las rutas del mapa, en orden: la de los alfabetos y las del N5 */
 export const ROUTE_TOPICS: Topic[] = [...KANA_TOPICS, ...topicsOf('N5')]
-/** El número de su barra: los dos alfabetos son la ruta 0 */
-export const routeNo = (t: Topic) => (t.level === 'kana' ? 0 : topicsOf('N5').indexOf(t) + 1)
+/** El número de su barra: los dos alfabetos son las rutas 1 y 2 */
+export const routeNo = (t: Topic) => ROUTE_TOPICS.indexOf(t) + 1
 
 const script = (topic: string) => KANA_TOPICS.find((t) => t.id === topic)
 /** Las letras de una lección o, en el test de un alfabeto, todas */

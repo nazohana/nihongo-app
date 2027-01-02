@@ -1083,7 +1083,7 @@ export function buildKanaTest(chars: KanaChar[], n: number): Activity[] {
   const rest = draw(units, n - singles.length - others.length - chosen.length - drawn.length - texts.length, asked, KANA_KINDS.char)
   return [...singles, ...rest, ...others, ...chosen, ...drawn, ...texts]
 }
-/** El de una lección de la ruta 0: solo con las letras que ya se han visto */
+/** El de una lección de las rutas 1 y 2: solo con las letras que ya se han visto */
 export const buildKanaLesson = (chars: string[], known: Set<string>, n: number): Activity[] => onlyWith(known, () => buildKanaTest(KANA.filter((k) => chars.includes(k.k)), n))
 
 export const vocabByCats = (cats: string[]) => VOCAB.filter((v) => cats.includes(v.cat))

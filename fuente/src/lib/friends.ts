@@ -11,6 +11,7 @@
  */
 import { useSyncExternalStore } from 'react'
 import { collection, deleteDoc, doc, documentId, getDoc, getDocs, limit, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, type Firestore, type Timestamp } from 'firebase/firestore/lite'
+import { savedName } from './lesson'
 import { inviteLinks } from './invite'
 import { idleEntry, type Entry } from './ranking'
 import { getState, markSeen, studyDay } from './store'
@@ -148,7 +149,7 @@ export async function refresh() {
 
 export interface LastTest { title: string; correct: number; total: number; at: number }
 /** Mis tres últimos tests, como los ven mis amigos */
-const lastTests = (): LastTest[] => getState().tests.slice(-3).reverse().map((t) => ({ title: t.scopeTitle.replace('Test Real JLPT', 'Test JLPT').slice(0, 120), correct: t.correct, total: t.total, at: t.at }))
+const lastTests = (): LastTest[] => getState().tests.slice(-3).reverse().map((t) => ({ title: savedName(t).slice(0, 120), correct: t.correct, total: t.total, at: t.at }))
 
 async function publish(db: Firestore, uid: string) {
   const born = session?.born

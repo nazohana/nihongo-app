@@ -11,6 +11,7 @@ import { USAGE_ON } from '../lib/cloudConfig'
 import { setUsage, useUsage } from '../lib/usage'
 import { playPrize } from '../lib/sounds'
 import { RATES, rateLevel, speak } from '../lib/speech'
+import { savedName } from '../lib/lesson'
 import { getState, importState, studyDay, update, useStore, type TestRecord } from '../lib/store'
 import { connect, disconnect, syncNow, useSync } from '../lib/sync'
 import { monthName } from '../lib/badges'
@@ -41,7 +42,7 @@ const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math
 
 export const TestRow = ({ t }: { t: TestRecord }) => (
   <div className="list-item static">
-    <span className="li-main"><span className="li-title">{t.scopeTitle.replace('Test Real JLPT', 'Test JLPT') /* nombre anterior, en los tests ya guardados */}</span><span className="li-sub">{new Date(t.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })} · {fmtTime(t.seconds)}</span></span>
+    <span className="li-main"><span className="li-title">{savedName(t)}</span><span className="li-sub">{new Date(t.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })} · {fmtTime(t.seconds)}</span></span>
     <span className={`pct ${t.correct / t.total >= 0.8 ? 'good' : ''}`}>{t.correct}/{t.total}</span>
   </div>
 )
