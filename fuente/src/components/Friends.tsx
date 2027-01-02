@@ -142,8 +142,8 @@ function Answers({ uid, name, onDone }: { uid: string; name: string; onDone?: ()
   }
   return (
     <div className="friend-answers">
-      <button className="btn primary" disabled={busy} onClick={() => reply(true)}>Aceptar</button>
       <button className="btn outline" disabled={busy} onClick={() => reply(false)}>Rechazar</button>
+      <button className="btn primary" disabled={busy} onClick={() => reply(true)}>Aceptar</button>
     </div>
   )
 }
@@ -186,8 +186,8 @@ function FriendPart({ person, onSend, onClose }: { person: Person; onSend: (k: G
         {sure ? <>
           <p>¿Dejar de ser amigos? {person.name} tampoco te verá a ti.</p>
           <div className="friend-answers">
-            <button className="btn danger" disabled={busy} onClick={() => { setBusy(true); void run(unfriend(person.uid)).then((ok) => { setBusy(false); if (ok) onClose() }) }}>Dejar de ser amigos</button>
             <button className="btn outline" onClick={() => setSure(false)}>Cancelar</button>
+            <button className="btn danger" disabled={busy} onClick={() => { setBusy(true); void run(unfriend(person.uid)).then((ok) => { setBusy(false); if (ok) onClose() }) }}>Dejar de ser amigos</button>
           </div>
         </> : <button className="link" onClick={() => setSure(true)}>Dejar de ser amigos</button>}
       </div>

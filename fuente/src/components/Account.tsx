@@ -165,8 +165,8 @@ export function AccountPromo({ onOpen }: { onOpen: () => void }) {
     <Notice icon="guardar" title="Guarda tu progreso">
       <p>Crea una cuenta gratis y síguelo en todos tus dispositivos.</p>
       <div className="btn-row">
-        <button className="btn primary" onClick={onOpen}>Crear cuenta o entrar</button>
         <button className="link" onClick={() => { localStorage.setItem(PROMO, 'no'); setHidden(true) }}>Ahora no</button>
+        <button className="btn primary" onClick={onOpen}>Crear cuenta o entrar</button>
       </div>
     </Notice>
   )
@@ -180,8 +180,8 @@ export function StreakOffer() {
     <Notice icon="racha" title="¿Te avisamos para no perder la racha?">
       <p>Si a las 20:00 aún no has practicado, tu {care?.kind ?? 'kami'} te escribirá a su manera.</p>
       <div className="btn-row">
-        <button className="btn primary" onClick={() => void turnReminders(true).then((ok) => { if (ok) syncReminder() })}>Activar avisos</button>
         <button className="link" onClick={refuseStreakOffer}>Ahora no</button>
+        <button className="btn primary" onClick={() => void turnReminders(true).then((ok) => { if (ok) syncReminder() })}>Activar avisos</button>
       </div>
     </Notice>
   )

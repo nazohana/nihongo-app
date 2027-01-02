@@ -50,7 +50,7 @@ button.duel-banner:active { background: var(--green-soft); transform: translate(
 .duel-banner.asks { flex-wrap: wrap; row-gap: 0; padding-bottom: 0; }
 .asks .duel-cats { margin-bottom: 0; border-bottom-left-radius: 0; }
 .asks .duel-text { padding-bottom: 12px; }
-.duel-actions { flex: 0 0 calc(100% + 32px); display: flex; flex-wrap: wrap; gap: 12px; margin: 0 -16px; padding: 12px 16px; border-top: var(--border); }
+.duel-actions { flex: 0 0 calc(100% + 32px); display: flex; flex-wrap: wrap-reverse; gap: 12px; margin: 0 -16px; padding: 12px 16px; border-top: var(--border); }
 .duel-actions .btn { flex: 1 1 130px; }
 @media (max-width: 600px) { .duel-actions { flex-basis: calc(100% + 24px); margin: 0 -12px; padding: 12px; } }
 @media (prefers-reduced-motion: reduce) {

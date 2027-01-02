@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useBack } from '../lib/back'
 import * as wanakana from 'wanakana'
 import type { Activity, ChoiceOption, ItemRef, Meaning } from '../lib/types'
@@ -27,6 +27,7 @@ import { isLearned } from '../lib/lesson'
 import { topicsOf } from '../data/topics'
 import { giveLevelPrizes } from '../lib/levels'
 import { missionNews, missionsBy, missionsOf } from '../lib/missions'
+import { patternOf } from '../lib/pattern'
 import { isTorii, TORII_PCT } from '../lib/torii'
 import { WEEKLY_TIMES, giveDayPiece, giveGoldOmamori, giveOmamori, giveToriiOmamori, boostNow, doneOf, piecesOf } from '../lib/pearls'
 import { isMissionDone, missionKey, type Theme } from '../lib/mission'
@@ -49,7 +50,7 @@ import { ClipPlayer } from './ClipPlayer'
 import { Pager, usePageActive } from './Pager'
 import { Join } from './Join'
 import { dropTest, keepTest, needsAccount, pendingTest } from '../lib/pendingTest'
-import { SaveAsk } from './SaveAsk'
+import { asksToSave, SaveAsk, saidSaved } from './SaveAsk'
 import { useView } from '../lib/usage'
 import { canKeep, dropUnfinished, keepUnfinished, keyOf } from '../lib/unfinished'
 import { NoSound } from './NoSound'
@@ -146,6 +147,16 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const [swaps, setSwaps] = useState(0)
   const a = acts[view]
   const total = acts.length
+  /** Los de la Ruta pasan de una pregunta a otra en vertical, como los Reels: la página entera, con su trama y por detrás de la barra de arriba */
+  const tall = !!patternOf(spec.scope) || isTorii(spec.scope)
+  const head = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const el = head.current
+    if (!tall || !el) return
+    const watch = new ResizeObserver(() => el.parentElement!.style.setProperty('--head', `${el.offsetHeight}px`))
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [tall])
   /** El test ya está guardado y la pantalla de resultado está entrando */
   const [ending, setEnding] = useState(false)
   /** Gato del resultado, al azar */
@@ -181,9 +192,9 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const tuned = !spec.jlpt && !spec.exam && !spec.placement && !spec.duel
   const swap = (a: Activity, more: Parameters<typeof swapFor>[2]) => (tuned ? swapFor(a, acts, more) : neutral(() => swapFor(a, acts, more)))
   const jlptLevel = spec.jlpt ? spec.exam : undefined
-  /** Se está cerrando con algo respondido: se pregunta si guardarlo */
+  /** Se está cerrando un test o una práctica con algo respondido: se pregunta si guardarlo. Lo demás ya está guardado y se cierra sin preguntar */
   const [leaving, setLeaving] = useState(false)
-  const exit = () => { if (!ending && waiting === null && results.some(Boolean)) setLeaving(true); else leave() }
+  const exit = () => { if (!ending && waiting === null && results.some(Boolean)) { if (asksToSave(spec)) setLeaving(true); else { onExit(); saidSaved(spec) } } else leave() }
   useBack(true, exit)
   useEffect(() => {
     const keep = canKeep(spec) && results.some(Boolean)
@@ -456,19 +467,19 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   }
 
   return (
-    <div className={`quiz ${ending ? '' : 'as-reel'}`} style={ending ? undefined : back}>
-      <header className={`quiz-head ${ending ? 'ending' : ''}`}>
+    <div className={`quiz ${ending ? '' : 'as-reel'} ${tall ? 'tall' : ''}`} style={ending ? undefined : tall ? { ...back, '--trama': back.backgroundImage } as CSSProperties : back}>
+      <header ref={head} className={`quiz-head ${ending ? 'ending' : ''}`}>
         <button className="icon-btn" onClick={ending ? onExit : exit} aria-label="Salir">✕</button>
         <div className="bar"><div style={{ width: `${(plan.topics ? placementBar(plan.topics, ending ? total : idx) : idx / total) * 100}%` }} /></div>
         <span className="muted">{note === null ? view + 1 : view}{!spec.placement && `/${total}`}</span>
       </header>
       {spec.duel && !ending && <DuelBar id={spec.duel} hits={score} answered={results.filter(Boolean).length} total={total} />}
       <ExamHelp value={!!spec.exam}>
-        <Pager view={here} pages={pages} paused={!!pause || flag !== null} canPrev={here > 0 && !ending} canNext={(note !== null || !!results[view]) && !ending} onMove={(dir) => (dir > 0 ? next() : prev())} render={page} />
+        <Pager tall={tall} view={here} pages={pages} paused={!!pause || flag !== null} canPrev={here > 0 && !ending} canNext={(note !== null || !!results[view]) && !ending} onMove={(dir) => (dir > 0 ? next() : prev())} render={page} />
       </ExamHelp>
       {flag !== null && <ReportSheet onPick={(kind) => report(flag, kind)} onClose={closeFlag} />}
       {leaving && <SaveAsk spec={spec} done={results.filter(Boolean).length} total={total} onCancel={() => setLeaving(false)} onExit={onExit} />}
-      {pause && <Gambare scene={pause.scene} onClose={resume} />}
+      {pause && <Gambare tall={tall} scene={pause.scene} onClose={resume} />}
       {after.at >= 0 && <AfterTest key={after.at} step={after.steps[after.at]} onClose={leave} onRate={rate} onRoute={onRoute} />}
       {waiting !== null && <Join onDone={() => { dropTest(); setWaiting(null); finish(waiting) }} onCancel={() => { dropTest(); onCancel() }} />}
       {ending && jlptLevel && jlptScore(jlptLevel, parts.current).pass && <JlptParty />}

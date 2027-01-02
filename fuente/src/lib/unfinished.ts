@@ -1,5 +1,5 @@
 /**
- * Tests y actividades dejados a medias. Se guardan según se responden; al cerrarlos se pregunta si se quedan guardados (components/SaveAsk.tsx).
+ * Tests y actividades dejados a medias. Se guardan según se responden; al cerrar un test o una práctica se pregunta si se quedan guardados (components/SaveAsk.tsx).
  * Se continúan o se repiten desde la tarjeta de su sección (components/GoOn.tsx), y la burbuja de esa sección, en Home, lleva un badge rojo. Lo que no tiene tarjeta propia sale al principio de su sección (components/Continue.tsx).
  * Solo en este dispositivo, uno por clave (keyOf), con sus preguntas: así una versión nueva de la app no las cambia. El Test JLPT guarda el suyo aparte (saveTest, en jlpt.ts).
  */

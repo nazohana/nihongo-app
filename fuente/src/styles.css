@@ -103,6 +103,7 @@ th { background: var(--bg); }
 .btn.wide { width: 100%; margin-top: 10px; }
 .btn.small { padding: 6px 12px; font-size: max(10px, calc(13.5px + var(--fs, 0px))); }
 .btn.danger { color: var(--bad); }
+/* Dos botones en la misma fila: el secundario a la izquierda y el principal a la derecha, en toda la app. Si no caben, el principal va arriba (wrap-reverse) */
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .link { color: var(--blue); font-weight: 600; padding: 4px 0; }
 .sticky-cta { position: sticky; bottom: 0; margin-right: -4px; padding: 12px 4px 12px 0; background: linear-gradient(transparent, var(--bg) 30%); }

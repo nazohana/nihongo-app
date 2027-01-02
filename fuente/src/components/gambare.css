@@ -7,5 +7,10 @@
 .gambare h2 { margin: 0; font: var(--font-big); letter-spacing: -.01em; text-wrap: balance; animation: gambare-pop .45s .25s cubic-bezier(.3, 1.6, .5, 1) both; }
 @keyframes gambare-in { from { transform: translateX(100%); } }
 @keyframes gambare-out { to { transform: translateX(-100%); } }
+/* En la Ruta, hacia arriba */
+.quiz.tall .gambare { animation-name: gambare-up; }
+.quiz.tall .gambare.out { animation-name: gambare-off; }
+@keyframes gambare-up { from { transform: translateY(100%); } }
+@keyframes gambare-off { to { transform: translateY(-100%); } }
 @keyframes gambare-pop { from { transform: scale(.6); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .gambare, .gambare.out, .gambare h2 { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .gambare.gambare.gambare, .gambare h2 { animation: none; } }

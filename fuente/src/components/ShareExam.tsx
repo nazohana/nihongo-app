@@ -31,8 +31,8 @@ export function ShareExam({ result, onClose }: { result: ExamShare; onClose: () 
     <Sheet title="Comparte tu resultado" onClose={onClose}>
       <div className="share-card">{img && <img src={img.url} alt={`${result.title}: ${result.mark}, ${result.ok} de ${result.total} aciertos`} />}</div>
       <div className="share-btns">
-        <button className="btn primary" disabled={!img} onClick={() => (files ? void shareFile(img!.file).then((r) => setMsg(r === 'saved' ? saved : '')) : save())}>{files || !img ? 'Compartir imagen' : 'Guardar imagen'}</button>
         <button className="btn" onClick={() => (link ? void shareLink({ text }).then((r) => setMsg(linkMsg[r])) : copy())}>{link ? 'Compartir enlace' : 'Copiar enlace'}</button>
+        <button className="btn primary" disabled={!img} onClick={() => (files ? void shareFile(img!.file).then((r) => setMsg(r === 'saved' ? saved : '')) : save())}>{files || !img ? 'Compartir imagen' : 'Guardar imagen'}</button>
       </div>
       {(files || link) && (
         <div className="share-links">

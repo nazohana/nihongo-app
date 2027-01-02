@@ -4,6 +4,14 @@
 .as-reel::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, rgb(var(--shade)) 36%, rgb(var(--shade) / .45) 58%); background-color: rgb(var(--shade) / .25); transition: background-color .25s ease-out; }
 /* Detrás de frases con furigana o de letra pequeña, la trama casi no se ve: se tiene que leer bien. Con dibujos, botones o una sola palabra enorme, a la mitad */
 .as-reel:has(.quiz-pane:not([inert]) :is(.prompt:not(.prompt-big), .context, .act-label[lang], .word-line, .quiz-body > .answers-label, .lyrics, .song-head, .talk-tool, .theory))::before { background-color: rgb(var(--shade) / .5); }
+/* En la Ruta se pasa en vertical (Pager.tsx): cada pregunta ocupa toda la pantalla y lleva su trama, que se mueve con ella por detrás de la barra de arriba. --head: lo que mide esa barra (Quiz.tsx) */
+.quiz.tall > .quiz-head { position: relative; z-index: 1; }
+.quiz.tall > .quiz-stage { margin-top: calc(-1 * var(--head, 0px)); }
+.quiz.tall .quiz-pane { box-sizing: border-box; padding-top: var(--head, 0px); }
+.quiz.tall .quiz-body { overscroll-behavior: contain; }
+.as-reel.tall::before { content: none; }
+.as-reel.tall .quiz-pane::before { --veil: .25; content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, rgb(var(--shade)) 36%, rgb(var(--shade) / .45) 58%), linear-gradient(rgb(var(--shade) / var(--veil)), rgb(var(--shade) / var(--veil))), var(--trama) 50% 0 rgb(var(--shade)); }
+.as-reel.tall .quiz-pane:has(:is(.prompt:not(.prompt-big), .context, .act-label[lang], .word-line, .quiz-body > .answers-label, .lyrics, .song-head, .talk-tool, .theory))::before { --veil: .5; }
 .as-reel > .quiz-head { --muted: #fff6e6; color: var(--cream); }
 .as-reel > .quiz-head .muted { font-weight: 700; font-variant-numeric: tabular-nums; }
 .as-reel > .quiz-head .icon-btn { color: var(--ink); }
