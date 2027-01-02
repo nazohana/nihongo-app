@@ -14,7 +14,7 @@ import { InviteSection } from '../components/Invite'
 import { Terms } from '../components/Terms'
 import { FOOD_PLACE, SAVER_PLACE, ShopBanner, ShopView } from '../components/Shop'
 import type { StartQuiz } from '../App'
-import { PARTS, ProfilePart, type PartId } from './ProfileParts'
+import { PARTS, partOf, ProfilePart, TestRow, type PartId } from './ProfileParts'
 import { ReviewBanner, ReviewView } from './Review'
 import { WrappedBanner } from '../components/Wrapped'
 import { MINE } from '../lib/updates'
@@ -25,19 +25,17 @@ import { AccountSection } from '../components/Account'
 import { accountsEnabled } from '../lib/account'
 import { useView } from '../lib/usage'
 
-const fmtTime = (s: number) => (s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`)
-
 export function ProfileTab({ start, badges, setBadges, friends, setFriends, onRanking, shop, setShop, review, setReview, openPath, calendar, setCalendar, part, setPart }: { start: StartQuiz; badges: boolean; setBadges: (v: boolean) => void; friends: boolean; setFriends: (v: boolean) => void; onRanking: () => void; shop: boolean | string; setShop: (v: boolean | string) => void; review: boolean; setReview: (v: boolean) => void; openPath: () => void; calendar: boolean; setCalendar: (v: boolean) => void; part: PartId | null; setPart: (v: PartId | null) => void }) {
   const s = useStore((x) => x)
   const acc = s.answered ? Math.round(((s.answered - s.errors) / s.answered) * 100) : 0
   const [terms, setTerms] = useState(false)
-  /** Al volver de un apartado se ve la lista desde la que se abrió, no el principio de Perfil */
-  const toList = useRef(false)
-  const closePart = () => { toList.current = true; setPart(null) }
+  /** Al volver de un apartado se ve lo que lo abrió, no el principio de Perfil */
+  const opener = useRef('')
+  const closePart = () => { opener.current = part === 'tests' ? '.all-tests' : '.profile-parts'; setPart(null) }
   useEffect(() => {
-    if (part || !toList.current) return
-    toList.current = false
-    document.querySelector('.profile-parts')?.scrollIntoView({ block: 'center' })
+    if (part || !opener.current) return
+    document.querySelector(opener.current)?.scrollIntoView({ block: 'center' })
+    opener.current = ''
   }, [part])
 
   useView(review, 'Perfil', 'Repaso')
@@ -45,7 +43,7 @@ export function ProfileTab({ start, badges, setBadges, friends, setFriends, onRa
   useView(friends, 'Perfil', 'Amigos')
   useView(calendar, 'Perfil', 'Calendario')
   useView(!!shop, 'Perfil', 'Tienda')
-  useView(!!part, 'Perfil', PARTS.find((p) => p.id === part)?.title ?? '')
+  useView(!!part, 'Perfil', part ? partOf(part).title : '')
   useView(terms, 'Perfil', 'Términos')
   useBack(review, () => setReview(false))
   useBack(badges, () => setBadges(false))
@@ -87,13 +85,9 @@ export function ProfileTab({ start, badges, setBadges, friends, setFriends, onRa
             <>
               <h3>Últimos tests</h3>
               <div className="list">
-                {s.tests.slice(-3).reverse().map((t, i) => (
-                  <div key={i} className="list-item static">
-                    <span className="li-main"><span className="li-title">{t.scopeTitle.replace('Test Real JLPT', 'Test JLPT') /* nombre anterior, en los tests ya guardados */}</span><span className="li-sub">{new Date(t.at).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short' })} · {fmtTime(t.seconds)}</span></span>
-                    <span className={`pct ${t.correct / t.total >= 0.8 ? 'good' : ''}`}>{t.correct}/{t.total}</span>
-                  </div>
-                ))}
+                {s.tests.slice(-3).reverse().map((t, i) => (i === 2 ? <div key={i} className="test-fading"><TestRow t={t} /></div> : <TestRow key={i} t={t} />))}
               </div>
+              <button className="btn secondary all-tests" onClick={() => setPart('tests')}>Ver todos</button>
             </>
           )}
         </div>

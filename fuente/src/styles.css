@@ -1064,6 +1064,15 @@ html:not(.keys) .modal .btn:focus-visible { outline: none; }
 .study-kpis small { display: block; margin-top: 4px; font-size: max(10px, calc(13px + var(--fs, 0px))); line-height: 1.25; }
 .study-kpis + h3 { margin-top: 24px; }
 .study-body .list-item { color: var(--ink); }
+/* El tercero se desvanece hacia abajo: sigue en «Ver todos». La máscara va en una caja algo mayor, para no cortarle la sombra */
+.test-fading { margin: -4px -6px -6px -4px; padding: 4px 6px 6px 4px; filter: blur(.8px); -webkit-mask-image: linear-gradient(#000 12%, transparent 92%); mask-image: linear-gradient(#000 12%, transparent 92%); }
+.all-tests { width: 100%; margin-top: 12px; }
+/* Histórico de tests, por meses */
+.test-month + .test-month { margin-top: 32px; }
+.test-month h2 { margin: 0; }
+.test-month h2::first-letter { text-transform: uppercase; }
+.test-month > p { margin: 4px 0 16px; }
+@media (min-width: 720px) { .test-month .list { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: max-content; } }
 @media (max-width: 600px) {
   .study-body { padding: calc(var(--pic) - 64px) 16px 20px; }
   .study-kpis .ico { width: 42px; height: 42px; }
