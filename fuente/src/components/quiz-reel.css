@@ -4,10 +4,10 @@
 .as-reel::before { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, rgb(var(--shade)) 36%, rgb(var(--shade) / .45) 58%); background-color: rgb(var(--shade) / .25); transition: background-color .25s ease-out; }
 /* Detrás de frases con furigana o de letra pequeña, la trama casi no se ve: se tiene que leer bien. Con dibujos, botones o una sola palabra enorme, a la mitad */
 .as-reel:has(.quiz-pane:not([inert]) :is(.prompt:not(.prompt-big), .context, .act-label[lang], .word-line, .quiz-body > .answers-label, .lyrics, .song-head, .talk-tool, .theory))::before { background-color: rgb(var(--shade) / .5); }
-/* En la Ruta se pasa en vertical (Pager.tsx): cada pregunta ocupa toda la pantalla y lleva su trama, que se mueve con ella por detrás de la barra de arriba. --head: lo que mide esa barra (Quiz.tsx) */
+/* En la Ruta se pasa en vertical (Pager.tsx): cada pregunta ocupa toda la pantalla y lleva su trama, que se mueve con ella por detrás de la barra de arriba. --quiz-head: lo que mide esa barra (Quiz.tsx) */
 .quiz.tall > .quiz-head { position: relative; z-index: 1; }
-.quiz.tall > .quiz-stage { margin-top: calc(-1 * var(--head, 0px)); }
-.quiz.tall .quiz-pane { box-sizing: border-box; padding-top: var(--head, 0px); }
+.quiz.tall > .quiz-stage { margin-top: calc(-1 * var(--quiz-head, 0px)); }
+.quiz.tall .quiz-pane { box-sizing: border-box; padding-top: var(--quiz-head, 0px); }
 .quiz.tall .quiz-body { overscroll-behavior: contain; }
 .as-reel.tall::before { content: none; }
 .as-reel.tall .quiz-pane::before { --veil: .25; content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(to top, rgb(var(--shade)) 36%, rgb(var(--shade) / .45) 58%), linear-gradient(rgb(var(--shade) / var(--veil)), rgb(var(--shade) / var(--veil))), var(--trama) 50% 0 rgb(var(--shade)); }
@@ -116,6 +116,18 @@
 /* ---- El pie ---- */
 .as-reel .quiz-action { border: 0; background: linear-gradient(rgb(var(--shade) / 0), rgb(var(--shade)) 22px); padding-top: 22px; }
 .as-reel .feedback { border: var(--border); border-width: 2.5px 0 0; border-radius: 24px 24px 0 0; }
+
+/* En la Ruta no hay mensaje de abajo: sale el espíritu encima de la pregunta, como en los Reels (Cheer, en Quiz.tsx; el resto, en mini-pill.css) */
+.tall .cheer { position: absolute; z-index: 2; inset: var(--quiz-head, 0px) 0 0; height: auto; max-width: 760px; margin-inline: auto; padding: 0 20px; pointer-events: none; }
+.tall .cheer.done { pointer-events: auto; }
+.tall .quiz-pane:has(> .cheer) > .quiz-body { transition: opacity .25s, visibility .25s; }
+.tall .quiz-pane:has(> .cheer.done) > .quiz-body { opacity: 0; visibility: hidden; }
+.tall .cheer .pill-end { inset: 0 20px max(64px, calc(env(safe-area-inset-bottom) + 56px)); justify-content: safe center; overflow-y: auto; scrollbar-width: none; pointer-events: auto; }
+.tall .cheer .pill-end > * { flex: none; }
+.tall .cheer .pill-says { max-width: 100%; }
+.tall .cheer .pill-next { bottom: max(14px, env(safe-area-inset-bottom)); }
+.cheer .remind-list { list-style: none; padding: 0; font-weight: 500; font-size: max(14px, calc(16px + var(--fs, 0px))); line-height: 1.4; }
+.cheer .flag-card { margin: 14px auto 4px; border-color: var(--cream); box-shadow: none; }
 
 /* La pausa con el espíritu, sobre la misma trama */
 .as-reel > .gambare { background: inherit; color: var(--cream); }

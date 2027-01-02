@@ -41,7 +41,7 @@ import { Markdown } from './Markdown'
 import { MatchAct, SequenceAct, Panels, Pic } from './VisualActs'
 import { GameAct, GameTitle } from './GameAct'
 import { OrderAct } from './OrderAct'
-import { Words, ExamHelp, contextOf, hasJa, markable } from './Words'
+import { Words, ExamHelp, contextOf, hasJa, hideWordTip, markable } from './Words'
 import { SongAct } from './SongAct'
 import { ComicAct } from './ComicAct'
 import { MangaAct } from './MangaAct'
@@ -62,8 +62,12 @@ import { Gambare } from './Gambare'
 import { Theory } from './Theory'
 import { FlagButton, ReportSheet } from './Report'
 import { showSnack } from './Snackbar'
-import { layerOf, pauseAnimo, resultAnimo, sceneOf, streakAnimo, type Scene } from '../lib/animos'
+import { layerOf, pauseAnimo, reelScene, resultAnimo, sceneMs, sceneOf, streakAnimo, type Scene } from '../lib/animos'
 import { pausesOf } from '../lib/pauses'
+import { RUN } from '../lib/pill'
+import { pick } from '../lib/random'
+import { CHEER, PRAISE, SHOWN, SHOWN_GAME } from './MiniPill'
+import { SwipeUp } from './SwipeUp'
 import { testTheory } from '../lib/theory'
 import { romajiGivesAway } from '../lib/romaji'
 import { readingOf, withRomaji } from '../lib/sayRomaji'
@@ -153,7 +157,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   useLayoutEffect(() => {
     const el = head.current
     if (!tall || !el) return
-    const watch = new ResizeObserver(() => el.parentElement!.style.setProperty('--head', `${el.offsetHeight}px`))
+    const watch = new ResizeObserver(() => el.parentElement!.style.setProperty('--quiz-head', `${el.offsetHeight}px`))
     watch.observe(el)
     return () => watch.disconnect()
   }, [tall])
@@ -300,7 +304,8 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     if (spare || idx + 1 < total) {
       setIdx(idx + 1); turn(idx + 1)
       const done = pauses.indexOf(idx + 1)
-      if (done > paused.current) {
+      // En la Ruta ya sale el espíritu en cada respuesta: sin pausas
+      if (!tall && done > paused.current) {
         paused.current = done
         setPause({ scene: sceneOf(pauseAnimo(results.slice(0, idx + 1).map((r) => !!r?.ok), total, !!spec.placement), done), at: Date.now() })
       }
@@ -442,7 +447,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const mute = needsEars(a) && !result && <button className="link cant-hear" onClick={cantHear}>No puedo escuchar</button>
     return (
       <RomajiOn key={swaps} value={romaji && !(away === 'always' || (away && !result))}>
-        {past && <p className="reviewing">Revisando la pregunta {i + 1} · desliza o pulsa «Seguir» para volver</p>}
+        {past && !tall && <p className="reviewing">Revisando la pregunta {i + 1} · desliza o pulsa «Seguir» para volver</p>}
         <ActBody past={past} fit={!result}>
           <ActHead a={a} scope={spec.scope} result={result} />
           {a.kind === 'choice' && <ChoiceAct key={a.label + a.prompt} a={a} result={result} mute={mute} onAnswer={answer} />}
@@ -461,7 +466,8 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
           {!result && !past && <LatePics onSwap={skipPics} />}
           {a.kind === 'talk' && mute}
         </ActBody>
-        {result && <Feedback fresh={!past} a={a} result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total && !spare ? 'Ver resultado' : 'Siguiente'} onNext={next} onFlag={() => setFlag(i)} />}
+        {result && tall && <Cheer key={`${result.fixed}`} a={a} result={result} means={meaningOf(a)} past={past} run={i - results.slice(0, i + 1).findLastIndex((r) => !r?.ok)} onNext={next} onFlag={() => setFlag(i)} />}
+        {result && !tall && <Feedback fresh={!past} a={a} result={result} means={meaningOf(a)} label={past ? (i + 1 === idx ? 'Seguir' : 'Siguiente') : i + 1 >= total && !spare ? 'Ver resultado' : 'Siguiente'} onNext={next} onFlag={() => setFlag(i)} />}
       </RomajiOn>
     )
   }
@@ -537,6 +543,76 @@ function ActHead({ a, scope, result }: { a: Activity; scope: string; result: Res
   )
 }
 
+/** Lo que significa la pregunta y cómo se lee. `said`: lo que ya dice la explicación, que suele llevar la traducción: no se repite */
+function useMeaning(a: Activity, means: Meaning[], said: string) {
+  const rest = means.filter((m) => ![`«${m.es}`, `(${m.es}`, ...(m.es.length > 20 ? [m.es] : [])].some((x) => said.includes(x)))
+  const sense = !rest.length ? '' : rest.length > 1
+    ? rest.map((m) => (m.jp ? `«${m.jp}» = «${m.es}»` : `«${m.es}»`)).join(' · ')
+    : rest[0].jp ? `«${rest[0].jp}» significa «${rest[0].es}»` : `Significa: «${rest[0].es}»`
+  // Cómo se lee, siempre: sin rōmaji debajo de las palabras, al lado de lo japonés
+  const under = useContext(RomajiOn), ro = (text: string) => (under ? text : withRomaji(text)), reading = !under && readingOf(a, `${said} ${sense}`)
+  const meaning = (sense || reading) && <>{sense && <p className="meaning"><Ja text={ro(sense)} /></p>}{reading && <p className="meaning"><Ja text={reading} /></p>}</>
+  return { ro, meaning }
+}
+
+/**
+ * En la Ruta, al responder, lo mismo que en los Reels (MiniPill.tsx): se ve un momento la corrección y el espíritu ocupa el sitio de la pregunta, con la explicación y, si se ha fallado, la banderita. Al acabar su animación pasa solo a la siguiente.
+ * `past`: se está volviendo a ver. `big`: cierra otras RUN seguidas, con otra música.
+ */
+function Cheer({ a, result, means, past, run, onNext, onFlag }: { a: Activity; result: Result; means: Meaning[]; past: boolean; /** Aciertos seguidos en este test, contando este */ run: number; onNext: () => void; onFlag: () => void }) {
+  const active = usePageActive(), big = result.ok && run > 0 && run % RUN === 0
+  const [{ scene, title }] = useState(() => ({ scene: reelScene(result.ok, big), title: pick(result.ok ? PRAISE : CHEER) }))
+  const [done, setDone] = useState(past)
+  const box = useRef<HTMLElement>(null), go = useRef(onNext)
+  go.current = onNext
+  useEffect(() => {
+    void loadScene(scene)
+    if (done) return
+    // Lo corregido tiene que verse, aunque al responder aparezca algo más en la pregunta
+    const body = box.current!.parentElement!.querySelector<HTMLElement>('.quiz-body')
+    const marks = body?.querySelectorAll('.options .correct, .options .wrong'), low = marks?.length ? Math.max(...[...marks].map((x) => x.getBoundingClientRect().bottom)) - body!.getBoundingClientRect().bottom + 16 : 0
+    if (low > 0) body!.scrollBy({ top: low, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    // Donde hay que mirar cómo era, más tiempo
+    const long = a.kind !== 'choice' && a.kind !== 'talk' && a.kind !== 'manga' && a.kind !== 'comic'
+    const t = setTimeout(() => { hideWordTip(); setDone(true) }, (long ? SHOWN_GAME : SHOWN)[result.ok ? 'ok' : 'bad'])
+    return () => clearTimeout(t)
+  }, [])
+  const why = result.note ?? a.explanation?.replace(/ Repasa: .*$/, '') ?? '', said = result.remind?.join(' ') ?? `${result.picked ?? ''} ${why}`
+  const { ro, meaning } = useMeaning(a, means, said)
+  // Con una explicación larga espera algo más, para que dé tiempo a leerla
+  const ms = Math.max(sceneMs(scene), Math.min(14000, said.length * 45))
+  useEffect(() => {
+    if (!done || !active || past) return
+    let t = 0
+    // Con una ventana o la ayuda de una palabra delante, o el dedo puesto, espera
+    const next = () => { if (touching || document.querySelector('[aria-modal=true], .modal, .word-tip')) t = window.setTimeout(next, 700); else go.current() }
+    let touching = false
+    const down = () => { touching = true }, up = (e: TouchEvent) => { touching = e.touches.length > 0 }
+    addEventListener('touchstart', down, { passive: true }); addEventListener('touchend', up); addEventListener('touchcancel', up)
+    t = window.setTimeout(next, ms)
+    return () => { clearTimeout(t); removeEventListener('touchstart', down); removeEventListener('touchend', up); removeEventListener('touchcancel', up) }
+  }, [done, active, past])
+  return (
+    <section ref={box} className={`cheer mini-pill full ${done ? 'done' : ''}`} aria-label="Resultado de la pregunta">
+      <div className="pill-end" role="status">
+        {done && <>
+          <Animo scene={scene} loops={3} score={!past} mute={past} big={big} quiet={!active} />
+          <div className="pill-says">
+            <h2>{result.fixed ? '¡Correcto!' : title}</h2>
+            {result.remind ? <ul className="remind-list">{result.remind.map((r, i) => <li key={i}><Ja text={ro(r)} /></li>)}</ul> : <>
+              {!result.ok && result.picked && <p><Ja text={ro(result.picked)} /></p>}
+              {why && <p><Ja text={ro(why)} />{!result.ok && !!result.missed && ' Lo tienes en Repaso.'}</p>}
+            </>}
+            {meaning}
+            {!result.ok && <FlagButton onClick={onFlag} />}
+          </div>
+        </>}
+      </div>
+      {done && <SwipeUp />}
+    </section>
+  )
+}
+
 function Feedback({ a, result, means, label, fresh, onNext, onFlag }: { /** Es la pregunta en curso, no una ya pasada */ fresh: boolean; a: Activity; result: Result; means: Meaning[]; label: string; onNext: () => void; onFlag: () => void }) {
   const active = usePageActive()
   const btn = useRef<HTMLButtonElement>(null), box = useRef<HTMLElement>(null)
@@ -554,15 +630,8 @@ function Feedback({ a, result, means, label, fresh, onNext, onFlag }: { /** Es l
     return () => { clearTimeout(t); watch.disconnect(); pane.style.removeProperty('--said') }
   }, [])
   useEffect(() => { if (active) btn.current?.focus({ preventScroll: true }) }, [active])
-  // Al fallar, la explicación suele llevar ya la traducción: no se repite
   const said = result.remind?.join(' ') ?? (result.ok ? result.note ?? '' : `${result.picked ?? ''} ${result.explanation ?? ''}`)
-  const rest = means.filter((m) => ![`«${m.es}`, `(${m.es}`, ...(m.es.length > 20 ? [m.es] : [])].some((x) => said.includes(x)))
-  const sense = !rest.length ? '' : rest.length > 1
-    ? rest.map((m) => (m.jp ? `«${m.jp}» = «${m.es}»` : `«${m.es}»`)).join(' · ')
-    : rest[0].jp ? `«${rest[0].jp}» significa «${rest[0].es}»` : `Significa: «${rest[0].es}»`
-  // Cómo se lee, siempre: sin rōmaji debajo de las palabras, al lado de lo japonés
-  const under = useContext(RomajiOn), ro = (text: string) => (under ? text : withRomaji(text)), reading = !under && readingOf(a, `${said} ${sense}`)
-  const meaning = (sense || reading) && <>{sense && <p className="meaning"><Ja text={ro(sense)} /></p>}{reading && <p className="meaning"><Ja text={reading} /></p>}</>
+  const { ro, meaning } = useMeaning(a, means, said)
   const flag = !result.ok && <FlagButton onClick={onFlag} />
   return (
     <footer ref={box} className={`feedback ${result.remind ? 'remind' : result.ok ? 'ok' : 'bad'}`}>
