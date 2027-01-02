@@ -59,7 +59,7 @@ function Entrance({ who, scene, side }: { who: Fighter; scene?: Scene; side: 'le
     <div className={`fighter fighter-${side}`}>
       <span className="fighter-shadow" />
       <div className="fighter-in">
-        {scene ? <div className="fighter-stand" style={{ '--gx': ground ? ground[3] : 240, '--gy': ground ? ground[4] : 470 } as CSSProperties}><Animo scene={scene} /></div> : <Medal photo={who.photo} />}
+        {scene ? <div className="fighter-stand" style={{ '--gx': ground ? ground[3] : 240, '--gy': ground ? ground[4] : 470 } as CSSProperties}><Animo scene={scene} mute /></div> : <Medal photo={who.photo} />}
       </div>
     </div>
   )

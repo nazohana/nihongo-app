@@ -236,6 +236,7 @@ const LAYER_MS = {
   'enfadado-kasa': 3550, 'enfadado-cara': 2850, 'enfadado-neko': 6000, agotado: 5800, 'agotado-lento': 7300, 'agotado-cara': 3500, rebote: 3300, cascabel: 3500, suave: 3700,
 }
 export type Layer = keyof typeof LAYER_MS
+const layerFile = (name: Layer) => `./sounds/capas/${name}.m4a`
 /** Lo que duran las grabaciones, en ms (con los .1 s que tarda en entrar el taiko): al acabar la música, el espíritu deja de repetirse (`until`, en Animo.tsx) */
 const TAIKO_MS = 4300, VICTORY_MS = 5800
 /** Cuándo se acaba la música del resultado y la de subir de nivel, que empieza al parar la barra */
@@ -247,7 +248,7 @@ export async function playLayer(name: Layer) {
   wakeAudio()
   const c = ctx, asked = performance.now(), cut = cuts
   try {
-    const [take] = await Promise.all([fetch(`./sounds/capas/${name}.m4a`).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b)), c.resume()])
+    const [take] = await Promise.all([fetch(layerFile(name)).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b)), c.resume()])
     const late = (performance.now() - asked) / 1000
     if (cut !== cuts || document.hidden || late >= take.duration) return
     const src = c.createBufferSource(), out = c.createGain()
@@ -262,21 +263,26 @@ export async function playLayer(name: Layer) {
 }
 
 /** Lo que suena en una pantalla de acierto o de fallo, y cuánto dura en ms (con los .1 s que tarda en entrar) */
-export interface Tune { file: string; ms: number; volume: number }
+export interface Tune { clips: Clip[]; ms: number }
 /** Nueve músicas de acertar (scripts/aciertos.py): obon, taiko, y shamisen y koto */
 const WINS: [string, number][] = [['obon-1', 4900], ['obon-2', 4900], ['obon-3', 5100], ['taiko-1', 4200], ['taiko-2', 4700], ['taiko-3', 4300], ['cuerda-1', 4500], ['cuerda-2', 4600], ['cuerda-3', 4300]]
 let bag: typeof WINS = [], last = ''
-/** La que toca: salen todas, al azar, antes de repetir, y nunca la misma dos veces seguidas. En un acierto especial (`big`), la de subir de nivel. Si se ha fallado, kotsuzumi, flauta y una voz de teatro noh (scripts/fallo.py) */
-export function pickTune(good: boolean, big?: boolean): Tune {
-  if (!good) return { file: './sounds/fallo.m4a', ms: 3400, volume: .9 }
-  if (big) return { file: FILES.nivel!, ms: VICTORY_MS, volume: .8 }
+/** La que toca: salen todas, al azar, antes de repetir, y nunca la misma dos veces seguidas. En un acierto especial (`big`), la de subir de nivel. `layer`: el instrumento que toca el espíritu, que suena encima. Si se ha fallado, kotsuzumi, flauta y una voz de teatro noh (scripts/fallo.py) */
+export function pickTune(good: boolean, big?: boolean, layer?: Layer): Tune {
+  if (!good) return { clips: [['./sounds/fallo.m4a', .1, .9]], ms: 3400 }
+  const top: Clip[] = layer ? [[layerFile(layer), 0, 1]] : [], long = layer ? LAYER_MS[layer] : 0
+  if (big) return { clips: [[FILES.nivel!, .1, .8], ...top], ms: Math.max(VICTORY_MS, long) }
+  // Con un instrumento en las manos, el taiko de las lecciones, que se hizo para llevarlo encima
+  if (layer) return { clips: [['./sounds/taiko.m4a', .1, 1], ...top], ms: Math.max(TAIKO_MS, long) }
   if (!bag.length) bag = [...WINS].sort(() => Math.random() - .5)
   const i = Math.max(0, bag.findIndex(([name]) => name !== last)), [[name, ms]] = bag.splice(i, 1)
   last = name
-  return { file: `./sounds/acierto/${name}.m4a`, ms, volume: .8 }
+  return { clips: [[`./sounds/acierto/${name}.m4a`, .1, .8]], ms }
 }
 /** La hace sonar. Devuelve cómo cortarla */
-export const playTune = ({ file, volume }: Tune) => playClips([[file, .1, volume]])
+export const playTune = ({ clips }: Tune) => playClips(clips)
+/** Solo el instrumento que toca el espíritu, donde no hay música. Devuelve cómo cortarlo */
+export const playInstrument = (layer: Layer) => playClips([[layerFile(layer), 0, 1]])
 
 type Clip = [file: string, /** Segundos de espera */ wait: number, volume: number]
 /** Grabaciones que van juntas, al compás de una animación que empieza ya */

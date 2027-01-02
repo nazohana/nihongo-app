@@ -1,12 +1,12 @@
-"""Crea las nueve músicas de acertar (public/sounds/acierto/), que se turnan en la app: tres de obon (taiko, palmadas, silbidos, sanshin y mujeres que gritan), tres solo de taiko y tres de shamisen y koto.
+"""Crea las nueve músicas de acertar (public/sounds/acierto/), que se turnan en la app: tres de obon (taiko, palmadas, silbidos, sanshin y mujeres y hombres que se contestan a gritos), tres solo de taiko y tres de shamisen y koto.
 Todo propio. El pulso y el sitio de las palmadas de obon-1 siguen los de un vídeo que enseñó el usuario. Antes, lo mismo que victoria.py, menos VOICEVOX, y para las de obon lo que dice grito.py. Uso: python3 scripts/aciertos.py [nombre…]
-Voces de AivisSpeech: まお, コハク, みちのくあいり, 花音 y zonoko (grito.py). Instrumentos: FluidR3 GM (licencia MIT)."""
+Voces de AivisSpeech: まお, コハク, みちのくあいり, 花音 y zonoko, 阿井田茂, fumifumi y にせ (grito.py). Instrumentos: FluidR3 GM (licencia MIT)."""
 import subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt
 import capas as c, taiko, victoria as v
-from grito import GIRLS, cry
+from grito import GIRLS, MEN, cry
 
 OUT = Path(__file__).resolve().parents[1] / 'public/sounds/acierto'
 SR = v.SR
@@ -61,13 +61,15 @@ class Song:
             x = np.sin(2 * np.pi * np.cumsum(lo * (hi / lo) ** ((t / secs) ** 1.2)) / SR) + .06 * band(rng.standard_normal(len(t)), 1000, 3000)
             self.put(out, self.at(b), x * np.clip(t / .012, 0, 1) * np.clip((secs - t) / .03, 0, 1))
         self.add(out, vol, .2)
-    def girls(self, shouts, vol=.55):
-        """Solo mujeres. shouts: (pulso, texto, nota). La vocal, y no la consonante, cae en el pulso"""
+    def shout(self, shouts, vol=.55):
+        """Mujeres y hombres que se contestan. shouts: (quién, pulso, texto, nota): 'm', mujeres; 'h', hombres, una octava más abajo; 'mh', todos. La vocal, y no la consonante, cae en el pulso"""
         out = np.zeros((2, self.n))
-        for style, g in zip(GIRLS, (1, 1, 1, 1, .6)):
+        for style, g in [*zip(GIRLS, (1, 1, 1, 1, .6)), *((m, 1.15) for m in MEN)]:
             pan = rng.uniform(.15, .85)
-            for b, text, midi in shouts:
-                try: x, vowel, _ = cry(style, text, v.hz(midi + rng.normal(0, .25)), speedScale=1.15)
+            man = style in MEN
+            for who, b, text, midi in shouts:
+                if ('h' if man else 'm') not in who: continue
+                try: x, vowel, _ = cry(style, text, v.hz(midi - 12 * man + rng.normal(0, .25)), speedScale=1.15)
                 except ValueError: continue
                 x = x * g; d = self.at(b) - vowel + rng.normal(0, .012)
                 for ch, k in enumerate((np.cos(pan * np.pi / 2), np.sin(pan * np.pi / 2))): self.put(out[ch], d, x * k)
@@ -83,7 +85,7 @@ def obon_1():
     s.claps([(b + w, 1) for b in (0, 2, 4, 6)] + [(7 + w, .8), (8, 1.1)])
     s.whistles([(-.62, 1), (1, 0), (2, 0), (3, 0), (3.4, 1), (5, 0), (7, 0)])
     s.strings(SHAMISEN, [(b + o * w, .6, n, .8) for (b, o), n in zip([(i // 2, i % 2) for i in range(17)], (67, 71, 72, 74, 78, 79, 74, 72, 71, 72, 74, 72, 71, 67, 71, 66, 67))], .24)
-    s.girls([(k + b, t, n) for k in (0, 4) for b, t, n in ((-.6, 'おーっ！', 67), (0, 'そっ！', 69), (1, 'そっ！', 67), (2, 'そっ！', 69), (3, 'そっ！', 67))])
+    s.shout([('m', -.6, 'おーっ！', 67), ('m', 0, 'そっ！', 69), ('m', 1, 'そっ！', 67), ('h', 2, 'そっ！', 69), ('h', 3, 'そっ！', 67), ('h', 3.4, 'おーっ！', 67), ('h', 4, 'そっ！', 69), ('h', 5, 'そっ！', 67), ('m', 6, 'そっ！', 69), ('m', 7, 'そっ！', 67)])
     return s
 
 def obon_2():
@@ -94,7 +96,7 @@ def obon_2():
     s.bell([(b + o, f) for b in range(8) for o, f in ((0, 1), (w, .5))])
     s.claps([(3, 1), (3 + w, .8), (7, 1), (8, 1.1)])
     s.strings(SHAMISEN, [(0, .6, 69, .9), (w, .3, 72, .7), (1, .6, 74, .9), (1 + w, .3, 76, .7), (2, 1, 79, .9), (3, .6, 76, .8), (3 + w, .3, 74, .7), (4, .6, 76, .9), (4 + w, .3, 74, .7), (5, .6, 72, .9), (5 + w, .3, 69, .7), (6, 1, 72, .9), (7, .6, 74, .8), (7 + w, .3, 72, .7), (8, 1.5, 69, 1)], .3)
-    s.girls([(-.4, 'あっ！', 67), (2, 'それっ！', 69), (3, 'それっ！', 69), (5 + w, 'あっ！', 67), (6.6, 'よいしょっ！', 69)])
+    s.shout([('m', -.4, 'あっ！', 67), ('m', 2, 'それっ！', 69), ('h', 3, 'それっ！', 69), ('m', 5 + w, 'あっ！', 67), ('h', 6.6, 'よいしょっ！', 69)])
     return s
 
 def obon_3():
@@ -104,7 +106,7 @@ def obon_3():
     s.claps([(b, 1) for b in (1, 3, 5, 7, 9, 10)])
     s.whistles([(3.3, 1), (7.3, 1), (8, 0), (9, 0)])
     s.strings(SHAMISEN, [(i / 2, .45, n, .8 + .15 * (i % 2 == 0)) for i, n in enumerate((79, 78, 74, 72, 71, 72, 74, 78, 79, 78, 74, 72, 71, 67, 66, 67, 71, 72, 74, 78))] + [(10, 1.5, 79, 1)], .26)
-    s.girls([(k + b, t, n) for k in (0, 4) for b, t, n in ((-.5, 'あっ！', 67), (.8, 'いやっ！', 69), (2, 'さっ！', 69), (3, 'さっ！', 67))] + [(8, 'さっ！', 69), (9, 'さっ！', 69), (10, 'さっ！', 71)])
+    s.shout([('m', -.5, 'あっ！', 67), ('m', .8, 'いやっ！', 69), ('h', 2, 'さっ！', 69), ('h', 3, 'さっ！', 67), ('h', 3.5, 'あっ！', 67), ('h', 4.8, 'いやっ！', 69), ('m', 6, 'さっ！', 69), ('m', 7, 'さっ！', 67), ('m', 8, 'さっ！', 69), ('h', 9, 'さっ！', 69), ('mh', 10, 'さっ！', 71)])
     return s
 
 # ---- Solo taiko ----

@@ -7,6 +7,8 @@ import numpy as np, pyworld, soundfile as sf
 SR = 44100
 # 澤原玄二郎, grito de lejos. まお, コハク, みちのくあいり (contenta), 花音 y zonoko
 MAN, GIRLS = 2029042372, (888753760, 1878365376, 1717361478, 1325133120, 1599412416)
+# 阿井田茂 (grito y sorpresa), fumifumi y にせ
+MEN = (1310138981, 1310138982, 606865152, 1937616896)
 made = {}
 
 

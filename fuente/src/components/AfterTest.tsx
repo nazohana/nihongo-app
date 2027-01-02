@@ -71,7 +71,7 @@ function Progress({ from, to, scene, onClose }: { from: number; to: number; scen
   useEffect(() => { const layer = up && layerOf(scene); if (layer) playLayer(layer) }, [up, scene])
   return (
     <Screen label={won ? `¡Nivel ${now.lv} completado!` : 'Tu progreso'} auto={{ scene, ms: Math.max(sceneMs(scene), up ? UP_MS : 0) }} onClose={up && !won ? () => { stopPrizes(); finish() } : onClose}>
-      <Animo scene={scene} until={up ? levelMusicMs(layerOf(scene)) : undefined} />
+      <Animo scene={scene} mute={up} until={up ? levelMusicMs(layerOf(scene)) : undefined} />
       {/* El texto ocupa su sitio desde el principio, para que el dibujo no se mueva al llegar */}
       <div ref={box} className={up ? `level-swap ${won ? 'won' : ''}` : 'level-stay'}>
         <XpBar from={from} to={to} onDone={finish}>
