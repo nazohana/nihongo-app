@@ -3,7 +3,6 @@
  * No suenan con el ajuste apagado (Perfil) ni con «No puedo escuchar». En modo silencio sí suenan (audioSession.ts).
  */
 import { wakeAudio } from './audioSession'
-import type { SpiritArt } from '../data/spirits'
 import { isIos } from './install'
 import { getSettings, isAudioOff } from './store'
 
@@ -262,27 +261,12 @@ export async function playLayer(name: Layer) {
   } catch { /* sin conexión y sin guardar: solo suena el taiko */ }
 }
 
-/**
- * Lo que suena con el espíritu en pantalla, además de lo que ponga ella. Devuelve cómo cortarlo, sin tocar lo demás que suene.
- * meal: sale comiendo; a esos ms dice «oishii» (kami) o «umai» (yokai) con la boca llena, cada uno con su voz (scripts/voces_comer.py), con los mordiscos de `layer`.
- * cheer: es una pantalla de acierto; palmadas y un grupo que anima con «oh, so so, so so», al compás del taiko (scripts/matsuri.py). Mientras habla quien come, bajan.
- * drum: falso si la pantalla ya pone el taiko y su capa.
- */
-export function playJoy(art: SpiritArt, { meal, cheer, drum = true, layer }: { meal?: number; cheer?: boolean; drum?: boolean; layer?: Layer }) {
-  const clips: Clip[] = [], eats = meal !== undefined
-  if (eats) clips.push([`./sounds/comer/${art}.m4a`, meal / 1000, .85])
-  if (drum) clips.push([FILES.taiko!, DRUM_AT, eats ? .42 : .7])
-  if (drum && eats && layer) clips.push([`./sounds/capas/${layer}.m4a`, 0, .6])
-  // El taiko de la pantalla sale con el margen de playPrize
-  if (cheer) clips.push(['./sounds/matsuri.m4a', drum ? DRUM_AT : DRUM_AT + LEAD, eats ? .5 : drum ? .7 : .5, eats ? [meal / 1000 - .1, DRUM_AT + LAST_HIT] : undefined])
-  return playClips(clips)
-}
-/** Cuándo entra el taiko y, desde ahí, su golpe final, en segundos */
-const DRUM_AT = .1, LAST_HIT = 2.9
+/** Pantalla de acierto: la música de subir de nivel. Devuelve cómo cortarla */
+export const playWin = () => playClips([[FILES.nivel!, .1, .8]])
 /** Pantalla de fallar: kotsuzumi, flauta y una voz que grita «ooooh» (scripts/fallo.py). Devuelve cómo cortarlo */
 export const playFail = () => playClips([['./sounds/fallo.m4a', .1, .9]])
 
-type Clip = [file: string, /** Segundos de espera */ wait: number, volume: number, /** Entre qué segundos baja, para que se oiga a otro */ duck?: [from: number, to: number]]
+type Clip = [file: string, /** Segundos de espera */ wait: number, volume: number]
 /** Grabaciones que van juntas, al compás de una animación que empieza ya */
 function playClips(clips: Clip[]) {
   let on = true
@@ -292,7 +276,7 @@ function playClips(clips: Clip[]) {
   wakeAudio()
   clearTimeout(idle)
   const c = ctx, asked = performance.now(), cut = cuts
-  const add = async ([file, wait, volume, duck]: Clip) => {
+  const add = async ([file, wait, volume]: Clip) => {
     try {
       const [take] = await Promise.all([fetch(file).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b)), c.resume()])
       // Si tarda en llegar, entra por donde vaya la animación
@@ -301,11 +285,6 @@ function playClips(clips: Clip[]) {
       const src = c.createBufferSource(), out = c.createGain(), start = c.currentTime + Math.max(0, left)
       src.buffer = take
       out.gain.value = volume
-      if (duck) {
-        const [down, up] = duck.map((t) => Math.max(0, t - (performance.now() - asked) / 1000) + c.currentTime)
-        out.gain.setTargetAtTime(volume * .3, down, .04)
-        out.gain.setTargetAtTime(volume, up, .03)
-      }
       src.connect(out).connect(c.destination)
       if (busy < c.currentTime) outs = []
       outs.push(out); mine.push(out)

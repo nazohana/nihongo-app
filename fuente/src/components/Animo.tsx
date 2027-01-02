@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { ANIMOS, FACES, FACE_SHEET, moveOf, SHEETS, type Beat, type Fx, type FxKind, type Move } from '../data/animos'
 import { moodImg } from '../data/spirits'
-import { layerOf, voiceAt, type Scene } from '../lib/animos'
-import { playFail, playJoy } from '../lib/sounds'
+import type { Scene } from '../lib/animos'
+import { playFail, playWin } from '../lib/sounds'
 import './animo.css'
 
 /*
@@ -149,7 +149,7 @@ const LATE_MS = 250
 
 /** `loops`: cuántas veces se repite como mucho; las largas, menos, para que pare hacia los 10 segundos. Al acabar se queda quieto en su postura de reposo (`still`). Sin él, no para. */
 /** `until`: cuándo se acaba la música, en ms. No empieza ningún gesto más después: acaba el que esté haciendo y se queda quieto. */
-/** Si sale comiendo, habla (playJoy). `score`: es la pantalla de haber acertado o fallado, y suena una cosa u otra (playJoy, playFail). `drum`: falso si la pantalla ya pone el taiko. `quiet`: está montado, pero no a la vista. */
+/** `score`: es la pantalla de haber acertado o fallado, y suena una cosa u otra (playWin, playFail). `drum`: falso si la pantalla ya pone el taiko. `quiet`: está montado, pero no a la vista. */
 /** `stay`: ya estaba en pantalla, así que no entra desde un lado. */
 export function Animo({ scene, loops, until, stay, drum = true, score, quiet }: { scene: Scene; drum?: boolean; score?: boolean; quiet?: boolean; loops?: number; until?: number; stay?: boolean }) {
   const src = sceneImg(scene)
@@ -162,11 +162,11 @@ export function Animo({ scene, loops, until, stay, drum = true, score, quiet }: 
     loadScene(scene).then((ok) => { if (on && ok) { clearTimeout(timer); setLate(''); setHere(src) } })
     return () => { on = false; clearTimeout(timer) }
   }, [src]) // eslint-disable-line react-hooks/exhaustive-deps
-  const at = voiceAt(scene), good = ANIMOS[scene.animo].good, lost = score && !good, cheer = score && good, heard = useRef(false)
+  const good = ANIMOS[scene.animo].good, sounds = score && !(good && !drum), heard = useRef(false)
   // Una sola vez, aunque la animación se repita o se vuelva a esta pantalla; al salir de ella se calla
   useEffect(() => {
-    if (quiet || heard.current || (!score && at === undefined)) return
-    const stop = lost ? playFail() : playJoy(scene.art, { meal: at, cheer, drum, layer: layerOf(scene) })
+    if (quiet || heard.current || !sounds) return
+    const stop = good ? playWin() : playFail()
     return () => { heard.current = true; stop() }
   }, [src, quiet])
   const face = scene.id && late === src

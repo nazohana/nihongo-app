@@ -23,7 +23,7 @@ export const saveTip = () => { try { localStorage.setItem(TIP, '1') } catch { /*
 export const zoneName = ({ topic }: Pick<Step, 'topic'>) => ZONES.find((z) => z.topic === topic.id)!.name
 /** Encima del título: la zona y qué parte es, «Nikkō · Vocabulario» */
 const sectionOf = ({ topic, kind }: Step) => `${zoneName({ topic })} · ${{ vocab: 'Vocabulario', grammar: 'Gramática', test: 'Test final', gift: '', torii: '' }[kind]}`
-const keyOf = (p: Pill) => [p.title, p.prompt, p.speak, p.images?.join(), p.game?.label].join('|')
+const keyOf = (p: Pill) => [p.chat?.refs[0].id, p.title, p.prompt, p.speak, p.images?.join(), p.game?.label].join('|')
 
 /** Tests que se preparan como mucho para encontrar una pregunta que no haya salido */
 const TRIES = 6

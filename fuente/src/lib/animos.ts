@@ -39,13 +39,6 @@ export function reelScene(ok: boolean, run: boolean): Scene {
   return animo === 'contento' ? { animo, art, line: '', id: pick([...calm!]) } : sceneOf(animo)
 }
 
-/** Cuándo se pone a masticar, en ms: ahí dice lo rico que está, con la boca llena (scripts/voces_comer.py). Sin valor si no sale comiendo */
-export function voiceAt({ animo, art, id }: Scene): number | undefined {
-  if (animo === 'comiendo') return 1700
-  if (animo !== 'contento' || !id || CALM[art]?.includes(id)) return
-  return id === 'neko/sushi' ? 1960 : 1520
-}
-
 /** Lo que se queda en pantalla una escena que pasa sola, en ms: 5 segundos o, si a esa altura está a medias de un gesto, hasta que lo acabe. La entrada se ve siempre entera. */
 export function sceneMs(scene: Scene) {
   const move = moveOf(scene), intro = move.in ?? []

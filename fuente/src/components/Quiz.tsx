@@ -42,6 +42,8 @@ import { GameAct, GameTitle } from './GameAct'
 import { OrderAct } from './OrderAct'
 import { Words, ExamHelp, contextOf, hasJa, markable } from './Words'
 import { SongAct } from './SongAct'
+import { ComicAct } from './ComicAct'
+import { MangaAct } from './MangaAct'
 import { TalkAct } from './TalkAct'
 import { ClipPlayer } from './ClipPlayer'
 import { Pager, usePageActive } from './Pager'
@@ -439,6 +441,8 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
           {a.kind === 'pairs' && <PairsAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'song' && <SongAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'talk' && <TalkAct a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'manga' && <MangaAct a={a} result={result} onAnswer={answer} />}
+          {a.kind === 'comic' && <ComicAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'match' && <MatchAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'sequence' && <SequenceAct a={a} result={result} onAnswer={answer} />}
           {a.kind === 'game' && <GameAct a={a} bare result={result} onAnswer={answer} />}

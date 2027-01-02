@@ -1,0 +1,24 @@
+/* Manga o historieta con sus preguntas en un reel (ReelChat.tsx): nada se desliza, así que el dibujo se queda con lo que sobra */
+.reel-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.reel-chat-pic { flex: 0 1 400px; min-height: 84px; display: grid; place-items: center; container-type: size; }
+.reel-chat-pic .manga-stage { height: min(100cqh, 100cqw * 4 / 3); margin: 0; }
+.mini-pill.full .reel-chat-pic .panels { display: flex; justify-content: center; gap: 8px; width: 100%; max-width: none; height: auto; margin: 0; container-type: normal; }
+.reel-chat-pic .panel-pic { width: min(100cqh, 92cqw); }
+.reel-chat-pic .panels-3 .panel-pic { width: min(100cqh, 31cqw); }
+.mini-pill .reel-chat .manga-again { margin: 0 auto; }
+.reel-chat .talk-ask { box-sizing: border-box; margin-top: 24px; padding: 32px 14px 12px; color: var(--ink); }
+.reel-chat .talk-options { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.reel-chat .talk-options:has(> :nth-child(4)):not(:has(.long)) { grid-template-columns: 1fr 1fr; }
+.reel-chat .talk-options .card { min-height: clamp(44px, 6.4vh, 60px); padding: 6px 12px; border: var(--border); border-radius: 8px; background: var(--card); box-shadow: var(--shadow); color: var(--ink); font-weight: 700; font-size: max(14px, calc(17px + var(--fs, 0px))); line-height: 1.25; text-align: center; }
+.reel-chat .talk-options .card:has(ruby) { line-height: 1.6; }
+.reel-chat .talk-options .card.selected { box-shadow: var(--shadow), inset 0 0 0 3px var(--green); }
+/* Lo ya respondido: pregunta y respuesta buena, en una tarjeta baja */
+.reel-said { box-sizing: border-box; width: 100%; padding: 6px 14px 8px; border: var(--border); border-radius: 14px; background: var(--green-soft); color: var(--ink); text-align: left; animation: in .3s ease; }
+.reel-said.bad { background: var(--bad-soft); }
+.reel-said p { margin: 0; font-size: max(13px, calc(15px + var(--fs, 0px))); line-height: 1.35; }
+.reel-said p:has(ruby) { line-height: 1.7; }
+.reel-said small { margin-left: 8px; font-size: .88em; }
+@media (min-width: 720px) { .reel-chat > :not(.reel-chat-pic, .manga-again) { width: 100%; max-width: 560px; margin-inline: auto; } }
+/* En un móvil, mientras quedan preguntas solo se ve la última respondida */
+@media (max-height: 950px) { .reel-chat:has(.talk-ask) .reel-said:has(~ .reel-said) { display: none; } }
+@media (max-height: 790px) { .reel-chat { gap: 6px; } .reel-chat-pic { min-height: 64px; } .reel-chat .talk-ask { margin-top: 20px; padding: 28px 12px 6px; } .reel-chat .talk-options { gap: 6px; } .reel-chat .talk-options .card { min-height: 40px; padding-block: 2px; } .reel-said { padding-block: 3px 4px; } .reel-said p:has(ruby) { line-height: 1.5; } }

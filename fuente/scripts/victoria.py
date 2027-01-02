@@ -92,11 +92,11 @@ def pitch(x, near):
     return tries[np.argmax([sum(np.interp(k * f, freq, spec) / k ** .5 for k in range(1, 6)) for f in tries])]
 
 
-def shout(style, midi, dur, near, word='そ'):
-    """Un «so» (u otra sílaba) gritado, a esa altura; si es largo, la vocal se mantiene y al final cae"""
+def shout(style, midi, dur, near):
+    """Un «so» gritado, a esa altura; si es largo, la vocal se mantiene y al final cae"""
     long = dur > .5
     dur *= hz(midi) / hz(near)
-    q = json.loads(post(f'/audio_query?speaker={style}&text={quote(word + ("おお" if long else "っ"))}'))
+    q = json.loads(post(f'/audio_query?speaker={style}&text={quote("そおお" if long else "そっ")}'))
     moras = [m for p in q['accent_phrases'] for m in p['moras']]
     f = np.log(hz(near))
     for i, m in enumerate(moras):

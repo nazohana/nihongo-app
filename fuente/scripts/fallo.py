@@ -1,4 +1,4 @@
-"""Crea el sonido de las pantallas de fallar (public/sounds/fallo.m4a), al estilo del teatro noh: golpe suave de kotsuzumi, flauta y una voz que grita «ooooh»; acaba con otro golpe. Tres segundos.
+"""Crea el sonido de las pantallas de fallar (public/sounds/fallo.m4a), al estilo del teatro noh: golpe suave de kotsuzumi, flauta y una voz que suelta un «¡ooh!» corto y seco; enseguida, otro golpe. Tres segundos.
 Todo propio. Antes, lo mismo que scripts/victoria.py (fluidsynth, FluidR3 y VOICEVOX ENGINE). Uso: python3 scripts/fallo.py
 Voz: «VOICEVOX:玄野武宏» y «VOICEVOX:雀松朱司», con su crédito en los términos. Flauta: FluidR3 GM (licencia MIT)."""
 import io, json, subprocess, tempfile
@@ -37,22 +37,22 @@ def flute():
     return x + .05 * air
 
 def ooh(style, hz, secs):
-    """«Ooooh»: arranca grave, sube con fuerza y cae al final"""
-    q = json.loads(v.post(f'/audio_query?speaker={style}&text={quote("オオオ")}'))
+    """«¡Ooh!»: ataca de golpe, sube y se corta en seco"""
+    q = json.loads(v.post(f'/audio_query?speaker={style}&text={quote("オオッ")}'))
     first = q['accent_phrases'][0]; m = first['moras'][0]
-    curve = (-5, -3, 0, 1.5, 2, 2, 1, -3)
+    curve = (-2, 2, 3, 1)
     first['moras'] = [{**m, 'vowel': 'o', 'pitch': float(np.log(hz * 2 ** (s / 12))), 'vowel_length': secs / len(curve)} for s in curve]
     first.update(accent=3, pause_mora=None)
     q.update(accent_phrases=[first], speedScale=1, pitchScale=0, intonationScale=1, prePhonemeLength=.03, postPhonemeLength=.1, outputSamplingRate=SR, outputStereo=False)
     x, _ = sf.read(io.BytesIO(v.post(f'/synthesis?speaker={style}&enable_interrogative_upspeak=false', q)))
-    return np.tanh(3 * v.norm(x)) / np.tanh(3) * np.interp(np.arange(len(x)) / len(x), [0, .25, .75, 1], [.45, .9, 1, .5])
+    return np.tanh(3 * v.norm(x)) / np.tanh(3) * np.interp(np.arange(len(x)) / SR, [0, .03, secs * .8, secs + .03, secs + .06], [1, 1, .9, .5, 0])
 
 
 if __name__ == '__main__':
     drum, voice = np.zeros(N), np.zeros(N)
-    put(drum, 0, pon(250, .8)); put(drum, 2.52, pon(262, 1))
-    for style, hz, g, late in ((40, 196, 1, 0), (52, 196, .7, .018), (11, 98 * 1.5, .45, .03)): put(voice, .78 + late, ooh(style, hz, 1.45) * g)
-    parts = dict(tambor=v.hall(v.norm(drum) * .6, .25, 1.2), flauta=v.hall(flute() * .28, .4, 1.4), voz=v.hall(v.norm(voice) * .62, .28, 1.3))
+    put(drum, 0, pon(250, .8)); put(drum, 2.05, pon(262, 1))
+    for style, hz, g, late in ((40, 233, 1, 0), (52, 233, .7, .008), (11, 175, .5, .012)): put(voice, 1.55 + late, ooh(style, hz, .3) * g)
+    parts = dict(tambor=v.hall(v.norm(drum) * .6, .25, 1.2), flauta=v.hall(flute() * .28, .4, 1.4), voz=v.hall(v.norm(voice) * .85, .16, .9))
     mix = sum(parts.values())
     t = np.arange(N) / SR
     mix *= np.interp(t, [0, TOTAL - .35, TOTAL], [1, 1, 0])

@@ -3,6 +3,7 @@
  * después, el avatar que se lleva con sus animaciones, los dibujos de lo que se está viendo y, al final, lo demás (public/sw.js guarda los audios los últimos).
  */
 import { SETS } from '../data/animos'
+import { mangaSrc } from './mangas'
 import { spiritOf } from './spirits'
 import { songUrl } from './songAudio'
 import { getState } from './store'
@@ -58,7 +59,7 @@ function picPaths(a: Activity): string[] {
     ...(a.kind === 'game' && a.play.type === 'find' ? [a.play.scene] : []),
   ].flatMap((id) => (id ? [`./scenes/${id}.webp`] : []))
   const own = a.kind === 'game' && a.play.type === 'board' ? [...a.play.items, ...a.play.spots].flatMap((x) => (x.img ? [`./${x.img}.webp`] : [])) : []
-  return [...scenes, ...own, ...(a.kind === 'choice' && a.panel ? [a.panel.src] : [])]
+  return [...scenes, ...own, ...(a.kind === 'choice' && a.panel ? [a.panel.src] : []), ...(a.kind === 'manga' ? [mangaSrc(a.manga)] : [])]
 }
 /** Su grabación, si la tiene */
 function audioOf(a: Activity) {
