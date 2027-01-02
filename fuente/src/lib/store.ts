@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Duel } from './duels'
 import type { Opinion } from './opinion'
+import { addHit, dropMiss, NORMAL, type Tune } from './difficulty'
 import { addSkill, type Area, type Skill } from './skills'
 import type { ItemRef } from './types'
 
@@ -66,6 +67,8 @@ export interface State {
   reels: Record<string, number>
   /** Últimas respuestas de cada área, para que los reels insistan en lo que más se falla (lib/skills.ts) */
   skills: Partial<Record<Area, Skill>>
+  /** Dificultad a la medida de cada persona (lib/difficulty.ts) */
+  tune: Tune
   completed: Record<string, number> // id de subtema/categoría -> mejor % 
   review: Record<string, ReviewEntry>
   /** Quitadas de Repaso con «Aprendida»: cuándo. En negativo, cuándo se deshizo. Evita que vuelvan al sincronizar. */
@@ -101,6 +104,7 @@ const DEFAULT: State = {
   pills: {},
   reels: {},
   skills: {},
+  tune: NORMAL,
   completed: {},
   review: {},
   saved: {},
@@ -203,9 +207,10 @@ const justAdded = new Set<string>()
 export const reviewAdded = () => { for (const k of justAdded) if (!state.review[k]) justAdded.delete(k); return justAdded.size > 0 }
 export const clearReviewAdded = () => justAdded.clear()
 
-/** `areas`: de qué áreas era la pregunta (lib/skills.ts); `reel`, el área del reel en el que ha salido */
-export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean, areas: readonly Area[], reel?: Area) {
+/** `areas`: de qué áreas era la pregunta (lib/skills.ts); `reel`, el área del reel en el que ha salido; `tuned`, si cuenta para la dificultad (lib/difficulty.ts) */
+export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean, areas: readonly Area[], reel?: Area, tuned = true) {
   update((s) => {
+    if (tuned) s.tune = addHit(s, ok)
     s.skills = addSkill(s.skills, areas, ok, reel)
     s.answered++
     if (!ok) s.errors++
@@ -227,9 +232,10 @@ export function recordAnswer(refs: ItemRef[], ok: boolean, inReview: boolean, ar
 /** Lo que un fallo ha apuntado en Repaso, con los aciertos seguidos que tenía antes, para poder deshacerlo */
 export type Missed = [key: string, streak: number][]
 export const missedOf = (refs: ItemRef[]): Missed => refs.map((r) => [refKey(r), state.review[refKey(r)]?.streak ?? 0])
-/** Un fallo que no debía contar (components/Report.tsx): sale de Repaso, salvo lo que ya estaba por otros fallos o se marcó a mano. `ok`: además cuenta como acierto. */
-export function forgive(missed: Missed, ok: boolean, inReview: boolean) {
+/** Un fallo que no debía contar (components/Report.tsx): sale de Repaso, salvo lo que ya estaba por otros fallos o se marcó a mano. `ok`: además cuenta como acierto. `tuned`: contaba para la dificultad. */
+export function forgive(missed: Missed, ok: boolean, inReview: boolean, tuned = true) {
   update((s) => {
+    if (tuned) s.tune = dropMiss(s, ok)
     s.errors = Math.max(0, s.errors - 1)
     if (!ok) s.answered = Math.max(0, s.answered - 1)
     for (const [k, streak] of missed) {

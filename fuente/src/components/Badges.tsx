@@ -18,7 +18,7 @@ import { useSync } from '../lib/sync'
 import { useNow, useToday } from '../lib/today'
 import { DuelModal } from './Duels'
 import { Daijobu } from './Daijobu'
-import { weakTests } from '../lib/opinion'
+import { surveyAfterTest } from '../lib/opinion'
 import { askPearlTip, PearlTip, pearlTipWaits } from './Pearls'
 import { hasWrapped, lastYear, wrappedWeek } from '../lib/year'
 import { fits, fitsAfterTest, PRIZE, shown, stay, visit } from '../lib/windows'
@@ -423,7 +423,7 @@ const ROMAJI_HINT = 'nihongo-aviso-romaji'
  * 1. Lo que acaba de pasar, siempre y sin tope: bienvenida, perlas de la invitación, resultado del duelo recién jugado, omamoris, pieza del día y una invitación de amistad por visita (las demás esperan en Perfil). «Feliz año» va delante de ellos, pero cuenta como noticia.
  * 2. Noticias, como mucho dos cada vez que se abre la app (lib/windows.ts); las demás, la próxima. Antes las que caducan: duelos, resumen del año, resultado del ranking (con su marco y su omamori, seguidos),
  *    reto de un rival, espíritu invocado que no se llegó a ver, perlas de un amigo y piedra de la semana. Desde que se empieza un test, ninguna más.
- * 3. Tras varios tests flojos, ánimos y qué tal la dificultad (Daijobu).
+ * 3. Tras un test, si las últimas respuestas dicen que es demasiado fácil o difícil, qué tal la dificultad (Daijobu).
  * Una ventana nueva va en una de las tres, nunca por su cuenta.
  * Además, al empezar un mes cierra el ranking del anterior, suma el protector de racha gratis y gasta los que hagan falta. paused: durante un test y su resultado.
  */
@@ -454,7 +454,7 @@ export function BadgeNews({ paused, place, onStart, onTopic, onShop, onStreak, o
   useLayoutEffect(() => { if (paused) setChecked(0); else { refreshDuels(now); claimMissions(); setChecked(now) } }, [paused, now])
   const news = useStore((s) => duelNews(s, now))
   const challenge = useStore((s) => (challengeNow(s, now) ? 'duelo/reto' : null))
-  const weak = useStore((s) => (weakTests(s, now) ? 'daijobu' : null))
+  const weak = useStore((s) => (surveyAfterTest(s, now) ? 'daijobu' : null))
   const ended = useStore((s) => monthsToClose(s, today.slice(0, 7)).join())
   const [tried, setTried] = useState('')
   const closing = !paused && !!ended && tried !== ended

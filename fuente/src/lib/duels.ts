@@ -16,6 +16,7 @@ import { saveTest } from './jlpt'
 import { hasContent } from './lesson'
 import { giveLevelPrizes } from './levels'
 import { buildSubsTest } from './mix'
+import { neutral } from './traps'
 import { MAX_LENGTH, testLength } from './pace'
 import { dropUnfinished, duelKey, resume, unfinishedOf } from './unfinished'
 import { giveDuelOmamori } from './pearls'
@@ -162,7 +163,7 @@ export function duelTest({ id, rival, topics, n = MAX_LENGTH }: DuelEntry): Quiz
   const left = unfinishedOf(duelKey(id))
   if (left) return resume(left)
   const subs = TOPICS.filter((t) => topics.includes(t.id)).flatMap((t) => t.subtopics.filter(hasContent))
-  return { title: `Duelo con ${rival.name}`, scope: 'duelo', activities: buildSubsTest(subs, n), completes: [], duel: id }
+  return { title: `Duelo con ${rival.name}`, scope: 'duelo', activities: neutral(() => buildSubsTest(subs, n)), completes: [], duel: id }
 }
 export function playDuel(id: string, correct: number, total: number) {
   update((s) => { const d = s.duels[id]; if (d && !d.end) d.mine ??= { correct, total, at: Date.now() } })

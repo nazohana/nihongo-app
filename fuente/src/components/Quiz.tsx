@@ -23,6 +23,7 @@ import { placeOf, placeScores, sureOf, topicIn } from '../lib/place'
 import { allDone, placesDone, pointNow, zonesPassed } from '../lib/route'
 import { saveOpinion, type Rate } from '../lib/opinion'
 import { openTopic } from '../lib/modules'
+import { isLearned } from '../lib/lesson'
 import { topicsOf } from '../data/topics'
 import { giveLevelPrizes } from '../lib/levels'
 import { missionNews, missionsBy, missionsOf } from '../lib/missions'
@@ -66,6 +67,7 @@ import { romajiGivesAway } from '../lib/romaji'
 import { readingOf, withRomaji } from '../lib/sayRomaji'
 import { sameReading, typeKana } from '../lib/kanaWords'
 import { sameJa, numToEs, numToJa } from '../lib/variants'
+import { neutral } from '../lib/traps'
 import { inPairs, quizPattern, quizSection, quizTitle } from '../lib/quizLook'
 import './quiz-reel.css'
 
@@ -175,6 +177,9 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     start.current += Date.now() - pause!.at // la pausa no cuenta en el tiempo del test
     setPause(null)
   }
+  /** Cuenta para la dificultad de cada persona, y sus preguntas cambian con ella (lib/difficulty.ts) */
+  const tuned = !spec.jlpt && !spec.exam && !spec.placement && !spec.duel
+  const swap = (a: Activity, more: Parameters<typeof swapFor>[2]) => (tuned ? swapFor(a, acts, more) : neutral(() => swapFor(a, acts, more)))
   const jlptLevel = spec.jlpt ? spec.exam : undefined
   /** Se está cerrando con algo respondido: se pregunta si guardarlo */
   const [leaving, setLeaving] = useState(false)
@@ -214,7 +219,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   const answer = (ok: boolean, refs: ItemRef[], explanation?: string, picked?: string, remind?: string[], extra?: Extra) => {
     if (results[idx] || view !== idx) return
     const missed = ok ? undefined : missedOf(refs)
-    recordAnswer(refs, ok, !!spec.review, areasOf(refs, a.kind === 'choice' && !!(a.speak || a.lines) && !!a.hidePrompt))
+    recordAnswer(refs, ok, !!spec.review, areasOf(refs, a.kind === 'choice' && !!(a.speak || a.lines) && !!a.hidePrompt), undefined, tuned)
     if (ok) { setScore((s) => s + 1); playPrize('acierto') }
     if (a.kind === 'choice' && a.section) {
       const p = parts.current[a.section.part]
@@ -233,9 +238,9 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     flushReports()
     const part = a.kind === 'choice' && a.section ? parts.current[a.section.part] : undefined
     const missed = r.missed ?? (r.remind ? [] : missedOf(a.refs)) // sin él, en los tests guardados con una versión anterior
-    const other = kind === 'correcta' ? null : swapFor(a, acts, { scope: spec.scope, review: spec.review, topic: plan.topics?.[i] })
+    const other = kind === 'correcta' ? null : swap(a, { scope: spec.scope, review: spec.review, topic: plan.topics?.[i] })
     // Si no quedara ninguna otra que poner, se da por buena: tampoco cuenta como fallo
-    forgive(missed, !other, !!spec.review)
+    forgive(missed, !other, !!spec.review, tuned)
     if (!other) {
       setScore((s) => s + 1)
       if (part) part.ok++
@@ -258,7 +263,7 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
   }
   /** Sus dibujos no llegan: se cambia por una que no los lleve. No cuenta ni como acierto ni como fallo */
   const skipPics = () => {
-    const other = swapFor(acts[idx], acts, { scope: spec.scope, review: spec.review, topic: plan.topics?.[idx], plain: true })
+    const other = swap(acts[idx], { scope: spec.scope, review: spec.review, topic: plan.topics?.[idx], plain: true })
     if (!other) return showSnack({ text: 'No hay otra pregunta para cambiarla. Espera un poco a que llegue el dibujo.', ms: 4000 })
     const put = (l: Activity[], x: Activity) => l.map((y, i) => (i === idx ? x : y))
     setActs(put(acts, isAudioOff() ? noAlt([other])[0] : other))
@@ -333,6 +338,9 @@ export function Quiz({ spec, onExit, onRoute, onCancel }: { spec: QuizSpec; onEx
     const { keys: prizes, boost: prize } = missionsBy(spec, (score / total) * 100)
     const paid = results.reduce((n, r) => n + (r?.paid ?? 0), 0)
     recordTest({ at: Date.now(), scope: spec.scope, scopeTitle: spec.title, correct: score, total, seconds, ...(boost && { [`x${boost}`]: true }), ...((prize || paid > 0) && { xp: (testXp({ correct: score, total }) - paid) * (prize ? WEEKLY_TIMES : 1) }) }, spec.completes)
+    // Aprobada probando en los Reels lo que venía después: su zona se abre aunque le falte nivel
+    const ahead = spec.ended && isLearned(getState().completed, spec.scope) && topicsOf('N5').find((t) => spec.scope.startsWith(t.id))
+    if (ahead) openTopic(ahead)
     // La misión de esta semana queda apuntada con su tema
     if (mission) update((s) => { s.pearls[mission] = 0 })
     if (jlptLevel) saveTest(jlptLevel, null)

@@ -4,19 +4,21 @@
  */
 import type { QuizSpec, Result } from '../components/Quiz'
 import { testOf, type Step } from './route'
+import { hardness } from './traps'
 import type { Activity } from './types'
 import { keepUnfinished, resume, resumeAt, unfinishedOf, type UnfinishedSpec } from './unfinished'
 
-/** Tests preparados que aún no tienen ninguna respuesta: mientras no se cierra la app, la carta enseña siempre las mismas actividades */
-const fresh = new Map<string, UnfinishedSpec>()
+/** Tests preparados que aún no tienen ninguna respuesta: mientras no se cierra la app ni cambia la dificultad, la carta enseña siempre las mismas actividades */
+const fresh = new Map<string, { spec: UnfinishedSpec; hard: number }>()
 function specOf(step: Step): UnfinishedSpec {
   const kept = unfinishedOf(step.id)
   if (kept) { fresh.delete(step.id); return kept }
-  if (!fresh.has(step.id)) {
+  const hard = hardness()
+  if (fresh.get(step.id)?.hard !== hard) {
     const spec = testOf(step)
-    fresh.set(step.id, { ...spec, saved: { activities: spec.activities, results: [], idx: 0, score: 0, parts: { lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } }, seconds: 0 } })
+    fresh.set(step.id, { hard, spec: { ...spec, saved: { activities: spec.activities, results: [], idx: 0, score: 0, parts: { lengua: { ok: 0, total: 0 }, escucha: { ok: 0, total: 0 } }, seconds: 0 } } })
   }
-  return fresh.get(step.id)!
+  return fresh.get(step.id)!.spec
 }
 const put = (step: Step, spec: UnfinishedSpec) => { fresh.delete(step.id); keepUnfinished(spec) }
 
