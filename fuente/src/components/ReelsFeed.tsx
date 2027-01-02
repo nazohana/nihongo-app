@@ -82,7 +82,7 @@ const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
  * Arriba se elige entre «En ruta», solo con preguntas de la carta de la Ruta que toca, hasta terminarla (lib/routeReels.ts), y «Libre», con las de cualquier parte (lib/skills.ts) o, con los chips de al lado, solo de lo elegido (lib/reelFilters.ts).
  * Al volver al principio con la barra, o al tocar su pestaña, todo se sortea otra vez.
  */
-export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: StartQuiz; /** Abre la Ruta en la carta que toca */ onRoute: () => void; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; /** Es la pestaña que se ve, sin un test encima */ seen: boolean; /** Empieza o acaba la celebración del día */ onParty: (on: boolean) => void }) {
+export function ReelsFeed({ start, home, seen, onParty, onRoute, onLevel }: { /** Abre el camino de niveles */ onLevel: () => void; start: StartQuiz; /** Abre la Ruta en la carta que toca */ onRoute: () => void; /** Cambia al tocar su pestaña estando en ella: vuelve al principio */ home?: number; /** Es la pestaña que se ve, sin un test encima */ seen: boolean; /** Empieza o acaba la celebración del día */ onParty: (on: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const [mode, setMode] = useState(reelsMode)
   useView(mode === 'libre', 'Reels', 'Libre')
@@ -291,7 +291,7 @@ export function ReelsFeed({ start, home, seen, onParty, onRoute }: { start: Star
           )
         })}
       </div>
-      <ReelsTabs mode={mode} seen={seen} onChoose={(m) => choose(m)} picked={picked} onPick={toggle} {...progress} />
+      <ReelsTabs mode={mode} seen={seen} onChoose={(m) => choose(m)} picked={picked} onPick={toggle} onLevel={onLevel} {...progress} />
       <DayGoal seen={seen} />
       {/* Ya respondida, su «Sigue deslizando» lo dice */}
       {idle && !items[now]?.stop && !items[now]?.pill?.chat && !answered.has(items[now]?.id) && <p className="feed-hint">Desliza para pasar al siguiente</p>}
